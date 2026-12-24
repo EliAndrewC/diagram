@@ -57,9 +57,11 @@ fn a_large_report_is_cut_at_its_rows_and_its_index_names_every_part() {
         );
         let own: Vec<&str> = body.lines().filter(|l| l.starts_with("| T")).collect();
         // a task's three rows stand in one part
-        for cell in own.iter().map(|l| first_cell(l)) {
-            assert_eq!(own.iter().filter(|l| first_cell(l) == cell).count(), 3);
+        let mut held = std::collections::BTreeMap::new();
+        for l in &own {
+            *held.entry(first_cell(l)).or_insert(0) += 1;
         }
+        assert!(held.values().all(|n| *n == 3));
         for l in &own {
             seen.insert((first_cell(l).to_owned(), path.clone()));
             rows += l;

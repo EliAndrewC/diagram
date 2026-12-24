@@ -12,7 +12,7 @@ appended below as it arrives. Nothing here is decided: it is the statement of th
 dated rulings file of the feature then at work, `specs/<feature>/rulings-<YYYY-MM-DD>.md` by the day he gave them, entered under the
 item's id (503 T25; a day past the size bar takes `rulings-<YYYY-MM-DD>/part-<n>.md`). The items to RN-101 stand in
 `specs/503-top-level-tidy/`, listed in its `sorting/rulings-notes.md`. Each block of his words here is a pointer line in its place -
-``The GM's words: `<path>`, "<heading>", from "<opening words>".`` - read as that block by `check process-coverage` and `make
+``The GM's words: `<path, or F498/request.md>`, "<heading>", from "<opening words>".`` - read as that block by `check process-coverage` and `make
 coverage-bundle` (`l7r_gate_core::quoted`), a pointer that finds no words refused. A new note's words go to their home first, and
 the note keeps the item's id line and a pointer line.
 

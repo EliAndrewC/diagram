@@ -156,6 +156,10 @@ pub(super) fn cli_with(
     if !var("ALREADY_BUILT").trim().is_empty() {
         return built(args, cwd, &var("ALREADY_BUILT"), &base(cwd), close);
     }
+    // a task its builder found must wait on another frees its tree, the wait written on its queue line (`waiting.rs`)
+    if !var(waiting::VAR).trim().is_empty() {
+        return waiting::run(args, cwd, &var(waiting::VAR), &base(cwd));
+    }
     // each task `ALSO=` names, built in full by this hand-in, is written into the message as its `Built here:` line
     let msg = match builder_done::also(&msg, &var("ALSO")) {
         Ok(msg) => msg,
@@ -767,7 +771,12 @@ fn resumed(hand: &mut Hand, scratch: &str) -> Result<Resumed, String> {
 fn resume(hand: &mut Hand, scratch: &str, first: FirstPass) -> Result<Reply, String> {
     let began = SystemTime::now();
     // read before the rules resolve what they can: what they write is no edit of the builder's
-    let untested = confirmed::edited(hand)?;
+    // work only brought onto `staging` is not handed in: it is compiled after, and the hand-in asks its green then
+    let untested = if hand.named.bring {
+        None
+    } else {
+        confirmed::edited(hand)?
+    };
     let read = resumed(hand, scratch);
     let code = match &read {
         Ok(Resumed::Refused(r)) => r.code,
@@ -872,6 +881,7 @@ mod decisions;
 mod direct;
 mod fixup;
 pub use fixup::lane_pass;
+pub mod foreseen;
 mod generated;
 mod integrate;
 mod kept_times;
@@ -901,6 +911,7 @@ mod since_base;
 mod staged;
 mod unreviewed;
 mod used;
+mod waiting;
 mod waived;
 mod wording;
 

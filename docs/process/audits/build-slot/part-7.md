@@ -56,6 +56,7 @@ sources, unless a tree waits for that tip, a builder's tree stands there, or the
 (`docs/records/measurements/2026-12-23/516-t54-staging-cuts/results.md`): 12 of 70 staging builds would be cut, freeing at most 43 minutes; 3 more
 are spared for the tree standing there. Price: no kept build for a cut tip, so a tree that comes to it later builds its own. Falsifier: over two days
 of `build.log`, a tree building its own `l7r-gate` at a tip whose line says `gave way`, more often than one cut in four (GUESS).
+Taken out later that day with those builds: [part-8.md](part-8.md), "Staging's tools are built when a tree runs one".
 
 Falsifier, once T54 is in the trees' tools: `first_test.py` over two days, still showing a wait for the shared build, or an own build where
 `tool_changes.py` finds neither crate changed.

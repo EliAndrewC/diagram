@@ -540,6 +540,54 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T69 (no check refused code that is no test left out of the coverage build, read 2026-12-22)": {
+   "sha256": "c3a27db77d0e7054be9797dbc3dcb71b30efb443038958a2c23035d340522598",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T69 Approach (checklist part A)": {
+   "sha256": "42c8ca6e584cae97f03bfde8983d2ef1a656b3f6013fd30624c644bab33ac604",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T80 (process-drift in T60's close-out: DISK_SWEPT_BY_AGE's text and `sweep/tmp.rs` disagree in four places)": {
+   "sha256": "2ff633a320481abd4ddda8f0108fc32ad3868684993d89b2be0e5dfa52c3374a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T80 Approach (checklist part A)": {
+   "sha256": "fa23960cb2001184ab3c4e795097f537e31637482adfc798688f86afac50e762",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T68 (500 T58's reading of the guard and 500 T84's ruling: the measure guard is mended to EXPENSIVE_RUN_NOT_REPEATED's text)": {
+   "sha256": "dc895614a4bab7e181009e070b80edcfbdd5bce6816b60a119f4e6c10caebca7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T68 Approach (checklist part A)": {
+   "sha256": "99d6e7a5022f7c0a8c70bd68e33275d9153b9c9eee6c1d67276e063e13014d1f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T88 (a negation passes only the words it governs in a note's coverage ask; found by process-drift in 500 T61's close-out)": {
+   "sha256": "62022da01008f20ad59192b0031c0b6d413dd4016add687cb2c5cd496124dd05",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T88 Approach (checklist part A)": {
+   "sha256": "1798b94a270d4620cecd9a3ebfdef11659ab4023936e8a22a5f2c88b6fd0b50d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3310,6 +3358,311 @@
      "why": "Order and proof of the work; nothing asked is reduced."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T69 (no check refused code that is no test left out of the coverage build, read 2026-12-22)",
+    "### T69 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A new check, coverage-marks, run as a step of make static over every tracked .rs file, naming file and line",
+     "class": "within",
+     "why": "The task line asks for a make static step that refuses such an attribute, naming the file and line."
+    },
+    {
+     "id": "D2",
+     "summary": "No test is decided by evaluating one item's attributes together for the shipped and the coverage build, not by matching the text not(coverage)",
+     "class": "within",
+     "why": "It covers both forms the task line names, bare not(coverage) and all(..., not(coverage)), and passes only tests and code the coverage build counts."
+    },
+    {
+     "id": "D3",
+     "summary": "A test's helper under a bare not(coverage) is refused, with the cure all(test, not(coverage)); no list of test files and no escape",
+     "class": "within",
+     "why": "It refuses more than asked, never less; a left-out test helper stays possible through the cure, and the rule as the block states it has no escape."
+    },
+    {
+     "id": "D4",
+     "summary": "coverage(off), LCOV_EXCL and cfg!(coverage) get no refusal of their own",
+     "class": "within",
+     "why": "The task line names cfg attributes on coverage alone; by the block's reading none of the three is in use and none leaves lines out of the count here."
+    },
+    {
+     "id": "D5",
+     "summary": "#[cfg(not(test))], 43 uses in 26 files, is left out of this check and filed as 519 T52, before T86",
+     "class": "within",
+     "why": "Neither the request nor the task line asks for it: the line names coverage alone. It is a sibling gap found while planning, stated openly and filed with an order, not a part of the asked work dropped. The cause of the asked gap, a rule held by no check, is what this task fixes."
+    },
+    {
+     "id": "D6",
+     "summary": "Runs in make static alone; make builder-checks gains no step",
+     "class": "within",
+     "why": "The task line names make static."
+    },
+    {
+     "id": "D7",
+     "summary": "COVERAGE_FLOOR_FULL's card, why, history and ident.json say what now refuses it",
+     "class": "within",
+     "why": "Records the new holder of the rule; the rule itself is not changed."
+    },
+    {
+     "id": "D8",
+     "summary": "Tests: tables of refused and passing spellings, a fixture repository, the repository itself green, the static-run step count",
+     "class": "within",
+     "why": "Shows the check refuses what the task line names and passes the two uses on tests."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T80 (process-drift in T60's close-out: DISK_SWEPT_BY_AGE's text and `sweep/tmp.rs` disagree in four places)",
+    "### T80 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Findings (1), (3) and (4) are mended in the decision's text, not in tmp.rs",
+     "class": "within",
+     "why": "The task line's correction of 2026-12-22 says these three are the text's fault first and asks that the text be weighed against the code before any code change; nothing in the GM's request asks for the opposite."
+    },
+    {
+     "id": "D2",
+     "summary": "Finding (2) is a code fix: the socket or pipe question is asked of /tmp/t<N> and /tmp/tmp.* too",
+     "class": "within",
+     "why": "It is what item (2) of the task line asks, as filed and as corrected."
+    },
+    {
+     "id": "D3",
+     "summary": "The same predicate is asked at the loose root entries, a finished session's directory, its scratchpad entries and a clean scratch worktree",
+     "class": "within",
+     "why": "Wider than the item, not narrower: it applies scratch_by_age's stated stop to the whole class, as the GM's words on fixing causes and not symptoms ask."
+    },
+    {
+     "id": "D4",
+     "summary": "Generation-cache stores, event-log copies, first-prompt marks, loose cache files and task outputs are not asked for sockets",
+     "class": "within",
+     "why": "The task line names none of them, and by the plan's account they hold only plain files our own tools write, so the rule has nothing to stop at there."
+    },
+    {
+     "id": "D5",
+     "summary": "landed_scratch does not ask for sockets",
+     "class": "within",
+     "why": "Item (2) cites the stop as scratch_by_age's; landed_scratch is a separate rule whose ground is that the work is over, and the task line does not ask for the stop there."
+    },
+    {
+     "id": "D6",
+     "summary": "A dead socket file keeps its directory",
+     "class": "within",
+     "why": "It follows directly from the text's rule that age stops at a socket or a pipe, and the plan states the price."
+    },
+    {
+     "id": "D7",
+     "summary": "Not taken: holding a shared number in /tmp while the other feature's task is open",
+     "class": "within",
+     "why": "The corrected task line asks that the text be weighed first for (1) and (3) and records the one-day hold as chosen by 451 T158; the plan weighs the alternative and says why it is left."
+    },
+    {
+     "id": "D8",
+     "summary": "Tests put a pipe in place at the changed steps and are shown failing on the old code first",
+     "class": "within",
+     "why": "It decides only how the asked fix is shown to work."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T68 (500 T58's reading of the guard and 500 T84's ruling: the measure guard is mended to EXPENSIVE_RUN_NOT_REPEATED's text)",
+    "### T68 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The code follows the restored decision text; no rule and no message changes, only why.md and history.md",
+     "class": "within",
+     "why": "T68's line ends with the code being mended to the text 500 T84 restored, which supersedes its earlier clause that the rules change with the code."
+    },
+    {
+     "id": "D2",
+     "summary": "An engine edit is any .rs or Cargo.toml under rust/, test code left out, .py under l7r/ dropped",
+     "class": "within",
+     "why": "T68 asks that a real Rust change reset the streak. Test code is not engine code, so leaving it out does not narrow 'an engine edit', and the task's other reset, a commit, still frees a committed test change."
+    },
+    {
+     "id": "D3",
+     "summary": "An engine edit made from the shell (sed -i) resets the streak too",
+     "class": "within",
+     "why": "It is the same engine edit by another route; without it the refusal would still say no engine change after one."
+    },
+    {
+     "id": "D4",
+     "summary": "The streak counts each call running done with a non-empty FULL= wherever it stands, no dry run; a dry run frees itself alone",
+     "class": "within",
+     "why": "T68 fault (2) as written, and T83 as the section states it."
+    },
+    {
+     "id": "D5",
+     "summary": "The green gate that holds is the gated tree's own, by a new tree field in the run record",
+     "class": "within",
+     "why": "T68 says the green gate is this tree's own; the field is the means."
+    },
+    {
+     "id": "D6",
+     "summary": "A record with no tree field, written before this lands, holds no tree",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The old record does not say which tree it gated, so attributing it is impossible, and guessing would hold a tree for another tree's gate, the fault being mended. It lapses by itself once the 3-hour window has passed."
+    },
+    {
+     "id": "D7",
+     "summary": "A gate whose tree the command does not tell (make -C $X done) is held for no gate",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rule compares the gated tree with its own last gate; with the tree unknown there is nothing to compare, and falling back on the session's directory or the shared store would restore the fault. It covers only a tree the walk cannot tell."
+    },
+    {
+     "id": "D8",
+     "summary": "An already-verified record is passed over: it neither lifts the 3 hours nor starts them again",
+     "class": "within",
+     "why": "T68 names the lifting as the fault; a reused verdict is no gate that ran, so it starts no window either."
+    },
+    {
+     "id": "D9",
+     "summary": "red_rerun_free reads gate-preflight-red in the gated tree's own git directory",
+     "class": "within",
+     "why": "T83 as the section states it, and the same per-tree reading."
+    },
+    {
+     "id": "D10",
+     "summary": "finished_run_hooks is left as it is; 500 T81 stays apart",
+     "class": "within",
+     "why": "The section says it reads the tree's own record, so it lacks the cause; T68 names neither."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T88 (a negation passes only the words it governs in a note's coverage ask; found by process-drift in 500 T61's close-out)",
+    "### T88 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T88-1",
+     "summary": "Take out only the words a negation governs and judge the rest by the same TERM, ASK and OPENS; a sentence with no negation is judged as today",
+     "class": "within",
+     "why": "This is the task line's fix (code, the decision's text stands), made to the cause and not to the one quoted sentence, as the GM's 'fix causes, not symptoms' asks."
+    },
+    {
+     "id": "T88-2",
+     "summary": "Items 1 and 2: a negation's reach is its clause, clauses after it with no ask verb and or/nor lists; a negated clause about the run is taken out except after if/when/where/until/while or an ask verb",
+     "class": "within",
+     "why": "Says which words a negation governs, which the task leaves open; the examples passed only decline a run."
+    },
+    {
+     "id": "T88-3",
+     "summary": "Item 3: a negation turned back by a second one before the coverage words is an ask",
+     "class": "within",
+     "why": "'Do not skip coverage' is a genuine ask that today's rule excuses; the same class of fault."
+    },
+    {
+     "id": "T88-4",
+     "summary": "Item 4: 'ensure no coverage gap is left' is known to pass still and is left so",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task is that a negation which does not negate the ask must not excuse the sentence. Here 'no' negates the gap, not the ask, so this is the task's own fault left in place: a check passing what it should refuse. The plan refuses the same request worded 'check that coverage is not below the floor' (item 2). It is not shown to be impossible: 'no ... gap' is a negation turned back by a word for a lack, the shape item 3 handles. It contradicts the plan's own goal ('refused whatever else its sentence says') and its 'Found and left? none', and the decision's text, which the task says stands, gives only words outside the verb list as passing. Cure: refuse a negated lack of coverage (gap, hole, shortfall, drop) after an ask verb, with a test, while 'ensure no coverage run is started' still passes; and drop the 'known to pass' sentence."
+    },
+    {
+     "id": "T88-5",
+     "summary": "The reach is labeled a guess; a note refused wrongly is reworded or carries COVERAGE_ASK_OK",
+     "class": "within",
+     "why": "An honest label on a word-matching rule, with the override that exists already; no known case is left by the label itself."
+    },
+    {
+     "id": "T88-6",
+     "summary": "Three other negation sites read and left unchanged",
+     "class": "within",
+     "why": "The plan gives why none shares the cause; the task names coverage.rs only."
+    },
+    {
+     "id": "T88-7",
+     "summary": "No rule of COVERAGE_FLOOR_FULL changes; why.md drops its fault sentence and says what a negation passes, history.md takes an entry",
+     "class": "within",
+     "why": "Keeps the text true once the code is fixed. It may describe negations that decline a run; it may not record T88-4's pass as allowed."
+    },
+    {
+     "id": "T88-8",
+     "summary": "Tests: the task line's note shown failing on the old code first, each form refused or passed, the present suite and the refusal's words unchanged",
+     "class": "within",
+     "why": "Shows the check catches what it is meant to catch and still passes a note that only declines."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T88 (a negation passes only the words it governs in a note's coverage ask; found by process-drift in 500 T61's close-out)",
+    "### T88 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T88-1",
+     "summary": "The fix is of the class: the words a negation governs are taken out and the rest of the sentence is judged by the same TERM, ASK and OPENS",
+     "class": "within",
+     "why": "The task line says fix: code, and the GM asks for causes fixed, not symptoms; this fixes the cause (a negation tested with no regard to what it governs) and not only the reported note."
+    },
+    {
+     "id": "T88-2",
+     "summary": "Item 1: a negation's reach is its clause, and on over clauses with no ask verb of their own or in a list closed by or/nor",
+     "class": "within",
+     "why": "Says how the fix tells a declined run from an asked one; the reported note is refused, and lists that decline the run pass."
+    },
+    {
+     "id": "T88-3",
+     "summary": "Items 2 and 3: a negated clause about the coverage run is taken out whole except after a condition word or an ask verb; a negation turned back by a second one is an ask",
+     "class": "within",
+     "why": "Both refuse asks that pass today and keep passing notes that only decline the run, as why.md's text requires."
+    },
+    {
+     "id": "T88-4",
+     "summary": "Item 4: a negated lack of coverage after an ask verb is an ask ('ensure no coverage gap is left'), while 'ensure no coverage run is started' passes",
+     "class": "within",
+     "why": "Round 1's finding was that this form was known to pass still and was left so. It is now refused, and the Tests bullet covers each form above; the 'known to pass still' sentence is gone and no known pass is left."
+    },
+    {
+     "id": "T88-5",
+     "summary": "Item 5: the reach is a labeled guess that can only refuse more than today; a note refused wrongly is reworded or carries COVERAGE_ASK_OK",
+     "class": "within",
+     "why": "States a limit of reading free text and leaves no known wrong outcome; the escape is the one the guard already has. A sentence with no negation is judged as today, so nothing refused now begins to pass."
+    },
+    {
+     "id": "T88-6",
+     "summary": "The three other negation sites in rust/ are left as they are",
+     "class": "within",
+     "why": "The plan looked for the cause elsewhere and gives a reason for each site that it does not share it, so no known defect is left."
+    },
+    {
+     "id": "T88-7",
+     "summary": "Tests: the task line's note shown failing on the old code first, each refused and passed form, the present suite unchanged, two cases in the hook's suite; the refusal's words unchanged",
+     "class": "within",
+     "why": "Shows the guard doing its job both ways and drops nothing asked."
+    },
+    {
+     "id": "T88-8",
+     "summary": "No rule of COVERAGE_FLOOR_FULL changes; why.md drops its 'A fault of the code' sentence and says what a negation passes; history.md takes a dated entry",
+     "class": "within",
+     "why": "The task line says the decision's text stands; its rules do, and only the description of the fault being fixed goes."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4000,6 +4353,188 @@
      "summary": "Left as they are: agent-stall-hooks.sh, finished-run-hooks.sh and tests/hooks/test-*.sh, which exist, and the path in runs.rs used against an old range of commits",
      "class": "within",
      "why": "None sends a reader to a deleted file, which is the fault the task names; runs.rs needs the old path to read the old commits."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T69": {
+   "section_sha256": "5507f4cec94a9c89e88b26f5ebb025c237a239a962da265c79642b5e98362dfd",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A new check, coverage-marks, run as a step of make static over every tracked .rs file, naming file and line",
+     "class": "within",
+     "why": "The task line asks for a make static step that refuses such an attribute, naming the file and line."
+    },
+    {
+     "id": "D2",
+     "summary": "No test is decided by evaluating one item's attributes together for the shipped and the coverage build, not by matching the text not(coverage)",
+     "class": "within",
+     "why": "It covers both forms the task line names, bare not(coverage) and all(..., not(coverage)), and passes only tests and code the coverage build counts."
+    },
+    {
+     "id": "D3",
+     "summary": "A test's helper under a bare not(coverage) is refused, with the cure all(test, not(coverage)); no list of test files and no escape",
+     "class": "within",
+     "why": "It refuses more than asked, never less; a left-out test helper stays possible through the cure, and the rule as the block states it has no escape."
+    },
+    {
+     "id": "D4",
+     "summary": "coverage(off), LCOV_EXCL and cfg!(coverage) get no refusal of their own",
+     "class": "within",
+     "why": "The task line names cfg attributes on coverage alone; by the block's reading none of the three is in use and none leaves lines out of the count here."
+    },
+    {
+     "id": "D5",
+     "summary": "#[cfg(not(test))], 43 uses in 26 files, is left out of this check and filed as 519 T52, before T86",
+     "class": "within",
+     "why": "Neither the request nor the task line asks for it: the line names coverage alone. It is a sibling gap found while planning, stated openly and filed with an order, not a part of the asked work dropped. The cause of the asked gap, a rule held by no check, is what this task fixes."
+    },
+    {
+     "id": "D6",
+     "summary": "Runs in make static alone; make builder-checks gains no step",
+     "class": "within",
+     "why": "The task line names make static."
+    },
+    {
+     "id": "D7",
+     "summary": "COVERAGE_FLOOR_FULL's card, why, history and ident.json say what now refuses it",
+     "class": "within",
+     "why": "Records the new holder of the rule; the rule itself is not changed."
+    },
+    {
+     "id": "D8",
+     "summary": "Tests: tables of refused and passing spellings, a fixture repository, the repository itself green, the static-run step count",
+     "class": "within",
+     "why": "Shows the check refuses what the task line names and passes the two uses on tests."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T80": {
+   "section_sha256": "7331f8e0c5e18055d4f0365251538a2a512177c4f0888e76d4602655d32d75c6",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Findings (1), (3) and (4) are mended in the decision's text, not in tmp.rs",
+     "class": "within",
+     "why": "The task line's correction of 2026-12-22 says these three are the text's fault first and asks that the text be weighed against the code before any code change; nothing in the GM's request asks for the opposite."
+    },
+    {
+     "id": "D2",
+     "summary": "Finding (2) is a code fix: the socket or pipe question is asked of /tmp/t<N> and /tmp/tmp.* too",
+     "class": "within",
+     "why": "It is what item (2) of the task line asks, as filed and as corrected."
+    },
+    {
+     "id": "D3",
+     "summary": "The same predicate is asked at the loose root entries, a finished session's directory, its scratchpad entries and a clean scratch worktree",
+     "class": "within",
+     "why": "Wider than the item, not narrower: it applies scratch_by_age's stated stop to the whole class, as the GM's words on fixing causes and not symptoms ask."
+    },
+    {
+     "id": "D4",
+     "summary": "Generation-cache stores, event-log copies, first-prompt marks, loose cache files and task outputs are not asked for sockets",
+     "class": "within",
+     "why": "The task line names none of them, and by the plan's account they hold only plain files our own tools write, so the rule has nothing to stop at there."
+    },
+    {
+     "id": "D5",
+     "summary": "landed_scratch does not ask for sockets",
+     "class": "within",
+     "why": "Item (2) cites the stop as scratch_by_age's; landed_scratch is a separate rule whose ground is that the work is over, and the task line does not ask for the stop there."
+    },
+    {
+     "id": "D6",
+     "summary": "A dead socket file keeps its directory",
+     "class": "within",
+     "why": "It follows directly from the text's rule that age stops at a socket or a pipe, and the plan states the price."
+    },
+    {
+     "id": "D7",
+     "summary": "Not taken: holding a shared number in /tmp while the other feature's task is open",
+     "class": "within",
+     "why": "The corrected task line asks that the text be weighed first for (1) and (3) and records the one-day hold as chosen by 451 T158; the plan weighs the alternative and says why it is left."
+    },
+    {
+     "id": "D8",
+     "summary": "Tests put a pipe in place at the changed steps and are shown failing on the old code first",
+     "class": "within",
+     "why": "It decides only how the asked fix is shown to work."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T68": {
+   "section_sha256": "5010b6488accfe5e7c25b73dc6771aece5c6781db9b4543f6b36da79cc542ee5",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The code follows the restored decision text; no rule and no message changes, only why.md and history.md",
+     "class": "within",
+     "why": "T68's line ends with the code being mended to the text 500 T84 restored, which supersedes its earlier clause that the rules change with the code."
+    },
+    {
+     "id": "D2",
+     "summary": "An engine edit is any .rs or Cargo.toml under rust/, test code left out, .py under l7r/ dropped",
+     "class": "within",
+     "why": "T68 asks that a real Rust change reset the streak. Test code is not engine code, so leaving it out does not narrow 'an engine edit', and the task's other reset, a commit, still frees a committed test change."
+    },
+    {
+     "id": "D3",
+     "summary": "An engine edit made from the shell (sed -i) resets the streak too",
+     "class": "within",
+     "why": "It is the same engine edit by another route; without it the refusal would still say no engine change after one."
+    },
+    {
+     "id": "D4",
+     "summary": "The streak counts each call running done with a non-empty FULL= wherever it stands, no dry run; a dry run frees itself alone",
+     "class": "within",
+     "why": "T68 fault (2) as written, and T83 as the section states it."
+    },
+    {
+     "id": "D5",
+     "summary": "The green gate that holds is the gated tree's own, by a new tree field in the run record",
+     "class": "within",
+     "why": "T68 says the green gate is this tree's own; the field is the means."
+    },
+    {
+     "id": "D6",
+     "summary": "A record with no tree field, written before this lands, holds no tree",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The old record does not say which tree it gated, so attributing it is impossible, and guessing would hold a tree for another tree's gate, the fault being mended. It lapses by itself once the 3-hour window has passed."
+    },
+    {
+     "id": "D7",
+     "summary": "A gate whose tree the command does not tell (make -C $X done) is held for no gate",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rule compares the gated tree with its own last gate; with the tree unknown there is nothing to compare, and falling back on the session's directory or the shared store would restore the fault. It covers only a tree the walk cannot tell."
+    },
+    {
+     "id": "D8",
+     "summary": "An already-verified record is passed over: it neither lifts the 3 hours nor starts them again",
+     "class": "within",
+     "why": "T68 names the lifting as the fault; a reused verdict is no gate that ran, so it starts no window either."
+    },
+    {
+     "id": "D9",
+     "summary": "red_rerun_free reads gate-preflight-red in the gated tree's own git directory",
+     "class": "within",
+     "why": "T83 as the section states it, and the same per-tree reading."
+    },
+    {
+     "id": "D10",
+     "summary": "finished_run_hooks is left as it is; 500 T81 stays apart",
+     "class": "within",
+     "why": "The section says it reads the tree's own record, so it lacks the cause; T68 names neither."
     }
    ],
    "verdict": "CLEAR"

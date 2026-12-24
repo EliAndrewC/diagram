@@ -139,6 +139,26 @@ fn off_every_reading_is_the_whole_file() {
     assert!(rchar() - before > 90_000);
 }
 
+// Would catch: the rows kept as holding a token served without those appended since, served over a rewritten file, or searched over
+// rows another reading has replaced.
+#[test]
+fn the_rows_holding_a_token_follow_the_log() {
+    let t = TempDir::new("tail-holding");
+    let file = t.path().join("lane.jsonl");
+    std::fs::write(&file, "{\"event\":\"run\"}\n{\"event\":\"owed\"}\n").unwrap();
+    enable();
+    let run = || crate::lane_log::lines_with(&file, &["\"run\""]).len();
+    assert_eq!((run(), run()), (1, 1));
+    append(&file, "{\"event\":\"run\"}\n{\"event\":\"owed\"}\n");
+    assert_eq!(run(), 2);
+    let (old, _) = super::read(&file);
+    append(&file, "{\"event\":\"run\"}\n");
+    assert_eq!(run(), 3);
+    assert_eq!(super::held_rows(&file, &old, &["\"run\""]), [0, 2]);
+    std::fs::write(&file, "{\"event\":\"owed\"}\n{\"event\":\"run\"}\n").unwrap();
+    assert_eq!(run(), 1);
+}
+
 // The kept rows are shared, not copied: two readings with nothing appended hand out the same rows, and a reader still holding
 // them when the file grows keeps what it read while the next reading sees the new line.
 #[test]

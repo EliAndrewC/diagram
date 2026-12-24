@@ -402,6 +402,54 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T28 (the lane's flow tests, the rest)": {
+   "sha256": "be5d5ee1be4799c40fd615a00c13bf7c685b7249a8d21b9e6d3b62b5dc5efd87",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T28 Approach (checklist part A)": {
+   "sha256": "0529488cae7b0f3a09888bac3eae3fde3f828f537ca75783dc32103c32774005",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T28 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "0a5ef390420a4e3f2b897a455e7fcf5824a85f4c4d277a3aa6e57ec94cc1962b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T76 (the make-only guard judges the refusal corpus slowly: 491 T58's finding)": {
+   "sha256": "9fd624aea2bc77409347f5859a01cba5bd9583bdcdf769b29680c6bdeca58d82",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T76 Approach (checklist part A)": {
+   "sha256": "68d7e2aae6210b2af7cb88aae32f670b9057056194aa3c1089f538d36858b12f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T63 (the shared records, check_rounds and set_down crates)": {
+   "sha256": "dec04d72c13c0e27d5db9ddac5a60d0cf94df35cdecc14facc3313ad41f8abad",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T63 Approach (checklist part A)": {
+   "sha256": "b715be37cf1d3255a0f763a7b2c8d6c68a8bcc33a4144fbf59426bd852ab06d3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T63 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "81308008df527a1a76f39ad9d9902cdb56ae1b107add71bea492d226fea22d84",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3018,6 +3066,173 @@
      "why": "Covers the red that ejected the task. T75's own measure of done, every recorded entry, is stated to stand as built and is not reopened or lowered."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T28 (the lane's flow tests, the rest)",
+    "### T28 Approach (checklist part A)",
+    "### T28 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T28-real-git",
+     "summary": "The flow cases that stay keep running real git, over the GM's 100 ms bar, rather than taking git's output as values; each is named with its milliseconds and reason in T28.tsv",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's bar is 'any test over 100ms probably needs to be rewritten', with room for 'extremely special circumstances', and faster tests are to be 'still accomplishing the same thing'. A flow case's subject is what real git holds after a whole hand-in, promotion, landing or ejection; with git described there is nothing left for it to test. The exception is not a blanket one: a case that asks no git outcome leaves the real repository (item 3), one decided by a module's own test goes (item 2), and every survivor owes its own reason why no value stands in for it, as the task line allows."
+    },
+    {
+     "id": "T28-cap",
+     "summary": "The cap of five kept real-git tests a module is not applied to the flow cases",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows FR-003 read alone, but D4 already settles it in terms: the lane's flow test 'is no module's and counts toward none'. The cap is the spec's own GUESS, not a figure of the GM's; what he asked, that a slow test justify its time, is met by a reason for each kept case."
+    },
+    {
+     "id": "T28-1-fold",
+     "summary": "Cases that ask one walk different questions become one walk, every assertion moving with its case; the merge-back pair stays two if one history cannot hold both",
+     "class": "within",
+     "why": "Repeated walks are removed, which is less work and not moved work, and nothing is asked less, so the tests still accomplish the same thing (FR-004)."
+    },
+    {
+     "id": "T28-2-remove",
+     "summary": "A case whose decision its own module's test already checks is removed, that test named beside it",
+     "class": "within",
+     "why": "This is FR-004's mapping. Each assertion is read against the other test first; one it lacks is added there or the case is kept, so no decision goes unchecked."
+    },
+    {
+     "id": "T28-3-described",
+     "summary": "The soft cap's pause moves to T27's described repository",
+     "class": "within",
+     "why": "It is the rewrite to values the request and FR-001 ask for."
+    },
+    {
+     "id": "T28-record",
+     "summary": "The map and reasons go in kept-slow/T28.tsv, a row for each of the 46, instead of a plan/map file",
+     "class": "within",
+     "why": "The content D4 and SC-002 ask for is all there; only the file's place differs."
+    },
+    {
+     "id": "T28-scope",
+     "summary": "Only the 46 cases T27 left are worked; the crates' own suites are left to their census tasks; no lane code changes and no case moves to a later tier",
+     "class": "within",
+     "why": "It is the task line's scope, the other slow tests keep tasks of their own, and D4 keeps these tests running where they run today."
+    },
+    {
+     "id": "T28-measure",
+     "summary": "Serial seconds before and after, the two binaries run in turn on one host with the load; no target set, the half saved marked a GUESS",
+     "class": "within",
+     "why": "FR-006 and SC-003 ask for the before and after with its load, and SC-003 sets no target."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T76 (the make-only guard judges the refusal corpus slowly: 491 T58's finding)",
+    "### T76 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T76-a",
+     "summary": "The work is chosen by a counted-instruction profile of the whole test, not by the task line's two candidates; the pattern built for each bound name stays, at under 1% of the whole.",
+     "class": "within",
+     "why": "The task line calls those candidates unmeasured. The GM asked for the work to be based on measurements and for big savings with little effort first."
+    },
+    {
+     "id": "T76-b",
+     "summary": "Five changes to the guard's readings: a scan for the recipe search, guard-file patterns anchored at the name's end and asked only where they can match, the writer list split, the repeated walk done once, early returns.",
+     "class": "within",
+     "why": "Each takes out judging that every command repeats, which is what was asked. The guard itself is made faster; no case is dropped from the test."
+    },
+    {
+     "id": "T76-c",
+     "summary": "No verdict and no message of the guard changes; held by the corpus rows, the replayed corpus, the crates' cases and new cases for the target scan, the bound name and the split writer list.",
+     "class": "within",
+     "why": "FR-004 keeps a module's behavior unchanged, and the GM wants the tests to accomplish the same thing faster. This is the guard still doing its job, not an exactness standard on output."
+    },
+    {
+     "id": "T76-d",
+     "summary": "The cost of the nine patterns built on the shared POS (1.10 G of the 1.55 G of pattern building left) is not fixed here; it is filed as T86, landing before T82.",
+     "class": "within",
+     "why": "The task is what each command repeats, and these are built once a process. The work is moved to a task with a place in the order, not dropped, which fits the request's one-at-a-time order."
+    },
+    {
+     "id": "T76-e",
+     "summary": "The task ends in one landing with the test at 0.90 s least and 1.14 s median under load, still above the GM's 100 ms, and the repeated judging that remains (0.87 G) is left as spread thin, with no task of its own.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's 2026-12-21 words are 'definitely fixing anything over 100ms', so stopping above it is narrower than those words. His own words allow it: that sentence is about 'all the low hanging fruit', he agreed on 2026-12-16 that the most complete version now meets diminishing returns, and said not every test will be that quick. The test is fixed, with two thirds of the repeated work removed; the profile shows no remaining reading over 80 M, and the one large lump left is filed as T86. It is one test judging 97 recorded commands. The section neither exempts the test from the 100 ms line nor calls the test work finished, which stays the GM's to stop (FR-007); this ruling covers only the end of this task."
+    },
+    {
+     "id": "T76-f",
+     "summary": "No saving was set as a target before building; the result is reported as before and after, with the load.",
+     "class": "within",
+     "why": "SC-003 sets no target and asks for before and after with the load; item 9 gives both."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T63 (the shared records, check_rounds and set_down crates)",
+    "### T63 Approach (checklist part A)",
+    "### T63 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "The tests run against T58's in-memory repository, extended with these crates' git commands and answering through spawn::output, spawn::fed and tool; product code is unchanged",
+     "class": "within",
+     "why": "The GM asked for fast tests that accomplish the same thing and named no design. The repository's state is held as values and the unit tests start no git, which is what FR-001 and SC-001 ask of them. The e2e script compares every added command with real git."
+    },
+    {
+     "id": "A1-merge",
+     "summary": "The in-memory merge always stops when both sides changed a file; git's merge of separate lines is left out and a fixture that needs it stays on real git",
+     "class": "within",
+     "why": "A limit of the test tool, not of the work: such a fixture is a kept e2e test under FR-003 and D4's cap, with its reason."
+    },
+    {
+     "id": "A2",
+     "summary": "Fixtures move to the in-memory repository; each test keeps its asserts and only its setup changes form",
+     "class": "within",
+     "why": "FR-004: behavior and what is checked are kept."
+    },
+    {
+     "id": "A3",
+     "summary": "checks::handle tests write the clone's commits and origin/main reflog as values; one real push and one real fetch stay in e2e and hold the reflog's wording",
+     "class": "within",
+     "why": "FR-001 for the unit tests; the kept real-git test is what FR-003 allows, with its reason given."
+    },
+    {
+     "id": "A4",
+     "summary": "The regex step-limit tests use the shortest text that still exceeds the default limit, asserted in the test; a copy of a question l7r_base::regex already tests is removed and mapped",
+     "class": "within",
+     "why": "Each question is still asked, and a removed copy is named against the test that stays (FR-004, SC-002)."
+    },
+    {
+     "id": "K1",
+     "summary": "A test still over the GM's 10 ms bar gets a row with its milliseconds and reason; real-git tests stand in e2e, at most KEPT_E2E a module",
+     "class": "within",
+     "why": "The GM said over 100 ms definitely and over 10 ms if doable, and allowed for special circumstances; the row makes each leftover visible with its reason. The cap is D4's."
+    },
+    {
+     "id": "K2",
+     "summary": "Removed-test rows and the after figures are kept in kept-slow/T63.tsv rather than a plan/map-<module>.tsv",
+     "class": "within",
+     "why": "Only the file differs from D4; the content FR-004 and SC-002 ask for, each removed test against the test that now checks its decision, is the same."
+    },
+    {
+     "id": "S1",
+     "summary": "Other crates whose tests make real repositories are left to the census's other tasks",
+     "class": "within",
+     "why": "T63 is these three crates; the others have their own tasks."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3447,6 +3662,165 @@
      "summary": "Done is measured by these cases' serial seconds before and after on one host, each with its load, with no target",
      "class": "within",
      "why": "It is FR-006's first measure and SC-003 sets no target. The section does not decline FR-006's other part, the tier's test minutes and split by Phase lines, and this ruling does not excuse it where the landing owes it."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T28": {
+   "section_sha256": "bbed98a5168f8aa6477f6d307fe310be2dafea0889f19761f91c716d0dcfb804",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T28-real-git",
+     "summary": "The flow cases that stay keep running real git, over the GM's 100 ms bar, rather than taking git's output as values; each is named with its milliseconds and reason in T28.tsv",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's bar is 'any test over 100ms probably needs to be rewritten', with room for 'extremely special circumstances', and faster tests are to be 'still accomplishing the same thing'. A flow case's subject is what real git holds after a whole hand-in, promotion, landing or ejection; with git described there is nothing left for it to test. The exception is not a blanket one: a case that asks no git outcome leaves the real repository (item 3), one decided by a module's own test goes (item 2), and every survivor owes its own reason why no value stands in for it, as the task line allows."
+    },
+    {
+     "id": "T28-cap",
+     "summary": "The cap of five kept real-git tests a module is not applied to the flow cases",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows FR-003 read alone, but D4 already settles it in terms: the lane's flow test 'is no module's and counts toward none'. The cap is the spec's own GUESS, not a figure of the GM's; what he asked, that a slow test justify its time, is met by a reason for each kept case."
+    },
+    {
+     "id": "T28-1-fold",
+     "summary": "Cases that ask one walk different questions become one walk, every assertion moving with its case; the merge-back pair stays two if one history cannot hold both",
+     "class": "within",
+     "why": "Repeated walks are removed, which is less work and not moved work, and nothing is asked less, so the tests still accomplish the same thing (FR-004)."
+    },
+    {
+     "id": "T28-2-remove",
+     "summary": "A case whose decision its own module's test already checks is removed, that test named beside it",
+     "class": "within",
+     "why": "This is FR-004's mapping. Each assertion is read against the other test first; one it lacks is added there or the case is kept, so no decision goes unchecked."
+    },
+    {
+     "id": "T28-3-described",
+     "summary": "The soft cap's pause moves to T27's described repository",
+     "class": "within",
+     "why": "It is the rewrite to values the request and FR-001 ask for."
+    },
+    {
+     "id": "T28-record",
+     "summary": "The map and reasons go in kept-slow/T28.tsv, a row for each of the 46, instead of a plan/map file",
+     "class": "within",
+     "why": "The content D4 and SC-002 ask for is all there; only the file's place differs."
+    },
+    {
+     "id": "T28-scope",
+     "summary": "Only the 46 cases T27 left are worked; the crates' own suites are left to their census tasks; no lane code changes and no case moves to a later tier",
+     "class": "within",
+     "why": "It is the task line's scope, the other slow tests keep tasks of their own, and D4 keeps these tests running where they run today."
+    },
+    {
+     "id": "T28-measure",
+     "summary": "Serial seconds before and after, the two binaries run in turn on one host with the load; no target set, the half saved marked a GUESS",
+     "class": "within",
+     "why": "FR-006 and SC-003 ask for the before and after with its load, and SC-003 sets no target."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T76": {
+   "section_sha256": "940805879b1b2a223be487a2e6c23a81b851f8910c0096c86e88cf0c9bee2ecd",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T76-a",
+     "summary": "The work is chosen by a counted-instruction profile of the whole test, not by the task line's two candidates; the pattern built for each bound name stays, at under 1% of the whole.",
+     "class": "within",
+     "why": "The task line calls those candidates unmeasured. The GM asked for the work to be based on measurements and for big savings with little effort first."
+    },
+    {
+     "id": "T76-b",
+     "summary": "Five changes to the guard's readings: a scan for the recipe search, guard-file patterns anchored at the name's end and asked only where they can match, the writer list split, the repeated walk done once, early returns.",
+     "class": "within",
+     "why": "Each takes out judging that every command repeats, which is what was asked. The guard itself is made faster; no case is dropped from the test."
+    },
+    {
+     "id": "T76-c",
+     "summary": "No verdict and no message of the guard changes; held by the corpus rows, the replayed corpus, the crates' cases and new cases for the target scan, the bound name and the split writer list.",
+     "class": "within",
+     "why": "FR-004 keeps a module's behavior unchanged, and the GM wants the tests to accomplish the same thing faster. This is the guard still doing its job, not an exactness standard on output."
+    },
+    {
+     "id": "T76-d",
+     "summary": "The cost of the nine patterns built on the shared POS (1.10 G of the 1.55 G of pattern building left) is not fixed here; it is filed as T86, landing before T82.",
+     "class": "within",
+     "why": "The task is what each command repeats, and these are built once a process. The work is moved to a task with a place in the order, not dropped, which fits the request's one-at-a-time order."
+    },
+    {
+     "id": "T76-e",
+     "summary": "The task ends in one landing with the test at 0.90 s least and 1.14 s median under load, still above the GM's 100 ms, and the repeated judging that remains (0.87 G) is left as spread thin, with no task of its own.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's 2026-12-21 words are 'definitely fixing anything over 100ms', so stopping above it is narrower than those words. His own words allow it: that sentence is about 'all the low hanging fruit', he agreed on 2026-12-16 that the most complete version now meets diminishing returns, and said not every test will be that quick. The test is fixed, with two thirds of the repeated work removed; the profile shows no remaining reading over 80 M, and the one large lump left is filed as T86. It is one test judging 97 recorded commands. The section neither exempts the test from the 100 ms line nor calls the test work finished, which stays the GM's to stop (FR-007); this ruling covers only the end of this task."
+    },
+    {
+     "id": "T76-f",
+     "summary": "No saving was set as a target before building; the result is reported as before and after, with the load.",
+     "class": "within",
+     "why": "SC-003 sets no target and asks for before and after with the load; item 9 gives both."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T63": {
+   "section_sha256": "e9d532785011e49bffd8cae9b0964090760e4c615132fe058435426f6d8b377f",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "The tests run against T58's in-memory repository, extended with these crates' git commands and answering through spawn::output, spawn::fed and tool; product code is unchanged",
+     "class": "within",
+     "why": "The GM asked for fast tests that accomplish the same thing and named no design. The repository's state is held as values and the unit tests start no git, which is what FR-001 and SC-001 ask of them. The e2e script compares every added command with real git."
+    },
+    {
+     "id": "A1-merge",
+     "summary": "The in-memory merge always stops when both sides changed a file; git's merge of separate lines is left out and a fixture that needs it stays on real git",
+     "class": "within",
+     "why": "A limit of the test tool, not of the work: such a fixture is a kept e2e test under FR-003 and D4's cap, with its reason."
+    },
+    {
+     "id": "A2",
+     "summary": "Fixtures move to the in-memory repository; each test keeps its asserts and only its setup changes form",
+     "class": "within",
+     "why": "FR-004: behavior and what is checked are kept."
+    },
+    {
+     "id": "A3",
+     "summary": "checks::handle tests write the clone's commits and origin/main reflog as values; one real push and one real fetch stay in e2e and hold the reflog's wording",
+     "class": "within",
+     "why": "FR-001 for the unit tests; the kept real-git test is what FR-003 allows, with its reason given."
+    },
+    {
+     "id": "A4",
+     "summary": "The regex step-limit tests use the shortest text that still exceeds the default limit, asserted in the test; a copy of a question l7r_base::regex already tests is removed and mapped",
+     "class": "within",
+     "why": "Each question is still asked, and a removed copy is named against the test that stays (FR-004, SC-002)."
+    },
+    {
+     "id": "K1",
+     "summary": "A test still over the GM's 10 ms bar gets a row with its milliseconds and reason; real-git tests stand in e2e, at most KEPT_E2E a module",
+     "class": "within",
+     "why": "The GM said over 100 ms definitely and over 10 ms if doable, and allowed for special circumstances; the row makes each leftover visible with its reason. The cap is D4's."
+    },
+    {
+     "id": "K2",
+     "summary": "Removed-test rows and the after figures are kept in kept-slow/T63.tsv rather than a plan/map-<module>.tsv",
+     "class": "within",
+     "why": "Only the file differs from D4; the content FR-004 and SC-002 ask for, each removed test against the test that now checks its decision, is the same."
+    },
+    {
+     "id": "S1",
+     "summary": "Other crates whose tests make real repositories are left to the census's other tasks",
+     "class": "within",
+     "why": "T63 is these three crates; the others have their own tasks."
     }
    ],
    "verdict": "CLEAR"

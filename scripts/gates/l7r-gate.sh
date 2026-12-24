@@ -91,7 +91,7 @@ fi
 # of the day's 10,380 s of l7r-gate builds); the lane's verbs (`lane`, and `lane-step`, which the task and land programs ask) are
 # `l7r-gate-lane`'s. A verb no area takes (`--version`) is l7r-gate's, which answers every verb: the run's fresh l7r-gate (hooks-test's,
 # or the shared build handed on) runs an area's verb itself. The shared
-# builds of develop and staging, the coordinator's and the scratch trees' are l7r-gate (`SHARED`): it answers an area's verb as its
+# builds of develop, the coordinator's and the scratch trees' are l7r-gate (`SHARED`): it answers an area's verb as its
 # program would, so where the arms below run a kept build they run it, compared over the area's closure (`SOURCES`).
 # gate_program <verb>: GATE_AREA, the area whose program answers <verb>; empty for a verb l7r-gate alone answers; GATE_VERB, <verb>,
 # which a function's own `$1` is not (`own_detached`'s detached build asks for it; repair r680). Each arm's verbs are its program's
@@ -103,7 +103,7 @@ gate_program() {
     measure|preflight|work-budget-bundle|budget-change) GATE_AREA=measure ;;
     reviews) GATE_AREA=reviews ;;
     lane|lane-step) GATE_AREA=lane ;;
-    land|tick|backup-push) GATE_AREA=land ;;
+    land|tick|backup-push|meets-staging) GATE_AREA=land ;;
     task-start|task-unstart|task-withdraw|task-move|task-add|task-tag|set-down|phase-read) GATE_AREA=task ;;
     builder-tree|builder-brief|builder-done|queue|queue-add|builder-next|closing-split|own-split) GATE_AREA=task ;;
     pool-hold|pool-pause|pool-resume|pool-run|prioritize|paperwork-tree) GATE_AREA=task ;;
@@ -200,7 +200,7 @@ case $TREE in */.git/*) case ${TREE##*/}:$SHARED in l7r-*:l7r-gate|l7r-*:l7r-rus
   exec "$from" "$@" ;;
 esac ;; esac
 # own_detached: this tree's own build of BIN started detached, where no compile holds the tool profile (cargo's `.cargo-lock`) and no
-# detached build of it runs (489 T01, 497 T30); SAID, what it did
+# detached build of it runs (489 T01); SAID, what it did
 own_detached() {
   mkdir -p "$TARGET/tool" 2>/dev/null
   local kick="$TARGET/tool/.gate-detached.lock" log="$TARGET/tool/gate-detached.log"
@@ -259,7 +259,11 @@ if { gate_like || [ "$SHARED" = l7r-rust ]; } && [ "${L7R_GATE_FRESH:-}" != "$BI
     # re-keyed baseline and printed 8 false problems (479 T30, 2026-12-07). Its crate and the crates it builds on (477 T74: a reader
     # change in core or the guard's shared crate is the command's too), so a lane or task command whose crates are develop's still
     # runs develop's tools; a runner's call (`L7R_GATE_TOOLS`) asks for them and keeps them.
-    if [ -n "$TOOLS_BIN" ] && [ -z "${L7R_GATE_TOOLS:-}" ]; then
+    # A CALL THAT TAKES A STALE BUILD TAKES THE NEWER OF THE TWO: with L7R_GATE_STALE_OK=1 and the good build newer than the tree's own, the
+    # good one runs. WHY: the runner had the variable from the session's own call, so each of its briefs ran the coordinator's build of 11:33 AM
+    # all that day (2026-12-23), 80 s and more each, and missed every cure develop had taken. PROCESS: NONE
+    if [ -n "$TOOLS_BIN" ] && [ -z "${L7R_GATE_TOOLS:-}" ] \
+      && ! { [ -n "${L7R_GATE_STALE_OK:-}" ] && [ "$TOOLS_BIN" -nt "$BIN" ]; }; then
       tools_crate_of "$SHARED" "${1:-}"
       tools_home_crates "$TREE" "$TARGET/tool/.tools-home.${TOOLS_CRATE##*/}${TOOLS_ALSO:+-${TOOLS_ALSO##*/}}" "$TOOLS_CRATE" $TOOLS_ALSO \
         || TOOLS_BIN=
@@ -272,17 +276,15 @@ if { gate_like || [ "$SHARED" = l7r-rust ]; } && [ "${L7R_GATE_FRESH:-}" != "$BI
         export L7R_GATE_STARTED="$BIN"
         exec "$BIN" "$@"
       fi
-      # A KEPT BUILD THAT HOLDS THE CLOSURE, AND FOR A BRIEF OR A FILING AN OLDER ONE (497 T30): staging's kept build is this tree's own code
-      # where it stands there. Until it is made, a command `tools_older` clears runs the newest kept build this HEAD holds, one line
-      # naming it, the matching build made detached. The line is not handed on as L7R_GATE_KEPT: a refusal repeats that last, where the
-      # runner reads the brief's own reason. A hook's query, STALE_OK and NO_BUILD keep their own rules.
+      # A KEPT BUILD THAT HOLDS THE CLOSURE, AND FOR A BRIEF OR A FILING AN OLDER ONE (497 T30): until develop takes this tree's tools and
+      # its refresh builds them, a command `tools_older` clears runs the newest kept build this HEAD holds, one line naming it. The line
+      # is not handed on as L7R_GATE_KEPT: a refusal repeats that last, where the runner reads the brief's own reason. A hook's query, STALE_OK and NO_BUILD keep their own rules.
       if [ -z "$TOOLS_BIN" ] && [ -z "${L7R_GATE_OWN_BUILD:-}${L7R_GATE_STALE_OK:-}${L7R_GATE_NO_BUILD:-}" ]; then
         if tools_same "$TREE" "$SHARED" "$TARGET/tool/.tools-closure.home.$SHARED.${TOOLS_CRATE##*/}${TOOLS_ALSO:+-${TOOLS_ALSO##*/}}" "${TOOLS_PATHS[@]}"; then :
         elif [ -z "$HOOK" ] && tools_older "$TREE" "$SHARED" "$@"; then
-          [ -z "$TOOLS_MAKING" ] || own_detached
           [ -z "${L7R_SUITE_OTHER:-}" ] || : > "$L7R_SUITE_OTHER"  # hookrun.sh stamps no suite run on it (516)
           sha=${TOOLS_BIN%/*}; sha=${sha##*/good.}
-          [ -n "${L7R_GATE_KEPT_SAID:-}" ] || echo "l7r-gate: this command runs the kept build ${sha:0:10}, older than this tree's tools, while theirs is built; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (497 T30)" >&2
+          [ -n "${L7R_GATE_KEPT_SAID:-}" ] || echo "l7r-gate: this command runs the kept build ${sha:0:10}, older than this tree's tools, until develop takes theirs and builds them; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (497 T30)" >&2
         fi
         if [ -n "$TOOLS_BIN" ]; then
           L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null)
@@ -442,12 +444,10 @@ elif stale; then
       tools_check "$TOOLS_CLONE"; tools_first "$TOOLS/on"
       from=("${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml")
       same() { tools_same "$TREE" "$SHARED" "$TARGET/tool/.tools-same.$SHARED$TAG" "${from[@]}"; }
-      # a tree standing at develop or at staging, its tools unedited, waits for that branch's shared build where it is not made yet
-      # (489 T67, 495 T36); a hook's query waits for none (489 T01, below). The last look is for a build made since the first, whose
-      # making neither wait finds owed any more (489 T66)
-      # A PROMOTION'S l7r-rust WAITS FOR NO SHARED BUILD OF STAGING'S (516 T54): its snapshot changed that program's own crates, or
-      # `tools_beside` had answered, and it builds at once
-      joined() { { tools_develop_wait "$TOOLS_CLONE" "$TREE" "${from[@]}" && same; } || { { [ "$SHARED" != l7r-rust ] || ! tools_check_tree "$TREE"; } && tools_staging_wait "$TOOLS_CLONE" "$TREE" "${from[@]}" && same; } || same; }
+      # a tree standing at develop, its tools unedited, waits for the shared build where it is not made yet (489 T67); a hook's query
+      # waits for none (489 T01, below). The last look is for a build made since the first, whose making the wait finds owed no more (489 T66)
+      # A TREE AT STAGING BUILDS WHAT IT RUNS, at once: no build of that tip is made ahead of it, and the store hands its own on
+      joined() { tools_develop_wait "$TOOLS_CLONE" "$TREE" "${from[@]}"; same; }
       # A BUILDER'S EDIT OF A CRATE l7r-rust ONLY BUILDS ON (489 T66, `tools_beside`): its develop commit's kept l7r-rust runs, and one
       # line says whose build judges - said once a make where the recipe sets `L7R_GATE_KEPT_SAID`, and handed to the program, which
       # repeats it under a refusal (`rust/gate/crates/core/src/own_tool.rs`). `L7R_GATE_OWN_BUILD=1` builds and runs the tree's own. A

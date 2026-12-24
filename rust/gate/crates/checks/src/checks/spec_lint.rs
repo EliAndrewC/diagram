@@ -13,6 +13,7 @@
 // - Check 9: a task's plan section standing twice across the plan's files (`plan_twice.rs`).
 // - Check 10: an open task line whose `(waits:` clause no tool reads.
 // - Check 11: a research line carrying text past its value, the mark of a sentence appended to every line (`appended.rs`).
+// - Check 12: a plan stub's heading with nothing under it (`plan_gutted.rs`).
 //
 // Checks 1, 3, 4, 7, 10 and 11 need a `tasks.md`: a freshly claimed spec has none, and it must be pushed in that shape.
 
@@ -612,6 +613,7 @@ fn lint_held(spec_dir: &Path, tree: &Tree<'_>) -> Vec<String> {
     bad.extend(check_approval(spec_dir));
     bad.extend(check_archive_parts(spec_dir));
     bad.extend(check_plan_twice(spec_dir));
+    bad.extend(check_plan_gutted(spec_dir));
     bad
 }
 
@@ -932,6 +934,8 @@ fn said(bad: &[String]) -> Outcome {
 
 mod appended;
 use appended::check_appended;
+mod plan_gutted;
+use plan_gutted::check_plan_gutted;
 mod plan_twice;
 use plan_twice::check_plan_twice;
 mod tree;

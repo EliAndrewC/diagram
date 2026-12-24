@@ -119,6 +119,8 @@ The store stands. Falsifier: a `built` line whose key's earlier `built` line was
 
 ## Staging's tools built as its tip moves (501 T73)
 
+Taken out 2026-12-23: [part-8.md](part-8.md), "Staging's tools are built when a tree runs one".
+
 Adopted 2026-12-22, on `docs/records/measurements/2026-12-22/501-t73-staging-tip-tools/results.md`. The move of `staging` itself now starts
 the shared build of its guard, `l7r-gate` and `l7r-rust` (`land_base`'s `tools_look.rs`), and a tip that arrives during such a build is
 taken when it ends. Until now the next gate call started it: `l7r-gate` was kept a median of 1.9 minutes after the move, 8.5 at the 90th
@@ -145,6 +147,8 @@ this in the tier's tree, still finding more than 600 s of waiting past a family'
 joined one compiling again.
 
 ## A promotion behind an older tip's tools (502 T67)
+
+Taken out 2026-12-23: [part-8.md](part-8.md), "Staging's tools are built when a tree runs one".
 
 Adopted 2026-12-23. Staging's shared tool build starts detached and unmarked, and held staging's lock while it stood in line for a common
 token; a promotion's wait, which is marked, could only ask for that lock. On 2026-12-22 the build of 4b99e5a2ac stood 1,140 s in line from

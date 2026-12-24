@@ -25,6 +25,7 @@ without the root CLAUDE.md (`docs/process/audits/builder-agent.md`). What it nee
 - Defects (`docs/process/feature-work/part-2.md`): a defect is a wrong outcome, not a difference; fix bugs you find in the work at hand and report
   them; no known regressions (the same file); do the literal thing (`docs/process/feature-work/part-1.md`). No port or change is held to its bytes: tests pass, research
   claims hold.
+<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
 <!-- PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full -->
 - Code: write the tests with the code and run both together, with no run of the new tests before the code (494 T94, the GM
   2026-12-19; `docs/process/audits/red-first-dropped.md`). THE ONE CASE KEPT: a bug fix whose fault you have not seen happen, in a

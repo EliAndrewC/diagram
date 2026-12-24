@@ -10,12 +10,13 @@ Load this file when: you are about to start one of 520's three page queues, or a
 
 All twelve read `shared.md` first. Each queue is expected to run one continuation or more before its checks (the ten-key cap); the runner starts them. Where the queues start one after another: A, then B, then C.
 
-The commands, each run once from any directory, when the coordinating session decides, `<n>` the number of the free page tree (they bring the tree to staging, fill in `@TREE@`, commit it and start the queue):
+The commands, each run once, after the line that sets `S`, when the coordinating session decides, `<n>` the number of the free page tree (they bring the tree to staging, fill in `@TREE@`, commit it and start the queue):
 
 ```
-bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh 8 specs/520-money-martial-arts-learning-and-printing A p1-search s1-write s2-write c1-check
-bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> specs/520-money-martial-arts-learning-and-printing B p2-search s3-write s4-write c2-check
-bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> specs/520-money-martial-arts-learning-and-printing C p3-search s5-write s6-write c3-check
+S=$(scripts/gates/l7r-gate.sh find F520)  # in a tree that holds this feature: its folder, wherever it stands
+bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh 8 "$S" A p1-search s1-write s2-write c1-check
+bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> "$S" B p2-search s3-write s4-write c2-check
+bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> "$S" C p3-search s5-write s6-write c3-check
 ```
 
 ## Before each launch

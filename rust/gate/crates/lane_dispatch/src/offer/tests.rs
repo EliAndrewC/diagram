@@ -34,6 +34,7 @@ fn idle_next(tasks: &str, unlisted: &[&str], next: &[&str]) -> Verdict {
     })
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn an_idle_verdict_names_its_pick_then_its_next_and_any_other_names_none() {
     let none: Vec<String> = Vec::new();
@@ -58,6 +59,7 @@ fn an_idle_verdict_names_its_pick_then_its_next_and_any_other_names_none() {
     );
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.pause_silences.
 #[test]
 fn no_pick_is_offered_with_a_builder_in_flight_under_a_pause_or_with_no_queue() {
     let t = TempDir::new("lane-wake-offer-pick");
@@ -81,6 +83,7 @@ fn no_pick_is_offered_with_a_builder_in_flight_under_a_pause_or_with_no_queue() 
 
 // While `make builder-tree` stands refused for the clone's own commits (`l7r_lane::clone_refused`), every take is refused until
 // `staging` or `origin/main` moves: nothing is offered then, and the pick again once `staging` moves.
+// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn no_pick_is_offered_while_every_take_is_refused_for_the_clone_s_own_commits() {
     use l7r_gate_core::ci::fixtures::{git, put};
@@ -132,6 +135,7 @@ fn no_pick_is_offered_while_every_take_is_refused_for_the_clone_s_own_commits() 
 
 // The coordinator watchdog's "a free tree with work offered": a free tree is offered the pick with a builder in flight beside it
 // (where [`pick`], the no-builder offer, names nothing), and nothing with no free tree, under a pause or with every take refused.
+// Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
     use l7r_gate_core::ci::fixtures::{git, put};
@@ -229,6 +233,7 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
 
 // At a full builder count the watchdog's free tree is offered what the handout serves past it, the task building its feature's open
 // round-arbiter tooling fix, and no ordinary pick beside it; with no fix open, nothing.
+// Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn at_a_full_count_a_free_tree_is_offered_only_what_passes_it() {
     use l7r_gate_core::ci::fixtures::{git, put};
@@ -279,6 +284,7 @@ fn at_a_full_count_a_free_tree_is_offered_only_what_passes_it() {
 
 // The watchdog's free tree is offered no pick `make builder-brief` refuses as built already (its line names a guard message key the
 // record holds PASS): the next pick is named, as `make builder-next` names it.
+// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn a_free_tree_is_offered_no_pick_the_brief_refuses_as_built() {
     use l7r_gate_core::ci::fixtures::{git, put};
@@ -332,6 +338,7 @@ fn a_free_tree_is_offered_no_pick_the_brief_refuses_as_built() {
 
 // A name offered since the wait started is said once it has stood the grace, the longest-standing first. One the wait started on never
 // is, and one that went starts its clock again.
+// Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn a_newly_offered_name_is_said_once_it_has_stood_its_grace() {
     let offered = std::cell::RefCell::new(vec!["468 T1".to_owned()]);
@@ -363,6 +370,7 @@ fn a_newly_offered_name_is_said_once_it_has_stood_its_grace() {
 
 // The pick named below one held back carries the SCHED_OK its brief's departure test asks, in an unlisted pick's command or an
 // entry's; a lane repair's command is as it was.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_pick_below_one_held_back_is_briefed_on_its_ground() {
     use l7r_queue::builder_queue::{Idle, Unlisted};
@@ -416,6 +424,7 @@ fn a_pick_below_one_held_back_is_briefed_on_its_ground() {
 
 // The offer's walk asks the queue's own rule of a fix's tree's room (`l7r_queue`'s tests hold its cases): a pool whose held tree is no
 // repair's or fix-up's has no room for a new tree, whatever the builder count.
+// Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn a_held_tree_no_fix_holds_makes_no_room_for_a_new_one() {
     let t = TempDir::new("lane-offer-fix-room");
@@ -433,6 +442,7 @@ fn a_held_tree_no_fix_holds_makes_no_room_for_a_new_one() {
 // With no run list the runner leaves a documentation task to those who start its builder, and a task that only ticks others to the
 // session: either, at the head of the ranking, would stop every sweep, or start a builder whose scripts' memory no one caps. The light one
 // is not named in the escape, since the brief ranks a Rust task among Rust tasks alone; the tick is, since the brief ranks it first.
+// Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn a_light_pick_is_passed_over_and_never_named_in_the_escape() {
     use l7r_gate_core::ci::fixtures::{git, put};

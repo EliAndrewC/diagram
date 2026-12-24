@@ -5,8 +5,8 @@ use std::path::{Path, PathBuf};
 use serde_json::json;
 
 use super::{
-    classify, classify_at, decide, judge, lay, makefile_for, recipes, split_segment, words,
-    wrapped, wrapped_modules, Ctx, Token,
+    classify, classify_at, decide, judge, lay, makefile_for, re, recipes, split_segment,
+    target_name, words, wrapped, wrapped_modules, Ctx, Token,
 };
 use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
@@ -231,6 +231,52 @@ fn the_recipes_are_read_as_make_writes_them() {
     assert!(table.contains_key("switches") && !table.contains_key("x"));
 }
 
+// The scan names the target the pattern it replaced named, on each of this repository's Makefile lines and on each near miss.
+#[test]
+fn a_target_line_is_read_as_the_pattern_read_it() {
+    let pattern = re(r"^([a-z][\w-]*):(?!=)");
+    let makefile = include_str!("../../../../../../Makefile");
+    let near = [
+        "a:",
+        "a:=1",
+        "a::=1",
+        "a :",
+        "A:",
+        "_a:",
+        "a_b-c2: d",
+        "a.b:",
+        "a%: b",
+        "a",
+        "",
+        ":",
+        "é:",
+        "aé: b",
+    ];
+    let mut found = 0;
+    for line in makefile.lines().chain(near) {
+        let want = pattern
+            .captures(line)
+            .unwrap()
+            .map(|c| c.get(1).unwrap().as_str());
+        assert_eq!(target_name(line), want, "{line}");
+        found += usize::from(want.is_some());
+    }
+    assert!(found > 100, "{found}");
+}
+
+// A guard file bound to a name counts by the write through that name, and by the path's end wherever the path starts.
+#[test]
+fn a_name_bound_to_a_guard_file_is_judged_by_the_write_through_it() {
+    let judged = |body: &str| super::write_via_name(body);
+    assert!(judged("p = Path('a/b/Makefile')\np.write_text('x')"));
+    assert!(judged("p='.claude/settings.json'; open(p, 'w')"));
+    assert!(judged("p='x-hooks.sh'; open(p, mode='a')"));
+    assert!(!judged("p='x-hooks.sh'; open(p)"));
+    assert!(!judged("p='x-hooks.sh'; open(q, 'w')"));
+    assert!(!judged("p='x-hooks.sh'; print(p)"));
+    assert!(!judged("p='x.sh'; p.write_text('x')"));
+}
+
 fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
     l7r_base::log::quiet();
     let d = l7r_base::tempdir::TempDir::new(&format!("guard-makeonly-{tag}"));
@@ -286,6 +332,7 @@ fn each_refusal_names_what_to_run() {
 // already gives.
 #[test]
 fn the_guard_file_refusal_says_its_route_once() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
     let d = world("guard-write-words");
     let got = run("sed -i s/a/b/ Makefile", &d);
     for kept in [
@@ -311,6 +358,7 @@ fn the_guard_file_refusal_says_its_route_once() {
 // A write is resolved from where the command starts: the event's `cwd`, else the guard's own directory.
 #[test]
 fn a_relative_write_is_resolved_from_where_the_command_starts() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
     let d = world("here");
     let at = |cwd: &str, here: &Path| {
         let e = Event {
@@ -494,6 +542,7 @@ fn the_storing_target_is_a_plain_word_and_the_terminator_is_as_bash_reads_it() {
 // among the last: neither is on the guard list (`guard_file_hooks::held`).
 #[test]
 fn a_guard_file_read_or_mentioned_and_a_non_guard_written_are_left_alone() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
     for cmd in [
         "cp Makefile /tmp/x",
         "cp scripts/hooks/a-hooks.sh /tmp/x",
@@ -527,6 +576,7 @@ fn a_guard_file_read_or_mentioned_and_a_non_guard_written_are_left_alone() {
 
 #[test]
 fn the_guards_own_sources_are_guard_writes_from_the_shell_but_their_tests_are_not() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
     // the walk judges by `guard_file_hooks::held`
     for cmd in [
         "sed -i s/a/b/ rust/guard/src/guards/make_only_hooks.rs",
@@ -570,6 +620,7 @@ fn the_guards_own_sources_are_guard_writes_from_the_shell_but_their_tests_are_no
 // path is computed or absent, is left alone.
 #[test]
 fn a_script_file_that_writes_a_guard_file_is_a_guard_write() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
     let d = l7r_base::tempdir::TempDir::new("make-only-t02");
     let s = d.display().to_string();
     let edit = "p='scripts/hooks/l7r-hook'; s=open(p).read()\nopen(p,'w').write(s)";
@@ -716,6 +767,7 @@ fn the_mask_finds_the_quoted_strings_the_pattern_found() {
 // (`$CLAUDE_PROJECT_DIR`, read as unassigned), and beside a write the walk cannot place or cannot see (a `find -exec`'s).
 #[test]
 fn a_guard_files_name_written_in_scratch_is_no_guard_write() {
+    // Asserts GUARD_EDIT_STATES_REASON.scratch_free.
     for cmd in [
         "printf x > /tmp/q/Makefile",
         "T=$(mktemp -d); git init -q $T; printf 'all:\\n' > $T/Makefile",
@@ -760,6 +812,7 @@ fn a_guard_files_name_written_in_scratch_is_no_guard_write() {
 // is judged by the file's name alone. Scratch beside it stays scratch.
 #[test]
 fn a_write_into_a_project_repositorys_worktree_in_scratch_is_a_guard_write() {
+    // Asserts GUARD_EDIT_STATES_REASON.scratch_free.
     let d = world("worktree");
     let place = l7r_base::tempdir::TempDir::new("guard-makeonly-worktree-place");
     let s = place.canonicalize().unwrap();

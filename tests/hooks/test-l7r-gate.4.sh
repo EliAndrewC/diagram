@@ -229,7 +229,7 @@ is "the refresh: still built and made the good build" "develop v11 l7r-gate x" "
 
 # 12. DEVELOP'S REFRESH TAKES THE CRITICAL SLOT (497 T11): promotion and validation both stand until it ends, and on 2026-12-19 it
 # waited 780 s, then 1200 s, for one of the four wide and room slots behind builders' builds, `critical-0` free beside them. Every
-# wide and room slot held, it starts at once in `critical-0`; staging's kept build, while no marked run waits for it, never takes it. Four
+# wide and room slot held, it starts at once in `critical-0`. Four
 # places are all there are at the policy `places` alone (494 T22), so the held cases name it; at `tokens`, the default, no place is waited for.
 S12="$TMP/slots12"; HELD12=()
 hold12() { # <file>...: each held by a process of its own until release12; back once every one is
@@ -243,7 +243,7 @@ release12() { kill "${HELD12[@]}" 2>/dev/null; wait "${HELD12[@]}" 2>/dev/null; 
 # built12 <function> <sha> [policy]: that build in a fresh tools directory, a wait given up at once (ceiling 0): the slot it signed, its start
 # mark's `slot`, whether it waited and whether cargo ran
 built12() {
-  local t="$TMP/t12" out; rm -rf "$t" "$TMP/jobs.log" "$S12/holds.jsonl"; mkdir -p "$t/staging"; : > "$S12/critical-0"
+  local t="$TMP/t12" out; rm -rf "$t" "$TMP/jobs.log" "$S12/holds.jsonl"; mkdir -p "$t"; : > "$S12/critical-0"
   out=$( unset L7R_BUILD_TOKENS L7R_BUILD_TOKENS_RESERVED L7R_BUILD_CRITICAL L7R_BUILD_SLOT_HELD L7R_BUILD_SLOTS L7R_BUILD_SLOTS_ROOM L7R_BUILD_SLOTS_CRITICAL CARGO_MAKEFLAGS L7R_BUILD_POLICY
     . "$C/scripts/hooks/lib/tool-source.sh"; TOOLS=$t; export L7R_BUILD_POLICY="${3:-}" L7R_BUILD_SLOT_CEILING=0 L7R_BUILD_SLOT_DIR="$S12" JOBS_LOG="$TMP/jobs.log" \
     CARGO_TOOLS="$TMP/cargo-tools" L7R_TOOLS_CARGO="$TMP/cargo-jobs"; "$1" "$C" "$2" 2>&1 )
@@ -253,8 +253,6 @@ built12() {
 }
 hold12 slot-0 slot-1 slot-2 slot-3
 is "develop's refresh, every wide and room slot held: it starts at once in critical-0" "critical-0=signed mark=critical waited=no cargo=1" "$(built12 tools_refresh "$d11" places)"
-is "staging's kept build, the same slots held: it waits, critical-0 never taken" "critical-0=empty mark= waited=yes cargo=1" "$(built12 tools_staged "$d11" places)"
-is "...and where no build waits for a place, the default: a room slot past them, critical-0 never taken" "critical-0=empty mark=room-2 waited=no cargo=1" "$(built12 tools_staged "$d11")"
 release12; hold12 critical-0
 is "develop's refresh, the critical slot held: a wide slot, with no wait" "critical-0=empty mark=wide waited=no cargo=1" "$(built12 tools_refresh "$d11")"
 release12

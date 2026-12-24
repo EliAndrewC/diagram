@@ -97,7 +97,7 @@ fn aged(c: &Config, root: &Path, now: SystemTime) -> Vec<(PathBuf, &'static str)
     let mut out = Vec::new();
     for (entry, name, meta) in children(root) {
         if !(name.starts_with('-') && meta.is_dir()) {
-            if idle(&entry, cutoff) {
+            if tmp::unused(&entry, cutoff) {
                 out.push((entry, "loose, nothing inside changed"));
             }
             continue;
@@ -112,10 +112,10 @@ fn aged(c: &Config, root: &Path, now: SystemTime) -> Vec<(PathBuf, &'static str)
             let transcript = c.projects.join(&name).join(format!("{id}.jsonl"));
             match std::fs::metadata(&transcript).and_then(|m| m.modified()) {
                 // both: a subagent writing into its session's scratch moves no line of the session's own transcript
-                Ok(t) if t < cutoff && idle(&session, cutoff) => {
+                Ok(t) if t < cutoff && tmp::unused(&session, cutoff) => {
                     out.push((session, "its transcript idle, nothing inside changed"));
                 }
-                Err(_) if idle(&session, cutoff) => {
+                Err(_) if tmp::unused(&session, cutoff) => {
                     out.push((session, "no transcript, nothing inside changed"));
                 }
                 // A finished session's scratchpad, entry by entry: a session no process runs whose transcript or files moved within
@@ -125,7 +125,7 @@ fn aged(c: &Config, root: &Path, now: SystemTime) -> Vec<(PathBuf, &'static str)
                 Ok(_) | Err(_) => out.extend(
                     children(&session.join("scratchpad"))
                         .into_iter()
-                        .filter(|(p, _, _)| idle(p, cutoff))
+                        .filter(|(p, _, _)| tmp::unused(p, cutoff))
                         .map(|(p, _, _)| {
                             (
                                 p,

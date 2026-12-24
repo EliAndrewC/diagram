@@ -3,7 +3,7 @@
 
 You are a FRESH session for one queue's searches, the first of queue B. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
-**FIRST, read `specs/520-money-martial-arts-learning-and-printing/briefs/shared.md` whole**: its sections 1 and 2 bind you, and its section 5 is your procedure. Then `request.md` beside `briefs/`, section "diagram#60, verbatim". With those and this brief you need not read the spec or plan. Your queue's letter is `b`. The write sessions that follow you in this tree read only what you save.
+**FIRST, read `shared.md` beside this brief (`F520/briefs/shared.md`) whole**: its sections 1 and 2 bind you, and its section 5 is your procedure. Then `request.md` beside `briefs/`, section "diagram#60, verbatim". With those and this brief you need not read the spec or plan. Your queue's letter is `b`. The write sessions that follow you in this tree read only what you save.
 
 **What the record holds is not searched again** (read each before its pass; the figures are named so that a pass goes past them):
 - **Q1**: 0367 (a writing school's fees in Shinano, Edo and Osaka, and China's tutors: 2 to 20 dollars a pupil a year at Canton in 1833, 100 or more for a private tutor's; no Japanese household tutor's pay), 0206 (writing schools as places), 0308 (entertainers; no price of an instrument). Calligraphy at a writing school is 0367's; a calligraphy master's own pupils are this question's.

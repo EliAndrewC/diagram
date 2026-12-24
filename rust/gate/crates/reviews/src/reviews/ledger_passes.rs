@@ -17,6 +17,8 @@
 // ledger-owed --write ... --by-hand         `make ledger-owed WRITE=`: leaves the rows that a hand-in or a filing writes
 // ledger-owed --write ... [--subject <prompt head>] [--agent "<ids>"]
 //                                           only the passes named; the rest stay owed (`pick.rs`)
+// ledger-owed ... --before <YYYY-MM-DD>      only the passes dated before the day, listed, written or refused (`make ledger-owed
+//                                           BEFORE=`, whose write takes every session's: `pick.rs`)
 // ledger-owed --write ... --commit "<message>"
 //                                           the rows written, committed alone onto HEAD's ledger (`own_commit.rs`)
 // ledger-owed --write specs/<feature dir>/ --landing <feature dir> --tasks "<ids>"
@@ -30,11 +32,14 @@
 //                                           first pass. Another open task's passes are left (`left.rs`). For the lane
 //                                           (`left/lane.rs`) and a hand-in (`left/hand_in.rs`) only the passes of
 //                                           their own tasks refuse. A row on `staging` answers its pass where the
-//                                           lane or a landing asks (`on_staging.rs`).
+//                                           lane or a landing asks (`on_staging.rs`). A push that is not the lane's
+//                                           refuses on every pass, another open task's too.
+// ledger-owed ... --refuse --filing         the session's own filing (`make file-staged MSG=`): exit 1 while a pass tied to
+//                                           no open task has no row, here or on `staging`; the rest are left unsaid
 // ledger-passes                             the settled passes as JSON
 // ```
 //
-// The push's escape is `LEDGER_ROWS_OK="<reason>"` in its environment, recorded in the bypass log.
+// The escape of the push and of the session's filing is `LEDGER_ROWS_OK="<reason>"` in its environment, each use recorded.
 
 mod left;
 mod on_staging;
@@ -187,7 +192,7 @@ fn row_of(cells: &[String]) -> String {
 fn usage(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("usage: l7r-gate reviews ledger-owed [--log LOG] [--ledger LEDGER] [--refuse] [--transcripts DIR] [--write WHERE] [--session SID] [--write-plan-reviews] [--by-hand] [--landing FEATURE] [--tasks IDS] [--subject HEAD] [--agent IDS] [--commit MESSAGE] [--brief]\nl7r-gate reviews ledger-owed: error: {why}\n"),
+        format!("usage: l7r-gate reviews ledger-owed [--log LOG] [--ledger LEDGER] [--refuse] [--transcripts DIR] [--write WHERE] [--session SID] [--write-plan-reviews] [--by-hand] [--landing FEATURE] [--tasks IDS] [--subject HEAD] [--agent IDS] [--before DAY] [--filing] [--commit MESSAGE] [--brief]\nl7r-gate reviews ledger-owed: error: {why}\n"),
         2,
     )
 }
@@ -238,6 +243,8 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
         Spec::value("--subject"),
         Spec::value("--agent"),
         Spec::value("--commit"),
+        Spec::value("--before"),
+        Spec::flag("--filing"),
     ];
     let p = match parse(args, &specs) {
         Ok(p) => p,
@@ -258,9 +265,14 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
         shown: if p.on("--brief") { 1 } else { usize::MAX },
         pick: pick::Pick::new(p.text("--subject", ""), p.text("--agent", "")),
         commit: p.text("--commit", ""),
+        before: p.text("--before", ""),
+        filing: p.on("--filing"),
     };
     if opts.pick.on() && opts.write.is_empty() {
         return usage("--subject and --agent filter a --write (464 T87)");
+    }
+    if opts.filing && !opts.refuse {
+        return usage("--filing says whose --refuse it is (502 T71)");
     }
     if !opts.commit.is_empty() && opts.write.is_empty() {
         return usage("--commit commits a --write's rows (467 T42)");
@@ -326,6 +338,10 @@ struct Opts<'a> {
     pick: pick::Pick,
     // the message a write's own rows are committed under, alone (`own_commit.rs`); "" for no commit
     commit: &'a str,
+    // the day (`YYYY-MM-DD`) a pass must be dated before to be read at all; "" for every pass
+    before: &'a str,
+    // the refusal is the session's own filing's (`make file-staged MSG=`)
+    filing: bool,
 }
 
 // `ledger-owed`, its arguments read.
@@ -353,7 +369,11 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
     } else {
         String::new()
     };
-    let owed = trace::told(settle::unanswered(&passes, &text)?, &mut found)?;
+    let owed: Vec<Pass> = settle::unanswered(&passes, &text)?
+        .into_iter()
+        .filter(|p| pick::dated_before(p, o.before))
+        .collect();
+    let owed = trace::told(owed, &mut found)?;
     // the ledger is `docs/records/review-ledger/`, so the repository is three up
     let repo = resolve(&ledger)
         .parent()
@@ -363,8 +383,9 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
         .unwrap_or_default();
     let lane = o.refuse && env.lane.runs(&repo);
     let landing = landing_of(o, env, lane);
-    // a landing's or the lane's refusal reads `staging`'s rows too: a row that a landing files goes there, never onto main
-    let owed = if o.refuse && (lane || !o.landing.is_empty()) {
+    // a landing's, the lane's or a filing's refusal reads `staging`'s rows too: a row that a landing files goes there, never onto
+    // main, and the session's tree can stand behind it
+    let owed = if o.refuse && (lane || o.filing || !o.landing.is_empty()) {
         on_staging::still_owed(owed, &repo)?
     } else {
         owed
@@ -436,7 +457,16 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
         said.push('\n');
     }
     if shown.len() < owed.len() {
-        let _ = writeln!(said, "  ... `make ledger-owed` lists all {}", owed.len());
+        let day = if o.before.is_empty() {
+            String::new()
+        } else {
+            format!(" BEFORE={}", o.before)
+        };
+        let _ = writeln!(
+            said,
+            "  ... `make ledger-owed{day}` lists all {}",
+            owed.len()
+        );
     }
     said += "  (its cost cells: `make review-cost`; the push refuses until each pass has its row, or LEDGER_ROWS_OK=\"<reason>\")\n";
     // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses
@@ -447,8 +477,10 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
     })
 }
 
-// The owed passes a reader counts, and the note of those it leaves (`left.rs`). A refusal that is the lane's or a hand-in's leaves
-// the session's own passes too.
+// The owed passes a reader counts, and the note of those it leaves (`left.rs`):
+// - a refusal that is the lane's or a hand-in's leaves the session's own passes too;
+// - a filing's refusal counts the session's own alone;
+// - any other refusal that names no landing is a push's, and leaves none: its note says whose rows other hand-ins write.
 fn kept_of<'a>(
     o: &Opts,
     env: &Env,
@@ -460,7 +492,12 @@ fn kept_of<'a>(
     let hand_in = o.refuse && !lane && left::hand_in(repo, landing);
     if !(lane || hand_in) {
         let (kept, whose) = left::split(owed, repo, transcripts, landing);
-        return (kept, left::note(&whose));
+        // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses
+        return match (o.refuse && landing.feature.is_empty(), o.filing) {
+            (true, true) => (kept, String::new()),
+            (true, false) => (owed.to_vec(), left::push_note(&whose)),
+            (false, _) => (kept, left::note(&whose)),
+        };
     }
     let (kept, whose, session) = left::split_lane(owed, repo, transcripts, landing);
     let said = if lane {

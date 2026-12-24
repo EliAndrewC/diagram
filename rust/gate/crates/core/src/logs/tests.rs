@@ -69,14 +69,16 @@ fn a_run_is_recorded_with_its_mode_cache_and_stats_and_the_pointer_to_it() {
     assert_eq!(
         keys,
         [
-            "utc", "target", "scope", "seconds", "result", "commit", "cache", "mode", "selected",
-            "host"
+            "utc", "target", "scope", "seconds", "result", "commit", "tree", "cache", "mode",
+            "selected", "host"
         ]
     );
     assert_eq!(
         (r["seconds"].as_i64(), r["selected"].as_i64()),
         (Some(139), Some(7048))
     );
+    let tree = std::fs::canonicalize(&root).unwrap();
+    assert_eq!(r["tree"].as_str(), tree.to_str());
     let pointer = std::fs::read_to_string(root.join(".git/last-run-record")).unwrap();
     assert!(
         pointer.contains("/.git/l7r-records/run-log/")

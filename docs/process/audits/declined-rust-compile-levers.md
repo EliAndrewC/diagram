@@ -88,6 +88,12 @@ the tree's base and the idle tests to `l7r_guard_upkeep` (12.2k), keeping 14.7k.
 recompile 20.7k lines against 43.3k, and with what is built on them 38.7k against 76.1k, because `l7r_guard_session` (28.7k) builds on
 `run_state` alone. The last crate, `l7r_gate_measure_time`, is filed as its own task. Compile memory and seconds were not measured.
 
+The last crate, `l7r_gate_measure_time` (41.1k lines), cut in four by who uses each part, built by 501 T56
+(`docs/records/measurements/2026-12-23/501-t56-measure-time-split/results.md`, 2026-12-23): `measure_where` (12.9k), `measure_time` (16.9k),
+`measure_usage` (5.0k) and `measure_sampler` (6.6k). The hand-in and the sessions' reports build on neither the task times nor the sampler.
+1.32M lines a week not recompiled; a commit to the four rebuilds 18.4k of their lines against 41.1k. Declined: the event lines as a fifth
+crate (0.10M lines more). Compile memory and seconds were not measured.
+
 Four crates no split list named, measured by 501 T90
 (`docs/records/measurements/2026-12-22/501-t90-four-crate-splits/results.md`, 2026-12-22): the 694 commits to `rust/` since 2026-12-15 replayed
 over candidate cuts, nothing compiled. Decided: `l7r_gate_reviews` (32.5k lines) gives `wait_reply` to a crate above it (8.94M lines a week

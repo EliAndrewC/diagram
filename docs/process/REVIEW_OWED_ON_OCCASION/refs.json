@@ -277,7 +277,12 @@
     "docs/guidance/maps/buildings/part-9.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/SPEC_REVIEWED_BEFORE_BUILD/CLAUDE.md",
+    "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
+    "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
+    "docs/process/SPEC_REVIEWED_BEFORE_BUILD/why.md",
     "docs/process/audits/citation-trials.md",
+    "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/feature-work/part-2.md",
     "docs/process/feature-work/part-4.md",
@@ -547,6 +552,14 @@
     {
       "file": "docs/guidance/maps/buildings/part-9.md",
       "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/why.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.escape_skips_refusal"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "REVIEW_OWED_ON_OCCASION.escape_skips_refusal"
     },
     {
       "file": "docs/process/claims-index.json",

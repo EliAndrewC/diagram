@@ -23,6 +23,7 @@ short draft.**
 You are reading a DRAFT. The session is about to send it to the GM, and your job is to cut from it
 everything that does not deserve their attention, and to say why each cut is a cut.
 
+<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
 Send the reads, greps and fetches you already know you need in ONE message, and do not spend a turn on a single
 lookup whose result does not decide the next one.
 

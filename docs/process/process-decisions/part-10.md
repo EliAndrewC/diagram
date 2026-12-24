@@ -12,7 +12,7 @@ of their group's median against 1.00 under; task minutes have Spearman 0.02 with
 against 9.3 under 1%). The three step-downs sampled left as many trees at work or more, and the io at 9.7-13.8% with none at work.
 So the tiers' knob `host-io-report-only` (as 470 T106's `slot-wait-report-only`) is set **on** in `docs/settings/switches.json`: the
 host's io still lands on each sample's row and in the step-up's words, but steps nothing down and holds no up, and an owed host
-step is given back at the next sample past the step gap (`rust/gate/crates/measure_time/src/measure/sampler/adjust.rs`, `Deciding`).
+step is given back at the next sample past the step gap (`rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs`, `Deciding`).
 Memory (the shared cap and the handout's line) and the process slots stay hard step-down reasons, and a busy other container
 stays deciding (its io is not this container's). **Declined:** a raised line - no level of the reading predicted a slower
 builder, so any line would be a GUESS standing in for one. **Reopens** if builder check spans or task minutes are measured slower

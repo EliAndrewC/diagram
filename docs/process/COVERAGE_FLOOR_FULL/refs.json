@@ -22,6 +22,10 @@
       "citation": "<!-- PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out -->"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/coverage_marks.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.documents_tell_floor"
     },
@@ -106,6 +110,10 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only"
     },
     {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks/coverage/negation.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only"
+    },
+    {
       "file": "rust/guard/src/lib.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out"
     },
@@ -120,6 +128,10 @@
     {
       "file": "scripts/container/builder/common.md",
       "citation": "<!-- PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full -->"
+    },
+    {
+      "file": "scripts/gates/static-run.sh",
+      "citation": "# PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out"
     },
     {
       "file": "scripts/gates/static-run.sh",
@@ -145,6 +157,8 @@
     "docs/records/review-ledger/2026-12-51.md",
     "l7r/diagram/tools/CLAUDE.md",
     "rust/Cargo.toml",
+    "rust/gate/crates/checks/src/checks/coverage_marks.rs",
+    "rust/gate/crates/checks/src/checks/coverage_marks/tests.rs",
     "rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs",
     "rust/gate/crates/land_run/src/cheap.rs",
     "rust/gate/crates/land_run/src/cheap/tests.rs",
@@ -173,6 +187,8 @@
     "rust/gate/crates/tree/src/stamp/tests.rs",
     "rust/guard/Cargo.toml",
     "rust/guard/session/src/guards/builder_brief_hooks/coverage.rs",
+    "rust/guard/session/src/guards/builder_brief_hooks/coverage/negation.rs",
+    "rust/guard/session/src/guards/builder_brief_hooks/coverage/negation/tests.rs",
     "rust/guard/session/src/guards/builder_brief_hooks/tests/coverage.rs",
     "rust/guard/src/lib.rs",
     "scripts/container/builder/common.md",
@@ -287,6 +303,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "500 T69"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "500 T72"
     },
     {
@@ -312,6 +332,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "503 T43"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/coverage_marks.rs"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
@@ -756,6 +780,14 @@
       "rule": "COVERAGE_FLOOR_FULL.nothing_marked_out"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/coverage_marks.rs",
+      "rule": "COVERAGE_FLOOR_FULL.nothing_marked_out"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/coverage_marks/tests.rs",
+      "rule": "COVERAGE_FLOOR_FULL.nothing_marked_out"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs",
       "rule": "COVERAGE_FLOOR_FULL.documents_tell_floor"
     },
@@ -896,6 +928,14 @@
       "rule": "COVERAGE_FLOOR_FULL.landing_tier_only"
     },
     {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks/coverage/negation.rs",
+      "rule": "COVERAGE_FLOOR_FULL.landing_tier_only"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks/coverage/negation/tests.rs",
+      "rule": "COVERAGE_FLOOR_FULL.landing_tier_only"
+    },
+    {
       "file": "rust/guard/session/src/guards/builder_brief_hooks/tests/coverage.rs",
       "rule": "COVERAGE_FLOOR_FULL.landing_tier_only"
     },
@@ -914,6 +954,10 @@
     {
       "file": "scripts/container/builder/common.md",
       "rule": "COVERAGE_FLOOR_FULL.whole_gate_full"
+    },
+    {
+      "file": "scripts/gates/static-run.sh",
+      "rule": "COVERAGE_FLOOR_FULL.nothing_marked_out"
     },
     {
       "file": "scripts/gates/static-run.sh",

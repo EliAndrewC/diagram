@@ -161,43 +161,46 @@ otherwise (FR-008), his words recorded: a change he directs changes the file.
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T75 repair r703 (check-3788 red: builder_brief.rs over the 1,000-line bar)
+<!-- plan-archive: T75 to T75 moved to plan-done.md, 2026-12-24 (feature 375 FR-044) -->
 
-- **Approach**: the correctness tier's snapshot check-3788 failed on `the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_paths`
-  (`rust/gate/crates/checks/src/checks/file_scale/tests.rs`): `rust/gate/crates/task_brief/src/builder_brief.rs` is 1,004 lines
-  (observed 2026-12-23, method: the check's own count in its log). T75's work stands as it was built
-  and reviewed; no behavior changes.
-- **The cause**: T75 added lines to a file that stood just under the bar. A builder's checks do not ask the bar (516 T21 left it to the later tiers), so the
-  snapshot was the first to see it.
-- **The fix**: the file is split by topic, not trimmed. The words that take a brief's tree (`take`, `staged_keep`, `staged_pick`) move as they are, with their
-  comments, to `rust/gate/crates/task_brief/src/builder_brief/taking.rs`. `STAGING` stays, since other modules read it from the parent. The file is then 917 lines
-  (observed 2026-12-23, method: `wc -l`).
-- **The other sites**: a line count of every `.rs` file under `rust/` finds none other over 1,000; the longest is 997.
-- **The section above it**: the eject's revert put T75's own section back in this plan while its archived copy came back with the change. The two were
-  the same text, so the copy here goes and `archive/plan-done/021-T75-T75.md` holds it.
+### T86 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
-| the split | the bar's own test, red in check-3788 | n/a | none | n/a |
 
-### T75 Approach (checklist part A)
+### T86 Approach (checklist part A)
 
-1. **The goal, in the world.** T75 lands, and a repair stopped and briefed again is dispatched.
-2. **The constraints.** FILE_LINE_CAP; the brief's words and the tree's start unchanged.
-3. **Where each comes from.** O: the gate's output of check-3788.
-4. **Do they describe the world here?** Yes: the bar's test reads the repository's own files, and the same file was counted in this tree.
-5. **The order.** Goes in with T75's change, which it mends.
-6. **The exits.** Green: the bar's test and the tests of `task_brief` pass. Red: what failed recorded and the task
-   set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One hand-in.
-9. **Done, measured.** The file is under the bar and the tests of both crates are green.
-10. **Before moving a constant.** None moved.
-11. **Before fitting things into room.** The room is made by the split; nothing is cut to fit.
-12. **Before any fix.** The red is in the gate's log, and names the file and its count.
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (docs/process/feature-work/part-2.md)>
 
-**Found and left?** none
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
-**Performance work?** no
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
-**Decided by a measurement?** no - the count is the check's own.
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
+### T86 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
+
+1. **Where does the time go?** <the stage and the loop: its counted operations, `make work-budget` (a hamlet stage) or `make budget-sheets` (a Mode A stage)>
+2. **Removes work, or only moves it?** <fewer candidates, a screen, a kept result, an index, an early stop, a better algorithm,
+   a loop into C - or an inlining, a merge, a builtin written out: never the goal, only where the time evidence shows a gain>
+3. **What do you expect it to save, and why?** <a share of the stage's profiled time>
+4. **How does the work grow with the settlement?** <the growth exponent between sizes, and whether this bends it>
+5. **What did the before and after show, and under what conditions?** <the counted operations before and after, and any wall
+   time with the host's load - evidence, not a pass>
+6. **Did any map move, and does it still keep the research?** <`make maps-moved`, the cohort>
+7. **What was decided, and where is it recorded?** <adopted, declined, or left for more data: its entry in docs/process/process-decisions.md
+   or docs/process/audits/<slug>.md, naming each results file under docs/records/measurements/ - the push refuses one no entry names (451 T320)>
+

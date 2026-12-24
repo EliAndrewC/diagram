@@ -159,7 +159,9 @@ pub fn words_of(root: &Path, notes: &str, row: &Row) -> Words {
         };
     }
     if row.source == NOTES {
-        let read = |p: &str| std::fs::read_to_string(root.join(p)).ok();
+        let read = |p: &str| {
+            std::fs::read_to_string(root.join(l7r_gate_core::spec_dir::found(root, p))).ok()
+        };
         return words::of_notes(notes, &row.id, &read);
     }
     words::of_source(root, row)

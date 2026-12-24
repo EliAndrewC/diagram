@@ -10,19 +10,21 @@ Load this file when: you are about to start one of 521's three page queues, or a
 
 All read `shared.md` first. Each queue is expected to run one continuation or more before its checks (the ten-key cap); the runner starts them. C's two halves share no question, handoff or pass: its first half holds the whole of diagram#64 and #65's ox, its second the rest of #65. Where a fourth tree stands free, the second half may start there on its own, at once.
 
-The commands, each run once from any directory, when the coordinating session decides (they bring the tree to staging, fill in `@TREE@`, commit it and start the queue). `<n>` is the free tree's number:
+The commands, each run once, after the line that sets `S`, when the coordinating session decides (they bring the tree to staging, fill in `@TREE@`, commit it and start the queue). `<n>` is the free tree's number:
 
 ```
-bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh 4 specs/521-money-brokers-rewards-farm-inputs-and-animals A p1-search s1-write c1-check
-bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> specs/521-money-brokers-rewards-farm-inputs-and-animals B p2-search s2-write s3-write c2-check
-bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> specs/521-money-brokers-rewards-farm-inputs-and-animals C p3-search s4-write s5-write c3-check p4-search s6-write c4-check
+S=$(scripts/gates/l7r-gate.sh find F521)  # in a tree that holds this feature: its folder, wherever it stands
+bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh 4 "$S" A p1-search s1-write c1-check
+bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> "$S" B p2-search s2-write s3-write c2-check
+bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> "$S" C p3-search s4-write s5-write c3-check p4-search s6-write c4-check
 ```
 
 C in two trees, in place of its one line:
 
 ```
-bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> specs/521-money-brokers-rewards-farm-inputs-and-animals C p3-search s4-write s5-write c3-check
-bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> specs/521-money-brokers-rewards-farm-inputs-and-animals D p4-search s6-write c4-check
+S=$(scripts/gates/l7r-gate.sh find F521)  # in a tree that holds this feature: its folder, wherever it stands
+bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> "$S" C p3-search s4-write s5-write c3-check
+bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> "$S" D p4-search s6-write c4-check
 ```
 
 ## Before each launch

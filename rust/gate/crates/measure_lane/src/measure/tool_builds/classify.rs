@@ -49,7 +49,7 @@ pub fn paper_own(make: &str) -> &'static [&'static str] {
     match make {
         "decide" | "plan-delta" | "plan-verdict" => &["checks", "plan"],
         "process-refs" => &["checks"],
-        "task-time" => &["measure", "measure_time"],
+        "task-time" => &["measure", "measure_time", "measure_where"],
         "task-withdraw" => &["task"],
         "claims-triage" => &["claims"],
         _ => &[],

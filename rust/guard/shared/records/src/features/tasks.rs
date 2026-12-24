@@ -201,7 +201,8 @@ pub fn all_text(d: &Path) -> Result<String, String> {
 // of a rev no tree has checked out, such as the lane and the repair entries asking what `origin/main` ticks.
 #[must_use]
 pub fn all_text_at(dir: &Path, rev: &str, key: &str) -> String {
-    TextsAt::new(dir, rev).get(key).to_owned()
+    let read = || TextsAt::new(dir, rev).get(key).to_owned();
+    listed::of_root(dir, rev, &format!("tasks of {key}"), read)
 }
 
 // [`all_text_at`] for many features of one `rev`, each read once and kept, since a feature asked alone costs its own git calls: the
@@ -323,29 +324,48 @@ impl TextsAt {
 
 // The files `rels` of `spec` (a directory path in the repository) as `rev` holds them, read by ONE `git cat-file --batch` under
 // `dir`: each `None` where the rev lacks it, every one `None` where git cannot be run, and those after the cut where its output is
-// cut short.
+// cut short. Many files of the spec root are read by their ids ([`listed`]).
 pub fn blobs(
     dir: &Path,
     rev: &str,
     spec: &str,
     rels: &[impl AsRef<str>],
 ) -> std::collections::HashMap<String, Option<String>> {
-    use std::fmt::Write as _;
-    let mut out: std::collections::HashMap<String, Option<String>> =
-        rels.iter().map(|r| (r.as_ref().to_owned(), None)).collect();
+    if let Some(read) = (spec == "specs")
+        .then(|| listed::read(dir, rev, rels))
+        .flatten()
+    {
+        return read;
+    }
+    let mut out = rels.iter().map(|r| (r.as_ref().to_owned(), None)).collect();
+    batch(dir, &mut out, rels, |r| format!("{rev}:{spec}/{r}"));
+    out
+}
+
+// Reads into `out` the objects `rels`, each asked of git under `dir` as `name` words it; git is not started for none.
+fn batch(
+    dir: &Path,
+    out: &mut std::collections::HashMap<String, Option<String>>,
+    rels: &[impl AsRef<str>],
+    name: impl Fn(&str) -> String,
+) {
     if rels.is_empty() {
-        return out;
+        return;
     }
     let ask = rels.iter().fold(String::new(), |mut ask, r| {
-        let _ = writeln!(ask, "{rev}:{spec}/{}", r.as_ref());
+        ask.push_str(&name(r.as_ref()));
+        ask.push('\n');
         ask
     });
     let mut cmd = std::process::Command::new("git");
     cmd.arg("-C").arg(dir).args(["cat-file", "--batch"]);
     // git that cannot be started or waited on reads as an empty reply: every file `None`
-    let stdout = l7r_base::spawn::fed(&mut cmd, ask).map_or_else(|_| Vec::new(), |d| d.stdout);
-    parse_batch(&mut out, rels, &stdout);
-    out
+    let done = l7r_base::spawn::fed(&mut cmd, ask).ok();
+    if !done.as_ref().is_some_and(|d| d.status.success()) {
+        listed::failed();
+    }
+    let stdout = done.map(|d| d.stdout).unwrap_or_default();
+    parse_batch(out, rels, &stdout);
 }
 
 // `git cat-file --batch`'s reply `stdout` to the asks `rels`, in order, into `out`: a blob's body under its name, a missing
@@ -603,5 +623,6 @@ pub fn archive(d: &Path) -> Result<Vec<String>, String> {
     Ok(ids)
 }
 
+pub mod listed;
 #[cfg(test)]
 mod tests;

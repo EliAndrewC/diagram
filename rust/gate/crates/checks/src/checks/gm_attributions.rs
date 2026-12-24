@@ -6,7 +6,8 @@
 //
 // What is checked: an HTML comment of a research page (`research/questions/*.html`), a CANON claim line (`<label> - CANON...`, in the
 // Rust under `rust/` that the claims walk reads, `rust/parked` included), and every line of the two procedure documents and their parts.
-// One that names a ruling of the GM's ([`NAMES`]) must name, in the same comment or line, a record that holds his words and exists:
+// One that names a ruling of the GM's ([`NAMES`]) must name, in the same comment or line, a record that holds his words and exists, a
+// feature's file by its number (`F498/request.md`) or by its path:
 // `specs/<NNN-slug>/request.md` or a part of it (or the `gm-request.md` gm-assistant opens for him), `docs/gm-rulings.md` or one of its
 // parts (`docs/gm-rulings/part-<n>.md`), `specs/<NNN-slug>/gm-review.jsonl` (a `make gm-reviewed` row, which carries `gm_words`), or a
 // feature's dated rulings file, `specs/<NNN-slug>/rulings-YYYY-MM-DD.md`, which holds his rulings verbatim.
@@ -48,7 +49,7 @@ const PROCEDURES: [&str; 2] = [
 ];
 // The trees under `rust/` that hold no research claim: the tooling, whose tests write attributions as fixtures.
 const NOT_CLAIMS: [&str; 5] = ["gate", "guard", "browser", "embed", "target"];
-const FIX: &str = "name the record that holds his words - specs/<NNN-slug>/request.md, docs/gm-rulings.md, specs/<NNN-slug>/gm-review.jsonl (a make gm-reviewed row) or a dated specs/<NNN-slug>/rulings-YYYY-MM-DD.md; with none, it is not his ruling: say whose it is (docs/gm-rulings.md, 'NOT a ruling', the GM 2026-11-24)";
+const FIX: &str = "name the record that holds his words - F498/request.md (the feature's number), docs/gm-rulings.md, F498/gm-review.jsonl (a make gm-reviewed row) or a dated F498/rulings-YYYY-MM-DD.md; with none, it is not his ruling: say whose it is (docs/gm-rulings.md, 'NOT a ruling', the GM 2026-11-24)";
 
 fn compiled(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
@@ -62,7 +63,7 @@ pub(super) static NAMES: LazyLock<Regex> = LazyLock::new(|| {
 });
 static POINTER: LazyLock<Regex> = LazyLock::new(|| {
     compiled(
-        r"specs/(?:(?:open|closed)/features/)?[A-Za-z0-9._-]+/(?:gm-)?request(?:/[A-Za-z0-9._-]+)?\.md|docs/gm-rulings(?:/part-\d+)?\.md|specs/(?:(?:open|closed)/features/)?[A-Za-z0-9._-]+/gm-review\.jsonl|specs/(?:(?:open|closed)/features/)?[A-Za-z0-9._-]+/rulings-\d{4}-\d{2}-\d{2}\.md",
+        r"(?:specs/(?:(?:open|closed)/features/)?[A-Za-z0-9._-]+/|\bF\d{3}/)(?:(?:gm-)?request(?:/[A-Za-z0-9._-]+)?\.md|gm-review\.jsonl|rulings-\d{4}-\d{2}-\d{2}\.md)|docs/gm-rulings(?:/part-\d+)?\.md",
     )
 });
 // The words by which a text says that no record of the GM's words backs it.
@@ -103,7 +104,10 @@ fn unbacked(root: &Path, text: &str) -> Option<(String, Option<String>)> {
         .map_while(Result::ok)
         .map(|m| m.as_str().to_owned())
         .collect();
-    if pointers.iter().any(|p| root.join(p).is_file()) {
+    if pointers
+        .iter()
+        .any(|p| root.join(l7r_gate_core::spec_dir::found(root, p)).is_file())
+    {
         return None;
     }
     Some((says, pointers.into_iter().next()))

@@ -422,7 +422,6 @@
 {"file":"rust/guard/src/guards/escalation_hooks/owed.rs","name":"SHARED","kind":"rust","init":"3"}
 {"file":"rust/guard/src/guards/finished_run_hooks/runs.rs","name":"SCRIPT_BYTES","kind":"rust","init":"256 * 1024"}
 {"file":"rust/guard/src/guards/gate_write_hooks.rs","name":"STRING","kind":"rust","init":"1"}
-{"file":"rust/guard/src/guards/guard_file_hooks.rs","name":"PERMIT_SECONDS","kind":"rust","init":"3600.0"}
 {"file":"rust/guard/src/guards/make_only_hooks/interp.rs","name":"DEPTH","kind":"rust","init":"3"}
 {"file":"rust/guard/src/guards/pair_hooks/state.rs","name":"PARALLEL_SPAN_S","kind":"rust","init":"60"}
 {"file":"rust/guard/src/guards/pool_idle_hooks/launched.rs","name":"NEWEST","kind":"rust","init":"3"}
@@ -441,7 +440,6 @@
 {"file":"rust/guard/src/guards/stall_watchdog_hooks/pass.rs","name":"RETRY_SLACK","kind":"rust","init":"300.0"}
 {"file":"rust/guard/src/guards/stall_watchdog_hooks/pass.rs","name":"LONG_RUN","kind":"rust","init":"1800.0"}
 {"file":"rust/guard/src/guards/stall_watchdog_hooks/pass.rs","name":"asking_gm.TAIL","kind":"rust","init":"262_144"}
-{"file":"rust/guard/src/guards/wake_calls_hooks.rs","name":"BAR","kind":"rust","init":"4"}
 {"file":"scripts/container/setup-dev-env.sh","name":"CHECK_ONLY","kind":"knob","init":"0"}
 {"file":"scripts/container/setup-dev-env.sh","name":"ENSURE","kind":"knob","init":"0"}
 {"file":"scripts/gates/closing-checks.sh","name":"CLOSING_CHECKS_KEEP_MIN","kind":"default","init":"360"}

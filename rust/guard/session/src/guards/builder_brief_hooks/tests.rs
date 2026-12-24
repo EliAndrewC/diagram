@@ -446,6 +446,49 @@ fn build_on_misreads() {
     assert_eq!(wrong, Vec::<&str>::new(), "{} misread", wrong.len());
 }
 
+// A line that reports a checkout, reset, merge or cherry-pick of a named commit, or forbids one, asks for none and passes. The same
+// commands are refused where the line orders them: at the head of a clause, after an instruction such as `Run`, or said of the builder.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.no_build_on.
+#[test]
+fn a_line_that_reports_a_git_command_passes_and_one_that_orders_it_does_not() {
+    let mut wrong = [
+        "T63's builder ran git merge 1b14839434 and lost its edits.",
+        "From the coordinator: the lane's `git cherry-pick 1b14839434` stopped in conflict on 2026-12-20.",
+        "The red began after a git checkout of task/477-T363 in b4.",
+        "Read first: git merge 1b14839434 stopped in conflict, the log beside it.",
+        "The log: git merge 1b14839434 into staging was aborted.",
+        "What failed: git merge of 1b14839434 into staging.",
+        "T63 ran git fetch and git reset --hard 1b14839434 by hand.",
+        "T240 was reviewed and merged 1b14839434 into staging.",
+        "Never git merge 1b14839434 here; the hand-in does.",
+        "The hand-in of T240 failed because its builder had reset HEAD to 26b0d2c702.",
+    ]
+    .into_iter()
+    .filter(|line| said(&brief("fix", line)) != Said::Pass)
+    .collect::<Vec<_>>();
+    wrong.extend(
+        [
+            "Run `git merge 1b14839434` before you start.",
+            "- git cherry-pick 1b14839434",
+            "2) git checkout task/477-T363",
+            "Before you start, git reset --hard 1b14839434 in the tree.",
+            "Do a git merge of 1b14839434.",
+            "Bring the change in with `git merge 1b14839434`.",
+            "You should git merge 1b14839434, which was handed in at noon.",
+            "git -C /diagram/.worktrees/b9 merge 1b14839434",
+            "git merge 1b14839434 which was handed in at noon.",
+            "T63 ran the gate, so git merge 1b14839434.",
+            "You must reset your HEAD to 26b0d2c702.",
+        ]
+        .into_iter()
+        .filter(|line| {
+            let want = Said::BuildOn(marker("fix", 1, "T334", T271), (*line).to_owned());
+            said(&brief("fix", line)) != want
+        }),
+    );
+    assert_eq!(wrong, Vec::<&str>::new(), "{} misread", wrong.len());
+}
+
 // An integrate repair's own line, which `make builder-brief` writes (`builder_brief/repair_lines.rs` of the crate `task_brief`), asks for
 // no move of the tree's HEAD, though it names commits. Five of its forms pass here, in a fix's block and a fix-up's.
 // Asserts BUILDER_BRIEF_FROM_TOOLING.no_build_on.

@@ -57,6 +57,7 @@ pub const GUARD: Guard = Guard {
 pub const SRC: &str = "coordinator-wake";
 
 // The bar that a wake's turns pass before the notice speaks: a GUESS. The environment variable `WAKE_CALLS_BAR` replaces it.
+// PROCESS: TOOL_CALLS_BATCHED.wake_turns_noticed
 const BAR: u64 = 4;
 
 // What the transcript says since the last wake.
@@ -247,6 +248,7 @@ pub(crate) fn judge(
     let Some(clone) = clone.filter(|_| !path.is_empty() && coordinator(event, clone)) else {
         return Vec::new();
     };
+    // PROCESS: TOOL_CALLS_BATCHED.wake_count_logged
     if event.name == "Stop" {
         let w = read(path, "");
         let mut row = Map::new();
@@ -290,6 +292,7 @@ pub(crate) fn judge(
         );
         answers.push(Answer::Notice(heard(&w)));
     }
+    // PROCESS: TOOL_CALLS_BATCHED.wake_turns_noticed
     if w.kind.is_empty() || w.turns <= bar || !w.first {
         return answers;
     }

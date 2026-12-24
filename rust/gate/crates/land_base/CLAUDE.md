@@ -7,7 +7,7 @@ It names no other landing crate. A file's head comment says how it works and why
 | `lib.rs` | small helpers: `must` (a git call that has to succeed), `common_dir`, `run_target` |
 | `branches.rs` | `advance`, the one function that moves `staging` or `develop`; `make tiers-init` |
 | `backup.rs` | the two branches pushed to origin when work has stood too long |
-| `tools_look.rs` | the shared tools' build started when `staging` moves |
+| `tools_look.rs` | the refresh of the shared tools, started when `develop` moves |
 | `unfinished.rs` | a cherry-pick, merge, revert or rebase left in progress, refused with the command that finishes it |
 | `taken_ids.rs` | a task id on two task lines, or a task line a merge would lose |
 | `lay.rs` | one writer's uncommitted change laid onto a text another writer moved |

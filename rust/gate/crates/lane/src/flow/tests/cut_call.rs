@@ -10,17 +10,6 @@ use l7r_base::signal::{send, Target, SIGKILL};
 
 use super::{handed, World, STAGING};
 
-#[test]
-fn a_hand_in_whose_call_was_cut_answers_the_same_words_after_its_release() {
-    cut_then_asked("flow-cut-call", false);
-}
-
-// The hand-in's apply lays another version of the script in the tree, one that leaves out a name the first put in its words.
-#[test]
-fn a_cut_hand_in_begun_by_an_older_script_answers_the_same_words_from_the_new_one() {
-    cut_then_asked("flow-cut-call-older", true);
-}
-
 // The run a cut call leaves going stands in a session of its own, so it must end by itself when the test ends before it opens the gate, by
 // a panic or a kill: otherwise its processes wait for good.
 #[test]
@@ -91,20 +80,19 @@ impl Asked {
     }
 }
 
-// The hand-in asked, its call cut, the same words asked again; the first ask by an `older` script, whose words hold a knob.
-fn cut_then_asked(tag: &str, older: bool) {
-    let w = World::new(tag);
+// The hand-in asked, its call cut, the same words asked again. The hand-in's apply lays another version of the script in the tree, one that
+// leaves out a name the first put in its words, so the first ask is by an older script, whose words hold a knob.
+#[test]
+fn a_cut_hand_in_begun_by_an_older_script_answers_the_same_words_from_the_new_one() {
+    let w = World::new("flow-cut-call-older");
     let asked = Asked::of(&w);
-    let mut begun_by = asked.stand_in.clone();
-    if older {
-        let now = std::fs::read_to_string(&asked.stand_in).unwrap();
-        let drops = "|| asked=$(hand_words <<< \"$asked\")";
-        assert!(now.contains(drops));
-        begun_by = asked.side.join("older.sh");
-        let then = now.replace(drops, "|| asked+=$'\\nL7R_GATE_STARTED=1'");
-        std::fs::write(&begun_by, then).unwrap();
-    }
-    let began = asked.cut(&begun_by);
+    let now = std::fs::read_to_string(&asked.stand_in).unwrap();
+    let drops = "|| asked=$(hand_words <<< \"$asked\")";
+    assert!(now.contains(drops));
+    let older = asked.side.join("older.sh");
+    let then = now.replace(drops, "|| asked+=$'\\nL7R_GATE_STARTED=1'");
+    std::fs::write(&older, then).unwrap();
+    let began = asked.cut(&older);
     let before = w.tip(STAGING);
     let said = w.hand_in();
     std::fs::write(asked.side.join("gate"), "").unwrap();

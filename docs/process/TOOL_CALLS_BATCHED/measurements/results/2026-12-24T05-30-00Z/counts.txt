@@ -1,0 +1,7 @@
+task-notification wakes, tool-calling turns a wake
+window                     wakes  median  p90  past 4 turns
+2026-12-02 to 2026-12-09   1123   2       8    280
+2026-12-10 to 2026-12-16   835    2       7    172
+2026-12-17 to 2026-12-24   1041   2       7    247
+The first line found is of 2026-12-02, and no window shows the turns before the notice was built.
+The 8.6 to 10.1 of 2026-12-02 are model calls a notification from a transcript, another count than these turns.

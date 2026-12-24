@@ -127,9 +127,13 @@ pub const ROW_UNIT: &str = "first-pass ";
 // (`rust/gate/crates/cohort/src/push.rs`'s `CHECKS`).
 const PUSH_ROW: &str = "push-checks:";
 const REFUSING: &str = "sync-with-main: ";
-// The `push-checks` refusals that one fix-up pass fixes: spec-lint's, a finding in a spec file the batch's own change wrote. A
-// knob: another refusal joins it once a fix-up is shown to answer it.
-const FIXABLE: [&str; 1] = ["spec-lint found something"];
+// The `push-checks` refusals that one fix-up pass fixes: spec-lint's, a finding in a spec file the batch's own change wrote, and
+// spec-paths', whose every line gives the words to write (498 T09). A knob: another refusal joins it once a fix-up is shown to
+// answer it.
+const FIXABLE: [&str; 2] = [
+    "spec-lint found something",
+    "spec-paths found a new reference",
+];
 // `make land`'s line where the green-gate stamp still refuses after the gates it named ran green
 // (`rust/gate/crates/land_run/src/long_runs.rs`), and the stamp's own line, under which the stale areas stand [`ROW_INDENT`] in
 // (`rust/gate/crates/tree/src/stamp.rs`).

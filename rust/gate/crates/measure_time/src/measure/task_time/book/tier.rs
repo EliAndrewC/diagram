@@ -30,6 +30,7 @@
 
 use std::collections::HashMap;
 
+use super::super::super::shared::split_own;
 use super::{is_wait, ran, Cand, Ix, Key, SESSION_CHECKS};
 
 // The prefix of a batch's task name: a key so named is a batch's, no task's.
@@ -140,13 +141,6 @@ pub fn listings(batches: &[Batch]) -> Listings<'_> {
         }
     }
     out
-}
-
-// A task listed as `<number>:T<n>`, split into (number, `T<n>`); none for a plain id.
-#[must_use]
-pub fn split_own(task: &str) -> Option<(&str, &str)> {
-    let (number, id) = task.split_once(':')?;
-    (!number.is_empty() && number.bytes().all(|b| b.is_ascii_digit())).then_some((number, id))
 }
 
 // Whether a key is a batch's, or the correctness tier's ([`CHECK_TIER`]).

@@ -10,14 +10,8 @@ fn mk(root: &Path, rel: &str) {
 }
 
 fn git(root: &Path, args: &[&str]) {
-    let ok = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .status()
-        .unwrap()
-        .success();
-    assert!(ok, "git {args:?}");
+    let said = l7r_base::testkit::git::run(&root.to_string_lossy(), args);
+    assert!(said.ok(), "git {args:?}");
 }
 
 // Catches a caller sent to `specs/<name>` where the feature moved to `open/features/`.

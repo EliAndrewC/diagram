@@ -30,7 +30,9 @@ s=; for f in small-0 slot-0 slot-1; do flock -n "$SLOTS/$f" true 2>/dev/null && 
 echo "mark=${L7R_BUILD_SLOT_HELD:-}$s" >> "$CALLS"
 echo "cargo-jobs=${CARGO_BUILD_JOBS-unset}" >> "$JOBSLOG"
 echo "cargo-flags=${CARGO_MAKEFLAGS-unset}" >> "$JOBSLOG"
-for i in 0 2; do flock -n "$SLOTS/token-$i" true 2>/dev/null && echo "token-$i=free" >> "$JOBSLOG" || echo "token-$i=held" >> "$JOBSLOG"; done
+# (none looked at under PROBE_GROW: a look holds the token while it lasts, so the broker, choosing at that instant, passed it over for the
+# next and the case read `grown=token-0:free`, 499 T87)
+[ -n "${PROBE_GROW:-}" ] || for i in 0 2; do flock -n "$SLOTS/token-$i" true 2>/dev/null && echo "token-$i=free" >> "$JOBSLOG" || echo "token-$i=held" >> "$JOBSLOG"; done
 # PROBE_GROW: one more token read from the jobserver (the broker offers it), token-3 (PROBE_TOKEN) then held, and the byte given back
 if [ -n "${PROBE_GROW:-}" ] && [[ ${CARGO_MAKEFLAGS:-} == *fifo:* ]] && exec 7<> "${CARGO_MAKEFLAGS##*fifo:}" && read -r -N 1 -t 5 -u 7 b; then
   p=token-${PROBE_TOKEN:-3}; flock -n "$SLOTS/$p" true 2>/dev/null && echo "grown=$p:free" >> "$JOBSLOG" || echo "grown=$p:held" >> "$JOBSLOG"; printf %s "$b" >&7
@@ -513,9 +515,11 @@ lent() { env -u L7R_BUILD_SLOTS_ROOM -u L7R_BUILD_TOKENS_EXPRESS "$@"; }
 fresh; hold slot-0 slot-1 slot-2 slot-3
 L7R_BUILD_SLOT_CEILING=0 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
 is "no places: a fifth wide build waits for none" "mark=1" "$(last "$CALLS" | cut -d' ' -f1)"
-release; fresh; hold token-5 token-6 token-7
+release; fresh; : > "$JOBSLOG"; hold token-5 token-6 token-7
 PROBE_GROW=1 PROBE_TOKEN=2 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
 is "lent: with the common tokens held a build grows by the lane's" "grown=token-2:held" "$(jobs_of grown)"
+# 499 T87: catches the fake cargo looking at a token by its lock while the broker chooses one, the flake of the case above
+is "lent: a build that grows has looked at no token before" "" "$(jobs_of token-0)$(jobs_of token-2)"
 release; fresh; : > "$JOBSLOG"; hold token-2 token-3 token-5 token-6 token-7
 PROBE_GROW=1 PROBE_TOKEN=1 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
 # 511 T14: catches an ordinary build borrowing a token of the critical path's, a critical one kept off them, and a back-out's word unread

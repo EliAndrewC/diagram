@@ -21,7 +21,7 @@ fn put(root: &Path, rel: &str, text: &str) {
 fn repo(tag: &str) -> (TempDir, PathBuf) {
     let d = TempDir::new(&format!("guard-features-{tag}"));
     let at = d.canonicalize().unwrap();
-    assert!(ask(&at, "git", &["init", "-q"], "").ok());
+    assert!(l7r_base::testkit::git::run(&at.to_string_lossy(), &["init", "-q"]).ok());
     (d, at)
 }
 
@@ -391,7 +391,7 @@ fn the_active_task_is_the_marks_when_it_names_this_feature() {
 
 // `git <args>` in `at`, its stdout; the test fails where git does.
 fn git(at: &Path, args: &[&str]) -> String {
-    let said = ask(at, "git", args, "");
+    let said = l7r_base::testkit::git::run(&at.to_string_lossy(), args);
     assert!(said.ok(), "git {args:?}: {}", said.err);
     said.out
 }

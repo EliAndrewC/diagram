@@ -47,7 +47,7 @@
     },
     {
       "file": "rust/guard/run_state/src/guards/measure_hooks.rs",
-      "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls"
+      "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence"
     },
     {
       "file": "rust/guard/run_state/src/guards/measure_hooks.rs",

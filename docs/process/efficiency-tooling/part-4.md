@@ -76,6 +76,8 @@ The machinery in one picture, with the GM's rulings and the measurements: `docs/
   process that needs one gets its make target with it.
   Foreground-regenerate only the motivating map. Read derived data from the recorded manifest, not by
   re-running the generator.
+<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
+<!-- PROCESS: TOOL_CALLS_BATCHED.run_refused -->
 - Batch: send the lookups you already know you need in one message; the batching hook blocks a run
   of single-call recon turns.
 

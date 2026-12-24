@@ -480,7 +480,7 @@ fn the_process_asks_a_repair_s_moot_of_the_lane_s_hold() {
 fn a_hand_in_that_ended_0_writes_its_line_of_the_usage_log() {
     let (_dir, root, tree) = world("built-used");
     let common = root.join(".git");
-    let log = common.join(l7r_gate_measure_time::measure::usage_log::FILE);
+    let log = common.join(l7r_gate_measure_usage::measure::usage_log::FILE);
     let args = ["T01".to_owned(), "9001".to_owned()];
     let var = |n: &str| {
         if n == "ALREADY_BUILT" {

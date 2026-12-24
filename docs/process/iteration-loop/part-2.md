@@ -100,8 +100,8 @@ The transcript says which it is: a finished agent's `subagents/agent-<id>.jsonl`
 `assistant` record with `stop_reason: end_turn`; a hung one ends on a `user` tool_result that never
 got its next turn, and its mtime is when it last did anything. `rust/guard/run_state/src/guards/agent_stall_hooks.rs`
 reads that: the prompt hook lists any agent whose transcript has not moved for 5 minutes, a
-`Monitor` on its `watch` mode surfaces the same mid-turn, and `pending` answers the narrower
-question feature 151's pairing guard asks (has the review I launched finished?). Measured on the
+`Monitor` on its `watch` mode surfaces the same mid-turn, and `pending`, run by hand, answers the narrower
+question of whether an agent launched has finished (no guard asks it). Measured on the
 live session: the dead agent scanned as stale at 46,670 s, every other agent as finished.
 
 **A second watcher was written and then dropped (2026-08-29).** Feature 150 T33 and feature 143

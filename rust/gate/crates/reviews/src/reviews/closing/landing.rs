@@ -11,7 +11,7 @@
 //   ([`ticked_by_task`]), which [`super::open_fixes`] reads as done, because a box is ticked inside the hand-in that carries its work.
 // - The hold on a tick ([`fix_hold_landing`]) lets pass a fix pending on one of the tasks being ticked, whichever feature's, and says of
 //   one pending on another task that it is made, asking nothing. A fix whose task is being worked holds only the ruling's task, the
-//   fix's own and the feature's closing (`l7r_lane::fix_task`).
+//   fix's own and the feature's closing (`l7r_lane::fix_task`). Where no open task cites the ruling, the refusal names the citation.
 // - No landing, promotion or hand tick writes a row. An eject's revert takes the ejected hand-in's own row out with its work, so the
 //   fix reads open again.
 
@@ -159,9 +159,14 @@ fn uncarried(
     (fixes, rows)
 }
 
-// Whether the fix of `trigger`, open in `d`, holds none of `ticks`: its task is being worked, and none of them is the ruling's or the
-// fix's own.
-fn spared(d: &Path, root: &Path, trigger: &str, pending: &[Value], ticks: &[String]) -> bool {
+// Calls `ask` with the fix of `trigger`, open in `d`, and the task its row in `pending` names.
+fn with_fix<T>(
+    d: &Path,
+    root: &Path,
+    trigger: &str,
+    pending: &[Value],
+    ask: impl Fn(Fix, Option<&Ticked>) -> T,
+) -> T {
     let rows = std::fs::read_to_string(d.join("arbiter.jsonl")).unwrap_or_default();
     let home = name(d);
     let fix = Fix {
@@ -174,13 +179,36 @@ fn spared(d: &Path, root: &Path, trigger: &str, pending: &[Value], ticks: &[Stri
         .iter()
         .find(|r| text(r, "fix_of") == trigger)
         .and_then(|r| task_of(r, root));
+    ask(fix, on.as_ref())
+}
+
+// Whether the fix of `trigger`, open in `d`, holds none of `ticks`: its task is being worked, and none of them is the ruling's or the
+// fix's own.
+fn spared(d: &Path, root: &Path, trigger: &str, pending: &[Value], ticks: &[String]) -> bool {
     let common = l7r_check_rounds::checks::common_dir(root);
-    fix_task::worked(fix, &common, on.as_ref()) && !fix_task::concerns(fix, ticks)
+    with_fix(d, root, trigger, pending, |fix, on| {
+        fix_task::worked(fix, &common, on) && !fix_task::concerns(fix, ticks)
+    })
+}
+
+// What a tick of `ticks` is told of a fix that no open task cites: the citation that would let it through. None where it would not: for
+// the closing (no `ticks`) and for the ruling's own task, which the fix holds all the same.
+fn uncited(
+    d: &Path,
+    root: &Path,
+    trigger: &str,
+    pending: &[Value],
+    ticks: &[String],
+) -> Option<String> {
+    let citation = with_fix(d, root, trigger, pending, |fix, on| {
+        fix_task::uncited(fix, on).filter(|_| !ticks.is_empty() && !fix_task::concerns(fix, ticks))
+    })?;
+    Some(format!("no open task cites this ruling, so it holds every tick of the feature: add {citation} to the line of the open task that builds the fix, on staging - this tick then passes while a builder holds that task or make prioritize names it"))
 }
 
 // [`super::fix_hold`] of `d` for a tick of `tasks` (the landing's or the hand-in's, of every feature) in the tree `root`. A fix pending
 // on one of them is left out, since that tick is of the hand-in that carries it. A fix made and pending on another task is named with
-// that task, and no one is asked to make it again. `ticks` are the tasks of `d` asked about, none for its closing ([`uncarried`]).
+// that task, and no one is asked to make it again. Under one that no open task cites stands the citation to add. `ticks` are the tasks of `d` asked about, none for its closing ([`uncarried`]).
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held
 #[must_use]
 pub fn fix_hold_landing(d: &Path, root: &Path, tasks: &[Ticked], ticks: &[String]) -> String {
@@ -190,7 +218,7 @@ pub fn fix_hold_landing(d: &Path, root: &Path, tasks: &[Ticked], ticks: &[String
             format!("made, pending on {}: done where that task's hand-in ticks it - this tick waits for it", text(r, "task"))
         })
     };
-    hold_made(&fixes, &made)
+    hold_made(&fixes, &made, &|t| uncited(d, root, t, &rows, ticks))
 }
 
 // The pending rows a tick waits on: each fix open in `d` that a tick of `tasks` in `root` does not carry, made and pending on another

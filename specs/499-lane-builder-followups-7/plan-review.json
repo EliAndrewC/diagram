@@ -732,6 +732,30 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T87 (the suite's fake cargo locks a token to look at it, and the broker under test passes that token over)": {
+   "sha256": "1e94a1da3c1d8b0f85c38370c72b3b598edcd53135004a56c622abccca9c02b0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T87 Approach (checklist part A)": {
+   "sha256": "9c799f3445bf062309abc56d2cd4d57851416959276ae54ddff97ac367217413",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T53 (497 T69: 110 samples of 2026-12-20 held 10 to 12 rustc over a pool of 9, and nothing recorded says whose)": {
+   "sha256": "987822bd41a0dabdbb103aeb990f183a4d46cee0eb0f623f03c829dc0e77c41c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T53 Approach (checklist part A)": {
+   "sha256": "03e525eb46ed19f45ee2b334fa8f9722a41f693e3cb1c25d6f18a46d79514bd0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5195,6 +5219,105 @@
      "summary": "The repair goes ahead on an inferred cause for check-3527, stated as inferred",
      "class": "within",
      "why": "The race is measured on this machine and reproduced in the test; the block says plainly that the run itself kept no times. Nothing asked is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T87 (the suite's fake cargo locks a token to look at it, and the broker under test passes that token over)",
+    "### T87 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T87-suite-only",
+     "summary": "Fix the suite's fake cargo; no launcher, broker or setting changes",
+     "class": "within",
+     "why": "The task line asks that the flaking case stop. The plan places the cause in the suite's own look, reproduced in the logs' words, and says the broker is right to pass a locked token over. The lending order the GM's words stand behind is untouched."
+    },
+    {
+     "id": "T87-skip-look",
+     "summary": "Skip the look at token-0 and token-2 where a case sets PROBE_GROW",
+     "class": "within",
+     "why": "It removes the cause rather than adding a retry or a longer wait. The plan states no such case reads the look's result, so no assertion is given up; each case still asks for its token by name."
+    },
+    {
+     "id": "T87-new-case",
+     "summary": "Add a section 22 case that a build that grows has looked at no token before; red on the old suite",
+     "class": "within",
+     "why": "It guards the fix and narrows nothing."
+    },
+    {
+     "id": "T87-other-sites",
+     "summary": "Leave the other token looks as they are, each with its reason",
+     "class": "within",
+     "why": "The plan gives for each site why it cannot make a broker choose another token, so by its account no instance of this cause is left."
+    },
+    {
+     "id": "T87-green-exit",
+     "summary": "The green exit allows only the timed-release reds that open task 502 T77 holds",
+     "class": "within",
+     "why": "T87's line names the lent-token case only; the other reds are named and held by an open task, not excused."
+    },
+    {
+     "id": "T87-orphan-filed",
+     "summary": "The orphan case's one timeout is not fixed here; filed as 519 T58, to land before 519 T57",
+     "class": "within",
+     "why": "It is a different case with a different cause, outside T87's line. Under FR-001 a task is worked as its own line says. It is recorded with its effect, filed and ordered, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T53 (497 T69: 110 samples of 2026-12-20 held 10 to 12 rustc over a pool of 9, and nothing recorded says whose)",
+    "### T53 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T53-D1",
+     "summary": "off_pool is one entry per cargo with a count of its out-of-pool rustc, not one entry per rustc",
+     "class": "within",
+     "why": "The task line asks for each such rustc's cargo args, target dir and jobserver; every such rustc is counted under its cargo and all three are kept."
+    },
+    {
+     "id": "T53-D2",
+     "summary": "The threshold is the pool's current token count, lowered by the sample's memory limit, without token-quick",
+     "class": "within",
+     "why": "The line says 'over the pool's count'. Leaving the ninth token out and following the lowered limit makes the check run on more samples, never fewer."
+    },
+    {
+     "id": "T53-D3",
+     "summary": "Pool membership is judged by the fifo alone, so a -j 1 cargo holding a token is named too",
+     "class": "within",
+     "why": "It is the task line's own test, and it records more, not less."
+    },
+    {
+     "id": "T53-D4",
+     "summary": "A rustc gone or unreadable before its environment is read is left out of the field",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line asks for each rustc whose CARGO_MAKEFLAGS names no pool fifo; with the environment unreadable that cannot be known, so recording it as out of the pool would be a guess. The sample's total rustc count still holds."
+    },
+    {
+     "id": "T53-D5",
+     "summary": "With no cargo above it a rustc is named by its parent or itself; with no CARGO_TARGET_DIR its --out-dir stands in; the last --jobserver-auth counts",
+     "class": "within",
+     "why": "Fallbacks that keep a name in the record where the asked-for source is absent."
+    },
+    {
+     "id": "T53-D6",
+     "summary": "The command line is cut at the sampler's ARGS_CAP, and only CARGO_MAKEFLAGS and CARGO_TARGET_DIR are read out of an environment",
+     "class": "within",
+     "why": "The args are recorded, at the sampler's own cap; the target dir and jobserver are separate fields a cut does not reach, so the cargo can still be named, which is the task's purpose. The two variables are all the line needs."
+    },
+    {
+     "id": "T53-D7",
+     "summary": "make sampler-report gains no column; memory-sampler.md gains a paragraph on reading the field",
+     "class": "within",
+     "why": "The task line asks that the sampler record it, not that a report show it."
     }
    ]
   }

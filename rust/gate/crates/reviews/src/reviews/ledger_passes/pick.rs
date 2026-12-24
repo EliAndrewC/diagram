@@ -4,6 +4,12 @@
 
 use super::{text, Pass};
 
+// Whether `p` is dated before the day `before` (`YYYY-MM-DD`); every pass is where `before` is "". The session's filing refuses only on
+// passes old enough that whatever ran them has ended, and the write its refusal names takes the same ones, whichever session's.
+pub(super) fn dated_before(p: &Pass, before: &str) -> bool {
+    before.is_empty() || text(p, "date") < before
+}
+
 // What a write is filtered to; both empty, every pass.
 pub(super) struct Pick {
     // the head as the log keeps a subject; a pass is the head's where its subject starts with it

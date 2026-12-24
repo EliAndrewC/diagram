@@ -1,8 +1,10 @@
 # 521 - what every session of this feature follows
 
-Load this file when: your brief is one of `specs/521-money-brokers-rewards-farm-inputs-and-animals/briefs/` and tells you to read it. It binds search, write, check and continuation sessions alike; the brief says what is yours.
+Load this file when: your brief is one of `F521/briefs/` and tells you to read it. It binds search, write, check and continuation sessions alike; the brief says what is yours.
 
 **Your tree** is the one your brief names. Where any rule you were given names `/diagram/.worktrees/pages`, read your own tree.
+
+**A feature, a task or a file in a feature is written by number**, `F521/briefs/shared.md`, never by its path, in your handoff, your checks file and a continuation's brief too: they move between folders, and the landing refuses a new path. No folder has such a name: `scripts/gates/l7r-gate.sh find F521/briefs/shared.md` prints the path to open; a file not made yet goes in the folder `find F521` prints.
 
 ## 1. The machine and the other queues
 

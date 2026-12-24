@@ -19,7 +19,7 @@ use l7r_gate_core::record::args::{parse_with, Spec};
 use serde_json::{json, Value};
 
 use super::reply;
-use super::task_time::iso_of;
+use super::shared::iso_of;
 use crate::Reply;
 
 // The longest census, in seconds. GUESS, a knob: four hours, well past the longest window a question has asked (45 minutes); a longer watch

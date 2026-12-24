@@ -250,6 +250,10 @@
       "citation": "// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age"
     },
     {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/trees.rs",
       "citation": "// PROCESS: DISK_SWEPT_BY_AGE.live_kept"
     },

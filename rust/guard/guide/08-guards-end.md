@@ -9,7 +9,7 @@ this `guide/` folder.
 | file | look here when |
 |---|---|
 |  | `builder_brief_hooks` (451 T334) - a builder's dispatch (an ad-hoc agent whose prompt names a pool tree, or holds a `STOP POINT` line, 451 T353) carries the `BUILDER-BRIEF` line `make builder-brief` prints, its tree the pool's for its task (`l7r_lane::builder_brief`, the marker's one format, which the gate's `builder-brief` writes), `BUILDER_BRIEF_OK` on a prompt line escapes; a `SendMessage` carrying the line refused while `builder-reuse` is `fresh`, held to it as a dispatch at `warm` (470 T15); |
-|  | `builder_brief_hooks/coverage.rs` (477 T71) - a note after the block's `REPORT to` line that asks its builder for a coverage run refused, a batch gate's coverage repair excepted, `COVERAGE_ASK_OK` on a notes line escapes; |
+|  | `builder_brief_hooks/coverage.rs` (477 T71) - a note after the block's `REPORT to` line that asks its builder for a coverage run refused, a batch gate's coverage repair excepted, a negation excusing only the words it governs (`coverage/negation.rs`), `COVERAGE_ASK_OK` on a notes line escapes; |
 |  | `builder_brief_hooks/coverage.rs` (477 T75) - the notes are every line outside the block, above its marker too, not only after its `REPORT to` line; |
 |  | `builder_brief_hooks/coverage.rs` (477 T94) - `coverage` inside a hyphenated name (`check-process-coverage`) asks nothing, `cover-run` does; a sentence judged only up to a told refusal (`refuses`, `asks the builder to`); |
 |  | `builder_brief_hooks/coverage.rs` (477 T97) - the third-person `asks the builder to` cuts a sentence only where it names a refusal too; alone it is an ask, judged whole; |

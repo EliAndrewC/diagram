@@ -160,14 +160,14 @@ fn a_note_pointing_into_a_held_back_directory_is_held_back_with_it() {
         None,
     );
     assert_eq!(said.code, 0, "{}", said.stderr);
-    // a new feature's request.md (no spec: held), a note pointing into it, its row, and a task filed beside them
+    // a new feature's request.md (no spec: held), a note pointing into it by the feature's number, its row, and a task filed beside them
     let request = "specs/490-p/request.md";
     put(
         &w.root,
         request,
         "# Request\n\n## The GM on nesting (2026-12-12)\n\n<!-- SOURCE: GM NOTES -->\n> Also, I keep seeing the snag.\n<!-- END SOURCE -->\n",
     );
-    let noted = format!("{WHOLE}\n## His second message\n\n<!-- item: RN-002 -->\nThe GM's words: `{request}`, \"The GM on nesting (2026-12-12)\", from \"Also, I keep seeing\".\n");
+    let noted = format!("{WHOLE}\n## His second message\n\n<!-- item: RN-002 -->\nThe GM's words: `F490/request.md`, \"The GM on nesting (2026-12-12)\", from \"Also, I keep seeing\".\n");
     put(&w.root, NOTES, &noted);
     let rows = format!(
         "{}{}",
@@ -302,14 +302,20 @@ fn a_notes_part_the_carry_would_not_keep_as_it_stands_stops_the_filing() {
 }
 
 // The notes unchanged, a file one of them points at is edited: the quoted words gone from it stop the filing, and words that were gone
-// before it stop no later one. A ledger row naming no ident stops one too, by the whole tree's checks.
+// before it stop no later one. A ledger row naming no ident stops one too, by the whole tree's checks. The note names
+// the file by its path, or by its feature's number.
 #[test]
 fn a_file_a_note_points_at_edited_out_of_its_words_stops_the_filing() {
-    let w = world("file-staged-coverage-pointed");
+    edited_out("file-staged-coverage-pointed", "specs/451-x/request.md");
+    edited_out("file-staged-coverage-numbered", "F451/request.md");
+}
+
+fn edited_out(tag: &str, pointer: &str) {
+    let w = world(tag);
     let request = "specs/451-x/request.md";
     let words = "# Request\n\n## Words\n\n<!-- SOURCE: GM NOTES -->\n> Also, the old words.\n<!-- END SOURCE -->\n";
     put(&w.root, request, words);
-    let pointed = format!("# Notes\n\n## His first message\n\n<!-- item: RN-001 -->\nThe GM's words: `{request}`, \"Words\", from \"Also, the old words\".\n");
+    let pointed = format!("# Notes\n\n## His first message\n\n<!-- item: RN-001 -->\nThe GM's words: `{pointer}`, \"Words\", from \"Also, the old words\".\n");
     put(&w.root, NOTES, &pointed);
     let uncovered = row("RN-001", NOTES, "\"status\": \"UNCOVERED\"");
     put(&w.root, LEDGER, &uncovered);
