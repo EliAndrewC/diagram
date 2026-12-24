@@ -420,6 +420,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T76 (the make-only guard judges the refusal corpus slowly: 491 T58's finding)": {
+   "sha256": "9fd624aea2bc77409347f5859a01cba5bd9583bdcdf769b29680c6bdeca58d82",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T76 Approach (checklist part A)": {
+   "sha256": "68d7e2aae6210b2af7cb88aae32f670b9057056194aa3c1089f538d36858b12f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3097,6 +3109,53 @@
      "why": "FR-006 and SC-003 ask for the before and after with its load, and SC-003 sets no target."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T76 (the make-only guard judges the refusal corpus slowly: 491 T58's finding)",
+    "### T76 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T76-a",
+     "summary": "The work is chosen by a counted-instruction profile of the whole test, not by the task line's two candidates; the pattern built for each bound name stays, at under 1% of the whole.",
+     "class": "within",
+     "why": "The task line calls those candidates unmeasured. The GM asked for the work to be based on measurements and for big savings with little effort first."
+    },
+    {
+     "id": "T76-b",
+     "summary": "Five changes to the guard's readings: a scan for the recipe search, guard-file patterns anchored at the name's end and asked only where they can match, the writer list split, the repeated walk done once, early returns.",
+     "class": "within",
+     "why": "Each takes out judging that every command repeats, which is what was asked. The guard itself is made faster; no case is dropped from the test."
+    },
+    {
+     "id": "T76-c",
+     "summary": "No verdict and no message of the guard changes; held by the corpus rows, the replayed corpus, the crates' cases and new cases for the target scan, the bound name and the split writer list.",
+     "class": "within",
+     "why": "FR-004 keeps a module's behavior unchanged, and the GM wants the tests to accomplish the same thing faster. This is the guard still doing its job, not an exactness standard on output."
+    },
+    {
+     "id": "T76-d",
+     "summary": "The cost of the nine patterns built on the shared POS (1.10 G of the 1.55 G of pattern building left) is not fixed here; it is filed as T86, landing before T82.",
+     "class": "within",
+     "why": "The task is what each command repeats, and these are built once a process. The work is moved to a task with a place in the order, not dropped, which fits the request's one-at-a-time order."
+    },
+    {
+     "id": "T76-e",
+     "summary": "The task ends in one landing with the test at 0.90 s least and 1.14 s median under load, still above the GM's 100 ms, and the repeated judging that remains (0.87 G) is left as spread thin, with no task of its own.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's 2026-12-21 words are 'definitely fixing anything over 100ms', so stopping above it is narrower than those words. His own words allow it: that sentence is about 'all the low hanging fruit', he agreed on 2026-12-16 that the most complete version now meets diminishing returns, and said not every test will be that quick. The test is fixed, with two thirds of the repeated work removed; the profile shows no remaining reading over 80 M, and the one large lump left is filed as T86. It is one test judging 97 recorded commands. The section neither exempts the test from the 100 ms line nor calls the test work finished, which stays the GM's to stop (FR-007); this ruling covers only the end of this task."
+    },
+    {
+     "id": "T76-f",
+     "summary": "No saving was set as a target before building; the result is reported as before and after, with the load.",
+     "class": "within",
+     "why": "SC-003 sets no target and asks for before and after with the load; item 9 gives both."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3584,6 +3643,51 @@
      "summary": "Serial seconds before and after, the two binaries run in turn on one host with the load; no target set, the half saved marked a GUESS",
      "class": "within",
      "why": "FR-006 and SC-003 ask for the before and after with its load, and SC-003 sets no target."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T76": {
+   "section_sha256": "940805879b1b2a223be487a2e6c23a81b851f8910c0096c86e88cf0c9bee2ecd",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T76-a",
+     "summary": "The work is chosen by a counted-instruction profile of the whole test, not by the task line's two candidates; the pattern built for each bound name stays, at under 1% of the whole.",
+     "class": "within",
+     "why": "The task line calls those candidates unmeasured. The GM asked for the work to be based on measurements and for big savings with little effort first."
+    },
+    {
+     "id": "T76-b",
+     "summary": "Five changes to the guard's readings: a scan for the recipe search, guard-file patterns anchored at the name's end and asked only where they can match, the writer list split, the repeated walk done once, early returns.",
+     "class": "within",
+     "why": "Each takes out judging that every command repeats, which is what was asked. The guard itself is made faster; no case is dropped from the test."
+    },
+    {
+     "id": "T76-c",
+     "summary": "No verdict and no message of the guard changes; held by the corpus rows, the replayed corpus, the crates' cases and new cases for the target scan, the bound name and the split writer list.",
+     "class": "within",
+     "why": "FR-004 keeps a module's behavior unchanged, and the GM wants the tests to accomplish the same thing faster. This is the guard still doing its job, not an exactness standard on output."
+    },
+    {
+     "id": "T76-d",
+     "summary": "The cost of the nine patterns built on the shared POS (1.10 G of the 1.55 G of pattern building left) is not fixed here; it is filed as T86, landing before T82.",
+     "class": "within",
+     "why": "The task is what each command repeats, and these are built once a process. The work is moved to a task with a place in the order, not dropped, which fits the request's one-at-a-time order."
+    },
+    {
+     "id": "T76-e",
+     "summary": "The task ends in one landing with the test at 0.90 s least and 1.14 s median under load, still above the GM's 100 ms, and the repeated judging that remains (0.87 G) is left as spread thin, with no task of its own.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's 2026-12-21 words are 'definitely fixing anything over 100ms', so stopping above it is narrower than those words. His own words allow it: that sentence is about 'all the low hanging fruit', he agreed on 2026-12-16 that the most complete version now meets diminishing returns, and said not every test will be that quick. The test is fixed, with two thirds of the repeated work removed; the profile shows no remaining reading over 80 M, and the one large lump left is filed as T86. It is one test judging 97 recorded commands. The section neither exempts the test from the 100 ms line nor calls the test work finished, which stays the GM's to stop (FR-007); this ruling covers only the end of this task."
+    },
+    {
+     "id": "T76-f",
+     "summary": "No saving was set as a target before building; the result is reported as before and after, with the load.",
+     "class": "within",
+     "why": "SC-003 sets no target and asks for before and after with the load; item 9 gives both."
     }
    ],
    "verdict": "CLEAR"
