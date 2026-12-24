@@ -44,3 +44,9 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T73 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T03, the conversion of `GATE_RUNS_WHOLE_SUITE`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T68 [bugfix] [kind: local/tooling] the glyph landing mark is one file for every tree: rust/gate/crates/reviews/src/reviews/glyph.rs mark_landing writes <git common dir>/glyph-landing naming one feature, so another feature's refused push overwrites it, and scripts/sync-with-main.sh line 554 removes it at any clean push, whoever set it; a glyph unit made due by its own refused push then waits again, though GLYPH_CHECK_HOURLY.landing_due says it stays due until a clean push (written when each clone had its own git directory; read in the code at 522 T05, not run). Keep one mark a feature, and clear a push's own
+      research: rendering
+- [ ] T69 [kind: docs/tooling] the feature's hourly checkpoint has no process decision: rust/gate/crates/reviews/src/reviews/checkpoint.rs (383 FR-008, plan D10 to D13; suspended by 405 T43, docs/settings/step-back.json) holds make tick on the hour's step-back, and only the pair-hooks table row copied into GLYPH_CHECK_HOURLY, REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH and PORT_DEFERRED_REVIEWS_RECORDED recorded it; name its owner, a new ident or one standing (found converting GLYPH_CHECK_HOURLY, 522 T05)
+      research: rendering
+- [ ] T77 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T05, the conversion of `GLYPH_CHECK_HOURLY`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

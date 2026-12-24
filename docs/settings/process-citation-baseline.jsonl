@@ -235,8 +235,6 @@
 {"file":"rust/gate/crates/reviews/src/reviews/checkpoint.rs","name":"SAME_MESSAGE_S","kind":"rust","init":"5.0"}
 {"file":"rust/gate/crates/reviews/src/reviews/checkpoint.rs","name":"READS","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
 {"file":"rust/gate/crates/reviews/src/reviews/coverage.rs","name":"BUNDLE_ITEMS","kind":"rust","init":"8"}
-{"file":"rust/gate/crates/reviews/src/reviews/glyph.rs","name":"GLYPH_HOUR_S","kind":"rust","init":"3600.0"}
-{"file":"rust/gate/crates/reviews/src/reviews/glyph.rs","name":"REOPEN_WALK","kind":"rust","init":"200"}
 {"file":"rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs","name":"TRIES","kind":"rust","init":"5"}
 {"file":"rust/gate/crates/reviews/src/reviews/tier_review/carrying.rs","name":"WAIT","kind":"rust","init":"30.0"}
 {"file":"rust/gate/crates/reviews/src/reviews/tier_review/carrying.rs","name":"LIVE","kind":"rust","init":"0.2"}
