@@ -41,9 +41,8 @@ The machinery in one picture, with the GM's rulings and the measurements: `docs/
 <!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence -->
 <!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target -->
 - Everything runs through `make`; the hooks refuse or rewrite anything else. The ladder in the skill:
-  `make quick` while iterating (testmon selects by change; `ALL=1` runs every quick test), `make done`
-  once at the end (the whole gate: lint, the static checks, the pool roll, 100% coverage - but `docs/settings/coverage-exempt.json`, feature 448 - over the
-  whole engine), `make done FULL=1` (prompts; adds the perf bookends). What each costs is asked of
+  `make quick` while iterating (the fast tree checks), `make done`
+  once at the end (the whole gate: lint, the static checks, the hook suites, 100% coverage of every Rust crate; it rolls no map while the `port` switch is `rust-only`), `make done FULL=1` (prompts; adds the perf bookends). What each costs is asked of
   the record (`make audit`, `l7r-gate measure gatecost <target>`), never written here.
 <!-- PROCESS: NO_POLLING.busy_waits -->
 - `make done` reports every failure together: fix them all, re-run once. Background the final gate
@@ -65,10 +64,9 @@ The machinery in one picture, with the GM's rulings and the measurements: `docs/
   same code and seed give the same map - the generators' determinism, the cache audit, `make counters-inert`), integrity (a
   hash naming a file's content), and the research rules (a quotation verbatim from its source).
 <!-- PROCESS: FILE_LINE_CAP.over_bar_refused -->
-- Python: ruff, ruff format, pyrefly, and 100% coverage owed by everything the day it lands (but the engine code the Rust port replaces, `docs/settings/coverage-exempt.json`, feature 448), held as a
-  floor on the gate (never `fail_under` in `pyproject.toml`). An inner function that is hard to test
-  is lifted to module level and tested with plain inputs; dropping the test is not an option. A
-  Python file past 1,000 raw lines fails the gate.
+- Rust: rustfmt, clippy, and 100% line coverage owed by every crate the day it lands, held as a floor on the gate
+  (`make static`'s `rust cover`). An inner function that is hard to test is lifted to module level and tested with
+  plain inputs; dropping the test is not an option. A source file past 1,000 raw lines fails the gate.
 - An overlap check against the features already on the map builds an index once
   (`settlement/_geom/indexes.py`) and asks it per candidate; a plan that adds one says how it is
   indexed.

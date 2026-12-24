@@ -7,7 +7,7 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-TMP=$(cd "$(mktemp -d)" && pwd -P); trap 'rm -rf "$TMP"' EXIT
+TMP=$(cd "$(mktemp -d)" && pwd -P); trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$TMP"' EXIT
 FAILED=0
 is() { # label wanted got
   if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\n      wanted [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1; fi
@@ -161,6 +161,24 @@ git -C "$C" worktree remove --force "$L"; git -C "$C" worktree remove --force "$
 L7R_TOOLS_KEEP=2 develop v9 rust/gate/lib.rs i; L7R_TOOLS_KEEP=2 refresh
 is "a removed tree's stamp and HEAD keep nothing: the newest two and the checkout's and coordinator's HEAD's" 3 "$(ls -d "$TOOLS"/good.*/ | wc -l | tr -d ' ')"
 is "a removed tree's stamped build: gone" no "$([ -d "$TOOLS/good.$dev5" ] && echo yes || echo no)"
+# 3c. A BUILD A PROCESS RUNS OUTLASTS THEM TOO: a runner whose program develop's moves leave alone stays on the build it started as
+dev9=$(git -C "$C" rev-parse develop); mv "$TOOLS/good.$dev9/l7r-gate" "$TMP/gate.dev9"; cp "$(readlink -f "$(command -v bash)")" "$TOOLS/good.$dev9/l7r-gate"
+mkfifo "$TMP/held9"; exec 7<> "$TMP/held9"; "$TOOLS/good.$dev9/l7r-gate" -c 'read -r _ <&7' & ran=$!
+for v in v9a v9b v9c; do L7R_TOOLS_KEEP=2 develop $v rust/gate/lib.rs $v; L7R_TOOLS_KEEP=2 refresh; done
+is "a build a process runs: kept past L7R_TOOLS_KEEP=2" yes "$([ -d "$TOOLS/good.$dev9" ] && echo yes || echo no)"
+echo go >&7; wait "$ran"; exec 7>&-
+L7R_TOOLS_KEEP=2 develop v9 rust/gate/lib.rs v9d; L7R_TOOLS_KEEP=2 refresh
+is "...and gone once it ends" no "$([ -d "$TOOLS/good.$dev9" ] && echo yes || echo no)"
+
+# 3d. AN UNCHANGED PROGRAM IS A LINK OF THE LAST BUILD'S, NOT A COPY: v9's three again under a move of a tool source; a changed one its own
+prog() { stat -c %i "$TOOLS/good.$1/$2"; }
+was=$(git -C "$C" rev-parse develop); develop v9 rust/gate/lib.rs v9e; refresh; is9=$(git -C "$C" rev-parse develop)
+for b in l7r-guard l7r-gate l7r-rust; do is "$b, the same bytes: one file" "$(prog "$was" $b)" "$(prog "$is9" $b)"; done
+is "each build's id its own commit" "$was $is9" "$(for s in "$was" "$is9"; do sed 's/.*"commit": "\([^"]*\)".*/\1/' "$TOOLS/good.$s/l7r-gate.build.json"; echo; done | xargs)"
+develop v9x rust/gate/lib.rs v9f; refresh; now=$(git -C "$C" rev-parse develop)
+is "a program that changed: a file of its own" differs "$([ "$(prog "$is9" l7r-gate)" = "$(prog "$now" l7r-gate)" ] && echo same || echo differs)"
+is "...and the one before it as it was" "develop v9 l7r-gate x" "$("$TOOLS/good.$is9/l7r-gate" x)"
+develop v9 rust/gate/lib.rs v9g; refresh
 unset L7R_TOOLS_TARGETS
 
 # 4. HOOKS-TEST'S PRINT-FRESH (461 T215): a matching tree names the shared build, so its run builds no l7r-gate of its own, and a call
@@ -249,39 +267,42 @@ is "a hook's query at staging, ahead of develop in a tool: develop's, none built
 git -C "$C" update-ref refs/heads/develop "$(git -C "$C" rev-parse staging)"; refresh
 is "develop promoted to staging's tip: its tools built then, once" "develop s4 l7r-gate lane 1" "$(L7R_GATE_TOOLS=1 cgate lane) $(staged_build s4)"
 
-# 10. THE CHECK TREE AT DEVELOP WAITS FOR DEVELOP'S BUILD (489 T67), the one tree left that builds its own: a promotion's snapshot may be
-# develop's tip while its shared build compiles, and its first command built the same program beside it (11 builds, 1,526 s, 2026-12-17 and 18)
+# 10. WITH NO BUILD KEPT AT ALL the check tree at develop waits for develop's (489 T67), where its first command built the same program beside
+# it (11 builds, 1,526 s, 2026-12-17 and 18); beside any kept build it waits for none and builds none
+hide() { mkdir "$TMP/hid"; mv "$TOOLS"/good* "$TMP/hid/"; }
+unhide() { rm -rf "$TOOLS"/good*; mv "$TMP/hid"/good* "$TOOLS/"; rmdir "$TMP/hid"; }
 roled check
-develop v20 rust/gate/lib.rs v20; tree
-is "a tree at develop, its shared build not made yet: waited for and run" "develop v20 l7r-gate x" "$(lgate x)"
-is "a tree at develop, its shared build not made yet: built once, none its own" "1 0" "$(staged_build v20) $(owns)"
-develop v21 rust/gate/lib.rs v21; tree; echo b > "$L/rust/gate/lib.rs"
-is "the check tree with a tool edited: its own" "own x" "$(lgate x)"
-refresh
+exec 7> "$TOOLS/lock"; flock 7; develop v20 rust/gate/lib.rs v20; tree
+is "the check tree at develop, that build not made yet: the last kept, not waited for" "develop s4 l7r-gate x 0" "$(lgate x 7>&-) $(owns)"
+exec 7>&-; hide
+is "...and with none kept: waited for and run" "develop v20 l7r-gate x" "$(lgate x)"
+is "...built once, none its own" "1 0" "$(staged_build v20) $(owns)"
+unhide; refresh; echo b > "$L/rust/gate/lib.rs"
+is "the check tree with a tool edited: the kept build, none its own" "develop v20 l7r-gate x 0" "$(lgate x) $(owns)"
 
 # the refresh goes on to a newer develop under the one lock: the tree runs its own commit's build once kept, not waiting for the next
 develop v22 rust/gate/lib.rs v22; dev22=$(git -C "$C" rev-parse develop); tree
-exec 7> "$TOOLS/lock"; flock 7
+mkdir "$TMP/kept"; cp "$TOOLS/good/"l7r-* "$TMP/kept/"; echo "$dev22" > "$TMP/kept/commit"; echo "$C" > "$TMP/kept/clone"
+printf '#!/usr/bin/env bash\necho "kept $*"\n' > "$TMP/kept/l7r-gate"
+exec 7> "$TOOLS/lock"; flock 7; hide
 lgate x > "$TMP/waited" 7>&- & waiter=$!
 for _ in $(seq 100); do [ -s "$TMP/waited" ] && break; sleep 0.02; done
-is "a tree at develop while the refresh holds the lock: no build of its own" "0 0" "$(wc -c < "$TMP/waited" | tr -d ' ') $(owns)"
-mkdir "$TMP/kept"; cp "$TOOLS/good/"l7r-* "$TMP/kept/"; echo "$dev22" > "$TMP/kept/commit"; echo "$C" > "$TMP/kept/clone"
-printf '#!/usr/bin/env bash\necho "kept $*"\n' > "$TMP/kept/l7r-gate"; mv -T "$TMP/kept" "$TOOLS/good.$dev22"
+is "none kept while the refresh holds the lock: no build of its own" "0 0" "$(wc -c < "$TMP/waited" | tr -d ' ') $(owns)"
+mv -T "$TMP/kept" "$TOOLS/good.$dev22"; ln -s "good.$dev22" "$TOOLS/good"
 timeout 20 tail --pid="$waiter" -f /dev/null
 is "its commit's build kept, the lock still held: run at once" "kept x" "$(cat "$TMP/waited")"
+mv "$TOOLS/good.$dev22" "$TMP/hid/"; ln -sfn "good.$dev22" "$TMP/hid/good"; rm "$TOOLS/good"; unhide
 exec 7>&-; wait "$waiter"; refresh
 
-# develop's tools that do not build: the check tree's own, tried once; a hook's query never waits (489 T01), and runs the last that passed
-develop v23 BREAK x; develop v24 rust/gate/lib.rs v24; tree
-is "develop's tools do not build: the tree's own" "own x" "$(lgate x)"
+# develop's tools that do not build, with none kept: the check tree's own, tried once; beside a kept one, that one, a hook's query too (489 T01)
+develop v23 BREAK x; develop v24 rust/gate/lib.rs v24; tree; hide
+is "develop's tools do not build, none kept: the check tree's own" "own x" "$(lgate x)"
 tree; lgate x > /dev/null
 is "develop's tools do not build: tried once" 1 "$(staged_build v24)"
+unhide; tree
+is "...beside a kept one: that one, the query of a hook the same" "kept x, kept x 0" "$(lgate x), $(L7R_GATE_HOOK=1 lgate x) $(owns)"
 git -C "$L" rm -q BREAK; echo v25 > "$L/VERSION"; git -C "$L" add -A; git -C "$L" commit -qm v25
-git -C "$L" update-ref refs/heads/develop HEAD
-exec 7> "$TOOLS/lock"; flock 7
-tree
-is "a hook's query at develop, its tools not built yet: the last good build's, not waited on, none its own" "kept x 0" "$(L7R_GATE_HOOK=1 lgate x 7>&-) $(owns)"
-exec 7>&-; refresh
+git -C "$L" update-ref refs/heads/develop HEAD; refresh
 
 pooled
 # 11. THE RUST CHECKS' PROGRAM BESIDE AN EDIT OF A CRATE IT ONLY BUILDS ON (489 T66): a builder's tree at a develop commit that edits
@@ -312,7 +333,7 @@ for k in core tree rustc; do
   mkdir -p "$L/rust/gate/crates/$k"; echo n > "$L/rust/gate/crates/$k/new.rs"
   is "an edit of the $k crate, after a kept answer: the kept build still, none its own" "0 develop v30 l7r-rust y 0" "${before:-0} $(lgate rust y) $(owns)"
 done
-any="l7r-gate: l7r-rust is a kept build, ${dev30:0:10}, without what this tree or its base changes in that program (its crates' own tests try the change, and promotion builds it); L7R_GATE_OWN_BUILD=1 builds and runs the tree's own"
+any="l7r-gate: l7r-rust is a kept build, ${dev30:0:10}, without what this tree or its base changes in that program (its crates' own tests try the change); L7R_GATE_OWN_BUILD=1 builds and runs the tree's own"
 is "its line says the program's own change is not in it" "$any" "$(said rust y)"
 is "the program is handed that line, the tree and the build's id" "$any|$L|{\"commit\": \"$dev30\", \"dirty\": {}}" "$(lgate rust handed)"
 is "the setting, over an edit of its own crate: the tree's own" "cheap y" "$(L7R_GATE_OWN_BUILD=1 lgate rust y)"
@@ -342,7 +363,7 @@ for k in land review; do
   is "the $k tree: develop's, none its own" "develop v30 l7r-rust y 0" "$(lgate rust y) $(owns)"
 done
 roled check; echo n > "$L/rust/gate/crates/core/new.rs"
-is "the check tree, l7r-rust's own crate changed: its own, which promotion judges by" "own y" "$(lgate rust y)"
+is "the check tree, l7r-rust's own crate changed: the kept build, none its own" "develop v30 l7r-rust y 0" "$(lgate rust y) $(owns)"
 pooled
 builder() { (. "$ROOT/scripts/hooks/lib/tool-source.sh"; tools_builder_tree "$1" && echo yes || echo no); }
 for k in b1 b12 tool-rule; do
@@ -376,9 +397,10 @@ why() { rm -f "$TMP/phase-args"; L7R_TOOL_PHASE_GATE="$TMP/phase-gate" lgate "$@
 btree; mkdir -p "$L/rust/gate/crates/rustc/src"; echo '"recount"' > "$L/rust/gate/crates/rustc/src/words.rs"
 is "the Phase line: the kept build has not the command" 'the kept build has no "recount"' "$(why rust recount)"
 roled check; echo n > "$L/rust/gate/crates/core/new.rs"
-is "the Phase line: own paths edited" "own paths edited" "$(why rust y)"
-rm -rf "$TMP/b1-target"
-is "the Phase line: a command with no kept-build rule" "no kept-build rule" "$(why x)"
+is "the check tree, its own paths edited: no build, so no Phase line" "" "$(why rust y)"
+rm -rf "$TMP/b1-target"; hide; git -C "$C" rev-parse develop > "$TOOLS/failed"
+is "none kept and none to come, the Phase line: a command with no kept-build rule" "no kept-build rule" "$(why x)"
+unhide; rm "$TOOLS/failed"
 pooled; btree; shared_edit
 is "the Phase line: the tree's own build asked" "own build asked" "$(L7R_GATE_OWN_BUILD=1 why rust y)"
 # 12. A COMMAND WHOSE CRATES THE BUILDER DID NOT EDIT (489 T64): a builder's tree that edited another crate runs a kept build that holds
@@ -480,7 +502,7 @@ is "print-fresh over a shared-crate edit: the tree's own l7r-gate" "$TMP/b1-targ
 tree; shared_edit
 is "a paperwork command in a pool tree on no branch: the kept build" "develop v32 l7r-gate plan decide 0" "$(lgate plan decide) $(owns)"
 roled check; shared_edit
-is "a paperwork command in the check tree: its own" "own plan decide" "$(lgate plan decide)"
+is "a paperwork command in the check tree: the kept build, none its own" "develop v32 l7r-gate plan decide 0" "$(lgate plan decide) $(owns)"
 pooled
 btree; echo c > "$L/docs/x.md"; git -C "$L" commit -qam docs; shared_edit
 is "a paperwork command at a HEAD outside develop: the kept build" "develop v32 l7r-gate plan decide 0" "$(lgate plan decide) $(owns)"
@@ -510,14 +532,14 @@ btree; shared_edit
 is "the same commit, make decide, which only builds on core: the older build" "develop v34 l7r-gate plan decide" "$(lgate plan decide)"
 
 develop v36b rust/gate/crates/core/lib.rs v36b; git -C "$C" rev-parse develop > "$TOOLS/failed"; roled check; shared_edit
-is "the Phase line: no kept build held HEAD's paths" "no kept build held HEAD's paths" "$(why rust y)"
+is "the check tree, no kept build holding HEAD's paths: no build still, so no Phase line" "" "$(why rust y)"
 pooled
 
-# what promotion runs is built from the hand-in, in the check tree; the lane's tree runs develop's
+# a hand-in on staging that develop lacks: the lane's tree and the check tree both run what develop built
 staging s5 rust/guard/shared/lib.rs s5; roled land staging
 is "the hand-in on staging, the lane's tree: develop's of both, none its own" "develop v34 l7r-rust y, develop v34 l7r-gate plan decide 0" "$(lgate rust y), $(lgate plan decide) $(owns)"
 roled check staging
-is "the hand-in on staging, the check tree: l7r-gate built from it" "own plan decide" "$(lgate plan decide)"
+is "the hand-in on staging, the check tree: the kept build, none its own" "develop v34 l7r-gate plan decide 0" "$(lgate plan decide) $(owns)"
 pooled
 
 # a shared build made between the tree's look at the kept ones and its ask whether one is owed: run, not built beside (489 T66). The

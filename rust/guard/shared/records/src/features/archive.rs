@@ -48,7 +48,7 @@ pub const BOUND: usize = 65_536;
 
 // A Markdown part's most bytes, its header line counted: the md-size bar (`l7r-gate check md-size`'s `CAP`), which
 // `docs/settings/md-rolling.jsonl` holds every part and flat record to (`rolls` true).
-// PROCESS: GUESS
+// PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused
 pub const MD_BOUND: usize = 20_000;
 
 // The bytes a Markdown part keeps for its header line, so its body is packed under [`MD_BOUND`] less this. The line is about

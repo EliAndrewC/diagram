@@ -24,3 +24,19 @@
 - **Reopens**: a second decision found to state what a defect is.
 - **Measurements**: how the mismatches on record were answered
   - `2026-12-22T22-18-38Z`: 15 research claims carry the note that the claim is what to restate, and none a note to change the code
+
+## A check's note outside the change: filed, or kept (2026-10-10, 375 T10; 2026-11-24, 451 T219; 2026-11-25, 451 T229; placed 2026-12-24, 524 T63)
+
+- **Weighed**: what becomes of a check's finding on text the change did not write: fixed there, filed (375 T10), filed only with a wrong
+  outcome named (451 T219), and the rest dropped or kept (451 T229).
+- **Weighed**: which decision owns it: this one, `DEFECTS_FIXED_WHERE_FOUND`, `EDGE_FINDING_CARRIED_AS_TASK` and
+  `RECORD_CHECKS_OWED_BY_WORDS`.
+- **Taken**: `outside_note_filed`, here: the same rule, that only a wrong outcome is work, asked of a check's note. Of 449's 176 tasks of
+  2026-11-20 to 23, 52 had come of such notes, 22 of them made by the process itself (451 T219).
+- **Rejected**: every note filed, as 375 T10 built it: notes that said `effect: none` became tasks.
+- **Rejected**: the unfiled notes dropped: they then lived only in the saved reply (451 T229).
+- **Rejected**: `DEFECTS_FIXED_WHERE_FOUND`: its `filed_same_turn` states the filing alone, and not which notes are no work.
+- **Rejected**: `EDGE_FINDING_CARRIED_AS_TASK`: it sorts a batch review's findings by class, so that a batch is not held; a note here holds
+  nothing.
+- **Rejected**: `RECORD_CHECKS_OWED_BY_WORDS`: it says which checks run and when an answer stands, and neither turns on a note's filing.
+- **Reopens**: a kept note later found to be a wrong outcome that a reader met.

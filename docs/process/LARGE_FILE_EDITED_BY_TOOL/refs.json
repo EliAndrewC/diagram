@@ -96,6 +96,8 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
+    "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/process/audits/citation-trials/523-T05.md",
     "docs/process/claims-index.json",
     "docs/process/efficiency-tooling/part-4.md",

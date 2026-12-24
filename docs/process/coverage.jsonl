@@ -258,3 +258,4 @@
 {"id": "RN-258", "source": "docs/process/reviewer-notes.md", "anchor": "A speed-up is measured against what the work should take from first principles, and what stays far above that is still broken", "status": "UNCOVERED", "returns": []}
 {"id": "RN-259", "source": "docs/process/reviewer-notes.md", "anchor": "A rule the GM and the session agreed on is carried through to every place it reaches, and an exception that is kept is told to the GM", "status": "UNCOVERED", "returns": []}
 {"id": "RN-260", "source": "docs/process/reviewer-notes.md", "anchor": "A hand edit answers a checklist of its own, apart from the one a planned task answers", "status": "UNCOVERED", "returns": []}
+{"id": "RN-261", "source": "docs/process/reviewer-notes.md", "anchor": "The reviewer reads a sample of what passes in the coordinating session, from time to time, and asks which messages should not have been there", "status": "UNCOVERED", "returns": []}

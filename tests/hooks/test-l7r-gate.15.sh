@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test-l7r-gate.15.sh - the fifteenth shard of l7r-gate.sh's suite: A PROMOTION WAITS FOR NO SHARED BUILD OF
 # STAGING'S (516 T54, and none is made since 2026-12-23), AND A CHECK THAT COMPILES NOTHING FOR NONE AT ALL (516 T21). Shard 6's scratch
-# checkout, the check tree (the one that builds its own, `tools_which`) beside the coordinator's with the tools on, and its two fake cargos: the tree's own build answers `own`, the tools' `develop <VERSION>`.
+# checkout, the check tree (the one but a builder's that waits, `tools_which`) beside the coordinator's with the tools on, and its two fake cargos: the tree's own build answers `own`, the tools' `develop <VERSION>`.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
@@ -81,7 +81,7 @@ until_there() { local _; for _ in $(seq 300); do [ -e "$1" ] && return 0; sleep 
 
 develop v11; refresh
 # A PROMOTION'S l7r-rust (516 T54): the check tree at a snapshot that leaves that program's own crates as develop has them runs develop's
-# kept one; at one that changes them it builds its own at once - rustc_base among them, whose edit no list named after 501 T98.
+# kept one, and so does one that changes them (the GM, 2026-12-24): no tool is built there but for a word only the snapshot's has.
 K="$M/.worktrees/check"
 snapshot() { staging "$@"; git -C "$C" worktree remove --force "$K" 2>/dev/null; rm -rf "$K" "$TMP/check-target" "$OWN_CALLS"
   git -C "$C" worktree add -q --detach "$K" staging 2>/dev/null; }
@@ -90,12 +90,12 @@ waited() { grep -c "waiting for" "$TMP/k.err"; }
 snapshot c1 rust/guard/shared/lib.rs c1
 is "a snapshot of a crate l7r-rust only builds on: develop's kept one" "develop v11 l7r-rust y" "$(kgate rust y)"
 is "...no build of its own, no wait" "0 0" "$(owns) $(waited)"
-is "...and l7r-gate, of the same snapshot, is its own" "own x" "$(kgate x)"
+is "...and l7r-gate, of the same snapshot, is the kept one too" "develop v11 l7r-gate x 0" "$(kgate x) $(owns)"
 git -C "$K" commit -q --allow-empty -m "a change taken out"; rm -rf "$TMP/check-target" "$OWN_CALLS"
 is "a snapshot off both branches: the kept one still" "develop v11 l7r-rust y 0" "$(kgate rust y) $(owns)"
 for k in rustc rustc_base memory comments core; do
   snapshot "c-$k" "rust/gate/crates/$k/lib.rs" c2
-  is "a snapshot of the $k crate: its own, at once" "own y 0" "$(kgate rust y) $(waited)"
+  is "a snapshot of the $k crate: the kept one, no build and no wait" "develop v11 l7r-rust y 0 0" "$(kgate rust y) $(owns) $(waited)"
 done
 # A CHECK THAT COMPILES NOTHING WAITS FOR NO BUILD (516 T21): a builder's first call stood over three minutes behind a shared build
 slots9() { env -u L7R_BUILD_TOKENS -u L7R_BUILD_TOKENS_RESERVED -u L7R_BUILD_TOKENS_EXPRESS -u L7R_BUILD_SLOT_HELD -u CARGO_MAKEFLAGS -u L7R_BUILD_CRITICAL \
@@ -110,9 +110,10 @@ until_there "$TMP/began.v17"; tree
 is "as built, develop's build compiling: the newest kept build its HEAD holds, at once" "ended develop v11 l7r-gate x" \
   "$(at9 "$TMP/a17" L7R_GATE_AS_BUILT=1; ended9 $AT9) $(cat "$TMP/a17")"
 is "...nothing waited for" 0 "$(wc -c < "$TMP/a17.err")"
+mkdir "$TMP/hid"; mv "$TOOLS"/good* "$TMP/hid/"  # beside a kept build no call waits
 at9 "$TMP/b17" L7R_TOOL_PHASE_GATE="$TMP/phase-gate"; said "waiting for the shared build of develop's tools" "$TMP/b17.err" > /dev/null
 : > "$TMP/go.v17"
-is "any other call waits for it" "ended develop v17 l7r-gate x" "$(ended9 $AT9) $(cat "$TMP/b17")"
+is "any other call, with none kept, waits for it" "ended develop v17 l7r-gate x" "$(ended9 $AT9) $(cat "$TMP/b17")"
 is "...and its wait is a Phase line of the tree's own" 1 "$(grep -c -- "--root $L .*tool-wait:[0-9.]*:[0-9.]*:0:l7r-gate" "$TMP/phases")"
 own17="$TMP/b1-target/tool/l7r-gate"; mkdir -p "${own17%/*}"; printf '#!/usr/bin/env bash\necho "own $*"\n' > "$own17"; chmod +x "$own17"
 at9 "$TMP/c17" L7R_GATE_AS_BUILT=1

@@ -33,32 +33,36 @@
   specs was deleted, with the code that read them so, and the exception had no subject left. A comment edit of a Rust file had always
   waited.
 - **Taken**: every edit of an engine path waits, a comment's too (`engine_edit_waits`).
-- **Reopens**: comment-only edits of engine files held by reviews often enough to pass the trigger in `ident.json`.
+- **Reopens**: in the span of the last 50 landed tasks, more than 1 comment-only engine edit refused under a review reading its
+  tree, each taken as a task of its own: over 2% of those tasks, a bound from above (a GUESS).
 
 ## 2026-11-23: a review holds only the tree it reads (451 T175)
 
 - **Weighed**: since 451 T164 a review reads a worktree of its own at a commit, yet the guard still held every tree. A builder was
   refused every edit under `rust/` by another bundle's reviews.
 - **Taken**: the tree is read from the review's dispatch prompt, and only an edit inside it is held (`own_tree_alone`). A prompt with
-  no usable tree keeps the wider hold, and `roll_freezes_tree` is unchanged, since rolls run in the working tree.
+  no usable tree keeps the wider hold, and `roll_freezes_tree` is unchanged (its reason in `why.md`).
 - **Reopens**: a review that names its tree and yet reads another.
 - **Measurements**:
   - 20 refusals on 2026-11-23, 18 of them while every live review read its own tree (451 T175's plan section).
 
-## 2026-12-01: a tree whose `.git` leads nowhere is no worktree (463 T017)
+## 2026-12-01: a tree whose `.git` leads nowhere is no worktree (463 T017, commit 9a0f6c6737)
 
 - **Weighed**: the guard took any tree with a `.git` for a worktree. The guards were moving to the one resolver of the repository's
   layout, which finds no common git directory from a `.git` file that names none.
 - **Taken**: such a tree counts as no tree, so its review holds every tree (`own_tree_alone`). The tree must still have a `.git` of
-  its own, so a stray directory inside a repository is no worktree.
+  its own, so a stray directory inside a repository is no worktree. The commit alone records both reasons and this one changed
+  answer; 463 T017's line says the guards answer as before.
 - **Reopens**: a review's real worktree read as none.
 
 ## 2026-12-24: the roll rule kept where the code sees no roll (524 T49)
 
 - **Weighed**: the guard finds a roll by the names of three Python programs that are gone, so `roll_freezes_tree` never fires. The
   card could state what the code does, or what was decided.
-- **Taken**: the card states the decision and `why.md` names the fault; 511 T87 holds the code's repair.
-- **Rejected**: dropping the rule, since no ruling withdrew it.
+- **Taken**: the card states the decision and `why.md` names the fault. The code's repair is filed as 511 T87 and 526 T18, one fault
+  that one repair settles.
+- **Rejected**: dropping the rule, since no ruling withdrew it, and an edit made mid-roll changes the engine under the maps still to
+  come.
 - **Reopens**: 511 T87 finding that a roll can no longer be harmed by an edit.
 - **Measurements**:
   - `measurements/results/2026-12-24T16-42-43Z/`: no refusal in the guard log's reach, and no map review dispatched in the transcripts kept.

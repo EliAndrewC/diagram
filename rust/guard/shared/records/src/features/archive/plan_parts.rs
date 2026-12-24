@@ -14,8 +14,9 @@
 // reference) and the tick's. A writer that takes a section out (the tick's archive) takes it from the file holding it
 // ([`files`]) and then runs [`tidy`], which drops an emptied part from the list.
 //
-// WHO ROLLS IT OVER: the writers themselves - `make task-add` before its section goes in ([`write_room`]), a builder's hand-in
-// after its work is applied onto the base, and `make file-staged` before its commit ([`write`]); `make plan-split` by hand.
+// WHO ROLLS IT OVER ([`write`]): the writers onto `staging` - a builder's hand-in after its work is applied onto the base, and
+// `make file-staged` on the merged commit; `make plan-split` by hand. `make task-add` does not: two trees that each rolled the
+// plan over at a filing would make the same part, and their merge would conflict.
 //
 // THE HEAD ROLLS TOO: where the plan stands past the bar once its open sections have moved, its head's oldest decisions move
 // whole into `plan/decisions-<nn>-...` parts ([`HEAD`]), listed where they stood, and [`full`] reads them back first. A long
@@ -42,6 +43,7 @@ pub const END: &str =
     "<!-- the open plan's parts end here: a section below it was added since the last split -->";
 
 // The plan's series: its task sections the units.
+// PROCESS: MARKDOWN_SIZE_CAPPED.units_moved_whole
 pub const SERIES: Series = Series {
     file: PLAN,
     dir: DIR,
@@ -237,8 +239,8 @@ pub fn write(d: &Path) -> Result<Vec<String>, String> {
     SERIES.write_room(d, 0)
 }
 
-// [`write`] where `adding` more bytes would carry the plan past the bar: `make task-add` runs it before its section goes in, so
-// the section lands in plan.md within the bar.
+// [`write`] where `adding` more bytes would carry the plan past the bar: a section of that size can then be added to plan.md
+// within the bar.
 //
 // # Errors
 // As [`write`]'s.

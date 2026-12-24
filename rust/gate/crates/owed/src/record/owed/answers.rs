@@ -206,6 +206,7 @@ pub const RERUN: &str = "rerun";
 // manifest differs because its bundle holds one more earlier round.
 pub const MANIFEST: &str = "manifest";
 
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held
 // [`write_answer`] for a check's reply, marking the record a re-run where `fp` was answered before: the earlier result stands beside the
 // new one, and `make apply-edits` holds the re-run's wording EDITs on that unit while its fingerprint stands.
 //

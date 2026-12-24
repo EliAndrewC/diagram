@@ -279,6 +279,7 @@ fn glyph_due_ok_needs_its_reason_and_an_unnamed_unit_waits_for_no_hour() {
     assert!(none.judge().is_empty(), "no unit named, no glyph hour");
 }
 
+// Asserts REVIEW_ON_GREEN_GATE.prereq_escape.
 #[test]
 fn a_review_is_not_spent_on_unverified_work() {
     let f = Fixture::new("prereq", "Agent", &review("m1"));

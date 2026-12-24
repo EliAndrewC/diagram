@@ -135,3 +135,17 @@
   - `measurements/results/2026-12-24T15-33-56Z/` - in 30 days the push refused 28 times, no `RECORD_CHECKS_OK` since 2026-10-13; 36
     dispatches not owed were refused and 13 escaped, 8 of those on 2026-12-23 with one reason.
 - **Reopens**: a rule of the old row that neither directory holds.
+
+## A re-run's wording finding: applied, or held (2026-11-25, 451 T232 and T249; placed 2026-12-24, 524 T63)
+
+- **Weighed**: a pop-up passed in the morning and faulted in the afternoon on the same text, the fix owing a later check again (451 T232).
+- **Weighed**: which decision owns it: this one, `CHECKS_RERUN_ONLY_WHAT_CHANGED`, `LATER_ROUND_READS_DIFF`,
+  `ROUND_ARBITER_RULES_AT_TRIPWIRE` and `CHECKS_DECIDE_THEN_FREEZE`.
+- **Taken**: `rerun_wording_held`, here, first for pop-ups (T232), then for a question's wording checks (T249): the same rule as
+  `answer_stands`, that an answer holds while the words it read stand.
+- **Rejected**: a re-run's factual EDITs held too: a wrong fact would stay on the page.
+- **Rejected**: `CHECKS_RERUN_ONLY_WHAT_CHANGED`: it chooses which of the gate's checks a fix-up runs again, not what a second answer does.
+- **Rejected**: `LATER_ROUND_READS_DIFF`: it hands a spec's reviewer the diff; here no word has changed.
+- **Rejected**: `ROUND_ARBITER_RULES_AT_TRIPWIRE`: it stops a round past a count, and this holds at the first re-run.
+- **Rejected**: `CHECKS_DECIDE_THEN_FREEZE`: its `round_edits_alone` says when a round's EDITs may go in, not which of them stand.
+- **Reopens**: a held wording EDIT later found to have been a wrong fact.

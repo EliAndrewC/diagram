@@ -1080,6 +1080,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T60 (land_run)": {
+   "sha256": "95f8169db8fe130c0b5c4ec63b22bd543521167f89a570bdae13cb7eb9155779",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T60 Approach (checklist part A)": {
+   "sha256": "1219d08ff697f26bc628411e6cdf64d6ae8b9dec75a3cb6210674676ac1b9477",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T60 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "aa6014e6659e479acabf10998da843cc31ed432a696ea3dedfe4a1013026892e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7705,6 +7723,72 @@
      "why": "Measures what the GM's 2026-12-21 bars are about. The plan does not name FR-006's tier test minutes and split, but does not say they are dropped either; if this landing owes them, FR-006 still binds it."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T60 (land_run)",
+    "### T60 Approach (checklist part A)",
+    "### T60 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T60-1",
+     "summary": "Change the shared fixture (git held in memory, stub scripts answered in process) rather than each test one by one",
+     "class": "within",
+     "why": "Does what FR-001 and the task line ask, files and git output as values, and reaches every test on the fixture, those of 10 to 99 ms too."
+    },
+    {
+     "id": "T60-2",
+     "summary": "testkit::fx on real git stays for the kept tests and for land_hand_in, whose fixture commits by the same helper",
+     "class": "within",
+     "why": "FR-003 allows kept real-git tests; land_hand_in is another crate's tasks (T41, T46), not dropped."
+    },
+    {
+     "id": "T60-3",
+     "summary": "Four starts in product code ask l7r_base::spawn::answered first, made public",
+     "class": "within",
+     "why": "The seam FR-001 needs; with no answers given the same command and stdin start as before, so the behavior is unchanged (FR-004)."
+    },
+    {
+     "id": "T60-4",
+     "summary": "Tests of a stopped cohort and a stopped landing keep real child processes, their waits shortened, and may stay over a bar with a reasoned row",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own words except 'extremely special circumstances'. A signal reaching a process group is what these tests check, and a held answer has no process to signal, so removing the children would remove the check. The exception covers only these tests, they are still rewritten to be shorter, and each left over a bar is named with its time and reason."
+    },
+    {
+     "id": "T60-5",
+     "summary": "end_group takes its number of tries so a test uses a few while a landing still sends GROUP_TRIES; the handler's tests become one holding both kinds of group",
+     "class": "within",
+     "why": "Shortens the test wait without changing the landing's; the merged test's assertions are owed a row in the map (FR-004)."
+    },
+    {
+     "id": "T60-6",
+     "summary": "take-tip.sh's tests stay on real git in take_tip/e2e.rs, made fewer by holding many shapes in one world",
+     "class": "within",
+     "why": "FR-003 and D4 provide for kept end-to-end tests with a reason: the subject is a shell script over git. The section holds them to KEPT_E2E and maps each removed test to the one that holds its assertions."
+    },
+    {
+     "id": "T60-7",
+     "summary": "The bundle's test is split: the live closing-checks script in e2e, the start, decision and landing in memory",
+     "class": "within",
+     "why": "The split FR-001 and FR-003 ask for."
+    },
+    {
+     "id": "T60-8",
+     "summary": "Other sites of the same fixture are left to the census tasks that name them",
+     "class": "within",
+     "why": "The work is one task a crate; the sites are named with their owners, not dropped."
+    },
+    {
+     "id": "T60-9",
+     "summary": "The map of removed tests and the kept-slow reasons are written in kept-slow/T60.tsv",
+     "class": "within",
+     "why": "Meets FR-004 and SC-002; which file holds the rows does not narrow the request."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -10793,6 +10877,69 @@
      "summary": "Before and after are each test's milliseconds and the serial seconds, in kept-slow/T66.tsv and the report, with no results file of its own",
      "class": "within",
      "why": "Measures what the GM's 2026-12-21 bars are about. The plan does not name FR-006's tier test minutes and split, but does not say they are dropped either; if this landing owes them, FR-006 still binds it."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T60": {
+   "section_sha256": "d37073bc265add086b8aeb0ae41c957a253be757f16e8c98d2b46ff71550c7f2",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T60-1",
+     "summary": "Change the shared fixture (git held in memory, stub scripts answered in process) rather than each test one by one",
+     "class": "within",
+     "why": "Does what FR-001 and the task line ask, files and git output as values, and reaches every test on the fixture, those of 10 to 99 ms too."
+    },
+    {
+     "id": "T60-2",
+     "summary": "testkit::fx on real git stays for the kept tests and for land_hand_in, whose fixture commits by the same helper",
+     "class": "within",
+     "why": "FR-003 allows kept real-git tests; land_hand_in is another crate's tasks (T41, T46), not dropped."
+    },
+    {
+     "id": "T60-3",
+     "summary": "Four starts in product code ask l7r_base::spawn::answered first, made public",
+     "class": "within",
+     "why": "The seam FR-001 needs; with no answers given the same command and stdin start as before, so the behavior is unchanged (FR-004)."
+    },
+    {
+     "id": "T60-4",
+     "summary": "Tests of a stopped cohort and a stopped landing keep real child processes, their waits shortened, and may stay over a bar with a reasoned row",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own words except 'extremely special circumstances'. A signal reaching a process group is what these tests check, and a held answer has no process to signal, so removing the children would remove the check. The exception covers only these tests, they are still rewritten to be shorter, and each left over a bar is named with its time and reason."
+    },
+    {
+     "id": "T60-5",
+     "summary": "end_group takes its number of tries so a test uses a few while a landing still sends GROUP_TRIES; the handler's tests become one holding both kinds of group",
+     "class": "within",
+     "why": "Shortens the test wait without changing the landing's; the merged test's assertions are owed a row in the map (FR-004)."
+    },
+    {
+     "id": "T60-6",
+     "summary": "take-tip.sh's tests stay on real git in take_tip/e2e.rs, made fewer by holding many shapes in one world",
+     "class": "within",
+     "why": "FR-003 and D4 provide for kept end-to-end tests with a reason: the subject is a shell script over git. The section holds them to KEPT_E2E and maps each removed test to the one that holds its assertions."
+    },
+    {
+     "id": "T60-7",
+     "summary": "The bundle's test is split: the live closing-checks script in e2e, the start, decision and landing in memory",
+     "class": "within",
+     "why": "The split FR-001 and FR-003 ask for."
+    },
+    {
+     "id": "T60-8",
+     "summary": "Other sites of the same fixture are left to the census tasks that name them",
+     "class": "within",
+     "why": "The work is one task a crate; the sites are named with their owners, not dropped."
+    },
+    {
+     "id": "T60-9",
+     "summary": "The map of removed tests and the kept-slow reasons are written in kept-slow/T60.tsv",
+     "class": "within",
+     "why": "Meets FR-004 and SC-002; which file holds the rows does not narrow the request."
     }
    ],
    "verdict": "CLEAR"

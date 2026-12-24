@@ -420,6 +420,13 @@ fn a_mirrored_repository_keeps_its_refs_on_disk() {
     assert_eq!(read("worktrees/w/HEAD").unwrap(), "ref: refs/heads/side\n");
     ask(at, "update-ref -d refs/heads/side");
     assert_eq!(read("refs/heads/side"), None);
+    // a remote's branches go with it
+    ask(at, "clone -q --bare . far.git");
+    ask(at, "remote add far far.git");
+    ask(at, "fetch -q far");
+    assert_eq!(read("refs/remotes/far/main").unwrap(), id);
+    ask(at, "remote remove far");
+    assert_eq!(read("refs/remotes/far/main"), None);
 }
 
 // A thread given the repositories asks and changes the same ones.

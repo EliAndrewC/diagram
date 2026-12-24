@@ -235,6 +235,7 @@ fn asked(dir: &Path, args: &[&str]) -> Option<Said> {
 fn between(words: &[&str]) -> bool {
     match words {
         ["remote", "add" | "set-url", _, _]
+        | ["remote", "remove", _]
         | ["remote", "get-url", "--push", _]
         | ["clone", "-q", _, _]
         | ["clone", "-q", "--bare", _, _] => true,

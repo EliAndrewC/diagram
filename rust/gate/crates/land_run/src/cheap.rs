@@ -180,10 +180,9 @@ impl Land {
     // A stale entry of the coverage-exempt record, asked in seconds here rather than met at the end of the gate's coverage run.
     fn stale_exempt_refusal(&self) -> Result<String, String> {
         let gate = self.gate();
-        let out = self
-            .command(&[&gate, "coverage-exempt", "stale"])
-            .stdin(std::process::Stdio::inherit())
-            .output()
+        let mut cmd = self.command(&[&gate, "coverage-exempt", "stale"]);
+        let out = l7r_base::spawn::answered(&cmd, "")
+            .map_or_else(|| cmd.stdin(std::process::Stdio::inherit()).output(), Ok)
             .map_err(|e| super::spawn_error(&gate, &e))?;
         if !out.status.success() {
             return Ok(strip(&super::decode(&out.stderr)?).to_owned());

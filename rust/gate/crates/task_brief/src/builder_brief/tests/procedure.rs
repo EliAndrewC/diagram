@@ -141,6 +141,37 @@ fn the_opening_check_refuses_a_scope_past_one_decision_before_any_tree_is_taken(
     drop(dir);
 }
 
+// A feature of the new layout has its records listed, in the refusal, where its directory stands, and takes a `files=` path written so.
+#[test]
+fn the_opening_check_lists_the_records_where_the_feature_stands() {
+    let (dir, root) = world("brief-procedure-moved");
+    let mut e = env(&dir);
+    e.sched = "the fixture's own order".to_owned();
+    e.cap = 3;
+    filed(&root);
+    let home = "specs/open/features/9001-x";
+    std::fs::create_dir_all(root.join("specs/open/features")).unwrap();
+    git(&root, &["mv", "specs/9001-x", home]);
+    put(
+        &root,
+        &format!("{home}/queue.txt"),
+        &QUEUE.replace("specs/9001-x", home),
+    );
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "the feature moved"]);
+    let ask = |t: &str| past(&words(&[t, "9001", "fix"]), &root, &e, "");
+    refused(
+        &ask("T27"),
+        "T27",
+        &format!(
+            "its queue entry's files= path {home}/spec.md {}",
+            OUT.replace("specs/9001-x", home)
+        ),
+    );
+    let taken = ask("T20");
+    assert_eq!(taken.code, 0, "{}", taken.stderr);
+}
+
 #[test]
 fn a_tag_with_no_file_runs_the_default_and_a_mixed_bundle_or_another_kind_is_refused() {
     let (dir, root) = world("brief-procedure-kinds");

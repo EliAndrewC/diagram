@@ -8,16 +8,34 @@
     {
       "file": "docs/guidance/engine/performance/part-1.md",
       "citation": "<!-- PROCESS: MEMORY_BOUGHT_WITH_TIME.undoing_put_to_gm -->"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/places.rs",
+      "citation": "// PROCESS: MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
+    },
+    {
+      "file": "scripts/gates/entry-gate.sh",
+      "citation": "# PROCESS: MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
     }
   ],
   "named_by": [
     "docs/guidance/engine/performance/part-1.md",
-    "rust/mode_a/src/raster.rs"
+    "docs/process/MEASURED_MAX_BUILDERS/refs.json",
+    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
+    "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",
+    "rust/gate/crates/record/src/record/places.rs",
+    "rust/gate/crates/record/src/record/places/tests.rs",
+    "rust/mode_a/src/raster.rs",
+    "scripts/gates/entry-gate.sh"
   ],
   "names": [
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/CLAUDE.md",
       "name": "docs/guidance/engine/performance/part-1.md"
+    },
+    {
+      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
+      "name": "docs/process/audits/record-places.md"
     },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
@@ -30,6 +48,14 @@
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
       "name": "503 T43"
+    },
+    {
+      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
+      "name": "511 T04"
+    },
+    {
+      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
+      "name": "524 T63"
     },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
@@ -46,6 +72,10 @@
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/results/2026-12-23T17-31-51Z/commands.txt",
       "name": "rust/mode_a/src/raster.rs"
+    },
+    {
+      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/why.md",
+      "name": "rust/gate/crates/record/src/record/places.rs"
     }
   ],
   "rules": [
@@ -58,8 +88,20 @@
       "rule": "MEMORY_BOUGHT_WITH_TIME.undoing_put_to_gm"
     },
     {
+      "file": "rust/gate/crates/record/src/record/places.rs",
+      "rule": "MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/places/tests.rs",
+      "rule": "MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
+    },
+    {
       "file": "rust/mode_a/src/raster.rs",
       "rule": "MEMORY_BOUGHT_WITH_TIME.width_measured"
+    },
+    {
+      "file": "scripts/gates/entry-gate.sh",
+      "rule": "MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
     }
   ]
 }

@@ -295,8 +295,9 @@ impl Land {
         let mut c = self.command(cmd);
         c.envs(env.iter().copied());
         // git reads nothing here from the caller's stdin, which a command of another program may
-        let out = match cmd[0] {
-            "git" => l7r_base::spawn::output(&mut c),
+        let out = match (cmd[0], l7r_base::spawn::answered(&c, "")) {
+            (_, Some(given)) => Ok(given),
+            ("git", None) => l7r_base::spawn::output(&mut c),
             _ => c.stdin(Stdio::inherit()).output(),
         };
         let out = out.map_err(|e| spawn_error(cmd[0], &e))?;
@@ -308,12 +309,10 @@ impl Land {
 
     // A command from the clone, its output passed through: its exit code.
     fn loud(&self, cmd: &[&str], env: &[(&str, &str)]) -> Result<i32, String> {
-        let status = self
-            .command(cmd)
-            .envs(env.iter().copied())
-            .status()
-            .map_err(|e| spawn_error(cmd[0], &e))?;
-        Ok(code_of(status))
+        let mut c = self.command(cmd);
+        status_of(c.envs(env.iter().copied()))
+            .map(code_of)
+            .map_err(|e| spawn_error(cmd[0], &e))
     }
 
     // A make target from the clone, its output passed through.
@@ -582,6 +581,14 @@ impl Land {
             .spawn()
             .map_err(io)?;
         Ok(log)
+    }
+}
+
+// `cmd` run with its output passed through: how it ended, or how the answer given in its place did ([`l7r_base::spawn::answering`]).
+fn status_of(cmd: &mut Command) -> std::io::Result<std::process::ExitStatus> {
+    match l7r_base::spawn::answered(cmd, "") {
+        Some(given) => Ok(given.status),
+        None => cmd.status(),
     }
 }
 

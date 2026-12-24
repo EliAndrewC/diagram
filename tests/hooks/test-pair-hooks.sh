@@ -291,6 +291,7 @@ moved; reset_prereq
 printf '{"engine_key":"%s"}' "$KEY" > "$O/verification-state.json"; green
 check "a first review of a current, complete map runs" '[ "$(rc_pretool "$REVIEW")" -eq 0 ]'
 
+# Asserts REVIEW_ON_GREEN_GATE.findings_answered.
 # FR-003: the motivating failure - the pass-13 dispatch, its figures removed, still owes pass 12's finding
 verdict NEEDS-WORK '[{"id":"F1","severity":"major","what":"canopy over the caption"}]'
 touch "$G/stub-gate-green"
@@ -314,6 +315,7 @@ reset_prereq  # the close case_11 had before its split (feature 383 amendment 4)
 case_11b() {  # split from case_11 at its own reset (feature 383 amendment 4, plan D28): it was the suite's long pole
 moved; reset_prereq
 printf '{"engine_key":"%s"}' "$KEY" > "$O/verification-state.json"; green
+# Asserts REVIEW_ON_GREEN_GATE.map_current.
 # FR-005: the map on disk must be what the engine draws now, and whole
 reset_prereq; green; printf '{"moved": 1}' > "$MAPDIR_F/testmap.spec.json"
 refused_for "a review of a map whose generation key moved is refused" "$REVIEW" "FR-005"
@@ -343,12 +345,14 @@ reset_prereq  # the close case_11 had before its split
 case_11c() {  # split from case_11 (plan D28); FR-005 above left the map current and whole, as this prelude does
 moved; reset_prereq
 printf '{"engine_key":"%s"}' "$KEY" > "$O/verification-state.json"; green
+# Asserts REVIEW_ON_GREEN_GATE.figures_recorded.
 # FR-006: a quoted figure needs a record
 FIGREV=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"the caption now clears the canopy by 14 ft"}')
 refused_for "a dispatch quoting a figure with no record is refused" "$FIGREV" "FR-006"
 FIGOK=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"the caption now clears the canopy by 14 ft, observed 2026-09-13, method: the crown ring measured by hand"}')
 check "...and runs with 239's dated one-shot label" '[ "$(rc_pretool "$FIGOK")" -eq 0 ]'
 
+# Asserts REVIEW_ON_GREEN_GATE.prereq_escape.
 # the escape: logged, and needing a reason
 BARE=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"REVIEW_PREREQ_OK=\"x\" the caption clears by 14 ft"}')
 refused_for "REVIEW_PREREQ_OK with no real reason is refused" "$BARE" "needs a REASON"

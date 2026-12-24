@@ -5,7 +5,7 @@
 # of CPU summed, to read one JSON input 26 times. `l7r-guard` reads it once and runs every guard's check in one process.
 #
 # WHOSE BINARY: develop's, compiled in one place (`tools_which`, lib/tool-source.sh), for every hook's call and every tree but the ones
-# that try a change: a builder's, the correctness tier's, one that asks by L7R_GUARD_OWN_BUILD=1, and a tree with no shared tools (a
+# that try a change: a builder's or the correctness tier's for a command only its code has, one that asks by L7R_GUARD_OWN_BUILD=1, and a tree with no shared tools (a
 # suite's fixture). Those run the binary built from the sources beside this script, when they are newer. The rest of this header is theirs.
 #
 # WHY THE LAST GOOD BINARY (D7; the plan review of 2026-11-07): one binary is every guard, so a broken build must not turn them all
@@ -391,7 +391,7 @@ elif stale || failed_builder; then
       [ -n "$kept" ] || cheap
     fi
     if [ -n "$kept" ]; then
-      [ -n "$HOOK" ] || echo "l7r-guard: a kept build, $(cut -c1-10 "$kept/commit"), without what this tree or its base changes in the guard (its crates' own tests try the change, and promotion builds it); L7R_GUARD_OWN_BUILD=1 builds and runs the tree's own" >&2
+      [ -n "$HOOK" ] || echo "l7r-guard: a kept build, $(cut -c1-10 "$kept/commit"), without what this tree or its base changes in the guard (its crates' own tests try the change); L7R_GUARD_OWN_BUILD=1 builds and runs the tree's own" >&2
     elif stale; then mkdir -p "$TARGET" && build; fi
   fi
 fi

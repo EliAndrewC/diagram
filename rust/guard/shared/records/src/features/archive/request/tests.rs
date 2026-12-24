@@ -38,6 +38,7 @@ fn a_request_within_the_bar_or_without_sections_stands() {
     assert_eq!(full(&d), request(2, 100));
 }
 
+// Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
 #[test]
 fn a_request_past_the_bar_moves_whole_sections_to_parts_and_reads_back_whole() {
     let text = request(8, 4_000);
@@ -60,6 +61,7 @@ fn a_request_past_the_bar_moves_whole_sections_to_parts_and_reads_back_whole() {
     assert_eq!(full(&d), text);
 }
 
+// Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
 #[test]
 fn a_request_appended_past_the_bar_again_moves_only_what_is_new() {
     let (_t, d) = scratch("again", &request(8, 4_000));
@@ -89,6 +91,7 @@ fn a_request_appended_past_the_bar_again_moves_only_what_is_new() {
     assert_eq!(index.matches(MARK).count(), 1);
 }
 
+// Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
 #[test]
 fn a_section_past_the_bar_stands_alone_and_a_fenced_heading_is_no_section() {
     let mut text = request(1, 100);

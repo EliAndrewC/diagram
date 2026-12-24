@@ -2,8 +2,9 @@
 // tools come from `develop` ([`crate::built::launcher_tree`]). It is spawned through that tree's launcher, and a landing that
 // changes the lane's own code leaves it running as the old binary, blind to every rule landed since. So before each step
 // ([`outrun`]) it compares its build with the tree's tool, as the lane's runner does ([`crate::built::tool_moved_said`]). Where
-// they differ it writes a `stop` line that says so and replaces itself by `exec(3)` with the tree's launcher ([`exec_live`]). Its
-// pid, process group and lock stay the same, the lock's descriptor handed down (`runner::LOCK_FD`).
+// they differ, in the program and not in its commit alone, it writes a `stop` line that says so and replaces itself by `exec(3)`
+// with the tree's launcher ([`exec_live`]). Its pid, process group and lock stay the same, the lock's descriptor handed down
+// (`runner::LOCK_FD`).
 //
 // The comparison can start a build in the lane's tree, so it is made only where it costs the lane nothing and reads landed code:
 //
@@ -13,10 +14,10 @@
 //   it waits for its review or its fix-up. It is put off, and the HEAD is not marked as seen;
 // - once for each HEAD, since the tool's id changes only with a rebuild, and a rebuild follows a move of the HEAD.
 //
-// Where the tools come from `develop` the comparison follows the tip of `develop` instead, and the rules about `origin/main` and the hold
-// fall away. The build compared is then `develop`'s own, made in the tools' store and never in the lane's tree
-// (`scripts/hooks/lib/tool-source.sh`), so it disturbs no landing by hand; and a hold can stand for days, in which this runner, still
-// promoting and starting builders, would run as the binary it was started from.
+// Where the tools come from `develop` the comparison follows the tip of `develop` instead, and the rules about `origin/main` and
+// the hold fall away. The build compared is then `develop`'s own, made in the tools' store and never in the lane's tree
+// (`scripts/hooks/lib/tool-source.sh`), so it disturbs no landing by hand; and a hold can stand for days, in which this runner,
+// still promoting and starting builders, would run as the binary it was started from.
 //
 // A build that fails leaves this runner on its own build, and its snapshots go on, since it writes neither main nor the lane's
 // tree. The lane's runner, which serves that tree, refuses its batch then and says why.

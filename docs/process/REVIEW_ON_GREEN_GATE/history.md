@@ -85,3 +85,18 @@
 - **Measurements**: the first run.
   - `measurements/results/2026-12-24T16-50-16Z/`: in the log's 30 days one dispatch was refused for want of a green gate and one for a red
     one; one went out under `PAIR_OK`, with `GATE_RED_OK`; and no unit's last verdict stands beside a gate that was not green.
+
+## The review prerequisites are this decision's (2026-12-24, 524 T85)
+
+- **Weighed**: which decision holds the refusals 240 FR-003, FR-005 and FR-006 built: this one, `MAP_CACHE_SERVES_NO_STALE_MAP`,
+  `REVIEWED_TREE_FROZEN`, `REVIEW_OWED_ON_OCCASION`, `CHECKS_DECIDE_THEN_FREEZE`, `SPEC_LINTED_BEFORE_REVIEW`, or an ident of their own.
+- **Rejected**: `MAP_CACHE_SERVES_NO_STALE_MAP`: it decides when a map is drawn again, and holds whether or not anyone reviews it.
+- **Rejected**: `REVIEWED_TREE_FROZEN`: it holds edits back while a review runs; nothing in it is asked before one starts.
+- **Rejected**: `REVIEW_OWED_ON_OCCASION`: it decides which reviews are owed and what the push refuses, not whether one may start.
+- **Rejected**: `CHECKS_DECIDE_THEN_FREEZE`: it waits for a task's decisions, which a verified map and record do not settle.
+- **Rejected**: `SPEC_LINTED_BEFORE_REVIEW`: it shares the pattern that finds a figure, but its subject is a spec's text.
+- **Rejected**: an ident of their own: one that fits is taken first (`CONCERN_FITS_EXISTING_IDENT`).
+- **Taken**: `findings_answered`, `map_current`, `figures_recorded` and `prereq_escape` here. Both questions of the placement checklist
+  are answered yes: it is the same rule, no review spent on content a check of seconds would have refused, and 240 weighed the green
+  gate (its FR-004) as one of the four. The summary is widened to hold them.
+- **Reopens**: a prerequisite whose reason is not the review it would waste.

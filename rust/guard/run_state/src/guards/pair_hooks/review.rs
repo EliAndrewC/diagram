@@ -319,7 +319,10 @@ fn snap_gate(cx: &Ctx, unit: &str) -> String {
     said.out.trim().to_owned()
 }
 
-// PROCESS: REVIEW_ON_GREEN_GATE
+// PROCESS: REVIEW_ON_GREEN_GATE.findings_answered
+// PROCESS: REVIEW_ON_GREEN_GATE.map_current
+// PROCESS: REVIEW_ON_GREEN_GATE.figures_recorded
+// PROCESS: REVIEW_ON_GREEN_GATE.prereq_escape
 // The refusal of a round that would be spent on unverified work (`reviews prereq check`), unless `REVIEW_PREREQ_OK="<why>"`.
 fn prerequisites(
     cx: &Ctx,

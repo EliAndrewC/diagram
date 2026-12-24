@@ -1,4 +1,5 @@
-You run in the page tree `@TREE@`, headless. Work there and nowhere else.
+<!-- page-load: kind=check -->
+You run in the page tree `/diagram/.worktrees/pages9`, headless. Work there and nowhere else.
 
 Read first: `specs/515-money-hardware-and-light/briefs/shared.md` (it binds you; procedure of a write session, then of a check session, for what you change) and the handoffs named below. This is a FOLLOW-UP session: the questions stand already and their issue is closed. **The coordinating session gives you leave to edit these standing questions, for the items below alone**, in exception to the rule that a standing page is never corrected by a queue: the questions feature 515 made, named in its handoffs. Rule 1 of "You run beside other queues" (no page another tree holds) binds you all the same.
 

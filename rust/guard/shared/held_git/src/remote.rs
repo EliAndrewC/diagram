@@ -59,7 +59,8 @@ pub(super) fn knows(sub: &str, asked: &[&str]) -> bool {
 }
 
 // `clone -q [--bare] <from> <to>`, `remote add <name> <path>`, `remote set-url <name> <path>`, `remote get-url --push <name>`,
-// `push -q <to> <rev>:<ref>...` or `fetch -q [--no-tags] <from> [<ref>[:<ref>]...]`, asked in `at`.
+// `remote remove <name>`, `push -q <to> <rev>:<ref>...` or
+// `fetch -q [--no-tags] <from> [<ref>[:<ref>]...]`, asked in `at`.
 pub(super) fn remote(repos: &mut Vec<Repo>, at: &Path, words: &[&str]) -> Said {
     if let ["clone", _, "--bare", from, to] = words {
         return cloned_bare(repos, &at.join(from), &at.join(to));
@@ -81,6 +82,19 @@ pub(super) fn remote(repos: &mut Vec<Repo>, at: &Path, words: &[&str]) -> Said {
             return refused(2, format!("error: No such remote '{name}'"));
         }
         here.config.insert(key, (*path).to_owned());
+        shared(repos, at);
+        return fails(0);
+    }
+    if let ["remote", _, name] = words {
+        if here.config.remove(&format!("remote.{name}.url")).is_none() {
+            return refused(2, format!("error: No such remote: '{name}'"));
+        }
+        let of = format!("refs/remotes/{name}/");
+        let was = here.refs.clone();
+        here.refs.retain(|r, _| !r.starts_with(&of));
+        if here.mirrored {
+            here.mirror(&was, &here.head.clone());
+        }
         shared(repos, at);
         return fails(0);
     }

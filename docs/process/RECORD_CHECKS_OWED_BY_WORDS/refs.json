@@ -162,6 +162,10 @@
       "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle"
     },
     {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held"
+    },
+    {
       "file": "rust/gate/crates/owed/src/record/owed/at_develop.rs",
       "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answered_elsewhere_named"
     },
@@ -172,6 +176,10 @@
     {
       "file": "rust/gate/crates/pages/src/runner/work.rs",
       "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.accepted_round_answers"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/apply_edits/rerun.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held"
     },
     {
       "file": "rust/gate/crates/record/src/record/apply_edits/round.rs",
@@ -233,7 +241,13 @@
     ".claude/agents/translation-check.md",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
+    "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
+    "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
+    "docs/process/DEFECT_IS_WRONG_OUTCOME/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/LATER_ROUND_READS_DIFF/refs.json",
+    "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
+    "docs/process/MEMORY_BOUGHT_WITH_TIME/refs.json",
     "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
     "docs/process/MODAL_ENTRY_DRIFT_CHECKED/ident.json",
     "docs/process/MODAL_ENTRY_DRIFT_CHECKED/refs.json",
@@ -271,10 +285,13 @@
     "rust/gate/crates/owed/src/record/owed/tests/between.rs",
     "rust/gate/crates/owed/src/record/owed/tests/listing_tail.rs",
     "rust/gate/crates/owed/src/record/owed/tests/narrow.rs",
+    "rust/gate/crates/owed/src/record/owed/tests/rerun.rs",
     "rust/gate/crates/owed/src/record/owed/tests/ruled.rs",
     "rust/gate/crates/pages/src/runner/work.rs",
     "rust/gate/crates/pages/src/runner/work/tests.rs",
+    "rust/gate/crates/record/src/record/apply_edits/rerun.rs",
     "rust/gate/crates/record/src/record/apply_edits/round.rs",
+    "rust/gate/crates/record/src/record/apply_edits/tests/rerun.rs",
     "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",
     "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs",
     "scripts/container/page-session-rules.md",
@@ -302,6 +319,10 @@
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
       "name": "451 T224"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "451 T232"
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
@@ -346,6 +367,10 @@
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
       "name": "524 T55"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "524 T63"
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
@@ -398,10 +423,6 @@
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
       "name": "rust/gate/crates/owed/src/record/owed/tests/noted.rs"
-    },
-    {
-      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
-      "name": "rust/gate/crates/owed/src/record/owed/tests/rerun.rs"
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
@@ -714,6 +735,10 @@
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle"
     },
     {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held"
+    },
+    {
       "file": "rust/gate/crates/owed/src/record/owed/at_develop.rs",
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.answered_elsewhere_named"
     },
@@ -762,6 +787,10 @@
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.words_compared"
     },
     {
+      "file": "rust/gate/crates/owed/src/record/owed/tests/rerun.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held"
+    },
+    {
       "file": "rust/gate/crates/owed/src/record/owed/tests/ruled.rs",
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.accepted_round_answers"
     },
@@ -774,8 +803,16 @@
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.accepted_round_answers"
     },
     {
+      "file": "rust/gate/crates/record/src/record/apply_edits/rerun.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held"
+    },
+    {
       "file": "rust/gate/crates/record/src/record/apply_edits/round.rs",
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/apply_edits/tests/rerun.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",

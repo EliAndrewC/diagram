@@ -13,6 +13,10 @@ use l7r_gate_core::ci::fixtures::{git, put, scratch};
 use l7r_gate_core::write_executable;
 pub use l7r_gate_land_base::testkit::{coordinator, has, hook, layout};
 
+mod held;
+
+pub use held::{given, held, logged, over_origin};
+
 use super::inproc::Inproc;
 use super::Land;
 use crate::Reply;
@@ -227,10 +231,10 @@ pub fn push_call(fx: &Fx) -> String {
     )
 }
 
-// The feature's report committed, and `after` run in the clone once the first pass has asked everything (its last call's stub).
-pub fn after_first_pass(fx: &Fx, after: &str) {
+// The feature's report committed, and `after` done once the first pass has asked everything (its last call's stub).
+pub fn after_first_pass(fx: &Fx, after: impl Fn() + 'static) {
     fx.in_delta("specs/449-x/report.md", "# r\n");
-    fx.answer(&push_call(fx), "sh", after);
+    fx.acts(&push_call(fx), after);
 }
 
 // A tool of the stub tree as its stub logs it: its file name.
@@ -269,10 +273,59 @@ pub fn quiet_census() -> PathBuf {
     .clone()
 }
 
-// The fixture built once a test binary, since the git calls that make it are about a third of a short landing test's time: a clone
-// holding `specs/449-x/tasks.md` and its bare origin, and the stub tree. The origin is the clone's objects and refs copied, as a
+// The files every fixture starts from, written once a test binary: the clone's, its `specs/449-x/tasks.md` among them, and the stub
+// tree. No repository yet, which [`template`] or [`held`] makes. Under `make rust-test` it lives in the run's own temporary directory,
+// removed whole with it (`beside_binary`).
+fn files() -> &'static Path {
+    static DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+    DIR.get_or_init(|| {
+        quiet_census();
+        let dir = l7r_base::tempdir::beside_binary("land-files");
+        let root = dir.join("repo");
+        put(&root, "specs/449-x/tasks.md", TASKS);
+        // a plan reviewed CLEAR, so the tick's plan gate passes in process; the record's digest is the plan's sha256
+        put(&root, "specs/449-x/plan.md", PLAN);
+        put(
+            &root,
+            "specs/449-x/plan-review.json",
+            &format!(
+                "{{\"plan_sha256\": \"{PLAN_SHA}\", \"verdict\": \"CLEAR\", \"decisions\": []}}\n"
+            ),
+        );
+        put(
+            &root,
+            "docs/records/review-ledger/2026-11.md",
+            "| ledger |\n",
+        );
+        // the builder's review tier, the process these tests are written for
+        put(
+            &root,
+            "docs/settings/switches.json",
+            "{\"review-tier\": {\"state\": \"builder\"}}\n",
+        );
+        // a Makefile and its make-targets page current; `the_first_pass_commits_no_record_of_its_own` makes it stale
+        put(
+            &root,
+            "Makefile",
+            "x:   ## [tests] the fixture's target\n\techo x\n",
+        );
+        assert_eq!(l7r_gate_cohort::make_docs::write(&root).code, 0);
+        std::fs::create_dir_all(dir.join("stub")).unwrap();
+        for tool in TOOLS {
+            std::fs::create_dir_all(dir.join(tool).parent().unwrap()).unwrap();
+        }
+        write_executable(&dir.join(TOOLS[0]), STUB);
+        for tool in &TOOLS[1..] {
+            std::fs::hard_link(dir.join(TOOLS[0]), dir.join(tool)).unwrap();
+        }
+        dir
+    })
+}
+
+// The fixture on git itself built once a test binary, since the git calls that make it are about a third of a short landing test's
+// time: [`files`], the clone a repository, and its bare origin. The origin is the clone's objects and refs copied, as a
 // local `clone --bare` lays them out, and `origin/main` its first commit; the remote is named per copy ([`fx`]), its path being the
-// copy's. Under `make rust-test` it lives in the run's own temporary directory, removed whole with it (`beside_binary`).
+// copy's.
 fn template() -> &'static Path {
     static DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
     DIR.get_or_init(|| {
@@ -302,12 +355,11 @@ fn uncommitted() -> &'static Path {
     DIR.get_or_init(|| laid("land-uncommitted"))
 }
 
-// The files of the template in a directory `name` of its own: the clone's, none committed, and the stub tree.
+// [`files`] in a directory `name` of its own, the clone a repository with nothing committed.
 fn laid(name: &str) -> PathBuf {
-    quiet_census();
     let dir = l7r_base::tempdir::beside_binary(name);
+    copy_tree(files(), &dir);
     let root = dir.join("repo");
-    std::fs::create_dir_all(&root).unwrap();
     // the repository as `git init -b main` lays out what git reads of it - its HEAD, its object and ref directories and its
     // config - written without the process; the committer and the signing in the config itself, with no `git config` process;
     // and no automatic maintenance, which each commit and fetch otherwise starts as a `git maintenance run --auto` process of
@@ -322,42 +374,6 @@ fn laid(name: &str) -> PathBuf {
         "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n\
          [user]\n\temail = t@t\n\tname = t\n[commit]\n\tgpgsign = false\n[maintenance]\n\tauto = false\n",
     );
-    put(&root, "specs/449-x/tasks.md", TASKS);
-    // a plan reviewed CLEAR, so the tick's plan gate passes in process; the record's digest is the plan's sha256
-    put(&root, "specs/449-x/plan.md", PLAN);
-    put(
-        &root,
-        "specs/449-x/plan-review.json",
-        &format!(
-            "{{\"plan_sha256\": \"{PLAN_SHA}\", \"verdict\": \"CLEAR\", \"decisions\": []}}\n"
-        ),
-    );
-    put(
-        &root,
-        "docs/records/review-ledger/2026-11.md",
-        "| ledger |\n",
-    );
-    // the builder's review tier, the process these tests are written for
-    put(
-        &root,
-        "docs/settings/switches.json",
-        "{\"review-tier\": {\"state\": \"builder\"}}\n",
-    );
-    // a Makefile and its make-targets page current; `the_first_pass_commits_no_record_of_its_own` makes it stale
-    put(
-        &root,
-        "Makefile",
-        "x:   ## [tests] the fixture's target\n\techo x\n",
-    );
-    assert_eq!(l7r_gate_cohort::make_docs::write(&root).code, 0);
-    std::fs::create_dir_all(dir.join("stub")).unwrap();
-    for tool in TOOLS {
-        std::fs::create_dir_all(dir.join(tool).parent().unwrap()).unwrap();
-    }
-    write_executable(&dir.join(TOOLS[0]), STUB);
-    for tool in &TOOLS[1..] {
-        std::fs::hard_link(dir.join(TOOLS[0]), dir.join(tool)).unwrap();
-    }
     dir
 }
 
@@ -407,6 +423,12 @@ fn of_template(tag: &str, template: &Path) -> Fx {
         ),
     )
     .unwrap();
+    landing(dir)
+}
+
+// The landing over the fixture's files in `dir`.
+fn landing(dir: TempDir) -> Fx {
+    let root = dir.join("repo");
     coordinator(&root);
     let stub = dir.join("stub");
     let scripts = dir.join("tree/scripts");

@@ -27,6 +27,10 @@
     },
     {
       "file": "docs/process/switches.md",
+      "citation": "<!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.missing_record_refused -->"
+    },
+    {
+      "file": "docs/process/switches.md",
       "citation": "<!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.open_is_silent -->"
     },
     {
@@ -178,6 +182,10 @@
     {
       "file": "docs/guidance/research/research-doctrine/part-4.md",
       "rule": "RESEARCH_WAITS_ON_SWITCH.starts_refused"
+    },
+    {
+      "file": "docs/process/switches.md",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.missing_record_refused"
     },
     {
       "file": "docs/process/switches.md",

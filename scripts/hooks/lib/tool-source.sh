@@ -10,10 +10,10 @@
 # minutes (docs/process/worktrees.md, "The three branches and the switch").
 #
 # WHO STILL COMPILES (`tools_which`, below; the GM, 2026-12-24: "We don't want everyone to compile their own version"): develop's refresh,
-# and beside it the check tree, whose snapshot is what it judges, a builder's tree over an edit of the tool's own code, a call that asks by
+# and beside it a builder's tree and the check tree for a command or flag that only their own code has, a call that asks by
 # `L7R_GATE_OWN_BUILD=1` or `L7R_GUARD_OWN_BUILD=1`, a suite's fixture (the target and cargo seams), and a checkout whose tools are off.
 # Every other call, a print-fresh among them, runs develop's kept copy; tests/hooks/test-one-build.sh lists the places. A BUILDER'S TREE
-# RUNS A KEPT BUILD WHATEVER IT EDITED (`tools_kept_any`): first one that holds the command's own crates and all they build on (489 T64,
+# AND THE CHECK TREE RUN A KEPT BUILD WHATEVER THEY EDITED (`tools_kept_any`): first one that holds the command's own crates and all they build on (489 T64,
 # `tools_command_same`), then one that holds its own (489 T65, T66, `tools_beside`), then the nearest; what it does still build is the
 # cheap profile, in a folder of its own (`l7r-gate.sh`, "A BUILDER'S OWN BUILD IS THE CHEAP ONE"). The check tree
 # where its sources match one runs that build (461 T213, `tools_same`): the same program, not built again. Under `origin` nothing here acts: the record off, every call as before.
@@ -389,8 +389,8 @@ tools_paper() {
 # - `kept`, the default: develop's one build, TOOLS_BIN, empty where none is kept. Nothing is compiled for the call; where develop has
 #   moved on, its one refresh is started (`tools_check`), and with `wait` it is waited for;
 # - `builder`: a tree work is done in (`tools_builder_tree`): a kept build, but for an edit of the tool's own code (`tools_kept_any`);
-# - `own`: the tree's own build. The correctness tier's tree, whose snapshot is what it judges; a tree of no repository, or of one whose
-#   tools are off or another checkout's; and a call that asked by L7R_GATE_OWN_BUILD=1 or L7R_GUARD_OWN_BUILD=1, TOOLS_ASKED set, which
+# - `own`: the launcher's own way. The correctness tier's tree, which it gives a kept build too (`tools_kept_any`; the GM, 2026-12-24), but
+#   for a word only the snapshot's code has; the tree's own build for a tree of no repository, or of one whose tools are off or another checkout's; and a call that asked by L7R_GATE_OWN_BUILD=1 or L7R_GUARD_OWN_BUILD=1, TOOLS_ASKED set, which
 #   the launcher says and logs.
 # <ask> is `hook` (a hook's call or query), `state` (a command on the hooks' state), `tools` (a runner's), each develop's in any tree; `own`;
 # or empty. WHY (the GM, 2026-11-29 to 2026-12-24: "develop will compile the canonical copies of the tools, and then we use those ... We
@@ -407,7 +407,7 @@ tools_which() {
   case $ask in hook|state|tools) kept=1 ;; esac
   tools_common_of "$tree"  # `tools_check` may have read another tree's
   if [ -n "$kept" ]; then TOOLS_WHICH=kept
-  elif tools_check_tree "$tree"; then return 0
+  elif tools_check_tree "$tree"; then [ "$ask" != own ] || TOOLS_ASKED=1; return 0
   elif tools_builder_tree "$tree"; then TOOLS_WHICH=builder; return 0
   elif [ "$ask" = own ]; then TOOLS_ASKED=1; return 0
   else TOOLS_WHICH=kept; fi
@@ -497,15 +497,17 @@ tools_own() {
 # WHY (the GM, 2026-12-23: "if we change a shared library that our tools use, then we should not rebuild the tools in the builder ...
 # Because if there are bugs, then we will catch them at promotion. ... Unless we are modifying the code for a tool itself, we do not
 # rebuild the tool in a builder"): l7r-rust alone was built ten times, 39 minutes, in three hours; in the 92 minutes after it stopped the
-# other tools were, 9 times, 48 minutes. The change is tried by its crates' own tests, and promotion runs a build of it (the check tree
-# is no builder's).
+# other tools were, 9 times, 48 minutes. The change is tried by its crates' own tests.
+# THE CHECK TREE'S TOO (the GM, 2026-12-24, asked whether promotion goes on building its own copy of l7r-rust, 60 builds and 156 minutes in
+# 36 hours: "we should just use Develop's copy"): a changed tool judges the batch after its own, and one that judges wrongly is mended on
+# develop. A suite's call there builds what it tests, as a builder's does.
 # THE ONE CASE THAT BUILDS: the command, its subcommand or a flag is named in the tool's OWN code (`tools_own`) and not in the kept
 # build's - a task that adds one and calls it - since the older program only answers a usage refusal.
 # What an older copy does miss is a changed rule or a key newly read from the tree; the launcher's line says so under a red.
 # PROCESS: NONE
 tools_kept_any() {
   local tree=$1 name=$2 sha w n=0
-  tools_builder_tree "$tree" || return 1
+  tools_builder_tree "$tree" || tools_check_tree "$tree" || return 1
   tools_newest "$tree" "$name" "$3" || tools_use "$3" "$name"
   [ -n "$TOOLS_BIN" ] || return 1
   tools_first "${TOOLS_BIN%/*}/commit"; sha=$TOOLS_LINE
@@ -549,8 +551,8 @@ tools_beside_kept() {
 # (`docs/records/measurements/2026-12-18/489-t62-tool-builds/results.md`, row E; the paperwork commands row D, 33 builds, 2,879 s). A BUILDER'S TREE (`tools_builder_tree`),
 # and THE CHECK TREE FOR l7r-rust ALONE (516 T54, `docs/process/audits/build-slot/part-7.md`): 23 of 40 promotions that waited for tools or
 # built them, 90 min in two days, had changed none of its own crates. Its snapshot may stand off both branches (a change taken out), so
-# that is not asked of it: a kept build's own paths are held to HEAD's either way. Every other command there, and the lane's tree, run
-# the build of the tree that holds the hand-in. l7r-rust's
+# that is not asked of it: a kept build's own paths are held to HEAD's either way. What it does not serve there `tools_kept_any` does; the lane's
+# tree runs develop's (`tools_which`). l7r-rust's
 # stamp is named `.tools-same.*`, so `tools_prune` keeps the build it names; a paperwork command's `.tools-closure.*`, one a crate, pins none.
 # AN OLDER DEVELOP BUILD OF THE SAME OWN CODE (499 T78): where no kept build holds HEAD's built-on paths too, the newest kept build of
 # a commit HEAD descends from whose <own path>s equal HEAD's runs, and TOOLS_OLDER says so for the launcher's line. WHY: of 29 builds

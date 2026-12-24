@@ -21,7 +21,7 @@ scripts/hooks/lib/tool-source.sh|starts that refresh, and holds the question whi
 scripts/hooks/lib/tool-store.sh|hands a build already made to the next that wants it; compiles nothing
 scripts/hooks/lib/build-slot.sh|reads the words a held slot was signed with; compiles nothing
 rust/gate/crates/rustc/src/rustc/slot.rs|reads those words too, for the same line; compiles nothing
-scripts/gates/l7r-gate.sh|the check tree's build of what it judges, a builder's cheap one, the engines, and L7R_GATE_OWN_BUILD=1; it asks tools_no_compile first
+scripts/gates/l7r-gate.sh|a builder's cheap build, the check tree's for a word only its snapshot has, the engines, and L7R_GATE_OWN_BUILD=1; it asks tools_no_compile first
 scripts/hooks/l7r-guard.sh|the same for the guard, L7R_GUARD_OWN_BUILD=1; it asks tools_no_compile first
 scripts/land-tooling.sh|the guard of the change it lands, tried before it reaches develop, in a target of its own
 scripts/measure/callgrind.sh|make callgrind: the gate at a named commit, built to be measured and run by nobody else
