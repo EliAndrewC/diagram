@@ -10,7 +10,7 @@ use l7r_hooks::guards::conflict_marker_hooks::has_conflict;
 use super::super::unfinished::lines;
 use super::{
     claims_owed, copied, decisions, direct, generated, late, must, own_tick, page, past_filing,
-    plan, rerun, rows, said, settled, staged, stepped, unreviewed, Asked, FirstPass, Hand,
+    plan, rerun, rows, said, settled, staged, staging, stepped, unreviewed, Asked, FirstPass, Hand,
 };
 
 // The tree as the hand-in shows it in its lines, and the base's short sha.
@@ -81,7 +81,7 @@ pub(super) fn committed(
 // The work staged, its paths; refused where a conflict's markers stand in one of them. The `settle` line stepped from `began`.
 fn unmarked(hand: &Hand, began: SystemTime) -> Result<Result<Vec<String>, Reply>, String> {
     let (tree, again) = (hand.tree.display().to_string(), rerun(hand));
-    must(&hand.tree, &["add", "-A"])?;
+    staging::all(&hand.tree)?;
     let staged = lines(&must(
         &hand.tree,
         &["diff", "--cached", "--name-only", "HEAD"],
@@ -162,7 +162,7 @@ fn made(hand: &mut Hand, message: &str) -> Result<Result<Made, Reply>, String> {
     let ((tree, base), again) = (where_of(hand), rerun(hand));
     // the records a clear first pass wrote into the tree go into the commit with the work
     let began = SystemTime::now();
-    must(&hand.tree, &["add", "-A"])?;
+    staging::all(&hand.tree)?;
     let staged = lines(&must(
         &hand.tree,
         &["diff", "--cached", "--name-only", "HEAD"],

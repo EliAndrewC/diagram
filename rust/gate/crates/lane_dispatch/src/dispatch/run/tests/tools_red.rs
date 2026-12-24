@@ -17,6 +17,10 @@ use crate::log;
 const NOW: &str = "2026-12-24T01:00:00Z";
 const CODE: &str = "warning: unused\n --> gate/crates/w/src/w.rs:1:1\nerror[E0425]: cannot find value `x`\n   --> gate/crates/lane/src/hold.rs:3:5\nerror: could not compile `l7r_gate_lane` (lib) due to 1 previous error\n";
 const KILLED: &str = "error: could not compile `l7r_gate_lane` (lib)\n\nCaused by:\n  process didn't exit successfully: `rustc` (signal: 9, SIGKILL: kill)\n";
+// a link that failed, as rustc says it round the linker's own words
+const LINK: &str = "error: linking with `cc` failed: exit status: 1\n  = note: ";
+const LINKED: &str =
+    "\n\nerror: could not compile `l7r_gate` (bin \"l7r-gate\") due to 1 previous error\n";
 const CHECK: &str = "failed l7r-guard --self-check";
 const CARGO: &str = "did not build (cargo exit 101; /t/build.log)";
 
@@ -223,7 +227,17 @@ fn a_killed_or_starved_build_opens_nothing_and_is_built_again_after_ten_minutes(
     let looked = w.dir.path().join("looked");
     let stamp = w.tools().join("failed");
     let tip = w.moved("starved");
+    let link = |said: &str| format!("{LINK}{said}{LINKED}");
+    // the build of 2026-12-24 that opened r708: its two signs apart, since either may come alone
+    let (no_memory, aborted) = (
+        link("LLVM ERROR: out of memory\n          Allocation failed"),
+        link("collect2: fatal error: ld terminated with signal 6 [Aborted], core dumped"),
+    );
+    let exhausted = link("/usr/bin/ld: final link failed: memory exhausted");
     let starved = [
+        (no_memory.as_str(), CARGO),
+        (aborted.as_str(), CARGO),
+        (exhausted.as_str(), CARGO),
         (KILLED, CARGO),
         ("", "did not build (cargo exit 137; /t/build.log)"),
         ("error: No space left on device (os error 28)\n", CARGO),
@@ -260,6 +274,15 @@ fn an_error_placed_in_no_file_is_the_code_s_and_another_clone_s_tools_are_not_re
     w.look();
     assert!(w.owed().is_empty());
     std::fs::write(&on, own).unwrap();
+    w.look();
+    assert_eq!(w.open(), ["r1"]);
+}
+
+#[test]
+fn a_link_that_fails_for_a_symbol_is_the_code_s() {
+    let w = world("tools-link");
+    let words = format!("{LINK}rust-lld: error: undefined symbol: l7r_x{LINKED}");
+    w.fails(&w.moved("a symbol lost"), &words, CARGO);
     w.look();
     assert_eq!(w.open(), ["r1"]);
 }

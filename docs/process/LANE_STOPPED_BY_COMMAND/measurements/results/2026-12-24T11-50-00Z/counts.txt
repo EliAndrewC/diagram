@@ -1,0 +1,5 @@
+2 refusals (2026-12-23T07:00:27, 2026-12-24T06:55:10), both `pkill -P $$`, which could have reached neither a runner nor its gate
+0 escapes
+stops at once by the command, 2026-11-28 to 2026-12-24, by runner:
+     44 check
+     36 lane

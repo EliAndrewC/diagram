@@ -304,6 +304,8 @@
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
+    "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
+    "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
@@ -1124,6 +1126,10 @@
     {
       "file": "docs/process/claims-blocks.json",
       "rule": "COORDINATOR_KEPT_AWAKE.pause_holds_wake"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
     },
     {
       "file": "docs/process/claims-blocks.json",

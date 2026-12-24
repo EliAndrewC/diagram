@@ -126,75 +126,39 @@
    "verdict": "CLEAR"
   },
   "T13": {
-   "section_sha256": "9e841179800068c7944e194744556de5c9a7d9b16e69d95caefd99191f077aac",
-   "reviewed": "2026-12-23",
+   "section_sha256": "ea8da53bfbffbce7b2fe006606114edf62c4ce6ca019ec8913d9ccaccbe102e9",
+   "reviewed": "2026-12-24",
    "declared": "spec-fidelity",
    "decisions": [
     {
-     "id": "one-block",
-     "summary": "One block serves T13 to T99, which differ only in their row of batch-files.tsv",
+     "id": "r709-1",
+     "summary": "The cause is placed in the test's use of the real /tmp, not in the walk; the walk's behavior is left unchanged",
      "class": "within",
-     "why": "Every batch is the same file-by-file reading the GM asked for; the row names whole folders, so no file is dropped by sharing the block."
+     "why": "The walk rightly read a file that was there, so no defect is left in it; nothing the GM asked is reduced."
     },
     {
-     "id": "goal",
-     "summary": "Item 1: a reader of the file learns why the code is as it is and nothing of how it came to be",
+     "id": "r709-2",
+     "summary": "The test's commands are walked from its own mirror's temporary directory: a code change in a .rs file under T13",
      "class": "within",
-     "why": "The GM's words: is it saying why something exists; an account of code that was removed is his most egregious bad comment."
+     "why": "FR-002 and SC-004 hold the comment batches to comments alone, and T13's batch has already landed; this is a separate repair landing of a red test, the fix filed apart that the GM's words and FR-009 provide for. No comment work is dropped."
     },
     {
-     "id": "constraints",
-     "summary": "Item 2: bound by S1 to S16, the marker table, FR-002, FR-003, FR-006, FR-009 and FR-010",
+     "id": "r709-3",
+     "summary": "Both assertions stay as they are",
      "class": "within",
-     "why": "Applies the accepted spec whole and carves nothing out of it; comments alone is the GM's 'we don't need to change anything about the Rust code itself'."
+     "why": "The test still checks what it checked; it is not weakened to pass."
     },
     {
-     "id": "tests-by-comment",
-     "summary": "Items 3 and D2 step 4: in a test file every comment is read with the code it speaks of, not every line of the file; source files are read whole",
+     "id": "r709-4",
+     "summary": "Of the other /tmp sites in the file, only python3 x.py is moved too; the rest are left",
      "class": "within",
-     "why": "The request and FR-001 are about every comment, tests included. Every comment is still read and judged, with more of the file where it cannot be judged without it."
+     "why": "The plan says each was read and the ones left name no relative file that is read, so no known defect is left."
     },
     {
-     "id": "no-rule-change",
-     "summary": "Item 4: the standard goes on unchanged after the first wave",
+     "id": "r709-5",
+     "summary": "Goes at once, in one landing, done when the crate's builder-checks are green",
      "class": "within",
-     "why": "The GM said to proceed with the rest of the rollout and changed no rule."
-    },
-    {
-     "id": "batch-size-order",
-     "summary": "Items 3 and 5: batches of D6's size, in D2's and D8's order, none waiting on another",
-     "class": "within",
-     "why": "Size and order decide when a file is read, not whether; every file is in one batch and the crate-at-a-time packing of FR-007 is kept."
-    },
-    {
-     "id": "too-large-exit",
-     "summary": "Item 6 and D2 step 7: a batch too large for its builder hands in what is done and lists the files left",
-     "class": "within",
-     "why": "A deferral, not a drop: the files left are named by path and 509 T34 takes up every file no record names before FR-001 and SC-006 close."
-    },
-    {
-     "id": "red-exit",
-     "summary": "Item 6: a failure is recorded and the task set down; a claim that it cannot be done goes to the arbiter",
-     "class": "within",
-     "why": "The builder may not excuse itself from the work; an independent ruling is needed."
-    },
-    {
-     "id": "one-landing",
-     "summary": "Item 8: one landing a batch",
-     "class": "within",
-     "why": "A budget of landings; it leaves no comment out."
-    },
-    {
-     "id": "done-measured",
-     "summary": "Item 9: done is the record with each file read or left, the count with the rule for each line left, markers unchanged, reader's findings answered, and make builder-checks",
-     "class": "within",
-     "why": "Restates FR-002, FR-006 and FR-010 with their success criteria and loosens none."
-    },
-    {
-     "id": "noticed-to-record",
-     "summary": "Last line and D7: what a batch notices goes to its record, a possible bug to a task of its own",
-     "class": "within",
-     "why": "The GM foresaw bugs noticed on the way being filed as fixes apart from this work; FR-009 says the same."
+     "why": "Order and measure of done for the repair; the spec's scope is untouched."
     }
    ],
    "verdict": "CLEAR"
@@ -6592,6 +6556,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T13 repair r709 (snapshot check-3854 red in rust/guard/shared/tree_walk test, develop red there alone)": {
+   "sha256": "6f550945233d9eb1fa0c0f13971231c3b5d224f745cace78c2d531f2e364b9dc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T13 Approach (checklist part A)": {
+   "sha256": "ad945330c0aa079380ea2547e5524ff47d1ad797408199a7c51567696f0c7aea",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6839,6 +6815,46 @@
      "summary": "Last line and D7: what a batch notices goes to its record, a possible bug to a task of its own",
      "class": "within",
      "why": "The GM foresaw bugs noticed on the way being filed as fixes apart from this work; FR-009 says the same."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T13 Approach (checklist part A)",
+    "### T13 repair r709 (snapshot check-3854 red in rust/guard/shared/tree_walk test, develop red there alone)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r709-1",
+     "summary": "The cause is placed in the test's use of the real /tmp, not in the walk; the walk's behavior is left unchanged",
+     "class": "within",
+     "why": "The walk rightly read a file that was there, so no defect is left in it; nothing the GM asked is reduced."
+    },
+    {
+     "id": "r709-2",
+     "summary": "The test's commands are walked from its own mirror's temporary directory: a code change in a .rs file under T13",
+     "class": "within",
+     "why": "FR-002 and SC-004 hold the comment batches to comments alone, and T13's batch has already landed; this is a separate repair landing of a red test, the fix filed apart that the GM's words and FR-009 provide for. No comment work is dropped."
+    },
+    {
+     "id": "r709-3",
+     "summary": "Both assertions stay as they are",
+     "class": "within",
+     "why": "The test still checks what it checked; it is not weakened to pass."
+    },
+    {
+     "id": "r709-4",
+     "summary": "Of the other /tmp sites in the file, only python3 x.py is moved too; the rest are left",
+     "class": "within",
+     "why": "The plan says each was read and the ones left name no relative file that is read, so no known defect is left."
+    },
+    {
+     "id": "r709-5",
+     "summary": "Goes at once, in one landing, done when the crate's builder-checks are green",
+     "class": "within",
+     "why": "Order and measure of done for the repair; the spec's scope is untouched."
     }
    ]
   }

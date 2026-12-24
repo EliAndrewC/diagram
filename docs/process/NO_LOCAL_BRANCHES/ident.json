@@ -1,10 +1,15 @@
 {
   "label": "CONVENTION",
+  "summary": "Work is isolated by its tree, not a branch: a local branch made by hand is refused",
   "values": [],
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "the guard refuses a command that makes no branch in this project, as make guard-log GUARD=no-branch shows"
+    },
+    {
+      "kind": "event",
+      "case": "a session's work is found on a local branch it made by hand"
     }
   ],
   "enforcement": [
@@ -13,7 +18,20 @@
       "what": "rust/guard/tree_rules/src/guards/no_branch_hooks.rs refuses a local branch made by hand, escape NO_BRANCH_OK"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the guard's refusals of a made branch, each read for where it would have been made, by the command in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/guard/tree_rules/src/guards/no_branch_hooks/tests.rs",
+      "why": "the guard's other refusals, a hand move of staging or develop and a push to main, which are no rule of this decision, and the event it answers"
+    },
+    {
+      "tests": "tests/hooks/test-no-branch-hooks.sh",
+      "why": "the guard's other refusals, a hand move of staging or develop and a push to main, which are no rule of this decision, and the event it answers"
+    }
+  ]
 }

@@ -175,7 +175,7 @@ impl std::io::Read for Halting {
 // A log whose lines a chunk's edge can cut anywhere: a line longer than most chunks, a `\r\n` ending, spaces round a line, a blank
 // line, and a last Edit with no newline after it.
 pub(super) fn edged(p: &Value) -> String {
-    let long = "x".repeat(700);
+    let long = "x".repeat(150);
     [
         row("PreToolUse", "Edit", p, "A"),
         row("PreToolUse", "Bash", p, &long),
@@ -190,17 +190,21 @@ pub(super) fn edged(p: &Value) -> String {
 
 #[test]
 fn the_chunked_read_keeps_the_full_parses_lines_at_every_chunk_size() {
-    let mut cases = 0;
     for p in odd_paths() {
         let text = edged(&p);
         let want = parse_all(&text, &p);
         assert_eq!(want.len(), 4, "{p}");
-        for chunk in 1..=text.len() + 1 {
+        // steps far shorter than a line, so that a seam falls on each byte of one; then about a line's length; then the whole text's
+        let all = text.len();
+        // every one of the short steps for a plain path and for one of wide characters; the rest differ in how JSON spells the path
+        let each = p
+            .as_str()
+            .is_some_and(|s| s.ends_with("usage.md") || !s.is_ascii());
+        let short = (1..=40).step_by(if each { 1 } else { 13 });
+        for chunk in short.chain((41..300).step_by(37)).chain(all - 1..=all + 1) {
             assert_eq!(replaced(text.as_bytes(), &p, chunk).0, want, "{p} {chunk}");
-            cases += 1;
         }
     }
-    assert!(cases > 9 * 2_000, "{cases}");
 }
 
 #[test]

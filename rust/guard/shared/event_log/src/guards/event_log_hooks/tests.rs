@@ -31,6 +31,7 @@ fn none(_: &str) -> Option<String> {
     None
 }
 
+// Asserts HOOK_EVENTS_LOGGED.line_fields.
 #[test]
 fn a_call_has_its_target_and_its_category() {
     assert_eq!(make_target("make -C x quick ALL=1"), "quick");
@@ -76,6 +77,7 @@ fn a_call_has_its_target_and_its_category() {
     }
 }
 
+// Asserts HOOK_EVENTS_LOGGED.line_fields.
 #[test]
 fn each_events_line_carries_its_fields() {
     let t = "T";
@@ -181,6 +183,7 @@ fn each_events_line_carries_its_fields() {
     );
 }
 
+// Asserts HOOK_EVENTS_LOGGED.line_fields.
 #[test]
 fn a_prompt_is_the_gms_when_typed() {
     assert!(typed_prompt(&json!("go")));
@@ -194,6 +197,7 @@ fn a_prompt_is_the_gms_when_typed() {
     assert!(typed_prompt(&json!(3)));
 }
 
+// Asserts HOOK_EVENTS_LOGGED.event_a_line.
 #[test]
 fn the_line_goes_to_the_features_log_in_the_clones_git_dir() {
     let d = clone("append");
@@ -220,6 +224,7 @@ fn the_line_goes_to_the_features_log_in_the_clones_git_dir() {
     assert!(now_stamp(UNIX_EPOCH + Duration::from_millis(1_500)) == "1970-01-01T00:00:01.500Z");
 }
 
+// Asserts HOOK_EVENTS_LOGGED.own_task_filed.
 #[test]
 fn the_feature_and_the_git_dir_are_read_as_the_tool_reads_them() {
     let d = clone("feature");
@@ -273,6 +278,7 @@ fn the_feature_and_the_git_dir_are_read_as_the_tool_reads_them() {
     .is_empty());
 }
 
+// Asserts HOOK_EVENTS_LOGGED.never_refuses.
 #[test]
 fn the_edges_of_a_value_and_a_path() {
     use super::{text_of, truthy};
@@ -346,6 +352,7 @@ fn the_edges_of_a_value_and_a_path() {
     assert!(outcome.is_empty());
 }
 
+// Asserts HOOK_EVENTS_LOGGED.line_fields.
 #[test]
 fn a_bash_call_that_runs_no_make_target_names_none() {
     assert!(line(
@@ -356,6 +363,7 @@ fn a_bash_call_that_runs_no_make_target_names_none() {
     .is_none());
 }
 
+// Asserts HOOK_EVENTS_LOGGED.event_a_line.
 #[test]
 fn a_features_log_is_named_for_it() {
     let root = clone("log-path");
@@ -373,6 +381,7 @@ fn a_features_log_is_named_for_it() {
 
 // A payload that names no event is no hook's. A test that runs the hook on an empty input would otherwise write a row into the
 // clone's real log at each run, and `make where-time` would read those rows as a session that sat idle.
+// Asserts HOOK_EVENTS_LOGGED.event_a_line.
 #[test]
 fn a_payload_naming_no_event_writes_no_line() {
     let d = clone("no-event");
@@ -388,6 +397,7 @@ fn a_payload_naming_no_event_writes_no_line() {
 }
 
 // One table books a target by its bucket; a target that it does not know is `other`, never dropped.
+// Asserts HOOK_EVENTS_LOGGED.line_fields.
 #[test]
 fn the_category_table_books_a_target_by_its_bucket() {
     for (target, want) in [
@@ -438,6 +448,7 @@ fn the_category_table_books_a_target_by_its_bucket() {
 }
 
 // A line's `task` is first the `T=` of its own `tick`, `task-start`, `decide` or `land` command.
+// Asserts HOOK_EVENTS_LOGGED.own_task_filed.
 #[test]
 fn a_commands_task_is_its_t() {
     for (command, want) in [
@@ -457,6 +468,7 @@ fn a_commands_task_is_its_t() {
 
 // A `make closing-checks` call that names its own `T=` says so (`own_t`), since the static-runs guard counts its run by the line
 // that its script writes under that task, and a call with none by its own line.
+// Asserts HOOK_EVENTS_LOGGED.line_fields.
 #[test]
 fn a_closing_run_with_its_own_t_says_so() {
     for (command, want) in [
@@ -500,6 +512,7 @@ fn last_line(log: &Path) -> Value {
 // With no `T=`, a subagent's line carries the `T<n>` that its meta file's `description` names, and the main session's the clone's
 // last start for the log's feature. Where nothing is found there is no field, and a file that is missing or does not parse is no
 // error.
+// Asserts HOOK_EVENTS_LOGGED.own_task_filed.
 #[test]
 fn a_line_with_no_t_carries_the_agents_task_else_the_clones() {
     let d = clone("task");
@@ -586,6 +599,7 @@ mod verdict;
 mod writes;
 
 // `filed_at`, which writes nothing, names the place where `append` then writes the line; a call that runs two targets names both.
+// Asserts HOOK_EVENTS_LOGGED.own_task_filed.
 #[test]
 fn a_line_is_filed_where_append_writes_it_and_every_target_is_named() {
     let d = clone("filed-at");
@@ -603,6 +617,7 @@ fn a_line_is_filed_where_append_writes_it_and_every_target_is_named() {
 // feature is another. Every tree shares the checkout's `.git`, so the log's directory is one, and what the session's tree settles
 // is the feature, for `append` and `filed_at` alike. A call that names no session keeps the feature of the tree it ran in, and one
 // outside any tree writes nothing. The session's name is never read, so a transcript that renames the session moves nothing.
+// Asserts HOOK_EVENTS_LOGGED.session_tree_log.
 #[test]
 fn a_call_from_the_checkout_is_filed_in_the_coordinator_s_tree() {
     let m = l7r_base::testkit::new_layout("guard-events-t74", true);
@@ -658,6 +673,7 @@ fn a_call_from_the_checkout_is_filed_in_the_coordinator_s_tree() {
 }
 
 // Every `Phase` line has one form, with `t` its end.
+// Asserts HOOK_EVENTS_LOGGED.other_lines_kept.
 #[test]
 fn a_phase_line_is_one_form() {
     let span = (
@@ -673,6 +689,7 @@ fn a_phase_line_is_one_form() {
     assert_eq!(got, want);
 }
 
+// Asserts HOOK_EVENTS_LOGGED.line_fields.
 #[test]
 fn a_dispatch_or_a_command_carries_its_blocks_clue() {
     let t = "T";
@@ -708,6 +725,7 @@ fn a_dispatch_or_a_command_carries_its_blocks_clue() {
 
 // A tree's starts pass over a row that another tree's builder wrote; a row that names this tree, or none, is read. `make
 // events-refile`'s reading takes every row.
+// Asserts HOOK_EVENTS_LOGGED.own_task_filed.
 #[test]
 fn a_trees_starts_pass_over_another_worktrees_and_the_refile_reads_every_one() {
     let d = clone("starts-tree");
@@ -729,6 +747,7 @@ fn a_trees_starts_pass_over_another_worktrees_and_the_refile_reads_every_one() {
 }
 
 // The guards' shared command cases (`l7r_base::testkit`), as the event log reads them: each command's first target.
+// Asserts HOOK_EVENTS_LOGGED.line_fields.
 #[test]
 fn t02_every_form_s_first_target_is_the_event_s() {
     for (cmd, want) in l7r_base::testkit::T02_CASES {

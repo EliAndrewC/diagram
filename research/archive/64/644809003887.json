@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-24T05:23:01+00:00",
+ "final_url": "https://web.archive.org/web/20240910165320id_/https://doshisha.repo.nii.ac.jp/record/28846/files/zk1200.pdf",
+ "first": "64/644809003887/20261224T052258Z",
+ "gm_copies": [],
+ "keys": [
+  "ota-2021-sado-bunka-keizai"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "64/644809003887/20261224T052258Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "806f085d7b7622848d4283bd268f47ad9841652b174859334874cc477170eca4",
+ "url": "https://doshisha.repo.nii.ac.jp/record/28846/files/zk1200.pdf"
+}

@@ -47,7 +47,8 @@ use super::super::keep;
 use super::super::unfinished::{git, git_dir, lines};
 use super::staged::{between, HAND_IN_TRIES};
 use super::{
-    confirmed, decisions, io, lined, must, process_exits, said, scratch_ref, stepped, Asked,
+    confirmed, decisions, io, lined, must, process_exits, said, scratch_ref, staging, stepped,
+    Asked,
 };
 
 // The file of the tree's own git directory the commit's message is written to.
@@ -136,7 +137,7 @@ pub fn handed(f: &Found) -> Result<Reply, String> {
     let settled = lined(f, "settle", || {
         f.sweep();
         io(std::fs::write(&message, f.message()))?;
-        must(tree, &["add", "-A"])?;
+        staging::all(tree)?;
         let (text, kind) = (f.message(), f.kind().unwrap_or_default());
         let asked = Asked {
             tree,
@@ -242,7 +243,7 @@ fn handout_base(f: &Found, head: &str) -> Result<bool, String> {
 fn based(f: &Found, merge: bool, base: &str, tip: &str) -> Result<Option<Reply>, String> {
     let tree = f.tree();
     f.sweep();
-    must(tree, &["add", "-A"])?;
+    staging::all(tree)?;
     let files = must(tree, &["write-tree"])?;
     let sha = must(
         tree,

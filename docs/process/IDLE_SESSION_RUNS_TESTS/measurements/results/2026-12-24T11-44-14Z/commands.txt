@@ -1,0 +1,1 @@
+bash count.sh > counts.tsv   (from this directory; every record of the store's idle-log/)

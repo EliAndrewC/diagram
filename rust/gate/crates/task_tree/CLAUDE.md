@@ -8,7 +8,7 @@ command of the pool. The registry on disk is the guard's `l7r_base::builder_pool
 | `builder_tree.rs` | `make builder-tree`, `builder-trees`, `builder-tree-release` and the rest |
 | `dones.rs` | the commits handed in and not yet carried |
 | `overlap.rs`, `tasks_of.rs`, `go.rs` | the overlap a handout says, a task's text, and the hold a handout lifts |
-| `told.rs`, `world.rs` | the tests' pools: a repository described with no git started, and one on real git |
+| `told.rs`, `world.rs` | the tests' pools: one on the git in memory (`rust/guard/shared/held_git`), no git started, and one on real git |
 
 In `src/builder_tree/`, a tree handed out:
 

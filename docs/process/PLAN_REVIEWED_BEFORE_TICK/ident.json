@@ -18,6 +18,7 @@
   "self_assessment": [{"kind": "tool", "what": "make guard-log GUARD=plan-gate counts each event since 2026-11-28, recorded under measurements/results/"}],
   "untested_by_design": [
     {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs::a_hand_in_adds_what_its_clear_section_names_and_nothing_where_its_own_tick_waits", "why": "which tasks a hand-in ticks, TASK_TICK_BRANCH.tick_in_hand_in, asserted there; the review the tick asks is asserted by the file's refused-tick test"},
+    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs::a_box_moved_into_a_new_part_under_a_carried_tick_stands_once", "why": "where a carried hand-in's box stands, TASK_TICK_BRANCH.tick_in_hand_in, asserted there; the review the tick asks is asserted by the file's refused-tick test"},
     {"tests": "rust/gate/crates/land_hand_in/src/hand_in/decisions/tests.rs::a_list_is_a_decisions_line_and_an_item_or_words_on_its_own_line", "why": "a parser's corner: the Decisions list's form"},
     {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built.rs", "why": "the hand-in's own mechanics (apply, conflict, resume, swap, carry, rollovers); the card is cited for the plan review it asks, asserted where a test cites a rule"},
     {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built/moot.rs", "why": "the hand-in's own mechanics (apply, conflict, resume, swap, carry, rollovers); the card is cited for the plan review it asks, asserted where a test cites a rule"},

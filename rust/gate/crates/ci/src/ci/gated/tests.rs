@@ -11,6 +11,7 @@ fn ask(dir: &std::path::Path, args: &[&str]) -> crate::Reply {
 
 #[test]
 fn the_route_is_direct_with_no_engine_code_and_gated_with_it() {
+    // Asserts PAID_CI_RUN_CONDITIONS.route_by_delta.
     let dir = held_repo("route");
     commit(&dir, "docs/a.md", "x");
     assert_eq!(ask(&dir, &["status", "--route"]).stdout, "DIRECT\n");
@@ -29,6 +30,7 @@ fn engine_delta(tag: &str) -> l7r_base::tempdir::TempDir {
 
 #[test]
 fn a_gated_push_needs_a_green_local_done_of_exactly_the_merged_engine_content() {
+    // Asserts PAID_CI_RUN_CONDITIONS.green_since_edit.
     let dir = engine_delta("gated");
     let none = ask(&dir, &["gated-check"]);
     assert_eq!(none.code, 1);
@@ -45,6 +47,7 @@ fn a_gated_push_needs_a_green_local_done_of_exactly_the_merged_engine_content() 
 // ran over the time a test may take.
 #[test]
 fn a_green_local_quick_is_no_green_local_done() {
+    // Asserts PAID_CI_RUN_CONDITIONS.merged_engine_green.
     let dir = engine_delta("gated-quick");
     state::write(&dir, "green-local", "quick").unwrap();
     let quick = ask(&dir, &["gated-check"]);
@@ -55,6 +58,8 @@ fn a_green_local_quick_is_no_green_local_done() {
 // code moving after it.
 #[test]
 fn a_green_local_done_pushes_until_the_code_changes() {
+    // Asserts PAID_CI_RUN_CONDITIONS.merged_engine_green.
+    // Asserts PAID_CI_RUN_CONDITIONS.green_since_edit.
     let dir = engine_delta("gated-done");
     state::write(&dir, "green-local", "done").unwrap();
     let done = ask(&dir, &["gated-check"]);
@@ -70,6 +75,7 @@ fn a_green_local_done_pushes_until_the_code_changes() {
 
 #[test]
 fn a_merge_conflict_refuses_before_the_conditions_and_the_usage_says_what_exists() {
+    // Asserts PAID_CI_RUN_CONDITIONS.conflict_refused_first.
     let dir = held_repo("conflict");
     commit(&dir, "pool/m.json", "ours = 1\n");
     let head = git(&dir, &["rev-parse", "HEAD"]);
@@ -96,6 +102,7 @@ fn an_unreadable_repository_is_an_error_and_the_live_door_refuses_outside_make()
 
 #[test]
 fn every_condition_holding_is_a_push() {
+    // Asserts PAID_CI_RUN_CONDITIONS.all_conditions_shown.
     let row = |passed| super::Condition {
         name: "a",
         passed,

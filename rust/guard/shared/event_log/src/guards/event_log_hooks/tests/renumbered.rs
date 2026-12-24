@@ -57,6 +57,7 @@ const T101: &str = "From the session, a correction: the task your brief describe
 
 // The brief, the correction, then the ends of the builder's edits to three files, each filed under the new task and not marked a
 // fallback: those are the fields by which a landing and the closing checks tell whose an edit is.
+// Asserts HOOK_EVENTS_LOGGED.correction_followed.
 #[test]
 fn a_builder_corrected_by_a_sendmessage_files_its_later_lines_under_the_new_task() {
     let b = Builders::new("t106-send");
@@ -117,6 +118,7 @@ fn a_builder_corrected_by_a_sendmessage_files_its_later_lines_under_the_new_task
 // A message that names another task is not a correction. "T43, not T42" tells T40's builder where some other work went, and the old
 // task is not its own; a message may name T06 to T06's own builder. The `PreToolUse` of a `SendMessage`, a recipient that is a name
 // and not an agent's id, and one with no meta file change nothing either.
+// Asserts HOOK_EVENTS_LOGGED.correction_followed.
 #[test]
 fn a_message_that_only_names_a_task_corrects_nothing() {
     let b = Builders::new("t106-mention");
@@ -190,6 +192,7 @@ fn a_message_that_only_names_a_task_corrects_nothing() {
 
 // A builder's own closing step names its task: `make closing-checks T=`, `make decide T=` and `make task-start T=` file that call's
 // line and every later one, however the shell runs them. A `T=` inside a heredoc's body, or another target's, does not.
+// Asserts HOOK_EVENTS_LOGGED.correction_followed.
 #[test]
 fn a_builders_own_closing_step_files_its_later_lines() {
     let b = Builders::new("t106-own");
@@ -252,6 +255,7 @@ fn a_builders_own_closing_step_files_its_later_lines() {
 }
 
 // A correction file that does not hold a task, or one in a session with no plain id, is no correction.
+// Asserts HOOK_EVENTS_LOGGED.correction_followed.
 #[test]
 fn a_correction_is_read_only_where_it_names_a_task() {
     let b = Builders::new("t106-edges");
@@ -278,6 +282,7 @@ fn a_correction_is_read_only_where_it_names_a_task() {
 
 // A corrected builder's Agent call that has a description is filed by its own words first, the `T<n>` of that description, else of
 // its prompt's first line, and by the correction only where they name none. The correction comes before the builder's brief.
+// Asserts HOOK_EVENTS_LOGGED.correction_followed.
 #[test]
 fn a_corrected_builders_dispatch_is_filed_by_its_own_words_first() {
     let b = Builders::new("t106-agent");

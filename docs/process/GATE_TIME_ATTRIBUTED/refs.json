@@ -40,6 +40,7 @@
   ],
   "named_by": [
     "docs/process/audits/citation-trials/522-T04.md",
+    "docs/process/audits/compile-noop-threshold.md",
     "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",

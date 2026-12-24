@@ -58,7 +58,7 @@ use l7r_base::shape::strip_heredocs;
 // a bound, such a brief in a clone that never started that task is filed by another feature's start of the same number, weeks old.
 // Of 571 such briefs, the start of the task was at most 1.8 hours old for nine in ten and 34.1 hours for the oldest that was right;
 // the wrong ones were 313 hours old or more. 72 hours stands between the two.
-// PROCESS: `HOOK_EVENTS_LOGGED`
+// PROCESS: HOOK_EVENTS_LOGGED.own_task_filed
 pub(super) const STALE_START_S: f64 = 72.0 * 3600.0;
 
 pattern!(FEATURE_ARG, r#"(?:^|\s)F=["']?([A-Za-z0-9][\w.-]*)"#);
@@ -218,6 +218,7 @@ fn current(events: &Path, payload: &Value, sid: &str, aid: &str) -> Option<Strin
 // either the main session's delivered `SendMessage` to an agent, its summary or message reading `T<new>, not T<old>` with `T<old>`
 // the agent's task now ([`CORRECTION`]), or a builder's own [`OWN_STEPS`] call naming a task that neither its brief names nor it is
 // filed under now. None for any other payload.
+// PROCESS: HOOK_EVENTS_LOGGED.correction_followed
 pub(super) fn renumbered(payload: &Value, events: &Path) -> Option<(String, String)> {
     let field = |k: &str| text_of(payload.get(k));
     let input = |k: &str| text_of(payload.get("tool_input").and_then(|i| i.get(k)));
@@ -339,6 +340,7 @@ pub fn in_force(starts: &[Start], feature: &str) -> Option<String> {
 // start in such a tree is an earlier builder's, and the check runs of one task after another would be booked to it. The handout
 // does not write a start of its own, because other readers take a start to mean that someone began the task: the landing, the stall
 // check and the time breakdown. Taking it back at the tree's release would also erase the builder's own starts of the task.
+// PROCESS: HOOK_EVENTS_LOGGED.own_task_filed
 fn pool_task(root: &Path, feature: &str, starts: &[Start]) -> Option<String> {
     let held = l7r_base::builder_pool::read(&common_git_dir(root))
         .into_iter()
@@ -360,6 +362,7 @@ fn pool_task(root: &Path, feature: &str, starts: &[Start]) -> Option<String> {
 // task. A pool tree may have no `.tooling/feature.json`, or one that an earlier builder left, so the fallback would file its lines
 // under no feature or the wrong one. It comes before the session's environment too, which every builder of the session shares,
 // where the registry names this tree's holder.
+// PROCESS: HOOK_EVENTS_LOGGED.own_task_filed
 fn pool_feature(root: &Path, specs: &Specs) -> Option<String> {
     l7r_base::builder_pool::read(&common_git_dir(root))
         .into_iter()
@@ -371,6 +374,7 @@ fn pool_feature(root: &Path, specs: &Specs) -> Option<String> {
 // The feature that a task belongs to by the starts: the latest whose last started task it is, else the latest that started it at
 // all. A start more than [`STALE_START_S`] before `now` counts for neither; one with no time, or a `now` with none, is never stale.
 // `make events-refile` asks this with the starts made by a line's time and that time as `now`, so that the two file a line alike.
+// PROCESS: HOOK_EVENTS_LOGGED.own_task_filed
 #[must_use]
 pub fn started(starts: &[Start], task: &str, now: Option<f64>) -> Option<String> {
     let mut last: HashMap<&str, &str> = HashMap::new();
@@ -397,6 +401,7 @@ pub fn started(starts: &[Start], task: &str, now: Option<f64>) -> Option<String>
 // The page session that a line is of: the environment's `L7R_PAGE_SESSION`, else the line's own `session_id` where the clone's
 // `page-sessions/index.txt` lists it; None for any other session. The index is asked too because every payload holds a session id,
 // so that a page session's line is never booked to the clone's last started task for want of the variable.
+// PROCESS: HOOK_EVENTS_LOGGED.own_task_filed
 fn page_session(
     payload: &Value,
     root: &Path,
@@ -421,6 +426,7 @@ fn declared(root: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
 
 // Where the payload's line is filed at `now` (the line's `t`). `carried` is the task that its own command names (`T=`); `named` is
 // the feature that a gate tool names for its own line, read as a make command's `F=` is and before it.
+// PROCESS: HOOK_EVENTS_LOGGED.own_task_filed
 pub(super) fn filed(
     payload: &Value,
     carried: Option<&str>,
@@ -551,6 +557,7 @@ mod moved_tests {
 
     // A word names its feature by name or number, whether its directory stands in `specs/` or in a folder of open or closed
     // features; a word that matches none or several names nothing.
+    // Asserts HOOK_EVENTS_LOGGED.own_task_filed.
     #[test]
     fn a_word_names_its_feature_in_either_layout() {
         let d = l7r_base::tempdir::TempDir::new("filed-specs-moved");

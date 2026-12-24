@@ -1,3 +1,4 @@
+// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.landing_step
 // The landing's scripts: every `scripts/<path>` that the landing's recipes and the push's own scripts name, and what each of those names in
 // its turn, to any depth. A script need not be written out to be found: a gate added to the push's `gates=(...)` array and a script called
 // by its caller's own directory (`"$(dirname "${BASH_SOURCE[0]}")/state-sync.sh"`) are resolved too, since either would otherwise land with
@@ -201,6 +202,7 @@ mod tests {
     use super::{bindings, own_dir};
 
     // A `for` that is part of a longer word, one with no ` in `, and one whose variable is no identifier bind nothing.
+    // Asserts MECHANISM_ARRIVES_WITH_AUDIT.landing_step.
     #[test]
     fn only_a_loop_of_a_plain_variable_binds() {
         let vars = bindings("xfor a in b\nfor done\nfor $x in c\nfor g in d e; do\n");
@@ -212,6 +214,7 @@ mod tests {
     }
 
     // A `$(cd "<own dir>` with no closing `" && pwd)` is not resolved, only its own-directory form replaced.
+    // Asserts MECHANISM_ARRIVES_WITH_AUDIT.landing_step.
     #[test]
     fn an_unclosed_cd_is_left_as_written() {
         assert_eq!(

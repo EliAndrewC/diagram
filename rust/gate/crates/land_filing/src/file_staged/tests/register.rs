@@ -12,6 +12,7 @@ const ENTRY: &str = "docs/process/audits/trials.md";
 const FIELDS: &str = "kind: adopted\ntitle: t\nfor: f\nmeasured: 2026-12-18\nmeasurement: m\ncommand: c\nfalsifier: f\nthreshold: t\ncost: c\nlast-audited: never\ncadence-days: 7\n";
 
 // Figures filed with no entry would stop a whole lane batch at its first pass.
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.filing_asked.
 #[test]
 fn a_filing_of_a_measurement_no_entry_names_is_refused_and_one_with_its_entry_files() {
     let w = World::new("file-staged-register", STAGED);
@@ -53,6 +54,7 @@ fn a_filing_of_a_measurement_no_entry_names_is_refused_and_one_with_its_entry_fi
 }
 
 // A mechanism the filing adds with no `covers:` line stops it too, with the line to write.
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.filing_asked.
 #[test]
 fn a_filing_of_a_mechanism_no_entry_covers_is_refused() {
     let w = World::new("file-staged-register-agent", STAGED);
@@ -68,6 +70,7 @@ fn a_filing_of_a_mechanism_no_entry_covers_is_refused() {
 
 // A spec-only filing adds neither, so the check is not asked: an entry `staging` already holds malformed, which the check would
 // refuse, stops no filing of tasks - and stops one that reaches past specs/.
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.filing_asked.
 #[test]
 fn a_spec_only_filing_is_not_asked() {
     let w = World::new("file-staged-register-spec", STAGED);

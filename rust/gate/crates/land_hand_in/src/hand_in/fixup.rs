@@ -44,7 +44,7 @@ use l7r_lane::repair_type::Repair;
 use l7r_queue::builder_queue::repairs;
 
 use super::super::unfinished::{git, git_dir};
-use super::{confirmed, io, lined, must, pass, said, stepped, Asked, FirstPass, Hand};
+use super::{confirmed, io, lined, must, pass, said, staging, stepped, Asked, FirstPass, Hand};
 use crate::Land;
 
 mod claims;
@@ -88,7 +88,7 @@ fn settle(f: &Found) -> Result<std::path::PathBuf, String> {
     f.sweep();
     let message = git_dir(f.tree())?.join(MESSAGE);
     io(std::fs::write(&message, f.message()))?;
-    must(f.tree(), &["add", "-A"]).map(|_| message)
+    staging::all(f.tree()).map(|()| message)
 }
 
 // The fix-up handed in (the module's doc), each step its own Phase line, named as a queue hand-in's are.

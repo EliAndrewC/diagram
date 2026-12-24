@@ -30,10 +30,10 @@
     "utc": "2026-11-29T08:46:52Z"
   },
   "builders": {
-    "state": "7",
-    "why": "the memory cap is 12 GB from 1 to 6 AM ET; no memory kill since 11:35 PM",
+    "state": "4",
+    "why": "the containers re-read programs that do not fit in memory (381 MB/s, Host 8:12 AM ET); up again once the file cache holds",
     "who": "Eli Courtwright",
-    "utc": "2026-12-24T06:01:58Z"
+    "utc": "2026-12-24T13:13:19Z"
   },
   "builders-light": {
     "state": "9",
@@ -108,9 +108,9 @@
     "utc": "2026-12-20T20:37:30Z"
   },
   "compiler-places": {
-    "state": "8",
-    "why": "the memory cap is 12 GB from 1 to 6 AM ET; no memory kill since 11:35 PM",
+    "state": "4",
+    "why": "the hand-in's own fix waited on a token at 2, critical or not; back to 2 or 3 once it is filed if the disk still stands",
     "who": "Eli Courtwright",
-    "utc": "2026-12-24T06:01:57Z"
+    "utc": "2026-12-24T13:43:51Z"
   }
 }

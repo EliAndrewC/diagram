@@ -1,0 +1,111 @@
+window 2026-12-13T16:24:20Z .. 2026-12-15T05:33:35Z (37.15 h)
+-- wakes by kind
+     76 GM message
+      2 compaction continuation
+     32 stop-hook feedback
+     13 tn agent: builder report, owes
+     54 tn agent: other agent
+     59 tn background: lane wait
+     48 tn background: other
+     12 tn other: Stop hook feedback
+   total 296
+-- origin/main: 26 ticked commits, 68 tasks
+-- develop: 26 ticked commits, 68 tasks
+-- background and hook notices by summary
+     58 Background command "Keep the lane wake-up running" completed (exit code N)
+     44 Background command "Restart the stall watchdog" completed (exit code N)
+     12 Stop hook feedback
+      2 Background command "Wait for N's queue N to end" failed with exit code N
+      1 Background command "Wait for N's research queue to end" completed (exit code N)
+      1 Background command "Run TN's checks in bN" completed (exit code N)
+      1 Background command "Restart the lane wake-up past the stale record" completed (exit code N
+-- distinct tasks ticked on origin/main, by subjects that are a tick
+   60 tasks; 59 the runner dispatched; 33 of them dispatched inside the window
+-- owed lines: waking or info, by why
+     55 info run
+     55 WAKE run
+     44 WAKE a batch line
+     34 WAKE check-red
+     28 WAKE reverts-develop
+     17 WAKE promotion-tick
+     12 info heartbeat
+     10 info a batch line
+      7 WAKE main
+      6 WAKE frozen
+      5 WAKE heartbeat
+      3 WAKE unheld
+      3 WAKE stalled
+      3 WAKE owed-tick
+      3 WAKE other-route-tick
+      3 WAKE declines
+      2 WAKE taken-ids
+      2 WAKE fixup-unbuilt
+-- the run list's own lines by form
+     51 WAKE end, owes
+     35 info end, nothing owed
+     19 info brief refused
+      2 WAKE list ticked whole
+      2 WAKE end, no report
+      1 info end, owes
+-- run moves
+     90 run-dispatch
+     35 run-ended owes false
+     54 run-ended owes true
+      2 run-landed
+     77 run-listed
+     37 run-refused
+-- refused tasks: refusals, and whether dispatched after the last (any later time)
+   477 477:T468,485:T20,477:T477,477:T465,477:T479,477:T461,477:T459,477:T480,477:T440,477:T464,477:T482,477:T486,477:T485,477:T481,477:T487,477:T484,477:T488,477:T491,477:T493,485:T18,477:T466,477:T450,477:T489,477:T476,477:T502,477:T501,477:T494,477:T496,477:T469,477:T467,485:T19,485:T21,486:T01,486:T18,477:T508,486:T03,486:T02,477:T509,486:T04,477:T500,480:T08,483:T61,477:T511 (repair r512) x1, last 2026-12-14T02:02:58Z, next dispatch: none
+   477 T467 x1, last 2026-12-13T21:26:28Z, next dispatch: 2026-12-13T21:27:22Z
+   477 T468 (repair r507) x1, last 2026-12-13T23:34:19Z, next dispatch: 2026-12-13T23:35:24Z
+   477 T494 x1, last 2026-12-13T20:04:38Z, next dispatch: 2026-12-13T20:06:29Z
+   477 T495 x2, last 2026-12-13T17:46:41Z, next dispatch: none
+   477 T496 x1, last 2026-12-13T19:43:54Z, next dispatch: 2026-12-13T20:04:38Z
+   477 T497 x3, last 2026-12-13T17:23:56Z, next dispatch: none
+   477 T498 x2, last 2026-12-13T17:23:28Z, next dispatch: none
+   477 T500 x1, last 2026-12-13T17:24:33Z, next dispatch: 2026-12-13T22:37:01Z
+   477 T508 x1, last 2026-12-13T22:03:19Z, next dispatch: 2026-12-13T22:04:16Z
+   477 T512 x1, last 2026-12-14T02:03:37Z, next dispatch: 2026-12-14T02:05:11Z
+   477 T515 x8, last 2026-12-14T10:39:53Z, next dispatch: 2026-12-14T14:40:33Z
+   477 T527 x2, last 2026-12-14T17:16:20Z, next dispatch: 2026-12-14T17:21:46Z
+   480 T08 x1, last 2026-12-14T00:16:02Z, next dispatch: 2026-12-14T00:17:04Z
+   483 T59 (repair r508) x1, last 2026-12-14T00:30:38Z, next dispatch: 2026-12-14T00:31:34Z
+   485 485:T13,477:T507 (repair r510) x1, last 2026-12-14T00:58:58Z, next dispatch: 2026-12-14T01:23:43Z
+   485 T21 x2, last 2026-12-13T17:24:15Z, next dispatch: 2026-12-13T21:27:22Z
+   486 T08 x6, last 2026-12-14T10:45:54Z, next dispatch: 2026-12-14T10:54:05Z
+   main r517 (repair r517) x1, last 2026-12-14T10:09:50Z, next dispatch: none
+-- the lane's wakes (lane wait or watchdog), each by the whys of the waking owed lines since the one before
+     27 run
+     19 (no waking line)
+     13 batch
+      9 batch+run
+      6 check-red+reverts-develop
+      5 promotion-tick+run
+      5 promotion-tick
+      3 reverts-develop
+      3 check-red
+      2 other-route-tick+owed-tick
+      2 main+taken-ids
+      1 run+unheld
+      1 main+owed-tick+promotion-tick
+      1 main
+      1 heartbeat
+      1 frozen+run
+      1 frozen+reverts-develop
+      1 frozen+main
+      1 frozen
+      1 declines
+      1 check-red+run
+      1 check-red+reverts-develop+unheld
+      1 check-red+reverts-develop+run
+      1 check-red+promotion-tick
+      1 check-red+main+other-route-tick
+      1 check-red+frozen+heartbeat+reverts-develop
+      1 check-red+declines+reverts-develop+run
+      1 batch+run+stalled
+      1 batch+promotion-tick+run
+      1 batch+promotion-tick
+      1 batch+main+promotion-tick
+      1 batch+heartbeat+stalled
+      1 batch+heartbeat+run+stalled
+      1 batch+check-red+declines+fixup-unbuilt+run

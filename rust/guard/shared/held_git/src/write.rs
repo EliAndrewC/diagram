@@ -1,13 +1,12 @@
-// What a fixture does to its repository in memory: `add`, `commit`, `update-ref`, `rm --cached`, `checkout`, `reset --hard`,
-// `restore --staged`, `symbolic-ref`, `worktree add`, `commit-tree`.
+// What a fixture does to its repository in memory: `add`, `commit`, `update-ref`, `rm --cached`, `checkout`, `reset`, `clean`,
+// `restore --staged`, `symbolic-ref`, `commit-tree`, `write-tree`.
 
-use std::hash::{Hash, Hasher};
-use std::path::Path;
-use std::rc::Rc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Arc;
 
-use super::read::blob_id;
+use super::read::{blob_id, id_of};
 use super::state::{changes, under, Commit, Repo, Tree, Words};
-use super::{fails, said};
+use super::{dates, fails, refused, said};
 use crate::Said;
 
 // The value after each `flag` of `args`, and the words left.
@@ -28,13 +27,9 @@ pub(super) fn valued<'a>(args: &[&'a str], flag: &str) -> (Vec<&'a str>, Vec<&'a
 pub(super) const UNSIGNED: &str =
     "error: gpg failed to sign the data:\nfatal: failed to write commit object";
 
-// A refusal of exit `code` in git's words.
-pub(super) fn refused(code: i32, why: &str) -> Said {
-    Said {
-        err: why.to_owned(),
-        ..fails(code)
-    }
-}
+// How many commits the tests of this program have made.
+// PROCESS: NONE.
+static MADE: AtomicUsize = AtomicUsize::new(0);
 
 impl Repo {
     // `add`, and its `--dry-run`, which names what it would stage and stages nothing.
@@ -53,14 +48,20 @@ impl Repo {
         if specs.is_empty() && (all || update) {
             specs.push(String::new());
         }
-        let work = if update { self.tracked() } else { self.work() };
+        let work = match (update, set('f', "--force")) {
+            (true, _) => self.tracked(),
+            (_, true) => self.on_disk(),
+            _ => self.work(),
+        };
         let known = |s: &String| {
             let one = std::slice::from_ref(s);
             let staged = self.index.keys().chain(self.stages.keys());
             s.is_empty() || work.keys().chain(staged).any(|p| under(one, p))
         };
-        if !w.has("--ignore-missing") && !specs.iter().all(known) {
-            return fails(128);
+        let unknown = specs.iter().find(|s| !known(s));
+        if let Some(spec) = unknown.filter(|_| !w.has("--ignore-missing")) {
+            let why = format!("fatal: pathspec '{spec}' did not match any files");
+            return refused(128, why);
         }
         let mut next = self.index.clone();
         next.retain(|p, _| !under(&specs, p));
@@ -80,10 +81,11 @@ impl Repo {
     // `commit`: the index, with `-a` the tracked files as they stand, or the paths named alone.
     pub fn commit(&mut self, from: &str, args: &[&str]) -> Said {
         // `-C <commit>`: its message and its author's time, kept; `--amend`: HEAD's, and HEAD's parents in place of HEAD
-        let (kept, args) = valued(args, "-C");
+        let (dated, args) = valued(args, "--date");
+        let dated = dated.first().map(|d| dates::seconds(d));
         let (file, args) = valued(&args, "-F");
-        let file = file.first();
-        let written = file.map(|f| std::fs::read_to_string(self.top.join(f)).unwrap());
+        let file = file.first().map(|f| self.top.join(from).join(f));
+        let (kept, args) = valued(&args, "-C");
         let amended = args
             .contains(&"--amend")
             .then(|| self.commit_of("HEAD").unwrap().clone());
@@ -111,9 +113,17 @@ impl Repo {
         if !self.stages.is_empty() {
             return fails(128);
         }
+        // another git's lock on HEAD, which a commit is to move
+        let lock = self.own.join("HEAD.lock");
+        if lock.exists() {
+            let why = format!("'{}': File exists.", lock.display());
+            let why = format!("fatal: cannot lock ref 'HEAD': Unable to create {why}");
+            return refused(128, why);
+        }
         let (merging, words_of) = (self.own.join("MERGE_HEAD"), self.own.join("MERGE_MSG"));
+        let read = |f| std::fs::read_to_string(f).unwrap().trim_end().to_owned();
         let given = message.map(|m| args[m + 1].to_owned());
-        let given = given.or(written.map(|w| w.trim_end().to_owned()));
+        let given = given.or_else(|| file.map(read));
         let given = given.or_else(|| kept.as_ref().map(|(words, _)| words.clone()));
         let said = given.or_else(|| std::fs::read_to_string(&words_of).ok());
         let words: Vec<&str> = w.free.iter().chain(&w.paths).copied().collect();
@@ -130,6 +140,7 @@ impl Repo {
         let sides = ["HEAD", "MERGE_HEAD"]
             .iter()
             .filter_map(|r| self.commit_of(r));
+        let amends = amended.is_some();
         let parents: Vec<String> = match amended {
             Some(c) => c.parents,
             None => sides.map(|c| c.id.clone()).collect(),
@@ -145,12 +156,35 @@ impl Repo {
             return fails(1);
         }
         self.quit();
-        self.committed(parents, tree, said.unwrap_or_default());
-        if let Some((_, authored)) = kept {
+        let words = said.unwrap_or_default();
+        let how = match parents.len() {
+            _ if amends => "commit (amend)",
+            0 => "commit (initial)",
+            1 => "commit",
+            _ => "commit (merge)",
+        };
+        self.log_move(how, &words);
+        self.committed(parents, tree, words);
+        if let Some(authored) = dated.or(kept.map(|(_, authored)| authored)) {
             let made = self.commits.last_mut().unwrap();
-            Rc::make_mut(made).authored = authored;
+            Arc::make_mut(made).authored = authored;
         }
         fails(0)
+    }
+
+    // Each branch and remote branch set elsewhere than `was` has it moved now, as git's reflog keeps it, and one deleted since kept no
+    // longer. A bare repository keeps no reflog.
+    pub fn moves(&mut self, was: &std::collections::BTreeMap<String, String>) {
+        if self.own == self.top || *was == self.refs {
+            return;
+        }
+        self.moved.retain(|name, _| self.refs.contains_key(name));
+        let logged = ["refs/heads/", "refs/remotes/"];
+        for (name, id) in &self.refs {
+            if was.get(name) != Some(id) && logged.iter().any(|p| name.starts_with(p)) {
+                self.moved.insert(name.clone(), super::now());
+            }
+        }
     }
 
     // A commit of `tree` on `parents`, made now and saying `message`, HEAD moved to it.
@@ -159,16 +193,12 @@ impl Repo {
         self.move_head(id);
     }
 
-    // A commit of `tree` on `parents`, no ref moved: its id.
+    // A commit of `tree` on `parents`, no ref moved: its id. Its time is [`crate::dated`]'s, or now.
     fn made(&mut self, parents: Vec<String>, tree: Tree, message: String) -> String {
-        let since = std::time::SystemTime::UNIX_EPOCH.elapsed();
-        // the tree by a quick hash: a sha1 of every file's text was most of a test's time
-        let mut held = std::hash::DefaultHasher::new();
-        tree.hash(&mut held);
-        let named = format!("{} {parents:?} {}", self.commits.len(), held.finish());
-        let id = crate::sha1::hex(named.as_bytes());
-        let when = since.unwrap().as_secs();
-        self.commits.push(Rc::new(Commit {
+        // no two are alike in any repository: a fetch tells the commits of two apart by their ids
+        let id = id_of(&MADE.fetch_add(1, Ordering::Relaxed));
+        let when = super::now();
+        self.commits.push(Arc::new(Commit {
             id: id.clone(),
             parents,
             when,
@@ -179,20 +209,31 @@ impl Repo {
         id
     }
 
-    // `commit-tree <rev>^{tree} -p <parent>... -m <message>`.
+    // `commit-tree <tree> -p <parent>... -m <message>`.
     pub fn commit_tree(&mut self, args: &[&str]) -> Said {
         let (parents, rest) = valued(args, "-p");
         let (words, rest) = valued(&rest, "-m");
-        let whole = rest[0].strip_suffix("^{tree}").unwrap();
         let ids = parents.iter().map(|p| Some(self.commit_of(p)?.id.clone()));
-        let made = self
-            .commit_of(whole)
-            .map(|c| c.tree.clone())
-            .zip(ids.collect::<Option<Vec<_>>>());
+        let made = self.files_of(rest[0]).zip(ids.collect::<Option<Vec<_>>>());
         let Some((tree, parents)) = made else {
-            return fails(128);
+            return refused(128, format!("fatal: not a valid object name {}", rest[0]));
         };
+        let tree = tree.into_owned();
         said(self.made(parents, tree, words[0].to_owned()))
+    }
+
+    // `write-tree`: the index kept as a tree no commit holds, its id said.
+    pub fn write_tree(&mut self) -> Said {
+        if !self.stages.is_empty() {
+            return refused(128, "fatal: git-write-tree: error building trees");
+        }
+        self.kept(self.index.clone())
+    }
+
+    // A commit HEAD is to move to, in the reflog's words: `how` it is made and its subject.
+    pub fn log_move(&mut self, how: &str, message: &str) {
+        let subject = message.lines().next().unwrap_or_default();
+        self.logged.push(format!("{how}: {subject}"));
     }
 
     pub fn move_head(&mut self, id: String) {
@@ -203,14 +244,29 @@ impl Repo {
         }
     }
 
-    // `symbolic-ref HEAD <ref>`.
-    pub fn point_head(&mut self, to: &str) -> Said {
-        to.clone_into(&mut self.head);
-        fails(0)
+    // `symbolic-ref HEAD [<ref>]`: the branch HEAD names, or HEAD made to name one.
+    pub fn symbolic_ref(&mut self, w: &Words) -> Said {
+        if let Some(to) = w.free.get(1) {
+            (*to).clone_into(&mut self.head);
+            return fails(0);
+        }
+        if self.head.starts_with("refs/") {
+            let short = self.head.strip_prefix("refs/heads/");
+            return said(short.filter(|_| w.has("--short")).unwrap_or(&self.head));
+        }
+        if w.has("-q") {
+            return fails(1);
+        }
+        refused(128, "fatal: ref HEAD is not a symbolic ref")
     }
 
     pub fn update_ref(&mut self, w: &Words) -> Said {
         if w.has("-d") {
+            // the second word is what the ref must hold now
+            let old = w.free.get(1);
+            if old.is_some_and(|old| self.refs.get(w.free[0]).is_none_or(|now| now != old)) {
+                return fails(1);
+            }
             self.refs.remove(w.free[0]);
             return fails(0);
         }
@@ -223,19 +279,30 @@ impl Repo {
             return fails(128);
         }
         let Some(id) = self.commit_of(w.free[1]).map(|c| c.id.clone()) else {
-            return fails(128);
+            return refused(128, format!("fatal: {}: not a valid SHA1", w.free[1]));
         };
         // a third word is what the ref must hold now, all zeros where it must not stand
         let holds = self.refs.get(w.free[0]);
         let swap = w.free.get(2).is_none_or(|old| match holds {
-            Some(now) => now == old,
+            Some(now) => self.commit_of(old).is_some_and(|c| c.id == *now),
             None => old.bytes().all(|b| b == b'0'),
         });
         if !swap {
-            return fails(128);
+            let name = w.free[0];
+            let is = holds.map_or_else(
+                || format!("unable to resolve reference '{name}'"),
+                |at| format!("is at {at} but expected {}", w.free[2]),
+            );
+            let why = format!("fatal: update_ref failed: cannot lock ref '{name}': {is}");
+            return refused(128, why);
         }
         self.refs.insert(w.free[0].to_owned(), id);
         fails(0)
+    }
+
+    // Whether a commit is to be signed by a program that fails.
+    pub fn unsigned(&self) -> bool {
+        self.config.get("gpg.program").is_some_and(|p| p == "false")
     }
 
     // `gc --prune=now`: a commit no ref and no tree's HEAD reaches is gone.
@@ -248,6 +315,16 @@ impl Repo {
             .map(|c| c.id.clone())
             .collect();
         self.commits.retain(|c| kept.contains(&c.id));
+        fails(0)
+    }
+
+    // `update-index --add --index-info`, fed `<mode> <id>\t<path>` a line: each path in the index. Of an id only the empty file's is known.
+    pub fn index_info(&mut self, rows: &str) -> Said {
+        for row in rows.lines() {
+            let (what, path) = row.split_once('\t').unwrap();
+            assert!(what.ends_with(&blob_id("")), "a file not empty: {row}");
+            self.index.insert(path.to_owned(), String::new());
+        }
         fails(0)
     }
 
@@ -275,26 +352,21 @@ impl Repo {
         }
     }
 
-    // `config <name> <value>`, or with no value the one it was given.
-    pub fn setting(&mut self, name: &str, value: Option<&str>) -> Said {
-        if let Some(value) = value {
-            self.config.insert(name.to_owned(), value.to_owned());
-            return fails(0);
+    // `reset [--soft | --hard] [<rev>]`: HEAD moved, and but for `--soft` the index made that commit's; the files too with `--hard`.
+    pub fn reset(&mut self, w: &Words) -> Said {
+        let rev = w.free.first().unwrap_or(&"HEAD");
+        if w.has("--hard") {
+            return self.reset_to(rev);
         }
-        self.config.get(name).map_or_else(|| fails(1), said)
-    }
-
-    // Whether a commit is to be signed by a program that fails.
-    pub fn unsigned(&self) -> bool {
-        self.config.get("gpg.program").is_some_and(|p| p == "false")
-    }
-
-    // `update-index --add --index-info`, fed `<mode> <id>\t<path>` a line: each path in the index. Of an id only the empty file's is known.
-    pub fn index_info(&mut self, rows: &str) -> Said {
-        for row in rows.lines() {
-            let (what, path) = row.split_once('\t').unwrap();
-            assert!(what.ends_with(&blob_id("")), "a file not empty: {row}");
-            self.index.insert(path.to_owned(), String::new());
+        let Some(id) = self.commit_of(rev).map(|c| c.id.clone()) else {
+            return fails(128);
+        };
+        self.logged.push(format!("reset: moving to {rev}"));
+        self.move_head(id);
+        if !w.has("--soft") {
+            self.quit();
+            self.index = self.head_tree();
+            self.stages.clear();
         }
         fails(0)
     }
@@ -305,42 +377,59 @@ impl Repo {
             return fails(128);
         };
         self.quit();
-        // the files a stop alone put in the tree
-        for path in self.stages.keys() {
-            let _ = std::fs::remove_file(self.top.join(path));
-        }
-        for path in self.index.keys() {
-            let _ = std::fs::remove_file(self.top.join(path));
-        }
+        self.logged.push(format!("reset: moving to {rev}"));
         self.move_head(id);
-        self.reset_hard()
+        self.fill();
+        fails(0)
     }
 
-    fn reset_hard(&mut self) -> Said {
-        for path in self.index.keys() {
-            let _ = std::fs::remove_file(self.top.join(path));
+    // The index and the files made HEAD's: what it lacks of those tracked removed, the files a stop alone put in the tree with them.
+    pub fn fill(&mut self) {
+        let next = self.head_tree();
+        let left = self.index.keys().chain(self.stages.keys());
+        for path in left.filter(|p| !next.contains_key(*p)) {
+            self.take_off(path);
         }
-        self.index = self.head_tree();
+        self.write(&next);
+        self.index = next;
         self.stages.clear();
-        self.write(&self.index);
+    }
+
+    // `clean -fdq`: the untracked files removed, and with `-x` those git ignores too.
+    pub fn clean(&self, w: &Words) -> Said {
+        let work = if w.has("-ffdxq") {
+            self.on_disk()
+        } else {
+            self.work()
+        };
+        for path in work.keys().filter(|p| !self.holds(p)) {
+            self.take_off(path);
+        }
         fails(0)
     }
 
     // `checkout -- <paths>` from the index, or a side's with `--ours` or `--theirs`; `checkout --detach <rev>`; `checkout <branch>`, the
-    // branch made first with `-b`.
+    // branch made first with `-b` or `-B`.
     pub fn checkout(&mut self, from: &str, w: &Words) -> Said {
         if !w.free.is_empty() && !w.paths.is_empty() {
             return self.from_rev(from, w);
         }
         if w.has("--detach") {
-            let Some(c) = self.commit_of(w.free.first().unwrap_or(&"HEAD")) else {
+            let to = w.free.first().unwrap_or(&"HEAD");
+            let Some(c) = self.commit_of(to) else {
                 return fails(128);
             };
             let (id, next) = (c.id.clone(), c.tree.clone());
-            return self.moved(id, next, w.has("-f"));
+            return self.moved(id, next, w.has("-f") || w.has("--force"), to);
         }
         if let Some(branch) = w.free.first() {
-            if w.has("-b") {
+            if w.has("-b") && self.refs.contains_key(&format!("refs/heads/{branch}")) {
+                return refused(
+                    128,
+                    format!("fatal: a branch named '{branch}' already exists"),
+                );
+            }
+            if w.has("-b") || w.has("-B") {
                 self.branch(branch, w.free.get(1).unwrap_or(&"HEAD"));
             }
             return self.switch(branch);
@@ -369,29 +458,5 @@ impl Repo {
         self.stages.retain(|p, _| !back.contains_key(p));
         self.index.extend(back);
         fails(0)
-    }
-
-    // `worktree add <path>`: the new tree, a repository of its own here that stands where this one's HEAD does, on a branch of the
-    // directory's name, or the one `-b` gives, unless `--detach` is given.
-    pub fn linked(&self, at: &Path, words: &[&str]) -> Self {
-        let (named, words) = valued(words, "-b");
-        let free = Words::of(&words[2..]).free;
-        let path = at.join(free[0]);
-        let commit = free.get(1).unwrap_or(&"HEAD");
-        std::fs::create_dir_all(&path).unwrap();
-        let mut tree = self.clone();
-        tree.top = path.canonicalize().unwrap();
-        let id = tree.top.file_name().unwrap().to_string_lossy().into_owned();
-        crate::worktree(&self.common, &tree.top, &id);
-        tree.head = self.commit_of(commit).unwrap().id.clone();
-        if !words.contains(&"--detach") {
-            let branch = format!("refs/heads/{}", named.first().unwrap_or(&id.as_str()));
-            let at = std::mem::replace(&mut tree.head, branch.clone());
-            tree.refs.insert(branch, at);
-        }
-        tree.own = self.common.join("worktrees").join(id);
-        tree.index = Tree::new();
-        tree.reset_hard();
-        tree
     }
 }

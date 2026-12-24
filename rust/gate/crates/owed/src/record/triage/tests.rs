@@ -41,6 +41,7 @@ fn a_record_with_nothing_moved_owes_no_triage() {
     assert!(!out.exists());
 }
 
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.moved_page_triaged.
 #[test]
 fn a_triage_bundles_the_moved_pages_and_records_a_reply() {
     let root = echoing("triage-flow");
@@ -93,6 +94,7 @@ fn a_triage_bundles_the_moved_pages_and_records_a_reply() {
 
 // A pop-up whose pages moved and that no check has read owes only a triage, a broken record of what was touched is refused, and a
 // bundle goes under the default root.
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.moved_page_triaged.
 #[test]
 fn a_moved_pop_up_owes_only_a_triage_and_a_broken_touched_record_is_refused() {
     let root = fixture("triage-owes");
@@ -269,6 +271,7 @@ fn units_of(root: &std::path::Path, uid: &str) -> Vec<String> {
 
 // A page edit of only a footnote marker, a link and a comment is cleared by the tool: its units are answered with no agent and no
 // bundle is written.
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.tool_clears_first.
 #[test]
 fn a_marker_link_or_comment_edit_is_cleared_by_the_tool() {
     let root = fixture("triage-tool-clear");
@@ -309,6 +312,7 @@ fn a_marker_link_or_comment_edit_is_cleared_by_the_tool() {
 
 // A split - a block moved verbatim to a new page, the source pointing to it - re-owes nothing, and the moved block is read where it
 // lives, so a later edit of it there re-owes the pop-up with the change paired.
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.tool_clears_first.
 #[test]
 fn a_split_with_its_pointer_re_owes_nothing_and_an_edit_of_the_moved_block_re_owes() {
     let root = echoing("triage-split");
@@ -345,6 +349,7 @@ fn a_split_with_its_pointer_re_owes_nothing_and_an_edit_of_the_moved_block_re_ow
 
 // A block moved with no pointer is a removal, and the session is told the pointer's form; a marker gone whose key the pop-up's
 // Sources names is sent to the agent (rule C), not cleared.
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.tool_clears_first.
 #[test]
 fn a_move_with_no_pointer_and_a_cited_key_gone_go_to_the_agent() {
     let root = fixture("triage-unpointed");
@@ -406,6 +411,7 @@ fn split_like_t184(tag: &str) -> l7r_gate_core::checks::TempDir {
 
 // Such a split owes only the pop-up that repeats changed words: a cited key that moved with its block is not gone, a block moved with
 // an edit is compared with its moved self and not with an unrelated sentence, and the MANIFEST shows it as moved, not removed.
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.tool_clears_first.
 #[test]
 fn a_split_like_t184_s_owes_only_the_pop_up_repeating_changed_words() {
     let root = split_like_t184("triage-t184");
@@ -494,6 +500,8 @@ fn a_triage_reply_the_parser_cannot_read_is_refused_and_records_nothing() {
 // A form unit owed by a labeled item new on a pop-up's drawing page is triaged on that drawing page, and the tool's filter - which
 // reads what the pop-up states, where the item is what it does not state - never clears it: the agent gets the item named under the
 // page, for its rule (D).
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.new_label_owes_form.
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.moved_page_triaged.
 #[test]
 fn a_new_labeled_item_s_form_unit_reaches_the_agent_with_the_item_named() {
     let root = fixture("triage-labeled-item");

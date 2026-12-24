@@ -11,6 +11,11 @@ use l7r_base::tempdir::TempDir;
 
 // `git -C repo <args>`, its committer and author time `at` (epoch seconds) where given; its trimmed stdout.
 fn git_at(repo: &Path, at: Option<f64>, args: &[&str]) -> String {
+    // the repository is held in memory (`testkit::git`)
+    if args.first() == Some(&"init") {
+        assert!(l7r_base::testkit::git::run(&repo.to_string_lossy(), args).ok());
+        return String::new();
+    }
     let mut cmd = Command::new("git");
     cmd.arg("-C")
         .arg(repo)

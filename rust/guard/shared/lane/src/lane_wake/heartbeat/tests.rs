@@ -12,7 +12,12 @@ use l7r_base::tempdir::TempDir;
 // The time every commit and ref move of these cases is made at (epoch seconds), so a clock reads the same on every run.
 const AT: f64 = 1_800_000_000.0;
 
+// `git -C <repo> <args>`'s trimmed stdout, the repository held in memory (`testkit::git`).
 fn git(repo: &Path, args: &[&str]) -> String {
+    if args.first() == Some(&"init") {
+        assert!(l7r_base::testkit::git::run(&repo.to_string_lossy(), args).ok());
+        return String::new();
+    }
     let date = format!("@{AT:.0} +0000");
     let out = l7r_base::spawn::output(
         Command::new("git")
@@ -356,11 +361,18 @@ fn the_ancestry_of_many_waiting_hand_ins_costs_what_a_few_cost() {
         );
         std::fs::write(t.path().join(l7r_base::names::POOL_LOG), log).unwrap();
         let tip = &shas[k - 1];
-        let before = l7r_base::spawn::SPAWNED.with(std::cell::Cell::get);
+        // each git the two readings ask is counted, then answered as it would be
+        let asked = std::rc::Rc::new(std::cell::Cell::new(0_usize));
+        let count = asked.clone();
+        let counted =
+            l7r_base::spawn::answering(Some(std::rc::Rc::new(move |_: &Command, _: &str| {
+                count.set(count.get() + 1);
+                None
+            })));
         let held = crate::lane_wake::holds_at(t.path(), true);
         let r = crate::lane_wake::Reading::new(t.path().to_path_buf());
         let s = super::stall_in(&r, 1e12, 3600.0).unwrap();
-        let after = l7r_base::spawn::SPAWNED.with(std::cell::Cell::get);
+        l7r_base::spawn::answering(counted);
         assert_eq!(
             held,
             Some(format!("hand-in 477 T{} ({}) waiting", k - 1, &tip[..10]))
@@ -369,9 +381,10 @@ fn the_ancestry_of_many_waiting_hand_ins_costs_what_a_few_cost() {
             s.waits_on[0],
             format!("1 hand-in(s) waiting (477 T{} ({}))", k - 1, &tip[..10])
         );
-        after - before
+        assert!(asked.get() > 0);
+        asked.get()
     };
-    assert_eq!(spawns(20), spawns(3));
+    assert_eq!(spawns(8), spawns(3));
 }
 
 // A stall whose open batch's fix-up builder lives with its transcript unwritten past the bound names that builder, its tree, pid

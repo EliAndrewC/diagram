@@ -190,7 +190,8 @@ fn the_paths_that_are_more_than_comments_are_named_in_order() {
     std::fs::remove_file(root.join("c.md")).unwrap();
     put(&root, "new.md", "new\n");
     std::fs::write(root.join("bin.md"), [0xff_u8, 0xfe]).unwrap();
-    let files = ["bin.md", "a.rs", "c.md", "new.md", "b.rs"];
+    // a path with a space that the commit lacks takes nothing from the next one's text
+    let files = ["bin.md", "a new one.md", "a.rs", "c.md", "new.md", "b.rs"];
     assert_eq!(more_than(&root, &from, files), ["bin.md", "b.rs"]);
     assert!(more_than(&root, &from, ["a.rs"]).is_empty());
 }

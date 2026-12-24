@@ -1,10 +1,15 @@
 {
   "label": "CONVENTION",
+  "summary": "The GM's repository takes no git write from a session",
   "values": [],
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "the guard refuses a command that writes nothing in the GM's repository, or its escape is used, as make guard-log GUARD=repo-safety shows"
+    },
+    {
+      "kind": "event",
+      "case": "a commit or another git change made by a session is found in the GM's repository"
     }
   ],
   "enforcement": [
@@ -13,7 +18,20 @@
       "what": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs refuses a git write against /host-l7r-repo, escape HOST_GIT_OK"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the guard's firings of this rule and its escapes, each read for what it would have done, by the command in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/guard/tree_rules/src/guards/repo_safety_hooks/tests.rs::a_force_push_is_refused_however_it_is_prefixed",
+      "why": "the force push of the other decision the guard holds, HISTORY_NEVER_REWRITTEN"
+    },
+    {
+      "tests": "rust/guard/tree_rules/src/guards/repo_safety_hooks/tests.rs::a_history_rewrite_is_refused_and_the_flag_forbidding_it_is_not",
+      "why": "the rewrites of the other decision the guard holds, HISTORY_NEVER_REWRITTEN"
+    }
+  ]
 }

@@ -1,0 +1,9 @@
+     24 sync-with-main: route DIRECT
+    296 sync-with-main: route GATED
+    291 verdict: PUSH
+      5 verdict: REFUSE(merge-conflict)
+    291 ok feature-complete:
+    291 ok green-local-since-edit:
+    291 ok merged-engine-green:
+0 pushes excused by EXPEDITE_OK
+0 pushes refused for an undecided route

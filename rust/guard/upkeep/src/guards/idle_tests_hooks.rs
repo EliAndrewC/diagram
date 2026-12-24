@@ -33,6 +33,7 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
+// PROCESS: IDLE_SESSION_RUNS_TESTS.arming_off
 // Switched off on purpose, and the machinery kept: a Stop arms nothing, so no timer starts and no unattended gate runs. `make
 // idle-tests` still works by hand, and a prompt still disarms a timer that is armed. Set this to true to turn the idle runs on again;
 // a fixture arms by default, so every test still covers the machinery.
@@ -75,6 +76,7 @@ pub(crate) struct Config {
 }
 
 impl Config {
+    // PROCESS: IDLE_SESSION_RUNS_TESTS.seams_fixture_only
     // The configuration from `vars`, this repository being `own_root` and the working directory `pwd`.
     pub(crate) fn from_vars(vars: &[(String, String)], own_root: &Path, pwd: &str) -> Self {
         let get = |k: &str| {
@@ -146,6 +148,7 @@ impl Config {
             .unwrap_or(0)
     }
 
+    // PROCESS: IDLE_SESSION_RUNS_TESTS.wait_staggered
     fn stagger(&self, name: &str) -> u64 {
         self.wait_min + u64::from(cksum(name)) % (self.wait_span + 1)
     }
@@ -206,6 +209,8 @@ fn state_of(path: &Path, key: &str) -> String {
     }
 }
 
+// PROCESS: IDLE_SESSION_RUNS_TESTS.coordinator_tree
+// PROCESS: IDLE_SESSION_RUNS_TESTS.main_never
 // The session's tree a directory stands in and that tree's name, read by the layout resolver. In the session-clone shape: the clone
 // inside `<main>/.clones/`, a linked worktree's being its clone, so that a session in a pool tree arms, disarms and runs its
 // clone's idle tests. In the develop branch layout (the registry names the coordinator's tree): the coordinator's tree, from any
@@ -290,6 +295,7 @@ fn write_json(path: &Path, v: &Value) {
         .and_then(|()| std::fs::rename(&tmp, path));
 }
 
+// PROCESS: IDLE_SESSION_RUNS_TESTS.stop_arms
 // Arm: the state file and a detached timer; a no-op while one is armed and alive.
 fn arm(c: &Config, clone: &Path, session: &str, sid: &str) {
     let sf = state_file(clone, "idle-tests.json");
@@ -350,6 +356,8 @@ fn latest_record(clone: &Path, session: &str) -> Option<PathBuf> {
         })
 }
 
+// PROCESS: IDLE_SESSION_RUNS_TESTS.prompt_ends_it
+// PROCESS: IDLE_SESSION_RUNS_TESTS.verdict_told
 // Disarm: the state gone (the timer sees that and exits), a run in progress aborted, and the last verdict said once.
 fn prompt(c: &Config, clone: &Path, session: &str) -> Option<String> {
     let sf = state_file(clone, "idle-tests.json");
@@ -455,6 +463,7 @@ fn verdict(rec: &Path) -> Option<String> {
     ))
 }
 
+// PROCESS: IDLE_SESSION_RUNS_TESTS.gone_session
 // A live process backs this session id (the sessions-json FILE NAME is its pid); no id known counts as live.
 fn sid_is_live(sid: &str, sessions: &Path) -> bool {
     if sid.is_empty() {
@@ -514,6 +523,7 @@ impl Timer<'_> {
             && self.c.now() - self.armed.parse::<i64>().unwrap_or(0) < self.c.give_up_s
     }
 
+    // PROCESS: IDLE_SESSION_RUNS_TESTS.suspend_restarts
     // Wait `need` milliseconds of awake time; a wall jump past the ticks restarts the count. False: the arming is gone.
     fn wait_ms(&mut self, need: i64) -> bool {
         let tick_ms = i64::try_from(Duration::from_secs_f64(self.c.tick).as_millis())
@@ -542,6 +552,7 @@ impl Timer<'_> {
         true
     }
 
+    // PROCESS: IDLE_SESSION_RUNS_TESTS.make_waited_out
     fn busy(&self) -> bool {
         if self.c.busy.is_empty() {
             return make_in(
@@ -556,6 +567,7 @@ impl Timer<'_> {
         ask(Path::new("/"), program, &words, "").ok()
     }
 
+    // PROCESS: IDLE_SESSION_RUNS_TESTS.one_runner
     // The lock taken, or None when the arming went while waiting for it: one runner at a time, never beside a make in the clone.
     fn hold(&mut self, lock: &File, defer_ms: i64) -> Option<()> {
         let defer = defer_ms / 1000;
@@ -576,6 +588,7 @@ impl Timer<'_> {
         }
     }
 
+    // PROCESS: IDLE_SESSION_RUNS_TESTS.unchanged_skipped
     // A clone whose newest record is green and at this commit, no tracked file changed, is recorded as skipped: that run's result
     // still stands. True when it was.
     fn skipped(&self, at: &str, commit: &str, target: &str) -> bool {
@@ -614,6 +627,7 @@ impl Timer<'_> {
         true
     }
 
+    // PROCESS: IDLE_SESSION_RUNS_TESTS.once_an_idle
     fn run(&self, at: &str, commit: &str, target: &str) {
         let log = state_file(self.clone, "idle-tests.run.log");
         let running = state_file(self.clone, "idle-tests.running");
@@ -687,6 +701,7 @@ fn minutes_ms(minutes: u64) -> i64 {
     i64::try_from(minutes.saturating_mul(60_000)).unwrap_or(i64::MAX)
 }
 
+// PROCESS: IDLE_SESSION_RUNS_TESTS.whole_gate
 // The detached wait: the stagger, the lock, then the run and its record.
 pub(crate) fn timer(c: &Config, clone: &Path, session: &str, sid: &str) {
     let sf = state_file(clone, "idle-tests.json");

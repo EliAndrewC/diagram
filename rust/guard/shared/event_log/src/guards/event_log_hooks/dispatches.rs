@@ -111,6 +111,7 @@ fn briefed(events: &Path, payload: &Value) -> Option<(PathBuf, String)> {
 
 // The tree the agent whose line `payload` is works in, as its dispatch's brief named it ([`briefed`]); None for the main session's
 // line, an agent with no meta file yet (its first start) or one no builder's brief started.
+// PROCESS: HOOK_EVENTS_LOGGED.line_fields
 pub(super) fn agent_tree(events: &Path, payload: &Value) -> Option<String> {
     let aid = text_of(payload.get("agent_id"));
     if aid.is_empty() {
@@ -132,6 +133,7 @@ fn task_file(events: &Path, sid: &str, aid: &str) -> Option<PathBuf> {
 
 // The task that agent `aid`'s later lines are filed under, as the coordinator or its own closing step last said; None where neither
 // has.
+// PROCESS: HOOK_EVENTS_LOGGED.correction_followed
 pub(super) fn corrected(events: &Path, sid: &str, aid: &str) -> Option<String> {
     let text = std::fs::read_to_string(task_file(events, sid, aid)?).ok()?;
     let task = text.trim();
@@ -185,6 +187,7 @@ fn compatible(kind: &str, started: &str) -> bool {
 }
 
 // The briefs a start with no meta file may have come from, at `now`: its returned call's alone, else every pending candidate's.
+// PROCESS: HOOK_EVENTS_LOGGED.own_task_filed
 pub(super) fn briefs_at_start(events: &Path, payload: &Value, now: &str) -> Vec<String> {
     let aid = text_of(payload.get("agent_id"));
     let Some(file) = path(events, &text_of(payload.get("session_id"))) else {

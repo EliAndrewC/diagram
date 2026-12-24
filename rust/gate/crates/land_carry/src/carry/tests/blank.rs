@@ -4,7 +4,7 @@
 
 use super::super::sections;
 use super::{at_builder, commit, filed, git, layout};
-use crate::held::{asked, repo};
+use crate::held::{asked, repo, QUICK};
 
 const PLAN: &str = "specs/451-x/plan.md";
 
@@ -18,7 +18,7 @@ fn a_filed_section_merged_by_section_then_merged_back_is_clean() {
     commit(
         &root,
         "a plan and a quick",
-        &[("Makefile", "quick:\n\t@true\n"), (PLAN, base)],
+        &[("Makefile", QUICK), (PLAN, base)],
     );
     layout(&root);
     at_builder(&root);

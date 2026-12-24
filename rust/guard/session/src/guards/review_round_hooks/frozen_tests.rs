@@ -16,10 +16,9 @@ fn later_prompt(tag: &str, frozen: &str) -> String {
     std::fs::create_dir_all(feat.join("request")).unwrap();
     std::fs::create_dir_all(dir.join(".git")).unwrap();
     std::fs::create_dir_all(dir.join("scripts/gates")).unwrap();
-    l7r_base::testkit::write_executable(
-        &dir.join("scripts/gates/l7r-gate.sh"),
-        "#!/bin/sh\ntrue\n",
-    );
+    l7r_base::testkit::launcher(&dir.join("scripts/gates/l7r-gate.sh"), |_| {
+        l7r_base::testkit::says(0, "")
+    });
     std::fs::write(feat.join("spec.md"), "# 301\n\nFR-001 stands.\n").unwrap();
     std::fs::write(feat.join("request.md"), "# Request\n\n> the ask\n").unwrap();
     std::fs::write(feat.join("request/01-a.md"), "> part a\n").unwrap();

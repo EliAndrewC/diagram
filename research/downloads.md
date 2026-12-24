@@ -39,6 +39,7 @@ and the quote-check runs against the copy; a paywalled text with a public abstra
 what a read copy does NOT say is written down where the claim stands, and the rest labeled GUESS.
 
 <!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->
+<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.both_links -->
 <!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes -->
 **Asking for one** (feature 313): append it to the canonical download list `research/to-download/` with `make
 download-add FILE=<draft.md>`, one entry per work headed `### NEW. <the work>`: a link to where the session believes it

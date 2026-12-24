@@ -10,11 +10,7 @@ use super::place;
 
 // What git prints for `args` under `root`, None where it fails.
 fn git(root: &Path, args: &[&str]) -> Option<String> {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .output()
+    let done = l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
         .ok()
         .filter(|o| o.status.success())?;
     Some(String::from_utf8_lossy(&done.stdout).into_owned())

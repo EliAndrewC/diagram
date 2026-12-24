@@ -7,16 +7,34 @@
 - `plan/06-t24-to-t25.md`
 - `plan/07-t30-to-t32.md`
 - `plan/08-t17-to-t35.md`
+- `plan/09-t36-to-t28.md`
+- `plan/10-t40-to-t49.md`
+- `plan/11-t45-to-t44.md`
+- `plan/12-t46-to-t37.md`
+- `plan/13-t50-to-t57.md`
+- `plan/14-t59-to-t34.md`
+- `plan/15-t65-to-t58.md`
+- `plan/16-t66-to-t52.md`
+- `plan/17-t53-to-t63.md`
+- `plan/18-t67-to-t72.md`
+- `plan/19-t68.md`
+- `plan/20-t69-to-t78.md`
+- `plan/21-t79-to-t82.md`
+- `plan/22-t83-to-t85.md`
+- `plan/23-t86-to-t88.md`
+- `plan/24-t90-to-t81.md`
+- `plan/25-t76-to-t93.md`
+- `plan/26-t96.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T36 (<why: the finding or measurement that files it>)
+### T80 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T36 Approach (checklist part A)
+### T80 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
@@ -37,14 +55,14 @@
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T38 (<why: the finding or measurement that files it>)
+### T92 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T38 Approach (checklist part A)
+### T92 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
@@ -65,14 +83,14 @@
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T28 (<why: the finding or measurement that files it>)
+### T97 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T28 Approach (checklist part A)
+### T97 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

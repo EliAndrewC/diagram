@@ -180,13 +180,18 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
+    "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/refs.json",
+    "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/measurements/results/2026-12-24T11-42-27Z/commands.txt",
+    "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/GM_SOURCE_BLOCKS_UNEDITABLE.md",
     "docs/records/review-ledger/2026-12-106.md",
     "rust/gate/crates/arbiter/src/arbiter.rs",
     "rust/gate/crates/arbiter/src/arbiter/tests.rs",
@@ -400,6 +405,10 @@
     {
       "file": "Makefile",
       "rule": "HOUSE_STYLE_CORRECTED.exemption_replayed"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-24/citation-trials/GM_SOURCE_BLOCKS_UNEDITABLE.md",
+      "rule": "HOUSE_STYLE_CORRECTED.quotations_held"
     },
     {
       "file": "rust/gate/crates/arbiter/src/arbiter.rs",

@@ -1,7 +1,34 @@
 {
   "label": "RULED",
+  "summary": "A map pop-up (modal) whose research moved is checked before the push, and its `Entry:` must lead somewhere",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/gate/crates/owed/src/record/entry.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "`ENTRY_DRIFT_OK` escapes above 5 of the last 50 landed tasks (10%, an upper bound, each taken as a task of its own, a GUESS; 0 measured 2026-12-24); or a modal the GM finds saying what its research page no longer says"
+    }
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/gate/crates/owed/src/record/entry.rs names each older-form modal whose section's findings moved"},
+    {"kind": "tool", "what": "rust/gate/crates/owed/src/record/modals.rs owes an About-form modal its checks, and triage.rs the triage before them"},
+    {"kind": "tool", "what": "scripts/gates/entry-gate.sh refuses the push while a unit is unanswered"},
+    {"kind": "tool", "what": "rust/gate/crates/registry/src/headings.rs refuses an `Entry:` that names no question, as a row of the push"}
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the modals still in the older form, the `ENTRY_DRIFT_OK` escapes with their reasons, the record gate's refusals and the modal checks' ledger rows, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/bundle/src/record/bundle/modal/tests.rs", "why": "what a modal's bundle holds, its order of checks and its command line, not the triage that comes before it"},
+    {"tests": "rust/gate/crates/cohort/src/push/tests.rs", "why": "the push's gates, their stored passes and its table of checks as a whole, not the two rows of the `Entry:` check"},
+    {"tests": "rust/gate/crates/owed/src/record/entry/tests.rs", "why": "the report's base where there is no origin/main, its loading and its command line"},
+    {"tests": "rust/gate/crates/owed/src/record/modals/tests.rs", "why": "how a modal's file is read, its ids and the command line, not what a moved page owes"},
+    {"tests": "rust/gate/crates/owed/src/record/owed/tests.rs", "why": "another decision's rules on the record checks (RECORD_CHECKS_OWED_BY_WORDS: what is owed, how it is answered, kept and listed), not when a modal is named"},
+    {"tests": "rust/gate/crates/owed/src/record/owed/tests/", "why": "another decision's rules on the record checks (RECORD_CHECKS_OWED_BY_WORDS: what is owed, how it is answered, kept and listed), not when a modal is named"},
+    {"tests": "rust/gate/crates/owed/src/record/triage/tests.rs", "why": "what the triage's bundle holds, how a reply is read and a landing is replayed, not that the triage comes first"},
+    {"tests": "rust/gate/crates/owed/src/record/triage/change/tests.rs", "why": "how a page's blocks are paired, their words compared and a change written out, the parts of the clearing and not what it clears"},
+    {"tests": "rust/gate/crates/registry/src/headings/tests.rs::the_self_test_bites", "why": "the self-test's own answers, not that the push runs it first"}
+  ]
 }

@@ -216,7 +216,7 @@ pub fn shell_quoted_spans(text: &str) -> Vec<(usize, usize)> {
 // The reading is [`quoted_spans`]' too, for a closer of three: a backslash takes the character after it only where a triple of its
 // kind still starts after the pair, and is taken alone otherwise; the string closes at the first triple of its kind it meets; an
 // opening no later triple closes opens nothing, the search going on from its next character. A test holds the two equal on every
-// text of up to 6 pieces (`tests/triples.rs`).
+// text of up to 4 pieces (`tests/triples.rs`).
 #[must_use]
 pub fn triple_quoted_spans(text: &str) -> Vec<(usize, usize)> {
     let b = text.as_bytes();

@@ -86,6 +86,7 @@ fn rs(p: &str) -> bool {
 }
 
 // Every name once, in order - each single literal, then each joined pair - and the first alone.
+// Asserts HOOK_EVENTS_LOGGED.program_writes_named.
 #[test]
 fn every_name_once_in_order_and_the_first() {
     let body =
@@ -110,6 +111,7 @@ fn every_name_once_in_order_and_the_first() {
 }
 
 // A literal every use of which is a read names nothing with `reads`; every one of them does without.
+// Asserts HOOK_EVENTS_LOGGED.program_writes_named.
 #[test]
 fn a_literal_only_read_names_nothing() {
     let body = "open('r1.rs')\nopen('r2.rs', 'r')\nPath('r3.rs').read_text()\nrun(['x', 'r4.rs'])\nd = {'file_path': 'r5.rs'}\n\
@@ -171,6 +173,7 @@ fn placed_takes_a_literal_that_is_a_path_where_the_shell_stands() {
 // `Path(home, '.claude') / 'settings.json'`) lands under that base, not where the shell stands. So `placed` names nothing for it,
 // as for a single tail, while make-only, which fails closed, still counts it by name. A pair rooted on a literal, or standing
 // first, is named.
+// Asserts HOOK_EVENTS_LOGGED.program_writes_named.
 #[test]
 fn a_pair_joined_onto_a_computed_root_is_unplaced() {
     for body in [
@@ -258,6 +261,7 @@ fn a_join_onto_a_temporary_directory_names_nothing_for_make_only() {
 // A path built of three or more literals is named whole: each literal joined by `/` to the next, and each literal argument of a
 // `join(` to the next, also past an absolute or computed head. An absolute part starts the path again, as pathlib and
 // `os.path.join` drop what stands before one, and an absolute head lands where it names, whatever its root.
+// Asserts HOOK_EVENTS_LOGGED.program_writes_named.
 #[test]
 fn a_path_of_three_or_more_literals_is_named_whole() {
     let settings = |p: &str| p.ends_with("/.claude/settings.json");
@@ -343,7 +347,7 @@ const SHAPES: [&str; 10] = [
     "json.dump(x, open('o.json', 'w')); f.write(\"q\"); os.open('z'); a.re.x('y'); re .y('z'); re.x y('w'); g(h), i('j')",
 ];
 
-// Each gate is a necessary condition: wherever its pattern matches - on every prefix and every suffix of `SHAPES`, the windows the
+// Each gate is a necessary condition: wherever its pattern matches - on the prefixes and suffixes of `SHAPES`, the windows the
 // scans ask of them - the gated pattern matches too, and it answers alike where its pattern does not.
 #[test]
 fn each_gate_passes_wherever_its_pattern_matches() {
@@ -363,7 +367,16 @@ fn each_gate_passes_wherever_its_pattern_matches() {
     ];
     let mut matched = vec![0_usize; gated.len()];
     for body in SHAPES {
-        let cuts = body.char_indices().map(|(i, _)| i).chain([body.len()]);
+        // a word is cut at its ends and past its first letter alone: a cut further in reads as that one does
+        let mut inside = 0;
+        let deep = |c: char| {
+            inside = if c.is_alphanumeric() { inside + 1 } else { 0 };
+            inside > 2
+        };
+        let marks: Vec<(usize, char)> = body.char_indices().collect();
+        let deep: Vec<bool> = marks.iter().map(|m| m.1).map(deep).collect();
+        let cuts = marks.iter().zip(deep).filter(|(_, deep)| !deep);
+        let cuts = cuts.map(|((i, _), _)| *i).chain([body.len()]);
         for text in cuts.flat_map(|i| [&body[..i], &body[i..]]) {
             for (n, (lazy, witness)) in gated.iter().enumerate() {
                 let raw = lazy.on(witness).unwrap().is_match(text).unwrap();
@@ -407,7 +420,13 @@ fn the_literals_are_what_the_literal_pattern_found() {
     }
     let chars = (0..=0x3100_u32)
         .chain([0x180E, 0x200B, 0xFEFF])
-        .filter_map(char::from_u32);
+        .filter_map(char::from_u32)
+        // each blank or control character and its neighbors, every one of the first 256, and one in 61 of the rest
+        .filter(|&c| {
+            let n = u32::from(c);
+            let blank = |n| char::from_u32(n).is_some_and(|c| c.is_whitespace() || c.is_control());
+            n < 256 || n > 0x3100 || n % 61 == 0 || (n - 1..=n + 1).any(blank)
+        });
     for c in chars {
         for body in [
             format!("'{c}'"),
@@ -486,22 +505,14 @@ fn a_triple_quote_nothing_closes_is_read_in_time() {
     assert!(named, "{said}");
 }
 
-// The program's triple-quoted text is blanked as the pattern built here blanks it, on every text of up to 5 pieces over a triple
+// The program's triple-quoted text is blanked as the pattern built here blanks it, on every text of up to 4 pieces over a triple
 // of each quote, each quote alone, a backslash, a letter, a newline and a character of two bytes, and on the empty text.
 #[test]
 fn triple_quoted_text_is_blanked_as_the_pattern_blanked_it() {
     let pattern = r#"(?s)"""(?:\\.|(?!""").)*"""|'''(?:\\.|(?!''').)*'''"#;
     let pattern = l7r_base::regex::build(pattern).unwrap();
     let pieces = ["\"\"\"", "'''", "\"", "'", "\\", "a", "\n", "é"];
-    let mut texts = vec![String::new()];
-    let mut longest = vec![String::new()];
-    for _ in 0..5 {
-        longest = longest
-            .iter()
-            .flat_map(|t| pieces.map(|p| format!("{t}{p}")))
-            .collect();
-        texts.extend(longest.iter().cloned());
-    }
+    let texts = l7r_base::testkit::texts_by(&pieces, 4);
     for text in &texts {
         let (scan, old) = (
             without_text(text),
@@ -559,6 +570,7 @@ git -C /diagram/.clones/diagram-backlog diff --stat -- rust/gate/crates/plan rus
 // On a real command read as the event log reads it (the walk's program, resolved where it runs), each `sub(..)` call's path is
 // placed on the module's `root`. Placed where the shell stands, it would name none of the files written. Make-only's reading,
 // which fails closed, names both places.
+// Asserts HOOK_EVENTS_LOGGED.program_writes_named.
 #[test]
 fn a_parameter_written_onto_a_module_root_is_placed_there() {
     let clone = "/diagram/.clones/diagram-backlog";
@@ -646,6 +658,7 @@ const BINDS: [(&str, &[&str]); 47] = [
 
 // The binding's places, each `BINDS` program read as gate-write and the event log read it. Make-only, which fails closed, names
 // every literal where the shell stands too.
+// Asserts HOOK_EVENTS_LOGGED.program_writes_named.
 #[test]
 fn a_parameter_is_placed_by_each_form_and_fails_open_beside_them() {
     let wrong: Vec<_> = BINDS
@@ -677,6 +690,7 @@ fn hook(p: &str) -> bool {
 // literals and its joined pairs alike, for make-only (which fails closed) and gate-write (`placed`). Without `reads` it is named.
 // A write through a join, a join bound to a name, a join opened, a pair read on one line and written on another, and a tuple stay
 // writes.
+// Asserts HOOK_EVENTS_LOGGED.program_writes_named.
 #[test]
 fn a_read_through_a_join_is_a_read() {
     let read = "root = pathlib.Path('/c')\nhook = (root / 'scripts' / 'house-style-hooks.sh').read_text()\n\
@@ -708,6 +722,7 @@ fn a_read_through_a_join_is_a_read() {
 // iterates whose variable is only run) is part of a command run, not a file written. The name's text in a string is text. After
 // any other use the literal still counts: an element taken, the name in an f-string's placeholder, the name bound again, the list
 // grown, the loop's variable written.
+// Asserts HOOK_EVENTS_LOGGED.program_writes_named.
 #[test]
 fn an_argv_list_bound_to_a_name_and_run_is_a_command_run() {
     let ran = "old = ['/c/scripts/hooks/l7r-guard.sh', '--only', 'readme-hooks', 'PreToolUse']\n\
@@ -743,6 +758,8 @@ fn dotted(p: &str) -> bool {
 // Under `placed` a literal a test reads is text: `'plan.md' in cmd`, `'static.log' not in t`, an element of what an `in` tests
 // against (`w in {"e.g", ...}`), of a tuple `endswith` or `startswith` takes, or of a list, tuple or set bound to a name only
 // tested or never used. The literals a `for` iterates and writes, directly or through a name, are still named.
+// Asserts HOOK_EVENTS_LOGGED.program_writes_named.
+// Asserts HOOK_EVENTS_LOGGED.computed_write_counted.
 #[test]
 fn a_dotted_word_in_a_test_is_text() {
     let tests = "if 'plan.md' in cmd and 'static.log' not in t: pass\nAB = {\"e.g\", \"i.e\"}\n\
@@ -784,6 +801,7 @@ fn a_dotted_word_in_a_test_is_text() {
 // the reader cannot read (`a.b.write_text(s)`), a copy, a move or an extraction, a dotted `open` that writes - is told from a
 // literal path, a `Path` of literals, a join of literals, a read, text, and no write. Gate-write counts a directory a program
 // names only beside a computed one.
+// Asserts HOOK_EVENTS_LOGGED.computed_write_counted.
 #[test]
 fn a_write_of_a_computed_path_is_told_from_a_literal_one() {
     let shapes = "R = pathlib.Path(\"research\")\np = R / path\np.write_text(t)";

@@ -87,9 +87,9 @@ does sometimes ask ("what went wrong", "why did that take so long", a tooling po
 requested) - check the session's instructions and the GM's own recent messages in the draft's context
 before cutting on this ground, and say which you found.
 
-<!-- PROCESS: GM_ESCALATIONS_FILTERED.offer_significant -->
 ## An OFFER is not a decision item - judge it by significance
 
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.offer_significant -->
 The GM, 2026-10-26 (feature 429 amendment 1): *"offers are different from questions. Like saying that you made a decision
 but then offering to reverse it if I think it's a good idea ... without that actually being a question that is floated for
 me, that is all perfectly fine ... except insofar as I think that offer should only be made if it crosses a certain
@@ -161,9 +161,9 @@ liberty, also not theirs); a cost only they can price (money,
 their own time, a tier's scope, never a required fix's); the acceptance of a finished thing they asked to see; and a question
 they themselves asked in this session, which is answered rather than filtered.
 
-<!-- PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled -->
 ## MODE: PROMISE - a standing change in how the session works
 
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled -->
 A prompt that opens `MODE: PROMISE` hands you no draft but one or more PROMISES the session made the GM. **Before anything else,
 read `docs/process/reviews/escalation-check-promise.md` WHOLE**, in the checkout you run in: it holds this mode's four rulings, the
 rule for choosing among them and the reply's form. Rule on no promise without it; if you cannot read it, say so in place of a

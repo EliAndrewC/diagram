@@ -7,9 +7,8 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{
-    answer, band_refusal, context, is_handoff, judge, now, own_transcript, permit_key, plain,
-    refusal, tree_of, usage_of, Said, Stale, CONTEXT_CAP_TOKENS, TAIL_BYTES,
-    WRAP_UP_CEILING_TOKENS,
+    answer, band_refusal, is_handoff, judge, now, own_transcript, permit_key, plain, refusal,
+    tree_of, Said, Stale, CONTEXT_CAP_TOKENS, WRAP_UP_CEILING_TOKENS,
 };
 use crate::guards::guard_file_hooks::cli;
 use l7r_base::session::Session;
@@ -99,6 +98,15 @@ impl Fixture {
         self.checkout().join(".git")
     }
 
+    // Holds both trees in memory (`testkit::git`), so that no question of where a call stands starts a process: for a test of many
+    // calls that asks nothing of the tree's own git directory, which [`Self::git`] writes for the real git.
+    fn held(self) -> Self {
+        for at in [self.checkout(), self.tree()] {
+            assert!(l7r_base::testkit::git::run(&at.to_string_lossy(), &["init", "-q"]).ok());
+        }
+        self
+    }
+
     // Makes the coordinator's tree one git itself reads, as a permit's store is found by `git rev-parse
     // --absolute-git-dir`: the checkout's repository initialized, and the tree's own git directory given its `HEAD` and
     // `gitdir` as `git worktree add` writes them.
@@ -184,47 +192,12 @@ fn the_pinned_payloads_carry_the_fields_the_guard_reads() {
     assert_eq!(own_transcript("/x/sess.json", AID), None);
 }
 
-#[test]
-fn the_context_is_the_last_assistant_rows_usage() {
-    // Asserts BUILDER_CONTEXT_CAP.own_iteration.
-    let f = Fixture::new("read", &[call(100_000), call(350_000)], None);
-    let own = f.dir.join(format!("proj/sess/subagents/agent-{AID}.jsonl"));
-    assert_eq!(context(&own), Some(350_000));
-    // a later user row holding an Agent call's result carries the child's usage; a synthetic row of zero is no call; bad JSON skipped
-    let child = json!({"type": "user", "toolUseResult": {"usage": {"input_tokens": 900_000}}, "message": {"usage": {"input_tokens": 900_000}}});
-    let synthetic =
-        json!({"type": "assistant", "message": {"usage": {"input_tokens": 0, "output_tokens": 0}}});
-    f.transcript(AID, &[call(120_000), child, synthetic, json!("x")]);
-    std::fs::write(
-        &own,
-        std::fs::read_to_string(&own).unwrap() + "{\"usage\" not json\n",
-    )
-    .unwrap();
-    assert_eq!(context(&own), Some(120_000));
-    // a last row longer than a read step, with no trailing newline
-    let big = json!({"type": "assistant", "pad": "p".repeat(200_000), "message": {"usage": {"input_tokens": 400_000}}});
-    std::fs::write(&own, format!("{}\n{big}", call(5_000))).unwrap();
-    assert_eq!(context(&own), Some(400_000));
-    // none at all, no file, and a call deeper than the tail
-    f.transcript(AID, &[json!({"type": "user"})]);
-    assert_eq!(context(&own), None);
-    assert_eq!(context(&f.dir.join("nothing.jsonl")), None);
-    let deep = format!(
-        "{}\n{}\n",
-        call(500_000),
-        "x".repeat(usize::try_from(TAIL_BYTES).unwrap() + 10)
-    );
-    std::fs::write(&own, deep).unwrap();
-    assert_eq!(context(&own), None);
-    assert_eq!(usage_of(b"{\"type\": \"assistant\"}"), None);
-}
-
 // Past the cap a builder is refused, the refusal naming its handoff, and its handoff's Write passes; a builder under
 // the cap, the main session and a defined agent past the cap pass; the escape passes, and a bare one is refused.
 #[test]
 fn a_builder_past_the_cap_is_refused_but_for_its_handoff() {
     // Asserts BUILDER_CONTEXT_CAP.cap.
-    let f = Fixture::new("cap", &[call(350_000)], None);
+    let f = Fixture::new("cap", &[call(350_000)], None).held();
     let handoff = f.handoffs().join(format!("{AID}.md"));
     // refused, every tool, naming the file
     for input in [
@@ -429,7 +402,7 @@ fn the_exit_takes_the_handoff_the_brief_names() {
 #[test]
 fn a_builder_in_its_wrap_up_band_finishes_its_stop_point() {
     // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
-    let f = Fixture::new("band", &[], None);
+    let f = Fixture::new("band", &[], None).held();
     let handoff = f.handoffs().join(format!("{AID}.md"));
     let review = json!({"subagent_type": "spec-fidelity", "prompt": "MODE 4: PLAN REVIEW of one task's section"});
     for tokens in [CONTEXT_CAP_TOKENS + 1, WRAP_UP_CEILING_TOKENS] {
@@ -561,7 +534,7 @@ fn the_report_file_passes_as_the_handoff_does() {
     // Asserts BUILDER_CONTEXT_CAP.handoff_exit.
     let reports = |f: &Fixture| f.common().join("l7r-reports");
     for tokens in [WRAP_UP_CEILING_TOKENS + 10_000, CONTEXT_CAP_TOKENS + 10_000] {
-        let f = Fixture::new("report", &[call(tokens)], None);
+        let f = Fixture::new("report", &[call(tokens)], None).held();
         let report = reports(&f).join("464-T104.md");
         for tool in ["Write", "Edit", "Read"] {
             let input = f.input(

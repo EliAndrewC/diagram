@@ -1,0 +1,9 @@
+# at 72017f8d36
+git ls-tree -r --name-only 72017f8d36 docs/process | grep -cE '^docs/process/[A-Z0-9_]+/ident.json$'    # 161
+git grep -h -o '"replaced_by": *[^,}]*' 72017f8d36 -- 'docs/process/*/ident.json'    # 6 lines, 6 of them null
+git grep -l IDENT_SPLIT_WHEN_OVERGROWN 72017f8d36 -- 'specs/*/archive/plan-done/*.md'    # 1 file
+#   496 .../013-T11-T33.md: T33, the GM's passage pointed to; no split proposed
+for f in $(git ls-tree -r --name-only 72017f8d36 docs/process | grep -E '^docs/process/[A-Z0-9_]+/CLAUDE.md$'); do echo "$(git show 72017f8d36:$f | grep -c '^- `') $f"; done | sort -rn | head -3
+#   18 docs/process/COORDINATOR_ONLY_ORCHESTRATES/CLAUDE.md
+#   15 docs/process/PLAN_LINTED_BEFORE_REVIEW/CLAUDE.md
+#   14 docs/process/HOUSE_STYLE_CORRECTED/CLAUDE.md

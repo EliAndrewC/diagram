@@ -4,7 +4,9 @@
 use std::path::Path;
 
 use l7r_base::tempdir::TempDir;
-use l7r_gate_core::ci::fixtures::{git, put, repo};
+use l7r_gate_core::ci::fixtures::{git, put};
+
+use crate::held::bare as repo;
 use l7r_gate_core::write_executable;
 
 use super::super::refused_on_develop;
@@ -158,6 +160,7 @@ fn a_passed_over_amount_taken_out_is_refused_and_a_check_that_cannot_run_is_said
 }
 
 // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.filing_asked.
 #[test]
 fn a_measurement_no_entry_of_develop_names_is_refused_there_alone() {
     let (root, start) = world("whole-register", &[("docs/a.md", "a\n")]);

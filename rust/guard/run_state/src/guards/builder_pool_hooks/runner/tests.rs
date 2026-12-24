@@ -33,6 +33,7 @@ fn ask(cmd: &str, proc: &Path) -> Option<String> {
     refusal(cmd, proc)
 }
 
+// Asserts LANE_STOPPED_BY_COMMAND.kill_refused.
 #[test]
 fn a_kill_of_either_runner_is_refused() {
     let p = proc("refused");
@@ -58,6 +59,7 @@ fn a_kill_of_either_runner_is_refused() {
 }
 
 // The lane's runner by its area's own program, `l7r-gate-lane` (501 T45), read as no runner before; `pkill lane` reaches that one's name.
+// Asserts LANE_STOPPED_BY_COMMAND.kill_refused.
 #[test]
 fn a_kill_of_a_runner_by_the_lane_s_own_program_is_refused() {
     let p = proc("area");
@@ -70,6 +72,7 @@ fn a_kill_of_a_runner_by_the_lane_s_own_program_is_refused() {
     }
 }
 
+// Asserts LANE_STOPPED_BY_COMMAND.kill_refused.
 #[test]
 fn a_kill_of_anything_else_or_a_mention_passes() {
     let p = proc("passed");
@@ -107,6 +110,7 @@ fn add(dir: &Path, pid: &str, parent: &str, argv: &str, comm: &str) {
 
 // A gate and its recipe's shell under the runner (500, 501), beside a headless agent the runner started (600) and the agent's own
 // job (601), and another session's job (700).
+// Asserts LANE_STOPPED_BY_COMMAND.gate_pattern.
 #[test]
 fn a_pattern_reaching_the_lane_s_gate_is_refused_and_one_held_or_missing_it_passes() {
     let p = proc("gate");
@@ -141,6 +145,7 @@ fn a_pattern_reaching_the_lane_s_gate_is_refused_and_one_held_or_missing_it_pass
     }
 }
 
+// Asserts LANE_STOPPED_BY_COMMAND.kill_refused.
 #[test]
 fn a_kill_s_operands_are_its_pids() {
     let w = |s: &[&str]| s.iter().map(|x| (*x).to_owned()).collect::<Vec<_>>();
@@ -151,6 +156,7 @@ fn a_kill_s_operands_are_its_pids() {
 
 // The guard's whole answer (`builder_pool_hooks::decide`): a kill of a runner refused and logged, its escape taken with a reason
 // and refused without one, and a kill that reaches no runner passed on to the tree rules.
+// Asserts LANE_STOPPED_BY_COMMAND.kill_refused.
 #[test]
 fn the_guard_refuses_a_runner_s_kill_and_takes_its_escape() {
     use serde_json::json;

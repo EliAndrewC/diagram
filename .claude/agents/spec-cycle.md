@@ -117,6 +117,8 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
    <!-- PROCESS: GUESS -->
    <!-- open items to the reviewer in the same round, 477 T508: no ident holds which of a drafter's items stop a cycle -->
 
+<!-- PROCESS: LATER_ROUND_READS_DIFF.later_round_rewritten -->
+<!-- PROCESS: LATER_ROUND_READS_DIFF.routed_to_verify -->
 2. **Judge, round n.** Dispatch `spec-fidelity`: `MODE 2: SPECIFICATION REVIEW of feature specs/<feature dir> in <TREE>, at commit
    <sha> (git -C <TREE> show <sha>: the amendment). The GM's request, verbatim: specs/<feature dir>/request.md, the section
    "<HEADING>"; read it whole (a split request.md is an index naming the request/ part that holds it, 477 T294). REQUEST_AT=<START>: read the request as it stood there (git -C <TREE> show

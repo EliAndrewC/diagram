@@ -54,6 +54,7 @@ fn stop(cwd: &str, session: &str, aid: &str) -> Value {
 // A stop waits for its agent's reply to reach the transcript. Claude Code writes a transcript's rows on a timer, so the reply is
 // often not on disk yet when `SubagentStop` fires and lands while the hook runs. Here it lands 60 ms in, a delay of the size seen
 // in real stops.
+// Asserts HOOK_EVENTS_LOGGED.line_fields.
 #[test]
 fn a_stop_waits_for_its_agents_reply_to_reach_the_transcript() {
     use std::io::Write as _;
@@ -85,6 +86,7 @@ fn a_stop_waits_for_its_agents_reply_to_reach_the_transcript() {
 // The wait's edges. A reply already on disk is not waited for, nor is one that ends a longer last message (several blocks' text
 // joined). A reply before the last `user` row answers an earlier prompt, so the wait goes on, and it ends at its limit with what is
 // on disk counted. A tool's result longer than the reader's chunk is one row.
+// Asserts HOOK_EVENTS_LOGGED.line_fields.
 #[test]
 fn a_stop_waits_only_for_a_reply_not_yet_on_disk() {
     use super::super::fields::agent_cost_within;
@@ -137,6 +139,7 @@ fn a_stop_waits_only_for_a_reply_not_yet_on_disk() {
 // A stop's `tok`, `ctx` and `task`: one model call split across three rows (a streamed reply, its last row the whole output) is
 // counted once; a user row carrying usage (an Agent call's result) and a row that is no JSON are no call; the context is the last
 // call's.
+// Asserts HOOK_EVENTS_LOGGED.line_fields.
 #[test]
 fn a_stop_carries_its_agents_tokens_context_and_task() {
     let d = clone("cost");
@@ -180,6 +183,7 @@ fn a_stop_carries_its_agents_tokens_context_and_task() {
 // An advisor call's tokens are booked beside the agent's own: `tok` holds the top level of each call, and `adv` the sum of its
 // `advisor_message` iterations. The three rows of one streamed call each carry the same iterations, which count once. A row that
 // only quotes the type in a reply's text holds no advisor call, nor does a `user` row that carries another agent's usage.
+// Asserts HOOK_EVENTS_LOGGED.line_fields.
 #[test]
 fn an_advisor_calls_own_iteration_is_booked_beside_the_builders() {
     let d = clone("cost-advisor");
@@ -217,6 +221,7 @@ fn an_advisor_calls_own_iteration_is_booked_beside_the_builders() {
 
 // A builder with no meta file still has its cost. A stop whose transcript is missing or holds no call writes none of `tok`, `adv`
 // and `ctx`, nor does a `SubagentStart` or a main session's `Stop`.
+// Asserts HOOK_EVENTS_LOGGED.line_fields.
 #[test]
 fn a_stop_with_no_meta_or_no_transcript() {
     let d = clone("cost-none");
@@ -251,6 +256,7 @@ fn a_stop_with_no_meta_or_no_transcript() {
 
 // The dispatch's task: the `T<n>` of its description, else of its prompt's first line, never of a later line, which may name other
 // tasks.
+// Asserts HOOK_EVENTS_LOGGED.own_task_filed.
 #[test]
 fn a_dispatch_carries_its_briefs_task() {
     let d = clone("dispatch");

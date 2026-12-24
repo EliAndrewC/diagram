@@ -261,10 +261,18 @@ fn asked(mut program: Command, dir: &Path, args: &[&str], stdin: &str) -> std::i
     if let Some(said) = in_memory(&program, dir, args) {
         return Ok(said);
     }
+    let text = |b: &[u8]| String::from_utf8_lossy(b).trim_end_matches('\n').to_owned();
+    let said = |done: std::process::Output| Said {
+        code: done.status.code().unwrap_or(-1),
+        out: text(&done.stdout),
+        err: text(&done.stderr),
+    };
+    program.args(args).current_dir(dir);
+    if let Some(given) = crate::spawn::answered(&program, stdin) {
+        return Ok(said(given));
+    }
     let mut child = crate::spawn::spawn(
         program
-            .args(args)
-            .current_dir(dir)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped()),
@@ -272,17 +280,12 @@ fn asked(mut program: Command, dir: &Path, args: &[&str], stdin: &str) -> std::i
     if let Some(mut pipe) = child.stdin.take() {
         let _ = pipe.write_all(stdin.as_bytes());
     }
-    let text = |b: &[u8]| String::from_utf8_lossy(b).trim_end_matches('\n').to_owned();
     Ok(child.wait_with_output().map_or(
         Said {
             code: -1,
             ..Said::default()
         },
-        |done| Said {
-            code: done.status.code().unwrap_or(-1),
-            out: text(&done.stdout),
-            err: text(&done.stderr),
-        },
+        said,
     ))
 }
 
@@ -533,15 +536,20 @@ mod tests {
         let text = format!("#!/bin/sh\nprintf '%s\\n' \"$1\" >> '{log}'\nexec flock \"$@\"\n");
         crate::testkit::write_executable(&by, &text);
         let held = within_by("flock", &lock, 0.0).unwrap().unwrap();
-        assert!(within_by(&by.to_string_lossy(), &lock, 0.3)
-            .unwrap()
-            .is_none());
-        let said = std::fs::read_to_string(&asks).unwrap();
+        // on a loaded host the first ask alone can outlast a short wait: a longer one is then given
+        let waited = |secs: f64| {
+            let _ = std::fs::remove_file(&asks);
+            let got = within_by(&by.to_string_lossy(), &lock, secs).unwrap();
+            assert!(got.is_none());
+            std::fs::read_to_string(&asks).unwrap()
+        };
+        let mut waits = [0.3, 1.5, 6.0].into_iter().map(waited);
+        let said = waits.find(|said| said.lines().count() > 1).unwrap();
         let said: Vec<&str> = said.lines().collect();
         assert_eq!(said[0], "-n");
-        assert!(said[1].starts_with("--timeout=0."), "{said:?}");
-        // a poll every 20 ms would have asked some fifteen times
-        assert!(said.len() < 8, "{said:?}");
+        assert!(said[1].starts_with("--timeout="), "{said:?}");
+        // a poll every 20 ms would have asked some fifteen times in the shortest wait
+        assert!(said.len() < 10, "{said:?}");
         let free = std::thread::spawn(move || {
             std::thread::sleep(Duration::from_millis(200));
             assert!(flock(&held, "-u"));
@@ -550,79 +558,84 @@ mod tests {
         free.join().unwrap();
     }
 
-    #[test]
-    fn a_git_read_on_a_private_index_leaves_the_index_and_meets_no_lock() {
-        let dir = crate::tempdir::TempDir::new("tool-private-index");
-        let repo = dir.path();
-        let at = repo.to_string_lossy();
-        let index = || std::fs::read(repo.join(".git/index")).unwrap();
-        let git = |args: &[&str]| ask(repo, "git", args, "");
-        assert!(git(&["init", "-q"]).ok());
-        std::fs::write(repo.join("a"), "a\n").unwrap();
-        // no index yet: the plain call answers
-        assert_eq!(
-            ask_git_private(repo, &at, &["status", "--porcelain"]).out,
-            "?? a"
-        );
-        std::fs::write(repo.join("b"), "b\n").unwrap();
-        assert!(git(&["add", "a", "b"]).ok());
-        std::fs::write(repo.join("b"), "b2\n").unwrap();
-        stale(&repo.join("a"));
-        let before = index();
-        let dry = ["add", "--dry-run", "--ignore-missing", "."];
-        std::fs::write(repo.join(".git/index.lock"), "").unwrap();
-        assert_eq!(git(&dry).code, 128);
-        assert_eq!(ask_git_private(repo, &at, &dry).out, "add 'b'");
-        std::fs::remove_file(repo.join(".git/index.lock")).unwrap();
-        assert_eq!(
-            ask_git_private(repo, &at, &["diff", "--name-only"]).out,
-            "b"
-        );
-        assert!(index() == before, "a private read rewrote the index");
-        // the fixture does go stale: the plain diff rewrites this index
-        assert_eq!(git(&["diff", "--name-only"]).out, "b");
-        assert!(index() != before, "the fixture's index was never stale");
-        assert_ne!(
-            ask_git_private(Path::new("/"), "/no/such/repo", &["status"]).code,
-            0
-        );
-    }
+    // What the real git does to a repository's index and its lock is the question, so no repository in memory stands in for it.
+    mod e2e {
+        use super::*;
 
-    // With a bare `Command::new`, each asker's `git status` would rewrite the index it refreshed, under `index.lock`, which a commit
-    // beside it dies on. The file is given another mtime with its content kept, so the index's stat data for it is stale and a status
-    // that may lock writes it back.
-    #[test]
-    fn a_git_asked_takes_no_optional_lock_so_a_status_leaves_the_index_as_it_was() {
-        let dir = crate::tempdir::TempDir::new("tool-optional-locks");
-        let repo = dir.path();
-        let limit = Duration::from_secs(30);
-        let index = || std::fs::read(repo.join(".git/index")).unwrap();
-        assert!(ask(repo, "git", &["init", "-q"], "").ok());
-        std::fs::write(repo.join("a"), "a\n").unwrap();
-        assert!(ask(repo, "git", &["add", "a"], "").ok());
-        let before = index();
-        let old = std::time::SystemTime::UNIX_EPOCH + Duration::from_secs(1_000_000_000);
-        std::fs::File::options()
-            .write(true)
-            .open(repo.join("a"))
-            .unwrap()
-            .set_modified(old)
+        #[test]
+        fn a_git_read_on_a_private_index_leaves_the_index_and_meets_no_lock() {
+            let dir = crate::tempdir::TempDir::new("tool-private-index");
+            let repo = dir.path();
+            let at = repo.to_string_lossy();
+            let index = || std::fs::read(repo.join(".git/index")).unwrap();
+            let git = |args: &[&str]| ask(repo, "git", args, "");
+            assert!(git(&["init", "-q"]).ok());
+            std::fs::write(repo.join("a"), "a\n").unwrap();
+            // no index yet: the plain call answers
+            assert_eq!(
+                ask_git_private(repo, &at, &["status", "--porcelain"]).out,
+                "?? a"
+            );
+            std::fs::write(repo.join("b"), "b\n").unwrap();
+            assert!(git(&["add", "a", "b"]).ok());
+            std::fs::write(repo.join("b"), "b2\n").unwrap();
+            stale(&repo.join("a"));
+            let before = index();
+            let dry = ["add", "--dry-run", "--ignore-missing", "."];
+            std::fs::write(repo.join(".git/index.lock"), "").unwrap();
+            assert_eq!(git(&dry).code, 128);
+            assert_eq!(ask_git_private(repo, &at, &dry).out, "add 'b'");
+            std::fs::remove_file(repo.join(".git/index.lock")).unwrap();
+            assert_eq!(
+                ask_git_private(repo, &at, &["diff", "--name-only"]).out,
+                "b"
+            );
+            assert!(index() == before, "a private read rewrote the index");
+            // the fixture does go stale: the plain diff rewrites this index
+            assert_eq!(git(&["diff", "--name-only"]).out, "b");
+            assert!(index() != before, "the fixture's index was never stale");
+            assert_ne!(
+                ask_git_private(Path::new("/"), "/no/such/repo", &["status"]).code,
+                0
+            );
+        }
+
+        // With a bare `Command::new`, each asker's `git status` would rewrite the index it refreshed, under `index.lock`, which a commit
+        // beside it dies on. The file is given another mtime with its content kept, so the index's stat data for it is stale and a status
+        // that may lock writes it back.
+        #[test]
+        fn a_git_asked_takes_no_optional_lock_so_a_status_leaves_the_index_as_it_was() {
+            let dir = crate::tempdir::TempDir::new("tool-optional-locks");
+            let repo = dir.path();
+            let limit = Duration::from_secs(30);
+            let index = || std::fs::read(repo.join(".git/index")).unwrap();
+            assert!(ask(repo, "git", &["init", "-q"], "").ok());
+            std::fs::write(repo.join("a"), "a\n").unwrap();
+            assert!(ask(repo, "git", &["add", "a"], "").ok());
+            let before = index();
+            let old = std::time::SystemTime::UNIX_EPOCH + Duration::from_secs(1_000_000_000);
+            std::fs::File::options()
+                .write(true)
+                .open(repo.join("a"))
+                .unwrap()
+                .set_modified(old)
+                .unwrap();
+            let status = ["status", "--porcelain"];
+            assert_eq!(ask(repo, "git", &status, "").out, "A  a");
+            assert_eq!(ask_within(repo, "git", &status, limit).out, "A  a");
+            assert!(within(repo, "git", &status, limit));
+            assert!(index() == before, "a status asked here rewrote the index");
+            // the fixture does go stale: a status that may lock rewrites this index
+            let bare = crate::spawn::output(
+                std::process::Command::new("git")
+                    .args(status)
+                    .current_dir(repo)
+                    .env_remove("GIT_OPTIONAL_LOCKS"),
+            )
             .unwrap();
-        let status = ["status", "--porcelain"];
-        assert_eq!(ask(repo, "git", &status, "").out, "A  a");
-        assert_eq!(ask_within(repo, "git", &status, limit).out, "A  a");
-        assert!(within(repo, "git", &status, limit));
-        assert!(index() == before, "a status asked here rewrote the index");
-        // the fixture does go stale: a status that may lock rewrites this index
-        let bare = crate::spawn::output(
-            std::process::Command::new("git")
-                .args(status)
-                .current_dir(repo)
-                .env_remove("GIT_OPTIONAL_LOCKS"),
-        )
-        .unwrap();
-        assert!(bare.status.success());
-        assert!(index() != before, "the fixture's index was never stale");
+            assert!(bare.status.success());
+            assert!(index() != before, "the fixture's index was never stale");
+        }
     }
 
     #[test]

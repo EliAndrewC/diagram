@@ -18,7 +18,15 @@ edit to a gm-assistant session. Which procedure makes the copy is gm-assistant's
 
 `judged_by_landing` reads what a command would write so that a `grep` or `cat` of the setting notes is untouched. An inline
 Python program (`python3 -c`, or one fed from a heredoc) names no target, so its code is read: one that only reads passes, and
-one that can write counts as a write in the directory the shell stands in.
+one that can write counts as a write in the directory the shell stands in, whatever path its code names. So a program run from
+another directory that opens a file of the main tree by its absolute path passes, and one standing in the tree that writes only
+elsewhere is refused. The exception is a program that writes only through `sys.argv[N]`: it is judged by the path the command
+passes it. No source explains why a path written in the code is not read.
+
+Besides the card's forms, `judged_by_landing` reads every file named to `touch`, `truncate`, `mkdir`, `rmdir`, `chmod`, `chown`
+or an editor (`vim`, `vi`, `nano`, `emacs`); the last argument of `ln`, `install` or `rsync`; the files of `perl -i`; `dd of=`;
+and the directory `make` runs in. A command on neither list passes unseen, `patch`, `tar` and `unzip` among them. No source
+explains why the list stops there.
 
 `other_places_pass` holds because an edit in a separate tree leaves the main tree clean. Both directories count, whichever
 layout is in use, since a tree's file is never the main tree's in either. The project's record directories in a common git

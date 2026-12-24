@@ -46,7 +46,7 @@
   it was found, so `noop_told` stands as decided, by the span, and the code differs from it.
 - **Reopens**: the count and the span disagreeing on more than a tenth of a task's compile lines in more than 20 of the last 200
   landed tasks (10%, a GUESS). The threshold in `docs/process/audits/compile-noop-threshold.md`, one in ten of a day's compile
-  lines, was passed on 4 of the 7 days from 2026-12-17, nearly all of them slow no-ops; 522 T65 is to restate the audit or retire the knob.
+  lines, was passed on 4 of the 7 days from 2026-12-17, nearly all of them slow no-ops; 522 T65 restated the audit (the last entry).
 - **Measurements**:
   - `measurements/results/2026-12-24T07-11-10Z`: of 29,872 compile lines, 747 had no count, all of failed runs, 20 of them under 1.0 s; of the 29,125 with one, 2,773
     disagreed with the span (9.5%).
@@ -57,3 +57,16 @@
 - **Taken**: the text stands, decided before the conversion ("a no-op check told from a real build by its span"), and the code is to follow, filed as 523 T04.
 - **Rejected**: the text brought to the code: it would accept what the faults do: the `N that compiled` count differs from the decided rule wherever count and span disagree, the minutes unchanged.
 - **Reopens**: the share of landed tasks the entry above, "cargo's word before the span", states.
+
+## 2026-12-24 - the span kept for the lines cargo gives no count
+
+- **Weighed**: `NOOP_BELOW_S` kept for the lines with no count, against retired for cargo's count alone, once its audit's threshold was
+  passed (522 T65).
+- **Taken**: kept, and the audit restated to measure those lines alone: the old threshold compared the span with the count where the
+  count decides already. The coordinating session ruled the same day that the code's order, count first, stands and the card follows
+  it (523 T04, which holds that text repair).
+- **Rejected**: retiring it: a failed run gives no count, so its lines would all be told work or all no-ops.
+- **Reopens**: more than one compile line in ten of a day with no count, or any with no count of a run that exited 0 (GUESS).
+- **Measurements**:
+  - `measurements/results/2026-12-24T13-48-19Z`: 747 of 29,872 compile lines had no count, 50 to 210 a day (1.7 to 4.4%), none of a run that exited 0,
+    20 under 1.0 s.

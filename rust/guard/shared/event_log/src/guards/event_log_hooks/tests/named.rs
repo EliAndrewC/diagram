@@ -19,6 +19,7 @@ fn bash(command: &str) -> Value {
 
 // Every `T=` that a command gives, in order and once each, a heredoc's left out, else the done refs it names; an Agent call's
 // description, else its prompt's first line, else its `Blocks:` line; and nothing on a builder's line.
+// Asserts HOOK_EVENTS_LOGGED.line_fields.
 #[test]
 fn a_session_call_names_the_tasks_its_command_or_dispatch_names() {
     for (cmd, want) in [
@@ -90,6 +91,7 @@ fn a_session_call_names_the_tasks_its_command_or_dispatch_names() {
 // A task branch, `task/<feature>-<T1>[+<T2>...]` or its full `refs/heads/task/...` name, names its tasks as a done ref does. After
 // a `+`, a bare task is of the first one's feature and one with a feature of its own names that; a `task/` directory in a path
 // names none.
+// Asserts HOOK_EVENTS_LOGGED.line_fields.
 #[test]
 fn a_task_branch_names_its_tasks_as_a_done_ref_does() {
     for (cmd, want) in [

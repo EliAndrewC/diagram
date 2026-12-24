@@ -13,17 +13,23 @@ by what it would change; that is why it refuses more than an Edit does, and why 
 An append and a git discard are the routine writes to such files, one adding after the standing text and the other putting the
 committed text back. A checkout of an older commit's text is a change and is refused, and so is removing the file. A file named by a
 glob is found. A file named by a substitution or by `xargs`, and what a `make` target or a script file writes, are not seen; no
-source gives a reason for stopping there beyond that the command's words do not show the file.
+source gives a reason for stopping there beyond that the command's words do not show the file. Also not seen are a patch on stdin and
+git's `pull`, `reset`, `revert`, `clean` and whole-tree `checkout`, none of which was found to write a held file in real use. A
+merge or a cherry-pick is left to the coordinator guard, which judges it as a carry. A file tool's target that is a directory
+(`rm -r <dir>`) is not seen either, and no source gives a reason for that. A git write that names only a directory
+(`git checkout <old rev> -- <dir>`), or a `git stash pop`, also passes today. That is a fault of the code and no boundary of the
+rule: such a write can change a block in a file under that directory.
 
 `block_bounds`: rules and code name the marker in prose, in code spans and in strings, always further along a line, while each real
-block opens at a line's start. A block left open is not read on to the next closing, which would take in the session's own text and
-the next block, nor read as no block, which would leave his words in it free to edit. His quoted lines are what marks them there.
+block opens at a line's start. A block left open is its opening line and the quoted lines after it, since his quoted lines are what
+marks his words there.
 
 `own_text_outside`: words of a session's inside the markers would be read as his. The guard holds half of it: a closed block
 with words put into it no longer stands whole, so `blocks_kept` refuses the edit. A block a session writes new is not judged, and neither is a
-quoted line added under a block left open.
+quoted line added under a block left open; no source gives a reason for stopping at either.
 
-`gm_instruction_escape`: he does sometimes tell a session to change a block, and a hook cannot hear him say it. The reason puts his
-instruction where the change is read. That the reason is truly his is not checked. The token is read in an Edit's or a Write's new text before
-the file is, so text that only names the token is refused for want of a reason, or recorded as an escape, in a file that holds no
-block. That is a fault of the code: the escape is for a change to a block.
+`gm_instruction_escape`: he does sometimes tell a session to change a block, and a hook cannot hear him say it. The reason puts
+his instruction where the change is read. That the reason is truly his is not checked. The floor of two words and eight characters
+is the one every escape shares (`specs/170-escapes-with-reasons/spec.md`, FR-001), chosen by judgment and not measured. The
+token is read in an Edit's or a Write's new text before the file is, so text that only names the token is refused for want of a
+reason, or recorded as an escape, in a file that holds no block. No source gives a reason for reading it first.

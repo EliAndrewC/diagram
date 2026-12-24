@@ -10,7 +10,12 @@ use serde_json::json;
 use super::{holds, knobs, parse, row_holds, run, wait, Cond, Ended, MAIN};
 use l7r_base::tempdir::TempDir;
 
+// `git -C <repo> <args>`'s trimmed stdout, the repository held in memory (`testkit::git`).
 fn git(repo: &Path, args: &[&str]) -> String {
+    if args.first() == Some(&"init") {
+        assert!(l7r_base::testkit::git::run(&repo.to_string_lossy(), args).ok());
+        return String::new();
+    }
     let out = l7r_base::spawn::output(Command::new("git").arg("-C").arg(repo).args(args)).unwrap();
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
@@ -102,50 +107,6 @@ fn each_form_parses_and_anything_else_is_no_condition() {
         let named = e.contains("is no condition") && e.contains("on-develop:<feature>");
         assert!(named, "{broken}: {e}");
     }
-}
-
-// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
-#[test]
-fn a_task_line_holds_once_develop_has_every_one_open_or_ticked_in_any_part() {
-    let t = TempDir::new("wait-for-on-develop");
-    let (tree, common) = repo(&t);
-    let first = commit(
-        &tree,
-        &[("specs/483-x/tasks.md", "# tasks\n- [ ] T38 one\n")],
-        "one",
-    );
-    set(&tree, "refs/heads/develop", &first);
-    let cond = parse("on-develop:483 T38 T39").unwrap().unwrap();
-    assert_eq!(holds(&common, &cond).unwrap(), None);
-    // T39 in a part, ticked; an id that only begins with T39 or stands indented is not it
-    let second = commit(
-        &tree,
-        &[
-            ("specs/483-x/tasks/01-t39.md", "- [x] T39 two\n"),
-            ("specs/484-y/tasks.md", "- [ ] T40 x\n"),
-        ],
-        "two",
-    );
-    let other = parse("on-develop:483 T3").unwrap().unwrap();
-    set(&tree, "refs/heads/develop", &second);
-    let said = holds(&common, &cond).unwrap().unwrap();
-    assert!(said.starts_with("483 T38, T39 on develop (at "), "{said}");
-    assert_eq!(holds(&common, &other).unwrap(), None);
-    // another feature's line is not this one's
-    assert_eq!(
-        holds(&common, &parse("on-develop:483 T40").unwrap().unwrap()).unwrap(),
-        None
-    );
-}
-
-// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
-#[test]
-fn develop_missing_is_unreadable() {
-    let t = TempDir::new("wait-for-no-develop");
-    let (tree, common) = repo(&t);
-    commit(&tree, &[], "one");
-    let e = holds(&common, &parse("on-develop:483 T38").unwrap().unwrap()).unwrap_err();
-    assert!(e.contains("develop's task lines cannot be read"), "{e}");
 }
 
 fn done_line(commit: &str, detail: &str) -> String {
@@ -411,18 +372,81 @@ fn landed_conditions_read_each_log_once_while_it_stands() {
     assert_eq!((parses(&pool_log), parses(&lane_log)), (2, 1));
 }
 
-// A task's line is found in a feature of the new layout, open or closed.
-// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
-#[test]
-fn a_task_line_is_found_on_develop_in_the_new_layout() {
-    let t = TempDir::new("wait-for-on-develop-moved");
-    let (tree, common) = repo(&t);
-    let open = ("specs/open/features/483-x/tasks.md", "- [ ] T38 one\n");
-    let closed = ("specs/closed/features/484-y/tasks.md", "- [x] T40 x\n");
-    let sha = commit(&tree, &[open, closed], "moved");
-    set(&tree, "refs/heads/develop", &sha);
-    let held = |cond: &str| holds(&common, &parse(cond).unwrap().unwrap()).unwrap();
-    assert!(held("on-develop:483 T38").is_some());
-    assert!(held("on-develop:484 T40").is_some());
-    assert_eq!(held("on-develop:483 T40"), None);
+// The task lines `git grep -E` finds on `develop`, asked of the real git: which files its pathspecs take, whose `*` crosses a `/`, and which
+// words its pattern matches are git's own answers.
+mod e2e {
+    use std::path::{Path, PathBuf};
+    use std::process::Command;
+
+    use super::{commit, set};
+    use crate::wait_for::{holds, parse};
+    use l7r_base::tempdir::TempDir;
+
+    // A fresh repository on disk: its tree and its common directory.
+    fn real(t: &TempDir) -> (PathBuf, PathBuf) {
+        let at: &Path = t.path();
+        let made = Command::new("git").args(["init", "-q"]).arg(at).output();
+        assert!(made.unwrap().status.success());
+        (at.to_path_buf(), at.join(".git"))
+    }
+
+    // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+    #[test]
+    fn a_task_line_holds_once_develop_has_every_one_open_or_ticked_in_any_part() {
+        let t = TempDir::new("wait-for-on-develop");
+        let (tree, common) = real(&t);
+        let first = commit(
+            &tree,
+            &[("specs/483-x/tasks.md", "# tasks\n- [ ] T38 one\n")],
+            "one",
+        );
+        set(&tree, "refs/heads/develop", &first);
+        let cond = parse("on-develop:483 T38 T39").unwrap().unwrap();
+        assert_eq!(holds(&common, &cond).unwrap(), None);
+        // T39 in a part, ticked; an id that only begins with T39 or stands indented is not it
+        let second = commit(
+            &tree,
+            &[
+                ("specs/483-x/tasks/01-t39.md", "- [x] T39 two\n"),
+                ("specs/484-y/tasks.md", "- [ ] T40 x\n"),
+            ],
+            "two",
+        );
+        let other = parse("on-develop:483 T3").unwrap().unwrap();
+        set(&tree, "refs/heads/develop", &second);
+        let said = holds(&common, &cond).unwrap().unwrap();
+        assert!(said.starts_with("483 T38, T39 on develop (at "), "{said}");
+        assert_eq!(holds(&common, &other).unwrap(), None);
+        // another feature's line is not this one's
+        assert_eq!(
+            holds(&common, &parse("on-develop:483 T40").unwrap().unwrap()).unwrap(),
+            None
+        );
+    }
+
+    // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+    #[test]
+    fn develop_missing_is_unreadable() {
+        let t = TempDir::new("wait-for-no-develop");
+        let (tree, common) = real(&t);
+        commit(&tree, &[], "one");
+        let e = holds(&common, &parse("on-develop:483 T38").unwrap().unwrap()).unwrap_err();
+        assert!(e.contains("develop's task lines cannot be read"), "{e}");
+    }
+
+    // A task's line is found in a feature of the new layout, open or closed.
+    // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+    #[test]
+    fn a_task_line_is_found_on_develop_in_the_new_layout() {
+        let t = TempDir::new("wait-for-on-develop-moved");
+        let (tree, common) = real(&t);
+        let open = ("specs/open/features/483-x/tasks.md", "- [ ] T38 one\n");
+        let closed = ("specs/closed/features/484-y/tasks.md", "- [x] T40 x\n");
+        let sha = commit(&tree, &[open, closed], "moved");
+        set(&tree, "refs/heads/develop", &sha);
+        let held = |cond: &str| holds(&common, &parse(cond).unwrap().unwrap()).unwrap();
+        assert!(held("on-develop:483 T38").is_some());
+        assert!(held("on-develop:484 T40").is_some());
+        assert_eq!(held("on-develop:483 T40"), None);
+    }
 }

@@ -1,15 +1,30 @@
-# IDENT_SPLIT_WHEN_OVERGROWN: history
+## Three idents, none with a procedure yet (2026-12-07, 479 T12)
 
-Append-only: one dated entry a change.
+- **Weighed**: how to record the GM's three questions about where a concern belongs (479 FR-014, plan D23), and what to say of
+  each while it has no process (479 FR-015). Both come from the GM's words of 2026-12-07
+  (`specs/479-process-idents/request.md`; RN-096 in `docs/gm-rulings/part-12.md` is the same passage, shortened).
+- **Taken**: an ident a question, this one holding `overgrown_split`, `session_judges` and `first_case_writes_procedure`, for the
+  reasons `why.md` gives; and, for what a split involves, `successors_named` and `citations_moved`, which carry on the convention
+  for any retired ident (479 FR-007, the session's choice and not the GM's). Its trigger is the first case that arises, its
+  enforcement and its self-assessment declared none until then, those two also the session's choice.
+- **Reopens**: the first case that arises.
 
-## 2026-12-07
+## The conversion: a listing for the self-assessment, a fault of the code filed (2026-12-24, 522 T70)
 
-Made by feature 479 T12 (spec FR-014, FR-015; plan D23), from the GM's words of 2026-12-07 (RN-096): label `UNMEASURED`, no
-procedure yet, one `event` trigger ("the first case that arises"), `enforcement` and `self_assessment` each
-`{"none": "no procedure yet (FR-015)"}`.
+- **Weighed**: a self-assessment left at none against one that lists the signs of a case.
+- **Taken**: a listing as the self-assessment, since the format's `measured_runs` standard (483 US5 scenarios 7, 10 and 11)
+  refuses one of none; and, until 523 T66 lands, every new ident named in the `why` of `retired` too, for the
+  reason `why.md`'s `successors_named` gives.
+- **Rejected**: one successor written as the rule: no ruling and no task weighed it, and a split has several by its nature.
+- **Reopens**: the first decision proposed for a split.
+- **Measurements**: whether a case has come
+  - `measurements/results/2026-12-24T11-42-27Z/`: none has; of 161 idents 6 are retired, none naming a successor, and the one archived plan
+    that names this decision proposes no split; the converted card with the most rules holds 18 (`COORDINATOR_ONLY_ORCHESTRATES`)
 
-## 2026-12-19: the GM's words pointed to, not copied (496 T33)
+## Where the code and the text disagreed at the close-out (522 T70, drift run 1)
 
-The same passage stood copied here and in this decision's two siblings, as well as in `docs/gm-rulings/part-12.md` (RN-096), its home
-since 484 T53. The three copies are now pointers to it (484 FR-010: his words live in a `request.md` or in `docs/gm-rulings.md`). The
-decision is unchanged.
+- **Weighed**: the code brought to the text, against the text to the code, for the fault `why.md`'s `successors_named` describes
+  (523 T66).
+- **Taken**: `successors_named` stands as decided and the code is to follow (523 T66), for the reason `why.md` gives.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes, a `retired` whose list names successors with no directory, or a split's `retired` naming only one of them, is accepted, and with a list the old ident's citers are told it was retired for "no ident".
+- **Reopens**: a split lands whose old citations all move to one of its new idents, the others holding only rules nothing cited, so that naming the one successor led every reader right (523 T66).

@@ -23,7 +23,7 @@ fn pass(date: &str, subject: &str) -> String {
 // A repository whose log holds `passes`, T02 of 900-flow open.
 fn repo(tag: &str, passes: &str) -> TempDir {
     let dir = TempDir::new(tag);
-    git(&dir, &["init", "-q"]);
+    crate::held::init(&dir);
     put(
         &dir,
         "specs/900-flow/tasks.md",

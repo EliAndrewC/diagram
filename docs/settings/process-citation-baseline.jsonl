@@ -277,7 +277,6 @@
 {"file":"rust/gate/crates/task/src/builder_brief/repair_lines.rs","name":"REDS","kind":"rust","init":"4"}
 {"file":"rust/gate/crates/task/src/builder_brief/tools.rs","name":"MOST","kind":"rust","init":"2"}
 {"file":"rust/gate/crates/task/src/builder_done/carried.rs","name":"SHORT","kind":"rust","init":"10"}
-{"file":"rust/gate/crates/task/src/builder_done/trailer.rs","name":"TAIL","kind":"rust","init":"4 << 20"}
 {"file":"rust/gate/crates/task/src/builder_tree/layout/cutover/unclassed.rs","name":"INVENTORY","kind":"rust","init":"1_796_137_800"}
 {"file":"rust/gate/crates/task/src/closing_split.rs","name":"WINDOW","kind":"rust","init":"7.0 * 86_400.0"}
 {"file":"rust/gate/crates/task/src/phase_sources.rs","name":"ALLOW_MINUTES","kind":"rust","init":"10"}
@@ -402,7 +401,6 @@
 {"file":"rust/guard/src/guards/pair_hooks/state.rs","name":"PARALLEL_SPAN_S","kind":"rust","init":"60"}
 {"file":"rust/guard/src/guards/pool_idle_hooks/launched.rs","name":"NEWEST","kind":"rust","init":"3"}
 {"file":"rust/guard/src/guards/readme_hooks.rs","name":"SEGMENT_KEPT","kind":"rust","init":"120"}
-{"file":"rust/guard/src/guards/review_round_hooks.rs","name":"SNAP_MAX_BYTES","kind":"rust","init":"2_000_000"}
 {"file":"rust/guard/src/guards/review_round_hooks/count.rs","name":"READS","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
 {"file":"rust/guard/src/guards/scratch_sweep_hooks.rs","name":"DAY","kind":"rust","init":"86_400.0"}
 {"file":"rust/guard/src/guards/scratch_sweep_hooks/disk.rs","name":"FLOOR_GB","kind":"rust","init":"15.0"}
