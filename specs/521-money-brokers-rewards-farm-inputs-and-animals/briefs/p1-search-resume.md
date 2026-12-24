@@ -1,3 +1,4 @@
+<!-- page-load: kind=assertions -->
 # 521, queue A: finish `p1-search.md`, stopped part way
 
 An earlier session began `/diagram/.worktrees/pages6/specs/521-money-brokers-rewards-farm-inputs-and-animals/briefs/p1-search.md` and stopped when the GM paused the research on 2026-12-23 at 4:36 PM ET. The GM lifted the pause
