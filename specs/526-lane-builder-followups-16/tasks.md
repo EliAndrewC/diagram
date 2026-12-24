@@ -48,3 +48,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T92 [kind: docs/tooling] docs/guidance/engine/decisions.md says its passage ('A side effect is not a rule - check what was actually DECIDED before you build on it') joins docs/process/TASK_APPROACH_ANSWERED/ once that decision is converted; 526 T52 converted it on 2026-12-24 and the passage still stands apart, under no rule: place it by docs/process/placement-checklist.md, take the file out and mend what names it
       research: rendering
+- [ ] T95 [perf] [kind: speed/tooling] [benefit: 1 min/day, 24.5 M of the 164 M instructions of a plain ls's 91 ms check (callgrind, 491 T86), at an assumed 5,000 commands a day] every guarded tool call reads and parses every task start of the clone to name its event line's task: starts_where in rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs; read the starts from their end, or pass over a line that names another tree before parsing it (found by 491 T86, 2026-12-24)
+      research: rendering
