@@ -876,7 +876,7 @@ fn a_script_with_no_extension_takes_comment_lines_by_its_first_line() {
 #[test]
 fn a_citing_file_s_change_is_a_comment_where_a_light_tree_s_hand_in_takes_it_as_one() {
     let root = repo();
-    let dir = feature_at(&root, None, None, "375-x");
+    let dir = feature_at(&root, None, "375-x");
     let rs = "// PROCESS: `X_Y`\nfn f() {}\nconst S: &str = \"\n\";\n";
     let sh = "# PROCESS: `X_Y`\na \\\n  b\n";
     let changes = [
@@ -928,7 +928,7 @@ fn the_records_the_claims_triages_write_are_in_scope() {
 #[test]
 fn a_ledger_row_moved_whole_to_another_month_file_is_in_scope() {
     let root = repo();
-    let dir = feature_at(&root, None, None, "375-x");
+    let dir = feature_at(&root, None, "375-x");
     let (full, next) = (
         "docs/records/review-ledger/2026-12-50.md",
         "docs/records/review-ledger/2026-12-51.md",
