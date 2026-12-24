@@ -1,6 +1,7 @@
 # 517 queue C - what the checks said (session C3), 2026-12-23 and 24
 
-The replies are kept whole beside this file: round 1 in `c3-round1-replies.md` and `c3-round1-replies-2.md`, round 2 in `c3-round2-replies.md`.
+The replies are kept whole outside the repository, in
+`/diagram/.git/l7r-handoffs/517-C-check-replies/` (485 KB): round 1 in `c3-round1-replies.md` and `c3-round1-replies-2.md`, round 2 in `c3-round2-replies.md`.
 
 - source-reader, round 1: 54 sources of the six questions, each read once (51 in round 1, three wage sources with round 2). `tobi-wage` was read by nobody: the library refuses the frame.
 - source-reader, what it overturned: the "Beijing" singing girls' prices are Mukden's, after 1907 (0538); the examiners' banquets are of 1591, not 1593 (0538); the Edo box of 64 mon is of 1841 and "extremely dear" (0535); the 100-mon set meal is of the 1700s and early 1800s, not the 1830s to 1850s (0535); Little's inn bill is of the mid-1880s (0535); Morrison's rice and eggs are Yunnan's (0535); Hodogaya's meal was 32 mon, not 132, and the account book a net master's, not a headman's (0535, 0527); Kyoto 1768 has 2,135 mon of copper, not 2,535 (0537); half a monme in 1690 was 40 mon, not 33 (0526); Hirosaki's unit is an unexplained "ori" (0526); the letter of 1867 is of the first month (0526, 0527).
