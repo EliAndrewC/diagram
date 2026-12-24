@@ -108,9 +108,9 @@
     "utc": "2026-12-20T20:37:30Z"
   },
   "compiler-places": {
-    "state": "8",
-    "why": "memguard killed the promotion runner at 11:11 PM ET on 2026-12-23, 8.6 GB in use with nine builders and nine research sessions",
+    "state": "6",
+    "why": "memguard killed a second process at 11:17 PM ET on 2026-12-23, 8.5 GB in use; six until the memory cap rises at 1 AM",
     "who": "Eli Courtwright",
-    "utc": "2026-12-24T04:12:37Z"
+    "utc": "2026-12-24T04:18:27Z"
   }
 }
