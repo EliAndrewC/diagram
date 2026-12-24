@@ -193,6 +193,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-24/citation-trials/MEASURED_MAX_BUILDERS.md",
     "docs/records/review-ledger/2026-12-30.md",
     "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/lane/src/flow/tests/dispatch.rs",
@@ -1673,6 +1674,10 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-24/citation-trials/MEASURED_MAX_BUILDERS.md",
+      "rule": "POOL_TREES_KEPT_BUSY.idle_pick"
     },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/dispatch.rs",

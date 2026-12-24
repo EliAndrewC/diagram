@@ -6529,6 +6529,33 @@
   "research": "b07bc167e6af47a4",
   "verdict": "IN-STEP"
  },
+ "Makefile::switches#MEASURED_MAX_BUILDERS": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: MEASURED_MAX_BUILDERS.count_recorded",
+  "code": "365a1ef668e36450",
+  "note": "sets the recorded knob builders, refuses a call with no N=",
+  "pages": {
+   "MEASURED_MAX_BUILDERS": {
+    "blocks": [
+     "25ad9763f72aba27",
+     "4fe18f35bbd1b590",
+     "98f79bf81245da80",
+     "aebf15c12c95e6d2",
+     "0901b53db93edf05",
+     "8ff03ed50812dbdd",
+     "d93c29ee07ee0f1a",
+     "604965ab8c33f813",
+     "dd24946b132ae876",
+     "4b6b0a966bd4cc1a",
+     "a083c08492c228e2",
+     "60ff9db8bc2467a6"
+    ],
+    "ident": "5ce0c93974b93a8d"
+   }
+  },
+  "research": "db37a1496191dd82",
+  "verdict": "IN-STEP"
+ },
  "Makefile::task-start#BUILDER_SCHEDULING_POLICY": {
   "checked": "2026-12-18",
   "claim": "# PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused",
@@ -31465,6 +31492,60 @@
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/task_tree/src/builder_tree/count.rs::held#MEASURED_MAX_BUILDERS": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: MEASURED_MAX_BUILDERS.light_counted_apart",
+  "code": "a57a544264c94f9b",
+  "note": "light trees are left out of the builder count",
+  "pages": {
+   "MEASURED_MAX_BUILDERS": {
+    "blocks": [
+     "25ad9763f72aba27",
+     "4fe18f35bbd1b590",
+     "98f79bf81245da80",
+     "aebf15c12c95e6d2",
+     "0901b53db93edf05",
+     "8ff03ed50812dbdd",
+     "d93c29ee07ee0f1a",
+     "604965ab8c33f813",
+     "dd24946b132ae876",
+     "4b6b0a966bd4cc1a",
+     "a083c08492c228e2",
+     "60ff9db8bc2467a6"
+    ],
+    "ident": "5ce0c93974b93a8d"
+   }
+  },
+  "research": "db37a1496191dd82",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/task_tree/src/builder_tree/count.rs::light_refusal#MEASURED_MAX_BUILDERS": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: MEASURED_MAX_BUILDERS.light_counted_apart",
+  "code": "da7047a5c5393f5c",
+  "note": "refuses at builders-light, with the stated passes",
+  "pages": {
+   "MEASURED_MAX_BUILDERS": {
+    "blocks": [
+     "25ad9763f72aba27",
+     "4fe18f35bbd1b590",
+     "98f79bf81245da80",
+     "aebf15c12c95e6d2",
+     "0901b53db93edf05",
+     "8ff03ed50812dbdd",
+     "d93c29ee07ee0f1a",
+     "604965ab8c33f813",
+     "dd24946b132ae876",
+     "4b6b0a966bd4cc1a",
+     "a083c08492c228e2",
+     "60ff9db8bc2467a6"
+    ],
+    "ident": "5ce0c93974b93a8d"
+   }
+  },
+  "research": "db37a1496191dd82",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/task_tree/src/builder_tree/hooks_path.rs::(file)#RUST_FORMATTED_ON_COMMIT": {
   "checked": "2026-12-20",
   "claim": "// PROCESS: RUST_FORMATTED_ON_COMMIT.set_in_every_tree",
@@ -45763,6 +45844,87 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/base/src/builder_pool.rs::CAP#MEASURED_MAX_BUILDERS": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: MEASURED_MAX_BUILDERS.cap_follows_count",
+  "code": "93d971b1beeb86a3",
+  "note": "4, a GUESS, where none is recorded",
+  "pages": {
+   "MEASURED_MAX_BUILDERS": {
+    "blocks": [
+     "25ad9763f72aba27",
+     "4fe18f35bbd1b590",
+     "98f79bf81245da80",
+     "aebf15c12c95e6d2",
+     "0901b53db93edf05",
+     "8ff03ed50812dbdd",
+     "d93c29ee07ee0f1a",
+     "604965ab8c33f813",
+     "dd24946b132ae876",
+     "4b6b0a966bd4cc1a",
+     "a083c08492c228e2",
+     "60ff9db8bc2467a6"
+    ],
+    "ident": "5ce0c93974b93a8d"
+   }
+  },
+  "research": "db37a1496191dd82",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/base/src/builder_pool.rs::LIGHT#MEASURED_MAX_BUILDERS": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: MEASURED_MAX_BUILDERS.light_counted_apart",
+  "code": "3e21d49f07979d38",
+  "note": "2, a GUESS, where none is recorded",
+  "pages": {
+   "MEASURED_MAX_BUILDERS": {
+    "blocks": [
+     "25ad9763f72aba27",
+     "4fe18f35bbd1b590",
+     "98f79bf81245da80",
+     "aebf15c12c95e6d2",
+     "0901b53db93edf05",
+     "8ff03ed50812dbdd",
+     "d93c29ee07ee0f1a",
+     "604965ab8c33f813",
+     "dd24946b132ae876",
+     "4b6b0a966bd4cc1a",
+     "a083c08492c228e2",
+     "60ff9db8bc2467a6"
+    ],
+    "ident": "5ce0c93974b93a8d"
+   }
+  },
+  "research": "db37a1496191dd82",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/base/src/builder_pool.rs::cap#MEASURED_MAX_BUILDERS": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: MEASURED_MAX_BUILDERS.cap_follows_count",
+  "code": "874c3f24de5a1a54",
+  "note": "built on the recorded count, no step and no variable",
+  "pages": {
+   "MEASURED_MAX_BUILDERS": {
+    "blocks": [
+     "25ad9763f72aba27",
+     "4fe18f35bbd1b590",
+     "98f79bf81245da80",
+     "aebf15c12c95e6d2",
+     "0901b53db93edf05",
+     "8ff03ed50812dbdd",
+     "d93c29ee07ee0f1a",
+     "604965ab8c33f813",
+     "dd24946b132ae876",
+     "4b6b0a966bd4cc1a",
+     "a083c08492c228e2",
+     "60ff9db8bc2467a6"
+    ],
+    "ident": "5ce0c93974b93a8d"
+   }
+  },
+  "research": "db37a1496191dd82",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/shared/base/src/builder_pool.rs::pools_all#BUILDER_TREES_FROM_POOL": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool",
@@ -50976,6 +51138,87 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/lane/src/builder_auto.rs::BUILDERS#MEASURED_MAX_BUILDERS": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: MEASURED_MAX_BUILDERS.count_recorded",
+  "code": "60ade8ea7983b2de",
+  "note": "default 4, a GUESS",
+  "pages": {
+   "MEASURED_MAX_BUILDERS": {
+    "blocks": [
+     "25ad9763f72aba27",
+     "4fe18f35bbd1b590",
+     "98f79bf81245da80",
+     "aebf15c12c95e6d2",
+     "0901b53db93edf05",
+     "8ff03ed50812dbdd",
+     "d93c29ee07ee0f1a",
+     "604965ab8c33f813",
+     "dd24946b132ae876",
+     "4b6b0a966bd4cc1a",
+     "a083c08492c228e2",
+     "60ff9db8bc2467a6"
+    ],
+    "ident": "5ce0c93974b93a8d"
+   }
+  },
+  "research": "db37a1496191dd82",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/lane/src/builder_auto.rs::recorded#MEASURED_MAX_BUILDERS": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: MEASURED_MAX_BUILDERS.count_recorded",
+  "code": "d0331426eadac607",
+  "note": "the record, else the default",
+  "pages": {
+   "MEASURED_MAX_BUILDERS": {
+    "blocks": [
+     "25ad9763f72aba27",
+     "4fe18f35bbd1b590",
+     "98f79bf81245da80",
+     "aebf15c12c95e6d2",
+     "0901b53db93edf05",
+     "8ff03ed50812dbdd",
+     "d93c29ee07ee0f1a",
+     "604965ab8c33f813",
+     "dd24946b132ae876",
+     "4b6b0a966bd4cc1a",
+     "a083c08492c228e2",
+     "60ff9db8bc2467a6"
+    ],
+    "ident": "5ce0c93974b93a8d"
+   }
+  },
+  "research": "db37a1496191dd82",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/lane/src/builder_auto.rs::within#MEASURED_MAX_BUILDERS": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: MEASURED_MAX_BUILDERS.filled_to_count",
+  "code": "4a42413aabfe30ec",
+  "note": "lowered to the step, never raised past the record",
+  "pages": {
+   "MEASURED_MAX_BUILDERS": {
+    "blocks": [
+     "25ad9763f72aba27",
+     "4fe18f35bbd1b590",
+     "98f79bf81245da80",
+     "aebf15c12c95e6d2",
+     "0901b53db93edf05",
+     "8ff03ed50812dbdd",
+     "d93c29ee07ee0f1a",
+     "604965ab8c33f813",
+     "dd24946b132ae876",
+     "4b6b0a966bd4cc1a",
+     "a083c08492c228e2",
+     "60ff9db8bc2467a6"
+    ],
+    "ident": "5ce0c93974b93a8d"
+   }
+  },
+  "research": "db37a1496191dd82",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/shared/lane/src/builder_brief.rs::AGENT#BUILDER_BRIEF_FROM_TOOLING": {
   "checked": "2026-12-22",
   "claim": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.builder_agent",
@@ -52489,6 +52732,60 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/lane/src/tiers.rs::builders_at#MEASURED_MAX_BUILDERS": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: MEASURED_MAX_BUILDERS.count_recorded",
+  "code": "e06153aece126fab",
+  "note": "reads the clone's one record",
+  "pages": {
+   "MEASURED_MAX_BUILDERS": {
+    "blocks": [
+     "25ad9763f72aba27",
+     "4fe18f35bbd1b590",
+     "98f79bf81245da80",
+     "aebf15c12c95e6d2",
+     "0901b53db93edf05",
+     "8ff03ed50812dbdd",
+     "d93c29ee07ee0f1a",
+     "604965ab8c33f813",
+     "dd24946b132ae876",
+     "4b6b0a966bd4cc1a",
+     "a083c08492c228e2",
+     "60ff9db8bc2467a6"
+    ],
+    "ident": "5ce0c93974b93a8d"
+   }
+  },
+  "research": "db37a1496191dd82",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/lane/src/tiers.rs::lights#MEASURED_MAX_BUILDERS": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: MEASURED_MAX_BUILDERS.light_counted_apart",
+  "code": "de354ca480fecfea",
+  "note": "own setting, not lowered by the sampler",
+  "pages": {
+   "MEASURED_MAX_BUILDERS": {
+    "blocks": [
+     "25ad9763f72aba27",
+     "4fe18f35bbd1b590",
+     "98f79bf81245da80",
+     "aebf15c12c95e6d2",
+     "0901b53db93edf05",
+     "8ff03ed50812dbdd",
+     "d93c29ee07ee0f1a",
+     "604965ab8c33f813",
+     "dd24946b132ae876",
+     "4b6b0a966bd4cc1a",
+     "a083c08492c228e2",
+     "60ff9db8bc2467a6"
+    ],
+    "ident": "5ce0c93974b93a8d"
+   }
+  },
+  "research": "db37a1496191dd82",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/shared/lane/src/wait_for.rs::holds#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it",
@@ -52720,6 +53017,60 @@
    }
   },
   "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/queue/src/builder_queue.rs::builders#MEASURED_MAX_BUILDERS": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: MEASURED_MAX_BUILDERS.count_recorded",
+  "code": "c7ffed6fd83b83dd",
+  "note": "the record alone, no environment variable",
+  "pages": {
+   "MEASURED_MAX_BUILDERS": {
+    "blocks": [
+     "25ad9763f72aba27",
+     "4fe18f35bbd1b590",
+     "98f79bf81245da80",
+     "aebf15c12c95e6d2",
+     "0901b53db93edf05",
+     "8ff03ed50812dbdd",
+     "d93c29ee07ee0f1a",
+     "604965ab8c33f813",
+     "dd24946b132ae876",
+     "4b6b0a966bd4cc1a",
+     "a083c08492c228e2",
+     "60ff9db8bc2467a6"
+    ],
+    "ident": "5ce0c93974b93a8d"
+   }
+  },
+  "research": "db37a1496191dd82",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/queue/src/builder_queue.rs::builders#MEASURED_MAX_BUILDERS@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: MEASURED_MAX_BUILDERS.filled_to_count",
+  "code": "c7ffed6fd83b83dd",
+  "note": "recorded count lowered to the live sampler's step",
+  "pages": {
+   "MEASURED_MAX_BUILDERS": {
+    "blocks": [
+     "25ad9763f72aba27",
+     "4fe18f35bbd1b590",
+     "98f79bf81245da80",
+     "aebf15c12c95e6d2",
+     "0901b53db93edf05",
+     "8ff03ed50812dbdd",
+     "d93c29ee07ee0f1a",
+     "604965ab8c33f813",
+     "dd24946b132ae876",
+     "4b6b0a966bd4cc1a",
+     "a083c08492c228e2",
+     "60ff9db8bc2467a6"
+    ],
+    "ident": "5ce0c93974b93a8d"
+   }
+  },
+  "research": "db37a1496191dd82",
   "verdict": "IN-STEP"
  },
  "rust/guard/shared/queue/src/builder_queue.rs::unlisted#BUILDER_BRIEF_FROM_TOOLING": {

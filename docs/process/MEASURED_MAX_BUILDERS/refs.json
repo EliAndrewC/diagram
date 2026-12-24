@@ -72,7 +72,9 @@
     "docs/process/POOL_TREES_KEPT_BUSY/why.md",
     "docs/process/audits/builder-count-auto/part-1.md",
     "docs/process/audits/builder-count.md",
+    "docs/process/audits/citation-trials/523-T08.md",
     "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
     "docs/process/process-idents/part-1.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
@@ -83,6 +85,8 @@
     "docs/records/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
+    "docs/records/measurements/2026-12-24/citation-trials/MEASURED_MAX_BUILDERS.md",
+    "docs/records/review-ledger/2026-12-118.md",
     "rust/gate/crates/process_checks/src/checks/process_coverage/tests.rs",
     "rust/gate/crates/reviews/src/reviews/coverage/tests.rs",
     "rust/gate/crates/task_tree/src/builder_tree/count.rs",
@@ -107,6 +111,10 @@
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "specs/501-lane-builder-followups-8/request/01-2026-12-19-a-feature-at-its-task-cap-is.md"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "461 T35"
     },
     {
@@ -115,11 +123,11 @@
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
-      "name": "477 T633"
+      "name": "461 T231"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
-      "name": "481 T26"
+      "name": "477 T633"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
@@ -132,6 +140,14 @@
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "499 T89"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "501 T23"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "501 T65"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
@@ -538,6 +554,22 @@
     {
       "file": "Makefile",
       "rule": "MEASURED_MAX_BUILDERS.count_recorded"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MEASURED_MAX_BUILDERS.cap_follows_count"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MEASURED_MAX_BUILDERS.count_recorded"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MEASURED_MAX_BUILDERS.filled_to_count"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MEASURED_MAX_BUILDERS.light_counted_apart"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/count.rs",
