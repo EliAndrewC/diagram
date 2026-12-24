@@ -15,9 +15,12 @@
 // - An open [`WHY`] entry sharing a unit is joined by a line that owes nothing (`info`), with no second entry or builder: the
 //   next snapshot is red in the same way until the entry's hand-in lands on `staging`.
 //
+// The same entry is filed for a red that some of a few hand-ins brought where no run tells which ([`untold`]).
+//
 // The units are read from the two attempt files alone and never from the event logs' Phase lines, because the prefix's span is
 // not kept. A red only a Phase line names falls to the comparison of the targets.
 
+use std::ops::Range;
 use std::path::Path;
 
 use l7r_gate_land_base::branches::short;
@@ -97,10 +100,7 @@ pub(super) fn merge_red(
     let named: Vec<String> = placed
         .iter()
         .map(|i| &snap.chain[*i])
-        .map(|c| match hand_in(hand_ins, c) {
-            Some(h) => format!("{} {} ({})", h.feature, h.tasks.join(" "), short(c)),
-            None => short(c).clone(),
-        })
+        .map(|c| said(hand_ins, c))
         .collect();
     let head = format!(
         "lane: the correctness tier's snapshot {} ({}) turns red at {}, the merge that took main, and is red in {} {} - the hand-ins' red{}",
@@ -119,6 +119,38 @@ pub(super) fn merge_red(
         }
     );
     owe(t, snap, &units, &head, d)
+}
+
+// The snapshot's red `units` that the changes `among` brought, chain indexes, where no run tells which of them (`bisect/brought.rs`):
+// filed or joined as the hand-ins' red, and nothing ejected.
+pub(super) fn untold(
+    t: &Tier,
+    snap: &Snap,
+    hand_ins: &[log::HandIn],
+    (units, among, d): (&[String], Range<usize>, &str),
+) -> Result<(), String> {
+    // a red whose output names no unit is known by its checks
+    let units = if units.is_empty() { snap.red } else { units };
+    let named: Vec<String> = snap.chain[among]
+        .iter()
+        .map(|c| said(hand_ins, c))
+        .collect();
+    let head = format!(
+        "lane: the correctness tier's snapshot {} ({}) is red in {} - the red of one or more of {}, and no run without one of them tells which",
+        snap.id,
+        short(snap.s),
+        units.join(", "),
+        named.join(", ")
+    );
+    owe(t, snap, units, &head, d)
+}
+
+// The change `c` as an owed line names it: its hand-in's tasks and its commit.
+fn said(hand_ins: &[log::HandIn], c: &String) -> String {
+    match hand_in(hand_ins, c) {
+        Some(h) => format!("{} {} ({})", h.feature, h.tasks.join(" "), short(c)),
+        None => short(c).clone(),
+    }
 }
 
 // The `main-<merge>` entry's id where a `done` line of the pool's log answers it with a commit of `after`, the snapshot's chain

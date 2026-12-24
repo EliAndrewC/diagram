@@ -299,6 +299,63 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T09": {
+   "section_sha256": "23e5aa436a429f1838b334b1a7015e97f5c3c035e2dd5981cb3c891132288991",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "step_names reads the GATES list to its closing bracket, and a second test fails where any file of STEPS in this repository yields no names",
+     "class": "within",
+     "why": "This is reading (1) of the task line, mended in full; the test guards the same miss."
+    },
+    {
+     "id": "D2",
+     "summary": "order_problems reads both the launcher path and the \"$$g\" form, and no engine line found is itself a problem",
+     "class": "within",
+     "why": "This is reading (2): quick_engine_last is enforced again, and an unread form can no longer pass silently. It widens enforcement and excuses nothing."
+    },
+    {
+     "id": "D3",
+     "summary": "the refusal is reordered: every finding but the last, then skeleton and advice, then the last finding; the short-reason line moves to the top",
+     "class": "within",
+     "why": "This is reading (3): the first and last lines the landing keeps now carry findings with their paths rather than the skeleton and the advice."
+    },
+    {
+     "id": "D4",
+     "summary": "the landing's cut (OWN_FIRST and the last line) is kept, so of more findings than it shows the rest are counted, not named",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line gives the cut as the condition the refusal must be readable under, not as the fault; the fault is advice with no path, and only the last of several items seen. Both end: a path is always shown, several items are seen, and the remainder is counted, so none is hidden silently. The cut serves every check, not this one alone."
+    },
+    {
+     "id": "D5",
+     "summary": "the test of the old 600-character tail is replaced by one that applies the landing's own cut to one finding, a pair and as many as are shown",
+     "class": "within",
+     "why": "The task line itself names that test as holding the old form."
+    },
+    {
+     "id": "D6",
+     "summary": "measurement_doc.rs, which seeks the launcher's literal path, is left as it is",
+     "class": "within",
+     "why": "It is not one of the three readings asked for; as the plan states it, no recipe uses the other form today and a missed target would still be refused, so nothing wrong passes and it is no defect."
+    },
+    {
+     "id": "D7",
+     "summary": "landing phases written outside lib.rs are left to 524 T62",
+     "class": "within",
+     "why": "The task line asks for the GATES names step_names misses, not for those phases; the plan states an existing task holds them."
+    },
+    {
+     "id": "D8",
+     "summary": "the wording of adder_named_last and landing_step, and both idents' history, follow the change",
+     "class": "within",
+     "why": "The records are brought to what the code does; the plan states no rule is loosened."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -426,6 +483,18 @@
    "sha256": "9e3d8bf9056c4597619cf70461ffa9a1d76b2826cb6a7b54766116735155ba77",
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T09 (three checks read a form the tree no longer has, found by reading them in 505 T94)": {
+   "sha256": "d8cbe9ef067292a6c5ba14ea89e2e33b24447d628d1d98b68decee6a9d7e2e33",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T09 Approach (checklist part A)": {
+   "sha256": "483ced994fe8675b083b688f5718ce8069b6a2d8a35df7a78f0bb45bd66bb816",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
   }
  },
@@ -1399,6 +1468,65 @@
    ],
    "tasks": [
     "T19"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T09 (three checks read a form the tree no longer has, found by reading them in 505 T94)",
+    "### T09 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "step_names reads the GATES list to its closing bracket, and a second test fails where any file of STEPS in this repository yields no names",
+     "class": "within",
+     "why": "This is reading (1) of the task line, mended in full; the test guards the same miss."
+    },
+    {
+     "id": "D2",
+     "summary": "order_problems reads both the launcher path and the \"$$g\" form, and no engine line found is itself a problem",
+     "class": "within",
+     "why": "This is reading (2): quick_engine_last is enforced again, and an unread form can no longer pass silently. It widens enforcement and excuses nothing."
+    },
+    {
+     "id": "D3",
+     "summary": "the refusal is reordered: every finding but the last, then skeleton and advice, then the last finding; the short-reason line moves to the top",
+     "class": "within",
+     "why": "This is reading (3): the first and last lines the landing keeps now carry findings with their paths rather than the skeleton and the advice."
+    },
+    {
+     "id": "D4",
+     "summary": "the landing's cut (OWN_FIRST and the last line) is kept, so of more findings than it shows the rest are counted, not named",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line gives the cut as the condition the refusal must be readable under, not as the fault; the fault is advice with no path, and only the last of several items seen. Both end: a path is always shown, several items are seen, and the remainder is counted, so none is hidden silently. The cut serves every check, not this one alone."
+    },
+    {
+     "id": "D5",
+     "summary": "the test of the old 600-character tail is replaced by one that applies the landing's own cut to one finding, a pair and as many as are shown",
+     "class": "within",
+     "why": "The task line itself names that test as holding the old form."
+    },
+    {
+     "id": "D6",
+     "summary": "measurement_doc.rs, which seeks the launcher's literal path, is left as it is",
+     "class": "within",
+     "why": "It is not one of the three readings asked for; as the plan states it, no recipe uses the other form today and a missed target would still be refused, so nothing wrong passes and it is no defect."
+    },
+    {
+     "id": "D7",
+     "summary": "landing phases written outside lib.rs are left to 524 T62",
+     "class": "within",
+     "why": "The task line asks for the GATES names step_names misses, not for those phases; the plan states an existing task holds them."
+    },
+    {
+     "id": "D8",
+     "summary": "the wording of adder_named_last and landing_step, and both idents' history, follow the change",
+     "class": "within",
+     "why": "The records are brought to what the code does; the plan states no rule is loosened."
+    }
    ]
   }
  ]

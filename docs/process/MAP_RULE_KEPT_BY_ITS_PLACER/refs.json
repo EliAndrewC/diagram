@@ -10,6 +10,8 @@
     ".tooling/templates/plan-template.md",
     "docs/guidance/engine/gate.md",
     "docs/guidance/research/research-doctrine/part-4.md",
+    "docs/process/TASK_APPROACH_ANSWERED/history.md",
+    "docs/process/TASK_APPROACH_ANSWERED/refs.json",
     "docs/process/map-work-checklist.md",
     "l7r/diagram/CLAUDE.md",
     "rust/phases/src/driver/check.rs"

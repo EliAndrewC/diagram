@@ -1,5 +1,5 @@
 # The map work checklist
-<!-- PROCESS: TASK_APPROACH_ANSWERED -->
+<!-- PROCESS: TASK_APPROACH_ANSWERED.map_work_questioned -->
 
 Load this file when: you add a kind of thing to a map, a rule of placement, a check, a probe or a new file the engine reads; or you
 change a page, the pool, or a test that draws a map; or you leave a decision open.

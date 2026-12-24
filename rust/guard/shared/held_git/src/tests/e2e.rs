@@ -615,6 +615,23 @@ fn a_history_s_refs_and_reach_are_told_as_the_real_git_tells_them() {
             let form = ["--date=unix", "--format=%H %gd", name, "--"];
             given(at, 1, &[&["log", "-g", most][..], &form].concat(), "")
         };
+        // two changes of one file, dated, with their patches
+        for (date, text) in [(1_600_002_000, "a\n"), (1_600_003_000, "a\nb\n")] {
+            std::fs::write(format!("{at}/f.md"), text).unwrap();
+            git(date, &["add", "f.md"]);
+            let when = format!("--date=@{date} +0000");
+            git(date, &["commit", "-q", &when, "-m", "f"]);
+            ids.push(git(date, &["rev-parse", "HEAD"]));
+        }
+        let shown = [
+            "log",
+            "-p",
+            "--format=--- %h %ad %cI %s",
+            "--date=iso",
+            "-20",
+        ];
+        let shown = [&shown[..], &["--", "f.md"]].concat();
+        let since = "--since=@1600002500 +0000";
         let format = "--format=%(refname)%09%(objectname)%09%(worktreepath)";
         let on_stdin = format!("{}\n{}\n", ids[1], ids[2]);
         let unknown = "0123456789abcdef0123456789abcdef01234567";
@@ -634,6 +651,8 @@ fn a_history_s_refs_and_reach_are_told_as_the_real_git_tells_them() {
                 &["log", "--format=@@commit %cs", "develop", "--"],
                 "",
             ),
+            given(at, 1, &shown, ""),
+            given(at, 1, &[&["log", since][..], &shown[1..]].concat(), ""),
             given(at, 1, &moved("refs/heads/develop"), ""),
             given(at, 1, &moved("refs/remotes/origin/main"), ""),
             given(at, 1, &moved("refs/remotes/origin/new"), ""),
@@ -734,11 +753,14 @@ fn a_history_s_refs_and_reach_are_told_as_the_real_git_tells_them() {
             ),
             given("/", 1, &["--git-dir", &common, "rev-parse", "develop"], ""),
         ];
-        // the ids differ between the two gits: each is named by its commit
+        // the ids differ between the two gits: each is named by its commit; a patch's two header lines are the real one's alone
         said.map(|(ok, mut text)| {
-            for (id, name) in ids.iter().zip(["<a>", "<b>", "<c>", "<d>", "<e>", "<f>"]) {
-                text = text.replace(id, name);
+            for (n, id) in ids.iter().enumerate() {
+                let name = format!("<{n}>");
+                text = text.replace(id, &name).replace(&id[..7], &name);
             }
+            let kept = |l: &&str| !l.starts_with("index ") && !l.starts_with("new file mode ");
+            let text: String = text.split_inclusive('\n').filter(kept).collect();
             (ok, text.replace(at, "<top>"))
         })
     };

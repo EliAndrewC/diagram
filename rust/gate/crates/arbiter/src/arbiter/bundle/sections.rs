@@ -495,12 +495,10 @@ pub fn round_counter(root: &Path, unit: &str) -> Vec<String> {
 
 // The commits on HEAD's first-parent line, or None outside a repository.
 fn own_line(root: &Path) -> Option<HashSet<String>> {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["rev-list", "--first-parent", "HEAD"])
-        .output()
-        .ok()?;
+    let mut ask = Command::new("git");
+    ask.arg("-C").arg(root);
+    ask.args(["rev-list", "--first-parent", "HEAD"]);
+    let done = l7r_base::spawn::output(&mut ask).ok()?;
     done.status.success().then(|| {
         String::from_utf8_lossy(&done.stdout)
             .split_whitespace()

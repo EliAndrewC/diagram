@@ -33,7 +33,11 @@
 //
 //     A prefix may lack a change the blocking one was built on, and be red with it for that absence alone. Such a red prefix is
 //     run without any cure at once, and that run is its answer: the search goes on past it where it is not red alone, and a
-//     blocking change red itself is found at its own place in the chain (`red/cures.rs`).
+//     blocking change red itself is found at its own place in the chain (`red/cures.rs`). Where it is red alone too, the red may
+//     be the one the blocking change mends. The search goes on past it then, where the two runs share no failing case or the
+//     shortest prefix that holds what the blocking change was built on is not red.
+//     Where that longer prefix is red too, a change is charged only where that prefix without it is not red or less red, and with none
+//     so shown the red is filed as the hand-ins', nothing ejected (`red/bisect/brought.rs`).
 //
 // 2b. A prefix between a dependent and its dependency's repair (`super::waits::repaired`). A hand-in built on a change ejected
 //     since waits for that change's repair, but once the repair is on the chain a red for another change bisects prefixes that

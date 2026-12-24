@@ -117,3 +117,13 @@
 - **Taken**: the text of `landing_step` stands, as decided before the conversion; the code is to follow, 524 T62.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes, as a new phase written outside lib.rs, or a new gate named below the first line of GATES, lands with no audit entry asked.
 - **Reopens**: a replay over past landings finds that the phases written outside lib.rs and the names below GATES's first line cost a landing nothing, so that asking an entry for them is a false fire (524 T62).
+
+## 2026-12-24: the gates' whole list, and findings at both ends (516 T09)
+
+- **Weighed**: two misreadings found by reading the code. `landing_step` took the landing gates from the first line of `GATES`, which
+  holds no name since the list runs over several lines. `adder_named_last` put every finding after the entry to write, so of several the
+  landing showed the last alone, and with an unnamed measurement it showed only advice, with no path.
+- **Taken**: the list is read to its end. The findings open the refusal and the last of them closes it.
+- **Rejected**: every finding first and the advice last: a refusal of one thing would then end in advice, and one place of the four shown
+  would be lost. A longer cut in the landing: every other check's refusal would grow with it.
+- **Reopens**: a refusal of more than four findings stops the lane, or sends the work back to the wrong change.

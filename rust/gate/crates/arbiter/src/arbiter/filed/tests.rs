@@ -11,13 +11,9 @@ use super::{filed_by, row_filed};
 const ROW: &str = "specs/491-x/arbiter.jsonl";
 
 fn git(dir: &Path, args: &[&str]) {
-    let ran = Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-        .args(args)
-        .output()
-        .unwrap();
+    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    let mut ask = Command::new("git");
+    let ran = l7r_base::spawn::output(ask.arg("-C").arg(dir).args(who).args(args)).unwrap();
     let err = String::from_utf8_lossy(&ran.stderr);
     assert!(ran.status.success(), "{args:?}: {err}");
 }
@@ -48,7 +44,8 @@ fn world(tag: &str, base: &str) -> l7r_base::tempdir::Held<PathBuf> {
     let d = l7r_base::tempdir::TempDir::new(&format!("gate-arbiter-filed-{tag}"));
     let main = d.canonicalize().unwrap().join("diagram");
     std::fs::create_dir_all(&main).unwrap();
-    git(&main, &["init", "-q", "-b", "main"]);
+    // held in memory, the files on disk
+    l7r_base::testkit::git::run(&main.to_string_lossy(), &["init", "-q", "-b", "main"]);
     git(&main, &["config", "user.name", "t"]);
     git(&main, &["config", "user.email", "t@t"]);
     write(&main, ROW, "{}\n");
@@ -147,7 +144,7 @@ fn a_ruling_s_row_in_the_coordinator_s_tree_is_filed_at_once() {
 }
 
 fn out(dir: &Path, args: &[&str]) -> String {
-    let ran = Command::new("git").arg("-C").arg(dir).args(args).output();
+    let ran = l7r_base::spawn::output(Command::new("git").arg("-C").arg(dir).args(args));
     String::from_utf8(ran.unwrap().stdout).unwrap()
 }
 
@@ -198,18 +195,17 @@ fn a_ruling_s_row_is_filed_from_the_new_layout() {
     );
 }
 
-// A row git refuses to commit (here a pre-commit hook's no) is said with the command that commits and files it, and no filing is asked.
+// A row git refuses to commit (here an index another git holds) is said with the command that commits and files it, and no filing is asked.
 #[test]
 fn a_row_not_committed_is_said_and_not_filed() {
     let d = world("uncommitted", "staged");
-    let hook = d.join("../../.git/hooks/pre-commit");
-    std::fs::create_dir_all(hook.parent().unwrap()).unwrap();
-    std::fs::write(&hook, "#!/bin/sh\necho no >&2\nexit 1\n").unwrap();
-    std::fs::set_permissions(&hook, std::fs::Permissions::from_mode(0o755)).unwrap();
+    // another git holds the index, so nothing is added
+    std::fs::write(d.join("../../.git/worktrees/coordinator/index.lock"), "").unwrap();
     write(&d, ROW, "{}\n{\"trigger\": \"ask:x\"}\n");
     let at = d.join("../..");
     let got = filed_by(&d.join("specs/491-x"), &d, "ask:x", &gate(&at, "x", 0));
-    assert!(got.contains("written but NOT committed (no)"), "{got}");
+    let why = "written but NOT committed (fatal: Unable to create '";
+    assert!(got.contains(why), "{got}");
     assert!(got.contains(&format!("make file-staged MSG=\"arbiter: the ruling on ask:x recorded (499 T82)\" FILES=\"{ROW}\"")), "{got}");
     assert!(!at.join("asked").exists());
 }

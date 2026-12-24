@@ -11,15 +11,15 @@
     },
     {
       "file": "docs/process/approach-checklist.md",
-      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED -->"
-    },
-    {
-      "file": "docs/process/approach-checklist.md",
       "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick -->"
     },
     {
       "file": "docs/process/approach-checklist.md",
       "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.asked_where_written -->"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
+      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.one_checklist -->"
     },
     {
       "file": "docs/process/approach-checklist.md",
@@ -35,7 +35,7 @@
     },
     {
       "file": "docs/process/map-work-checklist.md",
-      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED -->"
+      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.map_work_questioned -->"
     },
     {
       "file": "rust/gate/crates/arbiter/src/arbiter/commands.rs",
@@ -159,6 +159,7 @@
     "docs/guidance/engine/decisions.md",
     "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
+    "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/why.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/2026-12-12T16-15-08Z/answers-no-history.md",
@@ -195,6 +196,14 @@
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/CLAUDE.md",
       "name": "docs/process/approach-checklist.md"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/CLAUDE.md",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "docs/process/map-work-checklist.md"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
@@ -278,11 +287,23 @@
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "503 T44"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
       "name": "526 T52"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "526 T78"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
       "name": "docs/process/approach-checklist.md"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
+      "name": "docs/process/map-work-checklist.md"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
@@ -352,6 +373,10 @@
     },
     {
       "file": "docs/process/approach-checklist.md",
+      "rule": "TASK_APPROACH_ANSWERED.one_checklist"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
       "rule": "TASK_APPROACH_ANSWERED.trigger_answered"
     },
     {
@@ -361,6 +386,10 @@
     {
       "file": "docs/process/feature-work/part-3.md",
       "rule": "TASK_APPROACH_ANSWERED.where_section_owed"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "TASK_APPROACH_ANSWERED.map_work_questioned"
     },
     {
       "file": "rust/gate/crates/arbiter/src/arbiter/commands.rs",

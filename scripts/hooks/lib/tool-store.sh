@@ -29,8 +29,7 @@
 # since 499 T33 - and why, for `unkept` (`tool_store_why`), `unserved` (a kept build not copied out) and `failed` (the launcher's
 # reason, 499 T29), `-` on every other line. WHY
 # (499 T86): test-l7r-gate.13.sh's refresh case went red twice under the lane's load (2026-12-21 03:27Z and 05:02Z), its guard's build
-# unkept or unserved, and the log could not say which: 221 runs of it here (101 whole, 120 of that case alone, up to 24 at once
-# at load 40, 2026-12-21) never failed.
+# unkept or unserved, and the log could not say which: 221 runs of it here (2026-12-21) never failed. It was `moved` (501 T25, `tool_store_open`).
 
 declare -F tools_closure > /dev/null || . "${BASH_SOURCE[0]%/*}/tool-source.sh"
 
@@ -106,15 +105,19 @@ tool_store_none() {
 # tool_store_open <tree> <tool directory> <binary>...: the ask begun for <binary>s a launcher would build in <tree> into <tool directory>;
 # TOOLS set before. STORE_KEYS holds each one's key. With any unkeyed, none is asked.
 tool_store_open() {
-  local b us
+  local b end
   tool_store_none "$@"
   [ -n "${TOOLS:-}" ] || return 0
   STORE=$TOOLS/store
   shift 2
   mkdir -p "$STORE" "$STORE_OUT" 2>/dev/null || return 0
-  # the look's time, a hundredth of a second early as a build's start is stamped, so a file written from here on reads newer
-  us=$((${EPOCHREALTIME/[.,]/} - 10000)); STORE_LOOK=$STORE_OUT/.store-look.${STORE_BINS[0]}
-  : > "$STORE_LOOK" && touch -d "@$((us / 1000000)).$(printf %06d $((us % 1000000)))" "$STORE_LOOK" || return 0
+  # THE LOOK'S TIME IS THE FILE CLOCK'S OWN, and nothing is read until that clock has moved past it: a file written before the look is
+  # never newer than it, one written from here on always is. WHY (501 T25): stamped a hundredth of a second early, the look read a
+  # checkout that had just ended as `moved`, so the refresh's build of it was not kept (2 of 35 runs, 2026-12-24, at load 29 to 44)
+  STORE_LOOK=$STORE_OUT/.store-look.${STORE_BINS[0]}
+  { : > "$STORE_LOOK"; } 2>/dev/null || return 0
+  end=$((SECONDS + 2))  # PROCESS: GUESS - a clock that stands still past it: no store asked
+  until { : > "$STORE_LOOK.next"; } 2>/dev/null && [ "$STORE_LOOK.next" -nt "$STORE_LOOK" ]; do [ "$SECONDS" -lt "$end" ] || return 0; done
   for b in "$@"; do
     tool_store_hash "$STORE_TREE" "$b" || return 0
     STORE_KEYS[$b]=$STORE_HASH STORE_LISTS[$b]=$STORE_LIST

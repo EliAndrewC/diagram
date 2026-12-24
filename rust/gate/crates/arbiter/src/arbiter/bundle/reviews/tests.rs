@@ -3,7 +3,7 @@
 use serde_json::json;
 
 use super::*;
-use crate::record::bundle::tests::scratch;
+use crate::record::bundle::tests::held as scratch;
 use crate::record::testkit::{commit, git, put};
 
 // A fixture transcript's modified time, set. The spec rounds sort on it, and the kernel stamps writes made one after another from one

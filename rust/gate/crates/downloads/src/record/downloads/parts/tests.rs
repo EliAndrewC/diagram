@@ -23,18 +23,15 @@ fn got(root: &Path, rel: &str) -> String {
 }
 
 fn git(root: &Path, args: &[&str]) {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .output()
-        .unwrap();
+    let mut ask = Command::new("git");
+    let done = l7r_base::spawn::output(ask.arg("-C").arg(root).args(args)).unwrap();
     assert!(done.status.success(), "{args:?}");
 }
 
 fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
     let root = scratch(tag);
-    git(&root, &["init", "-q"]);
+    // held in memory, the files on disk
+    l7r_base::testkit::git::run(&root.to_string_lossy(), &["init", "-q"]);
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
     put(

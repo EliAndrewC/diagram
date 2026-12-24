@@ -19,6 +19,8 @@ fn bare(tag: &str) -> TempDir {
     built(tag, &[&[("pool/m.json", "x = 1\n")]], 0).0
 }
 
+mod e2e;
+
 // A repository whose `origin/main` holds one engine and whose HEAD changes it, the port switch at `port`; and the short ids of the
 // two commits.
 fn work(tag: &str, port: Option<&str>) -> (TempDir, String, String) {
@@ -717,16 +719,6 @@ fn two_pairs_in_one_run_each_read_their_own_versions() {
     let asks = [(base.clone(), head.clone()), (head.clone(), head.clone())];
     r.prime(&asks);
     assert!(!r.counter_only(&base, &head));
-}
-
-#[test]
-fn a_mode_change_alone_is_counter_only() {
-    let (root, _, _) = work("mode", Some("integrated"));
-    let before = git(&root, &["rev-parse", "HEAD"]);
-    git(&root, &["config", "core.fileMode", "true"]);
-    git(&root, &["update-index", "--chmod=+x", "pool/m.json"]);
-    git(&root, &["commit", "-qm", "mode"]);
-    assert!(Repo::new(&root).counter_only(&before, "HEAD"));
 }
 
 // The paths the landing counts as engine code, and near misses that it does not.
