@@ -13,7 +13,8 @@ export const meta = {
 // THE STEPS are the procedure's `## Close-out` (docs/process/procedures/process-decision-conversion.md) in its order: the task
 // taken in, process-format under its stopping rule (two fix rounds, the third run's findings classed), no decision quiz (485
 // T130), the process claims triage, the ident's citations judged, make procedure-close and the tick, the ledger rows, the figures,
-// the records' commit, the filing. Every prompt's first line is `CLOSE-OUT <feature> <task> <ident> <step>`: the ledger's SUBJECT= takes the passes by
+// the records' commit, the filing. The first format run and the first claims pass read the same text at once, and what only reads
+// or files goes beside a reader; a fix, a naming and a filing stay one after another. Every prompt's first line is `CLOSE-OUT <feature> <task> <ident> <step>`: the ledger's SUBJECT= takes the passes by
 // it, and the figures find the run's transcripts by it - each read past the harness's own frame line above it (495 T51:
 // `l7r_base::harness`, the pass log's subject and `make prompt-head`).
 const A = args || {}
@@ -66,6 +67,17 @@ const RUN = {
     count: { type: 'integer', description: 'where asked, else 0' },
   },
   required: ['label', 'ok', 'line', 'prompt', 'path', 'text', 'count'],
+}
+// Several steps' results in one reply, each with the number its prompt gave it.
+const PARTS = {
+  type: 'object',
+  properties: {
+    parts: {
+      type: 'array',
+      items: { ...RUN, properties: { step: { type: 'integer', description: 'the number of the STEP this entry reports' }, ...RUN.properties }, required: ['step', ...RUN.required] },
+    },
+  },
+  required: ['parts'],
 }
 // THE FALLBACK (485 T145): a session started before an agent type's file existed has no such type - the coordinating session of
 // 2026-12-15 dispatching verdict-apply got "Agent type verdict-apply not found" (2026-12-16 ~07:0xZ). Under `fallback: true` (the
@@ -140,27 +152,43 @@ const unnamed = (step, r) => {
   return { stop: `${step} returned no bundle path (${r.path || 'empty'}), so no judge was dispatched` }
 }
 // `lacks` reads a reply for what its record command would refuse, asked for once more with it named, then left to that refusal
-const judged = async (type, step, bundle, name, todo, phase, more = '', lacks = () => '') => {
-  const file = fileAt(bundle.path, name)
-  if (!file) return unnamed(`${step} bundle`, bundle)
-  const body = `Read the bundle ${file} and ${todo}, as your contract says.${more}`
-  let reply = await judge[type](step, body, phase)
-  if (reply && !JUDGED[type].test(reply.text)) {
-    log(`close-out: ${type} ${step} judged nothing (${reply.verdict}) - asked once more (490 T65)`)
-    reply = await judge[type](step, `${body}\nASKED AGAIN: your last reply judged nothing ("${reply.verdict}"). The bundle is the file named above.`, phase)
+// JUDGES THAT READ THE SAME TEXT ARE ASKED AT ONCE (the GM, 2026-12-24: "why can't it be parallelized?"): each reads its own bundle, a copy
+// no fix moves. Each is first asked in one round and any second ask is made after it, one at a time, so the order of the calls, which a
+// resume's cache is read by, never hangs on which judge ended first. An ask is `{type, step, bundle, name, todo, more, lacks}`; the
+// answer is one `{reply}` an ask, or `{stop, at}` for the first that stops, `at` its place.
+const judgedAtOnce = async (asks, phase) => {
+  const sent = asks.map(a => fileAt(a.bundle.path, a.name))
+  const none = sent.indexOf('')
+  if (none >= 0) return { ...unnamed(`${asks[none].step} bundle`, asks[none].bundle), at: none }
+  const bodies = asks.map((a, i) => `Read the bundle ${sent[i]} and ${a.todo}, as your contract says.${a.more || ''}`)
+  const ask = i => judge[asks[i].type](asks[i].step, bodies[i], phase)
+  const first = asks.length === 1 ? [await ask(0)] : await parallel(asks.map((_, i) => () => ask(i)))
+  const replies = []
+  for (const [i, { type, step, lacks = () => '' }] of asks.entries()) {
+    const stop = why => ({ stop: `${type} ${step} ${why}`, at: i })
+    let reply = first[i]
+    if (reply && !JUDGED[type].test(reply.text)) {
+      log(`close-out: ${type} ${step} judged nothing (${reply.verdict}) - asked once more (490 T65)`)
+      reply = await judge[type](step, `${bodies[i]}\nASKED AGAIN: your last reply judged nothing ("${reply.verdict}"). The bundle is the file named above.`, phase)
+    }
+    if (!reply) return stop('gave no reply')
+    if (!JUDGED[type].test(reply.text)) {
+      stoppedStep = `${step} bundle`
+      return stop(`judged nothing, asked twice: ${reply.verdict}`)
+    }
+    const lack = lacks(reply.text)
+    if (lack) {
+      log(`close-out: ${type} ${step} asked once more - ${lack}`)
+      const again = await judge[type](step, `${bodies[i]}\nASKED AGAIN: ${lack} Reply whole, every line.`, phase)
+      if (again && JUDGED[type].test(again.text)) reply = again
+    }
+    replies.push(reply)
   }
-  if (!reply) return { stop: `${type} ${step} gave no reply` }
-  if (!JUDGED[type].test(reply.text)) {
-    stoppedStep = `${step} bundle`
-    return { stop: `${type} ${step} judged nothing, asked twice: ${reply.verdict}` }
-  }
-  const lack = lacks(reply.text)
-  if (lack) {
-    log(`close-out: ${type} ${step} asked once more - ${lack}`)
-    const again = await judge[type](step, `${body}\nASKED AGAIN: ${lack} Reply whole, every line.`, phase)
-    if (again && JUDGED[type].test(again.text)) reply = again
-  }
-  return { reply }
+  return { replies }
+}
+const judged = async (type, step, bundle, name, todo, phase) => {
+  const r = await judgedAtOnce([{ type, step, bundle, name, todo }], phase)
+  return r.stop ? r : { reply: r.replies[0] }
 }
 // A RESUME RERUNS THE STEP THAT STOPPED (485 T157): a failed step returns ok: false, a result the Workflow tool keeps, so a resume
 // (Workflow({scriptPath, resumeFromRunId}): the longest unchanged run of calls is taken from its cache) replayed T136's stop. The
@@ -208,6 +236,51 @@ const said = r => {
   if (!failed(r) || !more || line.includes(more) || /^T\d+$/.test(more)) return line
   return `${line} ${more.length > STOP_TEXT_MAX ? `${more.slice(0, more.lastIndexOf(' ', STOP_TEXT_MAX))} ...` : more}`
 }
+
+// STEPS THAT FOLLOW EACH OTHER WITH NO JUDGMENT BETWEEN ARE ONE RUNNER'S: an agent a step spent most of a short one on its own start.
+// Each keeps its name and its result, in its own place of the list returned; the runner stops at the first that fails, those after it
+// null. A RESUME RERUNS ONE BY NAME: the saved call failed at a step holds the good results before it, so its prompt is sent as it was,
+// and a second call, the step's `RERUN:` line in it, takes that step and those after it. A bundle's step that ran clean is rerun
+// too, since a judge that judged nothing stops by its name.
+const SKIPPED = 'SKIPPED'
+const runAll = async (steps, phase) => {
+  const out = steps.map(() => null)
+  const reran = new Set()
+  let bad = -1
+  for (let from = 0; ;) {
+    const left = steps.slice(from)
+    const listed = from || reran.size ? rerunAt(left[0][0]) : null
+    if (left.length === 1) {
+      reran.add(left[0][0])
+      out[from] = await run(...left[0], phase)
+    } else {
+      const names = left.map(([step]) => step).join(' + ')
+      const each = left.map(([step, body], i) => `STEP ${i + 1}: ${step}\n${body}${!i && listed ? `\nRERUN: ${listed.entry} (485 T157)` : ''}`)
+      const prompt = `${HEAD} ${names}\nTREE=${TREE}\n${left.length} steps, each run and reported as your file says of one, in this order; the first that fails ends them, those after it not run. Return one entry in \`parts\` for each step you ran, its number in \`step\` and its fields as that step asks.\n\n${each.join('\n\n')}`
+      const opts = { label: `runner ${names}`, phase, schema: PARTS }
+      const r = await typed('close-out-runner', prompt, opts, () => agent(prompt, { agentType: 'close-out-runner', ...opts }))
+      left.forEach((_, i) => { out[from + i] = (r && (r.parts || []).find(p => p.step === i + 1)) || null })
+    }
+    bad = out.findIndex(failed)
+    const last = bad < 0 ? steps.length - 1 : bad
+    const next = steps.findIndex(([step], i) => i >= from && i <= last && !reran.has(step) && rerunAt(step) && out[i] && (i === bad || (/ bundle$/.test(step) && out[i].line !== SKIPPED)))
+    if (next < 0) break
+    reran.add(steps[next][0])
+    out.reran = true
+    from = next
+  }
+  // nothing after a failed step counts, whatever the reply says of it
+  if (bad >= 0) out.fill(null, bad + 1)
+  stoppedStep = bad < 0 ? '' : steps[bad][0]
+  return out
+}
+// The same, each step given with its number in the close-out and the reply before it, `[step, body, n, last]`: `{got}`, or `{stop}`.
+const stepsOf = async (steps, phase) => {
+  const got = await runAll(steps.map(([step, body]) => [step, body]), phase)
+  const bad = got.findIndex(failed)
+  return bad < 0 ? { got } : { stop: stopped(steps[bad][2], said(got[bad]), steps[bad][3]) }
+}
+const writing = (file, text) => `Write this text to ${file}, verbatim:\n<<<TEXT\n${text}\nTEXT>>>`
 
 // 0. the task taken into the tree, and the reply directory
 phase('Format')
@@ -340,8 +413,15 @@ const asides = (ap, step) => {
 // 37k tokens. So the set-aside findings go to the fix-reader once, the verdict it completes to verdict-apply once more, and a
 // builder gets only what is left: what the reader could not settle or what changes code (its LEFT lines), and what the second
 // apply set aside. A reply that does not account for every finding is not trusted: all of them go to the builder, as before.
+// THE FIRST CLAIMS PASS'S FILINGS GO BESIDE IT: a filing writes task lines, never the ident's files the reader reads, and the reader edits
+// nothing. It is the longest read of a close-out (a median of 3.3 min, 2026-12-23), and its one call keeps the calls' order fixed.
+let filings = null
 const factsRead = async (set, step, file, round) => {
-  const r = await judge['fix-reader'](`facts${round}`, `TREE=${TREE} IDENT=${ID} VERDICT=${file}\nSET ASIDE (${set.n}): ${set.items.join(', ')}`, 'Format')
+  const read = () => judge['fix-reader'](`facts${round}`, `TREE=${TREE} IDENT=${ID} VERDICT=${file}\nSET ASIDE (${set.n}): ${set.items.join(', ')}`, 'Format')
+  const beside = filings
+  filings = null
+  const [r, filed] = beside ? await parallel([read, beside]) : [await read(), {}]
+  if (!filed || filed.stop) return filed || { stop: 'the filings beside the fix-reader gave no reply' }
   const text = r ? r.text : ''
   const items = (text.match(/^LEFT: .+$/gm) || []).map(l => l.slice('LEFT: '.length).trim())
   const completed = (text.match(/^\s*\w+: BROKEN\b/gm) || []).length
@@ -396,7 +476,7 @@ const arbiter = async (subject, why, phaseName) => {
 // The findings of run `step`'s verdict `file` sorted by the diff in its bundle `b` (third_run_classed): the new ground written as a
 // verdict of its own, which the closing run follows (495 T22), so one is written with no finding too; the old ones returned.
 const newOf = step => `${OUT}/${F}-${T}-${step}-new.md`
-const sorted = (step, file, b) => run(`${step} sort`, `Sort the findings of ${file} as your file says, by the diff in its bundle ${fileAt(b.path, `${ID}.md`)}. Write the NEW GROUND findings as a verdict to ${newOf(step)}, also where there are none: its BUNDLE line, its count line \`process-format: ${ID} - <n> finding(s)\`, then those blocks verbatim. Return the new-ground count in count, that file in path, and the OLD findings in text, each as \`<rule> at <file>: "<words>" (first seen in run <n>)\`.`, 'Format')
+const sortOf = (step, file, b) => [`${step} sort`, `Sort the findings of ${file} as your file says, by the diff in its bundle ${fileAt(b.path, `${ID}.md`)}. Write the NEW GROUND findings as a verdict to ${newOf(step)}, also where there are none: its BUNDLE line, its count line \`process-format: ${ID} - <n> finding(s)\`, then those blocks verbatim. Return the new-ground count in count, that file in path, and the OLD findings in text, each as \`<rule> at <file>: "<words>" (first seen in run <n>)\`.`]
 
 // 1. process-format under its stopping rule: runs 1 and 2 each followed by a fix round, the third run's findings classed.
 // Runs 2 and 3 are bundled with PREVIOUS= the last run's verdict (485 T131): the diff since and its BROKEN items alone judged.
@@ -414,52 +494,6 @@ let formatRuling = ''
 // a resume: `run` the run to start at, or `format` a verdict or ruling already settled (a `continue` ruling whose fixes are made)
 let runNo = A.format ? 4 : Number(A.run || 1)
 let classed = false
-for (; runNo <= 3; runNo++) {
-  const b = await run(`format${runNo} bundle`, `Run: cd ${TREE} && make process-format-bundle IDENTS=${ID}${runNo > 1 ? ` PREVIOUS=${verdictFile(runNo - 1)}` : ''}\nReturn the bundle's directory in path.`, 'Format')
-  if (failed(b)) return stopped(1, said(b))
-  const fv = await judged('process-format', `format${runNo}`, b, `${ID}.md`, 'rule the ident in it', 'Format')
-  if (fv.stop) return stopped(1, fv.stop)
-  const v = fv.reply
-  const file = verdictFile(runNo)
-  const w = await run(`format${runNo} verdict`, `Write this text to ${file}, verbatim:\n<<<TEXT\n${v.text}\nTEXT>>>`, 'Format')
-  if (failed(w)) return stopped(1, said(w))
-  if (v.count === 0) { format = file; break }
-  if (runNo < 3) {
-    const ap = await judge['verdict-apply'](`apply${runNo}`, `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=${runNo} IDENT=${ID} VERDICT=${file}${HELD}`, 'Format')
-    if (!ap) return stopped(1, `verdict-apply round ${runNo} gave no reply`, file)
-    const br = await applied(ap, `process-format fix round ${runNo}`, file, runNo)
-    if (br.stop) return stopped(1, br.stop, file)
-    continue
-  }
-  // the third run: new ground fixed with no further run (new_ground_fixed), old text to the arbiter (old_text_to_arbiter), sorted by
-  // its own bundle's diff, the text since run 2 (490 T68)
-  const sort = await sorted('format3', file, b)
-  if (failed(sort)) return stopped(1, said(sort), file)
-  if (sort.count > 0) {
-    const ap = await judge['verdict-apply']('apply3', `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=3 IDENT=${ID} VERDICT=${sort.path}${HELD}`, 'Format')
-    if (!ap) return stopped(1, 'verdict-apply round 3 gave no reply', sort.path)
-    const br = await applied(ap, 'process-format new ground', sort.path, 3)
-    if (br.stop) return stopped(1, br.stop, sort.path)
-  }
-  if (sort.text.trim()) {
-    const ar = await arbiter(`${ID}-format`, sort.text.trim(), 'Format')
-    if (ar.stop) return stopped(1, ar.stop, file)
-    if (!ar.accept) return stopped(1, `the arbiter ruled ${ar.verdict} on the format findings: the session makes its fixes and runs close-out again with format: '${ar.file}'`, ar.file)
-    // 485 T163: procedure-close takes run 3's verdict with RULED= the accept's trigger (485 T137, closed by hand so), and the
-    // ruling itself where it reads a finding as text an earlier run saw
-    format = file
-    formatRuling = ar.file
-    ruled = ar.trigger
-    formatRuled = ar.trigger
-  } else {
-    format = file
-  }
-  classed = true
-  break
-}
-if (A.format) format = A.format
-if (!format) return stopped(1, `no format run passed (run ${runNo})`)
-
 // A DRIFTED CLAIM WHOSE FIX IS CODE IS A TASK OF ITS OWN (490 T80): 490 T73 fixed two guard faults inside trial 3's close-out, 86 of its
 // 140 active minutes (about 79 of them on checks) and 6.2 of its 11.5 M tokens, and its new code drifted again (T78). So the
 // `fix: code` claims are filed as ordinary tasks, one a source file (fileCode), with no close-out's hold, and settled for this close, their task named in the
@@ -681,52 +715,102 @@ const driftNaming = async (pass, named) => {
   return failed(r) ? { stop: said(r) } : {}
 }
 
-// 3-4. the process claims triage, then the ident's citations judged; the code's faults filed and named, one fix round on the text, then both
-// once more, then the arbiter.
-phase('Claims')
+// 1, 3-4. the format runs, the process claims triage, then the ident's citations judged; the code's faults filed and named, one fix
+// round on the text, then both once more, then the arbiter.
+// THE FIRST CLAIMS PASS READS BESIDE THE FIRST FORMAT RUN (the GM, 2026-12-24): both judge the text as handed in, each from its own bundle,
+// and their fixes are then applied one after another, the format's first. Nothing stands as judged on text that moved after: each
+// verdict is recorded at the fingerprints its bundle read, so `make claims-triage` and `make claims-bundle` owe again whatever a fix
+// moved, and one more pass runs after the format runs wherever one of them applied a fix. The drift step's own writing is read by the
+// format run that follows, or by the closing run.
 let triage = ''
 let drift = 'none owed'
-const claimsPass = async pass => {
-  const tb = await run(`triage${pass} bundle`, `Run: cd ${TREE} && make claims-triage KIND=process\nWhere it printed a line ending TRIAGE=<the file it recorded>: "NONE" in line, that line whole in text and the file's path in path. Else return the bundle's directory in path and "BUNDLE" in line.`, 'Claims')
-  if (failed(tb)) return { stop: stopped(3, said(tb)) }
+let passes = 0
+let textFixed = false
+const triageBundle = pass => [`triage${pass} bundle`, `Run: cd ${TREE} && make claims-triage KIND=process\nWhere it printed a line ending TRIAGE=<the file it recorded>: "NONE" in line, that line whole in text and the file's path in path. Else return the bundle's directory in path and "BUNDLE" in line.`, 3]
+const driftBundle = pass => [`drift${pass} bundle`, `Run: cd ${TREE} && make claims-bundle KIND=process IDENT=${ID}${CONVERSION ? ` OLD=${ID}` : ''}\nWhere it says none is owed: line "NONE". Else the bundle's directory in path, line "BUNDLE".`, 4]
+// A pass's reading, with the first format run's beside it where `format` is that run, `{bundle, step, file}`: every judge asked, every
+// verdict recorded, nothing fixed. Returns `{stop}`, else the claims found and, with a format run, its bundle's step and its reply.
+const claimsRead = async (pass, format) => {
+  const phase = format ? 'Format' : 'Claims'
+  const [name, body, n] = driftBundle(pass)
+  // a triage owed is recorded before the ident's claims are bundled, as the claims it names go to that bundle
+  const ifNone = [name, `Only where the step before returned "NONE"; else run nothing, ok true and line "${SKIPPED}". ${body}`, n]
+  const first = await stepsOf([...(format ? [format.bundle] : []), triageBundle(pass), ifNone], phase)
+  if (first.stop) return first
+  const [cb0, tb, fb] = [...first.got].reverse()
   // 490 T54: the runner may return the command's whole none-owed line in place of the word `NONE`, here and at the drift bundle
   const owedNone = `${tb.line || ''} ${tb.text || ''}`
-  if (tb.line === 'NONE' || /\bTRIAGE=\//.test(owedNone)) {
+  const triaged = tb.line === 'NONE' || /\bTRIAGE=\//.test(owedNone)
+  if (triaged) {
     // the recorded reply's path read from the line make claims-triage printed (485 T157: T136's runner returned `NONE` as its
     // path, and make procedure-close ran with TRIAGE=NONE), the runner's path where that line holds none
     triage = (owedNone.match(/\bTRIAGE=(\/\S+)/) || [])[1] || (/^\//.test(tb.path) ? tb.path : '')
     if (!triage) return { stop: stopped(3, `make claims-triage owed no triage, but no TRIAGE=<its recorded NONE reply> came back: ${tb.text || tb.path}`) }
-  } else {
-    const tv = await judged('claims-triage', `triage${pass}`, tb, 'MANIFEST.md', 'triage every claim in it', 'Claims')
-    if (tv.stop) return { stop: stopped(3, tv.stop) }
-    const t = tv.reply
+  }
+  const owes = cb => cb.line !== 'NONE' && !/\bno claim citing \S+ owes process-drift\b/.test(`${cb.line || ''} ${cb.text || ''}`)
+  const driftAsk = cb => ({ type: 'process-drift', step: `drift${pass}`, bundle: cb, name: 'MANIFEST.md', todo: 'judge every claim in it', more: driftMore(), lacks: ungrounded, n: 4 })
+  // a bundle skipped though none was owed a triage: the runner's word against the command's, so it is made on its own
+  let cb = cb0
+  if (triaged && cb.line === SKIPPED) {
+    const made = await stepsOf([driftBundle(pass)], phase)
+    if (made.stop) return made
+    cb = made.got[0]
+  }
+  const claims = !triaged
+    ? [{ type: 'claims-triage', step: `triage${pass}`, bundle: tb, name: 'MANIFEST.md', todo: 'triage every claim in it', n: 3 }]
+    : owes(cb) ? [driftAsk(cb)] : []
+  const asks = [...(format ? [{ type: 'process-format', step: format.step, bundle: fb, name: `${ID}.md`, todo: 'rule the ident in it', n: 1 }] : []), ...claims]
+  const got = asks.length ? await judgedAtOnce(asks, phase) : { replies: [] }
+  if (got.stop) return { stop: stopped(asks[got.at].n, got.stop, asks[got.at].n > 3 ? triage : '') }
+  const v = format ? got.replies[0] : null
+  let d = triaged && claims.length ? got.replies[got.replies.length - 1] : null
+  // the format verdict written with whatever is recorded next
+  let owed = format ? [[`${format.step} verdict`, writing(format.file, v.text), 1]] : []
+  if (!triaged) {
+    const t = got.replies[got.replies.length - 1]
     // the reply is saved with its bundle's triage.json beside it (511 T13): make procedure-close reads there which claims the triage
     // showed, and make claims-triage empties the bundle's own directory at each run. Saved alone, a reply that touches only other
     // decisions' claims was refused at the record step of 502 T57, T58 and T59
     triage = `${OUT}/${F}-${T}-triage${pass}/reply.md`
-    const r = await run(`triage${pass} record`, `Write this text to ${triage}, verbatim:\n<<<TEXT\n${t.text}\nTEXT>>>\nThen run: cd ${TREE} && cp ${dirAt(tb.path)}/triage.json ${dirAt(triage)}/triage.json && make claims-triaged KIND=process BUNDLE=${dirAt(tb.path)} REPLY=${triage}`, 'Claims')
-    if (failed(r)) return { stop: stopped(3, said(r), triage) }
+    const record = [`triage${pass} record`, `${writing(triage, t.text)}\nThen run: cd ${TREE} && cp ${dirAt(tb.path)}/triage.json ${dirAt(triage)}/triage.json && make claims-triaged KIND=process BUNDLE=${dirAt(tb.path)} REPLY=${triage}`, 3, triage]
+    const r = await stepsOf([...owed, record, [...driftBundle(pass), triage]], phase)
+    if (r.stop) return r
+    owed = []
+    cb = r.got[r.got.length - 1]
+    if (owes(cb)) {
+      const dv = await judgedAtOnce([driftAsk(cb)], phase)
+      if (dv.stop) return { stop: stopped(4, dv.stop, triage) }
+      d = dv.replies[0]
+    }
   }
-  const cb = await run(`drift${pass} bundle`, `Run: cd ${TREE} && make claims-bundle KIND=process IDENT=${ID}${CONVERSION ? ` OLD=${ID}` : ''}\nWhere it says none is owed: line "NONE". Else the bundle's directory in path, line "BUNDLE".`, 'Claims')
-  if (failed(cb)) return { stop: stopped(4, said(cb), triage) }
-  if (cb.line === 'NONE' || /\bno claim citing \S+ owes process-drift\b/.test(`${cb.line || ''} ${cb.text || ''}`)) return {}
-  const dv = await judged('process-drift', `drift${pass}`, cb, 'MANIFEST.md', 'judge every claim in it', 'Claims', driftMore(), ungrounded)
-  if (dv.stop) return { stop: stopped(4, dv.stop, triage) }
-  const d = dv.reply
   const dfile = `${OUT}/${F}-${T}-drift${pass}.md`
-  const r = await run(`drift${pass} record`, `Write this text to ${dfile}, verbatim:\n<<<TEXT\n${d.text}\nTEXT>>>\nThen run: cd ${TREE} && make claims-checked KIND=process BUNDLE=${dirAt(cb.path)} REPLY=${dfile}`, 'Claims')
-  if (failed(r)) return { stop: stopped(4, said(r), dfile) }
+  if (d) owed.push([`drift${pass} record`, `${writing(dfile, d.text)}\nThen run: cd ${TREE} && make claims-checked KIND=process BUNDLE=${dirAt(cb.path)} REPLY=${dfile}`, 4, dfile])
+  if (owed.length) {
+    const r = await stepsOf(owed, phase)
+    if (r.stop) return r
+  }
+  const found = { pass, dfile, code: [], text: [], none: [], fb, v }
+  if (!d) return found
   drift = d.verdict
   // read from its VERDICT lines, MISLABELED among them: the count a judge gave left that one out (490 T65)
-  const { code, text: onText, none } = driftOwed(d.text)
-  const text = onText.filter(c => !acceptedText.has(c.key))
+  const { code, text, none } = driftOwed(d.text)
   listed.push(...none.map(c => c.key))
+  return { ...found, code, text: text.filter(c => !acceptedText.has(c.key)), none }
+}
+// What a pass found, settled: the code's faults filed (`named`, those filed already, beside the fix-reader), the text's one
+// fix round of the whole close-out where the pass `mayMend`, else the arbiter's, the filed faults named. Returns `{stop}`, or `{again}`
+// where the claims are owed one more pass.
+const claimsSettled = async ({ pass, dfile, code, text, none }, mayMend, named) => {
   if (!code.length && !text.length) return {}
-  const before = filedCode.length
-  const fc = await fileCode(pass, code)
-  if (fc.stop) return { stop: stopped(4, fc.stop, dfile) }
-  const named = filedCode.slice(before)
-  if (pass === 1 && text.length) {
+  if (!named) {
+    const before = filedCode.length
+    const fc = await fileCode(pass, code)
+    if (fc.stop) return { stop: stopped(4, fc.stop, dfile) }
+    named = filedCode.slice(before)
+  }
+  const mends = text.length > 0 && mayMend && !textFixed
+  if (mends) {
+    textFixed = true
     const br = await driftText(pass, dfile, text)
     if (br.stop) return { stop: stopped(4, br.stop, dfile) }
   }
@@ -734,7 +818,7 @@ const claimsPass = async pass => {
     const nr = await driftNaming(pass, named)
     if (nr.stop) return { stop: stopped(4, nr.stop, dfile) }
   }
-  if (pass === 1 && (text.length || code.some(c => !none.includes(c)))) return { again: true }
+  if (mends || (pass === 1 && code.some(c => !none.includes(c)))) return { again: true }
   if (!text.length) return {}
   const ar = await arbiter(`${ID}-drift${driftAsked ? '-close' : ''}`, `drift run ${pass}'s claims whose fix is the text, after the one drift fix round: ${text.map(c => `${quotable(c.key)} ${c.verdict}`).join(', ')} (${dfile})`, 'Claims')
   if (ar.stop) return { stop: stopped(4, ar.stop, dfile) }
@@ -744,10 +828,119 @@ const claimsPass = async pass => {
   ruled = ruled || ar.trigger
   return {}
 }
-for (let pass = 1; pass <= 2; pass++) {
-  const cp = await claimsPass(pass)
+const claimsPass = async mayMend => {
+  passes++
+  const read = await claimsRead(passes)
+  return read.stop ? read : claimsSettled(read, mayMend)
+}
+// The first pass's findings, read beside the first format run and settled after that run's fixes, once.
+let early = null
+let owesPass = true
+// whether a format fix was applied after the first pass read
+let moved = false
+const earlySettled = async () => {
+  if (!early) return {}
+  const read = early
+  early = null
+  // no fix-reader ran, so nothing was filed beside one
+  if (filings) {
+    const beside = filings
+    filings = null
+    const fc = await beside()
+    if (fc.stop) return { stop: stopped(4, fc.stop, read.dfile) }
+  }
+  const r = await claimsSettled(read, true, filedCode.slice())
+  owesPass = owesPass || !!r.again
+  return r
+}
+// a format fix round's stop, a filing's beside its fix-reader named by the claims' step
+const stoppedIn = (br, last) => stopped(br.at || 1, br.stop, br.last || last)
+for (; runNo <= 3; runNo++) {
+  const step = `format${runNo}`
+  const file = verdictFile(runNo)
+  const bundle = [`${step} bundle`, `Run: cd ${TREE} && make process-format-bundle IDENTS=${ID}${runNo > 1 ? ` PREVIOUS=${verdictFile(runNo - 1)}` : ''}\nReturn the bundle's directory in path.`, 1]
+  let b
+  let v
+  if (!passes) {
+    passes = 1
+    owesPass = false
+    const read = await claimsRead(1, { bundle, step, file })
+    if (read.stop) return read.stop
+    early = read
+    if (read.code.length) {
+      filings = async () => {
+        const fc = await fileCode(1, read.code)
+        return fc.stop ? { ...fc, at: 4, last: read.dfile } : fc
+      }
+    }
+    b = read.fb
+    v = read.v
+  } else {
+    const made = await stepsOf([bundle], 'Format')
+    if (made.stop) return made.stop
+    b = made.got[0]
+    const fv = await judged('process-format', step, b, `${ID}.md`, 'rule the ident in it', 'Format')
+    if (fv.stop) return stopped(1, fv.stop)
+    v = fv.reply
+  }
+  const written = early ? [] : [[`${step} verdict`, writing(file, v.text), 1]]
+  // the third run: new ground fixed with no further run (new_ground_fixed), old text to the arbiter (old_text_to_arbiter), sorted by
+  // its own bundle's diff, the text since run 2 (490 T68)
+  const sorts = runNo === 3 && v.count !== 0 ? [[...sortOf(step, file, b), 1, file]] : []
+  let sort = null
+  if (written.length + sorts.length) {
+    const w = await stepsOf([...written, ...sorts], 'Format')
+    if (w.stop) return w.stop
+    sort = w.got[w.got.length - 1]
+  }
+  if (v.count === 0) { format = file; break }
+  if (runNo < 3) {
+    const ap = await judge['verdict-apply'](`apply${runNo}`, `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=${runNo} IDENT=${ID} VERDICT=${file}${HELD}`, 'Format')
+    if (!ap) return stopped(1, `verdict-apply round ${runNo} gave no reply`, file)
+    moved = true
+    const br = await applied(ap, `process-format fix round ${runNo}`, file, runNo)
+    if (br.stop) return stoppedIn(br, file)
+    const es = await earlySettled()
+    if (es.stop) return es.stop
+    continue
+  }
+  if (sort.count > 0) {
+    const ap = await judge['verdict-apply']('apply3', `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=3 IDENT=${ID} VERDICT=${sort.path}${HELD}`, 'Format')
+    if (!ap) return stopped(1, 'verdict-apply round 3 gave no reply', sort.path)
+    moved = true
+    const br = await applied(ap, 'process-format new ground', sort.path, 3)
+    if (br.stop) return stoppedIn(br, sort.path)
+  }
+  if (sort.text.trim()) {
+    const ar = await arbiter(`${ID}-format`, sort.text.trim(), 'Format')
+    if (ar.stop) return stopped(1, ar.stop, file)
+    if (!ar.accept) return stopped(1, `the arbiter ruled ${ar.verdict} on the format findings: the session makes its fixes and runs close-out again with format: '${ar.file}'`, ar.file)
+    // 485 T163: procedure-close takes run 3's verdict with RULED= the accept's trigger (485 T137, closed by hand so), and the
+    // ruling itself where it reads a finding as text an earlier run saw
+    format = file
+    formatRuling = ar.file
+    ruled = ar.trigger
+    formatRuled = ar.trigger
+  } else {
+    format = file
+  }
+  classed = true
+  break
+}
+if (A.format) format = A.format
+if (!format) return stopped(1, `no format run passed (run ${runNo})`)
+phase('Claims')
+const es = await earlySettled()
+if (es.stop) return es.stop
+// THE TEXT'S FIX ROUND IS THE FIRST PASS'S OVER THE FORMAT RUNS' LAST TEXT, as it was when every pass followed them: the first pass has it,
+// and, where that one left it unspent and a format fix then moved the text, the next; no later pass does.
+let mayMend = !passes || moved
+owesPass = owesPass || moved
+while (owesPass) {
+  const cp = await claimsPass(mayMend)
   if (cp.stop) return cp.stop
-  if (!cp.again) break
+  owesPass = !!cp.again
+  mayMend = false
 }
 
 // THE CLOSING RUN (495 T22, process-format.md's closing_run): the format runs end before the drift step, whose fixes and history entry no
@@ -769,14 +962,13 @@ if (!String(A.format || '').endsWith(`-${ID}-format-close-ruling.md`)) {
     if (fv.stop) return stopped(4, fv.stop, format)
     const v = fv.reply
     const file = `${OUT}/${F}-${T}-format-close.md`
-    const w = await run('format-close verdict', `Write this text to ${file}, verbatim:\n<<<TEXT\n${v.text}\nTEXT>>>`, 'Format')
-    if (failed(w)) return stopped(4, said(w), format)
+    const w = await stepsOf([['format-close verdict', writing(file, v.text), 4, format], ...(v.count !== 0 ? [[...sortOf('format-close', file, b), 4, file]] : [])], 'Format')
+    if (w.stop) return w.stop
     format = file
     formatRuling = ''
     closed = 'PASS'
     if (v.count !== 0) {
-      const sort = await sorted('format-close', file, b)
-      if (failed(sort)) return stopped(4, said(sort), file)
+      const sort = w.got[1]
       const rest = sort.text.trim() ? [sort.text.trim()] : []
       if (sort.count > 0) {
         const ap = await judge['verdict-apply']('apply-close', `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=close IDENT=${ID} VERDICT=${newOf('format-close')}${HELD}`, 'Format')
@@ -802,7 +994,7 @@ if (!String(A.format || '').endsWith(`-${ID}-format-close-ruling.md`)) {
 // made by hand in 502 T58 and T59. One more claims pass, a finding on the text left after it the arbiter's as the second pass's is; what
 // that pass writes is a history entry, which no claim hangs on, so none follows it.
 if (closeWrote) {
-  const cp = await claimsPass(3)
+  const cp = await claimsPass(false)
   if (cp.stop) return cp.stop
 }
 
@@ -820,25 +1012,48 @@ if (closeWrote) {
 // filing stopped on it, 19 min lost by 500 T58 (2026-12-22). The audit register reads an entry's directory with the entry.
 const TRIAL = `docs/process/audits/citation-trials/${F}-${T}.md`
 phase('Record')
-const close = await run('record', `Run: cd ${TREE} && make procedure-close F=${F} T=${T} FORMAT=${format} TRIAGE=${triage}${ruled ? ` RULED=${ruled}` : ''}\n${formatRuling ? `Where it refuses FORMAT= as counting findings on text an earlier run saw, run it again with FORMAT=${formatRuling} in its place.\n` : ''}Return its last line in line.${AS ? '' : ` Then: cd ${TREE} && make tick F=${F} T=${T} NOTE="close-out recorded by make procedure-close (<that line>)"`}`, 'Record')
-if (failed(close)) return stopped(5, said(close), format)
-const ledger = await run('ledger', `Run: cd ${TREE} && make ledger-owed WRITE="the close-out of ${F} ${T}, recorded by make procedure-close" SUBJECT="${HEAD}"${AS ? '' : ` COMMIT="${F} ${T}: its close-out's ledger rows"`}\nReturn its last line in line.`, 'Record')
-if (failed(ledger)) return stopped(6, said(ledger))
+const recording = [
+  ['record', `Run: cd ${TREE} && make procedure-close F=${F} T=${T} FORMAT=${format} TRIAGE=${triage}${ruled ? ` RULED=${ruled}` : ''}\n${formatRuling ? `Where it refuses FORMAT= as counting findings on text an earlier run saw, run it again with FORMAT=${formatRuling} in its place.\n` : ''}Return its last line in line.${AS ? '' : ` Then: cd ${TREE} && make tick F=${F} T=${T} NOTE="close-out recorded by make procedure-close (<that line>)"`}`],
+  ['ledger', `Run: cd ${TREE} && make ledger-owed WRITE="the close-out of ${F} ${T}, recorded by make procedure-close" SUBJECT="${HEAD}"${AS ? '' : ` COMMIT="${F} ${T}: its close-out's ledger rows"`}\nReturn its last line in line.`],
+]
 let figures = 'none (not a conversion)'
-if (A.procedure === 'process-decision-conversion') {
-  const fig = await run('figures', `Write docs/records/measurements/<today's UTC date>/citation-trials/${ID}.md in ${TREE} as docs/process/procedures/process-decision-conversion.md's figures step says: wall-clock minutes from ${A.brief_at} to now; the builder's, each fix round's and the close-out dispatches' tokens by agent type (cd ${TREE} && make spent TASK="${F} ${T}" - its tables as printed: it finds every transcript itself, so search ~/.claude/projects for none; where it prints a usage line, the kept build is older than TASK=: build nothing and search nothing, and write in the tables' place "tokens not taken: make spent TASK=\"${F} ${T}\" gives them once promoted"); the stages that fell back: ${fallbackLine()}; the sites found and left uncited from ${take.path}/l7r-handoffs/${F}-${T}-sources.md; the verdicts' findings per run (${OUT}/${F}-${T}-format*.md); the main-session turns: 1 (this workflow). The trial's number is the one the task's own line gives after "conversion trial" (cd ${TREE} && grep -rhE "^- \\[.\\] ${T} " specs/${F}-*/), never one counted from another figures file; where the line gives none, write "Conversion" for "Trial <n>". Then write ${TREE}/${TRIAL}, this one paragraph the whole file (where the file stands already, correct it in place), and leave docs/process/audits/citation-trials.md as it is: Trial <n> (${F} ${T}, ${ID}; figures: \`docs/records/measurements/<that date>/citation-trials/\`) - <minutes> working min, <turns> turns and <tokens> tokens, builder and close-out together; not yet judged by the session. Write the path whole, never "the same folder", and wrap its lines at 130 characters. Then: git -C ${TREE} add -- <the figures file> ${TRIAL}${commits(`git -C ${TREE} commit -m "${F} ${T}: the run's figures" -- <the figures file> ${TRIAL}`)}. Return the figures file's path in path.`, 'Record')
-  if (failed(fig)) return stopped(7, said(fig))
+// THE FIGURES ARE WRITTEN BESIDE THE RECORD in a held tree: every check is over, and they read only what those left. They were the longest
+// step of a close-out (a median of 5.0 min, 2026-12-23), beside a record's 2.3. The records' step stages their files, so no two agents
+// write the tree's git index at once. In a tree of its own the record ticks, commits and files, so there they follow it. A record
+// that needed a rerun leaves the figures written beside its first try behind, so they are brought up to date after it.
+const writeFigures = (step, stale = '') => run(step, `${stale}Write docs/records/measurements/<today's UTC date>/citation-trials/${ID}.md in ${TREE} as docs/process/procedures/process-decision-conversion.md's figures step says: wall-clock minutes from ${A.brief_at} to now; the builder's, each fix round's and the close-out dispatches' tokens by agent type (cd ${TREE} && make spent TASK="${F} ${T}" - its tables as printed: it finds every transcript itself, so search ~/.claude/projects for none; where it prints a usage line, the kept build is older than TASK=: build nothing and search nothing, and write in the tables' place "tokens not taken: make spent TASK=\"${F} ${T}\" gives them once promoted"); the stages that fell back: ${fallbackLine()}; the sites found and left uncited from ${take.path}/l7r-handoffs/${F}-${T}-sources.md; the verdicts' findings per run (${OUT}/${F}-${T}-format*.md); the main-session turns: 1 (this workflow). The trial's number is the one the task's own line gives after "conversion trial" (cd ${TREE} && grep -rhE "^- \\[.\\] ${T} " specs/${F}-*/), never one counted from another figures file; where the line gives none, write "Conversion" for "Trial <n>". Then write ${TREE}/${TRIAL}, this one paragraph the whole file (where the file stands already, correct it in place), and leave docs/process/audits/citation-trials.md as it is: Trial <n> (${F} ${T}, ${ID}; figures: \`docs/records/measurements/<that date>/citation-trials/\`) - <minutes> working min, <turns> turns and <tokens> tokens, builder and close-out together; not yet judged by the session. Write the path whole, never "the same folder", and wrap its lines at 130 characters. ${AS ? 'The record is being written beside you: stage nothing, and leave every other file as it is.' : `Then: git -C ${TREE} add -- <the figures file> ${TRIAL} && git -C ${TREE} commit -m "${F} ${T}: the run's figures" -- <the figures file> ${TRIAL}.`} Return the figures file's path in path.`, 'Record')
+const beside = CONVERSION && AS
+const [got, wrote] = beside
+  ? await parallel([() => runAll(recording, 'Record'), () => writeFigures('figures')])
+  : [await runAll(recording, 'Record'), null]
+const [close, ledger] = got || [null, null]
+// named here, as two steps ran at once and the last to end wrote it
+stoppedStep = failed(close) ? 'record' : 'ledger'
+if (failed(close)) return stopped(5, said(close), format)
+if (failed(ledger)) return stopped(6, said(ledger))
+stoppedStep = ''
+if (CONVERSION) {
+  const stale = 'These figures were written beside a record that was then run again: correct both files in place, the minutes and the tokens first. '
+  const step = got.reran && beside ? 'figures again' : 'figures'
+  const fig = beside && !got.reran ? wrote : await writeFigures(step, beside ? stale : '')
+  if (failed(fig)) {
+    stoppedStep = step
+    return stopped(7, said(fig))
+  }
   figures = fig.path
 }
 const RECORDS = `docs/process/claims-index.json docs/process/claims-blocks.json specs/${F}-*/plan-review.json`
-const records = await run('records', `Run: cd ${TREE} && git add -- ${RECORDS}${commits(`{ git diff --cached --quiet -- ${RECORDS} || git commit -m "${F} ${T}: its close-out's claims and review records" -- ${RECORDS}; }`)}\nNothing printed is a clean run: nothing was left to commit.`, 'Record')
-if (failed(records)) return stopped(8, said(records))
 const handIn = `make builder-done T=${ownT} F=${ownF} MSG="<its subject>"`
-const filed = AS ? { ok: true, line: `by the builder's own hand-in, owed: ${handIn}` } : await run('filing', `Run: cd ${TREE} && ${based(idents('--of-whole'))} && make file-staged COMMITTED=1\nReturn the first line make file-staged printed in line. Where it exits non-zero, return ok false, the line that says it STOPPED or refused in line, and every reason it printed in text.`, 'Record')
-if (failed(filed)) return stopped(8, said(filed))
 // 9. THE TREE FREED (500 T06): make procedure-take held the pool tree it ran in for this close-out
 // (builder_tree/close_out.rs), so no handout took it and no release parked it mid-run; filed, the hold is dropped. A tree it never
 // held (the coordinator's) gives a quiet line; the pool's own hold of the tree, a held task's, stands.
-const freed = AS ? { ok: true } : await run('free', `Run: cd ${TREE} && make procedure-free F=${F} T=${T}\nReturn its last line in line.`, 'Record')
-if (failed(freed)) return stopped(9, said(freed))
+const end = await stepsOf([
+  ['records', `Run: cd ${TREE} && git add -- ${RECORDS}${beside ? ` ':(glob)docs/records/measurements/*/citation-trials/${ID}.md' ${TRIAL}` : ''}${commits(`{ git diff --cached --quiet -- ${RECORDS} || git commit -m "${F} ${T}: its close-out's claims and review records" -- ${RECORDS}; }`)}\nNothing printed is a clean run: nothing was left to commit.`, 8],
+  ...(AS ? [] : [
+    ['filing', `Run: cd ${TREE} && ${based(idents('--of-whole'))} && make file-staged COMMITTED=1\nReturn the first line make file-staged printed in line. Where it exits non-zero, return ok false, the line that says it STOPPED or refused in line, and every reason it printed in text.`, 8],
+    ['free', `Run: cd ${TREE} && make procedure-free F=${F} T=${T}\nReturn its last line in line.`, 9],
+  ]),
+], 'Record')
+if (end.stop) return end.stop
+const filed = AS ? { line: `by the builder's own hand-in, owed: ${handIn}` } : end.got[1]
 return `close-out ${F} ${T}: recorded - format ${A.format ? `given (${A.format})` : formatRuled ? `accept (${formatRuled})` : classed ? 'classed at run 3, new ground fixed' : `PASS at run ${runNo}`}; triage ${triage}; drift ${drift}; code faults filed, settled for the close: ${[...new Set(filedCode.map(refOf))].join(' ') || 'none'}; held by a task open already, not filed again: ${heldBy.join(', ') || 'none'}; entries of filed that matched no code claim: ${unmatched()}; drift findings of effect none, listed: ${listed.join(', ') || 'none'}; closing run ${closed}; procedure-close ${close.line}; figures ${figures}; fix rounds ${fixes.length} (${fixes.join(' ') || 'none'}); ledger ${ledger.line}; filed ${filed.line}; fallback ${fallbackLine()}`
