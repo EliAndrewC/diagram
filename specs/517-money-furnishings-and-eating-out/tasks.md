@@ -22,10 +22,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
       verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places, grades, sizes and kinds; no question but one tagged `subject=comparative,money` cites a comparative source
-- [ ] T06 [kind: docs/map] What of diagram#55 waited, after T03: each `WAITS ON:` line of queue C's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
-      research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: no `WAITS ON:` line of the handoffs is left open; `make record-owed` names no unit of the changed questions
 - [ ] T07 [kind: docs/map] The reply on diagram#55, after T03 and T06: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades, sizes and kinds found and empty, what came with a meal, what made a fine house dear, how the entertainers were paid, and what is still open, the canon beside (D1, D4, D5, D7; FR-001, FR-002, FR-006 to FR-011, FR-013)
       research: rendering
       verify: the reply is on diagram#55
