@@ -20,6 +20,7 @@ fn held(tree: &str, since: &str) -> Tree {
 
 // `b4`, held since 13:57Z with its builder gone, is said at 14:40Z, past the ten minutes. It is not said at 14:00Z, nor while its
 // builder lives, nor again once said; and a free tree or a hold whose time does not parse is never said.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_hold_past_the_ceiling_with_no_live_builder_is_said_once() {
     let at = |s: &str| l7r_base::iso::parse(s).unwrap();
@@ -43,6 +44,7 @@ fn a_hold_past_the_ceiling_with_no_live_builder_is_said_once() {
     assert_eq!(orphaned(&trees, late, 600.0, &dead, &again), [b4]);
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_process_whose_cwd_is_in_the_tree_is_a_live_builder() {
     let t = TempDir::new("lane-watchdog-orphan-proc");
@@ -62,6 +64,7 @@ fn a_process_whose_cwd_is_in_the_tree_is_a_live_builder() {
     assert!(standing(&t.path().join("none"), &tree).is_empty());
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_running_brief_naming_the_tree_is_a_live_builder() {
     let b1 = Path::new("/diagram/.worktrees/b1");
