@@ -72,3 +72,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T74 [kind: docs/tooling] [procedure: close-out] the close-out of 526 T50, the conversion of `STATIC_RUNS_PER_TASK`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T75 [blocking] [bugfix] [kind: local/tooling] a check round trips the round arbiter once, not once a footnote: hold (rust/guard/shared/check_rounds/src/checks/fixloop.rs) lists every flagged footnote of the unit and round in one trigger, and one ruling clears them all (the round arbiter's own fix, round:quote-check|q:0486@4, specs/514-money-debt-and-clothing-care/arbiter.jsonl). Until it is recorded as filed, make tick refuses every task of feature 514: T04, T06 and T09, done and on staging on 2026-12-24, stand unticked
+      research: rendering
