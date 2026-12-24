@@ -15,3 +15,6 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. Tokuyama's candles of 1861 in 0491 and Akita's fire tongs in 0520, read on the page images; the other accounts are 7f10c6182e's; no WAITS ON line of queue B is open. quote-check on 0491 and 0520 is past its cap and not run (f1-handoff.md, Session T05)
+- [x] T06 [kind: docs/map] The reply on diagram#53, after T02 and T05: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, sizes, kinds and grades found and empty, the hours of light and what they rest on, and what is still open, the canon beside (D1, D3, D4, D6; FR-001, FR-002, FR-006 to FR-012)
+      research: rendering
+      verify: DONE. the reply posted on diagram#53 on 2026-12-24 (issuecomment-8021029365), taken in by gm-assistant; more findings the same day (issuecomment-8045334260)
