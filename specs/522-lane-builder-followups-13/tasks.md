@@ -33,3 +33,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T18 [kind: docs/tooling] [procedure: close-out] the close-out of 519 T87, the conversion of `CONCERN_FITS_EXISTING_IDENT`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T24 [bugfix] [kind: local/tooling] agent-prefix-hooks passes a wave on WAVE_OK without logging it (verdict, rust/guard/session/src/guards/agent_prefix_hooks.rs), so AGENT_WAVE_THROUGH_WORKFLOW's measurement cannot count the escape; log it as AGENT_PREFIX_OK's use is (519 T85's report, 2026-12-24)
+      research: rendering
