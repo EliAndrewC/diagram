@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::{greedy_command, judge, last_gate, parse_utc, tree_of, Seams};
+use super::{greedy_command, judge, last_gate, parse_utc, standing, tree_of, Seams};
 use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
 
@@ -322,7 +322,7 @@ fn a_command_with_no_rule_is_not_a_measurement() {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_name": "Bash", "tool_input": {"command": "make done"}}),
     };
-    assert!(run(&no_cwd, &s).len() <= 1);
+    assert_eq!(standing(&no_cwd), std::env::current_dir().unwrap());
 }
 
 #[test]

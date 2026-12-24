@@ -412,6 +412,18 @@ impl Repo {
         said(each.collect::<String>())
     }
 
+    // `cat-file --batch-check=%(objectname) %(objecttype)`'s answer to `asks`, each a commit by a name of its own.
+    pub fn batch_check(&self, asks: &str) -> String {
+        let told = |ask: &str| {
+            let c = self.commit_of(ask);
+            c.map_or_else(
+                || format!("{ask} missing\n"),
+                |c| format!("{} commit\n", c.id),
+            )
+        };
+        asks.lines().map(told).collect()
+    }
+
     // `cat-file -e` of anything at a revision, or `-t` or `-s` of a file at one.
     pub fn cat_file(&self, w: &Words) -> Said {
         let named = w.free[0];

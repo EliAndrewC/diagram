@@ -53,6 +53,11 @@ impl Repo {
             if word.starts_with('-') {
                 continue;
             }
+            if let Some(past) = word.strip_prefix('^') {
+                let held = self.history(self.commit_of(past)?);
+                left.extend(held.iter().map(|c| c.id.as_str()));
+                continue;
+            }
             let (past, tip) = word
                 .split_once("..")
                 .map_or((None, *word), |(p, t)| (Some(p), t));
@@ -151,6 +156,18 @@ impl Repo {
             }
         }
         said(out)
+    }
+
+    // `log -g -1 --date=unix --format=%gd <ref> --`: when the ref last moved, as its newest reflog entry names it.
+    pub fn last_move(&self, name: &str) -> Said {
+        if self.commit_of(name).is_none() {
+            return fails(128);
+        }
+        let short = ["refs/heads/", "refs/remotes/"]
+            .iter()
+            .find_map(|p| name.strip_prefix(p));
+        let at = self.moved.get(name).zip(short);
+        said(at.map_or_else(String::new, |(at, n)| format!("{n}@{{{at}}}\n")))
     }
 
     pub fn rev_list(&self, from: &str, args: &[&str]) -> Said {

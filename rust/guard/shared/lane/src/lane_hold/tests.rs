@@ -21,7 +21,12 @@ fn hold() -> Hold {
     }
 }
 
+// `git -C <repo> <args>`'s trimmed stdout, the repository held in memory (`testkit::git`).
 fn git(repo: &Path, args: &[&str]) -> String {
+    if args.first() == Some(&"init") {
+        assert!(l7r_base::testkit::git::run(&repo.to_string_lossy(), args).ok());
+        return String::new();
+    }
     let out = l7r_base::spawn::output(Command::new("git").arg("-C").arg(repo).args(args)).unwrap();
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }

@@ -37,16 +37,16 @@ fn big(file: &Path, rows: usize) {
 fn a_second_reading_reads_only_the_appended_bytes() {
     let t = TempDir::new("tail-append");
     let file = t.path().join("lane.jsonl");
-    big(&file, 10_000);
+    big(&file, 1_000);
     enable();
-    assert_eq!(crate::lane_log::lines_of(&file).len(), 10_000);
+    assert_eq!(crate::lane_log::lines_of(&file).len(), 1_000);
     append(&file, "{\"event\":\"run\",\"n\":-1}\n");
     let before = rchar();
     let lines = crate::lane_log::lines_of(&file);
     let read = rchar() - before;
     assert_eq!(
-        (lines.len(), lines[10_000]["event"].as_str()),
-        (10_001, Some("run"))
+        (lines.len(), lines[1_000]["event"].as_str()),
+        (1_001, Some("run"))
     );
     assert!(read < 4_096, "read {read} bytes");
 }

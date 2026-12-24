@@ -153,6 +153,17 @@ impl Repo {
         fails(0)
     }
 
+    // The ref `name` set to `id`, its move kept where git keeps a reflog: a branch's or a remote branch's, moved and not set as it stood.
+    fn set_ref(&mut self, name: &str, id: String) {
+        let logged = ["refs/heads/", "refs/remotes/"]
+            .iter()
+            .any(|p| name.starts_with(p));
+        let was = self.refs.insert(name.to_owned(), id);
+        if logged && was.as_ref() != self.refs.get(name) {
+            self.moved.insert(name.to_owned(), super::now());
+        }
+    }
+
     // A commit of `tree` on `parents`, made now and saying `message`, HEAD moved to it.
     pub fn committed(&mut self, parents: Vec<String>, tree: Tree, message: String) {
         let id = self.made(parents, tree, message);
@@ -161,13 +172,12 @@ impl Repo {
 
     // A commit of `tree` on `parents`, no ref moved: its id.
     fn made(&mut self, parents: Vec<String>, tree: Tree, message: String) -> String {
-        let since = std::time::SystemTime::UNIX_EPOCH.elapsed();
         // the tree by a quick hash: a sha1 of every file's text was most of a test's time
         let mut held = std::hash::DefaultHasher::new();
         tree.hash(&mut held);
         let named = format!("{} {parents:?} {}", self.commits.len(), held.finish());
         let id = crate::sha1::hex(named.as_bytes());
-        let when = since.unwrap().as_secs();
+        let when = super::now();
         self.commits.push(Rc::new(Commit {
             id: id.clone(),
             parents,
@@ -197,7 +207,7 @@ impl Repo {
 
     pub fn move_head(&mut self, id: String) {
         if self.head.starts_with("refs/") {
-            self.refs.insert(self.head.clone(), id);
+            self.set_ref(&self.head.clone(), id);
         } else {
             self.head = id;
         }
@@ -212,6 +222,7 @@ impl Repo {
     pub fn update_ref(&mut self, w: &Words) -> Said {
         if w.has("-d") {
             self.refs.remove(w.free[0]);
+            self.moved.remove(w.free[0]);
             return fails(0);
         }
         // git's rules for a ref's name, those a fixture breaks
@@ -234,7 +245,7 @@ impl Repo {
         if !swap {
             return fails(128);
         }
-        self.refs.insert(w.free[0].to_owned(), id);
+        self.set_ref(w.free[0], id);
         fails(0)
     }
 

@@ -33,6 +33,8 @@ pub(super) struct Repo {
     pub common: PathBuf,
     pub commits: Vec<Rc<Commit>>,
     pub refs: BTreeMap<String, String>,
+    // when each branch and remote branch last moved, in seconds: its newest reflog entry
+    pub moved: BTreeMap<String, u64>,
     // the branch HEAD names, or the commit it is detached at
     pub head: String,
     // what HEAD named before the last checkout moved it
@@ -255,6 +257,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
         "rm" => &["--cached", "--ignore-unmatch", "-f", "-q"],
         "checkout" => &["--detach", "--ours", "--theirs", "-b", "-f", "-q"],
         "log" => &[
+            "--date=unix",
             "--diff-filter=A",
             "--first-parent",
             "--ignore-missing",
@@ -264,6 +267,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "--name-only",
             "--no-walk=unsorted",
             "-1",
+            "-g",
         ],
         "rev-list" => &[
             "--count",
@@ -337,6 +341,7 @@ impl Repo {
             top,
             commits: Vec::new(),
             refs: BTreeMap::new(),
+            moved: BTreeMap::new(),
             head: "refs/heads/main".to_owned(),
             last: "refs/heads/main".to_owned(),
             index: Tree::new(),
@@ -393,6 +398,7 @@ impl Repo {
             "status" => self.status(from, &w),
             "show" if w.free[0].contains(':') => self.show(w.free[0]),
             "log" if w.has("--no-walk=unsorted") => self.messages(&w),
+            "log" if w.has("-g") => self.last_move(w.free[0]),
             "log" => self.log(from, args),
             "show" => self.log(from, &[&["-1"], args].concat()),
             "rev-list" => self.rev_list(from, args),

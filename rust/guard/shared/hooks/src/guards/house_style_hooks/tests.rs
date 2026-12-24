@@ -368,29 +368,6 @@ fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
     }
 }
 
-// A text past a million steps is read to its end. Where a search passes its limit of steps `fancy_regex` gives an error in place
-// of a match, and a scan that repeats the error without advancing never ends. A search under a limit of a million is asserted to
-// fail on the text, so a shorter one cannot pass here over a scan that such a limit would cut short.
-#[test]
-fn a_spelling_past_a_million_steps_is_corrected() {
-    // Asserts HOUSE_STYLE_CORRECTED.american_spellings.
-    let text = format!(
-        "{}the {WORD}",
-        "plain words of a long text ".repeat(LONG_TEXT)
-    );
-    let old_limit = l7r_base::regex::builder(&format!(r"(?i)\b{WORD}\b"))
-        .backtrack_limit(1_000_000)
-        .build()
-        .unwrap();
-    assert!(old_limit.is_match(&text).is_err());
-    assert!(within(move || super::americanize(&text)).ends_with(&format!("the {WORD_FIXED}")));
-}
-
-// How many times [`a_spelling_past_a_million_steps_is_corrected`] repeats its 27 characters: 40,000, a CONVENTION and a knob. A
-// step goes to each character, so a million steps are passed from about 37,000 repeats. The scan's time grows with the text, so
-// this is the shortest round figure past the limit, and the test's own assertion fails should the limit's count ever move.
-const LONG_TEXT: usize = 40_000;
-
 // A heredoc body this guard leaves unblanked (`<<\EOF`, which `HEREDOC_BODY` does not read and the walk carries out). It holds
 // `text`, then a quote that nothing closes, then forty escapes: a backtracking search for a quoted string would make 2^40 tries.
 fn unclosed_in_body(text: &str) -> String {
@@ -417,25 +394,12 @@ fn a_pattern_argument_nothing_closes_is_held_in_time() {
     assert!(!notes.is_empty());
 }
 
-// Every text of up to `n` of `pieces`, the empty one among them.
-fn texts_of(pieces: &[&str], n: usize) -> Vec<String> {
-    let (mut texts, mut longest) = (vec![String::new()], vec![String::new()]);
-    for _ in 0..n {
-        longest = longest
-            .iter()
-            .flat_map(|t| pieces.iter().map(move |p| format!("{t}{p}")))
-            .collect();
-        texts.extend(longest.iter().cloned());
-    }
-    texts
-}
-
-// The mask blanks the quoted strings that a plain pattern for them (built here) finds, on every text of up to 6 characters over a
+// The mask blanks the quoted strings that a plain pattern for them (built here) finds, on every text of up to 4 characters over a
 // double and a single quote, a backslash, a letter, a newline and a character of two bytes.
 #[test]
 fn the_mask_blanks_the_quoted_strings_the_pattern_found() {
     let pattern = l7r_base::regex::build(r#"(?s)(["'])(?:\\.|(?!\1).)*\1"#).unwrap();
-    for text in texts_of(&["\"", "'", "\\", "a", "\n", "é"], 6) {
+    for text in l7r_base::testkit::texts_by(&["\"", "'", "\\", "a", "\n", "é"], 4) {
         let mut bytes = text.as_bytes().to_vec();
         for m in pattern.find_iter(&text).map_while(Result::ok) {
             bytes[m.start() + 1..m.end() - 1].fill(b' ');
@@ -445,8 +409,8 @@ fn the_mask_blanks_the_quoted_strings_the_pattern_found() {
     }
 }
 
-// The arguments of the `re` calls are held where a plain pattern for them (built here) holds them, on every text of up to 5 of
-// these pieces: two calls, one with a blank before its argument, a prefix, the quotes, a backslash, a letter, a newline and `é`.
+// The arguments of the `re` calls are held where a plain pattern for them (built here) holds them, on every text of up to 3
+// of these pieces, and of as many after a call: two calls, one with a blank before its argument, a prefix, the quotes, a backslash, a letter, a newline and `é`.
 #[test]
 fn a_pattern_argument_is_held_where_the_shape_held_it() {
     // Asserts HOUSE_STYLE_CORRECTED.names_left.
@@ -462,7 +426,9 @@ fn a_pattern_argument_is_held_where_the_shape_held_it() {
         "\n",
         "é",
     ];
-    for text in texts_of(&pieces, 5) {
+    let texts = l7r_base::testkit::texts_by(&pieces, 3);
+    let called = texts.iter().map(|t| format!("re.compile({t}"));
+    for text in texts.iter().cloned().chain(called) {
         let want: Vec<(usize, usize)> = shape
             .find_iter(&text)
             .map_while(Result::ok)

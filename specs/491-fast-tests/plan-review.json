@@ -690,6 +690,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T32 (the guards' heavy in-process tests)": {
+   "sha256": "d19a2a3c6b2596be0f336888884a635de219918fbbfa68c453e7499e072288c3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T32 Approach (checklist part A)": {
+   "sha256": "6a2dd1d9f5809bd12228a487c5191a63e5c6982925adf1b3627d153c136430ea",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T32 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "852247bda8866ee6ae1118fe83c1f785996f793c3b3389ca9e7879cb45435d11",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4941,6 +4959,162 @@
      "why": "Another crate's cost, not a defect and not one of this task's tests."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T32 (the guards' heavy in-process tests)",
+    "### T32 Approach (checklist part A)",
+    "### T32 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D-a one linear reader",
+     "summary": "context() and backward::lines share lines_of, linear in a line's length; a call deeper than TAIL_BYTES is still not seen",
+     "class": "within",
+     "why": "Mends the cause of the slowest tests and keeps the answers as they were, as FR-004 asks (behavior unchanged)."
+    },
+    {
+     "id": "D-b smaller corpora",
+     "summary": "Scan-against-pattern comparisons take every text of up to 3-5 pieces plus 1,000 longer fixed ones, in place of every text of up to 5-7",
+     "class": "within",
+     "why": "The GM asked for tests rewritten to be faster while accomplishing the same thing; the comparison stays, longer texts are still asked, and the sizes are labeled a GUESS."
+    },
+    {
+     "id": "D-c chosen cuts",
+     "summary": "The event log is cut beside each line's end and mid-line, not at every byte; the chunked read is asked at chosen step sizes",
+     "class": "within",
+     "why": "Each distinct case (which lines are whole, whether a part is left) is still met; only repeats of a case go."
+    },
+    {
+     "id": "D-d repository in memory",
+     "summary": "testkit::git learns the lane's questions, the lane fixtures use it, and an e2e case compares both gits' answers",
+     "class": "within",
+     "why": "FR-001: unit tests run no git; the comparison holds the stand-in to real git."
+    },
+    {
+     "id": "D-e kept real-git tests",
+     "summary": "ancestry's and task_refs' tests stay on real git, at most five a module, each with its reason",
+     "class": "within",
+     "why": "FR-003 and plan D4 allow exactly this, and the reasons given are about git's own answers."
+    },
+    {
+     "id": "D-f tests left at 10-99 ms",
+     "summary": "A test left over 10 ms has a row and reason in kept-slow/T32.tsv",
+     "class": "within",
+     "why": "The GM's words for this bar: 'probably anything over 10ms if that seems doable'."
+    },
+    {
+     "id": "D-g tests left at 100 ms or more",
+     "summary": "The constraint reads 'the GM's two time bars, or a named reason', so a test of 100 ms or more may also stay with a reason",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM said 'definitely fixing anything over 100ms', but his words the same day leave room for 'extremely special circumstances', and FR-003 keeps named real-git tests. Legitimate for a reason of that kind, written per test; cost or inconvenience of the rewrite is not one."
+    },
+    {
+     "id": "D-h removed: context_cap_hooks' copy",
+     "summary": "The duplicate of the_context_is_the_last_assistant_rows_usage goes; l7r_lane::context::tests holds the same cases",
+     "class": "within",
+     "why": "FR-004: the removed test is named against the tests that now check its decision."
+    },
+    {
+     "id": "D-i removed: house_style_hooks' million-step spelling",
+     "summary": "Goes; l7r_base::regex's a_search_past_a_million_steps_answers checks that no pattern has a step limit",
+     "class": "within",
+     "why": "FR-004: named against the test of the shared engine that now checks the decision."
+    },
+    {
+     "id": "D-j other sites left to T55",
+     "summary": "The same exhaustive comparison in make_only_hooks and readme_hooks is left to T55, with texts_by ready for it",
+     "class": "within",
+     "why": "The census assigns those tests to another task of this feature; it is a division of the work, not a dropping of it."
+    },
+    {
+     "id": "D-k one landing, ruled failure",
+     "summary": "One landing, timed before and after with load; a claim that a part cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "FR-006's measurement before and after; a failure is recorded and ruled, never dropped silently."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T32 (the guards' heavy in-process tests)",
+    "### T32 Approach (checklist part A)",
+    "### T32 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D-a",
+     "summary": "Mend the quadratic long-line read first: one reader, backward::lines_of, that lines and context both call; context's answers unchanged, the TAIL_BYTES depth limit kept and tested",
+     "class": "within",
+     "why": "Fixes the cause of the slowest tests, which the task line asks for first, with no behavior changed (FR-004)"
+    },
+    {
+     "id": "D-b",
+     "summary": "testkit::texts_by: every text of up to 3 to 5 pieces and 1,000 fixed longer ones, in place of every text of up to 5, 6 or 7 pieces",
+     "class": "within",
+     "why": "The GM expected tests 10 to 100 times faster while still accomplishing the same thing; each scan is still compared with its pattern on every short text and on longer ones, and the two numbers are marked GUESS"
+    },
+    {
+     "id": "D-c",
+     "summary": "The event log is cut beside each line's end and in each line's middle, not at every byte; the chunked read is asked at chosen steps",
+     "class": "within",
+     "why": "The plan names the only things a cut decides (which lines are whole, whether a part is left), and each is still asked"
+    },
+    {
+     "id": "D-d",
+     "summary": "The lane tests' git helpers build their repositories in held_git, which learns the further questions they ask",
+     "class": "within",
+     "why": "Unit tests run no git subprocess (FR-001); this is the rewrite the GM asked for"
+    },
+    {
+     "id": "D-e",
+     "summary": "A new case in held_git's tests::e2e asks both gits the new questions on one history and compares the answers",
+     "class": "within",
+     "why": "Shows the stand-in answers as git does; a kept real-git test under D4"
+    },
+    {
+     "id": "D-f",
+     "summary": "Real-git tests kept in ancestry, task_refs (2), wait_for (3), tool, pool_hold::reviewer, behind and task_refs::deleted (one or two each), each in its module's e2e with its reason",
+     "class": "within",
+     "why": "FR-003 and D4 allow at most five a module, each with its reason; every module named is under five, and each reason is a question whose answer is git's own"
+    },
+    {
+     "id": "D-g",
+     "summary": "A test may be left over the GM's bars, 100 ms included, with a row and reason in kept-slow/T32.tsv",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's 'definitely fixing anything over 100ms' stands beside his own 'without extremely special circumstances' and 'not every test will be that quick'. The plan allows no unnamed leftover: each has a written reason, and the kept real-git tests, now more than when last judged, ask what git itself answers (its grep and pathspecs, linked worktrees, index lock, status, a bare repository), which a stand-in cannot show. The purpose, runs no longer held up by slow tests, is kept by the cap"
+    },
+    {
+     "id": "D-h",
+     "summary": "Remove context_cap_hooks' copy of the_context_is_the_last_assistant_rows_usage",
+     "class": "within",
+     "why": "FR-004: the test that now holds the same cases is named, and the guard's cap tests still read a transcript through it"
+    },
+    {
+     "id": "D-i",
+     "summary": "Remove house_style_hooks' spelling past a million steps",
+     "class": "within",
+     "why": "FR-004: the base regex test that checks no pattern has a step limit is named"
+    },
+    {
+     "id": "D-j",
+     "summary": "The same exhaustive comparison in make_only_hooks and readme_hooks is left to T55, with texts_by there to use",
+     "class": "within",
+     "why": "The census assigns those tests to T55, so they are ordered to another task of this feature and not dropped"
+    },
+    {
+     "id": "D-k",
+     "summary": "measure_hooks' call with no directory no longer reads this repository's own run log",
+     "class": "within",
+     "why": "A unit test that read the project's live log is the kind of slow test the GM named"
+    }
+   ]
   }
  ],
  "tasks": {
@@ -6474,6 +6648,81 @@
      "summary": "tool.rs's taken still starts flock(1): not changed here, handed over to be filed",
      "class": "within",
      "why": "Another crate's cost, not a defect and not one of this task's tests."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T32": {
+   "section_sha256": "1de89a342394fab9811d668f4722636711589db77a01c732a9af1c3680f3bd0c",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D-a",
+     "summary": "Mend the quadratic long-line read first: one reader, backward::lines_of, that lines and context both call; context's answers unchanged, the TAIL_BYTES depth limit kept and tested",
+     "class": "within",
+     "why": "Fixes the cause of the slowest tests, which the task line asks for first, with no behavior changed (FR-004)"
+    },
+    {
+     "id": "D-b",
+     "summary": "testkit::texts_by: every text of up to 3 to 5 pieces and 1,000 fixed longer ones, in place of every text of up to 5, 6 or 7 pieces",
+     "class": "within",
+     "why": "The GM expected tests 10 to 100 times faster while still accomplishing the same thing; each scan is still compared with its pattern on every short text and on longer ones, and the two numbers are marked GUESS"
+    },
+    {
+     "id": "D-c",
+     "summary": "The event log is cut beside each line's end and in each line's middle, not at every byte; the chunked read is asked at chosen steps",
+     "class": "within",
+     "why": "The plan names the only things a cut decides (which lines are whole, whether a part is left), and each is still asked"
+    },
+    {
+     "id": "D-d",
+     "summary": "The lane tests' git helpers build their repositories in held_git, which learns the further questions they ask",
+     "class": "within",
+     "why": "Unit tests run no git subprocess (FR-001); this is the rewrite the GM asked for"
+    },
+    {
+     "id": "D-e",
+     "summary": "A new case in held_git's tests::e2e asks both gits the new questions on one history and compares the answers",
+     "class": "within",
+     "why": "Shows the stand-in answers as git does; a kept real-git test under D4"
+    },
+    {
+     "id": "D-f",
+     "summary": "Real-git tests kept in ancestry, task_refs (2), wait_for (3), tool, pool_hold::reviewer, behind and task_refs::deleted (one or two each), each in its module's e2e with its reason",
+     "class": "within",
+     "why": "FR-003 and D4 allow at most five a module, each with its reason; every module named is under five, and each reason is a question whose answer is git's own"
+    },
+    {
+     "id": "D-g",
+     "summary": "A test may be left over the GM's bars, 100 ms included, with a row and reason in kept-slow/T32.tsv",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's 'definitely fixing anything over 100ms' stands beside his own 'without extremely special circumstances' and 'not every test will be that quick'. The plan allows no unnamed leftover: each has a written reason, and the kept real-git tests, now more than when last judged, ask what git itself answers (its grep and pathspecs, linked worktrees, index lock, status, a bare repository), which a stand-in cannot show. The purpose, runs no longer held up by slow tests, is kept by the cap"
+    },
+    {
+     "id": "D-h",
+     "summary": "Remove context_cap_hooks' copy of the_context_is_the_last_assistant_rows_usage",
+     "class": "within",
+     "why": "FR-004: the test that now holds the same cases is named, and the guard's cap tests still read a transcript through it"
+    },
+    {
+     "id": "D-i",
+     "summary": "Remove house_style_hooks' spelling past a million steps",
+     "class": "within",
+     "why": "FR-004: the base regex test that checks no pattern has a step limit is named"
+    },
+    {
+     "id": "D-j",
+     "summary": "The same exhaustive comparison in make_only_hooks and readme_hooks is left to T55, with texts_by there to use",
+     "class": "within",
+     "why": "The census assigns those tests to T55, so they are ordered to another task of this feature and not dropped"
+    },
+    {
+     "id": "D-k",
+     "summary": "measure_hooks' call with no directory no longer reads this repository's own run log",
+     "class": "within",
+     "why": "A unit test that read the project's live log is the kind of slow test the GM named"
     }
    ],
    "verdict": "CLEAR"
