@@ -32,6 +32,7 @@ fn a_guard_file_is_named_by_its_path_and_a_suite_or_test_is_free() {
         "/rust/guard/tree_rules/Cargo.toml",
         "/scripts/hooks/l7r-guard.sh",
         "/scripts/hooks/l7r-hook",
+        "/scripts/hooks/l7r-kept.sh",
         "/rust/guard/src/tests/a b.rs",
     ] {
         assert!(named(held), "{held}");

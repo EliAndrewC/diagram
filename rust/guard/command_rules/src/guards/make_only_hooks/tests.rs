@@ -599,6 +599,7 @@ fn the_guards_own_sources_are_guard_writes_from_the_shell_but_their_tests_are_no
         "sed -i s/a/b/ rust/guard/src/guards/make_only_hooks.rs",
         "cat > scripts/hooks/l7r-guard.sh <<'EOF'\nx\nEOF",
         "cat > scripts/hooks/l7r-hook <<'EOF'\nx\nEOF",
+        "cat > scripts/hooks/l7r-kept.sh <<'EOF'\nx\nEOF",
         "python3 - <<'EOF'\np='scripts/hooks/l7r-hook'; s=open(p).read()\nopen(p,'w').write(s)\nEOF",
         "cd rust/guard && cat >> Cargo.toml <<'EOF'\nx\nEOF",
         "cd rust/guard/src/shared && tee tree.rs",

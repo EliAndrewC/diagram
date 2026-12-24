@@ -150,10 +150,6 @@
       "name": "scripts/hooks/l7r-guard.sh"
     },
     {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/CLAUDE.md",
-      "name": "scripts/hooks/l7r-hook"
-    },
-    {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": ".claude/agents"
     },
