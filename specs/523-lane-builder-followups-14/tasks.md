@@ -49,3 +49,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T30 [bugfix] [kind: local/tooling] a close-out's fix round may edit another decision's directory and a Rust file, and make procedure-close records the close-out all the same; only make builder-done refuses it, at the end (495 T60's scope; seen on 522 T63, 5 files, 2026-12-24): the fix step or procedure-close asks the same scope, naming the files
       research: rendering
+- [ ] T31 [bugfix] [kind: local/tooling] make task-add withdrew a good filing when its process-idents check failed on a tool-cache file another run had moved (mv: cannot stat .../light5/tool/.tools-same.l7r-gate.checks.new); the same command passed on the second try (522 T63, 2026-12-24): two runs write one .new name - give each its own, and a lost race is no failure
+      research: rendering
