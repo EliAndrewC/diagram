@@ -22,8 +22,6 @@ bar split before the conversion rollout). Every builder reads both.
   - It tests and builds nothing (516 T01): it confirms a green `make builder-checks` of exactly what the tree holds, and refuses at once
     where none stands. Anything written since the last green, your plan section too, wants `make builder-checks` once more just before the
     hand-in, with no `CRATE=` where no code moved: that compiles nothing. After a conflict you resolved in code, the refusal names its crates.
-  - `make builder-checks CRATE=` asks for that conflict before it compiles, and refuses naming the files: run the command it prints
-    (`ONTO_STAGING=1`), resolve, `git add` them, run that command again, then `make builder-checks`.
   - A conflict no rule resolves is left in the tree, its paths named: resolve them, `git add` those paths (the one hand `git add`
     in a pool tree) and run it again. A resume whose base moved meanwhile is applied again and names only what is new (461 T146).
   - To compile on `staging`'s tip before the hand-in: `make builder-done T= F= ONTO_STAGING=1` brings the tree's work there uncommitted and hands nothing in (494 T56).
@@ -49,11 +47,6 @@ bar split before the conversion rollout). Every builder reads both.
   found to file there is NOT filed: list it in the report's CANDIDATES as NOT filed and name it in FOR THE SESSION, which files
   it (477 T20); a put-back `git checkout -- specs/` over the changed `tasks.md` carries `DISCARD_OK="<reason>"`. WHY: on
   2026-12-03 3 of the first 9 verification tasks ended "already built", each costing the session three commands.
-- A TASK THAT MUST WAIT ON ANOTHER (501 T81): once you know no part of your task can go on before another lands, end with `make
-  builder-done T=<task> F=<feature> WAITS="T<n>"` (another feature's: `<feature>:T<n>`) in place of `MSG=`. It writes the wait on the task's
-  queue line on `staging`, keeps your work so far for the task's next tree, frees yours and prints one line. Where a part can be built, build
-  and hand it in, the rest filed. Your STATE says `stopped before building: waits on <feature> T<n>, until <feature> T<n> lands`, for the time
-  before `staging` is read again. A wait on the GM, the lane or the session, or a lane repair's, it refuses: say it in FOR THE SESSION.
 <!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.built_here_stands -->
 - A builder that ABSORBS a filed task T<n> (builds its work inside its own task): at review-tier `builder` it writes `Built here:
   T<n> - <what was built>` on a line of its own in its own plan section, before its plan review, and leaves T<n>'s stub unfilled
