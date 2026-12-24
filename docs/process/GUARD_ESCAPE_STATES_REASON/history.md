@@ -4,8 +4,7 @@
   `MEASURE_OK` was logged as an escape and cleared the guard's state, and all six escapes then on record for that guard were mentions
   (169 research R1).
 - **Taken**: `used_not_mentioned`. `why.md` has the reasons.
-- **Taken**: `prompt_excepted`, for the prompt of a paired review. The review of 169's spec accepted it as a true exception, with the
-  false pass it allows stated.
+- **Taken**: `prompt_excepted`, for the prompt of a paired review. `why.md` has the reason.
 - **Reopens**: a mention that opened a guard or cleared its state, once.
 
 ## An escape owes a reason, and its record (170 T02 to T05, 2026-08-30)
@@ -25,26 +24,69 @@
     reason, 1,195 of them `APPROACH_WHY`, whose rows are a test's. The log holds other tests' rows too, so each count is a bound from
     above.
 
+## The exception reaches other agents' prompts (f572825311, 2026-09-12; 249 FR-004, 2026-09-14; 481 T09, 2026-12-07)
+
+- **Weighed**: `ESCALATION_OK`, and then `REVIEW_ROUND_OK`, looked for in a dispatch prompt by the reader for commands, against finding
+  the token anywhere in the prompt, as the paired review's branch did.
+- **Taken**: `prompt_excepted` for both, on the paired review's ground. 481 T09 then wrote the exception for an agent's prompt of any
+  kind. No ruling is recorded for that wider wording. `why.md` has the reason.
+- **Taken**: a mention of `ESCALATION_OK` in a prompt is a use, as `prompt_excepted` has it. 516 T47, still open, counts such a mention
+  as a fault beside the missing reason, and no ruling has changed the rule to match. The missing reason is a fault under `reason_floor`.
+- **Reopens**: a review prompt that only mentions `ESCALATION_OK` and switches the filter off, once.
+
 ## The escape written before a search (490 T58, 2026-12-18)
 
 - **Weighed**: a refusal printed `PLAN_READ_OK="<reason>"` as its escape, and the same command with it was refused again, since the
   reader dropped everything in a search. Either the reader keeps an assignment that stands before the search, or the refusal prints
   the trailing form.
-- **Taken**: the reader, under `used_not_mentioned`: it is shared, so the printed form works before a search for every guard.
-- **Rejected**: changing the refusal, which would have mended that one message.
+- **Taken**: the reader keeps the assignment, under `used_not_mentioned`; `why.md` has the reason.
+- **Rejected**: changing the refusal to print the trailing form, which would have mended that one refusal, where the shared reader
+  mends the form for every guard (490 T58's plan, "Why this and not the trailing form printed", in
+  `specs/490-task-procedures-by-kind-2/archive/plan-done/004-T58-T58.md`).
 - **Reopens**: an escape typed as a refusal prints it and refused again, once.
 
 ## The bypasses read at a feature's close (the GM, 2026-08-24; 496 T09, 2026-12-19)
 
 - **Weighed**: when Spec Kit was retired, whether this rule of the GM's was still wanted. It stood in the constitution and in one
   unused template, both being deleted, and nothing asked for it (row VI-19 of 496's inventory).
-- **Taken**: `record_read_at_close`, moved to this decision because it owns the record.
+- **Taken**: `record_read_at_close`, kept and moved to this decision; `why.md` has the reason.
 - **Reopens**: a diagram feature closed with an unjustified escape in its span that nobody remarked on, once.
 
 ## The code short of the decision (522 T58, 2026-12-24)
 
-- **Weighed**: at the conversion, whether to write down what the code does or what was decided, where `why.md` found them to differ.
-- **Taken**: the decision stands under `reason_floor`, `escape_recorded` and `used_not_mentioned`, and the differences are faults of the
-  code. 522 T59 holds the token read inside a longer one, and 516 T47 holds `ESCALATION_OK`. The rest stand in 522 T58's report to be filed,
-  since 522 had reached its cap of tasks.
-- **Reopens**: a ruling that one of these escapes needs less than the others.
+- **Weighed**: at the conversion, whether to write down what the code does or what was decided, where `why.md` found them to differ;
+  and at the close-out (drift run 1), the code brought to the text, against the text to the code. What the code does is under those
+  rules in `why.md`.
+- **Taken**: the text stands under `reason_floor`, `escape_recorded`, `used_not_mentioned` and `prompt_excepted`, and the code is to
+  follow (523 T51 to T54): no ruling changed the decision, so a difference in the code or in the guards' guide is a fault there,
+  held by the tasks named below.
+- **Taken**: 523 T54 holds a mention supplying the reason of a later bare token, the command after a bare token read as its reason,
+  and a token read inside a longer one, which 522 T59 also holds.
+- **Taken**: 523 T52 and 516 T47 hold `ESCALATION_OK` in a prompt, and 523 T53 holds `PAIR_OK` in one. 523 T21 holds `PAIR_OK` too, with
+  the other escapes that `why.md` lists as short of the floor or the record.
+- **Taken**: 523 T51 holds the guide, which gives the exception for prompts to the paired review alone.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a guard's author is told that only pair may read a
+  token in a prompt as prose; a bare or merely mentioned `ESCALATION_OK` lets a review's findings reach the GM unfiltered, and the
+  audit cannot say why; a bare or merely mentioned `PAIR_OK` lets a review run with no green gate, and the audit cannot say why; a
+  wrong write passes: a bare token is honored on the words of a quoted mention before it, and those words are logged as the reason;
+  a wrong write passes: a token with no reason opens the guard whenever two more words follow it on the line, and shell text is
+  logged as the reason; a wrong write passes: a longer token meant for one guard also opens the guard whose token's letters it
+  contains.
+- **Reopens**: a ruling that one of these escapes needs less than the others; or an escape typed in good faith with a true reason, and
+  refused because the token was read only where it is used, by its whole name, or with its reason ending at a shell operator, once.
+- **Reopens**: a guard other than pair is found where reading a token anywhere in an agent's prompt lets a mere mention through and
+  the GM limits the exclusion to pair's dispatches (523 T51); review dispatches carrying `ESCALATION_OK` with a sound reason in free
+  prose are refused because no reader can find where that reason begins and ends (523 T52); one-sided reviews that `PAIR_OK` rightly
+  opened are shown to be explained in full by the dispatch itself, so that asking a separate reason only turned sound reviews away
+  (523 T53); commands are found whose true reason stands only at an earlier quoted or heredoc mention of the same token, and reading
+  the used occurrence alone refuses them (523 T54); escapes typed as a token, a space and the reason are found whose honest wording
+  holds shell operators, and stopping the reason at an operator refuses them (523 T54); a longer token is found that was named to
+  open the shorter token's guard as well, so that matching whole names blocks a session that gave the escape its refusal printed
+  (523 T54).
+
+## Where the code and the text disagreed at the close-out (522 T58, drift run 3)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `used` in `escape.rs` (523 T63): beside the filed substring fault, a new one: `drop_search_segments` knows a search only by the segment's first word, so a grep after `do`, `if`, `then`.
+- **Taken**: the text stands, decided before the conversion ("never where it is mentioned (a grep, a commit message, a heredoc)"), and the code is to follow, filed as 523 T63.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes: a token only searched for inside a loop, a condition or an xargs opens its guard, with shell text logged as the reason.
+- **Reopens**: sessions are found writing a real escape as an unquoted word among the arguments of a grep run under `do`, `if` or `xargs`, and dropping that grep's words refuses them (523 T63).

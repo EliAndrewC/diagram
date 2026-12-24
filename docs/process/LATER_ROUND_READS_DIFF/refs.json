@@ -1,0 +1,428 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/spec-cycle.md",
+      "citation": "<!-- PROCESS: LATER_ROUND_READS_DIFF.later_round_rewritten -->"
+    },
+    {
+      "file": ".claude/agents/spec-cycle.md",
+      "citation": "<!-- PROCESS: LATER_ROUND_READS_DIFF.routed_to_verify -->"
+    },
+    {
+      "file": ".claude/agents/spec-fidelity-verify.md",
+      "citation": "<!-- PROCESS: LATER_ROUND_READS_DIFF.changes_read_alone -->"
+    },
+    {
+      "file": ".claude/agents/spec-fidelity.md",
+      "citation": "<!-- PROCESS: LATER_ROUND_READS_DIFF.changes_read_alone -->"
+    },
+    {
+      "file": ".claude/agents/spec-fidelity.md",
+      "citation": "<!-- PROCESS: LATER_ROUND_READS_DIFF.full_read_escapes -->"
+    },
+    {
+      "file": ".claude/agents/spec-fidelity.md",
+      "citation": "<!-- PROCESS: LATER_ROUND_READS_DIFF.routed_to_verify -->"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "citation": "// PROCESS: LATER_ROUND_READS_DIFF.full_read_escapes"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "citation": "// PROCESS: LATER_ROUND_READS_DIFF.later_round_rewritten"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "citation": "// PROCESS: LATER_ROUND_READS_DIFF.mode_told_apart"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "citation": "// PROCESS: LATER_ROUND_READS_DIFF.pass_restarted"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "citation": "// PROCESS: LATER_ROUND_READS_DIFF.routed_to_verify"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "citation": "// PROCESS: LATER_ROUND_READS_DIFF.snapshot_base"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "citation": "// PROCESS: LATER_ROUND_READS_DIFF.snapshot_base"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "citation": "// PROCESS: LATER_ROUND_READS_DIFF.spent_when_sent"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "citation": "// PROCESS: LATER_ROUND_READS_DIFF.verdict_recovered"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "citation": "// PROCESS: `LATER_ROUND_READS_DIFF`, `STALE_TERMS_SEARCHED`"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/closed.rs",
+      "citation": "// PROCESS: LATER_ROUND_READS_DIFF.pass_restarted"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/closed.rs",
+      "citation": "// PROCESS: LATER_ROUND_READS_DIFF.pass_restarted"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/closed.rs",
+      "citation": "// PROCESS: LATER_ROUND_READS_DIFF.verdict_recovered"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/spec-cycle.md",
+    ".claude/agents/spec-fidelity-verify.md",
+    ".claude/agents/spec-fidelity.md",
+    "docs/process/FINISHED_RUN_REPORTED/history.md",
+    "docs/process/FINISHED_RUN_REPORTED/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/HEADLESS_SESSION_RESUMED/history.md",
+    "docs/process/HEADLESS_SESSION_RESUMED/refs.json",
+    "docs/process/NO_POLLING/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/audits/citation-trials/523-T07.md",
+    "docs/process/audits/review-cycle-agents.md",
+    "docs/process/claims-index.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/LATER_ROUND_READS_DIFF.md",
+    "docs/records/review-ledger/2026-12-109.md",
+    "docs/records/review-ledger/2026-12-110.md",
+    "rust/guard/session/src/guards/review_round_hooks.rs",
+    "rust/guard/session/src/guards/review_round_hooks/closed.rs",
+    "rust/guard/session/src/guards/review_round_hooks/closed_tests.rs",
+    "rust/guard/session/src/guards/review_round_hooks/cycle_tests.rs",
+    "rust/guard/session/src/guards/review_round_hooks/refused_tests.rs",
+    "rust/guard/session/src/guards/review_round_hooks/tests.rs",
+    "rust/guard/session/src/guards/review_round_hooks/tree_tests.rs",
+    "tests/hooks/test-review-round-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/403-T566-T566.md"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
+      "name": "266 T13"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
+      "name": "379 T09"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
+      "name": "451 T441"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
+      "name": "477 T431"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
+      "name": "477 T432"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
+      "name": "477 T566"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
+      "name": "477 T581"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
+      "name": "492 T26"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
+      "name": "523 T07"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
+      "name": "523 T91"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
+      "name": "523 T93"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/ident.json",
+      "name": "rust/guard/session/src/guards/review_round_hooks.rs"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/ident.json",
+      "name": "rust/guard/session/src/guards/review_round_hooks/closed_tests.rs"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/ident.json",
+      "name": "rust/guard/session/src/guards/review_round_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/ident.json",
+      "name": "rust/guard/session/src/guards/review_round_hooks/tree_tests.rs"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/ident.json",
+      "name": "tests/hooks/test-review-round-hooks.sh"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/measurements.jsonl",
+      "name": "specs/485-task-procedures-by-kind"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/measurements.jsonl",
+      "name": "477 T389"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/measurements.jsonl",
+      "name": "477 T390"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/measurements.jsonl",
+      "name": "477 T391"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/measurements.jsonl",
+      "name": "477 T431"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/measurements.jsonl",
+      "name": "483 T29"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t390-spec-amend-rounds/before.tsv",
+      "name": "specs/461-landing-lane"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t390-spec-amend-rounds/before.tsv",
+      "name": "specs/464-develop-to-main-tier"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t390-spec-amend-rounds/rounds.sh",
+      "name": "477 T390"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t391-frozen-spec-cycles/cycles.sh",
+      "name": "477 T389"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t391-frozen-spec-cycles/cycles.sh",
+      "name": "477 T391"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t391-frozen-spec-cycles/record.md",
+      "name": "specs/485-task-procedures-by-kind"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t391-frozen-spec-cycles/record.md",
+      "name": "477 T389"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t391-frozen-spec-cycles/record.md",
+      "name": "477 T390"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t391-frozen-spec-cycles/record.md",
+      "name": "477 T391"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t391-frozen-spec-cycles/record.md",
+      "name": "477 T431"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t391-frozen-spec-cycles/record.md",
+      "name": "483 T29"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/measurements/results/2026-12-24T12-32-31Z/commands.txt",
+      "name": "523 T07"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/why.md",
+      "name": "docs/process"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/spec-cycle.md",
+      "rule": "LATER_ROUND_READS_DIFF.later_round_rewritten"
+    },
+    {
+      "file": ".claude/agents/spec-cycle.md",
+      "rule": "LATER_ROUND_READS_DIFF.routed_to_verify"
+    },
+    {
+      "file": ".claude/agents/spec-fidelity-verify.md",
+      "rule": "LATER_ROUND_READS_DIFF.changes_read_alone"
+    },
+    {
+      "file": ".claude/agents/spec-fidelity.md",
+      "rule": "LATER_ROUND_READS_DIFF.changes_read_alone"
+    },
+    {
+      "file": ".claude/agents/spec-fidelity.md",
+      "rule": "LATER_ROUND_READS_DIFF.full_read_escapes"
+    },
+    {
+      "file": ".claude/agents/spec-fidelity.md",
+      "rule": "LATER_ROUND_READS_DIFF.routed_to_verify"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LATER_ROUND_READS_DIFF.changes_read_alone"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LATER_ROUND_READS_DIFF.full_read_escapes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LATER_ROUND_READS_DIFF.later_round_rewritten"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LATER_ROUND_READS_DIFF.mode_told_apart"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LATER_ROUND_READS_DIFF.pass_restarted"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LATER_ROUND_READS_DIFF.routed_to_verify"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LATER_ROUND_READS_DIFF.snapshot_base"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LATER_ROUND_READS_DIFF.spent_when_sent"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LATER_ROUND_READS_DIFF.verdict_recovered"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "rule": "LATER_ROUND_READS_DIFF.full_read_escapes"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "rule": "LATER_ROUND_READS_DIFF.later_round_rewritten"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "rule": "LATER_ROUND_READS_DIFF.mode_told_apart"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "rule": "LATER_ROUND_READS_DIFF.pass_restarted"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "rule": "LATER_ROUND_READS_DIFF.routed_to_verify"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "rule": "LATER_ROUND_READS_DIFF.snapshot_base"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "rule": "LATER_ROUND_READS_DIFF.spent_when_sent"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "rule": "LATER_ROUND_READS_DIFF.verdict_recovered"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/closed.rs",
+      "rule": "LATER_ROUND_READS_DIFF.pass_restarted"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/closed.rs",
+      "rule": "LATER_ROUND_READS_DIFF.verdict_recovered"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/closed_tests.rs",
+      "rule": "LATER_ROUND_READS_DIFF.full_read_escapes"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/closed_tests.rs",
+      "rule": "LATER_ROUND_READS_DIFF.pass_restarted"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/closed_tests.rs",
+      "rule": "LATER_ROUND_READS_DIFF.verdict_recovered"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/cycle_tests.rs",
+      "rule": "LATER_ROUND_READS_DIFF.verdict_recovered"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/refused_tests.rs",
+      "rule": "LATER_ROUND_READS_DIFF.spent_when_sent"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/tests.rs",
+      "rule": "LATER_ROUND_READS_DIFF.full_read_escapes"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/tests.rs",
+      "rule": "LATER_ROUND_READS_DIFF.later_round_rewritten"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/tests.rs",
+      "rule": "LATER_ROUND_READS_DIFF.routed_to_verify"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/tree_tests.rs",
+      "rule": "LATER_ROUND_READS_DIFF.snapshot_base"
+    },
+    {
+      "file": "tests/hooks/test-review-round-hooks.sh",
+      "rule": "LATER_ROUND_READS_DIFF.full_read_escapes"
+    },
+    {
+      "file": "tests/hooks/test-review-round-hooks.sh",
+      "rule": "LATER_ROUND_READS_DIFF.later_round_rewritten"
+    },
+    {
+      "file": "tests/hooks/test-review-round-hooks.sh",
+      "rule": "LATER_ROUND_READS_DIFF.mode_told_apart"
+    },
+    {
+      "file": "tests/hooks/test-review-round-hooks.sh",
+      "rule": "LATER_ROUND_READS_DIFF.pass_restarted"
+    },
+    {
+      "file": "tests/hooks/test-review-round-hooks.sh",
+      "rule": "LATER_ROUND_READS_DIFF.routed_to_verify"
+    },
+    {
+      "file": "tests/hooks/test-review-round-hooks.sh",
+      "rule": "LATER_ROUND_READS_DIFF.snapshot_base"
+    },
+    {
+      "file": "tests/hooks/test-review-round-hooks.sh",
+      "rule": "LATER_ROUND_READS_DIFF.spent_when_sent"
+    },
+    {
+      "file": "tests/hooks/test-review-round-hooks.sh",
+      "rule": "LATER_ROUND_READS_DIFF.verdict_recovered"
+    }
+  ]
+}

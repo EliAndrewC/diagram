@@ -68,6 +68,7 @@ fn spec_files(feature_dir: &Path) -> Vec<PathBuf> {
 
 // The Review history's last entry, or "": that of the newest dated part that has one, else of `spec.md`. A feature may keep its
 // amendments' rounds in dated parts, `spec.md`'s own entry only pointing there.
+// PROCESS: LATER_ROUND_READS_DIFF.verdict_recovered
 pub(super) fn last_entry(spec_md: &Path) -> String {
     let dir = spec_md.parent().unwrap_or_else(|| Path::new(""));
     let mut files = spec_files(dir);
@@ -82,6 +83,7 @@ pub(super) fn last_entry(spec_md: &Path) -> String {
 
 // Whether `entry` names a ruling of `rulings` on this pass that closes it, or one that directs a close: a `continue` whose `what`
 // says to close.
+// PROCESS: LATER_ROUND_READS_DIFF.pass_restarted
 fn backed(entry: &str, prefix: &str, rulings: &Map<String, Value>) -> bool {
     let Ok(Some(c)) = RULING.captures(entry) else {
         return false;
@@ -96,6 +98,7 @@ fn backed(entry: &str, prefix: &str, rulings: &Map<String, Value>) -> bool {
 // Whether the session recorded a FAITHFUL close of pass `pass_no` since the round was dispatched: a spec file of `feature_dir`
 // has a Review history entry ruled FAITHFUL that the same file in `snap`, the directory as that round's dispatch saw it, does not
 // hold, and the entry names a ruling of the round arbiter on the pass that backs it.
+// PROCESS: LATER_ROUND_READS_DIFF.pass_restarted
 pub(super) fn since(root: &Path, feature: &str, pass_no: u64, dirs: (&Path, &Path)) -> bool {
     let (snap, feature_dir) = dirs;
     let prefix = super::spec_cap_prefix(feature, pass_no);

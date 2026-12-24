@@ -36,10 +36,9 @@ fn round_two() -> String {
     std::fs::create_dir_all(&sub).unwrap();
     std::fs::create_dir_all(dir.join(".git")).unwrap();
     std::fs::create_dir_all(dir.join("scripts/gates")).unwrap();
-    l7r_base::testkit::write_executable(
-        &dir.join("scripts/gates/l7r-gate.sh"),
-        "#!/bin/sh\ntrue\n",
-    );
+    l7r_base::testkit::launcher(&dir.join("scripts/gates/l7r-gate.sh"), |_| {
+        l7r_base::testkit::says(0, "")
+    });
     std::fs::write(feat.join("plan.md"), "# Plan\n\nD1 stands.\n").unwrap();
     let ctx = Ctx { tree: dir.clone() };
     let transcript = dir.join("sess.jsonl").to_string_lossy().into_owned();
@@ -72,6 +71,7 @@ fn round_two() -> String {
 
 #[test]
 fn a_cycles_own_transcript_is_no_previous_verdict() {
+    // Asserts LATER_ROUND_READS_DIFF.verdict_recovered.
     let prompt = round_two();
     assert!(prompt.starts_with("MODE 3 (VERIFY) - round 2 of feature 301-x"));
     assert!(prompt.contains("D1 narrows FR-001") && !prompt.contains("spec-cycle 301: FAITHFUL"));

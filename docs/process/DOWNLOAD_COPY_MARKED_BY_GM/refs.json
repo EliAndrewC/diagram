@@ -3,6 +3,10 @@
   "citations": [
     {
       "file": "Makefile",
+      "citation": "# PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.both_links"
+    },
+    {
+      "file": "Makefile",
       "citation": "# PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended"
     },
     {
@@ -15,7 +19,15 @@
     },
     {
       "file": "docs/guidance/research/research-doctrine.md",
+      "citation": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.both_links -->"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine.md",
       "citation": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-3.md",
+      "citation": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.both_links -->"
     },
     {
       "file": "docs/guidance/research/research-doctrine/part-3.md",
@@ -39,6 +51,10 @@
     },
     {
       "file": "docs/guidance/research/research-record-rules/part-2.md",
+      "citation": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.both_links -->"
+    },
+    {
+      "file": "docs/guidance/research/research-record-rules/part-2.md",
       "citation": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->"
     },
     {
@@ -48,6 +64,10 @@
     {
       "file": "rust/gate/crates/cohort/src/push.rs",
       "citation": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended"
+    },
+    {
+      "file": "rust/gate/crates/downloads/src/record/downloads/add.rs",
+      "citation": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.both_links"
     },
     {
       "file": "rust/gate/crates/downloads/src/record/downloads/add.rs",
@@ -134,6 +154,10 @@
     },
     {
       "file": "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/history.md",
+      "name": "522 T42"
+    },
+    {
+      "file": "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/history.md",
       "name": "522 T89"
     },
     {
@@ -176,6 +200,10 @@
   "rules": [
     {
       "file": "Makefile",
+      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.both_links"
+    },
+    {
+      "file": "Makefile",
       "rule": "DOWNLOAD_COPY_MARKED_BY_GM.list_appended"
     },
     {
@@ -188,7 +216,15 @@
     },
     {
       "file": "docs/guidance/research/research-doctrine.md",
+      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.both_links"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine.md",
       "rule": "DOWNLOAD_COPY_MARKED_BY_GM.list_appended"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-3.md",
+      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.both_links"
     },
     {
       "file": "docs/guidance/research/research-doctrine/part-3.md",
@@ -209,6 +245,10 @@
     {
       "file": "docs/guidance/research/research-doctrine/part-4.md",
       "rule": "DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
+    },
+    {
+      "file": "docs/guidance/research/research-record-rules/part-2.md",
+      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.both_links"
     },
     {
       "file": "docs/guidance/research/research-record-rules/part-2.md",
@@ -240,6 +280,10 @@
     },
     {
       "file": "research/downloads.md",
+      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.both_links"
+    },
+    {
+      "file": "research/downloads.md",
       "rule": "DOWNLOAD_COPY_MARKED_BY_GM.list_appended"
     },
     {
@@ -257,6 +301,10 @@
     {
       "file": "rust/gate/crates/cohort/src/push.rs",
       "rule": "DOWNLOAD_COPY_MARKED_BY_GM.list_appended"
+    },
+    {
+      "file": "rust/gate/crates/downloads/src/record/downloads/add.rs",
+      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.both_links"
     },
     {
       "file": "rust/gate/crates/downloads/src/record/downloads/add.rs",
@@ -285,6 +333,10 @@
     {
       "file": "rust/gate/crates/downloads/src/record/downloads/parts/tests.rs",
       "rule": "DOWNLOAD_COPY_MARKED_BY_GM.list_committed_first"
+    },
+    {
+      "file": "rust/gate/crates/downloads/src/record/downloads/tests.rs",
+      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.both_links"
     },
     {
       "file": "rust/gate/crates/downloads/src/record/downloads/tests.rs",

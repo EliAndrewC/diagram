@@ -7,7 +7,7 @@ edition = "2021"
 publish = false
 
 [features]
-testkit = []
+testkit = ["dep:l7r_held_git"]
 
 [dependencies]
 fancy-regex = { workspace = true }
@@ -24,6 +24,8 @@ l7r_queue = { path = "../../../guard/shared/queue" }
 # the set-down's Stop guard and its transcript readers, out of the queue (499 T90)
 l7r_set_down = { path = "../../../guard/shared/set_down" }
 serde_json = { workspace = true }
+# the git in memory `told.rs` stands on (491 T92), for the tests alone
+l7r_held_git = { path = "../../../guard/shared/held_git", optional = true }
 
 [dev-dependencies]
 l7r_gate_core = { path = "../core", features = ["testkit"] }

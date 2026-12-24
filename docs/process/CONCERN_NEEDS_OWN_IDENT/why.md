@@ -6,12 +6,11 @@ later carries it can cite it by name. A case may answer more than one of the thr
 - `own_ident_given`: it reaches a concern of any of the three kinds the card names, and stops where a standing decision covers it.
   No source gives a test for "falls under no standing decision", nor explains why these three kinds are the ones named: the first
   procedure is to settle the test.
-- `changed_rule_new_ident`: an ident names the decision and not its outcome, so it stays while the value it governs, or how that
-  value is measured, changes. With a changed rule the decision itself is another, and what cited the old one is owed a check that it still
-  holds. The line between a rule and a value is the convention's (`docs/process/process-idents.md`); no source says how large a
-  change of rule must be. Practice differs: `docs/process/process-format.md` has a changed rule recorded in the same
-  ident's history, and no retired ident names a successor. The rule stands here as decided until a ruling
-  settles which of the two holds; the history entry is asked for either way.
+- `changed_rule_same_ident`: an ident names the decision and not its outcome, so that a citation of it stays good while what was
+  decided under it changes. Someone about to change a rule again needs what was weighed the last time, and finds it only where the
+  old rule and the new one share a history. A new ident for each changed rule would scatter that history and move every citation for
+  no reader's gain. What cites a changed rule is still checked: its claim is owed a verdict again once the rule's text moves. The
+  line is the ident's name: a builder count set at random would leave `MEASURED_MAX_BUILDERS` false, and that is another decision.
 - `session_judges`: the GM accepted starting with no process because none would be needed at first. It holds until a procedure
   stands. Someone placing a concern before then weighs the standing decisions that could own it, and writes down why none does
   before making a new ident; nothing checks that they did.

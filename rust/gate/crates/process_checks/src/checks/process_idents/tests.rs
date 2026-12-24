@@ -290,6 +290,7 @@ fn a_self_assessment_checklist_declared_wants_its_file() {
     }
 }
 
+// Asserts IDENT_SPLIT_WHEN_OVERGROWN.successors_named.
 #[test]
 fn values_triggers_and_retired_are_checked() {
     refused_for(&with("triggers", ""), "SOME_RULE names no trigger");
@@ -414,6 +415,7 @@ fn a_ledger_row_covered_by_no_ident_is_refused() {
     assert!(!out.stderr.contains("bad"), "{}", out.stderr);
 }
 
+// Asserts IDENT_SPLIT_WHEN_OVERGROWN.citations_moved.
 #[test]
 fn a_due_date_and_a_retired_ident_s_citer_are_owed() {
     let root = repo("pi-owed");

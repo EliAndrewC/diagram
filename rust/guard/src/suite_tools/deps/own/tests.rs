@@ -53,6 +53,7 @@ fn ask(root: &Path, changed: &[&str]) -> Vec<String> {
     select(&Tree::at(root), &changed, &roster())
 }
 
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.
 #[test]
 fn a_guards_module_its_shim_and_its_suite_select_it_alone() {
     let root = tree("module");
@@ -77,6 +78,7 @@ fn a_guards_module_its_shim_and_its_suite_select_it_alone() {
     }
 }
 
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.
 #[test]
 fn a_script_its_shards_and_a_helper_it_names_select_it() {
     let root = tree("script");
@@ -101,6 +103,7 @@ fn a_script_its_shards_and_a_helper_it_names_select_it() {
     assert_eq!(ask(&root, &["scripts/gates/l7r-gate.sh"]), ["l7r-gate.sh"]);
 }
 
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.
 #[test]
 fn the_harness_selects_every_suite_and_a_stranger_none() {
     let root = tree("harness");
@@ -151,6 +154,7 @@ fn the_command_line_reads_the_paths_from_a_file() {
     assert!(none.stderr.contains("/no/such/list"));
 }
 
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.
 #[test]
 fn a_python_hook_s_suite_selects_it() {
     let root = tree("python");
@@ -162,6 +166,7 @@ fn a_python_hook_s_suite_selects_it() {
     );
 }
 
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.
 #[test]
 fn a_change_to_a_source_the_suites_key_holds_selects_it() {
     // the tier writes the hooks stamp only where no suite whose key moved went unrun, so a suite is selected by every shell source its
@@ -198,6 +203,7 @@ fn a_change_to_a_source_the_suites_key_holds_selects_it() {
     assert!(pick(&["tests/hooks/test-entry-gate.sh"]) == ["entry-gate.sh"]);
 }
 
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.
 #[test]
 fn a_shared_module_selects_the_guards_whose_modules_read_it() {
     // a shared module counts as the own source of every guard whose module reads it directly; a reader through another shared module is

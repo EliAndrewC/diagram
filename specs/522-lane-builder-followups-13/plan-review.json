@@ -158,6 +158,247 @@
     "ruled": "ask:GUARD_CRATE_NOT_DEPENDED_ON-format-close",
     "waived": []
    }
+  },
+  "T03": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:14:22Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T03-format3.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md"
+   }
+  },
+  "T73": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:14:22Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T03-format3.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md"
+   }
+  },
+  "T61": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:25:48Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T61-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light1/reply.md"
+   }
+  },
+  "T62": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:38:46Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T62-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light3/reply.md"
+   }
+  },
+  "T07": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:47:36Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T07-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T07-triage3/reply.md",
+    "ruled": "ask:GM_ESCALATIONS_FILTERED-drift",
+    "waived": []
+   }
+  },
+  "T98": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:47:36Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T07-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T07-triage3/reply.md",
+    "ruled": "ask:GM_ESCALATIONS_FILTERED-drift",
+    "waived": []
+   }
+  },
+  "T60": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:53:09Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T60-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light4/reply.md"
+   }
+  },
+  "T09": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:55:10Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T09-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light5/reply.md",
+    "ruled": "ask:GM_SOURCE_BLOCKS_UNEDITABLE-drift",
+    "waived": []
+   }
+  },
+  "T99": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:55:10Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T09-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light5/reply.md",
+    "ruled": "ask:GM_SOURCE_BLOCKS_UNEDITABLE-drift",
+    "waived": []
+   }
+  },
+  "T06": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T11:28:50Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T06-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light4/reply.md"
+   }
+  },
+  "T84": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T11:28:50Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T06-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light4/reply.md"
+   }
+  },
+  "T08": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T11:33:27Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T08-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T08-triage3/reply.md"
+   }
+  },
+  "T96": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T11:33:27Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T08-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T08-triage3/reply.md"
+   }
+  },
+  "T58": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T11:44:41Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T58-GUARD_ESCAPE_STATES_REASON-format-close-ruling.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T58-triage3/reply.md",
+    "ruled": "ask:GUARD_ESCAPE_STATES_REASON-format-close",
+    "waived": []
+   }
+  },
+  "T64": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T11:47:38Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T64-HOOK_EVENTS_LOGGED-format-close-ruling.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T64-triage3/reply.md",
+    "ruled": "ask:HOOK_EVENTS_LOGGED-format-close",
+    "waived": []
+   }
+  },
+  "T67": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T12:15:39Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T67-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light1/reply.md"
+   }
+  },
+  "T70": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T12:18:51Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T70-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light4/reply.md"
+   }
+  },
+  "T66": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T12:20:55Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T66-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T66-triage3/reply.md",
+    "ruled": "ask:HOOK_SUITES_RUN_BY_CHANGE-format-close",
+    "waived": []
+   }
+  },
+  "T72": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T12:44:33Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T72-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T72-triage3/reply.md"
+   }
   }
- }
+ },
+ "blocks": {
+  "### T42 (the both-links rule of the download list stands on no process card: 519 T92's report, 2026-12-24)": {
+   "sha256": "858798cd09e104e3347776487edb6af795e7575b0f32862d5eed64fb0a13e119",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T42 Approach (checklist part A)": {
+   "sha256": "b3d9a7929426514871fa38df6486da93f76a02eefeea279f08c1de20a9ba2ac4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T42 (the both-links rule of the download list stands on no process card: 519 T92's report, 2026-12-24)",
+    "### T42 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T42-1",
+     "summary": "The rule goes on the existing card DOWNLOAD_COPY_MARKED_BY_GM as a fifth rule, both_links, rather than on an ident of its own",
+     "class": "within",
+     "why": "The task line offers either: find the card that owns it, or give it its own."
+    },
+    {
+     "id": "T42-2",
+     "summary": "The rule's words: every new entry carries the address the session believes the work is at and a Google search that finds that work alone",
+     "class": "within",
+     "why": "This is 242 D6's format: the guessed direct link AND a Google-search backup that uniquely identifies the work, on every entry. 'New' is D6's own bound: the GM asked for it 'in the future' and Part 1 is not retrofitted."
+    },
+    {
+     "id": "T42-3",
+     "summary": "Words and citations only, no code moves; the push's check looks for neither link and stays so",
+     "class": "within",
+     "why": "The task asks for a card for the rule drafts() already applies, not for new enforcement. D6 asks that the guidelines state the format; the refusal at download-add stands unchanged, and the plan says openly that check.rs looks for neither."
+    },
+    {
+     "id": "T42-4",
+     "summary": "The card does not claim the other two parts drafts() asks for, Rests on it and Blocked by",
+     "class": "within",
+     "why": "The task names both links and 242 D6 only; the other two come from 313 D6 and stay enforced as they are."
+    },
+    {
+     "id": "T42-5",
+     "summary": "Cited at drafts(), its test, the download-add target and the four documents that state the rule",
+     "class": "within",
+     "why": "Citing the rule where it is applied and stated carries out the task and drops nothing."
+    }
+   ]
+  }
+ ]
 }

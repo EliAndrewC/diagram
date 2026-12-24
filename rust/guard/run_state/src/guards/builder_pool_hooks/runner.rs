@@ -1,4 +1,4 @@
-// PROCESS: `LANE_STOPPED_BY_COMMAND`
+// PROCESS: LANE_STOPPED_BY_COMMAND
 //
 // The lane's runner is stopped by its own command. A TERM to it ends its process group
 // (`rust/gate/crates/lane_runner/src/runner/term.rs`), but nothing catches a `kill -9`, after which the runner's `make land` gate
@@ -33,6 +33,7 @@ pub(super) const KILL: &str = "BLOCKED (builder-pool): don't kill the lane's run
 Run: make lane-stop NOW=1 TIER=lane (validation's runner) or TIER=check (promotion's); without NOW=1 it stops after its batch or check in flight.
 Otherwise append `# LANE_KILL_OK: <reason, two words or more>`.";
 
+// PROCESS: LANE_STOPPED_BY_COMMAND.gate_pattern
 // The refusal of a pattern reaching the gate process `(pid, line, _)`, its command line cut to [`SHOWN`] characters.
 fn gate_refusal((pid, line, _): &Live) -> String {
     let line: String = line.chars().take(SHOWN).collect();
@@ -182,6 +183,8 @@ fn hits(name: &str, rest: &[String], live: &[Live]) -> bool {
     matched(name, rest, live).is_some()
 }
 
+// PROCESS: LANE_STOPPED_BY_COMMAND.kill_refused
+// PROCESS: LANE_STOPPED_BY_COMMAND.gate_pattern
 // The refusal `cmd` earns where one of its commands kills a live lane runner under `proc`, or by a pattern its gate.
 pub(super) fn refusal(cmd: &str, proc: &Path) -> Option<String> {
     let mut live: Option<Lane> = None;

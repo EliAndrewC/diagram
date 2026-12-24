@@ -580,11 +580,7 @@ fn queue_on(root: &Path, reff: &str, f: &str) -> Option<String> {
 
 // `git <args>`'s whole output in `root`, or None where it failed.
 fn git_out(root: &Path, args: &[&str]) -> Option<String> {
-    Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .output()
+    l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
         .ok()
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())

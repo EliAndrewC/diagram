@@ -53,3 +53,15 @@
 - **Taken**: the text stands, decided before the conversion ("is written only by `make downloads-sync`"), and the code is to follow, filed as 522 T89.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes, by any of those shell forms aimed at the GM's copy, and can lose his marks or be ingested as his edit.
 - **Reopens**: the GM has sessions clear or patch his copy with rm, truncate or perl as routine, unquoted, and wants those forms let through while redirects and sed -i stay refused (522 T89).
+
+## 2026-12-24: both links on an entry is a rule of this card
+
+- **Weighed**: which decision holds that every entry carries a direct link and a search link, ruled in September (242 D6) and checked
+  by `make download-add` since October (313 D6), but on no card: this one, or one of its own (522 T42).
+- **Taken**: this one, as `both_links`, because the same ruling and the same command hold it with `list_appended`. What the
+  command refuses is unchanged.
+- **Rejected**: a decision of its own, because `list_appended` already sends a session to this card for how an entry is added; a
+  clause inside `list_appended`, because the push holds that rule and does not look for the links; and one link or the other,
+  weighed in 242 D6, because a dead address alone leaves nothing to click and a search alone makes the GM read results for a work
+  whose address was known.
+- **Reopens**: the GM asks for an entry in another form.

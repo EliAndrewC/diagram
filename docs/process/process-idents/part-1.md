@@ -20,9 +20,11 @@ example: `MEASURED_MAX_BUILDERS` for "Max builder count is set based on measured
 max number of builders is 5". The ident stays while the value it governs, and how that value is measured, change. Several settings
 may cite one ident.
 
-<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.changed_rule_new_ident -->
-A CHANGED RULE (not a changed value) is a new ident. The old ident's `ident.json` gains `retired`, naming the new one, and every
-place that cites the old one is listed as owed a check (`make process-owed`) until it is moved.
+<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.changed_rule_same_ident -->
+A CHANGED RULE, like a changed value, stays in its ident, with an entry in its `history.md` (`docs/process/process-format.md`,
+`history_on_change`). A NEW IDENT is for a decision that is itself replaced, so that the old name no longer says what is decided.
+The old ident's `ident.json` then gains `retired`, naming the new one, and every place that cites the old one is listed as owed a
+check (`make process-owed`) until it is moved.
 
 ## The ident's form (plan D8)
 
@@ -105,7 +107,7 @@ ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and t
   "triggers": [{"kind": "landings", "count": 50, "since": "2026-12-01"}],
   "enforcement": [{"kind": "tool", "what": "make builder-tree refuses a tree past the count"}],
   "self_assessment": [{"kind": "checklist", "what": "self-assessment.md"}],
-  "retired": {"date": "2027-01-10", "replaced_by": "<the new ident>", "why": "the rule changed: ..."}
+  "retired": {"date": "2027-01-10", "replaced_by": "<the new ident>", "why": "the decision was replaced: ..."}
 }
 ```
 
@@ -125,6 +127,7 @@ ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and t
     `"below"`: due when the target's printed figure crosses the line.
 <!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.first_case_writes_procedure -->
 <!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.first_case_writes_procedure -->
+<!-- PROCESS: IDENT_SPLIT_WHEN_OVERGROWN.first_case_writes_procedure -->
   - `{"kind": "event", "case": "<the case in words>"}`: never due by any tool. A meta-ident's trigger is "the first case that
     arises".
 - `enforcement` and `self_assessment`, two fields kept apart (plan D16; spec FR-018, FR-019). Each is either a list of `{kind, what}`,

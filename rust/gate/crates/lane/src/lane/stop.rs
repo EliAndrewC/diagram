@@ -26,6 +26,7 @@ const WHY_CHARS: usize = 80;
 
 const BOTH: [Which; 2] = [Which::Lane, Which::Check];
 
+// PROCESS: LANE_STOPPED_BY_COMMAND.tier_named
 // `NOW=1`: the runner `one` names ended at once. With none named it is refused, nothing signalled, over what each would lose at `at`
 // (seconds since the epoch) while either runner's lock is held; with neither running there is nothing to choose, and [`stop`] says so.
 pub(super) fn now(common: &Path, one: Option<Which>, wait_s: f64, at: f64) -> Reply {
@@ -55,6 +56,7 @@ pub(super) fn now(common: &Path, one: Option<Which>, wait_s: f64, at: f64) -> Re
     }
 }
 
+// PROCESS: LANE_STOPPED_BY_COMMAND.stopped_by_command
 // Both runners, or the one `one` names, stopped (`now`: its group ended at once; otherwise asked to end after its batch or snapshot in
 // flight, waited for `wait_s`): each one's own lines, then the closing line.
 pub(super) fn stop(common: &Path, now: bool, one: Option<Which>, wait_s: f64) -> Reply {
@@ -92,6 +94,7 @@ pub(super) fn stop(common: &Path, now: bool, one: Option<Which>, wait_s: f64) ->
     all
 }
 
+// PROCESS: LANE_STOPPED_BY_COMMAND
 // What became of one runner: `was` its pid before the stop, `held` its lock after it, `in_flight` what it finishes first
 // without `now`, `last` its last `stop` line's words where it was not running.
 fn outcome(was: Option<u32>, held: bool, now: bool, in_flight: &str, last: &str) -> String {

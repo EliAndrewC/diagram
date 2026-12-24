@@ -11,7 +11,8 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use super::super::branches::STAGING;
 use super::super::take_main::TAKE_TRIES;
 use super::{cli, file, file_from};
-use l7r_gate_land_base::testkit::{repo, TASKS};
+use crate::held::repo;
+use l7r_gate_land_base::testkit::TASKS;
 
 pub(super) const TASKS_MD: &str = "specs/451-x/tasks.md";
 // A spec the review gate passes: its Review history records FAITHFUL.
@@ -28,7 +29,16 @@ pub(super) struct World {
 
 impl World {
     pub(super) fn new(tag: &str, knob: &str) -> Self {
-        let (dir, root) = repo(tag);
+        Self::of(repo(tag), knob)
+    }
+
+    // The same on the real git, for a test whose clone runs a hook.
+    fn on_git(tag: &str, knob: &str) -> Self {
+        Self::of(l7r_gate_land_base::testkit::repo(tag), knob)
+    }
+
+    // The clone in the repository `made`.
+    fn of((dir, root): (TempDir, PathBuf), knob: &str) -> Self {
         put(&root, "docs/settings/switches.json", knob);
         // the fixture's feature reviewed, so a filing of its tasks.md is held back by nothing
         put(&root, "specs/451-x/spec.md", FAITHFUL_SPEC);
@@ -227,13 +237,8 @@ fn at_tip(w: &World, rel: &str) -> String {
 
 // Whether the clone's HEAD is under `staging`'s tip: filed, the clone moved onto it.
 fn filed_under(w: &World) -> bool {
-    std::process::Command::new("git")
-        .arg("-C")
-        .arg(&w.root)
-        .args(["merge-base", "--is-ancestor", "HEAD", STAGING])
-        .status()
-        .unwrap()
-        .success()
+    let asked = crate::held::asked(&w.root, &["merge-base", "--is-ancestor", "HEAD", STAGING]);
+    asked.status.success()
 }
 
 #[test]
@@ -351,12 +356,8 @@ fn the_land_command_line_files_and_a_git_step_that_fails_is_said() {
     let said = super::cli("--file-staged", &w.root);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.contains("nothing to file"));
-    // a commit git refuses (a hook that fails): said with git's words, nothing filed
-    let hook = w.root.join(".git/hooks/pre-commit");
-    std::fs::write(&hook, "#!/bin/sh\nexit 1\n").unwrap();
-    let mut perms = std::fs::metadata(&hook).unwrap().permissions();
-    std::os::unix::fs::PermissionsExt::set_mode(&mut perms, 0o755);
-    std::fs::set_permissions(&hook, perms).unwrap();
+    // a commit git refuses (another git holds HEAD's lock): said with git's words, nothing filed
+    put(&w.root, ".git/HEAD.lock", "");
     put(&w.root, TASKS_MD, &with_task("T10"));
     let said = file(&w.root, "451: T10 filed", &[], None);
     assert_eq!(said.code, 1);

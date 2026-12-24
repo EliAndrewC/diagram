@@ -1,7 +1,7 @@
 use std::io;
 use std::time::Duration;
 
-use super::{answering, fed, output, passing, retried, spawn};
+use super::{answering, fed, fed_bytes, output, passing, retried, spawn};
 
 fn os(code: i32) -> io::Error {
     io::Error::from_raw_os_error(code)
@@ -87,6 +87,16 @@ fn a_command_fed_its_stdin_answers_what_it_read() {
         String::new(),
     );
     assert_eq!(missing.unwrap_err().raw_os_error(), Some(2));
+}
+
+// Would catch: bytes that are no text changed on their way in, or the command's own words for a failure lost.
+#[test]
+fn a_command_fed_bytes_has_them_as_they_are_and_its_words_are_kept() {
+    let mut sh = std::process::Command::new("sh");
+    sh.args(["-c", "cat; echo why >&2; exit 3"]);
+    let o = fed_bytes(&mut sh, vec![b'a', 0xe9, 0]).unwrap();
+    assert_eq!((o.status.code(), &*o.stdout), (Some(3), &b"a\xe9\0"[..]));
+    assert_eq!(o.stderr, b"why\n");
 }
 
 // Would catch: a given answer not used, one leaking past its giver, or a command it does not answer never started.

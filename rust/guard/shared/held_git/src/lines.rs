@@ -23,6 +23,8 @@ pub(super) enum Style {
     Base,
     // Both sides' lines, one after the other, and no mark (`--union`).
     Union,
+    // The incoming side's lines alone (`-X theirs`).
+    Theirs,
 }
 
 // How many lines the two sides hold alike may stand between two stops before git makes them two.
@@ -132,6 +134,7 @@ pub(super) fn written(parts: &[Part], style: Style, names: [&str; 3]) -> (String
                 put(&mut out, ours);
                 put(&mut out, theirs);
             }
+            Part::Stopped { theirs, .. } if style == Style::Theirs => put(&mut out, theirs),
             Part::Stopped { ours, base, theirs } => {
                 stops += 1;
                 put(&mut out, &format!("{} {}\n{ours}", mark("<"), names[0]));

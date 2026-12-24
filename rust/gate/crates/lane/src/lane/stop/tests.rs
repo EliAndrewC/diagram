@@ -71,6 +71,7 @@ fn a_lane_runner_already_stopped_is_named_in_the_last_line_beside_the_tier_s_sto
     );
 }
 
+// Asserts LANE_STOPPED_BY_COMMAND.stopped_by_command.
 #[test]
 fn both_live_runners_stopped_at_once_are_named_in_the_last_line() {
     let dir = repo("lane-stop-both");
@@ -157,6 +158,7 @@ fn the_last_stop_is_each_tier_s_own_and_short_whys_are_quoted_whole() {
 
 // The one runner `TIER=` names ends; the other's process, its check in flight and its lines of the log are untouched. Ending both would
 // throw away the other's work in flight.
+// Asserts LANE_STOPPED_BY_COMMAND.stopped_by_command.
 #[test]
 fn the_runner_tier_names_is_stopped_and_the_other_s_check_goes_on() {
     let dir = repo("lane-stop-one");
@@ -193,6 +195,7 @@ fn the_runner_tier_names_is_stopped_and_the_other_s_check_goes_on() {
     let _ = runner::stop(&common, true, 5.0);
 }
 
+// Asserts LANE_STOPPED_BY_COMMAND.tier_named.
 #[test]
 fn now_with_no_runner_named_stops_neither_and_says_what_each_would_lose() {
     let dir = repo("lane-stop-ask");

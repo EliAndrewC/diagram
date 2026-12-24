@@ -30,6 +30,7 @@ cap goes to the round arbiter (feature 379); `make set-down` refuses while the w
 
 ## Make the tests cheap, never hide their cost (2026-09-07)
 
+<!-- PROCESS: IDLE_SESSION_RUNS_TESTS.arming_off -->
 On the incremental gate (feature 207): *"I am not interested in doing full baseline runs in the background at this time
 because I want to first get things back to a point where the tests themselves are so efficient that we don't need to
 worry about such things. After our project has expanded and the tests become inescapably lengthy, then perhaps we will

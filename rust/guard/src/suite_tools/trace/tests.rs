@@ -35,6 +35,7 @@ fn at(guard: &str, key: &str) -> (String, String) {
 
 // Two trees of different content, run in turn, each keep their trace: the suite is fresh in each at its own key, whichever ran last.
 // The oldest trace past the bound goes, and a file of the older layout, one trace a suite, goes at the next stamp.
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content.
 #[test]
 fn trees_of_different_content_keep_each_others_traces() {
     let (base, root, gitdir) = world("two-trees");
@@ -65,6 +66,7 @@ fn trees_of_different_content_keep_each_others_traces() {
     assert_eq!(fresh_now(), [at("g", "kb")]);
 }
 
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.read_when_green.
 #[test]
 fn a_suites_reads_are_kept_and_judged_by_content() {
     let (base, root, gitdir) = world("kept");
@@ -114,6 +116,7 @@ fn a_stamp_keeps_the_files_dirs_and_recorder() {
     assert!(kept.get("py").is_none());
 }
 
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.read_when_green.
 #[test]
 fn what_cannot_be_traced_keeps_the_deps_key() {
     let (base, root, gitdir) = world("untraced");
@@ -183,6 +186,7 @@ fn a_state_is_its_id_or_what_stands_there() {
     drop((base, gitdir));
 }
 
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.read_when_green.
 #[test]
 fn a_trace_by_another_recorder_is_not_believed() {
     let (base, root, gitdir) = world("versions");

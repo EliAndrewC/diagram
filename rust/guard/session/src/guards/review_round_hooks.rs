@@ -50,6 +50,7 @@ const TWIN: &str = "spec-fidelity-verify";
 const VERDICTS: [&str; 3] = ["CHANGES REQUIRED", "FAITHFUL", "NOT-REVIEWABLE"];
 const SNAP_SUFFIXES: [&str; 6] = ["md", "json", "txt", "py", "html", "csv"];
 // The largest file a snapshot holds: a CONVENTION.
+// PROCESS: LATER_ROUND_READS_DIFF.snapshot_base
 const SNAP_MAX_BYTES: u64 = 2_000_000;
 
 fn re(pattern: &str) -> Regex {
@@ -112,6 +113,7 @@ fn arbiter_trip(root: &Path, trigger: &str, unit: &str, detail: &str) -> String 
 
 // `spec`, `plan` or `exception`, by precedence: a MODE 2 or 3 marker wins, then the dispatch's own MODE line, then the forms of
 // the contract's headings.
+// PROCESS: LATER_ROUND_READS_DIFF.mode_told_apart
 pub(crate) fn classify_mode(prompt: &str) -> &'static str {
     if hit(&SPEC_MODE, prompt) {
         return "spec";
@@ -212,6 +214,7 @@ fn subagent_files(transcript: &str) -> Vec<PathBuf> {
 }
 
 // The text and the word of the verdict in the newest subagent transcript that reviewed this feature.
+// PROCESS: LATER_ROUND_READS_DIFF.verdict_recovered
 fn previous_verdict(transcript: &str, feature: &str) -> (String, String) {
     for file in subagent_files(transcript) {
         let bytes = std::fs::read(file).unwrap_or_default();
@@ -425,6 +428,7 @@ fn write_pass(state: &Path, pass_no: u64) {
 // A ROUND IS SPENT ONLY ON A DISPATCH THAT GOES: the snapshot, the round and the pass are written once the call has passed every
 // guard, never at this guard's decision. Written here, they would count a round that no reviewer ran whenever another guard
 // refused the dispatch, and the next try would be held as one round later than it is.
+// PROCESS: LATER_ROUND_READS_DIFF.spent_when_sent
 fn kept(feature_dir: &Path, state: &Path, round_no: u64, pass_no: Option<u64>) -> Answer {
     Answer::OnPass(OnPass {
         apply: commit,
@@ -448,6 +452,7 @@ fn spec_cap_prefix(feature: &str, pass_no: u64) -> String {
 }
 
 // Why a spec review's round waits for the round arbiter, or "". Each `continue` ruled on this pass lifts its cap by one round.
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
 fn spec_cap_refusal(root: &Path, feature: &str, round_no: u64, pass_no: u64) -> String {
     if round_no <= SPEC_ROUND_CAP {
         return String::new();
@@ -678,6 +683,9 @@ fn stale_check(
     Ok(String::new())
 }
 
+// PROCESS: LATER_ROUND_READS_DIFF.later_round_rewritten
+// PROCESS: LATER_ROUND_READS_DIFF.routed_to_verify
+// PROCESS: LATER_ROUND_READS_DIFF.pass_restarted
 fn later_round(
     input: &Value,
     ti: &Value,
@@ -777,6 +785,7 @@ fn plan_gate_outcome(prompt: &str, root: &Path, here: Option<&Path>, ctx: &Ctx) 
     Some(refused("plan-round-cap", first, held))
 }
 
+// PROCESS: LATER_ROUND_READS_DIFF.full_read_escapes
 fn escaped(input: &Value, prompt: &str, feature: &str, root: Option<&Path>) -> Outcome {
     let why = reason(prompt, TOKEN);
     if !enough(&why) {
@@ -877,6 +886,7 @@ pub(crate) fn verdict(input: &Value, tool: &str, clone: &str, ctx: &Ctx) -> Opti
 // The git directory that a feature's rounds are kept in: the common directory that the layout resolver names, which is one for
 // every work tree of a checkout. A linked tree's `.git` is a FILE, which the resolver follows and no path can be joined onto. A
 // root with no `.git` of its own is not walked up from: its rounds stay under `<root>/.git`.
+// PROCESS: LATER_ROUND_READS_DIFF.snapshot_base
 fn rounds_home(root: &Path) -> PathBuf {
     root.join(".git")
         .exists()

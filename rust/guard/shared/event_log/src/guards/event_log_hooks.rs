@@ -1,4 +1,4 @@
-// PROCESS: `HOOK_EVENTS_LOGGED`
+// PROCESS: HOOK_EVENTS_LOGGED
 //
 // `event-log-hooks`: one line for each hook event in the feature's event log, so that where a feature's time went is counted and
 // not remembered (`make feature-report` and `make where-time` read it). It never refuses and never prints: a hook that adds a line
@@ -45,6 +45,7 @@ use l7r_base::sha1;
 use l7r_check_rounds::checks;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 
+// PROCESS: HOOK_EVENTS_LOGGED.event_a_line
 pub const GUARD: Guard = Guard {
     name: "event-log-hooks",
     events: &[
@@ -365,6 +366,7 @@ pub fn now_stamp(at: SystemTime) -> String {
 
 // The log line for one hook payload, before it is filed: its feature is not known yet, and its task only where the command names
 // one.
+// PROCESS: HOOK_EVENTS_LOGGED.line_fields
 #[must_use]
 pub fn line(payload: &Value, t: &str) -> Map<String, Value> {
     let ev = text_of(payload.get("hook_event_name"));
@@ -483,6 +485,7 @@ fn cwd_of(payload: &Value, here: &Path) -> PathBuf {
 // is never read: this runs on every hook event, and finding the name reads the whole transcript, which took 143 ms a call on one of
 // 122 MB against 2 ms without. The cost is that, where the registry names no coordinator, a session with no entry in the map is
 // filed by the tree its call ran in.
+// PROCESS: HOOK_EVENTS_LOGGED.session_tree_log
 fn tree_of(payload: &Value, here: &Path, env: &dyn Fn(&str) -> Option<String>) -> Option<PathBuf> {
     let cwd = cwd_of(payload, here);
     let tree = clone_root(&cwd)?;
@@ -523,6 +526,7 @@ pub fn filed_at(
 
 // Append the payload's line to its feature's log ([`filed`]) in the session's clone ([`tree_of`]); None outside any clone. A file
 // that is missing or unreadable is no task, never an error: the hook never refuses.
+// PROCESS: HOOK_EVENTS_LOGGED.event_a_line
 pub fn append(
     payload: &Value,
     t: &str,
@@ -630,6 +634,7 @@ pub fn append(
 // feature. With two features worked in one clone the end could then stand in the other feature's log, and the readers of the launch
 // would count the run as never ended. Only where no log holds the launch is the end filed beside the notice, under its feature and
 // task. A notice whose launch is an Agent call writes nothing, since its `SubagentStop` is its end.
+// PROCESS: HOOK_EVENTS_LOGGED.other_lines_kept
 fn bg_end(
     mut end: Map<String, Value>,
     t: &str,
@@ -690,6 +695,7 @@ fn write_line(path: &Path, row: Map<String, Value>) -> Option<PathBuf> {
 // has no `t`. Where it names no session it takes the process's `CLAUDE_CODE_SESSION_ID`, since it has no hook payload. In a
 // subagent's shell too that is the session's id, and nothing there names the agent, so such a line has no `by`. A row that names no
 // `ev` writes nothing. None where nothing was written.
+// PROCESS: HOOK_EVENTS_LOGGED.other_lines_kept
 #[must_use]
 pub fn append_row(root: &Path, row: Map<String, Value>) -> Option<PathBuf> {
     append_row_with(root, None, row, &l7r_base::env::opt)
@@ -795,6 +801,7 @@ pub fn record_in(payload: &Value, env: &dyn Fn(&str) -> Option<String>) {
 
 // the session that the process shares is not asked: where neither the registry nor the map gives its clone, it reads the whole
 // transcript for its name ([`tree_of`])
+// PROCESS: HOOK_EVENTS_LOGGED.never_refuses
 fn decide(event: &Event, _session: &Session) -> Vec<Answer> {
     record(&event.input);
     Vec::new()

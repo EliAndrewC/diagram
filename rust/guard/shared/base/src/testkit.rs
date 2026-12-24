@@ -218,6 +218,26 @@ pub fn linked_worktree(base: &std::path::Path) -> (std::path::PathBuf, std::path
     (clone.canonicalize().unwrap(), tree.canonicalize().unwrap())
 }
 
+// [`linked_worktree`], its repository held in memory ([`git`]).
+//
+// # Panics
+//
+// Where a file fails: a test's setup.
+#[must_use]
+pub fn held_linked_worktree(base: &Path) -> (PathBuf, PathBuf) {
+    let (clone, tree) = (base.join("clone"), base.join("tree"));
+    std::fs::create_dir_all(&clone).unwrap();
+    let (at, linked) = (clone.display().to_string(), tree.display().to_string());
+    for words in [
+        &["init", "-q"][..],
+        &["commit", "-q", "--allow-empty", "-m", "x"],
+        &["worktree", "add", "-q", "--detach", &linked],
+    ] {
+        assert!(git::run(&at, words).ok(), "{words:?}");
+    }
+    (clone.canonicalize().unwrap(), tree.canonicalize().unwrap())
+}
+
 // The develop branch layout made by git: the main checkout `<base>` holds the common directory, and its trees stand under
 // `<base>/.worktrees/`, each with a `.git` file - the coordinator's, whose entry in the registry of trees is what marks the layout, and
 // the lane's. Answers the main checkout, the coordinator's tree and the lane's.

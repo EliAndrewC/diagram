@@ -86,16 +86,20 @@ wait_consumed() { local c; for c in "$@"; do for _ in $(seq "$WAIT_TRIES"); do [
 ticker() { while [ -f "$TMP/ticking" ]; do tick_clock 1; sleep 0.1; done; }
 
 # --- 1. the stagger: inside [60, 120], deterministic, differs between names
+# Asserts IDLE_SESSION_RUNS_TESTS.wait_staggered.
 a=$("$HOOK" stagger sess-a); b=$("$HOOK" stagger sess-b); a2=$("$HOOK" stagger sess-a)
 check "stagger in band ($a)" '[ "$a" -ge 60 ] && [ "$a" -le 120 ]'
 check "stagger deterministic" '[ "$a" = "$a2" ]'
 check "stagger differs between names ($a vs $b)" '[ "$a" != "$b" ]'
 
 # --- 2. never in main
+# Asserts IDLE_SESSION_RUNS_TESTS.main_never.
 hook stop "$MAIN"
 check "stop in main arms nothing" '[ "$RC" -eq 0 ] && [ ! -f "$GA/idle-tests.json" ]'
 
 # --- 3. arm, no-op re-arm, disarm kills the timer
+# Asserts IDLE_SESSION_RUNS_TESTS.stop_arms.
+# Asserts IDLE_SESSION_RUNS_TESTS.prompt_ends_it.
 export IDLE_WAIT_S=1000000  # never finishes on its own
 hook stop "$CA"; check "stop arms" '[ -f "$GA/idle-tests.json" ]'
 pid1=$(jq -r .timer_pid "$GA/idle-tests.json")
@@ -107,6 +111,7 @@ for _ in $(seq "$WAIT_TRIES"); do [ ! -f "$GA/idle-tests.json" ] && [ ! -d /proc
 check "prompt disarms and the timer exits" '[ ! -f "$GA/idle-tests.json" ] && [ ! -d /proc/$pid1 ]'
 
 # --- 3b. the develop branch layout: a session in a builder's tree arms its COORDINATOR'S tree's run (463 T019, `locate`), and a
+# Asserts IDLE_SESSION_RUNS_TESTS.coordinator_tree.
 # prompt there disarms it (476 T65)
 hook stop "$B1A"; check "a stop in another tree arms the coordinator's tree's run" '[ "$(jq -r .session "$GA/idle-tests.json" 2>/dev/null)" = coordinator ]'
 pid3=$(jq -r .timer_pid "$GA/idle-tests.json" 2>/dev/null)
@@ -115,6 +120,8 @@ for _ in $(seq "$WAIT_TRIES"); do [ ! -f "$GA/idle-tests.json" ] && [ ! -d "/pro
 check "...and a prompt there disarms it" '[ ! -f "$GA/idle-tests.json" ] && [ ! -d "/proc/$pid3" ]'
 
 # --- 4. the wait runs the tests once, records, surfaces once, does not re-arm
+# Asserts IDLE_SESSION_RUNS_TESTS.once_an_idle.
+# Asserts IDLE_SESSION_RUNS_TESTS.verdict_told.
 export IDLE_WAIT_S=0.3; : > "$RUNLOG"; touch "$TMP/ticking"; ticker & TK=$!
 hook stop "$CA"
 # an upper bound a green run never pays: at 8 s it was red in 6 of 8 copies of the suite in one loaded minute (451 T104, 2026-11-26,
@@ -127,6 +134,7 @@ check "the run happened once, in the clone" '[ "$(grep -c "^start" "$RUNLOG")" =
 hook prompt "$CA"; check "verdict surfaced at the next prompt" 'seen OUT -q "idle-tests: ran .* clean"'
 hook prompt "$CA"; check "surfaced once only" '! seen OUT -q "idle-tests: ran"'
 # --- 4b. D10: a new arming on a clone unchanged since that green run rolls nothing and records the skip
+# Asserts IDLE_SESSION_RUNS_TESTS.unchanged_skipped.
 hook stop "$CA"
 # the wait is an upper bound, so a green run pays nothing for it: 10 s timed out in land-tooling's worktree under load (feature 449 T065)
 # (case 4b's one red, 3 of 34 on 2026-11-21, was never reproduced in the suite: 0 of T99's 472 copies. Its shape - no record ever, the
@@ -145,6 +153,7 @@ hook prompt "$CA"
 rm -f "$TMP/ticking"; wait $TK 2>/dev/null
 
 # --- 5. a suspend restarts the full wait: the clock jumps past the threshold mid-wait
+# Asserts IDLE_SESSION_RUNS_TESTS.suspend_restarts.
 # A SINGLE JUMP IS A BET ON A WINDOW; SEVERAL CANNOT MISS (feature 169). A jump is seen only if it lands between `wait_ms`'s
 # baseline reading (`last = now()`) and its next one, and a fixed pre-jump sleep cannot promise that: the first fix for this
 # flake raised the sleep from 0.6 s to 1.5 s and it still went red at the gate on 2026-08-30 while passing 30/30 standalone. The
@@ -218,6 +227,7 @@ check "the timer counted a FULL wait of ticks after that jump ($ticks reads, $ow
 export IDLE_CLOCK="$CLOCK"; wait_consumed "$CA"
 
 # --- 6. one runner at a time: three sessions armed together never overlap, losers defer and still run
+# Asserts IDLE_SESSION_RUNS_TESTS.one_runner.
 # THE CONTENTION IS MADE BY A CONDITION, NOT BY THREE ARMINGS LANDING CLOSE (451 T104). The three were armed one after another and
 # each run held the lock a fixed 0.6 s, so a loser met the lock only if its wait ended inside the winner's 0.6 s: with the suite's
 # shell 1.0 s late after each arming, 8 of 8 copies "the losers deferred (0)" (2026-11-26, at a load of 242), and 1 of 64 beside 22
@@ -249,6 +259,7 @@ wait_consumed "$CA" "$CB" "$CC"
 rm -f "$TMP/ticking"; wait $TK 2>/dev/null; export IDLE_RUN="$RUNNER"
 
 # --- 7. a make running in the clone defers the run (FR-006b b)
+# Asserts IDLE_SESSION_RUNS_TESTS.make_waited_out.
 export IDLE_WAIT_S=0.2 IDLE_DEFER_S=0.2 IDLE_BUSY_CMD="$TMP/busy.sh"; printf '#!/bin/sh\n[ -f %s/busyflag ]\n' "$TMP" > "$TMP/busy.sh"; chmod +x "$TMP/busy.sh"
 : > "$RUNLOG"; rm -f "$LA"/*.json; touch "$TMP/busyflag"; touch "$TMP/ticking"; ticker & TK=$!
 hook stop "$CA"; sleep 0.8
@@ -261,6 +272,7 @@ wait_consumed "$CA"
 rm -f "$TMP/ticking"; wait $TK 2>/dev/null; export IDLE_BUSY_CMD="false"
 
 # --- 8. the session is gone: the timer exits without running
+# Asserts IDLE_SESSION_RUNS_TESTS.gone_session.
 export IDLE_WAIT_S=0.3; : > "$RUNLOG"; rm -f "$LA"/*.json
 touch "$TMP/ticking"; ticker & TK=$!
 hook stop "$CA" sid-gone; pid8=$(jq -r .timer_pid "$GA/idle-tests.json")
@@ -272,6 +284,7 @@ check "no run for a session that no longer exists" '[ ! -s "$RUNLOG" ] && [ "$pi
 rm -f "$TMP/ticking"; wait $TK 2>/dev/null; rm -f "$GA/idle-tests.json"
 
 # --- 9. a prompt during a run aborts it (D9): a slow runner, a prompt mid-run, an aborted record, no end line
+# Asserts IDLE_SESSION_RUNS_TESTS.prompt_ends_it.
 SLOW="$TMP/slow.sh"; printf '#!/bin/sh\necho "start $(date +%%s.%%N) $PWD" >> %s; sleep 3; echo "end $(date +%%s.%%N) $PWD" >> %s\n' "$RUNLOG" "$RUNLOG" > "$SLOW"; chmod +x "$SLOW"
 export IDLE_WAIT_S=0.2 IDLE_RUN="$SLOW"; : > "$RUNLOG"; rm -f "$LA"/*.json
 touch "$TMP/ticking"; ticker & TK=$!
@@ -292,11 +305,13 @@ sleep 3; check "no end line ever" '! grep -q "^end" "$RUNLOG"'
 rm -f "$TMP/ticking"; wait $TK 2>/dev/null; export IDLE_RUN="$RUNNER"
 
 # --- 10. seams are refused outside a fixture: the real tree ignores them and says so
+# Asserts IDLE_SESSION_RUNS_TESTS.seams_fixture_only.
 REAL=$(cd "$(dirname "$HOOK")/../.." && pwd)
 out=$(cd "$REAL" && IDLE_FIXTURE=1 IDLE_ROOT="$REAL" IDLE_WAIT_MIN=1 IDLE_WAIT_SPAN=0 "$HOOK" stagger sess-a 2>&1)
 check "seams ignored in the repository's own tree" 'seen out -q "ignored" && [ "$(printf "%s" "$out" | tail -1)" -ge 60 ]'
 
 # --- 11. THE GM'S DISABLE (2026-09-06). Two properties, because "disabled" has to mean both halves:
+# Asserts IDLE_SESSION_RUNS_TESTS.arming_off.
 # arming does nothing, and everything else is untouched. Proven by DELETING the guard line and
 # watching this go red, per the add-a-guard rule.
 rm -f "$GA/idle-tests.json"

@@ -582,6 +582,7 @@ pub fn program_names(
 // `for p in pathlib.Path("l7r").rglob("*.py"): p.write_text(new)`). Those are true writes into the tree, which gate-write refuses only
 // by the directory's literal. A writer it does not read - one of `UNREAD_WRITERS`, a dotted `open` with a write mode - counts as one,
 // since it may be (`shutil.copy(a, 'l7r/')` beside a directory literal); an `open` whose mode is computed does not.
+// PROCESS: HOOK_EVENTS_LOGGED.computed_write_counted
 #[must_use]
 pub fn writes_computed(body: &str) -> bool {
     let body = without_text(body);
@@ -678,6 +679,7 @@ fn holds_name(program: &Program, (start, end): (usize, usize)) -> bool {
 }
 
 // Every path [`program_names`] would name, once each, in its order, for the event log's `writes`.
+// PROCESS: HOOK_EVENTS_LOGGED.program_writes_named
 #[must_use]
 pub fn all_program_names(
     body: &str,

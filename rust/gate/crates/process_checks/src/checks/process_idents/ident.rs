@@ -395,6 +395,7 @@ fn declared(name: &str, key: &str, v: Option<&Value>, problems: &mut Vec<String>
     }
 }
 
+// PROCESS: IDENT_SPLIT_WHEN_OVERGROWN.successors_named
 // A retirement: its date and why, and the ident it names, where it names one, with a directory.
 fn retired(
     name: &str,

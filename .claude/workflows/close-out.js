@@ -1,7 +1,7 @@
 export const meta = {
   name: 'close-out',
   description: 'A procedure task\'s close-out, hand-in to record: format runs and apply steps under the stopping rule, the claims triage, process-drift, make procedure-close, the ledger and the figures',
-  whenToUse: 'once per procedure task after its hand-in (485 T133, in place of the close-out-cycle agent): args {tree, feature, task, ident, procedure, brief_at, as? (the close-out task, in the pool tree held for it), run?, format?, fallback?, rerun? (a step or a list), filed? (code faults filed before, `<feature> T<n> <claim, by its key or in words>`)}',
+  whenToUse: 'once per procedure task after its hand-in (485 T133, in place of the close-out-cycle agent): args {tree, feature, task, ident, procedure, brief_at, as? (the close-out task, in the pool tree held for it), run?, format?, fallback?, rerun? (a step or a list), filed? (code faults filed before, `<feature> T<n> <claim, by its key or in words>`), drift_ruled? (text claims an arbiter accepted before, `<trigger> <claim key> ...`)}',
   phases: [{ title: 'Format' }, { title: 'Claims' }, { title: 'Record' }],
 }
 // PROCESS: COORDINATOR_ONLY_ORCHESTRATES
@@ -401,8 +401,14 @@ const sorted = (step, file, b) => run(`${step} sort`, `Sort the findings of ${fi
 // 1. process-format under its stopping rule: runs 1 and 2 each followed by a fix round, the third run's findings classed.
 // Runs 2 and 3 are bundled with PREVIOUS= the last run's verdict (485 T131): the diff since and its BROKEN items alone judged.
 let format = null
-let ruled = ''
+let ruled = String(A.drift_ruled || '').trim().split(/\s+/)[0]
 let formatRuled = ''
+// THE TEXT CLAIMS AN ARBITER ACCEPTED (523 T42), by key: a ruling binds and make arbiter-ask takes one ask a trigger, so a claim left
+// standing by it is not put again by the pass after the closing run, nor by a run started anew after a stop, which is given
+// `drift_ruled: '<the trigger> <claim key> ...'`. 522 T99 stopped at step 4 on the second ask, 47 agents in, and could not record.
+const [driftTrigger = '', ...driftKeys] = String(A.drift_ruled || '').split(/\s+/).filter(Boolean)
+const acceptedText = new Set(driftKeys)
+let driftAsked = !!driftTrigger
 // an accept's ruling file: FORMAT= where procedure-close holds run 3's or the closing run's findings old (485 T163)
 let formatRuling = ''
 // a resume: `run` the run to start at, or `format` a verdict or ruling already settled (a `continue` ruling whose fixes are made)
@@ -712,7 +718,8 @@ const claimsPass = async pass => {
   if (failed(r)) return { stop: stopped(4, said(r), dfile) }
   drift = d.verdict
   // read from its VERDICT lines, MISLABELED among them: the count a judge gave left that one out (490 T65)
-  const { code, text, none } = driftOwed(d.text)
+  const { code, text: onText, none } = driftOwed(d.text)
+  const text = onText.filter(c => !acceptedText.has(c.key))
   listed.push(...none.map(c => c.key))
   if (!code.length && !text.length) return {}
   const before = filedCode.length
@@ -729,9 +736,11 @@ const claimsPass = async pass => {
   }
   if (pass === 1 && (text.length || code.some(c => !none.includes(c)))) return { again: true }
   if (!text.length) return {}
-  const ar = await arbiter(`${ID}-drift`, `drift run ${pass}'s claims whose fix is the text, after the one drift fix round: ${text.map(c => `${quotable(c.key)} ${c.verdict}`).join(', ')} (${dfile})`, 'Claims')
+  const ar = await arbiter(`${ID}-drift${driftAsked ? '-close' : ''}`, `drift run ${pass}'s claims whose fix is the text, after the one drift fix round: ${text.map(c => `${quotable(c.key)} ${c.verdict}`).join(', ')} (${dfile})`, 'Claims')
   if (ar.stop) return { stop: stopped(4, ar.stop, dfile) }
   if (!ar.accept) return { stop: stopped(4, `the arbiter ruled ${ar.verdict} on the drift claims`, ar.file) }
+  driftAsked = true
+  text.forEach(c => acceptedText.add(c.key))
   ruled = ruled || ar.trigger
   return {}
 }
@@ -817,7 +826,7 @@ const ledger = await run('ledger', `Run: cd ${TREE} && make ledger-owed WRITE="t
 if (failed(ledger)) return stopped(6, said(ledger))
 let figures = 'none (not a conversion)'
 if (A.procedure === 'process-decision-conversion') {
-  const fig = await run('figures', `Write docs/records/measurements/<today's UTC date>/citation-trials/${ID}.md in ${TREE} as docs/process/procedures/process-decision-conversion.md's figures step says: wall-clock minutes from ${A.brief_at} to now; a transcript's task head is its line of cd ${TREE} && make prompt-head TRANSCRIPT="<the transcripts>" (its path, then its task's first and second lines, tab-separated, read past the workflow harness's frame line, 495 T51 - never a first prompt line read bare); the builder's tokens (cd ${TREE} && make spent TRANSCRIPT=<t> on each subagents/agent-*.jsonl under ~/.claude/projects/-diagram*/ whose task head opens "BUILDER-BRIEF ${F} ${T} ", each fix round's its own); each close-out dispatch's tokens (make spent on each transcript under ~/.claude/projects/-diagram*/ whose task head opens "${HEAD}" - or, a stage run as general-purpose, whose second line does - summed by agent type, a stand-in under the type it stood in for, marked "(general-purpose fallback, 485 T145)"; the stages that fell back: ${fallbackLine()}); the sites found and left uncited from ${take.path}/l7r-handoffs/${F}-${T}-sources.md; the verdicts' findings per run (${OUT}/${F}-${T}-format*.md); the main-session turns: 1 (this workflow). The trial's number is the one the task's own line gives after "conversion trial" (cd ${TREE} && grep -rhE "^- \\[.\\] ${T} " specs/${F}-*/), never one counted from another figures file; where the line gives none, write "Conversion" for "Trial <n>". Then write ${TREE}/${TRIAL}, this one paragraph the whole file (where the file stands already, correct it in place), and leave docs/process/audits/citation-trials.md as it is: Trial <n> (${F} ${T}, ${ID}; figures: \`docs/records/measurements/<that date>/citation-trials/\`) - <minutes> working min, <turns> turns and <tokens> tokens, builder and close-out together; not yet judged by the session. Write the path whole, never "the same folder", and wrap its lines at 130 characters. Then: git -C ${TREE} add -- <the figures file> ${TRIAL}${commits(`git -C ${TREE} commit -m "${F} ${T}: the run's figures" -- <the figures file> ${TRIAL}`)}. Return the figures file's path in path.`, 'Record')
+  const fig = await run('figures', `Write docs/records/measurements/<today's UTC date>/citation-trials/${ID}.md in ${TREE} as docs/process/procedures/process-decision-conversion.md's figures step says: wall-clock minutes from ${A.brief_at} to now; the builder's, each fix round's and the close-out dispatches' tokens by agent type (cd ${TREE} && make spent TASK="${F} ${T}" - its tables as printed: it finds every transcript itself, so search ~/.claude/projects for none; where it prints a usage line, the kept build is older than TASK=: build nothing and search nothing, and write in the tables' place "tokens not taken: make spent TASK=\"${F} ${T}\" gives them once promoted"); the stages that fell back: ${fallbackLine()}; the sites found and left uncited from ${take.path}/l7r-handoffs/${F}-${T}-sources.md; the verdicts' findings per run (${OUT}/${F}-${T}-format*.md); the main-session turns: 1 (this workflow). The trial's number is the one the task's own line gives after "conversion trial" (cd ${TREE} && grep -rhE "^- \\[.\\] ${T} " specs/${F}-*/), never one counted from another figures file; where the line gives none, write "Conversion" for "Trial <n>". Then write ${TREE}/${TRIAL}, this one paragraph the whole file (where the file stands already, correct it in place), and leave docs/process/audits/citation-trials.md as it is: Trial <n> (${F} ${T}, ${ID}; figures: \`docs/records/measurements/<that date>/citation-trials/\`) - <minutes> working min, <turns> turns and <tokens> tokens, builder and close-out together; not yet judged by the session. Write the path whole, never "the same folder", and wrap its lines at 130 characters. Then: git -C ${TREE} add -- <the figures file> ${TRIAL}${commits(`git -C ${TREE} commit -m "${F} ${T}: the run's figures" -- <the figures file> ${TRIAL}`)}. Return the figures file's path in path.`, 'Record')
   if (failed(fig)) return stopped(7, said(fig))
   figures = fig.path
 }

@@ -1,0 +1,4 @@
+make guard-log GUARD=audit-register FULL=1
+scripts/gates/l7r-gate.sh check audit-register --range 9a7fb23c19 fe587fac47 --root "$PWD" --empty-register
+scripts/gates/l7r-gate.sh check audit-register --range 9a7fb23c19 fe587fac47 --root "$PWD"
+scripts/gates/l7r-gate.sh check audit-register --range 6f50ab86b8 9a7fb23c19 --root "$PWD" --empty-register

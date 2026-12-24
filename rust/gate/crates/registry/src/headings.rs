@@ -28,6 +28,7 @@ use crate::kinds::SHEET_REGISTRY;
 pub const USAGE_LOG_TOOL: &str = "check-entry-headings";
 
 // The words of a declared silence.
+// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.silence_declared
 pub static SILENT: LazyLock<Regex> =
     LazyLock::new(|| py(r"(?i)\(no dedicated entry\s*-\s*recorded as silent\)"));
 
@@ -83,6 +84,7 @@ fn named(root: &Path) -> Result<Blocks> {
 //
 // # Errors
 // The registry not loading.
+// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.entry_resolves
 pub fn broken(root: &Path) -> Result<Vec<String>> {
     let Some(all) = loaded(root)? else {
         return Ok(Vec::new());
@@ -103,6 +105,7 @@ pub fn broken(root: &Path) -> Result<Vec<String>> {
 // Proves the check still bites: it names a question that does not exist, stays quiet on a real one, and takes no broken pointer for a
 // declared silence. The pointers it must not resolve are built from parts, so that the research-pointer check does not read them here as
 // real ones.
+// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.selftest_first
 fn selftest(root: &Path) -> Result<std::result::Result<String, String>> {
     let real = "research/questions/0023-the-dike-pond-hamlet-its-houses-boats-and-manure-jars.html";
     let silence = format!(
@@ -198,6 +201,7 @@ pub fn cli(args: &[String], tool_root: &Path) -> (l7r_gate_core::Reply, bool) {
 //
 // # Errors
 // The registry not loading.
+// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.silence_declared
 pub fn silent_listing(root: &Path) -> Result<String> {
     let [hamlet, sheet] = named(root)?;
     let mut out = String::new();

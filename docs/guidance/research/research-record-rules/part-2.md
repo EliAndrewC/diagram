@@ -107,6 +107,7 @@ does NOT say is written down where the claim stands - the first six papers read 
 about half of what the record had attributed to them, and the rest is labeled GUESS now.
 
 <!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->
+<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.both_links -->
 <!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes -->
 **A source the GM is to fetch by hand goes on the download list, in the GM's format, appended at the END** (feature 242,
 GM 2026-09-14). Whenever a session has a source, page or document for the GM to look at or download - a `source-reader`

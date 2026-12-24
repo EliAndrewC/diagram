@@ -101,3 +101,22 @@ fn the_session_transcript_s_last_assistant_turn_names_the_model() {
     );
     assert_eq!(under(&[("HOME", home.as_str())]), trailer("Claude"));
 }
+
+// Catches a read that stops at the shorter of the two tails, or one that takes an earlier turn from the longer.
+#[test]
+fn a_turn_before_the_shorter_tail_is_found_by_the_longer() {
+    let dir = l7r_base::tempdir::TempDir::new("trailer-tails");
+    let turn = |model: &str| serde_json::json!({"type": "assistant", "message": {"model": model}});
+    let long = serde_json::json!({"type": "user", "text": "x".repeat(100 << 10)});
+    let c = dir.path().to_string_lossy().into_owned();
+    let env = [
+        ("CLAUDE_CONFIG_DIR", c.as_str()),
+        ("CLAUDE_CODE_SESSION_ID", "long"),
+    ];
+    let mut lines = vec![turn("claude-sonnet-5-5"), turn("claude-opus-5-5"), long];
+    transcript(dir.path(), "long", &lines);
+    assert_eq!(under(&env), trailer("Claude Opus 5.5"));
+    lines.push(turn("claude-fable-5-2"));
+    transcript(dir.path(), "long", &lines);
+    assert_eq!(under(&env), trailer("Claude Fable 5.2"));
+}

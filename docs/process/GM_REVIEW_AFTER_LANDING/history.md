@@ -22,7 +22,8 @@
 
 ## A known drift is his to read (2026-10-26, 430 T06)
 
-- **Weighed**: what a drift judged known, its fix an open task, leaves for the GM once the claims gate admits it (430, user story 6).
+- **Weighed**: a drift judged known, its fix an open task, taken to an arbiter round, against landing it without one and listing it
+  for the GM (430's `request.md`, item 6, and user story 6). 430 records no alternative to the row itself.
 - **Taken**: a row in the task's feature, written by `make claims-known`, `rows_by_tool`.
 - **Reopens**: a known drift he asks to decide before it lands.
 
@@ -32,14 +33,15 @@
 - **Rejected**: every ruling as a row: 443 of 465 open rows were not his, and he had concluded he should ignore the queue (432's
   `request.md` and `spec.md`).
 - **Rejected**: his decisions read from the ranking's hand-edited flags: 374#60, ruled held for him, was never listed, because its
-  `held` key was not read (432 D2).
+  `held` key was not read (432's `spec.md`, its Why and FR-004). 432 D2 ended that reading.
 - **Rejected**: a declined fix put straight to him: it wants his decision, so it takes the same check as any question (432 FR-001).
 - **Taken**: `rulings_stay_logged`, `for_gm_asked`, `question_judged` and `decisions_listed_first` (432 D1 to D4).
 - **Reopens**: a decision of his found in a ruling with no `for_gm`, or a queue he again says is not worth reading.
 
 ## The door enforced at the landing and at the turn's end (2026-10-26, 432 T03, D5)
 
-- **Weighed**: where an unjudged question and an untold one are caught.
+- **Weighed**: where an unjudged question and an untold one are caught. 432 D5 names the push gates and the Stop and records no
+  alternative to either.
 - **Taken**: the push for the first, `owed_question_holds`; the Stop for the second, once a message, `kept_named`.
 - **Reopens**: an owed question found on `main`.
 
@@ -47,8 +49,7 @@
 
 - **Weighed**: a ticked box left as it is when a row is added, against opening it again.
 - **Rejected**: left as it is: a question carried into a closed feature would sit behind a ticked box.
-- **Taken**: the box opened again, `box_follows_rows`; and `make gm-reviewed` ticks a box with or without `[lands-open]`, since some
-  were written without it and stayed open over reviewed rows.
+- **Taken**: the box opened again, `box_follows_rows`; and `make gm-reviewed` ticks a box with or without `[lands-open]`.
 - **Reopens**: a third form of the box.
 
 ## A kept question whose premise was overturned (2026-11-05, `ask:444-gm-review-supersede`, commit 1b110a69a3)
@@ -64,7 +65,8 @@
   of the row against a verdict recorded since (468 T105), and for a bisected part of a batch, a stop against reading what a later
   change of the batch settled (468 T118); and at a filing, no check against the push's own (501 T32).
 - **Rejected**: the difference from `main`: it could refuse a hand-in for another staged task's question.
-- **Rejected**: the batch's own copy alone: lane-123 was refused twice on 2026-12-03 over a verdict already on `staging`.
+- **Rejected**: the batch's own copy alone: lane-123 was refused on 2026-12-03 and refused again at its restart, since the
+  verdict recorded on `staging` after the batch froze could never enter it.
 - **Rejected**: no check at a filing: a filing that trips a row of the landing's first pass puts it on `develop`, where it refuses
   every batch.
 - **Rejected**: the stop: lane-125's part held a question that a later change of the same batch had settled.
@@ -87,3 +89,10 @@
 - **Reopens**: a ruling that a closed feature may take an overturned row.
 - **Measurements**: the queue as it stood, and what the Stop refused.
   - `2026-12-24T08-10-23Z`: 76 questions asked, 64 kept and 12 cut, none owed; 18 kept ones open; `kept-unnamed` fired 11 times.
+
+## Where the code and the text disagreed at the close-out (522 T08, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `ensure_box` in `gm_review.rs` (523 T56): decided: "which brings the feature its one GM-review box". `reviewed` in `gm_review.rs` (523 T56): decided: "an overturned one becoming an open row of another feature". `unnamed` in `escalation_hooks.rs` (523 T58): decided: "named in that turn's final message by `escalation_hooks.rs`".
+- **Taken**: the text stands, decided before the conversion ("which brings the feature its one GM-review box"; "an overturned one becoming an open row of another feature"; "named in that turn's final message by `escalation_hooks.rs`"), and the code is to follow, filed as 523 T56, 523 T58.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a new row or question waits behind a ticked box, or with no box, so the feature can read closed while a row still waits for the GM; a wrong write passes: the overturned finding is written to the same feature, a closed one or specs/found.jsonl, and its row is marked reviewed, so no open feature carries the work; the Stop passes a turn that leaves a kept question untold when another id in the message begins with its id.
+- **Reopens**: the GM says a row added after he ticked an unmarked box, or before a feature has tasks, should stay in the queue with no open box (523 T56); the GM overturns a row and asks that the rework stay in the feature that landed it, or in a closed one, not in another open feature (523 T56); the GM says that naming one kept question, such as 432#12, is enough to tell him of another whose id it contains, such as 432#1 (523 T58).

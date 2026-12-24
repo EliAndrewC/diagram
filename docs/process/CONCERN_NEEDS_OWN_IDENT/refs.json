@@ -7,7 +7,7 @@
     },
     {
       "file": "docs/process/process-idents/part-1.md",
-      "citation": "<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.changed_rule_new_ident -->"
+      "citation": "<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.changed_rule_same_ident -->"
     },
     {
       "file": "docs/process/process-idents/part-1.md",
@@ -21,7 +21,8 @@
   "named_by": [
     "docs/process/CONCERN_FITS_EXISTING_IDENT/CLAUDE.md",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
-    "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/decision.md",
+    "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/CLAUDE.md",
+    "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/refs.json",
     "docs/process/audits/citation-trials/519-T88.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -52,7 +53,15 @@
     },
     {
       "file": "docs/process/CONCERN_NEEDS_OWN_IDENT/history.md",
+      "name": "docs/process/process-format.md"
+    },
+    {
+      "file": "docs/process/CONCERN_NEEDS_OWN_IDENT/history.md",
       "name": "specs/479-process-idents/request.md"
+    },
+    {
+      "file": "docs/process/CONCERN_NEEDS_OWN_IDENT/history.md",
+      "name": "specs/483-process-ident-format/request/02-the-gm-s-review-of-the-pilot-2026-12-09.md"
     },
     {
       "file": "docs/process/CONCERN_NEEDS_OWN_IDENT/history.md",
@@ -67,22 +76,18 @@
       "name": "519 T88"
     },
     {
+      "file": "docs/process/CONCERN_NEEDS_OWN_IDENT/history.md",
+      "name": "522 T31"
+    },
+    {
       "file": "docs/process/CONCERN_NEEDS_OWN_IDENT/measurements/results/2026-12-24T05-25-29Z/commands.txt",
       "name": "docs/process"
-    },
-    {
-      "file": "docs/process/CONCERN_NEEDS_OWN_IDENT/why.md",
-      "name": "docs/process/process-format.md"
-    },
-    {
-      "file": "docs/process/CONCERN_NEEDS_OWN_IDENT/why.md",
-      "name": "docs/process/process-idents.md"
     }
   ],
   "rules": [
     {
       "file": "docs/process/claims-index.json",
-      "rule": "CONCERN_NEEDS_OWN_IDENT.changed_rule_new_ident"
+      "rule": "CONCERN_NEEDS_OWN_IDENT.changed_rule_same_ident"
     },
     {
       "file": "docs/process/claims-index.json",
@@ -102,7 +107,7 @@
     },
     {
       "file": "docs/process/process-idents/part-1.md",
-      "rule": "CONCERN_NEEDS_OWN_IDENT.changed_rule_new_ident"
+      "rule": "CONCERN_NEEDS_OWN_IDENT.changed_rule_same_ident"
     },
     {
       "file": "docs/process/process-idents/part-1.md",

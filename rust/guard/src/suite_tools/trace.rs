@@ -1,3 +1,4 @@
+// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.read_when_green
 // `l7r-guard trace`: a guard suite's inputs by what it READ the last time it went green. Each suite runs under the preloaded C-library
 // recorder (`tests/tooling/_deps_site/l7r_file_log.c`); every file it opens, stats or lists under the repository is kept by content
 // when the suite goes green, and the suite is skipped while every read is unchanged. A suite that read the repository's own git

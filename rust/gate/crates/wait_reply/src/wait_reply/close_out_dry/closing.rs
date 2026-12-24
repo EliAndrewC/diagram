@@ -273,3 +273,55 @@ fn the_claims_pass_after_the_closing_run_has_no_fix_round() {
     assert!(ok, "{result}");
     assert!(prompt_of(&calls, "runner record").is_empty());
 }
+
+const LEFT: &str = "rust/a.rs::changes#X";
+const OTHER_TEXT: &str = "rust/b.rs::shell#X";
+
+// The runner's steps of a run whose second drift pass and the pass after the closing run each find claims.
+fn thrice() -> Value {
+    json!({
+        "drift2 bundle": [{"line": "BUNDLE", "path": CLAIMS}],
+        "triage3 bundle": [{"line": "BUNDLE", "path": "/c/triage"}],
+        "drift3 bundle": [{"line": "BUNDLE", "path": CLAIMS}],
+        "X-drift ask": [{"line": "ask:X-drift", "path": "/b/MANIFEST.md"}],
+        "X-drift-close ask": [{"line": "ask:X-drift-close", "path": "/b/MANIFEST.md"}],
+    })
+}
+
+// A claim an arbiter left standing is found again by the pass after the closing run. Asked again it was refused as already ruled, and the
+// close-out could not be recorded; a claim no ruling names is asked under a trigger of its own.
+#[test]
+fn a_text_claim_the_arbiter_accepted_is_not_asked_again() {
+    let none = json!({});
+    let left = (LEFT, "DRIFTED - the text says more; fix: text");
+    let fresh = (OTHER_TEXT, "DRIFTED - the text says less; fix: text");
+    let accept = json!({"verdict": "accept", "count": 1, "text": "{\"ruling\": \"accept\"}"});
+    for (third, asked) in [(vec![left], false), (vec![left, fresh], true)] {
+        let over = json!({
+            "drift": [drifted(&[left]), drifted(&[left]), drifted(&third)],
+            "arbiter": [accept, accept],
+        });
+        let (result, calls) = closing(&none, 2, &over, &thrice());
+        ends(&result, "; fallback none");
+        assert!(prompt_of(&calls, "runner X-drift ask").contains(LEFT));
+        let close = prompt_of(&calls, "runner X-drift-close ask");
+        let ok = close.contains(OTHER_TEXT) == asked && !close.contains(LEFT);
+        assert!(ok, "{close}");
+        let record = prompt_of(&calls, "runner record");
+        assert!(record.contains("RULED=ask:X-drift\n"), "{record}");
+    }
+}
+
+// A close-out started anew after a stop is given the ruling made before it: the claim it names owes no fix round and no ask.
+#[test]
+fn a_run_given_an_earlier_ruling_neither_mends_nor_asks_its_claims() {
+    let args = json!({"drift_ruled": format!("ask:X-drift {LEFT}")});
+    let left = (LEFT, "DRIFTED - the text says more; fix: text");
+    let over = json!({"drift": [drifted(&[left])]});
+    let (result, calls) = closing(&args, 0, &over, &thrice());
+    ends(&result, "; fallback none");
+    assert_eq!(of_type(&calls, "round-arbiter"), 0);
+    assert_eq!(of_type(&calls, "verdict-apply"), 0);
+    let record = prompt_of(&calls, "runner record");
+    assert!(record.contains("RULED=ask:X-drift\n"), "{record}");
+}

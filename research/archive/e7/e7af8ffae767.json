@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-24T04:43:19+00:00",
+ "final_url": "http://iqh.ruc.edu.cn/old/qdshsyj/hyyjt/b6e6501e15114b5e9df7ac91319bbfb8.htm",
+ "first": "e7/e7af8ffae767/20261224T044318Z",
+ "gm_copies": [],
+ "keys": [
+  "wang-2001-bride-price"
+ ],
+ "notes": [],
+ "outcome": "partial",
+ "path": "e7/e7af8ffae767/20261224T044318Z",
+ "reason": "the page would not render whole: its served HTML and text are kept",
+ "revision": "",
+ "sha256": "b7e9a1f180483314d716254ebf071a9ca139c2484aef944592d527fde57cbde5",
+ "url": "http://iqh.ruc.edu.cn/old/qdshsyj/hyyjt/b6e6501e15114b5e9df7ac91319bbfb8.htm"
+}

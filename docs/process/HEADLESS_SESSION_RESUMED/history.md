@@ -31,3 +31,10 @@
   - `measurements/results/2026-12-24T09-03-21Z/` - 19 resumes of 15 sessions among 409 started, 16 of them early; four the most for one
     session, none at the cap, and all 15 ended without an error.
 - **Reopens**: a rule of the old row that neither this card nor one of the idents above holds.
+
+## Where the code and the text disagreed at the close-out (522 T61, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `watch.rs` (523 T12): `None => return (false, 0)` in `watch` ends the watch at the first check past 5 quiet minutes when the last assistant entry's `message` is of no known form, so that session is never ended at 15.
+- **Taken**: the text stands, decided before the conversion ("ends and resumes a headless session silent 15 minutes with its process alive"), and the code is to follow, filed as 523 T12.
+- **Rejected**: the text brought to the code: a session silent 15 minutes whose transcript has no known form would never be ended (523 T12; found by reading, no such transcript seen).
+- **Reopens**: a session whose last assistant entry has a form the runner cannot read is ended at 15 quiet minutes while still at work, and loses that work (523 T12).

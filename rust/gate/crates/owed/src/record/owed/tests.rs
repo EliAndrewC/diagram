@@ -406,6 +406,7 @@ fn an_answer_naming_no_owed_unit_answers_none() {
         .is_empty());
 }
 
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.about_form_checks.
 #[test]
 fn the_entry_drift_units_and_their_commands() {
     let root = record("owed-entry");

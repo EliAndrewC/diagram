@@ -1,4 +1,4 @@
-// PROCESS: GM_ESCALATIONS_FILTERED
+// PROCESS: GUESS
 //
 // A KNOWN DEFECT, DEFERRED: the promise rule's neighbor on the coordinating session's Stop. A defect of the lane or the tools costs
 // every session until it is mended, so a crucial one is escalated and not left to wait its turn in the queue. A final message that
@@ -84,12 +84,8 @@ fn open_ids(clone: &Path, feature: &str) -> Vec<String> {
 
 // Does `rev` exist and hold `commit`?
 fn holds(clone: &Path, rev: &str, commit: &str) -> bool {
-    std::process::Command::new("git")
-        .arg("-C")
-        .arg(clone)
-        .args(["merge-base", "--is-ancestor", commit, rev])
-        .output()
-        .is_ok_and(|o| o.status.success())
+    let asked = ["merge-base", "--is-ancestor", commit, rev];
+    l7r_base::tool::ask(clone, "git", &asked, "").ok()
 }
 
 // THE TASKS OF [`FEATURES`] ALREADY BUILT, as `<feature> T<n>`: each whose last hand-in [`on_main::read`] places on origin/main,
