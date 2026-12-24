@@ -1,7 +1,8 @@
 // The clean scratch worktree, removed by the sweep and not only listed by `make land` for someone to remove. A scratch worktree is a
 // registered worktree of a clone or the mirror outside the clones directory, not the mirror, not under the main checkout's
 // `.worktrees/` in the develop branch layout, and no tree the pool's registry names. It goes in the day's sweep and at a landing once
-// - (a) nothing in its tree or its administrative directory changed in the scratch threshold (`SCRATCH_SWEEP_TMP_HOURS`);
+// - (a) nothing in its tree or its administrative directory changed in the scratch threshold (`SCRATCH_SWEEP_TMP_HOURS`), and its tree
+//   holds no socket or pipe (`tmp::unused`), which git does not count as an untracked file;
 // - (b) no live process holds a path under it;
 // - (c) a ref holds its HEAD (`git for-each-ref --contains`: its branch, or a commit already on one), so no commit is lost;
 // - (d) neither directory holds a GitHub credential file (`leftovers::credentials_kept`): git takes an ignored file with the tree, and
@@ -19,6 +20,7 @@ use l7r_base::builder_pool;
 use l7r_base::layout::{Layout, Shape, WORKTREES};
 
 use super::leftovers::credentials_kept;
+use super::tmp::unused;
 use super::{idle, worktrees, Config, Worktree};
 
 // Where the develop branch layout's own trees stand: `<main checkout>/.worktrees`, where the layout resolver finds that layout at the
@@ -56,7 +58,7 @@ fn removable(c: &Config, cutoff: SystemTime, live: &[PathBuf]) -> Vec<Worktree> 
     worktrees(c)
         .into_iter()
         .filter(|w| scratch(c, own.as_deref(), w))
-        .filter(|w| idle(&w.tree, cutoff) && idle(&w.admin, cutoff))
+        .filter(|w| unused(&w.tree, cutoff) && idle(&w.admin, cutoff))
         .filter(|w| !live.iter().any(|l| l.starts_with(&w.tree)))
         .filter(|w| !credentials_kept(&w.tree) && !credentials_kept(&w.admin))
         .filter(|w| head_on_a_ref(&w.tree))

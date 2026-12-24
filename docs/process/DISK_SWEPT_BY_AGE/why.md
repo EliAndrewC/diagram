@@ -5,8 +5,9 @@ goes only when space is short.
 
 - **`live_kept`: what is in use is never taken.** In use is read from `/proc`: a path that is a live process's working directory,
   binary or open file, and a session whose process runs, however quiet its transcript. Where `/proc` cannot be read, nothing is
-  removed. One exception: a landing takes its own tasks' scratch from its session's scratchpad though the session runs
-  (`landed_scratch`). A running build holds the shares of the cache that a build could be reading (`idle_profiles`, `variants_last`); the
+  removed. Two exceptions: a landing takes its own tasks' scratch from its session's scratchpad though the session runs
+  (`landed_scratch`), and a running session's task output goes at its 24 h (`scratch_by_age`), since a task still running holds its
+  output open. A running build holds the shares of the cache that a build could be reading (`idle_profiles`, `variants_last`); the
   proven dead, the stale incremental directories and the loose files go beside a build elsewhere, since no build there reads them.
   `github-credentials` is kept, with a directory holding it, because nothing in a tree can make it again.
 - **`swept_at_prompt`: the prompt starts it, detached.** The prompt itself only reads a stamp, so a walk of gigabytes delays no one.
@@ -17,7 +18,9 @@ goes only when space is short.
   everything whose use no name tells: a finished session's directory or scratchpad entries, other `/tmp` entries, dead `.gencache`
   stores and hand-made copies of an event log. It stops at the `/tmp` names a later step reads (the list `READ_LATER` in
   `sweep/tmp.rs`), and at a worktree with uncommitted work, a commit no ref holds or a row in the pool's registry, since taking one
-  would lose work or a pool tree. It stops at a socket or a pipe too, for a reason not recorded here. Only this user's `/tmp`
+  would lose work or a pool tree. It stops at a socket or a pipe too, whatever
+  the entry's name: `/proc` names no path for a socket a server listens on, and its time does not move while it is used.
+  A landing does not ask, since its task is over (`landed_scratch`). Only this user's `/tmp`
   entries are judged, for a reason not recorded here either.
   The third age is the build cache's: a loose file there, one at the cache's root and outside every build directory (stray
   coverage output), goes at its 12 h (`IDLE_HOURS`, `idle_profiles`). The line is at the root because no build elsewhere reads
@@ -29,8 +32,10 @@ goes only when space is short.
 - **`landed_scratch`: the landing knows the work is over.** Age would keep a landed task's scratch another day. It looks in
   `/tmp`, the git directory and the landing session's own scratchpad, and no further: another running session's directory is
   `live_kept`'s, and a finished one's goes by `scratch_by_age`. A scratch name often
-  gives a task's number and not its feature, so a number another feature shares is left; a name giving the feature is taken
-  by that feature's landing. Handoff notes and landing logs stay, because other tools read them.
+  gives a task's number and not its feature, so a number another feature shares is left. In `/tmp` and the git directory that is one
+  another feature started within the day (`SAME_NUMBER`, a GUESS); after it the scratch, idle or not, goes with the landing. In the
+  scratchpad, which no age rule reaches while its session runs, it is one another feature has an open task of. A name giving the
+  feature is taken by that feature's landing. Handoff notes and landing logs stay, because other tools read them.
 - **`dead_directory`: only on proof.** A directory goes when nothing builds into its name and every tree its records name is gone.
   One whose records cannot be read is kept, since nothing proves it dead.
 - **`dead_builds`: the tree's own `Cargo.lock` is the proof.** Splitting a crate leaves its old builds in every tree, and

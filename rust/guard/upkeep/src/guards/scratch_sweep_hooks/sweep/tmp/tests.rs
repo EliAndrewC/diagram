@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use super::{idle_scratch, landed, outputs, scratch_name};
+use crate::guards::scratch_sweep_hooks::sweep::fixture::pipe;
 use crate::guards::scratch_sweep_hooks::Config;
 use l7r_base::tempdir::TempDir;
 
@@ -169,6 +170,26 @@ fn a_hand_named_entry_goes_once_idle_three_days_but_the_read_later_ones_the_root
         .set_modified(ago(30))
         .unwrap();
     assert_eq!(names(&idle_scratch(&c, ago(24), ago(100)), &t), ["t9"]);
+}
+
+// Catches the socket or pipe asked only of the names no rule reads: a server's under a builder's `/tmp/t<N>` or a `mktemp -d`'s went at
+// the scratch threshold while it listened (500 T80).
+// Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
+#[test]
+fn a_builder_s_scratch_or_a_mktemp_holding_a_pipe_stays_however_idle() {
+    let (_base, c) = world();
+    pipe(&c.tmp.join("t5/p"), 9);
+    pipe(&c.tmp.join("tmp.Cd34/p"), 9);
+    pipe(&c.tmp.join("t6/deep/p"), 9);
+    put(&c.tmp.join("t7-x.log"), 30);
+    File::open(c.tmp.join("t6"))
+        .unwrap()
+        .set_modified(ago(96))
+        .unwrap();
+    assert_eq!(
+        names(&idle_scratch(&c, ago(24), ago(72)), &c.tmp),
+        ["t7-x.log"]
+    );
 }
 
 // Asserts DISK_SWEPT_BY_AGE.scratch_by_age.

@@ -552,6 +552,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T80 (process-drift in T60's close-out: DISK_SWEPT_BY_AGE's text and `sweep/tmp.rs` disagree in four places)": {
+   "sha256": "2ff633a320481abd4ddda8f0108fc32ad3868684993d89b2be0e5dfa52c3374a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T80 Approach (checklist part A)": {
+   "sha256": "fa23960cb2001184ab3c4e795097f537e31637482adfc798688f86afac50e762",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3380,6 +3392,64 @@
      "why": "Shows the check refuses what the task line names and passes the two uses on tests."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T80 (process-drift in T60's close-out: DISK_SWEPT_BY_AGE's text and `sweep/tmp.rs` disagree in four places)",
+    "### T80 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Findings (1), (3) and (4) are mended in the decision's text, not in tmp.rs",
+     "class": "within",
+     "why": "The task line's correction of 2026-12-22 says these three are the text's fault first and asks that the text be weighed against the code before any code change; nothing in the GM's request asks for the opposite."
+    },
+    {
+     "id": "D2",
+     "summary": "Finding (2) is a code fix: the socket or pipe question is asked of /tmp/t<N> and /tmp/tmp.* too",
+     "class": "within",
+     "why": "It is what item (2) of the task line asks, as filed and as corrected."
+    },
+    {
+     "id": "D3",
+     "summary": "The same predicate is asked at the loose root entries, a finished session's directory, its scratchpad entries and a clean scratch worktree",
+     "class": "within",
+     "why": "Wider than the item, not narrower: it applies scratch_by_age's stated stop to the whole class, as the GM's words on fixing causes and not symptoms ask."
+    },
+    {
+     "id": "D4",
+     "summary": "Generation-cache stores, event-log copies, first-prompt marks, loose cache files and task outputs are not asked for sockets",
+     "class": "within",
+     "why": "The task line names none of them, and by the plan's account they hold only plain files our own tools write, so the rule has nothing to stop at there."
+    },
+    {
+     "id": "D5",
+     "summary": "landed_scratch does not ask for sockets",
+     "class": "within",
+     "why": "Item (2) cites the stop as scratch_by_age's; landed_scratch is a separate rule whose ground is that the work is over, and the task line does not ask for the stop there."
+    },
+    {
+     "id": "D6",
+     "summary": "A dead socket file keeps its directory",
+     "class": "within",
+     "why": "It follows directly from the text's rule that age stops at a socket or a pipe, and the plan states the price."
+    },
+    {
+     "id": "D7",
+     "summary": "Not taken: holding a shared number in /tmp while the other feature's task is open",
+     "class": "within",
+     "why": "The corrected task line asks that the text be weighed first for (1) and (3) and records the one-day hold as chosen by 451 T158; the plan weighs the alternative and says why it is left."
+    },
+    {
+     "id": "D8",
+     "summary": "Tests put a pipe in place at the changed steps and are shown failing on the old code first",
+     "class": "within",
+     "why": "It decides only how the asked fix is shown to work."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4126,6 +4196,62 @@
      "summary": "Tests: tables of refused and passing spellings, a fixture repository, the repository itself green, the static-run step count",
      "class": "within",
      "why": "Shows the check refuses what the task line names and passes the two uses on tests."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T80": {
+   "section_sha256": "7331f8e0c5e18055d4f0365251538a2a512177c4f0888e76d4602655d32d75c6",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Findings (1), (3) and (4) are mended in the decision's text, not in tmp.rs",
+     "class": "within",
+     "why": "The task line's correction of 2026-12-22 says these three are the text's fault first and asks that the text be weighed against the code before any code change; nothing in the GM's request asks for the opposite."
+    },
+    {
+     "id": "D2",
+     "summary": "Finding (2) is a code fix: the socket or pipe question is asked of /tmp/t<N> and /tmp/tmp.* too",
+     "class": "within",
+     "why": "It is what item (2) of the task line asks, as filed and as corrected."
+    },
+    {
+     "id": "D3",
+     "summary": "The same predicate is asked at the loose root entries, a finished session's directory, its scratchpad entries and a clean scratch worktree",
+     "class": "within",
+     "why": "Wider than the item, not narrower: it applies scratch_by_age's stated stop to the whole class, as the GM's words on fixing causes and not symptoms ask."
+    },
+    {
+     "id": "D4",
+     "summary": "Generation-cache stores, event-log copies, first-prompt marks, loose cache files and task outputs are not asked for sockets",
+     "class": "within",
+     "why": "The task line names none of them, and by the plan's account they hold only plain files our own tools write, so the rule has nothing to stop at there."
+    },
+    {
+     "id": "D5",
+     "summary": "landed_scratch does not ask for sockets",
+     "class": "within",
+     "why": "Item (2) cites the stop as scratch_by_age's; landed_scratch is a separate rule whose ground is that the work is over, and the task line does not ask for the stop there."
+    },
+    {
+     "id": "D6",
+     "summary": "A dead socket file keeps its directory",
+     "class": "within",
+     "why": "It follows directly from the text's rule that age stops at a socket or a pipe, and the plan states the price."
+    },
+    {
+     "id": "D7",
+     "summary": "Not taken: holding a shared number in /tmp while the other feature's task is open",
+     "class": "within",
+     "why": "The corrected task line asks that the text be weighed first for (1) and (3) and records the one-day hold as chosen by 451 T158; the plan weighs the alternative and says why it is left."
+    },
+    {
+     "id": "D8",
+     "summary": "Tests put a pipe in place at the changed steps and are shown failing on the old code first",
+     "class": "within",
+     "why": "It decides only how the asked fix is shown to work."
     }
    ],
    "verdict": "CLEAR"
