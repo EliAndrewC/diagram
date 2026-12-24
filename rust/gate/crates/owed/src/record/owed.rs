@@ -298,6 +298,7 @@ fn hits_of(rest: &str) -> Vec<&str> {
 }
 
 // The entry-drift units of the report's lines: a key that is an About-form modal owes the modal checks instead, and is left out.
+// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.about_form_checks
 fn entry_units_of(root: &Path, now: &Record, lines: Vec<String>) -> Result<Vec<Unit>, Fail> {
     let about = modals::about_keys(root)?;
     let mut out = Vec::new();
@@ -645,6 +646,7 @@ fn modal_classes(key: &str) -> Vec<String> {
 }
 
 // Whether a unit is owed only by a moved page and the triage has not yet sent it on at its fingerprint.
+// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.moved_page_triaged
 fn triage_first(u: &Unit, triaged: &HashMap<String, String>) -> bool {
     u.occasion.starts_with("a page its ") && triaged.get(&u.slug) != Some(&u.fingerprint)
 }

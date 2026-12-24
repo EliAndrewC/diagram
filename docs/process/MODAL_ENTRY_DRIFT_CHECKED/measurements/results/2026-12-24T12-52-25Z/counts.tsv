@@ -1,0 +1,16 @@
+figure	count
+modal files	299
+modals not in the About form	0
+modals record entry-owed names (all About form, so none owes entry-drift)	2
+ENTRY_DRIFT_OK escapes, 2026-10-25 and -26	9
+ENTRY_DRIFT_OK escapes in the span of the last 50 landed tasks	0
+RECORD_CHECKS_OK escapes, 2026-10-08 to 2026-10-13	20
+record gate refusals, 2026-11	2
+record gate refusals, 2026-12	26
+ledger entry-drift rows, 2026-09	3
+ledger entry-drift rows, 2026-10	10
+ledger modal-research rows, 2026-10	146
+ledger modal-research rows, 2026-11	96
+ledger modal-form rows, 2026-10	136
+ledger modal-form rows, 2026-11	93
+ledger modal-form rows, 2026-12	1

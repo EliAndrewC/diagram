@@ -119,6 +119,7 @@ fn modals_now_and_at_a_revision_and_what_they_owe() {
 }
 
 // What a pop-up owes when a page its `Entry:` or `Drawing:` names moved, or its own text changed.
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.about_form_checks.
 #[test]
 fn a_moved_page_or_a_changed_text_owes_the_modal_checks() {
     let root = record("modals-owed-moved");

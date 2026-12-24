@@ -1,0 +1,13 @@
+# at dd1f371cda, 2026-12-24T12:52Z
+M=l7r/diagram/interactive/assets/modals
+find $M -name '*.md' | wc -l; grep -rLE '^About:' $M --include='*.md'
+scripts/gates/l7r-gate.sh record entry-owed --why
+B=$(git rev-parse --path-format=absolute --git-common-dir)/l7r-records/bypass-log
+grep -rl ENTRY_DRIFT_OK $B | xargs jq -r '[.utc, .why]|join(" ")' | sort    # each reason read by hand
+grep -rl RECORD_CHECKS_OK $B | wc -l
+A=~/.claude/guard-log    # 2026-11-24 to 2026-12-23 archived, and the live days; no read failed
+F='select(.guard=="entry-gate")|[.utc,.event,.rule]|join(" ")'
+for f in $A/archive/*.tar.gz; do tar -xzOf "$f" | jq -r "$F" || echo "FAILED $f" >&2; done
+find $A -maxdepth 1 -name '2026*.json' -print0 | xargs -0 cat | jq -r "$F" || echo "FAILED live" >&2
+git grep -h -E '\| (entry-drift|modal-form|modal-research|modal-triage) \|' -- docs/records/review-ledger | awk -F'|' '{print substr($2,2,7),$3}' | sort | uniq -c
+git log main --format='%cI %s' | grep -E '^\S+ [0-9]{3} T[0-9]+:' | sed -n '1p;50p'    # 2026-12-20T17:42:32-05:00 to 2026-12-20T23:32:40-05:00
