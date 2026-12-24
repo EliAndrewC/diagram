@@ -88,7 +88,7 @@ impl Built {
 }
 
 // The object of the log's line `line`, at its own size, and the list taken out of it ([`apart`]); none for a line that is no object.
-fn object(line: &str) -> Option<(Value, Option<Vec<&str>>)> {
+pub(super) fn object(line: &str) -> Option<(Value, Option<Vec<&str>>)> {
     apart(line).or_else(|| {
         let v = serde_json::from_str::<Value>(line).ok()?;
         v.is_object().then(|| (exact(v), None))
@@ -205,7 +205,7 @@ impl Rows {
 }
 
 // Whether `text` holds one of `tokens`.
-fn holds(text: &[u8], tokens: &[&str]) -> bool {
+pub(super) fn holds(text: &[u8], tokens: &[&str]) -> bool {
     let mut each = tokens.iter();
     each.any(|t| memchr::memmem::find(text, t.as_bytes()).is_some())
 }
@@ -275,7 +275,12 @@ pub fn rows(file: &Path) -> Arc<Rows> {
         return whole(file);
     }
     let (rows, unended) = read(file);
-    let Some((last, list)) = object(&unended) else {
+    with_last(rows, &unended)
+}
+
+// `rows` and the object of the log's unended last line `unended`: `rows` themselves where it holds none.
+fn with_last(rows: Arc<Rows>, unended: &str) -> Arc<Rows> {
+    let Some((last, list)) = object(unended) else {
         return rows;
     };
     let mut built = Arc::clone(&rows.built);
@@ -303,10 +308,16 @@ thread_local! {
 
 // While off, `file`'s objects in order, the file read whole at every call. A short log's rows are kept for the text they came from: the
 // same text gives them again, and a text that begins with it has only the rest parsed. The text itself is compared, so a log rewritten
-// in place is never read stale.
+// in place is never read stale. A long log is read a step at a time as the kept rows are, its text never held whole and a hand-in's
+// `built_on` beside its row.
 fn whole(file: &Path) -> Arc<Rows> {
-    let text = std::fs::read_to_string(file).unwrap_or_default();
     let log = KEPT_LOGS.iter().position(|n| file.ends_with(n));
+    if log.is_some() && std::fs::metadata(file).is_ok_and(|m| m.len() >= SHORT as u64) {
+        let mut rows = Arc::default();
+        let read = grown(&mut Mark::default(), &mut rows, file);
+        return with_last(rows, &read.unwrap_or_default().1);
+    }
+    let text = std::fs::read_to_string(file).unwrap_or_default();
     let Some(log) = log.filter(|_| text.len() < SHORT) else {
         return Arc::new(super::parse_lines(&text).into());
     };
@@ -376,10 +387,24 @@ fn held_rows(file: &Path, rows: &Arc<Rows>, tokens: &[&str]) -> Vec<usize> {
 fn read(file: &Path) -> (Arc<Rows>, String) {
     let mut kept = KEPT.lock().unwrap_or_else(PoisonError::into_inner);
     let mut entry = kept.remove(file).unwrap_or_default();
+    let Some((afresh, unended)) = grown(&mut entry.mark, &mut entry.rows, file) else {
+        return (Arc::default(), String::new());
+    };
+    if afresh {
+        entry.holding.clear();
+    }
+    let rows = Arc::clone(&entry.rows);
+    kept.insert(file.to_path_buf(), entry);
+    (rows, unended)
+}
+
+// `rows`, read of `file` to `mark`, brought up to its end: whether they were read again from its start, and the text of its unended last
+// line. None for a file with no reading ([`Mark::follow`]).
+fn grown(mark: &mut Mark, rows: &mut Arc<Rows>, file: &Path) -> Option<(bool, String)> {
     let mut more = Vec::new();
-    let (mut from, mut built) = (entry.rows.len(), Arc::clone(&entry.rows.built));
+    let (mut from, mut built) = (rows.len(), Arc::clone(&rows.built));
     let mut afresh = false;
-    let unended = entry.mark.follow(file, &mut |line| {
+    let unended = mark.follow(file, &mut |line| {
         let Some(line) = line else {
             (from, built, afresh) = (0, Arc::default(), true);
             return;
@@ -390,23 +415,18 @@ fn read(file: &Path) -> (Arc<Rows>, String) {
             }
             more.push(v);
         }
-    });
-    let Some(unended) = unended else {
-        return (Arc::default(), String::new());
-    };
+    })?;
     if afresh {
-        (entry.rows, entry.holding) = (Arc::default(), HashMap::new());
+        *rows = Arc::default();
     }
     if !more.is_empty() {
-        let was = Arc::unwrap_or_clone(std::mem::take(&mut entry.rows));
-        entry.rows = Arc::new(Rows {
+        let was = Arc::unwrap_or_clone(std::mem::take(rows));
+        *rows = Arc::new(Rows {
             values: was.values.with(more),
             built,
         });
     }
-    let rows = Arc::clone(&entry.rows);
-    kept.insert(file.to_path_buf(), entry);
-    (rows, unended)
+    Some((afresh, unended))
 }
 
 #[cfg(test)]

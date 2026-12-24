@@ -59,7 +59,8 @@ pub fn lines_of(file: &Path) -> Vec<Value> {
 
 // [`lines_of`] over only the lines of `file` whose text holds one of `tokens`. The caller names a superset of what it reads, a quoted key
 // or value its readers match, so every line it could read is parsed, and the rest cost a substring search alone. A token is matched as
-// written; no spacing or escape can hide a quoted key that `serde_json` writes, and an extra line kept costs only its parse.
+// written; no spacing or escape can hide a quoted key that `serde_json` writes, and an extra line kept costs only its parse. A hand-in's
+// `done` line comes without its `built_on`, as from the kept rows. The file is read a step at a time and its text never held whole.
 #[must_use]
 pub fn lines_with(file: &Path, tokens: &[&str]) -> Vec<Value> {
     #[cfg(any(test, feature = "test-env"))]
@@ -67,35 +68,17 @@ pub fn lines_with(file: &Path, tokens: &[&str]) -> Vec<Value> {
     if let Some(kept) = tail::lines_holding(file, tokens) {
         return kept;
     }
-    parse_lines(&kept_lines(
-        &std::fs::read_to_string(file).unwrap_or_default(),
-        tokens,
-    ))
-}
-
-// The lines of `text` holding one of `tokens`, in order. For speed each token is searched over the whole text at once, and not a line at a
-// time, and its finds are mapped to their lines.
-fn kept_lines(text: &str, tokens: &[&str]) -> String {
-    let bytes = text.as_bytes();
-    // each line's end, one past its `\n` (the last line's the text's end)
-    let mut ends: Vec<usize> = memchr::memchr_iter(b'\n', bytes).map(|i| i + 1).collect();
-    if ends.last() != Some(&bytes.len()) {
-        ends.push(bytes.len());
-    }
-    let mut keep = vec![false; ends.len()];
-    for t in tokens {
-        for at in memchr::memmem::find_iter(bytes, t) {
-            keep[ends.partition_point(|e| *e <= at)] = true;
-        }
-    }
-    let mut out = String::new();
-    let mut start = 0;
-    for (end, kept) in ends.into_iter().zip(keep) {
-        if kept {
-            out.push_str(&text[start..end]);
-        }
-        start = end;
-    }
+    let mut out = Vec::new();
+    let mut take = |line: &str| {
+        let kept = tail::holds(line.as_bytes(), tokens).then(|| tail::object(line));
+        out.extend(kept.flatten().map(|(v, _)| v));
+    };
+    let last = follow::Mark::default().follow(file, &mut |l| take(l.unwrap_or_default()));
+    // no text, no lines: a missing file, or one that is no UTF-8
+    let Some(last) = last else {
+        return Vec::new();
+    };
+    take(&last);
     out
 }
 
