@@ -1,0 +1,24 @@
+- 0403: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'tegata|sekisho|toll' l7r pool
+- 0404: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'lawsuit|kujiyado|litigant' l7r pool
+- 0405: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'guild share|kabu|license fee' l7r pool
+- 0406: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'fine|corvee|ward levy' l7r pool
+- 0415: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'guild share|kabu|license fee' l7r pool (hits: kabuki and the well `kabu-ido` only)
+- 0421: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'kashichi|riverbank due|kabu|guild share|license fee' l7r pool (hits: glossary entries and kabuki stages only)
+- 0422: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'yahang|broker.?s license|pawnshop tax|license fee' l7r pool
+- 0423: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'redemption|corvee|ward levy|night.?watch (fee|levy)|\bfine of\b' l7r pool (hits: the glossary's corvee only)
+- 0430: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'lougui|songshi|litigant|lawsuit|litigation master' l7r pool (hits: glossary entries only).
+- 0431: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'ward levy|ward levies|ward expenses|house unit' l7r pool (no hits).
+- 0432: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'kuniyaku|province levy|house money|man-money' l7r pool (no hits)
+- 0441: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'carpenter|repair' l7r pool
+- 0442: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'gardener|niwashi|pond' l7r pool
+- 0443: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'plaster|roofer|lacquer|thatch' l7r pool
+- 0444: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'tatami|shoji|upkeep' l7r pool
+- 0451: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'roofer|reroof|thatch|shingle' l7r pool
+- 0460: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'carpenter|craftsman|day.?wage' l7r pool
+- 0495: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'physician|midwife|medicine' l7r pool
+- 0496: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'barber|hairdresser|bathhouse' l7r pool
+- 0497: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'masseur|letter-writer|seamstress|umbrella' l7r pool
+- 0498: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'pawnbroker|moneylender|interest rate' l7r pool
+- 0511: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'pawnbroker|moneylender|interest rate' l7r pool
+- 0516: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'physician|midwife|medicine' l7r pool
+- 0521: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'barber|hairdresser|bathhouse' l7r pool
