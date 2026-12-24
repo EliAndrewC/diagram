@@ -121,6 +121,10 @@ fn a_fix_round_s_filing_whose_door_regenerates_refs_stands_on_develop() {
     );
     let on = git(&w.root, &["show", &format!("{DEVELOP}:{rel}")]);
     assert!(on.contains("T09 HELD_RULE fix round of T01"), "{on}");
+    // and develop's own list names the file filed, or a landing of develop would be refused for it
+    let list = format!("{DEVELOP}:docs/process/HELD_RULE/refs.json");
+    let list = git(&w.root, &["show", &list]);
+    assert!(list.contains(&words), "{list}");
 }
 
 // A CLOSE-OUT'S RECORD FILED BESIDE CODE'S OWN FILES, THEN ITS TICK ALONE. The record waits on `staging` for the promotion, so the tick
