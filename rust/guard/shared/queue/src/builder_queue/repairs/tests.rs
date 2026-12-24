@@ -77,6 +77,7 @@ pub(super) fn registry(common: &Path, free: &[&str]) {
 // registry naming the coordinator's tree.
 fn world(tag: &str) -> (TempDir, PathBuf) {
     let dir = TempDir::new(&format!("builder-queue-repairs-{tag}"));
+    crate::testkit::no_repository(dir.path());
     let common = dir.join("diagram/.git");
     put(&common.join("l7r-lane/repairs.jsonl"), ENTRIES);
     put(&common.join("l7r-lane/lane.jsonl"), LANE);
@@ -157,16 +158,7 @@ fn a_repair_is_closed_by_its_answer_or_a_later_hand_in_of_its_task() {
     assert_eq!(ids(&open(&common)), ["r3"]);
 }
 
-fn git(at: &Path, args: &[&str]) {
-    let ok = l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(at)
-            .args(args),
-    )
-    .unwrap();
-    assert!(ok.status.success());
-}
+use crate::testkit::git;
 
 // An entry whose every task `origin/main` ticks - in tasks.md, or archived in a part of tasks-done.md - is landed, so closed: a task
 // landed by hand would otherwise leave its repair offered with nothing to repair. One task of a bundle still open there, the ticks of
@@ -278,6 +270,7 @@ fn a_repair_whose_tasks_origin_main_all_ticks_is_closed() {
 #[test]
 fn an_arbiter_s_repair_reads_its_ruling_s_row_and_the_stop_line_s_attempts() {
     let dir = TempDir::new("builder-queue-repairs-arbiter");
+    crate::testkit::no_repository(dir.path());
     let common = dir.join("diagram/.git");
     registry(&common, &[]);
     let entry = |id: &str, batch: &str| {
@@ -333,6 +326,7 @@ fn an_arbiter_s_repair_reads_its_ruling_s_row_and_the_stop_line_s_attempts() {
 #[test]
 fn a_lane_ask_s_ruling_is_read_in_the_lane_s_feature_not_the_change_s() {
     let dir = TempDir::new("builder-queue-repairs-lane-ask");
+    crate::testkit::no_repository(dir.path());
     let common = dir.join("diagram/.git");
     registry(&common, &[]);
     put(
@@ -509,14 +503,7 @@ fn a_format_red_s_unit_names_its_crate() {
 }
 
 fn sha(at: &Path, rev: &str) -> String {
-    let out = l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(at)
-            .args(["rev-parse", rev]),
-    )
-    .unwrap();
-    String::from_utf8_lossy(&out.stdout).trim().to_owned()
+    crate::testkit::git(at, &["rev-parse", rev])
 }
 
 // A batch's fix-up entry (kind `fixup`, never ejected) is offered while its batch awaits its fix-up and the batch's ref still stands

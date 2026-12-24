@@ -14,17 +14,7 @@ fn put(path: &Path, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-fn git(root: &Path, args: &[&str]) {
-    let ran = l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(root)
-            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(args),
-    )
-    .unwrap();
-    assert!(ran.status.success(), "{args:?}");
-}
+use crate::testkit::git;
 
 // A clone at `hand-in-base` `staged` whose `staging` holds an open feature, a done one and a draft, each with a tasks.md.
 fn clone(tmp: &TempDir) -> std::path::PathBuf {

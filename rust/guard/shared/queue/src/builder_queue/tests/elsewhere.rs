@@ -83,8 +83,7 @@ fn a_wait_on_another_feature_s_task_clears_as_its_own_feature_s_does() {
         &["commit", "-q", "--allow-empty", "-m", "9 T1: the change"],
     );
     at("refs/heads/change", "HEAD");
-    let change = std::fs::read_to_string(common.join("refs/heads/change")).unwrap();
-    let change = change.trim();
+    let change = git(&clone, &["rev-parse", "refs/heads/change"]);
     put(
         &common.join(POOL_LOG),
         &format!("{{\"event\":\"done\",\"detail\":\"9 T1\",\"commit\":\"{change}\",\"handed_in\":true}}\n"),
@@ -97,13 +96,13 @@ fn a_wait_on_another_feature_s_task_clears_as_its_own_feature_s_does() {
     sets("{\"start-base\": {\"state\": \"develop\"}}\n");
     assert_eq!(state(), why("develop"));
     // `staging` holds it: the entry waiting on it starts there
-    at("refs/heads/staging", change);
+    at("refs/heads/staging", &change);
     assert_eq!(state(), State::Ready);
     at("refs/heads/staging", "refs/heads/base");
-    at("refs/heads/develop", change);
+    at("refs/heads/develop", &change);
     assert_eq!(state(), State::Ready);
     // its done commit not yet carried: it waits, as a bare wait does
-    at("refs/l7r/done/9-T1", change);
+    at("refs/l7r/done/9-T1", &change);
     let open = "9:T1 (another feature's task: its box not yet ticked)";
     assert_eq!(state(), State::Waiting(open.to_owned()));
     git(&clone, &["update-ref", "-d", "refs/l7r/done/9-T1"]);

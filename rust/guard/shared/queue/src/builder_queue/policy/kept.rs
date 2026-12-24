@@ -378,14 +378,19 @@ pub fn ranked_by(clone: &Path, rank: impl FnOnce() -> Ranking) -> Ranking {
 // [`ranked_by`], the ranking kept in this thread's memory where `held` (a lane's runner, which keeps its logs so too) and else at
 // [`FILE`].
 pub fn ranked_by_as(clone: &Path, held: bool, rank: impl FnOnce() -> Ranking) -> Ranking {
-    let common = super::super::common_of(clone);
-    let file = common.join(FILE);
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
         reason = "epoch seconds"
     )]
     let now = l7r_base::iso::now() as u64;
+    ranked_at(clone, held, now, rank)
+}
+
+// [`ranked_by_as`] at `now`, epoch seconds.
+pub fn ranked_at(clone: &Path, held: bool, now: u64, rank: impl FnOnce() -> Ranking) -> Ranking {
+    let common = super::super::common_of(clone);
+    let file = common.join(FILE);
     if let Some(r) = served(held, &file, (clone, &common), now) {
         return r;
     }

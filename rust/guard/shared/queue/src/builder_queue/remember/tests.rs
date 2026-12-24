@@ -2,21 +2,10 @@
 // when the hand-in moves on the lane.
 
 use std::fmt::Write as _;
-use std::path::Path;
 
 use super::HandIns;
 
-fn git(at: &Path, args: &[&str]) -> String {
-    let o = l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(at)
-            .args(args),
-    )
-    .unwrap();
-    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
-    String::from_utf8_lossy(&o.stdout).trim().to_owned()
-}
+use crate::testkit::git;
 
 #[test]
 fn a_task_s_state_names_its_hand_in_and_the_lane_lines_naming_it() {
@@ -109,6 +98,7 @@ fn a_run_or_push_over_a_held_hand_in_keeps_its_state_its_landing_moves_it() {
 #[test]
 fn a_line_naming_an_owed_repair_holding_no_tree_waits_on_it_until_it_holds_one() {
     let dir = l7r_base::tempdir::TempDir::new("builder-queue-remember-waits");
+    crate::testkit::no_repository(dir.path());
     let clone = dir.join("c");
     let common = clone.join(".git");
     std::fs::create_dir_all(clone.join("specs/451-x")).unwrap();

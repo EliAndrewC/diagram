@@ -33,6 +33,12 @@ pub const DISPATCHED: &str = "run-dispatch";
 pub const ENDED: &str = "run-ended";
 // The field of a run-list dispatch naming the tree its builder works in (the lane's `dispatch::builder::FIELD`).
 pub const TREE: &str = "builder";
+// Where the live builders of the held trees are looked for. A test build looks where no process is, since the host's table is long and
+// not the test's: a test of what a live builder changes hands a table of its own to [`held_idle`] or [`held_idle_in`].
+#[cfg(not(test))]
+pub const PROC: &str = "/proc";
+#[cfg(test)]
+pub const PROC: &str = "/proc/no-processes";
 // The restart's moves, each naming the ended builder's output as its `of` (the lane's `dispatch::run::restart`, which writes them by
 // these names): its review asked, the verdict, the session's override and the brief again it came to.
 pub const REVIEW: &str = "restart-review";

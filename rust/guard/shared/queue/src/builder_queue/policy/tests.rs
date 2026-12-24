@@ -248,14 +248,7 @@ fn world(tag: &str, policy: &str) -> (TempDir, PathBuf) {
     let dir = TempDir::new(&format!("policy-{tag}"));
     let clone = dir.join("c");
     std::fs::create_dir_all(&clone).unwrap();
-    let ran = l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(&clone)
-            .args(["init", "-q"]),
-    )
-    .unwrap();
-    assert!(ran.status.success());
+    crate::testkit::git(&clone, &["init", "-q"]);
     put(
         &clone.join("specs/461-landing-lane/tasks.md"),
         "- [x] T09 landed\n- [ ] T76 held by a tree\n- [ ] T81 phase 3, its policy\n- [ ] T82 [bugfix] phase 3, a defect\n- [ ] T83 built, its carry owed\n- [ ] GM the GM's box\n",
@@ -278,32 +271,21 @@ fn world(tag: &str, policy: &str) -> (TempDir, PathBuf) {
         &pool.replace("<C>", &clone.to_string_lossy()),
     );
     let sha = "0123456789abcdef0123456789abcdef01234567";
-    let ran = l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(&clone)
-            .args([
-                "-c",
-                "user.name=t",
-                "-c",
-                "user.email=t@t",
-                "commit",
-                "-q",
-                "--allow-empty",
-                "-m",
-                "x",
-            ]),
-    )
-    .unwrap();
-    assert!(ran.status.success());
-    let head = l7r_base::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(&clone)
-            .args(["update-ref", "refs/l7r/done/461-T83", "HEAD"]),
-    )
-    .unwrap();
-    assert!(head.status.success());
+    crate::testkit::git(
+        &clone,
+        &[
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "x",
+        ],
+    );
+    crate::testkit::git(&clone, &["update-ref", "refs/l7r/done/461-T83", "HEAD"]);
     put(
         &clone.join(".git/l7r-lane/repairs.jsonl"),
         "{\"repair\": \"r1\", \"feature\": \"462-efficiency-backlog\", \"tasks\": [\"T301\"], \"kind\": \"fix\", \"batch\": \"462-1\", \"why\": \"unplaced\", \"units\": [], \"attempt\": \"a.log\"}\n",
