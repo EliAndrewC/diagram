@@ -10,10 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T06 [kind: docs/map] S3+C3, queue 3: the trades by grade, diagram#28 Q1-Q4 (D4, D5, D6; FR-001 to FR-008) - briefs/s3-write.md and briefs/c3-check.md, then the queue in the pages tree
-      research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the four new questions; `make record CHECK=1` passes
 - [ ] T07 [kind: docs/map] The reply on diagram#28, after queue 3 lands and T09, naming any change T09 made to #27 Q1, and the close: make impl-check F=487 reports nothing missing (D7; FR-001, FR-002, FR-005, FR-006)
       research: rendering
       verify: `make impl-check F=487` reports nothing missing; the reply is on diagram#28

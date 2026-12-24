@@ -139,3 +139,25 @@
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-24 -->
+### T06 Approach (checklist part A)
+
+1. **The goal, in the world.** n/a
+2. **The constraints.** D4, D5, D6; FR-001 to FR-008.
+3. **Where each comes from.** The FRs above, from `request.md`.
+4. **Do they describe the world here?** Yes.
+5. **The order.** Briefs s3-write.md and c3-check.md, in the shape of s1-write.md and c1-check.md, naming queue 1's new keys and having S3 read queue 2's from the handoff before reserving; then queue 3 in the pages tree: S3, then C3.
+6. **The exits.** Green: landed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** SC-002, SC-003: `make record-owed` names no unit of the four new questions; `make record CHECK=1` passes.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** n/a: not a fix; the task writes the history the issue asks for.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
