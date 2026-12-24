@@ -79,3 +79,66 @@ FOR A CORRECTION TASK: 0305, `what-did-a-book-cost-to-buy-to-borrow-and-to-have-
 - **Lead left by a reader**: `koyaban-no-kenkyu-ndl-947676` has two shorter tariffs by the sheet, pp. 10 and 19 (frames 60 and 64): 5 mon a sheet, of which paper 3 and beating and printing 2, and 10 mon for a book's covers. Undated on the pages read, so not in 0559.
 - **Owed, for C3**: quote-check, record-format, intro-check and translation-check on the three questions; source-applicability on the ten new entries and on the write-ups that grew (dai-nihon-komonjo-14, chow-2010, moll-murata-2018, hong-liangji-yiyan-shengji, sato-1994, chiba-2020). The gloss "mulberry" for 绵纸 in 0563's `hangzhou-1608` is one for translation-check.
 - **Recorded**: `make record-checked` answered 25 source-reader units of 0559, 20 of 0560 and 16 of 0563. The readers answered 25, 25 and 18 notes, so about seven may still show on C3's owed list; their replies are `/tmp/l7r-pass/520c-s6/r0560.md` and `r0563.md`.
+
+## Session S6b (2026-12-24, written in pages10; S6's continuation)
+
+- SECTION=0560/what-did-a-copyist-charge-and-how-fast-did-one-write
+- SECTION=0563/what-did-a-woodblock-edition-cost-in-china
+- 0559 was not changed. A continuation is written, S6c: ten numbered items, the Kyoto copy of 1693 and all the woodblock sources with a new key. 0560 stands at about 19,300 bytes and splits into China and Japan when S6c adds to it.
+
+### Verdicts changed (the rest stand as S6 gave them)
+
+Q4 (0560):
+- China, a city, by the thousand characters: now also Hangzhou 1178 and 1189 (100 and 90 cash), AT SECOND HAND, from a modern essay. The Ming: ATTESTED ONLY FOR examination copyists' pay a head, Beijing 1591 (0.9 tael), with no days or characters.
+- China, speed: now also the Southern Song Palace Library's set task, 2,000 characters a day and 1,500 in winter; and 2,500 asked of men hired by the month in 1102-1106.
+- China, by the volume: SILENT.
+- Japan, by the thousand characters: Fukui 1857, now with a farm boy's copying about 1848 (12 to 12.5 mon); and Nara 751, 758 and 770 (about 12, 15 and 47 mon), ON AN ENCYCLOPEDIA'S COUNT of 425 characters a sheet, which names no source.
+- Japan, by the sheet: now also 1815 (4 or 5 mon) and Mito 1826 (6 to 9). Neither gives the characters.
+- Japan, by the volume: ATTESTED ONLY FOR one bill, Edo 1831 (1 bu of gold for three volumes).
+- Japan, a temple: ATTESTED ONLY FOR the state's copying office at Nara, still.
+- Japan, speed in the Edo period: ATTESTED ONLY FOR sheets (Mito 1822-23, 1,672 in a year; ten of Dutch a day at Osaka about 1856). In characters: SILENT.
+
+Q3, China (0563):
+- Wood: now also Beijing from 1572 (0.3 tael a pear board in 1572 and 0.1 in 1577, the size not given).
+- Printing: Beijing 1590, 841 copies for 14.707 taels, the leaves not counted.
+
+### The grids, what filled
+
+- Q4 China: Song Hangzhou, and the court's book office before it; Ming Beijing 1591. Yuan empty. A temple: Nanjing for print only.
+- Q4 Japan: before 1603, Nara 751 and 770 beside 758-760. The 1600s empty here (S6c, item 1). 1800-1868, city Edo 1831 and Osaka about 1856; country a farm about 1848; Mito, a castle town, 1822-1826.
+
+### The searches' hits, sorted
+
+- Questions written since 2026-12-24 in every page tree, 22 files, searched with the brief's two term lists: only this queue's three questions hold anything. 0526 and 0561 are false hits (a printed book quoted, a publisher named).
+
+### The canon beside the history (for the reply only; the unskilled day at 12 to 13 sen)
+
+- **E0442, a thousand characters, 3-10 sen**: Song Hangzhou stands inside it, 0.36 to 0.4 day, 4 to 5 sen. Nara 770, 0.94 day, 11 to 12 sen, a little above. The farm boy of about 1848, 0.5 to 1.6 sen, under it like Fukui.
+- **`book-copy-volume`, 62-124 sen**: the bill of 1831 is 1.8 or 5.5 days a volume by the wage taken, 22 to 72 sen for the copyist alone: its top reaches the ledger's low end.
+- `book-copy-leaf`, 1-4 sen: Mito's 6 to 9 mon a sheet is 0.2 to 1.2 sen, under it or at its low end.
+- `wage-clerk-day`, 20-40 sen: the copyists of 1591 got half as much again as a general workman, 18 to 20 sen. Nara's of 770 got rather more than twice a hired woman's day. Ten sheets of Dutch at Osaka, 164 mon, is 0.5 to 1.6 days, 7 to 21 sen.
+- Nothing found contradicts the setting.
+
+### Keys, scans and archive copies
+
+- New keys, ten (the cap): `dai-nihon-komonjo-12-ndl-1908984`, `dai-nihon-komonjo-18-ndl-1909094`, `wugou-song-wages-rujia`, `nansong-guangelu-10`, `bakin-shokanshu-ndl-1177912`, `suito-taiki-goyodome-ndl-2537911`, `shin-risshihen-ndl-1082612`, `oshuku-zakki-ndl-10301697`, `fukuzawa-fukuo-jiden-aozora`, `jawiki-shakyo`.
+- Standing entry whose write-up grew: `shen-bang-wanshu-zaji`. No other page tree holds a change to it.
+- Scans a check must see, images in `/tmp/l7r-pass/520c-q4-ocr/`: pid 1908984 frame 42 (`dk12_42.jpg`), pid 1909094 frames 34 (`dk18_34.jpg`) and 42, pid 1177912 frames 42 and 43, pid 2537911 frames 18, 35 and 36 (cursive), pid 1082612 frame 12, pid 10301697 frame 90 (`crop90.jpg`, cursive). The archive copy of each is found with `make archive-find URL=<its address>`.
+- Read otherwise than the pass read them: the Mito rate is of the 11th month of 1826 (the grant on frame 36 is dated 文政九年戌), not 1828; the Nara account of 770 has 1,179 days of scribes' work in all (frame 42), not the 1,013 fed from the office's own rice, so 5.5 sheets and 110 mon a day; the fee of 1815 is for a book called 珍録, not for the Chazan shu; Bakin's bill goes on to frame 43, which dates it 1831 and names its last item, trimming and binding; the Nara account of 751 is undated, placed by its editors in the 7th month.
+- The Song originals (宋會要輯稿, 職官一八) were looked for again and not found readable. The essay stands as the source, and the page says so.
+
+IMPLEMENTATION-CHECK LINES: S6's three stand.
+
+FOR THE MERGE: none. `develop` was taken into this tree at this session; the one conflict, `backfill.md` of feature 413, was settled by keeping develop's lines and this tree's that no part file holds.
+
+WAITS ON: none.
+
+FOR A CORRECTION TASK: S6's line on 0305 stands; 0560 now also gives a price for a whole copied manuscript (Edo 1831).
+
+### The checks run, and those owed (S6b)
+
+- **Run**: source-reader on the 16 new notes and the two arithmetic notes (2026-12-24), three bundles. Three notes were contradicted by a neighboring frame (`mito-1828`, `nara-770`, `letter-1815`), and all three were corrected; the readers' other edits narrowed wordings. The keys keep their names: `mito-1828` is of 1826.
+- **Added after the readers, by hand, and so not read back**: 0560 `song-month`, the essay's 「日薪400文（会子？）」, quoted by the reader.
+- **Owed, for C3**: quote-check, record-format, intro-check and translation-check on 0560 and 0563 where their words moved; source-applicability on the ten new entries and on `shen-bang-wanshu-zaji`.
+- **Lead left by a reader**: 大島正二, 『漢字伝来』 (2006), pp. 43-44, the likely source of the encyclopedia's 425 characters a sheet.
+- **Recorded**: `make record-checked` answered the three source-reader bundles (0560 in two, 0563 in one).
