@@ -287,7 +287,7 @@ pub fn unheld_of(common: &Path) -> impl Fn() -> Vec<Open> + '_ {
         if out.is_empty() {
             return Vec::new();
         }
-        let (pool, lane) = (log::pool(common), log::read(common));
+        let (pool, lane) = (log::pool_lean(common), log::read(common));
         out.into_iter()
             .map(|(id, why)| Open {
                 since: last_sign(&pool, &lane, &id),
