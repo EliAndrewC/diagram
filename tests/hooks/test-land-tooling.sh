@@ -262,6 +262,7 @@ LEDGER_ROWS_OK="for the push" LAND_TOOLING_CHECKS='[ -z "${LEDGER_ROWS_OK:-}" ]'
 ok "the checks saw no escape, the push saw it" '[ "$rc" -ne 0 ] && grep -q "push=for the push" "$T/out"'
 
 echo "8. an unfinished carry-over in the tree lands nothing, and its refusal gives the command (451 T292)"
+# Asserts UNFINISHED_CARRY_LANDS_NOTHING.asked_first.
 # red first (2026-11-26): without the check, T270's state - a cherry-pick stopped, its code staged - landed scripts/a.sh from HEAD
 setup
 tip=$(git -C "$C" rev-parse HEAD); git -C "$C" checkout -qb builder HEAD~1; printf 'x\nbuilder\n' > "$C/scripts/b.sh"; printf 'c\n' > "$C/scripts/c.sh"; git -C "$C" add -A; git -C "$C" commit -qm "a builder's"; git -C "$C" checkout -q --detach "$tip"

@@ -399,6 +399,7 @@ OUT=$(syncmain "$D" push); check "STAYS QUIET: rust-only, no landing cohort -> t
 
 case_32() {  # 2 s
 echo "Z3. the push refuses an unfinished carry-over with the command that finishes it (451 T292)"
+# Asserts UNFINISHED_CARRY_LANDS_NOTHING.asked_first.
 # red first (2026-11-26): without the check a merge standing with nothing left to stage (MERGE_HEAD, a clean status) was pushed,
 # its merge never concluded; a stopped cherry-pick met only "uncommitted changes - commit first", which names no command
 D=$(topology uf)

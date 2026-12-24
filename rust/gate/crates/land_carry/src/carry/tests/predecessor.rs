@@ -67,6 +67,7 @@ fn a_further_change_past_the_predecessor_is_held_only_where_the_base_holds_its_l
 
 #[test]
 fn a_text_no_state_of_the_bases_history_had_still_lacks() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.carry_verified.
     let (_dir, root, sha) = world("carry-predecessor-none", "a\nz\n", None);
     assert_eq!(
         missing(&root, &sha, "HEAD", &[], Form::NoCommit),

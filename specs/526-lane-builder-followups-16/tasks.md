@@ -76,3 +76,9 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T83 [kind: local/tooling] check file-scale is red on staging (43c2a82a16, 2026-12-24) on five files past the 1,000-line bar that no open task holds, so make doc-checks stops there before make-docs, glossary and partial-citations: .claude/workflows/close-out.js (1,059 lines), rust/guard/shared/base/src/tool.rs (1,005), rust/gate/crates/task_brief/src/builder_brief/tests.rs (1,003), rust/gate/crates/lane_dispatch/src/dispatch/run.rs (1,002), rust/gate/crates/owed/src/record/owed/tests.rs (1,001): split each into its directory module of about 666-line parts, never trimmed (the sixth, review_round_hooks.rs at 1,004, is 523 T96's)
       research: rendering
+- [ ] T65 [bugfix] [kind: local/tooling] an unfinished-work refusal over more than 6 paths prints a command that does not run: shown() in rust/gate/crates/land_base/src/unfinished.rs ends its list with 'and <n> more', and asked_sparing puts that text inside the printed git add and git restore --staged commands, so UNFINISHED_CARRY_LANDS_NOTHING.finishing_command is not met past SHOWN = 6 paths; print the command with every path (or a form that takes them all), the count kept to the prose; found by 526 T53's conversion
+      research: rendering
+- [ ] T82 [kind: docs/tooling] make doc-checks is red on develop (93ebc8ce55): check-measurement-doc finds the Makefile target watchdog-restart neither a measurement target nor ruled out - add its row to docs/records/measurement-ruled-out.jsonl (it restarts the watchdog and reports no figure); found by 526 T53, outside a conversion's scope
+      research: rendering
+- [ ] T87 [kind: docs/tooling] [procedure: close-out] the close-out of 526 T53, the conversion of `UNFINISHED_CARRY_LANDS_NOTHING`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

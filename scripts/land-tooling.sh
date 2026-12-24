@@ -67,6 +67,7 @@ step() { # <name>: the time since the last step, under that name
 steps_done() { # <outcome>
   printf '{"at": "%s", "outcome": "%s", "load": "%s", "steps": {%s}}\n' "$(date -u +%FT%TZ)" "$1" "$(cut -d' ' -f1 /proc/loadavg 2>/dev/null)" "$steps_json" >> "$COMMON/land-tooling-steps.jsonl"
 }
+# PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.asked_first
 # AN UNFINISHED CARRY-OVER LANDS NOTHING (451 T292; the land crate's unfinished.rs, the one copy of the check): a cherry-pick, merge,
 # revert or rebase in progress, an unmerged path or a staged change in the clone is refused first, with the command that finishes it
 "$LT_GATE" land --unfinished "$ROOT" >&2 || die "unfinished work in the clone (above) - finish it with the command its line gives, then land" 2

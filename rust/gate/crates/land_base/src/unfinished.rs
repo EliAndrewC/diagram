@@ -1,4 +1,4 @@
-// PROCESS: `UNFINISHED_CARRY_LANDS_NOTHING`
+// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.unfinished_refused
 //
 // An unfinished carry-over lands nothing. A `git cherry-pick` stopped on a conflict in tasks.md leaves the code staged and
 // uncommitted, and a pick paused between two commits leaves the rest unpicked under a clean status: what is pushed then lacks the
@@ -253,6 +253,7 @@ pub fn asked_of(root: &Path) -> Result<(Vec<String>, Vec<String>), String> {
     asked_sparing(root, &|_| false)
 }
 
+// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.filing_spares_tick
 // [`refusals`], but a staged path `spared` names is no commit somebody began, for `make file-staged`, which commits the tick's own
 // archive writes with its message. Spared paths still count in an in-progress operation's line.
 pub fn refusals_sparing(root: &Path, spared: &dyn Fn(&str) -> bool) -> Result<Vec<String>, String> {
@@ -266,6 +267,7 @@ fn asked_sparing(
     let dir = git_dir(root)?;
     let tree = root.display();
     let (unmerged, staged) = index_paths(root)?;
+    // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.finishing_command
     // what a stopped operation is owed before its command: each unmerged path resolved and added
     let resolve = if unmerged.is_empty() {
         String::new()
@@ -318,6 +320,7 @@ fn asked_sparing(
     Ok((stops, unmerged))
 }
 
+// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.asked_first
 // `l7r-gate land --unfinished [<tree>]`: each refusal on stderr, exit 2; silent, exit 0, where nothing stands unfinished. What
 // `scripts/sync-with-main.sh`'s push and `scripts/land-tooling.sh` ask before anything else.
 #[must_use]

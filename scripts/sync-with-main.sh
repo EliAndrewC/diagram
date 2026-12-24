@@ -358,6 +358,7 @@ clone_index_refresh() {
 
 push_cmd() {
   push_token
+  # PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.asked_first
   # AN UNFINISHED CARRY-OVER PUSHES NOTHING (451 T292; the land crate's unfinished.rs holds T270's landing and the one copy of the
   # check): a cherry-pick, merge, revert or rebase in progress, an unmerged path or a staged change is refused here, each line
   # ending in the command that finishes it - before the dirty-tree line below, which names no command, and which a merge standing
