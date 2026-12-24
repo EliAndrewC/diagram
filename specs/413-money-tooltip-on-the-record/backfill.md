@@ -56,3 +56,5 @@ money-candidates` reads every part.
 - 0576-what-did-lime-cost-in-china-and-how-much-went-into-a-wall.notes | * | feature 512: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
 - 0576-what-did-lime-cost-in-china-and-how-much-went-into-a-wall | 75 cash | feature 512: a laborer's day in the table's wage column, where the prices beside it are the marked amounts
 - 0579-what-did-lamp-oil-cost-in-china.notes | * | feature 515: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0165-martial-training-grounds-and-dojo.notes | * | 452/520 corrections: the entrance money's sums are the source's own words quoted in translation, borrowed from 0553's notes
+- 0264-what-did-paper-and-ink-cost.notes | * | 520 corrections: every amount is a source's own figure quoted in translation, borrowed from the notes of 0555, 0558, 0559 and 0571, or marked already
