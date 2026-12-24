@@ -132,6 +132,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T26 (the stale-terms list's header says a second time what the refusal it is printed under says: message-check, 2026-12-24, on T21)": {
+   "sha256": "8df035003395890de92f0fdfc3ee4c790411072e9cac616f809c80c334d37101",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Approach (checklist part A)": {
+   "sha256": "4e5f22b62e5c82165f4a3465b8efffc7f87d2b772cd10a72d04a7cc8489d78c1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1659,6 +1671,40 @@
      "summary": "Done after T09 and before T13, with the rest of the guidance left to T15",
      "class": "within",
      "why": "The task line itself brings one line of T15 forward, before the move; the rest keeps its own task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T26 (the stale-terms list's header says a second time what the refusal it is printed under says: message-check, 2026-12-24, on T21)",
+    "### T26 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T26-D1",
+     "summary": "The header is cut to 'stale-terms: <n> candidate(s):' for both its readers, the review-round refusal and make stale-terms run alone; what is found, listed and capped stays.",
+     "class": "within",
+     "why": "It is the cut the task line names, wording only. The request and spec ask nothing of this header, and by the plan each entry still gives the subject, the old value and what the change made of it."
+    },
+    {
+     "id": "T26-D2",
+     "summary": "The line for nothing found keeps its words.",
+     "class": "within",
+     "why": "The task line names only the header of a list that found something; the plan says this line is never printed under the refusal, so the repetition complained of does not arise there."
+    },
+    {
+     "id": "T26-D3",
+     "summary": "The worst case in rust/guard stays a copy, edited with the gate's renderer, and the gate's test pins the header.",
+     "class": "within",
+     "why": "The task line names both files to edit and asks for no shared renderer; both are edited, so nothing asked is left out."
+    },
+    {
+     "id": "T26-D4",
+     "summary": "Exits: builder-checks and guard-messages green, the new wording reviewed by message-check; a claim that it cannot be done goes to the arbiter.",
+     "class": "within",
+     "why": "It carries the task line's 'its wordings reviewed again' and drops nothing."
     }
    ]
   }
