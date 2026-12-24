@@ -65,3 +65,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T36 [bugfix] [kind: local/tooling] GUARD_FIRINGS_LOGGED.act_logged: the checks guard's refusals write no guard-log entry (rust/guard/tree_rules/src/guards/checks_hooks.rs returns Answer::Refuse(handle::blocked_text(..)) and logs nothing; escaped in rust/guard/shared/check_rounds/src/checks/handle.rs logs the escapes alone), so make audit prints it an escape rate of 100%: 440 escaped and 0 blocked entries from 2026-11-24 to 2026-12-24; log each refusal with its rule, with its test (522 T60's conversion)
       research: rendering
+- [ ] T38 [detection] [kind: local/tooling] GUARD_FIRINGS_LOGGED.no_typed_duration: no check refuses a guard message or Makefile prompt that states how long a command takes; the one there was, tests/tooling/test_guard_message_durations.py (162 FR-005, 191 FR-005), was deleted with the Python tests at ad8097a50b (449 T78) and has no Rust port: judge the messages make guard-messages holds and the Makefile's printed prompts (522 T60's conversion)
+      research: rendering
