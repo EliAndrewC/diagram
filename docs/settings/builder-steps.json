@@ -774,7 +774,7 @@
         "repair-moot",
         "task-add"
       ],
-      "bytes": 7397
+      "bytes": 8574
     },
     {
       "step": "read: scripts/container/builder/fix.md",
