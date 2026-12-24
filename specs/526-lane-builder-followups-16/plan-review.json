@@ -1,0 +1,99 @@
+{
+ "feature": "526-lane-builder-followups-16",
+ "tasks": {
+  "T11": {
+   "section_sha256": "7875bbec2b81886aeffaa1aea6b382a3a368a24ccd55041c9bf5cec8b2e29b89",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "An ejected later hand-in answers a dependent's wait where no revert line on staging names it and develop holds it (Approach, item 7)",
+     "class": "within",
+     "why": "This is the task line's own rule: a repair never reverted that develop holds answers."
+    },
+    {
+     "id": "D2",
+     "summary": "Ejected and reverted, or ejected, unreverted and not on develop: answers nothing (item 7)",
+     "class": "within",
+     "why": "The line's two conditions are no revert and develop holds it; a repair failing either is outside what it asks to answer."
+    },
+    {
+     "id": "D3",
+     "summary": "The two older conditions stay: the snapshot's tip holds the repair and X's revert does not (item 7)",
+     "class": "within",
+     "why": "The line asks only that an ejected repair stop being passed over; these keep a wait where the work is missing from the snapshot, the goal item 1 states."
+    },
+    {
+     "id": "D4",
+     "summary": "repaired, repair_after, unreverted.rs answer, red/stands.rs and red/fixed.rs keep the plain test; first.rs and red.rs's charge take the fix through waits.rs (item 8)",
+     "class": "within",
+     "why": "The line names later() alone. The plan read the other readers and gives for each why the case does not arise or the question differs, so no reader is left with the defect as an exception. Judged on the plan's account; the code was not read."
+    },
+    {
+     "id": "D5",
+     "summary": "A repair itself ejected and mended by a second repair keyed to it is not fixed here; filed as T27, to land before T12 (Found and left)",
+     "class": "within",
+     "why": "Another cause than the line's: there the repair does not stand and the next repair is never looked up. The line's rule is delivered whole, and the neighbor is filed with an order, not dropped or excepted."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
+ "blocks": {
+  "### T11 (promotion held on 2026-12-24 by a repair ejected though `develop` held it)": {
+   "sha256": "00831de23ee907368637e85c582a05f90a9918a4d90e10250a496be38c9f514d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T11 Approach (checklist part A)": {
+   "sha256": "be8d5acb7793be29e66f5ce9f8372f088049b72b142393c0828e746e71f7df8e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T11 (promotion held on 2026-12-24 by a repair ejected though `develop` held it)",
+    "### T11 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "An ejected later hand-in answers a dependent's wait where no revert line on staging names it and develop holds it (Approach, item 7)",
+     "class": "within",
+     "why": "This is the task line's own rule: a repair never reverted that develop holds answers."
+    },
+    {
+     "id": "D2",
+     "summary": "Ejected and reverted, or ejected, unreverted and not on develop: answers nothing (item 7)",
+     "class": "within",
+     "why": "The line's two conditions are no revert and develop holds it; a repair failing either is outside what it asks to answer."
+    },
+    {
+     "id": "D3",
+     "summary": "The two older conditions stay: the snapshot's tip holds the repair and X's revert does not (item 7)",
+     "class": "within",
+     "why": "The line asks only that an ejected repair stop being passed over; these keep a wait where the work is missing from the snapshot, the goal item 1 states."
+    },
+    {
+     "id": "D4",
+     "summary": "repaired, repair_after, unreverted.rs answer, red/stands.rs and red/fixed.rs keep the plain test; first.rs and red.rs's charge take the fix through waits.rs (item 8)",
+     "class": "within",
+     "why": "The line names later() alone. The plan read the other readers and gives for each why the case does not arise or the question differs, so no reader is left with the defect as an exception. Judged on the plan's account; the code was not read."
+    },
+    {
+     "id": "D5",
+     "summary": "A repair itself ejected and mended by a second repair keyed to it is not fixed here; filed as T27, to land before T12 (Found and left)",
+     "class": "within",
+     "why": "Another cause than the line's: there the repair does not stand and the next repair is never looked up. The line's rule is delivered whole, and the neighbor is filed with an order, not dropped or excepted."
+    }
+   ]
+  }
+ ]
+}

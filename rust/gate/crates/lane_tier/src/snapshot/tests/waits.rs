@@ -219,6 +219,53 @@ fn a_repair_handed_in_red_and_ejected_answers_nothing_and_the_dependent_waits_on
     assert_eq!(ejected(&w), [x, repair]);
 }
 
+// `lines` appended to the lane's log.
+fn logged(w: &World, lines: &[Value]) {
+    let log = w.common.join("l7r-lane/lane.jsonl");
+    let mut text = std::fs::read_to_string(&log).unwrap();
+    for l in lines {
+        text.push_str(&format!("{l}\n"));
+    }
+    std::fs::write(&log, text).unwrap();
+}
+
+// A repair ejected after `develop` took it is never reverted, so its work stands and the dependent runs; before the fix it waited for
+// ever (r711's 8ee807abfa, 2026-12-24). Until `develop` holds the repair the dependent waits, and it waits where a revert took it out.
+#[test]
+fn a_repair_ejected_but_never_reverted_answers_once_develop_holds_it() {
+    for reverted in [false, true] {
+        let w = world(&format!("waits-standing-repair-{reverted}"));
+        let x = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
+        assert!(step_once(&w));
+        let repair = keyed(&w, "main r1", Some("r1"), &[("mod.txt", "m\n")], &[]);
+        logged(
+            &w,
+            &[
+                serde_json::json!({"event": "eject", "change": repair, "repair": "r2", "why": "red"}),
+            ],
+        );
+        let d = hand(&w, "T62", &[("uses.txt", "u\n")], &[x.clone()]);
+        // develop lacks the repair: the dependent waits, and the snapshot before it takes the repair to develop
+        step_once(&w);
+        assert_eq!(develop_at(&w), repair);
+        let waits = of(&w, "waits");
+        assert_eq!(waits.len(), 1, "{waits:?}");
+        assert_eq!(waits[0]["change"], d.as_str());
+        if reverted {
+            logged(
+                &w,
+                &[
+                    serde_json::json!({"event": "revert", "branch": STAGING, "reverted": repair, "to": "rev2"}),
+                ],
+            );
+        }
+        step_once(&w);
+        let held = if reverted { &repair } else { &d };
+        assert_eq!(&develop_at(&w), held, "reverted: {reverted}");
+        assert_eq!(ejected(&w), [x, repair]);
+    }
+}
+
 // A tier repair is handed in keyed `main r<n>` (`repair_of` r<n>, no `handed_in`, no task of its own), so it shares no task with
 // the change it repairs, and where that change was itself such a repair no hand-in of it is read at all. A `done` line answering
 // the eject's repair answers the wait; without that the dependent would wait on with the repair already on `staging`.
