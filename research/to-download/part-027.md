@@ -109,3 +109,18 @@
 - Fallback: [Google: 武術・天然理心流 小野路 入門金 二朱](https://www.google.com/search?q=%E6%AD%A6%E8%A1%93%E3%83%BB%E5%A4%A9%E7%84%B6%E7%90%86%E5%BF%83%E6%B5%81+%E5%B0%8F%E9%87%8E%E8%B7%AF+%E5%85%A5%E9%96%80%E9%87%91)
 - **Rests on it:** `research/questions/0553-what-did-entering-a-sword-school-and-a-months-training-cost.html` (no village hall's sum stands there)
 - Blocked by: a library account is needed
+
+### 349. [money] Otsubo Takekado, 『幕末偉人斎藤弥九郎伝』 (A life of Saito Yakuro, a great man of the end of the shogunate), 1918
+
+- Mark: [ ] downloaded | [ ] partial (abstract or excerpt) | [ ] paywalled | [ ] not found
+- [ ] Found elsewhere (only with downloaded or partial) - where:
+- Saved as (optional, the file's name):
+
+- Mark: [ ] downloaded | [ ] partial (abstract or excerpt) | [ ] paywalled | [ ] not found
+- [ ] Found elsewhere (only with downloaded or partial) - where:
+- Saved as (optional, the file's name):
+
+- **[National Diet Library, digital collection, image 25](https://dl.ndl.go.jp/pid/953206/1/25)** - open to any reader, no account needed: open the page in a browser and save a screenshot, large enough to read, of the page with the heading 入塾心得之事 (and images 24 and 26, for the heading and any date).
+- Fallback: [Google: 幕末偉人斎藤弥九郎伝 入塾心得](https://www.google.com/search?q=%E5%B9%95%E6%9C%AB%E5%81%89%E4%BA%BA%E6%96%8E%E8%97%A4%E5%BC%A5%E4%B9%9D%E9%83%8E%E4%BC%9D+%E5%85%A5%E5%A1%BE%E5%BF%83%E5%BE%97)
+- **Rests on it:** `research/questions/0553-what-did-entering-a-sword-school-and-a-months-training-cost.html` (the Renpeikan's rule for its boarders: board by the month, and what each owed the hall by the month or the season, the one such rule met)
+- Blocked by: the library gives no plain image address for this book, and its viewer did not finish loading in the container's browser
