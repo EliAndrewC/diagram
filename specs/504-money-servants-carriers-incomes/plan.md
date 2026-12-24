@@ -50,28 +50,7 @@ N/A: no generator change.
 
 ## Task sections
 
-<!-- plan-archive: T01 to T03 moved to plan-done.md, 2026-12-24 (feature 375 FR-044) -->
-### T04 Approach (checklist part A)
-
-1. **The goal, in the world.** n/a
-2. **The constraints.** D3, D7; FR-001, FR-002, FR-006, FR-009, FR-011.
-3. **Where each comes from.** The FRs named, from `request.md`; the session's rulings as D1, D8 and D9 give them.
-4. **Do they describe the world here?** Yes.
-5. **The order.** After queue B lands, whatever the others do.
-6. **The exits.** Green: the reply posted on #33. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** SC-001 for #33: every part and figure with a fragment file, a verdict and what is still open, an archive search still owed named there; the setting's own lines beside the history.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** n/a: not a fix; the task writes the history the issue asks for.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T01 to T04 moved to plan-done.md, 2026-12-24 (feature 375 FR-044) -->
 ### T05 Approach (checklist part A)
 
 1. **The goal, in the world.** n/a
