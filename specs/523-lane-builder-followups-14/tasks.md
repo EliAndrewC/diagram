@@ -37,7 +37,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T13 [kind: docs/tooling] name the process decision that owns the page-session runner's resume of a FAILED session, which no ident holds: rust/gate/crates/pages/src/runner/retry.rs and work.rs `run_session` (RETRIES 44, RETRY_EVERY 15 min, BACKOFF 15, 30 and 60 min, RESET_BOUND 6 h, the queue stopped at a far reset); `HEADLESS_SESSION_RESUMED` holds the stall alone; found by 522 T61
       research: rendering
-- [ ] T19 [kind: local/tooling] a conversion of a feature at its task cap files its findings in the successor by `make task-add`, whose section in the successor's plan.md the hand-in then refuses as out of scope: rust/gate/crates/plan_procedure/src/procedure/close/scope.rs `successors` takes the successor's tasks.md alone; take its plan.md too, as the feature's own is taken; met 2026-12-24 by 522 T61, one refused hand-in
+- [x] T19 [kind: local/tooling] a conversion of a feature at its task cap files its findings in the successor by `make task-add`, whose section in the successor's plan.md the hand-in then refuses as out of scope: rust/gate/crates/plan_procedure/src/procedure/close/scope.rs `successors` takes the successor's tasks.md alone; take its plan.md too, as the feature's own is taken; met 2026-12-24 by 522 T61, one refused hand-in Withdrawn 2026-12-24: done by hand in d07133c079, the successor's records taken by the feature's own list and CONFLICT cited
       research: rendering
 - [ ] T22 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T61, the conversion of `HEADLESS_SESSION_RESUMED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
@@ -53,7 +53,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T20 [detection] [kind: local/tooling] the history guard passes spellings of what HISTORY_NEVER_REWRITTEN forbids: rust/guard/tree_rules/src/guards/repo_safety_hooks.rs, its six patterns replayed 2026-12-24 by 522 T62's builder, let through git push origin +main, git push -fu and -uf, git pull -r, git -c <key>=<value> rebase, git --git-dir <dir> rebase and git -c pull.rebase=true pull; and refuse two that rewrite nothing, git pull --rebase=false and git worktree remove --force on a path holding the word push
       research: rendering
-- [ ] T26 [bugfix] [kind: local/tooling] make doc-checks is red on develop 0796aea8b1: check process-idents refuses the setting CONFLICT (3) at rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs line 27, which cites no process decision; staging's copy lacks the citation too (found 2026-12-24 by 522 T62's builder, whose own files are clean)
+- [x] T26 [bugfix] [kind: local/tooling] make doc-checks is red on develop 0796aea8b1: check process-idents refuses the setting CONFLICT (3) at rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs line 27, which cites no process decision; staging's copy lacks the citation too (found 2026-12-24 by 522 T62's builder, whose own files are clean) Withdrawn 2026-12-24: done by hand in d07133c079, the successor's records taken by the feature's own list and CONFLICT cited
       research: rendering
 - [ ] T33 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T62, the conversion of `HISTORY_NEVER_REWRITTEN`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
