@@ -6,6 +6,9 @@
 - [x] T04 [kind: docs/map] 0359: gloss 'fire-colored' (火色, hiiro) inline in the Takashimaya, Mikiya and Hiroseya blocks - raised by record-format rounds 1 and 3, filed as a row by the round arbiter's batch ruling on q:0359 (2026-12-07)
       research: rendering
       verify: DONE. 0359 glosses fire-colored (hiiro) at the Takashimaya, Mikiya and Hiroseya bills, on staging as 95296f5692; quote-check and record-format clean 2026-12-24
+- [x] T05 [kind: docs/map] 0359: reconsider 'the people's response' for 諸民 in oishi-1966-tenpo13-bukka-kakiage-2 #5 (the house style keeps 'people' for samurai; 諸民 is the commoners at large) - a style point record-format passed on; translation-check found #5 faithful; filed as a row by the round arbiter's batch ruling on q:0359
+      research: rendering
+      verify: DONE. 0359's note reads the commoners' response for 諸民 on staging already; nothing left to edit
 - [x] T07 [kind: docs/map] 0359 leftovers from the round arbiter's accept of quote-check round 3 (2026-12-13): King's 1909 needs a quoted place or the year dropped; Takabe p. 161's circle character recorded unverified until a text layer is read; Oishi 2#5's fullwidth comma confirmed against the p. 70 text layer
       research: rendering
       verify: DONE. reached develop 9aadcc80b6 by the correctness tier's promotion (check-2618), its checks green - ticked there (477 T198, the GM 2026-12-08)
