@@ -10,9 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [x] T05 [kind: docs/map] The reply on diagram#27, after queue 2 lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict and what is still open, the canon beside, 0115 named (D7; FR-001, FR-002, FR-006, FR-009)
-      research: rendering
-      verify: DONE. the reply is on diagram#27: issuecomment-7720051524, 2026-12-15, its verdicts narrowed and 0115 named in issuecomment-7956082929, 2026-12-22
 - [ ] T06 [kind: docs/map] S3+C3, queue 3: the trades by grade, diagram#28 Q1-Q4 (D4, D5, D6; FR-001 to FR-008) - briefs/s3-write.md and briefs/c3-check.md, then the queue in the pages tree
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
