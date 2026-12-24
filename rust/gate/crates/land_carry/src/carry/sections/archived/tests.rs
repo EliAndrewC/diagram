@@ -130,7 +130,7 @@ fn a_section_one_side_archived_leaves_the_plan_the_open_words_handed_back() {
 #[test]
 fn the_tree_route_carries_into_the_part_and_says_a_failing_grep_or_a_missing_part() {
     use l7r_gate_core::ci::fixtures::{git, put};
-    let (_dir, root) = l7r_gate_land_base::testkit::repo("sections-archived");
+    let (_dir, root) = crate::held::repo("sections-archived");
     let before = git(&root, &["rev-parse", "HEAD"]);
     let part = "specs/451-x/archive/plan-done/001-T2-T2.md";
     put(&root, part, &format!("# part\n\n{MARK}### T2 (b)\n\ntwo\n"));
@@ -168,7 +168,7 @@ fn the_tree_route_carries_into_the_part_and_says_a_failing_grep_or_a_missing_par
 #[test]
 fn the_commits_route_hands_back_the_carried_section_and_writes_nothing() {
     use l7r_gate_core::ci::fixtures::{git, put};
-    let (_dir, root) = l7r_gate_land_base::testkit::repo("sections-archived-commits");
+    let (_dir, root) = crate::held::repo("sections-archived-commits");
     let before = git(&root, &["rev-parse", "HEAD"]);
     let part = "specs/451-x/archive/plan-done/001-T2-T2.md";
     put(&root, part, &format!("# part\n\n{MARK}### T2 (b)\n\ntwo\n"));
@@ -202,7 +202,7 @@ fn the_commits_route_hands_back_the_carried_section_and_writes_nothing() {
 #[test]
 fn the_tree_route_carries_two_sections_into_one_part_and_passes_a_longer_heading_over() {
     use l7r_gate_core::ci::fixtures::{git, put};
-    let (_dir, root) = l7r_gate_land_base::testkit::repo("sections-in-tree");
+    let (_dir, root) = crate::held::repo("sections-in-tree");
     let part = "specs/451-x/archive/plan-done/001-T2-T3.md";
     let later = "specs/451-x/archive/plan-done/002-T9-T9.md";
     let text = format!("# part\n\n{MARK}### T2 (b)\n\ntwo\n\n{MARK}### T3 (c)\n\nthree\n");

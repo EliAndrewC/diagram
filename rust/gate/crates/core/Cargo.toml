@@ -10,7 +10,8 @@ publish = false
 reads = ["rust/gate/crates/bundle/", "rust/gate/crates/claims/", "rust/gate/crates/owed/", "rust/gate/crates/plan/", "rust/gate/crates/pool/", "rust/gate/crates/registry/", "rust/gate/crates/research/", "rust/gate/crates/reviews/", "rust/gate/crates/tree/", "rust/guard/shared/"]
 
 [features]
-testkit = []
+# the base's repository in memory comes with it (491 T38), so every gate crate's test build has the one feature set
+testkit = ["l7r_base/testkit"]
 
 [dependencies]
 fancy-regex = { workspace = true }

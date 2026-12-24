@@ -44,7 +44,7 @@ pub(super) struct LeftOut {
 
 // The told rows a rate is given over. GUESS: below 20 one row moves the rate by five points or more, so it would read as a
 // measurement it is not; a knob to move.
-// PROCESS: `GUARD_FIRINGS_LOGGED`
+// PROCESS: GUARD_FIRINGS_LOGGED.told_rate
 pub(super) const TOLD_ENOUGH: usize = 20;
 
 // The guard whose `closing-owes` rows only a signal from outside the row tells apart.
@@ -115,6 +115,7 @@ impl LeftOut {
         false
     }
 
+    // PROCESS: GUARD_FIRINGS_LOGGED.told_rate
     // What the told rows say beside the guard's unknown rate: a rate over them, or how many it is short.
     pub(super) fn told_rate(&self) -> String {
         let (blocked, escaped) = self.told;
@@ -133,6 +134,7 @@ impl LeftOut {
         format!("; since the event logs began {:.0}% ({n} told)", r * 100.0)
     }
 
+    // PROCESS: GUARD_FIRINGS_LOGGED.fixtures_left_out
     // Whether `row` is a fixture's (and so tallied here), a kept row of the one guard tallied as told where a signal can tell it;
     // `specs` the reading tree's `specs/` directory.
     pub(super) fn take(&mut self, row: &Value, specs: &Path) -> bool {

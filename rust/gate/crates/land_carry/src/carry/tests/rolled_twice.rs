@@ -6,7 +6,7 @@ use l7r_records::features::archive::plan_parts::{self, END, MARK};
 
 use super::super::super::tests::has;
 use super::{at_builder, carried, commit, git, layout};
-use l7r_gate_land_base::testkit::repo;
+use crate::held::repo;
 
 const PLAN: &str = "specs/451-x/plan.md";
 

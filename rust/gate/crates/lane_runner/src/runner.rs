@@ -257,14 +257,14 @@ fn stopped_carry(common: &Path) -> Option<(String, PathBuf)> {
 // ([`behind`]).
 //
 // What was done is the first text. A reset that failed is the second, and the start goes on, so the build's own words follow it.
-fn reset_stopped(common: &Path) -> (String, String) {
+fn reset_stopped(common: &Path, bring: &dyn Fn(&Path) -> Reply) -> (String, String) {
     let said = match (stopped_carry(common), behind(common)) {
         (Some((id, tree)), _) => format!("lane: the lane's tree {} held batch {id}'s stopped carry (a cherry-pick in progress): brought to origin/main before the build, as the runner's resume brings it\n", tree.display()),
         (None, Some((tree, at, None))) => format!("lane: the lane's tree {} was at {at}, behind origin/main (its launcher may predate the runner): brought to origin/main before the build\n", tree.display()),
         (None, Some((tree, at, Some(id)))) => format!("lane: the lane's tree {} was at {at}, open batch {id}'s carry, off origin/main: brought to origin/main before the build, as the runner's resume brings it, so the runner starts on that tree's tool (461 T153)\n", tree.display()),
         (None, None) => return (String::new(), String::new()),
     };
-    let brought = l7r_gate_task_tree::builder_tree::cli(&["lane".to_owned()], &home(common));
+    let brought = bring(&home(common));
     if brought.code != 0 {
         return (String::new(), brought.stderr);
     }
@@ -310,6 +310,38 @@ fn behind(common: &Path) -> Option<(PathBuf, String, Option<String>)> {
 // 1 where a hold stands, a step on the way failed or the runner took no lock within `wait_s`.
 #[must_use]
 pub fn start(common: &Path, exe: &Path, launcher: &str, wait_s: f64) -> Reply {
+    let doors = Doors {
+        launcher,
+        spawn: &mut detached,
+        bring: &brought,
+    };
+    start_by(common, exe, doors, wait_s)
+}
+
+// How a start starts its runner: the command made ([`spawn_unbuilt`]) and started, detached. Handed in so that a test can stand a
+// runner up in its own process, or none.
+pub(crate) type Spawn<'a> = dyn FnMut(&mut std::process::Command) -> std::io::Result<()> + 'a;
+
+// The live [`Spawn`]: the child is left to itself.
+fn detached(c: &mut std::process::Command) -> std::io::Result<()> {
+    c.spawn().map(drop)
+}
+
+// What a start does past its own files: the program that detaches the runner, its spawn, and the lane's tree brought to `origin/main`
+// from the coordinator's tree.
+pub(crate) struct Doors<'a> {
+    pub(crate) launcher: &'a str,
+    pub(crate) spawn: &'a mut Spawn<'a>,
+    pub(crate) bring: &'a dyn Fn(&Path) -> Reply,
+}
+
+// The live [`Doors::bring`]: `builder-tree lane`, run from `home`.
+fn brought(home: &Path) -> Reply {
+    l7r_gate_task_tree::builder_tree::cli(&["lane".to_owned()], home)
+}
+
+// [`start`] with its doors handed in.
+fn start_by(common: &Path, exe: &Path, doors: Doors, wait_s: f64) -> Reply {
     // The hold is asked first. A runner still alive under one is ending, so it is not to be named as running, and the reset and the
     // build write the lane's tree, which a hold keeps still.
     if let Some(refused) = held_back(common) {
@@ -336,7 +368,7 @@ pub fn start(common: &Path, exe: &Path, launcher: &str, wait_s: f64) -> Reply {
     };
     let held_by = held.is_none().then(|| crate::tree_lock::holder(common));
     let (reset, reset_err) = match &held_by {
-        None => reset_stopped(common),
+        None => reset_stopped(common, doors.bring),
         Some(by) => (
             format!(
                 "lane: the lane's tree is held by {by}: its reset and build are left to the runner, which waits for it (461 T113)\n"
@@ -357,7 +389,7 @@ pub fn start(common: &Path, exe: &Path, launcher: &str, wait_s: f64) -> Reply {
     if let Some(refused) = held_back(common) {
         return refused;
     }
-    let started = start_built(common, exe, launcher, wait_s, built, held_by.as_deref());
+    let started = start_built(common, exe, doors, wait_s, built, held_by.as_deref());
     reply(
         reset + &started.stdout,
         reset_err + &started.stderr,
@@ -380,7 +412,7 @@ fn held_back(common: &Path) -> Option<Reply> {
 fn start_built(
     common: &Path,
     exe: &Path,
-    launcher: &str,
+    doors: Doors,
     wait_s: f64,
     built: Result<(), String>,
     unbuilt: Option<&str>,
@@ -393,9 +425,9 @@ fn start_built(
     let words = argv(exe, common);
     // Spawned under its supervisor, which starts it again where it dies with work waiting.
     let sup = supervise::supervised(crate::supervised::Which::Lane, &words, exe, common);
-    let spawned = spawn_unbuilt(launcher, &sup, unbuilt.is_some()).spawn();
-    if let Err(e) = spawned {
-        return reply(String::new(), format!("lane: {launcher}: {e}\n"), 1);
+    let mut command = spawn_unbuilt(doors.launcher, &sup, unbuilt.is_some());
+    if let Err(e) = (doors.spawn)(&mut command) {
+        return reply(String::new(), format!("lane: {}: {e}\n", doors.launcher), 1);
     }
     if within(wait_s, || holder(common).is_some()) {
         let pid = holder(common).unwrap_or_default();
@@ -448,7 +480,12 @@ fn end_now(pid: u32, lock: &Path, wait_s: f64) {
 // ended at once and its `stop` line written here. With no runner it says so. Exit 0, or 1 where the request could not be written.
 #[must_use]
 pub fn stop(common: &Path, now: bool, wait_s: f64) -> Reply {
-    let Some(pid) = settle::settled_holder_at(&lock_path(common), settle::SETTLE_S) else {
+    stop_within(common, now, wait_s, settle::SETTLE_S)
+}
+
+// [`stop`] with the wait for a runner that has not yet written its pid, `settle_s`, handed in.
+fn stop_within(common: &Path, now: bool, wait_s: f64, settle_s: f64) -> Reply {
+    let Some(pid) = settle::settled_holder_at(&lock_path(common), settle_s) else {
         let said = if held(common) {
             "lane: the lock is held, but the lock file names no live holder of it (a runner taking it, not yet written) - nothing signalled; run make lane-stop again\n"
         } else {
@@ -572,7 +609,38 @@ pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     );
     // 502 T38: a wait of its steps on a lock is said on the lane's log, with who holds it
     crate::lock_wait::watch(crate::gate::exe().as_deref(), common, None);
-    work_cli_with(common, env, exec_live)
+    work_cli_with(common, env, exec_live, &Clock::live())
+}
+
+// The clock a runner's loop and its steps read: the seconds since the epoch, and the wait between two polls.
+#[derive(Clone, Copy)]
+pub(crate) struct Clock<'a> {
+    pub(crate) now: &'a dyn Fn() -> f64,
+    pub(crate) sleep: &'a dyn Fn(f64),
+    // How long a lock that another process holds is tried for ([`TAKE_S`]).
+    pub(crate) take_s: f64,
+}
+
+impl Clock<'_> {
+    // The machine's own.
+    fn live() -> Self {
+        Self {
+            now: &epoch,
+            sleep: &nap,
+            take_s: TAKE_S,
+        }
+    }
+}
+
+fn epoch() -> f64 {
+    SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs_f64()
+}
+
+fn nap(s: f64) {
+    std::thread::sleep(Duration::from_secs_f64(s.max(0.0)));
 }
 
 // A runner reads the lane's and the pool's logs many times a poll, so it keeps them parsed and reads only the bytes appended since
@@ -584,13 +652,18 @@ fn keep_logs(gate: Option<&Path>, enable: impl Fn()) {
     }
 }
 
-// [`work_cli`] with its `exec` handed in, so that a test can give one that fails.
-fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: Exec) -> Reply {
+// [`work_cli`] with its `exec` and its clock handed in, so that a test can give an `exec` that fails and wait out no poll.
+fn work_cli_with(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    exec: Exec,
+    clock: &Clock,
+) -> Reply {
     let (idle_s, poll_s) = match ready(common, env) {
         Ok(k) => k,
         Err(r) => return r,
     };
-    let mut lock = match taken(common, env) {
+    let mut lock = match taken(common, env, clock.take_s) {
         Ok(f) => f,
         Err(r) => return r,
     };
@@ -599,18 +672,11 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: Exec
         .set_len(0)
         .and_then(|()| lock.rewind())
         .and_then(|()| lock.write_all(pid.to_string().as_bytes()));
-    let now = || {
-        SystemTime::now()
-            .duration_since(SystemTime::UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_secs_f64()
-    };
-    let sleep = |s: f64| std::thread::sleep(Duration::from_secs_f64(s.max(0.0)));
     let hand_ins = || on_lane(common);
     let moved = std::cell::RefCell::new(None);
     let lane = run::Lane {
         common,
-        now: &now,
+        now: clock.now,
         env,
         moved: &moved,
     };
@@ -625,8 +691,8 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: Exec
         pid,
         idle_s,
         poll_s,
-        now: &now,
-        sleep: &sleep,
+        now: clock.now,
+        sleep: clock.sleep,
         hand_ins: &hand_ins,
         resume: &mut resume,
         step: &mut step,
@@ -664,12 +730,16 @@ fn ready(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Result<(f64, f6
     Ok(k)
 }
 
-// The runner's lock, adopted from the image it replaces or taken within [`TAKE_S`]; else the reply it ends on, which says nothing
+// The runner's lock, adopted from the image it replaces or taken within `take_s`; else the reply it ends on, which says nothing
 // where another runner holds the lock.
-fn taken(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Result<std::fs::File, Reply> {
+fn taken(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    take_s: f64,
+) -> Result<std::fs::File, Reply> {
     let taken = match adopt(common, env) {
         Some(f) => Ok(Some(f)),
-        None => flock_within(&lock_path(common), TAKE_S),
+        None => flock_within(&lock_path(common), take_s),
     };
     match taken {
         Ok(Some(f)) => Ok(f),
@@ -781,6 +851,9 @@ pub fn on_hand_in_check_tier(
     done.stderr += &started.stderr;
     done
 }
+
+#[cfg(test)]
+pub(crate) mod stand_in;
 
 #[cfg(test)]
 mod tests;

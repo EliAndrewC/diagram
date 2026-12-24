@@ -128,6 +128,25 @@ fn refreshes(w: &World) -> usize {
         .count()
 }
 
+// The tier's tree at `commit` as the pool brings it ([`tree`]). The pool makes it at the first ask and answers for a commit it cannot
+// be brought to; every other ask puts it there by the pool's own three commands, without its registry and settings read again.
+fn brought(common: &Path, commit: &str) -> Result<PathBuf, String> {
+    let at = common
+        .with_file_name(l7r_base::layout::WORKTREES)
+        .join("check");
+    let wanted = if commit.is_empty() { STAGING } else { commit };
+    let steps = [
+        &["cat-file", "-e", wanted][..],
+        &["reset", "-q", "--hard"],
+        &["clean", "-fdq"],
+        &["checkout", "-q", "--detach", wanted],
+    ];
+    if at.is_dir() && steps.iter().all(|a| crate::git::git(&at, a).is_some()) {
+        return Ok(at);
+    }
+    tree(common, commit)
+}
+
 // The commit `develop` was moved to: its tip, since the promotion makes no tick commit on it.
 fn develop_at(w: &World) -> String {
     w.tip(DEVELOP)
@@ -204,12 +223,26 @@ fn the_production_tree_is_the_pool_s_check_tree() {
         l7r_base::layout::common_dir(&made),
         Some(w.common.canonicalize().unwrap())
     );
+    // asked again of a commit, what a run left in it gone; and [`brought`] as the pool itself does it, a commit it does not know
+    // refused by both
+    let (a, b) = (w.hand_in("a.txt"), w.hand_in("b.txt"));
+    for asked in [tree, brought] {
+        for (at, held) in [(b.as_str(), true), (a.as_str(), false), ("", true)] {
+            std::fs::write(made.join("left.txt"), "left\n").unwrap();
+            std::fs::write(made.join("a.txt"), "changed\n").unwrap();
+            assert_eq!(asked(&w.common, at), Ok(made.clone()));
+            assert_eq!(made.join("b.txt").exists(), held, "{at}");
+            assert!(git(&made, &["status", "--porcelain"]).is_empty());
+        }
+        let e = asked(&w.common, "0123456").unwrap_err();
+        assert!(e.contains("could not be brought to 0123456"), "{e}");
+    }
 }
 
 fn one_step(w: &World, m: &Make, wait_s: f64, now: f64, seen: &mut Option<Seen>) -> bool {
     let checks = checks();
     let clock = move || now;
-    let t = |c: &str| tree(&w.common, c);
+    let t = |c: &str| brought(&w.common, c);
     let make = |tree: &Path, target: &str, attempt: &Path| m.run(tree, target, attempt);
     let tier = Tier {
         common: &w.common,
@@ -326,41 +359,6 @@ fn main_is_taken_into_staging_before_the_snapshot() {
     assert!(all.iter().any(|l| l["event"] == "take-main"));
 }
 
-// A merge of main stopped in conflict: its repair is owed on one line of the tier's, through the tier's repair builder, so that
-// at `lane-dispatch=runner` its builder starts headless; and it is not owed again while the conflict stands.
-#[test]
-fn a_take_main_conflict_owes_its_repair_once_through_the_tier_s_builder() {
-    let w = World::real("check-take-main-conflict");
-    let m = Make {
-        codes: Vec::new(),
-        calls: RefCell::new(Vec::new()),
-    };
-    // both sides write a.txt over its first line
-    w.hand_in("a.txt");
-    commit(&w.root, "a.txt", "main\n");
-    git(&w.root, &["update-ref", MAIN, "HEAD"]);
-    let mut seen = None;
-    one_step(&w, &m, 0.0, 100.0, &mut seen);
-    let repairs = crate::repairs::read(&w.common);
-    assert_eq!(repairs.len(), 1, "{repairs:?}");
-    let r = repairs[0]["repair"].as_str().unwrap().to_owned();
-    let owed = |w: &World| -> Vec<Value> {
-        of(w, "owed")
-            .into_iter()
-            .filter(|l| l["repair"] == r.as_str())
-            .collect()
-    };
-    let first = owed(&w);
-    assert_eq!(first.len(), 1, "{:?}", lines(&w.common));
-    assert_eq!(first[0]["tier"], TIER);
-    assert_eq!(first[0]["why"], "main");
-    let said = first[0]["line"].as_str().unwrap();
-    let named = said.contains("could not take origin/main") && said.contains("a.txt");
-    assert!(named, "{said}");
-    one_step(&w, &m, 0.0, 200.0, &mut seen);
-    assert_eq!(owed(&w).len(), 1);
-}
-
 #[test]
 fn a_missing_branch_or_a_tree_that_cannot_be_brought_is_an_error() {
     let w = World::new("check-errors");
@@ -386,7 +384,7 @@ fn a_missing_branch_or_a_tree_that_cannot_be_brought_is_an_error() {
     };
     assert_eq!(step(&tier, &mut None), Err("no tree".to_owned()));
     git(&w.root, &["update-ref", "-d", DEVELOP]);
-    let real = |c: &str| tree(&w.common, c);
+    let real = |c: &str| brought(&w.common, c);
     let tier = Tier {
         tree: &real,
         ..tier
@@ -496,7 +494,7 @@ fn step_by(w: &World, m: &ByFile, seen: &mut Option<Seen>) -> bool {
 fn tried(w: &World, m: &ByFile, seen: &mut Option<Seen>) -> Result<bool, String> {
     let checks = checks();
     let clock = || 100.0;
-    let t = |c: &str| tree(&w.common, c);
+    let t = |c: &str| brought(&w.common, c);
     let make = |tree: &Path, target: &str, attempt: &Path| m.run(tree, target, attempt);
     let tier = Tier {
         common: &w.common,

@@ -437,7 +437,7 @@ fn a_new_ground_run_gives_its_run_and_each_finding_s_file() {
     let wrote = broken(card, "A fix wrote this.");
     bundle(&root, "20261201T000000Z", "X_Y", &[(card, "The rule.\n")]);
     let second = bundle(&root, "20261202T000000Z", "X_Y", &[(card, "The rule.\n")]);
-    let of = |text: &str| new_ground_run(&common, "X_Y", text);
+    let of = |text: &str| new_ground_run(&common, &root.join("projects"), "X_Y", text);
     assert_eq!(of(&reply(&second, "X_Y", &[wrote.clone()])), None);
     let third = bundle(&root, "20261203T000000Z", "X_Y", &[(card, "x\n")]);
     assert_eq!(of(&reply(&second, "X_Y", &[wrote.clone()])), None);

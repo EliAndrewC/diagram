@@ -13,7 +13,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "cargo's count and the span disagree on more than one in ten of a day's compile lines (docs/process/audits/compile-noop-threshold.md), or a misbooked figure is filed as a bug"
+      "case": "cargo's count and the span disagree on more than a tenth of a task's compile lines in more than 20 of the last 200 landed tasks (10%, a GUESS), or a misbooked figure is filed as a bug"
     }
   ],
   "enforcement": [

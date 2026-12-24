@@ -1,9 +1,10 @@
 // What the landing crates' tests share: a needle asked of a text, the fixture's registry, and a hook that acts once.
 
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 
 use l7r_base::tempdir::TempDir;
-use l7r_gate_core::ci::fixtures::{git, put, scratch};
+use l7r_gate_core::ci::fixtures::{git, kept::Kept, put, scratch};
 use l7r_gate_core::write_executable;
 
 // The registry's entry for a fixture, under the module name the tests ask it by.
@@ -57,13 +58,18 @@ pub fn with_line(line: &str) -> String {
     )
 }
 
-// A repository whose `main` holds a feature's tasks.md and a code file.
+// A repository whose `main` holds a feature's tasks.md and a code file, made by git once in a process and written again at each call.
 pub fn repo(tag: &str) -> (TempDir, PathBuf) {
+    static REPO: LazyLock<Kept> = LazyLock::new(|| {
+        Kept::of("kept-land-repo", |root| {
+            git(root, &["init", "-q", "-b", "main"]);
+            git(root, &["config", "maintenance.auto", "false"]);
+            begun(root);
+        })
+    });
     let dir = scratch(tag);
     let root = dir.join("repo");
-    std::fs::create_dir_all(&root).unwrap();
-    git(&root, &["init", "-q", "-b", "main"]);
-    begun(&root);
+    REPO.write(&root);
     (dir, root)
 }
 

@@ -3,10 +3,10 @@
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
-use std::sync::OnceLock;
+use std::sync::{LazyLock, OnceLock};
 
 use l7r_base::tempdir::TempDir;
-use l7r_gate_core::ci::fixtures::{git, put, scratch};
+use l7r_gate_core::ci::fixtures::{git, kept::Kept, put, scratch};
 use l7r_records::features::archive::tasks_parts::{END, MARK};
 
 pub const SPEC: &str = "# Feature 9001\n\n**Status**: In progress\n**Affects**: tooling\n";
@@ -40,23 +40,35 @@ pub fn plan(tasks: &[&str]) -> String {
 // approach checklist, the switches file and one script.
 pub fn repo(tag: &str) -> TempDir {
     quiet_census();
+    static REPO: LazyLock<Kept> = LazyLock::new(|| Kept::of("kept-task-repo", make));
     let dir = scratch(&format!("task-{tag}"));
-    let root = dir.join("repo");
-    let origin = dir.join("origin.git");
-    // the two repositories that `git init -b main` and `git init --bare` make, with their settings and the remote, written as git writes
-    // them; the push below sets `origin/main` as a fetch would. This saves eight of eleven processes, about 25 ms of every test that
-    // builds the fixture, and a test is to end within a tenth of a second. `maintenance.auto` is off because each commit would start a
-    // process for it.
-    put(&root, ".git/HEAD", "ref: refs/heads/main\n");
+    REPO.write(&dir);
+    configured(&dir);
+    dir
+}
+
+// The config of the repository of `dir`, whose remote names `dir`'s own bare clone: written again after a copy.
+fn configured(dir: &Path) {
     put(
-        &root,
+        &root_of(dir),
         ".git/config",
         &format!(
             "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n[user]\n\temail = t@t\n\tname = t\n\
              [commit]\n\tgpgsign = false\n[maintenance]\n\tauto = false\n[remote \"origin\"]\n\turl = {}\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n",
-            origin.display()
+            dir.join("origin.git").display()
         ),
     );
+}
+
+// What a [`repo`] fixture holds, made by git: once in a process.
+fn make(dir: &Path) {
+    let root = root_of(dir);
+    let origin = dir.join("origin.git");
+    // the two repositories that `git init -b main` and `git init --bare` make, with their settings and the remote, written as git writes
+    // them; the push below sets `origin/main` as a fetch would. `maintenance.auto` is off because each commit would start a process for
+    // it.
+    put(&root, ".git/HEAD", "ref: refs/heads/main\n");
+    configured(dir);
     put(&origin, "HEAD", "ref: refs/heads/main\n");
     put(
         &origin,
@@ -71,7 +83,6 @@ pub fn repo(tag: &str) -> TempDir {
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "base"]);
     git(&root, &["push", "-q", "origin", "main"]);
-    dir
 }
 
 // The files of a [`repo`] fixture's first commit, written in its repository `root`. The fixture that starts no git holds the same files

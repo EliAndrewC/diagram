@@ -27,7 +27,11 @@ name = "l7r_base"
 # THE TESTS' ENVIRONMENT FOR A DEPENDENT'S TESTS (feature 451 T58): `env` reads a test thread's own map in a test build (451 T32), which
 # `cfg(test)` alone gives this crate; the guard's and the other pieces' dev-dependencies turn it on, so their tests read their own map,
 # and a gate crate's tests, which never name it, read the process's.
-test-env = ["dep:l7r_held_git"]
+test-env = ["testkit"]
+# THE REPOSITORY IN MEMORY AND THE FIXTURES (`src/testkit.rs`; feature 491 T38): apart from `test-env`, so that a gate crate's tests, which
+# read the process's environment, hold a repository in memory too. `l7r_gate_core`'s `testkit` turns it on, which every gate crate's test
+# build names already.
+testkit = ["dep:l7r_held_git"]
 
 [dependencies]
 # the hook protocol's JSON, read and written (feature 449 plan, Complexity Tracking)
@@ -40,7 +44,7 @@ fancy-regex = "0.14"
 unicode-normalization = "=0.1.24"
 # bytes searched by `memmem` (feature 451 T392); already built here as `serde_json`'s and `regex`'s dependency
 memchr = "2"
-# git in memory for the tests, in a build with `test-env` alone (491 T37)
+# git in memory for the tests, in a build with `testkit` alone (491 T37)
 l7r_held_git = { path = "../held_git", optional = true }
 
 # ONE FEATURE SET (feature 451 T325): every piece with `test-env` is named here with it, itself included, so a test or coverage build

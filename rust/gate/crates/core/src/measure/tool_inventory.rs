@@ -138,17 +138,27 @@ pub fn targets(root: &Path) -> Result<BTreeSet<String>, String> {
     Ok(targets_of(&read_text(&root.join("Makefile"))?))
 }
 
+// What stands after `<target>:` in a text that opens with that target's rule, `:=` being none.
+fn after_colon<'a>(text: &'a str, target: &str) -> Option<&'a str> {
+    let rest = text.strip_prefix(target)?.trim_start().strip_prefix(':')?;
+    (!rest.starts_with('=')).then_some(rest)
+}
+
 // A target's recipe: its rule line and the tab-led or `##` lines after it.
 #[must_use]
 pub fn recipe(make: &str, target: &str) -> String {
-    compiled(&format!(
-        r"(?m)^{}\s*:(?!=).*\n((?:\t.*\n|##.*\n)*)",
-        fancy_regex::escape(target)
-    ))
-    .find(make)
-    .ok()
-    .flatten()
-    .map_or_else(String::new, |m| m.as_str().to_owned())
+    let starts = std::iter::once(0).chain(make.match_indices('\n').map(|(at, _)| at + 1));
+    // the rule's own line, ended by its newline
+    let mut rules = starts.filter_map(|at| {
+        let rest = after_colon(&make[at..], target)?;
+        Some((at, make.len() - rest.len() + rest.find('\n')? + 1))
+    });
+    let Some((at, end)) = rules.next() else {
+        return String::new();
+    };
+    let held = |l: &&str| l.ends_with('\n') && (l.starts_with('\t') || l.starts_with("##"));
+    let lines = make[end..].split_inclusive('\n').take_while(held);
+    make[at..end + lines.map(str::len).sum::<usize>()].to_owned()
 }
 
 // The entry targets and every target their recipes reach: each prerequisite and each `$(MAKE) <target>` followed to its own recipe.
@@ -162,16 +172,8 @@ pub fn reached(make: &str) -> BTreeSet<String> {
         }
         let text = recipe(make, &name);
         // the rule line's prerequisites, `[^\n#]*` after `<name>:`
-        let head = compiled(&format!(
-            r"^{}\s*:(?!=)([^\n#]*)",
-            fancy_regex::escape(&name)
-        ));
-        let deps = head
-            .captures(&text)
-            .ok()
-            .flatten()
-            .map(|c| c[1].to_owned())
-            .unwrap_or_default();
+        let head = after_colon(&text, &name).unwrap_or_default();
+        let deps = head.split(['\n', '#']).next().unwrap_or_default();
         let subs: Vec<String> = SUB_MAKE
             .captures_iter(&text)
             .map_while(Result::ok)

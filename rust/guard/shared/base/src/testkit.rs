@@ -1,6 +1,6 @@
 // The setup that the tests of this crate and of the guard's and the gate's crates share: a test's directory, clones and the develop
 // branch layout, made by git or from files alone, a stand-in for the gate's launcher, and the command cases a reader of `make` commands
-// is held to. Compiled for a test build alone (`test-env`).
+// is held to. Compiled for a test build alone (`testkit`).
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;

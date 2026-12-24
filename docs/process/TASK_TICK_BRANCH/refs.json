@@ -181,9 +181,9 @@
     "rust/gate/crates/lane_tier/src/snapshot.rs",
     "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
     "rust/gate/crates/lane_tier/src/snapshot/promoted.rs",
-    "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct/carried.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct/ticks.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/e2e.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/promoted.rs",
     "rust/gate/crates/measure_where/src/measure/shared/ticked.rs",
     "rust/gate/crates/task_brief/src/builder_queue.rs",
@@ -1168,15 +1168,15 @@
       "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
-      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
-      "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
-    },
-    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/direct/carried.rs",
       "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/direct/ticks.rs",
+      "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/e2e.rs",
       "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {

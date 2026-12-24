@@ -50,6 +50,7 @@ fn owed(r: &Value) -> bool {
 // True where the prefix at `tree`'s HEAD holds an owed question in a feature whose rows it changed against `origin/main`, and the
 // candidate at `at` holds every such question settled.
 #[must_use]
+// PROCESS: GM_REVIEW_AFTER_LANDING.owed_question_holds
 pub fn settled_later(tree: &Path, at: &str) -> bool {
     let base = git(tree, &["merge-base", "HEAD", "origin/main"]).1;
     let changed = git(tree, &["diff", "--name-only", base.trim(), "HEAD"]).1;

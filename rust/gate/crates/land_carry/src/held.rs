@@ -23,6 +23,17 @@ pub fn repo(tag: &str) -> (TempDir, PathBuf) {
     (dir, root)
 }
 
+// `l7r_gate_core::ci::fixtures::repo`, held in memory: one file committed, which `origin/main` holds too.
+pub fn begun(tag: &str) -> TempDir {
+    answered();
+    let dir = l7r_gate_core::ci::fixtures::scratch(tag);
+    l7r_held_git::run(&dir.path().to_string_lossy(), &["init", "-q", "-b", "main"]);
+    l7r_gate_core::ci::fixtures::commit(&dir, "l7r/diagram/m.py", "x = 1\n");
+    let main = ["update-ref", "refs/remotes/origin/main", "HEAD"];
+    l7r_gate_core::ci::fixtures::git(&dir, &main);
+    dir
+}
+
 // `git -C <dir> <args>` with its exit, for a command a test expects to stop.
 pub fn asked(dir: &std::path::Path, args: &[&str]) -> Output {
     l7r_base::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).unwrap()

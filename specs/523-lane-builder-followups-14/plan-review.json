@@ -1,0 +1,15 @@
+{
+ "tasks": {
+  "T01": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T09:53:40Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T10-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T10-triage3/reply.md",
+    "ruled": "ask:GUARD_CRATE_NOT_DEPENDED_ON-format-close",
+    "waived": []
+   }
+  }
+ }
+}

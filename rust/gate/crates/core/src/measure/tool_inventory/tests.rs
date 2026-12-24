@@ -21,6 +21,11 @@ fn a_recipe_and_what_the_entry_targets_reach() {
         "lint:\n\t@$(MAKE) --no-print-directory sub; x\n"
     );
     assert_eq!(recipe(make, "nope"), "");
+    // a variable is no rule, a rule has its lines up to the first that is neither tabbed nor a `##`, a last line unended is none of it
+    let text = "x := 1\nxy: z\nx : a # b\n\tone\n## two\nthree\nx: later\n";
+    assert_eq!(recipe(text, "x"), "x : a # b\n\tone\n## two\n");
+    assert_eq!(recipe("x: a\n\tone", "x"), "x: a\n");
+    assert_eq!(recipe("x: a", "x"), "");
     let seen = reached(make);
     assert!(
         seen.contains("lint")

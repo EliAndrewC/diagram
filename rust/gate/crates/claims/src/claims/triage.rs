@@ -602,6 +602,26 @@ pub fn triage_bundle(
 // The form of a triage reply's line, as a refusal names it (the agent file's `## Your reply`).
 const FORM: &str = "`TOUCHES <key> - <which block, a few words>` (plain text: no bullet, no bold, an ASCII ` - `), or the one line `NONE`";
 
+// The key and the reason of a TOUCHES line, `None` for a line not in the form. A claim's heading may itself hold ` - `, so the key is
+// the longest one of `units` that ends at a ` - `; where none is, the text before the first, which the refusal then names.
+fn touches(line: &str, units: &Map<String, Value>) -> Option<(String, String)> {
+    let m = TOUCHES.captures(line).ok().flatten()?;
+    let said = m[0]["TOUCHES".len()..].trim_start();
+    let held = said
+        .match_indices(" - ")
+        .map(|(i, dash)| {
+            let key = said[..i].trim_end().trim_matches('`');
+            (key, said[i + dash.len()..].trim_start())
+        })
+        .filter(|(key, _)| units.contains_key(*key))
+        .last();
+    let (key, why) = held.unwrap_or_else(|| {
+        let first = m.get(1).map_or("", |x| x.as_str());
+        (first.trim_matches('`'), m.get(2).map_or("", |x| x.as_str()))
+    });
+    Some((key.to_owned(), why.to_owned()))
+}
+
 // Why a triage reply is refused, or `None` for a reply every line of which reads. It FAILS CLOSED: a line not blank, not `NONE` and not
 // in the form, a key not of this triage, or `NONE` beside a TOUCHES line refuses the whole reply, each line named with the form, before
 // anything is recorded. Passed over instead, a `- TOUCHES` bullet, `**TOUCHES**` or a non-ASCII dash would clear the very claim it
@@ -619,12 +639,11 @@ pub fn refused(reply: &str, units: &Map<String, Value>) -> Option<String> {
             none = true;
             continue;
         }
-        match TOUCHES.captures(bare(raw)).ok().flatten() {
+        match touches(bare(raw), units) {
             None => bad.push(format!("line {}: `{line}` is not in the form", i + 1)),
-            Some(m) if !units.contains_key(m[1].trim_matches('`')) => bad.push(format!(
-                "line {}: `{}` is not a claim of this triage",
-                i + 1,
-                m[1].trim_matches('`')
+            Some((key, _)) if !units.contains_key(&key) => bad.push(format!(
+                "line {}: `{key}` is not a claim of this triage",
+                i + 1
             )),
             Some(_) => named = true,
         }
@@ -660,8 +679,8 @@ pub fn record_triage(
 ) -> (Index, Vec<String>) {
     let mut touched: BTreeMap<String, String> = BTreeMap::new();
     for raw in reply.split('\n') {
-        if let Some(m) = TOUCHES.captures(bare(raw)).ok().flatten() {
-            touched.insert(m[1].trim_matches('`').to_owned(), m[2].to_owned());
+        if let Some((key, why)) = touches(bare(raw), units) {
+            touched.insert(key, why);
         }
     }
     // a key not of this triage is refused before this, by `refused`

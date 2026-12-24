@@ -2,35 +2,18 @@
 // "nothing in it changed".
 
 use std::collections::BTreeSet;
-use std::io::Write as _;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Command;
 
 use super::git_text;
 
 fn hash_objects(root: &Path, names: &[&String]) -> Option<Vec<String>> {
-    let spawned = Command::new("git")
-        .arg("-C")
+    let mut cmd = Command::new("git");
+    cmd.arg("-C")
         .arg(root)
-        .args(["hash-object", "--stdin-paths"])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .spawn();
-    let mut child = spawned.ok()?;
+        .args(["hash-object", "--stdin-paths"]);
     let input: String = names.iter().flat_map(|n| [n.as_str(), "\n"]).collect();
-    // Fed from its own thread while the output is read: written whole first, some 1,600 paths fill git's output pipe (64 KiB at
-    // 41 bytes an id), and git and this process then wait on each other forever.
-    let feeder = child
-        .stdin
-        .take()
-        .map(|mut pipe| std::thread::spawn(move || pipe.write_all(input.as_bytes())));
-    let out = child
-        .wait_with_output()
-        .map(|o| o.stdout)
-        .unwrap_or_default();
-    if let Some(fed) = feeder {
-        let _ = fed.join();
-    }
+    let out = l7r_base::spawn::fed(&mut cmd, input).ok()?.stdout;
     let ids = String::from_utf8_lossy(&out)
         .split_whitespace()
         .map(str::to_owned)

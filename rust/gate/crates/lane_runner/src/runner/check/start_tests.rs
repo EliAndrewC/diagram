@@ -1,114 +1,103 @@
 // The correctness tier's start and the lock of the lane's tree. The tier is spawned through that tree's launcher, which builds a
 // stale `l7r-gate` before it `exec`s. So the start builds that tool itself under the tree's lock where the lock is free, and where
-// another holds the tree it spawns the launcher told to build nothing.
-
-use std::path::{Path, PathBuf};
-
-use l7r_gate_core::ci::fixtures::{commit, git};
+// another holds the tree it spawns the launcher told to build nothing. The programs the start asks are answered in the test and the
+// tier's runner is this process (`runner::stand_in`); a real one is started and stopped in the module's `tests`.
 
 use std::cell::Cell;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
-use super::{holder, stand, start, stop, verified};
+use l7r_base::tempdir::TempDir;
+use l7r_gate_core::Reply;
+
+use super::{holder, lock_path, stand, start_by, verified};
+use crate::locks::LAUNCHER;
+use crate::runner::stand_in::{answer, ok, Answered, Up};
 
 const WAIT_S: f64 = 3.0;
 
-// A clone with `staging`, `develop` and `origin/main` at its one commit; returns its git common directory.
-fn world(dir: &Path) -> PathBuf {
-    let root = dir.join("clone");
-    std::fs::create_dir_all(&root).unwrap();
-    git(&root, &["init", "-q", "-b", "main"]);
-    git(&root, &["config", "user.email", "t@t"]);
-    git(&root, &["config", "user.name", "t"]);
-    commit(&root, "a.txt", "a\n");
-    for r in [
-        "refs/heads/staging",
-        "refs/heads/develop",
-        "refs/remotes/origin/main",
-    ] {
-        git(&root, &["update-ref", r, "HEAD"]);
+// A git common directory whose `git` says that both tiers' branches stand, and a launcher whose build exits with `code`. Each build
+// notes in `built` whether another could then take the lane's tree.
+struct World {
+    _answered: Answered,
+    _dir: TempDir,
+    common: PathBuf,
+    built: Rc<Cell<Option<bool>>>,
+    up: Up,
+}
+
+fn world(tag: &str, code: i32) -> World {
+    let dir = TempDir::new(tag);
+    let common = dir.join("clone/.git");
+    std::fs::create_dir_all(&common).unwrap();
+    let built = Rc::new(Cell::new(None));
+    let (seen, at) = (Rc::clone(&built), common.clone());
+    let answered = answer(move |program, words| match (program, words) {
+        ("git", ["rev-parse", "-q", "--verify", _]) => Some(ok("aaaa\n")),
+        (p, []) if p.ends_with(LAUNCHER) => {
+            let free = crate::tree_lock::take(&at, "t").unwrap().is_some();
+            seen.set(Some(free));
+            Some((
+                code,
+                String::new(),
+                "error[E0425]: cannot find value\n".to_owned(),
+            ))
+        }
+        _ => None,
+    });
+    let up = Up::new(lock_path(&common));
+    World {
+        _answered: answered,
+        _dir: dir,
+        common,
+        built,
+        up,
     }
-    root.join(".git")
 }
 
-// A stand-in for `scripts/gates/l7r-gate.sh`, under that name so that the start's build runs it. Asked with `L7R_GATE_PRINT_FRESH`,
-// it "builds" where `<it>.stale` exists and prints its path, or fails as cargo does where `<it>.fail` exists. The build is a
-// `prebuilt` line in `<it>.builds`, marked `locked` where the tree's lock is held meanwhile. Without that variable it runs as the
-// tier's runner. It then makes the same build where still stale (a `run-built` line), but none under `L7R_GATE_STALE_OK`; with
-// `L7R_GATE_NO_BUILD`, where `<it>.missing` exists, it exits 1 unbuilt, as the real launcher does with no binary. Else it takes the
-// tier's lock and holds it.
-fn fake_launcher(dir: &Path, common: &Path) -> PathBuf {
-    let gates = dir.join("gates");
-    std::fs::create_dir_all(&gates).unwrap();
-    let exe = gates.join(crate::locks::LAUNCHER);
-    let tree = crate::tree_lock::path(common);
-    l7r_gate_core::write_executable(
-        &exe,
-        &format!(
-            "#!/bin/sh\n\
-             if [ -n \"$L7R_GATE_PRINT_FRESH\" ]; then\n\
-               [ -e \"$0.fail\" ] && {{ echo 'error[E0425]: cannot find value' >&2; exit 101; }}\n\
-               if [ -e \"$0.stale\" ]; then\n\
-                 rm -f \"$0.stale\"\n\
-                 if flock -n '{}' true; then echo 'prebuilt free' >> \"$0.builds\"; else echo 'prebuilt locked' >> \"$0.builds\"; fi\n\
-               fi\n\
-               echo \"$0\"; exit 0\n\
-             fi\n\
-             [ -n \"$L7R_GATE_NO_BUILD\" ] && [ -e \"$0.missing\" ] && {{ echo 'l7r-gate: not built' >&2; exit 1; }}\n\
-             [ -z \"$L7R_GATE_STALE_OK\" ] && [ -e \"$0.stale\" ] && {{ rm -f \"$0.stale\"; echo run-built >> \"$0.builds\"; }}\n\
-             exec 9<>\"$5/l7r-lane/check.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$5/l7r-lane/check.lock\"\nexec sleep 30\n",
-            tree.display()
-        ),
-    );
-    exe
+impl World {
+    fn start(&mut self) -> Reply {
+        let up = &mut self.up;
+        let mut spawn = |c: &mut std::process::Command| {
+            up.spawn(c);
+            Ok(())
+        };
+        let exe = self.common.join(LAUNCHER);
+        start_by(&self.common, &exe, ("setsid", &mut spawn), 0.0)
+    }
 }
 
-fn side(exe: &Path, suffix: &str) -> PathBuf {
-    exe.with_extension(format!("sh.{suffix}"))
+fn started() -> String {
+    let pid = std::process::id();
+    format!("lane: the correctness tier's runner started (pid {pid})\n")
 }
 
 // With the lane's tree free the start builds the stale tool itself under the tree's lock, and the spawned launcher finds it fresh,
 // so no build runs outside the lock.
 #[test]
 fn a_start_with_the_lane_s_tree_free_builds_a_stale_tool_under_its_lock() {
-    let dir = l7r_base::tempdir::TempDir::new("check-start-built");
-    let common = world(&dir);
-    let exe = fake_launcher(&dir, &common);
-    std::fs::write(side(&exe, "stale"), "").unwrap();
-    let started = start(&common, &exe, "setsid", WAIT_S);
-    let pid = holder(&common);
-    let _ = stop(&common, true, 5.0);
-    assert_eq!(started.code, 0, "{}", started.stderr);
-    assert_eq!(
-        started.stdout,
-        format!(
-            "lane: the correctness tier's runner started (pid {})\n",
-            pid.unwrap()
-        )
-    );
-    assert_eq!(
-        std::fs::read_to_string(side(&exe, "builds")).unwrap(),
-        "prebuilt locked\n"
-    );
+    let mut w = world("check-start-built", 0);
+    let done = w.start();
+    assert_eq!((done.stdout, done.code), (started(), 0));
+    assert_eq!(w.built.get(), Some(false));
+    let (words, unbuilt) = w.up.spawned.pop().unwrap();
+    assert_eq!((words[0].as_str(), unbuilt), ("setsid", false));
     // The tree's lock is let go after the build.
-    assert!(crate::tree_lock::take(&common, "t").unwrap().is_some());
-    // A build that fails starts nothing, and its words are kept.
-    std::fs::write(side(&exe, "fail"), "").unwrap();
-    let failed = start(&common, &exe, "setsid", WAIT_S);
+    assert!(crate::tree_lock::take(&w.common, "t").unwrap().is_some());
+}
+
+// A build that fails starts nothing, and its words are kept.
+#[test]
+fn a_build_that_fails_starts_no_tier_runner_and_its_words_are_kept() {
+    let mut w = world("check-start-build-fails", 101);
+    let failed = w.start();
     assert_eq!(failed.code, 1);
-    assert!(holder(&common).is_none());
-    assert!(
-        failed.stderr.contains("could not be built (exit 101)")
-            && failed.stderr.contains("error[E0425]")
-            && failed.stderr.ends_with(&format!(
-                "lane: the build's words are kept in {}\n",
-                common
-                    .join("l7r-lane")
-                    .join(crate::built::BUILD_LOG)
-                    .display()
-            )),
-        "{}",
-        failed.stderr
-    );
+    assert!(w.up.spawned.is_empty());
+    let kept = w.common.join("l7r-lane").join(crate::built::BUILD_LOG);
+    let named = format!("lane: the build's words are kept in {}\n", kept.display());
+    assert!(failed.stderr.contains("could not be built (exit 101)"));
+    assert!(failed.stderr.contains("error[E0425]"));
+    assert!(failed.stderr.ends_with(&named), "{}", failed.stderr);
 }
 
 // While a landing by hand holds the lane's tree, the start builds nothing and spawns the launcher told to build nothing either. The
@@ -116,29 +105,17 @@ fn a_start_with_the_lane_s_tree_free_builds_a_stale_tool_under_its_lock() {
 // says why.
 #[test]
 fn a_start_under_a_held_lane_tree_spawns_the_launcher_unbuilt() {
-    let dir = l7r_base::tempdir::TempDir::new("check-start-held");
-    let common = world(&dir);
-    let exe = fake_launcher(&dir, &common);
-    std::fs::write(side(&exe, "stale"), "").unwrap();
-    let held = crate::tree_lock::take(&common, "a hand landing of 461 T192 (pid 1)")
+    let mut w = world("check-start-held", 0);
+    let _held = crate::tree_lock::take(&w.common, "a hand landing of 461 T192 (pid 1)")
         .unwrap()
         .unwrap();
-    let started = start(&common, &exe, "setsid", WAIT_S);
-    let pid = holder(&common);
-    let _ = stop(&common, true, 5.0);
-    assert_eq!(started.code, 0, "{}", started.stderr);
-    assert_eq!(
-        started.stdout,
-        format!(
-            "lane: the correctness tier's runner started (pid {})\n",
-            pid.unwrap()
-        )
-    );
-    assert!(!side(&exe, "builds").exists());
-    assert!(side(&exe, "stale").exists());
-    std::fs::write(side(&exe, "missing"), "").unwrap();
-    let failed = start(&common, &exe, "setsid", WAIT_S);
-    drop(held);
+    let done = w.start();
+    assert_eq!((done.stdout, done.code), (started(), 0));
+    assert_eq!(w.built.get(), None);
+    assert!(w.up.spawned.pop().unwrap().1);
+    w.up.end();
+    w.up.comes = false;
+    let failed = w.start();
     assert_eq!(failed.code, 1);
     assert!(failed.stderr.ends_with("lane: the lane's tree was held by a hand landing of 461 T192 (pid 1), so its tool was not built before the spawn (461 T115): a tree with no tool built starts no runner - run make lane-start again once its holder lets it go\n"), "{}", failed.stderr);
 }
@@ -146,14 +123,11 @@ fn a_start_under_a_held_lane_tree_spawns_the_launcher_unbuilt() {
 // A tree lock that cannot be opened starts nothing, and the refusal names it.
 #[test]
 fn a_tree_lock_that_cannot_be_opened_starts_no_tier_runner() {
-    let dir = l7r_base::tempdir::TempDir::new("check-start-tree-lock-error");
-    let common = world(&dir);
-    let exe = fake_launcher(&dir, &common);
-    std::fs::create_dir_all(crate::tree_lock::path(&common)).unwrap();
-    let said = start(&common, &exe, "setsid", WAIT_S);
-    let _ = stop(&common, true, 5.0);
+    let mut w = world("check-start-tree-lock-error", 0);
+    std::fs::create_dir_all(crate::tree_lock::path(&w.common)).unwrap();
+    let said = w.start();
     assert_eq!(said.code, 1);
-    assert!(holder(&common).is_none());
+    assert!(w.up.spawned.is_empty());
     assert!(said.stderr.contains("land-alone.lock"), "{}", said.stderr);
 }
 
@@ -181,11 +155,11 @@ fn a_git_that_cannot_answer_is_asked_again_never_read_as_a_branch_missing() {
         Err("git -C /nowhere could not say whether refs/heads/staging^{commit} stands: exit status: 128 fatal: x".to_owned())
     );
     let run = |code: i32| {
-        verified(
-            std::process::Command::new("sh")
-                .args(["-c", &format!("echo said >&2; exit {code}")])
-                .output(),
-        )
+        verified(Ok(std::process::Output {
+            status: std::os::unix::process::ExitStatusExt::from_raw(code << 8),
+            stdout: Vec::new(),
+            stderr: b"said\n".to_vec(),
+        }))
     };
     assert_eq!(run(0), Ok(true));
     assert_eq!(run(1), Ok(false));
@@ -199,10 +173,8 @@ fn a_git_that_cannot_answer_is_asked_again_never_read_as_a_branch_missing() {
 // Where git cannot say whether the branches stand, the start starts nothing and says so with exit 1, not "no branches" with exit 0.
 #[test]
 fn a_start_git_cannot_answer_for_starts_nothing_and_says_why() {
-    let dir = l7r_base::tempdir::TempDir::new("check-start-unanswered");
-    let common = dir.join("no-clone");
-    let exe = fake_launcher(&dir, &common);
-    let said = start(&common, &exe, "setsid", 0.05);
+    let common = Path::new("/nowhere/no-clone");
+    let said = super::start(common, Path::new("/x"), "setsid", 0.0);
     assert_eq!(said.code, 1);
     assert_eq!(said.stdout, "");
     assert!(
@@ -211,5 +183,5 @@ fn a_start_git_cannot_answer_for_starts_nothing_and_says_why() {
         "{}",
         said.stderr
     );
-    assert!(holder(&common).is_none());
+    assert!(holder(common).is_none());
 }

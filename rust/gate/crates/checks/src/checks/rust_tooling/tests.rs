@@ -69,6 +69,10 @@ fn a_glob_row_names_what_it_matches() {
             && !fnmatches("x.py", "scripts/*")
             && fnmatches("a.b", "a.b")
             && !fnmatches("axb", "a.b")
+            && fnmatches("specs/1/plan-done.md", "specs/*/plan-*.md")
+            && !fnmatches("specs/1/plan.md", "specs/*/plan-*.md")
+            && fnmatches("a", "a**")
+            && !fnmatches("", "?")
     );
 }
 

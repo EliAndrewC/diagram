@@ -8,8 +8,8 @@
 - **Taken**: `due_on_hour`, `batch_together`, `waiting_named` and `early_refused`, a clock kept for each feature; `other_checks_unheld`,
   the other four checks left on their occasions. The reasons are in why.md.
 - **Measurements**: on 374, the long feature open then, 20 glyph checks were launched in 24.9 hours, 0.8 an hour, and 10 of the 28
-  ledger rows were later rounds (observed 2026-10-13). The figures before it count every clone over calendar days, so the two do not
-  compare.
+  ledger rows were later rounds (observed 2026-10-13; 374's measurements, `sc034-375-a9-glyph-per-hour`). The figures before
+  it (375 research R8, `375-a9-glyph-passes`) count every clone over calendar days, so the two do not compare.
 - **Reopens**: `GLYPH_DUE_OK` escapes above 5 of the last 50 landed tasks (10%, a GUESS, an upper bound: each escape taken as a task
   of its own); or a glyph defect the GM finds by eye that a check on its occasion would have met before he saw the map.
 
@@ -25,11 +25,22 @@
 ## A reopened feature's hour (2026-10-12, 375 T59, T60)
 
 - **Weighed**: the GM's two ways, in 375 request.md, amendment 10: no hour at all for a reopened feature, or an hour counted from its
-  reopening.
+  reopening; and the clock as first decided, counted from the first event alone (375 D53).
+- **Rejected**: the first event alone: a reopened feature's first glyph unit would be due at once.
 - **Rejected**: no hour: its new glyph units would have no time to come due before the landing.
 - **Taken**: `hour_from_reopening`, the later of the reopening and the first event, read from the history of the feature's directory, at most 200
   commits back (375's directory held 137 then, 328's 476).
-- **Reopens**: a feature with more than 200 commits to its directory in an hour.
+- **Reopens**: a reopening less than an hour old that the walk of 200 commits did not find.
+
+## What answers a unit at the push (2026-10-12, commits 2df357508c, ade027bbae; 2026-11-23, 451 T176)
+
+- **Weighed**: a verdict at the pushed tree's engine key alone, as the old row had it, or also one whose sheet has not changed since,
+  and the round arbiter's accept.
+- **Rejected**: the engine key alone: a fix to one value on one sheet made ten verdicts read stale, most of them on sheets it never touched.
+- **Taken**: both others, in `landing_due`. The unchanged sheet is the round arbiter's ruling of 2026-10-12 on
+  `ask:batch4-review-close` (374 arbiter.jsonl), built by commit 2df357508c and read alike wherever a verdict is asked for since 451
+  T176. The accept is commit ade027bbae's, of the same day. The rule for every review is `REVIEW_OWED_ON_OCCASION.ships_on_verdict`'s.
+- **Reopens**: a glyph fault that shipped on a verdict or an accept given before its sheet changed.
 
 ## A turn's end no longer asks (2026-10-13, 383 T05)
 
@@ -39,11 +50,27 @@
 - **Taken**: `waiting_named` narrowed to `make verify`, which is run on request; the push and a dispatch still ask.
 - **Reopens**: waiting glyph units first met at the push's refusal in more than 5 of the last 50 landed tasks (10%, a GUESS).
 
+## Idle time in the checkpoint's hour (2026-10-19, 397, the arbiter's ruling on `hour:397-campaign-costs-arrows-paper-rents-plays@1`)
+
+- **Weighed**: what the hour of `checkpoint_holds_tick` counts, the waits for the GM already left out: all other time since the
+  feature's claim; the time worked under the feature, read from its sessions, commands or commits, as the ruling put it; or all but
+  the long gaps in the feature's own event log.
+- **Rejected**: all other time since the claim: 397, claimed overnight and left idle, came due on its first touch with a window of 272
+  minutes, about 260 of them the work of 395 and 396.
+- **Taken**: the part past 20 minutes of any gap in the feature's event log that no turn's end opened is left out of the hour;
+  the reason is why.md's, under `checkpoint_holds_tick`. The 20 minutes, `IDLE_S`, is a GUESS: neither the ruling nor the commit
+  that set it, ffc5adc4fd, gives a basis for it. Why the gaps are read, and not the sessions, commands or commits the ruling named, is
+  unexplained, no source giving a reason.
+- **Reopens**: a checkpoint that comes due on a feature's first touch after an idle stretch, or whose window is mostly another
+  feature's work. Set at the conversion, no source giving a trigger.
+
 ## A tool not built skips the hour (2026-12-17, 489 T01)
 
 - **Weighed**: what the guard does when the review tool it asks has no binary: refuse, build it in the hook, or skip.
-- **Rejected**: refusing or building: a fresh container's hook compiled the tool in the foreground for minutes.
-- **Taken**: `early_refused` skipped while there is no binary, as each of the guard's other questions to that tool is.
+- **Rejected**: building it in the hook: a fresh container's hook compiled the tool in the foreground for minutes.
+- **Rejected**: refusing: the GM ruled, by 489 T01, that a few hooks skipped at a new container's start are acceptable.
+- **Taken**: `early_refused` skipped while there is no binary, as each of the guard's other questions to that tool is:
+  the GM's ruling of 2026-12-17, by 489 T01, that a hook skips a tool not built and starts a build if none is running.
 - **Reopens**: a glyph dispatch passed so before its hour.
 
 ## The card's rules (2026-12-24, 522 T05)
@@ -52,9 +79,18 @@
 - **Rejected**: the whole row. The green gate is `REVIEW_ON_GREEN_GATE`'s, the occasions `REVIEW_OWED_ON_OCCASION`'s, one unit to an
   agent `REVIEW_ONE_UNIT_PER_DISPATCH`'s, the cap of two rounds `ROUND_ARBITER_RULES_AT_TRIPWIRE`'s, a hamlet's units set aside
   `PORT_DEFERRED_REVIEWS_RECORDED`'s, deciding first `CHECKS_DECIDE_THEN_FREEZE`'s. The feature's hourly checkpoint, which holds
-  `make tick` for a step-back, is no ident's yet; 522 T69 is filed to name its owner.
-- **Taken**: the seven rules of the card, each as it was decided.
+  `make tick` until each owed unit is dispatched and the step-back is ruled (383 FR-008 and FR-011), is no other ident's yet, so it
+  is kept here as `checkpoint_holds_tick` until 522 T69 names its owner. The GM suspended it on 2026-10-21 without removing it (405
+  request.md, amendment 4; 405 T43).
+- **Taken**: the seven rules of the glyph check, each as it was decided, and `checkpoint_holds_tick` until it has an owner.
 - **Measurements**: the first run of its self-assessment.
   - `measurements/results/2026-12-24T07-10-22Z/` - 11 escapes since 2026-10-12, 10 of them in its first day, each for units going out
     at a landing; none in the span of the last 50 landed tasks.
 - **Reopens**: a rule of the old row that neither this card nor one of the idents above holds.
+
+## Where the code and the text disagreed at the close-out (522 T05, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `pair_hooks.rs` (523 T17): `find_root` falls back to the work tree `cwd` stands in where the session has no clone, and the glyph hour is then asked of that tree.
+- **Taken**: the text stands, decided before the conversion (the guard judges by the session's own tree, found through `Session::clone_dir` in `rust/guard/shared/base/src/session.rs`, never by the directory its shell stands in), and the code is to follow, filed as 523 T17.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a session with no clone is judged by the owed units and feature of whatever tree its shell stands in, so an early glyph dispatch can pass, or a due one be refused.
+- **Reopens**: a session with no tree of its own has its glyph hour judged rightly only because the guard read the work tree its shell stood in (523 T17).

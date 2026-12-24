@@ -162,6 +162,66 @@ fn what_it_does_not_work_out_stops_the_test() {
     assert!(!stops("known", "log --format=%s"));
 }
 
+// The files a merge would write are read from the tree it names, and no branch moves.
+#[test]
+fn a_merge_s_tree_is_read_by_its_id() {
+    let held = top("merge-tree");
+    let at = held.as_str();
+    let put = |name: &str| std::fs::write(Path::new(at).join(name), name).unwrap();
+    run(at, &["init", "-q", "-b", "main"]);
+    run(at, &["commit", "-q", "--allow-empty", "-m", "base"]);
+    run(at, &["checkout", "-q", "-b", "side"]);
+    put("theirs.md");
+    run(at, &["add", "."]);
+    run(at, &["commit", "-qm", "theirs"]);
+    run(at, &["checkout", "-q", "main"]);
+    put("ours.md");
+    run(at, &["add", "."]);
+    run(at, &["commit", "-qm", "ours"]);
+    let head = run(at, &["rev-parse", "HEAD"]).out;
+    let tree = run(at, &["merge-tree", "--write-tree", "HEAD", "side"]).out;
+    let files = run(at, &["ls-tree", "-r", "--name-only", &tree]).out;
+    assert_eq!(files, "ours.md\ntheirs.md");
+    assert_eq!(run(at, &["rev-parse", "HEAD"]).out, head);
+    let short = run(at, &["rev-parse", "--short", "HEAD"]).out;
+    assert_eq!(short, head[..7]);
+}
+
+// A reader's own `init` is made in memory where its thread holds a repository, and what it feeds on stdin is answered there.
+#[test]
+fn a_git_fed_by_hand_is_answered_from_memory() {
+    use std::process::Command;
+    let elsewhere = top("fed-elsewhere");
+    run(&elsewhere, &["init", "-q"]);
+    let dir = TempDir::new("git-in-memory-fed");
+    let git = |at: &Path, words: &[&str], input: &str| {
+        let mut cmd = Command::new("git");
+        cmd.arg("-C").arg(at).args(words);
+        let done = output(&cmd, input).unwrap();
+        let text = String::from_utf8(done.stdout).unwrap();
+        (done.status.code().unwrap(), text)
+    };
+    assert_eq!(git(&dir, &["init", "-q"], "").0, 0);
+    let empty = "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391";
+    let rows = format!("100644 {empty}\tfull/1\n100644 {empty}\tfull/2\n");
+    let index = ["update-index", "--add", "--index-info"];
+    assert_eq!(git(&dir, &index, &rows).0, 0);
+    assert_eq!(git(&dir, &["ls-files"], "").1, "full/1\nfull/2\n");
+    std::fs::write(dir.join("a.md"), "").unwrap();
+    let ids = ["hash-object", "--stdin-paths"];
+    let two = format!("{empty}\n{empty}\n");
+    assert_eq!(git(&dir, &ids, "a.md\na.md\n"), (0, two));
+    assert_eq!(git(&dir, &ids, "a.md\nnone.md\n").0, 128);
+    assert_eq!(git(&dir.join("none"), &ids, "a.md\n").0, 128);
+    // it has no remote to fetch from
+    assert_eq!(
+        git(&dir, &["fetch", "-q", "origin"], ""),
+        (128, String::new())
+    );
+    let outside = Path::new(elsewhere.as_str()).parent().unwrap();
+    assert_eq!(git(outside, &ids, "a.md\n").0, 128);
+}
+
 // A directory of no repository is refused while the thread holds one, a program that is not git is not answered, and with the
 // repository gone nothing is.
 #[test]

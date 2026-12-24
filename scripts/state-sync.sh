@@ -26,6 +26,7 @@
 # IT REFUSES NO LANDING AND DELAYS NONE: `push` exits 0 whatever happens, a failure is one line and a log line; `push --detach` (what
 # `make land` and `make land-tooling` run, after their own push) returns at once, the push running on in its own session, and says
 # the last push's failure if it failed. One run at a time (flock): a second push while one runs is skipped, the next landing's carries it.
+# PROCESS: HISTORY_NEVER_REWRITTEN.force_push_refused
 # Never a force push: a branch another container moved is fetched, merged in as a restore is, and pushed on top.
 #
 # THE TOKEN is the project's (`l7r-gate github-token`), handed to git through GIT_ASKPASS (git-askpass-token.sh) as sync-with-main.sh

@@ -18,7 +18,7 @@ use super::alive::stat;
 // child a test has signalled and not yet seen end on a loaded machine, where 100 ms is thin. A second is cheap: it is waited only where
 // something was found, never on a clean run, while a falsely red batch gate costs about ten minutes and an arbiter round.
 // PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`
-const GRACE: Duration = Duration::from_secs(1);
+pub(super) const GRACE: Duration = Duration::from_secs(1);
 
 // SIGKILL: a process a test left is ended outright, since nothing of it is wanted.
 const SIGKILL: i32 = 9;
@@ -53,16 +53,17 @@ pub(super) fn marked(proc: &Path, tmp: &Path, me: u32) -> Vec<(u32, String)> {
     found
 }
 
-// The processes the run with `TMPDIR` `tmp` left, named and ended: those found, and found again after `GRACE`.
+// The processes the run with `TMPDIR` `tmp` left, named and ended: those found, and found again after
+// `grace` ([`GRACE`], or a test's own).
 // PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`
-pub(super) fn ended(tmp: &Path) -> Vec<String> {
+pub(super) fn ended(tmp: &Path, grace: Duration) -> Vec<String> {
     let proc = Path::new("/proc");
     let me = std::process::id();
     let first = marked(proc, tmp, me);
     if first.is_empty() {
         return Vec::new();
     }
-    std::thread::sleep(GRACE);
+    std::thread::sleep(grace);
     let left: Vec<(u32, String)> = marked(proc, tmp, me)
         .into_iter()
         .filter(|p| first.contains(p))

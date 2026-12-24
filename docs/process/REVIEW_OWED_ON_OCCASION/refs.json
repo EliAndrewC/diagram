@@ -279,6 +279,7 @@
     "docs/process/GLYPH_CHECK_HOURLY/history.md",
     "docs/process/GLYPH_CHECK_HOURLY/ident.json",
     "docs/process/GLYPH_CHECK_HOURLY/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/CLAUDE.md",
@@ -298,6 +299,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
     "docs/records/measurements/2026-12-19/citation-trials/REVIEW_OWED_ON_OCCASION.md",
+    "docs/records/review-ledger/2026-12-105.md",
     "docs/records/review-ledger/2026-12-45.md",
     "rust/gate/crates/arbiter/src/arbiter.rs",
     "rust/gate/crates/arbiter/src/arbiter/tests.rs",
@@ -562,12 +564,28 @@
       "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
     },
     {
+      "file": "docs/process/GLYPH_CHECK_HOURLY/CLAUDE.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.escape_skips_refusal"
+    },
+    {
+      "file": "docs/process/GLYPH_CHECK_HOURLY/CLAUDE.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
+    },
+    {
+      "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
+    },
+    {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/why.md",
       "rule": "REVIEW_OWED_ON_OCCASION.escape_skips_refusal"
     },
     {
       "file": "docs/process/claims-blocks.json",
       "rule": "REVIEW_OWED_ON_OCCASION.escape_skips_refusal"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
     },
     {
       "file": "docs/process/claims-index.json",

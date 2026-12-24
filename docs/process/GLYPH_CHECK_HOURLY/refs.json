@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": ".claude/agents/glyph-check.md",
-      "citation": "<!-- PROCESS: GLYPH_CHECK_HOURLY.due_on_hour -->"
-    },
-    {
       "file": "docs/process/reviews/part-1.md",
       "citation": "<!-- PROCESS: GLYPH_CHECK_HOURLY.batch_together -->"
     },
@@ -28,6 +24,10 @@
     {
       "file": "docs/process/reviews/part-1.md",
       "citation": "<!-- PROCESS: GLYPH_CHECK_HOURLY.waiting_named -->"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
+      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.checkpoint_holds_tick"
     },
     {
       "file": "rust/gate/crates/reviews/src/reviews/glyph.rs",
@@ -131,20 +131,27 @@
     }
   ],
   "named_by": [
-    ".claude/agents/glyph-check.md",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/why.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/audits/citation-trials/522-T05.md",
     "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
     "docs/process/reviews/part-1.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
+    "docs/records/measurements/2026-12-24/citation-trials/GLYPH_CHECK_HOURLY.md",
+    "docs/records/review-ledger/2026-12-102.md",
+    "docs/records/review-ledger/2026-12-103.md",
+    "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
+    "rust/gate/crates/reviews/src/reviews/checkpoint/tests.rs",
     "rust/gate/crates/reviews/src/reviews/glyph.rs",
     "rust/gate/crates/reviews/src/reviews/glyph/tests.rs",
     "rust/gate/crates/reviews/src/reviews/owed.rs",
@@ -162,6 +169,14 @@
   ],
   "names": [
     {
+      "file": "docs/process/GLYPH_CHECK_HOURLY/CLAUDE.md",
+      "name": "docs/settings/step-back.json"
+    },
+    {
+      "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
+      "name": "rust/guard/shared/base/src/session.rs"
+    },
+    {
       "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
       "name": "375 T56"
     },
@@ -172,6 +187,14 @@
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
       "name": "383 T05"
+    },
+    {
+      "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
+      "name": "405 T43"
+    },
+    {
+      "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
+      "name": "451 T176"
     },
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
@@ -188,6 +211,14 @@
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
       "name": "522 T69"
+    },
+    {
+      "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
+      "name": "523 T17"
+    },
+    {
+      "file": "docs/process/GLYPH_CHECK_HOURLY/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/checkpoint/tests.rs"
     },
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/ident.json",
@@ -228,8 +259,36 @@
   ],
   "rules": [
     {
-      "file": ".claude/agents/glyph-check.md",
+      "file": "docs/process/claims-index.json",
+      "rule": "GLYPH_CHECK_HOURLY.batch_together"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GLYPH_CHECK_HOURLY.checkpoint_holds_tick"
+    },
+    {
+      "file": "docs/process/claims-index.json",
       "rule": "GLYPH_CHECK_HOURLY.due_on_hour"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GLYPH_CHECK_HOURLY.early_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GLYPH_CHECK_HOURLY.hour_from_reopening"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GLYPH_CHECK_HOURLY.landing_due"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GLYPH_CHECK_HOURLY.other_checks_unheld"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GLYPH_CHECK_HOURLY.waiting_named"
     },
     {
       "file": "docs/process/reviews/part-1.md",
@@ -254,6 +313,14 @@
     {
       "file": "docs/process/reviews/part-1.md",
       "rule": "GLYPH_CHECK_HOURLY.waiting_named"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
+      "rule": "GLYPH_CHECK_HOURLY.checkpoint_holds_tick"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/checkpoint/tests.rs",
+      "rule": "GLYPH_CHECK_HOURLY.checkpoint_holds_tick"
     },
     {
       "file": "rust/gate/crates/reviews/src/reviews/glyph.rs",

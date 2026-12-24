@@ -142,6 +142,7 @@ pub(super) fn dispatch(cx: &Ctx, atype: &str) -> Vec<Answer> {
         .get("tool_input")
         .map(ToString::to_string)
         .unwrap_or_default();
+    // PROCESS: GUARD_ESCAPE_STATES_REASON.prompt_excepted
     if prompt.contains("PAIR_OK") {
         if let Some(refused) = gate_red(cx, atype, ptext, unit) {
             return vec![refused];
@@ -235,6 +236,7 @@ fn decided(cx: &Ctx, atype: &str, ptext: &str) -> Option<Answer> {
     )))
 }
 
+// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor
 // The reason an `*_OK="<why>"` escape gives, refused when it is not two words and eight characters.
 fn reasoned(
     cx: &Ctx,

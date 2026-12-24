@@ -16,11 +16,13 @@ use std::os::unix::process::ExitStatusExt as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Output};
 
+mod extended;
 mod lines;
 mod list;
 mod merge;
 mod pick;
 mod read;
+mod runs;
 #[path = "../../base/src/sha1.rs"]
 mod sha1;
 mod state;
@@ -43,6 +45,11 @@ pub struct Said {
 }
 
 impl Said {
+    // The same exit with `out` printed.
+    fn saying(self, out: String) -> Self {
+        Self { out, ..self }
+    }
+
     // Its exit was 0.
     #[must_use]
     pub fn ok(&self) -> bool {
@@ -179,7 +186,7 @@ fn innermost<'a>(repos: &'a mut [Repo], at: &Path) -> Option<&'a mut Repo> {
 }
 
 // What `cmd`, a git command made by hand and started through `l7r_base::spawn` with `input` on its stdin, prints by [`asked`]. None where
-// this thread holds no repository, or for a subcommand not known here (`fetch`): that goes to the real git.
+// this thread holds no repository, or for a subcommand not known here (`remote`): that goes to the real git.
 pub fn output(cmd: &Command, input: &str) -> Option<Output> {
     if cmd.get_program() != "git" {
         return None;
@@ -188,11 +195,21 @@ pub fn output(cmd: &Command, input: &str) -> Option<Output> {
     let words: Vec<&str> = words.iter().map(AsRef::as_ref).collect();
     let dir = cmd.get_current_dir().unwrap_or(Path::new("."));
     let rest = placed(dir, &words).1;
-    state::known(rest.first()?)?;
-    let said = if rest == ["cat-file", "--batch"] {
-        batch(dir, &words, input)?
-    } else {
-        asked(dir, &words)?
+    let said = match rest {
+        // a thread that holds a repository makes each other one in memory too
+        ["init", ..] => {
+            REPOS.with_borrow(|r| (!r.is_empty()).then_some(()))?;
+            run(&dir.to_string_lossy(), &words)
+        }
+        // a repository in memory has no remote
+        ["fetch", "-q", "origin"] => asked(dir, &["rev-parse", "--git-dir"]).map(|_| fails(128))?,
+        ["cat-file", "--batch"]
+        | ["hash-object", "--stdin-paths"]
+        | ["update-index", "--add", "--index-info"] => fed(dir, &words, input)?,
+        _ => {
+            state::known(rest.first()?)?;
+            asked(dir, &words)?
+        }
     };
     let mut out = said.out;
     // a file's text stands as it is; the rest is lines
@@ -208,15 +225,26 @@ pub fn output(cmd: &Command, input: &str) -> Option<Output> {
     })
 }
 
-// `cat-file --batch`'s answer to `asks`, as [`asked`] gives another command's.
-fn batch(dir: &Path, words: &[&str], asks: &str) -> Option<Said> {
+// The answer of a command that reads `input` on its stdin, as [`asked`] gives another command's.
+fn fed(dir: &Path, words: &[&str], input: &str) -> Option<Said> {
     REPOS.with_borrow_mut(|repos| {
         if repos.is_empty() {
             return None;
         }
-        let at = placed(dir, words).0.canonicalize().ok();
-        let repo = at.and_then(|at| innermost(repos, &at));
-        Some(repo.map_or_else(|| fails(128), |r| said(r.batch(asks))))
+        let (at, words) = placed(dir, words);
+        let Ok(at) = at.canonicalize() else {
+            return Some(fails(128));
+        };
+        let Some(repo) = innermost(repos, &at) else {
+            return Some(fails(128));
+        };
+        let from = at.strip_prefix(&repo.top).unwrap();
+        let from = from.to_string_lossy().into_owned();
+        Some(match words[0] {
+            "cat-file" => said(repo.batch(input)),
+            "hash-object" => repo.hash_each(&from, input),
+            _ => repo.index_info(input),
+        })
     })
 }
 

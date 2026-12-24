@@ -11,6 +11,7 @@ Part 1 of [efficiency-tooling.md](../efficiency-tooling.md), which lists every p
 | `make done` | lint/format/types, THEN reference, then hooks + the suite (feature 168: the static phases run first, so a break ruff cannot fix is reported before a map is rolled) | **median 156 s** over the last 20 green runs |
 | `make done FULL=1` | + every pool map + the seeds 41-44 ratchet | minutes; prompts, and cancels by default |
 
+<!-- PROCESS: GUARD_FIRINGS_LOGGED.no_typed_duration -->
 Re-measure any time: `make audit` prints every recorded run with its elapsed seconds, and
 `l7r-gate measure gatecost done` prints the current median. **No guard message or Makefile prompt states a
 duration from memory any more** (feature 162) - they ask the run log or say nothing, because a number

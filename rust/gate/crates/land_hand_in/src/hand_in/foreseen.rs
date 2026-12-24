@@ -24,6 +24,7 @@ use super::super::unfinished::lines;
 use super::{base, based, common_of, git, kept_work, must, onto_staging, said, since_base};
 
 // The exit of `refuse` where the work conflicts, apart from a usage error's and a failure's: only this one stops the checks.
+// PROCESS: NONE
 pub const CONFLICT: i32 = 3;
 
 // The files named, the rest counted.

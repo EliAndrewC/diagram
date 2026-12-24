@@ -136,16 +136,17 @@ otherwise (FR-008), his words recorded: a change he directs changes the file.
 - `plan/28-t29-to-t91.md`
 - `plan/29-t89.md`
 - `plan/30-t90-to-t94.md`
+- `plan/31-t95-to-t96.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T95 (<why: the finding or measurement that files it>)
+### T99 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T95 Approach (checklist part A)
+### T99 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

@@ -1,4 +1,4 @@
-// PROCESS: `GUARD_ESCAPE_STATES_REASON`
+// PROCESS: GUARD_ESCAPE_STATES_REASON
 //
 // A guard is escaped by its token used as an escape - a trailing `# TOKEN: why`, a bare word, a `TOKEN="why"` prefix - never by a
 // mention in a heredoc, a quoted string, a search pattern or a `for ... in` word list; and an escape names a reason of two words
@@ -65,6 +65,7 @@ pub fn reason(text: &str, token: &str) -> String {
         .to_owned()
 }
 
+// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor
 // Whether `why` clears the floor: eight characters and two words, a hyphen or a slash splitting words.
 //
 // An empty piece at either end counts as a word, as Python's `re.split(r"[\s\-/]+", why.strip())` counts it, and whitespace is
@@ -83,6 +84,7 @@ pub fn enough(why: &str) -> bool {
     why.chars().count() >= REASON_CHARS && words >= REASON_WORDS
 }
 
+// PROCESS: GUARD_ESCAPE_STATES_REASON.used_not_mentioned
 // Whether the session put `token` in `cmd` as an escape and did not merely mention it.
 #[must_use]
 pub fn used(cmd: &str, token: &str) -> bool {
@@ -138,6 +140,7 @@ pub enum Escape {
     Refused(String),
 }
 
+// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor
 // Whether `cmd` escapes with `token`, and on what reason.
 #[must_use]
 pub fn escape_or_refuse(cmd: &str, token: &str) -> Escape {
@@ -164,6 +167,7 @@ fn no_reason(token: &str) -> String {
 mod tests {
     use super::{drop_search_segments, enough, reason, used};
 
+    // Asserts GUARD_ESCAPE_STATES_REASON.reason_floor.
     #[test]
     fn a_reason_is_read_in_every_form_the_repository_writes() {
         assert_eq!(
@@ -180,6 +184,7 @@ mod tests {
         assert_eq!(reason("make x", "MEASURE_OK"), "");
     }
 
+    // Asserts GUARD_ESCAPE_STATES_REASON.reason_floor.
     #[test]
     fn a_reason_needs_two_words_and_eight_characters_a_hyphen_splitting() {
         assert!(enough("CI is down") && enough("read-only") && enough("a/b-cdefg"));
@@ -189,6 +194,7 @@ mod tests {
         assert!(!enough(" abcdefgh "));
     }
 
+    // Asserts GUARD_ESCAPE_STATES_REASON.used_not_mentioned.
     #[test]
     fn a_mention_is_not_an_escape() {
         assert!(used("make x  # MEASURE_OK: why", "MEASURE_OK"));
@@ -210,6 +216,7 @@ mod tests {
     }
 
     // a searcher's leading assignment is an escape like any other command's; the search's own words are not
+    // Asserts GUARD_ESCAPE_STATES_REASON.used_not_mentioned.
     #[test]
     fn a_searcher_s_leading_assignment_is_an_escape() {
         for cmd in [
@@ -231,6 +238,7 @@ mod tests {
         }
     }
 
+    // Asserts GUARD_ESCAPE_STATES_REASON.reason_floor.
     #[test]
     fn an_escape_stands_aside_with_its_reason_and_refuses_without() {
         use super::{escape_or_refuse, Escape};
@@ -246,6 +254,7 @@ mod tests {
 
     // The refusal says the token, that a reason of two words is owed and the form to give it, and stays short (260 characters at
     // most); the form is the `TOKEN="<why>"` that the guards' own refusals print.
+    // Asserts GUARD_ESCAPE_STATES_REASON.reason_floor.
     #[test]
     fn the_no_reason_refusal_names_the_token_the_bar_and_the_form_briefly() {
         use super::{escape_or_refuse, no_reason, Escape};
