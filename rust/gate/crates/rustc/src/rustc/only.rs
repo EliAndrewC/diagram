@@ -15,6 +15,8 @@
 // crate is that crate's failure, so that a mistyped module is not read as a pass. So a filter has to name its crate: with no `--crate`
 // every crate the filter misses would fail, and the line is refused with the command to run (`uncrated`).
 
+use std::path::Path;
+
 use super::{Ran, World};
 
 // The command-line flag; its value is the filter words, split on white space.
@@ -24,6 +26,13 @@ pub(super) const FLAG: &str = "--only";
 pub(super) fn words(value: &str) -> Option<Vec<String>> {
     let words: Vec<String> = value.split_whitespace().map(str::to_owned).collect();
     (!words.is_empty() && !words.iter().any(|w| w.starts_with('-'))).then_some(words)
+}
+
+impl World {
+    // The filter words of `manifest`'s tests: its own in a `test --reaching` run (`reaching.rs`), else the run's.
+    pub(super) fn only_of(&self, manifest: &Path) -> &[String] {
+        self.each.get(manifest).unwrap_or(&self.only)
+    }
 }
 
 // Every filter word the arguments name (`parse` has refused a malformed one).

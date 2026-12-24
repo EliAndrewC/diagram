@@ -11,7 +11,7 @@ use super::alone::{fixture, lane_world, put, since, A_BUILDS_FROM_B};
 use super::phases::phases;
 use super::pool::comes_to;
 use super::slot::{quick, quiet};
-use super::{calls, dispatch, Reads, World};
+use super::{Reads, World};
 use crate::checks::scratch;
 use crate::rustc::kept::alone::DIR;
 use crate::rustc::slot::{take, Slots};

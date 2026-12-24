@@ -378,6 +378,11 @@ impl Pool {
         self.wanted() || self.waited_on(MORE) || self.waited_on(GATE_MORE)
     }
 
+    // Whether a critical build waits for its first token.
+    pub(in crate::rustc) fn critical_wanted(&self) -> bool {
+        self.waited_on(WANTS[CRITICAL])
+    }
+
     fn waited_on(&self, want: &str) -> bool {
         self.open(want).is_some_and(|f| {
             let free = locked(&f, LOCK_EX | LOCK_NB);

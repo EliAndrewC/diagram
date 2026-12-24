@@ -7,6 +7,7 @@
 |---|---|
 | `rustc/words.rs` | a command or a flag: what each takes |
 | `rustc.rs` | the run itself: which crates, the lint, format, test and dead checks in turn |
+| `rustc/once.rs`, `kept/joined.rs` | which builds a run makes, joined or in turn, and that it waits for a compiler once (`slot/stay.rs`) |
 | `rustc/run.rs`, `side.rs` | how a test program or a cargo call is started; the crates' tests side by side |
 | `rustc/kept.rs`, `kept/` | a check that ran again though nothing moved, or did not run when it should: the keys of a kept result (`kept/readers.rs` the tests that read the tree, `kept/run_key.rs` a built binary's, `kept/code.rs` a file less its comments) |
 | `rustc/changed.rs`, `reaching.rs`, `kept/reach.rs`, `only.rs` | which crates or tests a change makes run: a changed crate's own (`changed/shift.rs`: what a change of the workspace's manifest or lock reaches), the tests that reach the change, a filter by hand |

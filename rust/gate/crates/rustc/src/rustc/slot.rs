@@ -62,6 +62,7 @@
 //   first, and never the small lane.
 // - `slot/pool.rs`: the token pool; a lane build's first token may be one that no long build may start on.
 // - `slot/ticket.rs`: the line for a first token, the longest waiter first.
+// - `slot/stay.rs`: the place a run keeps from one build it owes to the next, so that it waits once.
 //
 // A LOWERED MEMORY LIMIT (`l7r_base::mem_limit`): a run's wide slots are counted at each look against the live limit, so where it
 // is lowered under what two wide builds need the next take finds one, and no room slot; a build in flight keeps its place. The
@@ -76,6 +77,7 @@ use std::time::{Duration, Instant, SystemTime};
 
 use super::runlock::{Clock, Wall};
 use super::World;
+use stay::{At, Held};
 
 pub(super) mod ahead;
 pub(super) mod critical;
@@ -87,6 +89,7 @@ pub(super) mod orphan;
 pub(super) mod policy;
 pub(super) mod pool;
 pub(super) mod room;
+pub(super) mod stay;
 pub(super) mod ticket;
 
 // How many compiling cargo calls run at once on the machine; `0` is no slot.
@@ -290,7 +293,7 @@ pub(super) struct Hold {
     // The start mark's name of the room slot held (`room::place`); none for any other slot.
     room: Option<&'static str>,
     // The call joined to the token pool (`pool.rs`): its tokens and fifo, freed and removed with the hold.
-    _pool: Option<pool::Joined>,
+    pool: Option<pool::Joined>,
 }
 
 impl Hold {
@@ -298,7 +301,7 @@ impl Hold {
         Self {
             _files: vec![file],
             room: None,
-            _pool: None,
+            pool: None,
         }
     }
 
@@ -374,7 +377,7 @@ fn first_free(slots: &Slots, who: &str) -> Result<Option<Hold>, String> {
             return Ok(Some(Hold {
                 _files: vec![file],
                 room: Some(room::place(i - slots.count)),
-                _pool: None,
+                pool: None,
             }));
         }
     }
@@ -555,7 +558,7 @@ pub(super) fn take_every(slots: &Slots, who: &str, say: &mut dyn FnMut(&str)) ->
         (!files.is_empty()).then_some(Hold {
             _files: files,
             room: None,
-            _pool: None,
+            pool: None,
         })
     };
     for i in 0..slots.count {
@@ -620,7 +623,7 @@ pub(super) fn around(
     world: &World,
     args: &[String],
     env: &mut BTreeMap<String, String>,
-) -> Option<Hold> {
+) -> Option<Held> {
     let crates = mark::crates_of(world, args);
     around_marked(world, &mark::step_of(args), &crates, args, env)
 }
@@ -632,7 +635,7 @@ pub(super) fn around_as<P: AsRef<Path>>(
     manifests: &[P],
     args: &[String],
     env: &mut BTreeMap<String, String>,
-) -> Option<Hold> {
+) -> Option<Held> {
     let crates: Vec<String> = manifests
         .iter()
         .map(|m| super::shown(world, m.as_ref()))
@@ -646,7 +649,11 @@ fn around_marked(
     crates: &[String],
     args: &[String],
     env: &mut BTreeMap<String, String>,
-) -> Option<Hold> {
+) -> Option<Held> {
+    // the place an earlier build of this run holds (`stay.rs`)
+    if let Some(held) = world.stay.again(world, false, (step, crates), env) {
+        return Some(held);
+    }
     target_first(world, args, env);
     // a build on the critical path (`critical.rs`): its own slot or a free counted one, whichever frees first
     let critical = world.critical.count > 0;
@@ -659,11 +666,13 @@ fn around_marked(
     });
     let own = critical && !wide;
     let set = if own { &world.critical } else { &world.slots };
-    if let Some(h) = &hold {
+    let slot = hold.as_ref().map(|h| {
         let slot = if own { "critical" } else { h.mark_as("wide") };
         mark::held(world, &set.dir, slot, step, crates);
-    }
-    joined(world, &world.slots, env, hold)
+        (set.dir.clone(), slot.to_owned())
+    });
+    let hold = joined(world, &world.slots, env, hold);
+    world.stay.keep(hold, At { slot, short: false }, env)
 }
 
 // `around` with EVERY counted wide slot (`take_every`): a workspace coverage build's, where `L7R_COVER_EVERY_SLOT` asks it; its
@@ -674,7 +683,7 @@ pub(super) fn around_every<P: AsRef<Path>>(
     manifests: &[P],
     args: &[String],
     env: &mut BTreeMap<String, String>,
-) -> Option<Hold> {
+) -> Option<Held> {
     target_first(world, args, env);
     let hold = around_of(world, args, env, &mut |who, say| {
         (take_every(&world.slots, who, say), false)
@@ -687,7 +696,7 @@ pub(super) fn around_every<P: AsRef<Path>>(
             .collect();
         mark::held(world, &world.slots.dir, "every", step, &crates);
     }
-    joined(world, &world.slots, env, hold)
+    joined(world, &world.slots, env, hold).map(Held::new)
 }
 
 // The tree's target lock waited out before any slot is asked (`target_lock.rs`): a cargo that would block on its
@@ -709,10 +718,15 @@ pub(super) fn around_small(
     manifest: &Path,
     args: &[String],
     env: &mut BTreeMap<String, String>,
-) -> Option<Hold> {
+) -> Option<Held> {
     // no lane, or a build on the critical path, which takes its own slot ahead of the lane
     if world.small.count == 0 || world.critical.count > 0 {
         return around(world, args, env);
+    }
+    let crates = [super::shown(world, manifest)];
+    let step = mark::step_of(args);
+    if let Some(held) = world.stay.again(world, true, (&step, &crates), env) {
+        return Some(held);
     }
     target_first(world, args, env);
     let began = SystemTime::now();
@@ -727,18 +741,19 @@ pub(super) fn around_small(
     };
     // its start mark: the lane's directory and `small`, or the wide slot's and `overflow` - `room` where the slot it overflowed
     // into is a room slot
-    if let Some(h) = &hold {
+    let slot = hold.as_ref().map(|h| {
         let (dir, slot) = if overflowed {
             (&world.slots.dir, h.mark_as("overflow"))
         } else {
             (&world.small.dir, "small")
         };
-        let crates = [super::shown(world, manifest)];
-        mark::held(world, dir, slot, &mark::step_of(args), &crates);
-    }
+        mark::held(world, dir, slot, &step, &crates);
+        (dir.clone(), slot.to_owned())
+    });
     super::phase::wrote(world, USE, &[manifest], began, code);
     // the lane's share of the tokens wherever it found a place: it is the build that is short, not the slot
-    joined(world, &world.small, env, hold)
+    let hold = joined(world, &world.small, env, hold);
+    world.stay.keep(hold, At { slot, short: true }, env)
 }
 
 // The taking of `around_of`: given the holder's signature and where to say a wait, the take and whether it overflowed.
@@ -796,14 +811,11 @@ fn joined(
 pub(super) fn with_pool(hold: Option<Hold>, join: Option<pool::Joined>) -> Option<Hold> {
     match (hold, join) {
         (hold, None) => hold,
-        (Some(h), Some(j)) => Some(Hold {
-            _pool: Some(j),
-            ..h
-        }),
+        (Some(h), Some(j)) => Some(Hold { pool: Some(j), ..h }),
         (None, Some(j)) => Some(Hold {
             _files: Vec::new(),
             room: None,
-            _pool: Some(j),
+            pool: Some(j),
         }),
     }
 }

@@ -1,22 +1,21 @@
-// SEVERAL CRATES' BUILDS JOINED: what a run over several crates still has to compile is built by one cargo call a family before any crate
-// is asked for its own. Each crate's ask after it finds its build made (`alone.rs`: nothing to compile, no slot and no token), and its
-// result is kept crate by crate. Two runs join theirs.
+// A RUN'S TEST BUILDS JOINED: the test binaries that a `test` run still owes are built by one cargo call a family before any crate is
+// asked for its own. Each crate's ask after it finds its binary built (`alone.rs`: nothing to compile, no slot and no token), and its
+// tests run and its pass is kept crate by crate.
 //
-// WHY: a build of its own for each crate would wait for a compiler token each time. The compile itself is about as long joined as not
-// (`docs/process/audits/build-slot/part-6.md`).
+// WHY: a build of its own for each crate would wait for a compiler token each time, and those waits were most of a builder's check
+// over several crates. The compile itself is about as long joined as not.
 //
 // COMPILES: a `check`, which compiles the builder's own crates that no test reaches (`reaching.rs`). Each crate is still asked its own
 // `cargo check` after, which compiles nothing, so a crate that passes only beside its family is red by its own name.
 //
-// A CRITICAL RUN'S TEST BUILDS: a `test` run on the critical path (`slot/critical.rs`: the correctness tier's, a repair or a fix-up
-// promotion waits for) would otherwise take and give back its compile place once a crate. A builder's plain `rust-test` over several
-// crates is not joined: its crates told alone take the short lane, which a joined build would lose; a critical run has no lane to lose.
+// NOT A FEW SHORT BUILDS: a joined build stands in the common line, and crates told alone would each have taken the short lane, whose line
+// is much the shorter. So where all a run owes is a few of those, nothing is joined (`once.rs`'s `SHORT`).
 //
 // A FAMILY, NOT EVERY CRATE: the guard's dev-dependencies turn on features of the shared crates (`test-env`) that one call would give
 // the gate's crates too, and cargo would compile them again for each crate's own ask (`cover.rs`'s `JOINED` says the same).
 //
 // A RED JOINED BUILD says nothing of its own: it keeps no key, so each crate's ask builds it alone and the crate that fails to compile
-// names itself, as the coverage's does. The lane reads it so too: its red `build` line, naming several crates, is no red unit
+// names itself, as the coverage's does. Those builds follow on the place the joined one took (`slot/stay.rs`), so they wait for nothing. The lane reads it so too: its red `build` line, naming several crates, is no red unit
 // (`lane_base`'s `attribute.rs`).
 
 use std::collections::BTreeMap;
@@ -40,37 +39,52 @@ fn words_of(cmd: &str) -> Vec<&'static str> {
     }
 }
 
-// Whether a run of `cmd` joins its builds: the compiles of a builder's own crates no test reaches, and any
-// `test` on the critical path.
-pub(in crate::rustc) fn joins(world: &World, cmd: &str) -> bool {
-    cmd == "check" || (cmd == "test" && world.critical.count > 0)
+// Whether a run of `cmd` joins its builds: a run's tests, and the compiles of a builder's own crates no test reaches.
+pub(in crate::rustc) fn joins(cmd: &str) -> bool {
+    matches!(cmd, "test" | "check")
 }
 
-// The test builds (`cmd` `test`) or the compiles (`check`) `found` owes, joined a family; a family with one to build is left to that
-// crate's own ask, in the lane it is told. A fresh run, or one with nowhere to keep a key, joins nothing.
-pub(in crate::rustc) fn build(world: &World, cmd: &str, found: &[PathBuf], inputs: &Kept) {
+// A crate whose build has something to compile: its manifest, its package's name and what the build is told.
+pub(in crate::rustc) type Owed<'a> = (&'a Path, String, Told);
+
+// The crates of `found` whose test build (`cmd` `test`) or compile (`check`) has something to compile. A fresh run, or one with nowhere
+// to keep a key, tells nothing.
+pub(in crate::rustc) fn owed<'a>(
+    world: &World,
+    cmd: &str,
+    found: &'a [PathBuf],
+    inputs: &Kept,
+) -> Vec<Owed<'a>> {
     if world.no_reuse || inputs.git_dir.is_empty() {
-        return;
+        return Vec::new();
     }
-    let mut groups: BTreeMap<PathBuf, Vec<(&Path, String, Told)>> = BTreeMap::new();
-    for manifest in found {
-        let owes = Verdict::standing(world, cmd, manifest, Some(inputs)).1;
-        let Some(name) = package_name(manifest).filter(|_| owes != Some(true)) else {
-            continue;
-        };
-        let told = Told::of(world, cmd, manifest, inputs, &words_of(cmd));
-        if told.compiles() {
-            let group = groups.entry(family(manifest)).or_default();
-            group.push((manifest, name, told));
-        }
-    }
-    for group in groups.values().filter(|g| g.len() > 1) {
-        built(world, cmd, group);
-    }
+    found
+        .iter()
+        .filter(|m| Verdict::standing(world, cmd, m, Some(inputs)).1 != Some(true))
+        .map(|m| {
+            let told = Told::of(world, cmd, m, inputs, &words_of(cmd));
+            (m.as_path(), package_name(m).unwrap_or_default(), told)
+        })
+        .filter(|(.., told)| told.compiles())
+        .collect()
 }
 
-// One family's builds in one cargo call, its `build` line (a compile's `check`) naming every crate of it.
-fn built(world: &World, cmd: &str, group: &[(&Path, String, Told)]) {
+// `owed` built, joined a family. Returns the crates whose own ask still has something to compile: the one of a family with no other to
+// build, and every one of a family whose joined build was red.
+pub(in crate::rustc) fn build<'a>(world: &World, cmd: &str, owed: Vec<Owed<'a>>) -> Vec<Owed<'a>> {
+    let mut groups: BTreeMap<PathBuf, Vec<Owed<'a>>> = BTreeMap::new();
+    for one in owed {
+        groups.entry(family(one.0)).or_default().push(one);
+    }
+    groups
+        .into_values()
+        .filter(|group| group.len() < 2 || !built(world, cmd, group))
+        .flatten()
+        .collect()
+}
+
+// One family's builds in one cargo call, its `build` line (a compile's `check`) naming every crate of it. Returns whether it passed.
+fn built(world: &World, cmd: &str, group: &[Owed<'_>]) -> bool {
     let crates: Vec<&Path> = group.iter().map(|(m, ..)| *m).collect();
     let tolds: Vec<&Told> = group.iter().map(|(.., told)| told).collect();
     let mut args = words_of(cmd);
@@ -90,6 +104,7 @@ fn built(world: &World, cmd: &str, group: &[(&Path, String, Told)]) {
     drop(slot);
     let count = phase::compiled(&ran.stdout).filter(|_| ran.code == 0);
     phase::wrote_compiled(world, step, &crates, (began, ran.code), count);
+    ran.code == 0
 }
 
 // The build `go` runs, every one of `tolds`' keys kept where it passed (`Told::keeping`, one inside the next).
@@ -153,7 +168,7 @@ impl Verdict {
         }
         if cmd == "test" {
             if let Some(line) = part::stands(world, manifest, k, key) {
-                let whole = world.only.is_empty();
+                let whole = world.only_of(manifest).is_empty();
                 verdict.stood = time_of(&line);
                 (verdict.part, verdict.left) = (!whole, whole);
                 return (verdict, Some(true));

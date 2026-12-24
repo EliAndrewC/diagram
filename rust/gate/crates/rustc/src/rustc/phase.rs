@@ -228,8 +228,11 @@ fn write<P: AsRef<Path>>(
     );
     row.insert("crates".into(), json!(crates));
     // a filtered test run is a part of its crates' tests, kept as no green (`only.rs`), so its words are said
-    if step == "test" && !world.only.is_empty() {
-        row.insert("only".into(), json!(world.only.join(" ")));
+    let only = manifests
+        .first()
+        .map_or(&[][..], |m| world.only_of(m.as_ref()));
+    if step == "test" && !only.is_empty() {
+        row.insert("only".into(), json!(only.join(" ")));
     }
     // a wait on a scratch slot directory is a measurement's own (`slot.rs`): marked, so the readers leave it out
     if world.slots.scratch && (step == slot::STEP || step == slot::USE) {

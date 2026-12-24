@@ -176,7 +176,7 @@ fn the_lane_s_overflow_into_a_room_slot_marks_itself_room() {
     assert!(held_lane.is_some() && held_wide.is_some());
     let args = ["test".to_owned(), "--no-run".to_owned()];
     let hold = around_small(&world, &a, &args, &mut BTreeMap::new());
-    assert!(hold.as_ref().is_some_and(super::super::slot::Hold::room));
+    assert!(hold.as_ref().is_some_and(|h| h.room()));
     assert_eq!(marked(&dir), [("room".to_owned(), "build".to_owned())]);
     // with the counted slot free the same overflow is an ordinary one, marked `overflow`. The room slot stays held meanwhile: a slot's
     // lock outlives its hold's drop while a sibling test's spawn still holds an inherited copy (fork before exec), and with the room

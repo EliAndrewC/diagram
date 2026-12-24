@@ -38,6 +38,7 @@ mod manifests;
 mod map_work;
 mod named;
 mod nice;
+mod once;
 mod only;
 mod own_writes;
 mod phase;
@@ -61,6 +62,7 @@ use kept::{content_ids, relative, verdict_key};
 use kept::{kept_reads, undeclared, undeclared_refusal, Kept, Reads, Told, Verdict};
 use l7r_gate_rustc_base::{crates, rust_sources, rust_text, unit_tests_only};
 use manifests::{family, features, features_but, names_itself};
+use once::{Built, Part};
 use run::{
     cargo, cargo_call, cargo_current, cargo_in, cargo_small, leak_checked, run, run_in, run_seen,
     tested, tests_tmp, Ran,
@@ -103,6 +105,12 @@ pub struct World {
     // A `test` run's filter words (`--only`, `make rust-test ONLY=`, `only.rs`), handed to each test binary. Such a run is kept as no
     // crate's green and its `test` Phase line is marked. Empty for every other run.
     only: Vec<String>,
+    // Each crate's own filter words, by manifest, in place of `only` in a `test --reaching` run (`only.rs`'s `only_of`).
+    each: BTreeMap<PathBuf, Vec<String>>,
+    // The crates a `test --reaching` run only compiles (`check`) beside the ones it tests, in the same wait (`once.rs`).
+    beside: Vec<String>,
+    // The place kept from one of the run's builds to the next (`slot/stay.rs`).
+    stay: slot::stay::Stay,
     // A `test` or `lint` run's revision (`--own`, `make rust-test RUST_OWN=`, `make static LINT_OWN=`, `changed.rs`): only the crates
     // whose own files changed since its merge base with HEAD are tested or linted. None for every other run.
     own: Option<String>,
@@ -237,6 +245,19 @@ fn test_args(cmd: &str, manifest: &Path, no_run: bool) -> Vec<String> {
     args
 }
 
+// A crate's test build in cargo's own words, in the lane it was `told`, its `build` line written.
+fn test_built(world: &World, cmd: &str, manifest: &Path, told: &Told) -> Ran {
+    let mut words = test_args(cmd, manifest, true);
+    // counted (`phase::counted`): its JSON is read and taken out, so a failure still reads as cargo's
+    words.push(phase::JSON.to_owned());
+    let args: Vec<&str> = words.iter().map(String::as_str).collect();
+    let began = std::time::SystemTime::now();
+    // a link that fails on the mixed state a killed build left is healed and asked once more (`stale.rs`)
+    let (built, count) = phase::counted(stale::built(world, &args, manifest, told));
+    phase::wrote_compiled(world, "build", &[manifest], (began, built.code), count);
+    built
+}
+
 // `check`, with its phase line written where it is a step of its own (`phase::step_of`). The line is written here, in `answer_wide`'s
 // loop, and not inside `check`, whose coverage run writes its own lines (`cover.rs`).
 //
@@ -245,9 +266,7 @@ fn test_args(cmd: &str, manifest: &Path, no_run: bool) -> Vec<String> {
 // it fresh and is booked `test`. A build that fails is the crate's answer, in cargo's own words, and nothing runs after it.
 //
 // `built` says that the binary key's build ran and passed but named no binary. It wrote the `build` line already, and the run compiles
-// nothing, so no build is asked again. Where that build failed it is asked again here, so that the failure reads as cargo's words and
-// not as JSON. It is asked in the lane the binary key's build was told (`told`), so a red build of one crate alone waits for no wide
-// slot.
+// nothing, so no build is asked again. Where that build failed, `once.rs` has asked it again already, and this is not reached.
 //
 // A lint is told its lane pass by pass (`lint.rs`), from the run's content ids (`inputs`), inside the span of its `lint` line.
 fn stepped(
@@ -259,14 +278,7 @@ fn stepped(
     inputs: Option<&Kept>,
 ) -> Ran {
     if phase::step_of(cmd) == Some("test") && !built {
-        let mut words = test_args(cmd, manifest, true);
-        // counted (`phase::counted`): its JSON is read and taken out, so a failure still reads as cargo's
-        words.push(phase::JSON.to_owned());
-        let args: Vec<&str> = words.iter().map(String::as_str).collect();
-        let began = std::time::SystemTime::now();
-        // a link that fails on the mixed state a killed build left is healed and asked once more (`stale.rs`)
-        let (built, count) = phase::counted(stale::built(world, &args, manifest, told));
-        phase::wrote_compiled(world, "build", &[manifest], (began, built.code), count);
+        let built = test_built(world, cmd, manifest, told);
         if built.code != 0 {
             return built;
         }
@@ -346,7 +358,7 @@ fn keep_green(
         return;
     }
     // a filtered run is a part of the crate's tests: kept as that part's green, never the crate's (`kept/part.rs`)
-    if !world.only.is_empty() {
+    if !world.only_of(manifest).is_empty() {
         return verdict.keep_part(world, manifest, inputs);
     }
     verdict.keep();
@@ -434,27 +446,6 @@ fn test_line(only: &[String], cmd: &str, shown: &str, done: &mut Ran, stdout: &m
     }
 }
 
-// A check that a fix-up's attempt keeps stands on its red attempt's green (`across.rs`). This is asked before the owed crates run
-// together: each such crate's line is returned by its manifest, and its ask marked as standing.
-fn stood_across(
-    world: &World,
-    cmd: &str,
-    asked: &mut [(&PathBuf, Option<(Verdict, bool)>)],
-    inputs: Option<&Kept>,
-) -> BTreeMap<PathBuf, String> {
-    let mut kept = BTreeMap::new();
-    for (manifest, ask) in asked {
-        if let Some((_, stands @ false)) = ask {
-            let shown = shown(world, manifest);
-            if let Some(line) = across::stands(world, cmd, manifest, &shown, inputs) {
-                kept.insert((*manifest).clone(), line);
-                *stands = true;
-            }
-        }
-    }
-    kept
-}
-
 // `answer_wide` with no lint in a wide slot: the tests' form.
 #[cfg(test)]
 fn answer(world: &World, cmd: &str, named: &[String], formatting_check: bool) -> Reply {
@@ -476,31 +467,6 @@ fn unread(world: &World, reads: Option<Reads>, found: &[PathBuf]) -> Option<Repl
     kept::readers_refused(&world.root, found)
 }
 
-// Every crate's kept result asked, its test binary built where only that can say.
-fn asked_each<'a>(
-    world: &World,
-    cmd: &str,
-    found: &'a [PathBuf],
-    inputs: Option<&Kept>,
-) -> Asked<'a> {
-    // a promotion's test binaries and a `check`'s compiles are built together before each crate is asked (`kept/joined.rs`)
-    if let Some(k) = inputs.filter(|_| kept::joined::joins(world, cmd)) {
-        kept::joined::build(world, cmd, found, k);
-    }
-    found
-        .iter()
-        .map(|manifest| {
-            // The counting build is run only where there is one. A crate with no `counters` feature builds the same with
-            // `--all-features` as without (the test-only features some crates have, `testkit` and `test-env`, are on in the test build
-            // already), so its counting build would be its default test build run a second time.
-            let counted =
-                cmd != "test-counters" || features(manifest).iter().any(|f| f == "counters");
-            let ask = counted.then(|| Verdict::ask(world, cmd, manifest, inputs));
-            (manifest, ask)
-        })
-        .collect()
-}
-
 // What a run has said so far, and its crates red, red on another task's files alone, and left to the coverage run after it.
 struct Said {
     stdout: String,
@@ -519,7 +485,7 @@ impl Said {
         verdict: &Verdict,
         inputs: Option<&Kept>,
     ) {
-        let line = verdict.line(&world.only, cmd, shown);
+        let line = verdict.line(world.only_of(manifest), cmd, shown);
         self.stdout.push_str(&line);
         if verdict.left {
             self.left += 1;
@@ -539,7 +505,13 @@ impl Said {
         if cmd == "hamlet" {
             self.stdout.push_str(&done.stdout);
         }
-        test_line(&world.only, cmd, shown, &mut done, &mut self.stdout);
+        test_line(
+            world.only_of(manifest),
+            cmd,
+            shown,
+            &mut done,
+            &mut self.stdout,
+        );
         if done.code == 0 {
             // a run past its bound says what it stood in on a green crate too (`alive.rs`'s `SLOW`)
             for line in done.stderr.lines().filter(|l| l.starts_with(alive::SLOW)) {
@@ -572,14 +544,25 @@ fn answer_wide(
     wide: usize,
 ) -> Reply {
     let (found, mut stdout) = map_work::kept(&world.root, crates(&world.root, named));
-    if found.is_empty() {
+    if found.is_empty() && world.beside.is_empty() {
         return map_work::nothing(&stdout, cmd);
     }
     let reads = kept_reads(cmd);
     if let Some(refused) = unread(world, reads, &found) {
         return refused;
     }
-    let inputs = reads.map(|r| Kept::read(world, cmd, r, &found));
+    // the crates only compiled beside the tests, read with them: a compile's keys read no file for a test's sake
+    let (beside, left_out) = if world.beside.is_empty() {
+        (Vec::new(), String::new())
+    } else {
+        map_work::kept(&world.root, crates(&world.root, &world.beside))
+    };
+    let inputs = reads.map(|r| Kept::read(world, cmd, r, &[&found[..], &beside[..]].concat()));
+    let compiles = inputs.as_ref().filter(|_| !beside.is_empty());
+    let compiles = compiles.map(|k| Kept {
+        reads: Reads::Source,
+        ..k.clone()
+    });
     let inputs = inputs.as_ref();
     // under `--own`, only the crates whose own files changed, not those built on them (`changed.rs`)
     let found = match changed::pick(world, cmd, inputs, found) {
@@ -595,6 +578,47 @@ fn answer_wide(
             }
         }
     };
+    let tests = Part {
+        cmd,
+        found: &found,
+        inputs,
+    };
+    let compiled = compiles.as_ref().map(|k| Part {
+        cmd: "check",
+        found: &beside,
+        inputs: Some(k),
+    });
+    // every crate's kept result is asked first, so that what the rest owe is built together and run side by side
+    // (a promotion's a family at a time, `side.rs`)
+    let (mut built, compiles_built) = side::family_by_family(world, tests, compiled)
+        .unwrap_or_else(|| {
+            let parts: Vec<Part> = std::iter::once(tests).chain(compiled).collect();
+            let mut each = once::built(world, &parts).into_iter();
+            let mut built = each.next().unwrap_or_default();
+            let ran = owed_together(world, cmd, &built.asked, (inputs, wide));
+            built.done.extend(ran);
+            (built, each.next())
+        });
+    let mut reply = finished(world, tests, &mut built, formatting_check, stdout);
+    if let Some((part, mut built)) = compiled.zip(compiles_built) {
+        let compiled = finished(world, part, &mut built, false, left_out);
+        reply.stdout.push_str(&compiled.stdout);
+        reply.stderr.push_str(&compiled.stderr);
+        reply.code = reply.code.max(compiled.code);
+    }
+    reply
+}
+
+// A part of a run once its builds and the tests run together are done (`built`): each crate's line, what is still to run a crate at a
+// time, and the closing lines. `stdout` is what the run has said already.
+fn finished(
+    world: &World,
+    part: Part<'_, '_>,
+    built: &mut Built<'_>,
+    formatting_check: bool,
+    stdout: String,
+) -> Reply {
+    let (cmd, inputs) = (part.cmd, part.inputs);
     let mut said = Said {
         stdout,
         stderr: String::new(),
@@ -602,16 +626,7 @@ fn answer_wide(
         apart: 0,
         left: 0,
     };
-    // every crate's kept result is asked first, so that what the rest owe is built together and run side by side
-    // (a promotion's a family at a time, `side.rs`)
-    let (asked, kept_across, mut together) = side::family_by_family(world, cmd, &found, inputs)
-        .unwrap_or_else(|| {
-            let mut asked = asked_each(world, cmd, &found, inputs);
-            let kept_across = stood_across(world, cmd, &mut asked, inputs);
-            let together = owed_together(world, cmd, &asked, (inputs, wide));
-            (asked, kept_across, together)
-        });
-    for (manifest, ask) in asked {
+    for (manifest, ask) in std::mem::take(&mut built.asked) {
         let shown = shown(world, manifest);
         let Some((verdict, stands)) = ask else {
             let _ = writeln!(
@@ -621,7 +636,7 @@ fn answer_wide(
             continue;
         };
         let at = (cmd, manifest.as_path(), shown.as_str());
-        if let Some(line) = kept_across.get(manifest) {
+        if let Some(line) = built.across.get(manifest) {
             said.stdout.push_str(line);
             continue;
         }
@@ -629,15 +644,16 @@ fn answer_wide(
             said.stood(world, at, &verdict, inputs);
             continue;
         }
-        let line = kept::readers_said(&world.only, cmd, &shown, &verdict.readers);
+        let line = kept::readers_said(world.only_of(manifest), cmd, &shown, &verdict.readers);
         said.stdout.push_str(&line);
         let lane = (verdict.built, &verdict.told);
-        let done = together
+        let done = built
+            .done
             .remove(manifest)
             .unwrap_or_else(|| stepped(world, cmd, manifest, formatting_check, lane, inputs));
         said.ended(world, at, (verdict, done), (inputs, formatting_check));
     }
-    let counts = (found.len() - said.left, said.bad, said.apart);
+    let counts = (part.found.len() - said.left, said.bad, said.apart);
     summed(world, cmd, counts, said.stdout, said.stderr)
 }
 
@@ -747,6 +763,9 @@ fn world_here(make: String) -> World {
         tmpfs: tmpfs::Tmpfs::of(&|k| std::env::var(k).ok()),
         root,
         only: Vec::new(),
+        each: BTreeMap::new(),
+        beside: Vec::new(),
+        stay: slot::stay::Stay::default(),
         own: None,
         cover_next: false,
     }

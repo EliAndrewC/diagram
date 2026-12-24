@@ -137,8 +137,8 @@ critical path now joins its test builds a family (`joins` in `rustc/kept/joined.
 promotion waits for. Each crate's own ask after it still names a crate that does not compile and keeps its own pass.
 
 Joining was taken over holding the place between calls: the join holds it for the length of a family's compile, and nothing holds a
-place while a crate's sources are only being read. A builder's plain `rust-test` over several crates is left as it was: its crates told
-alone take the short lane, which a joined call would lose.
+place while a crate's sources are only being read. A builder's plain `rust-test` over several crates was left as it was, for the short
+lane its crates told alone take, until 2026-12-23 ([part-7.md](part-7.md), "A request's builds in one wait").
 
 Price: a red compile costs the joined call's time before each crate is asked alone. Falsifier: `waits.py` of that record over a day with
 this in the tier's tree, still finding more than 600 s of waiting past a family's first build, or a crate's own build after a green

@@ -209,7 +209,7 @@ pub(super) fn tested(
     // a filtered run's words after cargo's `--`, to every test binary (`only.rs`), and libtest's pretty lines, one as each test ends,
     // so that a run past its bound names the tests still running in full (`alive/unended.rs`): stable words, unlike the per-test
     // times', and taken back out of the output the checks read
-    let mut only: Vec<&str> = world.only.iter().map(String::as_str).collect();
+    let mut only: Vec<&str> = world.only_of(manifest).iter().map(String::as_str).collect();
     only.extend(PRETTY);
     let bound = alive::Bound::of(world, manifest);
     let mut caught = None;

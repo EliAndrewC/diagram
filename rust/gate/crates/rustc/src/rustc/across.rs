@@ -59,7 +59,7 @@ fn lines(at: &Path) -> Vec<String> {
 pub(super) fn mark(world: &World, cmd: &str, manifest: &Path, inputs: Option<&Kept>) {
     let attempt = world.root.opt(ATTEMPT).filter(|a| !a.trim().is_empty());
     let at = inputs.and_then(|k| marks(k, cmd, manifest));
-    let (Some(attempt), Some(at), true) = (attempt, at, world.only.is_empty()) else {
+    let (Some(attempt), Some(at), true) = (attempt, at, world.only_of(manifest).is_empty()) else {
         return;
     };
     let mut kept = lines(&at);
@@ -79,7 +79,7 @@ pub(super) fn stands(
     shown: &str,
     inputs: Option<&Kept>,
 ) -> Option<String> {
-    if world.no_reuse || !world.only.is_empty() {
+    if world.no_reuse || !world.only_of(manifest).is_empty() {
         return None;
     }
     let told = world.root.opt(ACROSS)?;

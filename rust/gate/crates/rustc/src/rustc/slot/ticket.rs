@@ -81,14 +81,13 @@ pub(in crate::rustc) fn behind(dir: &Path, kind: &str, own: Option<&Ticket>) -> 
 // Whether the ticket at `path` is a waiter's that still looks; a dead one's is removed. The look's lock is shared, so that two looks
 // at once never read each other as the waiter.
 fn living(path: &Path) -> bool {
-    let Ok(file) = File::open(path) else {
-        return false;
-    };
-    if locked(&file, LOCK_SH | LOCK_NB) {
-        let _ = std::fs::remove_file(path);
-        return false;
-    }
-    file.metadata()
-        .and_then(|m| m.modified())
-        .is_ok_and(|at| at.elapsed().is_ok_and(|e| e < STALE))
+    File::open(path).is_ok_and(|file| {
+        if locked(&file, LOCK_SH | LOCK_NB) {
+            let _ = std::fs::remove_file(path);
+            return false;
+        }
+        file.metadata()
+            .and_then(|m| m.modified())
+            .is_ok_and(|at| at.elapsed().is_ok_and(|e| e < STALE))
+    })
 }

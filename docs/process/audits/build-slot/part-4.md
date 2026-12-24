@@ -96,7 +96,8 @@ compiling 2+ crates. `L7R_BUILD_TOKENS_EXPRESS=0` undoes it. Thresholds: GUESSes
 
 ## A check's builds joined in one cargo call: declined (494 T92)
 
-(Since 2026-12-20 the dependents' tests and compiles are joined: the first two entries of [part-6.md](part-6.md), 497 T67 and T76.)
+(Replaced. Since 2026-12-20 the dependents' tests are joined: the first entry of [part-6.md](part-6.md), 497 T67. Since 2026-12-23 every
+`test` run's builds are: [part-7.md](part-7.md), "A request's builds in one wait".)
 
 Declined 2026-12-19, on `docs/records/measurements/2026-12-19/494-t92-joined-builds/results.md`. `make builder-checks` still builds a crate
 at a time. One call for a family's test builds, as the coverage build makes, would wait once; but the waits it was filed for were

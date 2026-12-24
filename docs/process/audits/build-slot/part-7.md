@@ -114,3 +114,47 @@ promotion, gives way to critical and short builds, marks no wait for a further t
 (`docs/records/measurements/2026-12-23/511-t22-priority-scripts/results.md`). One mark more would have moved nothing else.
 
 **Back-out**: `echo off > ~/.cache/l7r-build-slots/gate-first`, which turns the gate build's off with it.
+
+## A request's builds in one wait (the GM's expedited route, 2026-12-23)
+
+Adopted 2026-12-23; it replaces 494 T92's decline ([part-4.md](part-4.md)) for every `test` run. `make builder-checks CRATE="a b c"` built the
+test programs of its changed crates one cargo call each, and each call stood in line for a compiler again. 516 T19's request of 19:09Z made
+12 calls in 62.5 minutes, 46 of them waiting. Over the builder tasks of 19:00Z to 22:10Z, waits after a request's first came to at most 146
+of 253 minutes. The join of 497 T67 served dependents and promotions alone (`joins` in `rustc/kept/joined.rs`): a builder's own crates were
+left out so that those told alone kept the short lane.
+
+T92's reason holds for few of these builds. From 12:00Z to 22:10Z that day, builders' and `rust-test`'s one-crate builds were 241 told wide,
+846 minutes waiting, and 192 told alone, 147 minutes: 211 s and 46 s each. A joined one waited 198 s. So:
+
+- What a run owes is joined, one call a family, whoever asks. The crates that run whole, those with a part and those only compiled are one run
+  now, where `--reaching` made up to three.
+- **The place is kept from one build of the run to the next** (`rustc/slot/stay.rs`, `rustc/once.rs`): the second family's call, the compile
+  beside the tests, a crate alone in its family, and each crate's own build after a joined one was red. It is let go before any test runs and
+  before the asks that compile nothing.
+- **It is given up where a critical build waits** for a slot or a token, as it was at every build before, and the run stands in line again.
+- Up to eight crates, all told alone, are not joined (`SHORT` in `once.rs`, a GUESS): they build in turn on one place in the short lane.
+  The first build of this had three. Its run over four such crates was joined, waited 134 s in the common line and took 170 s, where
+  develop's tool took 11 s.
+
+Measured the same evening on a busy machine, a small edit each time, develop's tool and then this one (compiling cargo calls, waits):
+
+| request | before | after |
+|---|---|---|
+| four crates over three changed ones, two tested and two only compiled | 3 calls, 3 waits, 348 s of 415 | 2 calls, 1 wait, 68 s of 150 |
+| a changed crate and three built on it | 4 calls, 1 wait, 160 s of 185 | 1 call, 1 wait, 37 s |
+| four crates told alone, of both families | 4 calls, 4 lane places | 4 calls, 1 lane place, 1 wait of 26 s |
+
+A first run of the last in a new build directory, all told wide, made 4 calls and 4 waits with develop's tool, 456 s of 629. With a type
+error in one of the second's crates the run named that crate alone; it waited twice, since a critical build took the kept place.
+
+A red joined build still names no crate; each crate's own build after it does, now with no wait unless a critical build is given the
+place. 516 T03's request of 20:50Z made 21 calls that way in 31.3 minutes, 27.2 of them waiting. Critical builds take their own slot and
+tokens as before, and a promotion still tests its first family while the second builds, so it waits once a family.
+
+Not taken: joining the two families in one call, since the guard's dev-dependencies turn on features of the shared crates (T67), and
+`tests/joined.rs` holds that no call names both; a fresh run (`FRESH=1`), which reads no kept key and still builds crate by crate; and
+going on past a red crate, which was not tried for test builds.
+
+Price: a run holds its place for all its builds together, so another tree's wait can be longer at one time, and up to eight short builds
+follow each other on a lane place. Falsifier: over a day with this in the trees' tools, a run's second `slot-wait` for a token, not on the
+critical path, not after a place told short and with no critical build then waiting, or the waits of builds told alone more than half up on 46 s.

@@ -16,7 +16,7 @@
 // language calls (`Display::fmt`, `Drop::drop`) - so a green here is no crate's green: the correctness tier runs each changed crate
 // whole (`make rust-changed`) before develop moves. `make rust-test CRATE=` is the whole run by hand.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
@@ -155,9 +155,9 @@ fn picked(world: &World, found: &[PathBuf]) -> Result<(Vec<String>, Vec<Pick>), 
     Ok((names, picks))
 }
 
-// A `test --reaching` run: the crates that run whole in one run, those with a part in another - filtered to every such crate's picks
-// together, so their binaries still build and run side by side; a name two crates share runs in both - and those with none compiled.
-// `part` gives the run's world with the filters, `then` runs each.
+// A `test --reaching` run: one run over every crate it tests, each with its own filters or none, the crates none of whose tests it runs
+// compiled beside them, so that all they owe is built together and waited for once (`once.rs`). Where no crate has a test to run it is
+// a `check` alone. `part` gives the run's world, `then` runs it.
 fn tested(
     world: &World,
     args: &[String],
@@ -192,46 +192,37 @@ fn tested(
         first_three(&names)
     };
     let mut stdout = format!("rust-checks: test over the {} crate(s) named, their own tests reaching what changed since the tree's own start, else develop's merge base (489 T80, 490 T43): {names}\n", dirs.len());
-    let (mut whole, mut some, mut none) = (Vec::new(), Vec::new(), Vec::new());
-    let mut filters: BTreeSet<String> = BTreeSet::new();
-    for (dir, pick) in dirs.into_iter().zip(picks) {
+    let (mut tests, mut beside) = (Vec::new(), Vec::new());
+    let mut each = BTreeMap::new();
+    for ((manifest, dir), pick) in found.into_iter().zip(dirs).zip(picks) {
         let _ = match pick {
             Pick::Whole(why) => {
-                whole.push(dir.clone());
+                each.insert(manifest, Vec::new());
+                tests.push(dir.clone());
                 writeln!(stdout, "rust-checks: test on {dir}: whole - {why}")
             }
-            Pick::Part(tests, runs, all) => {
-                some.push(dir.clone());
-                let first = first_three(&tests);
-                filters.extend(tests);
+            Pick::Part(filters, runs, all) => {
+                let first = first_three(&filters);
+                each.insert(manifest, filters);
+                tests.push(dir.clone());
                 writeln!(stdout, "rust-checks: test on {dir}: {runs} of {all} test(s) reach the change or read the tree - {first}")
             }
             Pick::Compiled(all) => {
-                none.push(dir.clone());
+                beside.push(dir.clone());
                 writeln!(stdout, "rust-checks: test on {dir}: none of its {all} test(s) reaches the change, so it is compiled alone")
             }
         };
     }
-    let mut reply = Reply {
-        stdout,
-        stderr: String::new(),
-        code: 0,
+    let mut reply = if tests.is_empty() {
+        run(world, "check", &beside)
+    } else {
+        let world = World {
+            each,
+            beside,
+            ..part(Vec::new())
+        };
+        run(&world, "test", &tests)
     };
-    let filtered = part(filters.into_iter().collect());
-    for (world, cmd, dirs) in [
-        (world, "test", whole),
-        (&filtered, "test", some),
-        (world, "check", none),
-    ] {
-        if dirs.is_empty() {
-            continue;
-        }
-        let done = run(world, cmd, &dirs);
-        reply
-            .stdout
-            .push_str(&done.stdout.replace(&super::only::noted(world), ""));
-        reply.stderr.push_str(&done.stderr);
-        reply.code = reply.code.max(done.code);
-    }
+    reply.stdout.insert_str(0, &stdout);
     reply
 }

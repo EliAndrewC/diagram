@@ -645,6 +645,7 @@ pub(super) fn kept_path(dir: &str, cmd: &str, manifest: &Path) -> Option<PathBuf
 
 // What a kept check reads once a run: the tree's content ids, the compiler, and every crate (a named crate's key still follows the
 // crates it builds from, which a named run does not list).
+#[derive(Clone)]
 pub(super) struct Kept {
     pub(super) reads: Reads,
     // The tree's own git directory (a worktree's, not the shared one), empty outside a repository: where its crates' kept results live.
@@ -793,6 +794,11 @@ impl Verdict {
             return (verdict, true);
         }
         (verdict, false)
+    }
+
+    // Whether its test binary was asked and did not build.
+    pub(super) const fn red(&self) -> bool {
+        self.passed_at.is_some() && !self.built
     }
 
     // A coverage pass's word for the crate's tests: the coverage run ran every test `cargo test` runs, instrumented, where the crate

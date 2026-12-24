@@ -76,6 +76,7 @@ mod side;
 mod slot;
 mod stale;
 mod start;
+mod stay;
 mod stood;
 mod target_lock;
 mod test_only;
@@ -121,6 +122,9 @@ fn world_with(root: &Path, body: &str) -> Held<World> {
         critical: super::slot::Slots::off(),
         target: target.to_path_buf(),
         only: Vec::new(),
+        each: BTreeMap::new(),
+        beside: Vec::new(),
+        stay: crate::rustc::slot::stay::Stay::default(),
         own: None,
         cover_next: false,
         tmpfs: super::tmpfs::Tmpfs::off(),
@@ -661,6 +665,9 @@ fn the_real_cargo_tests_a_real_crate() {
         critical: super::slot::Slots::off(),
         target: target.to_path_buf(),
         only: Vec::new(),
+        each: BTreeMap::new(),
+        beside: Vec::new(),
+        stay: crate::rustc::slot::stay::Stay::default(),
         own: None,
         cover_next: false,
         tmpfs: super::tmpfs::Tmpfs::off(),
