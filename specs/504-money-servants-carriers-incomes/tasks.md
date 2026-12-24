@@ -27,10 +27,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 - [ ] T07 [kind: docs/map] The close, once all three queues have landed: `implementation-check.md` joined from the three handoffs' lines, and make impl-check F=504 reports nothing missing (D7; FR-005)
       research: rendering
       verify: `make impl-check F=504` reports nothing missing
-- [ ] T08 [kind: docs/map] The correction of 0115 and 0361, after queue A has landed and outside it: read Isoda 2002, pp. 88-104, on the page images first (key isoda-2002-tsuyama-chugen); where the page bears it, 0115 says that some of Tsuyama's samurai service was done by villagers who came in from their homes, and 0361 that the domain's own chugen were largely such men - the pass's explanation of the pay gap left out unless the author gives it; done once with feature 487's T10, which rewords the registry entry 0361 cites: together, or whichever is second reading the first (D8)
-      research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of 0115 or 0361; `make record CHECK=1` passes; or the page does not bear a flag and the task's handoff says why
 - [ ] T09 [kind: docs/map] The correction of 0357 and 0279, after queues B and C have landed and outside them: read the sources first (keys takahashi-2021-kitamaebune-incentive, nakano-iwami-kaisen, tosa-kano-2024-genbun-tetsuzan); where the pages bear it, 0357 gives the dated crew pay it says was not found, each ship as the kind the source calls it, and 0279 the count of days in a firing, as an ironworks' charcoal's and not a household bale's (D9)
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
