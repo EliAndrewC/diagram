@@ -26591,5 +26591,39 @@
   "variants": [
    "Heavenly Learning"
   ]
+ },
+ "fifth station": {
+  "def": "One of the stages into which the path up a holy mountain such as Mount Fuji is divided, counted from the foot, with the summit as the tenth. Huts and small halls stood at them.",
+  "variants": [
+   "fifth station",
+   "second station",
+   "ninth station",
+   "five and a half stations"
+  ]
+ },
+ "En no Gyoja": {
+  "def": "A holy man of the 7th century, honored as the founder of the mountain ascetics. Halls and images of him stood on the mountains that pilgrims climbed.",
+  "variants": [
+   "En no Gyoja"
+  ]
+ },
+ "Bando round": {
+  "def": "A pilgrimage round of thirty-three temples of Kannon in the provinces around Edo, the eastern counterpart of the round in the western provinces. Its first temple is Sugimoto-dera at Kamakura.",
+  "variants": [
+   "Bando round"
+  ]
+ },
+ "Suwa shrine": {
+  "def": "A shrine to the god of Suwa, whose chief shrine stands by Lake Suwa in central Japan. Many places far from there had one of their own, among them Karatsu in Kyushu.",
+  "variants": [
+   "Suwa shrine",
+   "Suwa shrines"
+  ]
+ },
+ "Shiba Shinmei": {
+  "def": "A Shinto shrine in the Shiba quarter of Edo, one of the city's famous sights.",
+  "variants": [
+   "Shiba Shinmei"
+  ]
  }
 }

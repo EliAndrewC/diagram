@@ -266,6 +266,7 @@ bamboo-grass	sasa
 ban-hinin	banta
 bancha	bancha
 band	band
+bando round	Bando round
 bands	band
 banfang	banfang
 bangi	clapper-board
@@ -1537,6 +1538,7 @@ emergent	emergent
 emergent plant	emergent
 emergent plants	emergent
 emergents	emergent
+en no gyoja	En no Gyoja
 enbun	Enbun
 enceinte	enceinte
 enclosed house	weilongwu
@@ -1711,6 +1713,7 @@ field roads	sakuba-michi
 field to field	tagoshi kangai
 field-to-field	tagoshi kangai
 field-to-field irrigation	tagoshi kangai
+fifth station	fifth station
 fifth watch	night watch
 figured silk	figured silk
 figured silks	figured silk
@@ -1784,6 +1787,7 @@ fishway	fishway
 fishways	fishway
 fit zoom	fit zoom
 fit-zoom	fit zoom
+five and a half stations	fifth station
 five classics	Four Books and Five Classics
 five dynasties	Five Dynasties
 five festivals	five festivals
@@ -4341,6 +4345,7 @@ ninjōbon	ninjōbon
 ninomaru	ninomaru
 ninsoku	ninsoku
 ninsokusashi	ninsokusashi
+ninth station	fifth station
 nio gate	Niomon
 niomon	Niomon
 nippo jisho	Nippo Jisho
@@ -5366,6 +5371,7 @@ seam	seam
 seams	seam
 season word	season word
 season words	season word
+second station	fifth station
 second watch	second watch
 secondary forest	secondary forest
 secondary river	secondary river
@@ -5551,6 +5557,7 @@ shenbao	Shenbao
 sheng	sheng
 shi	shi
 shi of silver	shi of silver
+shiba shinmei	Shiba Shinmei
 shibai-goya	shibai-goya
 shibata domain	Shibata domain
 shiboku sanso	four trees
@@ -6082,6 +6089,8 @@ sutra house	sutra house
 sutra houses	sutra house
 suwa	Suwa
 suwa cloth	Suwa cloth
+suwa shrine	Suwa shrine
+suwa shrines	Suwa shrine
 suwo	Suo
 suzaku avenue	Suzaku-oji
 suzaku boulevard	Suzaku-oji
