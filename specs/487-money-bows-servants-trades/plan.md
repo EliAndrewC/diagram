@@ -140,10 +140,6 @@ landed: part by part and figure by figure, Japan then China, the fragment file, 
 beside the history; a contradiction of the canon goes to the GM through `escalation-check` first. The last reply's task runs `make
 impl-check F=487`.
 
-<!-- plan split into plan/ (477 T238): the open task sections that stood here are in the parts listed below, in order - read a task's by `make plan-section`, edit it in its part -->
-- `plan/01-t01-to-t06.md`
-<!-- the open plan's parts end here: a section below it was added since the last split -->
-
 ### T07 Approach (checklist part A)
 
 1. **The goal, in the world.** n/a
