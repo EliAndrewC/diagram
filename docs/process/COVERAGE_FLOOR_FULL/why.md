@@ -33,8 +33,11 @@ decided to let off.
 - A marker moves the number and not the coverage.
 - The Rust build's one such form, `#[cfg(not(coverage))]`, is for a test too slow or too time-bound when instrumented, whose lines
   other tests run. There are 2 such uses, both on tests: `make rust-test` runs one, and the other, a time bar, is run by hand.
-- No check refuses the form on other code, so nothing fires and there is no escape: the author holds it, the review reads it. A
-  check is filed.
+- `check coverage-marks`, a step of `make static`, refuses the form on any other code, naming its file and line. It has no escape: the
+  attribute comes off and the lines are tested, or they are deleted. A left-out test's helper says `#[cfg(all(test, not(coverage)))]`.
+- It works the condition out and does not match its spelling, so `all(unix, not(coverage))` is refused and `any(test, not(coverage))`,
+  which the coverage build keeps, is not.
+- It does not read `#[cfg(not(test))]`, which leaves code out of the same build under another name: the author holds that one.
 
 ## `exempt_record`
 

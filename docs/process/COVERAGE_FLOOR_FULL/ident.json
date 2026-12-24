@@ -12,6 +12,7 @@
     {"kind": "tool", "what": "make static's rust cover step (scripts/gates/static-run.sh, rust/gate/crates/rustc/src/rustc/cover.rs), run by make done and the landing gate"},
     {"kind": "tool", "what": "the builder-brief guard refuses a note asking a builder for a coverage run (rust/guard/session/src/guards/builder_brief_hooks/coverage.rs)"},
     {"kind": "tool", "what": "make format and make builder-checks name an assert message no passing test runs (rust/gate/crates/rustc/src/rustc/assertline.rs)"},
+    {"kind": "tool", "what": "make static's check coverage-marks refuses a cfg that keeps code that is no test out of the coverage build (rust/gate/crates/checks/src/checks/coverage_marks.rs)"},
     {"kind": "tool", "what": "a test over the documents a session acts on (rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs)"}
   ],
   "self_assessment": [

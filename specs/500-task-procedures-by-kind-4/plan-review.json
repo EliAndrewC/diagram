@@ -540,6 +540,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T69 (no check refused code that is no test left out of the coverage build, read 2026-12-22)": {
+   "sha256": "c3a27db77d0e7054be9797dbc3dcb71b30efb443038958a2c23035d340522598",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T69 Approach (checklist part A)": {
+   "sha256": "42c8ca6e584cae97f03bfde8983d2ef1a656b3f6013fd30624c644bab33ac604",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3310,6 +3322,64 @@
      "why": "Order and proof of the work; nothing asked is reduced."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T69 (no check refused code that is no test left out of the coverage build, read 2026-12-22)",
+    "### T69 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A new check, coverage-marks, run as a step of make static over every tracked .rs file, naming file and line",
+     "class": "within",
+     "why": "The task line asks for a make static step that refuses such an attribute, naming the file and line."
+    },
+    {
+     "id": "D2",
+     "summary": "No test is decided by evaluating one item's attributes together for the shipped and the coverage build, not by matching the text not(coverage)",
+     "class": "within",
+     "why": "It covers both forms the task line names, bare not(coverage) and all(..., not(coverage)), and passes only tests and code the coverage build counts."
+    },
+    {
+     "id": "D3",
+     "summary": "A test's helper under a bare not(coverage) is refused, with the cure all(test, not(coverage)); no list of test files and no escape",
+     "class": "within",
+     "why": "It refuses more than asked, never less; a left-out test helper stays possible through the cure, and the rule as the block states it has no escape."
+    },
+    {
+     "id": "D4",
+     "summary": "coverage(off), LCOV_EXCL and cfg!(coverage) get no refusal of their own",
+     "class": "within",
+     "why": "The task line names cfg attributes on coverage alone; by the block's reading none of the three is in use and none leaves lines out of the count here."
+    },
+    {
+     "id": "D5",
+     "summary": "#[cfg(not(test))], 43 uses in 26 files, is left out of this check and filed as 519 T52, before T86",
+     "class": "within",
+     "why": "Neither the request nor the task line asks for it: the line names coverage alone. It is a sibling gap found while planning, stated openly and filed with an order, not a part of the asked work dropped. The cause of the asked gap, a rule held by no check, is what this task fixes."
+    },
+    {
+     "id": "D6",
+     "summary": "Runs in make static alone; make builder-checks gains no step",
+     "class": "within",
+     "why": "The task line names make static."
+    },
+    {
+     "id": "D7",
+     "summary": "COVERAGE_FLOOR_FULL's card, why, history and ident.json say what now refuses it",
+     "class": "within",
+     "why": "Records the new holder of the rule; the rule itself is not changed."
+    },
+    {
+     "id": "D8",
+     "summary": "Tests: tables of refused and passing spellings, a fixture repository, the repository itself green, the static-run step count",
+     "class": "within",
+     "why": "Shows the check refuses what the task line names and passes the two uses on tests."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4000,6 +4070,62 @@
      "summary": "Left as they are: agent-stall-hooks.sh, finished-run-hooks.sh and tests/hooks/test-*.sh, which exist, and the path in runs.rs used against an old range of commits",
      "class": "within",
      "why": "None sends a reader to a deleted file, which is the fault the task names; runs.rs needs the old path to read the old commits."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T69": {
+   "section_sha256": "5507f4cec94a9c89e88b26f5ebb025c237a239a962da265c79642b5e98362dfd",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A new check, coverage-marks, run as a step of make static over every tracked .rs file, naming file and line",
+     "class": "within",
+     "why": "The task line asks for a make static step that refuses such an attribute, naming the file and line."
+    },
+    {
+     "id": "D2",
+     "summary": "No test is decided by evaluating one item's attributes together for the shipped and the coverage build, not by matching the text not(coverage)",
+     "class": "within",
+     "why": "It covers both forms the task line names, bare not(coverage) and all(..., not(coverage)), and passes only tests and code the coverage build counts."
+    },
+    {
+     "id": "D3",
+     "summary": "A test's helper under a bare not(coverage) is refused, with the cure all(test, not(coverage)); no list of test files and no escape",
+     "class": "within",
+     "why": "It refuses more than asked, never less; a left-out test helper stays possible through the cure, and the rule as the block states it has no escape."
+    },
+    {
+     "id": "D4",
+     "summary": "coverage(off), LCOV_EXCL and cfg!(coverage) get no refusal of their own",
+     "class": "within",
+     "why": "The task line names cfg attributes on coverage alone; by the block's reading none of the three is in use and none leaves lines out of the count here."
+    },
+    {
+     "id": "D5",
+     "summary": "#[cfg(not(test))], 43 uses in 26 files, is left out of this check and filed as 519 T52, before T86",
+     "class": "within",
+     "why": "Neither the request nor the task line asks for it: the line names coverage alone. It is a sibling gap found while planning, stated openly and filed with an order, not a part of the asked work dropped. The cause of the asked gap, a rule held by no check, is what this task fixes."
+    },
+    {
+     "id": "D6",
+     "summary": "Runs in make static alone; make builder-checks gains no step",
+     "class": "within",
+     "why": "The task line names make static."
+    },
+    {
+     "id": "D7",
+     "summary": "COVERAGE_FLOOR_FULL's card, why, history and ident.json say what now refuses it",
+     "class": "within",
+     "why": "Records the new holder of the rule; the rule itself is not changed."
+    },
+    {
+     "id": "D8",
+     "summary": "Tests: tables of refused and passing spellings, a fixture repository, the repository itself green, the static-run step count",
+     "class": "within",
+     "why": "Shows the check refuses what the task line names and passes the two uses on tests."
     }
    ],
    "verdict": "CLEAR"

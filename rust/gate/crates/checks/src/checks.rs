@@ -14,6 +14,7 @@ mod audit_register;
 mod builder_steps;
 mod comment_form;
 mod conflict;
+mod coverage_marks;
 #[cfg(test)]
 mod documents;
 mod file_scale;
@@ -86,6 +87,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("rust-tooling") => (rust_tooling::USAGE_LOG_TOOL, rust_tooling::cli(rest, root)),
         Some("audit-register") => (audit_register::USAGE_LOG_TOOL, audit_register::cli(rest, root)),
         Some("guard-deps") => (guard_deps::USAGE_LOG_TOOL, guard_deps::cli(rest, root)),
+        Some("coverage-marks") => (coverage_marks::USAGE_LOG_TOOL, coverage_marks::cli(rest, root)),
         Some("research-pointers") => (research_pointers::USAGE_LOG_TOOL, research_pointers::cli(rest)),
         Some("house-style-delta") => (house_style_delta::USAGE_LOG_TOOL, house_style_delta::cli(rest)),
         Some("comment-form") => (comment_form::USAGE_LOG_TOOL, comment_form::cli(rest)),
@@ -120,7 +122,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
             let code = needs(rest.first().map_or("", String::as_str), root);
             return crate::Reply { stdout: String::new(), stderr: String::new(), code };
         }
-        _ => return crate::Reply { stdout: String::new(), stderr: "usage: l7r-gate check file-scale | stale-dirs | question-size | md-size | rust-tooling | guard-deps | audit-register | research-pointers | house-style-delta | comment-form | ledger-readers | gm-attributions | process-coverage | process-idents | process-self-assessment | decision-quiz | procedures | builder-steps | measurement-doc | pipe-race | claims-rekey [args]\n".to_owned(), code: 2 },
+        _ => return crate::Reply { stdout: String::new(), stderr: "usage: l7r-gate check file-scale | stale-dirs | question-size | md-size | rust-tooling | guard-deps | coverage-marks | audit-register | research-pointers | house-style-delta | comment-form | ledger-readers | gm-attributions | process-coverage | process-idents | process-self-assessment | decision-quiz | procedures | builder-steps | measurement-doc | pipe-race | claims-rekey [args]\n".to_owned(), code: 2 },
     };
     timed(
         root,

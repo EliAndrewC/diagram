@@ -198,3 +198,11 @@
   refusal says of the Makefile is a fault of the code, 500 T72's.
 - **Rejected**: another decision's - none is about what the coverage run counts or what the documents say of it.
 - **Reopens**: 500 T72 leaves the test nothing to read for.
+
+## 2026-12-23: a check refuses shipped code marked out of the coverage build (500 T69)
+
+- **Weighed**: the form left to the author and the review; a check of its text; a check that works out which builds the code is in.
+- **Taken**: the last (`nothing_marked_out`), a step of `make static`: refused where the code ships and the coverage build lacks it.
+- **Rejected**: the author alone - a marked line reads as 100% and nobody is told. The text - `all(unix, not(coverage))` passes it, and
+  `any(test, not(coverage))`, which is counted, does not. A list of uses let off - a test says it is one in its own attribute.
+- **Reopens**: `#[cfg(not(test))]`, 43 uses on 2026-12-23, is ruled on; or shipped code that cannot be built with the coverage flag.
