@@ -225,6 +225,28 @@
     "format": "/diagram/.git/l7r-close-out/522-T60-format-close.md",
     "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light4/reply.md"
    }
+  },
+  "T09": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:55:10Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T09-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light5/reply.md",
+    "ruled": "ask:GM_SOURCE_BLOCKS_UNEDITABLE-drift",
+    "waived": []
+   }
+  },
+  "T99": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:55:10Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T09-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light5/reply.md",
+    "ruled": "ask:GM_SOURCE_BLOCKS_UNEDITABLE-drift",
+    "waived": []
+   }
   }
  }
 }

@@ -45653,6 +45653,33 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/tree_walk/src/tree/written.rs::changes#GM_SOURCE_BLOCKS_UNEDITABLE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused",
+  "code": "a9946a4fdd460f9e",
+  "note": "keeps every write but an append or a git discard; why.md's unseen list now matches the file's header",
+  "pages": {
+   "GM_SOURCE_BLOCKS_UNEDITABLE": {
+    "blocks": [
+     "1bfff22547815571",
+     "d60b1de18454f6aa",
+     "ac7f8fea10161eef",
+     "6c82634834c2458f",
+     "05b123823f02187d",
+     "41c7dd37bea32464",
+     "703b29355ee4245e",
+     "93238929b70b789f",
+     "85742686d6c1c425",
+     "3f686d5b8f911116",
+     "9094d1279bbf276e",
+     "7376a98463c3e459"
+    ],
+    "ident": "1f8cb1121f648e96"
+   }
+  },
+  "research": "4bb7f3fcd055c6b8",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/src/lib.rs::(file)#COVERAGE_FLOOR_FULL": {
   "checked": "2026-12-22",
   "claim": "// PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out",
@@ -47291,6 +47318,341 @@
    }
   },
   "research": "7b73bb6fc9140101",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/source_block_hooks.rs::(file)#GM_SOURCE_BLOCKS_UNEDITABLE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `GM_SOURCE_BLOCKS_UNEDITABLE`",
+  "code": "9d3e9b2dd77c5ce3",
+  "note": "refuses changed or dropped blocks and shell writes, escape recorded; the directory gap is judged on `shell",
+  "pages": {
+   "GM_SOURCE_BLOCKS_UNEDITABLE": {
+    "blocks": [
+     "1bfff22547815571",
+     "d60b1de18454f6aa",
+     "ac7f8fea10161eef",
+     "6c82634834c2458f",
+     "05b123823f02187d",
+     "41c7dd37bea32464",
+     "703b29355ee4245e",
+     "93238929b70b789f",
+     "85742686d6c1c425",
+     "3f686d5b8f911116",
+     "9094d1279bbf276e",
+     "7376a98463c3e459"
+    ],
+    "ident": "1f8cb1121f648e96"
+   }
+  },
+  "research": "4bb7f3fcd055c6b8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/source_block_hooks.rs::OPENING#GM_SOURCE_BLOCKS_UNEDITABLE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.block_bounds",
+  "code": "b6d183a32cb465ea",
+  "note": "opens only at a line's start",
+  "pages": {
+   "GM_SOURCE_BLOCKS_UNEDITABLE": {
+    "blocks": [
+     "1bfff22547815571",
+     "d60b1de18454f6aa",
+     "ac7f8fea10161eef",
+     "6c82634834c2458f",
+     "05b123823f02187d",
+     "41c7dd37bea32464",
+     "703b29355ee4245e",
+     "93238929b70b789f",
+     "85742686d6c1c425",
+     "3f686d5b8f911116",
+     "9094d1279bbf276e",
+     "7376a98463c3e459"
+    ],
+    "ident": "1f8cb1121f648e96"
+   }
+  },
+  "research": "4bb7f3fcd055c6b8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/source_block_hooks.rs::TOKEN#GM_SOURCE_BLOCKS_UNEDITABLE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.gm_instruction_escape",
+  "code": "094b9e39cca35b8c",
+  "note": "the token named",
+  "pages": {
+   "GM_SOURCE_BLOCKS_UNEDITABLE": {
+    "blocks": [
+     "1bfff22547815571",
+     "d60b1de18454f6aa",
+     "ac7f8fea10161eef",
+     "6c82634834c2458f",
+     "05b123823f02187d",
+     "41c7dd37bea32464",
+     "703b29355ee4245e",
+     "93238929b70b789f",
+     "85742686d6c1c425",
+     "3f686d5b8f911116",
+     "9094d1279bbf276e",
+     "7376a98463c3e459"
+    ],
+    "ident": "1f8cb1121f648e96"
+   }
+  },
+  "research": "4bb7f3fcd055c6b8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/source_block_hooks.rs::blocks#GM_SOURCE_BLOCKS_UNEDITABLE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.block_bounds",
+  "code": "0fc4a21f870ee738",
+  "note": "closed and left-open bounds as stated",
+  "pages": {
+   "GM_SOURCE_BLOCKS_UNEDITABLE": {
+    "blocks": [
+     "1bfff22547815571",
+     "d60b1de18454f6aa",
+     "ac7f8fea10161eef",
+     "6c82634834c2458f",
+     "05b123823f02187d",
+     "41c7dd37bea32464",
+     "703b29355ee4245e",
+     "93238929b70b789f",
+     "85742686d6c1c425",
+     "3f686d5b8f911116",
+     "9094d1279bbf276e",
+     "7376a98463c3e459"
+    ],
+    "ident": "1f8cb1121f648e96"
+   }
+  },
+  "research": "4bb7f3fcd055c6b8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/source_block_hooks.rs::decide#GM_SOURCE_BLOCKS_UNEDITABLE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.blocks_kept",
+  "code": "cce8f976655aaa0a",
+  "note": "refuses on any block lost",
+  "pages": {
+   "GM_SOURCE_BLOCKS_UNEDITABLE": {
+    "blocks": [
+     "1bfff22547815571",
+     "d60b1de18454f6aa",
+     "ac7f8fea10161eef",
+     "6c82634834c2458f",
+     "05b123823f02187d",
+     "41c7dd37bea32464",
+     "703b29355ee4245e",
+     "93238929b70b789f",
+     "85742686d6c1c425",
+     "3f686d5b8f911116",
+     "9094d1279bbf276e",
+     "7376a98463c3e459"
+    ],
+    "ident": "1f8cb1121f648e96"
+   }
+  },
+  "research": "4bb7f3fcd055c6b8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/source_block_hooks.rs::decide#GM_SOURCE_BLOCKS_UNEDITABLE@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.gm_instruction_escape",
+  "code": "cce8f976655aaa0a",
+  "note": "token, reason floor, record and the token read before the file are all as why.md now says",
+  "pages": {
+   "GM_SOURCE_BLOCKS_UNEDITABLE": {
+    "blocks": [
+     "1bfff22547815571",
+     "d60b1de18454f6aa",
+     "ac7f8fea10161eef",
+     "6c82634834c2458f",
+     "05b123823f02187d",
+     "41c7dd37bea32464",
+     "703b29355ee4245e",
+     "93238929b70b789f",
+     "85742686d6c1c425",
+     "3f686d5b8f911116",
+     "9094d1279bbf276e",
+     "7376a98463c3e459"
+    ],
+    "ident": "1f8cb1121f648e96"
+   }
+  },
+  "research": "4bb7f3fcd055c6b8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/source_block_hooks.rs::decide_shell#GM_SOURCE_BLOCKS_UNEDITABLE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused",
+  "code": "b0fbce145123558b",
+  "note": "refuses what `shell` finds, escape aside",
+  "pages": {
+   "GM_SOURCE_BLOCKS_UNEDITABLE": {
+    "blocks": [
+     "1bfff22547815571",
+     "d60b1de18454f6aa",
+     "ac7f8fea10161eef",
+     "6c82634834c2458f",
+     "05b123823f02187d",
+     "41c7dd37bea32464",
+     "703b29355ee4245e",
+     "93238929b70b789f",
+     "85742686d6c1c425",
+     "3f686d5b8f911116",
+     "9094d1279bbf276e",
+     "7376a98463c3e459"
+    ],
+    "ident": "1f8cb1121f648e96"
+   }
+  },
+  "research": "4bb7f3fcd055c6b8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/source_block_hooks.rs::decide_shell#GM_SOURCE_BLOCKS_UNEDITABLE@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.gm_instruction_escape",
+  "code": "b0fbce145123558b",
+  "note": "escape asked only on a found write, reason required, recorded",
+  "pages": {
+   "GM_SOURCE_BLOCKS_UNEDITABLE": {
+    "blocks": [
+     "1bfff22547815571",
+     "d60b1de18454f6aa",
+     "ac7f8fea10161eef",
+     "6c82634834c2458f",
+     "05b123823f02187d",
+     "41c7dd37bea32464",
+     "703b29355ee4245e",
+     "93238929b70b789f",
+     "85742686d6c1c425",
+     "3f686d5b8f911116",
+     "9094d1279bbf276e",
+     "7376a98463c3e459"
+    ],
+    "ident": "1f8cb1121f648e96"
+   }
+  },
+  "research": "4bb7f3fcd055c6b8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/source_block_hooks.rs::held#GM_SOURCE_BLOCKS_UNEDITABLE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.own_text_outside",
+  "code": "b08eeb068b78d5a1",
+  "note": "words put into a block break it; the limits are stated in why.md",
+  "pages": {
+   "GM_SOURCE_BLOCKS_UNEDITABLE": {
+    "blocks": [
+     "1bfff22547815571",
+     "d60b1de18454f6aa",
+     "ac7f8fea10161eef",
+     "6c82634834c2458f",
+     "05b123823f02187d",
+     "41c7dd37bea32464",
+     "703b29355ee4245e",
+     "93238929b70b789f",
+     "85742686d6c1c425",
+     "3f686d5b8f911116",
+     "9094d1279bbf276e",
+     "7376a98463c3e459"
+    ],
+    "ident": "1f8cb1121f648e96"
+   }
+  },
+  "research": "4bb7f3fcd055c6b8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/source_block_hooks.rs::lost#GM_SOURCE_BLOCKS_UNEDITABLE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.blocks_kept",
+  "code": "df42c6369fcd2e3f",
+  "note": "counts each block changed or dropped",
+  "pages": {
+   "GM_SOURCE_BLOCKS_UNEDITABLE": {
+    "blocks": [
+     "1bfff22547815571",
+     "d60b1de18454f6aa",
+     "ac7f8fea10161eef",
+     "6c82634834c2458f",
+     "05b123823f02187d",
+     "41c7dd37bea32464",
+     "703b29355ee4245e",
+     "93238929b70b789f",
+     "85742686d6c1c425",
+     "3f686d5b8f911116",
+     "9094d1279bbf276e",
+     "7376a98463c3e459"
+    ],
+    "ident": "1f8cb1121f648e96"
+   }
+  },
+  "research": "4bb7f3fcd055c6b8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/source_block_hooks.rs::report#GM_SOURCE_BLOCKS_UNEDITABLE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.blocks_kept",
+  "code": "e71c5a0c95cca974",
+  "note": "judged against the file on disk",
+  "pages": {
+   "GM_SOURCE_BLOCKS_UNEDITABLE": {
+    "blocks": [
+     "1bfff22547815571",
+     "d60b1de18454f6aa",
+     "ac7f8fea10161eef",
+     "6c82634834c2458f",
+     "05b123823f02187d",
+     "41c7dd37bea32464",
+     "703b29355ee4245e",
+     "93238929b70b789f",
+     "85742686d6c1c425",
+     "3f686d5b8f911116",
+     "9094d1279bbf276e",
+     "7376a98463c3e459"
+    ],
+    "ident": "1f8cb1121f648e96"
+   }
+  },
+  "research": "4bb7f3fcd055c6b8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/source_block_hooks.rs::shell#GM_SOURCE_BLOCKS_UNEDITABLE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused",
+  "code": "2eee679ffa73c6a0",
+  "note": "known (523 T37), and why.md now names it a fault of the code: `text_of(p)` gives no text for a directory, so a git write that written.rs reports as a directory (\"git writes the files under it\") is dropped; decided: \"so is a Bash command that may change the standing text of a file holding a block, whatever part it means to change\"; fix: code; effect: a wrong write passes: `git checkout <old rev> -- <dir>`, or a `git stash pop` reported as where git runs, rewrites a block in a file under that directory unrefused; reopens: logged git writes that name only a directory are found to be refused mostly where no block under that directory would have changed",
+  "pages": {
+   "GM_SOURCE_BLOCKS_UNEDITABLE": {
+    "blocks": [
+     "1bfff22547815571",
+     "d60b1de18454f6aa",
+     "ac7f8fea10161eef",
+     "6c82634834c2458f",
+     "05b123823f02187d",
+     "41c7dd37bea32464",
+     "703b29355ee4245e",
+     "93238929b70b789f",
+     "85742686d6c1c425",
+     "3f686d5b8f911116",
+     "9094d1279bbf276e",
+     "7376a98463c3e459"
+    ],
+    "ident": "1f8cb1121f648e96"
+   }
+  },
+  "research": "4bb7f3fcd055c6b8",
   "verdict": "DRIFTED"
  },
  "rust/guard/tree_rules/src/guards/spec_commit_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
