@@ -108,9 +108,9 @@
     "utc": "2026-12-20T20:37:30Z"
   },
   "compiler-places": {
-    "state": "8",
-    "why": "the GM, 10 AM 2026-12-24: raise it quickly, eight ran before, back off if it hurts",
+    "state": "5",
+    "why": "8 at 10 AM: file cache 0.85 GB, 24% full memory stall, 2 cores busy at 10:04 AM; back off (RN-254)",
     "who": "Eli Courtwright",
-    "utc": "2026-12-24T14:58:26Z"
+    "utc": "2026-12-24T15:05:11Z"
   }
 }
