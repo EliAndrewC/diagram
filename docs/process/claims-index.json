@@ -9841,7 +9841,7 @@
  },
  "docs/process/process-idents/part-1.md::The ident names the decision, not its outcome#CONCERN_NEEDS_OWN_IDENT": {
   "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.changed_rule_new_ident -->",
+  "claim": "<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.changed_rule_same_ident -->",
   "code": "66284c7d2ed6d7fb",
   "note": "a changed rule is a new ident, a changed value is not; the old one is retired and names the new",
   "pages": {
