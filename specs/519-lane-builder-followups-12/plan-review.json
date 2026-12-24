@@ -102,6 +102,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T37 (ALREADY_BUILT= refuses the task whose own commit is already on staging)": {
+   "sha256": "5543266b8d938db387015b85fa7a71198994fb595ded9589a2c77e7d28dbd9de",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T37 Approach (checklist part A)": {
+   "sha256": "8a6c992d0f42d077a9ea294ffa7ee281010921fa496768dd94334f6e5245f048",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -580,6 +592,135 @@
      "why": "A classification of the work that takes nothing away from what the task or the GM asked."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T37 (ALREADY_BUILT= refuses the task whose own commit is already on staging)",
+    "### T37 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "From the builder's own tree, a task's code commits that are all ancestors of refs/heads/staging no longer refuse ALREADY_BUILT=",
+     "class": "within",
+     "why": "The task line's instruction: where ALREADY_BUILT= is asked and the commit is an ancestor of staging, tick the box."
+    },
+    {
+     "id": "D2",
+     "summary": "The box is ticked in the existing ALREADY_BUILT= form, with each unnamed commit's short sha appended, and the event line says the same",
+     "class": "within",
+     "why": "The task line: tick the box as built, naming the commit."
+    },
+    {
+     "id": "D3",
+     "summary": "make task-withdraw keeps its refusal, words unchanged",
+     "class": "within",
+     "why": "The task line says so in terms."
+    },
+    {
+     "id": "D4",
+     "summary": "A commit off staging, no staging branch, or a build half's commit is refused as today",
+     "class": "within",
+     "why": "The task line conditions the tick on the commit being an ancestor of staging."
+    },
+    {
+     "id": "D5",
+     "summary": "ALREADY_BUILT= still refuses a task whose newest code commit leaves it open by its message (Leaves open:, or a Completes: line without it), naming the commit and saying so",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line's case is a commit that already carries the task's code with only the box left open. A commit that says the task is unfinished is not that case; ticking it as built would record a falsehood and drop the remaining work, against the line's own purpose. The refusal names the real reason, not make land."
+    },
+    {
+     "id": "D6",
+     "summary": "refusal's two other make land answers (the task's section reviewed, the section filled in) still stand for ALREADY_BUILT= even when the task's code commit is on staging",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The line says: where ALREADY_BUILT= is asked and the commit is an ancestor of staging, tick the box; it excepts only make task-withdraw. A task built with a filled or reviewed section and its commit on staging would still be refused with make land, the verb the line says a builder never runs, and would stay open to be dispatched again: the same defect, and the section's own goal (one command closes it) unmet. Neither reason holds: that a withdrawal would remove the section's decision is a reason to keep the section when ticking, not to refuse; that no such case was seen does not make the rule impossible or self-defeating. Without a code commit on staging those two refusals may stand."
+    },
+    {
+     "id": "D7",
+     "summary": "The feature's last box and a moot repair's tasks close by a tick that never asks refusal, so they are unchanged",
+     "class": "within",
+     "why": "They do not meet the refusal the line is about."
+    },
+    {
+     "id": "D8",
+     "summary": "Tests in task_withdraw, land_hand_in and the lane's flow tests, and the two documents describing the refusal updated, in one landing",
+     "class": "within",
+     "why": "Order and proof of the asked change."
+    }
+   ],
+   "tasks": [
+    "T37"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T37 (ALREADY_BUILT= refuses the task whose own commit is already on staging)",
+    "### T37 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "From the builder's own tree, a task's code commits that are all ancestors of refs/heads/staging no longer refuse ALREADY_BUILT=",
+     "class": "within",
+     "why": "The task line's instruction: where ALREADY_BUILT= is asked and the commit is an ancestor of staging, tick the box."
+    },
+    {
+     "id": "D2",
+     "summary": "The box is ticked in the existing ALREADY_BUILT= form, with each unnamed commit's short sha appended, and the event line says the same",
+     "class": "within",
+     "why": "The task line: tick the box as built, naming the commit."
+    },
+    {
+     "id": "D3",
+     "summary": "make task-withdraw keeps its refusal, words unchanged",
+     "class": "within",
+     "why": "The task line says so in terms."
+    },
+    {
+     "id": "D4",
+     "summary": "A commit off staging, no staging branch, or a build half's commit is refused as today",
+     "class": "within",
+     "why": "The task line conditions the tick on the commit being an ancestor of staging."
+    },
+    {
+     "id": "D5",
+     "summary": "ALREADY_BUILT= still refuses a task whose newest code commit leaves it open by its message (Leaves open:, or a Completes: line without it), naming the commit and saying so",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1. The line's case is a commit that already carries the task's code with only the box left open; a commit that says the task is unfinished is not that case, and ticking it as built would record a falsehood and drop the remaining work."
+    },
+    {
+     "id": "D6",
+     "summary": "With its code commits on staging, a task whose section is reviewed or filled in is ticked in the same command, as make tick makes it, its section kept and its commits named; without a code commit on staging the two refusals stand",
+     "class": "within",
+     "why": "Round 1's blocked item, fixed: the box is ticked where the line says to tick it, naming the commit. The refusals left are those whose condition (a commit on staging) is not met."
+    },
+    {
+     "id": "D7",
+     "summary": "That tick asks the plan gate, so a section filled at tier builder and never reviewed is refused in the gate's own words, with the recorded escape PLAN_REVIEW_OK",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The gate every tick meets is the GM's own (feature 243: no task is ticked while its plan's decisions lack a recorded verdict), and the line does not ask to bypass it. A tick made past it would, as the plan states, be stopped at the promotion with its whole batch, so the box would not reach develop and the line's purpose would be defeated. The refusal is not make land: it names what is missing, and a review or the recorded escape closes the task."
+    },
+    {
+     "id": "D8",
+     "summary": "The feature's last box names its commits too; a moot repair's tasks never ask refusal and are unchanged",
+     "class": "within",
+     "why": "Naming the commit is the line's instruction; the moot repair does not meet the refusal."
+    },
+    {
+     "id": "D9",
+     "summary": "Tests in task_withdraw, land_hand_in (a filled section ticked and kept among them) and the lane's flow tests, and the two documents describing the refusal updated, in one landing",
+     "class": "within",
+     "why": "Order and proof of the asked change."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -636,6 +777,70 @@
      "summary": "The documents' builders stay with 516 T50; this task's report tells the session to add the three memory-limiting wrappers to its line",
      "class": "within",
      "why": "The task line itself gives the fifth item to 516 T50 and notes the missing wrappers; the hand-over is carried, not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T37": {
+   "section_sha256": "1b630ad7d49607c64fdfe45971a1ffbc334281277927514c7700c34cd095330f",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "From the builder's own tree, a task's code commits that are all ancestors of refs/heads/staging no longer refuse ALREADY_BUILT=",
+     "class": "within",
+     "why": "The task line's instruction: where ALREADY_BUILT= is asked and the commit is an ancestor of staging, tick the box."
+    },
+    {
+     "id": "D2",
+     "summary": "The box is ticked in the existing ALREADY_BUILT= form, with each unnamed commit's short sha appended, and the event line says the same",
+     "class": "within",
+     "why": "The task line: tick the box as built, naming the commit."
+    },
+    {
+     "id": "D3",
+     "summary": "make task-withdraw keeps its refusal, words unchanged",
+     "class": "within",
+     "why": "The task line says so in terms."
+    },
+    {
+     "id": "D4",
+     "summary": "A commit off staging, no staging branch, or a build half's commit is refused as today",
+     "class": "within",
+     "why": "The task line conditions the tick on the commit being an ancestor of staging."
+    },
+    {
+     "id": "D5",
+     "summary": "ALREADY_BUILT= still refuses a task whose newest code commit leaves it open by its message (Leaves open:, or a Completes: line without it), naming the commit and saying so",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1. The line's case is a commit that already carries the task's code with only the box left open; a commit that says the task is unfinished is not that case, and ticking it as built would record a falsehood and drop the remaining work."
+    },
+    {
+     "id": "D6",
+     "summary": "With its code commits on staging, a task whose section is reviewed or filled in is ticked in the same command, as make tick makes it, its section kept and its commits named; without a code commit on staging the two refusals stand",
+     "class": "within",
+     "why": "Round 1's blocked item, fixed: the box is ticked where the line says to tick it, naming the commit. The refusals left are those whose condition (a commit on staging) is not met."
+    },
+    {
+     "id": "D7",
+     "summary": "That tick asks the plan gate, so a section filled at tier builder and never reviewed is refused in the gate's own words, with the recorded escape PLAN_REVIEW_OK",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The gate every tick meets is the GM's own (feature 243: no task is ticked while its plan's decisions lack a recorded verdict), and the line does not ask to bypass it. A tick made past it would, as the plan states, be stopped at the promotion with its whole batch, so the box would not reach develop and the line's purpose would be defeated. The refusal is not make land: it names what is missing, and a review or the recorded escape closes the task."
+    },
+    {
+     "id": "D8",
+     "summary": "The feature's last box names its commits too; a moot repair's tasks never ask refusal and are unchanged",
+     "class": "within",
+     "why": "Naming the commit is the line's instruction; the moot repair does not meet the refusal."
+    },
+    {
+     "id": "D9",
+     "summary": "Tests in task_withdraw, land_hand_in (a filled section ticked and kept among them) and the lane's flow tests, and the two documents describing the refusal updated, in one landing",
+     "class": "within",
+     "why": "Order and proof of the asked change."
     }
    ],
    "verdict": "CLEAR"

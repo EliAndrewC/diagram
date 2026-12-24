@@ -7,11 +7,12 @@ use std::path::Path;
 use std::time::Duration;
 
 use l7r_base::builder_pool;
+use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::record::repo::utc_now;
 use l7r_lane::lane_wake::launched;
 use serde_json::json;
 
-use super::World;
+use super::{World, DEVELOP, FEATURE, STAGING};
 use crate::dispatch::run::{next, outlived, DISPATCHED, WITHDRAWN};
 use crate::dispatch::PROGRAM;
 
@@ -102,4 +103,35 @@ impl Drop for Killed {
             l7r_base::signal::SIGKILL,
         );
     }
+}
+
+// A TASK BUILT BY A COMMIT THAT LEFT ITS BOX OPEN, on `staging` and `develop` already, then dispatched again (501 T49): its builder's
+// `make builder-done ALREADY_BUILT=` closes the box on `staging`, naming the commit, and the next promotion takes it to `develop`.
+#[test]
+fn a_task_whose_own_commit_was_promoted_is_closed_as_built_and_its_tick_promoted() {
+    let w = World::new("flow-built-by-hand");
+    let c = &w.coordinator;
+    put(c, "notes/by-hand.md", "the first task's work\n");
+    git(c, &["add", "-A"]);
+    git(c, &["commit", "-qm", "900 T01 and another: built by hand"]);
+    let built = git(c, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &built]);
+    assert!(w.promote());
+    assert!(!w.ticked_at(DEVELOP, "T01"));
+    let args = ["T01".to_owned(), FEATURE.to_owned()];
+    let var = |name: &str| match name {
+        "ALREADY_BUILT" => "the coordinator built it".to_owned(),
+        _ => String::new(),
+    };
+    let said = l7r_gate_land::hand_in_with(&args, &w.tree, &var);
+    assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
+    let named = format!("(its code: {})", &built[..10]);
+    let closed = |rev: &str| {
+        let tasks = w.tasks_at(rev);
+        let line = tasks.lines().find(|l| l.contains(" T01 ")).unwrap_or("");
+        line.starts_with("- [x] T01 ") && line.ends_with(&named)
+    };
+    assert!(closed(STAGING), "{}", w.tasks_at(STAGING));
+    assert!(w.promote());
+    assert!(closed(DEVELOP), "{}", w.tasks_at(DEVELOP));
 }

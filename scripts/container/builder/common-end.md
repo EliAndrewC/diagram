@@ -40,7 +40,7 @@ bar split before the conversion rollout). Every builder reads both.
 - A TASK FOUND ALREADY BUILT (468 T104): before building, check `develop` and `staging` (`git -C <tree> log`) for a commit doing
   the task's work. Where one does, change NOTHING in the tree and end with `make builder-done T=<task> F=<feature>
   ALREADY_BUILT="<commit, or where it is built>"` in place of `MSG=`: it withdraws the task onto `staging`, frees the tree and
-  prints one line; report `stopped before building: already built (<evidence>)`. The feature's last open box it ticks instead; a
+  prints one line (a commit of the task's own on `staging` is no refusal: the box names it, 519 T37); report `stopped before building: already built (<evidence>)`. The feature's last open box it ticks instead; a
   lane repair (`T=r<n> F=main`) it answers as `make repair-moot` does (468 T143). It refuses a tree carrying any change (hand that
   work in with `MSG=`) or a base off `staging` (it names the steps by hand). `make task-add` leaves the tree a change, so a task
   found to file there is NOT filed: list it in the report's CANDIDATES as NOT filed and name it in FOR THE SESSION, which files
