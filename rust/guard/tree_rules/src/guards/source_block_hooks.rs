@@ -30,10 +30,12 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
+// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.gm_instruction_escape
 pub const TOKEN: &str = "SOURCE_EDIT_OK";
 
 // An opening stands at its line's start: one further along is the marker named in prose or a code span (`CLAUDE.md`, the builder's
 // rules) or in a source's string, and would be read as a block to the file's end.
+// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.block_bounds
 static OPENING: LazyLock<Regex> = LazyLock::new(|| {
     l7r_base::regex::build(r"(?im)^[ \t]*<!--\s*SOURCE: GM NOTES")
         .unwrap_or_else(|e| unreachable!("{e}"))
@@ -55,6 +57,7 @@ fn find(re: &Regex, disk: &str, from: usize) -> Option<(usize, usize)> {
 // left open: its block is the opening line and the run of quoted (`>`) lines after it, blank lines between them included, since read to
 // the next closing it would take in the session's own text and the next block. An opening with no closing and no opening after it is
 // read the same way: were it no block, the GM's words in it could be edited.
+// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.block_bounds
 pub(crate) fn blocks(disk: &str) -> Vec<&str> {
     let mut out = Vec::new();
     let mut at = 0;
@@ -105,6 +108,7 @@ fn text_of(path: &str) -> Option<String> {
 }
 
 // How many times `text` holds `block` whole: a block left open ends at a line's end, so words added to its last line change it.
+// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.own_text_outside
 fn held(text: &str, block: &str) -> usize {
     text.match_indices(block)
         .filter(|(i, _)| {
@@ -115,6 +119,7 @@ fn held(text: &str, block: &str) -> usize {
 }
 
 // How many of `disk`'s blocks `result` changes or drops.
+// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.blocks_kept
 fn lost(disk: &str, result: &str) -> usize {
     blocks(disk)
         .iter()
@@ -150,6 +155,7 @@ fn name_of(path: &str) -> String {
 }
 
 // What an Edit's or a Write's input would do to a block, or None.
+// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.blocks_kept
 pub(crate) fn report(input: &Value) -> Option<String> {
     let path = field(input, "file_path");
     let disk = text_of(path)?;
@@ -191,6 +197,7 @@ fn named(path: &str) -> Vec<String> {
 }
 
 // What a shell command run in `cwd` would do to a file holding a block, or None.
+// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused
 fn shell(cmd: &str, cwd: &str) -> Option<String> {
     let home = l7r_base::env::opt("HOME").unwrap_or_default();
     changes(cmd, cwd, &home)
@@ -223,6 +230,8 @@ If the GM told you to change the block: {escape}"
 }
 
 // The Bash call's answer: the escape read as a command's, then the files the command writes.
+// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused
+// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.gm_instruction_escape
 fn decide_shell(event: &Event, session: &Session, cmd: &str) -> Vec<Answer> {
     let fire = |what: &str, detail: &str, rule: &str| {
         let detail: String = detail.chars().take(200).collect();
@@ -251,6 +260,8 @@ fn decide_shell(event: &Event, session: &Session, cmd: &str) -> Vec<Answer> {
     }
 }
 
+// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.blocks_kept
+// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.gm_instruction_escape
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let Some(input) = event.input.get("tool_input") else {
         return Vec::new();
