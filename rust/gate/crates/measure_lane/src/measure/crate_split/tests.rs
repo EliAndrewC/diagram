@@ -1,5 +1,5 @@
 // `measure crate-split`: the passes, the edit, the log's rows and the report by hand; the build end to end on a scratch workspace of two
-// crates with the real cargo and GNU time; the replay on a scratch history split at its last commit.
+// crates with a stand-in cargo, and once with the real one (`tests/e2e.rs`); the replay on a scratch history split at its last commit.
 
 use std::collections::{BTreeSet, HashSet};
 use std::path::Path;
@@ -8,6 +8,8 @@ use std::process::Command;
 use super::build::{edited, passes, report, row, Before};
 use super::cli;
 use super::replay::{built, home, manifest, Crate};
+
+mod e2e;
 
 fn ask(words: &[&str]) -> crate::Reply {
     cli(&words.iter().map(|w| (*w).to_owned()).collect::<Vec<_>>())
@@ -22,13 +24,14 @@ fn write(root: &Path, files: &[(&str, &str)]) {
 }
 
 fn git(root: &Path, args: &[&str]) -> String {
-    let out = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-        .args(args)
-        .output()
-        .unwrap();
+    let out = l7r_base::spawn::output(
+        Command::new("git")
+            .arg("-C")
+            .arg(root)
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(args),
+    )
+    .unwrap();
     let err = String::from_utf8_lossy(&out.stderr);
     assert!(out.status.success(), "{err}");
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
@@ -132,37 +135,58 @@ fn the_door_refuses_what_it_cannot_run() {
 const A_LIB: &str = "pub fn one() -> u32 {\n    1\n}\n";
 const B_LIB: &str = "pub fn two() -> u32 {\n    a::one() + 1\n}\n\n#[cfg(test)]\nmod tests {\n    #[test]\n    fn two() {\n        assert_eq!(super::two(), 2);\n    }\n}\n";
 
-// A repository holding a cargo workspace `rust/` of `a` and `b`, `b` built on `a`, `b`'s library as `b_lib` says.
-fn workspace(tag: &str, b_lib: &str) -> (l7r_base::tempdir::TempDir, String) {
-    let repo = crate::checks::scratch(tag);
-    git(&repo, &["init", "-q"]);
-    let rev = commit(
-        &repo,
-        &[
-            ("rust/Cargo.toml", "[workspace]\nmembers = [\"a\", \"b\"]\nresolver = \"2\"\n"),
-            ("rust/a/Cargo.toml", "[package]\nname = \"a\"\nversion = \"0.1.0\"\nedition = \"2021\"\n"),
-            ("rust/a/src/lib.rs", A_LIB),
-            ("rust/b/Cargo.toml", "[package]\nname = \"b\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\na = { path = \"../a\" }\n"),
-            ("rust/b/src/lib.rs", b_lib),
-        ],
-    );
-    (repo, rev)
+// The files of a cargo workspace of `a` and `b`, `b` built on `a`, under `at`.
+fn workspace(at: &str) -> Vec<(String, &'static str)> {
+    let files = [
+        ("Cargo.toml", "[workspace]\nmembers = [\"a\", \"b\"]\nresolver = \"2\"\n"),
+        ("a/Cargo.toml", "[package]\nname = \"a\"\nversion = \"0.1.0\"\nedition = \"2021\"\n"),
+        ("a/src/lib.rs", A_LIB),
+        ("b/Cargo.toml", "[package]\nname = \"b\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\na = { path = \"../a\" }\n"),
+        ("b/src/lib.rs", B_LIB),
+    ];
+    files
+        .map(|(path, text)| (format!("{at}/{path}"), text))
+        .into()
+}
+
+fn placed(root: &Path, files: &[(String, &str)]) {
+    let files: Vec<(&str, &str)> = files.iter().map(|(p, t)| (p.as_str(), *t)).collect();
+    write(root, &files);
+}
+
+// A stand-in cargo in `dir`, over a work directory whose copy is made: `metadata` names the library of `a` and of `b`, and a build logs
+// one line a rustc as the wrapper does, its peak the pass's `-j`, and adds what it was asked to `asked`. Where a file `red` stands, a
+// build says so and fails.
+fn stand_in_cargo(dir: &Path) -> String {
+    let at = dir.join("cargo");
+    let text = r#"#!/bin/sh
+here=$(dirname "$0")
+if [ "$1" = metadata ]; then
+  p() { printf '{"name": "%s", "targets": [{"kind": ["test"], "src_path": "x"}, {"kind": ["lib"], "src_path": "%s"}]}' "$1" "$PWD/$1/src/lib.rs"; }
+  printf '{"packages": [%s, %s]}' "$(p a)" "$(p b)"
+  exit
+fi
+echo "$L7R_SPLIT_PASS $*" >> "$here/asked"
+[ -e "$here/red" ] && { echo "error: it is red"; exit 101; }
+row() { printf '%s\t%s\t1\t0\trustc --crate-name %s\n' "$L7R_SPLIT_PASS" 1048576 "$1" >> "$L7R_SPLIT_LOG"; }
+row "a --crate-type lib"; row "b --test"
+"#;
+    l7r_gate_core::write_executable(&at, text);
+    at.display().to_string()
 }
 
 #[test]
-fn the_build_runs_each_pass_once_on_a_copy_and_logs_each_rustc_s_peak() {
-    let (repo, rev) = workspace("crate-split-build", B_LIB);
+fn the_build_runs_each_pass_once_and_logs_each_rustc_s_peak() {
     let work = crate::checks::scratch("crate-split-work");
-    let cargo = option_env!("CARGO").unwrap_or("cargo").to_owned();
-    let (w, r) = (work.display().to_string(), repo.display().to_string());
+    placed(&work, &workspace("src/rust"));
+    let cargo = stand_in_cargo(&work);
+    let w = work.display().to_string();
     let args = [
         "build",
         "--work",
         &w,
-        "--repo",
-        &r,
         "--rev",
-        &rev,
+        "r",
         "--crates",
         "a",
         "b",
@@ -173,23 +197,38 @@ fn the_build_runs_each_pass_once_on_a_copy_and_logs_each_rustc_s_peak() {
         "--warm-jobs",
         "2",
     ];
-    // another crate's incremental directory: a clean pass leaves it
-    let other = work.join("target/debug/incremental/other-1");
-    std::fs::create_dir_all(&other).unwrap();
+    // the built crates' incremental directories, and another crate's: a clean pass removes the first and leaves the other
+    let incremental = |name: &str| work.join("target/debug/incremental").join(name);
+    for name in ["a-1", "b-1", "other-1"] {
+        std::fs::create_dir_all(incremental(name)).unwrap();
+    }
+    let lib = work.join("src/rust/a/src/lib.rs");
+    let old = std::time::UNIX_EPOCH;
+    let opened = std::fs::File::options().append(true).open(&lib).unwrap();
+    opened.set_modified(old).unwrap();
     let first = ask(&args);
-    assert!(other.is_dir());
     assert_eq!(first.code, 0, "{}", first.stderr);
+    let stands = ["a-1", "b-1", "other-1"].map(|n| incremental(n).is_dir());
+    assert_eq!(stands, [false, false, true]);
+    // its library root is touched too, so that cargo builds it again
+    assert!(lib.metadata().unwrap().modified().unwrap() > old);
     let said = &first.stdout;
     for pass in ["warm", "clean1", "clean2", "e1", "e2"] {
         assert!(said.contains(&format!("{pass} ok=true wall=")), "{said}");
     }
-    assert!(first.stdout.contains("| b | test |"), "{}", first.stdout);
-    assert!(first.stdout.contains("| a | lib |"), "{}", first.stdout);
+    let asked = "warm test --no-run -j 2 -p a -p b\nclean1 test --no-run -j 1 -p a -p b\nclean2 test --no-run -j 1 -p a -p b\n\
+                 e1 test --no-run -j 1 -p a -p b\ne2 test --no-run -j 1 -p a -p b\n";
+    let seen = || std::fs::read_to_string(work.join("asked")).unwrap();
+    assert_eq!(seen(), asked);
+    let row = "| 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |";
+    assert!(said.contains(&format!("| b | test {row}")), "{said}");
+    assert!(said.contains(&format!("| a | lib {row}")), "{said}");
     let edited = std::fs::read_to_string(work.join("src/rust/b/src/lib.rs")).unwrap();
     assert_eq!(edited.matches("_split_probe").count(), 2, "{edited}");
     // each pass is done: a second run builds nothing and reports the same logs
     let again = ask(&args);
     assert_eq!(again.code, 0, "{}", again.stderr);
+    assert_eq!(seen(), asked);
     let said = &again.stdout;
     let head = "| crate | kind | warm | clean1 | clean2 | e1 | e2 |";
     assert!(said.starts_with(head), "{said}");
@@ -197,69 +236,41 @@ fn the_build_runs_each_pass_once_on_a_copy_and_logs_each_rustc_s_peak() {
     let report = ask(&["report", "--work", &w]);
     assert_eq!(report.stdout, again.stdout);
     // a package the workspace has no library of
-    std::fs::remove_file(work.join("done")).unwrap();
     let none = ask(&[
-        "build", "--work", &w, "--rev", &rev, "--crates", "zz", "--cargo", &cargo,
+        "build", "--work", &w, "--rev", "r", "--crates", "zz", "--cargo", &cargo,
     ]);
-    assert!(
-        none.stderr.contains("no library package zz"),
-        "{}",
-        none.stderr
-    );
+    let why = "no library package zz";
+    assert!(none.stderr.contains(why), "{}", none.stderr);
 }
 
 #[test]
 fn a_build_that_fails_an_edit_with_no_function_and_a_bad_copy_are_said() {
-    let (repo, rev) = workspace("crate-split-broken", "pub fn two() -> u32 {\n    nope\n}\n");
     let work = crate::checks::scratch("crate-split-broken-work");
-    let cargo = option_env!("CARGO").unwrap_or("cargo").to_owned();
-    let (w, r) = (work.display().to_string(), repo.display().to_string());
-    let failed = ask(&[
-        "build", "--work", &w, "--repo", &r, "--rev", &rev, "--crates", "b", "--cargo", &cargo,
-    ]);
+    placed(&work, &workspace("src/rust"));
+    let cargo = stand_in_cargo(&work);
+    let w = work.display().to_string();
+    let build = |more: &[&str]| {
+        let base = [
+            "build", "--work", &w, "--rev", "r", "--cargo", &cargo, "--crates", "a",
+        ];
+        ask(&[&base[..], more].concat())
+    };
+    std::fs::write(work.join("red"), "").unwrap();
+    let failed = build(&[]);
     assert_eq!(failed.code, 1);
-    assert!(
-        failed.stderr.starts_with("FAILED warm ok=false"),
-        "{}",
-        failed.stderr
-    );
-    assert!(failed.stderr.contains("error"), "{}", failed.stderr);
+    let said = &failed.stderr;
+    assert!(said.starts_with("FAILED warm ok=false"), "{said}");
+    assert!(said.contains("error: it is red"), "{said}");
+    // the pass that failed is not done
+    assert!(!work.join("done").exists());
     std::fs::write(work.join("done"), "warm\nclean1\nclean2\n").unwrap();
     std::fs::write(work.join("src/rust/a/src/lib.rs"), "const A: u32 = 1;\n").unwrap();
-    let no_fn = ask(&[
-        "build",
-        "--work",
-        &w,
-        "--rev",
-        &rev,
-        "--crates",
-        "a",
-        "--edit",
-        "e=a/src/lib.rs",
-        "--cargo",
-        &cargo,
-    ]);
-    assert!(
-        no_fn
-            .stderr
-            .contains("a/src/lib.rs has no top-level fn to edit"),
-        "{}",
-        no_fn.stderr
-    );
-    let missing = ask(&[
-        "build",
-        "--work",
-        &w,
-        "--rev",
-        &rev,
-        "--crates",
-        "a",
-        "--edit",
-        "e=a/src/gone.rs",
-        "--cargo",
-        &cargo,
-    ]);
+    let no_fn = build(&["--edit", "e=a/src/lib.rs"]);
+    let why = "a/src/lib.rs has no top-level fn to edit";
+    assert!(no_fn.stderr.contains(why), "{}", no_fn.stderr);
+    let missing = build(&["--edit", "e=a/src/gone.rs"]);
     assert_eq!(missing.code, 1, "{}", missing.stderr);
+    // a directory that is no repository has no such commit to copy
     let other = crate::checks::scratch("crate-split-bad-copy");
     let o = other.display().to_string();
     let bad = ask(&[
@@ -267,7 +278,7 @@ fn a_build_that_fails_an_edit_with_no_function_and_a_bad_copy_are_said() {
         "--work",
         &o,
         "--repo",
-        &r,
+        &o,
         "--rev",
         "no-such-rev",
         "--crates",
@@ -275,18 +286,15 @@ fn a_build_that_fails_an_edit_with_no_function_and_a_bad_copy_are_said() {
         "--cargo",
         &cargo,
     ]);
-    assert!(
-        bad.stderr.contains("the copy of no-such-rev"),
-        "{}",
-        bad.stderr
-    );
+    let why = "the copy of no-such-rev";
+    assert!(bad.stderr.contains(why), "{}", bad.stderr);
     std::fs::create_dir_all(other.join("src/rust")).unwrap();
     let no_cargo = ask(&[
         "build",
         "--work",
         &o,
         "--rev",
-        &rev,
+        "r",
         "--crates",
         "a",
         "--cargo",
@@ -346,7 +354,7 @@ fn a_file_is_the_deepest_holder_s_and_a_commit_compiles_what_is_built_on_it() {
 // the split does not keep; c6 splits it - `ga` holding x (5 lines), `gb` built on `ga` holding y (5), the leaf `g` (6, its
 // `guards.rs` kept) on both.
 fn history(repo: &Path) -> (String, String) {
-    git(repo, &["init", "-q"]);
+    l7r_gate_core::ci::fixtures::held(repo, &[]);
     let old = [
         ("g/Cargo.toml", "[package]\nname = \"g\"\n"),
         ("g/src/lib.rs", "a\n"),
@@ -455,13 +463,12 @@ fn the_replay_counts_what_each_commit_compiles_after_the_split() {
     assert_eq!(bad.code, 1, "{}", bad.stderr);
 }
 
-// A stand-in cargo: what it was run with - its words, whether a slot mark and the pool's jobserver were handed it, and the most of
-// the slot directory's compiler tokens held at any of 15 looks 30 ms apart, past one broker's offer and read-back (275 ms) - one line
-// to `$SEEN`.
-const STAND_IN: &str = "#!/bin/bash\nheld=0\nfor _ in {1..15}; do n=0; for f in \"$L7R_BUILD_SLOT_DIR\"/token-[0-9]*; do [ -e \"$f\" ] && ! flock -n \"$f\" true && n=$((n + 1)); done; [ $n -gt $held ] && held=$n; sleep 0.03; done\necho \"words=$* held=${L7R_BUILD_SLOT_HELD:-} jobserver=${CARGO_MAKEFLAGS:-} tokens=$held\" >> \"$SEEN\"\n";
+// A stand-in cargo: what it was run with - its words, whether a slot mark and the pool's jobserver were handed it, whether a compiler
+// token is held, and whether the shell that runs it has another child, which is the pool's broker - one line to `$SEEN`.
+const STAND_IN: &str = "#!/bin/bash\nheld=no\nfor f in \"$L7R_BUILD_SLOT_DIR\"/token-[0-9]*; do [ -e \"$f\" ] && ! flock -n \"$f\" true && held=yes; done\nread -ra kids < \"/proc/$PPID/task/$PPID/children\"\nbroker=no; [ ${#kids[@]} -gt 1 ] && broker=yes\necho \"words=$* held=${L7R_BUILD_SLOT_HELD:-} jobserver=${CARGO_MAKEFLAGS:-} token=$held broker=$broker\" >> \"$SEEN\"\n";
 
 // The pass's command run with a stand-in cargo and a scratch slot directory, the stand-in's line and the slot marks returned.
-fn pass_seen(tag: &str, root: Option<&Path>, pass: &super::build::Pass) -> (String, String) {
+fn pass_seen(tag: &str, root: &Path, pass: &super::build::Pass) -> (String, String) {
     let scratch = crate::checks::scratch(tag);
     let (cargo, seen, slots) = (
         scratch.join("cargo"),
@@ -475,7 +482,7 @@ fn pass_seen(tag: &str, root: Option<&Path>, pass: &super::build::Pass) -> (Stri
         workspace: scratch.to_path_buf(),
         cargo: vec![cargo.display().to_string()],
         crates: vec!["a".to_owned()],
-        root: root.map(Path::to_path_buf),
+        root: Some(root.to_path_buf()),
     };
     let ran = work
         .pass(pass)
@@ -495,37 +502,38 @@ fn pass_seen(tag: &str, root: Option<&Path>, pass: &super::build::Pass) -> (Stri
 }
 
 // Under the live tree's slot library a pass's cargo holds a build slot and a compiler token, its start mark written. The warm pass builds
-// on the pool's jobserver; a `-j 1` pass on cargo's own, holding one token alone, since a broker left offering would hold a second. With no
-// live tree, or no library in it, a pass runs bare.
+// on the pool's jobserver, its broker beside it; a `-j 1` pass on cargo's own, the broker ended before cargo starts, since one left offering
+// would hold a second token.
 #[test]
 fn each_pass_s_cargo_takes_a_build_slot_and_the_pool_s_tokens() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
     let all = passes(3, &[]);
-    let (warm, marks) = pass_seen("crate-split-slot-warm", Some(&root), &all[0]);
+    let (warm, marks) = pass_seen("crate-split-slot-warm", &root, &all[0]);
     let pooled = "words=test --no-run -j 3 -p a held=1 jobserver=-j --jobserver-auth=fifo:";
     assert!(warm.starts_with(pooled), "{warm}");
-    // its first token, and the broker's where an offer to the jobserver stood at a look (a stand-in reads none)
-    let first_or_offered =
-        warm.trim_end().ends_with("tokens=1") || warm.trim_end().ends_with("tokens=2");
-    assert!(first_or_offered, "{warm}");
+    assert!(warm.ends_with(" token=yes broker=yes\n"), "{warm}");
     let named = "\"step\":\"build\",\"name\":\"crate-split\"";
     assert!(marks.contains(named), "{marks}");
     assert!(marks.contains("crate-split (pid "), "{marks}");
-    let (clean, _) = pass_seen("crate-split-slot-clean", Some(&root), &all[1]);
-    assert_eq!(
-        clean,
-        "words=test --no-run -j 1 -p a held=1 jobserver= tokens=1\n"
-    );
-    let (bare, marks) = pass_seen("crate-split-slot-bare", None, &all[1]);
-    assert_eq!(
-        bare,
-        "words=test --no-run -j 1 -p a held= jobserver= tokens=0\n"
-    );
-    assert_eq!(marks, "");
-    let (no_lib, _) = pass_seen(
-        "crate-split-slot-no-lib",
-        Some(Path::new("/nonexistent")),
-        &all[1],
-    );
-    assert_eq!(no_lib, bare);
+    let (clean, _) = pass_seen("crate-split-slot-clean", &root, &all[1]);
+    let alone = "words=test --no-run -j 1 -p a held=1 jobserver= token=yes broker=no\n";
+    assert_eq!(clean, alone);
+}
+
+// With no live tree, or no slot library in it, a pass runs its cargo bare.
+#[test]
+fn a_pass_with_no_slot_library_runs_its_cargo_bare() {
+    for root in [None, Some("/nonexistent")] {
+        let work = super::build::Work {
+            dir: "/w".into(),
+            workspace: "/w/src".into(),
+            cargo: vec!["cargo".to_owned(), "+x".to_owned()],
+            crates: vec!["a".to_owned()],
+            root: root.map(Into::into),
+        };
+        let ran = work.pass(&passes(3, &[])[1]);
+        let words: Vec<&str> = ran.get_args().map(|a| a.to_str().unwrap()).collect();
+        assert_eq!(ran.get_program(), "cargo");
+        assert_eq!(words, ["+x", "test", "--no-run", "-j", "1", "-p", "a"]);
+    }
 }

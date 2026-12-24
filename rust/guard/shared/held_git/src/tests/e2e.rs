@@ -11,6 +11,7 @@ mod carries;
 mod clones;
 mod filing;
 mod forms;
+mod logs;
 mod own_index;
 mod picks;
 mod pool;
@@ -69,6 +70,10 @@ const SCRIPT: &[Step] = &[
     Git("diff --name-only -Gthree HEAD"),
     Git("diff --name-only -G2 HEAD"),
     Git("diff --stat HEAD"),
+    Git("diff --shortstat HEAD"),
+    Git("diff --shortstat HEAD -- sub"),
+    Git("diff --shortstat HEAD HEAD"),
+    Git("--no-optional-locks status --porcelain --untracked-files=no"),
     Git("diff --stat HEAD -- sub"),
     Git("diff --stat HEAD -- .gitignore"),
     Git("status --porcelain"),
@@ -145,6 +150,9 @@ const SCRIPT: &[Step] = &[
     Git("grep -h -F -e n -- ../outside"),
     Git("grep -l -z -F --no-color -e four -e clean HEAD --"),
     Git("grep -h -F -e clean -e none"),
+    Git("grep -c -e e HEAD"),
+    Git("grep -c -e n -- sub a.md"),
+    Git("grep -c -e nowhere HEAD"),
     // one path committed beside what is staged, then the rest by -a
     Git("commit -q -m two -- sub/deep/x.md"),
     Git("status --porcelain"),
@@ -183,6 +191,8 @@ const SCRIPT: &[Step] = &[
     Git("ls-tree -z --full-tree origin/main sub/deep/ none/"),
     Git("ls-tree -r --name-only origin/main -- sub"),
     Git("ls-tree -r --name-only HEAD -- none"),
+    Git("ls-tree -r -t --name-only HEAD"),
+    Git("ls-tree -r -t --name-only HEAD -- sub none"),
     Git("ls-tree -r --name-only nowhere -- sub"),
     Git("ls-tree --name-only HEAD:sub"),
     Git("ls-tree --name-only HEAD:none"),

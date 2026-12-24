@@ -172,8 +172,7 @@ fn replay(
     let log = output(git(ask.repo).args([
         "log",
         "--no-merges",
-        "--since",
-        ask.since,
+        &format!("--since={}", ask.since),
         "--format=%x00%h",
         "--name-only",
         ask.rev,

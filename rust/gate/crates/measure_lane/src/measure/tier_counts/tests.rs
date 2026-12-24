@@ -419,98 +419,104 @@ fn the_command_reads_the_common_directory_and_refuses_a_bad_window() {
     assert!(r.stdout.contains(why), "{}", r.stdout);
 }
 
-// `git -C dir <args>` at the time `when` (its author, committer and reflog time), its stdout.
-fn git_at(dir: &std::path::Path, when: &str, args: &[&str]) -> String {
-    let out = std::process::Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args([
-            "-c",
-            "user.name=a",
-            "-c",
-            "user.email=a@b",
-            "-c",
-            "core.logAllRefUpdates=always",
-        ])
-        .args(args)
-        .env("GIT_AUTHOR_DATE", when)
-        .env("GIT_COMMITTER_DATE", when)
-        .output()
-        .unwrap();
-    assert!(out.status.success(), "{args:?}");
-    String::from_utf8(out.stdout).unwrap().trim().to_owned()
-}
+// The test kept on the real git, whose whole reflog is what it tests.
+mod e2e {
+    use super::*;
 
-#[test]
-fn origin_mains_reflog_says_when_it_first_held_each_hand_in() {
-    let dir = crate::checks::scratch("tier-counts-reached");
-    let run_git = |when: &str, args: &[&str]| git_at(&dir, when, args);
-    run_git("2026-11-28T23:00:00Z", &["init", "-q", "-b", "main"]);
-    let commit = |when: &str, msg: &str| {
-        run_git(when, &["commit", "-q", "--allow-empty", "-m", msg]);
-        run_git(when, &["rev-parse", "HEAD"])
-    };
-    let base = commit("2026-11-28T23:00:00Z", "base");
-    run_git(
-        "2026-11-28T23:01:00Z",
-        &["update-ref", "refs/remotes/origin/main", &base],
-    );
-    let a = commit("2026-11-29T00:05:00Z", "a");
-    let b = commit("2026-11-29T00:06:00Z", "b");
-    // the session's carry of d: a cherry-pick keeps its author time and subject, not its sha
-    run_git(
-        "2026-11-29T00:07:00Z",
-        &["checkout", "-q", "-b", "side", &base],
-    );
-    let d = commit("2026-11-29T00:07:00Z", "d");
-    let c = commit("2026-11-29T00:08:00Z", "c, never on main");
-    run_git("2026-11-29T00:09:00Z", &["checkout", "-q", "main"]);
-    run_git(
-        "2026-11-29T00:20:00Z",
-        &["update-ref", "refs/remotes/origin/main", &a],
-    );
-    run_git(
-        "2026-11-29T00:30:00Z",
-        &["update-ref", "refs/remotes/origin/main", &b],
-    );
-    run_git(
-        "2026-11-29T00:40:00Z",
-        &["cherry-pick", "--allow-empty", &d],
-    );
-    let carried = run_git("2026-11-29T00:40:00Z", &["rev-parse", "HEAD"]);
-    run_git(
-        "2026-11-29T00:50:00Z",
-        &["update-ref", "refs/remotes/origin/main", &carried],
-    );
-    // a later move of main, once every hand-in is found, is never read
-    let later = commit("2026-11-29T01:00:00Z", "e");
-    run_git(
-        "2026-11-29T01:00:00Z",
-        &["update-ref", "refs/remotes/origin/main", &later],
-    );
-    let done = |utc: &str, sha: &str| json!({"utc":utc,"event":"done","detail":"464 T01","commit":sha,"handed_in":true});
-    let pool = lines(&jl(&[
-        done("2026-11-28T23:30:00Z", &base),
-        done("2026-11-29T00:10:00Z", &a[..10]),
-        done("2026-11-29T00:10:00Z", &b),
-        done("2026-11-29T00:10:00Z", &c),
-        done("2026-11-29T00:10:00Z", &d),
-        json!({"utc":"2026-11-29T00:11:00Z","event":"done","commit":"not handed in"}),
-    ]));
-    let git_dir = dir.join(".git");
-    let got = reached(&git_dir, &pool, at("2026-11-29T00:00:00Z"));
-    let want: std::collections::BTreeMap<String, f64> = [
-        (a[..10].to_owned(), at("2026-11-29T00:20:00Z")),
-        (b, at("2026-11-29T00:30:00Z")),
-        (d, at("2026-11-29T00:50:00Z")),
-    ]
-    .into_iter()
-    .collect();
-    assert_eq!(got, want);
-    // a reflog that starts inside the window reads its first entry's whole history; no hand-in in the window, nothing asked
-    let early = reached(&git_dir, &pool, at("2026-11-28T22:00:00Z"));
-    assert_eq!(early.get(&base), Some(&at("2026-11-28T23:01:00Z")));
-    assert!(reached(&git_dir, &pool, at("2026-11-30T00:00:00Z")).is_empty());
+    // `git -C dir <args>` at the time `when` (its author, committer and reflog time), its stdout.
+    fn git_at(dir: &std::path::Path, when: &str, args: &[&str]) -> String {
+        let out = l7r_base::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(dir)
+                .args([
+                    "-c",
+                    "user.name=a",
+                    "-c",
+                    "user.email=a@b",
+                    "-c",
+                    "core.logAllRefUpdates=always",
+                ])
+                .args(args)
+                .env("GIT_AUTHOR_DATE", when)
+                .env("GIT_COMMITTER_DATE", when),
+        )
+        .unwrap();
+        assert!(out.status.success(), "{args:?}");
+        String::from_utf8(out.stdout).unwrap().trim().to_owned()
+    }
+
+    #[test]
+    fn origin_mains_reflog_says_when_it_first_held_each_hand_in() {
+        let dir = crate::checks::scratch("tier-counts-reached");
+        let run_git = |when: &str, args: &[&str]| git_at(&dir, when, args);
+        run_git("2026-11-28T23:00:00Z", &["init", "-q", "-b", "main"]);
+        let commit = |when: &str, msg: &str| {
+            run_git(when, &["commit", "-q", "--allow-empty", "-m", msg]);
+            run_git(when, &["rev-parse", "HEAD"])
+        };
+        let base = commit("2026-11-28T23:00:00Z", "base");
+        run_git(
+            "2026-11-28T23:01:00Z",
+            &["update-ref", "refs/remotes/origin/main", &base],
+        );
+        let a = commit("2026-11-29T00:05:00Z", "a");
+        let b = commit("2026-11-29T00:06:00Z", "b");
+        // the session's carry of d: a cherry-pick keeps its author time and subject, not its sha
+        run_git(
+            "2026-11-29T00:07:00Z",
+            &["checkout", "-q", "-b", "side", &base],
+        );
+        let d = commit("2026-11-29T00:07:00Z", "d");
+        let c = commit("2026-11-29T00:08:00Z", "c, never on main");
+        run_git("2026-11-29T00:09:00Z", &["checkout", "-q", "main"]);
+        run_git(
+            "2026-11-29T00:20:00Z",
+            &["update-ref", "refs/remotes/origin/main", &a],
+        );
+        run_git(
+            "2026-11-29T00:30:00Z",
+            &["update-ref", "refs/remotes/origin/main", &b],
+        );
+        run_git(
+            "2026-11-29T00:40:00Z",
+            &["cherry-pick", "--allow-empty", &d],
+        );
+        let carried = run_git("2026-11-29T00:40:00Z", &["rev-parse", "HEAD"]);
+        run_git(
+            "2026-11-29T00:50:00Z",
+            &["update-ref", "refs/remotes/origin/main", &carried],
+        );
+        // a later move of main, once every hand-in is found, is never read
+        let later = commit("2026-11-29T01:00:00Z", "e");
+        run_git(
+            "2026-11-29T01:00:00Z",
+            &["update-ref", "refs/remotes/origin/main", &later],
+        );
+        let done = |utc: &str, sha: &str| json!({"utc":utc,"event":"done","detail":"464 T01","commit":sha,"handed_in":true});
+        let pool = lines(&jl(&[
+            done("2026-11-28T23:30:00Z", &base),
+            done("2026-11-29T00:10:00Z", &a[..10]),
+            done("2026-11-29T00:10:00Z", &b),
+            done("2026-11-29T00:10:00Z", &c),
+            done("2026-11-29T00:10:00Z", &d),
+            json!({"utc":"2026-11-29T00:11:00Z","event":"done","commit":"not handed in"}),
+        ]));
+        let git_dir = dir.join(".git");
+        let got = reached(&git_dir, &pool, at("2026-11-29T00:00:00Z"));
+        let want: std::collections::BTreeMap<String, f64> = [
+            (a[..10].to_owned(), at("2026-11-29T00:20:00Z")),
+            (b, at("2026-11-29T00:30:00Z")),
+            (d, at("2026-11-29T00:50:00Z")),
+        ]
+        .into_iter()
+        .collect();
+        assert_eq!(got, want);
+        // a reflog that starts inside the window reads its first entry's whole history; no hand-in in the window, nothing asked
+        let early = reached(&git_dir, &pool, at("2026-11-28T22:00:00Z"));
+        assert_eq!(early.get(&base), Some(&at("2026-11-28T23:01:00Z")));
+        assert!(reached(&git_dir, &pool, at("2026-11-30T00:00:00Z")).is_empty());
+    }
 }
 
 // A column reads the lane's log about once, not once a hand-in: 100 hand-ins, each moved, batched and pushed, give the right figures

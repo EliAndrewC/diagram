@@ -15,7 +15,7 @@ fn commit(root: &Path, when: &str, files: &[(&str, &str)]) -> String {
 
 // An old commit, one inside the window, and then the window's filings.
 fn world(root: &Path) -> (String, String) {
-    git(root, "2026-12-01T10:00:00Z", &["init", "-q", "-b", "main"]);
+    l7r_gate_core::ci::fixtures::held(root, &["-b", "main"]);
     let old = commit(
         root,
         "2026-12-01T10:00:00Z",

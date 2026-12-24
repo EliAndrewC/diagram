@@ -12,6 +12,12 @@ use super::write::valued;
 use super::{dates, extended, fails, refused, said};
 use crate::Said;
 
+// Each of `ids` cut to seven letters, with a space between.
+fn short(ids: &[String]) -> String {
+    let each: Vec<&str> = ids.iter().map(|id| &id[..7]).collect();
+    each.join(" ")
+}
+
 // `format` with each `%` placeholder of `git log` answered of `c`, written by `who`. One not known here stops the test.
 pub(super) fn formatted(format: &str, c: &Commit, who: &str) -> String {
     let mut out = String::new();
@@ -27,8 +33,10 @@ pub(super) fn formatted(format: &str, c: &Commit, who: &str) -> String {
             ("x1f", "\x1f".to_owned()),
             ("H", c.id.clone()),
             ("P", c.parents.join(" ")),
+            ("p", short(&c.parents)),
             ("h", c.id[..7].to_owned()),
             ("aI", dates::shown(c.authored)),
+            ("cI", dates::shown(c.when)),
             ("cs", dates::shown(c.when)[..10].to_owned()),
             ("ct", c.when.to_string()),
             ("at", c.authored.to_string()),
@@ -205,20 +213,31 @@ fn with_next(text: &str, holds: &impl Fn(&str) -> bool, out: &mut Vec<String>) {
     }
 }
 
-// `each` left with the commits up to the second of `--until=@`, and of `--since=` on, where `w` gives them: a second, `@<seconds>`, or a day, `<YYYY-MM-DD>T<HH:MM:SS>`, here one
-// of UTC.
+// The second a `--since=` or an `--until=` names: `@<seconds>`, or a day with its time, one of no zone read as UTC's. None for another
+// form: a window (`7.days`), or what git cannot read and takes as now.
+fn second(value: &str) -> Option<u64> {
+    if let Some(at) = value.strip_prefix('@') {
+        return at.split(' ').next()?.parse().ok();
+    }
+    let plain = value.len() == 19;
+    of_a_day(value).then(|| match plain {
+        true => dates::seconds(value),
+        false => dates::zoned(value),
+    })
+}
+
+// `each` left with the commits from `--since=` on and up to `--until=`, where `w` gives a [`second`] for one.
 fn within(each: &mut Vec<&Commit>, w: &Words) {
     let option = |name: &str| w.flags.iter().find_map(|f| f.strip_prefix(name));
-    if let Some(from) = option("--since=@") {
-        let from: u64 = from.parse().unwrap();
+    if let Some(from) = option("--since=").and_then(second) {
         each.retain(|c| c.when >= from);
     }
-    if let Some(to) = option("--until=@") {
-        let to: u64 = to.parse().unwrap();
+    if let Some(to) = option("--until=").and_then(second) {
         each.retain(|c| c.when <= to);
     }
-    if let Some(from) = option("--since=").filter(|d| of_a_day(d)) {
-        each.retain(|c| *dates::shown(c.when) >= *from);
+    if let Some(from) = option("--max-age=") {
+        let from: u64 = from.parse().unwrap();
+        each.retain(|c| c.when >= from);
     }
 }
 
@@ -249,8 +268,8 @@ impl Repo {
             false => Sought::Words(words),
         };
         let sought = pattern.or(option("-S").map(counted));
-        let most = ["-1", "-3"].iter().find(|f| w.has(f));
-        let most = most.map_or(each.len(), |f| f[1..].parse().unwrap());
+        let most = w.flags.iter().find_map(|f| f[1..].parse().ok());
+        let most = most.unwrap_or(each.len());
         let shown = each.into_iter().filter_map(|c| {
             let rows = self.changed(c, &w, &specs, sought.as_ref())?;
             Some((c, rows))
@@ -288,7 +307,8 @@ impl Repo {
         let mut flags = w.flags.iter();
         let letter = flags.find_map(|f| f.strip_prefix("--diff-filter="));
         let picks = letter.is_some() || sought.is_some();
-        let first = w.has("-m") && w.has("--first-parent");
+        let first = w.has("--first-parent") && w.has("-m");
+        let first = first || w.has("--diff-merges=first-parent");
         if (c.parents.len() > 1 && !first) || !(lists || picks) {
             return (!picks).then(Vec::new);
         }
@@ -463,6 +483,9 @@ impl Repo {
         let by = w.has("-F") || w.has("-lF") || (!w.has("-E") && patterns.iter().all(plain));
         let known = by != w.has("-E") && !(h && names) && (h || !about);
         let known = known && (!alone || (h && !by && !about && patterns.len() == 1));
+        // how many lines hold it (`-c`), a row a file that has one
+        let count = w.has("-c");
+        let known = known && !(count && (h || names || alone || w.has("-z")));
         assert!(known, "the test's git in memory greps so: {args:?}");
         let holds = holding(&w, by, &patterns);
         let only = alone.then(|| extended::built(patterns[0]));
@@ -474,6 +497,11 @@ impl Repo {
                 continue;
             }
             let mut lines = text.lines().zip(1..).filter(|(l, _)| holds(l));
+            if count {
+                let n = lines.count();
+                out.extend((n > 0).then(|| format!("{before}{path}:{n}")));
+                continue;
+            }
             if alone {
                 let found = lines.flat_map(|(l, _)| only.iter().flat_map(|re| re.find_iter(l)));
                 out.extend(found.map(|m| m.unwrap().as_str().to_owned()));

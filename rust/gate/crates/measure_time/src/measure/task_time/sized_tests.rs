@@ -217,7 +217,7 @@ fn append(p: &Path, text: &str) {
 fn a_landed_task_carries_its_size_counts_turns_and_tokens_with_their_shares() {
     let (d, root) = world();
     let r = Path::new(&root);
-    git(r, "2026-11-25T10:03:00Z", &["init", "-q"]);
+    l7r_gate_core::ci::fixtures::held(r, &[]);
     commit(
         r,
         "451 T1: a source and its test",

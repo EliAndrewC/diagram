@@ -95,13 +95,14 @@ pub fn cli(args: &[String], root: &Path) -> Reply {
 
 // The tracked files, in git's order, or `None` outside a work tree.
 fn tracked(root: &Path) -> Option<Vec<String>> {
-    let out = std::process::Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["ls-files", "-z"])
-        .output()
-        .ok()
-        .filter(|o| o.status.success())?;
+    let out = l7r_base::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(root)
+            .args(["ls-files", "-z"]),
+    )
+    .ok()
+    .filter(|o| o.status.success())?;
     Some(
         String::from_utf8_lossy(&out.stdout)
             .split('\0')

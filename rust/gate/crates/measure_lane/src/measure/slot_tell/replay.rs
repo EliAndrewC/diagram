@@ -47,13 +47,14 @@ impl Git {
     }
 
     fn git(&self, args: &[&str]) -> String {
-        Command::new("git")
-            .arg("--git-dir")
-            .arg(&self.dir)
-            .args(args)
-            .output()
-            .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
-            .unwrap_or_default()
+        l7r_base::spawn::output(
+            Command::new("git")
+                .arg("--git-dir")
+                .arg(&self.dir)
+                .args(args),
+        )
+        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+        .unwrap_or_default()
     }
 }
 

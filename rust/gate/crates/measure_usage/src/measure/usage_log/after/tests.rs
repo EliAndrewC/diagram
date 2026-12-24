@@ -44,7 +44,7 @@ struct World {
 
 impl World {
     fn new(name: &str) -> Self {
-        let dir = TempDir::new(name);
+        let dir = l7r_gate_core::ci::fixtures::no_repo(name);
         let homes = homes(&dir);
         login(&dir, "x", "eli-refresh");
         reading(&dir, 58, NOW + 400_000);
@@ -121,7 +121,9 @@ fn the_work_after_a_hand_in_is_a_line_of_its_own_once_it_stands_still() {
     assert_eq!(w.sweep(NOW + 3 * 86_400), Vec::<Value>::new());
     let held = l7r_base::tool::flock_within(&w.common.join(LOCK), LOCK_S).unwrap();
     assert!(held.is_some());
-    assert_eq!(w.sweep(NOW + 5000), Vec::<Value>::new());
+    let before = logged(&w.common);
+    sweep_within(&w.common, &w.homes, NOW + 5000, 0.0);
+    assert_eq!(logged(&w.common), before);
     let busy = fill_within(&w.common, &w.homes, NOW, 0.0).unwrap_err();
     assert!(busy.contains("run it again"), "{busy}");
     drop(held);
@@ -242,7 +244,7 @@ fn the_command_says_what_it_filled_in_and_refuses_what_it_cannot() {
         "{}",
         none.stderr
     );
-    l7r_gate_core::record::testkit::git(&root, &["init", "-q"]);
+    l7r_gate_core::ci::fixtures::held(&root, &[]);
     let said = ask(&["--root", &at]).stdout;
     assert!(said.starts_with("0 line(s)"), "{said}");
     assert!(said.ends_with("so no line: none\n"), "{said}");
@@ -263,17 +265,18 @@ fn a_task_a_session_handed_in_is_filled_in_at_its_commit() {
     let w = World::new("usage-fill-elsewhere");
     std::fs::create_dir_all(&w.common).unwrap();
     let git = |at: u64, args: &[&str]| {
-        let out = std::process::Command::new("git")
-            .arg("-C")
-            .arg(&w.common)
-            .args(["-c", "user.name=t", "-c", "user.email=t@example.org"])
-            .args(args)
-            .env("GIT_COMMITTER_DATE", format!("@{at} +0000"))
-            .output()
-            .unwrap();
+        let out = l7r_base::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&w.common)
+                .args(["-c", "user.name=t", "-c", "user.email=t@example.org"])
+                .args(args)
+                .env("GIT_COMMITTER_DATE", format!("@{at} +0000")),
+        )
+        .unwrap();
         assert!(out.status.success(), "{args:?}");
     };
-    git(NOW, &["init", "-q", "-b", "staging"]);
+    l7r_gate_core::ci::fixtures::held(&w.common, &["-b", "staging"]);
     let commits = [
         (NOW, "494 T60: the work"),
         (NOW, "494 T61,T62: two"),

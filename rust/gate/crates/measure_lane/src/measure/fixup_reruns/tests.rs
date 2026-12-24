@@ -155,20 +155,21 @@ lane-4  repair r12  fixed dddd
 
 // `git -C dir <args>` with a fixed author, its stdout.
 fn git(dir: &Path, args: &[&str]) -> String {
-    let out = Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args([
-            "-c",
-            "user.name=a",
-            "-c",
-            "user.email=a@b",
-            "-c",
-            "commit.gpgsign=false",
-        ])
-        .args(args)
-        .output()
-        .unwrap();
+    let out = l7r_base::spawn::output(
+        Command::new("git")
+            .arg("-C")
+            .arg(dir)
+            .args([
+                "-c",
+                "user.name=a",
+                "-c",
+                "user.email=a@b",
+                "-c",
+                "commit.gpgsign=false",
+            ])
+            .args(args),
+    )
+    .unwrap();
     assert!(out.status.success(), "{args:?}");
     String::from_utf8(out.stdout).unwrap().trim().to_owned()
 }
@@ -176,7 +177,7 @@ fn git(dir: &Path, args: &[&str]) -> String {
 #[test]
 fn ancestry_is_asked_of_git() {
     let dir = crate::checks::scratch("fixup-reruns-git");
-    git(&dir, &["init", "-q"]);
+    l7r_gate_core::ci::fixtures::held(&dir, &[]);
     git(&dir, &["commit", "-q", "--allow-empty", "-m", "one"]);
     let one = git(&dir, &["rev-parse", "HEAD"]);
     git(&dir, &["commit", "-q", "--allow-empty", "-m", "two"]);
@@ -189,7 +190,7 @@ fn ancestry_is_asked_of_git() {
 
 #[test]
 fn the_door() {
-    let dir = crate::checks::scratch("fixup-reruns-door");
+    let dir = l7r_gate_core::ci::fixtures::no_repo("fixup-reruns-door");
     let ask = |words: &[&str], now: f64| {
         cli(
             &words.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>(),

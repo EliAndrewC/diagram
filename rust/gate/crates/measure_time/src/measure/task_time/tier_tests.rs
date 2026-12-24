@@ -230,7 +230,7 @@ fn world(name: &str) -> (l7r_base::tempdir::TempDir, String) {
 
 // The world, with `more` lines beside the fixture's.
 fn world_with(name: &str, more: &[Value]) -> (l7r_base::tempdir::TempDir, String) {
-    let d = crate::checks::scratch(name);
+    let d = l7r_gate_core::ci::fixtures::no_repo(name);
     let git = d.join("root/.git");
     std::fs::create_dir_all(git.join("l7r-events")).unwrap();
     crate::layout_world::coordinator_of(&d.join("root"));
@@ -499,7 +499,7 @@ fn since_last_reads_the_last_report_s_end_and_writes_this_one_s() {
 #[test]
 fn a_carry_is_the_task_s_that_held_the_tree_when_it_began() {
     use super::super::where_time::columns::{Run, Runs, Split};
-    let d = crate::checks::scratch("task-time-carry-holder");
+    let d = l7r_gate_core::ci::fixtures::no_repo("task-time-carry-holder");
     let git = d.join("root/.git");
     std::fs::create_dir_all(&git).unwrap();
     std::fs::write(

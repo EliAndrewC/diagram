@@ -52,9 +52,7 @@ pub enum Refused {
 
 // A command's standard output, or what it said when it failed.
 fn output(cmd: &mut std::process::Command) -> Result<String, Refused> {
-    let out = cmd
-        .output()
-        .map_err(|e| Refused::Failed(format!("{cmd:?}: {e}")))?;
+    let out = l7r_base::spawn::output(cmd).map_err(|e| Refused::Failed(format!("{cmd:?}: {e}")))?;
     if out.status.success() {
         Ok(String::from_utf8_lossy(&out.stdout).into_owned())
     } else {
