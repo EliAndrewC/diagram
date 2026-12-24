@@ -62,3 +62,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T80 [bugfix] [kind: local/tooling] a builder the runner resumes counts against the builder count: at 20:42:39 UTC on 2026-12-24 491 T68's builder ended without a report, the runner briefed it again in b7 and in the same pass handed 491 T70 out in b3, so nine ran beside a count of eight until one ended (the watchdog, 18 minutes later). The pass takes a resume's place off the free places before it hands out a new task, by one test
       research: rendering
+- [ ] T59 [bugfix] [kind: local/tooling] a bisection prefix red both with a [blocking] cure, for a change the cure was built on that the prefix lacks, and without it, for the red the cure mends, charges its last change, which has neither red (rust/gate/crates/lane_tier/src/snapshot/red/bisect.rs, asked()); reached only where the run without the cure names no failing case, or fails a case the snapshot fails too, since attribute/another.rs passes the rest; read in the code by 526 T46's plan review, never observed
+      research: rendering

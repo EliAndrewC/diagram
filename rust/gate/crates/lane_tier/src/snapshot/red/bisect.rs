@@ -22,6 +22,7 @@ use l7r_gate_land_base::branches::{self, short, DEVELOP};
 use l7r_gate_land_filing::fast_track::{promote, Unmoved};
 use serde_json::{json, Value};
 
+use super::cures::{self, lacking, rootless, Cure};
 use super::fixed::{self, Fixed};
 use super::known::{Known, Runs};
 use super::named;
@@ -67,7 +68,7 @@ fn wanting(repairs: &[Repair], last: usize) -> Vec<&Repair> {
 // `known` holds the answers of the trees already run with these units and checks.
 struct With<'a> {
     spans: &'a [Span],
-    cures: &'a [(usize, String)],
+    cures: &'a [Cure],
     repairs: &'a [Repair],
     units: &'a [String],
     checks: &'a [String],
@@ -91,7 +92,7 @@ pub(super) fn bisect(
     units: &[String],
 ) -> Result<bool, String> {
     let spans = spans(snap.chain, lane);
-    let cures = cures(snap, lane, hand_ins);
+    let cures = cures::of(snap, lane, hand_ins, &log::pool(t.common));
     let known = Runs::of(snap);
     let with = With {
         spans: &spans,
@@ -138,7 +139,7 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
             mended = Some(f);
             return Err(String::new());
         }
-        let (ran, tree, repaired, at) = match prefix(t, snap, with, k, Run::Search) {
+        let ((ran, tree, repaired, at), judged) = match asked(t, snap, with, k) {
             Ok(ran) => ran,
             Err(End::Failed(e)) => return Err(e),
             Err(End::Fixed(f)) => {
@@ -148,9 +149,8 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
         };
         repaired_at.insert(k, repaired);
         if ran == Ran::Red {
-            let here = cases(
-                &std::fs::read_to_string(attempt_of(snap, k, Run::Search)).unwrap_or_default(),
-            );
+            let here =
+                cases(&std::fs::read_to_string(attempt_of(snap, k, judged)).unwrap_or_default());
             if let Some(s) = stray::strayed(with.units, &first, &here, k) {
                 strayed = Some(s);
                 return Err(String::new());
@@ -184,17 +184,35 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
     if let Some(repair) = red_repair(t, snap, with, found, &repaired_at)? {
         return Ok(Found::Red(found, Some(repair.clone())));
     }
-    // step 2a: the first red prefix ran with a cure - run alone, green, the red is the cure's own with it
-    if let Some((_, cure)) = lacking(with.cures, found + 1).first() {
-        let alone = With {
-            cures: &[],
-            ..*with
-        };
-        if prefix(t, snap, &alone, found + 1, Run::Alone)?.0 != Ran::Red {
-            return Ok(Found::Red(found, Some(cure.clone())));
+    // step 2a: the first red prefix ran with a cure - run alone, green, the red is the cure's own with it. One that lacks what a cure
+    // was built on was run alone already, red ([`asked`])
+    let cure = lacking(with.cures, found + 1).first().copied();
+    if let Some(cure) = cure.filter(|_| !rootless(with.cures, found + 1)) {
+        if prefix(t, snap, &uncured(with), found + 1, Run::Alone)?.0 != Ran::Red {
+            return Ok(Found::Red(found, Some(cure.commit.clone())));
         }
     }
     Ok(Found::Red(found, None))
+}
+
+// `with`, its cures left out.
+fn uncured<'a>(with: &With<'a>) -> With<'a> {
+    With {
+        cures: &[],
+        ..*with
+    }
+}
+
+// The prefix of length `k` as the search asks it, and the run it is judged by. One red with a cure whose base it lacks (step 2a,
+// `cures.rs`) is run once more without its cures: not red then, the red is no change's of the prefix, and the search goes on past it. A
+// cure that is red itself is found at its own place in the chain.
+fn asked(t: &Tier, snap: &Snap, with: &With, k: usize) -> Result<(Prefixed, Run), End> {
+    let cured = prefix(t, snap, with, k, Run::Search)?;
+    if cured.0 != Ran::Red || !rootless(with.cures, k) {
+        return Ok((cured, Run::Search));
+    }
+    let alone = prefix(t, snap, &uncured(with), k, Run::Alone)?;
+    Ok((alone, Run::Alone))
 }
 
 // `develop` moved to the green prefix of length `k`, whose tree was run at the commit `at`, in `tree`; kept where it stands over a
@@ -283,32 +301,13 @@ fn red_repair<'a>(
     Ok(None)
 }
 
-// The chain's `[blocking]` hand-ins a prefix lacking one runs with (step 2a): each one's index and commit, oldest first.
-fn cures(snap: &Snap, lane: &[Value], hand_ins: &[log::HandIn]) -> Vec<(usize, String)> {
-    crate::snapshot::direct::blocking(snap.tree, snap.s, snap.chain, hand_ins)
-        .into_iter()
-        .filter_map(|(_, c)| {
-            let i = snap.chain.iter().position(|x| *x == c)?;
-            ejectable(snap.tree, &c, lane).then_some((i, c))
-        })
-        .collect()
-}
-
-// The cures the prefix of length `k` lacks: those after its last commit.
-fn lacking(cures: &[(usize, String)], k: usize) -> Vec<&(usize, String)> {
-    cures.iter().filter(|(i, _)| *i >= k).collect()
-}
+// What a run of a prefix gives ([`prefix`]).
+type Prefixed = (Ran, PathBuf, Vec<String>, String);
 
 // One prefix of length `k` run (step 2), each repair it wants applied (step 2b) and each cure it lacks (step 2a), as `run` says
 // ([`Run`]), or answered without a run (`known.rs`): what it came to ([`Ran`]), the tier's tree, left clean at the prefix, the
 // repairs applied, and the commit its tree was run at. Length 0 is `develop`, run with every repair `with` holds.
-fn prefix(
-    t: &Tier,
-    snap: &Snap,
-    with: &With,
-    k: usize,
-    run: Run,
-) -> Result<(Ran, PathBuf, Vec<String>, String), End> {
+fn prefix(t: &Tier, snap: &Snap, with: &With, k: usize, run: Run) -> Result<Prefixed, End> {
     let With {
         spans,
         cures,
@@ -330,7 +329,7 @@ fn prefix(
         mended(&tree, spans, k, r, &mut repaired)?;
     }
     let mut picked: Vec<String> = Vec::new();
-    for (_, c) in lacking(cures, k) {
+    for Cure { commit: c, .. } in lacking(cures, k) {
         // `-X theirs`: a hunk that conflicts takes the cure's side. Hand-ins append to the same tasks.md, so a plain pick of the
         // cure onto a prefix lacking an earlier box conflicts there
         if git(&tree, &["cherry-pick", "--no-commit", "-X", "theirs", c]).is_some() {
@@ -523,7 +522,8 @@ fn checked(
 // The prefix before a placed change (`named.rs`): the suite units among `units` that are red on the prefix of length `k`, the one
 // ending just before the change the record charged them to (`develop` for 0). Only its hook checks are run, each suite by name,
 // with the chain's spans, cures and the `repairs` its prefix wants, as the bisection runs one. None where no check runs suites,
-// where no unit is a suite's, or where a fix on `staging` mends the red meanwhile; the record's charge then stands.
+// where no unit is a suite's, or where a fix on `staging` mends the red meanwhile; the record's charge then stands. A prefix that lacks
+// what a cure was built on is run once more without its cures, and a suite counts only where it is red both times (`cures.rs`).
 pub(super) fn stands_before(
     t: &Tier,
     snap: &Snap,
@@ -546,7 +546,7 @@ pub(super) fn stands_before(
         return Ok(Vec::new());
     }
     let spans = spans(snap.chain, lane);
-    let cures = cures(snap, lane, hand_ins);
+    let cures = cures::of(snap, lane, hand_ins, &log::pool(t.common));
     let with = With {
         spans: &spans,
         cures: &cures,
@@ -555,14 +555,21 @@ pub(super) fn stands_before(
         checks: &hooks,
         known: &Runs::default(),
     };
-    match prefix(t, snap, &with, k, Run::Before) {
-        Ok(_) => {}
-        Err(End::Fixed(_)) => return Ok(Vec::new()),
-        Err(End::Failed(e)) => return Err(e),
+    let red_of = |with: &With, run: Run, asked: Vec<String>| -> Result<Vec<String>, String> {
+        match prefix(t, snap, with, k, run) {
+            Ok(_) => {}
+            Err(End::Fixed(_)) => return Ok(Vec::new()),
+            Err(End::Failed(e)) => return Err(e),
+        }
+        let output = std::fs::read_to_string(attempt_of(snap, k, run)).unwrap_or_default();
+        let red = crate::attribute::suites(&output);
+        Ok(asked.into_iter().filter(|u| red.contains(u)).collect())
+    };
+    let red = red_of(&with, Run::Before, suites.clone())?;
+    if red.is_empty() || !rootless(&cures, k) {
+        return Ok(red);
     }
-    let output = std::fs::read_to_string(attempt_of(snap, k, Run::Before)).unwrap_or_default();
-    let red = crate::attribute::suites(&output);
-    Ok(suites.into_iter().filter(|u| red.contains(u)).collect())
+    red_of(&uncured(&with), Run::Alone, red)
 }
 
 // The repair `r` applied uncommitted in `tree`, at the prefix of length `k`, behind each red change it is fixed on top of that the prefix

@@ -144,6 +144,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T46 (a `[blocking]` hand-in run as a cure on a prefix that lacks what it was built on is charged for that absence; found in the code by T35)": {
+   "sha256": "f294145c33711f048aed6eddff4a222b7e7b57e651789c3d2339d4edfee70d7b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T46 Approach (checklist part A)": {
+   "sha256": "82859b80843d621621ab39e81a00d69ede279e534678443b64957494627d176a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -552,6 +564,118 @@
      "summary": "A blocking hand-in run as a cure before its own dependency is not fixed here, filed as T46 before T44",
      "class": "within",
      "why": "The task line is about an ejected repair and its mend; a cure's missing dependency is another defect, filed and ordered rather than dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T46 (a `[blocking]` hand-in run as a cure on a prefix that lacks what it was built on is charged for that absence; found in the code by T35)",
+    "### T46 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T46-A7/A8 left out only after a red with it",
+     "summary": "A cure whose base the prefix lacks still runs there first, and is left out only by a second run once that prefix is red; the task line says left out there, or run with what it was built on.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line's purpose is that the cure is not charged for the absence, and the second run gives that. Taken literally, leaving it out wherever any built_on commit is missing drops it from nearly every prefix and charges the red it cures to the chain's first change, the wrong ejection step 2a exists to prevent; bringing all of its base runs the red change too. Item 8 shows both concretely. The outcome is never less than the line's first way gives."
+    },
+    {
+     "id": "T46-A7 red without the cures",
+     "summary": "A prefix red with its cures and red again without them is a red prefix as any other, and a change red both ways is charged.",
+     "class": "within",
+     "why": "The task line concerns the cure being charged, and here it is not. The line's own first way (left out there) gives the same result in this case, so nothing asked for is dropped."
+    },
+    {
+     "id": "T46-A7 not red without the cures",
+     "summary": "The search goes on past the prefix and develop is not moved to it.",
+     "class": "within",
+     "why": "Keeps step 2a's rule that develop moves to no prefix lacking a blocking hand-in, while not charging the cure."
+    },
+    {
+     "id": "T46-A7 cure red itself",
+     "summary": "A cure red of its own is still charged, at the prefix that ends at it; a prefix lacking nothing of a cure's base is charged as today.",
+     "class": "within",
+     "why": "The line asks only that a cure not be charged for an absence; with its base present there is none."
+    },
+    {
+     "id": "T46-A7 no built_on",
+     "summary": "A done line with no built_on is read as needing nothing, as today.",
+     "class": "within",
+     "why": "The line covers a prefix that lacks a change the cure was built on; a done line that records none states no such lack."
+    },
+    {
+     "id": "T46-A9 cost",
+     "summary": "At most one more run for each red prefix that lacks a cure's base, none on a green one.",
+     "class": "within",
+     "why": "The cost of doing what the line asks; no requirement limits it."
+    },
+    {
+     "id": "T46-A10 sibling sites",
+     "summary": "stands_before counts a suite only where it is red both times, the stray check reads the run the prefix is judged by, and red_repair and the batch bisection are left alone because they apply no cure.",
+     "class": "within",
+     "why": "Carries the fix to the sites that share the cause; the two left alone cannot show it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T46 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T46-A2",
+     "summary": "Step 2a stands: a red only a blocking hand-in cures is charged to no change before it, develop moves to no prefix lacking one, a blocking hand-in red itself is charged.",
+     "class": "within",
+     "why": "The task line asks for a correction inside step 2a, not for its removal; the constraint keeps what the line takes as given."
+    },
+    {
+     "id": "T46-A7/A8",
+     "summary": "A cure whose base the prefix lacks still runs there first, and is left out only by a second run once that prefix is red; the task line says left out there, or run with what it was built on.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line's outcome holds: a cure red only for the absence is not charged, since the prefix is run again without it before any charge. Taken literally, the first way drops the cure from nearly every prefix (built_on lists every commit the base held that main lacked, needed or not) and charges the red it mends to the chain's first change, which step 2a exists to prevent; the second brings nearly the whole chain, the red change with it, to each prefix. Either defeats the line's own purpose."
+    },
+    {
+     "id": "T46-A7b",
+     "summary": "Not red without the cures, the search goes on past the prefix and develop is not moved; a prefix that lacks nothing of a cure's base is charged as today.",
+     "class": "within",
+     "why": "The task line covers only a prefix lacking what the cure was built on; elsewhere the charge is right as it is, and not moving develop keeps step 2a."
+    },
+    {
+     "id": "T46-A7c",
+     "summary": "A done line with no built_on is read as needing nothing, as today.",
+     "class": "within",
+     "why": "The line's case is a cure lacking a change it was built on; where none is recorded there is no such change to name."
+    },
+    {
+     "id": "T46-A9",
+     "summary": "At most one more run for each red prefix that lacks a cure's base, none on a green one.",
+     "class": "within",
+     "why": "A stated cost, taking nothing from what was asked."
+    },
+    {
+     "id": "T46-A10",
+     "summary": "stands_before counts a suite only where it is red both times; the stray check reads the run the prefix is judged by; red_repair and the batch bisection are left alone, as neither applies cures.",
+     "class": "within",
+     "why": "Carries the same correction to each site sharing the cause; the two left alone do not have it."
+    },
+    {
+     "id": "T46-A6",
+     "summary": "Exits: scenario tests in tests/cures.rs and one flow test, the test run on the old code first.",
+     "class": "within",
+     "why": "How the fix is shown to work; it includes that a cure red itself and a change red both ways are still charged."
+    },
+    {
+     "id": "T46-FL",
+     "summary": "Left to T59, landing before T44: a prefix red with the cure for its absent base alone, and red without it for the red the cure mends, charges its last change with neither red its own, where the run without the cure names no case or fails one the snapshot fails too.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Against the block's own goal (item 1) this leaves a wrong charge, so it is judged as a narrowing. The task line asks that the cure not be charged for the absence, and that holds here too: the one charged is the prefix's last change, not the cure. The line's own first way (left out there) has the same residue, so nothing it asked for is withheld. The two runs hold nothing that tells this case from a change red by itself, the wrong charge is not one this block introduces (a red prefix was charged before it), and it is named and filed as its own task with an order, not dropped."
     }
    ]
   }
