@@ -15,7 +15,9 @@
     }
   ],
   "named_by": [
-    "docs/process/CONCERN_NEEDS_OWN_IDENT/decision.md",
+    "docs/process/CONCERN_NEEDS_OWN_IDENT/CLAUDE.md",
+    "docs/process/CONCERN_NEEDS_OWN_IDENT/history.md",
+    "docs/process/CONCERN_NEEDS_OWN_IDENT/refs.json",
     "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/decision.md",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
     "docs/process/conversion-sites.md",
