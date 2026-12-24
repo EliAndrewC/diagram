@@ -1,96 +1,40 @@
 // A scratch repository's fixes, their commits, tools and readings, and the command line.
 
-use std::fmt::Write as _;
 use std::path::Path;
-use std::process::Command;
 
+use l7r_gate_core::ci::fixtures::{git_at, held};
 use serde_json::json;
 
 use super::super::tool_yield::tests::{put, repo};
 use super::*;
 
-// Every file under `r` but `.git`, by its path from `r`, sorted.
-fn files_of(r: &Path, dir: &Path, out: &mut Vec<String>) {
-    for e in std::fs::read_dir(dir).unwrap().flatten() {
-        let path = e.path();
-        if path.file_name().is_some_and(|n| n == ".git") {
-            continue;
-        }
-        if e.file_type().unwrap().is_dir() {
-            files_of(r, &path, out);
-        } else {
-            out.push(path.strip_prefix(r).unwrap().display().to_string());
-        }
-    }
-    out.sort();
-}
-
-// A `git fast-import` commit of every file on disk, as `git add -A && git commit` would make it at the fixture's date.
-fn commit(r: &Path, stream: &mut String, message: &str) {
-    let mut files = Vec::new();
-    files_of(r, r, &mut files);
-    let _ = write!(
-        stream,
-        "commit HEAD_REF\nmark :{}\nauthor t <t@t> 1767268800 +0000\ncommitter t <t@t> 1767268800 +0000\ndata {}\n{message}\n\ndeleteall\n",
-        stream.matches("\nmark :").count() + 1,
-        message.len() + 1
-    );
-    for f in files {
-        let text = std::fs::read(r.join(&f)).unwrap();
-        let _ = write!(stream, "M 100644 inline {f}\ndata {}\n", text.len());
-        stream.push_str(&String::from_utf8(text).unwrap());
-        stream.push('\n');
-    }
+// Every file on disk committed at the fixture's date, and the commit's short id.
+fn commit(r: &Path, message: &str) -> String {
+    let when = "2026-01-01T12:00:00Z";
+    git_at(r, when, &["add", "-A"]);
+    git_at(r, when, &["commit", "-qm", message]);
+    git_at(r, when, &["rev-parse", "HEAD"])[..7].to_owned()
 }
 
 // The fixture repository with its history: a base, a fix to `util.sh` naming hour 2, a landing of `lint.py` naming it, a records-only
-// commit naming hour 3. All are made by one `git fast-import`, since three git calls a commit made every test that reads the history
-// slow; each is the commit `git add -A && git commit` would make of the files on disk then, at the same date.
+// commit naming hour 3. The fix's short id is returned.
 pub fn history(r: &Path) -> String {
     repo(r);
-    let init = Command::new("git")
-        .arg("-C")
-        .arg(r)
-        .args(["init", "-q"])
-        .status()
-        .unwrap();
-    assert!(init.success());
-    let mut stream = String::new();
-    commit(r, &mut stream, "base");
+    held(r, &[]);
+    commit(r, "base");
     put(r, "scripts/util.sh", "1\n");
-    commit(r, &mut stream, "fix for hour:9-x@2 here");
+    let fix = commit(r, "fix for hour:9-x@2 here");
     put(r, "scripts/tools/lint.py", "1\n");
-    commit(r, &mut stream, "Tooling from clone: hour:9-x@2");
+    commit(r, "Tooling from clone: hour:9-x@2");
     put(r, "specs/009-x/notes.md", "1\n");
-    commit(r, &mut stream, "records for hour:9-x@3");
+    commit(r, "records for hour:9-x@3");
     put(
         r,
         "Makefile",
         "done: lint\nlint:\n\t@python3 scripts/tools/lint.py\nbuild:\n\t@sh scripts/util.sh x\n",
     );
-    commit(r, &mut stream, "the build recipe for hour:9-x@7");
-    let head = std::fs::read_to_string(r.join(".git/HEAD")).unwrap();
-    let branch = head.trim().strip_prefix("ref: ").unwrap().to_owned();
-    let marks = r.join(".git/marks");
-    let mut import = Command::new("git")
-        .arg("-C")
-        .arg(r)
-        .args(["fast-import", "--quiet"])
-        .arg(format!("--export-marks={}", marks.display()))
-        .stdin(std::process::Stdio::piped())
-        .spawn()
-        .unwrap();
-    std::io::Write::write_all(
-        &mut import.stdin.take().unwrap(),
-        stream
-            .replace("commit HEAD_REF\n", &format!("commit {branch}\n"))
-            .as_bytes(),
-    )
-    .unwrap();
-    assert!(import.wait().unwrap().success());
-    let marked = std::fs::read_to_string(&marks).unwrap();
-    let fix = marked.lines().find_map(|l| l.strip_prefix(":2 ")).unwrap();
-    fix[..7].to_owned()
+    commit(r, "the build recipe for hour:9-x@7");
+    fix
 }
 
 fn arbiter(r: &Path, fix: &str) {

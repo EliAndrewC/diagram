@@ -36,6 +36,8 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   builder left. One briefed again twice already is named as the session's to judge, with no command to run. Each task of the run list
   above the pick, or anywhere in the priority with no run list, that is not offered is named beside it with its reason: one left out
   unsaid is found only by someone who misses it.
+  A builder the lane's runner started is named no pick where the runner briefs the freed tree itself: its session ends with the
+  hand-in, and the ranking held it up for 8 to 26 seconds (2026-12-24).
 - **`idle_pick`: a free tree with work is named, never demanded of each turn.** A pick stands while a builder's tree of the
   coordinator's pool (a role tree, such as `review`, is none) stands free and on disk, fewer than the builder count of trees are
   held (the setting `builders`, `MEASURED_MAX_BUILDERS`'s; the lane runner's fix-up and repair builders' trees and the coordinator's own

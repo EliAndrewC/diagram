@@ -17,6 +17,9 @@ fn first_pass(fx: &Fx, t: &[&str]) -> Vec<String> {
 
 // The push's `refuse_unrelated_history`: a tree on a history main no longer shares is refused in the first pass, before the pass
 // writes anything of its own - the cure is a fresh worktree from origin/main.
+// Asserts UNRELATED_HISTORY_REFUSED.first_pass_says_it_alone.
+// Asserts UNRELATED_HISTORY_REFUSED.unrelated_tree_refused.
+// Asserts UNRELATED_HISTORY_REFUSED.remade_never_merged.
 #[test]
 fn a_tree_whose_history_shares_no_commit_with_main_s_is_refused_before_anything_is_written() {
     let fx = fx("parity-unrelated");

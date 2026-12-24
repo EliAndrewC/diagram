@@ -483,16 +483,17 @@ fn the_replay_tells_each_build_both_ways() {
 // The real git: a scratch repository with a pool tree `b1`, its reflog and its event log.
 fn scratch_repo(dir: &Path) -> String {
     let git = |args: &[&str]| {
-        let done = std::process::Command::new("git")
-            .arg("-C")
-            .arg(dir)
-            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(args)
-            .output()
-            .unwrap();
+        let done = l7r_base::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(dir)
+                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+                .args(args),
+        )
+        .unwrap();
         String::from_utf8_lossy(&done.stdout).trim().to_owned()
     };
-    git(&["init", "-q", "-b", "develop"]);
+    l7r_gate_core::ci::fixtures::held(&dir, &["-b", "develop"]);
     std::fs::create_dir_all(dir.join(format!("{B}/src"))).unwrap();
     std::fs::create_dir_all(dir.join(format!("{A}/src"))).unwrap();
     std::fs::write(dir.join(format!("{B}/Cargo.toml")), B_TEXT).unwrap();

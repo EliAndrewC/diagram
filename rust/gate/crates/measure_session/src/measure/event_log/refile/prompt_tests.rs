@@ -109,7 +109,7 @@ fn world(d: &Path) {
 
 #[test]
 fn the_lines_t25_left_are_placed_by_their_source() {
-    let d = crate::checks::scratch("measure-refile-prompt");
+    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-prompt");
     world(&d);
     let ev = d.join("events");
     put(

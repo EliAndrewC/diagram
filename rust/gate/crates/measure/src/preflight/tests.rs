@@ -6,12 +6,13 @@ use std::path::Path;
 use super::{parse, run, seen_moves, stray_probes, tree, tree_moved, unseen, Asked, Tools};
 
 fn git(dir: &Path, args: &[&str]) -> String {
-    let done = std::process::Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(args)
-        .output()
-        .unwrap();
+    let done = l7r_base::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(dir)
+            .args(args),
+    )
+    .unwrap();
     assert!(done.status.success());
     String::from_utf8_lossy(&done.stdout).trim().to_owned()
 }
@@ -24,7 +25,7 @@ fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     std::fs::write(root.join(A), "x = 1\ny = 2\n").unwrap();
     std::fs::write(root.join("notes.md"), "n\n").unwrap();
-    git(&root, &["init", "-q"]);
+    l7r_gate_core::ci::fixtures::held(&root, &[]);
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
     git(&root, &["add", "-A"]);
@@ -436,7 +437,7 @@ fn an_unresolved_pointer_or_no_make_stops_the_phase() {
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_tree_outside_a_repository_says_nothing_and_an_unreadable_head_is_named() {
-    let bare = crate::checks::scratch("pf-norepo");
+    let bare = l7r_gate_core::ci::fixtures::no_repo("pf-norepo");
     assert_eq!(tree(&bare)["HEAD"], "");
     let root = repo("pf-headname");
     let t = tools(&root, "");
@@ -470,7 +471,7 @@ fn a_long_failure_shows_its_tail() {
 // Asserts GATE_PREFLIGHT_FIRST.cheap_first.
 #[test]
 fn a_root_that_is_not_there_stops_the_phase() {
-    let root = crate::checks::scratch("pf-noroot");
+    let root = l7r_gate_core::ci::fixtures::no_repo("pf-noroot");
     let t = tools(
         &{
             std::fs::create_dir_all(root.join("scripts/gates")).unwrap();

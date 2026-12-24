@@ -22,6 +22,7 @@ use super::{name_of, rel_of, Land};
 
 impl Land {
     // The push's `refuse_unrelated_history`, after the pass's fetch: '' where HEAD or origin/main is missing or they share a commit.
+    // PROCESS: UNRELATED_HISTORY_REFUSED.unrelated_tree_refused
     pub(super) fn unrelated_history(&self) -> Result<String, String> {
         // the fetch, once a landing (`delta_names`)
         self.delta_names()?;
@@ -51,6 +52,7 @@ impl Land {
         // PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool
         // PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool
         // PROCESS: WHO_MAY_WRITE_WHERE.pool_trees
+        // PROCESS: UNRELATED_HISTORY_REFUSED.remade_never_merged
         // the remedy is a fresh worktree of the main checkout from origin/main, never a clone: every tree of the project is a
         // worktree
         Ok(format!("this tree's history shares no commit with main's - main's history was rewritten (feature 301's scrub, docs/records/history-rewrite-301/). A pull would merge the old history back in. Remake it as a fresh worktree from origin/main, never a clone (docs/process/worktrees.md):

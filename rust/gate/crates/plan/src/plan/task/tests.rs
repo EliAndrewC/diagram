@@ -181,7 +181,6 @@ fn the_push_judges_every_touched_feature_with_a_tick_at_head() {
     assert!(push_owed(&root, &range, "HEAD")
         .iter()
         .any(|(f, ..)| f == "specs/001-a"));
-    git(&root, &["-c", "core.fileMode=false", "status", "-s"]);
     std::fs::create_dir_all(root.join("specs/005-e")).unwrap();
     assert_eq!(touched_features(&root, "HEAD"), Vec::<String>::new());
 }

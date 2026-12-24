@@ -25,6 +25,8 @@ const SESSIONS: [&str; 3] = [
 ];
 
 // The stand-in started in the coordinator's tree, detached; whether it could be.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
+// PROCESS: `STALLED_SESSION_MARKED.lane_watchdog_watched`
 fn start(p: &Paths, common: &Path) -> bool {
     let tree = Layout::from_common(common).coordinator();
     let own = tree.join("scripts/gates/l7r-gate.sh");
@@ -74,6 +76,8 @@ fn act(p: &Paths, common: &Path, now: f64, d: &watchdog::Down) -> String {
 }
 
 // The pass's line on the lane's watchdog, where it is down and that is due to be said.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
+// PROCESS: `STALLED_SESSION_MARKED.lane_watchdog_watched`
 pub(super) fn line(p: &Paths, now: f64) -> Option<String> {
     let common = common_dir(&p.mirror)?;
     if !l7r_base::names::lane_dir(&common).is_dir() {

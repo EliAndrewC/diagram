@@ -422,6 +422,7 @@ fn each_failing_seed_is_read_against_its_baseline_on_mains_engine() {
     );
 }
 
+// Asserts TASK_APPROACH_ANSWERED.trigger_owes.
 #[test]
 fn a_seed_newly_failing_owes_part_b_and_a_baseless_one_is_no_news() {
     let empty = json!({});
@@ -465,6 +466,7 @@ fn a_roll_over_an_uncommitted_engine_diff_is_stamped() {
     assert_eq!(flag(&root).stdout, "");
 }
 
+// Asserts TASK_APPROACH_ANSWERED.trigger_owes.
 #[test]
 fn a_cohort_with_a_newly_failing_seed_prints_what_is_owed_only_when_a_task_is_in_flight() {
     let (root, base, head) = work("owed", Some("integrated"));
@@ -600,6 +602,7 @@ fn a_seed_is_newly_failing_only_against_a_baseline_on_main() {
     assert_eq!(newly_failing(&now, &mine, &main), [3]);
 }
 
+// Asserts TASK_APPROACH_ANSWERED.trigger_owes.
 #[test]
 fn a_cohort_with_a_newly_failing_seed_owes_part_b_and_a_fit_failure_the_room_table() {
     let root = bare("approach");

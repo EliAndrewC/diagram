@@ -12,12 +12,7 @@ use crate::ci::fixtures::kept::Kept;
     reason = "a fixture runs git for what it does; most callers drop what it printed"
 )]
 pub fn git(dir: &Path, args: &[&str]) -> String {
-    let out = Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(args)
-        .output()
-        .unwrap();
+    let out = crate::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).unwrap();
     assert!(out.status.success());
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
@@ -58,6 +53,34 @@ pub fn record_at(root: &Path) -> PathBuf {
     root.to_path_buf()
 }
 
+// [`record`], its commits, refs and index held in memory (`l7r_base::testkit::git`) and its files on disk: every `git` this thread asks
+// of it from here on is answered from values, with no process.
+pub fn held(tag: &str) -> crate::checks::TempDir {
+    let dir = crate::checks::scratch(tag);
+    let _ = held_at(&dir);
+    dir
+}
+
+// [`held`], at `root`.
+//
+// # Panics
+//
+// Where a file cannot be written, which fails the test that asked for it.
+#[must_use]
+pub fn held_at(root: &Path) -> PathBuf {
+    std::fs::create_dir_all(root).unwrap();
+    git_held(root);
+    fill(root);
+    let base = commit(root, "base");
+    git(root, &["update-ref", "refs/remotes/origin/main", &base]);
+    root.to_path_buf()
+}
+
+// An empty repository held in memory at `root`, on `main`.
+pub fn git_held(root: &Path) {
+    l7r_base::testkit::git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
+}
+
 fn make(root: &Path) {
     git(root, &["init", "-q"]);
     // the identity is written into the config file and not by three `git config` runs: a git process costs 2-3 ms, and a test is
@@ -66,6 +89,15 @@ fn make(root: &Path) {
     let mut text = std::fs::read_to_string(&config).unwrap();
     text.push_str("[user]\n\temail = t@example.org\n\tname = t\n[commit]\n\tgpgsign = false\n[maintenance]\n\tauto = false\n");
     std::fs::write(&config, text).unwrap();
+    fill(root);
+    let base = commit(root, "base");
+    // origin/main as a loose ref written by hand, which saves a git process: `update-ref` would write no more in a fresh repository
+    // of git's default ref backend
+    put(root, ".git/refs/remotes/origin/main", &format!("{base}\n"));
+}
+
+// The record's files.
+fn fill(root: &Path) {
     put(root, PAGE, "<h2 id=\"t\">Trade</h2>\n<p class=\"intro\">Why it is asked.</p>\n<p>A short way apart.<sup class=\"fn\" data-note=\"k\"></sup> More here.</p>\n<p>An unmarked claim.</p>\n");
     put(root, NOTES, "<ol>\n<li data-note=\"k\">\"a passage\" <a href=\"https://e.org/a\"><code>key-a</code></a></li>\n<li data-note=\"t\">\"the hedge\" \u{300c}\u{57a3}\u{6839}\u{300d} (translated)<span class=\"orig\" data-orig=\"o1\"></span></li>\n<li data-note=\"z\">no publicly readable source</li>\n</ol>\n");
     put(
@@ -122,10 +154,6 @@ fn make(root: &Path) {
         "l7r/diagram/interactive/assets/modals/choice/plain.md",
         "No tags at all.\n",
     );
-    let base = commit(root, "base");
-    // origin/main as a loose ref written by hand, which saves a git process: `update-ref` would write no more in a fresh repository
-    // of git's default ref backend
-    put(root, ".git/refs/remotes/origin/main", &format!("{base}\n"));
 }
 
 // The working tree edited in every way the owed rules read.

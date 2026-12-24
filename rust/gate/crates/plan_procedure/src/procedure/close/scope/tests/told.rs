@@ -14,8 +14,8 @@ fn work<'a>(listed: &'a [String], now: &'a str) -> Work<'a> {
 }
 
 // The tree's citing files are searched only for a change they alone can place: none for one its path, the queue's `files=` or its own
-// citation places, a successor's record and another ident's `refs.json` among them. A citing file's test names no ident, so it is
-// placed by the search, and stays in scope.
+// citation places, a successor's record and another ident's `refs.json` among them, and none for a page of prose with no line of the
+// ident's, which no search could place. A citing file's test names no ident, so it is placed by the search, and stays in scope.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_change_told_by_its_own_paths_and_citations_searches_no_tree() {
@@ -29,6 +29,8 @@ fn a_change_told_by_its_own_paths_and_citations_searches_no_tree() {
             ("rust/b/tests.rs", "// Asserts X_Y.one.\n// a\n"),
             ("rust/listed.rs", "// a\n"),
             ("rust/other.rs", "// a\n"),
+            ("docs/prose.md", "a\n"),
+            ("docs/cited.md", "<!-- PROCESS: X_Y -->\n"),
             (BASELINE, "{}\n"),
         ],
     );
@@ -46,6 +48,8 @@ fn a_change_told_by_its_own_paths_and_citations_searches_no_tree() {
         "specs/376-y/plan.md",
         "rust/a.rs",
         "rust/listed.rs",
+        "docs/prose.md",
+        "docs/gone.md",
     ] {
         assert_eq!(told(path), Some(Vec::new()), "{path}");
     }
@@ -67,6 +71,9 @@ fn a_change_told_by_its_own_paths_and_citations_searches_no_tree() {
     assert_eq!(out("rust/a/tests.rs", "// b\n"), 0);
     assert_eq!(out("rust/b/tests.rs", "// Asserts X_Y.two.\n// a\n"), 0);
     assert_eq!(out("rust/other.rs", "// b\n"), 1);
+    // a citation taken out is the conversion's work; a page with none before or after is out of scope
+    assert_eq!(out("docs/cited.md", "\n"), 0);
+    assert_eq!(out("docs/prose.md", "<!-- b -->\n"), 1);
     // told by its own line, a change of its code is refused as before
     assert_eq!(
         out("rust/b/tests.rs", "// Asserts X_Y.one.\nfn b() {}\n"),

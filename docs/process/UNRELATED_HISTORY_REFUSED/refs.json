@@ -1,0 +1,175 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/land_run/src/cheap.rs",
+      "citation": "// PROCESS: UNRELATED_HISTORY_REFUSED.first_pass_says_it_alone"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap.rs",
+      "citation": "// PROCESS: UNRELATED_HISTORY_REFUSED.first_pass_says_it_alone"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/parity.rs",
+      "citation": "// PROCESS: UNRELATED_HISTORY_REFUSED.remade_never_merged"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/parity.rs",
+      "citation": "// PROCESS: UNRELATED_HISTORY_REFUSED.unrelated_tree_refused"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: UNLANDED_WORK_BACKED_UP, SYNC_IN_LOCK_BOUNDED, UNRELATED_HISTORY_REFUSED"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: UNRELATED_HISTORY_REFUSED.remade_never_merged"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: UNRELATED_HISTORY_REFUSED.unrelated_tree_refused"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: UNRELATED_HISTORY_REFUSED.unrelated_tree_refused"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: UNRELATED_HISTORY_REFUSED.unrelated_tree_refused"
+    }
+  ],
+  "named_by": [
+    "docs/process/SYNC_IN_LOCK_BOUNDED/refs.json",
+    "docs/process/UNLANDED_WORK_BACKED_UP/refs.json",
+    "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
+    "rust/gate/crates/land_run/src/cheap.rs",
+    "rust/gate/crates/land_run/src/cheap/tests.rs",
+    "rust/gate/crates/land_run/src/cheap/tests/push_parity.rs",
+    "rust/gate/crates/land_run/src/parity.rs",
+    "scripts/sync-with-main.sh",
+    "tests/hooks/sync-with-main-cases.sync.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/CLAUDE.md",
+      "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
+      "name": "docs/records/history-rewrite-301.md"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
+      "name": "451 T413"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
+      "name": "461 T06"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
+      "name": "462 T592"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
+      "name": "476 T98"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
+      "name": "494 T45"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
+      "name": "526 T55"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
+      "name": "526 T70"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/ident.json",
+      "name": "rust/gate/crates/land_run/src/cheap/tests.rs"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/ident.json",
+      "name": "rust/gate/crates/land_run/src/cheap/tests/hand_in.rs"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/ident.json",
+      "name": "rust/gate/crates/land_run/src/cheap/tests/push_parity.rs"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/ident.json",
+      "name": "rust/gate/crates/land_run/src/parity.rs"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/ident.json",
+      "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/measurements/results/2026-12-24T20-49-52Z/commands.txt",
+      "name": "docs/records/history-rewrite-301"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/why.md",
+      "name": "rust/gate/crates/land_run/src/parity.rs"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/why.md",
+      "name": "scripts/sync-with-main.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/land_run/src/cheap.rs",
+      "rule": "UNRELATED_HISTORY_REFUSED.first_pass_says_it_alone"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap/tests.rs",
+      "rule": "UNRELATED_HISTORY_REFUSED.first_pass_says_it_alone"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap/tests/push_parity.rs",
+      "rule": "UNRELATED_HISTORY_REFUSED.first_pass_says_it_alone"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap/tests/push_parity.rs",
+      "rule": "UNRELATED_HISTORY_REFUSED.remade_never_merged"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap/tests/push_parity.rs",
+      "rule": "UNRELATED_HISTORY_REFUSED.unrelated_tree_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/parity.rs",
+      "rule": "UNRELATED_HISTORY_REFUSED.remade_never_merged"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/parity.rs",
+      "rule": "UNRELATED_HISTORY_REFUSED.unrelated_tree_refused"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "UNRELATED_HISTORY_REFUSED.remade_never_merged"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "UNRELATED_HISTORY_REFUSED.unrelated_tree_refused"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.sync.sh",
+      "rule": "UNRELATED_HISTORY_REFUSED.remade_never_merged"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.sync.sh",
+      "rule": "UNRELATED_HISTORY_REFUSED.unrelated_tree_refused"
+    }
+  ]
+}

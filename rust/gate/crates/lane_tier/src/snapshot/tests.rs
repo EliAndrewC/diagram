@@ -812,6 +812,7 @@ mod another;
 mod base_lint;
 mod carry;
 mod contested;
+mod cures;
 mod develop;
 mod direct;
 mod e2e;

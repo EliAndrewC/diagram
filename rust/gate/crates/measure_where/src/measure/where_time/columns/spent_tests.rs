@@ -75,12 +75,7 @@ fn report_since(
     order: &[&str],
 ) -> String {
     let d = crate::checks::scratch(tag);
-    let ok = std::process::Command::new("git")
-        .args(["init", "-q"])
-        .current_dir(&d)
-        .status()
-        .unwrap();
-    assert!(ok.success());
+    l7r_gate_core::ci::fixtures::held(&d, &[]);
     crate::layout_world::coordinator_of(&d);
     put(&d, "specs/901-s/tasks.md", "- [ ] T05\n- [ ] T06\n");
     put(&d, ".git/l7r-events/901-s.jsonl", &jsonl(own));

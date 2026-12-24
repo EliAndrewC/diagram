@@ -1,6 +1,6 @@
 {
   "label": "RULED",
-  "summary": "A fix the GM calls urgent lands on its own tests, and the full gate runs on `main` afterwards",
+  "summary": "An urgent fix goes ahead of the queue on its own tests, onto `main` or, where promotion is red by chance, `develop`",
   "triggers": [
     {
       "kind": "event",
@@ -11,6 +11,10 @@
     {
       "kind": "tool",
       "what": "the gated push excuses its two green conditions on EXPEDITE_OK alone (rust/gate/crates/ci/src/ci/gated.rs)"
+    },
+    {
+      "kind": "tool",
+      "what": "make develop-fix refuses a batch with no red run and moves nothing where a check is red (rust/gate/crates/lane_tier/src/develop_fix.rs)"
     }
   ],
   "self_assessment": [
@@ -23,6 +27,18 @@
     {
       "tests": "rust/gate/crates/ci/src/ci/gated/tests.rs",
       "why": "the push's route and its conditions with no expedite asked"
+    },
+    {
+      "tests": "rust/gate/crates/lane_tier/src/develop_fix/tests.rs::a_fix_built_on_a_change_that_waits_or_that_changes_nothing_is_refused",
+      "why": "whether the fix can be picked alone, before any test of it"
+    },
+    {
+      "tests": "rust/gate/crates/lane_tier/src/develop_fix/tests.rs::promotion_is_started_again_whatever_came_of_the_move_and_only_where_it_ran",
+      "why": "the runner's stop and start around the move"
+    },
+    {
+      "tests": "rust/gate/crates/lane_tier/src/develop_fix/tests.rs::a_scratch_tree_that_cannot_be_brought_to_develop_is_said",
+      "why": "a git failure said"
     }
   ]
 }

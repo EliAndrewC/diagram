@@ -6,7 +6,7 @@ use std::path::Path;
 
 use l7r_gate_core::record::units::AT_DEVELOP;
 
-use super::{git, put, record, run, store, units, write_answer};
+use super::{git, held, put, run, store, units, write_answer};
 use crate::record::testkit::NOTES;
 
 const DEVELOP: &str = "refs/heads/develop";
@@ -24,7 +24,7 @@ fn note(href: &str) -> String {
 // The record with HEAD holding the note at `e.org/b` (the batch's older content) and `develop` one commit on, at `e.org/c`; the
 // base's commit.
 fn frozen_before(tag: &str) -> (crate::checks::TempDir, String) {
-    let root = record(tag);
+    let root = held(tag);
     let base = git(&root, &["rev-parse", "HEAD"]);
     put(&root, NOTES, &note("https://e.org/b"));
     super::commit(&root, "the batch's content");

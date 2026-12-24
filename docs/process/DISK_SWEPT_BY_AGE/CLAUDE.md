@@ -16,7 +16,8 @@ or `make disk-sweep DRY=0` (without it, a list), which builds elsewhere do not h
 - `variants_last`: where that falls short, units past a kind's newest 16 (4 for coverage) go, oldest written first.
 - `low_disk`: below 20% of the disk free, a prompt starts these removals, at most hourly.
 - `swept_hourly`: a lane runner starts a sweep each hour, or at once below 40 GB free, for at most 15 minutes, by the rules below and
-  `dead_directory`; it passes over only a tree whose own build runs. With none ended for 3 hours, the watchdog says so.
+  `dead_directory`; it passes over only a tree whose own build runs. With none ended for 3 hours, the watchdog says so,
+  and where one freed under 1 GB of a disk that is short (the image 40 GB, `/tmp` 20) or fell 10 GB over the last 3.
 - `busy_incremental`: there, an incremental directory goes 6 h unwritten.
 - `old_versions`: there, a unit goes 24 h after its build, once a later build of the same stands and nothing kept was built on it.
 - `builder_tools`: there, a builder tree's `tool/` build state goes 6 h unwritten; its programs stay.

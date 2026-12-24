@@ -79,7 +79,7 @@ fn world(d: &Path) {
 
 #[test]
 fn a_repair_s_lines_move_to_its_entry_s_feature_once() {
-    let d = crate::checks::scratch("measure-refile-repair");
+    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-repair");
     world(&d);
     let ev = d.join("events");
     let in_464 = [
@@ -161,7 +161,7 @@ fn a_repair_s_lines_move_to_its_entry_s_feature_once() {
 
 #[test]
 fn a_clone_with_no_repairs_file_places_nothing_by_repair() {
-    let d = crate::checks::scratch("measure-refile-repair-none");
+    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-repair-none");
     put(&d.join("specs/464-d/tasks.md"), "- [ ] T62 x\n");
     let ev = d.join("events");
     put(&ev.join("464-d.jsonl"), &line("r87", "", "r87", ""));

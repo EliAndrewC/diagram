@@ -117,6 +117,7 @@ fn a_hand_move_of_staging_or_develop_is_refused_with_its_route() {
 
 #[test]
 fn a_mention_a_read_a_detached_checkout_and_the_tools_pass() {
+    // Asserts UNLANDED_WORK_BACKED_UP.guards_pass_it.
     for cmd in [
         "git log staging",
         "git show develop:Makefile",

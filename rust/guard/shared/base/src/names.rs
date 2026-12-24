@@ -76,6 +76,11 @@ pub fn key_for<'a>(feature: &'a str, id: &str) -> &'a str {
 // The hourly disk sweep's record in the lane's directory, a line a sweep that ended: the guard writes it (`sweep/hourly.rs`), and the
 // lane's runners and the coordinator's watchdog read when the last one ended.
 pub const DISK_SWEEP: &str = "disk-sweep.jsonl";
+// GUESS knob: a sweep that freed less than this many gigabytes of a disk freed next to nothing. It then records what it passed over there,
+// and the watchdog says so while the disk goes on filling.
+// PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
+pub const SWEEP_LITTLE_GB: f64 = 1.0;
+pub const SWEEP_LITTLE_KNOB: &str = "L7R_SWEEP_LITTLE_GB";
 
 // The feature and the bare id of `task`, one of `feature`'s hand-in. A hand-in may name another feature's task, `<feature>:<task>`,
 // as a repair that spans features does; a bare id is `feature`'s own, but a standalone task's ([`key_for`]). A reader that matches a task to a `tasks.md` or a done ref

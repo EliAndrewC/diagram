@@ -1,4 +1,4 @@
-// PROCESS: `TARGET_TIME_RATCHETED`
+// PROCESS: TARGET_TIME_RATCHETED
 //
 // Runtime ratchets: a target that gets slower fails, instead of getting slower quietly. The table is `docs/settings/ratchets.json`, one
 // row for each target. Four properties matter:
@@ -59,6 +59,7 @@ fn row(v: &Value) -> Ratchet {
     }
 }
 
+// PROCESS: TARGET_TIME_RATCHETED.target_is_a_row
 // The row for `target`, if the table holds one.
 pub fn find(root: &Path, target: &str) -> Option<Ratchet> {
     let data: Value =
@@ -66,6 +67,7 @@ pub fn find(root: &Path, target: &str) -> Option<Ratchet> {
     data.get(target).map(row)
 }
 
+// PROCESS: TARGET_TIME_RATCHETED.ceiling_derived
 // The ceiling derived from a baseline, for a target with no stated ceiling in force; never above `hard` where one is given.
 #[expect(
     clippy::cast_possible_truncation,
@@ -78,6 +80,8 @@ pub fn derive_ceiling(baseline: i64, hard: Option<i64>) -> i64 {
     hard.map_or(grown, |h| h.min(grown))
 }
 
+// PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run
+// PROCESS: TARGET_TIME_RATCHETED.done_on_the_median
 // The ceiling in force, and what is compared against it: while the baseline is at or below `hard_at_or_below`, the stated ceiling and
 // the run itself.
 #[must_use]
@@ -90,6 +94,7 @@ pub fn ceiling_for(r: &Ratchet) -> (i64, String) {
     (derive_ceiling(r.baseline, None), r.compare.clone())
 }
 
+// PROCESS: TARGET_TIME_RATCHETED.warm_and_cold_apart
 // The ceiling for one state of the roll cache. An unknown state takes the warm one, which is the stricter.
 #[must_use]
 pub fn ceiling_for_class(r: &Ratchet, cache: Option<&str>) -> (i64, String) {
@@ -127,6 +132,7 @@ pub fn best_round(workers: usize, rounds: usize, run: &dyn Fn(usize) -> f64) -> 
         .fold(f64::INFINITY, f64::min)
 }
 
+// PROCESS: TARGET_TIME_RATCHETED.quick_net_of_load
 // How much slower the host runs the loop now than when its time was pinned; never below 1, so that a run is never held to a tighter bar than
 // the stated one.
 pub fn slowdown(r: &Ratchet, workers: usize, rounds: usize, run: &dyn Fn(usize) -> f64) -> f64 {
@@ -155,6 +161,8 @@ pub struct Asked<'a> {
     pub class_runs: Option<i64>,
 }
 
+// PROCESS: TARGET_TIME_RATCHETED.slower_fails
+// PROCESS: TARGET_TIME_RATCHETED.baseline_pinned
 // The message of a run over its ceiling: what, against what, and the only way the baseline moves.
 fn over(
     target: &str,
@@ -198,6 +206,7 @@ pub fn verdict(target: &str, r: Option<&Ratchet>, a: Asked<'_>, slow: f64) -> (b
     };
     let (ceiling, mut mode) = ceiling_for_class(r, a.cache);
     if a.class_runs.is_some_and(|n| n < r.min_class_runs) && a.scope == Some("reference") {
+        // PROCESS: TARGET_TIME_RATCHETED.warm_and_cold_apart
         "run".clone_into(&mut mode); // judge THIS run: never "pass for lack of evidence"
     }
     let Some(raw) = (if mode == "run" { a.seconds } else { a.median }) else {
@@ -209,6 +218,7 @@ pub fn verdict(target: &str, r: Option<&Ratchet>, a: Asked<'_>, slow: f64) -> (b
         raw
     };
     if measured >= ceiling {
+        // PROCESS: TARGET_TIME_RATCHETED.class_median_warns
         // a median taken over the runs of one roll-cache state only warns: it is printed and refuses nothing, where a median over all
         // green runs refuses. A timing that never refused before is not to start
         let refuses = !(mode == "median" && a.cache.is_some());
@@ -280,6 +290,7 @@ fn decide(
         class_runs: digits(args, 5),
     };
     let r = find(root, target);
+    // PROCESS: TARGET_TIME_RATCHETED.quick_net_of_load
     // the loop runs only for a run at or over the stated ceiling, so that it costs a run under it nothing
     let slow = match (&r, a.seconds) {
         (Some(row), Some(s))

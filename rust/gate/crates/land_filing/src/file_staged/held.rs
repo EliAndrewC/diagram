@@ -97,6 +97,43 @@ fn written(
     Ok(())
 }
 
+// [`written`] of `dirs` as they stand now and `at`, a commit before, had them: one that has moved since between the open and the closed
+// features is read from the folder it stood in and written under its place now, so that the two copies are compared as one directory.
+fn written_before(
+    tree: &Path,
+    at: &str,
+    dirs: &[String],
+    files: &[&str],
+    into: &Path,
+) -> Result<(), String> {
+    let stood: Vec<String> = dirs.iter().map(|d| stood_at(tree, at, d)).collect();
+    written(tree, at, &stood, files, into)?;
+    for (was, now) in stood.iter().zip(dirs).filter(|(was, now)| was != now) {
+        let now = into.join(now);
+        std::fs::create_dir_all(now.parent().unwrap_or(into))
+            .and_then(|()| std::fs::rename(into.join(was), &now))
+            .map_err(|e| format!("{}: {e}", now.display()))?;
+    }
+    Ok(())
+}
+
+// Where commit `at` has the feature that `dir` is the directory of: `dir` itself, or its place in the other folder.
+fn stood_at(tree: &Path, at: &str, dir: &str) -> String {
+    let places = l7r_gate_core::spec_dir::feature_of(dir)
+        .map(|(name, _)| l7r_gate_core::spec_dir::places(name, ""))
+        .unwrap_or_default();
+    let has =
+        |d: &str| git(tree, &["cat-file", "-e", &format!("{at}:{d}")]).is_ok_and(|(rc, _)| rc == 0);
+    let mut others = places.iter().map(|p| p.trim_end_matches('/'));
+    if has(dir) {
+        return dir.to_owned();
+    }
+    others
+        .find(|p| !p.is_empty() && has(p))
+        .unwrap_or(dir)
+        .to_owned()
+}
+
 // Git run in `tree` with `args` on the index file `index`, its stdout trimmed.
 fn with_index(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
     checked(
@@ -134,7 +171,7 @@ pub fn newly(tree: &Path, from: &str, to: &str) -> Result<Vec<Held>, String> {
         let scratch = TempDir::new("file-staged-held-was");
         let root = scratch.path();
         let dirs: Vec<String> = out.iter().map(|h| h.dir.clone()).collect();
-        written(tree, from, &dirs, &[&vocabulary_path()], root)?;
+        written_before(tree, from, &dirs, &[&vocabulary_path()], root)?;
         let was = standing(tree, from, root, &dirs)?;
         out.retain(|h| {
             let mut stood = was.iter().filter(|w| w.dir == h.dir);
@@ -236,7 +273,17 @@ pub(super) fn without(
     let index = scratch.path().join("index");
     let with_index = |args: &[&str]| with_index(tree, &index, args);
     with_index(&["read-tree", to])?;
-    for h in held {
+    // a directory the filing moves between the open and the closed features is held at both places: taken out of the new one, and put
+    // back where `tip` has it
+    let places: Vec<String> = held
+        .iter()
+        .flat_map(|h| {
+            let was = stood_at(tree, tip, &h.dir);
+            let own = (was != h.dir).then(|| h.dir.clone());
+            own.into_iter().chain([was])
+        })
+        .collect();
+    for dir in &places {
         // forced: git refuses to unstage a file whose staged content neither the working file nor HEAD has, to protect staged work;
         // the index here is a scratch one read from `to`, so there is none to protect
         with_index(&[
@@ -247,29 +294,29 @@ pub(super) fn without(
             "--cached",
             "--ignore-unmatch",
             "--",
-            &h.dir,
+            dir,
         ])?;
-        let at = format!("{tip}:{}", h.dir);
+        let at = format!("{tip}:{dir}");
         let (rc, kind) = git(tree, &["cat-file", "-t", &at])?;
         if rc != 0 {
             continue; // `tip` has none: held is absent
         }
         if kind.trim() == "tree" {
-            with_index(&["read-tree", &format!("--prefix={}/", h.dir), &at])?;
+            with_index(&["read-tree", &format!("--prefix={dir}/"), &at])?;
         } else {
             // a held file: its entry as `tip` has it, `<mode> blob <sha>\t<path>`
-            let entry = must(tree, &["ls-tree", tip, "--", &h.dir])?;
+            let entry = must(tree, &["ls-tree", tip, "--", dir])?;
             let mut f = entry.split_whitespace();
             let (mode, sha) = (f.next().unwrap_or_default(), f.nth(1).unwrap_or_default());
             with_index(&[
                 "update-index",
                 "--add",
                 "--cacheinfo",
-                &format!("{mode},{sha},{}", h.dir),
+                &format!("{mode},{sha},{dir}"),
             ])?;
         }
     }
-    if let Some(text) = size_rows(tree, tip, to, held) {
+    if let Some(text) = size_rows(tree, tip, to, &places) {
         let at = scratch.path().join("baseline");
         write_at(&at, &text)?;
         let blob = with_index(&["hash-object", "-w", "--", &at.to_string_lossy()])?;
@@ -288,17 +335,16 @@ pub(super) fn without(
     )?))
 }
 
-// The md-size baseline of a filing that holds `held` back: `to`'s, with the row `tip` has of each file in a held directory put back. The
+// The md-size baseline of a filing that holds the directories `places` back: `to`'s, with the row `tip` has of each file in one put back. The
 // roll-over of a directory takes out the rows of the files it removes, but where that directory is then held the files still stand.
 // None where `to` took out no such row.
-fn size_rows(tree: &Path, tip: &str, to: &str, held: &[Held]) -> Option<String> {
+fn size_rows(tree: &Path, tip: &str, to: &str, places: &[String]) -> Option<String> {
     let at = |rev: &str| must_raw(tree, &["show", &format!("{rev}:{}", size_row::BASELINE)]).ok();
     let (was, now) = (at(tip)?, at(to)?);
     let in_held = |file: &str| {
-        held.iter().any(|h| {
-            file.strip_prefix(&h.dir)
-                .is_some_and(|r| r.starts_with('/'))
-        })
+        places
+            .iter()
+            .any(|dir| file.strip_prefix(dir).is_some_and(|r| r.starts_with('/')))
     };
     let kept = |line: &str| now.lines().any(|l| l == line);
     let back = |line: &str| !kept(line) && size_row::names(line, &in_held);
@@ -306,7 +352,10 @@ fn size_rows(tree: &Path, tip: &str, to: &str, held: &[Held]) -> Option<String> 
         return None;
     }
     let rows = was.lines().filter(|l| kept(l) || back(l));
-    let added = now.lines().filter(|l| !was.lines().any(|w| w == *l));
+    // a row a held directory's move gave its new path is the old one, put back above
+    let added = now
+        .lines()
+        .filter(|l| !was.lines().any(|w| w == *l) && !size_row::names(l, &in_held));
     Some(rows.chain(added).fold(String::new(), |mut folded, l| {
         let _ = writeln!(folded, "{l}");
         folded

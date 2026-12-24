@@ -27,6 +27,8 @@
     "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",
     "docs/process/SESSION_SET_DOWN_CHECKED/refs.json",
     "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
+    "docs/process/TASK_APPROACH_ANSWERED/history.md",
+    "docs/process/TASK_APPROACH_ANSWERED/refs.json",
     "docs/process/feature-work/part-1.md",
     "rust/gate/crates/task_tick/src/set_down.rs",
     "rust/gate/crates/task_tick/src/set_down/tests.rs"

@@ -42,6 +42,7 @@ runfg() {  # runfg <command>: the same call in the foreground
 }
 
 echo "1. the third run since the task's first start is refused, naming the crate-scoped checks"
+# Asserts STATIC_RUNS_PER_TASK.third_run_refused.
 starts T06@2026-11-20T10:00:00Z; fresh
 ran a 2026-11-20T10:01:00.000Z
 run "make static"
@@ -55,6 +56,7 @@ run "make rust-test CRATE=rust/guard && make static"
 [ "$RC" -eq 2 ] && ok "a make static after another target is read" || no "the second target passed" "(rc=$RC)"
 
 echo "2. a landing that went out starts the count again, whatever its exit code; a refused one does not"
+# Asserts STATIC_RUNS_PER_TASK.count_from_landing.
 fresh; ran a 2026-11-20T10:01:00.000Z; ran b 2026-11-20T10:02:00.000Z
 landing 2026-11-20T10:03:00.000Z true 3 '["T06"]'
 run "make static"
@@ -72,6 +74,7 @@ run "make static"
 [ "$RC" -eq 2 ] && ok "after a refused landing (landed false, exit 1): refused" || no "a failed landing reset the count" "(rc=$RC)"
 
 echo "3. a later task-start resets nothing; a run before the first start is not counted"
+# Asserts STATIC_RUNS_PER_TASK.count_from_landing.
 starts T06@2026-11-20T10:00:00Z T06@2026-11-20T10:03:00Z; fresh
 ran a 2026-11-20T10:01:00.000Z; ran b 2026-11-20T10:02:00.000Z
 run "make static"
@@ -82,12 +85,14 @@ run "make static"
 [ "$RC" -eq 0 ] && ok "a run before the first start is not counted" || no "a run before the start counted" "(rc=$RC)"
 
 echo "4. only the task's runs that ran count"
+# Asserts STATIC_RUNS_PER_TASK.reached_runs_counted.
 fresh; ran a 2026-11-20T10:01:00.000Z; ran x 2026-11-20T10:01:30.000Z T07
 printf '{"t":"2026-11-20T10:02:00.000Z","ev":"PreToolUse","tool":"Bash","id":"refused","make":"static","task":"T06"}\n' >> "$LOG"
 run "make static"
 [ "$RC" -eq 0 ] && ok "another task's run and a call refused by another guard are not counted" || no "they counted" "(rc=$RC)"
 
 echo "5. the escape"
+# Asserts STATIC_RUNS_PER_TASK.third_run_refused.
 fresh; ran a 2026-11-20T10:01:00.000Z; ran b 2026-11-20T10:02:00.000Z
 before=$(ls "$GUARD_LOG_DIR" | wc -l)
 run 'STATIC_OK="the landing gate needs it" make static'
@@ -97,6 +102,7 @@ run "make static STATIC_OK"
 [ "$RC" -eq 2 ] && seen OUT -q 'STATIC_OK with no reason' && ok "a bare STATIC_OK is refused" || no "a bare escape passed" "(rc=$RC)"
 
 echo "6. a mention is not a run; a call with no task passes"
+# Asserts STATIC_RUNS_PER_TASK.whole_task_counted.
 for cmd in "grep static Makefile" "echo 'make static'" "make quick"; do
   run "$cmd"; [ "$RC" -eq 0 ] || no "'$cmd' refused" "(rc=$RC)"
 done
@@ -107,6 +113,7 @@ run "make static"
 [ "$RC" -eq 0 ] && ok "a call whose line carries no task passes" || no "a call with no task refused" "(rc=$RC)"
 
 echo "7. make closing-checks is one run of make static (feature 451 T55)"
+# Asserts STATIC_RUNS_PER_TASK.reached_runs_counted.
 starts T06@2026-11-20T10:00:00Z; fresh
 ran a 2026-11-20T10:01:00.000Z
 printf '{"t":"2026-11-20T10:02:00.000Z","ev":"PreToolUse","tool":"Bash","id":"c","make":"closing-checks","task":"T06","own_t":true}\n{"t":"2026-11-20T10:02:00.000Z","ev":"PostToolUse","tool":"Bash","id":"c","make":"closing-checks","task":"T06","bg":"b1"}\n' >> "$LOG"
@@ -121,6 +128,7 @@ run "make closing-checks T=T06"
 [ "$RC" -eq 2 ] && seen OUT -q 'make closing-checks' && ok "a third run as closing-checks: refused, naming it" || no "a closing-checks call past the knob passed" "(rc=$RC)"
 
 echo "8. the closing step's order at make decide: a notice, never a refusal"
+# Asserts STATIC_RUNS_PER_TASK.closing_order_told.
 fresh
 printf '{"t":"2026-11-20T10:01:00.000Z","ev":"PostToolUse","tool":"Edit","id":"e","sid":"t","path":"%s/rust/guard/src/x.rs"}\n' "$C" >> "$LOG"
 run "make decide F=451 T=T06"
@@ -157,6 +165,7 @@ run "make decide F=451 T=T06"
 [ "$RC" -eq 0 ] && [ -z "$OUT" ] && ok "...silent once its task's landing went out after it" || no "a notice for an edit already landed" "(rc=$RC: $OUT)"
 
 echo "9. a foreground closing check is refused, naming the background; FOREGROUND_OK escapes it (feature 451 T55)"
+# Asserts STATIC_RUNS_PER_TASK.foreground_closing_refused.
 starts T06@2026-11-20T10:00:00Z; fresh
 for cmd in "make static" "make hooks-test" "make closing-checks T=T06"; do
   before=$(grep -l 'closing-check-foreground' "$GUARD_LOG_DIR"/* 2>/dev/null | wc -l)
@@ -185,6 +194,7 @@ done
 ok "a mention or another target passes in the foreground"
 
 echo "10. a bare make closing-checks is refused, naming the caller's own closing run (feature 451 T451)"
+# Asserts STATIC_RUNS_PER_TASK.bare_closing_refused.
 starts T06@2026-11-20T10:00:00Z; fresh
 run "make closing-checks"
 [ "$RC" -eq 2 ] && seen OUT -q 'no `T=` of its own' && seen OUT -q 'make closing-checks T=T06 F=451' && ok "a bare closing run: refused, naming its T= form" || no "a bare closing run passed" "(rc=$RC: $OUT)"

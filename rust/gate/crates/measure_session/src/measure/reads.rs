@@ -185,15 +185,16 @@ pub fn matched_by(
 
 // `git -C root <args>`'s output, read lossily; empty where it fails.
 fn git(root: &Path, args: &[&str]) -> String {
-    std::process::Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .output()
-        .ok()
-        .filter(|o| o.status.success())
-        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
-        .unwrap_or_default()
+    l7r_base::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(root)
+            .args(args),
+    )
+    .ok()
+    .filter(|o| o.status.success())
+    .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+    .unwrap_or_default()
 }
 
 // Every line of the named files at `root` now, and every line added or removed in them since `since` (a `YYYY-MM-DD` day), from

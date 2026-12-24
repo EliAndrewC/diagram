@@ -63,11 +63,8 @@ fn unchanged(path: &Path) -> Option<String> {
 // `git -C root args...`'s output as [`git`] reads it, else a refusal that names git's error. A diff or listing that could not run also
 // prints nothing, which would read as "nothing changed" and owe no check; owing everything instead would flood the checks.
 fn ran(root: &Path, args: &[&str]) -> Result<String, Fail> {
-    let (ok, out, err) = std::process::Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .output()
+    let mut ask = std::process::Command::new("git");
+    let (ok, out, err) = l7r_base::spawn::output(ask.arg("-C").arg(root).args(args))
         .map_or((false, Vec::new(), b"git could not be run".to_vec()), |o| {
             (o.status.success(), o.stdout, o.stderr)
         });

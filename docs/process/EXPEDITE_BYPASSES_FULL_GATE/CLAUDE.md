@@ -1,4 +1,4 @@
-A fix the GM calls urgent lands on its own tests, and the full gate runs on `main` afterwards
+An urgent fix goes ahead of the queue on its own tests, onto `main` or, where promotion is red by chance, `develop`
 
 - `named_expedite`: only a change the GM has called an expedite goes this way. He gave the session of 2026-11-28 leave to call one
   itself, for that day's worst bottleneck and for fixes to the process; that leave ended with the session.
@@ -7,6 +7,12 @@ A fix the GM calls urgent lands on its own tests, and the full gate runs on `mai
   `green-local-since-edit` and `merged-engine-green`. The line printed keeps what was excused. The feature's own completeness and a merge
   conflict are never excused.
 - `gate_owed_after`: the full `make done` runs on `main` once the change is there, and what it finds is fixed there.
+- `develop_for_chance_red`: the session puts a fix onto `develop` ahead of what waits on `staging`, with no word of the GM's asked, by
+  `make develop-fix` alone. The fix stands on `staging`, and it mends a fault that turned a promotion batch red for no change's fault,
+  such as a chance test. The command refuses a batch with no red run in the lane's log and asks why the red is no change's fault; that
+  answer is the session's own judgment. Any other change takes its turn.
+- `develop_tests_first`: the fix alone, on `develop`, passes the tests of the crates named, run afresh, and every check promotion runs. A
+  red moves nothing: mend the fix, hand it in and run the command again.
 
 **Escape**: `EXPEDITE_OK="<reason>"`, two words or more, on the push. It is what opens `gate_excused`; one word opens nothing. No check
-holds the other three rules.
+holds the other three rules for `main`. The two for `develop` have no escape: a fix they refuse waits for its promotion.

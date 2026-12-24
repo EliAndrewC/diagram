@@ -208,21 +208,19 @@ fn the_time_names_each_command_and_fails_where_a_call_took_no_time() {
 }
 
 fn git(dir: &Path, args: &[&str]) {
-    assert!(Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(args)
-        .output()
-        .unwrap()
-        .status
-        .success());
+    assert!(
+        l7r_base::spawn::output(Command::new("git").arg("-C").arg(dir).args(args))
+            .unwrap()
+            .status
+            .success()
+    );
 }
 
 // A clone with feature `9-x`'s events, a session's transcript and the guard log, under a scratch home.
 fn clone_with_an_hour(r: &Path) -> (PathBuf, Env) {
     let root = r.join("clone");
     std::fs::create_dir_all(&root).unwrap();
-    git(&root, &["init", "-q"]);
+    l7r_gate_core::ci::fixtures::held(&root, &[]);
     put(
         &root,
         ".git/l7r-events/9-x.jsonl",

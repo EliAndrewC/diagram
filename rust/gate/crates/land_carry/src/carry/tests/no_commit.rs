@@ -144,6 +144,7 @@ fn an_empty_apply_verifies_with_nothing_staged() {
 
 #[test]
 fn the_carry_s_rules_resolve_a_no_commit_apply_s_conflicts() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
     // each side adds an Occasions line after the same line, and a verdict to the record
     let (_dir, root, builder) = trees("apply-rules");
     commit(
@@ -263,6 +264,7 @@ fn a_tasks_md_of_an_apply_git_merged_wholly_cleanly_takes_its_boxes_lines_from_t
 
 #[test]
 fn a_code_conflict_is_left_in_the_tree_named_and_verified_once_resolved_by_hand() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
     let (_dir, root, builder) = trees("apply-code");
     commit(
         &builder,
@@ -323,6 +325,7 @@ fn a_code_conflict_is_left_in_the_tree_named_and_verified_once_resolved_by_hand(
 
 #[test]
 fn unfinished_work_no_commit_and_a_pick_that_cannot_start_are_refused() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.unfinished_refused.
     let (_dir, root, builder) = trees("apply-refused");
     commit(
         &builder,
@@ -363,6 +366,7 @@ fn unfinished_work_no_commit_and_a_pick_that_cannot_start_are_refused() {
 
 #[test]
 fn a_not_verified_apply_exits_1_and_says_what_failed() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.carry_verified.
     let (_dir, root, builder) = trees("apply-unverified");
     commit(
         &builder,

@@ -168,12 +168,13 @@ fn batches(ev: &[Value], window: (f64, f64)) -> Vec<Batch> {
 // Whether `built` holds `commit`, by `git merge-base --is-ancestor` in `repo`: None where git cannot say (no such commit, no git).
 #[must_use]
 pub fn is_ancestor(repo: &Path, commit: &str, built: &str) -> Option<bool> {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(repo)
-        .args(["merge-base", "--is-ancestor", commit, built])
-        .output()
-        .ok()?;
+    let done = l7r_base::spawn::output(Command::new("git").arg("-C").arg(repo).args([
+        "merge-base",
+        "--is-ancestor",
+        commit,
+        built,
+    ]))
+    .ok()?;
     match done.status.code() {
         Some(0) => Some(true),
         Some(1) => Some(false),

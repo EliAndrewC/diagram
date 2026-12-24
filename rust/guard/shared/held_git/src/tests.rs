@@ -97,6 +97,17 @@ fn an_option_it_does_not_know_stops_the_test() {
     run(&held, &["status", "--short"]);
 }
 
+#[test]
+#[should_panic(expected = "past a marked path")]
+fn a_command_that_writes_the_index_past_a_marked_path_stops_the_test() {
+    let held = top("marked");
+    run(&held, &["init", "-q"]);
+    std::fs::write(format!("{}/a.md", *held), "a\n").unwrap();
+    run(&held, &["add", "-A"]);
+    run(&held, &["update-index", "--assume-unchanged", "a.md"]);
+    run(&held, &["add", "-A"]);
+}
+
 // A linked tree is listed beside its checkout, on a branch or at a commit alone, and is gone once removed.
 #[test]
 fn the_linked_trees_are_listed_until_they_are_removed() {

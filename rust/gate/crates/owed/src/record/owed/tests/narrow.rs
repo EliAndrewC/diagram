@@ -6,7 +6,7 @@ use std::path::Path;
 use l7r_gate_core::record::units::owed;
 
 use crate::record::owed::{merge_base, read_at, read_questions, units, units_asked, units_in};
-use crate::record::testkit::{commit, edit_everything, git, put, record, NOTES, PAGE};
+use crate::record::testkit::{commit, edit_everything, git, held, put, NOTES, PAGE};
 use crate::record::units::Unit;
 
 fn said(units: Vec<Unit>) -> Vec<(String, String, String, String)> {
@@ -34,7 +34,7 @@ fn same(root: &Path, head: Option<&str>) -> Vec<String> {
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.words_compared.
 #[test]
 fn every_kind_of_edit_owes_what_the_whole_record_says() {
-    let root = record("narrow-edits");
+    let root = held("narrow-edits");
     assert!(same(&root, None).is_empty());
     edit_everything(&root);
     // a block and a note moved from 0094 to a new page owe nothing there, a new one does; a notes file that belongs to no question is
@@ -57,7 +57,7 @@ fn every_kind_of_edit_owes_what_the_whole_record_says() {
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.words_compared.
 #[test]
 fn a_renumbered_page_and_one_git_does_not_compare_owe_what_the_whole_record_says() {
-    let root = record("narrow-renumbered");
+    let root = held("narrow-renumbered");
     let at = |n: &str| root.join("research/questions").join(n);
     // renumbered with its intro gone: judged against its old number's page
     std::fs::rename(at("0095-other.html"), at("0099-other.html")).unwrap();
@@ -94,7 +94,7 @@ fn a_renumbered_page_and_one_git_does_not_compare_owe_what_the_whole_record_says
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.words_compared.
 #[test]
 fn a_base_file_the_tree_cannot_stand_for_is_read_of_git_and_let_go() {
-    let root = record("narrow-crlf");
+    let root = held("narrow-crlf");
     let text = std::fs::read_to_string(root.join(NOTES)).unwrap();
     put(&root, NOTES, &text.replace('\n', "\r\n"));
     let base = commit(&root, "carriage returns");
@@ -114,7 +114,7 @@ fn a_base_file_the_tree_cannot_stand_for_is_read_of_git_and_let_go() {
 
 #[test]
 fn the_questions_asked_for_are_read_and_no_other() {
-    let root = record("narrow-questions");
+    let root = held("narrow-questions");
     let asked = HashSet::from(["0094".to_owned()]);
     let base = merge_base(&root);
     for rev in [None, Some(base.as_str())] {
@@ -128,7 +128,7 @@ fn the_questions_asked_for_are_read_and_no_other() {
 
 #[test]
 fn one_question_s_units_are_the_whole_listing_s_of_it() {
-    let root = record("narrow-asked");
+    let root = held("narrow-asked");
     edit_everything(&root);
     let every = units(&root, None, None, &["record", "translation"], "").unwrap();
     for q in ["0094", "0095", "0400"] {

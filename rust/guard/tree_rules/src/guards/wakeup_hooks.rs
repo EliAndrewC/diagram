@@ -36,6 +36,7 @@ struct Seen {
 }
 
 // A loop's own wakeup: its prompt is the loop input prefixed with `/loop `, or the autonomous sentinel.
+// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.fallback_in_loop_refused
 fn is_loop_prompt(text: &str) -> bool {
     let t = text.trim();
     t.starts_with("/loop ") || t == "/loop" || t == SENTINEL
@@ -45,6 +46,7 @@ fn set(v: Option<&Value>) -> bool {
     v.is_some_and(|x| !x.is_null() && *x != Value::Bool(false))
 }
 
+// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.live_loop_read
 fn absorb_block(b: &Value, seen: &mut Seen) {
     if field(b, "type") != "tool_use" {
         return;
@@ -100,6 +102,7 @@ thread_local! {
 // from its start; a last line with no newline yet is read for this answer and not kept; where the record cannot be written, only
 // the next read takes longer. A long session's transcript runs to hundreds of megabytes, and read whole it would hold every Stop
 // with a cron pending for seconds.
+// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.turn_end_reads_gain
 fn read(path: &str) -> io::Result<Seen> {
     #[cfg(test)]
     READS.with(|r| r.set(r.get() + 1));
@@ -192,6 +195,7 @@ fn save(keep: &std::path::Path, path: &str, ino: u64, offset: u64, seen: &Seen) 
 }
 
 const OWN_PROMPT: &str = "BLOCKED: a live /loop paces itself with its OWN prompt - \"/loop <the loop input>\" - and this wakeup carries\nsomething else, which makes it a fallback timer riding on the loop (feature 263). Re-arm with the loop prompt.";
+// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.no_escape
 const OUTSIDE: &str = "BLOCKED: ScheduleWakeup outside /loop (feature 263).
 
 ScheduleWakeup is the /loop pacing tool. Outside a loop it is a fallback timer, and a fallback outlives
@@ -224,6 +228,7 @@ fn pretool(event: &Event, session: &Session) -> Vec<Answer> {
     let input = event.input.get("tool_input").unwrap_or(&null);
     let ending = set(input.get("stop"));
     let Ok(seen) = read(field(&event.input, "transcript_path")) else {
+        // PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.unreadable_split
         return if ending {
             Vec::new()
         } else {
@@ -233,17 +238,21 @@ fn pretool(event: &Event, session: &Session) -> Vec<Answer> {
     if event.tool().is_empty() {
         return Vec::new();
     }
+    // PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.ending_passes
     if ending || (seen.live && is_loop_prompt(field(input, "prompt"))) {
         return Vec::new();
     }
     if seen.live {
+        // PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.fallback_in_loop_refused
         refuse("not-the-loop-prompt", OWN_PROMPT, event, session)
     } else {
+        // PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.outside_loop_refused
         refuse("outside-loop", OUTSIDE, event, session)
     }
 }
 
 // One line of the block for a pending cron, or None when it is no stale wakeup.
+// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.reminder_never_named
 fn stale_line(cron: &Value, seen: &Seen) -> Option<String> {
     let (id, prompt) = (field(cron, "id"), field(cron, "prompt"));
     if id.is_empty() || !seen.prompts.contains(prompt) || (seen.live && is_loop_prompt(prompt)) {
@@ -260,9 +269,11 @@ fn stale_line(cron: &Value, seen: &Seen) -> Option<String> {
 fn stop(event: &Event, session: &Session) -> Vec<Answer> {
     // only a pending cron can be a stale wakeup, so with none the transcript, which may be large, is not read
     let crons = event.input.get("session_crons").and_then(Value::as_array);
+    // PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.turn_end_reads_gain
     if crons.is_none_or(Vec::is_empty) {
         return Vec::new();
     }
+    // PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.unreadable_split
     let Ok(seen) = read(field(&event.input, "transcript_path")) else {
         return Vec::new();
     };
@@ -274,6 +285,7 @@ fn stop(event: &Event, session: &Session) -> Vec<Answer> {
     if lines.is_empty() {
         return Vec::new();
     }
+    // PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.stale_blocks_turn_end
     log::fire(
         "wakeup",
         "blocked",

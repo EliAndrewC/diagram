@@ -170,16 +170,17 @@ fn an_empty_window_says_none_and_a_wide_band_is_open() {
 fn the_commits_are_read_from_the_repository() {
     let dir = crate::checks::scratch("measure-check-changes");
     let git = |args: &[&str]| {
-        let done = std::process::Command::new("git")
-            .arg("-C")
-            .arg(&*dir)
-            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(args)
-            .output()
-            .unwrap();
+        let done = l7r_base::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&*dir)
+                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+                .args(args),
+        )
+        .unwrap();
         String::from_utf8_lossy(&done.stdout).trim().to_owned()
     };
-    git(&["init", "-q"]);
+    l7r_gate_core::ci::fixtures::held(&dir, &[]);
     git(&["commit", "-q", "--allow-empty", "-m", "first"]);
     git(&["checkout", "-q", "-b", "side"]);
     git(&["commit", "-q", "--allow-empty", "-m", "on the side"]);
@@ -197,7 +198,7 @@ fn the_commits_are_read_from_the_repository() {
 
 #[test]
 fn the_door_reads_its_logs_and_says_how_to_use_it() {
-    let dir = crate::checks::scratch("measure-check-changes-door");
+    let dir = l7r_gate_core::ci::fixtures::no_repo("measure-check-changes-door");
     let (lane, pool) = (dir.join("lane.jsonl"), dir.join("pool.log"));
     std::fs::write(&lane, LANE).unwrap();
     std::fs::write(&pool, POOL).unwrap();

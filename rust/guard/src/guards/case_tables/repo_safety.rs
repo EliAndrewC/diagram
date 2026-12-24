@@ -38,6 +38,7 @@ pub(super) fn cases() -> Vec<Case> {
             "ok",
         ),
         // the remote-only backup branch, its push and its delete
+        // Asserts UNLANDED_WORK_BACKED_UP.guards_pass_it.
         (
             "the backup push",
             cmd("git -C /diagram/.worktrees/b1 push origin HEAD:refs/heads/backup/x"),
