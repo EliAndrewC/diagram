@@ -82,6 +82,17 @@
     "format": "/diagram/.git/l7r-close-out/519-T92-format-close.md",
     "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light4/reply.md"
    }
+  },
+  "T44": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T08:19:25Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T93-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/519-T93-triage3/reply.md",
+    "ruled": "ask:EVERYTHING_RUNS_THROUGH_MAKE-format-close",
+    "waived": []
+   }
   }
  }
 }

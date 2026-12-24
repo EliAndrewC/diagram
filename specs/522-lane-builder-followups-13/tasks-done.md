@@ -23,6 +23,9 @@
 - [x] T40 [kind: docs/tooling] [procedure: close-out] the close-out of 519 T90, the conversion of `CONTAINER_MISSING_PROGRAM_SUDO`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T44 [kind: docs/tooling] [procedure: close-out] the close-out of 519 T93, the conversion of `EVERYTHING_RUNS_THROUGH_MAKE`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T47 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T01, the conversion of `FILE_LINE_CAP`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

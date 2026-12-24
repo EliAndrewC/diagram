@@ -88,6 +88,7 @@
     "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
     "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
+    "docs/process/audits/citation-trials/519-T93.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/efficiency-tooling/part-3.md",
@@ -97,6 +98,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/EVERYTHING_RUNS_THROUGH_MAKE.md",
+    "docs/records/review-ledger/2026-12-102.md",
     "l7r/diagram/CLAUDE.md",
     "rust/CLAUDE.md",
     "rust/gate/crates/ci/src/ci/gated.rs",
@@ -111,6 +114,10 @@
     "tests/hooks/test-make-only-hooks.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "rust/guard/guide/04-writing-a-guard.md"
+    },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
       "name": "170 T04"
@@ -145,6 +152,10 @@
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "451 T295"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
       "name": "451 T306"
     },
     {
@@ -162,6 +173,18 @@
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
       "name": "522 T34"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "522 T83"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "522 T86"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "522 T88"
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
@@ -212,6 +235,50 @@
     {
       "file": "Makefile",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.binary_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.entry_point_rewritten"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.fault_escaped"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.makefile_own"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.mention_passes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_by_target"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.shell_guard_write"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.variable_once"
     },
     {
       "file": "docs/process/efficiency-tooling/part-3.md",
