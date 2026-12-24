@@ -193,3 +193,24 @@ N/A: no generator change.
 **Performance work?** no
 
 **Decided by a measurement?** no
+
+### T08 Approach (checklist part A)
+
+1. **The goal, in the world.** n/a
+2. **The constraints.** D3, D5, D6; FR-001 to FR-011.
+3. **Where each comes from.** The rows `briefs/c2-checks.md` files, and the figures `briefs/qb-handoff.md` lists, by the round arbiter's ask:510b-round3-accepts; the FRs from `request.md`.
+4. **Do they describe the world here?** Yes.
+5. **The order.** After queue B lands and the entries of the Suo gazetteer, the Awa book and the Kujukuri essay are on staging; each figure read on its page image before it is written.
+6. **The exits.** Green: the rows mended on 0433, 0434, 0436 and 0250, and their owed checks answered. Red: a check past its round cap is not run again: its findings are mended against the source and the page is named in the report.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make record-owed` names no unit of 0433, 0434 or 0436 but those past the round cap; `make record CHECK=1` passes.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** n/a: not a fix of code; the task corrects the history the issue asks for.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
