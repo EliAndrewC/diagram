@@ -41,6 +41,7 @@ pub fn cli(verb: &str, args: &[String]) -> Reply {
                 sheet: research_claims::sheet(std::env::var("L7R_CLAIMS_SHEET").ok(), &cwd),
                 cwd,
                 today: l7r_gate_core::record::bundle::today,
+                hold_wait: research_claims::moving::HOLD_WAIT_S,
             },
         ),
     }

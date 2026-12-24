@@ -180,23 +180,24 @@ pub fn entries(file: &str, pairs: &[Pair], record: &Record) -> Vec<(String, Vec<
     out
 }
 
+const H2_END: &str = "</h2>";
+
 // The page with the list written right after each paired section's heading.
 #[must_use]
 pub fn write(page_html: &str, file: &str, pairs: &[Pair], record: &Record) -> String {
     let mut page = page_html.to_owned();
     for (anchor, items) in entries(file, pairs, record) {
-        let heading = re(&format!(
-            r#"(?s)<h2 id="{}">.*?</h2>"#,
-            fancy_regex::escape(&anchor)
-        ));
-        let Some(m) = heading.find(&page).ok().flatten() else {
+        // found as text: a pattern of the section's own id would be compiled for each section of each build
+        let open = page.find(&format!(r#"<h2 id="{anchor}">"#));
+        let close = open.and_then(|at| page[at..].find(H2_END).map(|n| at + n + H2_END.len()));
+        let Some(end) = close else {
             continue; // `unresolved` has already refused a pair naming no section
         };
         let block = format!(
             "\n<div class=\"confusables\"><p><em>{LABEL}</em></p>\n<ul>\n{}\n</ul></div>",
             items.join("\n")
         );
-        page.insert_str(m.end(), &block);
+        page.insert_str(end, &block);
     }
     page
 }

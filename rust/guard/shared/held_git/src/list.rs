@@ -36,6 +36,8 @@ pub(super) fn formatted(format: &str, c: &Commit, who: &str) -> String {
             ("p", short(&c.parents)),
             ("h", c.id[..7].to_owned()),
             ("aI", dates::shown(c.authored)),
+            // as `--date=iso` has it, which every asker of it gives
+            ("ad", dates::spaced(c.authored)),
             ("cI", dates::shown(c.when)),
             ("cs", dates::shown(c.when)[..10].to_owned()),
             ("ct", c.when.to_string()),
