@@ -6740,6 +6740,42 @@
   "research": "d4f6e9dc5e43f408",
   "verdict": "DRIFTED"
  },
+ "docs/guidance/engine/loop.md::The push#PAID_CI_RUN_CONDITIONS": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: PAID_CI_RUN_CONDITIONS.route_by_delta -->",
+  "code": "2c2989f48d47ebf7",
+  "note": "engine code in the delta is GATED, everything local",
+  "pages": {
+   "PAID_CI_RUN_CONDITIONS": {
+    "blocks": [
+     "ba6d44a4905c8539",
+     "1e8fc50b785f7165",
+     "12f1e482f15399ca",
+     "7e5b69d4b98dd055",
+     "ad72da15338de7a7",
+     "ee87324706039f71",
+     "7b953ad980872755",
+     "07f245a48c9b9914",
+     "45868b6fdefa3625",
+     "9acc4260c8cf2924",
+     "23687048b3ef9310",
+     "eb6ddf82fdb5306c",
+     "171c28a2e0284d0b",
+     "6bf1cd39411b13ff",
+     "9a48e0556eba3ac7",
+     "bf93abfccd11422a",
+     "366c0b24db72df08",
+     "fd45f58eabb67868",
+     "f82b1d71744e0c15",
+     "9f27d8763e1413c3"
+    ],
+    "ident": "08cad60dd11b6b13"
+   }
+  },
+  "research": "a5a1b0c3ded5346e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "docs/guidance/engine/rust-code.md::A list that repeats the code is derived from it#FILE_LINE_CAP": {
   "checked": "2026-12-24",
   "claim": "<!-- PROCESS: FILE_LINE_CAP.repeating_list_derived -->",
@@ -10968,6 +11004,42 @@
   "research": "814c537acb5380a9",
   "verdict": "IN-STEP"
  },
+ "docs/process/worktrees/part-2.md::The stop-work procedure and render-sync#PAID_CI_RUN_CONDITIONS": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: PAID_CI_RUN_CONDITIONS.route_by_delta -->",
+  "code": "5fdb8f1a704628b9",
+  "note": "the GATED bullet of step 2 (line 32) still has \"a CodeBuild build started and parked\", the build itself pushing to main, \"no verified record\", \"the breaker up\" and `done FULL=1` on CodeBuild; decided: \"that remote path was deleted, not ported (feature 449 FR-001a), and the same conditions now hold the local gated route\"; fix: code (the bullet should give the local conditions and the locked push); effect: a session at `hand-in-base` `origin` expects a remote build to merge, test and push its work, and none runs; reopens: a gated push made after feature 449 is found to have been parked, built and pushed to main by a CodeBuild run",
+  "pages": {
+   "PAID_CI_RUN_CONDITIONS": {
+    "blocks": [
+     "ba6d44a4905c8539",
+     "1e8fc50b785f7165",
+     "12f1e482f15399ca",
+     "7e5b69d4b98dd055",
+     "ad72da15338de7a7",
+     "ee87324706039f71",
+     "7b953ad980872755",
+     "07f245a48c9b9914",
+     "45868b6fdefa3625",
+     "9acc4260c8cf2924",
+     "23687048b3ef9310",
+     "eb6ddf82fdb5306c",
+     "171c28a2e0284d0b",
+     "6bf1cd39411b13ff",
+     "9a48e0556eba3ac7",
+     "bf93abfccd11422a",
+     "366c0b24db72df08",
+     "fd45f58eabb67868",
+     "f82b1d71744e0c15",
+     "9f27d8763e1413c3"
+    ],
+    "ident": "08cad60dd11b6b13"
+   }
+  },
+  "research": "a5a1b0c3ded5346e",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
  "docs/process/worktrees/part-2.md::The stop-work procedure and render-sync#SYNC_IN_LOCK_BOUNDED": {
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing -->",
@@ -11297,6 +11369,42 @@
   },
   "research": "814c537acb5380a9",
   "verdict": "IN-STEP"
+ },
+ "docs/process/worktrees/part-3.md::The tree rules in full#PAID_CI_RUN_CONDITIONS": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: PAID_CI_RUN_CONDITIONS.route_by_delta -->",
+  "code": "fe5294bb1df041f1",
+  "note": "line 42 still says the GATED route is \"five conditions checked locally, then a CodeBuild build merges the LATEST main into the work\", that a build runs when main moved on engine paths, and that local gating is only the `remote off` (`make ci-off`) case; decided: \"that remote path was deleted, not ported (feature 449 FR-001a), and the same conditions now hold the local gated route\"; fix: code (state the local route as the only one, with its present conditions); effect: a session whose main moved on engine paths waits for a build instead of merging main and running `make done` again; reopens: with main moved on engine paths, a push whose local green is stale is seen to dispatch a remote build rather than be refused",
+  "pages": {
+   "PAID_CI_RUN_CONDITIONS": {
+    "blocks": [
+     "ba6d44a4905c8539",
+     "1e8fc50b785f7165",
+     "12f1e482f15399ca",
+     "7e5b69d4b98dd055",
+     "ad72da15338de7a7",
+     "ee87324706039f71",
+     "7b953ad980872755",
+     "07f245a48c9b9914",
+     "45868b6fdefa3625",
+     "9acc4260c8cf2924",
+     "23687048b3ef9310",
+     "eb6ddf82fdb5306c",
+     "171c28a2e0284d0b",
+     "6bf1cd39411b13ff",
+     "9a48e0556eba3ac7",
+     "bf93abfccd11422a",
+     "366c0b24db72df08",
+     "fd45f58eabb67868",
+     "f82b1d71744e0c15",
+     "9f27d8763e1413c3"
+    ],
+    "ident": "08cad60dd11b6b13"
+   }
+  },
+  "research": "a5a1b0c3ded5346e",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
  },
  "docs/process/worktrees/part-3.md::The tree rules in full#SYNC_IN_LOCK_BOUNDED": {
   "checked": "2026-12-22",
@@ -13663,6 +13771,42 @@
   "triaged": "2026-12-20",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/ci/src/ci/features.rs::FeatureStatus.complete#PAID_CI_RUN_CONDITIONS": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: PAID_CI_RUN_CONDITIONS.feature_complete",
+  "code": "1175adcfdc34477f",
+  "note": "exists, FAITHFUL, no holding task",
+  "pages": {
+   "PAID_CI_RUN_CONDITIONS": {
+    "blocks": [
+     "ba6d44a4905c8539",
+     "1e8fc50b785f7165",
+     "12f1e482f15399ca",
+     "7e5b69d4b98dd055",
+     "ad72da15338de7a7",
+     "ee87324706039f71",
+     "7b953ad980872755",
+     "07f245a48c9b9914",
+     "45868b6fdefa3625",
+     "9acc4260c8cf2924",
+     "23687048b3ef9310",
+     "eb6ddf82fdb5306c",
+     "171c28a2e0284d0b",
+     "6bf1cd39411b13ff",
+     "9a48e0556eba3ac7",
+     "bf93abfccd11422a",
+     "366c0b24db72df08",
+     "fd45f58eabb67868",
+     "f82b1d71744e0c15",
+     "9f27d8763e1413c3"
+    ],
+    "ident": "08cad60dd11b6b13"
+   }
+  },
+  "research": "a5a1b0c3ded5346e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/ci/src/ci/features.rs::feature_status#LANDING_TAKES_FINISHED_WORK": {
   "checked": "2026-12-21",
   "claim": "// PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds",
@@ -13691,6 +13835,78 @@
   },
   "research": "50a2997d5e747757",
   "triage": "touched",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/ci/src/ci/gated.rs::feature_complete#PAID_CI_RUN_CONDITIONS": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: PAID_CI_RUN_CONDITIONS.feature_complete",
+  "code": "120a0aa93ee039d6",
+  "note": "passes only on a complete feature",
+  "pages": {
+   "PAID_CI_RUN_CONDITIONS": {
+    "blocks": [
+     "ba6d44a4905c8539",
+     "1e8fc50b785f7165",
+     "12f1e482f15399ca",
+     "7e5b69d4b98dd055",
+     "ad72da15338de7a7",
+     "ee87324706039f71",
+     "7b953ad980872755",
+     "07f245a48c9b9914",
+     "45868b6fdefa3625",
+     "9acc4260c8cf2924",
+     "23687048b3ef9310",
+     "eb6ddf82fdb5306c",
+     "171c28a2e0284d0b",
+     "6bf1cd39411b13ff",
+     "9a48e0556eba3ac7",
+     "bf93abfccd11422a",
+     "366c0b24db72df08",
+     "fd45f58eabb67868",
+     "f82b1d71744e0c15",
+     "9f27d8763e1413c3"
+    ],
+    "ident": "08cad60dd11b6b13"
+   }
+  },
+  "research": "a5a1b0c3ded5346e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/ci/src/ci/gated.rs::green_since_edit#PAID_CI_RUN_CONDITIONS": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: PAID_CI_RUN_CONDITIONS.green_since_edit",
+  "code": "990924adc8eaadd6",
+  "note": "last event green, hash equal to the code now",
+  "pages": {
+   "PAID_CI_RUN_CONDITIONS": {
+    "blocks": [
+     "ba6d44a4905c8539",
+     "1e8fc50b785f7165",
+     "12f1e482f15399ca",
+     "7e5b69d4b98dd055",
+     "ad72da15338de7a7",
+     "ee87324706039f71",
+     "7b953ad980872755",
+     "07f245a48c9b9914",
+     "45868b6fdefa3625",
+     "9acc4260c8cf2924",
+     "23687048b3ef9310",
+     "eb6ddf82fdb5306c",
+     "171c28a2e0284d0b",
+     "6bf1cd39411b13ff",
+     "9a48e0556eba3ac7",
+     "bf93abfccd11422a",
+     "366c0b24db72df08",
+     "fd45f58eabb67868",
+     "f82b1d71744e0c15",
+     "9f27d8763e1413c3"
+    ],
+    "ident": "08cad60dd11b6b13"
+   }
+  },
+  "research": "a5a1b0c3ded5346e",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/ci/src/ci/gated.rs::guarded#EVERYTHING_RUNS_THROUGH_MAKE": {
@@ -13730,6 +13946,114 @@
    }
   },
   "research": "3d2e6c84796b1cf3",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/ci/src/ci/gated.rs::merged_engine_green#PAID_CI_RUN_CONDITIONS": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: PAID_CI_RUN_CONDITIONS.merged_engine_green",
+  "code": "688d53a306d1a02d",
+  "note": "green `done` on the merge's engine key only",
+  "pages": {
+   "PAID_CI_RUN_CONDITIONS": {
+    "blocks": [
+     "ba6d44a4905c8539",
+     "1e8fc50b785f7165",
+     "12f1e482f15399ca",
+     "7e5b69d4b98dd055",
+     "ad72da15338de7a7",
+     "ee87324706039f71",
+     "7b953ad980872755",
+     "07f245a48c9b9914",
+     "45868b6fdefa3625",
+     "9acc4260c8cf2924",
+     "23687048b3ef9310",
+     "eb6ddf82fdb5306c",
+     "171c28a2e0284d0b",
+     "6bf1cd39411b13ff",
+     "9a48e0556eba3ac7",
+     "bf93abfccd11422a",
+     "366c0b24db72df08",
+     "fd45f58eabb67868",
+     "f82b1d71744e0c15",
+     "9f27d8763e1413c3"
+    ],
+    "ident": "08cad60dd11b6b13"
+   }
+  },
+  "research": "a5a1b0c3ded5346e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/ci/src/ci/gated.rs::picture#PAID_CI_RUN_CONDITIONS": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: PAID_CI_RUN_CONDITIONS.all_conditions_shown",
+  "code": "825e922cdbcb6a01",
+  "note": "all three evaluated and printed, then the verdict",
+  "pages": {
+   "PAID_CI_RUN_CONDITIONS": {
+    "blocks": [
+     "ba6d44a4905c8539",
+     "1e8fc50b785f7165",
+     "12f1e482f15399ca",
+     "7e5b69d4b98dd055",
+     "ad72da15338de7a7",
+     "ee87324706039f71",
+     "7b953ad980872755",
+     "07f245a48c9b9914",
+     "45868b6fdefa3625",
+     "9acc4260c8cf2924",
+     "23687048b3ef9310",
+     "eb6ddf82fdb5306c",
+     "171c28a2e0284d0b",
+     "6bf1cd39411b13ff",
+     "9a48e0556eba3ac7",
+     "bf93abfccd11422a",
+     "366c0b24db72df08",
+     "fd45f58eabb67868",
+     "f82b1d71744e0c15",
+     "9f27d8763e1413c3"
+    ],
+    "ident": "08cad60dd11b6b13"
+   }
+  },
+  "research": "a5a1b0c3ded5346e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/ci/src/ci/gated.rs::picture#PAID_CI_RUN_CONDITIONS@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: PAID_CI_RUN_CONDITIONS.conflict_refused_first",
+  "code": "825e922cdbcb6a01",
+  "note": "a conflict returns REFUSE before the conditions",
+  "pages": {
+   "PAID_CI_RUN_CONDITIONS": {
+    "blocks": [
+     "ba6d44a4905c8539",
+     "1e8fc50b785f7165",
+     "12f1e482f15399ca",
+     "7e5b69d4b98dd055",
+     "ad72da15338de7a7",
+     "ee87324706039f71",
+     "7b953ad980872755",
+     "07f245a48c9b9914",
+     "45868b6fdefa3625",
+     "9acc4260c8cf2924",
+     "23687048b3ef9310",
+     "eb6ddf82fdb5306c",
+     "171c28a2e0284d0b",
+     "6bf1cd39411b13ff",
+     "9a48e0556eba3ac7",
+     "bf93abfccd11422a",
+     "366c0b24db72df08",
+     "fd45f58eabb67868",
+     "f82b1d71744e0c15",
+     "9f27d8763e1413c3"
+    ],
+    "ident": "08cad60dd11b6b13"
+   }
+  },
+  "research": "a5a1b0c3ded5346e",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -29714,6 +30038,113 @@
   },
   "research": "caf7886558e9663e",
   "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/tree/src/delta.rs::Delta.route#PAID_CI_RUN_CONDITIONS": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: PAID_CI_RUN_CONDITIONS.route_by_delta",
+  "code": "8cccee078aa7f6ff",
+  "note": "GATED where any engine path is in the delta",
+  "pages": {
+   "PAID_CI_RUN_CONDITIONS": {
+    "blocks": [
+     "ba6d44a4905c8539",
+     "1e8fc50b785f7165",
+     "12f1e482f15399ca",
+     "7e5b69d4b98dd055",
+     "ad72da15338de7a7",
+     "ee87324706039f71",
+     "7b953ad980872755",
+     "07f245a48c9b9914",
+     "45868b6fdefa3625",
+     "9acc4260c8cf2924",
+     "23687048b3ef9310",
+     "eb6ddf82fdb5306c",
+     "171c28a2e0284d0b",
+     "6bf1cd39411b13ff",
+     "9a48e0556eba3ac7",
+     "bf93abfccd11422a",
+     "366c0b24db72df08",
+     "fd45f58eabb67868",
+     "f82b1d71744e0c15",
+     "9f27d8763e1413c3"
+    ],
+    "ident": "08cad60dd11b6b13"
+   }
+  },
+  "research": "a5a1b0c3ded5346e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/tree/src/delta.rs::ENGINE_DIRS#PAID_CI_RUN_CONDITIONS": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: PAID_CI_RUN_CONDITIONS.engine_listed",
+  "code": "a11c20d3d51f1311",
+  "note": "the one list, its entries as described",
+  "pages": {
+   "PAID_CI_RUN_CONDITIONS": {
+    "blocks": [
+     "ba6d44a4905c8539",
+     "1e8fc50b785f7165",
+     "12f1e482f15399ca",
+     "7e5b69d4b98dd055",
+     "ad72da15338de7a7",
+     "ee87324706039f71",
+     "7b953ad980872755",
+     "07f245a48c9b9914",
+     "45868b6fdefa3625",
+     "9acc4260c8cf2924",
+     "23687048b3ef9310",
+     "eb6ddf82fdb5306c",
+     "171c28a2e0284d0b",
+     "6bf1cd39411b13ff",
+     "9a48e0556eba3ac7",
+     "bf93abfccd11422a",
+     "366c0b24db72df08",
+     "fd45f58eabb67868",
+     "f82b1d71744e0c15",
+     "9f27d8763e1413c3"
+    ],
+    "ident": "08cad60dd11b6b13"
+   }
+  },
+  "research": "a5a1b0c3ded5346e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/tree/src/delta.rs::compute_delta#PAID_CI_RUN_CONDITIONS": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: PAID_CI_RUN_CONDITIONS.route_by_delta",
+  "code": "bd62b727628f1a03",
+  "note": "known (524 T12): `git diff --name-only <base> HEAD` has no `--no-renames`, so git's default rename detection lists a moved file by its new path alone and an engine file moved out of `ENGINE_DIRS` is missing from `engine` (unless the `git` helper, not in the bundle, turns renames off); decided: \"A push whose delta holds engine code takes the gated route\"; fix: code; effect: a wrong write passes, by a push whose only engine change moves a file out of the engine directories being routed DIRECT and landing with no gate; reopens: engine files moved out of the listed directories land DIRECT, and the full gate run on each resulting main never finds one that broke a build or a map",
+  "pages": {
+   "PAID_CI_RUN_CONDITIONS": {
+    "blocks": [
+     "ba6d44a4905c8539",
+     "1e8fc50b785f7165",
+     "12f1e482f15399ca",
+     "7e5b69d4b98dd055",
+     "ad72da15338de7a7",
+     "ee87324706039f71",
+     "7b953ad980872755",
+     "07f245a48c9b9914",
+     "45868b6fdefa3625",
+     "9acc4260c8cf2924",
+     "23687048b3ef9310",
+     "eb6ddf82fdb5306c",
+     "171c28a2e0284d0b",
+     "6bf1cd39411b13ff",
+     "9a48e0556eba3ac7",
+     "bf93abfccd11422a",
+     "366c0b24db72df08",
+     "fd45f58eabb67868",
+     "f82b1d71744e0c15",
+     "9f27d8763e1413c3"
+    ],
+    "ident": "08cad60dd11b6b13"
+   }
+  },
+  "research": "a5a1b0c3ded5346e",
+  "verdict": "DRIFTED"
  },
  "rust/gate/crates/tree/src/exempt.rs::load#COVERAGE_FLOOR_FULL": {
   "checked": "2026-12-22",
@@ -63493,6 +63924,78 @@
    }
   },
   "research": "50a2997d5e747757",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::push_cmd() {#PAID_CI_RUN_CONDITIONS": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: PAID_CI_RUN_CONDITIONS.undecided_refused",
+  "code": "d9b04b2400fd1d58",
+  "note": "any answer but DIRECT or GATED dies unpushed",
+  "pages": {
+   "PAID_CI_RUN_CONDITIONS": {
+    "blocks": [
+     "ba6d44a4905c8539",
+     "1e8fc50b785f7165",
+     "12f1e482f15399ca",
+     "7e5b69d4b98dd055",
+     "ad72da15338de7a7",
+     "ee87324706039f71",
+     "7b953ad980872755",
+     "07f245a48c9b9914",
+     "45868b6fdefa3625",
+     "9acc4260c8cf2924",
+     "23687048b3ef9310",
+     "eb6ddf82fdb5306c",
+     "171c28a2e0284d0b",
+     "6bf1cd39411b13ff",
+     "9a48e0556eba3ac7",
+     "bf93abfccd11422a",
+     "366c0b24db72df08",
+     "fd45f58eabb67868",
+     "f82b1d71744e0c15",
+     "9f27d8763e1413c3"
+    ],
+    "ident": "08cad60dd11b6b13"
+   }
+  },
+  "research": "a5a1b0c3ded5346e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::push_cmd() {#PAID_CI_RUN_CONDITIONS@2": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: PAID_CI_RUN_CONDITIONS.route_by_delta",
+  "code": "d9b04b2400fd1d58",
+  "note": "the delta picks the route; GATED must pass `gated-check`; seams only without a Makefile",
+  "pages": {
+   "PAID_CI_RUN_CONDITIONS": {
+    "blocks": [
+     "ba6d44a4905c8539",
+     "1e8fc50b785f7165",
+     "12f1e482f15399ca",
+     "7e5b69d4b98dd055",
+     "ad72da15338de7a7",
+     "ee87324706039f71",
+     "7b953ad980872755",
+     "07f245a48c9b9914",
+     "45868b6fdefa3625",
+     "9acc4260c8cf2924",
+     "23687048b3ef9310",
+     "eb6ddf82fdb5306c",
+     "171c28a2e0284d0b",
+     "6bf1cd39411b13ff",
+     "9a48e0556eba3ac7",
+     "bf93abfccd11422a",
+     "366c0b24db72df08",
+     "fd45f58eabb67868",
+     "f82b1d71744e0c15",
+     "9f27d8763e1413c3"
+    ],
+    "ident": "08cad60dd11b6b13"
+   }
+  },
+  "research": "a5a1b0c3ded5346e",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "scripts/sync-with-main.sh::push_cmd() {#PLAN_REVIEWED_BEFORE_TICK": {
