@@ -10,9 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T02 [kind: docs/map] 0263: its 1736 Beijing wages converted at Gao 2022's 800 cash a tael where Gao's page bears the rate, or left with the reason - S1's second item, under make research-claim Q=0263 (D2)
-      research: rendering
-      verify: `make record-owed` names no unit of 0263; S1's handoff says what changed in 0263 or why nothing did
 - [ ] T03 [kind: docs/map] The reply on diagram#26, after queue 1 lands: each part and figure of US1, Japan then China, its fragment file, verdict and what is still open, the canon beside (D7; FR-001, FR-002, FR-006)
       research: rendering
       verify: the reply is on diagram#26

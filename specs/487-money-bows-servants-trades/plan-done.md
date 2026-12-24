@@ -51,3 +51,25 @@
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-24 -->
+### T02 Approach (checklist part A)
+
+1. **The goal, in the world.** n/a
+2. **The constraints.** D2; FR-007, FR-008.
+3. **Where each comes from.** The FRs above, from `request.md`.
+4. **Do they describe the world here?** Yes.
+5. **The order.** S1's second item, in queue 1, after S1 reads 0263's `units-decision` note; C1 checks 0263's owed units.
+6. **The exits.** Green: landed, or 0263 left with the handoff's reason. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make record-owed` names no unit of 0263; the handoff says what changed in 0263 or why nothing did.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** 0263's readers see its 1736 wages beside the bow and arrow prices in one unit, where Gao's page bears the rate; nothing else of 0263 moves.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
