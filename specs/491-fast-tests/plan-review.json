@@ -708,6 +708,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T99 (the carry tests that run builder-done or task-add whole)": {
+   "sha256": "8fc7abf6cc037484a945d213d8992bcfd7168024cc8ac86d23c1a9919a19cf36",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T99 Approach (checklist part A)": {
+   "sha256": "239ef18fbfebb5ce305a198cae0a5232547684d0570009706ca2ee2abb632a88",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T99 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "9c7887549ec56fc5f6adf90244556d1768450cd83cf4ff148cc0336733da8794",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5115,6 +5133,59 @@
      "why": "A unit test that read the project's live log is the kind of slow test the GM named"
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T99 (the carry tests that run builder-done or task-add whole)",
+    "### T99 Approach (checklist part A)",
+    "### T99 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 flock answered as free",
+     "summary": "land_carry's held.rs answers flock as free in the carry tests, no other holder described",
+     "class": "within",
+     "why": "FR-001 asks that unit tests decide on a description of state and start no subprocess; the tests run commands one after another, and the real flock keeps l7r_base's tool tests."
+    },
+    {
+     "id": "D2 make -n quick answered from the fixture",
+     "summary": "held.rs lists the one line of the fixture's own Makefile, and of no other, so neither make nor sh starts",
+     "class": "within",
+     "why": "FR-001 names make as well as git. The answer is bound to the fixture's Makefile, and the real listing keeps task_add's quick tests."
+    },
+    {
+     "id": "D3 quick.rs starts through l7r_base::spawn",
+     "summary": "one product start is routed through the shared seam, same command, a start that fails for a passing reason tried again",
+     "class": "within",
+     "why": "The seam is what lets a test hand the answer in. The command and its result are the same, so FR-004's unchanged behavior holds."
+    },
+    {
+     "id": "D4 short transcript tail first",
+     "summary": "trailer.rs reads the last 64 KiB (labeled a GUESS) and the long tail only where the short one holds no turn of the model's",
+     "class": "within",
+     "why": "It removes test time that grew with the live session. The long read stays as the fallback and the turn found is the same, so the guess affects cost only, not the answer."
+    },
+    {
+     "id": "D5 other sites left to their own tasks",
+     "summary": "task_brief's and task_add's own tests that start the same programs are left to T35, T36 and T51",
+     "class": "within",
+     "why": "FR-005 takes modules one at a time; these sites are named with the tasks that hold them, not dropped. The change still reaches every carry test that files a task or runs the hand-in, not only the three named."
+    },
+    {
+     "id": "D6 no test removed, no assertion changed",
+     "summary": "coverage is kept as it is; the real programs keep their tests in their own crates",
+     "class": "within",
+     "why": "Meets FR-004 with nothing to map from removed test to replacement."
+    },
+    {
+     "id": "D7 green exit at the upper bar, reason owed at the lower",
+     "summary": "green is no program started and each named test under the GM's upper bar at its least pass; kept-slow/T99.tsv records why each stays over the lower bar",
+     "class": "within",
+     "why": "The GM's words (2026-12-21) are definitely anything over 100 ms and probably anything over 10 ms if that seems doable. The first is a hard exit; for the second the plan looks at what the tests still do in-process after the starts are gone and owes a written reason per test. That carries out his own condition, provided the reason says why going lower is not doable, not merely that the test is under the upper bar."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -6723,6 +6794,56 @@
      "summary": "measure_hooks' call with no directory no longer reads this repository's own run log",
      "class": "within",
      "why": "A unit test that read the project's live log is the kind of slow test the GM named"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T99": {
+   "section_sha256": "b304bdef386c22801be086142b5df5320c08be3466e94c67a36ce5a577a90b01",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 flock answered as free",
+     "summary": "land_carry's held.rs answers flock as free in the carry tests, no other holder described",
+     "class": "within",
+     "why": "FR-001 asks that unit tests decide on a description of state and start no subprocess; the tests run commands one after another, and the real flock keeps l7r_base's tool tests."
+    },
+    {
+     "id": "D2 make -n quick answered from the fixture",
+     "summary": "held.rs lists the one line of the fixture's own Makefile, and of no other, so neither make nor sh starts",
+     "class": "within",
+     "why": "FR-001 names make as well as git. The answer is bound to the fixture's Makefile, and the real listing keeps task_add's quick tests."
+    },
+    {
+     "id": "D3 quick.rs starts through l7r_base::spawn",
+     "summary": "one product start is routed through the shared seam, same command, a start that fails for a passing reason tried again",
+     "class": "within",
+     "why": "The seam is what lets a test hand the answer in. The command and its result are the same, so FR-004's unchanged behavior holds."
+    },
+    {
+     "id": "D4 short transcript tail first",
+     "summary": "trailer.rs reads the last 64 KiB (labeled a GUESS) and the long tail only where the short one holds no turn of the model's",
+     "class": "within",
+     "why": "It removes test time that grew with the live session. The long read stays as the fallback and the turn found is the same, so the guess affects cost only, not the answer."
+    },
+    {
+     "id": "D5 other sites left to their own tasks",
+     "summary": "task_brief's and task_add's own tests that start the same programs are left to T35, T36 and T51",
+     "class": "within",
+     "why": "FR-005 takes modules one at a time; these sites are named with the tasks that hold them, not dropped. The change still reaches every carry test that files a task or runs the hand-in, not only the three named."
+    },
+    {
+     "id": "D6 no test removed, no assertion changed",
+     "summary": "coverage is kept as it is; the real programs keep their tests in their own crates",
+     "class": "within",
+     "why": "Meets FR-004 with nothing to map from removed test to replacement."
+    },
+    {
+     "id": "D7 green exit at the upper bar, reason owed at the lower",
+     "summary": "green is no program started and each named test under the GM's upper bar at its least pass; kept-slow/T99.tsv records why each stays over the lower bar",
+     "class": "within",
+     "why": "The GM's words (2026-12-21) are definitely anything over 100 ms and probably anything over 10 ms if that seems doable. The first is a hard exit; for the second the plan looks at what the tests still do in-process after the starts are gone and owes a written reason per test. That carries out his own condition, provided the reason says why going lower is not doable, not merely that the test is under the upper bar."
     }
    ],
    "verdict": "CLEAR"

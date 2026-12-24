@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 use super::super::tests::has;
 use super::super::unfinished::{self, refusals};
 use super::{cli, end, keep_both, missing, Form, Kind, Said};
-use crate::held::repo;
+use crate::held::{repo, QUICK};
 use l7r_gate_land_base::testkit::TASKS;
 
 const REVIEW: &str = "specs/451-x/plan-review.json";
@@ -399,7 +399,7 @@ fn two_trees_filed_tasks_are_carried_with_both_boxes_and_both_stubs() {
         &root,
         "a plan and a quick",
         &[
-            ("Makefile", "quick:\n\t@true\n"),
+            ("Makefile", QUICK),
             (
                 "specs/451-x/plan.md",
                 "# Plan\n\n### T9 (nine)\n\nIts words.\n",
@@ -782,11 +782,7 @@ fn a_rolled_over_part_both_trees_changed_is_merged_by_section() {
     let (dir, root) = repo("carry-part");
     let part = "specs/451-x/plan/01-t9.md";
     let base = "<!-- Part 1 -->\n\n### T9 (nine)\n\nnine words\n\n### T10 (ten)\n\nten words\n";
-    commit(
-        &root,
-        "a part",
-        &[("Makefile", "quick:\n\t@true\n"), (part, base)],
-    );
+    commit(&root, "a part", &[("Makefile", QUICK), (part, base)]);
     layout(&root);
     at_builder(&root);
     let mut trees = Vec::new();
@@ -824,11 +820,7 @@ fn a_rolled_over_tasks_part_both_trees_changed_keeps_both_sides_boxes() {
     let (dir, root) = repo("carry-tasks-part");
     let part = "specs/451-x/tasks/01-t09.md";
     let base = "<!-- Part 1 -->\n\n- [ ] T09 nine\n      research: rendering\n- [ ] T10 ten\n      research: rendering\n";
-    commit(
-        &root,
-        "a part",
-        &[("Makefile", "quick:\n\t@true\n"), (part, base)],
-    );
+    commit(&root, "a part", &[("Makefile", QUICK), (part, base)]);
     layout(&root);
     at_builder(&root);
     let mut trees = Vec::new();

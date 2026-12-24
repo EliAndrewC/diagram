@@ -6,7 +6,7 @@ use l7r_records::features::archive::plan_parts::{self, END, MARK};
 
 use super::super::super::tests::has;
 use super::{at_builder, carried, commit, git, layout};
-use crate::held::repo;
+use crate::held::{repo, QUICK};
 
 const PLAN: &str = "specs/451-x/plan.md";
 
@@ -36,7 +36,7 @@ fn sections_both_trees_rolled_into_differently_named_parts_are_kept_once() {
         &root,
         "a split plan",
         &[
-            ("Makefile", "quick:\n\t@true\n"),
+            ("Makefile", QUICK),
             (PLAN, &plan(&["01-t1"], &format!("{two}{three}"))),
             ("specs/451-x/plan/01-t1.md", &part(1, &one)),
         ],
