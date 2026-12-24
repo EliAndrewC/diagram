@@ -402,6 +402,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T28 (the lane's flow tests, the rest)": {
+   "sha256": "be5d5ee1be4799c40fd615a00c13bf7c685b7249a8d21b9e6d3b62b5dc5efd87",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T28 Approach (checklist part A)": {
+   "sha256": "0529488cae7b0f3a09888bac3eae3fde3f828f537ca75783dc32103c32774005",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T28 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "0a5ef390420a4e3f2b897a455e7fcf5824a85f4c4d277a3aa6e57ec94cc1962b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3018,6 +3036,67 @@
      "why": "Covers the red that ejected the task. T75's own measure of done, every recorded entry, is stated to stand as built and is not reopened or lowered."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T28 (the lane's flow tests, the rest)",
+    "### T28 Approach (checklist part A)",
+    "### T28 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T28-real-git",
+     "summary": "The flow cases that stay keep running real git, over the GM's 100 ms bar, rather than taking git's output as values; each is named with its milliseconds and reason in T28.tsv",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's bar is 'any test over 100ms probably needs to be rewritten', with room for 'extremely special circumstances', and faster tests are to be 'still accomplishing the same thing'. A flow case's subject is what real git holds after a whole hand-in, promotion, landing or ejection; with git described there is nothing left for it to test. The exception is not a blanket one: a case that asks no git outcome leaves the real repository (item 3), one decided by a module's own test goes (item 2), and every survivor owes its own reason why no value stands in for it, as the task line allows."
+    },
+    {
+     "id": "T28-cap",
+     "summary": "The cap of five kept real-git tests a module is not applied to the flow cases",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows FR-003 read alone, but D4 already settles it in terms: the lane's flow test 'is no module's and counts toward none'. The cap is the spec's own GUESS, not a figure of the GM's; what he asked, that a slow test justify its time, is met by a reason for each kept case."
+    },
+    {
+     "id": "T28-1-fold",
+     "summary": "Cases that ask one walk different questions become one walk, every assertion moving with its case; the merge-back pair stays two if one history cannot hold both",
+     "class": "within",
+     "why": "Repeated walks are removed, which is less work and not moved work, and nothing is asked less, so the tests still accomplish the same thing (FR-004)."
+    },
+    {
+     "id": "T28-2-remove",
+     "summary": "A case whose decision its own module's test already checks is removed, that test named beside it",
+     "class": "within",
+     "why": "This is FR-004's mapping. Each assertion is read against the other test first; one it lacks is added there or the case is kept, so no decision goes unchecked."
+    },
+    {
+     "id": "T28-3-described",
+     "summary": "The soft cap's pause moves to T27's described repository",
+     "class": "within",
+     "why": "It is the rewrite to values the request and FR-001 ask for."
+    },
+    {
+     "id": "T28-record",
+     "summary": "The map and reasons go in kept-slow/T28.tsv, a row for each of the 46, instead of a plan/map file",
+     "class": "within",
+     "why": "The content D4 and SC-002 ask for is all there; only the file's place differs."
+    },
+    {
+     "id": "T28-scope",
+     "summary": "Only the 46 cases T27 left are worked; the crates' own suites are left to their census tasks; no lane code changes and no case moves to a later tier",
+     "class": "within",
+     "why": "It is the task line's scope, the other slow tests keep tasks of their own, and D4 keeps these tests running where they run today."
+    },
+    {
+     "id": "T28-measure",
+     "summary": "Serial seconds before and after, the two binaries run in turn on one host with the load; no target set, the half saved marked a GUESS",
+     "class": "within",
+     "why": "FR-006 and SC-003 ask for the before and after with its load, and SC-003 sets no target."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3447,6 +3526,64 @@
      "summary": "Done is measured by these cases' serial seconds before and after on one host, each with its load, with no target",
      "class": "within",
      "why": "It is FR-006's first measure and SC-003 sets no target. The section does not decline FR-006's other part, the tier's test minutes and split by Phase lines, and this ruling does not excuse it where the landing owes it."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T28": {
+   "section_sha256": "bbed98a5168f8aa6477f6d307fe310be2dafea0889f19761f91c716d0dcfb804",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T28-real-git",
+     "summary": "The flow cases that stay keep running real git, over the GM's 100 ms bar, rather than taking git's output as values; each is named with its milliseconds and reason in T28.tsv",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's bar is 'any test over 100ms probably needs to be rewritten', with room for 'extremely special circumstances', and faster tests are to be 'still accomplishing the same thing'. A flow case's subject is what real git holds after a whole hand-in, promotion, landing or ejection; with git described there is nothing left for it to test. The exception is not a blanket one: a case that asks no git outcome leaves the real repository (item 3), one decided by a module's own test goes (item 2), and every survivor owes its own reason why no value stands in for it, as the task line allows."
+    },
+    {
+     "id": "T28-cap",
+     "summary": "The cap of five kept real-git tests a module is not applied to the flow cases",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows FR-003 read alone, but D4 already settles it in terms: the lane's flow test 'is no module's and counts toward none'. The cap is the spec's own GUESS, not a figure of the GM's; what he asked, that a slow test justify its time, is met by a reason for each kept case."
+    },
+    {
+     "id": "T28-1-fold",
+     "summary": "Cases that ask one walk different questions become one walk, every assertion moving with its case; the merge-back pair stays two if one history cannot hold both",
+     "class": "within",
+     "why": "Repeated walks are removed, which is less work and not moved work, and nothing is asked less, so the tests still accomplish the same thing (FR-004)."
+    },
+    {
+     "id": "T28-2-remove",
+     "summary": "A case whose decision its own module's test already checks is removed, that test named beside it",
+     "class": "within",
+     "why": "This is FR-004's mapping. Each assertion is read against the other test first; one it lacks is added there or the case is kept, so no decision goes unchecked."
+    },
+    {
+     "id": "T28-3-described",
+     "summary": "The soft cap's pause moves to T27's described repository",
+     "class": "within",
+     "why": "It is the rewrite to values the request and FR-001 ask for."
+    },
+    {
+     "id": "T28-record",
+     "summary": "The map and reasons go in kept-slow/T28.tsv, a row for each of the 46, instead of a plan/map file",
+     "class": "within",
+     "why": "The content D4 and SC-002 ask for is all there; only the file's place differs."
+    },
+    {
+     "id": "T28-scope",
+     "summary": "Only the 46 cases T27 left are worked; the crates' own suites are left to their census tasks; no lane code changes and no case moves to a later tier",
+     "class": "within",
+     "why": "It is the task line's scope, the other slow tests keep tasks of their own, and D4 keeps these tests running where they run today."
+    },
+    {
+     "id": "T28-measure",
+     "summary": "Serial seconds before and after, the two binaries run in turn on one host with the load; no target set, the half saved marked a GUESS",
+     "class": "within",
+     "why": "FR-006 and SC-003 ask for the before and after with its load, and SC-003 sets no target."
     }
    ],
    "verdict": "CLEAR"

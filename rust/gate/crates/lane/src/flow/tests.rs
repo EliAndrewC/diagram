@@ -25,7 +25,6 @@ mod dispatch;
 mod draft;
 mod eject;
 mod ends;
-mod filed_red;
 mod filing;
 mod fix;
 mod fixup_merge;
@@ -33,7 +32,6 @@ mod hand_in;
 mod hand_in_build;
 mod hand_in_green;
 mod held_idle;
-mod held_out;
 mod host_red;
 // promotion's runner starts the pool's builders at `staged`
 mod in_promotion;
@@ -43,21 +41,17 @@ mod lock_wait;
 mod merge_back;
 mod moved;
 mod onto_staging;
-mod parked;
 mod priority;
 mod promotion;
 mod relaid;
 mod repair;
 mod replay;
-mod restart;
 mod rows_again;
 mod run_dry;
-mod run_repair;
 mod run_stop;
 mod soft_cap;
 // the world's repository, made once
 mod start;
-mod stop_one;
 // a stopped builder's task briefed again first
 mod stopped;
 mod stray;
@@ -365,16 +359,6 @@ impl World {
         self.root.parent().unwrap().join("tools/pushes")
     }
 
-    // The script a case stands in for the landing's gate binary with ([`World::push_checks`]), where it does.
-    fn own_push_checks(&self) -> PathBuf {
-        self.root.parent().unwrap().join("push-checks.sh")
-    }
-
-    // `script` stands in for the gate binary each landing after it runs, its `push-checks` with it.
-    pub fn push_checks(&self, script: &str) {
-        std::fs::write(self.own_push_checks(), script).unwrap();
-    }
-
     // The gate tree's `scripts/` the landing runs: each gate a stand-in that passes, and `sync-with-main.sh` one that logs its
     // call for [`World::push`] to run after.
     fn tools(&self) -> PathBuf {
@@ -385,9 +369,6 @@ impl World {
                 &scripts.join("gates").join(gate),
                 "#!/bin/sh\nexit 0\n",
             );
-        }
-        if let Ok(own) = std::fs::read_to_string(self.own_push_checks()) {
-            l7r_gate_core::write_executable(&scripts.join("gates").join(GATES[0]), &own);
         }
         let push = format!("#!/bin/sh\necho \"$1\" >> '{}'\n", self.pushes().display());
         l7r_gate_core::write_executable(&scripts.join("sync-with-main.sh"), &push);
@@ -407,21 +388,4 @@ const GATES: [&str; 5] = [
 // A hand-in that ended with its commit: exit 0.
 fn handed(said: &Reply) {
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
-}
-
-// The world's own pieces: the hand-in moves `staging` by one commit holding the work, and the promotion moves `develop` to it, which every
-// other case builds on.
-#[test]
-fn the_world_hands_in_onto_staging_and_promotes_onto_develop() {
-    let w = World::new("flow-world");
-    let was = w.tip(STAGING);
-    handed(&w.hand_in());
-    let tip = w.tip(STAGING);
-    assert_eq!(w.tip(&format!("{tip}^")), was);
-    let changed = w.changed(&tip);
-    assert!(changed.contains(&WORK.to_owned()), "{changed:?}");
-    assert!(w.promote());
-    let develop = w.tip(DEVELOP);
-    let holds = ["merge-base", "--is-ancestor", &tip, &develop];
-    assert_eq!(git(&w.root, &holds), "");
 }

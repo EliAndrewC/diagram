@@ -309,7 +309,7 @@ fn a_hand_in_whose_tree_rolled_the_plan_over_brings_back_no_ticked_task_s_stub()
     assert!(!w.changed(&tip).contains(&part));
 }
 
-// A FLOW TEST'S HAND-IN RUNS ITS WORLD'S TOOLS ALONE, WHATEVER TREE ITS PROCESS NAMES. The world's own case is run again in a process whose
+// A FLOW TEST'S HAND-IN RUNS ITS WORLD'S TOOLS ALONE, WHATEVER TREE ITS PROCESS NAMES. The plain hand-in's promotion is run again in a process whose
 // `L7R_GATE_TREE` names a tree whose launcher says it was called, as a test binary run by hand from a gate's shell has it. Under a real
 // tree that launcher would build the tool, and go on in the deleted world, holding a compiler token, after its test had ended.
 #[test]
@@ -319,7 +319,7 @@ fn a_hand_in_runs_its_world_s_tools_whatever_tree_the_process_names() {
     std::fs::create_dir_all(dir.join("scripts/gates")).unwrap();
     let says = format!("#!/bin/sh\necho \"$*\" >> '{}'\n", called.display());
     l7r_gate_core::write_executable(&dir.join(super::TOOL), &says);
-    let case = "flow::tests::the_world_hands_in_onto_staging_and_promotes_onto_develop";
+    let case = "flow::tests::promotion::a_promotion_adds_no_change_of_its_own_outlives_validation_s_stop_and_passes_the_wait_on";
     let ran = std::process::Command::new(std::env::current_exe().unwrap())
         .args(["--exact", case])
         .env("L7R_GATE_TREE", dir.path())

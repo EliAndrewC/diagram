@@ -115,9 +115,19 @@ fn the_2026_12_18_case_a_lane_repair_s_builder_reads_apart_from_the_task_builder
     // no task builder at work: the repair's alone
     held(root, &six[6..]);
     assert_eq!(head(root), "0 + 1fix");
-    // given back to the session, or at its dispatch: a builder the count bounds
+    // given back to the session, or at its dispatch: a builder the count bounds, for the pool-idle Stop too
     owed(root, &r622, &[]);
     assert_eq!(head(root), "1");
+    let common = root.join(".git");
+    let stop = || {
+        let read = l7r_lane::lane_wake::Reading::new(common.clone());
+        l7r_queue::builder_queue::held_at(&read, &l7r_base::builder_pool::read(&common), 1)
+    };
+    assert_eq!(stop(), Some(1));
+    // started by the run list's sweep, its `run-dispatch` move alone and no moved `owed` line: outside both counts
+    let sent = json!({"move": "run-dispatch", "task": "main r622 (repair r622)", "agent_log": "/a/run.log"});
+    crate::log::append(&common, "2026-12-18T15:02:00Z", "move", &sent).unwrap();
+    assert_eq!((head(root), stop()), ("0 + 1fix".to_owned(), None));
 }
 
 #[test]
