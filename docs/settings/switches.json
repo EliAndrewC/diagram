@@ -108,9 +108,9 @@
     "utc": "2026-12-20T20:37:30Z"
   },
   "compiler-places": {
-    "state": "8",
-    "why": "the memory cap is 12 GB from 1 to 6 AM ET; no memory kill since 11:35 PM",
+    "state": "6",
+    "why": "memory back to 10 GB at 6 AM ET: the GM's night setting ends",
     "who": "Eli Courtwright",
-    "utc": "2026-12-24T06:01:57Z"
+    "utc": "2026-12-24T10:28:42Z"
   }
 }
