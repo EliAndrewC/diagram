@@ -44,7 +44,7 @@ fn an_attribution_with_no_record_is_refused_where_it_stands() {
     )));
     assert!(out.stderr.contains(&format!("{RUST}:2: a claim")));
     assert!(out.stderr.contains(
-        "specs/<NNN-slug>/request.md, docs/gm-rulings.md, specs/<NNN-slug>/gm-review.jsonl (a make gm-reviewed row) or a dated specs/<NNN-slug>/rulings-YYYY-MM-DD.md"
+        "F498/request.md (the feature's number), docs/gm-rulings.md, F498/gm-review.jsonl (a make gm-reviewed row) or a dated F498/rulings-YYYY-MM-DD.md"
     ));
     assert_eq!(out.stderr.lines().count(), 2);
 }
@@ -80,6 +80,19 @@ fn a_pointer_that_resolves_backs_it_and_one_that_does_not_is_named() {
         .contains("(specs/001-a/request/02-the-pilot.md does not exist)"));
     put(&root, "specs/001-a/request/02-the-pilot.md", "his words");
     assert_eq!(run(&root, &[]).code, 0);
+    // by the feature's number, a file that stands and one that does not
+    for (file, code) in [
+        ("request.md", 0),
+        ("request/02-the-pilot.md", 0),
+        ("gm-review.jsonl", 1),
+    ] {
+        put(
+            &root,
+            PAGE,
+            &format!("<!-- the GM's ruling (F001/{file}) -->\n"),
+        );
+        assert_eq!(run(&root, &[]).code, code, "{file}");
+    }
 }
 
 // `docs/gm-rulings.md` is split into a head and `docs/gm-rulings/part-N.md`: a part that exists backs it, one that does not is named.

@@ -17,6 +17,7 @@ use fancy_regex::Regex;
 use l7r_gate_checks::checks::introduced;
 use l7r_gate_core::{delta_base, Reply};
 use l7r_records::features::archive::backfill_parts;
+use l7r_records::features::numbered::{numbered, Reader};
 use serde_json::Value;
 
 use super::super::scratch_tree::standing;
@@ -150,7 +151,8 @@ fn covering(line: &str) -> Vec<String> {
     by.filter_map(Value::as_str).map(str::to_owned).collect()
 }
 
-// Whether a file `at` holds under one of `within` names one of `paths`, or a directory above one that `at` no longer has.
+// Whether a file `at` holds under one of `within` names one of `paths`, or a directory above one that `at` no longer has, by its path
+// or by its feature's number (`F498/request.md`).
 pub(super) fn named(
     tree: &Path,
     at: &str,
@@ -172,7 +174,12 @@ pub(super) fn named(
         return Ok(false);
     }
     let mut args = vec!["grep", "-q", "-I", "-F"];
+    let numbers: Vec<String> = names
+        .iter()
+        .map(|n| numbered(n, Reader::Human, &|_| false))
+        .collect();
     args.extend(names.iter().flat_map(|n| ["-e", n]));
+    args.extend(numbers.iter().flat_map(|n| ["-e", n.as_str()]));
     args.extend([at, "--"]);
     args.extend(within);
     // 1 is no match; anything else is git's own failure, on which the check is asked

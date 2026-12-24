@@ -15,6 +15,8 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_gate_core::spec_dir::found;
+
 use super::{git_text, Outcome};
 
 pub(super) mod ledger;
@@ -146,8 +148,8 @@ pub fn cli(args: &[String]) -> Outcome {
         return Outcome::usage("usage: l7r-gate check process-coverage [ROOT]\n");
     }
     let root = PathBuf::from(args.first().map_or(".", String::as_str));
-    let read = |p: &str| std::fs::read_to_string(root.join(p)).ok();
-    let exists = |p: &str| root.join(p).exists();
+    let read = |p: &str| std::fs::read_to_string(root.join(found(&root, p))).ok();
+    let exists = |p: &str| root.join(found(&root, p)).exists();
     let verdict = judge(
         &Tree {
             read: &read,

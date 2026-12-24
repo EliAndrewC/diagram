@@ -65,6 +65,10 @@
       "kind": "check",
       "what": "rust/gate/crates/checks/src/checks/run_plausible.rs (`l7r-gate check run-plausible`) - a refusing check; each run recorded passed or refused"
     },
+    "check-spec-paths": {
+      "kind": "check",
+      "what": "rust/gate/crates/checks/src/checks/spec_paths.rs - a refusing check; each run recorded passed or refused"
+    },
     "check-stale-dirs": {
       "kind": "check",
       "what": "rust/gate/crates/checks/src/checks/stale_dirs.rs - a refusing check; each run recorded passed or refused"
