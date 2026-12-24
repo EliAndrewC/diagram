@@ -256,14 +256,18 @@ fn landed(p: &Pool, tree: &Tree) -> bool {
     !tree.free() && !tree.feature.is_empty() && tree.tasks.iter().all(ticked)
 }
 
-// The tree's own git directory, as git names it, its start retried (`l7r_base::spawn`): where the tree keeps the commit it was last
-// handed out at and its pre-warm's log. A git that did not start, failed or named no absolute path is an error, never an empty path:
+// The tree's own git directory: where the tree keeps the commit it was last handed out at and its pre-warm's log. It is read from the
+// tree's `.git` where that settles it, since one hand-in asks it a dozen times over; else git names it, its start retried
+// (`l7r_base::spawn`). A git that did not start, failed or named no absolute path is an error, never an empty path:
 // an empty one would put those files, and the wipe of the message store, in the process's working directory.
 //
 // # Errors
 //
 // What git said, or why it did not start, with the tree named.
 pub fn tree_git_dir(tree: &Path) -> Result<PathBuf, String> {
+    if let Some(dir) = l7r_base::layout::settled_git_dir(tree) {
+        return Ok(dir);
+    }
     let asked = crate::unstarted(
         crate::git_out(tree, &["rev-parse", "--absolute-git-dir"]),
         &format!(

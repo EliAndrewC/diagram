@@ -123,10 +123,10 @@ fn by_old(root: &Path) -> (String, String) {
     moved::resolve_args(root, "900", "T01").unwrap()
 }
 
-// The whole road of 900 T01 by its old reference, the move's commit pushed with it - 900's directory `removed` or kept.
-fn by_its_old_reference(tag: &str, removed: bool) {
-    let w = World::new(tag);
-    let (feature, task, before) = moved_onto_staging(&w, removed);
+// 900 T01 moved, 900's directory `removed` or kept, its box open in 901 under its new id: its new (feature, task) and the commit before the
+// move.
+fn moved_box(w: &World, removed: bool) -> (String, String, String) {
+    let (feature, task, before) = moved_onto_staging(w, removed);
     assert_eq!(feature, "901");
     let spec = w.tree.join(TO);
     let line = std::fs::read_to_string(spec.join("tasks.md")).unwrap();
@@ -135,6 +135,21 @@ fn by_its_old_reference(tag: &str, removed: bool) {
         "{line}"
     );
     assert_eq!(w.tree.join(SPEC).exists(), !removed);
+    (feature, task, before)
+}
+
+// The push's plan gate over what `tree` holds since `before`: no task held for its review.
+fn gate_passes(tree: &Path, before: &str) {
+    let range = format!("{before}...HEAD");
+    let gate = l7r_gate_plan::plan::cli(&["push".to_owned(), range], tree);
+    assert_eq!(gate.code, 0, "{}\n{}", gate.stdout, gate.stderr);
+}
+
+// The whole road of 900 T01 by its old reference, the move's commit pushed with it.
+#[test]
+fn a_moved_task_named_by_its_old_reference_is_started_handed_in_landed_and_pushed() {
+    let w = World::new("flow-moved");
+    let (feature, task, before) = moved_box(&w, true);
     taken(&w, &feature, &task);
     // started by its old reference
     let (f, t) = by_old(&w.tree);
@@ -182,21 +197,15 @@ fn by_its_old_reference(tag: &str, removed: bool) {
     assert_eq!(landed.code, 0, "{}\n{}", landed.stdout, landed.stderr);
     let main = w.tip("origin/main");
     git(&w.root, &["merge-base", "--is-ancestor", &snapshot, &main]);
-    // the push's plan gate over what it pushed: no task held for its review
-    let lane = w.lane();
-    let range = format!("{before}...HEAD");
-    let gate = l7r_gate_plan::plan::cli(&["push".to_owned(), range], &lane);
-    assert_eq!(gate.code, 0, "{}\n{}", gate.stdout, gate.stderr);
-}
-
-#[test]
-fn a_moved_task_named_by_its_old_reference_is_started_handed_in_landed_and_pushed() {
-    by_its_old_reference("flow-moved", true);
+    // the push's plan gate over what it pushed
+    gate_passes(&w.lane(), &before);
 }
 
 // The move's own push: 900's directory kept with its boxes ticked `Withdrawn ...: moved to 901 T<n>` and its T01 section still in its
-// plan.md, which the push's plan gate answers for in 901, never in 900.
+// plan.md, which the push's plan gate answers for in 901, never in 900. The road after the move is the case's above.
 #[test]
-fn the_same_with_the_closing_feature_s_directory_kept() {
-    by_its_old_reference("flow-moved-kept", false);
+fn a_move_that_keeps_the_closing_feature_s_directory_passes_the_push_s_plan_gate() {
+    let w = World::new("flow-moved-kept");
+    let (_, _, before) = moved_box(&w, false);
+    gate_passes(&w.tree, &before);
 }

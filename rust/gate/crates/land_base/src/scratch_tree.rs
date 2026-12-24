@@ -23,7 +23,7 @@ const STANDING: &str = "l7r-filing-";
 pub struct Standing {
     at: PathBuf,
     // The lock lasts as long as this open file, so a killed holder's tree is free for the next, which clears what it left.
-    _lock: File,
+    pub(crate) lock: File,
 }
 
 impl Standing {
@@ -35,9 +35,11 @@ impl Standing {
 }
 
 impl Drop for Standing {
-    // Runs before the lock's file is closed, so no other taker builds there meanwhile.
+    // Runs before the lock is let go, so no other taker builds there meanwhile. Let go by name and not by the file's closing alone: a
+    // child another thread is starting holds a copy of the open file until its exec, and the next taker would find the tree still held.
     fn drop(&mut self) {
         target_gone(&self.at);
+        l7r_base::tool::flock_released(&self.lock);
     }
 }
 
@@ -74,7 +76,7 @@ pub fn standing(tree: &Path, commit: &str) -> Result<Standing, String> {
     if !brought(&at, &commit) {
         made(tree, &at, &commit)?;
     }
-    Ok(Standing { at, _lock: lock })
+    Ok(Standing { at, lock })
 }
 
 // Whether the tree at `at` was brought to `commit` with nothing of its last holder left: no edit, no untracked or ignored file, no

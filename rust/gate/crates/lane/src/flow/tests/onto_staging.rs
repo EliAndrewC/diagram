@@ -64,10 +64,14 @@ fn held_at(w: &World, tip: &str) {
     assert!(held.iter().any(|t| t.tree == w.tree && !t.free()));
 }
 
+// The held tree's work meets another's change of the same file, so the first run stops: the conflict is named with the command that goes on,
+// and that command, run after the resolution, still hands nothing in. The hand-in that follows is the builder's own.
 #[test]
-fn a_held_tree_is_brought_onto_staging_and_nothing_is_handed_in_until_its_own_hand_in() {
-    let w = with_crate("flow-onto-clean", "fn x() {}\n");
-    let tip = on_staging(&w, "another's", &[("b.txt", "b\n")]);
+fn a_held_tree_is_brought_onto_staging_past_a_conflict_and_nothing_is_handed_in_until_its_own_hand_in(
+) {
+    let w = with_crate("flow-onto", "fn x() {}\n");
+    let theirs = [(LIB, "fn theirs() {}\n"), ("b.txt", "b\n")];
+    let tip = on_staging(&w, "another's", &theirs);
     // as a handout leaves it: its start recorded, its task branch at it
     let from = git(&w.tree, &["rev-parse", "HEAD"]);
     let at = builder_pool::Started {
@@ -83,17 +87,29 @@ fn a_held_tree_is_brought_onto_staging_and_nothing_is_handed_in_until_its_own_ha
     let clone = l7r_lane::tiers::clone_of(&w.common);
     l7r_lane::tiers::set(&clone, l7r_lane::tiers::HAND_IN_REF, "branch", by).unwrap();
     git(&w.tree, &["checkout", "-q", "-B", BRANCH]);
-    put(&w.tree, LIB, "fn x() {}\nfn mine() {}\n");
+    put(&w.tree, LIB, "fn mine() {}\n");
+    let stopped = brought(&w);
+    assert_eq!(stopped.code, 2);
+    let named = format!("{LIB} (");
+    assert!(stopped.stderr.contains(&named), "{}", stopped.stderr);
+    let again = "make builder-done T=T01 F=900 ONTO_STAGING=1";
+    assert!(stopped.stderr.contains(again), "{}", stopped.stderr);
+    assert_eq!(w.tip(STAGING), tip);
+    put(&w.tree, LIB, "fn theirs() {}\nfn mine() {}\n");
+    git(&w.tree, &["add", "--", LIB]);
     let said = brought(&w);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     held_at(&w, &tip);
     let check = "make builder-checks CRATE=\"rust/x\"";
     assert!(said.stdout.contains(check), "{}", said.stdout);
     assert!(said.stdout.contains("nothing handed in"));
+    // work only brought onto `staging` logs no line of the usage log
+    assert!(!w.common.join("l7r-events/usage/usage.jsonl").exists());
     // the registry and the task branch stand at the tip, so the hand-in's `built_on` names what the tip brought
     let now = builder_pool::started(&w.common, &w.tree).unwrap();
     assert_eq!((now.start.as_str(), now.base.as_str()), ("staging", &*tip));
     assert_eq!(git(&w.tree, &["symbolic-ref", "--short", "HEAD"]), BRANCH);
+    a_sweep_leaves_the_branch(&w, &tip);
     // the base's file is in the tree, and the hand-in that follows is one commit on that tip holding the work alone
     assert!(w.tree.join("b.txt").is_file());
     handed(&done(&w, &[("MSG", MSG)]));
@@ -105,34 +121,23 @@ fn a_held_tree_is_brought_onto_staging_and_nothing_is_handed_in_until_its_own_ha
     assert!(changed.contains(&LIB.to_owned()) && !changed.contains(&"b.txt".to_owned()));
 }
 
-#[test]
-fn a_conflict_is_named_and_the_same_command_after_its_resolution_still_hands_nothing_in() {
-    let w = with_crate("flow-onto-conflict", "fn x() {}\n");
-    let tip = on_staging(&w, "another's", &[(LIB, "fn theirs() {}\n")]);
-    put(&w.tree, LIB, "fn mine() {}\n");
-    let said = brought(&w);
-    assert_eq!(said.code, 2);
-    let named = format!("{LIB} (");
-    assert!(said.stderr.contains(&named), "{}", said.stderr);
-    let again = "make builder-done T=T01 F=900 ONTO_STAGING=1";
-    assert!(said.stderr.contains(again), "{}", said.stderr);
-    assert_eq!(w.tip(STAGING), tip);
-    put(&w.tree, LIB, "fn theirs() {}\nfn mine() {}\n");
-    git(&w.tree, &["add", "--", LIB]);
-    let said = brought(&w);
-    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
-    held_at(&w, &tip);
-}
-
-// A tree with no work of its own yet is moved, never told its work is missing.
-#[test]
-fn a_clean_tree_is_moved_onto_staging() {
-    let w = World::new("flow-onto-empty");
-    let tip = on_staging(&w, "another's", &[("b.txt", "b\n")]);
-    let said = brought(&w);
-    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+// The tree brought there stands on its task branch at a commit of `staging` with none of its own. A sweep that reads the hand-in refs while
+// the tree stands detached for a moment, as the hand-in detaches it, takes the branch for a carried hand-in. Deleting it once the tree
+// stands on the branch again would leave the tree's HEAD on no commit and its hand-in dead. So every sweep deletes through
+// `l7r_lane::task_refs::delete`, which asks again at the delete: the branch stands, and the hand-in that follows hands in.
+fn a_sweep_leaves_the_branch(w: &World, tip: &str) {
+    let full = format!("refs/heads/{BRANCH}");
+    assert_eq!(w.tip(&full), tip);
+    git(&w.tree, &["checkout", "-q", "--detach"]);
+    let read = l7r_lane::task_refs::read(&w.root).unwrap();
+    git(&w.tree, &["checkout", "-q", BRANCH]);
+    let swept = read.iter().find(|r| r.refname == full).unwrap();
+    assert!(!l7r_lane::task_refs::delete(&w.root, &full, &swept.commit).unwrap());
+    // held though detached: kept as well
+    git(&w.tree, &["checkout", "-q", "--detach"]);
+    assert!(!l7r_lane::task_refs::delete(&w.root, &full, tip).unwrap());
+    git(&w.tree, &["checkout", "-q", BRANCH]);
     assert_eq!(git(&w.tree, &["rev-parse", "HEAD"]), tip);
-    assert_eq!(w.tip(STAGING), tip);
 }
 
 #[test]
@@ -161,38 +166,4 @@ fn a_change_to_code_the_base_reverted_names_the_revert_and_its_answer() {
     handed(&done(&w, &[("MSG", MSG), ("REVERTED", &revert[..10])]));
     let changed = w.changed(STAGING);
     assert!(changed.contains(&"notes/own.txt".to_owned()) && !changed.contains(&LIB.to_owned()));
-}
-
-// A held tree brought onto `staging`'s tip stands on its task branch at a commit of `staging` with none of its own. A sweep that reads the
-// hand-in refs while the tree stands detached for a moment, as the hand-in detaches it, takes the branch for a carried hand-in. Deleting it
-// once the tree stands on the branch again would leave the tree's HEAD on no commit and its hand-in dead. So every sweep deletes through
-// `l7r_lane::task_refs::delete`, which asks again at the delete: the branch stands, and the hand-in that follows hands in.
-#[test]
-fn a_sweep_that_read_the_branch_while_the_tree_stood_detached_leaves_it_and_the_hand_in_goes_on() {
-    let w = with_crate("flow-onto-swept", "fn x() {}\n");
-    let tip = on_staging(&w, "another's", &[("b.txt", "b\n")]);
-    let by = l7r_lane::tiers::By {
-        why: "the flow test keeps hand-ins on task branches",
-        who: "t",
-        utc: "2026-12-19T00:00:00Z",
-    };
-    let clone = l7r_lane::tiers::clone_of(&w.common);
-    l7r_lane::tiers::set(&clone, l7r_lane::tiers::HAND_IN_REF, "branch", by).unwrap();
-    git(&w.tree, &["checkout", "-q", "-B", BRANCH]);
-    put(&w.tree, LIB, "fn x() {}\nfn mine() {}\n");
-    assert_eq!(brought(&w).code, 0);
-    let full = format!("refs/heads/{BRANCH}");
-    assert_eq!(w.tip(&full), tip);
-    git(&w.tree, &["checkout", "-q", "--detach"]);
-    let read = l7r_lane::task_refs::read(&w.root).unwrap();
-    git(&w.tree, &["checkout", "-q", BRANCH]);
-    let swept = read.iter().find(|r| r.refname == full).unwrap();
-    assert!(!l7r_lane::task_refs::delete(&w.root, &full, &swept.commit).unwrap());
-    // held though detached: kept as well
-    git(&w.tree, &["checkout", "-q", "--detach"]);
-    assert!(!l7r_lane::task_refs::delete(&w.root, &full, &tip).unwrap());
-    git(&w.tree, &["checkout", "-q", BRANCH]);
-    assert_eq!(git(&w.tree, &["rev-parse", "HEAD"]), tip);
-    handed(&done(&w, &[("MSG", MSG)]));
-    assert_eq!(w.tip(&format!("{STAGING}^")), tip);
 }

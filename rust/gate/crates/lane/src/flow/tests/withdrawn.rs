@@ -81,9 +81,10 @@ fn a_withdrawn_builder_still_alive_at_the_next_pick_is_passed_over_then_reaped_a
         launched::working(&file, proc, &w.tree).map(|l| l.pid),
         Some(u64::from(pid))
     );
-    // the runner's sweep ends it at once (the clock read in whole seconds: one past the report's write)
-    std::thread::sleep(Duration::from_millis(1100));
-    let reaped = outlived(&w.common, &utc_now(), proc, crate::dispatch::reap::REAP_S);
+    // the runner's sweep ends it at once (its clock in whole seconds: one past the report's write)
+    let after = std::time::UNIX_EPOCH.elapsed().unwrap().as_secs() + 2;
+    let now = l7r_base::iso::utc(after);
+    let reaped = outlived(&w.common, &now, proc, crate::dispatch::reap::REAP_S);
     let ended = (0..250).any(|_| {
         std::thread::sleep(Duration::from_millis(20));
         launched::working(&file, proc, &w.tree).is_none()

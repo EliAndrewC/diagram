@@ -378,6 +378,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T27 (the lane's flow tests, first half: hand_in, filing, onto_staging and their like)": {
+   "sha256": "427fbff0acee942433a516aa7beb378dde7042c3834e96fff5b00baf24a089bf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Approach (checklist part A)": {
+   "sha256": "1a42b46fa6f739b0a1ba2d099eeba8adb6d36531d3443c20194aaac628a75c44",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "8dbd9e9794454878f134c3d399522e4e4a7a4d2a3269ecd2bf9acfe81362e4e7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2882,6 +2900,72 @@
      "why": "Replaces the bound of three tasks or fewer ruled NOT LEGITIMATE in round 1, and the dozens-of-tasks remainder is no longer left over; the probe file shows 0 of 702 at 2,000 or over."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T27 (the lane's flow tests, first half: hand_in, filing, onto_staging and their like)",
+    "### T27 Approach (checklist part A)",
+    "### T27 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T27-real-git",
+     "summary": "The flow cases that remain keep running real git, so each stays over the 100 ms bar; each gets a T27.tsv row with its milliseconds and why no value stands in",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM said 'definitely fixing anything over 100ms', so this narrows. He also allowed for it: 'without extremely special circumstances' and 'not every test will be that quick'. The case for it is physical: one hand-in starts some 180 git processes, and running the real chain is what these cases ask. It is not a blanket carve-out: cut 2 removes cases a module test already decides, cut 3 takes off real git those that ask no git outcome, and only the rest stay, each with its own reason as FR-003 and the task line require. The purpose, less time spent in tests, is served by fewer walks and cheaper ones."
+    },
+    {
+     "id": "T27-cap",
+     "summary": "D4's cap of five kept tests is not applied to the flow cases",
+     "class": "within",
+     "why": "D4 already says the flow test is no module's and counts toward none; this section applies it and adds no new exemption."
+    },
+    {
+     "id": "T27-fold",
+     "summary": "Cases asking one walk different questions are folded into one walk, every assertion moved into a named function",
+     "class": "within",
+     "why": "It cuts the serial time the GM named as the bottleneck and asks nothing less. The cases left are still counted and named as slow, so the fold does not hide them from the bar."
+    },
+    {
+     "id": "T27-remove",
+     "summary": "A case whose decision its own module's test checks is removed, that test named in kept-slow/T27.tsv, any missing part added there on values",
+     "class": "within",
+     "why": "This is FR-004's rule; the map's file location differs from D4's plan/map file, which loses nothing."
+    },
+    {
+     "id": "T27-values",
+     "summary": "The light cases stand on task_tree's described repository, the second moved case asks the plan gate alone, the withdrawn case takes its clock as a value",
+     "class": "within",
+     "why": "It is the rewrite to values the task line and FR-001 ask for."
+    },
+    {
+     "id": "T27-world",
+     "summary": "The test world's repository is made once in a process and copied for each case",
+     "class": "within",
+     "why": "It lowers the cost of every case kept and changes nothing a case asks."
+    },
+    {
+     "id": "T27-gitfile",
+     "summary": "task_tree and land_base read a tree's git directories from its .git file, git asked where the file does not settle it",
+     "class": "within",
+     "why": "It changes shipped code only to save starts, and the section holds every refusal and reply unchanged, as FR-004 requires."
+    },
+    {
+     "id": "T27-split",
+     "summary": "The rest of the flow cases are left to T28 and land_hand_in's own suites to T41 and T46",
+     "class": "within",
+     "why": "The task line is the first half only; the remainder is named with the tasks that hold it."
+    },
+    {
+     "id": "T27-measure",
+     "summary": "Done is measured by these cases' serial seconds before and after on one host, each with its load, with no target",
+     "class": "within",
+     "why": "It is FR-006's first measure and SC-003 sets no target. The section does not decline FR-006's other part, the tier's test minutes and split by Phase lines, and this ruling does not excuse it where the landing owes it."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3255,6 +3339,69 @@
      "summary": "Done is that no recorded entry, whatever its count of tasks, gives a second briefing 2,000 characters to repeat: 702 of 702",
      "class": "within",
      "why": "Replaces the bound of three tasks or fewer ruled NOT LEGITIMATE in round 1, and the dozens-of-tasks remainder is no longer left over; the probe file shows 0 of 702 at 2,000 or over."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T27": {
+   "section_sha256": "146767dab21ee3966f82988576702fb9b19ad2a148d3aba3626e17499b1ba417",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T27-real-git",
+     "summary": "The flow cases that remain keep running real git, so each stays over the 100 ms bar; each gets a T27.tsv row with its milliseconds and why no value stands in",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM said 'definitely fixing anything over 100ms', so this narrows. He also allowed for it: 'without extremely special circumstances' and 'not every test will be that quick'. The case for it is physical: one hand-in starts some 180 git processes, and running the real chain is what these cases ask. It is not a blanket carve-out: cut 2 removes cases a module test already decides, cut 3 takes off real git those that ask no git outcome, and only the rest stay, each with its own reason as FR-003 and the task line require. The purpose, less time spent in tests, is served by fewer walks and cheaper ones."
+    },
+    {
+     "id": "T27-cap",
+     "summary": "D4's cap of five kept tests is not applied to the flow cases",
+     "class": "within",
+     "why": "D4 already says the flow test is no module's and counts toward none; this section applies it and adds no new exemption."
+    },
+    {
+     "id": "T27-fold",
+     "summary": "Cases asking one walk different questions are folded into one walk, every assertion moved into a named function",
+     "class": "within",
+     "why": "It cuts the serial time the GM named as the bottleneck and asks nothing less. The cases left are still counted and named as slow, so the fold does not hide them from the bar."
+    },
+    {
+     "id": "T27-remove",
+     "summary": "A case whose decision its own module's test checks is removed, that test named in kept-slow/T27.tsv, any missing part added there on values",
+     "class": "within",
+     "why": "This is FR-004's rule; the map's file location differs from D4's plan/map file, which loses nothing."
+    },
+    {
+     "id": "T27-values",
+     "summary": "The light cases stand on task_tree's described repository, the second moved case asks the plan gate alone, the withdrawn case takes its clock as a value",
+     "class": "within",
+     "why": "It is the rewrite to values the task line and FR-001 ask for."
+    },
+    {
+     "id": "T27-world",
+     "summary": "The test world's repository is made once in a process and copied for each case",
+     "class": "within",
+     "why": "It lowers the cost of every case kept and changes nothing a case asks."
+    },
+    {
+     "id": "T27-gitfile",
+     "summary": "task_tree and land_base read a tree's git directories from its .git file, git asked where the file does not settle it",
+     "class": "within",
+     "why": "It changes shipped code only to save starts, and the section holds every refusal and reply unchanged, as FR-004 requires."
+    },
+    {
+     "id": "T27-split",
+     "summary": "The rest of the flow cases are left to T28 and land_hand_in's own suites to T41 and T46",
+     "class": "within",
+     "why": "The task line is the first half only; the remainder is named with the tasks that hold it."
+    },
+    {
+     "id": "T27-measure",
+     "summary": "Done is measured by these cases' serial seconds before and after on one host, each with its load, with no target",
+     "class": "within",
+     "why": "It is FR-006's first measure and SC-003 sets no target. The section does not decline FR-006's other part, the tier's test minutes and split by Phase lines, and this ruling does not excuse it where the landing owes it."
     }
    ],
    "verdict": "CLEAR"

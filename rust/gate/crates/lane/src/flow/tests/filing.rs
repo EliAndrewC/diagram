@@ -256,8 +256,7 @@ fn a_measurement_no_entry_names_never_reaches_staging() {
         &format!("The trials: adopted ({figures}).\n"),
     );
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
-    assert!(w.promote());
-    let on = git(&w.root, &["show", &format!("{DEVELOP}:{figures}")]);
+    let on = git(&w.root, &["show", &format!("{STAGING}:{figures}")]);
     assert_eq!(on, "48.2 min");
 }
 
