@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# PROCESS: GUARD_FIRINGS_LOGGED
+# PROCESS: GUARD_FIRINGS_LOGGED.act_logged
+# PROCESS: GUARD_FIRINGS_LOGGED.failure_swallowed
 # guardlog.sh - what a guard did, recorded so the next tuning starts from a total (feature 162).
 #
 # WHY (GM 2026-08-30): *"I notice I've been seeing a lot of this in the output of my claude code

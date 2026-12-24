@@ -45,3 +45,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T25 [kind: docs/tooling] WAIT_BOUNDED_BY_PRODUCER does not state that the clause the guard inserts into a loop (ceiling or proof of life) is escaped for the double quotes it lands in: the behavior is built (295 T06, fit() in rust/guard/shared/base/src/wait.rs) and its one old text stood in FINISHED_RUN_REPORTED, converted by 522 T02. Add the rule clause_escaped to its card, why.md and history.md, a PROCESS citation on fit() and an Asserts line on its test in rust/guard/shared/base/src/wait/tests.rs; then point docs/process/FINISHED_RUN_REPORTED/history.md at the rule. The drafted text, taken out of 522 T63 by the scope check: /diagram/.git/l7r-handoffs/522-T63-clause-escaped.patch
       research: rendering
+- [ ] T27 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T60, the conversion of `GUARD_FIRINGS_LOGGED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

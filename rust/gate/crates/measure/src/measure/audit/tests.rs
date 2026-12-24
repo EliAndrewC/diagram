@@ -104,6 +104,7 @@ fn a_record_the_recipe_raised_on_fails_the_section() {
 }
 
 // Asserts GUARD_ESCAPE_STATES_REASON.record_read_at_close.
+// Asserts GUARD_FIRINGS_LOGGED.census_rates.
 #[test]
 fn the_guard_firings_are_counted_by_guard_and_rule() {
     let dir = scratch("audit-guards");
@@ -459,6 +460,7 @@ const FIXTURE_ROWS: [(&str, &str, &str, &str, &str); 15] = [
 
 // The rows that tests wrote into the live guard log are left out where content tells them apart, and the count says how many. Their
 // look-alikes - a real reason, a filed feature, a refusal - stay counted.
+// Asserts GUARD_FIRINGS_LOGGED.fixtures_left_out.
 #[test]
 fn the_test_fixtures_rows_are_left_out_and_counted() {
     let dir = scratch("audit-fixtures");
@@ -629,6 +631,7 @@ fn closing_world() -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
 // The cohort push tests' `closing-owes` rows, byte for byte a real refusal's, are told by the event logs' cohort test runs. A row
 // inside one is left out, a row after `FIXTURES_END` is counted wherever it stands, and a row before the logs' first `Phase` line
 // cannot be told and makes the guard's escape rate unknown. With no event log at all every row before `FIXTURES_END` is untold.
+// Asserts GUARD_FIRINGS_LOGGED.fixtures_left_out.
 #[test]
 fn the_cohort_tests_closing_rows_are_told_by_the_event_logs_test_runs() {
     let (dir, log) = closing_world();
@@ -657,6 +660,7 @@ fn the_cohort_tests_closing_rows_are_told_by_the_event_logs_test_runs() {
 
 // While untold rows keep the guard's rate unknown, the rows told since the event logs began give a rate of their own once there are
 // `TOLD_ENOUGH` of them. A told row is one the audit keeps, at or after the first `Phase` line.
+// Asserts GUARD_FIRINGS_LOGGED.told_rate.
 #[test]
 fn the_told_rows_give_a_rate_beside_unknown_once_there_are_enough() {
     let (dir, log) = closing_world();
@@ -793,6 +797,7 @@ fn pack(log: &Path, day: &str, entries: &[(&str, &str)]) {
 
 // The days the host's nightly tidy packed are counted beside today's, an entry in both once and an empty one passed over; an
 // archived entry that is not JSON raises as a live one does.
+// Asserts GUARD_FIRINGS_LOGGED.census_rates.
 #[test]
 fn the_archived_days_firings_are_counted_too() {
     let dir = scratch("audit-archive");

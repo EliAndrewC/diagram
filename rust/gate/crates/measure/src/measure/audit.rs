@@ -475,6 +475,7 @@ fn rate_of(left: &fixtures::LeftOut, g: &Value, c: &Counter) -> String {
     }
 }
 
+// PROCESS: GUARD_FIRINGS_LOGGED.census_rates
 // The guard firings.
 fn guards(dir: &Path, cwd: &Path, out: &mut Out) -> Result<(), String> {
     let (rows, left) = guard_rows(dir, cwd)?;
