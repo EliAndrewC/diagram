@@ -36,6 +36,8 @@ check() { local rc; rc=$(run "$2" "${3:-x}" "${4:-Edit}")
   else echo "  FAIL    expected $1 for $2 (rc=$rc)"; FAIL=$((FAIL+1)); fi; }
 
 echo "1. IT FIRES on the files that ARE guards (FR-015)"
+# Asserts GUARD_EDIT_STATES_REASON.reason_stated.
+# Asserts GUARD_EDIT_STATES_REASON.files_held.
 check blocked "$ROOT/Makefile"
 check blocked "$ROOT/scripts/hooks/gate-hooks.sh"
 check blocked "$ROOT/scripts/hooks/make-only-hooks.sh"
@@ -61,6 +63,7 @@ check blocked "$ROOT/scripts/hooks/l7r-hook" "x" "Write"
 
 echo
 echo "2. IT STAYS QUIET on everything else (FR-016)"
+# Asserts GUARD_EDIT_STATES_REASON.files_held.
 check ok "$ROOT/.claude/agents/frontend-review.md"
 check ok "$ROOT/.claude/agents/spec-fidelity.md"
 check ok "$ROOT/tests/hooks/test-gate-hooks.sh"
@@ -75,11 +78,13 @@ check ok "$ROOT/specs/127-gated-make-commands/spec.md"
 
 echo
 echo "3. THE ESCAPE WORKS, and puts the intent in the diff"
+# Asserts GUARD_EDIT_STATES_REASON.reason_stated.
 check ok "$ROOT/scripts/hooks/make-only-hooks.sh" "GUARD_EDIT_OK - adding a verdict for a new operation"
 check ok "$ROOT/scripts/hooks/gate-hooks.sh" "GUARD_EDIT_OK - it was firing on correct work"
 
 echo
 echo "4. THE REFUSAL TELLS YOU WHAT TO DO"
+# Asserts GUARD_EDIT_STATES_REASON.reason_stated.
 rc=$(run "$ROOT/Makefile")
 if [ "$rc" -ne 0 ] && grep -q "GUARD_EDIT_OK" "$HOOK_ERR" && grep -q "fires on correct work" "$HOOK_ERR"; then
   echo "  ok      names the escape and distinguishes legitimate edits"; PASS=$((PASS+1))
@@ -114,6 +119,8 @@ grep -q "There is no escape token" "$HOOK_ERR" && { echo "  ok      the refusal 
 echo
 echo
 echo "6. THE ROSTER OF ROLLED HAMLETS IS A GUARD (feature 217), with its own Read-time context"
+# Asserts GUARD_EDIT_STATES_REASON.files_held.
+# Asserts GUARD_EDIT_STATES_REASON.told_on_read.
 ROSTER="$ROOT/tests/rolls.py"
 check blocked "$ROSTER"
 check blocked "$ROSTER" "x" "Write"
@@ -139,6 +146,7 @@ echo
 # GUARD_EDIT_OK: 2026-09-26 - the Read reminder was RECORDED on every Read, guard file or not (4,662 of 4,681 entries
 # in two weeks were ordinary files that got no reminder). It records only when it said something.
 echo "7. A READ IS RECORDED ONLY WHEN IT WAS REMINDED"
+# Asserts GUARD_EDIT_STATES_REASON.told_on_read.
 rm -rf "$GUARD_LOG_ROOT"/*
 ctx=$(ev "$ROOT/l7r/diagram/settlement/hamletgen.py" "" "Read" | "$HOOK" pretool 2>/dev/null)
 n=$(grep -rl read-reminder "$GUARD_LOG_ROOT" 2>/dev/null | wc -l)
@@ -151,6 +159,8 @@ else echo "  FAIL    a guard file's Read recorded $n entries, not 1"; FAIL=$((FA
 
 echo
 echo "8. A GUARD FILE'S REASON OUTSIDE THE FILE: make guard-edit's permit (feature 170 amendment 1)"
+# Asserts GUARD_EDIT_STATES_REASON.permit_an_hour.
+# Asserts GUARD_EDIT_STATES_REASON.makefile_permit_only.
 FIX=$(mktemp -d); git -C "$FIX" init -q; mkdir -p "$FIX/scripts/hooks"; : >"$FIX/Makefile"; : >"$FIX/scripts/hooks/x-hooks.sh"
 # the fixture stands for a project tree: under the temp directory a guard file's name is scratch, held only in one (451 T87)
 export CLONE_MAIN="$FIX"
@@ -185,6 +195,7 @@ seen ctx -q "make guard-edit FILE=Makefile" && { echo "  ok      the root Makefi
 
 echo
 echo "9. A GUARD FILE'S NAME IN SCRATCH IS NO GUARD FILE (451 T87): under /tmp or \$TMPDIR, outside every project tree"
+# Asserts GUARD_EDIT_STATES_REASON.scratch_free.
 SCR=$(mktemp -d); mkdir -p "$SCR/docs/settings" "$SCR/rust/guard/src/guards"; ln -s "$FIX" "$SCR/link"
 check ok "$SCR/Makefile"
 check ok "$SCR/docs/settings/work-budget.json" "x" "Write"

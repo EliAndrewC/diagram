@@ -523,6 +523,7 @@ guard-messages: ## [tests] the guard messages the suites rendered that owe a rev
 inline-census:  ## [tests] phase 1's share of feature 449's second census: every inline Python site under scripts/hooks/ and tests/hooks/, each under a group FR-001 names; a site outside them fails
 	@bash "$$(git rev-parse --show-toplevel)/scripts/measure/inline-census.sh"
 
+# PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour
 guard-edit: export GUARD_WHY = $(WHY)
 guard-edit:     ## [project] permit edits to one guard file for an hour, the reason recorded in the guard log - the root Makefile takes no marker comment (feature 170 amendment 1)   FILE=Makefile WHY="<why the edit is legitimate>"
 	@"$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" permit grant "$(abspath $(FILE))" "$$GUARD_WHY"

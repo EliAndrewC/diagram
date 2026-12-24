@@ -4,6 +4,7 @@ use super::{named, source};
 
 #[test]
 fn a_guard_file_is_named_by_its_path_and_a_suite_or_test_is_free() {
+    // Asserts GUARD_EDIT_STATES_REASON.files_held.
     for held in [
         "/Makefile",
         "/rust/x/Makefile",

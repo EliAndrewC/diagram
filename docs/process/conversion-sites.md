@@ -26,6 +26,7 @@ bar. It stands here and not in `procedures/`, where every page is read as a proc
 - Pitfall: a site in a file with no comment form (`.json`) cannot be cited: list it in the notes as uncited and say why,
   and count it in the run's figures. A file of a kind `procedure/close/scope.rs`'s `opener` does not read is refused at the
   close-out: mend its table (485 T23 added TOML and YAML), never leave the site uncited.
+<!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->
 - Pitfall: a site in a GUARD FILE (`l7r_paths::guard_files::named`: `rust/guard/src/`, `rust/guard/shared/<piece>/src/` but
   their tests, the guard's `Cargo.toml`, the root `Makefile`, a `-hooks.sh` under `scripts/`, `.claude/settings.json`) is
   refused a plain write. From a shell, end the command with a trailing comment, `<command>  # GUARD_EDIT_OK: PROCESS: <IDENT>

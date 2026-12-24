@@ -1,4 +1,5 @@
-// PROCESS: `GUARD_EDIT_STATES_REASON`, `RECIPE_COMMENT_NEVER_RUNS`
+// PROCESS: GUARD_EDIT_STATES_REASON
+// PROCESS: RECIPE_COMMENT_NEVER_RUNS
 // `guard-file-hooks`: an edit of a file that is a guard is deliberate. It carries `GUARD_EDIT_OK` and a reason, or
 // follows `make guard-edit` within the hour; the root Makefile takes only the second. A Read of a guard file says so
 // before an edit is written, which costs less than a refused edit. A recipe comment that would run a command is refused
@@ -27,6 +28,7 @@ pub const GUARD: Guard = Guard {
 };
 
 const TOKEN: &str = "GUARD_EDIT_OK";
+// PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour
 // How long a `make guard-edit` reason stands.
 const PERMIT_SECONDS: f64 = 3600.0;
 
@@ -57,12 +59,14 @@ fn git_out(path: &str, arg: &str) -> String {
         .to_owned()
 }
 
+// PROCESS: GUARD_EDIT_STATES_REASON.budget_by_its_targets
 // The work budgets: a guard file `make guard-edit` refuses and a Read is not told of, since the budget targets are its
 // only writers.
 fn budget(path: &str) -> bool {
     path.ends_with("/docs/settings/work-budget.json")
 }
 
+// PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour
 // The files `make guard-edit` grants: every file the hook holds by name (`named`) but the work budgets. It reads the
 // hook's own list, because a second list that fell behind would refuse the very permit the hook's refusal names.
 fn grantable(path: &str) -> bool {
@@ -76,6 +80,7 @@ fn grantable(path: &str) -> bool {
     (named(path) && !budget(path)) || context_cap
 }
 
+// PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour
 // `l7r-guard permit grant <file> <reason>`, which `make guard-edit` runs: the reason stated once, outside the file, and
 // honored for an hour.
 #[must_use]
@@ -186,6 +191,7 @@ fn root_makefile(path: &str) -> bool {
             .is_some_and(|p| p.to_string_lossy() == git_out(path, "--show-toplevel"))
 }
 
+// PROCESS: GUARD_EDIT_STATES_REASON.told_on_read
 // The text a Read of a guard file is told. None for a copy in scratch, whose edit passes.
 pub(crate) fn read_context(path: &str) -> Option<&'static str> {
     // A Makefile below the top is told nothing, though an edit of it is held: the notice speaks of the root one.
@@ -217,6 +223,7 @@ pub(crate) fn recipe_hazards(text: &str) -> Vec<String> {
     out
 }
 
+// PROCESS: GUARD_EDIT_STATES_REASON.files_held
 // Whether the file is one this guard holds: a guard file by its name, but not in scratch. `make_only_hooks` reads this
 // for a write from the shell too, so the two hold the same files.
 pub(crate) fn held(file: &str) -> bool {
@@ -230,6 +237,7 @@ pub(crate) use l7r_paths::guard_files::named;
 // world.
 const TREES: [&str; 2] = ["/diagram", "/host-l7r-repo"];
 
+// PROCESS: GUARD_EDIT_STATES_REASON.scratch_free
 // Whether a path is scratch, so that a guard file's name there is a fixture or a copy and no guard file. Its real path,
 // links resolved so that a scratch link into a project tree is that tree's, lies under `/tmp` or `$TMPDIR` and in no
 // project tree. A `$TMPDIR` of `/`, the home directory or a place holding it is no scratch of its own. A git worktree
@@ -260,6 +268,7 @@ fn scratch(file: &str) -> bool {
     })
 }
 
+// PROCESS: GUARD_EDIT_STATES_REASON.scratch_free
 // Whether a scratch path lies in a git worktree of a project repository: its commits reach that repository, so it is a
 // project tree. The nearest `.git` at or under the scratch root is found, and the layout resolver
 // (`layout::common_dir`) reads its common git directory from the files. A `.git` that is a directory is a repository of
@@ -288,6 +297,7 @@ fn now_from(env: Option<String>) -> f64 {
     seam.unwrap_or(clock)
 }
 
+// PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour
 // The reason of a live `make guard-edit` permit for this file, or "".
 pub(crate) fn permit_reason(file: &str, at: f64) -> String {
     let real = std::fs::canonicalize(file)
@@ -314,6 +324,7 @@ pub(crate) fn permit_reason(file: &str, at: f64) -> String {
         .map_or_else(String::new, |r| field(r, "reason").to_owned())
 }
 
+// PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only
 // Whether this edit adds a marker to the file.
 fn adds_marker(input: &Value, file: &str) -> bool {
     let (old, new) = if input.get("content").is_some() {
@@ -339,6 +350,7 @@ nothing there. Write it the way the rest of the tree does:
 
 Two words and eight characters is the whole bar (GM 2026-08-30, feature 170).";
 
+// PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only
 const MAKEFILE_MARKER: &str =
     "BLOCKED: this edit adds a GUARD_EDIT_OK comment to the root Makefile, which takes none.
 
@@ -348,6 +360,7 @@ Take the marker out of the text and run this first, then make the same edit:
 
 The reason goes in the guard log; put it in the commit message too. (feature 170 amendment 1)";
 
+// PROCESS: RECIPE_COMMENT_NEVER_RUNS
 fn hazard_text(file: &str, found: &[String]) -> String {
     format!(
         "BLOCKED: this edit puts a COMMAND SUBSTITUTION inside a recipe comment of {file}:\n\n{}\n\nA `: \"...\"` recipe comment is a shell string, and a backtick or a $$( inside it RUNS.\nWrite the name without backticks, or escape them (\\` and \\$$( are literal), or use single quotes.\nThere is no escape token for this. (rust/guard/command_rules/src/guards/guard_file_hooks.rs)",
@@ -355,6 +368,7 @@ fn hazard_text(file: &str, found: &[String]) -> String {
     )
 }
 
+// PROCESS: GUARD_EDIT_STATES_REASON.budget_by_its_targets
 // The work budgets take no permit: `make guard-edit` refuses them, and their writers are the budget targets.
 fn budget_text(file: &str) -> String {
     format!(
@@ -440,6 +454,7 @@ pub(crate) fn judge(event: &Event, session: &Session, at: f64) -> Vec<Answer> {
     {
         return refuse("makefile-marker", MAKEFILE_MARKER.to_owned());
     }
+    // PROCESS: GUARD_EDIT_STATES_REASON.reason_stated
     if body.contains(TOKEN) {
         let why = reason(&body, TOKEN);
         if !enough(&why) {
@@ -453,6 +468,7 @@ pub(crate) fn judge(event: &Event, session: &Session, at: f64) -> Vec<Answer> {
         record("escaped", &permit, "guard-permit");
         return Vec::new();
     }
+    // PROCESS: GUARD_EDIT_STATES_REASON.reason_stated
     refuse("no-marker", no_marker_text(file))
 }
 
