@@ -1,7 +1,7 @@
 <!-- page-load: kind=assertions -->
 # Brief - feature 520, martial training and sword care (diagram#59 Q3 and Q4). Session S2: write
 
-You are a FRESH session for the record edits of one queue. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
+You are a FRESH session for the record edits of one queue. Work in this tree (`/diagram/.worktrees/pages8`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
 **FIRST, read `shared.md` beside this brief (`F520/briefs/shared.md`) whole**: the machine, the other queues, the rules of a figure and the procedure (its section 3) bind you and are not repeated here. Then `request.md` beside `briefs/`, section "diagram#59, verbatim", its opening and its parts 3 and 4. With those and this brief you need not read the spec or plan. Your queue's letter is `a`; your handoff is `F520/briefs/qa-handoff.md`. S1 ran before you in this tree: read its section of the handoff, and its questions, first; those questions are this queue's own, so you may add a link to them, nothing else.
 
