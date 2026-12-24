@@ -35176,6 +35176,260 @@
   "research": "705fa0a2e8df61d4",
   "verdict": "DRIFTED"
  },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::(file)#UNCOMMITTED_WORK_NOT_DISCARDED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: `UNCOMMITTED_WORK_NOT_DISCARDED`",
+  "code": "755023630a0ef701",
+  "note": "known (519 T89): judge's prefilter (lines 233-238) wants the literal `git checkout`, `git restore`, `git -C` or `worktree remove`, so a checkout or restore with another git option before the subcommand is never judged; decided: \"A checkout or restore that would discard uncommitted work in a tracked file is refused\"; fix: code; effect: a wrong write passes, as in `git -c k=v checkout -- f` and `git --no-pager checkout -- f`; reopens: sessions are found to put a global option before checkout or restore only on files with no uncommitted changes, so judging that form only ever stopped harmless commands",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::discards#UNCOMMITTED_WORK_NOT_DISCARDED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused",
+  "code": "c6f2b8afd51e4840",
+  "note": "known (519 T62): the command is split only on `&&`, `||`, `;` and `|`, with one git read per piece and the tree taken from `base`, so a checkout on a line after another git command, inside parentheses, or on a path relative to an earlier `cd` is not refused; decided: \"A checkout or restore that would discard uncommitted work in a tracked file is refused\"; fix: code; effect: a wrong write passes, as in `git status` then `git checkout -- f` on the next line, `(git checkout -- f)` and `cd sub && git checkout -- f`; reopens: a multi-line, parenthesized or post-`cd` checkout is refused over a file that proves unchanged in the tree the shell really ran it in",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::discards#UNCOMMITTED_WORK_NOT_DISCARDED@2": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.tree_removal_refused",
+  "code": "c6f2b8afd51e4840",
+  "note": "`git --no-pager worktree remove --force <tree>` passes: `invocation` (line 54) strips only `-C` and `-c`, so the subcommand is read as `--no-pager` and `removed_tree` returns None; the old decision says nothing of worktree removals, and why.md's `tree_removal_refused` shortfall names only \"on a line after another git command, inside parentheses, or by a path relative to an earlier `cd`\"; fix: claim - add to that sentence \"or with a git option other than `-C` or `-c` before `worktree` (`git --no-pager worktree remove`)\", from line 54; effect: a wrong write passes, an unclean worktree deleted with its uncommitted files by that form",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::in_merge#UNCOMMITTED_WORK_NOT_DISCARDED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes",
+  "code": "fdf87a754fda2c1e",
+  "note": "reads MERGE_HEAD in the named tree's git dir",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::invocation#UNCOMMITTED_WORK_NOT_DISCARDED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.any_spelling_read",
+  "code": "2cf8f0e0aaa730fe",
+  "note": "git by path, behind a backslash or behind a wrapper is read as git",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::judge#UNCOMMITTED_WORK_NOT_DISCARDED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason",
+  "code": "0c43fc94c5b03c07",
+  "note": "a reason lets it through, a bare token is refused",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/tree_rules/src/guards/discard_hooks.rs::refusal#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
@@ -35201,6 +35455,263 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::refusal#UNCOMMITTED_WORK_NOT_DISCARDED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused",
+  "code": "390f12b12edc6db4",
+  "note": "names the files, the commit and the rewrite",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::removed_tree#UNCOMMITTED_WORK_NOT_DISCARDED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.tree_removal_refused",
+  "code": "aa0d0fee7226f4cf",
+  "note": "forced and unforced alike; why.md now states that a worktree named by its last path components passes",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::targets#UNCOMMITTED_WORK_NOT_DISCARDED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused",
+  "code": "c23053380bc6a840",
+  "note": "known (509 T49): lines 128-131 take a lone name with no slash or dot as a branch without asking git, and `-f` is never read, so `git checkout Makefile` over a changed Makefile and `git checkout -f <branch>` over changed files both pass; decided: \"A checkout or restore that would discard uncommitted work in a tracked file is refused\", its guard row naming \"`git checkout <path>`\"; fix: code; effect: a wrong write passes, by a bare file name with no `--` or by a forced switch; reopens: a switch to a branch sharing its name with a changed file, such as one called Makefile, is refused although git would have changed branch and kept the edits",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::targets#UNCOMMITTED_WORK_NOT_DISCARDED@2": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes",
+  "code": "c23053380bc6a840",
+  "note": "line 113 knows `--staged` but not `-S`, so `git restore -S f` is refused; `invocation` takes a `git` token anywhere, so `echo git checkout -- f` is refused; and the status filter in `discards` (line 181) counts a file whose changes are all staged as lost when it is checked out from the index; decided: \"a clean file, a branch switch, a `--staged` restore and a mention pass\"; fix: code; effect: good work is refused, and the session must rewrite the command or escape a discard that loses nothing; reopens: a command let through as a mere mention, or as a `-S` unstage, turns out to have overwritten a working file's edits when the shell ran it",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "triaged": "2026-12-23",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::targets#UNCOMMITTED_WORK_NOT_DISCARDED@3": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes",
+  "code": "c23053380bc6a840",
+  "note": "line 114 passes `--ours`/`--theirs` on every path once MERGE_HEAD exists, without asking whether the file is in conflict; the header's reason (\"conflict resolution, not a discard\") covers conflicted files only; decided: \"A checkout or restore that would discard uncommitted work in a tracked file is refused\"; fix: code; effect: a wrong write passes, as `git checkout --ours .` in a merge writes the staged copy over unstaged edits in files not in conflict; reopens: mid-merge, a side-choosing checkout is refused for a file git lists as unconflicted, and the edits it held prove to be only leftover conflict text already settled",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "triaged": "2026-12-23",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::tree_dirt#UNCOMMITTED_WORK_NOT_DISCARDED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.tree_removal_refused",
+  "code": "34608b1d08a97c32",
+  "note": "modified, staged and untracked count, ignored do not; a path that is no worktree's top passes",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/tree_rules/src/guards/discard_hooks.rs::tree_refusal#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
@@ -35224,6 +35735,49 @@
    }
   },
   "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::tree_refusal#UNCOMMITTED_WORK_NOT_DISCARDED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.tree_removal_refused",
+  "code": "58440fbb7b1f7dbf",
+  "note": "names the files and the command that commits them",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  "rust/guard/tree_rules/src/guards/ledger_hooks.rs::judge#CHECK_PASS_OWES_LEDGER_ROW": {
@@ -38708,6 +39262,49 @@
   "research": "18b58cdf3e9d6c76",
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
+ },
+ "scripts/container/builder/common-end.md::The rules every builder holds to at its end, whatever its kind#UNCOMMITTED_WORK_NOT_DISCARDED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason -->",
+  "code": "00ccc4b974745eac",
+  "note": "the put-back carries DISCARD_OK with a reason",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
  },
  "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#BUILDER_STOPS_READY_TO_LAND": {
   "checked": "2026-12-23",

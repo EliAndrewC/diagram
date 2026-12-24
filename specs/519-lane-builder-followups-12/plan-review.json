@@ -1120,6 +1120,24 @@
     "ruled": "ask:TOOL_CALLS_BATCHED-format-close",
     "waived": []
    }
+  },
+  "T54": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T04:49:27Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T54-UNCOMMITTED_WORK_NOT_DISCARDED-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md"
+   }
+  },
+  "T70": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T04:49:27Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T54-UNCOMMITTED_WORK_NOT_DISCARDED-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md"
+   }
   }
  }
 }
