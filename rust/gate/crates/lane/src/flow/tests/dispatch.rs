@@ -55,7 +55,7 @@ fn an_ejected_task_s_repair_is_started_once_and_its_tree_stays_held() {
         ),
     );
     let claude = w.root.join("claude");
-    l7r_gate_core::write_executable(&claude, "#!/bin/sh\nexec sleep 30\n");
+    l7r_gate_core::write_executable(&claude, "#!/bin/sh\nsleep 30\n");
     let env = |k: &str| match k {
         PROGRAM => Some(claude.to_string_lossy().into_owned()),
         SHELL => Some(shell.to_string_lossy().into_owned()),

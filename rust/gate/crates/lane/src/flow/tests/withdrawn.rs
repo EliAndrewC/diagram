@@ -19,7 +19,7 @@ use crate::dispatch::PROGRAM;
 fn a_withdrawn_builder_still_alive_at_the_next_pick_is_passed_over_then_reaped_at_once() {
     let w = World::new("flow-withdrawn");
     let stub = w.root.join("stub");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nexec sleep 30\n");
+    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nsleep 30\n");
     let program = stub.to_string_lossy().into_owned();
     let env = |k: &str| (k == PROGRAM).then(|| program.clone());
     let names = vec![("900 T01".to_owned(), None)];

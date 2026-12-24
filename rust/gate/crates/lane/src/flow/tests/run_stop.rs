@@ -91,7 +91,7 @@ const RELEASE: &str = "make builder-tree-release T=T01 F=900\n";
 
 #[test]
 fn a_run_list_builder_is_stopped_held_and_never_briefed_again() {
-    let f = Flow::new("flow-run-stop", "#!/bin/sh\nexec sleep 30\n");
+    let f = Flow::new("flow-run-stop", "#!/bin/sh\nsleep 30\n");
     let w = &f.w;
     let args = ["run-stop".to_owned()];
     let r = crate::lane::cli(&args, &w.coordinator, Path::new("/no/exe"), &|k: &str| {

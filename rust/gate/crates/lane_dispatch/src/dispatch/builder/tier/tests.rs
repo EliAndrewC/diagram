@@ -238,7 +238,7 @@ fn a_started_builder_runs_until_its_process_ends() {
     std::fs::create_dir_all(&tree).unwrap();
     let sh = shell(t.path(), &t.path().join("asked"), &tree);
     let stub = t.path().join("claude");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nexec sleep 30\n");
+    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nsleep 30\n");
     let program = stub.to_string_lossy().into_owned();
     let env = env_of(program.clone(), sh.clone());
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
@@ -544,11 +544,33 @@ fn a_long_line_is_carried_cut_with_where_the_whole_one_stands() {
     assert!(p.contains(cut), "{p}");
 }
 
-// A stand-in builder that lives until killed.
+// A stand-in builder that lives until killed. Its `sleep` is a child, never exec'd: `/proc/<pid>/environ` reads empty while a process
+// execs, so one that did would read as ended for a moment after its start.
 fn living(dir: &Path) -> String {
     let stub = dir.join("living");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nexec sleep 30\n");
+    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nsleep 30\n");
     stub.to_string_lossy().into_owned()
+}
+
+// A stand-in builder reads alive at every moment from its start's return. One that execs a second program reads as ended for the
+// moment that exec takes, which `super::start_in`'s wait, done at the first, does not cover.
+#[test]
+fn a_stand_in_builder_never_reads_ended_while_it_lives() {
+    let (t, common) = repo("t25-living");
+    let program = [living(t.path())];
+    let missed = (0..50)
+        .filter(|_| {
+            let s = crate::dispatch::start_in(&common, t.path(), "m", &program).unwrap();
+            let until = std::time::Instant::now() + Duration::from_millis(10);
+            let mut alive = true;
+            while alive && std::time::Instant::now() < until {
+                alive = l7r_lane::lane_wake::agent::lives(Path::new("/proc"), s.pid.into(), "m");
+            }
+            kill(s.pid);
+            !alive
+        })
+        .count();
+    assert_eq!(missed, 0);
 }
 
 // The run list of repair r1 set, and its pick: the name and the command the walk gives it.

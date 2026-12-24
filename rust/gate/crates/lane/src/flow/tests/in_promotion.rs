@@ -37,7 +37,7 @@ impl Promoting {
             second.display()
         );
         l7r_gate_core::write_executable(&w.root.join("shell"), &script);
-        l7r_gate_core::write_executable(&w.root.join("claude"), "#!/bin/sh\nexec sleep 30\n");
+        l7r_gate_core::write_executable(&w.root.join("claude"), "#!/bin/sh\nsleep 30\n");
         // the flow's feature is a Draft, of which the ranking offers no task: here it is open, in the coordinator's tree, where the
         // ranking reads it, as at `staging`'s tip
         let open = super::SPEC_MD.replace("**Status**: Draft", "**Status**: In progress");

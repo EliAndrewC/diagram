@@ -78,6 +78,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T25 (a flaky test of lane_dispatch: 511 T22's three builder-checks, one of them red, 2026-12-23)": {
+   "sha256": "d87a08f4c2e5568d9d615b51e9e5a75d5d7ddcc91ac27d5ff4bdfcf3c4003bd6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T25 Approach (checklist part A)": {
+   "sha256": "96aeed7c89f2ebd413a1b4e73c50ed8fb39225f671395a8fd91a3e05b8ac0def",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -456,6 +468,46 @@
      "summary": "Worked before T27 and T28, in one landing",
      "class": "within",
      "why": "Order only; nothing asked is left out"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T25 (a flaky test of lane_dispatch: 511 T22's three builder-checks, one of them red, 2026-12-23)",
+    "### T25 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T25-a",
+     "summary": "The test's stand-in is mended; agent::lives and dispatch::settle stay as they are",
+     "class": "within",
+     "why": "The task line orders exactly this choice: the code if a real start can meet the fault, else the test. The plan answers the condition with a stated cause and two dated observations: claude is one native ELF, so it execs once, and settle covers that exec."
+    },
+    {
+     "id": "T25-b",
+     "summary": "The stand-in runs sleep as its child instead of exec'ing it, in every test of the class that asks once soon after the start, not only the one that failed",
+     "class": "within",
+     "why": "Mends the cause the task asks to be found; reaching the other tests with the same fault widens the task's one test, it narrows nothing."
+    },
+    {
+     "id": "T25-c",
+     "summary": "Two tests end their stand-in by its process group, not its pid alone",
+     "class": "within",
+     "why": "Follows from the mend: the sleep is now a child, and ending the pid alone would leave it running."
+    },
+    {
+     "id": "T25-d",
+     "summary": "Stand-ins whose tests poll until the answer comes are left as they are",
+     "class": "within",
+     "why": "The task is a false red from a single early question; a test that polls past an empty read does not show it, so no defect asked about is left."
+    },
+    {
+     "id": "T25-e",
+     "summary": "A new test starts the stand-in 50 times and asks without pause for a GUESS of 10 ms each, run on the old stand-in first; a red on the new stand-in refutes the cause",
+     "class": "within",
+     "why": "Shows the found cause and the mend; the time is labeled a guess, and the test excuses nothing."
     }
    ]
   }
