@@ -485,6 +485,7 @@ push_cmd() {
   # GUARD_EDIT_OK: feature 375 FR-009/FR-014, moved into the runner by feature 383 (its plan review: a pass or refusal with an
   # escape, as the two above) - a touched feature that reads closed carries its report and the measurements other specs
   # carried to it; a genuinely exempt case passes CLOSE_OK="<reason>", recorded
+  # PROCESS: FEATURE_CLOSES_WITH_REPORT.push_escape
   if [ -n "${CLOSE_OK:-}" ] && "$ROOT/scripts/gates/l7r-gate.sh" escape reason-ok <<<"$CLOSE_OK" >/dev/null 2>&1; then
     guard_log sync-with-main escaped "$CLOSE_OK" close-ok
     skip+=(--skip closing)

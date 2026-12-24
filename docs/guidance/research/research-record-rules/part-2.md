@@ -106,6 +106,8 @@ a reader. The Wiley Biological Flora page behind `packer-2017-phragmites` was co
 does NOT say is written down where the claim stands - the first six papers read this way (feature 195 T07) supported
 about half of what the record had attributed to them, and the rest is labeled GUESS now.
 
+<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->
+<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes -->
 **A source the GM is to fetch by hand goes on the download list, in the GM's format, appended at the END** (feature 242,
 GM 2026-09-14). Whenever a session has a source, page or document for the GM to look at or download - a `source-reader`
 that could not fetch a page a person can open, a `quote-check` NOT-READABLE, a dead link with a likely copy elsewhere, a

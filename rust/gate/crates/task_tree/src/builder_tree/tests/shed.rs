@@ -6,21 +6,32 @@ use std::path::{Path, PathBuf};
 use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 
-use super::{common_of, env, layout_world, pool_of, words};
+use super::{common_of, env, pool_of, words};
 use crate::builder_tree::{run, shed, Env};
+use crate::told::{layout_world, Told};
 
 // The world with b1 to b`n` held by T01 to T`n`, each with a build cache, `staging` and `develop` at the coordinator's HEAD, and
 // the pool's count then set to `count`.
-fn pool(tag: &str, n: usize, count: usize) -> (l7r_base::tempdir::TempDir, PathBuf, Env) {
+fn pool(tag: &str, n: usize, count: usize) -> (Told, PathBuf, Env) {
     let (dir, root) = layout_world(tag);
     let mut e = env(&dir);
     e.cap = n;
     e.builders = n;
+    // made and entered as a take leaves them, with no take run: what is asked here is the drop
+    let mut trees = builder_pool::read_all(&common_of(&root));
     for i in 1..=n {
-        let task = format!("T0{i}");
-        assert_eq!(run(&words(&["take", &task, "9001"]), &root, &e).code, 0);
+        let tree = dir.join(format!("repo/.worktrees/b{i}"));
+        let at = tree.to_string_lossy();
+        git(&root, &["worktree", "add", "-q", "--detach", &at, "HEAD"]);
+        trees.push(builder_pool::Tree {
+            tree,
+            feature: "9001".to_owned(),
+            tasks: vec![format!("T0{i}")],
+            since: e.now.clone(),
+        });
         std::fs::create_dir_all(e.cache.join(format!("b{i}/debug"))).unwrap();
     }
+    builder_pool::write(&common_of(&root), &trees).unwrap();
     for r in ["refs/heads/staging", "refs/heads/develop"] {
         git(&root, &["update-ref", r, "HEAD"]);
     }

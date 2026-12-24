@@ -37,6 +37,7 @@ use l7r_lane::lane_log::promotion;
 use serde_json::Value;
 
 use super::format::Value as Field;
+use crate::asks::Asks;
 
 // The `why` of an `eject` line that ejected nothing, its revert having failed, or not made because it would reach past the
 // change's own files.
@@ -234,15 +235,15 @@ impl<'a> Repairs<'a> {
         }
     }
 
-    // The conflict of main's merge that stands, from `lines` (the lane's log, newest first) and `staging` as read from `cwd`.
+    // The conflict of main's merge that stands, from `lines` (the lane's log, newest first) and `staging` as `asks` gives it.
     // None where the newest `take-main` line names no conflict, or `staging` holds that tip of main by now.
-    pub(super) fn conflict(&mut self, lines: &[&str], cwd: &Path) -> Option<Conflict> {
+    pub(super) fn conflict(&mut self, lines: &[&str], asks: &dyn Asks) -> Option<Conflict> {
         let v = lines
             .iter()
             .filter(|l| l.contains("\"event\":\"take-main\""))
             .find_map(|l| serde_json::from_str::<Value>(l).ok())?;
         let main = v["main"].as_str().filter(|_| v["conflict"].is_array())?;
-        if crate::git::git(cwd, &["merge-base", "--is-ancestor", main, "staging"]).is_some() {
+        if asks.holds("staging", main) {
             return None;
         }
         let lane = lines

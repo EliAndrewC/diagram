@@ -5,8 +5,9 @@
 use l7r_gate_core::ci::fixtures::{commit, git};
 
 use super::develop::at_develop;
-use super::{common_of, env, layout_world, pool_of, words};
+use super::{common_of, env, pool_of, words};
 use crate::builder_tree::run;
+use crate::told::{doors, layout_world, Told, HOLDING, REFUSING};
 
 const STAGING: &str = "refs/heads/staging";
 
@@ -35,9 +36,20 @@ fn handed_unfiled(said: &l7r_gate_core::Reply) {
     );
 }
 
+// The stand-in for the gate binary's `land` doors on a real clone: `--file-onto-staging <sha>` moves `staging` to that sha.
+fn filing_door(dir: &std::path::Path) -> Vec<String> {
+    let script = dir.join("land-doors");
+    l7r_gate_core::write_executable(
+        &script,
+        &format!("#!/bin/sh\ngit update-ref {STAGING} \"$3\"; echo \"file-staged: filed $3\"\n"),
+    );
+    vec![script.to_string_lossy().into_owned(), "land".to_owned()]
+}
+
+// Stands on real `git`: `rev-list --parents` and `diff-tree --stdin` count what `staging` lacks (`task_base`'s `lacked.rs`).
 #[test]
 fn at_staged_a_handout_waits_on_staging_not_on_origin_main() {
-    let (dir, root) = layout_world("pool-filed");
+    let (dir, root) = crate::world::layout_world("pool-filed");
     let mut e = env(&dir);
     e.origin = true;
     e.staged = true;
@@ -81,12 +93,14 @@ fn at_staged_a_handout_waits_on_staging_not_on_origin_main() {
 // every brief would wait on a `make file-staged` run by hand: the tree is handed out and the clone's HEAD filed onto `staging` from
 // it (`land --file-onto-staging`, the stand-in here). A commit of the clone's own leaves the HEAD unfiled, named with `make
 // file-staged`, and the tree is handed out all the same.
+// Stands on real `git`: the clone's HEAD is a merge.
 #[test]
 fn at_staged_the_sync_s_merge_of_main_is_filed_by_the_handout_not_refused() {
-    let (dir, root) = layout_world("pool-sync-merge");
+    let (dir, root) = crate::world::layout_world("pool-sync-merge");
     let e = crate::builder_tree::Env {
         origin: true,
         staged: true,
+        land: filing_door(&dir),
         ..at_develop(&dir)
     };
     // staging at the clone's HEAD, develop with it; main gains a tick and staging a hand-in; the sync merges main into the clone
@@ -127,16 +141,8 @@ fn at_staged_the_sync_s_merge_of_main_is_filed_by_the_handout_not_refused() {
 fn a_develop_start_off_staged_files_nothing_onto_staging() {
     let (dir, root) = layout_world("pool-develop-clone");
     let mut e = at_develop(&dir);
-    // the real door's refusal off `staged`; the other doors the stand-in's
-    let refusing = dir.join("land-doors-refusing");
-    l7r_gate_core::write_executable(
-        &refusing,
-        &format!(
-            "#!/bin/sh\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: refused - hand-in-base is not staged' >&2; exit 2; }}\nexec \"{}\" \"$@\"\n",
-            e.land[0]
-        ),
-    );
-    e.land[0] = refusing.to_string_lossy().into_owned();
+    // the real door refuses off `staged`
+    e.land = doors(REFUSING);
     // main at the start; staging there too; the clone's HEAD a commit past them, as a clone handing in from itself stands
     let main = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", "refs/remotes/origin/main", &main]);
@@ -149,46 +155,29 @@ fn a_develop_start_off_staged_files_nothing_onto_staging() {
     assert_eq!(git(&root, &["rev-parse", STAGING]), main);
 }
 
-// At `staged`, a sync merge that the door refuses to file stops the handout, naming `make file-staged`, with `staging` unmoved.
+// At `staged`, a clone's HEAD that the door refuses to file stops the handout, naming `make file-staged`, with `staging` unmoved. The
+// HEAD here is a spec commit of the clone's own: the door is asked for it as for a sync's merge, and answers for both alike.
 #[test]
-fn at_staged_a_sync_merge_the_door_refuses_to_file_stops_the_handout() {
+fn at_staged_a_head_the_door_refuses_to_file_stops_the_handout() {
     let (dir, root) = layout_world("pool-sync-refused");
-    let mut e = crate::builder_tree::Env {
+    let e = crate::builder_tree::Env {
         origin: true,
         staged: true,
+        land: doors(REFUSING),
         ..at_develop(&dir)
     };
-    let refusing = dir.join("land-doors-refusing");
-    l7r_gate_core::write_executable(
-        &refusing,
-        &format!(
-            "#!/bin/sh\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: STOPPED' >&2; exit 1; }}\nexec \"{}\" \"$@\"\n",
-            e.land[0]
-        ),
-    );
-    e.land[0] = refusing.to_string_lossy().into_owned();
-    let filed = git(&root, &["rev-parse", "HEAD"]);
-    git(&root, &["update-ref", "refs/heads/develop", &filed]);
-    commit(&root, "scripts/ticked.py", "ticked = 1\n");
-    git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    git(&root, &["reset", "-q", "--hard", &filed]);
-    commit(&root, "scripts/handed.py", "handed = 1\n");
-    git(&root, &["update-ref", STAGING, "HEAD"]);
+    for r in ["refs/heads/develop", STAGING, "refs/remotes/origin/main"] {
+        git(&root, &["update-ref", r, "HEAD"]);
+    }
     let handed = git(&root, &["rev-parse", "HEAD"]);
-    git(
-        &root,
-        &["merge", "-q", "--no-edit", "refs/remotes/origin/main"],
-    );
+    commit(&root, "specs/463-y/plan.md", "# 463\n");
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
     assert_eq!(said.code, 2);
     assert!(said
         .stderr
         .contains("the clone's sync merge could not be filed onto staging"));
     assert!(said.stderr.contains("file-staged: STOPPED"));
-    // the sync merge is not filed, staging where it stood
-    let synced = git(&root, &["rev-parse", "HEAD"]);
     assert_eq!(git(&root, &["rev-parse", STAGING]), handed);
-    assert_ne!(handed, synced);
 }
 
 // At a `develop` start, the clone's own commits that change only spec and coordinator files (file-staged's path set), such as a
@@ -257,16 +246,8 @@ fn at_staged_a_held_spec_draft_refuses_no_brief_for_what_staging_already_holds()
         staged: true,
         ..at_develop(&dir)
     };
-    // the real doors with origin/main already under staging and every new change held: staging unmoved, exit 0
-    let holding = dir.join("land-doors-holding");
-    l7r_gate_core::write_executable(
-        &holding,
-        &format!(
-            "#!/bin/sh\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
-            e.land[0]
-        ),
-    );
-    e.land[0] = holding.to_string_lossy().into_owned();
+    // the door with origin/main already under staging and every new change held: staging unmoved, exit 0
+    e.land = doors(HOLDING);
     let base = git(&root, &["rev-parse", "HEAD"]);
     for r in ["refs/heads/develop", "refs/remotes/origin/main"] {
         git(&root, &["update-ref", r, &base]);
@@ -309,15 +290,7 @@ fn at_staged_a_held_spec_draft_refuses_no_handout_for_lines_staging_grew_past() 
         staged: true,
         ..at_develop(&dir)
     };
-    let holding = dir.join("land-doors-holding");
-    l7r_gate_core::write_executable(
-        &holding,
-        &format!(
-            "#!/bin/sh\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
-            e.land[0]
-        ),
-    );
-    e.land[0] = holding.to_string_lossy().into_owned();
+    e.land = doors(HOLDING);
     commit(&root, "research/log.jsonl", "a\n");
     let base = git(&root, &["rev-parse", "HEAD"]);
     for r in ["refs/heads/develop", "refs/remotes/origin/main"] {
@@ -345,15 +318,7 @@ fn at_staged_a_commit_whose_blob_staging_held_and_moved_past_refuses_no_handout(
         staged: true,
         ..at_develop(&dir)
     };
-    let holding = dir.join("land-doors-holding");
-    l7r_gate_core::write_executable(
-        &holding,
-        &format!(
-            "#!/bin/sh\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
-            e.land[0]
-        ),
-    );
-    e.land[0] = holding.to_string_lossy().into_owned();
+    e.land = doors(HOLDING);
     commit(&root, "rust/x.rs", "a\n");
     let base = git(&root, &["rev-parse", "HEAD"]);
     for r in ["refs/heads/develop", "refs/remotes/origin/main"] {
@@ -381,15 +346,7 @@ fn at_staged_a_commit_to_a_file_staging_moved_refuses_no_handout() {
         staged: true,
         ..at_develop(&dir)
     };
-    let holding = dir.join("land-doors-holding");
-    l7r_gate_core::write_executable(
-        &holding,
-        &format!(
-            "#!/bin/sh\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
-            e.land[0]
-        ),
-    );
-    e.land[0] = holding.to_string_lossy().into_owned();
+    e.land = doors(HOLDING);
     commit(&root, "dev/ledger.md", "row 1\n");
     let base = git(&root, &["rev-parse", "HEAD"]);
     for r in ["refs/heads/develop", "refs/remotes/origin/main"] {
@@ -418,15 +375,7 @@ fn at_staged_a_commit_to_a_moved_name_staging_moved_back_refuses_no_handout() {
         staged: true,
         ..at_develop(&dir)
     };
-    let holding = dir.join("land-doors-holding");
-    l7r_gate_core::write_executable(
-        &holding,
-        &format!(
-            "#!/bin/sh\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
-            e.land[0]
-        ),
-    );
-    e.land[0] = holding.to_string_lossy().into_owned();
+    e.land = doors(HOLDING);
     commit(&root, "dev/ledger.md", "row 1\n");
     // staging: the file moved to docs/, dropped there, then put back at dev/ holding the clone's row beside another
     git(&root, &["mv", "dev/ledger.md", "docs/ledger.md"]);
@@ -453,29 +402,14 @@ fn at_staged_a_commit_to_a_moved_name_staging_moved_back_refuses_no_handout() {
 // The world of a split: staging took the clone's `row 2` by content, moved `dev/ledger.md` to `docs/ledger.md`, then deleted it and
 // split its lines into a folder of month files. The clone holds the held draft and its own commit adding `added` under the old
 // name.
-fn split_world(
-    name: &str,
-    added: &str,
-) -> (
-    l7r_base::tempdir::TempDir,
-    crate::builder_tree::Env,
-    std::path::PathBuf,
-) {
+fn split_world(name: &str, added: &str) -> (Told, crate::builder_tree::Env, std::path::PathBuf) {
     let (dir, root) = layout_world(name);
     let mut e = crate::builder_tree::Env {
         origin: true,
         staged: true,
         ..at_develop(&dir)
     };
-    let holding = dir.join("land-doors-holding");
-    l7r_gate_core::write_executable(
-        &holding,
-        &format!(
-            "#!/bin/sh\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
-            e.land[0]
-        ),
-    );
-    e.land[0] = holding.to_string_lossy().into_owned();
+    e.land = doors(HOLDING);
     commit(&root, "dev/ledger.md", "row 1\n");
     let base = git(&root, &["rev-parse", "HEAD"]);
     for r in ["refs/heads/develop", "refs/remotes/origin/main"] {
@@ -518,26 +452,14 @@ fn at_staged_a_split_file_missing_an_added_line_still_refuses() {
 fn superseded_world(
     name: &str,
     staged: Option<&str>,
-) -> (
-    l7r_base::tempdir::TempDir,
-    crate::builder_tree::Env,
-    std::path::PathBuf,
-) {
+) -> (Told, crate::builder_tree::Env, std::path::PathBuf) {
     let (dir, root) = layout_world(name);
     let mut e = crate::builder_tree::Env {
         origin: true,
         staged: true,
         ..at_develop(&dir)
     };
-    let holding = dir.join("land-doors-holding");
-    l7r_gate_core::write_executable(
-        &holding,
-        &format!(
-            "#!/bin/sh\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
-            e.land[0]
-        ),
-    );
-    e.land[0] = holding.to_string_lossy().into_owned();
+    e.land = doors(HOLDING);
     let base = git(&root, &["rev-parse", "HEAD"]);
     for r in ["refs/heads/develop", "refs/remotes/origin/main"] {
         git(&root, &["update-ref", r, &base]);
@@ -580,9 +502,10 @@ fn at_staged_superseded_edits_staging_lacks_still_refuse() {
 // At `hand-in-base` `staged` with `start-base` `origin`, a setting that `make tiers` allows, a held spec draft, which `make
 // file-staged` cannot file, would refuse every handout until its review ends. So a commit wholly inside spec directories is left
 // out of the count, while a merge and any other commit still count.
+// Stands on real `git`: it merges two drafts, and counts by content.
 #[test]
 fn at_staged_from_origin_a_held_spec_draft_refuses_no_handout() {
-    let (dir, root) = layout_world("pool-held-origin");
+    let (dir, root) = crate::world::layout_world("pool-held-origin");
     let mut e = env(&dir);
     e.origin = true;
     e.staged = true;

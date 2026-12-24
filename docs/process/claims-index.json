@@ -4786,6 +4786,32 @@
   "research": "cd07d31f8478d55a",
   "verdict": "IN-STEP"
  },
+ "docs/process/conversion-sites.md::The conversion's rule sites: found, cited, noted#CONCERN_NEEDS_OWN_IDENT": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.session_judges -->",
+  "code": "79b346d34e0149d9",
+  "note": "an unowned behavior is filed as a task and its owner ruled case by case, as decided",
+  "pages": {
+   "CONCERN_NEEDS_OWN_IDENT": {
+    "blocks": [
+     "b1ed2ec49fb85736",
+     "5ddf1ab342159bd2",
+     "db03d50175930fa2",
+     "0d581c28d995b480",
+     "c0175a79d7cf4ad4",
+     "6bdc743de1b65f5e",
+     "da723e437f96797a",
+     "735ec4b7177371e6",
+     "73a5cf7464f4f235",
+     "ba91696d1dbb539d",
+     "2de690082646b268"
+    ],
+    "ident": "b7a55cc78b9fe3e0"
+   }
+  },
+  "research": "5d64309514c038b9",
+  "verdict": "IN-STEP"
+ },
  "docs/process/conversion-sites.md::The conversion's rule sites: found, cited, noted#GUARD_EDIT_STATES_REASON": {
   "checked": "2026-12-24",
   "claim": "<!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->",
@@ -6476,6 +6502,58 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
+ "docs/process/process-idents/part-1.md::The directory and its files (plan D10)#CONCERN_NEEDS_OWN_IDENT": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.own_ident_given -->",
+  "code": "615a4fd0892737f1",
+  "note": "an ident has its own directory, docs/process/<IDENT>/",
+  "pages": {
+   "CONCERN_NEEDS_OWN_IDENT": {
+    "blocks": [
+     "b1ed2ec49fb85736",
+     "5ddf1ab342159bd2",
+     "db03d50175930fa2",
+     "0d581c28d995b480",
+     "c0175a79d7cf4ad4",
+     "6bdc743de1b65f5e",
+     "da723e437f96797a",
+     "735ec4b7177371e6",
+     "73a5cf7464f4f235",
+     "ba91696d1dbb539d",
+     "2de690082646b268"
+    ],
+    "ident": "b7a55cc78b9fe3e0"
+   }
+  },
+  "research": "5d64309514c038b9",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/process-idents/part-1.md::The ident names the decision, not its outcome#CONCERN_NEEDS_OWN_IDENT": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.changed_rule_new_ident -->",
+  "code": "66284c7d2ed6d7fb",
+  "note": "a changed rule is a new ident, a changed value is not; the old one is retired and names the new",
+  "pages": {
+   "CONCERN_NEEDS_OWN_IDENT": {
+    "blocks": [
+     "b1ed2ec49fb85736",
+     "5ddf1ab342159bd2",
+     "db03d50175930fa2",
+     "0d581c28d995b480",
+     "c0175a79d7cf4ad4",
+     "6bdc743de1b65f5e",
+     "da723e437f96797a",
+     "735ec4b7177371e6",
+     "73a5cf7464f4f235",
+     "ba91696d1dbb539d",
+     "2de690082646b268"
+    ],
+    "ident": "b7a55cc78b9fe3e0"
+   }
+  },
+  "research": "5d64309514c038b9",
+  "verdict": "IN-STEP"
+ },
  "docs/process/process-idents/part-1.md::The rule (plan D15, D5; the root `CLAUDE.md`'s \"Process idents\" points here)#CONCERN_FITS_EXISTING_IDENT": {
   "checked": "2026-12-24",
   "claim": "<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.existing_ident_used -->",
@@ -6522,6 +6600,32 @@
    }
   },
   "research": "cd07d31f8478d55a",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/process-idents/part-1.md::`ident.json`#CONCERN_NEEDS_OWN_IDENT": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.first_case_writes_procedure -->",
+  "code": "eef73f51b1ef9082",
+  "note": "an event trigger no tool finds due, the first case that arises",
+  "pages": {
+   "CONCERN_NEEDS_OWN_IDENT": {
+    "blocks": [
+     "b1ed2ec49fb85736",
+     "5ddf1ab342159bd2",
+     "db03d50175930fa2",
+     "0d581c28d995b480",
+     "c0175a79d7cf4ad4",
+     "6bdc743de1b65f5e",
+     "da723e437f96797a",
+     "735ec4b7177371e6",
+     "73a5cf7464f4f235",
+     "ba91696d1dbb539d",
+     "2de690082646b268"
+    ],
+    "ident": "b7a55cc78b9fe3e0"
+   }
+  },
+  "research": "5d64309514c038b9",
   "verdict": "IN-STEP"
  },
  "docs/process/reviews/part-1.md::WHICH review is owed: its OCCASION (feature 294, GM 2026-10-01)#CHECK_PASS_OWES_LEDGER_ROW": {

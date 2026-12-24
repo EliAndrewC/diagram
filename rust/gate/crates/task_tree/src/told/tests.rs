@@ -58,6 +58,17 @@ fn read_of_blame(text: &str) -> String {
         .join("\n")
 }
 
+// A diff's marked lines, those dropped before those added, as its readers read them; its headers and each hunk's place left out.
+fn marked(text: &str) -> String {
+    let of = |mark: &str, head: &str| -> Vec<&str> {
+        let lines = text.lines();
+        lines
+            .filter(|l| l.starts_with(mark) && !l.starts_with(head))
+            .collect()
+    };
+    [of("-", "---"), of("+", "+++")].concat().join("\n")
+}
+
 // What the pool's readers ask of a tree, a question a line: its words, `~` a space inside one and `@` the tree's HEAD.
 const QUESTIONS: &str = r"
 rev-parse --path-format=absolute --git-common-dir --show-toplevel
@@ -124,8 +135,11 @@ impl Asked {
         let (code, text) = ask(dir, args, input);
         let text = match args[0] {
             "blame" => read_of_blame(&text),
-            // what a stopped pick says of its merge, read by no one: the code after it asks which paths are unmerged
-            "cherry-pick" => String::new(),
+            // what a pick, a revert or a merge says of its files, read by no one: the code after it asks which paths are unmerged
+            "cherry-pick" | "merge" | "revert" => String::new(),
+            // the messages after the blank line are read by no one
+            "merge-tree" => conflicts(&text),
+            "diff" if args.contains(&"-U0") => marked(&text),
             _ => text,
         };
         let question = plain(&args.join(" "), &self.top, &mut self.seen);
@@ -225,6 +239,10 @@ fn carried(a: &mut Asked, b1: &Path) {
     let tree = a.one(b1, &["write-tree"], "");
     let kept = a.one(b1, &["commit-tree", &tree, "-p", &start, "-m", "kept"], "");
     a.then(b1, &format!("reset -q --hard {kept}"));
+    a.then(
+        b1,
+        &format!("cherry-pick -n -m 1 {change}\nreset -q --hard"),
+    );
     a.then(b1, &format!("reset -q {start}"));
     a.then(b1, "add -A\nreset -q");
     a.then(b1, "clean -fdq\ncheckout -q -b task/9001-T02");
@@ -271,6 +289,264 @@ fn clashed(a: &mut Asked, b1: &Path) {
     );
 }
 
+// A `merge-tree`'s answer without its messages, nor the name of a tree in conflict: nothing reads that tree's marks.
+fn conflicts(text: &str) -> String {
+    let (info, _) = text.split_once("\n\n").unwrap_or((text, ""));
+    let named = info.contains('\t');
+    let lines = info.lines().skip(usize::from(named));
+    lines.fold(String::new(), |all, l| all + l + "\n")
+}
+
+// What is asked of the commits `a` and `b` that differ: what each holds of the other, and what lies between them.
+fn between(a: &mut Asked, dir: &Path, [x, y]: [&str; 2]) {
+    a.steps(
+        dir,
+        &format!(
+            "merge-base {x} {y}
+            merge-base --is-ancestor {x} {y}
+            rev-list {x}..{y}
+            rev-list --first-parent --reverse {x}..{y}
+            rev-list --count {y}..{x}
+            log --format=%H~%s {x}..{y}
+            log -1 --format=%B {y}
+            log --first-parent --format=%s {y}
+            log --no-merges --format=%H%x09%an%x09%s {y} --not {x}
+            log -1 --format=%H {x}..{y} -- side.txt
+            log --format=%H {y} -- specs/
+            log --first-parent -F --grep=side --format=%H {x}..{y}
+            log --no-walk --ignore-missing --format=%s {y} {y}
+            log --format=%s none
+            merge-tree --write-tree {x} {y}
+            merge-tree --write-tree --merge-base=none^ {x} none
+            diff --no-renames --name-only {x} {y}
+            diff --name-only {y} {x} -- specs/ side.txt
+            diff --name-only {x} HEAD -- side.txt
+            diff --name-only none {y}
+            diff -U0 --no-color --no-renames none^ none
+            diff -U0 --no-color --diff-filter=AM none^ none
+            diff-tree --no-commit-id --name-only -r {y}
+            diff-tree --no-commit-id --name-only -r {x}
+            rev-parse -q --verify {y}^2
+            rev-parse -q --verify {y}^1^{{commit}}
+            rev-parse -q --verify {y}^2^{{commit}}
+            rev-parse {y}^
+            ls-tree -z --full-tree --name-only -r {y} specs/
+            ls-tree -z --full-tree --name-only {y}^1 specs/
+            cat-file -e {y}:side.txt
+            cat-file -e {y}:none.txt"
+        ),
+    );
+}
+
+// In a tree of its own: a side commit merged clean, by a fast-forward and past a conflict of two commits; a commit amended; a change
+// undone and picked uncommitted, in conflict with a text, with a removal and taking the change's side; and a ref swapped.
+fn merged(a: &mut Asked, root: &Path) {
+    let dir = a.top.join(".worktrees/b2");
+    a.steps(root, &format!("worktree add -q --detach {}", dir.display()));
+    let start = git(&dir, &["rev-parse", "HEAD"]);
+    let made = |a: &mut Asked, on: &str, files: &[(&str, &str)], message: &str| {
+        a.steps(&dir, &format!("checkout -q --detach {on}"));
+        for (path, text) in files {
+            put(&dir, path, text);
+        }
+        a.steps(&dir, "add -A");
+        a.one(&dir, &["commit", "-qm", message], "");
+        git(&dir, &["rev-parse", "HEAD"])
+    };
+    let one = made(
+        a,
+        &start,
+        &[("one.txt", "1\n"), ("specs/one.txt", "1\n")],
+        "one",
+    );
+    let side = made(a, &start, &[("side.txt", "s\n")], "the side");
+    let other = made(a, &start, &[("side.txt", "other\n")], "another side");
+    a.then(
+        &dir,
+        &format!("checkout -q --detach {one}\nmerge -q --no-edit {side}"),
+    );
+    let both = git(&dir, &["rev-parse", "HEAD"]);
+    between(a, &dir, [&one, &both]);
+    between(a, &dir, [&side, &both]);
+    between(a, &dir, [&both, &other]);
+    a.then(
+        &dir,
+        &format!("checkout -q --detach {start}\nmerge -q --ff-only {one}"),
+    );
+    a.then(&dir, &format!("merge -q --no-edit {start}"));
+    a.one(
+        &dir,
+        &["merge", "--no-ff", "--no-edit", "-m", "taken", &side],
+        "",
+    );
+    a.steps(&dir, "log --format=%s HEAD^..HEAD");
+    let since = ["log", "--first-parent", "--format=%s", "--since=@1", &both];
+    a.one(&dir, &since, "");
+    // a tree named, and a commit of it written on two parents
+    a.steps(&dir, &format!("rev-parse {both}^{{tree}}"));
+    let of = format!("{both}^{{tree}}");
+    let kept = ["commit-tree", &of, "-p", &one, "-p", &other, "-m", "joined"];
+    let joined = a.one(&dir, &kept, "");
+    between(a, &dir, [&other, &joined]);
+    // two sides that each took the other's first commit: git merges their two merge bases first
+    let crossed = made(a, &both, &[("left.txt", "l\n")], "left");
+    a.steps(
+        &dir,
+        &format!("checkout -q --detach {side}\nmerge -q --no-edit {one}"),
+    );
+    let back = git(&dir, &["rev-parse", "HEAD"]);
+    a.then(&dir, &format!("merge -q --no-edit {crossed}"));
+    a.steps(&dir, &format!("merge-tree --write-tree {crossed} {back}"));
+    a.steps(
+        &dir,
+        &format!("rev-list --topo-order --reverse {start}..{one}"),
+    );
+    a.steps(
+        &dir,
+        "rev-parse --verify none\nrev-parse --verify HEAD^{commit}",
+    );
+    a.then(&dir, "reset -q --soft HEAD^\nreset -q --hard");
+    // a commit made again with more in it, and one of every tracked change
+    let last = made(a, &start, &[("last.txt", "l\n")], "last");
+    put(&dir, "more.txt", "m\n");
+    a.steps(&dir, "add -A\ncommit -q --amend -m again");
+    put(&dir, "last.txt", "changed\n");
+    put(&dir, "untracked.txt", "u\n");
+    a.then(&dir, "commit -qam tracked\nlog --format=%s HEAD^^..HEAD");
+    a.steps(&dir, "status --porcelain --untracked-files=no\nclean -fdq");
+    laid(a, &dir, [&last, &other, &side]);
+    // a ref moved only from where it is said to stand
+    a.steps(
+        &dir,
+        &format!(
+            "update-ref refs/heads/swap {one}
+            update-ref refs/heads/swap {side} {one}
+            rev-parse -q --verify refs/heads/swap"
+        ),
+    );
+    for name in ["swap", "gone"] {
+        let at = format!("refs/heads/{name}");
+        let (code, _) = ask(&dir, &["update-ref", &at, &one, &one], "");
+        a.out.push((format!("lost {name}"), format!("{code:?}")));
+    }
+}
+
+// In `dir`: a change undone and one picked, uncommitted, over a tree that stands as the change left it, that changed the same file
+// and that lacks it; what the index, its sides and its files then hold.
+fn laid(a: &mut Asked, dir: &Path, [last, other, side]: [&str; 3]) {
+    let tried = |a: &mut Asked, on: &str, step: &str, path: &str| {
+        a.then(dir, &format!("checkout -q --detach {on}\n{step}"));
+        a.steps(
+            dir,
+            &format!(
+                "show :1:{path}
+                show :2:{path}
+                show :3:{path}
+                diff --cached --name-status --no-renames
+                diff --cached --name-status --find-renames HEAD
+                diff --cached --name-only --no-renames HEAD
+                diff --name-only --no-renames --cached HEAD^
+                diff --cached --quiet HEAD
+                ls-files -- {path} specs
+                {step}
+                revert --quit
+                cherry-pick --abort
+                reset -q --hard"
+            ),
+        );
+        let there = std::fs::read_to_string(dir.join(path)).ok();
+        a.out.push((path.to_owned(), format!("{there:?}")));
+    };
+    let gone = |a: &mut Asked| {
+        a.steps(
+            dir,
+            &format!("checkout -q --detach {last}\nrm -q last.txt\ncommit -qm removed"),
+        );
+        git(dir, &["rev-parse", "HEAD"])
+    };
+    tried(a, last, &format!("revert --no-commit {last}"), "last.txt");
+    a.steps(dir, &format!("checkout -q --detach {last}"));
+    put(dir, "last.txt", "since\n");
+    a.steps(dir, "commit -qam since");
+    let since = git(dir, &["rev-parse", "HEAD"]);
+    // changed since: undone, it would be a removal of what was changed
+    tried(a, &since, &format!("revert --no-commit {last}"), "last.txt");
+    // removed since: the change of it has nothing to go to
+    let removed = gone(a);
+    tried(
+        a,
+        &removed,
+        &format!("cherry-pick --no-commit {since}"),
+        "last.txt",
+    );
+    tried(
+        a,
+        &removed,
+        &format!("revert --no-commit {since}"),
+        "last.txt",
+    );
+    tried(
+        a,
+        other,
+        &format!("cherry-pick --no-commit {side}"),
+        "side.txt",
+    );
+    let theirs = format!("cherry-pick --no-commit -X theirs {side}");
+    a.then(dir, &format!("checkout -q --detach {other}\n{theirs}"));
+    let there = std::fs::read_to_string(dir.join("side.txt")).unwrap();
+    a.out.push(("side.txt".to_owned(), there));
+    a.then(
+        dir,
+        &format!("checkout {last} -- last.txt\nreset -q --hard"),
+    );
+    // a file moved whole
+    a.steps(dir, &format!("checkout -q --detach {last}\nrm -q last.txt"));
+    put(dir, "specs/moved.txt", "l\n");
+    a.steps(
+        dir,
+        "add -A
+        diff --cached --name-status --find-renames HEAD
+        diff --cached --name-only HEAD
+        diff --cached --name-status --no-renames HEAD
+        reset -q --hard",
+    );
+}
+
+// The standing scratch tree of a filing, in the git directory: made by the forced add, brought from a conflict, a staged file, an edit and
+// an untracked file to another commit, and made again once its directory is gone (`l7r_gate_land_base`'s `scratch_tree`).
+fn stood(a: &mut Asked, root: &Path, common: &Path) {
+    let at = common.join("l7r-filing-0");
+    let add = format!(
+        "worktree add -q -f -f --detach {} refs/heads/staging",
+        at.display()
+    );
+    a.then(root, &add);
+    a.steps(&at, "rev-parse --absolute-git-dir");
+    let start = git(&at, &["rev-parse", "HEAD"]);
+    put(&at, "scripts/a.py", "theirs\n");
+    a.steps(&at, "add -A\ncommit -qm theirs");
+    let change = git(&at, &["rev-parse", "HEAD"]);
+    a.steps(&at, &format!("reset -q --hard {start}"));
+    put(&at, "scripts/a.py", "ours\n");
+    a.steps(&at, "add -A\ncommit -qm ours");
+    a.then(&at, &format!("cherry-pick -n {change}"));
+    put(&at, "staged.txt", "s\n");
+    a.steps(&at, "add staged.txt");
+    put(&at, "specs/9001-x/tasks.md", "edited\n");
+    put(&at, "left/by/one.txt", "u\n");
+    let letters = "diff --cached --name-status --no-renames";
+    a.steps(&at, letters);
+    a.then(
+        &at,
+        "checkout -q --detach --force refs/heads/develop\nclean -ffdxq",
+    );
+    a.steps(&at, letters);
+    assert!(!at.join("left").exists() && !at.join("staged.txt").exists());
+    std::fs::remove_dir_all(&at).unwrap();
+    a.then(root, &add);
+    a.then(&at, "rev-parse --absolute-git-dir");
+}
+
 // The steps the pool's tests take in the coordinator's tree `root`, every question asked after each: each with its answer.
 fn asked(root: &Path) -> Vec<(String, String)> {
     let common = root.join("../../.git").canonicalize().unwrap();
@@ -286,6 +562,8 @@ fn asked(root: &Path) -> Vec<(String, String)> {
     let b1 = taken(&mut a, root);
     carried(&mut a, &b1);
     clashed(&mut a, &b1);
+    merged(&mut a, root);
+    stood(&mut a, root, &common);
     // a directory in no repository, and one that is not there
     a.one(Path::new("/"), &["rev-parse", "HEAD"], "");
     let gone = a.top.join("gone");
@@ -293,8 +571,118 @@ fn asked(root: &Path) -> Vec<(String, String)> {
     a.out
 }
 
-// Stands on real `git`: the one test that says the description answers as `git` does, for every test built on it.
+// A file added to, rewritten, moved, then dropped with its lines split into another, `staging` at the end of it: the commits, the
+// oldest first. What each changed is asked ([`super::changed`]).
+fn moved(a: &mut Asked, root: &Path) {
+    let log = "docs/log.md";
+    let mut at = vec![git(root, &["rev-parse", "HEAD"])];
+    let mut next = |a: &mut Asked, step: &str| {
+        a.steps(root, &format!("{step}\nadd -A\ncommit -qm step"));
+        at.push(git(root, &["rev-parse", "HEAD"]));
+    };
+    for text in ["1\n2\n", "1\n2\n3 b\n", "0\n2\n3\n1\n"] {
+        put(root, log, text);
+        next(a, "");
+    }
+    next(a, "mv docs/log.md docs/moved.md");
+    put(root, "docs/2026.md", "3 c\n9\n");
+    next(a, "rm -q docs/moved.md");
+    a.steps(root, "update-ref refs/heads/staging HEAD");
+    for pair in at.windows(2) {
+        let (from, to) = (format!("{}^", pair[1]), pair[1].as_str());
+        let of_one = "diff-tree --no-commit-id --no-renames --name-only -r -z";
+        a.steps(root, &format!("{of_one} {to}\nrev-parse {to}:{log}"));
+        a.steps(root, &format!("diff --no-renames -U0 {from} {to} -- {log}"));
+    }
+    let (first, last) = (&at[0], &at[at.len() - 1]);
+    a.steps(
+        root,
+        &format!(
+            "diff --no-renames --name-only -z {first} {last} -- docs/2026.md {log} scripts/a.py
+            diff --name-only {first} {last} -- docs rust
+            diff --name-only {first} {last} -- doc rust
+            log --raw --no-abbrev --format= refs/heads/staging -- {log}
+            log --raw --no-abbrev --format= refs/heads/staging -- docs/none.md
+            log -M --diff-filter=R --name-status --reverse --format= refs/heads/staging
+            cat-file -e refs/heads/staging:docs/2026.md
+            cat-file -e refs/heads/staging:{log}
+            grep -h -F -e 3 refs/heads/staging
+            grep -h -F -e no~such~words refs/heads/staging
+            rev-parse -q --verify HEAD:docs/2026.md
+            rev-parse -q --verify HEAD:{log}
+            rev-list --no-merges HEAD ^{first} ^refs/remotes/origin/main
+            rev-list --no-merges HEAD ^refs/heads/nowhere"
+        ),
+    );
+    let short = git(root, &["rev-parse", "--short=10", "HEAD"]);
+    assert_eq!(short, last[..10]);
+}
+
+// Trees of the pool made, held by a lock, changed, removed and pruned, and one whose index another command holds.
+fn removed(a: &mut Asked, root: &Path) {
+    let at = |n: usize| a.top.join(format!(".worktrees/b{n}"));
+    let trees = [at(1), at(2), at(3)];
+    let [b1, b2, b3] = &trees.each_ref().map(|t| t.display().to_string());
+    let add = "worktree add -q --detach";
+    a.steps(
+        root,
+        &format!("{add} {b1} HEAD\nworktree lock {b1}\nworktree remove {b1}"),
+    );
+    a.steps(root, &format!("{add} {b2} HEAD\n{add} {b3} HEAD"));
+    put(&trees[1], "scripts/new.py", "n\n");
+    a.steps(
+        root,
+        &format!("worktree remove {b2}\nworktree remove --force {b2}"),
+    );
+    a.steps(root, &format!("worktree remove {b3}\n{add} {b3} HEAD"));
+    std::fs::remove_dir_all(&trees[2]).unwrap();
+    a.steps(root, &format!("worktree prune\n{add} {b3} HEAD"));
+    a.out.push(("b2".to_owned(), trees[1].exists().to_string()));
+    let b3 = trees[2].as_path();
+    let lock = PathBuf::from(git(b3, &["rev-parse", "--absolute-git-dir"])).join("index.lock");
+    put(b3, "scripts/a.py", "x = 9\n");
+    std::fs::write(&lock, "").unwrap();
+    a.then(b3, "add -A\nwrite-tree\ncheckout -q -f --detach HEAD");
+    std::fs::remove_file(&lock).unwrap();
+    a.one(
+        b3,
+        &["commit-tree", "", "-p", "HEAD", "-m", "of nothing"],
+        "",
+    );
+    a.then(
+        b3,
+        "checkout -q -- .\ncheckout -q -B task/9001-T03\nsymbolic-ref HEAD",
+    );
+}
+
+// [`moved`] and [`removed`] in the coordinator's tree `root`: each question and step with its answer.
+fn changes(root: &Path) -> Vec<(String, String)> {
+    let common = root.join("../../.git").canonicalize().unwrap();
+    let mut a = Asked {
+        top: common.parent().unwrap().to_path_buf(),
+        seen: Vec::new(),
+        out: Vec::new(),
+    };
+    moved(&mut a, root);
+    removed(&mut a, root);
+    a.out
+}
+
+// Stands on real `git`: the tests that say the description answers as `git` does, for every test built on it.
 mod e2e {
+    // Would catch: a commit's change, a rename, a line's file or a tree's removal described otherwise than git has it.
+    #[test]
+    fn the_described_changes_and_removals_answer_as_git_does() {
+        let (dir, root) = crate::world::layout_world("told-changes-real");
+        let real = super::changes(&root.canonicalize().unwrap());
+        drop(dir);
+        let (_told, root) = super::layout_world("told-changes-same");
+        let told = super::changes(&root);
+        assert_eq!(told.len(), real.len());
+        let differ: Vec<_> = told.iter().zip(&real).filter(|(t, r)| t != r).collect();
+        assert!(differ.is_empty(), "{differ:#?}");
+    }
+
     // Would catch: an answer of `told.rs` in another form than git's, or naming another commit, file, line or tree.
     #[test]
     fn the_described_repository_answers_as_git_does() {

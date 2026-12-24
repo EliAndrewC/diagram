@@ -54,10 +54,12 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-// Who holds, where the caller named no one: the tree the command ran in, by its top directory's name.
+// Who holds, where the caller named no one: the tree the command ran in, by the name of its top directory, the nearest one above that
+// holds a `.git` (a linked tree's is a file); outside any tree, the directory itself.
 fn tree_of(cwd: &Path) -> String {
-    let top = crate::git::git(cwd, &["rev-parse", "--show-toplevel"]).unwrap_or_default();
-    let name = Path::new(top.trim()).file_name().map_or_else(
+    let at = std::fs::canonicalize(cwd).unwrap_or_else(|_| cwd.to_path_buf());
+    let top = at.ancestors().find(|a| a.join(".git").exists());
+    let name = top.and_then(Path::file_name).map_or_else(
         || cwd.display().to_string(),
         |n| n.to_string_lossy().into_owned(),
     );
@@ -134,19 +136,26 @@ pub fn hold_as(
     if let Some(why) = &winding {
         let _ = writeln!(out, "lane: winding down ({why}): the runner parks its batch in flight before its next gate attempt or builder launch - no new gate, fix-up or run-list builder; make lane-release starts it again on the batch where it stopped");
     }
-    if locks::held(common) {
-        let pid = locks::holder(common).map_or_else(String::new, |p| format!(" (pid {p})"));
-        let _ = if locks::within(wait_s, || !locks::held(common)) {
-            writeln!(out, "lane: the runner{pid} ended, no batch in flight")
-        } else if winding.is_some() {
-            writeln!(out, "lane: the runner{pid} parks at its next safe point (make lane shows it; make lane-stop NOW=1 TIER=lane ends it at once)")
-        } else {
-            writeln!(out, "lane: the runner{pid} ends after its batch in flight (make lane shows it; make lane-stop NOW=1 TIER=lane ends it at once)")
-        };
-    } else {
-        out.push_str("lane: no runner runs\n");
-    }
+    out += &runner_said(common, winding.is_some(), &|| {
+        locks::within(wait_s, || !locks::held(common))
+    });
     reply(out, String::new(), 0)
+}
+
+// The hold's line on the runner under `common`: none runs, or it ended inside the wait `ended`, or what it ends after. Its pid is read
+// before the wait, since a runner that ended names none.
+fn runner_said(common: &Path, winding: bool, ended: &dyn Fn() -> bool) -> String {
+    if !locks::held(common) {
+        return "lane: no runner runs\n".to_owned();
+    }
+    let pid = locks::holder(common).map_or_else(String::new, |p| format!(" (pid {p})"));
+    if ended() {
+        format!("lane: the runner{pid} ended, no batch in flight\n")
+    } else if winding {
+        format!("lane: the runner{pid} parks at its next safe point (make lane shows it; make lane-stop NOW=1 TIER=lane ends it at once)\n")
+    } else {
+        format!("lane: the runner{pid} ends after its batch in flight (make lane shows it; make lane-stop NOW=1 TIER=lane ends it at once)\n")
+    }
 }
 
 // `make lane-release`: the hold under `common` removed and its `release` line written. Then, where `serve` (the hand-in base is one at

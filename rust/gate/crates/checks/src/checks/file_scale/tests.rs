@@ -18,6 +18,7 @@ fn ask(args: &[&str]) -> super::Outcome {
     cli(&args.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>())
 }
 
+// Asserts FILE_LINE_CAP.over_bar_refused.
 #[test]
 fn the_bar_is_a_thousand_raw_lines_and_a_thousand_itself_passes() {
     let dir = scratch("bar");
@@ -33,6 +34,7 @@ fn the_bar_is_a_thousand_raw_lines_and_a_thousand_itself_passes() {
     assert_eq!(raw_lines(b""), 0);
 }
 
+// Asserts FILE_LINE_CAP.reason_in_file.
 #[test]
 fn a_justified_file_passes_and_a_bare_or_buried_marker_does_not() {
     let dir = scratch("marker");
@@ -80,6 +82,7 @@ fn a_justified_file_passes_and_a_bare_or_buried_marker_does_not() {
     );
 }
 
+// Asserts FILE_LINE_CAP.every_language_read.
 #[test]
 fn the_excluded_trees_are_not_scanned() {
     let dir = repo("skip");
@@ -109,6 +112,7 @@ fn a_deleted_file_still_in_the_index_is_not_read() {
     assert_eq!(run(&dir).scanned, 1);
 }
 
+// Asserts FILE_LINE_CAP.over_bar_refused.
 #[test]
 fn scanning_nothing_fails_loudly_and_a_refusal_prints_the_procedure() {
     let dir = scratch("zero");
@@ -125,6 +129,8 @@ fn scanning_nothing_fails_loudly_and_a_refusal_prints_the_procedure() {
     );
 }
 
+// Asserts FILE_LINE_CAP.split_into_directory.
+// Asserts FILE_LINE_CAP.split_never_trimmed.
 #[test]
 fn the_refusal_says_split_to_about_two_thirds_never_trim_and_states_no_duration() {
     assert!(
@@ -199,6 +205,7 @@ fn a_crowded_directory_fails_the_check() {
 
 // FR-008's one end-to-end test (ask:449-T167-realtree): the real tree's files and directories, read several times over; its time grows
 // with the repository.
+// Asserts FILE_LINE_CAP.over_bar_refused.
 #[test]
 fn the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_paths() {
     let real = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -211,6 +218,7 @@ fn the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_pa
     assert_eq!(ask(&[]).code, 0);
 }
 
+// Asserts FILE_LINE_CAP.over_bar_refused.
 #[test]
 fn several_over_the_bar_list_largest_first_and_a_path_is_shown_from_its_root() {
     let dir = repo("order");
@@ -260,6 +268,8 @@ fn git(dir: &Path, args: &[&str]) {
 
 // `make builder-checks` asks the bar of the delta's files - an untracked one and an edited one - and never of a file the base already
 // held; its last lines name each file, its lines and the fix.
+// Asserts FILE_LINE_CAP.over_bar_refused.
+// Asserts FILE_LINE_CAP.split_never_trimmed.
 #[test]
 fn the_delta_form_refuses_a_new_or_edited_file_past_the_bar_and_names_the_file_its_lines_and_the_split(
 ) {
@@ -323,6 +333,8 @@ fn the_delta_is_read_from_the_merge_base_or_the_base_a_hand_in_names() {
 
 // The bar holds for every source file - a Makefile, a `.mk` and a shell file, a script of any other language, by its extension or by its
 // `#!` line alone - and for no document or record.
+// Asserts FILE_LINE_CAP.every_language_read.
+// Asserts FILE_LINE_CAP.reason_in_file.
 #[test]
 fn the_bar_reads_the_makefiles_and_the_shell_files_as_it_reads_the_rust() {
     let dir = repo("kinds");
@@ -381,6 +393,8 @@ fn the_bar_reads_the_makefiles_and_the_shell_files_as_it_reads_the_rust() {
 }
 
 // The words name what the check reads: the count line its kinds, the procedure a shell file's and the Makefile's own split.
+// Asserts FILE_LINE_CAP.every_language_read.
+// Asserts FILE_LINE_CAP.split_into_directory.
 #[test]
 fn the_words_name_every_kind_the_bar_reads() {
     let dir = repo("words");

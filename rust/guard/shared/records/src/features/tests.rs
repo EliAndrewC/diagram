@@ -216,6 +216,7 @@ fn owed_in_fixture(d: &Path) -> Result<Vec<String>, String> {
 // A feature whose one open box is the GM review reads closed only when its close check passes too: read closed while it still owed
 // implementation-check entries, a feature would have every push touching it refused. One that owes reads in progress, its why
 // naming what it owes.
+// Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
 #[test]
 fn a_feature_whose_one_open_box_is_the_gm_review_reads_closed_only_when_its_close_check_passes() {
     ask_close_check(owed_in_fixture);

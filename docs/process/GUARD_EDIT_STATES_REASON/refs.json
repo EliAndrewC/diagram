@@ -97,6 +97,10 @@
   "named_by": [
     ".claude/agents/verdict-apply.md",
     "Makefile",
+    "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/CLAUDE.md",
+    "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
+    "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
+    "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/why.md",
     "docs/process/audits/citation-trials/519-T55.md",
     "docs/process/claims-index.json",
     "docs/process/conversion-sites.md",

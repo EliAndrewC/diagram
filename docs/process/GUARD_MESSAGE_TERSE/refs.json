@@ -306,11 +306,19 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/discard_hooks/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
       "name": "rust/guard/tree_rules/src/guards/ledger_hooks/tests.rs"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
       "name": "rust/guard/tree_rules/src/guards/ledger_hooks/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
+      "name": "tests/hooks/test-discard-hooks.sh"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",

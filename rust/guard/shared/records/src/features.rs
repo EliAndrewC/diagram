@@ -501,6 +501,7 @@ fn state_parts(d: &Path, spec: &str) -> Result<(String, String, usize, usize), S
     } else if total > 0 && ticked == total {
         ("closed", "every task ticked".to_owned())
     } else if total > 0 && ticked + 1 == total && gm_box_open(&tasks) && gm_rows(d)? == 0 {
+        // PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks
         // landed, the GM's box the one open and no row left to review (none filed, or every one reviewed): closed only
         // where its close check passes too, since a push that touches a closed feature is refused while the feature
         // owes the check anything

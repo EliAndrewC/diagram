@@ -144,6 +144,7 @@ fn every_refusal_of_the_tick_and_what_it_prints() {
     assert_eq!(tick(&a("T01", "n"), false, false).code, 1);
 }
 
+// Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
 #[test]
 fn the_last_tick_closes_only_past_the_closing_check_and_the_archive_is_recorded() {
     let dir = repo("close");

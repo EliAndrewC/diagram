@@ -27,6 +27,7 @@ without the root CLAUDE.md (`docs/process/audits/builder-agent.md`). What it nee
   claims hold.
 <!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
 <!-- PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full -->
+<!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target -->
 - Code: write the tests with the code and run both together, with no run of the new tests before the code (494 T94, the GM
   2026-12-19; `docs/process/audits/red-first-dropped.md`). THE ONE CASE KEPT: a bug fix whose fault you have not seen happen, in a
   log, a transcript or a run, shows its test failing on the old code first. A test still states what it would catch. A task line

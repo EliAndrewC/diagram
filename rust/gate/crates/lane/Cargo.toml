@@ -19,7 +19,7 @@ readers = [
   "flow::tests::last_check::",
   "segment::tests::script::",
   "segment::format::tests::tracked::",
-  "lane::tests::builders_set::make_builders_set_commits_the_count_in_the_coordinator_s_tree_and_writes_the_lane_s_knob_line",
+  "lane::tests::e2e::make_builders_set_commits_the_count_in_the_coordinator_s_tree_and_writes_the_lane_s_knob_line",
 ]
 
 [dependencies]

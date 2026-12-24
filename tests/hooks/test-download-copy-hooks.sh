@@ -24,6 +24,7 @@ check() { # label expected payload
 }
 
 echo "1. IT FIRES on any attempt to WRITE the GM's copy"
+# Asserts DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes.
 check "Edit tool"                  blocked "$(tool_ev Edit $COPY)"
 check "Write tool"                 blocked "$(tool_ev Write $COPY)"
 check "append redirect"            blocked "$(bash_ev "cat draft.md >> $COPY")"
@@ -37,6 +38,7 @@ check "python open for append"     blocked "$(bash_ev "python3 -c \"open('$COPY'
 
 echo
 echo "2. IT STAYS QUIET - reading the copy, the make targets, the canonical list"
+# Asserts DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes.
 check "cat"                        ok "$(bash_ev "cat $COPY")"
 check "grep"                       ok "$(bash_ev "grep -n 'Mark:' $COPY")"
 check "diff"                       ok "$(bash_ev "diff $COPY research/to-download.md")"
@@ -48,6 +50,7 @@ check "a commit message naming it" ok "$(bash_ev "git -C . commit -qm 'the GM co
 
 echo
 echo "3. THE REFUSAL NAMES THE COMMANDS"
+# Asserts DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes.
 printf '%s' "$(tool_ev Write $COPY)" | "$HOOK" pretool >/dev/null 2>"$HOOK_ERR" || true
 if grep -q "make download-add FILE=<draft.md>" "$HOOK_ERR" && grep -q "make downloads-sync" "$HOOK_ERR"; then
   echo "  ok      names make download-add and make downloads-sync"; PASS=$((PASS+1))
@@ -55,6 +58,7 @@ else echo "  FAIL    the refusal does not name the commands"; FAIL=$((FAIL+1)); 
 
 echo
 echo "4. THE ESCAPE: DOWNLOAD_COPY_OK with a reason permits, a bare token does not"
+# Asserts DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes.
 check "with a reason"              ok "$(bash_ev "sed -i s/a/b/ $COPY  # DOWNLOAD_COPY_OK: the GM asked for this repair on 2026-10-03")"
 check "bare"                       blocked "$(bash_ev "sed -i s/a/b/ $COPY  # DOWNLOAD_COPY_OK")"
 

@@ -1,11 +1,11 @@
 // PROCESS: `UNCOMMITTED_WORK_NOT_DISCARDED`
 //
 // `discard-hooks`: A GIT COMMAND THAT WOULD DISCARD UNCOMMITTED WORK DOES NOT RUN UNANNOUNCED. A `git checkout -- <file>` typed into a
-// command as a note is run by the shell all the same, and the file's uncommitted changes are gone. Judged are a checkout or restore
-// whose target is a PATH, and only a path git says is actually modified; a clean file, a branch switch and a `--staged`-only restore
-// pass. While `MERGE_HEAD` exists `--ours`/`--theirs` is conflict resolution, not a discard. A `git worktree remove` of a tree holding
-// modified or untracked files is refused too, forced or not; a clean tree, or one holding only ignored files, passes. `DISCARD_OK` with a
-// reason is the escape.
+// command as a note is run by the shell all the same, and the file's uncommitted changes are gone. Judged are a checkout or restore of
+// a PATH, and only one git says is actually modified, and a forced branch switch; a clean file, a plain branch switch and a
+// `--staged`-only restore pass. While `MERGE_HEAD` exists `--ours`/`--theirs` on a file in conflict is resolution, not a discard. A
+// `git worktree remove` of a tree holding modified or untracked files is refused too, forced or not; a clean tree, or one holding
+// only ignored files, passes. `DISCARD_OK` with a reason is the escape.
 
 use std::path::Path;
 use std::time::Duration;
@@ -13,10 +13,10 @@ use std::time::Duration;
 use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::log;
 use l7r_base::session::Session;
-pub(crate) use l7r_base::shape::shlex;
-use l7r_base::spelled::names;
+use l7r_base::spelled::{command_at, names};
 use l7r_base::state::field;
-use l7r_base::tool::{ask, ask_within};
+use l7r_base::tool::{ask, ask_within, Said};
+use l7r_hooks::guards::conflict_marker_hooks::{each_command, git_call, GitCall, LEADING};
 use l7r_hooks::protocol::{Answer, Event, Guard};
 
 // The guard.
@@ -27,37 +27,31 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-fn is_hash(s: &str) -> bool {
-    (7..=40).contains(&s.len()) && s.chars().all(|c| matches!(c, '0'..='9' | 'a'..='f'))
+// What git says to `args`, asked where `call` runs and of the git directory and work tree it names.
+fn asked(call: &GitCall, args: &[&str]) -> Said {
+    let all = [&["-C", call.repo.as_str()], &call.places[..], args].concat();
+    ask_within(Path::new("."), "git", &all, Duration::from_secs(5))
 }
 
 // PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes
-fn in_merge(repo: &str) -> bool {
-    let gitdir = ask(
-        Path::new("."),
-        "git",
-        &["-C", repo, "rev-parse", "--git-dir"],
-        "",
-    )
-    .out;
-    !gitdir.is_empty() && Path::new(repo).join(gitdir).join("MERGE_HEAD").exists()
+fn in_merge(call: &GitCall) -> bool {
+    let gitdir = asked(call, &["rev-parse", "--git-dir"]).out;
+    !gitdir.is_empty()
+        && Path::new(&call.repo)
+            .join(gitdir)
+            .join("MERGE_HEAD")
+            .exists()
 }
 
 // PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.any_spelling_read
-// One piece's git invocation: the tree it runs in (`-C`, else `cwd`) and its subcommand with that subcommand's arguments.
-fn invocation(piece: &str, cwd: &str) -> Option<(String, Vec<String>)> {
-    let toks =
-        shlex(piece).unwrap_or_else(|| piece.split_whitespace().map(str::to_owned).collect());
-    let g = toks.iter().position(|t| names(t, "git"))?;
-    let mut rest = &toks[g + 1..];
-    let mut repo = cwd.to_owned();
-    while rest.len() >= 2 && (rest[0] == "-C" || rest[0] == "-c") {
-        if rest[0] == "-C" {
-            repo.clone_from(&rest[1]);
-        }
-        rest = &rest[2..];
+// Where `git` stands among a simple command's words, where it is the program they run: past the shell's keywords, assignments and
+// wrappers. An `echo git checkout` runs no git.
+fn git_at(words: &[String]) -> Option<usize> {
+    let mut at = command_at(words);
+    while words.get(at).is_some_and(|w| LEADING.contains(&w.as_str())) {
+        at += 1 + command_at(&words[at + 1..]);
     }
-    (!rest.is_empty()).then(|| (repo, rest.to_vec()))
+    words.get(at).filter(|w| names(w, "git")).map(|_| at)
 }
 
 // PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.tree_removal_refused
@@ -100,43 +94,162 @@ fn tree_dirt(tree: &str) -> Vec<String> {
         .collect()
 }
 
+// The options of a checkout or a restore that take the next word as their value.
+const CHECKOUT_VALUED: [&str; 6] = [
+    "-b",
+    "-B",
+    "--orphan",
+    "--conflict",
+    "--pathspec-from-file",
+    "-U",
+];
+const RESTORE_VALUED: [&str; 5] = ["-s", "--source", "--conflict", "--pathspec-from-file", "-U"];
+
+// The words of a checkout or a restore: its options, each short one of a cluster (`-qf`) on its own and none with its value; its
+// other words before a `--`; and those after it, None where it has no `--`.
+struct Words<'a> {
+    options: Vec<String>,
+    free: Vec<&'a str>,
+    dashed: Option<Vec<&'a str>>,
+}
+
+impl Words<'_> {
+    fn has(&self, names: &[&str]) -> bool {
+        self.options.iter().any(|o| names.contains(&o.as_str()))
+    }
+}
+
+fn read<'a>(args: &'a [String], valued: &[&str]) -> Words<'a> {
+    let mut words = Words {
+        options: Vec::new(),
+        free: Vec::new(),
+        dashed: None,
+    };
+    let mut args = args.iter().map(String::as_str);
+    while let Some(a) = args.next() {
+        if a == "--" {
+            words.dashed = Some(args.collect());
+            break;
+        }
+        if a == "-" || !a.starts_with('-') {
+            words.free.push(a);
+        } else if a.starts_with("--") {
+            let name = a.split('=').next().unwrap_or(a);
+            if name == a && valued.contains(&a) {
+                args.next();
+            }
+            words.options.push(name.to_owned());
+        } else {
+            let mut letters = a[1..].chars();
+            while let Some(c) = letters.next() {
+                let name = format!("-{c}");
+                let takes = valued.contains(&name.as_str());
+                words.options.push(name);
+                if takes {
+                    // the rest of the cluster is its value, or the next word where nothing is left
+                    if letters.next().is_none() {
+                        args.next();
+                    }
+                    break;
+                }
+            }
+        }
+    }
+    words
+}
+
+// What a call writes over: the paths it names, and whether their staged copies go too. Without that a file whose changes are all
+// staged loses nothing, since what is written over it is its staged copy, or that copy stays.
+struct Over<'a> {
+    paths: Vec<&'a str>,
+    staged_too: bool,
+}
+
+// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused
+// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes
+fn restored<'a>(words: &Words<'a>) -> Option<Over<'a>> {
+    let staged = words.has(&["--staged", "-S"]);
+    if staged && !words.has(&["--worktree", "-W"]) {
+        return None;
+    }
+    let dashed = words.dashed.iter().flatten();
+    Some(Over {
+        paths: words.free.iter().chain(dashed).copied().collect(),
+        staged_too: staged,
+    })
+}
+
+// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused
+// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes
+// A checkout of paths writes over them, from the index or, with a revision before them, from that and over the index as well. One of
+// a branch keeps every change, unless it is forced: then it writes over the whole tree (`:/`), and so does a forced branch creation.
+// A lone word is asked of git, which takes it for a branch where one has its name, a file so named or not.
+fn checked_out<'a>(call: &GitCall, words: &Words<'a>) -> Option<Over<'a>> {
+    let rev = |w: &str| asked(call, &["rev-parse", "--verify", "--quiet", w]).ok();
+    // git makes a branch of a remote's where the name is that alone
+    let branch = |w: &str| w == "-" || rev(w) || rev(&format!("origin/{w}"));
+    let (paths, staged_too) = match (&words.dashed, &words.free[..]) {
+        _ if words.has(&["-b", "-B", "--orphan"]) => (Vec::new(), false),
+        (Some(paths), free) => (paths.clone(), !free.is_empty()),
+        (None, [one]) if !branch(one) => (vec![*one], false),
+        (None, [first, rest @ ..]) if !rest.is_empty() => {
+            if rev(first) {
+                (rest.to_vec(), true)
+            } else {
+                (words.free.clone(), false)
+            }
+        }
+        _ => (Vec::new(), false),
+    };
+    if !paths.is_empty() {
+        return Some(Over { paths, staged_too });
+    }
+    words.has(&["-f", "--force"]).then(|| Over {
+        paths: vec![":/"],
+        staged_too: true,
+    })
+}
+
 // PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused
 // PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes
 // PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes
-// The paths this one git invocation would overwrite in the worktree, with the tree it names.
-fn targets(repo: &str, sub: &str, args: &[String]) -> Vec<(String, String)> {
-    let repo = repo.to_owned();
-    let has = |names: &[&str]| args.iter().any(|a| names.contains(&a.as_str()));
-    let checkout = sub == "checkout";
-    if !(checkout || sub == "restore")
-        || (checkout && has(&["-b", "-B", "--branch", "--orphan"]))
-        || (!checkout && has(&["--staged"]) && !has(&["--worktree", "-W"]))
-        || (has(&["--ours", "--theirs"]) && in_merge(&repo))
-    {
+// The tracked files whose uncommitted changes this one git call would write over.
+fn overwritten(call: &GitCall) -> Vec<String> {
+    let (words, over) = match call.sub {
+        "checkout" => {
+            let words = read(call.args, &CHECKOUT_VALUED);
+            let over = checked_out(call, &words);
+            (words, over)
+        }
+        "restore" => {
+            let words = read(call.args, &RESTORE_VALUED);
+            let over = restored(&words);
+            (words, over)
+        }
+        _ => return Vec::new(),
+    };
+    let Some(over) = over else {
         return Vec::new();
+    };
+    let side = words.has(&["--ours", "--theirs", "-2", "-3"]) && in_merge(call);
+    let mut out = Vec::new();
+    for path in over.paths {
+        let args = ["status", "--porcelain", "--untracked-files=no", "--", path];
+        let said = asked(call, &args).out;
+        let lost = said.lines().filter(|l| loses(l, over.staged_too, side));
+        out.extend(lost.filter_map(|l| l.get(3..)).map(str::to_owned));
     }
-    let (mut paths, mut dashes) = (Vec::new(), false);
-    for a in args {
-        if a == "--" {
-            dashes = true;
-        } else if dashes || !a.starts_with('-') {
-            paths.push(a.as_str());
-        }
-    }
-    if checkout && !dashes {
-        // `git checkout X`: a branch or ref switch is fine; a PATH discards
-        if paths.len() == 1 && !paths[0].contains('/') && !paths[0].contains('.') && paths[0] != "*"
-        {
-            return Vec::new();
-        }
-        if paths.first().is_some_and(|p| *p == "HEAD" || is_hash(p)) {
-            paths.remove(0); // `git checkout HEAD -- path` without the dashes
-        }
-    }
-    paths
-        .into_iter()
-        .map(|p| (repo.clone(), p.to_owned()))
-        .collect()
+    out
+}
+
+// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes
+// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes
+// Whether the file of this line of `git status --porcelain` loses changes: those of its working copy, and its staged ones where the
+// staged copy is written over too. With `side`, a merge's side being chosen, a file in conflict loses nothing.
+fn loses(line: &str, staged_too: bool, side: bool) -> bool {
+    let code = line.get(..2).unwrap_or("  ");
+    let unmerged = code.contains('U') || code == "AA" || code == "DD";
+    !(side && unmerged) && (!code.ends_with(' ') || (staged_too && !code.starts_with(' ')))
 }
 
 // The modified files the command's checkouts and restores would discard. Test-only: the guard itself reads `discards` whole, so outside
@@ -150,43 +263,30 @@ pub(crate) fn dirty(cmd: &str, base: &str) -> Vec<String> {
 // PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.tree_removal_refused
 // What the command would discard: the modified files its checkouts and restores overwrite, and the uncommitted files of the worktrees
 // it removes, each worktree with its files.
+//
+// The commands are the shared reader's (`each_command`), so a mention, a quoted text and a heredoc written to a file are none, and
+// `cd` is followed. Where it leads to no directory there is yet, or one that only the shell knows (`cd $W`), the git command is
+// judged where the call itself runs, since a `cd` that fails leaves the shell there.
 fn discards(cmd: &str, base: &str) -> (Vec<String>, Vec<(String, Vec<String>)>) {
     let mut out: Vec<String> = Vec::new();
     let mut trees: Vec<(String, Vec<String>)> = Vec::new();
-    for piece in cmd
-        .split("&&")
-        .flat_map(|p| p.split("||"))
-        .flat_map(|p| p.split([';', '|']))
-    {
-        let Some((repo, rest)) = invocation(piece, base) else {
-            continue;
+    each_command(cmd, base, |words, here| {
+        let here = if Path::new(here).is_dir() { here } else { base };
+        let Some(call) = git_at(words).and_then(|at| git_call(&words[at + 1..], here)) else {
+            return;
         };
-        let (sub, args) = (&rest[0], &rest[1..]);
-        if let Some(tree) = removed_tree(&repo, sub, args) {
+        if let Some(tree) = removed_tree(&call.repo, call.sub, call.args) {
             let files = tree_dirt(&tree);
             if !files.is_empty() {
                 trees.push((tree, files));
             }
         }
-        for (repo, path) in targets(&repo, sub, args) {
-            let said = ask_within(
-                Path::new("."),
-                "git",
-                &["-C", &repo, "status", "--porcelain", "--", &path],
-                Duration::from_secs(5),
-            );
-            for line in said
-                .out
-                .lines()
-                .filter(|l| !l.get(..2).unwrap_or("").trim().is_empty() && l.get(..2) != Some("??"))
-            {
-                let name = line.get(3..).unwrap_or("").to_owned();
-                if !out.contains(&name) {
-                    out.push(name);
-                }
+        for name in overwritten(&call) {
+            if !out.contains(&name) {
+                out.push(name);
             }
         }
-    }
+    });
     (out, trees)
 }
 
@@ -230,9 +330,11 @@ pub(crate) fn judge(event: &Event, session: &Session, base: &str) -> Vec<Answer>
         }
         Escape::None => {}
     }
-    if !["git checkout", "git restore", "git -C", "worktree remove"]
-        .iter()
-        .any(|g| cmd.contains(g))
+    // every form judged holds these words, whatever stands between them
+    if !cmd.contains("git")
+        || !["checkout", "restore", "worktree"]
+            .iter()
+            .any(|w| cmd.contains(w))
     {
         return Vec::new();
     }

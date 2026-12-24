@@ -77,13 +77,14 @@ fn ejected(w: &World) -> Vec<String> {
         .collect()
 }
 
-// The world with feature 77's tasks file on every branch, so a hand-in's box reads.
+// The world with feature 77's tasks file on `staging` and `develop`, so a hand-in's box reads; `main` lacks it, as nothing has landed.
 fn world(tag: &str) -> World {
-    let (w, _origin) = super::direct::world(tag);
+    based(World::new(tag))
+}
+
+pub(super) fn based(w: World) -> World {
     handed_in(&w, "T01", "- [ ] T01 a task", "");
-    for r in [DEVELOP, MAIN] {
-        git(&w.root, &["update-ref", r, STAGING]);
-    }
+    git(&w.root, &["update-ref", DEVELOP, STAGING]);
     w
 }
 
@@ -318,23 +319,22 @@ fn a_dependency_s_revert_and_hand_in_are_read_as_the_logs_have_them() {
 // with the repair applied uncommitted, as a span's revert is, and `develop` is never moved to it.
 #[test]
 fn a_bisection_prefix_between_a_dependent_and_its_dependency_s_repair_runs_with_the_repair() {
-    let w = world("waits-bisect");
-    let x = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
-    assert!(step_once(&w));
+    bisected_past_a_repair(&world("waits-bisect"));
+}
+
+pub(super) fn bisected_past_a_repair(w: &World) {
+    let x = hand(w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
+    assert!(step_once(w));
     let revert = w.tip(STAGING);
-    let d = hand(&w, "T62", &[("uses.txt", "u\n")], &[x.clone()]);
-    assert!(!step_once(&w));
+    let d = hand(w, "T62", &[("uses.txt", "u\n")], &[x.clone()]);
+    assert!(!step_once(w));
     assert_eq!(w.tip(DEVELOP), revert);
-    let r = hand(&w, "T58", &[("mod.txt", "m\n")], &[]);
-    let other = hand(&w, "T65", &[("worse.txt", "w\n")], &[]);
-    assert!(step_once(&w));
-    assert_eq!(
-        ejected(&w),
-        [x, other],
-        "the dependent {d} is never charged"
-    );
+    let r = hand(w, "T58", &[("mod.txt", "m\n")], &[]);
+    let other = hand(w, "T65", &[("worse.txt", "w\n")], &[]);
+    assert!(step_once(w));
+    assert_eq!(ejected(w), [x, other], "the dependent {d} is never charged");
     // the bisection moved develop to the repair, never to the dependent alone; the snapshot after the ejection took the rest
-    let moved: Vec<Value> = of(&w, "moved")
+    let moved: Vec<Value> = of(w, "moved")
         .into_iter()
         .filter(|l| l["prefix"].is_u64())
         .collect();
@@ -343,7 +343,7 @@ fn a_bisection_prefix_between_a_dependent_and_its_dependency_s_repair_runs_with_
     // the prefix run green, which the filings batch reads
     assert_eq!(moved[0]["ran"], r.as_str());
     assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
-    let runs = of(&w, "run");
+    let runs = of(w, "run");
     let at_d = runs.iter().find(|l| l["prefix"] == d.as_str()).unwrap();
     assert_eq!(at_d["code"], 0, "{at_d}");
     assert_eq!(at_d["repaired"], serde_json::json!([r]));

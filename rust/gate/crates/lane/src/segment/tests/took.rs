@@ -2,10 +2,11 @@
 // attempt took the gate that had run beside it: the first read that gate's output, the second ran the push checks alone. Counted
 // as gate runs of their own, the two landings would make the line show runs that never were.
 
+use crate::asks::tests::repo;
 use serde_json::json;
 
 use super::{lines, local, reply, segment, REPLY};
-use l7r_gate_core::ci::fixtures::{put, repo};
+use l7r_gate_core::ci::fixtures::put;
 
 // The batch's lines in the order written, each with the reading after it, `None` where none is asked.
 fn lane_211() -> Vec<(serde_json::Value, Option<&'static str>)> {

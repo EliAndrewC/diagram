@@ -1,0 +1,12 @@
+case	all since 2026-11-23	last 50 landed tasks
+blocked/bare-cargo	409	1
+blocked/bare-binary	124	1
+blocked/bare-rustfmt	25	0
+blocked/foreign-makefile	13	0
+blocked/make-dup-var	2	0
+blocked/inline-override	0	0
+blocked/engine-entry-point	0	0
+rewrote/entry-point	0	0
+blocked/guard-write	1613	24
+blocked/GUARD_EDIT_OK-no-reason	3	0
+escaped/guard-edit-ok	3344	22

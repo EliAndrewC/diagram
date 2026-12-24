@@ -513,6 +513,7 @@ impl Land {
         let (gate, root) = (self.gate(), self.root.to_string_lossy().into_owned());
         let mut cmd = vec![gate.as_str()];
         cmd.extend(push_rows(&root));
+        // PROCESS: FEATURE_CLOSES_WITH_REPORT.push_escape
         if l7r_base::escape::enough(strip(&self.root.var("CLOSE_OK"))) {
             cmd.extend(["--skip", "closing"]);
         }

@@ -1,0 +1,49 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: CONTAINER_MISSING_PROGRAM_SUDO.self_test"
+    },
+    {
+      "file": "docs/process/container.md",
+      "citation": "<!-- PROCESS: CONTAINER_MISSING_PROGRAM_SUDO.sudo_reminder -->"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/container.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv"
+  ],
+  "names": [
+    {
+      "file": "docs/process/CONTAINER_MISSING_PROGRAM_SUDO/history.md",
+      "name": "301 T14"
+    },
+    {
+      "file": "docs/process/CONTAINER_MISSING_PROGRAM_SUDO/history.md",
+      "name": "519 T90"
+    },
+    {
+      "file": "docs/process/CONTAINER_MISSING_PROGRAM_SUDO/history.md",
+      "name": "522 T29"
+    },
+    {
+      "file": "docs/process/CONTAINER_MISSING_PROGRAM_SUDO/measurements/results/2026-12-24T06-05-00Z/count.txt",
+      "name": "rust/guard/shared/base/src/testkit"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "CONTAINER_MISSING_PROGRAM_SUDO.self_test"
+    },
+    {
+      "file": "docs/process/container.md",
+      "rule": "CONTAINER_MISSING_PROGRAM_SUDO.sudo_reminder"
+    }
+  ]
+}

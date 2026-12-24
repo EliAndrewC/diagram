@@ -242,6 +242,10 @@
       "why": "a rounded dispatch's reads: plumbing"
     },
     {
+      "tests": "rust/guard/shared/check_rounds/src/checks/rounds/tests/e2e.rs",
+      "why": "the changed-line count leaves the clone's index as it was: plumbing"
+    },
+    {
       "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/reversal/index/tests.rs",
       "why": "the reversal index answering as the full parse: the read's equivalence, a seam"
     },

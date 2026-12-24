@@ -1,0 +1,4 @@
+# at acb206a829
+scripts/gates/l7r-gate.sh check file-scale --list .    # 2066 Makefile, JUSTIFIED; no other file past the bar
+git ls-files | grep -vE '(^|/)(specs|node_modules|legacy-hand-authored-pool)/' | grep -E '\.(rs|sh|mk|py|js|mjs|ts|css|c|h|ps1|jq)$|(^|/)Makefile$' | xargs wc -l | awk '$2!="total"{n++; if($1>1000)a++; else if($1>=950)b++; else if($1>=900)c++} END{print n,a,b,c}'
+# 4745 1 36 43: files, past 1,000, 950 to 1,000, 900 to 949

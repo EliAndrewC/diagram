@@ -101,6 +101,7 @@ fn a_merge_conflict_refuses_before_the_conditions_and_the_usage_says_what_exists
 
 #[test]
 fn an_unreadable_repository_is_an_error_and_the_live_door_refuses_outside_make() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_under_make.
     let dir = super::super::fixtures::scratch("norepo");
     assert_eq!(ask(&dir, &["status", "--route"]).code, 2);
     assert_eq!(ask(&dir, &["status"]).code, 2);
@@ -142,6 +143,7 @@ impl crate::ci::via_make::Procs for Under {
 
 #[test]
 fn outside_make_the_route_refuses_and_names_the_target_and_under_it_answers() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_under_make.
     let dir = repo("no-make");
     let got = super::guarded(&["status".to_owned()], &dir, &Under(None), None);
     assert_eq!(got.code, 2);

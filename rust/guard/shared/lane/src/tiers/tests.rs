@@ -876,6 +876,43 @@ fn a_knob_added_or_reworded_in_the_tree_s_list_alone_is_read_set_and_shown() {
     assert!(knobs.has("later-knob") && knobs.has(HAND_IN_BASE) && !knobs.has("scope"));
 }
 
+// What it would catch: a setting's read that parses again a text it has just parsed, and a kept text that answers for another.
+#[test]
+fn a_list_and_a_record_are_parsed_once_for_each_text_they_hold() {
+    use super::record;
+    use std::sync::Arc;
+    let t = repo("tiers-kept");
+    let rows = || Knobs::of(t.path()).unwrap().0;
+    let entries = || record(t.path()).unwrap();
+    assert!(Arc::ptr_eq(&rows(), &rows()), "no list");
+    let list = |default: &str| json!({"later-knob": {"takes": "whole", "default": default}});
+    listed(&t, &list("1").to_string());
+    write(
+        t.path(),
+        &json!({HAND_IN_BASE: {"state": "clone"}}).to_string(),
+    );
+    assert!(Arc::ptr_eq(&rows(), &rows()), "the list");
+    assert!(Arc::ptr_eq(&entries(), &entries()), "the record");
+    assert_eq!(value(t.path(), "later-knob"), Ok("1".to_owned()));
+    assert_eq!(value(t.path(), HAND_IN_BASE), Ok("clone".to_owned()));
+    // changed, broken and mended between two reads
+    listed(&t, &list("2").to_string());
+    write(
+        t.path(),
+        &json!({HAND_IN_BASE: {"state": "staged"}}).to_string(),
+    );
+    assert_eq!(value(t.path(), "later-knob"), Ok("2".to_owned()));
+    assert_eq!(value(t.path(), HAND_IN_BASE), Ok("staged".to_owned()));
+    write(t.path(), "{");
+    assert!(value(t.path(), HAND_IN_BASE).is_err());
+    write(t.path(), "{}");
+    assert_eq!(value(t.path(), HAND_IN_BASE), Ok("origin".to_owned()));
+    listed(&t, "{");
+    assert!(value(t.path(), "later-knob").is_err());
+    listed(&t, &list("3").to_string());
+    assert_eq!(value(t.path(), "later-knob"), Ok("3".to_owned()));
+}
+
 #[test]
 fn a_list_that_does_not_parse_is_refused_and_a_row_that_does_not_read_is_refused_alone() {
     let t = repo("tiers-list-malformed");

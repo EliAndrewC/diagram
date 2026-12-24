@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::repo;
+use crate::asks::tests::repo;
 use l7r_gate_lane_base::check_lock;
 use serde_json::json;
 
