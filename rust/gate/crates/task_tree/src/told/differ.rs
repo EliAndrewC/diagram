@@ -34,24 +34,25 @@ impl Repo {
             "--quiet",
             "--no-renames",
             "--find-renames",
+            "-U0",
+            "--no-color",
+            "--diff-filter=AM",
         ];
         if !flags.iter().all(|f| known.contains(f)) {
             return None;
         }
         let has = |f: &str| flags.contains(&f);
-        // with none of these it is the changed lines that are asked for
-        if !["--name-only", "--name-status", "--quiet"]
-            .iter()
-            .any(|f| has(f))
-        {
-            return None;
-        }
         let mut sides = Vec::new();
         for rev in &revs {
             let Some(files) = self.files_of(i, rev) else {
                 return Some(ended(128, "", &format!("fatal: bad revision '{rev}'")));
             };
             sides.push(files);
+        }
+        // With none of these it is the changed lines that are asked for, and they are not described; nor is a filter by letter.
+        let names = ["--name-only", "--name-status", "--quiet"];
+        if !names.iter().any(|f| has(f)) || has("--diff-filter=AM") {
+            return None;
         }
         let tree = &self.trees[i];
         let index = || tree.index.clone();

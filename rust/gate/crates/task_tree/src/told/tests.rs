@@ -305,10 +305,13 @@ fn between(a: &mut Asked, dir: &Path, [x, y]: [&str; 2]) {
             log --no-walk --ignore-missing --format=%s {y} {y}
             log --format=%s none
             merge-tree --write-tree {x} {y}
+            merge-tree --write-tree --merge-base=none^ {x} none
             diff --no-renames --name-only {x} {y}
             diff --name-only {y} {x} -- specs/ side.txt
             diff --name-only {x} HEAD -- side.txt
             diff --name-only none {y}
+            diff -U0 --no-color --no-renames none^ none
+            diff -U0 --no-color --diff-filter=AM none^ none
             diff-tree --no-commit-id --name-only -r {y}
             diff-tree --no-commit-id --name-only -r {x}
             rev-parse -q --verify {y}^2

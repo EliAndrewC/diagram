@@ -82,6 +82,15 @@ impl Repo {
                 }
                 Some(ended(i32::from(!clashes.is_empty()), out, ""))
             }
+            // from a commit it holds none of; a merge from a named one it holds is not described
+            ["merge-tree", "--write-tree", base, a, b] => {
+                let base = base.strip_prefix("--merge-base=")?;
+                let none = [base, a, b]
+                    .into_iter()
+                    .find(|r| self.commit(i, r).is_none())?;
+                let why = format!("fatal: could not parse as tree '{none}'");
+                Some(ended(128, "", &why))
+            }
             ["merge", how @ .., rev] => {
                 let known = ["-q", "--no-edit", "--no-ff", "--ff-only", "-m"];
                 let named = how.iter().position(|h| *h == "-m").map(|at| how[at + 1]);
