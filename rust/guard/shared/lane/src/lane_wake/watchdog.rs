@@ -16,6 +16,8 @@ use serde_json::{json, Value};
 use super::{lock_held, runner_lives, CHECK_LOCK, WATCHDOG_LOCK};
 use l7r_base::names::lane_dir;
 
+pub mod guard;
+
 // The watchdog's log, in the lane's directory.
 pub const LOG: &str = "watchdog.jsonl";
 // What the stall watchdog's passes saw of it, beside the log: when it last ran (`up`) and when its being down was last said (`said`).
@@ -49,6 +51,30 @@ pub fn lines(common: &Path) -> Vec<Value> {
         .collect()
 }
 
+// The log's newest line that `is`, read from its end: some 170 lines are written a day, and only the last ones are asked for.
+#[must_use]
+pub fn newest(common: &Path, is: &dyn Fn(&Value) -> bool) -> Option<Value> {
+    let text = std::fs::read_to_string(log_path(common)).unwrap_or_default();
+    text.lines()
+        .rev()
+        .filter_map(|l| serde_json::from_str(l).ok())
+        .find(|l| is(l))
+}
+
+// The log's last lines, in its order, back to the first that is not one of `these`.
+#[must_use]
+pub fn tail(common: &Path, these: &dyn Fn(&Value) -> bool) -> Vec<Value> {
+    let text = std::fs::read_to_string(log_path(common)).unwrap_or_default();
+    let mut out: Vec<Value> = text
+        .lines()
+        .rev()
+        .filter_map(|l| serde_json::from_str(l).ok())
+        .take_while(|l| these(l))
+        .collect();
+    out.reverse();
+    out
+}
+
 // One line appended to the log.
 //
 // # Errors
@@ -66,11 +92,7 @@ pub fn record(common: &Path, line: &Value) -> Result<(), String> {
 // Whether the log's last start is a stand-in's.
 #[must_use]
 pub fn unattended(common: &Path) -> bool {
-    lines(common)
-        .iter()
-        .rev()
-        .find(|l| l["event"] == "start")
-        .is_some_and(|l| l[UNATTENDED] == true)
+    newest(common, &|l| l["event"] == "start").is_some_and(|l| l[UNATTENDED] == true)
 }
 
 // Whether a watchdog that wakes its session runs: the lock held, and by no stand-in.
@@ -85,11 +107,7 @@ pub fn attended(common: &Path) -> bool {
 // the next turn end, and the watchdog would wake the session over free trees, though the soft cap lets no new work start.
 #[must_use]
 pub fn stop_standing(common: &Path, caps: Option<&Path>) -> Option<(String, f64)> {
-    let log = lines(common);
-    let last = log
-        .iter()
-        .rev()
-        .find(|l| l["event"] == "start" || l["event"] == "stop")?;
+    let last = newest(common, &|l| l["event"] == "start" || l["event"] == "stop")?;
     let at = last["t"].as_f64().unwrap_or_default();
     let caps = caps.and_then(|d| std::fs::read_to_string(d.join("caps.json")).ok());
     let caps: serde_json::Map<String, Value> = caps
@@ -141,7 +159,7 @@ pub fn down(common: &Path, now: f64, caps: Option<&Path>) -> Option<Down> {
     if lock_held(common, WATCHDOG_LOCK) || !lane_runs(common) {
         return None;
     }
-    let last = lines(common).iter().rev().find_map(|l| l["t"].as_f64());
+    let last = newest(common, &|l| l["t"].is_number()).and_then(|l| l["t"].as_f64());
     let since = [last, seen(common).0]
         .into_iter()
         .flatten()

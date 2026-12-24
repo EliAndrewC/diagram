@@ -5,10 +5,18 @@
   "triggers": [{"kind": "event", "case": "the decision as a whole reopens on any of three: a coordinator stop with work owed that no layer woke, found by the GM or a measurement; `LANE_WAIT_OK` (make guard-log GUARD=pool-idle) in the span of more than 10% of the last 50 landed tasks (a GUESS; a bound, each escape taken as a task); or wakes make watchdog-report judges incorrect in the span of more than 20% of the last 50 landed tasks (GUESS; a bound, each incorrect wake taken as a task)"}],
   "enforcement": [
     {"kind": "tool", "what": "rust/guard/builders/src/guards/pool_idle_hooks.rs cites it: the Stop held over the lane and the owed list with no wake source running"},
-    {"kind": "tool", "what": "rust/gate/crates/lane_watch/src/wake.rs and watchdog.rs: make lane-wait and make watchdog, the wake on the lane's owed lines and the Stop rules' conditions"}
+    {"kind": "tool", "what": "rust/gate/crates/lane_watch/src/wake.rs and watchdog.rs: make lane-wait and make watchdog, the wake on the lane's owed lines and the Stop rules' conditions"},
+  {
+   "kind": "tool",
+   "what": "rust/guard/shared/lane/src/lane_wake/watchdog/guard.rs, run by l7r-hook WatchdogGuard: the session woken where no watchdog runs"
+  }
   ],
   "self_assessment": [{"kind": "tool", "what": "make guard-log GUARD=pool-idle counts the lane and owed-list holds, their escapes and the pool's pause passes since 2026-11-27, recorded under measurements/results/"}],
   "untested_by_design": [
+  {
+   "tests": "rust/guard/shared/lane/src/lane_wake/watchdog/guard/tests.rs::a_bound_is_its_knob_s_or_its_default",
+   "why": "the guard's knobs read; plumbing under watchdog_guarded"
+  },
     {"tests": "rust/guard/shared/lane/src/tiers/tests.rs", "why": "every knob of make tiers read, set and refused; the_session_is_restarted_only_where_the_record_says_on alone asserts this card's, session-restart under restart_on_update"},
     {"tests": "rust/gate/crates/lane_watch/src/wake/tests.rs", "why": "what make lane-wait wakes on, the lane's own lines; the card holds the stop until such a wait runs (lane_wait_running), not what the wait reads"},
     {"tests": "rust/gate/crates/lane_watch/src/wake/tests/", "why": "what make lane-wait wakes on, the lane's own lines; the card holds the stop until such a wait runs (lane_wait_running), not what the wait reads"},

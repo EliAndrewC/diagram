@@ -1149,8 +1149,12 @@ watchdog:       ## [project] the coordinator watchdog, run with run_in_backgroun
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog
 
 # PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
-watchdog-stop:  ## [project] the session rightly idle says why, recorded in l7r-lane/watchdog.jsonl; a running make watchdog ends at its next check, and the Stop's restart (l7r-hook Watchdog) starts none, naming the stop, until make watchdog or a soft cap set in caps.json since lifts it (477 T398, T597)   REASON="<why, two words or more>"
+watchdog-stop:  ## [project] the session rightly idle says why, recorded in l7r-lane/watchdog.jsonl; a running make watchdog ends at its next check, and the Stop's restart (l7r-hook Watchdog) starts none, naming the stop, until make watchdog or a soft cap set in caps.json since lifts it (477 T398, T597); the watchdog's guard (l7r-hook WatchdogGuard) is quiet for FOR minutes (10, at most 120), then wakes the session every 10 until a watchdog runs - to take up new code run make watchdog-restart instead   REASON="<why, two words or more>" [FOR=<minutes>]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog stop
+
+# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_guarded`
+watchdog-restart: ## [project] the running watchdog onto the kept tools' current build in one step: it ends its watch and runs the current one in its own place, so the hook or background command that started it is still woken by it; waits until the new one holds the lock (90 s at most), and says so where none runs or none came
+	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog restart
 
 # PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 watchdog-report: ## [project] the coordinator watchdog's wakes judged: the share the session acted on within LANE_WATCHDOG_ACT_S (600, a GUESS knob) - an owed item closed, a builder briefed, a filing (an open box added to a tasks.md on develop or staging), or the owed dispatch made - by kind, the wakes pending and the stops recorded (477 T398)   [LANE_WATCHDOG_ACT_S=<seconds>]
