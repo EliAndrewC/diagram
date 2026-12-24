@@ -11,6 +11,7 @@ use std::fmt::Write as _;
 use super::super::events::{fixed, get, is, or_s, ts, Event, Raised};
 use super::reuse::median;
 
+// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent
 // The `src` of those lines (`wake_calls_hooks::SRC`, in the guard crate this one does not depend on).
 pub const SRC: &str = "coordinator-wake";
 

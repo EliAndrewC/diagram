@@ -125,6 +125,8 @@ fn a_refused_check_is_recorded_refused_and_a_failed_self_test_refuses() {
 
 // A crate that names the guard is rebuilt at every edit of a hook. So a gate crate whose manifest names `l7r_guard` is refused, the
 // refusal naming the shared crates and their path from that crate, and the real tree, where no crate but the guard names it, passes.
+// Asserts GUARD_CRATE_NOT_DEPENDED_ON.no_dependent.
+// Asserts GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead.
 #[test]
 fn a_crate_naming_the_guard_is_refused_naming_the_shared_crates_and_the_real_tree_passes() {
     let dir = repo("guard-deps");

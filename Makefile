@@ -1882,6 +1882,7 @@ static format test: | guard
 
 # THE CLAIMS FORM BEFORE THE LANDING (feature 449 T169): `claims coverage --rust` names a walked crate's unit with no `Research:` claim,
 # which T168 met only at `make claims-owed`, before lint; it reads the Rust alone, 0.05 s over every walked crate (measured 2026-11-17).
+# PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent
 # NO CRATE BUILDS ON THE GUARD (feature 451 T66): `check guard-deps` refuses a manifest under rust/ naming `l7r_guard`, but the guard's,
 # so a hook edit keeps rebuilding the guard alone (T58: 1 crate where the dependents made it 32); it names the shared crates instead.
 # EVERY STEP RUNS, EVERY RED TOGETHER (feature 468 T17): the steps were this recipe's lines and make stops at the first that fails, so a

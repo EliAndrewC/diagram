@@ -66,3 +66,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T99 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T09, the conversion of `GM_SOURCE_BLOCKS_UNEDITABLE`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T97 [kind: local/tooling] check guard-deps misses a dependency on the guard written outside its table's header: rust/gate/crates/checks/src/checks/guard_deps.rs (guard_lines) reads a key only under a [*dependencies] header, so `dependencies.l7r_guard = {...}` at a manifest's top, under [target.x] or [workspace], and an inline `dependencies = { l7r_guard = ... }` pass, where GUARD_CRATE_NOT_DEPENDED_ON.no_dependent refuses any dependency table naming it; no manifest is written so today (87 read, 2026-12-24); found by reading in 522 T10, with a test of each form
+      research: rendering
