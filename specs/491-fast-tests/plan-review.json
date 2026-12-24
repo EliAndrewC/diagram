@@ -450,6 +450,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T29 (lane_tier's snapshot, first half: waits, on_top, edges and their like)": {
+   "sha256": "5f5ea0930811d15f195e88ff4fe41d8fba7bd58d0fdc98d3dca03e5636eaf632",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T29 Approach (checklist part A)": {
+   "sha256": "eae4b6c57232971c334113637385b42b47eb5a91b5b4768de723b7c9834ede4b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T29 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "e54a8622e734e5d2401aeebff519e405d3372811624cadee6f73adb1cbe3e5e4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3233,6 +3251,148 @@
      "why": "T63 is these three crates; the others have their own tasks."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T29 (lane_tier's snapshot, first half: waits, on_top, edges and their like)",
+    "### T29 Approach (checklist part A)",
+    "### T29 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T29-1",
+     "summary": "The line's tests keep their names and assertions and stand on T36's described repository in place of real git",
+     "class": "within",
+     "why": "The GM asked for tests over 100 ms to be rewritten and made faster 'while still accomplishing the same thing'; keeping every assertion and removing the process starts is that, and FR-001 asks for unit tests that start no git. The approach covers all of the line's tests."
+    },
+    {
+     "id": "T29-2",
+     "summary": "The described repository learns the merge, revert, pick, walk, amend and unmerged-path forms; a question or merge it cannot answer panics",
+     "class": "within",
+     "why": "It is the means of FR-001. A panic makes a gap in the description visible instead of letting a test pass on a wrong answer."
+    },
+    {
+     "id": "T29-3",
+     "summary": "World's clone is described by default; tests of the other modules that ask something not described make a real one by name and stay on real git for T31",
+     "class": "within",
+     "why": "The task line is the first half of snapshot, by module; the rest is handed to a named task, not exempted from the GM's bars."
+    },
+    {
+     "id": "T29-4",
+     "summary": "No product code changes: the described answers are given at the l7r_base::spawn seam",
+     "class": "within",
+     "why": "FR-004 requires unchanged behavior, and the unit tests run without a git process, which is what FR-001 and the GM's speed request are for. Where the seam sits is design."
+    },
+    {
+     "id": "T29-5",
+     "summary": "told::tests::e2e compares the described clone with a real one over the new forms",
+     "class": "within",
+     "why": "It checks the stand-in against git and removes nothing that was asked."
+    },
+    {
+     "id": "T29-6",
+     "summary": "One real-git test is kept in snapshot::tests::e2e, a whole bisection with repair, revert and moved develop, and the same case also runs described",
+     "class": "within",
+     "why": "FR-003 and D4 allow up to five a module, each with its reason; this is one, its reason is given, and the decision is also checked fast."
+    },
+    {
+     "id": "T29-7",
+     "summary": "A test left over the GM's lower bar gets a row with its reason in kept-slow/T29.tsv",
+     "class": "within",
+     "why": "The GM said definitely over 100 ms and probably over 10 ms if doable, with special circumstances the exception. All the tests are still rewritten; the row names what remains over the bar and exempts no test in advance."
+    },
+    {
+     "id": "T29-8",
+     "summary": "No map of removed tests is written, because no test is removed",
+     "class": "within",
+     "why": "FR-004 and D4 ask for a map of removed tests only."
+    },
+    {
+     "id": "T29-9",
+     "summary": "Done is measured by timing the 61 tests before and after, in turn, with the load beside each",
+     "class": "within",
+     "why": "It is FR-006's serial-seconds measure. The section does not mention FR-006's tier test minutes and Phase split, but it does not waive them either; FR-006 still applies to the module's landing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T29 (lane_tier's snapshot, first half: waits, on_top, edges and their like)",
+    "### T29 Approach (checklist part A)",
+    "### T29 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T29-1",
+     "summary": "The line's tests keep their names and assertions and stand on the described repository (told) in place of real git",
+     "class": "within",
+     "why": "This is FR-001 and the GM's ask to rewrite tests over 100 ms; nothing checked is dropped."
+    },
+    {
+     "id": "T29-2",
+     "summary": "told learns merges, merge-tree, reverts, picks, walks and unmerged sides; an unanswered question or a merge sharing a line panics",
+     "class": "within",
+     "why": "Extends the description the spec asks for; a panic is loud, so a gap cannot pass as an answer."
+    },
+    {
+     "id": "T29-3",
+     "summary": "World makes its clone described by default; other modules' tests make a real one by name where something is not described",
+     "class": "within",
+     "why": "The means of FR-001; the other modules' tests keep what they check."
+    },
+    {
+     "id": "T29-4",
+     "summary": "One product change: moot.rs drops its copy of l7r_base::spawn::fed and calls the shared one",
+     "class": "within",
+     "why": "Needed so its git can be answered in a test (FR-001); behavior is stated unchanged, as FR-004 requires. The earlier text said no product code changes; the new text discloses the one that does."
+    },
+    {
+     "id": "T29-5",
+     "summary": "The test's stand-in arbiter-ask recipe reads the .git file in place of running git",
+     "class": "within",
+     "why": "Test-side only, and removes a git start from a unit test as FR-001 asks."
+    },
+    {
+     "id": "T29-6",
+     "summary": "told::tests::e2e compares a real and a described clone over the new forms",
+     "class": "within",
+     "why": "Shows the description answers as git does; adds a check and removes none."
+    },
+    {
+     "id": "T29-7",
+     "summary": "One kept real-git test, a whole bisection, with its reason; it also runs described",
+     "class": "within",
+     "why": "FR-003 and D4 allow up to five, each named with its reason."
+    },
+    {
+     "id": "T29-8",
+     "summary": "Each test left over the lower bar gets a row with its reason in kept-slow/T29.tsv",
+     "class": "within",
+     "why": "The GM asked for anything over 100 ms definitely and over 10 ms if doable; the task line asks that a kept one be named with its reason."
+    },
+    {
+     "id": "T29-9",
+     "summary": "No map of removed tests, because no test is removed",
+     "class": "within",
+     "why": "FR-004 and SC-002 owe a map only for removed tests."
+    },
+    {
+     "id": "T29-10",
+     "summary": "The crate's other tests, and what they ask of the description, are left to T31",
+     "class": "within",
+     "why": "The task line is the first half of the snapshot; the rest is assigned to a named task, not dropped."
+    },
+    {
+     "id": "T29-11",
+     "summary": "The tier's test minutes and their split by step (FR-006) for these modules are recorded by T82, before T73, not in this section",
+     "class": "within",
+     "why": "FR-006 asks for the measurement of each landing before and after; the after side exists only once the landing has run. The whole record is still owed, by a filed task with an order; serial seconds before and after stay in this task."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3821,6 +3981,80 @@
      "summary": "Other crates whose tests make real repositories are left to the census's other tasks",
      "class": "within",
      "why": "T63 is these three crates; the others have their own tasks."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T29": {
+   "section_sha256": "20a368d40527a690e49f651bf002068ec7cecf54849355e5087c8565ef1c46a3",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T29-1",
+     "summary": "The line's tests keep their names and assertions and stand on the described repository (told) in place of real git",
+     "class": "within",
+     "why": "This is FR-001 and the GM's ask to rewrite tests over 100 ms; nothing checked is dropped."
+    },
+    {
+     "id": "T29-2",
+     "summary": "told learns merges, merge-tree, reverts, picks, walks and unmerged sides; an unanswered question or a merge sharing a line panics",
+     "class": "within",
+     "why": "Extends the description the spec asks for; a panic is loud, so a gap cannot pass as an answer."
+    },
+    {
+     "id": "T29-3",
+     "summary": "World makes its clone described by default; other modules' tests make a real one by name where something is not described",
+     "class": "within",
+     "why": "The means of FR-001; the other modules' tests keep what they check."
+    },
+    {
+     "id": "T29-4",
+     "summary": "One product change: moot.rs drops its copy of l7r_base::spawn::fed and calls the shared one",
+     "class": "within",
+     "why": "Needed so its git can be answered in a test (FR-001); behavior is stated unchanged, as FR-004 requires. The earlier text said no product code changes; the new text discloses the one that does."
+    },
+    {
+     "id": "T29-5",
+     "summary": "The test's stand-in arbiter-ask recipe reads the .git file in place of running git",
+     "class": "within",
+     "why": "Test-side only, and removes a git start from a unit test as FR-001 asks."
+    },
+    {
+     "id": "T29-6",
+     "summary": "told::tests::e2e compares a real and a described clone over the new forms",
+     "class": "within",
+     "why": "Shows the description answers as git does; adds a check and removes none."
+    },
+    {
+     "id": "T29-7",
+     "summary": "One kept real-git test, a whole bisection, with its reason; it also runs described",
+     "class": "within",
+     "why": "FR-003 and D4 allow up to five, each named with its reason."
+    },
+    {
+     "id": "T29-8",
+     "summary": "Each test left over the lower bar gets a row with its reason in kept-slow/T29.tsv",
+     "class": "within",
+     "why": "The GM asked for anything over 100 ms definitely and over 10 ms if doable; the task line asks that a kept one be named with its reason."
+    },
+    {
+     "id": "T29-9",
+     "summary": "No map of removed tests, because no test is removed",
+     "class": "within",
+     "why": "FR-004 and SC-002 owe a map only for removed tests."
+    },
+    {
+     "id": "T29-10",
+     "summary": "The crate's other tests, and what they ask of the description, are left to T31",
+     "class": "within",
+     "why": "The task line is the first half of the snapshot; the rest is assigned to a named task, not dropped."
+    },
+    {
+     "id": "T29-11",
+     "summary": "The tier's test minutes and their split by step (FR-006) for these modules are recorded by T82, before T73, not in this section",
+     "class": "within",
+     "why": "FR-006 asks for the measurement of each landing before and after; the after side exists only once the landing has run. The whole record is still owed, by a filed task with an order; serial seconds before and after stay in this task."
     }
    ],
    "verdict": "CLEAR"

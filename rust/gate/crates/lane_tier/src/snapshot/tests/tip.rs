@@ -41,7 +41,7 @@ fn stepped(w: &World, meanwhile: &dyn Fn()) -> bool {
 
 // A hand-in red in `crate_b`, whose revert cannot be made: main changes the same file on top of it.
 fn unrevertable(tag: &str) -> (World, String) {
-    let w = World::new(tag);
+    let w = World::real(tag);
     commit(&w.root, "crate_b/lib.rs", "x\n");
     for r in [STAGING, DEVELOP] {
         git(&w.root, &["update-ref", r, "HEAD"]);
