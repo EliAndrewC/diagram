@@ -1,0 +1,131 @@
+// A feature's directory put in the folder of its state, on a scratch repository.
+
+use l7r_base::tempdir::TempDir;
+
+use super::*;
+
+const NAME: &str = "498-x";
+const OPEN: &str = "specs/open/features/498-x";
+const CLOSED: &str = "specs/closed/features/498-x";
+
+fn put(t: &TempDir, rel: &str, text: &str) {
+    let p = t.path().join(rel);
+    std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+    std::fs::write(p, text).unwrap();
+}
+
+fn git(t: &TempDir, words: &[&str]) -> String {
+    let done = l7r_base::testkit::git::run(&t.path().to_string_lossy(), words);
+    assert!(done.ok(), "{words:?}");
+    done.out
+}
+
+// The feature at `home` with the box `mark`, committed.
+fn tree(home: &str, mark: &str) -> TempDir {
+    let t = TempDir::new("shelf");
+    put(&t, &format!("{home}/spec.md"), "# X\n\n**Status**: Open\n");
+    put(
+        &t,
+        &format!("{home}/tasks.md"),
+        &format!("- [{mark}] T01 a task\n"),
+    );
+    git(&t, &["init", "-q", "-b", "main"]);
+    git(&t, &["add", "."]);
+    git(
+        &t,
+        &[
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "commit",
+            "-qm",
+            "a",
+        ],
+    );
+    t
+}
+
+fn staged(t: &TempDir) -> String {
+    git(t, &["diff", "--cached", "--name-only", "--no-renames"])
+}
+
+// Closed and then reopened, it moves over and back, each move staged; in the folder of its state it stays.
+#[test]
+fn a_feature_moves_to_closed_with_its_last_tick_and_back_when_a_task_is_open_again() {
+    let t = tree(OPEN, " ");
+    let tasks = format!("{OPEN}/tasks.md");
+    let baseline = archive::size_row::BASELINE;
+    let rows = |home: &str| {
+        format!("{{\"file\":\"{home}/plan.md\",\"bytes\":3}}\n{{\"file\":\"specs/open/features/498-xy/a.md\",\"bytes\":4}}\n")
+    };
+    put(&t, baseline, &rows(OPEN));
+    let held = || std::fs::read_to_string(t.path().join(baseline)).unwrap();
+    assert_eq!(settle(t.path(), [tasks.as_str()]), Ok(Vec::new()));
+    put(&t, &tasks, "- [x] T01 a task\n");
+    let said = format!("{NAME} is closed, so moved to specs/closed/features/");
+    assert_eq!(settle_uncommitted(t.path()), Ok(vec![said]));
+    assert!(!t.path().join(OPEN).exists());
+    // its row in the size baseline goes with it, and no other
+    assert_eq!(held(), rows(CLOSED));
+    let now = staged(&t);
+    for home in [OPEN, CLOSED] {
+        assert!(now.contains(&format!("{home}/spec.md")), "{now}");
+    }
+    let tasks = format!("{CLOSED}/tasks.md");
+    put(&t, &tasks, "- [x] T01 a task\n- [ ] T02 another\n");
+    let said = format!("{NAME} is open, so moved to specs/open/features/");
+    assert_eq!(settle(t.path(), [tasks.as_str()]), Ok(vec![said]));
+    assert!(t.path().join(OPEN).join("spec.md").is_file());
+    assert!(!t.path().join(CLOSED).exists());
+    assert_eq!(held(), rows(OPEN));
+    // a line that is no row stays as it is
+    let odd = format!("not a row: {OPEN}/plan.md\n");
+    put(&t, baseline, &odd);
+    put(&t, &format!("{OPEN}/tasks.md"), "- [x] T01 a task\n");
+    assert_eq!(settle_uncommitted(t.path()).unwrap().len(), 1);
+    assert_eq!(held(), odd);
+}
+
+// Its Status line closes it too, whatever its boxes.
+#[test]
+fn a_status_that_closes_the_feature_moves_it() {
+    let t = tree(OPEN, " ");
+    let spec = format!("{OPEN}/spec.md");
+    put(&t, &spec, "# X\n\n**Status**: Withdrawn - no need\n");
+    assert_eq!(settle(t.path(), [spec.as_str()]).unwrap().len(), 1);
+    assert!(t.path().join(CLOSED).join("tasks.md").is_file());
+}
+
+// Nothing is moved in the flat layout, for a path of no feature, a standalone task's, or a feature the change took away.
+#[test]
+fn what_has_no_folder_to_change_stays() {
+    let t = tree("specs/498-x", "x");
+    let changed = [
+        "specs/498-x/tasks.md",
+        "docs/a.md",
+        "specs/open/standalone-tasks/S2.md",
+        "specs/open/features/499-gone/spec.md",
+    ];
+    assert_eq!(settle(t.path(), changed), Ok(Vec::new()));
+    assert!(t.path().join("specs/498-x/tasks.md").is_file());
+    assert_eq!(staged(&t), "");
+}
+
+// One that stands in both folders is named and neither copy touched; a move git refuses gives git's words.
+#[test]
+fn a_feature_in_both_folders_and_a_move_git_refuses_are_said() {
+    let t = tree(OPEN, "x");
+    let tasks = format!("{OPEN}/tasks.md");
+    put(&t, &format!("{CLOSED}/spec.md"), "# X\n");
+    let why = settle(t.path(), [tasks.as_str()]).unwrap_err();
+    assert_eq!(
+        why,
+        "feature 498-x is found twice in this tree: 498-x (closed), 498-x (open)"
+    );
+    std::fs::remove_dir_all(t.path().join(CLOSED)).unwrap();
+    git(&t, &["rm", "-rq", "--cached", "specs"]);
+    let why = settle(t.path(), [tasks.as_str()]).unwrap_err();
+    let refused = format!("git mv {OPEN} {CLOSED}: ");
+    assert!(why.starts_with(&refused), "{why}");
+}

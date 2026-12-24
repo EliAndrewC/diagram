@@ -491,7 +491,7 @@ pub fn add_review(d: &Path, cut: Vec<Part>) -> Result<Vec<String>, String> {
 }
 
 // An I/O result with its path named in the error.
-fn io<T>(p: &Path, r: std::io::Result<T>) -> Result<T, String> {
+pub(super) fn io<T>(p: &Path, r: std::io::Result<T>) -> Result<T, String> {
     r.map_err(|e| format!("{}: {e}", p.display()))
 }
 
@@ -544,7 +544,7 @@ pub fn stage_paths(d: &Path, paths: &[&str]) -> Result<(), String> {
     ))
 }
 
-fn git(d: &Path, args: &[&str]) -> std::io::Result<std::process::Output> {
+pub(super) fn git(d: &Path, args: &[&str]) -> std::io::Result<std::process::Output> {
     // `spawn::output` tries again a git that fails to start, as one may on a loaded machine
     l7r_base::spawn::output(
         std::process::Command::new("git")

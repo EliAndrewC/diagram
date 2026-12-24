@@ -30,7 +30,7 @@ use std::path::Path;
 
 use l7r_base::pyjson::dumps;
 use l7r_gate_reviews::reviews::closing::landing::{self, Ticked};
-use l7r_records::features::{lookup::is_home_dir, task_view, tasks};
+use l7r_records::features::{lookup::is_home_dir, shelf, task_view, tasks};
 use serde_json::{json, Value};
 
 use crate::{raised, read_strict, reply, Reply};
@@ -678,13 +678,30 @@ pub fn cli_with(words: &[String], cwd: &Path, env: Env) -> Reply {
     }
     // PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing
     // no hand tick waits on the lane, because the lane ticks nothing
-    let said = tick(&Ask::with_env(&root, &dir, task, note, env), boxes, landing);
+    let mut said = tick(&Ask::with_env(&root, &dir, task, note, env), boxes, landing);
     // what the task's hand-ins built with it under `ALSO=` was left open for this tick, and is ticked after it (`make land` ticks its own
     // list)
-    if landing {
-        return said;
+    if !landing {
+        said = carried::after(&root, &dir, task, note, env, said);
     }
-    carried::after(&root, &dir, task, note, env, said)
+    // a feature the ticks closed goes to the closed ones; a tick that `staging` takes leaves that to its filing, as it does the archive
+    if said.code == 0 && env(ARCHIVED_AT_FILING).is_none() {
+        match shelf::settle_uncommitted(&root) {
+            Ok(moved) => {
+                for line in moved {
+                    let _ = writeln!(said.stdout, "tick: {line}");
+                }
+            }
+            Err(why) => {
+                let _ = writeln!(
+                    said.stderr,
+                    "tick: {task} stands ticked; its feature's folder was not settled - {why}"
+                );
+                said.code = 1;
+            }
+        }
+    }
+    said
 }
 
 #[cfg(test)]

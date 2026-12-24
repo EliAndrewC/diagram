@@ -949,6 +949,7 @@ mod register;
 mod replay;
 mod request;
 mod settled_alone;
+mod shelf;
 mod tick;
 mod uncommitted;
 mod verified;

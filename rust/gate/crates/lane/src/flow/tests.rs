@@ -52,6 +52,7 @@ mod replay;
 mod rows_again;
 mod run_dry;
 mod run_stop;
+mod shelved;
 mod soft_cap;
 mod standalone;
 // the world's repository, made once

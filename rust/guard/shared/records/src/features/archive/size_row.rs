@@ -1,6 +1,6 @@
-// THE SIZE BASELINE'S ROW OF A FILE THE ARCHIVE REMOVES: a roll-over or fold that removes a file takes its row out of the md-size
+// THE SIZE BASELINE'S ROW OF A FILE THE ARCHIVE REMOVES OR THAT MOVES WITH ITS FEATURE: a roll-over or fold that removes a file takes its row out of the md-size
 // baseline with it, because `l7r-gate check md-size` refuses a row that names no file in every change that touches a .md, so one
-// row left behind would refuse every filing until it was taken out by hand.
+// row left behind would refuse every filing until it was taken out by hand. A feature's directory moved ([`moved`]) takes its rows along.
 
 use std::path::Path;
 
@@ -37,10 +37,36 @@ pub(super) fn remove(path: &Path) -> Result<(), String> {
         .split_inclusive('\n')
         .filter(|line| !names(line, &|file| file == rel))
         .collect();
-    if left == text {
+    written(root, &text, &left)
+}
+
+// The rows of the files under the directory `from` given their paths under `to`, both from `root`, whose baseline is then staged.
+//
+// # Errors
+// A baseline that cannot be written.
+pub fn moved(root: &Path, from: &str, to: &str) -> Result<(), String> {
+    let text = std::fs::read_to_string(root.join(BASELINE)).unwrap_or_default();
+    let (from, to) = (format!("{from}/"), format!("{to}/"));
+    let now: String = text
+        .split_inclusive('\n')
+        .map(|line| {
+            if names(line, &|file| file.starts_with(&from)) {
+                line.replacen(&from, &to, 1)
+            } else {
+                line.to_owned()
+            }
+        })
+        .collect();
+    written(root, &text, &now)
+}
+
+// `now` written over the baseline of the tree at `root` and staged, where it differs from `text`, what the file holds.
+fn written(root: &Path, text: &str, now: &str) -> Result<(), String> {
+    if now == text {
         return Ok(());
     }
-    io(&at, std::fs::write(&at, left))?;
+    let at = root.join(BASELINE);
+    io(&at, std::fs::write(&at, now))?;
     let _ = super::git(root, &["add", "--", BASELINE]);
     Ok(())
 }

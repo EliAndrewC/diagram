@@ -10,6 +10,7 @@
 //
 // `develop` stays as it stood, and one line says that the filing waits for the promotion, where:
 // - the filing changes any path that is not spec-only;
+// - it closes or reopens a feature, which moves the feature's directory (`file_staged/settled.rs`);
 // - `staging`'s tip before the filing does not hold `develop`, or `staging` cannot take the laid commit;
 // - its change does not lay onto `develop`, unless it only adds: tasks, their plan sections, queue lines or words at the end of
 //   request.md are then put into `develop`'s own copies (`additions.rs`);
@@ -34,7 +35,10 @@
 // Where the two copies of a task's block differ, no rule chooses between them (`carry/once.rs`). A filing that meets such a block waits
 // for the promotion, unless it lays as an addition; a promotion that meets one is an [`Unmoved::Conflict`].
 
+use std::collections::BTreeSet;
 use std::path::Path;
+
+use l7r_records::features::{lookup, spec_dir};
 
 use super::branches::{self, short, Swap, DEVELOP, STAGING};
 use super::take_main::TAKE_TRIES;
@@ -156,6 +160,19 @@ impl Track {
     }
 }
 
+// The first feature of the paths `changed` that `from` holds in one folder and `to` in another.
+fn moves_feature(tree: &Path, from: &str, to: &str, changed: &[String]) -> Option<String> {
+    let names: BTreeSet<&str> = changed
+        .iter()
+        .filter_map(|p| spec_dir::feature_of(p).map(|(name, _)| name))
+        .collect();
+    let at = |rev: &str, name: &str| lookup::feature(lookup::At::Rev(tree, rev), name).ok();
+    let found = names.into_iter().find(|name| {
+        at(from, name).is_some_and(|was| at(to, name).is_some_and(|now| was.path != now.path))
+    });
+    found.map(str::to_owned)
+}
+
 // The fast track of a filing that moved `staging` from `tip` to `to` (the file's opening comment), in `tree`, a tree of the clone.
 //
 // # Errors
@@ -181,6 +198,12 @@ pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
     let names = must(tree, &["diff", "--no-renames", "--name-only", tip, to])?;
     let (lists, rest): (Vec<String>, Vec<String>) =
         lines(&names).into_iter().partition(|p| regenerated(p));
+    // a close or a reopening moves files, where a filing put onto `develop` at once only adds or edits them (498 FR-014)
+    if let Some(name) = moves_feature(tree, tip, to, &rest) {
+        return Ok(Track::Waits(format!(
+            "it moves feature {name} between the open and the closed ones"
+        )));
+    }
     if let Some(p) = rest.iter().find(|p| !spec_only(p)) {
         return Ok(Track::Waits(format!("it carries {p}, not spec-only")));
     }

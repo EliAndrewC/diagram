@@ -323,6 +323,56 @@ fn the_feature_s_last_open_box_is_ticked_with_its_report_written() {
     assert!(!holds(&root, DONE));
 }
 
+// In the open folder, that last box takes the feature to the closed ones in the same commit; one that cannot move refuses it all.
+#[test]
+fn the_last_box_of_a_feature_in_the_open_folder_moves_it_to_the_closed_ones() {
+    let report = |t: &Path, _: &str| {
+        put(t, "specs/open/features/9001-x/report.md", "# report\n");
+        Ok(())
+    };
+    let close = Close {
+        moot: &no_moot,
+        report: &report,
+    };
+    let shelved = |tag: &str, files: &[(&str, &str)]| {
+        let (dir, root, tree) = world(tag);
+        last_box(&root);
+        std::fs::create_dir_all(root.join("specs/open/features")).unwrap();
+        git(&root, &["mv", "specs/9001-x", "specs/open/features/9001-x"]);
+        commit(&root, "the new layout", files);
+        git(&root, &["update-ref", STAGING, "HEAD"]);
+        (dir, root, tree)
+    };
+    let (_dir, root, tree) = shelved("built-last-shelved", &[]);
+    let said = ran_with(&tree, "commit 0123abcd holds it", Base::Staged, &close);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let files = git(
+        &root,
+        &[
+            "ls-tree",
+            "-r",
+            "--name-only",
+            STAGING,
+            "specs/open",
+            "specs/closed",
+        ],
+    );
+    has(&files, "specs/closed/features/9001-x/report.md");
+    assert!(!files.contains("specs/open/"), "{files}");
+    // a file stands where the folder of the closed ones would be made
+    let (_dir, root, tree) = shelved("built-last-unmoved", &[("specs/closed", "x\n")]);
+    let (was, head) = (tip(&root), git(&tree, &["rev-parse", "HEAD"]));
+    let said = ran_with(&tree, "c 0123", Base::Staged, &close);
+    refused(
+        &root,
+        &tree,
+        &said,
+        "refused - nothing done: specs/closed/features: ",
+        (&was, &head),
+    );
+    assert_eq!(git(&tree, &["status", "--porcelain", "-uall"]), "");
+}
+
 // A report that cannot be written, or a tick the closing check refuses: nothing done, and what was written cleaned from the tree.
 #[test]
 fn a_last_box_whose_report_or_tick_is_refused_leaves_nothing_behind() {
