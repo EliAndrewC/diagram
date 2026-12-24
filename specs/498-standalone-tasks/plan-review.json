@@ -168,6 +168,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T17 (T02's plan review of 2026-12-20: a conversion's own records are listed in the flat layout wherever its feature stands)": {
+   "sha256": "fbe69a33e2a539059ea83cb1c9e341833bf7ef138380d987513c2c7f71c31c49",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T17 Approach (checklist part A)": {
+   "sha256": "c0b0905a04c0246767eab06bdde292271eb199732e9bb45a3a0d31809a90e29f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1821,6 +1833,52 @@
      "summary": "Done before T12, in one landing; a claim that it cannot be done is ruled through make arbiter-ask",
      "class": "within",
      "why": "The task line puts it before T12, and FR-011 leaves the order in the feature; no requirement is dropped on the red exit."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T17 (T02's plan review of 2026-12-20: a conversion's own records are listed in the flat layout wherever its feature stands)",
+    "### T17 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T17-1",
+     "summary": "conversion_records takes the feature's directory in place of its name, and the brief's refusal passes the directory where the feature stands (home_in)",
+     "class": "within",
+     "why": "The task line asks for exactly this; it carries out FR-006 and SC-003, a feature found by number wherever it stands."
+    },
+    {
+     "id": "T17-2",
+     "summary": "The close-out's scope check keeps its code, since is_conversion_record already knows a record by name in either layout; a test runs the list in all three places a feature can stand",
+     "class": "within",
+     "why": "The task line names it as a reader, not as code that must change; the outcome (the same answer before the move, after it and after a close, SC-003) is held and tested."
+    },
+    {
+     "id": "T17-3",
+     "summary": "lookup::old_path goes; six callers that rewrote spec_dir's functions now call them",
+     "class": "within",
+     "why": "The task line asks for old_path to go; its callers have to be moved for that, and routing them through one place is SC-003's own direction."
+    },
+    {
+     "id": "T17-4",
+     "summary": "The answer for a feature that stands nowhere stays as it was, in one private function of spec_dir",
+     "class": "within",
+     "why": "It covers only a feature with no directory to find, so no standing feature is missed; no requirement cited or indexed asks for another answer, and the block says no new line writes a path pattern out (SC-004)."
+    },
+    {
+     "id": "T17-5",
+     "summary": "measure_where's homes joins the name to spec_dir::root_of for where features stood at first in git's history",
+     "class": "within",
+     "why": "It asks about history, where the flat place is the true one; the lookup of a feature today is untouched."
+    },
+    {
+     "id": "T17-6",
+     "summary": "Lands before T13's move, in one landing; done is no lookup::old_path left and the list pinned by tests in the shared crate, the close-out's scope and the brief's refusal",
+     "class": "within",
+     "why": "The task line puts it before the move; the tests cover both readers and both layouts."
     }
    ]
   }

@@ -487,10 +487,7 @@ fn held_row(
 // for a message that names where it goes.
 #[must_use]
 pub fn feature_home(root: &Path, name: &str) -> String {
-    lookup::dir_named(root, name).map_or_else(
-        || lookup::old_path(name, "").trim_end_matches('/').to_owned(),
-        |d| lookup::place_of(&d).1,
-    )
+    l7r_records::features::spec_dir::rel(root, name)
 }
 
 // The path from its tree's root of feature directory `d`, in either layout; nothing is read.
