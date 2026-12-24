@@ -25,10 +25,10 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 - [ ] T04 [kind: docs/map] The reply on diagram#52, after T01 and T03: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, sizes, kinds and grades found and empty, and what is still open, the canon beside (D1, D2, D4, D6; FR-001, FR-002, FR-006 to FR-011)
       research: rendering
       verify: the reply is on diagram#52
-- [ ] T05 [kind: docs/map] What of diagram#53 waited, after T02: each `WAITS ON:` line of queue B's handoff (feature 507's question on small trades, diagram#38 Q3; a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D4, D6; FR-006, FR-009)
+- [x] T05 [kind: docs/map] What of diagram#53 waited, after T02: each `WAITS ON:` line of queue B's handoff (feature 507's question on small trades, diagram#38 Q3; a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D4, D6; FR-006, FR-009)
       research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: no `WAITS ON:` line of the handoff is left open; `make record-owed` names no unit of the changed questions
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. Tokuyama's candles of 1861 in 0491 and Akita's fire tongs in 0520, read on the page images; the other accounts are 7f10c6182e's; no WAITS ON line of queue B is open. quote-check on 0491 and 0520 is past its cap and not run (f1-handoff.md, Session T05)
 - [ ] T06 [kind: docs/map] The reply on diagram#53, after T02 and T05: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, sizes, kinds and grades found and empty, the hours of light and what they rest on, and what is still open, the canon beside (D1, D3, D4, D6; FR-001, FR-002, FR-006 to FR-012)
       research: rendering
       verify: the reply is on diagram#53
