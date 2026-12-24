@@ -10,10 +10,10 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T01 [kind: docs/map] S1+S2+C1, queue A: nails, hinges, locks and keys, needles, scissors and small iron, pots, kettles and the tinker (diagram#52 Q1-Q4) (D1, D2, D4-D6; FR-001, FR-003 to FR-011) - briefs/s1-write.md, briefs/s2-write.md, then briefs/c1-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
+- [x] T01 [kind: docs/map] S1+S2+C1, queue A: nails, hinges, locks and keys, needles, scissors and small iron, pots, kettles and the tinker (diagram#52 Q1-Q4) (D1, D2, D4-D6; FR-001, FR-003 to FR-011) - briefs/s1-write.md, briefs/s2-write.md, then briefs/c1-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
       research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places, sizes, kinds and grades; no question but one tagged `subject=comparative,money` cites a comparative source
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0492, 0493, 0494, 0499, 0507, 0513, 0514 and 0515 are on staging, their checks in briefs/c1-checks.md (a2cf406f61), the last rounds closed on ask:515-c1-third-round
 - [ ] T02 [kind: docs/map] S3+S4+C2, queue B: lamp oil and its hours of light, candles, lanterns, braziers and fire-making (diagram#53 Q1-Q4) (D1, D3, D4-D6; FR-001, FR-003 to FR-012) - briefs/s3-write.md, briefs/s4-write.md, then briefs/c2-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
