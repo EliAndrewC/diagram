@@ -4,3 +4,7 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. 0456, 0457, 0466 and 0468 on staging, last changed at 46f3fb5f9d; make record-owed names none of them and make record CHECK=1 passes, 2026-12-24
+- [x] T02 [kind: docs/map] S2+C2, queue B, once T01 has landed or behind it in its tree: Tuscany and Provence in the 1300s; ten European cities at 1500, 1650, 1750 and 1820, diagram#48 Q2 and Q3 (D1, D3, D5-D7; FR-001, FR-003, FR-004, FR-006 to FR-010) - briefs/s2-write.md, then briefs/c2-check.md (continuations and their checks where the key cap or a split sends them)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0508, 0509 and 0510 on staging, last changed at 46f3fb5f9d; make record-owed names none of them and make record CHECK=1 passes, 2026-12-24
