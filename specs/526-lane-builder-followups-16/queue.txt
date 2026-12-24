@@ -7,3 +7,4 @@ T48 fix crates=- files=docs/process/STALE_TERMS_SEARCHED procedure=process-decis
 T49 fix crates=- files=docs/process/STALLED_SESSION_MARKED procedure=process-decision-conversion
 T50 fix crates=- files=docs/process/STATIC_RUNS_PER_TASK procedure=process-decision-conversion
 T51 fix crates=- files=docs/process/TARGET_TIME_RATCHETED procedure=process-decision-conversion
+T52 fix crates=- files=docs/process/TASK_APPROACH_ANSWERED procedure=process-decision-conversion
