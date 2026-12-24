@@ -362,7 +362,8 @@ type Placed = Vec<(usize, Vec<String>)>;
 // Step 1's charge: each change the record `placed` its units on is ejected for them (`one`), with two exceptions. A change that
 // waits for a repair the snapshot lacks is not (`red/on_top.rs`). Nor is one for a hook suite's red that stands on the prefix
 // before the change too, each suite run by name (`named.rs`): that unit is spared, a `spared` line says so, and the change is
-// ejected for its other units alone. It gives whether `staging` moved, and the spared units by their change's chain index.
+// ejected for its other units alone. Before the first ejection `staging`'s tip is asked whether it mends the red already (`red/tip.rs`),
+// and then nothing is ejected or spared. It gives whether `staging` moved, and the spared units by their change's chain index.
 fn charge(
     t: &Tier,
     snap: &Snap,
@@ -389,6 +390,10 @@ fn charge(
             spared.push((i, before));
         }
         if !units.is_empty() {
+            if let Some(f) = (!moved).then(|| tip::mends(t, snap)).transpose()?.flatten() {
+                fixed::said(t, snap, &f)?;
+                return Ok((false, Vec::new()));
+            }
             moved |= one(t, snap, ctx.1, &snap.chain[i], &units, snap.d)?;
         }
     }

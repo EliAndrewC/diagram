@@ -805,6 +805,7 @@ mod hand_ins;
 mod joined;
 mod known;
 mod mended;
+mod mends;
 mod on_top;
 mod pin;
 mod promoted;

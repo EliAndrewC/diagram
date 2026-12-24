@@ -1,6 +1,7 @@
 // The bisection of a red snapshot (`red.rs`'s doc, steps 2 to 2c): the prefixes run, `develop` moved on each green one outside a
 // span, and the first red change charged. Two things end the search early. One is a hand-in on `staging` that mends the red
-// (`fixed.rs`), asked for before each check of a prefix and once more before the charge: then nothing is ejected. The other is a
+// (`fixed.rs`), asked for before each check of a prefix and once more before the charge: then nothing is ejected. A fix that names
+// nothing is asked for before each prefix and before the charge, by its green (`tip.rs`'s `mends`). The other is a
 // prefix red on another case of the snapshot's hook suite (`stray.rs`): then the snapshot's red checks are run once more.
 //
 // A prefix red only in other tests is not red for the search (`lane_base`'s `attribute/another.rs`). Where none of the tests it
@@ -26,7 +27,7 @@ use super::known::{Known, Runs};
 use super::named;
 use super::stray::{self, Stray};
 use super::{
-    ejectable, git, hand_ins, inside, is_merge, one, spans, stuck, Repair, Snap, Span, Tier,
+    ejectable, git, hand_ins, inside, is_merge, one, spans, stuck, tip, Repair, Snap, Span, Tier,
     REPORTED, REPORTED_STEPS,
 };
 use crate::attribute::{self, cases};
@@ -132,6 +133,11 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
     let first = cases(&std::fs::read_to_string(snap.attempt).unwrap_or_default());
     let mut strayed = None;
     let found = crate::bisect::first_red(snap.chain.len(), &mut |k| {
+        // asked between prefixes, since it takes the tier's tree
+        if let Some(f) = tip::mends(t, snap)? {
+            mended = Some(f);
+            return Err(String::new());
+        }
         let (ran, tree, repaired, at) = match prefix(t, snap, with, k, Run::Search) {
             Ok(ran) => ran,
             Err(End::Failed(e)) => return Err(e),
@@ -170,6 +176,9 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
     let found = found?;
     // asked once more since the last prefix ended
     if let Some(f) = fixed::on_staging(t.common, snap, with.units) {
+        return Err(End::Fixed(f));
+    }
+    if let Some(f) = tip::mends(t, snap)? {
         return Err(End::Fixed(f));
     }
     if let Some(repair) = red_repair(t, snap, with, found, &repaired_at)? {

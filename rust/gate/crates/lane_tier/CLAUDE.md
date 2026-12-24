@@ -15,5 +15,5 @@ The correctness tier: a snapshot of `staging` checked, and `develop` moved to it
 |  | `snapshot/red.rs`: a red, in the order it is judged; `red/bisect.rs` the search, `red/known.rs` the prefixes it need not run, `red/named.rs` the hook suites it runs by name |  |
 |  | `snapshot/red/fixed.rs`, `stray.rs`, `stuck.rs`: a search that ends early - mended on `staging`, red in another case, stopped on a change it cannot eject; `unnamed.rs` the session told at once |  |
 |  | `snapshot/red/on_top.rs`, `stands.rs`, `hand_ins.rs`: a red a repair already answers, the repair it joins, and a red behind a red merge of main |  |
-|  | `snapshot/red/tip.rs`: a repair's red tests run on `staging`'s tip before its builder is started, the repair closed where they pass |  |
+|  | `snapshot/red/tip.rs`: a repair's red tests run on `staging`'s tip before its builder is started, the repair closed where they pass; the whole red asked there during a search, which ends where it passes; `snapshot/mended.rs` no snapshot cut between that red and its mend |  |
 |  | `tiers.rs`: `make tiers`; `tiers/switch.rs` `make tiers-staged` and `tiers-origin`; the knobs are read in the guard's `l7r_lane::tiers` |  |
