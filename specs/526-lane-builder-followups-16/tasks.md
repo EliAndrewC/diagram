@@ -35,3 +35,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T31 [bugfix] [kind: local/tooling] the watchdog's progress check reads when a branch last moved as its tip's commit time and not its move, so develop just moved onto a commit made hours ago reads unmoved for those hours and can wake the session for nothing: lane_watch/src/watchdog/progress/live.rs `moved` reads the later of the reflog's own time and the commit's, as guard/shared/lane/src/lane_wake/heartbeat.rs does; a test moves a branch onto an old commit (491 T64's finding, by reading)
       research: rendering
+- [ ] T32 [kind: local/tooling] branch coverage of the modules whose tests 491 T64 moved off real git and the real clock (lane_dispatch's moot, moves, offer and review; lane_watch's wake and watchdog), by 491 T21's method: each decider arm no unit test reaches is tested on values, or its reason written
+      research: rendering
