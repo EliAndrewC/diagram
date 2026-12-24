@@ -3,7 +3,7 @@
 // refused, the refusal naming the command that fixes it. `record_edit_gate::mode_for` answers without a process for a call that
 // cannot concern the guard, so a plain call starts nothing.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use serde_json::{json, Value};
 

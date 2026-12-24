@@ -17,6 +17,7 @@ pub mod html_text;
 pub mod iso;
 pub mod kept_file;
 pub mod kept_text;
+pub mod kept_tree;
 pub mod layout;
 pub mod light_builds;
 pub mod listed;

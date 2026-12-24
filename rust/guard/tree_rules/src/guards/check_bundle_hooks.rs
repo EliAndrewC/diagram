@@ -4,7 +4,7 @@
 // each first waits on its task's decisions. Every Agent dispatch is also put to the check state, which counts the checks it knows and may
 // refuse one.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
