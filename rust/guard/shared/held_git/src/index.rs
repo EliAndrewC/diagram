@@ -35,10 +35,11 @@ pub(super) fn on_index<T>(
 }
 
 impl Repo {
-    // The tree's index file made, for the code that copies it.
+    // The tree's index file made, for the code that copies it. None in a tree whose `.git` is a file, as [`super::worktree`] makes it by
+    // hand: its own directory is elsewhere, and a fixture that asks `init` of it reads no index.
     pub fn index_stands(&self) {
         let at = self.own.join("index");
-        if !at.exists() {
+        if self.own.is_dir() && !at.exists() {
             std::fs::write(at, OWN).unwrap();
         }
     }
