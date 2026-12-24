@@ -1,0 +1,7 @@
+# Run 2026-12-24T14-40-32Z from /diagram/.worktrees/light2 (523 T18): the recorded -start/-end pairs of the refusal's life (2026-10-26 to 2026-11-07) judged by
+# its lines again, and the asks made on its subject. X=ea5638968e^ (the last commit holding the Python engine's records)
+git ls-tree -r --name-only $X | grep -E "perf-log/2026(102[6-9]|103|11)" | grep -E -- "-[0-9]+-(start|end)"   # three pairs: 427, 435, 443 (444 has a -start alone)
+git show $X:<each file>        # each pair's newest -start and newest -end
+# jq over a pair: every row's calls of "rows" and "scaling", keyed households|seed|stage, the keys both snapshots hold; the total of each side;
+# the stages of 1,000 calls or more in the -start whose rise is over 5%; whether "versions" are equal (they are, in all three)
+grep -rnoE '"trigger": ?"ask:[0-9]+-calls[^"]*"' specs/*/arbiter.jsonl | wc -l   # 0

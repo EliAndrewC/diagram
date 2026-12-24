@@ -7,6 +7,7 @@
     }
   ],
   "named_by": [
+    "docs/process/PERF_CALL_COUNTS_GATED/refs.json",
     "docs/process/performance-checklist.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
@@ -53,10 +54,6 @@
     {
       "file": "docs/process/PERF_AB_QUICK_FIRST/measurements/results/2026-12-24T14-35-43Z/found.txt",
       "name": ".claude/agents/perf-audit.md"
-    },
-    {
-      "file": "docs/process/PERF_AB_QUICK_FIRST/measurements/results/2026-12-24T14-35-43Z/found.txt",
-      "name": "docs/process/PERF_CALL_COUNTS_GATED/decision.md"
     },
     {
       "file": "docs/process/PERF_AB_QUICK_FIRST/measurements/results/2026-12-24T14-35-43Z/found.txt",
