@@ -42,3 +42,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T47 [bugfix] [kind: local/tooling] a research feature's reply on its GitHub issue is handed out as soon as its pages stand on staging: on 2026-12-24 the pages of features 514 and 520 reached staging between 9:40 and 10:07 AM ET and the replies on issues 50, 59 and 61 were written at 3:25 PM, after the session that waits for them asked; the reply tasks (514 T05, 520 T05, T09) stood open and nothing offered or named them. The reply's draft may be a documentation builder's; the posting stays with the coordinating session
       research: rendering
+- [ ] T48 [kind: local/tooling] [procedure: process-decision-conversion] conversion 91 of the rollout: `STALE_TERMS_SEARCHED` (the GM, 2026-12-22, approving the full rollout, and 2026-12-23 at night, asking that it go on to the end: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
+      research: rendering
