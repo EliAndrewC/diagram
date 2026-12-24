@@ -31,6 +31,7 @@ fn is_hash(s: &str) -> bool {
     (7..=40).contains(&s.len()) && s.chars().all(|c| matches!(c, '0'..='9' | 'a'..='f'))
 }
 
+// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes
 fn in_merge(repo: &str) -> bool {
     let gitdir = ask(
         Path::new("."),
@@ -42,6 +43,7 @@ fn in_merge(repo: &str) -> bool {
     !gitdir.is_empty() && Path::new(repo).join(gitdir).join("MERGE_HEAD").exists()
 }
 
+// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.any_spelling_read
 // One piece's git invocation: the tree it runs in (`-C`, else `cwd`) and its subcommand with that subcommand's arguments.
 fn invocation(piece: &str, cwd: &str) -> Option<(String, Vec<String>)> {
     let toks =
@@ -58,6 +60,7 @@ fn invocation(piece: &str, cwd: &str) -> Option<(String, Vec<String>)> {
     (!rest.is_empty()).then(|| (repo, rest.to_vec()))
 }
 
+// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.tree_removal_refused
 // The worktree a `git worktree remove [--force] <tree>` deletes, as git resolves it (against `-C` or the cwd). Forced, git deletes its
 // modified and untracked files with it and keeps no copy; unforced, git refuses a tree that holds them, so the guard loses nothing by
 // refusing both alike and need not read the force.
@@ -69,6 +72,7 @@ fn removed_tree(repo: &str, sub: &str, args: &[String]) -> Option<String> {
     Some(Path::new(repo).join(tree).to_string_lossy().into_owned())
 }
 
+// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.tree_removal_refused
 // The uncommitted files - modified, staged or untracked; ignored ones (a build cache) are not work - of the worktree at `tree`, each
 // named under the tree. Nothing when `tree` is no worktree's top (gone, or a plain directory git would refuse to remove).
 fn tree_dirt(tree: &str) -> Vec<String> {
@@ -96,6 +100,9 @@ fn tree_dirt(tree: &str) -> Vec<String> {
         .collect()
 }
 
+// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused
+// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes
+// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes
 // The paths this one git invocation would overwrite in the worktree, with the tree it names.
 fn targets(repo: &str, sub: &str, args: &[String]) -> Vec<(String, String)> {
     let repo = repo.to_owned();
@@ -139,6 +146,8 @@ pub(crate) fn dirty(cmd: &str, base: &str) -> Vec<String> {
     discards(cmd, base).0
 }
 
+// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused
+// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.tree_removal_refused
 // What the command would discard: the modified files its checkouts and restores overwrite, and the uncommitted files of the worktrees
 // it removes, each worktree with its files.
 fn discards(cmd: &str, base: &str) -> (Vec<String>, Vec<(String, Vec<String>)>) {
@@ -195,6 +204,7 @@ pub(crate) fn judge(event: &Event, session: &Session, base: &str) -> Vec<Answer>
         return Vec::new();
     }
     let shown: String = cmd.chars().take(200).collect();
+    // PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason
     match escape_or_refuse(cmd, "DISCARD_OK") {
         Escape::Escaped(why) => {
             log::fire(
@@ -246,6 +256,7 @@ pub(crate) fn judge(event: &Event, session: &Session, base: &str) -> Vec<Answer>
     vec![Answer::Refuse(text)]
 }
 
+// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.tree_removal_refused
 // The refusal of a worktree removal: each unclean tree with its first few files, and the commit that keeps them, named.
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
 #[must_use]
@@ -270,6 +281,7 @@ To discard instead: put DISCARD_OK=\"<why, two words or more>\" in the command."
     )
 }
 
+// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused
 // The refusal: the files it would discard - the first few and `git status --short` for the rest, since a `git checkout .` names every
 // modified file of the tree - and the two ways on.
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
