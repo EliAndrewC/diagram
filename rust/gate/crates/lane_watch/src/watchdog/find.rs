@@ -224,7 +224,9 @@ impl Live<'_> {
         let Some(run) = refused::hands_out(self.common).filter(|_| !picks.is_empty()) else {
             return finding(picks, None);
         };
-        let lines = crate::log::read(self.common);
+        // the moves of this run, each naming it by its `utc`
+        let of = format!("\"{}\"", run.utc);
+        let lines = crate::log::holding(&crate::log::path(self.common), &[&of]);
         let trees = l7r_base::builder_pool::read(self.common);
         let tree = crate::git::pool_tree(self.common);
         let count = l7r_lane::tiers::lights(self.common);
@@ -305,7 +307,7 @@ impl Live<'_> {
         if gone.is_empty() {
             return gone;
         }
-        let (lines, pool) = (crate::log::read(self.common), self.pool());
+        let (lines, pool) = (self.ends(), self.pool());
         let on_hold = l7r_lane::pool_hold::read(self.common);
         let written = |p: &str| crate::dispatch::reap::written(p);
         gone.into_iter()
@@ -330,7 +332,7 @@ impl Live<'_> {
         if gone.is_empty() {
             return Vec::new();
         }
-        let (lines, pool) = (crate::log::read(self.common), self.pool());
+        let (lines, pool) = (self.ends(), self.pool());
         let written = |p: &str| crate::dispatch::reap::written(p);
         gone.into_iter()
             .filter(|t| {
@@ -345,10 +347,18 @@ impl Live<'_> {
             .collect()
     }
 
+    // The lane log's dispatches and their ends, which [`super::heal::ended_in`] reads.
+    fn ends(&self) -> Vec<Value> {
+        use crate::dispatch::run::{DISPATCHED, ENDED};
+        let of = [DISPATCHED, ENDED].map(|m| format!("\"{m}\""));
+        let of = of.each_ref().map(String::as_str);
+        crate::log::holding(&crate::log::path(self.common), &of)
+    }
+
     // The pool's log, whose `brief`, `done` and `moot` lines say whether a hold's repair is closed
     // ([`super::heal::repair_closed`]).
     fn pool(&self) -> Vec<Value> {
-        crate::log::pool_lean(self.common)
+        crate::log::pool_holding(self.common, &["\"brief\"", "\"repair_of\""])
     }
 
     // The trees held past `ceiling` at `now` with no live builder and not in `said` ([`super::orphan::orphaned`]); none with no

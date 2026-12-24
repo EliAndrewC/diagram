@@ -4,7 +4,7 @@
 use l7r_gate_core::ci::fixtures::{commit, git, repo};
 use serde_json::{json, Value};
 
-use super::{append, path, pool, pool_lean, read, repairs_open};
+use super::{append, path, pool, pool_holding, pool_lean, read, repairs_open};
 
 const A: &str = "aaaaaaaaaa1111111111111111111111111111111";
 const B: &str = "bbbbbbbbbb2222222222222222222222222222222";
@@ -166,7 +166,7 @@ fn the_pool_s_log_is_read_from_the_common_directory() {
 fn the_pool_s_lean_reading_leaves_out_built_on_alone() {
     let dir = l7r_gate_core::ci::fixtures::scratch("lane-pool-lean");
     let common = dir.path();
-    assert!(pool_lean(common).is_empty());
+    assert!(pool_holding(common, &["\"done\""]).is_empty());
     let plain = done("2026-12-24T03:00:00Z", "461 T01", A);
     let mut long = done("2026-12-24T03:01:00Z", "461 T02", B);
     long["built_on"] = json!([A, C]);
@@ -176,4 +176,9 @@ fn the_pool_s_lean_reading_leaves_out_built_on_alone() {
     assert_eq!(whole[1]["built_on"], json!([A, C]));
     whole[1].as_object_mut().unwrap().shift_remove("built_on");
     assert_eq!(pool_lean(common), whole);
+    // only a line holding a token is read, the unended last one too
+    assert_eq!(pool_holding(common, &["461 T02", "461 T03"]), whole[1..]);
+    let log = common.join(l7r_base::names::POOL_LOG);
+    std::fs::write(log, format!("{long}\n{plain}")).unwrap();
+    assert_eq!(pool_holding(common, &["461 T01"]), [plain]);
 }
