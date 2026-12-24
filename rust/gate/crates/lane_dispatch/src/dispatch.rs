@@ -252,6 +252,7 @@ fn start_with(
         None => Stdio::null(),
     };
     let mut command = Command::new(program);
+    crate::ask::no_caller_words(&mut command);
     account.apply(&mut command);
     command
         .args(args)

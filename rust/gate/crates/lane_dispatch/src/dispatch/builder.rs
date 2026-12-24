@@ -220,9 +220,7 @@ pub fn brief_as(
         Some(m) => c.env(agent::ENV, m),
         None => c.env_remove(agent::ENV),
     };
-    for k in crate::ask::STRIPPED {
-        c.env_remove(k);
-    }
+    crate::ask::no_caller_words(&mut c);
     // the brief runs the tools as last built and waits on no build of them: a free tree would stand empty behind one, and the builder
     // itself, started apart, does not inherit this
     c.env("L7R_GATE_STALE_OK", "1");

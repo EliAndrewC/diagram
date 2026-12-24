@@ -174,9 +174,7 @@ pub fn release(
         .stdin(Stdio::null())
         .env_remove(agent::ENV)
         .process_group(0);
-    for k in crate::ask::STRIPPED {
-        c.env_remove(k);
-    }
+    crate::ask::no_caller_words(&mut c);
     let out = l7r_gate_core::spawn::output(&mut c).map_err(|e| e.to_string())?;
     if out.status.success() {
         return Ok(());

@@ -27,9 +27,7 @@ pub fn build(exe: &Path) -> std::io::Result<std::process::Output> {
     c.env("L7R_GATE_PRINT_FRESH", "1")
         .env_remove("L7R_GATE_STALE_OK")
         .env_remove("L7R_GATE_NO_BUILD");
-    for k in ask::STRIPPED {
-        c.env_remove(k);
-    }
+    ask::no_caller_words(&mut c);
     // the tools' build, not the tree's; set after the strip
     c.env(TOOLS, "1");
     l7r_base::spawn::output(&mut c)
