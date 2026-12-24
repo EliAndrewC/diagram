@@ -55,6 +55,7 @@ fn paths_normalize_join_and_relate_as_posixpath_does() {
     );
 }
 
+// Asserts SESSION_WRITES_IN_OWN_TREE.landing_judged.
 #[test]
 fn a_path_is_the_mirror_a_clone_elsewhere_or_unknown() {
     assert_eq!(
@@ -81,6 +82,7 @@ fn a_path_is_the_mirror_a_clone_elsewhere_or_unknown() {
     );
 }
 
+// Asserts SESSION_WRITES_IN_OWN_TREE.landing_judged.
 #[test]
 fn the_walk_follows_the_commands_own_cds_variables_and_subshells() {
     let (_dir, m, c) = mirror("walk");
@@ -259,6 +261,7 @@ fn the_walk_reads_each_tool_and_its_paths() {
     assert!(walk("{ echo; }", None, &m, h).targets.is_empty());
 }
 
+// Asserts SESSION_WRITES_IN_OWN_TREE.program_judged.
 #[test]
 fn the_walk_judges_a_python_program_a_read_or_a_write() {
     let (_dir, m, _c) = mirror("python");
@@ -318,6 +321,7 @@ fn the_walk_judges_a_python_program_a_read_or_a_write() {
     );
 }
 
+// Asserts SESSION_WRITES_IN_OWN_TREE.git_forms_read.
 #[test]
 fn a_branch_is_written_by_its_flags_or_a_new_name_alone() {
     let (_dir, m, _) = mirror("branch");
@@ -336,6 +340,8 @@ fn a_branch_is_written_by_its_flags_or_a_new_name_alone() {
     );
 }
 
+// Asserts SESSION_WRITES_IN_OWN_TREE.named_refused.
+// Asserts SESSION_WRITES_IN_OWN_TREE.unmovable_refused.
 #[test]
 fn each_verdict_and_its_words() {
     let (_dir, m, c) = mirror("judge");
@@ -374,6 +380,7 @@ fn each_verdict_and_its_words() {
     );
 }
 
+// Asserts SESSION_WRITES_IN_OWN_TREE.unknown_last_known.
 #[test]
 fn a_git_c_place_the_walk_cannot_resolve_is_judged_by_what_it_knows() {
     // a `-C` whose known start is in the mirror is the mirror, named; one whose start is outside the mirror's tree is no write
@@ -394,6 +401,7 @@ fn a_git_c_place_the_walk_cannot_resolve_is_judged_by_what_it_knows() {
     );
 }
 
+// Asserts SESSION_WRITES_IN_OWN_TREE.write_moved.
 #[test]
 fn a_rewrite_moves_the_write_and_is_re_judged() {
     let (_dir, m, c) = mirror("rewrite");
@@ -449,6 +457,7 @@ fn a_rewrite_moves_the_write_and_is_re_judged() {
     );
 }
 
+// Asserts SESSION_WRITES_IN_OWN_TREE.unmovable_refused.
 #[test]
 fn a_rewrite_s_explanation_names_the_shape_the_clone_and_the_target() {
     let (_dir, m, c) = mirror("rewrite-explain");
@@ -509,6 +518,7 @@ fn a_rewrite_s_explanation_names_the_shape_the_clone_and_the_target() {
     );
 }
 
+// Asserts SESSION_WRITES_IN_OWN_TREE.program_judged.
 #[test]
 fn the_walk_judges_a_python_program_run_from_stdin() {
     let (dir, m, _c) = mirror("stdin");
@@ -612,6 +622,7 @@ fn the_walk_judges_a_python_program_run_from_stdin() {
 
 // Git's writing options land where they name, relative to `-C` or the shell, and a read without one writes nothing. The options
 // were found by searching each read-only subcommand's `--git-completion-helper` for one that names an output file or directory.
+// Asserts SESSION_WRITES_IN_OWN_TREE.git_forms_read.
 #[test]
 fn a_git_option_that_writes_a_file_is_a_write_where_it_names() {
     let (_d, m, _c) = mirror("git-output");
@@ -681,6 +692,7 @@ fn git_writes(cmd: &str, m: &str) -> Vec<(Option<String>, &'static str)> {
 }
 
 // `git revert` writes the tree and commits, so it is a write where git runs, as `cherry-pick` is.
+// Asserts SESSION_WRITES_IN_OWN_TREE.git_forms_read.
 #[test]
 fn a_git_revert_is_a_write_where_git_runs() {
     let (_d, m, _c) = mirror("git-revert");
@@ -698,6 +710,7 @@ fn a_git_revert_is_a_write_where_git_runs() {
 // it lands: the new, removed or moved tree a `worktree`, `clone` or `init <dir>` names, or `config --file`'s file. Otherwise it
 // writes where git runs (`switch`, `bisect`, `sparse-checkout`, `submodule`, a bare `init` of no directory). `config --global`
 // writes the home's config. A form that writes only `.git` or nothing is no write.
+// Asserts SESSION_WRITES_IN_OWN_TREE.git_forms_read.
 #[test]
 fn a_git_subcommand_writes_where_a_tree_changes_and_not_for_git_alone() {
     let (_d, m, _c) = mirror("git-tree");
@@ -764,6 +777,7 @@ fn a_git_subcommand_writes_where_a_tree_changes_and_not_for_git_alone() {
 }
 
 // The forms of the same subcommands that write only `.git` or nothing are no write.
+// Asserts SESSION_WRITES_IN_OWN_TREE.git_forms_read.
 #[test]
 fn a_git_subcommand_that_writes_only_git_or_nothing_is_no_write() {
     let (_d, m, _c) = mirror("git-none");
@@ -835,6 +849,7 @@ fn a_git_subcommand_that_writes_only_git_or_nothing_is_no_write() {
 // writes `.git`). Each subcommand has its own options that take a value, so one list for all would misread them: `-f` is
 // `config`'s `--file` and `worktree`'s `--force`, `-n` is `clone`'s `--no-checkout`, `-c` is `clone`'s `--config` and `switch`'s
 // `--create`. `config --global` writes the home's config, not where git runs. And `git stash list` is no write.
+// Asserts SESSION_WRITES_IN_OWN_TREE.git_forms_read.
 #[test]
 fn the_reviews_four_misreadings_stay_read() {
     let (_d, m, _c) = mirror("git-review");
@@ -973,6 +988,7 @@ mod make_dir;
 mod scripts;
 
 // A walk that knows only where a place starts reads the project's records in the common directory as elsewhere too.
+// Asserts SESSION_WRITES_IN_OWN_TREE.records_outside.
 #[test]
 fn a_place_known_only_by_its_start_under_the_records_is_elsewhere() {
     assert_eq!(

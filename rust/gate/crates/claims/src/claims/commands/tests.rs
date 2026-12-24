@@ -34,6 +34,7 @@ fn owed_units(root: &Path) {
 
 #[test]
 fn what_is_owed_then_bundled_then_recorded() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted.
     let root = fixture("claims-cmd-owed");
     owed_units(&root);
     let got = claims(&root, &["owed"]);
@@ -475,6 +476,7 @@ fn a_section_claim_s_old_code_is_backfilled_to_its_own_line() {
 
 #[test]
 fn the_triage_clears_what_a_page_move_alone_owes_and_bundles_the_rest() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.recheck_scoped.
     let root = recorded("claims-cmd-triage");
     let page = root.join("research/questions/0001-gap.html");
     std::fs::write(&page, "<h2 id=\"gap\">The gap</h2>\n<p class=\"intro\">Why.</p>\n<p>The gap is 12 ft.</p>\n<p>A second block.</p>\n<p>A third, new.</p>\n").unwrap();
@@ -551,6 +553,7 @@ fn a_change_of_code_or_a_section_owes_a_triage_bundled_for_its_agent() {
 
 #[test]
 fn the_triage_s_reply_sends_on_what_it_names_and_refuses_the_rest() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.recheck_scoped.
     let root = changed("claims-cmd-triaged");
     let to = triaged(&root);
     let r = reply(
@@ -636,6 +639,7 @@ fn a_triage_reply_the_parser_cannot_read_is_refused_and_clears_nothing() {
 // it again, naming the files; a clean build stamps no row, and outside a landing the clear stands.
 #[test]
 fn a_triage_clear_by_a_mixed_build_is_owed_again_in_a_landing_alone() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.recheck_scoped.
     use l7r_gate_core::build::with;
     let root = changed("claims-cmd-triaged-build");
     let to = triaged(&root);
@@ -799,6 +803,7 @@ fn a_triage_the_tool_clears_whole_dispatches_nothing() {
 
 #[test]
 fn a_small_triage_goes_straight_to_impl_drift_and_a_bare_one_to_its_full_check() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.recheck_scoped.
     let root = recorded("claims-cmd-small");
     let lib = std::fs::read_to_string(root.join("rust/phases/src/lib.rs")).unwrap();
     std::fs::write(
@@ -844,11 +849,11 @@ mod landing;
 mod noted;
 
 // Every record a triage writes is one that a builder's tree for comments and documents alone may hand in, so a record moved or
-// added here is moved or added in `rust/gate/crates/core/src/comment_form/only.rs` too.
+// added here is moved or added in `rust/gate/crates/comments/src/comment_form/only.rs` too.
 #[test]
 fn a_triage_s_records_are_read_as_documents() {
     use crate::claims::{index, process, triage::kept};
-    use l7r_gate_core::comment_form::only::comments_only;
+    use l7r_gate_comments::comment_form::only::comments_only;
     for path in [
         index::INDEX,
         index::STORE,

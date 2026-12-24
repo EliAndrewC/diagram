@@ -13,11 +13,11 @@
 // recorded nowhere.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::time::SystemTime;
 
 use l7r_base::builder_pool;
 use l7r_base::layout::{Layout, Shape, WORKTREES};
+use l7r_base::tool::ask;
 
 use super::leftovers::credentials_kept;
 use super::tmp::unused;
@@ -67,12 +67,9 @@ fn removable(c: &Config, cutoff: SystemTime, live: &[PathBuf]) -> Vec<Worktree> 
 
 // A ref contains the tree's HEAD: removing the tree loses no commit.
 fn head_on_a_ref(tree: &Path) -> bool {
-    Command::new("git")
-        .arg("-C")
-        .arg(tree)
-        .args(["for-each-ref", "--contains", "HEAD", "--count=1"])
-        .output()
-        .is_ok_and(|o| o.status.success() && !o.stdout.is_empty())
+    let words = ["for-each-ref", "--contains", "HEAD", "--count=1"];
+    let said = ask(tree, "git", &words, "");
+    said.ok() && !said.out.is_empty()
 }
 
 // The clean, idle scratch worktrees, each removed by `git worktree remove` (no `--force`): the trees removed.
@@ -80,13 +77,8 @@ pub(super) fn remove_clean(c: &Config, cutoff: SystemTime, live: &[PathBuf]) -> 
     removable(c, cutoff, live)
         .into_iter()
         .filter(|w| {
-            Command::new("git")
-                .arg("-C")
-                .arg(&w.repo)
-                .args(["worktree", "remove"])
-                .arg(&w.tree)
-                .output()
-                .is_ok_and(|o| o.status.success())
+            let tree = w.tree.to_string_lossy();
+            ask(&w.repo, "git", &["worktree", "remove", &tree], "").ok()
         })
         .map(|w| w.tree)
         .collect()

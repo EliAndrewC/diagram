@@ -15,4 +15,6 @@
 |  | `watchdog/progress.rs`: a run too slow, a branch that does not move; `progress/live.rs` its readers |  |
 |  | `watchdog/line.rs`: the status line against the settings and the GM's priorities; `line/live.rs` its readers |  |
 |  | `watchdog/still.rs`: a command that stands still |  |
+|  | `watchdog/stray.rs`: old code still run from a tree behind `develop`; tools built into a folder nobody owns |  |
+|  | `watchdog/guard.rs`: the watchdog's guard gone (the guard itself is `l7r_lane::lane_wake::watchdog::guard`); `restart.rs` `make watchdog-restart` |  |
 |  | `watchdog/judge.rs`: `make watchdog-report` |  |

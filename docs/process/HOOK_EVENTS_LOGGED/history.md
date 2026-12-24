@@ -98,8 +98,10 @@
 ## 2026-11-21: a Python program's files are named (451 T96)
 
 - **Weighed**: which way to lean where a program's words do not settle whether a file was written.
-- **Taken**: `program_writes_named`, leaning toward too few names, by the reader the make-only guard already had. It named 220 of the
-  883 files of 18 landings against 195 before.
+- **Taken**: `program_writes_named`, leaning toward too few names in what the log takes from the reader the make-only guard already
+  had: a file on disk, and no literal only read or joined onto a computed base. The reader itself went on counting a literal bound to a
+  name, whatever its use, as the guard needs (the header of `program.rs` in the same commit); T96's plan section does not weigh what
+  that costs the log. It named 220 of the 883 files of 18 landings against 195 before.
 - **Rejected**: every literal a program holds, which would name files it only read.
 - **Reopens**: a landing or closing check misled by a name the reader gave.
 
@@ -170,6 +172,13 @@
   split (the same section, D2).
 - **Reopens**: a session's call that names a task it does no work for.
 
+## 2026-12-01: a name or a loop's variable only read is a read (467 T17, 470 T23)
+
+- **Weighed**: whether a literal bound to a name, or iterated by a `for`, still counts where every use of it is a read.
+- **Taken**: no, in `program_writes_named`: the reader follows the name (467 T17) and the loop's variable (470 T23, 2026-12-02).
+- **Rejected**: counting it whatever its use, as 451 T96 had left it, which took a directory or file only read for one written.
+- **Reopens**: as 451 T96's entry.
+
 ## 2026-12-02: the soft cap's stop is a line (471 T15)
 
 - **Weighed**: how the hours between the soft cap's stop and its raise are booked: as ordinary waiting, or apart. The cap had stopped
@@ -188,9 +197,10 @@
 ## 2026-12-07: a failing verdict is read over a pass (477 T93, T98)
 
 - **Weighed**: which verdict word of a reply is its verdict, where a reply passes one unit and fails another.
-- **Taken**: in `line_fields`, a failure anywhere is the reply's verdict. A reply had been read as the pass that stood before its
-  `VERDICT: FAIL`, and another as the pass of its first unit.
-- **Rejected**: the first verdict word, which gave both.
+- **Taken**: in `line_fields`, a failing `VERDICT:` line (T93), then a FAIL after a unit's key or a `FIDELITY` or `BREVITY` label
+  (T98), wherever it stands in the reply. A reply had been read as the pass that stood before its `VERDICT: FAIL`, and another as the
+  pass of its first unit. Of the 205 replies T98 read again, the 3 misread changed and no other.
+- **Rejected**: the first verdict word for those shapes, which gave both; it stands for every other reply.
 - **Reopens**: a check whose reply quotes a failure that is not its own.
 
 ## 2026-12-20: a builder's lines carry its tree (492 T02)

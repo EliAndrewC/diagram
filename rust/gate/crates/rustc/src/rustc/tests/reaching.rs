@@ -6,12 +6,14 @@ use super::*;
 use crate::Reply;
 
 // A fake cargo whose build names one binary a crate, its library's tests.
-const ONE_EACH: &str = r#"d="$(dirname "$0")"; for m in "$@"; do :; done; c="$(basename "$(dirname "$m")")"
-case "$1 $2" in
-  "check --all-targets") [ -f "$d/red-$c" ] && { echo 'error[E0425]: not found' >&2; exit 101; };;
-  "test --no-run") echo '{"executable":"'"$d/$c"'-lib","target":{"kind":["lib"],"name":"x"}}';;
-esac
-exit 0"#;
+fn one_each(c: &fakes::Call) -> Ran {
+    if c.opens("check --all-targets") && c.told(&format!("red-{}", c.krate())) {
+        return fakes::errs(101, "error[E0425]: not found\n");
+    }
+    let builds = c.opens("test --no-run");
+    let named = fakes::names(c, &format!("{}-lib", c.krate()), "lib");
+    fakes::says(0, if builds { &named } else { "" })
+}
 
 const LIB_A: &str = "pub mod warm;\n\npub fn held(x: u8) -> bool {\n    x > 1\n}\n\npub fn other() -> u8 {\n    1\n}\n\n#[cfg(test)]\nmod tests {\n    fn both(x: u8) -> bool {\n        x > 4\n    }\n\n    #[test]\n    fn holds() {\n        assert!(super::held(2));\n    }\n\n    #[test]\n    fn others() {\n        assert_eq!(super::other(), 1);\n    }\n\n    #[test]\n    fn helped() {\n        assert!(both(5));\n    }\n}\n";
 
@@ -33,8 +35,8 @@ fn shape() -> (TempDir, Held<World>) {
     );
     write(&root, "rust/b/src/lib.rs", "pub fn own() -> u8 {\n    2\n}\n\n#[cfg(test)]\nmod tests {\n    #[test]\n    fn through_a() {\n        assert!(a::held(2));\n    }\n\n    #[test]\n    fn owns() {\n        assert_eq!(super::own(), 2);\n    }\n}\n");
     write(&root, "scripts/x.sh", "one\n");
-    commit(&root);
-    let world = world_with(&root, ONE_EACH);
+    fakes::commit(&root, "shape");
+    let world = fakes::world_of(&root, one_each);
     for c in ["a", "b"] {
         test_binary(&world.target.join(format!("{c}-lib")), c);
     }
@@ -45,16 +47,6 @@ fn write(root: &Path, path: &str, text: &str) {
     let at = root.join(path);
     std::fs::create_dir_all(at.parent().unwrap()).unwrap();
     std::fs::write(at, text).unwrap();
-}
-
-fn commit(root: &Path) {
-    for words in [&["add", "-A"][..], &["commit", "-qm", "shape"]] {
-        let mut git = Command::new("git");
-        git.arg("-C").arg(root);
-        git.args(["-c", "user.name=t", "-c", "user.email=t@t"]);
-        git.args(["-c", "core.hooksPath=/dev/null"]).args(words);
-        assert!(git.status().unwrap().success());
-    }
 }
 
 fn edit(root: &Path, path: &str, from: &str, to: &str) {
@@ -134,7 +126,7 @@ fn a_change_no_test_reaches_is_compiled_and_runs_none() {
 }
 
 #[test]
-fn a_change_the_scan_cannot_follow_runs_the_crate_whole() {
+fn a_file_no_test_can_be_followed_from_runs_the_crate_whole() {
     for (path, text) in [
         (
             "rust/a/Cargo.toml",
@@ -155,10 +147,14 @@ fn a_change_the_scan_cannot_follow_runs_the_crate_whole() {
             done.stdout
         );
     }
+}
+
+#[test]
+fn a_change_the_scan_cannot_follow_runs_the_crate_whole() {
     // an integration test is no function of `src/`
     let (root, world) = shape();
     write(&root, "rust/a/tests/it.rs", "#[test]\nfn it() {}\n");
-    commit(&root);
+    fakes::commit(&root, "shape");
     edit(&root, "rust/a/src/lib.rs", "x > 1", "x > 0");
     assert_eq!(on_a(&root, &world), ["a-lib"]);
     // a line no rule names
@@ -184,6 +180,7 @@ fn a_change_the_scan_cannot_follow_runs_the_crate_whole() {
 #[test]
 fn outside_a_repository_every_crate_runs_whole() {
     let (root, ..) = two_crates();
+    let _none = fakes::outside();
     let world = world_with(&root, "exit 0");
     let (done, _, _) = reaching(&root, &world, "rust/a");
     assert_eq!(done.code, 0, "{}", done.stderr);
@@ -249,13 +246,13 @@ fn a_declared_reader_always_runs_and_a_moved_read_with_no_reader_named_runs_the_
         "rust/a/Cargo.toml",
         &format!("{reads}readers = [\"warm::\"]\n"),
     );
-    commit(&root);
+    fakes::commit(&root, "shape");
     edit(&root, "rust/a/src/lib.rs", "x > 1", "x > 0");
     write(&root, "scripts/x.sh", "two\n");
     assert_eq!(on_a(&root, &world), ["a-lib tests::holds warm::"]);
     write(&root, "rust/a/Cargo.toml", reads);
     write(&root, "scripts/x.sh", "one\n");
-    commit(&root);
+    fakes::commit(&root, "shape");
     edit(&root, "rust/a/src/lib.rs", "x > 0", "x > 1");
     assert_eq!(on_a(&root, &world), ["a-lib tests::holds"]);
     write(&root, "scripts/x.sh", "two\n");
@@ -279,7 +276,7 @@ fn a_red_test_fails_the_run_and_a_bare_or_unknown_name_is_read_as_any_run_s() {
     let why = done.stderr;
     assert!(why.contains("--crate nosuch names no crate"), "{why}");
     edit(&root, "rust/a/src/lib.rs", "x > 0", "x > 3");
-    crate::write_executable(&world.target.join("a-lib"), "#!/bin/sh\nexit 101\n");
+    fakes::binary(&world.target.join("a-lib"), "red", |_| fakes::says(101, ""));
     let (done, ..) = reaching(&root, &world, "rust/a");
     assert_eq!(done.code, 1);
     assert!(
@@ -298,7 +295,7 @@ fn a_test_under_an_attribute_of_several_lines_is_a_test() {
         "    #[expect(\n        clippy::too_many_lines,\n        reason = \"one; walk }\"\n    )]\n";
     let long = format!("{attribute}    fn holds()");
     edit(&root, "rust/a/src/lib.rs", "    fn holds()", &long);
-    commit(&root);
+    fakes::commit(&root, "shape");
     edit(&root, "rust/a/src/lib.rs", "x > 1", "x > 0");
     assert_eq!(on_a(&root, &world), ["a-lib tests::holds"]);
 }
@@ -314,7 +311,7 @@ fn a_crate_reading_the_coverage_cfg_is_selected_and_one_whose_binary_holds_a_tes
         "pub mod warm;\n",
         &format!("pub mod warm;\n{lib}"),
     );
-    commit(&root);
+    fakes::commit(&root, "shape");
     edit(&root, "rust/a/src/lib.rs", "x > 1", "x > 0");
     assert_eq!(on_a(&root, &world), ["a-lib tests::holds"]);
     write(
@@ -322,7 +319,7 @@ fn a_crate_reading_the_coverage_cfg_is_selected_and_one_whose_binary_holds_a_tes
         "rust/a/src/main.rs",
         "fn main() {}\n\n#[test]\nfn it() {}\n",
     );
-    commit(&root);
+    fakes::commit(&root, "shape");
     edit(&root, "rust/a/src/lib.rs", "x > 0", "x > 3");
     let (done, exes, _) = reaching(&root, &world, "rust/a");
     assert_eq!(exes, ["a-lib"]);

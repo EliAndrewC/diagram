@@ -878,3 +878,25 @@ fn the_sampler_logs_the_work_after_a_hand_in() {
     });
     assert_eq!(seen, [1, 1, 1]);
 }
+
+// The resident anonymous memory of this process, in MB.
+fn resident_mb() -> usize {
+    let text = std::fs::read_to_string("/proc/self/status").unwrap();
+    let line = text.lines().find(|l| l.starts_with("RssAnon")).unwrap();
+    let kb: usize = line.split_whitespace().nth(1).unwrap().parse().unwrap();
+    kb / 1024
+}
+
+// What a sample freed is given back before the wait.
+#[test]
+fn a_nap_gives_back_what_the_sample_freed() {
+    let held: Vec<Vec<u8>> = (0..100_000).map(|_| vec![1; 1000]).collect();
+    // a block above them, so that the freed run is no arena top, which a free gives back itself
+    let pin = std::hint::black_box(vec![1_u8; 1000]);
+    let before = resident_mb();
+    drop(held);
+    super::nap(0);
+    let after = resident_mb();
+    drop(pin);
+    assert!(after + 50 < before, "{after} of {before}");
+}

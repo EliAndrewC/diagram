@@ -25,15 +25,18 @@ stop() { printf '{"cwd": "%s", "transcript_path": "%s"}' "$C" "$T/tr.jsonl" | SE
 line() { jq -nc '{"type": "user", "message": {"content": $ARGS.positional[0]}}' --args -- "$1" >> "$T/tr.jsonl"; }
 
 echo "1. silent where no feature was begun"
+# Asserts SESSION_SET_DOWN_CHECKED.open_work_told.
 [ "$(stop)" = 0 ] && ok "no task-start: the turn ends" || no "no task-start"
 
 echo "2. an open task, nothing running, not set down: refused, naming the next task and make set-down"
+# Asserts SESSION_SET_DOWN_CHECKED.open_work_told.
 printf '{"feature": "385-x", "task": "T02", "utc": "2026-10-18T23:00:00Z"}\n' > "$G/task-starts.jsonl"
 rc=$(stop)
 [ "$rc" = 2 ] && grep -q "T02 the next thing" "$T/err" && grep -q 'make set-down F=385 WHY=' "$T/err" && ok "refused with the next step" || no "refused" "rc=$rc $(cat "$T/err")"
 ls "$GUARD_LOG_DIR" >/dev/null 2>&1 && ok "the refusal is recorded in the guard log" || no "guard log"
 
 echo "3. work still running lets the turn end; reported back, it does not"
+# Asserts SESSION_SET_DOWN_CHECKED.running_read_in_order.
 launch() { jq -nc '{"type": "user", "message": {"content": [{"type": "tool_result", "content": $ARGS.positional[1]}]}, "toolUseResult": {($ARGS.positional[0]): $ARGS.positional[2]}}' --args -- "$1" "$2" "$3" >> "$T/tr.jsonl"; }
 launch backgroundTaskId "Command running in background with ID: b1abc. Output is being written to: x" b1abc
 [ "$(stop)" = 0 ] && ok "a background command not reported back" || no "background running"
@@ -57,10 +60,12 @@ line "<task-notification><task-id>w9wave</task-id><status>completed</status></ta
 [ "$(stop)" = 2 ] && ok "the workflow reported back: refused again" || no "workflow reported back"
 
 echo "4. a question is no way out (the plan review, 2026-10-19)"
+# Asserts SESSION_SET_DOWN_CHECKED.open_work_told.
 jq -nc '{"type": "assistant", "message": {"content": [{"type": "text", "text": "Shall I go on to the next task?"}]}}' >> "$T/tr.jsonl"
 [ "$(stop)" = 2 ] && ok "a turn ending on a question is refused" || no "question"
 
 echo "4b. the next named: a performance task first, or none where each waits (451 T174: both forms rendered for the budget check)"
+# Asserts SESSION_SET_DOWN_CHECKED.waiting_unnamed.
 printf -- '- [x] T01 done\n- [ ] T02 the next thing\n- [ ] T03 [perf] a faster loop\n- [ ] GM review (make gm-reviewed F=385)\n' > "$C/specs/385-x/tasks.md"
 rc=$(stop)
 [ "$rc" = 2 ] && grep -q 'start the next (T03 \[perf\] a faster loop: make task-start F=385 T=T03)' "$T/err" && ok "a performance task is named first" || no "performance first" "rc=$rc $(cat "$T/err")"
@@ -70,6 +75,7 @@ rc=$(stop)
 printf -- '- [x] T01 done\n- [ ] T02 the next thing\n- [ ] GM review (make gm-reviewed F=385)\n' > "$C/specs/385-x/tasks.md"
 
 echo "5. make set-down: a reason of two words or more, recorded; it counts after the task-start only"
+# Asserts SESSION_SET_DOWN_CHECKED.open_work_told.
 ( cd "$C" && SET_DOWN_WHY="waiting" "$SETDOWN" set-down 385 >/dev/null 2>&1 ); [ $? -ne 0 ] && ok "a one-word reason is refused" || no "one-word reason"
 printf '{"feature": "385-x", "why": "an old one", "utc": "2026-10-18T22:00:00Z"}\n' > "$G/set-downs.jsonl"
 [ "$(stop)" = 2 ] && ok "a set-down before the task-start does not count" || no "old set-down"
@@ -77,11 +83,13 @@ o=$(cd "$C" && SET_DOWN_WHY="awaiting the GM on the cohort" "$SETDOWN" set-down 
 [ "$(stop)" = 0 ] && ok "set down: the turn ends" || no "set down"
 
 echo "6. only the GM's review box open: the turn ends"
+# Asserts SESSION_SET_DOWN_CHECKED.open_work_told.
 rm -f "$G/set-downs.jsonl"
 printf -- '- [x] T02 done\n- [ ] GM review (make gm-reviewed F=385)\n' > "$C/specs/385-x/tasks.md"
 [ "$(stop)" = 0 ] && ok "the GM-review box holds nothing" || no "gm box"
 
 echo "7. a read error fails open, recorded"
+# Asserts SESSION_SET_DOWN_CHECKED.read_error_passes.
 printf -- "- [ ] T03 x\n" > "$C/specs/385-x/tasks.md"; chmod 000 "$C/specs/385-x/tasks.md"
 [ "$(stop)" = 0 ] && grep -rq "read-error" "$GUARD_LOG_DIR" && ok "an unreadable tasks.md lets the turn end, logged" || no "fail open"
 
@@ -141,6 +149,7 @@ printf '{"seven_day": 50}' > "$T/cap/latest-s-9.json"
 out=$(cd "$P" && CLAUDE_CODE_SESSION_ID=s-9 SET_DOWN_WHY="the parked stages wait for the GM" "$SETDOWN" set-down 444 2>&1) && seen out -q "the stop the GM asked for" && ok "set down under the cap, naming the ruling" || no "parked set-down" "$out"
 
 echo "11. builders running: the Stop is silent, and a report back names no free slot (451 T183's MODE 4, D10: a free slot is named only by the idle check, once nothing runs)"
+# Asserts SESSION_SET_DOWN_CHECKED.active_silent.
 L="$T/land"; mkdir -p "$L/specs/449-x" "$L/scripts"; git -C "$L" init -q
 printf -- '- [ ] T259 a\n- [ ] T277 b\n- [ ] T289 c\n- [ ] T295 d\n- [ ] T301 e\n' > "$L/specs/449-x/tasks.md"
 printf '{"feature": "449-x", "task": "T259", "utc": "2026-11-22T10:00:00Z"}\n' > "$L/.git/task-starts.jsonl"
@@ -159,11 +168,13 @@ builder ab2 "449 T289-T300 bundle (fresh): twelve"
 [ -z "$(reportL)" ] && ok "a report back with a slot free: nothing said" || no "a report back's notice" "$(cat "$T/out")"
 
 echo "12. a compaction's SessionStart says nothing (451 T171)"
+# Asserts SESSION_SET_DOWN_CHECKED.said_once.
 startS() { printf '{"session_id": "s12", "cwd": "%s", "source": "%s"}' "$L" "$1" | SET_DOWN_ROOT="$L" "$HOOK" SessionStart 2>"$T/err"; echo $?; }
 rc=$(startS compact)
 [ "$rc" = 0 ] && [ ! -s "$T/err" ] && ok "a SessionStart after a compaction says nothing" || no "session start" "rc=$rc $(cat "$T/err")"
 
 echo "13. a ruling that holds new work (451 T183, today's ask:set-down-451-gm-stop-for-convergence-talk): the idle check names no task"
+# Asserts SESSION_SET_DOWN_CHECKED.held_unnamed.
 printf '{"trigger": "ask:set-down-449-gm-stop-for-convergence-talk", "kind": "ask", "ruling": "continue", "what": "Go on as the question proposes. 449 starts no new task, and the set-down hook stops asking 449 for one.", "utc": "2026-11-23T14:42:15Z"}\n' > "$L/specs/449-x/arbiter.jsonl"
 for id in ab1 ab2; do jq -nc --arg i "$id" '{"type": "user", "message": {"content": ("<task-notification><task-id>" + $i + "</task-id><status>completed</status></task-notification>")}}' >> "$T/trL.jsonl"; done
 [ "$(stopL)" = 0 ] && [ ! -s "$T/err" ] && ok "idle with open tasks under the hold: the idle check is silent" || no "held idle" "$(cat "$T/err")"
@@ -171,6 +182,7 @@ printf '{"trigger": "ask:set-down-449-after-talk", "kind": "ask", "ruling": "con
 [ "$(stopL)" = 2 ] && grep -q "make set-down F=449" "$T/err" && ok "a later ruling sends the work on: the idle check speaks" || no "released" "$(cat "$T/err")"
 
 echo "14. the idle check: silent for what the harness tracks, and for a session that turned while it waited (451 T183)"
+# Asserts SESSION_SET_DOWN_CHECKED.active_silent.
 printf '{"cwd": "%s", "transcript_path": "%s", "background_tasks": [{"id": "b9", "type": "subagent", "status": "running"}]}' "$L" "$T/trL.jsonl" | SET_DOWN_ROOT="$L" "$HOOK" stop >/dev/null 2>&1
 [ $? = 0 ] && ok "a tracked run: silent" || no "tracked run"
 # the prompt lands on the EVENT, never a clock (461 T112: a 0.5 s sleep against a 2 s wait lost 1 run of 3 at load 23-32): the check

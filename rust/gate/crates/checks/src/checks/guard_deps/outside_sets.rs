@@ -13,6 +13,8 @@
 // with everything under it, built for the host with features of its own.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
+use std::process::Command;
 
 use serde_json::Value;
 
@@ -302,6 +304,53 @@ fn problems(pkgs: &[Pkg]) -> Vec<String> {
         ));
     }
     out
+}
+
+// What `cargo metadata` says of the workspace at `root`, resolved for this host; nothing is compiled or fetched.
+fn metadata(root: &Path) -> Result<Value, String> {
+    let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
+    let host = format!("{}-unknown-linux-gnu", std::env::consts::ARCH);
+    let mut cargo = Command::new(home.join(".cargo/bin/cargo"));
+    cargo
+        .args(["metadata", "--offline", "--locked", "--format-version", "1"])
+        .args(["--filter-platform", &host, "--manifest-path"])
+        .arg(root.join("rust/Cargo.toml"));
+    let out = l7r_base::spawn::output(&mut cargo).map_err(|e| e.to_string())?;
+    if !out.status.success() {
+        return Err(String::from_utf8_lossy(&out.stderr).trim_end().to_owned());
+    }
+    serde_json::from_slice(&out.stdout).map_err(|e| e.to_string())
+}
+
+// The rule over the workspace the metadata tells, at `top`, and that the graph read is the gate's: its crates are there, and the
+// resolver reaches the outside ones (`checks` itself builds `serde_json` with the workspace's features).
+fn judged(meta: &Value, top: &str) -> Vec<String> {
+    let pkgs = graph(meta, top);
+    let mut bad = problems(&pkgs);
+    let gate = pkgs.iter().filter(|p| of_the_gate(&p.dir)).count();
+    if gate <= 30 {
+        bad.push(format!("only {gate} crates of the gate are in cargo's metadata - the repository's root resolved wrong"));
+    }
+    let checks = pkgs.iter().position(|p| p.dir == "rust/gate/crates/checks");
+    let json = pkgs.iter().position(|p| p.label.starts_with("serde_json "));
+    let reached = checks.zip(json).is_some_and(|(c, j)| {
+        resolved(&pkgs, c)
+            .get(&(j, false))
+            .is_some_and(|on| on.contains("float_roundtrip"))
+    });
+    if !reached {
+        bad.push("the resolver (rust/gate/crates/checks/src/checks/guard_deps/outside_sets.rs) does not reach serde_json from the checks crate with the workspace's `float_roundtrip` - it no longer follows cargo's metadata, so it would miss a split: mend it".to_owned());
+    }
+    bad
+}
+
+// The scan of the workspace at `root`.
+pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
+    let top = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
+    metadata(&top).map_or_else(
+        |e| vec![format!("cargo metadata does not read the workspace: {e}")],
+        |meta| judged(&meta, &top.display().to_string()),
+    )
 }
 
 #[cfg(test)]

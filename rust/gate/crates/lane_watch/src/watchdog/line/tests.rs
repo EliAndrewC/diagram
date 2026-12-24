@@ -1,7 +1,7 @@
 // The status line's faults against what was asked for: each said once past its bound, never before it, and again only where it
 // ended and came back; and the record that carries how long each has stood from one watchdog to the next.
 
-use l7r_base::tempdir::TempDir;
+use l7r_gate_task_tree::told;
 use serde_json::{json, Value};
 
 use super::{
@@ -80,6 +80,7 @@ fn the_evening_of_2026_12_22_is_said_fault_by_fault_and_once() {
     let mut shown = Shown {
         builders: 14,
         light: 3,
+        waiting: vec!["b9".to_owned()],
         empty: vec!["light4".to_owned(), "light6".to_owned()],
         queued: 50,
         promoting: Some("checking".to_owned()),
@@ -291,7 +292,7 @@ fn a_priority_s_clock_starts_at_its_last_move_and_a_held_one_names_its_hold() {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_record_goes_from_one_watchdog_to_the_next_and_a_bad_one_reads_as_none() {
-    let t = TempDir::new("line-record");
+    let t = told::dir("line-record");
     let dir = l7r_base::names::lane_dir(t.path());
     std::fs::create_dir_all(&dir).unwrap();
     let (mut shown, asked) = quiet();

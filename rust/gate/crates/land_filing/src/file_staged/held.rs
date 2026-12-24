@@ -15,6 +15,7 @@
 // with each held directory as that tip had it ([`without`]). The clone's place is then its own commit merged with the new tip, the
 // drafts in its tree ([`kept`]). The next filing judges the directory again and files it once its spec-cycle has recorded FAITHFUL.
 // PROCESS: LANDING_TAKES_FINISHED_WORK.filing_holds_back
+// PROCESS: SPEC_VERDICT_READ_ONCE.one_reader
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;

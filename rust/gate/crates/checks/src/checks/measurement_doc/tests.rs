@@ -1,4 +1,4 @@
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use super::{cli, judge, Entry, NAMED};
 use crate::checks::tests::put;
@@ -341,14 +341,4 @@ fn the_command_line_says_clean_or_each_problem() {
             .replace("`make measure-a`", "x"),
     );
     assert!(cli(&args(&[&root]), &SIX).stderr.contains("2 problems; "));
-}
-
-// The real tree: every target of both rules and every module named in `docs/process/measurement.md`, every other target ruled out - judged,
-// never stood down (the summary is the counted one).
-#[test]
-fn the_real_tree_names_every_measurement_target_and_module() {
-    let root = PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("../../../..");
-    let v = judge(&root, &NAMED);
-    assert_eq!(v.problems, Vec::<String>::new());
-    assert!(v.summary.ends_with("targets ruled out"), "{}", v.summary);
 }

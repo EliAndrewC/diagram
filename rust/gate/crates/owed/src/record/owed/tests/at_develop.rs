@@ -28,6 +28,7 @@ fn frozen_before(tag: &str) -> (crate::checks::TempDir, String) {
     (root, base)
 }
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.answered_elsewhere_named.
 #[test]
 fn a_unit_answered_only_at_develop_s_content_is_said_so_naming_the_file() {
     let (root, base) = frozen_before("owed-at-develop");

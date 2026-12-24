@@ -76,7 +76,6 @@ use std::fs::{File, OpenOptions};
 use std::io::{Read as _, Write as _};
 use std::os::unix::ffi::OsStrExt as _;
 use std::os::unix::fs::OpenOptionsExt as _;
-use std::os::unix::io::AsRawFd as _;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Arc;
@@ -92,7 +91,7 @@ pub(in crate::rustc) const TOKENS: &str = "L7R_BUILD_TOKENS";
 // THE COUNT (UNRESEARCHED, a knob for the process reviewer): eight. A line fitted to measured builds (3.83 GiB with no rustc, 0.235
 // GiB for each) puts eight at 5.7 GiB, well under memguard's kill at about 9.3. Each crate's own peak is unmeasured, and would
 // judge it.
-pub(in crate::rustc) const TOKENS_DEFAULT: usize = l7r_base::mem_limit::TOKENS;
+pub(in crate::rustc) const TOKENS_DEFAULT: usize = l7r_lane::compiler_places::TOKENS;
 // How many of them only a run marked critical takes.
 pub(in crate::rustc) const RESERVED: &str = "L7R_BUILD_TOKENS_RESERVED";
 // PROCESS: GUESS
@@ -138,17 +137,9 @@ const QUIET: Duration = Duration::from_millis(250);
 const TOKEN: u8 = b'+';
 
 extern "C" {
-    fn flock(fd: i32, operation: i32) -> i32;
     fn mkfifo(path: *const std::ffi::c_char, mode: u32) -> i32;
 }
-// PROCESS: NONE
-pub(in crate::rustc) const LOCK_SH: i32 = 1;
-// PROCESS: NONE
-pub(in crate::rustc) const LOCK_EX: i32 = 2;
-// PROCESS: NONE
-pub(in crate::rustc) const LOCK_NB: i32 = 4;
-// PROCESS: NONE
-pub(in crate::rustc) const LOCK_UN: i32 = 8;
+pub(in crate::rustc) use l7r_base::os_lock::{LOCK_EX, LOCK_NB, LOCK_SH, LOCK_UN};
 // Linux's `O_NONBLOCK` (the same on x86_64 and aarch64).
 // PROCESS: NONE
 const O_NONBLOCK: i32 = 0o4000;
@@ -225,7 +216,7 @@ impl Pool {
 
     // The tokens the machine has at this look.
     fn counted(&self) -> usize {
-        use l7r_base::mem_limit;
+        use l7r_gate_memory::mem_limit;
         self.cgroup.as_ref().map_or(self.count, |cg| {
             let limit = mem_limit::live(cg, &self.dir, std::time::SystemTime::now());
             mem_limit::tokens(limit, self.count)
@@ -300,7 +291,7 @@ impl Pool {
         let open = self.ninth
             && self.rank() == LANE
             && self.counted() == self.count
-            && l7r_base::mem_limit::quick(cg, &self.dir, std::time::SystemTime::now());
+            && l7r_gate_memory::mem_limit::quick(cg, &self.dir, std::time::SystemTime::now());
         open.then(|| self.open(QUICK).filter(|f| locked(f, LOCK_EX | LOCK_NB)))
             .flatten()
     }
@@ -440,8 +431,7 @@ pub(in crate::rustc) struct Wait<'a> {
 }
 
 pub(in crate::rustc) fn locked(file: &File, op: i32) -> bool {
-    // SAFETY: flock(2) on a descriptor this process holds open touches no memory
-    unsafe { flock(file.as_raw_fd(), op) == 0 }
+    l7r_base::os_lock::asked(file, op).unwrap_or(false)
 }
 
 // A call joined to the pool: its first token and its fifo's broker, which frees every token it holds and removes the fifo when

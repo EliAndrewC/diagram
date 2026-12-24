@@ -204,3 +204,36 @@ fn only_an_escaped_record_of_the_plan_gate_counts() {
     assert_eq!(decided_under(&dir).into_iter().collect::<Vec<_>>(), ["T0c"]);
     assert!(super::super::environment("PATH").is_some());
 }
+
+// Asserts PLAN_LINTED_BEFORE_REVIEW.escape_kept.
+// Both commands write the escape's record under the root of the tree, and nothing under `specs/`, for a feature of the new layout.
+#[test]
+fn the_escape_of_a_feature_in_the_new_layout_is_recorded_at_the_root() {
+    let root = repo();
+    at(&root, "open/features/483-moved", NO_ORDER);
+    let records = || {
+        let months = std::fs::read_dir(l7r_records::records::log_dir(&root, "bypass-log"));
+        let files = |m: std::fs::DirEntry| std::fs::read_dir(m.path()).unwrap().count();
+        months
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(files)
+            .sum::<usize>()
+    };
+    let why = "the order waits on the GM's ruling";
+    let got = run_deferred(&root, &["decide", "483", "T05"], why);
+    assert_eq!((got.code, records()), (0, 1), "{}", got.stderr);
+    // one never decided under it, whose delta takes the escape itself; its reason is another, since a record is named by its second and
+    // its reason
+    let other = "a section never decided, ordered later";
+    let dir = at(&root, "open/features/484-plain", NO_ORDER);
+    cleared_then_changed(&root, &dir, "484");
+    let got = run_deferred(&root, &["delta", "484"], other);
+    assert_eq!((got.code, records()), (0, 2), "{}", got.stderr);
+    let under: Vec<_> = std::fs::read_dir(root.join("specs/open"))
+        .unwrap()
+        .flatten()
+        .collect();
+    assert_eq!(under.len(), 1, "{under:?}");
+}

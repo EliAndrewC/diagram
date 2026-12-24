@@ -158,9 +158,10 @@ fn start_by(
             1,
         ),
     }
-    // The launcher spawned is the lane tree's, which has a stale tool built before it `exec`s. So the build runs here first, under
-    // the tree's lock, tried once. Where another holds the tree nothing is built and the launcher is told to build nothing either;
-    // the runner rebuilds the tool itself once it can hold that lock (`moved`).
+    // The launcher spawned ([`super::runner_exe`]) has a stale tool built before it `exec`s, in the lane's tree where it is that
+    // tree's. So the build runs here first, under the tree's lock, tried once. Where another holds the tree nothing is built and the launcher is told to build nothing either;
+    // the runner rebuilds the tool itself once it can hold that lock (`moved`). `develop`'s build of the tools is not waited for where a
+    // kept one stands: the runner starts on that one, and takes the new one before a later batch.
     let who = format!(
         "the correctness tier's start (pid {}), building the lane's tree's tool",
         std::process::id()
@@ -171,7 +172,7 @@ fn start_by(
     };
     let held_by = held.is_none().then(|| crate::tree_lock::holder(common));
     let built = if held.is_some() {
-        super::prebuild(exe).map_err(|e| {
+        crate::built::prebuild_ahead(exe).map_err(|e| {
             let log = crate::built::keep(common, &e);
             format!("{e}lane: the build's words are kept in {}\n", log.display())
         })
@@ -449,9 +450,11 @@ fn work_cli_with(
         let busy = repair_builders(common) || l7r_lane::lane_wake::promotion_dispatches(common);
         ran.map(|r| r || busy)
     };
-    let (tree, own) = (moved::lane_tree(common), env(l7r_gate_core::build::ENV));
+    let own = env(l7r_gate_core::build::ENV);
     let (mut seen, found) = (None, std::cell::RefCell::new(None));
     let mut asked = || {
+        // read at each ask: the base can be set while the runner lives
+        let tree = crate::built::launcher_tree(common);
         let m = moved::outrun(common, tree.as_deref(), own.as_deref(), &mut seen);
         let why = m.as_ref().map(|m| m.why.clone());
         *found.borrow_mut() = m;

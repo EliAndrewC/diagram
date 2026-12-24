@@ -72,6 +72,7 @@ previously coming to me"*), so these triggers reach you too:
   A STOP asked for because a session is long or its context near its limit is never legitimate (the GM, 2026-10-31: "Please
   don't stop at session boundaries; automatic context compaction shulod let you keep going"): compaction carries the work, so rule
   that the session goes on with the open task, never a set-down for it.
+  <!-- PROCESS: SPEC_VERDICT_READ_ONCE.ruling_stands -->
   A question that ends "(REVIEW=spec: ...)" or "(REVIEW=plan: ...)" asks about that review: your `accept` or `process-fault`
   stands as its verdict on the spec or plan as it reads now, as on a review's round (feature 409). A plan question whose subject
   names a task (`ask:451-T79-third-plan-round`, a round's `#T79`) is that task's: your accept records its section's blocks and its
@@ -139,7 +140,7 @@ WHAT A DEFECT IS (`docs/process/feature-work/part-2.md`; the GM, 2026-11-19: *"d
 
 ## A batch: one ruling for units that reached the cap together
 
-A BATCH bundle (`make arbiter-bundle BATCH=1`, feature 375 amendment 2; the GM 2026-10-11: "a whole batch of pop-ups reaching
+A BATCH bundle (`make arbiter-bundle BATCH=1`, the rounds of one feature and page queue, feature 375 amendment 2; the GM 2026-10-11: "a whole batch of pop-ups reaching
 the round cap at once should get a single ruling. because they are likely to be related") lists several round triggers, each
 with its own bundle in a subdirectory. Read each, then give ONE ruling for the batch and an `exceptions` entry for any unit
 you rule differently - do not rule each unit separately. Your reply carries `"triggers"` (every trigger the batch listed) and

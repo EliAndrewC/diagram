@@ -7,7 +7,7 @@ use std::path::Path;
 use super::super::criteria::{cited, for_agent, Criterion};
 use super::super::DIR;
 use super::{cite, ident, refused, run, with};
-use crate::checks::tests::{put, repo};
+use crate::checks::tests::{held as repo, put};
 
 const CRITERIA: &str = "# The reviewer criteria\n\n## No count above the measured\n\nA change that sets the builder count above the last measured capacity is a finding.\n\n## Other agent's\n\nNot the tier reviewer's.\n";
 

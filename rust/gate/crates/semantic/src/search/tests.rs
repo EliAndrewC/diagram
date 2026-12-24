@@ -1,13 +1,14 @@
 // The combined search.
 
 use std::collections::BTreeSet;
+use std::path::Path;
 
 use l7r_gate_archive::testkit::World;
 
-use super::{
-    files_with, fuse, load_index, meaning, render, search, seen_path, source_of, text, Hit, Index,
-};
+use super::{files_with, fuse, meaning, nearer, render, search, seen_path, source_of, text, Hit};
+use crate::embed::Embed;
 use crate::index::build;
+use crate::npz::Shard;
 use crate::testkit::{corpus, put, q, Fake};
 use crate::{index_dir, Result};
 
@@ -70,11 +71,11 @@ fn sources_and_the_fusion_of_ranks() {
 #[test]
 fn the_meaning_search_keeps_two_passages_of_thirty_sources() {
     let w = built("search-meaning");
-    let ix = load_index(&index_dir(&w.store().dir)).unwrap();
+    let ix = index_dir(&w.store().dir);
     let mut fake = Fake::default();
     assert_eq!(meaning(&ix, &[], &mut fake, 30).unwrap().len(), 0);
     assert_eq!(
-        meaning(&Index::default(), &strings(&["q"]), &mut fake, 30).unwrap(),
+        meaning(&ix.join("none"), &strings(&["q"]), &mut fake, 30).unwrap(),
         [Vec::<Hit>::new()]
     );
     let lists = meaning(&ix, &strings(&["Thatched roofs", "paddy"]), &mut fake, 2).unwrap();
@@ -94,6 +95,54 @@ fn the_meaning_search_keeps_two_passages_of_thirty_sources() {
         30
     )
     .is_err());
+}
+
+// An embedder that lays a shard down only once it is asked: a search that had read the index before it asked has met the damaged one
+// that stood there.
+struct LaysIndex<'a>(&'a Path, &'a [u8]);
+
+impl Embed for LaysIndex<'_> {
+    fn embed(&mut self, texts: &[String]) -> Result<Vec<Vec<f32>>> {
+        std::fs::write(self.0, self.1).unwrap();
+        Fake::default().embed(texts)
+    }
+}
+
+#[test]
+fn a_search_waits_for_its_embedder_with_no_shard_read() {
+    let w = built("search-waits");
+    let ix = index_dir(&w.store().dir);
+    let shard = ix.join("ab.npz");
+    let whole = std::fs::read(&shard).unwrap();
+    std::fs::write(&shard, "damaged").unwrap();
+    let asked = strings(&["paddy"]);
+    assert!(meaning(&ix, &asked, &mut Fake::default(), 30).is_err());
+    let lists = meaning(&ix, &asked, &mut LaysIndex(&shard, &whole), 30).unwrap();
+    assert!(lists[0].iter().any(|h| h.0.starts_with("ab/")));
+}
+
+#[test]
+fn the_nearest_rows_of_shards_read_one_by_one_are_those_of_the_whole_index() {
+    let shard = |name: &str, vecs: &[u16]| Shard {
+        vecs: vecs.to_vec(),
+        dim: 1,
+        paths: (0..vecs.len()).map(|i| format!("{name}{i}")).collect(),
+        spans: vec![[0, 1]; vecs.len()],
+        ..Shard::default()
+    };
+    // in half precision; a row's similarity with [1.0] is its value
+    let (none, half, one) = (0, 0x3800, 0x3c00);
+    let mut best = Vec::new();
+    let mut after = |z: &Shard| {
+        nearer(&mut best, z, &[1.0], 3);
+        best.iter().map(|b| b.1.clone()).collect::<Vec<_>>()
+    };
+    assert_eq!(after(&shard("a", &[none, half])), ["a1", "a0"]);
+    // not yet full: a tie is taken, after the earlier shard's
+    assert_eq!(after(&shard("b", &[half, none])), ["a1", "b0", "a0"]);
+    // full: a tie with the last is not taken, a nearer row is
+    assert_eq!(after(&shard("c", &[none, one])), ["c1", "a1", "b0"]);
+    assert_eq!(after(&shard("d", &[half, half])), ["c1", "a1", "b0"]);
 }
 
 #[test]
@@ -256,7 +305,7 @@ fn tied_copies_print_the_one_at_the_lowest_index() {
         &mut |_| (),
     )
     .unwrap();
-    let ix = load_index(&index_dir(&dir)).unwrap();
+    let ix = index_dir(&dir);
     let lists = meaning(&ix, &strings(&[same]), &mut Fake::default(), 30).unwrap();
     let shown: Vec<&str> = lists[0].iter().map(|h| h.1.as_str()).collect();
     assert_eq!(

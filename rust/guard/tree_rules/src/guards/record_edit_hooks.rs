@@ -3,7 +3,7 @@
 // refused, the refusal naming the command that fixes it. `record_edit_gate::mode_for` answers without a process for a call that
 // cannot concern the guard, so a plain call starts nothing.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use serde_json::{json, Value};
 
@@ -119,7 +119,8 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path, tree: &Path) 
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let here = std::env::current_dir().unwrap_or_default();
-    let tree = std::env::var("L7R_GUARD_TREE").map_or_else(|_| here.clone(), PathBuf::from);
+    let tree =
+        std::env::var("L7R_GUARD_TREE").map_or_else(|_| here.clone(), l7r_base::kept_tree::files);
     judge(event, session, &here, &tree)
 }
 

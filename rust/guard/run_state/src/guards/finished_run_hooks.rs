@@ -49,7 +49,7 @@ impl Ctx {
             // `l7r_base::env`, where a test sets its own: a test of the real process table must run its own tree's
             // `writer-alive.sh`, since the main checkout's, its guard stale, would start a build that outlives the test run
             tree: l7r_base::env::opt("L7R_GUARD_TREE")
-                .map_or_else(|| PathBuf::from("/diagram"), PathBuf::from),
+                .map_or_else(|| PathBuf::from("/diagram"), l7r_base::kept_tree::files),
             now: std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(0)),

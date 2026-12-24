@@ -2,22 +2,11 @@
 // remembers the refusal, and the function and each one split from it pass again only at the lower bar, or with a stated reason.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use super::super::fn_length::run;
+use super::fakes::{self, commit, git};
 
 const LIB: &str = "rust/c/src/lib.rs";
-
-fn git(root: &Path, words: &[&str]) {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-        .args(words)
-        .output()
-        .unwrap();
-    assert!(done.status.success(), "git {words:?}");
-}
 
 // A function `name` of the steps `steps`, one line each, its own lines told from another's by their number.
 fn of(name: &str, steps: std::ops::Range<usize>) -> String {
@@ -29,12 +18,12 @@ fn of(name: &str, steps: std::ops::Range<usize>) -> String {
 fn world(tag: &str, text: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
     let dir = l7r_base::tempdir::TempDir::new(tag);
     let root = std::fs::canonicalize(dir.path()).unwrap();
-    git(&root, &["init", "-q", "-b", "develop"]);
+    fakes::held(&root);
     std::fs::create_dir_all(root.join("rust/c/src")).unwrap();
     std::fs::write(root.join("rust/c/Cargo.toml"), "[package]\nname = \"c\"\n").unwrap();
     put(&root, text);
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "base"]);
+    commit(&root, "base");
+    git(&root, &["branch", "develop"]);
     (dir, root)
 }
 

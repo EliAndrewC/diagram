@@ -1,50 +1,19 @@
-// The object store under a repository in memory: the files, trees and commits written by their own commands (`hash-object -w`, `mktree`),
-// and the index of its own a command works on (`GIT_INDEX_FILE`), from the `read-tree` that fills it on.
+// The object store under a repository in memory: the files, trees and commits written by their own commands (`hash-object -w`, `mktree`).
 
 use std::collections::BTreeSet;
-use std::path::Path;
-use std::process::Output;
 use std::sync::Arc;
 
 use super::read::{below, blob_id, dir_id, id_of, tree_id};
 use super::state::{Commit, Repo, Tree};
-use super::{fails, innermost, placed, placed_in, refused, said};
+use super::{fails, refused, said};
 use crate::Said;
-
-// What `then` answers of `git <words>` in `dir` with the index at `index` in place of the repository's: a `read-tree` begins it, and any
-// other command finds it as it was left. One no `read-tree` began is a copy of the repository's own, which stands for it.
-pub(super) fn on_index(
-    dir: &Path,
-    words: &[&str],
-    index: &str,
-    then: impl FnOnce() -> Option<Output>,
-) -> Option<Output> {
-    let begins = placed(dir, words).1.first() == Some(&"read-tree");
-    let swap = || {
-        placed_in(dir, words, |repos, at, _| {
-            if let Some(repo) = innermost(repos, at) {
-                if begins {
-                    repo.aside.entry(index.to_owned()).or_default();
-                }
-                if let Some((own, stages)) = repo.aside.get_mut(index) {
-                    std::mem::swap(own, &mut repo.index);
-                    std::mem::swap(stages, &mut repo.stages);
-                }
-            }
-            fails(0)
-        })
-    };
-    swap();
-    let told = then();
-    swap();
-    told
-}
 
 impl Repo {
     // The answer to one of the store's commands, `input` on its stdin.
     pub fn stored(&mut self, words: &[&str], input: &str) -> Said {
         match words {
             ["cat-file", _, rev] => self.raw(rev),
+            ["hash-object", "--stdin"] => said(blob_id(input)),
             ["hash-object", "-w", _] => {
                 let id = blob_id(input);
                 self.files.insert(id.clone(), input.to_owned());
@@ -74,7 +43,10 @@ impl Repo {
         if id.contains(':') {
             return self.blob(id);
         }
-        let mut all = self.commits.iter().flat_map(|c| c.tree.values());
+        let trees = self.commits.iter().map(|c| &c.tree);
+        // a tree no commit holds has files of its own, such as a merge's
+        let trees = trees.chain(self.written.values().map(Arc::as_ref));
+        let mut all = trees.flat_map(|t| t.values());
         let held = self.files.get(id);
         held.or_else(|| all.find(|t| blob_id(t) == id)).cloned()
     }

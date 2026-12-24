@@ -1,7 +1,7 @@
 // A filtered run's own green, and the whole run that a green part leaves to the coverage run after it (`kept/part.rs`).
 
 use super::reach::part_of;
-use super::side::{built, TWO_BINARIES};
+use super::side::{built, two_binaries};
 use super::*;
 use crate::Reply;
 
@@ -63,7 +63,7 @@ fn a_filtered_run_again_on_unmoved_code_builds_and_runs_nothing() {
 #[test]
 fn a_red_filtered_run_keeps_nothing() {
     let (root, world) = built("part-red");
-    crate::write_executable(&world.target.join("a-lib"), "#!/bin/sh\nexit 101\n");
+    fakes::binary(&world.target.join("a-lib"), "red", |_| fakes::says(101, ""));
     for _ in 0..2 {
         let (done, made) = ran(&root, &world, false, &["--only", "carry"]);
         assert_eq!(done.code, 1);
@@ -76,7 +76,8 @@ fn a_red_filtered_run_keeps_nothing() {
 #[test]
 fn a_green_part_outside_a_repository_is_kept_nowhere() {
     let (root, ..) = two_crates();
-    let world = world_with(&root, BINARY_CARGO);
+    let _none = fakes::outside();
+    let world = fakes::world_of(&root, binary_cargo);
     for _ in 0..2 {
         let (done, made) = ran(&root, &world, false, &["--only", "carry"]);
         assert_eq!(done.code, 0, "{}", done.stderr);
@@ -136,7 +137,7 @@ fn the_whole_crate_runs_before_its_coverage_where_no_part_answers_for_this_code(
 #[test]
 fn the_coverage_flag_is_a_test_run_s_alone() {
     let (root, _) = built("part-words");
-    let world = world_with(&root, TWO_BINARIES);
+    let world = fakes::world_of(&root, two_binaries);
     for cmd in ["lint", "cover", "check"] {
         assert_eq!(dispatch(&world, &words(&[cmd, "--cover-next"])).code, 2);
     }

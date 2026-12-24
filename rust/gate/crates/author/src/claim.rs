@@ -309,14 +309,9 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
         let old = l7r_gate_core::spec_dir::dir(root, from);
         let new = old.parent().unwrap_or(root).join(&name);
         renamed = Some((lookup::place_of(&old).1, lookup::place_of(&new).1));
-        let moved = Command::new("git")
-            .arg("-C")
-            .arg(root)
-            .arg("mv")
-            .arg(&old)
-            .arg(&new)
-            .output()
-            .is_ok_and(|o| o.status.success());
+        let mut mv = Command::new("git");
+        mv.arg("-C").arg(root).arg("mv").arg(&old).arg(&new);
+        let moved = l7r_base::spawn::output(&mut mv).is_ok_and(|o| o.status.success());
         if !moved {
             // untracked (a claim not yet committed): a plain rename is the same move
             std::fs::rename(&old, &new).map_err(raise)?;
@@ -372,11 +367,9 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
 
 // The top level of the repository `cwd` stands in.
 fn repo_root(cwd: &Path) -> Result<PathBuf, String> {
-    let out = Command::new("git")
-        .args(["rev-parse", "--show-toplevel"])
-        .current_dir(cwd)
-        .output()
-        .map_err(|e| e.to_string())?;
+    let mut ask = Command::new("git");
+    ask.args(["rev-parse", "--show-toplevel"]).current_dir(cwd);
+    let out = l7r_base::spawn::output(&mut ask).map_err(|e| e.to_string())?;
     if !out.status.success() {
         return Err(format!(
             "subprocess.CalledProcessError: Command '['git', 'rev-parse', '--show-toplevel']' returned non-zero exit status {}.",

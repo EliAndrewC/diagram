@@ -1,0 +1,9 @@
+$ git grep -l -i -E "L7R_PREWARM|rust prewarm|fixup-prewarm|prewarm\.rs" -- rust scripts tests Makefile .claude docs/settings
+$ git grep -l -i -E "L7R_PREWARM|rust prewarm|fixup-prewarm|prewarm\.rs" -- docs ':(exclude)docs/records' ':(exclude)docs/generated' ':(exclude)docs/settings' ':(exclude,glob)docs/process/*/measurements/**' ':(exclude)docs/process/POOL_TREE_PREWARMED'
+docs/process/audits/build-slot/part-3.md
+docs/process/audits/measurement-doc-reading/part-2.md
+$ git grep -n "prewarm-base" -- rust scripts Makefile
+rust/gate/crates/task_tree/src/builder_tree.rs:287:pub(super) const BASE: &str = "prewarm-base";
+rust/gate/crates/task_tree/src/builder_tree/pushed.rs:12:// A tree's work is its uncommitted paths and its commits since its last handout (`prewarm-base`, in its own git directory). It
+$ grep -ah '"step":"prewarm"' "$(git rev-parse --path-format=absolute --git-common-dir)"/l7r-events/*.jsonl | grep -oE '"t0":"[^"]+"' | sort | tail -1
+"t0":"2026-12-24T05:47:09.040Z"

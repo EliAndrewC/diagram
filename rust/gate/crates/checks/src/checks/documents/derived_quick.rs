@@ -6,7 +6,9 @@
 // That each check fails on a stale file is tested in its own crate: `mode_a`'s `programs/tests.rs`, `research`'s `tools/glossary/tests.rs`
 // and `cohort`'s `make_docs` tests. The first two also hold the command that regenerates the file.
 
-use super::{re, read, root};
+use std::path::Path;
+
+use super::{re, read};
 
 // PROCESS: `GATE_PREFLIGHT_FIRST.derived_in_quick`
 // Each derived target preflight regenerates, and the line of `make quick` that checks it.
@@ -97,65 +99,76 @@ fn order_problems(makefile: &str) -> Vec<String> {
         .collect()
 }
 
-// Asserts GATE_PREFLIGHT_FIRST.quick_engine_last.
-#[test]
-fn make_quick_runs_its_cheap_checks_before_the_engine_build() {
-    assert_eq!(
-        order_problems(&read(&root().join("Makefile"))).join("\n"),
-        ""
-    );
-}
-
-// Asserts GATE_PREFLIGHT_FIRST.quick_engine_last.
-#[test]
-fn a_cheap_check_after_the_engine_line_is_named() {
-    let g = "\t@\"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh\"";
-    let late = format!("_quick:\n{g} check md-size\n{g} mode-a building-programs --check\n{g} check process-idents .\n");
-    let said = order_problems(&late);
-    assert_eq!(said.len(), 1);
-    assert!(said[0].contains("the cheap `check process-idents .` after an engine build"));
-    let apart = format!("_quick:\n{g} mode-a building-programs --check\n\t@$(MAKE) --no-print-directory _doc-checks\n\n_doc-checks:\n{g} check md-size\n");
-    assert!(order_problems(&apart)[0].contains("the cheap `check md-size` after"));
-    let last = format!("_quick:\n{g} check md-size\n{g} mode-a building-programs --check\n");
-    assert!(order_problems(&last).is_empty());
-    assert!(order_problems(&format!("_quick:\n{g} check md-size\n")).is_empty());
-}
-
-// Asserts GATE_PREFLIGHT_FIRST.derived_in_quick.
-#[test]
-fn make_quick_checks_every_derived_file_preflight_regenerates() {
-    let r = root();
-    let said = problems(
-        &read(&r.join("Makefile")),
-        &read(&r.join("rust/gate/crates/measure/src/preflight.rs")),
-    );
-    assert_eq!(said.join("\n"), "");
-}
-
-// Would catch a check added to `make quick` past what a light tree runs of it, which no light hand-in would then meet.
-// Asserts GATE_PREFLIGHT_FIRST.quick_engine_last.
-#[test]
-fn quick_is_the_doc_checks_and_the_engine_build_alone() {
-    let makefile = read(&root().join("Makefile"));
-    let own = recipe(&makefile, "_quick");
+// `make quick` is the document checks and the engine build alone, so that a light tree, which runs the first of the two before its hand-in,
+// meets every other check quick has; else the fix.
+// PROCESS: `GATE_PREFLIGHT_FIRST.quick_engine_last`
+fn past_doc_checks(makefile: &str) -> Option<String> {
+    let own = recipe(makefile, "_quick");
     let checks: Vec<&str> = own.lines().filter(|l| l.contains("l7r-gate.sh")).collect();
-    let build = " mode-a building-programs --check";
-    let alone = checks.len() == 1 && checks[0].contains(build);
-    assert!(alone, "{checks:?}");
-    assert!(own.contains(" _doc-checks") && !recipe(&makefile, "_doc-checks").contains("mode-a"));
+    let alone = checks.len() == 1 && checks[0].contains(" mode-a building-programs --check");
+    let split = own.contains(" _doc-checks") && !recipe(makefile, "_doc-checks").contains("mode-a");
+    (!alone || !split).then(|| "`_quick:` in the Makefile must run `_doc-checks` and the one `mode-a building-programs --check` line, nothing else - move any other check into `_doc-checks:`, so that a light tree runs it too".to_owned())
 }
 
-// Asserts GATE_PREFLIGHT_FIRST.derived_in_quick.
-#[test]
-fn a_missing_check_line_and_an_unknown_derived_target_are_named() {
-    let pre = r#"const DERIVED: [&str; 2] = ["glossary", "footnote-census"];"#;
-    let make =
+// The scan over the Makefile and preflight's list.
+pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
+    let makefile = read(&root.join("Makefile"));
+    let preflight = read(&root.join("rust/gate/crates/measure/src/preflight.rs"));
+    let mut bad = problems(&makefile, &preflight);
+    bad.extend(order_problems(&makefile));
+    bad.extend(past_doc_checks(&makefile));
+    bad
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Asserts GATE_PREFLIGHT_FIRST.quick_engine_last.
+    #[test]
+    fn a_cheap_check_after_the_engine_line_is_named() {
+        let g = "\t@\"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh\"";
+        let late = format!("_quick:\n{g} check md-size\n{g} mode-a building-programs --check\n{g} check process-idents .\n");
+        let said = order_problems(&late);
+        assert_eq!(said.len(), 1);
+        assert!(said[0].contains("the cheap `check process-idents .` after an engine build"));
+        let apart = format!("_quick:\n{g} mode-a building-programs --check\n\t@$(MAKE) --no-print-directory _doc-checks\n\n_doc-checks:\n{g} check md-size\n");
+        assert!(order_problems(&apart)[0].contains("the cheap `check md-size` after"));
+        let last = format!("_quick:\n{g} check md-size\n{g} mode-a building-programs --check\n");
+        assert!(order_problems(&last).is_empty());
+        assert!(order_problems(&format!("_quick:\n{g} check md-size\n")).is_empty());
+    }
+
+    // Asserts GATE_PREFLIGHT_FIRST.derived_in_quick.
+    #[test]
+    fn a_missing_check_line_and_an_unknown_derived_target_are_named() {
+        let pre = r#"const DERIVED: [&str; 2] = ["glossary", "footnote-census"];"#;
+        let make =
         "_quick:\n\t@x record check glossary\n\nother:\n\t@x mode-a building-programs --check\n";
-    assert_eq!(problems(make, pre).len(), 1);
-    assert!(problems(make, pre)[0]
-        .contains("`make footnote-census` and make quick checks no such file"));
-    let make = "_quick:\n\t@x check file-scale .\n";
-    let said = problems(make, pre).join("\n");
-    assert!(said.contains("does not check `make glossary`'s file"));
-    assert!(problems(make, "nothing")[0].contains("no `const DERIVED`"));
+        assert_eq!(problems(make, pre).len(), 1);
+        assert!(problems(make, pre)[0]
+            .contains("`make footnote-census` and make quick checks no such file"));
+        let make = "_quick:\n\t@x check file-scale .\n";
+        let said = problems(make, pre).join("\n");
+        assert!(said.contains("does not check `make glossary`'s file"));
+        assert!(problems(make, "nothing")[0].contains("no `const DERIVED`"));
+    }
+
+    // Would catch a check added to `make quick` past what a light tree runs of it, which no light hand-in would then meet.
+    // Asserts GATE_PREFLIGHT_FIRST.quick_engine_last.
+    #[test]
+    fn a_check_quick_runs_past_the_doc_checks_and_the_build_is_named() {
+        let g = "\t@\"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh\"";
+        let docs = "\t@$(MAKE) --no-print-directory _doc-checks\n";
+        let build = "mode-a building-programs --check";
+        let whole = format!("_quick:\n{docs}{g} {build}\n\n_doc-checks:\n{g} check md-size\n");
+        assert_eq!(past_doc_checks(&whole), None);
+        for other in [
+            format!("_quick:\n{docs}{g} check md-size\n{g} {build}\n"),
+            format!("_quick:\n{g} {build}\n"),
+            format!("_quick:\n{docs}{g} {build}\n\n_doc-checks:\n{g} {build}\n"),
+        ] {
+            assert!(past_doc_checks(&other).unwrap().contains("a light tree"));
+        }
+    }
 }

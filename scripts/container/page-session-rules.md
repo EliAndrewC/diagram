@@ -96,15 +96,22 @@ on. The research record's own `CLAUDE.md` still loads when you touch `research/`
 ## Agents
 
 <!-- PROCESS: HEADLESS_SESSION_RESUMED.returned_resumed_early -->
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->
 - The defined checks (`source-reader`, `quote-check`, `record-format`, `source-applicability`, `entry-drift`,
   `intro-check`) run on their pinned tiers; dispatch them in ONE message in the FOREGROUND, each naming its bundle's
   MANIFEST - several Agent calls in one message still run side by side. A page session is headless, and a headless session
   is never woken by a background agent's notification: a background dispatch sits idle until the runner's 5-minute stall
   nudge (feature 319, 2026-10-04: one check session stalled six times, each round losing up to five minutes).
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.words_compared -->
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read -->
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.push_refuses -->
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused -->
 - A check runs only where the words it reads changed (feature 311): `make record-owed` names every unit your edits owe,
   and `make check-bundle` refuses a bundle for a check nothing owes. When a check returns, record it -
   `make record-checked CHECK=<check> BUNDLE=<dir> RESULT="<counts>"` - or the push refuses the unit. A source-reader
   read before its note exists is declared on its bundle: `NEW="<the claim>"`.
+<!-- PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared -->
+<!-- PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles -->
 - A fix you make BY HAND for another check's finding (source-reader words no EDIT blocks) that leaves a note's link, quoted
   passages and claim sentences as they were owes no quote-check pass: declare it, `make record-checked CHECK=quote-check
   Q=<NNNN> NOTES=<k> FIXED_BY="<check>: <its finding>"` - refused, naming the note, if the quotation or claim moved (feature

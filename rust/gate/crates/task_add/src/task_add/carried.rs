@@ -21,7 +21,7 @@ use crate::{reply, Reply};
 
 static BATCH: LazyLock<Regex> = LazyLock::new(|| re(r"\blane-[0-9]+\b"));
 static FINDING: LazyLock<Regex> = LazyLock::new(|| re(r"\bf[0-9]+\b"));
-static TASK: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*- \[[ xX]\] (T[0-9]+[a-z]?)\b"));
+static TASK: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*- \[[ xX]\] ([ST][0-9]+[a-z]?)\b"));
 
 // Whether `text` holds `word` bounded by no letter, digit or underscore on either side.
 fn has_word(text: &str, word: &str) -> bool {

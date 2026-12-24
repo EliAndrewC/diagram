@@ -37,6 +37,8 @@ check() { if [ "$2" = "$3" ]; then printf 'ok    %s (rc=%s)\n' "$1" "$3"; PASS=$
           else printf 'FAIL  %s (expected rc=%s, got rc=%s)\n      out: %s\n' "$1" "$2" "$3" "$OUT"; FAIL=$((FAIL+1)); fi; }
 says() { case "$OUT" in *"$2"*) printf 'ok    %s\n' "$1"; PASS=$((PASS+1));; *) printf 'FAIL  %s - text lacks: %s\n      out: %s\n' "$1" "$2" "$OUT"; FAIL=$((FAIL+1));; esac; }
 
+# --- an engine edit waits for a running review
+# Asserts REVIEWED_TREE_FROZEN.engine_edit_waits.
 # the engine module a Rust stage (477 T697 dropped `.py` from the engine paths: 0 tracked under `l7r/` since 444 T39; repair r601)
 mkdir -p "$C/rust/phases/src"
 ENG=$C/rust/phases/src/lanes.rs
@@ -56,11 +58,15 @@ edit "$C/tests/test_lanes.py";                check "a test edit passes" 0 "$RC"
 edit "$C/l7r/diagram/ci/state.py";            check "ci/ is not engine: passes" 0 "$RC"
 edit "/tmp/scratch/lanes.rs";                check "a draft outside any tree passes" 0 "$RC"
 
+# --- a review that ended holds nothing
+# Asserts REVIEWED_TREE_FROZEN.review_unfinished.
 agent a1 glyph-check "$DONE"
 edit "$ENG";                                  check "the review ended its turn: the edit passes" 0 "$RC"
 agent a1 glyph-check "$MIDTOOL" finished
 edit "$ENG";                                  check "meta says finished: the edit passes" 0 "$RC"
 
+# --- a stalled review holds until stopped and acknowledged
+# Asserts REVIEWED_TREE_FROZEN.stalled_stopped_first.
 agent a2 settlement-review "$RESULT"
 edit "$ENG";                                  check "a review awaiting its next turn refuses" 2 "$RC"
 touch -d '20 minutes ago' "$SUB/agent-a2.jsonl"
@@ -69,12 +75,16 @@ says "a stalled review is named with the ack command" "agent-stall-hooks.sh ack 
 mkdir -p "$SESSION/stall-ack"; touch "$SESSION/stall-ack/a2"
 edit "$ENG";                                  check "stopped and acked: the edit passes" 0 "$RC"
 
+# --- which agents hold, and for how long
+# Asserts REVIEWED_TREE_FROZEN.review_unfinished.
 agent a3 source-reader "$MIDTOOL"
 edit "$ENG";                                  check "a non-review agent does not freeze the engine" 0 "$RC"
 agent a4 fix-check "$MIDTOOL"; touch -d '3 days ago' "$SUB/agent-a4.jsonl"
 edit "$ENG";                                  check "an unfinished review days old still refuses until acked" 2 "$RC"
 touch "$SESSION/stall-ack/a4"
 edit "$ENG";                                  check "...and passes once acked" 0 "$RC"
+# --- a comment edit waits as a code edit does
+# Asserts REVIEWED_TREE_FROZEN.engine_edit_waits.
 # A DOCSTRING OR COMMENT EDIT WAITS TOO since feature 449 T247 (the GM, 2026-10-27, let one pass: the engine key a review is
 # recorded against stripped a `.py` file's, by `codeid.py`'s AST id - deleted with the last engine Python, so the ruling has no
 # subject; a `.rs` comment edit always waited); a code change waits as before. The interactive class docstring case went with its
@@ -90,6 +100,8 @@ edit2 "$ENG" "// one" "// two";               check "a comment-only edit waits" 
 edit2 "$ENG" "return 1" "return 2";           check "a code edit is still refused" 2 "$RC"
 edit2 "$ENG" "nothing here" "x";              check "an edit whose old text is absent is refused (cannot judge)" 2 "$RC"
 touch "$SESSION/stall-ack/a5"
+# --- a roll freezes its tree
+# Asserts REVIEWED_TREE_FROZEN.roll_freezes_tree.
 # A RUST GATE, COHORT OR WORK-BUDGET ROLL IN THE TREE FREEZES THE ENGINE TOO (feature 444, 2026-11-05: a crate edit mid-gate rebuilt
 # the extension under the rolls still to come); a roll in another tree does not
 printf 'fn f() -> i32 {\n    return 1;\n}\n' > "$ENG"
@@ -106,6 +118,9 @@ kill "$ROLL" 2>/dev/null; wait "$ROLL" 2>/dev/null
 rolling "$ROLL" l7r.diagram.tools.cohort
 edit2 "$ENG" "return 1" "return 2";           check "a roll in another tree does not freeze this tree" 0 "$RC"
 kill "$ROLL" 2>/dev/null; wait "$ROLL" 2>/dev/null
+# --- a review that reads its own tree holds that tree alone, a roll its own
+# Asserts REVIEWED_TREE_FROZEN.own_tree_alone.
+# Asserts REVIEWED_TREE_FROZEN.roll_freezes_tree.
 # A REVIEW THAT READS ITS OWN REVIEW TREE HOLDS THAT TREE ALONE (451 T175; since 451 T164 a review reads its review tree, a worktree at a
 # commit - `<checkout>/.worktrees/review` in the new shape - named by its prompt's `Review tree:` line, which an edit in the coordinator's
 # tree cannot change - observed 2026-11-23, 451 T170's builder blocked on every rust/ edit by 449's building-reviews); a review naming no

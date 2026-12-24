@@ -10,9 +10,9 @@
 # minutes (docs/process/worktrees.md, "The three branches and the switch").
 #
 # WHAT IS NOT REDIRECTED: a tree's own TESTS of its tools - `L7R_*_PRINT_FRESH` (but the runners' query, `L7R_GATE_TOOLS=1`),
-# `L7R_*_FRESH`, the target and cargo seams - and a builder's, check or lane tree's own make where its tool sources differ from
-# every kept good build: a candidate change is tested by the build of the tree it is in, or no tier would ever run it. BUT A BUILDER'S TREE
-# RUNS A KEPT BUILD WHATEVER IT EDITED (`tools_kept_any`): first one that holds the command's own crates and all they build on (489 T64,
+# `L7R_*_FRESH`, the target and cargo seams - and a lane tree's own make where its tool sources differ from
+# every kept good build. A BUILDER'S TREE AND THE CHECK TREE
+# RUN A KEPT BUILD WHATEVER IT EDITED (`tools_kept_any`): first one that holds the command's own crates and all they build on (489 T64,
 # `tools_command_same`), then one that holds its own (489 T65, T66, `tools_beside`), then the nearest; what it does still build is the
 # cheap profile, in a folder of its own (`l7r-gate.sh`, "A BUILDER'S OWN BUILD IS THE CHEAP ONE"). A tree whose
 # sources match one runs that build (461 T213, `tools_same`): the same program, not built again - hooks-test's print-fresh too,
@@ -20,11 +20,11 @@
 #
 # THE LAYOUT, under TOOLS (`L7R_TOOLS_DIR`, a test seam; else <home>/.cache/l7r-tools): `src/` develop's checkout, kept by a
 # private index (`src.index`) and `read-tree -u`, so a move rewrites only the files it changes and the incremental build stays warm
-# (an archive's fresh times rebuilt every crate); `target/` its cargo target; `good` a link to `good.<sha>/`, the last build that
-# passed (`l7r-guard`, `l7r-gate`, `l7r-rust`, each gate binary's `.build.json` naming the commit, `commit`, and `clone` the clone it
-# was built from, 463 T147); `failed` the sha whose build did not pass, never retried until develop moves; `on` the clone the tools
-# come from, present while its record reads `staged`; `notice` the failed build's one line, said once by the next gate call; `lock`
-# one refresh at a time; `build.log`.
+# (an archive's fresh times rebuilt every crate); `target/` its cargo target; `good` a link to `good.<sha>/`, the last build that passed
+# (`l7r-guard`, `l7r-gate`, `l7r-rust`, each gate binary's `.build.json` naming the commit, `commit`, and `clone` the clone it was built
+# from, 463 T147; and that commit's hook scripts, `main-checkout` naming the checkout they serve, `tools_shell`); `failed` the sha whose
+# build did not pass, never retried until develop moves; `on` the clone the tools come from, present while its record reads `staged`;
+# `notice` the failed build's one line, said once by the next gate call; `lock` one refresh at a time; `build.log`.
 #
 # NOTHING IS BUILT FOR STAGING'S TIP AHEAD OF AN ASK (the GM, 2026-12-23, taking out what 495 T36 and 501 T73 added): a tree there that
 # matches no kept build and is no builder's builds the one program it runs, and the store (`tool-store.sh`) hands that build to every
@@ -35,8 +35,10 @@
 # stamped `failed` and leaves `good` where it was; with no good build yet every call runs its tree's own build, as before.
 #
 # A call that uses the tools never waits for their build (462 T573's rule): the gate's own call starts the refresh detached and runs
-# the last good build; only the runners' query (`L7R_GATE_TOOLS=1` with `L7R_GATE_PRINT_FRESH=1`, the lane crate's `built::build`)
-# waits, since it compares builds.
+# the last good build. Only validation's query waits (`L7R_GATE_TOOLS=1` with `L7R_GATE_PRINT_FRESH=1`, the lane crate's `built::build`): it
+# compares builds. PROMOTION'S QUERY DOES NOT (`L7R_GATE_TOOLS_AHEAD=1` beside those two, `built::build_ahead`; the GM, 2026-12-24: "there's no
+# reason to have promotion wait on the tooling builds"): it names the kept build that stands, with a second line, `owed`, while develop's own
+# is still to come (`tools_ahead`). It stood 21.8 minutes in the 24 hours before, 20.6 of them with a hand-in waiting on staging.
 #
 # THE REFRESH ITSELF is `tool-refresh.sh`, beside this file: a runner's wait for it, when it gives way to one (502 T38), the build, the kept builds.
 
@@ -51,6 +53,54 @@ TOOLS_SOURCES=(rust/gate rust/guard rust/Cargo.toml rust/Cargo.lock .cargo/confi
 # (the blank pattern asks for ONE character at least: git reads a line with its newline, and `^[[:space:]]*$` matches the nothing past it,
 # so it passed every change of every line)
 TOOLS_QUIET=(diff --quiet -I '^[[:space:]]*//' -I '^[[:space:]][[:space:]]*$')
+
+# tools_quiet <tree> <list> <from> <to> <path>...: true where <from> and <to> (empty: the tree as it stands) hold the same program in their
+# <path>s: every changed file is one no program compiles, or changed in comments alone (`TOOLS_QUIET`). <list> is a kept build's `compiled`,
+# cargo's own list of what its three programs were built from (`tools_listed`), so a test file, a crate only tests use and a note are left
+# out by what cargo read and never by their names. A manifest, the lockfile, a cargo configuration and a `build.rs` always count: no list
+# names them all. A file new to the programs is not on the list, but the `mod` line, `include_str!` or manifest line that brings it in is
+# itself a change of a file that counts. With no list (a build kept before 526 T12) every file counts. A file that counts is read once
+# more without its closing test module (`tools_untested`).
+# WHY (526 T12): of develop's 120 builds after a move of these sources, 2026-12-23T06:30Z to 2026-12-24T18:30Z, 24 changed no program, 10
+# of them past what the comment compare alone would have caught.
+# PROCESS: NONE
+tools_quiet() {
+  local tree=$1 list=$2 from=$3 to=$4 names f was now count=()
+  shift 4
+  [ -s "$list" ] || { git -C "$tree" "${TOOLS_QUIET[@]}" "$from" ${to:+"$to"} -- "$@" 2>/dev/null; return; }
+  names=$(git -C "$tree" -c core.quotePath=false diff --name-only --no-renames "$from" ${to:+"$to"} -- "$@" 2>/dev/null) || return 1
+  [ -n "$names" ] || return 0
+  mapfile -t count < <(awk 'NR == FNR { on[$0] = 1; next }
+    ($0 in on) || /(^|\/)(Cargo\.toml|Cargo\.lock|build\.rs|rust-toolchain(\.toml)?)$/ || /(^|\/)\.cargo\// { print }' "$list" - <<< "$names")
+  [ "${#count[@]}" -gt 0 ] || return 0
+  for f in "${!count[@]}"; do count[f]=":(top,literal)${count[f]}"; done
+  git -C "$tree" "${TOOLS_QUIET[@]}" "$from" ${to:+"$to"} -- "${count[@]}" 2>/dev/null && return 0
+  for f in "${count[@]}"; do
+    git -C "$tree" "${TOOLS_QUIET[@]}" "$from" ${to:+"$to"} -- "$f" 2>/dev/null && continue
+    f=${f#:(top,literal)}
+    [[ $f == *.rs ]] && was=$(set -o pipefail; git -C "$tree" show "$from:$f" 2>/dev/null | tools_untested) || return 1
+    if [ -n "$to" ]; then now=$(set -o pipefail; git -C "$tree" show "$to:$f" 2>/dev/null | tools_untested) || return 1
+    else now=$(tools_untested 2>/dev/null < "$tree/$f") || return 1; fi
+    [ "$was" = "$now" ] || return 1
+  done
+}
+
+# tools_untested: the Rust file on stdin less its comment and blank lines and less its closing test module: `#[cfg(test)]` and `mod <name> {`
+# at the line's start, with no `}` at a line's start before the file's last line. ONLY THE FILE'S LAST ITEM is taken for one: the same words
+# inside a string literal have the literal's end after them, so a program's own text is never left out. Every other test-only item counts as
+# code, since lines alone do not say where it ends
+tools_untested() {
+  awk '!/^[[:space:]]*(\/\/.*)?$/ { l[++n] = $0 }
+    END {
+      end = n
+      if (l[n] == "}") for (i = n - 1; i > 0 && l[i] !~ /^}/; i--) if (l[i] == "#[cfg(test)]") {
+        for (m = i + 1; l[m] ~ /^#\[.*\]$/; m++) {}
+        if (l[m] ~ /^(pub(\([a-z]+\))? )?mod [a-z0-9_]+ \{$/) end = i - 1
+        break
+      }
+      for (i = 1; i <= end; i++) print l[i]
+    }'
+}
 
 . "${BASH_SOURCE[0]%/*}/tool-refresh.sh"
 
@@ -160,10 +210,12 @@ tools_holds() {
   tools_coordinator "$hc"; [ "$TOOLS_COORD" = "$holder" ]
 }
 
-# tools_check <clone> [wait]: the tools kept in step with the clone's record. Off (not staged, or no develop): an `on` naming this
+# tools_check <clone> [wait|ahead]: the tools kept in step with the clone's record. Off (not staged, or no develop): an `on` naming this
 # clone is removed, and every call is its tree's own again. On: `on` names the clone, and where develop's tip is neither the good
 # build's nor the failed one's, the refresh runs - detached (the gate's call goes on with the last good build), or with `wait`
-# in the foreground, under the lock, for the runners' query.
+# in the foreground, under the lock, for the runners' query. With `ahead` that same wait runs detached, so the refresh keeps the query's
+# place: `lane-wait` held at the runner's own niceness, before every builder's. Where another query holds it a refresh is on its way and
+# none is started. With no good build of this clone's to go on with, `ahead` waits.
 tools_check() {
   local clone=$1 lib=${BASH_SOURCE[0]}
   [[ $lib == /* ]] || lib=$PWD/$lib  # run from `/` when detached (`tools_detached`)
@@ -186,7 +238,11 @@ tools_check() {
     return 0
   fi
   tools_first "$TOOLS/failed"; [ "$TOOLS_LINE" = "$TOOLS_WANT" ] && return 0
-  if [ -n "${2:-}" ]; then
+  if [ "${2:-}" = ahead ] && tools_first "$TOOLS/good/clone" && [ "$TOOLS_LINE" = "$clone" ]; then
+    # (75: `lane-wait` is held)
+    flock -n -s -E 75 "$TOOLS/lane-wait" true 2>/dev/null; [ $? -eq 75 ] && return 0
+    L7R_GATE_TOOLS=1 L7R_TOOLS_DIR="$TOOLS" tools_detached setsid bash "$lib" wait "$clone" < /dev/null >> "$TOOLS/build.log" 2>&1 &
+  elif [ -n "${2:-}" ]; then
     tools_wait "$clone" "$lib"
   else
     L7R_TOOLS_DIR="$TOOLS" tools_detached setsid flock -n "$TOOLS/lock" bash "$lib" refresh "$clone" "$TOOLS_WANT" < /dev/null >> "$TOOLS/build.log" 2>&1 &
@@ -260,6 +316,20 @@ tools_use() {
   return 0
 }
 
+# tools_ahead <clone> <name>: promotion's query answered with no wait: TOOLS_BIN, the good build's binary <name> by its own folder, since the
+# refresh may move `good` before the runner has read the build's id; TOOLS_OWED set while develop's tip has neither that build nor a
+# failed one. A refresh that was cut short leaves neither, so it stays owed and the next query starts it again
+# PROCESS: NONE
+tools_ahead() {
+  TOOLS_OWED=
+  tools_check "$1" ahead; tools_use "$1" "$2"
+  [ -n "$TOOLS_BIN" ] || return 0
+  tools_first "$TOOLS/good/commit"; TOOLS_BIN=$TOOLS/good.$TOOLS_LINE/$2
+  [ "$TOOLS_LINE" != "$TOOLS_WANT" ] || return 0
+  tools_first "$TOOLS/failed"; [ "$TOOLS_LINE" = "$TOOLS_WANT" ] || TOOLS_OWED=1
+  return 0
+}
+
 # tools_same_kept <name> <stamp> <path>...: TOOLS_BIN, the binary of the build `tools_same` matched before, true while the tools are on,
 # that build stands and no <path> is newer than the stamp (an edit, a new or removed file, a checkout)
 tools_same_kept() {
@@ -297,10 +367,10 @@ tools_same() {
       printf '%s\n' "$sha" >> "$stamp.new"; mv -f "$stamp.new" "$stamp"
       TOOLS_BIN=$TOOLS/good.$sha/$name; return 0
     done
-    # none holds them exactly: the good build, then HEAD's own, where the tree differs from it in comments alone (516 T51)
+    # none holds them exactly: the good build, then HEAD's own, where the tree differs from it in no program (`tools_quiet`)
     tools_first "$TOOLS/good/commit"
     for sha in "$TOOLS_LINE" "$(git -C "$tree" rev-parse HEAD 2>/dev/null)"; do
-      [ -n "$sha" ] && [ -x "$TOOLS/good.$sha/$name" ] && git -C "$tree" "${TOOLS_QUIET[@]}" "$sha" -- "$@" 2>/dev/null || continue
+      [ -n "$sha" ] && [ -x "$TOOLS/good.$sha/$name" ] && tools_quiet "$tree" "$TOOLS/good.$sha/compiled" "$sha" "" "$@" || continue
       printf '%s\n' "$sha" >> "$stamp.new"; mv -f "$stamp.new" "$stamp"
       TOOLS_BIN=$TOOLS/good.$sha/$name; return 0
     done
@@ -389,15 +459,17 @@ tools_own() {
 # WHY (the GM, 2026-12-23: "if we change a shared library that our tools use, then we should not rebuild the tools in the builder ...
 # Because if there are bugs, then we will catch them at promotion. ... Unless we are modifying the code for a tool itself, we do not
 # rebuild the tool in a builder"): l7r-rust alone was built ten times, 39 minutes, in three hours; in the 92 minutes after it stopped the
-# other tools were, 9 times, 48 minutes. The change is tried by its crates' own tests, and promotion runs a build of it (the check tree
-# is no builder's).
+# other tools were, 9 times, 48 minutes. The change is tried by its crates' own tests.
+# THE CHECK TREE'S TOO (the GM, 2026-12-24, asked whether promotion goes on building its own copy of l7r-rust, 60 builds and 156 minutes in
+# 36 hours: "we should just use Develop's copy"): a changed tool judges the batch after its own, and one that judges wrongly is mended on
+# develop. A suite's call there builds what it tests, as a builder's does.
 # THE ONE CASE THAT BUILDS: the command, its subcommand or a flag is named in the tool's OWN code (`tools_own`) and not in the kept
 # build's - a task that adds one and calls it - since the older program only answers a usage refusal.
 # What an older copy does miss is a changed rule or a key newly read from the tree; the launcher's line says so under a red.
 # PROCESS: NONE
 tools_kept_any() {
   local tree=$1 name=$2 sha w n=0
-  tools_builder_tree "$tree" || return 1
+  tools_builder_tree "$tree" || tools_check_tree "$tree" || return 1
   tools_newest "$tree" "$name" "$3" || tools_use "$3" "$name"
   [ -n "$TOOLS_BIN" ] || return 1
   tools_first "${TOOLS_BIN%/*}/commit"; sha=$TOOLS_LINE
@@ -434,15 +506,15 @@ tools_beside_kept() {
 
 # tools_beside <tree> <name> <stamp> <own path>... -- <built-on path>...: TOOLS_BIN, the kept <name> of the commit a BUILDER'S
 # tree stands on, where the tree edited only crates the command builds on (489 T66, T65; ruling `ask:t65-t66-kept-tool-build`,
-# 2026-12-19). Its <own path>s - for l7r-rust the rustc, rustc_base, core and tree crates, for a paperwork command `tools_paperwork`'s, and for both
+# 2026-12-19). Its <own path>s - for l7r-rust the rustc, rustc_base, memory, core and tree crates, for a paperwork command `tools_paperwork`'s, and for both
 # the workspace's files, the program's own flags and versions - are HEAD's,
 # uncommitted and untracked files included; HEAD is a commit of develop or of staging; and a kept build's commit holds HEAD's <own path>s and
 # <built-on path>s alike. WHY: 56 builds, 2,871 s and 2,496 s of slot wait in 18.3 h, of a program whose checks compile the edit anyway
 # (`docs/records/measurements/2026-12-18/489-t62-tool-builds/results.md`, row E; the paperwork commands row D, 33 builds, 2,879 s). A BUILDER'S TREE (`tools_builder_tree`),
 # and THE CHECK TREE FOR l7r-rust ALONE (516 T54, `docs/process/audits/build-slot/part-7.md`): 23 of 40 promotions that waited for tools or
 # built them, 90 min in two days, had changed none of its own crates. Its snapshot may stand off both branches (a change taken out), so
-# that is not asked of it: a kept build's own paths are held to HEAD's either way. Every other command there, and the lane's tree, run
-# the build of the tree that holds the hand-in. l7r-rust's
+# that is not asked of it: a kept build's own paths are held to HEAD's either way. What it does not serve there `tools_kept_any` does; the lane's
+# tree runs the build of the tree that holds the hand-in. l7r-rust's
 # stamp is named `.tools-same.*`, so `tools_prune` keeps the build it names; a paperwork command's `.tools-closure.*`, one a crate, pins none.
 # AN OLDER DEVELOP BUILD OF THE SAME OWN CODE (499 T78): where no kept build holds HEAD's built-on paths too, the newest kept build of
 # a commit HEAD descends from whose <own path>s equal HEAD's runs, and TOOLS_OLDER says so for the launcher's line. WHY: of 29 builds
@@ -483,7 +555,7 @@ tools_beside() {
     tools_may "$tree" "$name" "$TOOLS/good.$head" "" "${own[@]}"
     for sha in "${TOOLS_MAY[@]}"; do
       [ "$sha" != "$head" ] && git -C "$tree" merge-base --is-ancestor "$sha" HEAD 2>/dev/null \
-        && git -C "$tree" "${TOOLS_QUIET[@]}" "$sha" HEAD -- "${own[@]}" 2>/dev/null || continue
+        && tools_quiet "$tree" "$TOOLS/good.$sha/compiled" "$sha" HEAD "${own[@]}" || continue
       TOOLS_OLDER=$head; tools_beside_take "$sha" "$head" "$head"; return 0
     done
   fi
@@ -660,7 +732,7 @@ tools_same_at() {
   [ "$TOOLS_LINE" = "$sha" ] && [ -z "$(find "$@" -newer "$stamp" -print -quit 2>/dev/null)" ] && return 0
   # the stamp's time is taken BEFORE the compare, so an edit made during it is newer than the stamp
   mkdir -p "${stamp%/*}" 2>/dev/null && : > "$stamp.new" 2>/dev/null
-  if git -C "$tree" "${TOOLS_QUIET[@]}" "$sha" -- "$@" 2>/dev/null \
+  if tools_quiet "$tree" "$TOOLS/good.$sha/compiled" "$sha" "" "$@" \
     && [ -z "$(git -C "$tree" ls-files -o --exclude-standard -- "$@" 2>/dev/null)" ]; then
     [ -e "$stamp.new" ] && printf '%s\n' "$sha" "$@" >> "$stamp.new" && mv -f "$stamp.new" "$stamp"
     return 0
@@ -687,7 +759,8 @@ tools_own_same() {
 
 # tools_older_key <word>...: TOOLS_KEY, the words that name an l7r-gate command an OLDER build may answer in the coordinator's tree (497
 # T30): it files, briefs, reports or coordinates, and gives no verdict on the tree's code or records. `find` (498 T02) is one: it reads
-# the tree or a revision, prints where a feature or task stands and writes nothing. `meets-staging` is one: it reads git alone and its
+# the tree or a revision, prints where a feature or task stands and writes nothing.
+# `word-origin` is another: it reads git's history alone and writes nothing. `meets-staging` is one: it reads git alone and its
 # script asks for a kept build. False for every other:
 # - a command that gives a verdict, or the key one is kept by (check, plan, claims, impl-check, record, registry, reviews, gm-review, arbiter,
 #   ci, cohort, preflight, the push and close checks, pool, stamp, delta, content-ids, coverage-exempt, diff-run, work-budget-bundle and
@@ -705,7 +778,7 @@ tools_older_key() {
     "measure figures"|"measure ratchet"|"measure gatecost"|"measure audit"|"measure docs-audit"|"measure maps-moved"|"measure spec"|"measure work-budget"*) return 1 ;;
     "lane "*|"measure "*|"state "*|"log "*) TOOLS_KEY="$1${2:+ $2}" ;;
     tick\ *|task-*|set-down\ *|phase-read\ *|builder-*|queue\ *|queue-add\ *|closing-split\ *|own-split\ *|pool-hold\ *|pool-pause\ *|pool-resume\ *|pool-run\ *|prioritize\ *|paperwork-*) TOOLS_KEY=$1 ;;
-    switches\ *|github-token\ *|lock\ *|own-make\ *|escape\ *|json-field\ *|backup-push\ *|meets-staging\ *|open-features\ *|layout\ *|find\ *) TOOLS_KEY=$1 ;;
+    switches\ *|github-token\ *|lock\ *|own-make\ *|escape\ *|json-field\ *|backup-push\ *|meets-staging\ *|open-features\ *|layout\ *|find\ *|word-origin\ *) TOOLS_KEY=$1 ;;
     page-session\ *|brief-load\ *|coord\ *|research-claims\ *) TOOLS_KEY=$1 ;;
     *) return 1 ;;
   esac
@@ -762,8 +835,8 @@ tools_older() {
   calls="(\" |LAND_RUN\\) |^)$key([ :\"]|\$)"
   [ "$(git -C "$tree" show "$sha:Makefile" 2>/dev/null | grep -E -e "$calls" | grep -vF "## [")" = "$(grep -E -e "$calls" "$tree/Makefile" 2>/dev/null | grep -vF "## [")" ] || return 1
   if [ "$key" = --file-staged ]; then
-    git -C "$tree" "${TOOLS_QUIET[@]}" "$sha" HEAD -- rust/gate/crates/process_checks/src/checks/process_idents.rs \
-      rust/gate/crates/process_checks/src/checks/process_idents rust/gate/crates/land_filing/src/process_refs.rs 2>/dev/null || return 1
+    tools_quiet "$tree" "$TOOLS/good.$sha/compiled" "$sha" HEAD rust/gate/crates/process_checks/src/checks/process_idents.rs \
+      rust/gate/crates/process_checks/src/checks/process_idents rust/gate/crates/land_filing/src/process_refs.rs || return 1
   fi
   TOOLS_BIN=$TOOLS/good.$sha/$name
 }
@@ -775,6 +848,13 @@ if [ "${1:-}" = check ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
   tools_cargo
   tools_at "$TOOLS_REAL"
   tools_check "$2"
+  exit 0
+fi
+
+# `wait <clone>`: a runner's query's refresh, run apart from the query (`tools_check`'s `ahead`)
+if [ "${1:-}" = wait ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
+  tools_at "$HOME"
+  tools_check "$2" wait
   exit 0
 fi
 

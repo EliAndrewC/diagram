@@ -31,7 +31,7 @@ static SPAN: LazyLock<Regex> = LazyLock::new(|| re(r"`([^`\n]*)`"));
 // "486-T06"), a feature's name ("477-lane-builder-followups"), a run's stamp - or its digits would be left standing as a number.
 static NOT_A_FIGURE: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"\b\d{8}T\d{6}Z?\b|\b\d{3}(?:\s+|-)T\d+[a-z]?\b|\b\d{3}(?:-[A-Za-z]\w*){2,}|\b\d{4}-\d\d-\d\d(?:T\d\d:\d\d(?::\d\d)?Z?|\s+(?:to|and)\s+\d\d-\d\d)?\b|\b\d\d:\d\d(?::\d\d)?Z?\b|\b(?:FR|SC)-\d+[a-z]?\b|\b[TDA]\d+[a-z]?\b|\b0\d{3}\b",
+        r"\b\d{8}T\d{6}Z?\b|\b\d{3}(?:\s+|-)[ST]\d+[a-z]?\b|\b\d{3}(?:-[A-Za-z]\w*){2,}|\b\d{4}-\d\d-\d\d(?:T\d\d:\d\d(?::\d\d)?Z?|\s+(?:to|and)\s+\d\d-\d\d)?\b|\b\d\d:\d\d(?::\d\d)?Z?\b|\b(?:FR|SC)-\d+[a-z]?\b|\b[STDA]\d+[a-z]?\b|\b0\d{3}\b",
     )
 });
 static NAMED: LazyLock<Regex> = LazyLock::new(|| {
@@ -98,14 +98,15 @@ static DECISION_LABEL: LazyLock<Regex> = LazyLock::new(|| {
 static RULE: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\b100\s*%\s+(?:code\s+|line\s+)?coverage\b"));
 static APPROACH_HEAD: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?m)^### (T\d+[a-z]?(?:,\s*T\d+[a-z]?)*) Approach\b.*$"));
+    LazyLock::new(|| re(r"(?m)^### ([ST]\d+[a-z]?(?:,\s*[ST]\d+[a-z]?)*) Approach\b.*$"));
 static HEADING_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#.*$"));
 // A bundle's heading lists every task of its block, as [`APPROACH_HEAD`] reads it.
-static APPROACH_BLOCK: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?i)^#{2,4}\s+T\d+[a-z]?(?:,\s*T\d+[a-z]?)*\s+(?:Approach|part B)\b"));
+static APPROACH_BLOCK: LazyLock<Regex> = LazyLock::new(|| {
+    re(r"(?i)^#{2,4}\s+[ST]\d+[a-z]?(?:,\s*[ST]\d+[a-z]?)*\s+(?:Approach|part B)\b")
+});
 static NEXT_23: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{2,3} "));
 static ITEM6: LazyLock<Regex> = LazyLock::new(|| re(r"(?ms)^6\.\s.*?(?=^\d+\.\s|\z)"));
-static OPEN_TASK: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[ \] (T\d+[a-z]?)\b"));
+static OPEN_TASK: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[ \] ([ST]\d+[a-z]?)\b"));
 
 fn folded(text: &str) -> String {
     let lower = text.to_lowercase();

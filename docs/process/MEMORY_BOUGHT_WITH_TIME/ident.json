@@ -1,6 +1,6 @@
 {
   "label": "RULED",
-  "summary": "Where many sessions share one machine, some render and test time is given up to use less memory",
+  "summary": "Where many sessions share one machine, renders, tests and heavy record commands give up time to use less memory",
   "triggers": [
     {
       "kind": "event",

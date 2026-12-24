@@ -198,6 +198,7 @@ pub fn page_blocks<'a>(
 }
 
 // The research fingerprint of one claim's pages, empty where it cites none; a missing file is `missing`.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted
 pub fn research_fp(
     pointers: &[String],
     qdir: &Path,
@@ -574,6 +575,7 @@ pub fn standing(
 
 // Why a claim whose cited research moved is owed: a full check where a block it rested on is gone, where its row records no pages or
 // the store has no snapshot of one, or where it cites a page its check never read; else a triage.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.recheck_scoped
 pub fn research_why(
     row: &Row,
     was: &Value,
@@ -614,6 +616,8 @@ pub fn research_why(
 }
 
 // (key, why) for every claim owed a check, by key.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.owed_refused
+// PROCESS: RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted
 pub fn owed(
     cur: &Cur,
     index: &Index,

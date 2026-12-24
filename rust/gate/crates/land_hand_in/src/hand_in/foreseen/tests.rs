@@ -116,7 +116,11 @@ fn what_a_rule_resolves_is_no_conflict() {
         put(&tree, path, &text);
         silent(&ask(&tree, "refuse"));
         git(&tree, &["add", "-A"]);
-        let work = git(&tree, &["stash", "create"]);
+        let staged = git(&tree, &["write-tree"]);
+        let work = git(
+            &tree,
+            &["commit-tree", &staged, "-p", "HEAD", "-m", "the work"],
+        );
         let merge = [
             "merge-tree",
             "--write-tree",

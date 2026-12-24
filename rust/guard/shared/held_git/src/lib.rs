@@ -22,9 +22,11 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 mod dates;
 mod extended;
 mod filing;
+mod index;
 mod lines;
 mod list;
 mod merge;
+mod moved;
 mod names;
 mod pick;
 mod read;
@@ -32,6 +34,7 @@ mod remote;
 mod runs;
 #[path = "../../base/src/sha1.rs"]
 mod sha1;
+mod stash;
 mod state;
 mod store;
 mod trees;
@@ -75,11 +78,11 @@ fn held(repos: &Repos) -> MutexGuard<'_, Vec<Repo>> {
     repos.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-// This thread's repositories given to a thread the test starts, for that thread to call.
+// This thread's repositories given to the threads the test, or the code it runs, starts: for each of them to call.
 #[must_use]
-pub fn sharing() -> impl FnOnce() + Send {
+pub fn sharing() -> impl Fn() + Send + Sync {
     let repos = REPOS.with_borrow(Arc::clone);
-    move || REPOS.set(repos)
+    move || REPOS.set(Arc::clone(&repos))
 }
 
 // The repository at `repo` has its refs and each tree's HEAD written in its git directory from here on, as git leaves them: for code that
@@ -180,11 +183,18 @@ pub fn answer(dir: &Path, args: &[&str]) -> Option<Said> {
 // Whether any of `repos` still stands. One whose directory is gone is let go, so a later test of the same thread meets nothing of it.
 fn standing(repos: &mut Vec<Repo>) -> bool {
     let checkouts = repos.iter().filter(|r| r.own == r.common);
-    let gone = checkouts.filter(|r| !r.own.exists());
+    // one inside another's files may only have had its git directory moved ([`moved::found`])
+    let inside = |r: &Repo| {
+        let mut others = repos.iter().filter(|o| o.top != r.top && o.own.exists());
+        others.any(|o| r.top.starts_with(&o.top))
+    };
+    let gone = checkouts.filter(|r| !r.own.exists() && !inside(r));
     let gone: Vec<PathBuf> = gone.map(|r| r.common.clone()).collect();
     if !gone.is_empty() {
         repos.retain(|r| !gone.contains(&r.common));
     }
+    // and a tree made by hand, whose directory no list of the repository names
+    repos.retain(|r| r.own.starts_with(&r.common) || r.own.exists());
     !repos.is_empty()
 }
 
@@ -205,6 +215,11 @@ fn placed_in(
         let why = format!("fatal: cannot change to '{}'", at.display());
         return Some(refused(128, why));
     };
+    moved::found(&mut repos, &at);
+    if innermost(&mut repos, &at).is_none() {
+        let by_hand = trees::by_hand(&repos, &at);
+        repos.extend(by_hand);
+    }
     Some(then(&mut repos, &at, words))
 }
 
@@ -216,11 +231,35 @@ fn asked(dir: &Path, args: &[&str]) -> Option<Said> {
     })
 }
 
+// Whether `words` ask of a second repository in a form [`remote::remote`] answers.
+fn between(words: &[&str]) -> bool {
+    match words {
+        ["remote", "add" | "set-url", _, _]
+        | ["remote", "remove", _]
+        | ["remote", "get-url", "--push", _]
+        | ["clone", "-q", _, _]
+        | ["clone", "-q", "--bare", _, _] => true,
+        ["push" | "fetch", "-q", asked @ ..] => remote::knows(words[0], asked),
+        _ => false,
+    }
+}
+
+// Where `at` lies under `repo`'s top. Asked in the git directory, or by it, a path is read from the top itself, but not in a tree that
+// stands in that directory, as a filing's own does.
+fn from_top(repo: &Repo, at: &Path) -> String {
+    let from = at.strip_prefix(&repo.top).ok();
+    let from = from.filter(|_| repo.top.starts_with(&repo.common) || !at.starts_with(&repo.common));
+    from.map_or(String::new(), |f| f.to_string_lossy().into_owned())
+}
+
 // The answer of `repos` to `words` asked in `at`, git's own `options` before them.
 fn told(repos: &mut Vec<Repo>, at: &Path, options: &[&str], words: &[&str]) -> Said {
     let sub = words[0];
     if sub == "worktree" {
         return trees::worktree(repos, at, words);
+    }
+    if between(words) {
+        return remote::remote(repos, at, words);
     }
     let trees = ["for-each-ref", "gc"].contains(&sub).then(|| {
         let each = repos.iter();
@@ -233,18 +272,29 @@ fn told(repos: &mut Vec<Repo>, at: &Path, options: &[&str], words: &[&str]) -> S
         });
         each.collect::<Vec<_>>()
     });
+    let empty: Vec<PathBuf> = repos
+        .iter()
+        .filter(|r| ["add", "status"].contains(&sub) && r.commits.is_empty() && r.own.exists())
+        .map(|r| r.top.clone())
+        .collect();
     let Some(repo) = innermost(repos, at) else {
-        return outside();
+        return match sub {
+            // it joins three files, in a repository or out of one
+            "merge-file" => pick::merge_file(at, &words[1..]),
+            _ => outside(),
+        };
     };
+    let below = empty.iter().filter_map(|t| t.strip_prefix(&repo.top).ok());
+    let below = below.map(|p| p.to_string_lossy().into_owned());
+    repo.empty = below.filter(|p| !p.is_empty()).collect();
     // a tree whose HEAD file is gone is no repository to git
-    if repo.mirrored && !repo.own.join("HEAD").exists() {
+    if (repo.mirrored && !repo.own.join("HEAD").exists()) || repo.points_away() {
         return outside();
     }
     let ours = trees.into_iter().flatten();
     let ours = ours.filter(|(common, ..)| *common == repo.common);
     repo.trees = ours.map(|(_, top, head)| (top, head)).collect();
-    let from = at.strip_prefix(&repo.top).unwrap_or(Path::new(""));
-    let from = from.to_string_lossy().into_owned();
+    let from = from_top(repo, at);
     repo.failing = options
         .iter()
         .filter_map(|o| o.strip_prefix("merge.")?.strip_suffix(".driver=false"))
@@ -281,7 +331,8 @@ fn shared(repos: &mut [Repo], at: &Path) {
     let (commits, refs) = (from.commits.clone(), from.refs.clone());
     let (written, config) = (from.written.clone(), from.config.clone());
     let files = from.files.clone();
-    let moved = from.moved.clone();
+    let (moved, tagged) = (from.moved.clone(), from.tagged.clone());
+    let stashed = from.stashed.clone();
     // but for the refs each tree has of its own
     let own_ref = |name: &str| name.starts_with(state::OF_ONE_TREE);
     let others = repos.iter_mut();
@@ -292,21 +343,28 @@ fn shared(repos: &mut [Repo], at: &Path) {
         tree.refs.retain(|name, _| own_ref(name));
         tree.refs.append(&mut kept);
         tree.moved.clone_from(&moved);
+        tree.tagged.clone_from(&tagged);
+        tree.stashed.clone_from(&stashed);
         tree.written.clone_from(&written);
         tree.files.clone_from(&files);
         tree.config.clone_from(&config);
     }
 }
 
-// The repository `at` stands in, the innermost: a linked tree may stand inside its checkout.
+// The repository `at` stands in, the innermost: a linked tree may stand inside its checkout, and a git directory apart from its files.
 fn innermost<'a>(repos: &'a mut [Repo], at: &Path) -> Option<&'a mut Repo> {
     // by their bytes, both being real paths: a walk of each one's parts took much of a test's time
     let at = at.as_os_str().as_bytes();
-    let holds = repos.iter_mut().filter(|r| {
-        let below = at.strip_prefix(r.top.as_os_str().as_bytes());
-        below.is_some_and(|b| b.is_empty() || b[0] == b'/')
+    let within = |dir: &Path| {
+        let dir = dir.as_os_str().as_bytes();
+        let below = at.strip_prefix(dir)?;
+        (below.is_empty() || below[0] == b'/').then_some(dir.len())
+    };
+    let holds = repos.iter_mut().filter_map(|r| {
+        let top = within(&r.top).filter(|_| !r.apart());
+        Some((top.max(within(&r.own))?, r))
     });
-    holds.max_by_key(|r| r.top.as_os_str().len())
+    holds.max_by_key(|(deep, _)| *deep).map(|(_, r)| r)
 }
 
 // What `cmd`, a git command made by hand and started through `l7r_base::spawn` with `input` on its stdin, prints by [`asked`]. None where
@@ -319,11 +377,10 @@ pub fn output(cmd: &Command, input: &str) -> Option<Output> {
     let words: Vec<&str> = words.iter().map(AsRef::as_ref).collect();
     let dir = cmd.get_current_dir().unwrap_or(Path::new("."));
     let when = date_of(cmd).or(GIVEN.get());
-    let own = cmd.get_envs().find(|(k, _)| *k == "GIT_INDEX_FILE");
-    let own = own.and_then(|(_, at)| Some(at?.to_string_lossy().into_owned()));
+    let index = cmd.get_envs().find(|(name, _)| *name == "GIT_INDEX_FILE");
     let told = || given(dir, &words, input);
-    dated(when, || match own {
-        Some(index) => store::on_index(dir, &words, &index, told),
+    dated(when, || match index.and_then(|(_, at)| at) {
+        Some(at) => index::on_index(dir, &words, Path::new(at), told),
         None => told(),
     })
 }
@@ -339,14 +396,15 @@ pub fn given(dir: &Path, words: &[&str], input: &str) -> Option<Output> {
             standing(&mut held(&repos)).then_some(())?;
             run(&dir.to_string_lossy(), words)
         }
-        ["remote", "add" | "set-url", _, _]
-        | ["push" | "fetch", "-q", _, _]
-        | ["fetch", "-q", _] => placed_in(dir, words, remote::remote)?,
-        ["cat-file", "--batch" | "--batch-check=%(objectname) %(objecttype)"]
+        _ if between(rest) => asked(dir, words)?,
+        ["patch-id", "--stable"]
+        | ["cat-file", "--batch" | OBJECT | OBJECT_KIND]
         | ["diff-tree", "--stdin", ..]
         | ["hash-object", "--stdin-paths"]
+        | ["update-index", "--index-info"]
         | ["update-index", "--add", "--index-info"] => fed(dir, words, input)?,
         ["cat-file", "commit", _]
+        | ["hash-object", "--stdin"]
         | ["hash-object", "-w", "--stdin"]
         | ["hash-object", "-t", "commit", "-w", "--stdin"]
         | ["mktree", "-z"]
@@ -389,20 +447,23 @@ fn printed(said: Said, text: bool) -> Output {
     }
 }
 
+// The forms of `cat-file --batch-check` known here: what an object is named, and its kind too.
+const OBJECT: &str = "--batch-check=%(objectname)";
+const OBJECT_KIND: &str = "--batch-check=%(objectname) %(objecttype)";
+
 // The answer of a command that reads `input` on its stdin, as [`asked`] gives another command's.
 fn fed(dir: &Path, words: &[&str], input: &str) -> Option<Said> {
     placed_in(dir, words, |repos, at, words| {
         let Some(repo) = innermost(repos, at) else {
             return outside();
         };
-        // a git directory asked from lies outside the files
-        let from = at.strip_prefix(&repo.top).unwrap_or(Path::new(""));
-        let from = from.to_string_lossy().into_owned();
+        let from = from_top(repo, at);
         match words[0] {
             "cat-file" if words[1] == "--batch" => said(repo.batch(input)),
-            "cat-file" => said(repo.batch_check(input)),
+            "cat-file" => said(repo.batch_check(input, words[1] == OBJECT_KIND)),
             "diff-tree" => said(repo.changed_by_each(words, input)),
             "hash-object" => repo.hash_each(&from, input),
+            "patch-id" => said(read::patch_ids(input)),
             _ => repo.index_info(input),
         }
     })
@@ -424,10 +485,12 @@ pub fn stage(repo: &Path, path: &str, stages: [Option<&str>; 3]) {
     repo.stages.insert(path.to_owned(), stages);
 }
 
-// `init [--bare] [<directory, named whole>]` in `at`: the repository made, or left as it is where this thread holds it already.
+// `init [--bare] [-b <branch>] [<directory>]` in `at`: the repository made, or left as it is where this thread holds it already.
 fn init(mut at: PathBuf, words: &[&str]) {
-    if let Some(named) = words.last().filter(|w| w.starts_with('/')) {
-        at = PathBuf::from(named);
+    let (named, plain) = write::valued(&words[1..], "-b");
+    let head = named.first().map(|b| format!("refs/heads/{b}"));
+    if let Some(named) = plain.iter().find(|w| !w.starts_with('-')) {
+        at.push(named);
     }
     let bare = words.contains(&"--bare");
     let own = if bare {
@@ -449,11 +512,20 @@ fn init(mut at: PathBuf, words: &[&str]) {
     if repos.iter().any(|r| r.top == top) {
         return;
     }
-    repos.push(if bare {
+    let mut made = if bare {
         Repo::bare(top)
     } else {
-        Repo::new(top)
-    });
+        let made = Repo::new(top);
+        made.index_stands();
+        made
+    };
+    if let Some(head) = head {
+        let was = std::mem::replace(&mut made.head, head);
+        if bare {
+            made.mirror(&BTreeMap::new(), &was);
+        }
+    }
+    repos.push(made);
 }
 
 // A fixture's own `git -C <repo> <args>`: `init` makes the repository, and the rest is asked of it.

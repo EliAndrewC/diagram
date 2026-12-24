@@ -61,6 +61,7 @@ fn said<T>(notice: u64, most: Option<u64>, f: impl FnOnce(&Wait) -> T) -> (T, Ve
     (got, lines.into_inner())
 }
 
+// Asserts MEMORY_BOUGHT_WITH_TIME.record_takes_turns.
 #[test]
 fn a_call_past_the_count_waits_naming_the_holders_and_takes_the_place_let_go() {
     let tmp = TempDir::new("record-places");
@@ -82,6 +83,7 @@ fn a_call_past_the_count_waits_naming_the_holders_and_takes_the_place_let_go() {
     assert_eq!(mark, "three");
 }
 
+// Asserts MEMORY_BOUGHT_WITH_TIME.record_takes_turns.
 #[test]
 fn a_wait_past_the_longest_and_a_directory_that_cannot_be_made_run_with_no_place() {
     let tmp = TempDir::new("record-places-none");
@@ -95,6 +97,7 @@ fn a_wait_past_the_longest_and_a_directory_that_cannot_be_made_run_with_no_place
     assert!(none.is_none() && lines[0].contains("no place held"));
 }
 
+// Asserts MEMORY_BOUGHT_WITH_TIME.record_takes_turns.
 #[test]
 fn a_heavy_command_alone_holds_a_place_and_only_where_the_wrapper_names_the_directory() {
     let tmp = TempDir::new("record-places-verb");
@@ -142,6 +145,7 @@ fn a_heavy_command_alone_holds_a_place_and_only_where_the_wrapper_names_the_dire
 }
 
 // A verb added to the record's command line is measured and listed, or this fails (511 T93: four heavy ones stood outside the list).
+// Asserts MEMORY_BOUGHT_WITH_TIME.record_takes_turns.
 #[test]
 fn every_verb_of_the_record_is_listed_as_heavy_or_as_light() {
     let source = include_str!("../../record.rs");
@@ -171,6 +175,7 @@ fn every_verb_of_the_record_is_listed_as_heavy_or_as_light() {
         .all(|(verb, why)| light(verb) && !why.is_empty()));
 }
 
+// Asserts MEMORY_BOUGHT_WITH_TIME.record_takes_turns.
 #[test]
 fn the_record_gate_s_longest_wait_alone_ends_a_wait() {
     let tmp = TempDir::new("record-places-most");
@@ -208,6 +213,7 @@ fn the_record_gate_s_longest_wait_alone_ends_a_wait() {
 
 // A landing's push checks, told no base, wait 15 minutes at most; a hand-in's, told one, wait with no end; a wait the call names
 // stands, and every other variable is read as it is.
+// Asserts MEMORY_BOUGHT_WITH_TIME.record_takes_turns.
 #[test]
 fn a_landing_s_push_checks_end_their_wait_and_a_hand_in_s_do_not() {
     let read = |base: &'static str, most: &'static str, key: &str| {

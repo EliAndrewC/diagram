@@ -30,6 +30,8 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
+use l7r_base::names::STANDALONE;
+use l7r_base::py_text::is_standalone;
 use l7r_base::soft_cap;
 
 // The hold's file, in the git common directory.
@@ -128,10 +130,12 @@ pub fn parse(words: &str) -> Result<Vec<String>, String> {
             return Err(format!("{word} {FORMS}"));
         }
         for w in parts {
-            let digits: String = w.chars().take_while(char::is_ascii_digit).collect();
-            let rest = &w[digits.len()..];
-            if !digits.is_empty() && (rest.is_empty() || rest.starts_with('-')) {
-                feature = Some(digits);
+            let key = l7r_base::names::key_of(w);
+            let rest = &w[key.len()..];
+            if !key.is_empty() && (rest.is_empty() || rest.starts_with('-')) {
+                feature = Some(key);
+            } else if is_standalone(w) {
+                out.push(format!("{STANDALONE} {w}"));
             } else if is_repair(w) {
                 // a lane repair by its id, which names its feature itself
                 out.push(w.to_owned());

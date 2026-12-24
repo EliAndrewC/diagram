@@ -141,6 +141,15 @@ pub const INHERIT: &str = "inherit";
 pub const START_ROOM_MIB: &str = "start-room-mib";
 // The percent of the last minute stalled on memory past which no builder is started ([`start_room`]).
 pub const START_STALL_PCT: &str = "start-stall-pct";
+// PROCESS: GUESS
+// The room a builder's start asks under the container's own limit, MiB. A start was seen to grow by up to 0.9 GiB, and past 7.25
+// GiB of 10 in use the disk stood stalled a fifth of the time, the programs' own code being read back in. The default of
+// the setting [`START_ROOM_MIB`].
+pub const START_ROOM_MIB_UNREAD: u64 = 2560;
+// PROCESS: GUESS
+// The share of the last minute, in percent, for which every task of the container stood waiting on memory, past which no builder
+// is started. At 26% with 8.5 GB in use the machine did almost no work. The default of the setting [`START_STALL_PCT`].
+pub const START_STALL_PCT_UNREAD: u32 = 10;
 
 // The seconds a foreground Bash call of the coordinating session holds its turn before Claude Code moves it to the background:
 // [`foreground_s`].
@@ -198,19 +207,19 @@ pub fn research_trees(common: &Path) -> usize {
     count(common, RESEARCH_TREES, 3)
 }
 
-// The memory a builder's start asks in the clone of `common` (`l7r_base::mem_limit::start_room`): the MiB free under the container's
-// limit, and the percent of the last minute stalled past which none starts. That module's constants where the record does not read.
+// The memory a builder's start asks in the clone of `common` (`l7r_gate_memory::mem_limit::start_room`): the MiB free under the
+// container's limit, and the percent of the last minute stalled past which none starts. Where the record does not read, they are
+// [`START_ROOM_MIB_UNREAD`] and [`START_STALL_PCT_UNREAD`].
 #[must_use]
 pub fn start_room(common: &Path) -> (u64, u32) {
-    use l7r_base::mem_limit;
     let read = |name: &str| value(&clone_of(common), name).ok();
     (
         read(START_ROOM_MIB)
             .and_then(|v| v.parse().ok())
-            .unwrap_or(mem_limit::START_ROOM_MIB),
+            .unwrap_or(START_ROOM_MIB_UNREAD),
         read(START_STALL_PCT)
             .and_then(|v| v.parse().ok())
-            .unwrap_or(mem_limit::START_STALL_PCT),
+            .unwrap_or(START_STALL_PCT_UNREAD),
     )
 }
 

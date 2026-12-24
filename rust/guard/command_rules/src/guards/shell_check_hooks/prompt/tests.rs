@@ -2,6 +2,7 @@
 
 use super::harness_prompt;
 
+// Asserts SHELL_COMMAND_CHECKED_FIRST.heredoc_prompt.
 #[test]
 fn a_quoted_heredoc_body_holding_a_recipe_substitution_is_refused() {
     // a comment beside the body, a variable in the body, a program's text, and an escaped delimiter
@@ -16,6 +17,7 @@ fn a_quoted_heredoc_body_holding_a_recipe_substitution_is_refused() {
     }
 }
 
+// Asserts SHELL_COMMAND_CHECKED_FIRST.heredoc_prompt.
 #[test]
 fn what_runs_without_a_prompt_passes() {
     for cmd in [

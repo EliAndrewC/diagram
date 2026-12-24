@@ -1,5 +1,5 @@
 use std::path::Path;
-use std::time::{Duration, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Value};
 
@@ -8,10 +8,27 @@ use super::{
     round_number, wall, write_pairing,
 };
 
+use l7r_base::testkit::{launcher, program, says};
+
 fn clone(tag: &str) -> l7r_base::tempdir::TempDir {
     let d = l7r_base::tempdir::TempDir::new(&format!("guard-state-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     d
+}
+
+// `make` answers the engine key `key` in this thread, with no process started.
+fn key_is(key: &'static str) {
+    program("make", move |_, words| {
+        assert_eq!(words, ["-s", "engine-key", "REF=worktree"]);
+        says(i32::from(key.is_empty()), key)
+    });
+}
+
+// An empty file at `p`, written after the engine key's cache.
+fn later(p: &Path) {
+    let made = std::fs::File::create(p).unwrap();
+    made.set_modified(SystemTime::now() + Duration::from_secs(60))
+        .unwrap();
 }
 
 fn read(p: &Path) -> Value {
@@ -53,6 +70,7 @@ fn the_clock_is_seamed_only_in_a_temporary_tree() {
     assert!(wall() > 1_700_000_000);
 }
 
+// Asserts REVIEW_ONE_UNIT_PER_DISPATCH.span_recorded.
 #[test]
 fn the_last_owed_dispatch_says_whether_they_went_out_together() {
     let c = clone("dispatch");
@@ -134,7 +152,7 @@ fn a_bypass_is_logged_only_where_the_tree_has_a_git_directory() {
 fn the_engine_key_is_the_cache_until_a_py_is_newer_and_then_makes_asks() {
     let c = clone("key");
     assert_eq!(engine_key(&c.join("missing")), "");
-    std::fs::write(c.join("Makefile"), "engine-key:\n\t@printf ' abc def\\n'\n").unwrap();
+    key_is(" abc def");
     assert_eq!(engine_key(&c), "abcdef");
     assert_eq!(
         std::fs::read_to_string(c.join(".git/pairing-key")).unwrap(),
@@ -144,16 +162,16 @@ fn the_engine_key_is_the_cache_until_a_py_is_newer_and_then_makes_asks() {
     std::fs::create_dir_all(c.join("l7r/sub")).unwrap();
     std::fs::write(c.join("l7r/sub/a.txt"), "").unwrap();
     assert_eq!(engine_key(&c), "cached", "no newer .py: the cache");
-    std::thread::sleep(Duration::from_millis(15));
-    std::fs::write(c.join("l7r/sub/m.py"), "").unwrap();
+    later(&c.join("l7r/sub/m.py"));
     assert_eq!(engine_key(&c), "abcdef", "a newer .py: asked again");
-    std::fs::write(c.join("Makefile"), "engine-key:\n\t@false\n").unwrap();
-    std::thread::sleep(Duration::from_millis(15));
+    key_is("");
+    std::fs::remove_file(c.join("l7r/sub/m.py")).unwrap();
     std::fs::create_dir_all(c.join("pool")).unwrap();
-    std::fs::write(c.join("pool/n.py"), "").unwrap();
+    later(&c.join("pool/n.py"));
     assert_eq!(engine_key(&c), "", "make answered nothing: nothing kept");
 }
 
+// Asserts REVIEW_ON_GREEN_GATE.green_first.
 #[test]
 fn a_green_gate_is_the_stamp_else_the_recorded_key() {
     let c = clone("green");
@@ -165,11 +183,11 @@ fn a_green_gate_is_the_stamp_else_the_recorded_key() {
     .unwrap();
     assert!(gate_green(&c, "k") && !gate_green(&c, "other"));
     std::fs::create_dir_all(c.join("scripts/gates")).unwrap();
-    std::fs::write(
-        c.join("scripts/gates/l7r-gate.sh"),
-        "[ \"$*\" = \"stamp --fresh diagram\" ]\n",
-    )
-    .unwrap();
+    let script = c.join("scripts/gates/l7r-gate.sh");
+    std::fs::write(&script, "").unwrap();
+    launcher(&script, |words| {
+        says(i32::from(words != ["stamp", "--fresh", "diagram"]), "")
+    });
     assert!(gate_green(&c, "other"));
 }
 
@@ -179,7 +197,7 @@ fn a_green_gate_is_the_stamp_else_the_recorded_key() {
 #[test]
 fn in_a_linked_worktree_review_state_is_the_clones_and_the_trees_keys_are_its_own() {
     let d = clone("linked");
-    let (main, tree) = l7r_base::testkit::linked_worktree(&d);
+    let (main, tree) = l7r_base::testkit::held_linked_worktree(&d);
     let own = l7r_event_log::guards::event_log_hooks::own_git_dir(&tree);
     assert_eq!(pairing_file(&tree), main.join(".git/pairing-state.json"));
     assert_eq!(record_dispatch(&tree, "m1", "k", 5, &[]), "");
@@ -193,7 +211,7 @@ fn in_a_linked_worktree_review_state_is_the_clones_and_the_trees_keys_are_its_ow
     std::fs::create_dir_all(&snap).unwrap();
     std::fs::write(snap.join("tree.json"), r#"{"commit": "c", "key": "SK"}"#).unwrap();
     assert_eq!(super::snapshot_key(&tree, "m1").as_deref(), Some("SK"));
-    std::fs::write(tree.join("Makefile"), "engine-key:\n\t@echo treekey\n").unwrap();
+    key_is("treekey");
     std::fs::write(main.join(".git/pairing-key"), "clonekey").unwrap();
     assert_eq!(engine_key(&tree), "treekey");
     assert_eq!(

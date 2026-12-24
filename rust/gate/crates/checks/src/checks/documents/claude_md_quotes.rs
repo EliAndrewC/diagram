@@ -6,7 +6,7 @@
 
 use std::path::{Path, PathBuf};
 
-use super::{files_in, files_under, re, read, rel, root};
+use super::{files_in, files_under, re, read, rel};
 
 const QUOTE: &str =
     r#"((?:[\w./-]+/)?CLAUDE\.md)`?[,:]?\s*(?:[-(]\s*)?\\?["']([A-Z][^"'\\\n]{3,80}?)\\?["']"#;
@@ -66,51 +66,63 @@ fn unresolved(root: &Path) -> Vec<String> {
         .collect()
 }
 
-#[test]
-fn every_quoted_claude_md_phrase_resolves() {
-    // the extractor finds the tooling's quotes
-    assert!(quotes(&root()).len() >= 9);
-    assert_eq!(unresolved(&root()), Vec::<String>::new());
+// How many quotes the tooling holds at least: fewer, and the extractor no longer finds them.
+// PROCESS: GUESS - no process decision owns this scan yet.
+const QUOTES_LEAST: usize = 9;
+
+// The scan: the tooling's quotes are found, and each phrase stands in the file it names.
+pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
+    let mut bad = unresolved(root);
+    let found = quotes(root).len();
+    if found < QUOTES_LEAST {
+        bad.push(format!("only {found} quotes of a CLAUDE.md found in the tooling, under {QUOTES_LEAST} - QUOTE no longer matches how they are written: mend it in rust/gate/crates/checks/src/checks/documents/claude_md_quotes.rs"));
+    }
+    bad
 }
 
-#[test]
-fn a_quote_whose_phrase_moved_out_is_caught() {
-    let dir = crate::checks::scratch("claude-md-quotes");
-    crate::checks::tests::put(
-        &dir,
-        "scripts/x-hooks.sh",
-        "echo \"(scripts/x-hooks.sh; CLAUDE.md \\\"The worktrees\\\")\"\n",
-    );
-    crate::checks::tests::put(
-        &dir,
-        "scripts/__pycache__/y.py",
-        "# CLAUDE.md \"The worktrees\"\n",
-    );
-    crate::checks::tests::put(
-        &dir,
-        "rust/guard/src/a.rs",
-        "// tests/CLAUDE.md \"Running it\"\n",
-    );
-    // a crate of the guard's own family is read too
-    crate::checks::tests::put(
-        &dir,
-        "rust/guard/session/src/b.rs",
-        "// tests/CLAUDE.md \"Running them\"\n",
-    );
-    crate::checks::tests::put(
-        &dir,
-        "tests/CLAUDE.md",
-        "## Running it\n\n## Running them\n",
-    );
-    crate::checks::tests::put(&dir, "CLAUDE.md", "# Project\n\n## The worktrees\n");
-    assert_eq!(unresolved(&dir), Vec::<String>::new());
-    crate::checks::tests::put(
-        &dir,
-        "CLAUDE.md",
-        "# Project\n\nThe trees moved to docs/layout.md.\n",
-    );
-    crate::checks::tests::put(&dir, "tests/CLAUDE.md", "## Running it\n");
-    let said = unresolved(&dir);
-    assert!(said[0].starts_with("rust/guard/session/src/b.rs: "));
-    assert_eq!(said[1..], ["scripts/x-hooks.sh: CLAUDE.md 'The worktrees' - a hook or script quotes a CLAUDE.md phrase that file no longer holds; keep the phrase there, or re-aim the quote"]);
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_quote_whose_phrase_moved_out_is_caught() {
+        let dir = crate::checks::scratch("claude-md-quotes");
+        crate::checks::tests::put(
+            &dir,
+            "scripts/x-hooks.sh",
+            "echo \"(scripts/x-hooks.sh; CLAUDE.md \\\"The worktrees\\\")\"\n",
+        );
+        crate::checks::tests::put(
+            &dir,
+            "scripts/__pycache__/y.py",
+            "# CLAUDE.md \"The worktrees\"\n",
+        );
+        crate::checks::tests::put(
+            &dir,
+            "rust/guard/src/a.rs",
+            "// tests/CLAUDE.md \"Running it\"\n",
+        );
+        // a crate of the guard's own family is read too
+        crate::checks::tests::put(
+            &dir,
+            "rust/guard/session/src/b.rs",
+            "// tests/CLAUDE.md \"Running them\"\n",
+        );
+        crate::checks::tests::put(
+            &dir,
+            "tests/CLAUDE.md",
+            "## Running it\n\n## Running them\n",
+        );
+        crate::checks::tests::put(&dir, "CLAUDE.md", "# Project\n\n## The worktrees\n");
+        assert_eq!(unresolved(&dir), Vec::<String>::new());
+        crate::checks::tests::put(
+            &dir,
+            "CLAUDE.md",
+            "# Project\n\nThe trees moved to docs/layout.md.\n",
+        );
+        crate::checks::tests::put(&dir, "tests/CLAUDE.md", "## Running it\n");
+        let said = unresolved(&dir);
+        assert!(said[0].starts_with("rust/guard/session/src/b.rs: "));
+        assert_eq!(said[1..], ["scripts/x-hooks.sh: CLAUDE.md 'The worktrees' - a hook or script quotes a CLAUDE.md phrase that file no longer holds; keep the phrase there, or re-aim the quote"]);
+    }
 }

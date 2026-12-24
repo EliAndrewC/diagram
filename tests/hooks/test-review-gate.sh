@@ -179,6 +179,7 @@ rm -rf .gencache; mkdir -p rust/phases/src; echo 'fn f() {}' > rust/phases/src/l
 check "a fresh tree's push that changes the hamlet engine: refused while its map is not current" b1e blocked
 has "...the map redrawn" b1e '[ -f "$G/redrawn" ]'
 
+# Asserts SPEC_VERDICT_READ_ONCE.line_names_review.
 # The two shapes the bare `grep FAITHFUL` used to let through (feature 156, 2026-08-29). The first is
 # the dangerous one: a spec a reviewer REJECTED shipped as if it had passed.
 mkrepo b2; printf '# spec\n\n## Review history\n- **Round 1 (2026-08-29): NOT FAITHFUL.** FR-003 carved out a case.\n' > specs/900-x/spec.md
@@ -189,6 +190,7 @@ mkrepo b3; printf '# spec\n\nThe word FAITHFUL must never be written here by the
 echo work >> seed.txt; git add -A; git commit -qm s
 check "a spec that merely MENTIONS the word in prose" b3 blocked
 
+# Asserts SPEC_VERDICT_READ_ONCE.ruling_stands.
 # GUARD_EDIT_OK: feature 379 amendment 2 - the round arbiter's accept on the spec's review stands in for FAITHFUL
 # the ruling carries the spec's hash (hm_arbiter.spec_body_sha): it stands only while the spec reads as it was ruled on
 SHA=$(printf '# spec' | sha256sum | cut -d' ' -f1)   # the title and the sections; the header block is not hashed
@@ -291,6 +293,7 @@ mkrepo c; printf '# spec\n\n## Review history\nRound 1 - FAITHFUL\n' > specs/900
 git add -A; git commit -qm s
 check "a spec carrying a FAITHFUL verdict" c ok
 
+# Asserts SPEC_VERDICT_READ_ONCE.line_names_review.
 # The house's real shapes, taken verbatim from specs 127, 142 and 132 - a tightened check that fired
 # on any of these would stop a push at the end of a feature, which section 2 exists to prevent.
 mkrepo c2; printf '# spec\n\n**Status**: APPROVED by `spec-fidelity` (round 3, verdict FAITHFUL) - ready to implement\n' > specs/900-x/spec.md
@@ -471,6 +474,8 @@ else echo "  FAIL    another session's map change was charged to this tree"; FAI
 
 case_4() {
 echo "4. AT RUST-ONLY A HAMLET'S MAP REVIEW WAITS FOR THE THROW BACK (feature 444 FR-023)"
+# Asserts PORT_DEFERRED_REVIEWS_RECORDED.hamlet_waits.
+# Asserts PORT_DEFERRED_REVIEWS_RECORDED.failed_draw_recorded.
 V=review-verdicts/glyph-check--well--m.json
 mkrepo r4 withmap; echo "$NEW" > "$POOL/m.json"; drawn "$NEW"; git add -A; git commit -qm reroll; mkdir -p "$G/review-verdicts"
 echo '{"map":"glyph-check--well--m","engine_key":"stale","verdict":"PASS","findings":[]}' > "$G/$V"
@@ -493,6 +498,9 @@ landed() { git checkout -q main && git merge -q --ff-only "$1" && git update-ref
 thrown() { echo '{"port": {"state": "integrated"}}' > docs/settings/switches.json; git add -A; git commit -qm thrown; }
 case_5() {
 echo "5. A HAMLET REVIEW SET ASIDE AT RUST-ONLY IS OWED AT THE THROW BACK (449 T232)"
+# Asserts PORT_DEFERRED_REVIEWS_RECORDED.units_recorded.
+# Asserts PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed.
+# Asserts PORT_DEFERRED_REVIEWS_RECORDED.failed_draw_recorded.
 V=review-verdicts/glyph-check--well--m.json
 mkrepo d1 withmap; git checkout -q main; echo '{"port": {"state": "rust-only"}}' > docs/settings/switches.json; git add -A; git commit -qm rust-only
 git update-ref refs/remotes/origin/main main; git checkout -q -B work main
@@ -548,6 +556,9 @@ has "...the element new since the set-aside" d3 'grep -q "glyph-check--well--m i
 # the old gate shipped this case's thrown push.
 case_6() {
 echo "6. A POOL HAMLET THE PORT MOVED OWES ITS SETTLEMENT-REVIEW AT THE THROW BACK (444 FR-019, 449 T233)"
+# Asserts PORT_DEFERRED_REVIEWS_RECORDED.moved_hamlets_recorded.
+# Asserts PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed.
+# Asserts PORT_DEFERRED_REVIEWS_RECORDED.rename_carries_rows.
 mkrepo s1 withmap; git checkout -q main; echo '{"port": {"state": "rust-only"}}' > docs/settings/switches.json; git add -A; git commit -qm rust-only
 git update-ref refs/remotes/origin/main main; git checkout -q -B work main
 mkdir -p rust/phases/src; echo '// the port moves the hamlet' > rust/phases/src/stage.rs

@@ -40,6 +40,7 @@ fn refused(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Refuse(t)] if t.contains(words))
 }
 
+// Asserts RESEARCH_WAITS_ON_SWITCH.starts_refused.
 #[test]
 fn deferred_refuses_a_research_pass_and_a_page_session_naming_the_switch() {
     let dir = tree(Some(DEFERRED));
@@ -68,6 +69,7 @@ fn deferred_refuses_a_research_pass_and_a_page_session_naming_the_switch() {
     assert!(judge(&bare, &Session::from_input(&bare.input), dir.path()).is_empty());
 }
 
+// Asserts RESEARCH_WAITS_ON_SWITCH.open_is_silent.
 #[test]
 fn open_missing_and_malformed_are_silent_in_a_scratch_world() {
     for body in [
@@ -82,6 +84,7 @@ fn open_missing_and_malformed_are_silent_in_a_scratch_world() {
     }
 }
 
+// Asserts RESEARCH_WAITS_ON_SWITCH.escape_with_reason.
 #[test]
 fn the_escape_passes_with_a_reason_and_is_refused_bare() {
     let dir = tree(Some(DEFERRED.replace(", \"who\": \"E\"", "").as_str()));
@@ -113,6 +116,7 @@ fn the_escape_passes_with_a_reason_and_is_refused_bare() {
     assert!(refused(&run(&dir, "Agent", &agent("q")), "by ?"));
 }
 
+// Asserts RESEARCH_WAITS_ON_SWITCH.starts_refused.
 #[test]
 fn the_hook_reads_the_switch_of_the_tree_it_runs_in() {
     l7r_base::log::quiet();
@@ -131,6 +135,7 @@ fn the_hook_reads_the_switch_of_the_tree_it_runs_in() {
 // In the develop branch layout the switch record is the coordinator's tree's, never the main checkout's. A hook with no session id has no
 // clone, so it starts from the main checkout, and the layout resolver leads it to the coordinator's tree. The main checkout's own record
 // could read open while the coordinator's is deferred.
+// Asserts RESEARCH_WAITS_ON_SWITCH.coordinator_record.
 #[test]
 fn in_the_develop_branch_layout_the_switch_is_the_coordinators_tree() {
     l7r_base::log::quiet();
@@ -185,6 +190,7 @@ fn in_the_develop_branch_layout_the_switch_is_the_coordinators_tree() {
     ));
 }
 
+// Asserts RESEARCH_WAITS_ON_SWITCH.missing_record_refused.
 #[test]
 fn a_record_missing_from_a_tree_of_this_project_refuses_research_naming_it() {
     let dir = tree(None);

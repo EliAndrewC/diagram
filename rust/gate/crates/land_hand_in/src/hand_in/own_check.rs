@@ -8,8 +8,8 @@
 
 use std::path::Path;
 
+use l7r_gate_comments::comment_form::strip;
 use l7r_gate_core::build::runs_in;
-use l7r_gate_core::comment_form::strip;
 
 use super::super::unfinished::git;
 use super::super::Land;

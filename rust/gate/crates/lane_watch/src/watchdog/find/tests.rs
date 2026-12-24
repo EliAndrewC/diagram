@@ -1,7 +1,7 @@
 // What the watchdog looks for: each condition its reader names, open owed items only with nothing running, and the live readers
 // over a clone's files.
 
-use l7r_base::tempdir::TempDir;
+use l7r_gate_task_tree::told;
 use serde_json::json;
 
 use super::{find, last_write, transcript, Live, Readers};
@@ -35,6 +35,13 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
                 evidence: json!({}),
             }]
         },
+        stray: &|| {
+            vec![super::Finding {
+                kind: "stray-builds",
+                line: "watchdog: stray".to_owned(),
+                evidence: json!({}),
+            }]
+        },
         line: &Vec::new,
         held: &|| held.get(),
     };
@@ -42,13 +49,22 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
     let kinds: Vec<&str> = all.iter().map(|f| f.kind).collect();
     assert_eq!(
         kinds,
-        ["owed-due", "pick", "dispatch", "orphan", "still", "tier-red", "unwoken"]
+        [
+            "owed-due",
+            "pick",
+            "dispatch",
+            "orphan",
+            "still",
+            "stray-builds",
+            "tier-red",
+            "unwoken"
+        ]
     );
     assert!(all[1].line.contains("offers 477 T5"), "{}", all[1].line);
     assert_eq!(all[1].evidence, json!({"picks": ["477 T5", "477 T6"]}));
     assert_eq!(all[2].evidence, json!({"bundle": "/b/9.md"}));
     // the lane's owed lines and the heartbeat's stall come from the wait's own step, so they are no finding here
-    assert!(all[6].line.contains("#3, #4"), "{}", all[6].line);
+    assert!(all[7].line.contains("#3, #4"), "{}", all[7].line);
     let (gone, b4) = (
         &all[3].line,
         "/w/b4 (held by 477 T440 since 2026-12-13T13:57:00Z)",
@@ -59,7 +75,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         json!({"trees": [{"tree": "/w/b4", "since": "2026-12-13T13:57:00Z", "holder": "477 T440"}]})
     );
     busy.set(true);
-    assert_eq!(find(&r).len(), 6);
+    assert_eq!(find(&r).len(), 7);
     // under a recorded lane hold the lane's stall is no finding, and what the hold did not stop is still said: the owed dispatch,
     // and the open items with nothing running
     busy.set(false);
@@ -67,7 +83,15 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
     let kinds: Vec<&str> = find(&r).iter().map(|f| f.kind).collect();
     assert_eq!(
         kinds,
-        ["owed-due", "pick", "dispatch", "orphan", "still", "unwoken"]
+        [
+            "owed-due",
+            "pick",
+            "dispatch",
+            "orphan",
+            "still",
+            "stray-builds",
+            "unwoken"
+        ]
     );
     let none = Readers {
         due: &Vec::new,
@@ -79,6 +103,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         state: &|_| None,
         still: &Vec::new,
         stalls: &Vec::new,
+        stray: &Vec::new,
         line: &Vec::new,
         held: &bool::default,
     };
@@ -100,6 +125,7 @@ fn an_orphan_is_named_with_its_report_s_state() {
         state: &|_| Some("STATE: 477 T440; handed in".to_owned()),
         still: &Vec::new,
         stalls: &Vec::new,
+        stray: &Vec::new,
         line: &Vec::new,
         held: &bool::default,
     };
@@ -117,7 +143,7 @@ fn an_orphan_is_named_with_its_report_s_state() {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_session_s_transcript_is_found_by_its_id_and_its_last_write_is_its_activity() {
-    let t = TempDir::new("lane-watchdog-transcript");
+    let t = told::dir("lane-watchdog-transcript");
     let home = t.path().display().to_string();
     let dir = t.path().join(".claude/projects/-diagram");
     std::fs::create_dir_all(&dir).unwrap();
@@ -137,7 +163,7 @@ fn the_session_s_transcript_is_found_by_its_id_and_its_last_write_is_its_activit
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_live_readers_read_the_clone_s_files() {
-    let t = TempDir::new("lane-watchdog-live");
+    let t = told::dir("lane-watchdog-live");
     let common = t.path().join("repo/.git");
     let lane = l7r_base::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
@@ -204,7 +230,7 @@ fn held_b4() -> l7r_base::builder_pool::Tree {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_live_orphan_reader_reads_the_pool_the_proc_and_the_session_s_briefs() {
-    let t = TempDir::new("lane-watchdog-orphans");
+    let t = told::dir("lane-watchdog-orphans");
     let common = t.path().join("repo/.git");
     std::fs::create_dir_all(l7r_base::names::lane_dir(&common)).unwrap();
     let proc = t.path().join("proc");
@@ -232,6 +258,15 @@ fn the_live_orphan_reader_reads_the_pool_the_proc_and_the_session_s_briefs() {
     let gone = live.orphans(late, 600.0, &proc);
     assert_eq!(gone.len(), 1);
     assert_eq!(gone[0].tree, tree);
+    // nor is one whose task `make pool-hold` holds, until the hold's date has passed
+    let hold = |until| {
+        let name = ["477 T440".to_owned()];
+        l7r_lane::pool_hold::set_until(&common, &name, ("until T39 lands", "u"), until).unwrap();
+    };
+    hold(None);
+    assert!(live.orphans(late, 600.0, &proc).is_empty());
+    hold(Some(1));
+    assert_eq!(live.orphans(late, 600.0, &proc).len(), 1);
     // said once: a wake line naming the hold
     let wake = json!({"event": "wake", "found": [{"kind": "orphan", "evidence": {"trees": [
         {"tree": tree.display().to_string(), "since": "2026-12-13T13:57:00Z"}
@@ -248,7 +283,7 @@ fn the_live_orphan_reader_reads_the_pool_the_proc_and_the_session_s_briefs() {
 // end's `owed` line has named the tree and woken the session.
 #[test]
 fn a_tree_whose_run_builder_ended_owing_since_its_hold_is_said_by_its_end_not_again() {
-    let t = TempDir::new("lane-watchdog-orphan-ended");
+    let t = told::dir("lane-watchdog-orphan-ended");
     let common = t.path().join("repo/.git");
     std::fs::create_dir_all(l7r_base::names::lane_dir(&common)).unwrap();
     let proc = t.path().join("proc");
@@ -288,7 +323,7 @@ fn a_tree_whose_run_builder_ended_owing_since_its_hold_is_said_by_its_end_not_ag
 // failed stays an orphan finding.
 #[test]
 fn the_live_mend_frees_a_clean_tree_its_run_builder_ended_in() {
-    let t = TempDir::new("lane-watchdog-heal-live");
+    let t = told::dir("lane-watchdog-heal-live");
     let common = t.path().join("repo/.git");
     std::fs::create_dir_all(l7r_base::names::lane_dir(&common)).unwrap();
     let proc = t.path().join("proc");
@@ -351,12 +386,7 @@ fn the_live_mend_frees_a_clean_tree_its_run_builder_ended_in() {
     // b4 no git tree: work it cannot read, so its owing end said it - no finding
     assert!(live.orphans(late, 600.0, &proc).is_empty());
     // b4 a clean repository the stub did not free: a release that failed is the finding
-    let init = std::process::Command::new("git")
-        .args(["init", "-q"])
-        .arg(&tree)
-        .status()
-        .unwrap();
-    assert!(init.success());
+    l7r_gate_core::ci::fixtures::git(&tree, &["init", "-q"]);
     assert_eq!(live.orphans(late, 600.0, &proc).len(), 1);
 }
 
@@ -365,7 +395,7 @@ fn the_live_mend_frees_a_clean_tree_its_run_builder_ended_in() {
 // the pool's log), whether or not a run-list builder ended in it.
 #[test]
 fn the_live_mend_frees_a_closed_or_ended_repair_s_clean_tree() {
-    let t = TempDir::new("lane-watchdog-heal-repair");
+    let t = told::dir("lane-watchdog-heal-repair");
     let common = t.path().join("repo/.git");
     std::fs::create_dir_all(l7r_base::names::lane_dir(&common)).unwrap();
     let proc = t.path().join("proc");
@@ -430,7 +460,7 @@ fn the_live_mend_frees_a_closed_or_ended_repair_s_clean_tree() {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn an_owed_item_waiting_on_a_landing_is_due_once_its_task_landed() {
-    let t = TempDir::new("lane-watchdog-landing");
+    let t = told::dir("lane-watchdog-landing");
     let common = t.path().join(".git");
     let lane = l7r_base::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
@@ -474,6 +504,7 @@ fn the_line_s_faults_are_said_under_a_hold_and_an_orphan_s_tree_once() {
         state: &|_| None,
         still: &Vec::new,
         stalls: &Vec::new,
+        stray: &Vec::new,
         line: &|| {
             let empty = super::super::line::EMPTY;
             vec![

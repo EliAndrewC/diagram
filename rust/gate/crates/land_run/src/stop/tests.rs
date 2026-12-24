@@ -142,12 +142,13 @@ fn a_running_landing_is_sent_term() {
     );
     assert_eq!(said, vec![format!("land-stop: stopped {}", child.id())]);
     assert_eq!(lifted.0.get(), 1);
-    // The sleep ends by the TERM in milliseconds; the wait is bounded at 5 s (a GUESS cap) and the sleep then killed, so a TERM
+    // The sleep ends by the TERM in milliseconds; the wait is bounded at 10 s ([`soon`]) and the sleep then killed, so a TERM
     // that missed (one the test was started ignoring: `SIG_IGN` passes through exec) is red in seconds, not green after the sleep's
     // 30 s.
-    let ended = (0..200).find_map(|_| {
-        std::thread::sleep(Duration::from_millis(25));
-        child.try_wait().unwrap()
+    let mut ended = None;
+    soon(|| {
+        ended = child.try_wait().unwrap();
+        ended.is_some()
     });
     let _ = child.kill();
     let _ = child.wait();
@@ -160,146 +161,90 @@ fn a_running_landing_is_sent_term() {
 }
 
 // The handler's work, in a child of this test started in its own process group (the handler sends TERM to its own group too): the
-// child holds a sleeper's group, catches TERM and says so; TERM to it ends the sleeper and the child exits 143.
+// child holds two groups, catches TERM and says so; TERM to it ends both and the child exits 143. One group is a sleeper's. The other's
+// shell starts its member from its trap, after the TERM, as a TERM landing between a fork and its exec leaves one: the handler's later
+// TERMs reach that member, so it is ended with the landing.
 #[test]
-fn term_stops_every_held_group_and_exits_143() {
-    if let Ok(note) = std::env::var("L7R_LAND_TERM_CHILD") {
-        #[expect(
-            clippy::zombie_processes,
-            reason = "the handler under test stops the sleeper and exits; nothing is left to wait"
-        )]
-        let sleeper =
-            std::os::unix::process::CommandExt::process_group(Command::new("sleep").arg("30"), 0)
-                .spawn()
-                .unwrap();
-        hold(sleeper.id());
-        catch_term();
-        // an in-process call's first scratch directory, made after the catch, must not replace the handler
-        let _scratch = l7r_base::tempdir::TempDir::new("land-stop-scratch");
-        std::fs::write(&note, format!("{}\n", sleeper.id())).unwrap();
-        std::thread::sleep(Duration::from_secs(30));
+fn term_stops_every_held_group_and_a_member_the_first_term_missed() {
+    if let Ok(dir) = std::env::var("L7R_LAND_TERM_CHILD") {
+        held_groups(Path::new(&dir));
         return;
     }
-    let dir = scratch("stop-handler");
-    let note = dir.join("note");
+    let dir = scratch("stop-term-groups");
     let mut child = std::os::unix::process::CommandExt::process_group(
         Command::new(std::env::current_exe().unwrap())
             .args([
                 "--exact",
-                "stop::tests::term_stops_every_held_group_and_exits_143",
+                "stop::tests::term_stops_every_held_group_and_a_member_the_first_term_missed",
             ])
-            .env("L7R_LAND_TERM_CHILD", &note)
+            .env("L7R_LAND_TERM_CHILD", &dir)
             .stdout(Stdio::null())
             .stderr(Stdio::null()),
         0,
     )
     .spawn()
     .unwrap();
-    let sleeper: u32 = (0..400)
-        .find_map(|_| {
-            std::thread::sleep(Duration::from_millis(25));
-            std::fs::read_to_string(&note)
-                .ok()
-                .filter(|t| t.ends_with('\n'))
-        })
-        .unwrap()
-        .trim()
-        .parse()
-        .unwrap();
-    assert!(Command::new("kill")
-        .args(["-TERM", &child.id().to_string()])
-        .status()
-        .unwrap()
-        .success());
-    let ended = (0..400).find_map(|_| {
-        std::thread::sleep(Duration::from_millis(25));
-        child.try_wait().unwrap()
-    });
-    let _ = child.kill();
-    assert_eq!(ended.and_then(|s| s.code()), Some(143));
-    let gone = (0..400).any(|_| {
-        std::thread::sleep(Duration::from_millis(25));
-        ended_or_zombie(sleeper)
-    });
-    assert!(gone);
-}
-
-// A member of a held group the first TERM missed is ended with the landing: the held shell's trap starts its member after the TERM,
-// as a TERM landing between a fork and its exec leaves one, and the handler's later TERMs reach it. Run in a child of the test in
-// its own group, as [`term_stops_every_held_group_and_exits_143`] is: the handler TERMs its own group.
-#[test]
-fn a_held_member_the_first_term_missed_is_ended_with_the_landing() {
-    if let Ok(dir) = std::env::var("L7R_LAND_MISSED_CHILD") {
-        let dir = Path::new(&dir);
-        let script = format!(
-            "trap 'sleep 30 & echo $! > {}; exit 143' TERM; : > {}; while {}; do sleep 0.05; done",
-            dir.join("member").display(),
-            dir.join("ready").display(),
-            l7r_base::poll::stands(dir)
-        );
-        #[expect(
-            clippy::zombie_processes,
-            reason = "the handler under test stops the shell and exits; nothing is left to wait"
-        )]
-        let shell = std::os::unix::process::CommandExt::process_group(
-            Command::new("sh").args(["-c", &script]),
-            0,
-        )
-        .spawn()
-        .unwrap();
-        assert!((0..2000).any(|_| {
-            std::thread::sleep(Duration::from_millis(5));
-            dir.join("ready").exists()
-        }));
-        hold(shell.id());
-        catch_term();
-        std::fs::write(dir.join("held"), "").unwrap();
-        std::thread::sleep(Duration::from_secs(30));
-        return;
-    }
-    let dir = scratch("stop-missed");
-    let mut child = std::os::unix::process::CommandExt::process_group(
-        Command::new(std::env::current_exe().unwrap())
-            .args([
-                "--exact",
-                "stop::tests::a_held_member_the_first_term_missed_is_ended_with_the_landing",
-            ])
-            .env("L7R_LAND_MISSED_CHILD", &dir)
-            .stdout(Stdio::null())
-            .stderr(Stdio::null()),
-        0,
-    )
-    .spawn()
-    .unwrap();
-    assert!((0..400).any(|_| {
-        std::thread::sleep(Duration::from_millis(25));
-        dir.join("held").exists()
-    }));
+    assert!(soon(|| dir.join("held").exists()));
     assert!(l7r_base::signal::send(
         l7r_base::signal::Target::Process(child.id()),
         l7r_base::signal::SIGTERM
     ));
-    let ended = (0..400).find_map(|_| {
-        std::thread::sleep(Duration::from_millis(25));
-        child.try_wait().unwrap()
+    let mut ended = None;
+    soon(|| {
+        ended = child.try_wait().unwrap();
+        ended.is_some()
     });
     let _ = child.kill();
     assert_eq!(ended.and_then(|s| s.code()), Some(143));
-    let member: u32 = std::fs::read_to_string(dir.join("member"))
-        .unwrap()
-        .trim()
-        .parse()
+    for note in ["sleeper", "member"] {
+        let text = std::fs::read_to_string(dir.join(note)).unwrap();
+        let pid: u32 = text.trim().parse().unwrap();
+        let gone = soon(|| ended_or_zombie(pid));
+        // the test's own process, never left running whatever the outcome
+        let target = l7r_base::signal::Target::Process(pid);
+        l7r_base::signal::send(target, l7r_base::signal::SIGKILL);
+        assert!(gone, "{note}");
+    }
+}
+
+// Whether `is` comes true within 10 s (a GUESS cap), asked every 2 ms.
+fn soon(mut is: impl FnMut() -> bool) -> bool {
+    (0..5000).any(|_| {
+        std::thread::sleep(Duration::from_millis(2));
+        is()
+    })
+}
+
+// The child's part: its two groups held, TERM caught, and `held` written under `dir`, where each group's member notes its pid.
+fn held_groups(dir: &Path) {
+    use std::os::unix::process::CommandExt as _;
+    let mut sleeper = Command::new("sleep")
+        .arg("30")
+        .process_group(0)
+        .spawn()
         .unwrap();
-    let gone = (0..400).any(|_| {
-        std::thread::sleep(Duration::from_millis(5));
-        ended_or_zombie(member)
-    });
-    // the test's own member, never left running whatever the outcome
-    l7r_base::signal::send(
-        l7r_base::signal::Target::Process(member),
-        l7r_base::signal::SIGKILL,
+    std::fs::write(dir.join("sleeper"), sleeper.id().to_string()).unwrap();
+    let script = format!(
+        "trap 'sleep 30 & echo $! > {}; exit 143' TERM; : > {}; while {}; do sleep 0.01; done",
+        dir.join("member").display(),
+        dir.join("ready").display(),
+        l7r_base::poll::stands(dir)
     );
-    assert!(gone);
+    let mut shell = Command::new("sh");
+    let mut shell = shell
+        .args(["-c", &script])
+        .process_group(0)
+        .spawn()
+        .unwrap();
+    assert!(soon(|| dir.join("ready").exists()));
+    hold(sleeper.id());
+    hold(shell.id());
+    catch_term();
+    // each waited for, as a landing waits for the runs it holds: a group whose leader is an unwaited zombie never empties
+    std::thread::spawn(move || sleeper.wait());
+    std::thread::spawn(move || shell.wait());
+    std::fs::write(dir.join("held"), "").unwrap();
+    std::thread::sleep(Duration::from_secs(30));
 }
 
 // A stopped landing still running past the wait keeps its hold: its `/proc` entry's state is running, never zombie.
@@ -325,7 +270,7 @@ fn a_landing_not_ended_in_the_wait_keeps_its_hold() {
         &proc,
         &mut |l| said.push(l.to_owned()),
         &|| unreachable!(),
-        Duration::from_millis(60),
+        Duration::from_millis(1),
     );
     let _ = child.kill();
     let _ = child.wait();

@@ -259,6 +259,38 @@ fn each_piece_of_evidence_is_refused_on_its_own() {
     }
 }
 
+// A decision nothing cites, as a retired one, has no claim a triage could show: any reply whose `cited` lists others' claims alone
+// stands for it, and none does for an ident with no directory or where the triage recorded no claim it read.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
+#[test]
+fn a_decision_nothing_cites_owes_no_triage() {
+    let root = repo();
+    let put = |name: &str, text: &str| {
+        let path = root.join(name);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    };
+    put("f", &verdict(&root, "20261212T000000Z", "X_Y", 0, ""));
+    let others = r#"{"units": {"a.rs::f#X_YZ": {}}, "cited": ["a.rs::f#X_YZ"]}"#;
+    put("touched/triage.json", others);
+    put("touched/reply.md", "TOUCHES a.rs::f#X_YZ - another\n");
+    put("none/triage.json", others);
+    put("none/reply.md", "NONE\n");
+    put("empty/triage.json", r#"{"units": {}, "cited": []}"#);
+    put("empty/reply.md", "NONE\n");
+    let refused = |triage: &str| {
+        let evidence = Evidence {
+            format: "f",
+            triage,
+        };
+        refusals(&root, "X_Y", &evidence).len()
+    };
+    let all = ["touched/reply.md", "none/reply.md", "empty/reply.md"];
+    assert_eq!(all.map(refused), [1, 1, 1]);
+    put("docs/process/X_Y/ident.json", "{}\n");
+    assert_eq!(all.map(refused), [0, 0, 1]);
+}
+
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn the_ident_and_the_row() {

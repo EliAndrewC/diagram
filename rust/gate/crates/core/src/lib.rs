@@ -8,10 +8,8 @@ pub mod checks;
 pub mod checks_door;
 pub mod codeid;
 pub mod cohort;
-pub mod comment_form;
 pub mod delta_base;
 pub mod difflib;
-pub mod ident_scope;
 pub mod logs;
 pub mod measure;
 pub mod own_tool;
@@ -23,9 +21,9 @@ pub mod quoted;
 pub mod record;
 pub mod regresses;
 pub mod split_doc;
-pub mod test_files;
-// A child's start made again where it failed for a passing reason; the landing's and the lane's git calls and the tests' start
-// through it, and so do `record::repo`'s git readers, this crate's others not. Why, and how many tries: `rust/guard/shared/base/src/spawn.rs` and
+pub mod word_origin;
+// A child's start made again where it failed for a passing reason; the landing's and the lane's git calls, this crate's own git
+// readers and the tests' start through it. Why, and how many tries: `rust/guard/shared/base/src/spawn.rs` and
 // `docs/process/audits/spawn-tries.md`.
 pub use l7r_base::spawn;
 // A feature's directory, by the one lookup; it lives in `l7r_records` so that the guard's callers ask it too.

@@ -5,6 +5,7 @@ use super::mirror;
 
 // The shapes that are easy to misread: a clone into a scratch directory whose URL holds `${PAT}`, which is no clone where the
 // shell stands, and a clone into the trees' directory from the mirror.
+// Asserts SESSION_WRITES_IN_OWN_TREE.git_forms_read.
 #[test]
 fn a_clone_lands_where_its_operands_say() {
     let (_d, m, _c) = mirror("git-clone");

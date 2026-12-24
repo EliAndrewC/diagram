@@ -7,7 +7,7 @@ use super::super::DIR;
 use super::layouts::new_ident;
 use super::{cite, ident, run, GOOD};
 use crate::checks::process_idents::settings::BASELINE;
-use crate::checks::tests::{based, commit, put, repo};
+use crate::checks::tests::{based, commit, held as repo, put};
 
 #[test]
 fn the_delta_form_refuses_what_the_delta_names_and_leaves_the_rest_to_the_landing() {

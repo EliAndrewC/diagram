@@ -64,7 +64,7 @@ pattern!(
     HAND_IN_REF,
     r"\brefs/l7r/done/(\d+[\w-]*)|(?:\brefs/heads/|(?<![\w/.-]))task/(\d+[\w+-]*)"
 );
-pattern!(A_TASK, r"^T\d+[a-z]?$");
+pattern!(A_TASK, r"^[ST]\d+[a-z]?$");
 
 // The task ids that the hand-in refs in `command` name: each done ref's and each task branch's, in order, without the feature. A
 // name with no `T<n>` in it gives none.

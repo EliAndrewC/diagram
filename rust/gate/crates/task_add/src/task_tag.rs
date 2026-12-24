@@ -89,7 +89,9 @@ fn tag(
     env: Env,
 ) -> Raise<Result<String, Reply>> {
     let root = repo_root(cwd);
-    let Some(d) = spec_dir(&root, feature).filter(|d| d.join("tasks.md").is_file()) else {
+    let Some(d) =
+        spec_dir(&root, feature).filter(|d| l7r_records::features::spec_dir::has_tasks(d))
+    else {
         return Ok(Err(reply(
             String::new(),
             format!(

@@ -248,7 +248,7 @@ pub fn kept(tree: &Path, tip: &str, red: &[String]) -> Result<(), String> {
 }
 
 // Merges the unmerged Rust file `path` again with its three sides in the one comment form, each `///` and `//!` read as `//`
-// (`l7r_gate_core::comment_form::plain`). Where that merges clean, the result is written and staged. Without this, the revert of a
+// (`l7r_gate_comments::comment_form::plain`). Where that merges clean, the result is written and staged. Without this, the revert of a
 // change written in the old form stops on each file whose doc lines were rewritten since beside the change's own lines, and to revert
 // the commit that rewrote them would touch thousands of files. False, the file still unmerged, where it is no Rust file, where a side
 // lacks it, or where the conflict stands in the one form too.
@@ -269,7 +269,7 @@ fn form_merged(tree: &Path, path: &str) -> Result<bool, String> {
         untick::put(
             scratch.path(),
             name,
-            &l7r_gate_core::comment_form::plain(&text, &|_| true),
+            &l7r_gate_comments::comment_form::plain(&text, &|_| true),
         )?;
         sides.push(scratch.path().join(name).to_string_lossy().into_owned());
     }
@@ -883,7 +883,7 @@ pub(super) fn task_now(
     feature: &str,
     task: &str,
 ) -> (String, String) {
-    let (key, id) = task.split_once(':').unwrap_or((feature, task));
+    let (key, id) = l7r_base::names::own(feature, task);
     l7r_records::features::moved::moved_in(&texts.moves(), key, id)
         .unwrap_or_else(|| (key.to_owned(), id.to_owned()))
 }

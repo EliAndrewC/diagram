@@ -402,7 +402,7 @@ fn streak(_event: &Event, s: &Seams, log: &dyn Fn(&str, &str)) -> Vec<Answer> {
     log("reminded", "");
     let cost = ask_gate(
         &s.tree,
-        &s.tree.join("scripts/gates/l7r-gate.sh"),
+        &l7r_base::kept_tree::files(&s.tree).join("scripts/gates/l7r-gate.sh"),
         &["measure", "gatecost", "done", "full"],
         "",
     );

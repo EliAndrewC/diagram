@@ -5,7 +5,7 @@ A defined agent starts without the CLAUDE.md files, and its own file says what i
 - `launched_as_defined`: a builder is dispatched as `builder` and a read-only measurement as `measure-reader`, never as a general
   agent, which would load the root `CLAUDE.md`.
 
-**Refused** by the Rust tests of `agent_models.rs`:
+**Refused** by the `agent-models` scan of `make static`:
 
 - `claude_md_omitted`: an agent file without `omitClaudeMd: true`. Instead: add it, and write into the file each rule the agent needs.
   **Escape**: a row of `KEEPS_CLAUDE_MD` there, naming what recorded findings the agent missed without the files, approved by the GM.

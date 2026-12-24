@@ -38,11 +38,14 @@ Why each is the rule, in the GM's words: [`research-record-rules.md`](../docs/gu
   `research/questions/`.
 - Never print whole: a listing of `sources/010-works-cited/`, or `source-attempts.jsonl`, `not-kept.jsonl`, `confusables.json`
   and `research/assets/glossary-variants.txt`. Grep them.
+<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.source_named -->
+<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused -->
 - A pointer to a question names its FILE, `research/questions/NNNN-<heading id>[.drawing].html`, and to a section
   `research/contents.json#<section id>`. An older form is refused, the new one named from `moved-303.json`.
 
 ## Editing
 
+<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable -->
 - Edit the question's file, then `make record` (`CHECK=1` writes nothing and names every refusal). A new question or registry
   entry is `make reserve`; a renamed heading is `make fragment-move`, which mends every pointer to it; a regrouping is an edit to
   `contents.json` alone.
@@ -50,6 +53,8 @@ Why each is the rule, in the GM's words: [`research-record-rules.md`](../docs/gu
 - Every page is read through `make source-pages ... SOUGHT="..."`, its outcome recorded with `make source-outcome`.
 - A question's prose, its HTML comments counted, stays under 20,000 bytes (`make question-sizes`). One over it is split by its
   topics, never trimmed: no size edit drops a number, a label, a qualifier, a quoted passage or a name.
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.words_compared -->
 - A check reads a bundle (`make check-bundle`), never the repository, and runs only on what `make record-owed` names.
 
 ## Who the record is for
@@ -98,6 +103,7 @@ a Rokugani price or anything on a map, and not sought unless the GM asks for it 
 
 ## When findings change
 
+<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.closes_checked -->
 A feature that changes a question's findings also checks the code that rests on them: `make impl-check F=<n>` lists what is owed, and
 the feature does not close until it reports nothing missing. A claim that misstates code behaving rightly is restated; the code
 is not changed to fit it.

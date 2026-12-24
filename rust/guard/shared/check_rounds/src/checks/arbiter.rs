@@ -38,14 +38,24 @@ static PLAN_FEATURE: LazyLock<Regex> = LazyLock::new(|| re(r"\|(?:plan|spec):(\d
 static SPEC_ROUND: LazyLock<Regex> = LazyLock::new(|| re(r"^round:spec-fidelity\|(\d{3})-"));
 // A plan review's round as the review-round guard writes it: its feature's directory name, then its task.
 static PLAN_ROUND: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^round:spec-fidelity\|plan:([^#@]+)#(T\d+[a-z]?)@"));
-static TASK: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bT(\d+[a-z]?)\b"));
+    LazyLock::new(|| re(r"^round:spec-fidelity\|plan:([^#@]+)#([ST]\d+[a-z]?)@"));
+static TASK: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\b([ST]\d+[a-z]?)\b"));
 static DISPATCHES: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d+) check dispatches"));
 static ISO: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,6}))?)?)?(Z|[+-]\d{2}(?::?\d{2})?)?$",
     )
 });
+
+// A task id a trigger names in either case (`t92`), as tasks.md writes it: `T92`, a lettered one `T12a`.
+fn task_id(named: &str) -> String {
+    let (letter, rest) = named.split_at(1);
+    format!(
+        "{}{}",
+        letter.to_ascii_uppercase(),
+        rest.to_ascii_lowercase()
+    )
+}
 
 fn group(text_at: &str, pattern: &Regex) -> Option<String> {
     pattern
@@ -216,7 +226,7 @@ pub fn plan_tree(root: &Path, trigger: &str, row: &Value) -> Option<PathBuf> {
         (c[1].to_owned(), vec![c[2].to_owned()])
     } else if trigger.starts_with("ask:") && text(row, "review") == "plan" {
         let ids = TASK.captures_iter(trigger).map_while(Result::ok);
-        let ids = ids.map(|c| format!("T{}", c[1].to_ascii_lowercase()));
+        let ids = ids.map(|c| task_id(&c[1]));
         (text(row, "feature").to_owned(), ids.collect())
     } else {
         return None;
@@ -229,8 +239,9 @@ pub fn plan_tree(root: &Path, trigger: &str, row: &Value) -> Option<PathBuf> {
 }
 
 // A record check's round on a page or pop-up (`round:<check>|q:NNNN@N`, `...|modal:<kind>/<name>@N`): its count follows its unit, whatever
-// feature is active, so its owed row holds that unit's dispatch and joins the batch under every feature.
-fn record_round(v: &Value) -> bool {
+// feature is active, so its owed row holds that unit's dispatch under every feature.
+#[must_use]
+pub fn record_round(v: &Value) -> bool {
     text(v, "kind") == "round"
         && text(v, "unit")
             .split_once('|')
@@ -455,37 +466,6 @@ fn blocking_core(root: &Path, unit: &str, gate: bool, who: Option<Who>, env: Env
     out
 }
 
-// Every round trigger owed now that is this feature's or a record check's, plus any round the caller names; a spec or plan review's own is
-// in neither.
-#[must_use]
-pub fn batch_triggers(root: &Path, extra: &[String]) -> Vec<String> {
-    batch_triggers_in(root, extra, &l7r_base::env::opt)
-}
-
-// [`batch_triggers`] with its environment given.
-#[must_use]
-pub fn batch_triggers_in(root: &Path, extra: &[String], env: Env) -> Vec<String> {
-    let own = owed(root)
-        .into_iter()
-        .filter(|(t, v)| {
-            text(v, "kind") == "round"
-                && !t.starts_with("round:spec-fidelity|")
-                && mine(root, v, env)
-        })
-        .map(|(t, _)| t);
-    let mut out: Vec<String> = own
-        .chain(
-            extra
-                .iter()
-                .filter(|t| t.starts_with("round:") && !t.starts_with("round:spec-fidelity|"))
-                .cloned(),
-        )
-        .collect();
-    out.sort();
-    out.dedup();
-    out
-}
-
 // The refusal a tripwire owes, naming the batch where one is owed together.
 #[must_use]
 pub fn refusal(triggers: &[String], root: Option<&Path>) -> String {
@@ -517,7 +497,7 @@ fn said(triggers: &[String], batch_root: Option<&Path>, list_root: Option<&Path>
     let batched = batch_root.map_or_else(Vec::new, |r| batch_triggers(r, triggers));
     if batched.len() > 1 && batched.contains(t) {
         return format!(
-            "{} round triggers are owed together ({}; feature 375 FR-017): ONE ruling for the batch - make arbiter-bundle BATCH=1, dispatch `round-arbiter` on the MANIFEST it prints, then make arbiter-ruled BATCH=1 FILE=<its JSON> AS=round-arbiter. A round you mean to ask about ahead of its cap joins it with TRIGGERS=\"<trigger> ...\". The feature goes on elsewhere meanwhile.",
+            "{} round triggers are owed together ({}; feature 375 FR-017): ONE ruling for the batch - make arbiter-bundle BATCH=1 TRIGGERS=\"{t}\", dispatch `round-arbiter` on the MANIFEST it prints, then make arbiter-ruled BATCH=1 FILE=<its JSON> AS=round-arbiter. A round you mean to ask about ahead of its cap joins TRIGGERS. The feature goes on elsewhere meanwhile.",
             batched.len(),
             named(&batched, list_root)
         );
@@ -530,7 +510,7 @@ fn said(triggers: &[String], batch_root: Option<&Path>, list_root: Option<&Path>
         String::new()
     };
     format!(
-        "a tripwire is owed its ruling first{list}: make arbiter-bundle TRIGGER=\"{t}\", dispatch `round-arbiter` on the MANIFEST it prints, then make arbiter-ruled TRIGGER=\"{t}\" FILE=<its JSON> AS=round-arbiter. Several units at their cap together (a batch of pop-ups or pages)? `make arbiter-bundle BATCH=1` puts every owed round trigger to ONE ruling. Escape (only if `round-arbiter` is missing from the agent list): ARBITER_OK=\"<reason, two words or more>\" on the gate or in the check's prompt - logged."
+        "a tripwire is owed its ruling first{list}: make arbiter-bundle TRIGGER=\"{t}\", dispatch `round-arbiter` on the MANIFEST it prints, then make arbiter-ruled TRIGGER=\"{t}\" FILE=<its JSON> AS=round-arbiter. Several units at their cap together (a batch of pop-ups or pages)? `make arbiter-bundle BATCH=1` puts your feature's owed round triggers to ONE ruling. Escape (only if `round-arbiter` is missing from the agent list): ARBITER_OK=\"<reason, two words or more>\" on the gate or in the check's prompt - logged."
     )
 }
 
@@ -822,6 +802,10 @@ fn try_trip_row(
             },
         );
         row.insert("feature".to_owned(), json!(feature));
+        let queue = queue_of(root);
+        if !queue.is_empty() {
+            row.insert("queue".to_owned(), json!(queue));
+        }
         if !review.is_empty() {
             row.insert("review".to_owned(), json!(review));
         }
@@ -930,6 +914,8 @@ pub fn sweep_own(common: &Path, who: Who) -> Result<(), String> {
     })
 }
 
+mod batch;
+pub use batch::{batch_triggers, batch_triggers_in, queue_of, rounds_left_in};
 mod ended;
 pub use ended::{sweep_ended, ENDED_S};
 mod ruled;

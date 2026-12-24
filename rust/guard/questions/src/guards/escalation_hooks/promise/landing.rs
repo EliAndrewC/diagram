@@ -14,12 +14,13 @@
 
 use std::collections::BTreeMap;
 use std::path::Path;
-use std::sync::LazyLock;
 
-use fancy_regex::Regex;
-
-use super::{blank, gate, matches_any, owed, re, short, Gate, Hit, Turn, FENCE, QUOTED};
+use super::{blank, gate, matches_any, owed, re, said, short, words, Gate, Hit, Turn};
+use super::{FENCE, QUOTED};
 use l7r_base::log;
+use l7r_base::names::STANDALONE;
+use l7r_base::py_text::is_standalone;
+use l7r_base::regex::Lazy;
 use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::Event;
@@ -29,27 +30,34 @@ use l7r_lane::wait_for::{self, Cond};
 type Task = (String, String);
 
 // A sentence: what a `.`, `!`, `?` or `;` before a blank, or the line's end, closes.
-static SENTENCE: LazyLock<Regex> = LazyLock::new(|| re(r"(?:(?![.!?;](?:\s|$)).)+"));
+static SENTENCE: Lazy = Lazy::new(|_| true, || re(r"(?:(?![.!?;](?:\s|$)).)+"));
 // A trigger and a landing.
-static LANDS: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"(?i)\b(?:once|when|after|as soon as|until)\b.*?\b(?:lands?|landed|landing)\b")
-});
+static LANDS: Lazy = Lazy::new(
+    |t| words::trigger(t) && said(t, &["land"]),
+    || re(r"(?i)\b(?:once|when|after|as soon as|until)\b.*?\b(?:lands?|landed|landing)\b"),
+);
 // What the session itself will do.
-static I_DO: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bI(?:'ll| will| can)\b"));
+static I_DO: Lazy = Lazy::new(
+    |t| said(t, &["i'll", "i will", "i can"]),
+    || re(r"(?i)\bI(?:'ll| will| can)\b"),
+);
 // The landing said of a pronoun.
-static PRONOUN: LazyLock<Regex> = LazyLock::new(|| {
+static PRONOUN: Lazy = Lazy::new(words::trigger, || {
     re(r"(?i)^(?:once|when|after|as soon as|until)\s+(?:it|that|this|they|these|both)\b")
 });
 // `I'm waiting on 490 T54 and T55`, its tasks the match's own; `T54's review` is another thing's wait.
-static WAITS: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(?i)\bI(?:'m| am)\s+(?:\w+\s+){0,2}?waiting\s+(?:on|for)\s+(?:(?:the|both|tasks?)\s+){0,2}(?:\d{3}\s+)?T\d+\b(?!'s)(?:(?:,\s*(?:and\s+)?|\s+and\s+|/)(?:\d{3}\s+)?T\d+\b(?!'s))*",
-    )
-});
-static TASK: LazyLock<Regex> = LazyLock::new(|| re(r"\b(?:(\d{3})\s+)?(T\d+)\b"));
+static WAITS: Lazy = Lazy::new(
+    |t| words::task(t) && said(t, &["waiting"]),
+    || {
+        re(
+            r"(?i)\bI(?:'m| am)\s+(?:\w+\s+){0,2}?waiting\s+(?:on|for)\s+(?:(?:the|both|tasks?)\s+){0,2}(?:\d{3}\s+)?[ST]\d+\b(?!'s)(?:(?:,\s*(?:and\s+)?|\s+and\s+|/)(?:\d{3}\s+)?[ST]\d+\b(?!'s))*",
+        )
+    },
+);
+static TASK: Lazy = Lazy::new(words::task, || re(r"\b(?:(\d{3})\s+)?([ST]\d+)\b"));
 
 // The tasks `text` names, in order, with where each starts: a bare `T<n>` is the feature's `known` gives it, else the last feature
-// `text` named before it; with neither it is left out.
+// `text` named before it; with neither it is left out. A standalone task (`S2`) has no feature, so its id alone names it.
 fn tasks(text: &str, known: &BTreeMap<String, String>) -> Vec<(usize, Task)> {
     let mut last: Option<String> = None;
     let mut out = Vec::new();
@@ -58,7 +66,12 @@ fn tasks(text: &str, known: &BTreeMap<String, String>) -> Vec<(usize, Task)> {
         let id = group(2).unwrap_or_default();
         let given = group(1);
         last = given.clone().or(last);
-        if let Some(feature) = given.or_else(|| known.get(&id).cloned()).or(last.clone()) {
+        let own = is_standalone(&id).then(|| STANDALONE.to_owned());
+        if let Some(feature) = own
+            .or(given)
+            .or_else(|| known.get(&id).cloned())
+            .or(last.clone())
+        {
             out.push((c.get(0).map_or(0, |m| m.start()), (feature, id)));
         }
     }
@@ -69,9 +82,14 @@ fn tasks(text: &str, known: &BTreeMap<String, String>) -> Vec<(usize, Task)> {
 fn awaited(line: &str, known: &BTreeMap<String, String>) -> Vec<Task> {
     let named = tasks(line, known);
     let mut out = Vec::new();
+    // no task named, or no landing and no wait: nothing is awaited, and no sentence is read
+    if named.is_empty() || (LANDS.on(line).is_none() && WAITS.on(line).is_none()) {
+        return out;
+    }
     for s in SENTENCE.find_iter(line).map_while(Result::ok) {
-        let find = |r: &Regex| r.find(s.as_str()).ok().flatten();
-        let lands = find(&LANDS).filter(|_| matches_any(&I_DO, s.as_str()));
+        let find = |r: &'static Lazy| r.on(s.as_str())?.find(s.as_str()).ok().flatten();
+        let mine = matches_any(&I_DO, s.as_str());
+        let lands = mine.then(|| find(&LANDS)).flatten();
         for m in lands.iter().chain(find(&WAITS).iter()) {
             let (from, to) = (s.start() + m.start(), s.start() + m.end());
             let within = named.iter().filter(|(at, _)| (from..to).contains(at));
@@ -121,9 +139,11 @@ fn conditions(tasks: &[Task]) -> Vec<String> {
 
 // A landing said in words (`490 T51 landed`, `once 490 T51 and T54 land`) as its condition: the tasks before the last `land`.
 pub(crate) fn worded(when: &str) -> Option<String> {
-    static SAID: LazyLock<Regex> =
-        LazyLock::new(|| re(r"(?i)^.*\b\d{3}\s+T\d+\b.*\b(?:lands?|landed)\b"));
-    let m = SAID.find(when).ok().flatten()?;
+    static SAID: Lazy = Lazy::new(
+        |t| words::task(t) && said(t, &["land"]),
+        || re(r"(?i)^.*\b(?:\d{3}\s+T|S)\d+\b.*\b(?:lands?|landed)\b"),
+    );
+    let m = SAID.on(when)?.find(when).ok().flatten()?;
     let named: Vec<Task> = tasks(m.as_str(), &BTreeMap::new())
         .into_iter()
         .map(|(_, t)| t)

@@ -171,6 +171,7 @@ pub const RECORD_BESIDE: &[&str] = &["rust/gate/crates/record", "rust/gate/src"]
 // `rust/gate/src`, which hands the verb on, and the one file of the `record` crate that `rust/guard/shared` includes.
 pub const CLAIMS: &[&str] = &[
     "rust/gate/crates/claims",
+    "rust/gate/crates/comments",
     "rust/gate/crates/core",
     "rust/gate/crates/owed",
     "rust/gate/crates/plan",
@@ -374,6 +375,7 @@ impl<'a> Own<'a> {
 // The paths of `build`'s uncommitted files that [`runs_in`] `closure` and whose recorded blob `own` - asked with the build's
 // commit, the path and the blob - says is not committed code of the landing ([`Own::holds`]): the uncommitted code of others it
 // judged with. Empty for a clean build, and for an answer that records no build, which stands.
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked
 pub fn mixed(
     build: Option<&Value>,
     closure: &[&str],
@@ -546,6 +548,7 @@ mod tests {
     };
     use crate::record::testkit::{commit, git, put, record};
 
+    // Asserts RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked.
     #[test]
     fn a_build_id_is_read_compared_and_judged_against_the_landing() {
         assert_eq!(current(), None);
@@ -572,6 +575,7 @@ mod tests {
     }
 
     // A record answer is not mixed by the claims crate's code or a Markdown document, and is by the bundle crate's.
+    // Asserts RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked.
     #[test]
     fn a_dirty_file_mixes_only_the_answers_its_code_can_run_in() {
         let claims = "rust/gate/crates/claims/src/claims/index.rs";
@@ -631,6 +635,7 @@ mod tests {
     // A stamped blob an earlier commit of the landing's delta holds, and HEAD no longer, is the landing's own code; so is the
     // base's, and a file deleted where a commit of the landing held none. A blob no commit holds is another builder's, and with
     // no base to find the delta from only HEAD's counts.
+    // Asserts RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked.
     #[test]
     fn a_blob_an_earlier_commit_of_the_landing_holds_is_the_landing_s_own() {
         let dir = record("build-own");
@@ -708,6 +713,7 @@ mod tests {
 
     // A build's stamp is handed on without the files committed unchanged since it was built: the binary is the same, its stamp
     // is not.
+    // Asserts RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked.
     #[test]
     fn a_stamp_drops_the_dirty_files_head_now_holds() {
         let dir = record("build-refreshed");

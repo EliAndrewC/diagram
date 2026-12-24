@@ -447,13 +447,17 @@ fn age(seconds: u64) -> String {
 // - each with its age, and the command that rules them; nothing while none is owed. Without this a trigger can stand unruled for
 // hours while every prompt says `none due`. A builder's own reversal (its row's `by`) is left out: it holds only that builder's
 // dispatches (`checks::arbiter::blocking_for`), so it is not the session's to rule. So is a plan review's trigger while a
-// builder's tree holds its task (`checks::arbiter::plan_tree`): that builder asks for its ruling itself.
+// builder's tree holds its task (`checks::arbiter::plan_tree`): that builder asks for its ruling itself. So is a research page's
+// round while its page queue runs ([`queues`]), whose sessions rule their own; it is named again once that queue ends.
 pub(crate) fn arbiter(clone: &Path) -> Option<String> {
     let now = now();
+    let proc = l7r_base::env::opt(l7r_lane::lane_wake::agent::PROC_ENV);
+    let queues = queues::Queues::read(&dir(clone), Path::new(proc.as_deref().unwrap_or("/proc")));
     let mut rows: Vec<(f64, String)> = l7r_check_rounds::checks::arbiter::owed(clone)
         .into_iter()
         .filter(|(_, v)| field(v, "kind") != "reversal" || field(v, "by").is_empty())
         .filter(|(t, v)| l7r_check_rounds::checks::arbiter::plan_tree(clone, t, v).is_none())
+        .filter(|(_, v)| !queues.hold(v))
         .map(|(t, v)| (v.get("t").and_then(Value::as_f64).unwrap_or(f64::NAN), t))
         .collect();
     if rows.is_empty() {
@@ -645,6 +649,7 @@ fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
         |id: &str| format!("make promise-ruled RULING=FILE PROMISE=\"{promise}\" NAMED=\"{id}\"");
     let (f, id) = match words[..] {
         [f, id] if is_id(id) && digits(f) => (f, id),
+        [id] if l7r_base::py_text::is_standalone(id) => (l7r_base::names::STANDALONE, id),
         [id] if is_id(id) => {
             return Err(format!("make promise-ruled: RULING=FILE names its task with its feature, so the box can be ranked: {}", rerun(&format!("{feature} {id}"))));
         }
@@ -656,7 +661,10 @@ fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
         format!("make promise-ruled: RULING=FILE NAMED=\"{f} {id}\" names no open task (no open box in feature {f}): file one in the bugfix class, then record the ruling on its id:\n  make task-add F={f} BUGFIX=1 TITLE=\"<what enforces: {promise}>\"\n  {}", rerun(&format!("{f} T<n>")))
     };
     let found = l7r_records::features::spec_dir::matching(clone, f);
-    let Some(dir) = found.iter().find(|p| p.join("tasks.md").is_file()) else {
+    let Some(dir) = found
+        .iter()
+        .find(|p| l7r_records::features::spec_dir::has_tasks(p))
+    else {
         return Err(filing());
     };
     // the box is tagged in the file it stands in, a rolled-over tasks.md's part where one holds it
@@ -807,6 +815,7 @@ fn cli_by(args: &[String], pace: Pace) -> Option<Reply> {
 
 mod built_inside;
 mod filing;
+mod queues;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

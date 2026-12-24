@@ -12,8 +12,7 @@ use l7r_records::features::task_view;
 
 // A feature directory's key: the number its name opens with.
 pub(super) fn key_of(dir: &Path) -> String {
-    let name = dir.file_name().unwrap_or_default().to_string_lossy();
-    name.chars().take_while(char::is_ascii_digit).collect()
+    l7r_base::names::key_of(&dir.file_name().unwrap_or_default().to_string_lossy())
 }
 
 // The repairs answered moot, and each repair's `done` commits ([`Reads`]' `answered`).
@@ -28,8 +27,8 @@ type Done = (Vec<(String, String)>, Option<usize>, bool);
 // queue, the logs run to megabytes, and each question of a commit is a git start, so boards that read for themselves are slow.
 pub struct Reads {
     // the logs as the pool-idle Stop's one reading parsed them ([`l7r_lane::lane_wake::Reading::logs`]), shared
-    pool: std::sync::Arc<Vec<Value>>,
-    lane: std::sync::Arc<Vec<Value>>,
+    pool: std::sync::Arc<l7r_lane::lane_log::tail::Rows>,
+    lane: std::sync::Arc<l7r_lane::lane_log::tail::Rows>,
     all: Vec<l7r_lane::lane_log::HandIn>,
     fix_ups: Vec<l7r_lane::lane_log::HandIn>,
     // The done-ref names `<feature>-<task>` the hand-in refs stand for, done refs and task branches ([`l7r_lane::task_refs::read`]); a

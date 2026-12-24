@@ -39,6 +39,21 @@ fn a_linked_tree_stands_at_its_commit() {
     assert_eq!(run(at, &["status", "--porcelain"]).out, "");
 }
 
+// A tree whose `.git` is a file a fixture wrote is held too, and no index is written for it.
+#[test]
+fn a_tree_whose_git_is_a_file_is_held_with_no_index_file() {
+    let held = top("git-file");
+    let (common, tree) = (
+        Path::new(&*held).join("c/.git"),
+        Path::new(&*held).join("w"),
+    );
+    super::worktree(&common, &tree, "w");
+    let at = tree.to_string_lossy();
+    assert_eq!(run(&at, &["init", "-q"]).code, 0);
+    assert_eq!(run(&at, &["rev-parse", "--show-toplevel"]).out, at);
+    assert!(tree.join(".git").is_file());
+}
+
 // A file's text is found by its id, as `rev-parse` gives it.
 #[test]
 fn a_file_s_text_is_found_by_its_id() {
@@ -149,6 +164,22 @@ fn a_held_index_lock_refuses_the_writes() {
     assert_eq!(run(at, &["status", "--porcelain"]).out, "?? f.md");
 }
 
+// An index file written here, or by a real git as a fixture's kept files hold it, is read past; any other is one git cannot read.
+#[test]
+fn an_index_file_is_corrupt_only_where_no_git_wrote_it() {
+    let held = top("indexed");
+    let at = held.as_str();
+    run(at, &["init", "-q"]);
+    let index = Path::new(at).join(".git/index");
+    let id = "a".repeat(40);
+    for (holds, code) in [("DIRC\0\0\0\u{2}", 0), (&id, 0), ("garbled", 128)] {
+        std::fs::write(&index, holds).unwrap();
+        assert_eq!(run(at, &["add", "-A"]).code, code, "{holds}");
+    }
+    std::fs::remove_file(&index).unwrap();
+    assert!(run(at, &["add", "-A"]).ok());
+}
+
 // A stage set by hand is the one read, and leaves the path unmerged with no other side to take.
 #[test]
 fn a_stage_set_by_hand_leaves_its_path_unmerged() {
@@ -214,13 +245,13 @@ fn what_it_does_not_work_out_stops_the_test() {
         std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| ask(last))).is_err()
     };
     assert!(stops("apart", "merge -q --no-edit side"));
-    assert!(stops("log-atom", "log --format=%ae"));
+    assert!(stops("log-atom", "log --format=%GK"));
     assert!(stops("ref-atom", "for-each-ref --format=%(authorname)"));
     assert!(stops("date", "commit -q --allow-empty -m x --date today"));
     assert!(stops("abort", "revert --abort"));
-    assert!(stops("pattern", "grep f HEAD"));
+    assert!(stops("pattern", "grep f.* HEAD"));
     assert!(stops("size", "cat-file -s HEAD"));
-    assert!(stops("patch", "show --format=%s -p HEAD"));
+    assert!(stops("patch", "show -p HEAD"));
     assert!(!stops("known", "log --format=%s"));
 }
 
@@ -389,6 +420,13 @@ fn a_mirrored_repository_keeps_its_refs_on_disk() {
     assert_eq!(read("worktrees/w/HEAD").unwrap(), "ref: refs/heads/side\n");
     ask(at, "update-ref -d refs/heads/side");
     assert_eq!(read("refs/heads/side"), None);
+    // a remote's branches go with it
+    ask(at, "clone -q --bare . far.git");
+    ask(at, "remote add far far.git");
+    ask(at, "fetch -q far");
+    assert_eq!(read("refs/remotes/far/main").unwrap(), id);
+    ask(at, "remote remove far");
+    assert_eq!(read("refs/remotes/far/main"), None);
 }
 
 // A thread given the repositories asks and changes the same ones.

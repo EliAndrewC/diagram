@@ -5,10 +5,13 @@
     "docs/process/PERF_CALL_COUNTS_GATED/refs.json",
     "docs/process/PERF_CALL_COUNTS_GATED/why.md",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
+    "docs/process/audits/citation-trials/523-T16.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv"
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/PERF_BOOKENDS_REQUIRED.md",
+    "docs/records/review-ledger/2026-12-119.md"
   ],
   "names": [
     {
@@ -22,10 +25,6 @@
     {
       "file": "docs/process/PERF_BOOKENDS_REQUIRED/history.md",
       "name": "444 T39"
-    },
-    {
-      "file": "docs/process/PERF_BOOKENDS_REQUIRED/history.md",
-      "name": "449 T218"
     },
     {
       "file": "docs/process/PERF_BOOKENDS_REQUIRED/history.md",

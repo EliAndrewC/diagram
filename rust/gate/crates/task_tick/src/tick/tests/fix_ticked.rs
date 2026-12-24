@@ -5,14 +5,14 @@ use l7r_gate_core::ci::fixtures::put;
 
 use super::super::tick;
 use crate::ask::ask;
-use crate::tests::{repo, root_of};
+use crate::tests::{held_repo, root_of};
 
 // A round-arbiter fix made and pending on another feature's task whose box is ticked in this tree, if only in its tasks-done.md, holds no
 // tick of its home. One pending on a task still open holds the tick until that task ticks. The pending state is the row in the home's log,
 // read in the tree the tick judges: neither tick writes a row, and the log stands as it was.
 #[test]
 fn a_fix_pending_on_a_task_ticked_here_holds_no_tick() {
-    let dir = repo("fix-ticked");
+    let dir = held_repo("fix-ticked");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     let open =

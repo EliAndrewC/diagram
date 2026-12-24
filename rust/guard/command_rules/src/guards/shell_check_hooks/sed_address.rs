@@ -1,3 +1,4 @@
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.sed_address
 // A `sed -i` script that opens on a bare variable is refused: in `sed -i "${n}s/$/ text/" f` the address is a `$n`, `${n}` or `$(...)`
 // that may come back empty, as from a grep that found no line. An empty address is no address, so sed edits every line of the file, and
 // the damage reads like ordinary text of each line. The refusal names `${n:?}`, which stops the command when `n` is empty.

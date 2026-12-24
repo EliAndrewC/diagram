@@ -160,6 +160,11 @@ pub fn asked<T>(run: impl FnOnce() -> T) -> (T, Vec<Vec<String>>) {
 
 // `git -C <root> <args>`: its exit code, and its stdout then its stderr.
 pub fn git(root: &Path, args: &[&str]) -> Result<(i32, String), String> {
+    git_apart(root, args).map(|(rc, out, err)| (rc, out + &err))
+}
+
+// [`git`], its stdout and its stderr apart: for an output that is read as data, which a merge driver's words on stderr would spoil.
+pub fn git_apart(root: &Path, args: &[&str]) -> Result<(i32, String, String), String> {
     #[cfg(any(test, feature = "testkit"))]
     ASKED.with(|a| {
         if let Some(all) = a.borrow_mut().as_mut() {
@@ -176,7 +181,8 @@ pub fn git(root: &Path, args: &[&str]) -> Result<(i32, String), String> {
     .map_err(|e| format!("git: {e}"))?;
     Ok((
         out.status.code().unwrap_or(-1),
-        String::from_utf8_lossy(&out.stdout).into_owned() + &String::from_utf8_lossy(&out.stderr),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+        String::from_utf8_lossy(&out.stderr).into_owned(),
     ))
 }
 

@@ -24,7 +24,7 @@ pub(super) use l7r_base::plan_text::built_here as named;
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.built_here_stands`
 pub(super) fn mid_line(section: &str) -> Vec<((usize, usize), String, String)> {
     static AT: LazyLock<Regex> =
-        LazyLock::new(|| re(r"(?:Built here|\*\*Built here\*\*): (T[0-9]+[a-z]?) - "));
+        LazyLock::new(|| re(r"(?:Built here|\*\*Built here\*\*): ([ST][0-9]+[a-z]?) - "));
     static CODE_SPAN: LazyLock<Regex> = LazyLock::new(|| re(r"`[^`\n]*`"));
     // a span blanked byte for byte, so each offset is the section's own
     let masked = CODE_SPAN.replace_all(section, |c: &fancy_regex::Captures<'_>| {
@@ -59,7 +59,7 @@ pub fn box_suffix(host: &str) -> String {
 #[must_use]
 pub fn built_inside_box(line: &str) -> Option<&str> {
     static END: LazyLock<Regex> =
-        LazyLock::new(|| re(r"^[ \t]*- \[[xX]\] .* built inside (T[0-9]+[a-z]?)[ \t\r\n]*$"));
+        LazyLock::new(|| re(r"^[ \t]*- \[[xX]\] .* built inside ([ST][0-9]+[a-z]?)[ \t\r\n]*$"));
     let found = END.captures(line).ok().flatten()?;
     found.get(1).map(|m| m.as_str())
 }

@@ -4,7 +4,6 @@
 // No real `claude` is ever started.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::time::Duration;
 
 use l7r_base::tempdir::TempDir;
@@ -15,6 +14,7 @@ use serde_json::{json, Value};
 
 use super::{brief_of, marker, owe, prompt, stranded, wake, BRIEF};
 use crate::dispatch::builder::{CLAIMED, FIELD, SHELL};
+use crate::dispatch::stand::{self, Stand};
 use crate::dispatch::PROGRAM;
 use crate::log;
 
@@ -24,22 +24,10 @@ const BY: By = By {
     utc: "2026-12-03T12:00:00Z",
 };
 
-// A git repository at a scratch directory, one commit made, with repair `r1` filed for 468 T5 and ejected: the directory and its
+// A described repository at a scratch directory, one commit made, with repair `r1` filed for 468 T5 and ejected: the directory and its
 // common directory.
-fn repo(tag: &str) -> (TempDir, PathBuf) {
-    let t = TempDir::new(tag);
-    let git = |args: &[&str]| {
-        Command::new("git")
-            .arg("-C")
-            .arg(t.path())
-            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(args)
-            .output()
-            .unwrap();
-    };
-    git(&["init", "-q"]);
-    git(&["commit", "-q", "--allow-empty", "-m", "base"]);
-    let common = t.path().join(".git");
+fn repo(tag: &str) -> (Stand, PathBuf) {
+    let (t, common) = stand::repo(tag);
     let e = Entry {
         feature: "468-landing-lane-pipeline".to_owned(),
         tasks: vec!["T5".to_owned()],
@@ -71,14 +59,6 @@ fn the_environment_names_nothing_but_the_program_and_the_shell() {
     assert_eq!(env("HOME"), None);
 }
 
-// Whether `done` holds within five seconds, asked every 20 ms.
-fn within(done: impl Fn() -> bool) -> bool {
-    (0..250).any(|_| {
-        std::thread::sleep(Duration::from_millis(20));
-        done()
-    })
-}
-
 // A shell stand-in for `make builder-brief`: it records the command it was given in `asked` and prints a block naming `tree`.
 fn shell(dir: &Path, asked: &Path, tree: &Path) -> String {
     let stub = dir.join("shell");
@@ -87,7 +67,7 @@ fn shell(dir: &Path, asked: &Path, tree: &Path) -> String {
         asked.display(),
         tree.display()
     );
-    l7r_gate_core::write_executable(&stub, &body);
+    stand::script(&stub, &body);
     stub.to_string_lossy().into_owned()
 }
 
@@ -112,7 +92,7 @@ fn nothing_is_briefed_at_the_default_and_the_builder_starts_in_its_tree_at_runne
     let asked = t.path().join("asked");
     let sh = shell(t.path(), &asked, &tree);
     let stub = t.path().join("claude");
-    l7r_gate_core::write_executable(
+    stand::script(
         &stub,
         "#!/bin/sh\necho \"started $L7R_LANE_AGENT in $PWD: $(cat)\"\nexec sleep 30\n",
     );
@@ -153,17 +133,12 @@ fn nothing_is_briefed_at_the_default_and_the_builder_starts_in_its_tree_at_runne
         "started check-7-r1 in {}: BUILDER-BRIEF 468 T5",
         tree.display()
     );
-    assert!(within(
-        || std::fs::read_to_string(&built.sent.log).is_ok_and(|t| t.contains(&want))
-    ));
-    // a live builder is not stranded, asked until it reads so: the stub's `exec sleep` follows its echo, and
-    // `/proc/<pid>/environ` reads empty while that exec swaps its memory; a dead builder never reads live
-    assert!(within(|| stranded(&common, Path::new("/proc")).is_empty()));
-    let _ = Command::new("kill")
-        .arg(built.sent.pid.to_string())
-        .status();
-    // its end awaited: a live builder is restarted or ridden by its repair's next owed line, and the lines below are to find none
-    assert!(within(|| !super::running(&common, Path::new("/proc"))));
+    assert!(std::fs::read_to_string(&built.sent.log).is_ok_and(|t| t.contains(&want)));
+    // a live builder is not stranded
+    assert!(stranded(&common, &crate::dispatch::proc()).is_empty());
+    stand::end(built.sent.pid);
+    // a live builder is restarted or ridden by its repair's next owed line, and the lines below are to find none
+    assert!(!super::running(&common, &crate::dispatch::proc()));
     // no repair, or one no longer open: nothing briefed, the session's line
     let none = json!({"id": "check-8", "line": "lane: check-8 red"});
     assert_eq!(owe(&common, &env, &none), Ok(None));
@@ -186,6 +161,7 @@ fn nothing_is_briefed_at_the_default_and_the_builder_starts_in_its_tree_at_runne
 #[test]
 fn a_builder_ended_with_nothing_handed_in_wakes_once_and_a_hand_in_wakes_none() {
     let (t, common) = repo("t98-wake");
+    t.real_locks();
     let tree = t.path().join("pool-t5");
     std::fs::create_dir_all(&tree).unwrap();
     let asked = t.path().join("asked");
@@ -194,8 +170,8 @@ fn a_builder_ended_with_nothing_handed_in_wakes_once_and_a_hand_in_wakes_none() 
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
     let fields = json!({"id": "check-7", "repair": "r1", "line": "lane: check-7 red"});
     let built = owe(&common, &env, &fields).unwrap().unwrap();
-    let proc = Path::new("/proc");
-    assert!(within(|| !stranded(&common, proc).is_empty()));
+    let proc = &crate::dispatch::proc();
+    assert!(!stranded(&common, proc).is_empty());
     // the repair's turn held by the tier's own restart of it: left to that
     let held = crate::dispatch::run::one_path::turn(&common, "r1", 0.0);
     assert!(held.is_some());
@@ -224,7 +200,6 @@ fn a_builder_ended_with_nothing_handed_in_wakes_once_and_a_hand_in_wakes_none() 
     let done =
         json!({"event": "done", "repair_of": "r1", "commit": "def", "utc": "2026-12-03T11:02:00Z"});
     std::fs::write(&pool, format!("{done}\n")).unwrap();
-    std::thread::sleep(Duration::from_millis(300));
     assert!(stranded(&common, proc).is_empty());
     assert!(wake(&common, "2026-12-03T11:03:00Z", proc).is_empty());
 }
@@ -232,19 +207,19 @@ fn a_builder_ended_with_nothing_handed_in_wakes_once_and_a_hand_in_wakes_none() 
 #[test]
 fn a_started_builder_runs_until_its_process_ends() {
     let (t, common) = repo("t99-running");
-    let proc = Path::new("/proc");
+    let proc = &crate::dispatch::proc();
     assert!(!super::running(&common, proc));
     let tree = t.path().join("pool-t5");
     std::fs::create_dir_all(&tree).unwrap();
     let sh = shell(t.path(), &t.path().join("asked"), &tree);
     let stub = t.path().join("claude");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nsleep 30\n");
+    stand::script(&stub, "#!/bin/sh\nsleep 30\n");
     let program = stub.to_string_lossy().into_owned();
     let env = env_of(program.clone(), sh.clone());
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
     let fields = json!({"id": "check-7", "repair": "r1", "line": "lane: check-7 red"});
     let built = owe(&common, &env, &fields).unwrap().unwrap();
-    assert!(within(|| super::running(&common, proc)));
+    assert!(super::running(&common, proc));
     // a later ejection joined to its repair while it runs restarts it on the entry as it now stands, in its tree, no wake
     let asked = t.path().join("asked");
     std::fs::remove_file(&asked).unwrap();
@@ -255,11 +230,11 @@ fn a_started_builder_runs_until_its_process_ends() {
     assert_ne!(again.sent.pid, built.sent.pid);
     assert_eq!(again.tree, tree);
     // the builder briefed before the join stopped (its pid the one this test's owe spawned)
-    assert!(within(|| !l7r_lane::lane_wake::agent::lives(
+    assert!(!l7r_lane::lane_wake::agent::lives(
         proc,
         u64::from(built.sent.pid),
         "check-7-r1"
-    )));
+    ));
     assert_eq!(
         std::fs::read_to_string(&asked).unwrap(),
         "make builder-brief T=T5 F=468 KIND=fix REPAIR=r1"
@@ -272,22 +247,22 @@ fn a_started_builder_runs_until_its_process_ends() {
     assert_eq!(owed[FIELD], tree.to_string_lossy().as_ref());
     assert_eq!(lines[lines.len() - 1]["move"], "dispatch");
     assert!(take_unread(&common).is_empty());
-    assert!(within(|| super::running(&common, proc)));
+    assert!(super::running(&common, proc));
     crate::dispatch::builder::stop(&[again.sent.pid]);
-    assert!(within(|| !super::running(&common, proc)));
+    assert!(!super::running(&common, proc));
 }
 
 // A builder whose hand-in runs under it is never cut: the joined line rides its own, no wake.
 #[test]
 fn a_joined_ejection_rides_a_builder_handing_in() {
     let (t, common) = repo("t201-rides");
-    let proc = Path::new("/proc");
+    let proc = &crate::dispatch::proc();
     let tree = t.path().join("pool-t5");
     std::fs::create_dir_all(&tree).unwrap();
     let asked = t.path().join("asked");
     let sh = shell(t.path(), &asked, &tree);
     let stub = t.path().join("claude");
-    l7r_gate_core::write_executable(
+    stand::script(
         &stub,
         "#!/bin/sh\nsh -c 'sleep 30; :' builder-done &\nwait\n",
     );
@@ -296,14 +271,12 @@ fn a_joined_ejection_rides_a_builder_handing_in() {
     let fields = json!({"id": "check-7", "repair": "r1", "line": "lane: check-7 red"});
     let built = owe(&common, &env, &fields).unwrap().unwrap();
     let pid = built.sent.pid;
-    assert!(within(|| crate::dispatch::builder::descendants(proc, pid)
+    assert!(crate::dispatch::builder::descendants(proc, pid)
         .iter()
-        .any(|p| std::fs::read(
-            proc.join(p.to_string()).join("cmdline")
-        )
-        .unwrap_or_default()
-        .windows(12)
-        .any(|w| w == b"builder-done"))));
+        .any(|p| std::fs::read(proc.join(p.to_string()).join("cmdline"))
+            .unwrap_or_default()
+            .windows(12)
+            .any(|w| w == b"builder-done")));
     std::fs::remove_file(&asked).unwrap();
     let _ = take_unread(&common);
     let joined =
@@ -322,7 +295,7 @@ fn a_joined_ejection_rides_a_builder_handing_in() {
     assert!(take_unread(&common).is_empty());
     assert!(super::running(&common, proc));
     crate::dispatch::builder::stop(&[pid]);
-    assert!(within(|| !super::running(&common, proc)));
+    assert!(!super::running(&common, proc));
 }
 
 // A restart waits for the builder it stopped to end - read alive at first, then a zombie - and returns once it has, long before
@@ -337,34 +310,30 @@ fn a_restart_waits_for_the_stopped_builder_to_end() {
     let live = json!({"pid": 4242, super::AGENT: "m"});
     let stat = at.join("stat");
     let dies = std::thread::spawn(move || {
-        std::thread::sleep(Duration::from_millis(100));
+        std::thread::sleep(Duration::from_millis(10));
         std::fs::write(stat, "4242 (claude) Z 1 4242 0").unwrap();
     });
     let t0 = std::time::Instant::now();
     super::ended(&t.path().join("proc"), &live);
     dies.join().unwrap();
-    assert!(t0.elapsed() >= Duration::from_millis(100));
+    assert!(t0.elapsed() >= Duration::from_millis(10));
     assert!(t0.elapsed() < Duration::from_millis(super::ENDED_MS));
 }
 
 // Repair r1's builder started at `runner` (the knob set) on a stub that lingers as a `claude -p` held by a Stop hook's waiter
 // does: `sh` with a `sleep` under it, never exiting by itself.
-fn lingering(t: &TempDir, common: &Path) -> super::super::Built {
+fn lingering(t: &Stand, common: &Path) -> super::super::Built {
     let tree = t.path().join("pool-t5");
     std::fs::create_dir_all(&tree).unwrap();
     let sh = shell(t.path(), &t.path().join("asked"), &tree);
     let stub = t.path().join("claude");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\necho 'Plugin \"frontend-design\" is enabled in project settings but isn'\\''t installed.' >&2\nsleep 300 & wait\n");
+    stand::script(&stub, "#!/bin/sh\necho 'Plugin \"frontend-design\" is enabled in project settings but isn'\\''t installed.' >&2\nsleep 300 & wait\n");
     let env = env_of(stub.to_string_lossy().into_owned(), sh);
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
     let fields = json!({"id": "check-7", "repair": "r1", "line": "lane: check-7 red"});
     let built = owe(common, &env, &fields).unwrap().unwrap();
     let pid = built.sent.pid;
-    assert!(within(|| !crate::dispatch::builder::descendants(
-        Path::new("/proc"),
-        pid
-    )
-    .is_empty()));
+    assert!(!crate::dispatch::builder::descendants(&crate::dispatch::proc(), pid).is_empty());
     built
 }
 
@@ -388,12 +357,13 @@ fn a_repair_builder_lingering_after_its_hand_in_is_reaped_by_the_sweep() {
     let (t, common) = repo("t09-reap-red");
     let built = lingering(&t, &common);
     let pid = built.sent.pid;
-    let alive =
-        || l7r_lane::lane_wake::agent::lives(Path::new("/proc"), u64::from(pid), "check-7-r1");
+    let alive = || {
+        l7r_lane::lane_wake::agent::lives(&crate::dispatch::proc(), u64::from(pid), "check-7-r1")
+    };
     assert!(alive());
     pool(&common, &[handed_in()]);
     let made = crate::moves::sweep(&common, "2099-01-01T00:00:00Z");
-    let ended = within(|| !alive());
+    let ended = !alive();
     // ended here too by the pid this test's owe spawned, so a sweep that left it leaves no process behind
     crate::dispatch::builder::stop(&[pid]);
     assert!(ended, "the builder still lives after the sweep: {made:?}");
@@ -450,7 +420,7 @@ fn a_repair_builder_is_reaped_only_past_its_grace_after_its_hand_in() {
     let (t, common) = repo("t09-reap");
     let built = lingering(&t, &common);
     let pid = built.sent.pid;
-    let proc = Path::new("/proc");
+    let proc = &crate::dispatch::proc();
     let late = "2099-01-01T00:00:00Z";
     assert!(super::reap(&common, "later", proc, 0.0).is_empty());
     // its entry open on the task its brief names: at work
@@ -460,7 +430,7 @@ fn a_repair_builder_is_reaped_only_past_its_grace_after_its_hand_in() {
     let now = l7r_gate_core::record::repo::utc_now();
     assert!(super::reap(&common, &now, proc, 600.0).is_empty());
     let made = super::reap(&common, late, proc, 600.0);
-    let ended = within(|| !l7r_lane::lane_wake::agent::lives(proc, u64::from(pid), "check-7-r1"));
+    let ended = !l7r_lane::lane_wake::agent::lives(proc, u64::from(pid), "check-7-r1");
     crate::dispatch::builder::stop(&[pid]);
     assert_eq!(made.len(), 1, "{made:?}");
     assert!(ended);
@@ -513,10 +483,10 @@ fn a_repair_builder_whose_run_ended_with_nothing_handed_in_is_reaped() {
     let (t, common) = repo("477-t12-tier-ran-out");
     let built = lingering(&t, &common);
     let pid = built.sent.pid;
-    let proc = Path::new("/proc");
+    let proc = &crate::dispatch::proc();
     // with only its startup stderr line written (beside its output, which stays empty), quiet past any grace, it is at work
     let err = crate::dispatch::stderr_of(&built.sent.log);
-    assert!(within(|| std::fs::metadata(&err).is_ok_and(|m| m.len() > 0)));
+    assert!(std::fs::metadata(&err).is_ok_and(|m| m.len() > 0));
     assert_eq!(std::fs::metadata(&built.sent.log).unwrap().len(), 0);
     assert!(super::reap(&common, "2099-01-01T00:00:00Z", proc, 0.0).is_empty());
     assert!(l7r_lane::lane_wake::agent::lives(
@@ -526,7 +496,7 @@ fn a_repair_builder_whose_run_ended_with_nothing_handed_in_is_reaped() {
     ));
     std::fs::write(&built.sent.log, "nothing handed in\n").unwrap();
     let made = super::reap(&common, "2099-01-01T00:00:00Z", proc, 600.0);
-    let ended = within(|| !l7r_lane::lane_wake::agent::lives(proc, u64::from(pid), "check-7-r1"));
+    let ended = !l7r_lane::lane_wake::agent::lives(proc, u64::from(pid), "check-7-r1");
     crate::dispatch::builder::stop(&[pid]);
     assert_eq!(made.len(), 1, "{made:?}");
     assert!(ended);
@@ -544,33 +514,11 @@ fn a_long_line_is_carried_cut_with_where_the_whole_one_stands() {
     assert!(p.contains(cut), "{p}");
 }
 
-// A stand-in builder that lives until killed. Its `sleep` is a child, never exec'd: `/proc/<pid>/environ` reads empty while a process
-// execs, so one that did would read as ended for a moment after its start.
+// A stand-in builder that lives until ended.
 fn living(dir: &Path) -> String {
     let stub = dir.join("living");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nsleep 30\n");
+    stand::script(&stub, "#!/bin/sh\nsleep 30\n");
     stub.to_string_lossy().into_owned()
-}
-
-// A stand-in builder reads alive at every moment from its start's return. One that execs a second program reads as ended for the
-// moment that exec takes, which `super::start_in`'s wait, done at the first, does not cover.
-#[test]
-fn a_stand_in_builder_never_reads_ended_while_it_lives() {
-    let (t, common) = repo("t25-living");
-    let program = [living(t.path())];
-    let missed = (0..50)
-        .filter(|_| {
-            let s = crate::dispatch::start_in(&common, t.path(), "m", &program).unwrap();
-            let until = std::time::Instant::now() + Duration::from_millis(10);
-            let mut alive = true;
-            while alive && std::time::Instant::now() < until {
-                alive = l7r_lane::lane_wake::agent::lives(Path::new("/proc"), s.pid.into(), "m");
-            }
-            kill(s.pid);
-            !alive
-        })
-        .count();
-    assert_eq!(missed, 0);
 }
 
 // The run list of repair r1 set, and its pick: the name and the command the walk gives it.
@@ -582,12 +530,6 @@ fn run_list_pick(common: &Path) -> (String, String) {
     ("468 T5 (repair r1)".to_owned(), cmd)
 }
 
-// A started builder's group killed, by a pid its own spawn returned and never any other.
-fn kill(pid: u32) {
-    let group = l7r_base::signal::Target::Group(pid);
-    l7r_base::signal::send(group, l7r_base::signal::SIGKILL);
-}
-
 // The run list's pick of a repair, read before the correctness tier started its builder, is dispatched by no second path, which
 // would put two builders on one repair. Nothing briefed, nothing written.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
@@ -595,6 +537,7 @@ fn kill(pid: u32) {
 fn the_run_list_dispatches_no_repair_the_tier_has_started() {
     use crate::dispatch::run::{next, one_path};
     let (t, common) = repo("t60-tier-first");
+    t.real_locks();
     let tree = t.path().join("b2");
     std::fs::create_dir_all(&tree).unwrap();
     let asked = t.path().join("asked");
@@ -612,7 +555,7 @@ fn the_run_list_dispatches_no_repair_the_tier_has_started() {
     let built = owe(&common, &env, &fields).unwrap().unwrap();
     std::fs::remove_file(&asked).unwrap();
     let made = next(&common, &env, now, pick);
-    kill(built.sent.pid);
+    stand::end(built.sent.pid);
     assert_eq!(made, Vec::<Value>::new());
     assert!(!asked.exists());
 }
@@ -636,7 +579,7 @@ fn the_tier_dispatches_no_repair_the_run_list_s_builder_works() {
     let pid = first[0]["pid"].as_u64().unwrap();
     let fields = json!({"id": "check-3124", "why": "check-red", "repair": "r1", "line": "lane: check-3124 red"});
     let owed = owe(&common, &env, &fields);
-    kill(u32::try_from(pid).unwrap());
+    stand::end(u32::try_from(pid).unwrap());
     assert_eq!(owed, Ok(None));
     assert!(!asked.exists());
     let last = log::read(&common).to_vec().pop().unwrap();
@@ -688,7 +631,7 @@ fn in_use(dir: &Path, mib: u64) {
 
 // A repair owed at `runner` in a container of `cg`: its clone, the brief's record of what it was asked, and the environment.
 struct Short {
-    t: TempDir,
+    t: Stand,
     common: PathBuf,
     asked: PathBuf,
     cg: PathBuf,
@@ -740,7 +683,8 @@ fn a_repair_with_no_room_waits_as_the_runner_s_and_is_briefed_once_there_is() {
     assert!(take_unread(&s.common).is_empty());
     let owned = l7r_queue::builder_queue::repairs::runner_owned(&s.common);
     assert_eq!(owned, ["r1"]);
-    assert!(stranded(&s.common, Path::new("/proc")).is_empty());
+    assert!(stranded(&s.common, &crate::dispatch::proc()).is_empty());
+    s.t.real_locks();
     // still no room, then another path at the repair: it waits on
     assert!(unheld(&s.common, &s.env()).is_empty());
     in_use(&s.cg, 1000);
@@ -749,7 +693,7 @@ fn a_repair_with_no_room_waits_as_the_runner_s_and_is_briefed_once_there_is() {
     drop(turn);
     let made = unheld(&s.common, &s.env());
     let again = unheld(&s.common, &s.env());
-    kill(u32::try_from(made[0]["pid"].as_u64().unwrap()).unwrap());
+    stand::end(u32::try_from(made[0]["pid"].as_u64().unwrap()).unwrap());
     assert_eq!(made.len(), 1);
     assert_eq!(made[0]["line"], "lane: check-7 red");
     assert!(made[0].get(HELD).is_none() && s.asked.exists());
@@ -765,9 +709,9 @@ fn a_builder_restarted_for_a_joined_ejection_asks_no_memory() {
     let first = s.owe("lane: check-7 red").unwrap();
     in_use(&s.cg, 9000);
     let second = s.owe("lane: check-7 red again");
-    kill(first.sent.pid);
+    stand::end(first.sent.pid);
     let second = second.unwrap();
-    kill(second.sent.pid);
+    stand::end(second.sent.pid);
     assert_ne!(first.sent.pid, second.sent.pid);
 }
 

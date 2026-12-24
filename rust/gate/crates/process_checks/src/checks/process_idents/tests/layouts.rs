@@ -5,7 +5,7 @@ use std::path::Path;
 
 use super::super::DIR;
 use super::{ident, refused, run, with, GOOD};
-use crate::checks::tests::{put, repo};
+use crate::checks::tests::{held as repo, put};
 
 // A new-layout ident's summary, its CLAUDE.md's first line.
 pub(super) const NEW_SUMMARY: &str = "the rule's summary";

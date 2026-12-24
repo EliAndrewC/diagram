@@ -1,3 +1,4 @@
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.cut_conflict
 // A merge's conflict is never cut from its output: a `git merge`, `git cherry-pick` or `git revert` piped into `head`, `tail` or `grep`
 // (`egrep`, `fgrep`), straight or past other stages of its pipe, is refused, and the refusal names
 // `git diff --name-only --diff-filter=U` as the check to run after it. The cut can drop the `CONFLICT` lines, and a pipe's exit status

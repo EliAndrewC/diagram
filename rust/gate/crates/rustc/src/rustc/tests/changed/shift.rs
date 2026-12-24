@@ -157,12 +157,20 @@ fn a_lock_change_picks_the_crates_that_reach_what_moved() {
     assert_eq!(picks(&tree, MANIFEST, &said).0, "");
 }
 
-// Catches: a shared setting's move left untested, or a comment in the manifest testing every crate.
+// Each change of the workspace's manifest, by the crates it picks.
+fn each_picks(tag: &str, moves: &[(&str, &str, &str)]) {
+    let tree = at_base(tag, MANIFEST, LOCK);
+    for (from, to, names) in moves {
+        let (got, said) = picks(&tree, &swapped(MANIFEST, from, to), LOCK);
+        assert_eq!(got, *names, "{from} -> {to}: {said}");
+    }
+}
+
+// Catches: a comment in the manifest testing every crate, or a dependency's move left untested in a crate that names it.
 // Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
 #[test]
 fn a_manifest_change_picks_the_crates_what_moved_reaches() {
-    let tree = at_base("shift-manifest", MANIFEST, LOCK);
-    for (from, to, names) in [
+    let moves = [
         ("# the tools", "# the Rust tools", ""),
         ("] # each", "]", ""),
         (
@@ -187,7 +195,16 @@ fn a_manifest_change_picks_the_crates_what_moved_reaches() {
             "[profile.dev.package.memchr]\ndebug = 1\n\n[profile.dev.package.b]",
             "ab",
         ),
-        // every crate's: a lint, a profile, the profile of every dependency, the resolver, an override this reads no name of
+    ];
+    each_picks("shift-manifest", &moves);
+}
+
+// Catches: a shared setting's move left untested. A lint, a profile, the profile of every dependency, the resolver, and an override this
+// reads no name of are every crate's.
+// Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
+#[test]
+fn a_shared_setting_s_move_picks_every_crate() {
+    let moves = [
         ("all = \"deny\"", "all = \"warn\"", "ab"),
         ("debug = 0", "debug = 1", "ab"),
         ("\"*\"]\nopt-level = 2", "\"*\"]\nopt-level = 1", "ab"),
@@ -197,7 +214,15 @@ fn a_manifest_change_picks_the_crates_what_moved_reaches() {
             "[profile.dev.package.\"b@1\"]",
             "ab",
         ),
-        // forms it does not read
+    ];
+    each_picks("shift-shared", &moves);
+}
+
+// Catches: a manifest written in a form this does not read taken for one that did not move.
+// Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
+#[test]
+fn a_manifest_in_a_form_not_read_picks_every_crate() {
+    let moves = [
         ("debug = 0", "debug", "ab"),
         ("debug = 0", "debug = \"0", "ab"),
         ("debug = 0", "debug = \"\"\"0\"\"\"", "ab"),
@@ -208,10 +233,8 @@ fn a_manifest_change_picks_the_crates_what_moved_reaches() {
             "x = [",
             "ab",
         ),
-    ] {
-        let (got, said) = picks(&tree, &swapped(MANIFEST, from, to), LOCK);
-        assert_eq!(got, names, "{from} -> {to}: {said}");
-    }
+    ];
+    each_picks("shift-unread", &moves);
 }
 
 // A key of a shared dependency written dotted, moved at both ends: no name is read from it, so every crate's.

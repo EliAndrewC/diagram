@@ -108,6 +108,17 @@ fn house_style_cases_hold() {
     replay("house-style-hooks", &house_style_cases::cases());
 }
 
+// Asserts SHELL_COMMAND_CHECKED_FIRST.parse.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.executing_backtick.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.commit_dash_m.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.message_moved.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.coauthor_address.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.cut_conflict.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.heredoc_prompt.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.sed_address.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.whole_disk.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.whole_history.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.escape.
 #[test]
 fn shell_check_cases() {
     replay("shell-check-hooks", &shell_check::cases());
@@ -278,6 +289,7 @@ fn source_block_cases_of_the_two_open_routes() {
 // Every Bash command one real session ran, and one written by hand that plain `bash -n` would refuse, through the guard: its
 // false-positive rate, measured rather than asserted, and the reason the parse is `bash -O extglob -n`. A false positive is a PARSE
 // refusal of a command that ran; another rule refusing a corpus command is what that rule catches.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.parse.
 #[test]
 fn the_r6_corpus_replayed() {
     let file = concat!(

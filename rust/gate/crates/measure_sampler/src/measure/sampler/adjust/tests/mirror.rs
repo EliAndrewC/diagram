@@ -31,6 +31,7 @@ fn hist(end: u64, secs: u64, f: impl Fn(u64) -> Seen) -> Vec<Seen> {
     (0..=secs / 10).map(|i| f(end - secs + i * 10)).collect()
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn a_memory_step_is_given_back_on_its_own_window_whatever_the_all_calm_up_says() {
     let h = hist(10_000, MEM_UP_S, roomy);
@@ -68,6 +69,7 @@ fn a_memory_step_is_given_back_on_its_own_window_whatever_the_all_calm_up_says()
     );
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn another_reading_s_step_is_owed_to_it_beside_a_memory_step_still_owed() {
     let busy = hist(10_000, 30, |at| Seen {
@@ -81,6 +83,7 @@ fn another_reading_s_step_is_owed_to_it_beside_a_memory_step_still_owed() {
     assert_eq!((owed.get(Reason::Mem), owed.get(Reason::Busy)), (1, 1));
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn the_record_carries_what_memory_is_owed_and_an_older_record_reads_it_from_its_why() {
     let dir = l7r_base::tempdir::TempDir::new("adjust-mirror");
@@ -114,6 +117,7 @@ fn the_record_carries_what_memory_is_owed_and_an_older_record_reads_it_from_its_
 
 // A record with no `mem_owed` whose step down was on the handout's memory reading owes that step back too, as one on the shared cap
 // does.
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn an_older_record_stepped_on_the_handout_s_reading_is_given_its_step_back() {
     let dir = l7r_base::tempdir::TempDir::new("adjust-mirror-line");

@@ -544,7 +544,7 @@ fn feature(root: &Path, f: &str) -> R<PathBuf> {
         })
     };
     hit.filter(|d| d.is_dir())
-        .ok_or_else(|| Raised::Exit(format!("gm-review: no specs/{f}* directory")))
+        .ok_or_else(|| Raised::Exit(format!("gm-review: no feature {f}")))
 }
 
 // The refs that hold a verdict recorded after a lane batch was frozen. `make gm-escalated` files onto staging and the correctness tier

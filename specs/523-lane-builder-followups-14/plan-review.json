@@ -175,6 +175,918 @@
     "format": "/diagram/.git/l7r-close-out/523-T10-format-close.md",
     "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md"
    }
+  },
+  "T15": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T15:02:04Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T15-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light4/reply.md"
+   }
+  },
+  "T08": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T15:12:40Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T08-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T08-triage1/reply.md"
+   }
+  },
+  "T78": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T15:18:40Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T78-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T78-triage3/reply.md"
+   }
+  },
+  "T34": {
+   "section_sha256": "4591d56498640e16e982d787106d2d4afa8f751f5b5945edf281c78a049f79fa",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "Every static pattern of the guard becomes regex::Lazy with a could check, not only the twelve heaviest",
+     "class": "within",
+     "why": "The task line's first named way (regex::Lazy's could), applied to all of the patterns it names."
+    },
+    {
+     "id": "A2",
+     "summary": "owed/filing.rs and unfiled are converted too, beyond the files the task line names",
+     "class": "within",
+     "why": "Sites of the same cause in the same crate; it widens the coverage and leaves nothing asked undone."
+    },
+    {
+     "id": "A3",
+     "summary": "Four other shapes of the cause: escape answers none first without the token, the duplicate ITEMs become one, ITEM_BIDS read only under a to-do heading, awaited splits only lines that name a task and could hold a landing or a wait",
+     "class": "within",
+     "why": "The same work not done where the message cannot match; the plan holds each to unchanged verdicts and tests old against new on real messages."
+    },
+    {
+     "id": "D1",
+     "summary": "Each could check is a necessary condition: it may pass a text its pattern does not match, never refuse one it does; the long s and the Kelvin sign pass every check",
+     "class": "within",
+     "why": "This is what 'only where its trigger words stand in the text' needs for the guards to go on doing their job."
+    },
+    {
+     "id": "D1b",
+     "summary": "A pattern with no word common to its matches (SENTENCE, OWN, empty-tail ones) says |_| true and has no trigger-word check",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rule is impossible here, not awkward: a pattern no word is common to has no trigger words to ask for. The purpose holds, since such a pattern is reached only after another pattern matched, so a message that triggers nothing does not build it."
+    },
+    {
+     "id": "D2",
+     "summary": "The ON_THE_GM and GM_BACK blankings are skipped where the later pattern's check refuses the line as written",
+     "class": "within",
+     "why": "It builds fewer patterns, which is the task; taking whole sentences out can only remove words, so a line the later check refuses could not match after blanking either."
+    },
+    {
+     "id": "D3",
+     "summary": "Word lists in place of the heaviest patterns are declined",
+     "class": "within",
+     "why": "The task line offers the two ways with 'or'; taking the first for every pattern does what was asked."
+    },
+    {
+     "id": "A4",
+     "summary": "Exit and proof: the same answers on real past messages, a check that changes an answer is widened; tests per branch and a count of patterns built in a process of its own",
+     "class": "within",
+     "why": "It shows the guards still do their job after a change meant to alter time only; not an output-exactness standard, as an answer lost to a too-narrow check would be a rule failing to catch what it is for."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T65": {
+   "section_sha256": "c9c2cc37257cfd89c63e359685c98bc99f41e2fa58f3916b7b4499ab478eef79",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1-seam",
+     "summary": "The two tests start no process by l7r_base::spawn::answering, not the testkit::launcher the task line names",
+     "class": "within",
+     "why": "The task's outcome is that the tests start no process; launcher stands in only for bash <gate script>, which the plan says this command is not. The means differs, the whole outcome is delivered for both tests."
+    },
+    {
+     "id": "1-coverage",
+     "summary": "The answer is given to the exact words and tree alone, the command itself is exit 2, and the real shell stays run by tests/hooks/test-workflow-hooks.sh section 2",
+     "class": "within",
+     "why": "Keeps what the shell fixture caught (a replay with other words or under the wrong tree is refused); no coverage is given up."
+    },
+    {
+     "id": "2-lazy",
+     "summary": "The call scanner's two patterns are built once each, in the guard itself as well as in the tests",
+     "class": "within",
+     "why": "A fix of a cause the asked-for profile found; no verdict or message changes."
+    },
+    {
+     "id": "2-others-stay",
+     "summary": "Other per-call patterns of the crate, made from the text judged, are left as they are",
+     "class": "within",
+     "why": "The task names three tests, not every pattern in the crate; what is left is not a wrong outcome, and the reason is stated."
+    },
+    {
+     "id": "3-test-env",
+     "summary": "The test build's env::opt gives a sessions directory that does not exist where a test names neither it nor HOME, for every guard crate's tests",
+     "class": "within",
+     "why": "Removes the profiled cost and a test's dependence on the machine's session files; the real build is untouched and a test that names a directory still gets it."
+    },
+    {
+     "id": "exits-and-done",
+     "summary": "Done is process starts by strace -f and the least of ten passes before and after, with no target time; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "The same measure the task line uses; the task sets no target, and the red exit does not let the session excuse itself."
+    },
+    {
+     "id": "gate-wait-unmeasured",
+     "summary": "Whether the batch gate waits on these three tests is stated as not measured",
+     "class": "within",
+     "why": "The task's benefit is itself marked unknown, GUESS; the plan discloses the gap and drops no work over it."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T25": {
+   "section_sha256": "a0c9a6fa54fd50ff5acf541028950612e953fd8b0c1954d1eea1e7098c115fe5",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T25-D1",
+     "summary": "Documents and comments alone; no behavior changes",
+     "class": "within",
+     "why": "The task line is docs/tooling and asks for the rule on the card, why.md and history.md, a citation on fit() and an Asserts line; it asks for no code change."
+    },
+    {
+     "id": "T25-D2",
+     "summary": "clause_escaped is stated for a loop inside double quotes, with its limit (one level of quoting) recorded in why.md",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "295 FR-007 reads every clause escaped for the quoting it lands in. The task records the built behavior, and the build escapes one level; stating more would make the card false. The limit is disclosed and marked as standing until it is mended."
+    },
+    {
+     "id": "T25-D3",
+     "summary": "Both tests that pin the escaping assert the rule, where the task line says its test",
+     "class": "within",
+     "why": "Covers the asked-for test and the second clause writer; nothing is left out."
+    },
+    {
+     "id": "T25-D4",
+     "summary": "history.md dates the rule to 295 FR-007, T06, 2026-09-30, and FINISHED_RUN_REPORTED/history.md then names the rule",
+     "class": "within",
+     "why": "The task line attributes the build to 295 T06 and asks for the pointer."
+    },
+    {
+     "id": "T25-D5",
+     "summary": "The nested-quote defect (a ceiling that is a syntax error, or none, two quoting levels down) is found and not fixed here; filed as 524 T61, to land before 524 T48",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is a real defect against 295 FR-007, not a mere difference, so it may not be dropped. It is not: it has its own task, a landing order and a stated limit in why.md. Mending it is outside T25's line, which asks only that built behavior be documented, and 523 FR-001 has each task worked as its own line says. The ruling rests on that and on the filing, not on the plan's reason that this tree compiles nothing, which is convenience."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T09": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T16:12:58Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T09-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light8/reply.md"
+   }
+  },
+  "T16": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T16:59:32Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T16-format2.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light1/reply.md"
+   }
+  },
+  "T18": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:05:37Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T18-format3.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T18-triage1/reply.md"
+   }
+  },
+  "T79": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:10:00Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T79-format3.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light7/reply.md"
+   }
+  },
+  "T88": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:12:04Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T88-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T88-triage2/reply.md"
+   }
+  },
+  "T86": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:11:33Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T86-format3.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T86-triage2/reply.md"
+   }
+  },
+  "T87": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:15:20Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T87-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T87-triage2/reply.md",
+    "ruled": "ask:README_WRITTEN_BY_GM-drift",
+    "waived": []
+   }
+  },
+  "T85": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:19:13Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T85-format3.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light1/reply.md"
+   }
+  },
+  "T84": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:22:09Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T84-format3.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light5/reply.md"
+   }
+  },
+  "T90": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:25:44Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T90-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T90-triage2/reply.md"
+   }
+  },
+  "T94": {
+   "section_sha256": "9bb277df2909752e42a8d938ff0d1a2d6e1960dc118c57df3f182995d0a15cfd",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The refusal at the count is ruled MEASURED_MAX_BUILDERS's, as its own rule refused_at_count: what is refused, what passes it, no escape",
+     "class": "within",
+     "why": "The task asks that each behavior be ruled MEASURED_MAX_BUILDERS's or another ident's; the rule carries every part the task line names"
+    },
+    {
+     "id": "D2",
+     "summary": "The sampler's stepping is ruled MEASURED_MAX_BUILDERS's, as its own rule stepped_by_sampler: down and back up, never under FLOOR 2 nor past the recorded count",
+     "class": "within",
+     "why": "The task leaves the owner to the ruling; the rule states the stepping and the floor as the task line does, and the upper bound restates its 'below the recorded one and back up'"
+    },
+    {
+     "id": "D3",
+     "summary": "POOL_TREES_KEPT_BUSY, BUILDER_TREES_FROM_POOL and a new ident weighed and not taken",
+     "class": "within",
+     "why": "The task asks for one owner per behavior; naming the owners passed over, with the reason, is that ruling and leaves neither behavior unowned"
+    },
+    {
+     "id": "D4",
+     "summary": "The card, why.md, history.md and ident.json change (FLOOR as a value, the enforcement, the untested_by_design rows that waited on this task), with Asserts lines on the tests that hold each rule",
+     "class": "within",
+     "why": "The task asks that the behaviors be named on the owner's card; the other files are that ident's own record of the same two rules"
+    },
+    {
+     "id": "D5",
+     "summary": "PROCESS citations at count.rs refusal, handout.rs counted, adjust.rs decide_rule and builder_auto.rs FLOOR",
+     "class": "within",
+     "why": "All four code sites the task line names are cited, none dropped"
+    },
+    {
+     "id": "D6",
+     "summary": "Comments alone in the Rust: no behavior, message or value moves",
+     "class": "within",
+     "why": "The task is to record and cite two existing behaviors and asks for no change of either; it names no defect in them"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T82": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:34:56Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T82-format3.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T82-triage2/reply.md"
+   }
+  },
+  "T83": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:33:49Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T83-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T83-triage3/reply.md",
+    "ruled": "ask:PUSH_NEEDS_GREEN_GATE-format-close",
+    "waived": []
+   }
   }
- }
+ },
+ "blocks": {
+  "### T34 (the Stop rules' patterns are built only for a text that could match them)": {
+   "sha256": "dface873c295e5c89ac5fd4f4e219f90b3bb813b1be0093b02ed9c7658f228f8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T34 Approach (checklist part A)": {
+   "sha256": "88e0151741230fedc89bc2a60f46325b909f245e4f47ceb78467cbe0c2636c74",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T65 (the workflow guard's slow tests that 491 T48 kept: some start processes, another had a cost not profiled)": {
+   "sha256": "dc0b8d404ad64045fd4754389a18b455bf8cc8d9c307cf56088a9ef644673fda",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T65 Approach (checklist part A)": {
+   "sha256": "cfd3de5c041398f00228c0560bd703885e4314a1b873f5478ef6c535c1116453",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T23 (522 T58's report: the guard guide names Python tests deleted by 449 T78)": {
+   "sha256": "a91ffcb6f9dbe6a500a088846b1295bc122e5736642d32eff0564cf84adf5dbc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T23 Approach (checklist part A)": {
+   "sha256": "b99e919af97994c0ee34bbf00a835d95aec09b33054e1185a09b2a61e61695b4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T13 (the resume of a failed page session has no owning decision; found by 522 T61)": {
+   "sha256": "a455b4169d181ceee498819258f2991d78f7b882b55d047f24f3f40690f57658",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T13 Approach (checklist part A)": {
+   "sha256": "a3f0adac0f93c0edc13795686282ea960a4cacc956549c1363eb4a3ddaad71f4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T25 (a built rule its process decision does not state, found by 522 T63's scope check)": {
+   "sha256": "2b4cb7fb43010db4ddac03d2744fa25cb9df11dad4192d01aebfb9f613ea17c3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T25 Approach (checklist part A)": {
+   "sha256": "216d3cedfeffca8cf6f530428189db8c52a28941b69bbd5fe6d5bfe23ebf265e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T71 (the last line of `make lane-stop` stood under no named rule; found by 522 T72)": {
+   "sha256": "1b926892524b49694407adc7e5608001c2260e76f12475fa8421927f8e5a5bff",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T71 Approach (checklist part A)": {
+   "sha256": "5e2189083d5dd524f4ba7e66e04720bc485e63a85fca0deb2372a20208897506",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T72 (three passages of `HOOK_EVENTS_LOGGED` the round arbiter left to the code and the sources, and three text drifts, 522 T64's close-out)": {
+   "sha256": "b42d0c0b0204aaa7052a3582a20172d6c87d517e1f6da40ee3469fa46a35739b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T72 Approach (checklist part A)": {
+   "sha256": "09332635c577645f960dc4913c923796d9d62989b82f216594325d07a99a74f2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T55 (491 T99's callgrind reading, 2026-12-24: every hand-in test reads the live session's transcript)": {
+   "sha256": "ea39d8055e425adf13ce558598216df5fec818b307bfbf9a061c263753a8cda0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T55 Approach (checklist part A)": {
+   "sha256": "5c3a5f875611bdb36b9a147b51a6a2e8ba4ae358e27a65bab04296ee08d65856",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T94 (523 T08's conversion found two behaviors of the builder count that no process ident records)": {
+   "sha256": "39c4b75fa6cb7679ec955e72e09f485316fc2dff2c255e31247ad39cb3254d4c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T94 Approach (checklist part A)": {
+   "sha256": "e29635ce0854804de5bc867459d2e59b2ef51cddccfe01a2fd9daa9b652a1c21",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T34 (the Stop rules' patterns are built only for a text that could match them)",
+    "### T34 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "Every static pattern of the guard becomes regex::Lazy with a could check, not only the twelve heaviest",
+     "class": "within",
+     "why": "The task line's first named way (regex::Lazy's could), applied to all of the patterns it names."
+    },
+    {
+     "id": "A2",
+     "summary": "owed/filing.rs and unfiled are converted too, beyond the files the task line names",
+     "class": "within",
+     "why": "Sites of the same cause in the same crate; it widens the coverage and leaves nothing asked undone."
+    },
+    {
+     "id": "A3",
+     "summary": "Four other shapes of the cause: escape answers none first without the token, the duplicate ITEMs become one, ITEM_BIDS read only under a to-do heading, awaited splits only lines that name a task and could hold a landing or a wait",
+     "class": "within",
+     "why": "The same work not done where the message cannot match; the plan holds each to unchanged verdicts and tests old against new on real messages."
+    },
+    {
+     "id": "D1",
+     "summary": "Each could check is a necessary condition: it may pass a text its pattern does not match, never refuse one it does; the long s and the Kelvin sign pass every check",
+     "class": "within",
+     "why": "This is what 'only where its trigger words stand in the text' needs for the guards to go on doing their job."
+    },
+    {
+     "id": "D1b",
+     "summary": "A pattern with no word common to its matches (SENTENCE, OWN, empty-tail ones) says |_| true and has no trigger-word check",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rule is impossible here, not awkward: a pattern no word is common to has no trigger words to ask for. The purpose holds, since such a pattern is reached only after another pattern matched, so a message that triggers nothing does not build it."
+    },
+    {
+     "id": "D2",
+     "summary": "The ON_THE_GM and GM_BACK blankings are skipped where the later pattern's check refuses the line as written",
+     "class": "within",
+     "why": "It builds fewer patterns, which is the task; taking whole sentences out can only remove words, so a line the later check refuses could not match after blanking either."
+    },
+    {
+     "id": "D3",
+     "summary": "Word lists in place of the heaviest patterns are declined",
+     "class": "within",
+     "why": "The task line offers the two ways with 'or'; taking the first for every pattern does what was asked."
+    },
+    {
+     "id": "A4",
+     "summary": "Exit and proof: the same answers on real past messages, a check that changes an answer is widened; tests per branch and a count of patterns built in a process of its own",
+     "class": "within",
+     "why": "It shows the guards still do their job after a change meant to alter time only; not an output-exactness standard, as an answer lost to a too-narrow check would be a rule failing to catch what it is for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T65 (the workflow guard's slow tests that 491 T48 kept: some start processes, another had a cost not profiled)",
+    "### T65 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1-seam",
+     "summary": "The two tests start no process by l7r_base::spawn::answering, not the testkit::launcher the task line names",
+     "class": "within",
+     "why": "The task's outcome is that the tests start no process; launcher stands in only for bash <gate script>, which the plan says this command is not. The means differs, the whole outcome is delivered for both tests."
+    },
+    {
+     "id": "1-coverage",
+     "summary": "The answer is given to the exact words and tree alone, the command itself is exit 2, and the real shell stays run by tests/hooks/test-workflow-hooks.sh section 2",
+     "class": "within",
+     "why": "Keeps what the shell fixture caught (a replay with other words or under the wrong tree is refused); no coverage is given up."
+    },
+    {
+     "id": "2-lazy",
+     "summary": "The call scanner's two patterns are built once each, in the guard itself as well as in the tests",
+     "class": "within",
+     "why": "A fix of a cause the asked-for profile found; no verdict or message changes."
+    },
+    {
+     "id": "2-others-stay",
+     "summary": "Other per-call patterns of the crate, made from the text judged, are left as they are",
+     "class": "within",
+     "why": "The task names three tests, not every pattern in the crate; what is left is not a wrong outcome, and the reason is stated."
+    },
+    {
+     "id": "3-test-env",
+     "summary": "The test build's env::opt gives a sessions directory that does not exist where a test names neither it nor HOME, for every guard crate's tests",
+     "class": "within",
+     "why": "Removes the profiled cost and a test's dependence on the machine's session files; the real build is untouched and a test that names a directory still gets it."
+    },
+    {
+     "id": "exits-and-done",
+     "summary": "Done is process starts by strace -f and the least of ten passes before and after, with no target time; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "The same measure the task line uses; the task sets no target, and the red exit does not let the session excuse itself."
+    },
+    {
+     "id": "gate-wait-unmeasured",
+     "summary": "Whether the batch gate waits on these three tests is stated as not measured",
+     "class": "within",
+     "why": "The task's benefit is itself marked unknown, GUESS; the plan discloses the gap and drops no work over it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T23 (522 T58's report: the guard guide names Python tests deleted by 449 T78)",
+    "### T23 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T23-D1",
+     "summary": "Documents and comments alone: no code, no guard's behavior or wording changes",
+     "class": "within",
+     "why": "The task line asks the guide to say what holds the rule today, or that nothing does; that is a prose change."
+    },
+    {
+     "id": "T23-D2",
+     "summary": "The guide says escape.rs's own tests hold how a token is read, and that nothing checks every token goes through it or that every opened branch records it; the author holds both by hand",
+     "class": "within",
+     "why": "It answers both halves of the line: what holds the rule, and where nothing does."
+    },
+    {
+     "id": "T23-D3",
+     "summary": "The deleted census is not rebuilt",
+     "class": "within",
+     "why": "The line offers 'or that nothing does' as a complete answer and asks for no check. The block reports no escape breaking the rule, so no known defect is left."
+    },
+    {
+     "id": "T23-D4",
+     "summary": "The same guide's mention of the deleted test_guard_corpus.py is corrected, and its 'one exclusion' names both guards citing prompt_excepted",
+     "class": "within",
+     "why": "Same guide and same kind of stale statement; it adds corrections and drops nothing asked."
+    },
+    {
+     "id": "T23-D5",
+     "summary": "Three hook suites' header comments drop the dead test name",
+     "class": "within",
+     "why": "Same dead reference cleared from comments; nothing asked is reduced."
+    },
+    {
+     "id": "T23-D6",
+     "summary": "Two house-style path patterns that match nothing and dated records still name the deleted files",
+     "class": "within",
+     "why": "The line names the guide only; a pattern that matches nothing and a dated record give no wrong outcome, so neither is a defect left."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T13 (the resume of a failed page session has no owning decision; found by 522 T61)",
+    "### T13 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T13-D1",
+     "summary": "HEADLESS_SESSION_RESUMED, widened, owns the resume of a failed session; an ident of its own is rejected",
+     "class": "within",
+     "why": "the task asks for the owning decision to be named and leaves the choice open"
+    },
+    {
+     "id": "T13-D2",
+     "summary": "two rules on the card, failure_resumed and far_reset_stops; the summary widened; comments and documents alone",
+     "class": "within",
+     "why": "the two rules cover all four constants and the queue stop the task line lists; the task asks for no change of behavior"
+    },
+    {
+     "id": "T13-D3",
+     "summary": "44, 15 minutes and the backoff labeled GUESS, 6 hours CONVENTION",
+     "class": "within",
+     "why": "labels the figures' standing and changes none of them"
+    },
+    {
+     "id": "T13-D3-backoff",
+     "summary": "the backoff's 30 and 60 minutes, cut by the 15-minute cap and so seen only in the log, are recorded in why.md and not changed in code",
+     "class": "within",
+     "why": "as the block describes it the session is still resumed, sooner than the backoff names; no wrong outcome is shown, and the task asks for an owner, not a change of the wait"
+    },
+    {
+     "id": "T13-D4",
+     "summary": "a history entry, one measurement run over the queue logs, Asserts lines on five tests, four baseline rows removed",
+     "class": "within",
+     "why": "the record of the owner named; narrows nothing"
+    },
+    {
+     "id": "T13-scope",
+     "summary": "KEY_CAP, CAP, MAX and HOLD_WAIT_S stay uncited, as belonging to other concerns",
+     "class": "within",
+     "why": "the task line names the resume's constants alone, and these are not among them"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T25 (a built rule its process decision does not state, found by 522 T63's scope check)",
+    "### T25 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T25-D1",
+     "summary": "Documents and comments alone; no behavior changes",
+     "class": "within",
+     "why": "The task line says the behavior is built (295 T06) and asks for the card rule, why, history, a citation, an Asserts line and the FINISHED_RUN_REPORTED pointer; 523 FR-001 adds nothing to it."
+    },
+    {
+     "id": "T25-D2",
+     "summary": "clause_escaped is stated for a loop inside double quotes, with its limit (one level of quoting) recorded in why.md",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "295 FR-007 says every clause is escaped for the quoting it lands in, and the stated limit is less than that. The task asks for the built rule to be stated, in its own words for the double quotes it lands in, and changes no code; a card claiming more than the code does would defeat its purpose. The limit is the built code's, recorded and not created here. This rules on documenting the limit, not on whether deeper quoting is a defect owed under 295 FR-007."
+    },
+    {
+     "id": "T25-D3",
+     "summary": "Both tests that pin the escaping (proof of life and ceiling) carry the Asserts line, where the task line says its test",
+     "class": "within",
+     "why": "The task line names both clauses, ceiling or proof of life; asserting on both covers what it asks and leaves nothing out."
+    },
+    {
+     "id": "T25-D4",
+     "summary": "The citation sits on fit() alone, the one function that escapes",
+     "class": "within",
+     "why": "The task line names fit() as the place of the citation."
+    },
+    {
+     "id": "T25-D5",
+     "summary": "history.md dates the rule to 295 FR-007, T06, 2026-09-30, and FINISHED_RUN_REPORTED/history.md names the rule in place of saying the card lacks it",
+     "class": "within",
+     "why": "Both are what the task line asks for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T25 (a built rule its process decision does not state, found by 522 T63's scope check)",
+    "### T25 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T25-D1",
+     "summary": "Documents and comments alone; no behavior changes",
+     "class": "within",
+     "why": "The task line is docs/tooling and asks for the rule on the card, why.md and history.md, a citation on fit() and an Asserts line; it asks for no code change."
+    },
+    {
+     "id": "T25-D2",
+     "summary": "clause_escaped is stated for a loop inside double quotes, with its limit (one level of quoting) recorded in why.md",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "295 FR-007 reads every clause escaped for the quoting it lands in. The task records the built behavior, and the build escapes one level; stating more would make the card false. The limit is disclosed and marked as standing until it is mended."
+    },
+    {
+     "id": "T25-D3",
+     "summary": "Both tests that pin the escaping assert the rule, where the task line says its test",
+     "class": "within",
+     "why": "Covers the asked-for test and the second clause writer; nothing is left out."
+    },
+    {
+     "id": "T25-D4",
+     "summary": "history.md dates the rule to 295 FR-007, T06, 2026-09-30, and FINISHED_RUN_REPORTED/history.md then names the rule",
+     "class": "within",
+     "why": "The task line attributes the build to 295 T06 and asks for the pointer."
+    },
+    {
+     "id": "T25-D5",
+     "summary": "The nested-quote defect (a ceiling that is a syntax error, or none, two quoting levels down) is found and not fixed here; filed as 524 T61, to land before 524 T48",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is a real defect against 295 FR-007, not a mere difference, so it may not be dropped. It is not: it has its own task, a landing order and a stated limit in why.md. Mending it is outside T25's line, which asks only that built behavior be documented, and 523 FR-001 has each task worked as its own line says. The ruling rests on that and on the filing, not on the plan's reason that this tree compiles nothing, which is convenience."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T71 (the last line of `make lane-stop` stood under no named rule; found by 522 T72)",
+    "### T71 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T71-D1",
+     "summary": "The owner of the last-line behavior is LANE_STOPPED_BY_COMMAND, rejected idents recorded in the history entry",
+     "class": "within",
+     "why": "The task line offers this ident first (or another ident's by ruling); the plan takes the first and gives its reason."
+    },
+    {
+     "id": "T71-D2",
+     "summary": "One rule, outcome_said_last, on the card, with its why, limits and the 80-character GUESS in why.md; no behavior change",
+     "class": "within",
+     "why": "The task asks for the existing behavior's rule to be named with its why; the rule states the whole behavior the task describes, and no code change was asked for."
+    },
+    {
+     "id": "T71-D3",
+     "summary": "History entry, reopening case, Asserts lines on the tests, the untested_by_design entry removed, WHY_CHARS left to its existing audit",
+     "class": "within",
+     "why": "The task asks for the history entry and citation; the test assertions and the dropped entry follow from the rule being tested, and nothing asked for is left out."
+    },
+    {
+     "id": "T71-cause",
+     "summary": "outcome(), stop() and last_stop() cite the new rule; the bare ident citation in runner.rs's header stays",
+     "class": "within",
+     "why": "The task names outcome() and last_stop(), both cited; stop() is an addition at the same behavior. The runner.rs header is outside the task and is not this behavior, its file's rules being cited below it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T72 (three passages of `HOOK_EVENTS_LOGGED` the round arbiter left to the code and the sources, and three text drifts, 522 T64's close-out)",
+    "### T72 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T72-restate-only",
+     "summary": "Restate the decision's text (why.md, history.md, one card line); no rule and no code behavior changes",
+     "class": "within",
+     "why": "The task line asks for the passages to be settled by the code and sources, with a code fix only where item (3) lets a file pass unjudged; the plan says it does not."
+    },
+    {
+     "id": "T72-header-too",
+     "summary": "Also restate the out-of-date header comment of program.rs, as the cause's other site",
+     "class": "within",
+     "why": "A comment that states the same outdated reading the passages were drawn from; it adds to the task's reach and takes nothing from it."
+    },
+    {
+     "id": "T72-1-line_fields",
+     "summary": "(1) line_fields covers the listed shapes only; why.md gives T98's reason, and the 2026-12-07 entry stops saying a failure anywhere",
+     "class": "within",
+     "why": "One of the two answers the task line puts, settled from the commits it names."
+    },
+    {
+     "id": "T72-2-program_writes_named",
+     "summary": "(2) Both readings hold, of two things: the log leans to too few names, the shared reader counted a bound literal and a glob from T96 on; history.md gains an entry for 467 T17 and 470 T23",
+     "class": "within",
+     "why": "Answers the question asked from the sources, and the added history entry completes the record."
+    },
+    {
+     "id": "T72-3-run-list",
+     "summary": "(3) An element of a bound list only run is not counted as written; no defect, so the sentence is restated and no code or test is added",
+     "class": "within",
+     "why": "The task line allows a restatement unless a file passes unjudged. The plan states that none does; the bundle does not show the command reader judging what such a run writes, so that statement is taken from the plan and was not checked here."
+    },
+    {
+     "id": "T72-three-drifts",
+     "summary": "tree_of, filed and pool_task restated, each by the fix 522-T64-drift1.md gives",
+     "class": "within",
+     "why": "All three drifts the task line names are taken, by the fixes it names."
+    },
+    {
+     "id": "T72-claims-round",
+     "summary": "The three DRIFTED records in claims-index.json are left for the claims round at the promotion to check again",
+     "class": "within",
+     "why": "The text is fixed in this task; only the re-check of the record waits, and the task line asks for the drifts to be fixed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T55 (491 T99's callgrind reading, 2026-12-24: every hand-in test reads the live session's transcript)",
+    "### T55 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "approach",
+     "summary": "The caller reads the session's model from its environment and hands found the model (Words{msg,guard,model}), rather than handing found the environment itself",
+     "class": "within",
+     "why": "The task asks that found stop reading the process's environment and take it from its caller; found gets the one value it needed from it, and both command doors, already_built and waiting are covered."
+    },
+    {
+     "id": "1",
+     "summary": "foreseen hands no model",
+     "class": "within",
+     "why": "It writes no commit, so there is no trailer for a model to name."
+    },
+    {
+     "id": "2",
+     "summary": "The tests' doors hand no model, so their commits say Claude whoever runs them",
+     "class": "within",
+     "why": "This is the task's stated outcome: a test's commit no longer depends on the session running it. The live doors still read the model."
+    },
+    {
+     "id": "3",
+     "summary": "An empty variable, HOME included, counts as not set",
+     "class": "within",
+     "why": "Leaves nothing asked undone; it stops an empty HOME being looked up as a relative .claude, and a set variable is read as before."
+    },
+    {
+     "id": "tail",
+     "summary": "The small first tail step is not built here because 491 T99 (e85c32d482) already built it",
+     "class": "within",
+     "why": "The task's second half is stated as already met by named landed work, not dropped. The bundle carries that as the plan's statement; it was not checked against the repository."
+    },
+    {
+     "id": "sites",
+     "summary": "Single-variable process reads in already_built, own_tick and followed_base (PLAN_REVIEW_OK, L7R_LAND_TICKS, the hand-in base) stay",
+     "class": "within",
+     "why": "The task is about the session transcript read through the trailer; these open no transcript, and the plan keeps them so a builder's own escape still reaches them."
+    },
+    {
+     "id": "constraint",
+     "summary": "The live trailer keeps its order: L7R_SESSION_MODEL, else the transcript, else Claude",
+     "class": "within",
+     "why": "Keeps the live hand-in's behavior; the task asks for no change to it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T94 (523 T08's conversion found two behaviors of the builder count that no process ident records)",
+    "### T94 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The refusal at the count is ruled MEASURED_MAX_BUILDERS's, as its own rule refused_at_count: what is refused, what passes it, no escape",
+     "class": "within",
+     "why": "The task asks that each behavior be ruled MEASURED_MAX_BUILDERS's or another ident's; the rule carries every part the task line names"
+    },
+    {
+     "id": "D2",
+     "summary": "The sampler's stepping is ruled MEASURED_MAX_BUILDERS's, as its own rule stepped_by_sampler: down and back up, never under FLOOR 2 nor past the recorded count",
+     "class": "within",
+     "why": "The task leaves the owner to the ruling; the rule states the stepping and the floor as the task line does, and the upper bound restates its 'below the recorded one and back up'"
+    },
+    {
+     "id": "D3",
+     "summary": "POOL_TREES_KEPT_BUSY, BUILDER_TREES_FROM_POOL and a new ident weighed and not taken",
+     "class": "within",
+     "why": "The task asks for one owner per behavior; naming the owners passed over, with the reason, is that ruling and leaves neither behavior unowned"
+    },
+    {
+     "id": "D4",
+     "summary": "The card, why.md, history.md and ident.json change (FLOOR as a value, the enforcement, the untested_by_design rows that waited on this task), with Asserts lines on the tests that hold each rule",
+     "class": "within",
+     "why": "The task asks that the behaviors be named on the owner's card; the other files are that ident's own record of the same two rules"
+    },
+    {
+     "id": "D5",
+     "summary": "PROCESS citations at count.rs refusal, handout.rs counted, adjust.rs decide_rule and builder_auto.rs FLOOR",
+     "class": "within",
+     "why": "All four code sites the task line names are cited, none dropped"
+    },
+    {
+     "id": "D6",
+     "summary": "Comments alone in the Rust: no behavior, message or value moves",
+     "class": "within",
+     "why": "The task is to record and cite two existing behaviors and asks for no change of either; it names no defect in them"
+    }
+   ]
+  }
+ ]
 }

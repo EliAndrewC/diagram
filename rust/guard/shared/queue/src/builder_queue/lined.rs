@@ -25,9 +25,9 @@ fn re(pattern: &str) -> Regex {
 }
 
 // A task the line comes after (the set-down hook's `AFTER`).
-static AFTER: LazyLock<Regex> = LazyLock::new(|| re(r"\bafter (T\d+[a-z]?)\b"));
+static AFTER: LazyLock<Regex> = LazyLock::new(|| re(r"\bafter ([ST]\d+[a-z]?)\b"));
 // An open line saying it lands before another (the set-down hook's `BEFORE`).
-static BEFORE: LazyLock<Regex> = LazyLock::new(|| re(r"\blands before (T\d+[a-z]?)\b"));
+static BEFORE: LazyLock<Regex> = LazyLock::new(|| re(r"\blands before ([ST]\d+[a-z]?)\b"));
 
 // `entries` with each one's `waits=` joined by the tasks its open tasks' lines wait on ([`named`]), in the order read, none twice.
 pub(super) fn joined(entries: &[Entry], f: &Facts) -> Vec<Entry> {

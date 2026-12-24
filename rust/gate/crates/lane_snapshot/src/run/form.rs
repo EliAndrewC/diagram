@@ -3,7 +3,7 @@
 
 use std::collections::BTreeSet;
 
-use serde_json::{json, Value};
+use serde_json::json;
 
 use super::seam::drive;
 use super::sets::run_batch;
@@ -129,7 +129,7 @@ fn form_by(l: &Lane, asked: &mut Asked, refs: &Refs) -> Result<bool, String> {
 
 // The batch picked of `w`, each hand-in carried with the lane's changes it is built on, or the batch cut short before it
 // ([`batch::chained`]), as the pool's lines `pool` name them.
-fn pick<'a>(w: &World<'a>, pool: &[Value]) -> batch::Chained<'a> {
+fn pick<'a>(w: &World<'a>, pool: &l7r_lane::lane_log::tail::Rows) -> batch::Chained<'a> {
     batch::chained(
         w,
         batch::form(w, batch::LANE_MAX),

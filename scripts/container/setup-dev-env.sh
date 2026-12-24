@@ -18,6 +18,15 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop
+# the copy kept with develop's tools build, which the SessionStart hook runs, is no checkout: SERVES is the main checkout it serves, and
+# CRATES the tree whose locked crates are fetched, the one the build came from
+SERVES= CRATES=$REPO
+if [ -r "$REPO/main-checkout" ]; then
+    read -r SERVES < "$REPO/main-checkout"
+    read -r CRATES < "$REPO/clone" || CRATES=$SERVES
+    [ -d "$CRATES/rust" ] || CRATES=$SERVES
+fi
 CHECK_ONLY=0
 [ "${1:-}" = "--check" ] && CHECK_ONLY=1
 ENSURE=0
@@ -40,7 +49,8 @@ main_git_config() {
     # and this runs before any build); no answer - no binary - leaves this script's own tree. That arm is no old shape's and stays
     # (476 T54, step 11): the SessionStart hook runs this from /diagram, the main checkout itself, and from a linked tree under
     # /diagram/.worktrees/ a repo-local setting is written to the common directory's config, the main checkout's own.
-    MAIN=$(cd "$REPO" && L7R_GATE_TOOLS=1 L7R_GATE_STALE_OK=1 L7R_GATE_NO_BUILD=1 "$REPO/scripts/gates/l7r-gate.sh" layout main-checkout 2>/dev/null) || MAIN=$REPO
+    MAIN=$SERVES
+    [ -n "$MAIN" ] || MAIN=$(cd "$REPO" && L7R_GATE_TOOLS=1 L7R_GATE_STALE_OK=1 L7R_GATE_NO_BUILD=1 "$REPO/scripts/gates/l7r-gate.sh" layout main-checkout 2>/dev/null) || MAIN=$REPO
     [ -n "$MAIN" ] || MAIN=$REPO
     if [ "$(git -C "$MAIN" config --get receive.denyCurrentBranch || true)" != updateInstead ]; then
         git -C "$MAIN" config receive.denyCurrentBranch updateInstead && echo "    set receive.denyCurrentBranch=updateInstead"
@@ -120,6 +130,11 @@ fi
 # a failed install prints its log's tail and the command to re-run, then exits 0.
 STAMP_DIR="${SETUP_STAMP_DIR:-$HOME/.cache}"
 STAMP="$STAMP_DIR/l7r-dev-env.stamp"
+# EVERY KEY THIS CONTAINER WAS PROVISIONED FOR, one a line. The stamp holds one, and sessions of two ages run two copies of this script
+# (develop's, and the main checkout's where a session's launcher is older): each would find the other's key and install again at every
+# session start. So a key listed here is provisioned, and the stamp's own key, which the older copy reads, is left as it stands
+KEYS="$STAMP_DIR/l7r-dev-env.keys"
+provisioned() { [ "$(cat "$STAMP" 2>/dev/null)" = "$KEY" ] || { [ -e "$STAMP" ] && grep -qxF "$KEY" "$KEYS" 2>/dev/null; }; }
 SKILL_DIR="$REPO"
 env_key() {
     # the Chromium pin and its installer too (feature 449 T146), and the ONNX Runtime's (T138): a new pinned version provisions every
@@ -131,7 +146,7 @@ env_key() {
 if [ "$ENSURE" = 1 ]; then
     in_container || exit 0
     KEY=$(env_key)
-    [ "$(cat "$STAMP" 2>/dev/null)" = "$KEY" ] && exit 0
+    provisioned && exit 0
     if [ -n "${SETUP_ENSURE_DRY:-}" ]; then
         echo "setup-dev-env: would provision this container (stamp missing or stale)"
         exit 0
@@ -139,10 +154,11 @@ if [ "$ENSURE" = 1 ]; then
     mkdir -p "$STAMP_DIR"
     exec 9>"$STAMP_DIR/l7r-dev-env.lock"
     flock 9
-    [ "$(cat "$STAMP" 2>/dev/null)" = "$KEY" ] && exit 0  # another session provisioned it while this one waited
+    provisioned && exit 0  # another session provisioned it while this one waited
     LOG="$STAMP_DIR/l7r-dev-env.log"
     if bash "${BASH_SOURCE[0]}" >"$LOG" 2>&1; then
-        printf '%s\n' "$KEY" >"$STAMP"
+        printf '%s\n' "$KEY" >>"$KEYS"
+        if [ -s "$STAMP" ]; then touch "$STAMP"; else printf '%s\n' "$KEY" >"$STAMP"; fi
         echo "setup-dev-env: this container was provisioned (fresh container, or the lockfiles moved); log: $LOG"
     else
         echo "setup-dev-env: PROVISIONING FAILED - the dev environment is incomplete. Last lines of $LOG:"
@@ -252,7 +268,7 @@ fi
 # Every locked crate into ~/.cargo/registry: the suites that run cargo offline (the embedder's, `tests/hooks/test-l7r-gate.3.sh`,
 # a proxy of 127.0.0.1:9) need them present, and a fresh container had none (2026-11-28: its first land-tooling went red on
 # "failed to download from static.crates.io"). Idempotent; a warm registry fetches nothing.
-(cd "$REPO/rust" && "$HOME/.cargo/bin/cargo" fetch --locked -q)
+(cd "$CRATES/rust" && "$HOME/.cargo/bin/cargo" fetch --locked -q)
 # The headless Chromium the browser crate drives (`rust/browser/`: the source archive's fetch and the glyph crop, feature 449 T146;
 # and, since S7, `make page-lit`'s `l7r-browser lit`, T150): Chrome for Testing's headless shell, pinned by
 # scripts/container/chromium.pin, downloaded and checked by install-chromium.sh with its libraries and fonts. Playwright's own install

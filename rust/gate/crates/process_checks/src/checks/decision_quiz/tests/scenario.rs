@@ -6,7 +6,7 @@ use std::path::Path;
 use super::super::step;
 use super::{at, ident, quiz};
 use crate::checks::process_idents::DIR;
-use crate::checks::tests::{put, repo};
+use crate::checks::tests::{held, put};
 
 const CODE: &str = "rust/guard/src/guards/some.rs";
 const RULED: &str = "rust/guard/src/guards/some/held.rs";
@@ -38,7 +38,7 @@ fn draft(scenario_source: &str, kind: &str) -> String {
 #[test]
 fn the_writer_is_asked_for_about_half_scenarios_keyed_to_the_citing_code_not_the_decision_s_files()
 {
-    let root = repo("dq-scenario");
+    let root = held("dq-scenario");
     let out = root.join("bundles");
     cited(&root);
     let s = "2026-12-11T10-00-00Z";
@@ -100,7 +100,7 @@ fn the_writer_is_asked_for_about_half_scenarios_keyed_to_the_citing_code_not_the
 
 #[test]
 fn a_stored_set_short_of_scenarios_is_given_more_beside_it() {
-    let root = repo("dq-more");
+    let root = held("dq-more");
     let out = root.join("bundles");
     cited(&root);
     let quiz = quiz(&root, "SOME_RULE");
@@ -184,7 +184,7 @@ fn a_merge_keeps_a_set_with_no_last_newline_or_no_sources_whole_and_wanted_count
 
 #[test]
 fn a_set_short_of_scenarios_has_no_run_to_record() {
-    let root = repo("dq-more-agents");
+    let root = held("dq-more-agents");
     let out = root.join("bundles");
     cited(&root);
     put(

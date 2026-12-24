@@ -1,13 +1,16 @@
 // The decider over a fixture repository, the Agent hooks stubbed; `tests/hooks/test-workflow-hooks.sh`, replayed through the
 // shim, runs the guard whole.
 
+use std::os::unix::process::ExitStatusExt;
 use std::path::{Path, PathBuf};
+use std::process::{Command, ExitStatus, Output};
+use std::rc::Rc;
 
 use serde_json::{json, Value};
 
 use super::{
     agent_hooks, agent_type, call_end, calls, decide, judge, literal, prompt_of, refusal, verdict,
-    Ctx,
+    Ctx, AGENT_CALL, WORKFLOW_CALL,
 };
 use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
@@ -33,6 +36,30 @@ fn world(tag: &str, hook: &str) -> (l7r_base::tempdir::Held<PathBuf>, Ctx) {
         settings: d.join("settings.json"),
     };
     (keep.hold(d), ctx)
+}
+
+// The hook command of a world whose shell is answered in memory ([`shell`]). Run for real it refuses, so a unit put through it with
+// any other words, or under any other tree's project directory, is refused in place of passing unguarded.
+const HELD: &str = "exit 2";
+
+// Answers [`HELD`] on this thread as `says` does, given the unit on its stdin: its exit and its stderr, no process started. It answers
+// the replay's exact command alone, `CLAUDE_PROJECT_DIR` the tree whose settings these are. Each real entry is
+// `"$CLAUDE_PROJECT_DIR"/scripts/hooks/l7r-hook <event>`, so a replay under another tree's directory could run nothing, exit 127, and
+// let the unit through unguarded. The shell itself is run by `tests/hooks/test-workflow-hooks.sh`.
+fn shell(ctx: &Ctx, says: impl Fn(&str) -> (i32, &'static str) + 'static) {
+    let project = format!("CLAUDE_PROJECT_DIR={}", ctx.root.display());
+    let answers = move |cmd: &Command, unit: &str| {
+        let words = ["L7R_WAVE_UNIT=1", &project, "bash", "-c", HELD];
+        (cmd.get_program() == "env" && cmd.get_args().eq(words)).then(|| {
+            let (code, err) = says(unit);
+            Output {
+                status: ExitStatus::from_raw(code << 8),
+                stdout: Vec::new(),
+                stderr: err.as_bytes().to_vec(),
+            }
+        })
+    };
+    l7r_base::spawn::answering(Some(Rc::new(answers)));
 }
 
 fn workflow(input: &Value, d: &Path) -> Event {
@@ -305,13 +332,14 @@ fn a_waves_args_are_checked_before_any_unit_runs() {
 // Asserts AGENT_WAVE_THROUGH_WORKFLOW.units_guarded.
 #[test]
 fn each_unit_meets_the_agent_hooks_and_the_first_refusal_refuses_the_run() {
-    let (d, ctx) = world(
-        "units",
-        // CLAUDE_PROJECT_DIR is the tree whose settings these are. Each entry is
-        // `"$CLAUDE_PROJECT_DIR"/scripts/hooks/l7r-hook <event>`, so a replay under another tree's project directory could run
-        // nothing, exit 127, and let the unit through unguarded.
-        "grep -q REFUSE && { echo its own words >&2; exit 2; } ; [ \"$L7R_WAVE_UNIT\" = 1 ] && [ -f \"$CLAUDE_PROJECT_DIR/.claude/workflows/check-wave.js\" ] || { echo not this tree >&2; exit 2; }",
-    );
+    let (d, ctx) = world("units", HELD);
+    shell(&ctx, |unit| {
+        if unit.contains("REFUSE") {
+            (2, "its own words\n")
+        } else {
+            (0, "")
+        }
+    });
     let good = wave(
         &json!([{"label": "a", "prompt": "p", "then": null}, {"label": "b", "prompt": "q", "then": [{"prompt": "v", "agentType": "source-reader"}]}]),
     );
@@ -341,9 +369,14 @@ fn the_settings_say_which_hooks_an_agent_meets() {
 #[test]
 fn the_call_scanner_balances_and_skips_strings() {
     assert_eq!(
-        calls("x.agent('a') ; agent('b(', [1], \"c\\\")\") tail", "agent"),
+        calls(
+            "x.agent('a') ; agent('b(', [1], \"c\\\")\") tail",
+            &AGENT_CALL
+        ),
         ["agent('b(', [1], \"c\\\")\")"]
     );
+    let nested = "$workflow('a'); agent('b'); workflow ('c')";
+    assert_eq!(calls(nested, &WORKFLOW_CALL), ["workflow ('c')"]);
     assert_eq!(call_end(b"(a", 1), 2);
     assert_eq!(agent_type("{agentType: `x-y`}").as_deref(), Some("x-y"));
     assert_eq!(agent_type("{}"), None);
@@ -429,7 +462,8 @@ fn the_marker_passes_only_on_a_type_measured_to_inherit() {
 // Asserts AGENT_MODEL_BY_WORK_KIND.scripts_held_alike.
 #[test]
 fn the_answers() {
-    let (d, ctx) = world("answers", "exit 0");
+    let (d, ctx) = world("answers", HELD);
+    shell(&ctx, |_| (0, ""));
     let run = |input: &Value| {
         let e = workflow(input, &d);
         judge(&e, &Session::from_input(&e.input), &ctx)
@@ -478,7 +512,8 @@ fn the_answers() {
     assert!(
         matches!(&run(&wave(&json!([{"label": "a", "prompt": "p"}])))[..], [Answer::Notice(t)] if t.contains("make wave-report"))
     );
-    let (d2, ctx2) = world("unit-answer", "cat >/dev/null; echo words >&2; exit 2");
+    let (d2, ctx2) = world("unit-answer", HELD);
+    shell(&ctx2, |_| (2, "words\n"));
     let e = workflow(&wave(&json!([{"label": "z", "prompt": "p"}])), &d2);
     assert!(refused(
         &judge(&e, &Session::from_input(&e.input), &ctx2),
@@ -495,6 +530,7 @@ fn the_answers() {
     };
     let call = workflow(&json!({"script": "agent('x', {})"}), &d);
     assert!(judge(&call, &Session::from_input(&call.input), &none).is_empty());
+    let _git = l7r_base::testkit::git::elsewhere();
     let outside = Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_name": "Workflow", "cwd": "/no/such/place"}),
@@ -667,13 +703,7 @@ fn the_new_layout_s_pool_trees_are_read_from_a_workflow() {
 #[test]
 fn inside_a_repository_the_decider_is_reached() {
     let d = l7r_base::tempdir::TempDir::new("guard-decide-wflw");
-    assert!(l7r_base::tool::ask(
-        Path::new("/"),
-        "git",
-        &["init", "-q", &d.to_string_lossy()],
-        ""
-    )
-    .ok());
+    assert!(l7r_base::testkit::git::run(&d.to_string_lossy(), &["init", "-q"]).ok());
     let bash = Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_name": "Bash", "cwd": d}),

@@ -29,7 +29,12 @@ pub fn root_of(root: &Path) -> PathBuf {
 // today's layout puts it.
 #[must_use]
 pub fn dir(root: &Path, name: &str) -> PathBuf {
-    lookup::dir_named(root, name).unwrap_or_else(|| root.join(lookup::old_path(name, "")))
+    lookup::dir_named(root, name).unwrap_or_else(|| root.join(nowhere(name)))
+}
+
+// The path from the root given to a feature named `name` that stands nowhere: where today's layout would put it.
+fn nowhere(name: &str) -> String {
+    format!("{}/{name}", lookup::SPECS)
 }
 
 // [`dir`]'s path from `root`, `/`-joined: `specs/498-x`, or `specs/open/features/498-x`.
@@ -37,7 +42,7 @@ pub fn dir(root: &Path, name: &str) -> PathBuf {
 pub fn rel(root: &Path, name: &str) -> String {
     match lookup::dir_named(root, name) {
         Some(d) => lookup::place_of(&d).1,
-        None => lookup::old_path(name, "").trim_end_matches('/').to_owned(),
+        None => nowhere(name),
     }
 }
 
@@ -81,10 +86,7 @@ pub fn found(root: &Path, rel: &str) -> String {
 // today's layout's where the revision holds no one such feature.
 #[must_use]
 pub fn rel_at(tree: &Path, rev: &str, name: &str) -> String {
-    lookup::feature(At::Rev(tree, rev), name).map_or_else(
-        |_| lookup::old_path(name, "").trim_end_matches('/').to_owned(),
-        |f| f.path,
-    )
+    lookup::feature(At::Rev(tree, rev), name).map_or_else(|_| nowhere(name), |f| f.path)
 }
 
 // The one feature directory under `root` whose name is `word` or opens with `word-` (a number, or a whole name), either layout; none
@@ -99,6 +101,9 @@ pub fn one(root: &Path, word: &str) -> Option<PathBuf> {
 // Every feature directory whose name opens with `prefix-` or is `prefix`, either layout, in number order.
 #[must_use]
 pub fn matching(root: &Path, prefix: &str) -> Vec<PathBuf> {
+    if lookup::is_home(prefix) {
+        return vec![dir(root, prefix)];
+    }
     all(root)
         .into_iter()
         .filter(|d| {
@@ -120,6 +125,19 @@ pub fn all_at(tree: &Path, rev: &str) -> Vec<String> {
     lookup::features(At::Rev(tree, rev), Which::All)
         .map(|fs| fs.into_iter().map(|f| f.path).collect())
         .unwrap_or_default()
+}
+
+// Whether the feature directory `d` keeps tasks: a feature's `tasks.md`, or the standalone tasks' home, which has none.
+#[must_use]
+pub fn has_tasks(d: &Path) -> bool {
+    lookup::is_home_dir(d) || d.join(tasks::OPEN).is_file()
+}
+
+// Whether the feature directory `d` keeps plan sections: a feature's `plan.md`, or the standalone tasks' home, whose sections stand in
+// its tasks' own files.
+#[must_use]
+pub fn has_plan(d: &Path) -> bool {
+    lookup::is_home_dir(d) || d.join("plan.md").is_file()
 }
 
 // A directory's own name.
@@ -170,7 +188,19 @@ pub fn folders() -> [String; 3] {
 // commits, that may hold either.
 #[must_use]
 pub fn places(name: &str, file: &str) -> [String; 3] {
-    HOMES.map(|home| format!("specs/{home}{name}/{file}"))
+    HOMES.map(|home| format!("specs/{}", held(home, &format!("{name}/{file}"))))
+}
+
+// The path from the spec root of `rel` (`<a feature's name>/<file>`) under `home`, one of [`HOMES`]: the standalone tasks' folder stands
+// beside `features/`, where a feature stands in it.
+fn held(home: &str, rel: &str) -> String {
+    let own = rel.split('/').next().is_some_and(lookup::is_home);
+    let home = if own {
+        home.trim_end_matches("features/")
+    } else {
+        home
+    };
+    format!("{home}{rel}")
 }
 
 // The files `rels` (`<a feature's name>/<file>`) as `rev` holds them, each under its own words, wherever the revision keeps its
@@ -179,7 +209,7 @@ pub fn places(name: &str, file: &str) -> [String; 3] {
 pub fn blobs(dir: &Path, rev: &str, rels: &[impl AsRef<str>]) -> HashMap<String, Option<String>> {
     let asked: Vec<[String; 3]> = rels
         .iter()
-        .map(|r| HOMES.map(|home| format!("{home}{}", r.as_ref())))
+        .map(|r| HOMES.map(|home| held(home, r.as_ref())))
         .collect();
     let held = tasks::blobs(dir, rev, "specs", &asked.concat());
     rels.iter()

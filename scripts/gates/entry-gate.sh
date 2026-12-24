@@ -60,6 +60,7 @@ record_bypass() {  # $1 the escape's name, $2 its reason
   printf 'entry-gate: BYPASSED (%s) - %s\n  recorded in the bypass records (<common .git>/l7r-records) - `make audit` lists it\n' "$1" "$2"
 }
 
+# PROCESS: RECORD_CHECKS_OWED_BY_WORDS.push_refuses
 if [ -n "${RECORD_CHECKS_OK:-}" ]; then
   record_bypass RECORD_CHECKS_OK "$RECORD_CHECKS_OK" || exit 1
   exit 0
@@ -78,11 +79,12 @@ fi
 if why="$("$EG_HERE/l7r-gate.sh" push-gate skip entry 2>/dev/null)"; then printf '  %s\n' "$why"; exit 0; fi
 # GUARD_EDIT_OK: 511 T04 - a wait for one of the record's places is said, every other word of stderr dropped as before; a landing's,
 # made with the lane held, ends after 15 minutes (a GUESS), the check then run with no place; a hand-in's (`L7R_DELTA_BASE` set) has no end
+# PROCESS: MEMORY_BOUGHT_WITH_TIME.record_takes_turns
 most=900; [ -z "${L7R_DELTA_BASE:-}" ] || most=""
 OWED="$(L7R_RECORD_PLACES_MOST=$most "$EG_HERE/l7r-gate.sh" record record-owed --root "$ROOT" --unanswered $SKIP 2> >(sed -n '/^record: /p' >&2) || true)"  # GUARD_EDIT_OK: 449 T87 - the port of record_owed.py
 case "$OWED" in ""|"record-owed: no record check is owed"*) [ -z "$SKIP" ] && "$EG_HERE/l7r-gate.sh" push-gate pass entry 2>/dev/null; exit 0 ;; esac  # an escaped pass is never stored
 
-# PROCESS: RECORD_CHECKS_OWED_BY_WORDS
+# PROCESS: RECORD_CHECKS_OWED_BY_WORDS.push_refuses
 # PROCESS: MODAL_ENTRY_DRIFT_CHECKED.push_refuses
 guard_log entry-gate blocked "$(printf '%s' "$OWED" | head -c 400)" record-owed
 printf '\n\033[1mRECORD GATE: the delta owes record checks that have no answer at the content being pushed.\033[0m\n' >&2

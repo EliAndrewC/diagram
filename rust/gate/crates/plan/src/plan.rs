@@ -281,11 +281,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     if verb == "section-sha" {
         return said(digest(section.as_bytes()) + "\n");
     }
-    let top = dir
-        .parent()
-        .and_then(Path::parent)
-        .unwrap_or(root)
-        .to_owned();
+    let top = l7r_records::features::lookup::place_of(&dir).0;
     // Every finding and the approach gate's refusal go in one report, so that one round of edits can answer them all.
     // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.before_review`
     let mut found = lint::decide_findings(&dir, &section, &members);
@@ -407,10 +403,7 @@ fn plan_delta(dir: &Path, out_root: &Path, env: defer::Env<'_>) -> crate::Reply 
         Err(thin) => return fail(thin, 2),
         Ok(taken) => taken,
     };
-    let top = dir
-        .parent()
-        .and_then(Path::parent)
-        .unwrap_or(Path::new("."));
+    let top = &l7r_records::features::lookup::place_of(&dir).0;
     // A section decided under DEFER_FORM_OK keeps it when its block changes; the guard log is read only for a block that asks, since it is
     // read whole.
     let decided = std::cell::OnceCell::new();
@@ -715,7 +708,9 @@ fn answer(
             split::open_plan(&dir)
         }
         ("slim" | "archive" | "delta" | "split", 2) => {
-            let Some(dir) = resolve(&words[1], root).filter(|d| d.join("plan.md").is_file()) else {
+            let Some(dir) =
+                resolve(&words[1], root).filter(|d| l7r_records::features::spec_dir::has_plan(d))
+            else {
                 return fail(
                     format!("{verb}: no single feature {} with a plan.md\n", words[1]),
                     2,

@@ -252,6 +252,7 @@ mod deliberate;
 
 pub mod autostart;
 mod starting;
+pub mod watchdog_guard;
 
 #[cfg(test)]
 mod tests;

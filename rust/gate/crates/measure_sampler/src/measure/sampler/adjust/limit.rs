@@ -1,12 +1,12 @@
-// The memory limit as the sampler reads it, and its change said (`l7r_base::mem_limit` says what follows from it): the container's
+// The memory limit as the sampler reads it, and its change said (`l7r_gate_memory::mem_limit` says what follows from it): the container's
 // own `memory.max` and the shared slice's, each kept as last read, because a sample whose `host-diag` call failed names no slice,
 // and that is no raised limit. A change writes one `owed` line of the lane's log, so that `make lane-wait` wakes the coordinating
 // session, which tells the GM and does nothing else (`docs/process/container.md`, "The memory limit lowered while work runs").
 
 use std::path::Path;
 
-use l7r_base::mem_limit::{self, WIDE};
-use l7r_base::memuse::gib;
+use l7r_gate_memory::mem_limit::{self, WIDE};
+use l7r_gate_memory::memuse::gib;
 use serde_json::{json, Value};
 
 use super::{MEM_UP_S, STEP_GAP_S};

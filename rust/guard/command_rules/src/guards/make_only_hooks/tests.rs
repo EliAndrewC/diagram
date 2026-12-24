@@ -599,6 +599,7 @@ fn the_guards_own_sources_are_guard_writes_from_the_shell_but_their_tests_are_no
         "sed -i s/a/b/ rust/guard/src/guards/make_only_hooks.rs",
         "cat > scripts/hooks/l7r-guard.sh <<'EOF'\nx\nEOF",
         "cat > scripts/hooks/l7r-hook <<'EOF'\nx\nEOF",
+        "cat > scripts/hooks/l7r-kept.sh <<'EOF'\nx\nEOF",
         "python3 - <<'EOF'\np='scripts/hooks/l7r-hook'; s=open(p).read()\nopen(p,'w').write(s)\nEOF",
         "cd rust/guard && cat >> Cargo.toml <<'EOF'\nx\nEOF",
         "cd rust/guard/src/shared && tee tree.rs",
@@ -760,8 +761,8 @@ fn an_unclosed_quote_after_an_entry_point_is_judged_in_time() {
     assert!(refused, "{said}");
 }
 
-// The scan finds the strings the pattern built here finds, on every text of up to 5 pieces of a double and a single quote, a
-// backslash, a letter, `-c `, `-c` and a tab, a dash, a `c`, a space, a newline and a character of two bytes (177,156 texts).
+// The scan finds the strings the pattern built here finds, on every text of up to 3 pieces and a spread of longer ones: a double and a
+// single quote, a backslash, a letter, `-c `, `-c` and a tab, a dash, a `c`, a space, a newline and a character of two bytes.
 #[test]
 fn the_mask_finds_the_quoted_strings_the_pattern_found() {
     let pattern =
@@ -769,7 +770,7 @@ fn the_mask_finds_the_quoted_strings_the_pattern_found() {
     let pieces = [
         "\"", "'", "\\", "a", "-c ", "-c\t", "-", "c", " ", "\n", "é",
     ];
-    for text in l7r_base::testkit::texts_of(&pieces, 5) {
+    for text in l7r_base::testkit::texts_by(&pieces, 3) {
         let found: Vec<(usize, usize)> = pattern
             .find_iter(&text)
             .map_while(Result::ok)

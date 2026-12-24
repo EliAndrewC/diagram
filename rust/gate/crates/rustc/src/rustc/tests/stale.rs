@@ -5,7 +5,7 @@
 use std::path::Path;
 
 use super::phases::phases;
-use super::{calls, two_crates, world_with};
+use super::{calls, fakes, two_crates, world_with};
 use crate::rustc::stale::{healed, LOCK_S, STEP};
 use crate::rustc::{stepped, Ran, Told};
 
@@ -43,8 +43,13 @@ pub(super) fn link_error(profile: &Path) -> String {
 }
 
 // A fake cargo whose first `n` test builds fail as the linker does, in the words of `link-error` beside it.
-fn failing(n: usize) -> String {
-    format!("d=$(dirname \"$0\")\nif [ \"$1\" = test ] && [ \"$(grep -c '^test' \"$d/calls\")\" -le {n} ]; then cat \"$d/link-error\" >&2; exit 101; fi\nexit 0")
+fn failing(n: usize) -> impl Fn(&fakes::Call) -> Ran {
+    move |c| {
+        if c.opens("test ") && c.nth("test") <= n {
+            return fakes::errs(101, &c.text("link-error"));
+        }
+        fakes::says(0, "")
+    }
 }
 
 fn heals(root: &Path) -> Vec<i64> {
@@ -58,7 +63,7 @@ fn heals(root: &Path) -> Vec<i64> {
 #[test]
 fn a_link_on_a_mixed_session_drops_the_named_crates_sessions_and_builds_once_more() {
     let (root, a, _) = two_crates();
-    let world = world_with(&root, &failing(1));
+    let world = fakes::world_of(&root, failing(1));
     let profile = world.target.join("debug");
     cache(&profile);
     std::fs::write(world.target.join("link-error"), link_error(&profile)).unwrap();
@@ -92,7 +97,7 @@ fn a_link_on_a_mixed_session_drops_the_named_crates_sessions_and_builds_once_mor
 #[test]
 fn a_second_failed_link_is_the_builds_answer_and_no_third_build_is_asked() {
     let (root, a, _) = two_crates();
-    let world = world_with(&root, &failing(9));
+    let world = fakes::world_of(&root, failing(9));
     let profile = world.target.join("debug");
     cache(&profile);
     std::fs::write(world.target.join("link-error"), link_error(&profile)).unwrap();

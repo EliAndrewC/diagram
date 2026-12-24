@@ -32,7 +32,7 @@ fn named(dir: &Path, tasks: &str) -> BTreeSet<String> {
     text += &std::fs::read_to_string(dir.join("plan-done.md")).unwrap_or_default();
     text.split(|c: char| !c.is_ascii_alphanumeric())
         .filter(|w| {
-            let rest = w.strip_prefix('T').unwrap_or_default();
+            let rest = w.strip_prefix(['T', 'S']).unwrap_or_default();
             let digits = rest.trim_end_matches(|c: char| c.is_ascii_lowercase());
             !digits.is_empty()
                 && digits.bytes().all(|b| b.is_ascii_digit())

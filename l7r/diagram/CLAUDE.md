@@ -94,6 +94,9 @@ needed (a small change, a long test, again) - and, where the cause is the toolin
   render-sync one, so a map whose HEAD inputs are not the mirror's (a local commit of `rust/` or of its spec) is NOT COMPARED,
   never unchanged. Record that, never a scratch copy, which a test or `make map` may already have regenerated (feature 328
   wave 68 recorded Sawada unchanged after its board moved 76 degrees).
+<!-- PROCESS: REVIEWED_TREE_FROZEN.engine_edit_waits -->
+<!-- PROCESS: REVIEWED_TREE_FROZEN.own_tree_alone -->
+<!-- PROCESS: REVIEWED_TREE_FROZEN.roll_freezes_tree -->
 - **No engine edit in the tree a running map review reads** (the `engine_freeze_hooks` guard, feature 429): a review's verdict is
   keyed to the engine it read. One reading its own review tree (`/diagram/.worktrees/review`, 451 T164) leaves every other tree
   free (451 T175); one naming no tree freezes every tree the session owns, and a roll freezes the tree it runs in, so draft a fix

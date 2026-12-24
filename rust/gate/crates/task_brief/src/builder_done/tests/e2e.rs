@@ -6,7 +6,8 @@ use std::path::{Path, PathBuf};
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 use l7r_gate_core::{write_executable, Reply};
 
-use super::super::{run, trailer};
+use super::super::run;
+use super::trailer;
 use crate::builder_tree::{self, Env};
 use crate::world::{common_of, env, layout_world, pool_of, words};
 

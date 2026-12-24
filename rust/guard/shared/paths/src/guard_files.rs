@@ -17,10 +17,10 @@ fn hit(pattern: &Regex, text: &str) -> bool {
 static HOOK_SCRIPT: LazyLock<Regex> = LazyLock::new(|| re(r"/scripts/.*-hooks\.sh$"));
 static HELD_SUITE: LazyLock<Regex> = LazyLock::new(|| re(r"/tests/hooks/test-.*-hooks\.sh$"));
 // The guards' own sources: every file under the `src/` of a crate of `rust/guard/`, data files included, but the test files; each
-// crate's manifest; the dispatcher script; and `l7r-hook`, the launcher that every hook entry of the settings calls.
+// crate's manifest; the two dispatcher scripts; and `l7r-hook`, the launcher that every hook entry of the settings calls.
 static GUARD_SOURCE: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"(/rust/guard/(?:[a-z_]+/){0,2}src/.+|/rust/guard/(?:[a-z_]+/){0,2}Cargo\.toml|/scripts/hooks/(?:l7r-guard\.sh|l7r-hook))$",
+        r"(/rust/guard/(?:[a-z_]+/){0,2}src/.+|/rust/guard/(?:[a-z_]+/){0,2}Cargo\.toml|/scripts/hooks/(?:l7r-guard\.sh|l7r-kept\.sh|l7r-hook))$",
     )
 });
 static GUARD_TEST: LazyLock<Regex> = LazyLock::new(|| re(r"(/tests\.rs|/tests/[^ ]*)$"));
@@ -28,7 +28,7 @@ static GUARD_TEST: LazyLock<Regex> = LazyLock::new(|| re(r"(/tests\.rs|/tests/[^
 // PROCESS: GUARD_EDIT_STATES_REASON.files_held
 // A guard's source: a file under the `src/` of a crate of `rust/guard/` (not its `tests.rs`, nor a file under a `tests/`
 // directory, unless its path holds a space after `/tests/`), such a crate's `Cargo.toml`, `scripts/hooks/l7r-guard.sh`,
-// `scripts/hooks/l7r-hook`.
+// `scripts/hooks/l7r-kept.sh`, `scripts/hooks/l7r-hook`.
 #[must_use]
 pub fn source(file: &str) -> bool {
     hit(&GUARD_SOURCE, file) && !hit(&GUARD_TEST, file)

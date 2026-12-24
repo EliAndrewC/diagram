@@ -49,6 +49,7 @@ fn refused(root: &Path, top: &[&str]) -> (Vec<String>, String) {
 // Both are refused at a landing, which names no base, an empty one, or one that names no commit.
 #[test]
 fn at_a_hand_in_only_the_claims_its_work_touches_are_refused_owed() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.hand_in_own_claims.
     let (root, base) = staged_below("claims-hand-in-owed");
     let given = format!("--delta-base={base}");
     let (owed, out) = refused(&root, &[&given]);
@@ -65,6 +66,7 @@ fn at_a_hand_in_only_the_claims_its_work_touches_are_refused_owed() {
 // A claim owed at the base that the work touches again is the builder's, and so is one that the work adds.
 #[test]
 fn a_claim_owed_at_the_base_and_touched_by_the_work_is_the_builder_s() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.hand_in_own_claims.
     let (root, base) = staged_below("claims-hand-in-touched");
     edit(&root, "a[1] + 43", "a[1] + 44");
     edit(
@@ -116,6 +118,7 @@ fn at_a_hand_in_the_engine_and_the_form_problems_are_the_work_s() {
 // reason.
 #[test]
 fn a_claim_owed_because_the_engine_moved_is_the_builder_s_only_where_the_work_moved_it() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.hand_in_own_claims.
     use std::rc::Rc;
 
     use super::{split, Base};
@@ -237,6 +240,7 @@ fn reach_row(edit: Edit) -> crate::claims::index::Row {
 // the builder's.
 #[test]
 fn a_claim_the_work_moves_in_any_one_thing_an_owed_reason_reads_is_the_builder_s() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.hand_in_own_claims.
     use super::{split, Base};
     use crate::claims::grammar::parse_claim;
     use crate::claims::index::{Cur, Index, Row};

@@ -28,12 +28,29 @@ fn write(d: &Path, rel: &str, text: &str) {
     std::fs::write(at, text).unwrap();
 }
 
+// A ruling's row of a feature of the new layout, asked with the feature directory alone, is committed in the feature's own tree.
+#[test]
+fn a_ruling_s_row_in_the_new_layout_is_committed_where_it_stands() {
+    let d = world("moved", "staged");
+    let row = "specs/open/features/492-y/arbiter.jsonl";
+    write(&d, row, "{}\n");
+    // no launcher stands under the tree, so the filing after the commit is what is said to fail
+    let got = row_filed(&d.join("specs/open/features/492-y"), "ask:x");
+    assert!(got.contains("could not run"), "{got}");
+    assert_eq!(
+        out(&d, &["show", "--name-only", "--format=", "HEAD"]).trim(),
+        row
+    );
+}
+
 // A checkout whose coordinator's tree stands at `staging`, `hand-in-base` at `base`: that tree.
 fn world(tag: &str, base: &str) -> l7r_base::tempdir::Held<PathBuf> {
     let d = l7r_base::tempdir::TempDir::new(&format!("gate-arbiter-filed-{tag}"));
     let main = d.canonicalize().unwrap().join("diagram");
     std::fs::create_dir_all(&main).unwrap();
     git(&main, &["init", "-q", "-b", "main"]);
+    git(&main, &["config", "user.name", "t"]);
+    git(&main, &["config", "user.email", "t@t"]);
     write(&main, ROW, "{}\n");
     let set = format!("{{\"hand-in-base\": {{\"state\": \"{base}\"}}}}");
     write(&main, "docs/settings/switches.json", &set);
@@ -69,8 +86,8 @@ fn gate(at: &Path, said: &str, code: i32) -> PathBuf {
     script
 }
 
-// A ruling's row written in the coordinator's tree at `staged` is filed by `make file-staged`'s door, MSG the ruling's and FILES its
-// arbiter.jsonl; a door that refuses is said with the command; a row already committed, or another base, files nothing.
+// A ruling's row written in the coordinator's tree at `staged` is committed and filed by `make file-staged COMMITTED=1`'s
+// door; a door that refuses is said with the command; a row already committed, or another base, files nothing.
 #[test]
 fn a_ruling_s_row_in_the_coordinator_s_tree_is_filed_at_once() {
     let d = world("staged", "staged");
@@ -95,14 +112,18 @@ fn a_ruling_s_row_in_the_coordinator_s_tree_is_filed_at_once() {
         got.contains("its row filed onto staging (499 T82) - file-staged: 1 commit(s) filed");
     assert!(filed, "{got}");
     let asked = std::fs::read_to_string(scratch.join("asked")).unwrap();
-    assert_eq!(
-        asked.trim(),
-        format!("land --file-staged|arbiter: the ruling on ask:x recorded (499 T82)|{ROW}|none")
+    assert_eq!(asked.trim(), "land --file-staged|||1");
+    // a second ruling, whose door refuses: its row is committed, so the command named files HEAD
+    write(
+        &d,
+        ROW,
+        "{}\n{\"trigger\": \"ask:x\"}\n{\"trigger\": \"ask:y\"}\n",
     );
     let got = filed_by(&feature, &d, "ask:x", &gate(&scratch, "refused", 1));
     assert!(got.contains("NOT filed onto staging (refused)"), "{got}");
-    assert!(got.contains(&format!("make file-staged MSG=\"arbiter: the ruling on ask:x recorded (499 T82)\" FILES=\"{ROW}\"")), "{got}");
+    assert!(got.contains("make file-staged COMMITTED=1"), "{got}");
     // the launcher under the tree, here none
+    write(&d, ROW, "{}\n");
     let got = row_filed(&feature, "ask:x");
     assert!(got.contains("could not run"), "{got}");
     // another base, or another tree, files nothing
@@ -123,4 +144,72 @@ fn a_ruling_s_row_in_the_coordinator_s_tree_is_filed_at_once() {
         ),
         ""
     );
+}
+
+fn out(dir: &Path, args: &[&str]) -> String {
+    let ran = Command::new("git").arg("-C").arg(dir).args(args).output();
+    String::from_utf8(ran.unwrap().stdout).unwrap()
+}
+
+// r711 (2026-12-24): the session was writing a reviewer note, its index line down and its new part not yet added, when an arbiter's
+// ruling filed itself and took the index line with it, so `staging` held a link to a part it lacked. A ruling's commit holds its own
+// row alone; the session's edits, staged and not, stand as they were.
+#[test]
+fn a_ruling_s_commit_leaves_the_session_s_half_made_edits() {
+    const HEAD_MD: &str = "docs/process/reviewer-notes.md";
+    let d = world("alone", "staged");
+    write(&d, HEAD_MD, "# notes\n");
+    write(&d, "docs/a.md", "a\n");
+    git(&d, &["add", "-A"]);
+    git(&d, &["commit", "-q", "-m", "notes"]);
+    write(
+        &d,
+        HEAD_MD,
+        "# notes\n- [part-2.md](reviewer-notes/part-2.md)\n",
+    );
+    write(&d, "docs/process/reviewer-notes/part-2.md", "a note\n");
+    write(&d, "docs/a.md", "b\n");
+    git(&d, &["add", "docs/a.md"]);
+    write(&d, ROW, "{}\n{\"trigger\": \"ask:x\"}\n");
+    let gate = gate(&d.join("../.."), "file-staged: 1 commit(s) filed", 0);
+    let got = filed_by(&d.join("specs/491-x"), &d, "ask:x", &gate);
+    assert!(got.contains("its row filed onto staging"), "{got}");
+    assert_eq!(
+        out(&d, &["show", "--format=%s", "--name-only", "HEAD"]),
+        format!("arbiter: the ruling on ask:x recorded (499 T82)\n\n{ROW}\n")
+    );
+    assert_eq!(
+        out(&d, &["status", "--porcelain"]),
+        format!("M  docs/a.md\n M {HEAD_MD}\n?? docs/process/reviewer-notes/\n")
+    );
+}
+
+// A feature that stands in the new layout has its ruling's row found, committed and filed where it stands, its tree told from there.
+#[test]
+fn a_ruling_s_row_is_filed_from_the_new_layout() {
+    const MOVED: &str = "specs/open/features/491-x/arbiter.jsonl";
+    let d = world("moved", "staged");
+    write(&d, MOVED, "{\"trigger\": \"ask:x\"}\n");
+    let got = row_filed(&d.join("specs/open/features/491-x"), "ask:x");
+    assert!(got.contains("could not run"), "{got}");
+    assert_eq!(
+        out(&d, &["show", "--format=%s", "--name-only", "HEAD"]),
+        format!("arbiter: the ruling on ask:x recorded (499 T82)\n\n{MOVED}\n")
+    );
+}
+
+// A row git refuses to commit (here a pre-commit hook's no) is said with the command that commits and files it, and no filing is asked.
+#[test]
+fn a_row_not_committed_is_said_and_not_filed() {
+    let d = world("uncommitted", "staged");
+    let hook = d.join("../../.git/hooks/pre-commit");
+    std::fs::create_dir_all(hook.parent().unwrap()).unwrap();
+    std::fs::write(&hook, "#!/bin/sh\necho no >&2\nexit 1\n").unwrap();
+    std::fs::set_permissions(&hook, std::fs::Permissions::from_mode(0o755)).unwrap();
+    write(&d, ROW, "{}\n{\"trigger\": \"ask:x\"}\n");
+    let at = d.join("../..");
+    let got = filed_by(&d.join("specs/491-x"), &d, "ask:x", &gate(&at, "x", 0));
+    assert!(got.contains("written but NOT committed (no)"), "{got}");
+    assert!(got.contains(&format!("make file-staged MSG=\"arbiter: the ruling on ask:x recorded (499 T82)\" FILES=\"{ROW}\"")), "{got}");
+    assert!(!at.join("asked").exists());
 }

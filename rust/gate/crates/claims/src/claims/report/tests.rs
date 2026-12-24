@@ -38,6 +38,7 @@ fn obj(v: &Value) -> Map<String, Value> {
 
 #[test]
 fn the_form_problems_and_the_verdicts() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.every_decision_claimed.
     let pairs: Vec<Pair> = vec![
         (unit("a", &[], &["bad"]), vec!["module".into()]),
         (unit("b", &[], &[]), vec!["module".into()]),
@@ -106,6 +107,7 @@ fn the_report_counts_and_lists_the_open_research() {
 
 #[test]
 fn a_form_problem_in_a_changed_file_refuses_and_the_base_tree_is_read() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.every_decision_claimed.
     let root = fixture("claims-report-delta");
     let pairs: Vec<Pair> = vec![(unit("a", &[], &["bad"]), Vec::new())];
     assert!(delta_form_problems(&root, &pairs).is_empty());
@@ -140,6 +142,7 @@ fn a_form_problem_in_a_changed_file_refuses_and_the_base_tree_is_read() {
 // another task's staged batch below the base: `origin/main...HEAD` would judge that batch and miss the work itself.
 #[test]
 fn at_a_hand_in_the_form_problems_are_the_work_s() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.every_decision_claimed.
     let root = fixture("claims-report-hand-in");
     let mut b = unit("b", &[], &["bad"]);
     b.path = "b.rs".into();
@@ -217,6 +220,7 @@ fn classify_rows() -> (l7r_base::tempdir::TempDir, Cur, Map<String, Value>) {
 
 #[test]
 fn each_way_a_finding_is_read_against_the_base() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.introduced_refused.
     let (root, cur, index) = classify_rows();
     let q = root.join("research/questions");
     let code = cur.get("a.rs::carry#carry").unwrap().code.clone();
@@ -298,6 +302,7 @@ fn each_way_a_finding_is_read_against_the_base() {
 // which the finding would read as introduced.
 #[test]
 fn a_finding_on_unchanged_rust_code_is_pre_existing() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.introduced_refused.
     let root = fixture("claims-report-rust-base");
     put(&root, "docs/generated/claims-index.json", "{}");
     commit(&root, "no rows");

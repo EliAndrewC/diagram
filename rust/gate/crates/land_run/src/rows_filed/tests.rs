@@ -238,7 +238,7 @@ fn a_filing_that_stops_is_said_and_staging_is_unmoved() {
     let was = tip(&fx.root, super::STAGING);
     assert_eq!(fx.land.file_owed_rows(&dir(&fx), &tasks()), Ok(()));
     assert_eq!(tip(&fx.root, super::STAGING), was);
-    has(&fx.said().1, "rows owed for 449-x T1 could not be filed onto staging - the filing stopped, staging unmoved: specs/449-x: task id T1 is on two task lines");
+    has(&fx.said().1, "rows owed for 449-x T1 could not be filed onto staging - the filing stopped, staging unmoved: feature 449: task id T1 is on two task lines");
     assert!(!fx.root.join(".git/l7r-rows-filed").exists());
 }
 
@@ -249,11 +249,7 @@ fn a_scratch_tree_that_cannot_be_made_or_a_commit_refused_is_an_error() {
     let err = fx.land.file_owed_rows(&dir(&fx), &tasks()).unwrap_err();
     has(&err, "land: no scratch tree for the owed ledger rows");
     let fx = owing("rows-filed-hook");
-    std::fs::create_dir_all(fx.root.join(".git/hooks")).unwrap();
-    l7r_gate_core::write_executable(
-        &fx.root.join(".git/hooks/pre-commit"),
-        "#!/bin/sh\nexit 1\n",
-    );
+    fx.refuses("commit");
     let err = fx.land.file_owed_rows(&dir(&fx), &tasks()).unwrap_err();
     has(&err, "land: the owed ledger rows could not be committed");
 }

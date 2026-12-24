@@ -446,9 +446,9 @@
    "declared": "spec-fidelity"
   },
   "### T82 Approach (checklist part A)": {
-   "sha256": "b143ea59d5fdaece5a3f60593f6a1d13c9ff4d947ff517ff101da09d3969ec2e",
+   "sha256": "642be58254b6ff9e4c37596637931df99c3608a39c24fd92555dd0e842134cfc",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-21",
+   "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
   },
   "### T91 Approach (checklist part A)": {
@@ -753,6 +753,12 @@
   },
   "### T53 Approach (checklist part A)": {
    "sha256": "03e525eb46ed19f45ee2b334fa8f9722a41f693e3cb1c25d6f18a46d79514bd0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T82 repair r711 (snapshot check-3863 red in rust/gate/crates/checks test: a dead link in the reviewer notes)": {
+   "sha256": "5e8522afdae81e41e81d25b506a7cd1ef5806acec5b23afb48b642a3809dc3ed",
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
@@ -5320,6 +5326,58 @@
      "why": "The task line asks that the sampler record it, not that a report show it."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T82 Approach (checklist part A)",
+    "### T82 repair r711 (snapshot check-3863 red in rust/gate/crates/checks test: a dead link in the reviewer notes)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T82-r711-1",
+     "summary": "The ejected index line is put back as it stood, its part now on staging",
+     "class": "within",
+     "why": "Restores the session's own filed text; nothing asked for is dropped."
+    },
+    {
+     "id": "T82-r711-2",
+     "summary": "A ruling's filing commits the ruling's row alone and files with COMMITTED=1, replacing T82's earlier decision that it goes through the MSG=/FILES= door and carries the session's other kept files",
+     "class": "within",
+     "why": "T82's goal, a ruling's row filed at once, still holds; the session's other edits were never the ruling's to file, stay in the tree and are filed by the session. It serves the constraint that a filing holds its own files."
+    },
+    {
+     "id": "T82-r711-3",
+     "summary": "A filing by the door also takes an untracked file under docs/ that the coordinator's kept list names",
+     "class": "within",
+     "why": "Widens the filing to cover fault 2, for the notes' parts, the trials' paragraphs and the trials' figures by one rule; bounded by the kept list, so an agent's draft outside it is not swept in."
+    },
+    {
+     "id": "T82-r711-4",
+     "summary": "A failed commit names the MSG=/FILES= command; a commit not filed names COMMITTED=1",
+     "class": "within",
+     "why": "Each failure is said with a next command; no failure is hidden."
+    },
+    {
+     "id": "T82-r711-5",
+     "summary": "A new kept file under specs/ is still left for FILES=",
+     "class": "within",
+     "why": "Keeps the stated constraint that an agent's draft is never swept in; the red was a page under docs/ linking a new part, which is covered, and the file can still be filed by naming it. No request or requirement asks for specs/ files to be taken unnamed."
+    },
+    {
+     "id": "T82-r711-6",
+     "summary": "A hand make file-staged MSG= still commits every tracked kept file standing changed",
+     "class": "within",
+     "why": "The door's existing purpose; the fault was a tool running it in the middle of the session's writing, and the plan's reading finds the only other tool that runs the filing already commits its own text alone."
+    },
+    {
+     "id": "T82-r711-7",
+     "summary": "No other tool site is changed: lane_dispatch's review/at_once.rs commits its own text alone already",
+     "class": "within",
+     "why": "Every site found by the stated search is accounted for, none left with the fault."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5760,6 +5818,56 @@
      "summary": "One test covers the default and unreadable-record cases, a recorded spare of 1 and 5 recorded builders, and was seen to fail with the spare trees uncounted (items 4, 9)",
      "class": "within",
      "why": "It enforces the asked behavior only, and is the test the task line names."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T82": {
+   "section_sha256": "e3bb187d7174a1248236b471ff28cf70235409087f5faa86c60be64a6b3028fb",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T82-r711-1",
+     "summary": "The ejected index line is put back as it stood, its part now on staging",
+     "class": "within",
+     "why": "Restores the session's own filed text; nothing asked for is dropped."
+    },
+    {
+     "id": "T82-r711-2",
+     "summary": "A ruling's filing commits the ruling's row alone and files with COMMITTED=1, replacing T82's earlier decision that it goes through the MSG=/FILES= door and carries the session's other kept files",
+     "class": "within",
+     "why": "T82's goal, a ruling's row filed at once, still holds; the session's other edits were never the ruling's to file, stay in the tree and are filed by the session. It serves the constraint that a filing holds its own files."
+    },
+    {
+     "id": "T82-r711-3",
+     "summary": "A filing by the door also takes an untracked file under docs/ that the coordinator's kept list names",
+     "class": "within",
+     "why": "Widens the filing to cover fault 2, for the notes' parts, the trials' paragraphs and the trials' figures by one rule; bounded by the kept list, so an agent's draft outside it is not swept in."
+    },
+    {
+     "id": "T82-r711-4",
+     "summary": "A failed commit names the MSG=/FILES= command; a commit not filed names COMMITTED=1",
+     "class": "within",
+     "why": "Each failure is said with a next command; no failure is hidden."
+    },
+    {
+     "id": "T82-r711-5",
+     "summary": "A new kept file under specs/ is still left for FILES=",
+     "class": "within",
+     "why": "Keeps the stated constraint that an agent's draft is never swept in; the red was a page under docs/ linking a new part, which is covered, and the file can still be filed by naming it. No request or requirement asks for specs/ files to be taken unnamed."
+    },
+    {
+     "id": "T82-r711-6",
+     "summary": "A hand make file-staged MSG= still commits every tracked kept file standing changed",
+     "class": "within",
+     "why": "The door's existing purpose; the fault was a tool running it in the middle of the session's writing, and the plan's reading finds the only other tool that runs the filing already commits its own text alone."
+    },
+    {
+     "id": "T82-r711-7",
+     "summary": "No other tool site is changed: lane_dispatch's review/at_once.rs commits its own text alone already",
+     "class": "within",
+     "why": "Every site found by the stated search is accounted for, none left with the fault."
     }
    ],
    "verdict": "CLEAR"

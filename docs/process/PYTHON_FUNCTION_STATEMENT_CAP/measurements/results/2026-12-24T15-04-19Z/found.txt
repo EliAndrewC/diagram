@@ -1,0 +1,10 @@
+$ git ls-files 'l7r/*.py' 'tests/*.py' 'scripts/*.py' 'pool/*.py' | wc -l
+0
+$ git ls-files 'scripts/gates/check-function-cap.py' | wc -l
+0
+$ git grep -l -e function-cap -e PLR0915 -- rust scripts tests Makefile
+rust/gate/crates/tree/src/checks.rs
+rust/gate/crates/tree/src/checks/tests.rs
+$ git grep -l -e function-cap -e PLR0915 -- .claude docs ':!docs/records' ':!docs/generated' ':!docs/process/PYTHON_FUNCTION_STATEMENT_CAP'
+docs/guidance/engine/rust-tooling.md
+docs/process/TARGET_TIME_RATCHETED/history.md

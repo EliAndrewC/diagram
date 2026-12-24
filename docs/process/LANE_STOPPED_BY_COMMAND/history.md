@@ -47,6 +47,19 @@
 - **Rejected**: a guard of its own, which would need a registration of its own (the same commit).
 - **Reopens**: a runner whose gate can no longer outlive it.
 
+## The command's last line placed here (2026-12-24, 523 T71)
+
+- **Weighed**: which decision owns what the last line of `make lane-stop` says, by the placement checklist: this one,
+  `FINISHED_RUN_REPORTED`, `LANE_HOLD_RELEASED`, or an ident of its own. The line dates from 464 T58; no behavior changed.
+- **Taken**: this one, as `outcome_said_last`. The two are weighed together: what the line says follows from which runners the command
+  acts on, and naming one by `TIER=` (497 T86) gave the line its "left running".
+- **Rejected**: `FINISHED_RUN_REPORTED` (a background run's end told to its session) and `LANE_HOLD_RELEASED` (a hold left standing):
+  neither says what a stop reports, and changing the line weighs neither again.
+- **Rejected**: an ident of its own: a change to what the command stops would weigh both.
+- **Rejected**: (464 T58's landing commit, 20a14a27c1) each runner's outcome on its own lines alone, as it stood: twice a session read
+  the stop through `tail -1`, saw promotion's line, and missed that validation's runner had already ended on its own error.
+- **Reopens**: a session takes a runner for stopped or running against what the last line said of it.
+
 ## Where the code and the text disagreed at the close-out (522 T72, drift run 1)
 
 - **Weighed**: the code brought to the text, against the text to the code, for what process-drift found.

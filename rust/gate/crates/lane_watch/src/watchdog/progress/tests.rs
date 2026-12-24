@@ -297,16 +297,17 @@ fn found_says_each_in_order_and_the_knobs_read() {
         }),
         takers: vec![taker(1, "make", Some("12")), taker(2, "make", None)],
     };
+    let none = |_: &str| None;
     let got = found(
         &seen,
         &[],
         at("2026-12-21T18:12:00Z"),
         &bounds(),
-        &reads(&|_| None),
+        &reads(&none),
     );
     let kinds: Vec<&str> = got.iter().map(|f| f.kind).collect();
     assert_eq!(kinds, [SLOW, DEVELOP, MAIN, SPLIT]);
-    assert!(found(&Seen::default(), &[], 0.0, &bounds(), &reads(&|_| None)).is_empty());
+    assert!(found(&Seen::default(), &[], 0.0, &bounds(), &reads(&none)).is_empty());
     let env = |k: &str| (k == super::SLOW_KNOB).then(|| "4".to_owned());
     assert_eq!(
         Bounds::of(&env, 60.0),

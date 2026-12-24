@@ -2,16 +2,16 @@
 // build closing it, and neither for a build that was killed or starved, which is built again. The tools'
 // directory is a fixture's, and the clone's script a stand-in that records its call.
 
+use std::cell::Cell;
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::TempDir;
 use l7r_lane::lane_wake::{owes, take_unread_split};
 use l7r_queue::builder_queue::repairs;
 use serde_json::{json, Value};
 
 use super::super::handouts;
 use super::super::tools_red::{look, WHY};
-use super::{git, repo};
+use super::{git, repo, Stand};
 use crate::log;
 
 const NOW: &str = "2026-12-24T01:00:00Z";
@@ -25,9 +25,11 @@ const CHECK: &str = "failed l7r-guard --self-check";
 const CARGO: &str = "did not build (cargo exit 101; /t/build.log)";
 
 struct World {
-    dir: TempDir,
+    dir: Stand,
     common: PathBuf,
     good: String,
+    // how many ends of a build were written
+    ends: Cell<u64>,
 }
 
 impl World {
@@ -58,11 +60,20 @@ impl World {
         let log = self.tools().join("build.log");
         let before = std::fs::read_to_string(&log).unwrap();
         std::fs::write(&log, format!("{before}l7r-tools: building develop's {t} from /c (z) with cargo c\n{words}l7r-tools: develop's {t} {why}, so it is kept off: the tools stay on develop's x (feature 464 T62)\n")).unwrap();
-        std::fs::write(self.tools().join("failed"), format!("{tip}\n")).unwrap();
+        self.ended("failed", tip);
+    }
+
+    // A build's end, `tip` in its file. The look tells one end from another by the file's time, and two real ones are minutes apart, so
+    // each is written a second after the last, not within one tick of the file system's clock.
+    fn ended(&self, file: &str, tip: &str) {
+        let file = self.tools().join(file);
+        std::fs::write(&file, format!("{tip}\n")).unwrap();
+        self.ends.set(self.ends.get() + 1);
+        age(&file, 60 - self.ends.get());
     }
 
     fn builds(&self, tip: &str) {
-        std::fs::write(self.tools().join("good/commit"), format!("{tip}\n")).unwrap();
+        self.ended("good/commit", tip);
         let _ = std::fs::remove_file(self.tools().join("failed"));
     }
 
@@ -102,7 +113,12 @@ fn world(tag: &str) -> World {
     let script = dir.path().join("scripts/hooks/lib/tool-source.sh");
     std::fs::create_dir_all(script.parent().unwrap()).unwrap();
     std::fs::write(script, "echo \"$1\" >> \"$2/looked\"\n").unwrap();
-    let w = World { dir, common, good };
+    let w = World {
+        dir,
+        common,
+        good,
+        ends: Cell::new(0),
+    };
     w.builds(&w.good);
     w
 }

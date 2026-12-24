@@ -454,6 +454,7 @@ fn received(body: &str, quote: char) -> Option<String> {
 }
 
 // Whether the program `body` (quoted with `quote` on the command line, `'h'` an unquoted heredoc's), run in `dir`, only reads.
+// PROCESS: SESSION_WRITES_IN_OWN_TREE.program_judged
 pub(super) fn reads(body: &str, quote: char, dir: Option<&str>) -> bool {
     received(body, quote).is_some_and(|program| only_reads(&program, dir))
 }
@@ -710,6 +711,7 @@ pub(super) fn argv_word<'a>(
 // The writes of the `python3 -c` program at `toks[at + 1]` that writes only through `sys.argv` (`argv_writes`), each word placed as
 // the walk places a word. None where it writes any other way, a word cannot be bound (`argv_word`), or the walk knows nothing of
 // where one lies (`Known::Nothing`); the caller then counts a write where the shell stands.
+// PROCESS: SESSION_WRITES_IN_OWN_TREE.program_judged
 pub(super) fn argv_places(
     toks: &[&str],
     at: usize,

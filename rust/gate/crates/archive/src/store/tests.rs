@@ -126,29 +126,10 @@ fn ensure_clones_once_a_push_that_fails_says_why_and_the_lock_waits() {
     );
 }
 
-// Each clone here has a test of its own, and the wait for the lock is in another: together they would take longer than the tenth of a
-// second a test may.
-#[test]
-fn an_empty_remote_is_cloned_onto_main_and_its_push_is_no_failure() {
-    let w = l7r_base::tempdir::TempDir::new("archive-store-empty");
-    let empty = w.path().join("empty.git");
-    git(w.path(), &["init", "-q", "--bare", empty.to_str().unwrap()]);
-    let mut fresh = Archive::new(
-        &w.path().join("fresh"),
-        Some(vec![("GIT_TERMINAL_PROMPT".into(), "0".into())]),
-    );
-    fresh.remote = empty.to_string_lossy().into_owned();
-    fresh.ensure().unwrap();
-    assert_eq!(
-        git(&fresh.dir, &["symbolic-ref", "--short", "HEAD"]).trim(),
-        "main"
-    );
-    assert_eq!(fresh.push().unwrap(), "");
-}
-
 #[test]
 fn a_remote_that_is_not_there_is_not_cloned() {
     let w = l7r_base::tempdir::TempDir::new("archive-store-nowhere");
+    let _none = l7r_base::testkit::git::elsewhere();
     let mut store = Archive::new(w.path(), None);
     store.remote = w.path().join("nowhere.git").to_string_lossy().into_owned();
     let err = store.ensure().unwrap_err();
@@ -196,12 +177,8 @@ fn a_push_that_fails_says_why_and_the_lock_waits() {
     );
 }
 
-fn chmod(path: &Path, mode: &str) {
-    std::process::Command::new("chmod")
-        .arg(mode)
-        .arg(path)
-        .status()
-        .unwrap();
+fn chmod(path: &Path, mode: u32) {
+    std::fs::set_permissions(path, std::os::unix::fs::PermissionsExt::from_mode(mode)).unwrap();
 }
 
 #[test]
@@ -260,7 +237,7 @@ fn a_write_the_disk_refuses_is_an_os_error() {
     );
     // a folder that the copy cannot read, and one that it cannot write into
     std::fs::create_dir_all(w.gm.join("locked/inner")).unwrap();
-    chmod(&w.gm.join("locked"), "000");
+    chmod(&w.gm.join("locked"), 0o000);
     assert_eq!(
         store
             .copy_in("gm-copies/locked", &w.gm.join("locked"))
@@ -268,9 +245,9 @@ fn a_write_the_disk_refuses_is_an_os_error() {
             .kind,
         "OSError"
     );
-    chmod(&w.gm.join("locked"), "755");
+    chmod(&w.gm.join("locked"), 0o755);
     std::fs::create_dir_all(store.dir.join("readonly")).unwrap();
-    chmod(&store.dir.join("readonly"), "555");
+    chmod(&store.dir.join("readonly"), 0o555);
     assert_eq!(
         store
             .copy_in("readonly/locked", &w.gm.join("locked"))
@@ -282,7 +259,7 @@ fn a_write_the_disk_refuses_is_an_os_error() {
         store.put_file("readonly/f", b"x", "m").unwrap_err().kind,
         "OSError"
     );
-    chmod(&store.dir.join("readonly"), "755");
+    chmod(&store.dir.join("readonly"), 0o755);
     let mut gone = w.store();
     gone.dir = w.dir.path().join("no-dir/source-archive");
     std::fs::write(w.dir.path().join("no-dir"), "a file").unwrap();
@@ -296,7 +273,7 @@ fn the_mirror_is_the_main_checkout() {
     let top = std::fs::canonicalize(held.path()).unwrap();
     let m = top.join("m");
     std::fs::create_dir_all(&m).unwrap();
-    git(&m, &["init", "-q"]);
+    l7r_base::testkit::git::run(&m.to_string_lossy(), &["init", "-q"]);
     git(
         &m,
         &[
@@ -324,3 +301,5 @@ fn the_mirror_is_the_main_checkout() {
     assert_eq!(mirror_of(&m.join(".worktrees/coordinator")), m);
     assert_eq!(mirror_of(&m), m);
 }
+
+mod e2e;

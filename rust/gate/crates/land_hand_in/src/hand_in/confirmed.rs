@@ -21,7 +21,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::comment_form::only::more_than;
+use l7r_gate_comments::comment_form::only::more_than;
 
 use super::super::unfinished::{git_dir, lines};
 use super::{crates_of, io, kept_work, must, Hand};

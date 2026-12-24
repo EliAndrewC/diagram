@@ -67,12 +67,13 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
                 .and_then(|v| v.parse().ok())
                 .unwrap_or(300),
             tree: std::env::var("L7R_GUARD_TREE")
-                .map_or_else(|_| PathBuf::from("/diagram"), PathBuf::from),
+                .map_or_else(|_| PathBuf::from("/diagram"), l7r_base::kept_tree::files),
         },
     )
 }
 
 // The gate, cohort and work-budget rolls whose working directory is the clone.
+// PROCESS: REVIEWED_TREE_FROZEN.roll_freezes_tree
 pub(crate) fn live_rolls(procs: &Procs, root: &Path) -> Vec<String> {
     let real = realpath(root);
     procs
@@ -97,6 +98,7 @@ pub(crate) struct Review {
 // The tree a review reads, from the `Review tree: <tree>, a worktree at <commit>` line of its dispatch prompt, the first record of
 // its transcript. None where the prompt names none, or where the tree named is no worktree: it has no `.git`, or one that names no
 // git directory. A review with None holds every tree.
+// PROCESS: REVIEWED_TREE_FROZEN.own_tree_alone
 fn review_tree(transcript: &Path) -> Option<PathBuf> {
     let file = std::fs::File::open(transcript).ok()?;
     let first = std::io::BufRead::lines(std::io::BufReader::new(file))
@@ -122,6 +124,7 @@ fn review_tree(transcript: &Path) -> Option<PathBuf> {
 const SETTLED: &str = "engine-freeze-settled";
 
 // Every unfinished map-review agent of this session.
+// PROCESS: REVIEWED_TREE_FROZEN.review_unfinished
 pub(crate) fn live_reviews(subagents: &Path, stale: u64) -> Vec<Review> {
     let mut names: Vec<String> = std::fs::read_dir(subagents)
         .map(|d| {
@@ -203,6 +206,7 @@ pub(crate) fn live_reviews(subagents: &Path, stale: u64) -> Vec<Review> {
     live
 }
 
+// PROCESS: REVIEWED_TREE_FROZEN.stalled_stopped_first
 fn refusal(live: &[String], subagents: &str) -> String {
     let all = live.join("\n");
     let mut lines = vec![if all.contains("rolling") {
@@ -231,6 +235,7 @@ fn refusal(live: &[String], subagents: &str) -> String {
     lines.join("\n")
 }
 
+// PROCESS: REVIEWED_TREE_FROZEN.engine_edit_waits
 pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
     let tool = event.tool();
     let empty = json!({});

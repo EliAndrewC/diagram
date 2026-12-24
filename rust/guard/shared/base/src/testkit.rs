@@ -1,6 +1,6 @@
 // The setup that the tests of this crate and of the guard's and the gate's crates share: a test's directory, clones and the develop
-// branch layout, made by git or from files alone, a stand-in for the gate's launcher, and the command cases a reader of `make` commands
-// is held to. Compiled for a test build alone (`testkit`).
+// branch layout, made by git, by git in memory or from files alone, stand-ins for the gate's launcher and for any other program, and
+// the command cases a reader of `make` commands is held to. Compiled for a test build alone (`testkit`).
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
@@ -15,10 +15,14 @@ pub use l7r_held_git::worktree;
 
 // What a stand-in launcher answers the words it is run with.
 type Says = dyn Fn(&[&str]) -> Said;
+// What a stand-in program answers in a directory.
+type SaysIn = dyn Fn(&Path, &[&str]) -> Said;
 
 thread_local! {
     // The launchers this test thread stands in for, by their script's path.
     static LAUNCHERS: RefCell<BTreeMap<PathBuf, Rc<Says>>> = const { RefCell::new(BTreeMap::new()) };
+    // The other programs it stands in for, by the name they are started by, each told the directory it is started in.
+    static PROGRAMS: RefCell<BTreeMap<String, Rc<SaysIn>>> = const { RefCell::new(BTreeMap::new()) };
 }
 
 // Has `says` answer `bash <script> ...` where it is asked through [`crate::tool`] on this thread, with no process started: for a test of
@@ -27,11 +31,28 @@ pub fn launcher(script: &Path, says: impl Fn(&[&str]) -> Said + 'static) {
     LAUNCHERS.with_borrow_mut(|l| l.insert(script.to_path_buf(), Rc::new(says)));
 }
 
+// The launcher `script` is run again on this thread: for a test of how it is run.
+pub fn unlaunched(script: &Path) {
+    LAUNCHERS.with_borrow_mut(|l| l.remove(script));
+}
+
 // What the launcher this thread stands in for answers; None for any other script, which is run.
 pub(crate) fn launched(args: &[&str]) -> Option<Said> {
     let (script, words) = args.split_first()?;
     let says = LAUNCHERS.with_borrow(|l| l.get(Path::new(script)).cloned())?;
     Some(says(words))
+}
+
+// Has `says` answer the program `name` where it is asked through [`crate::tool`] on this thread, with no process started: `make`, `tmux`
+// or a script of the tree's. `git` and a launcher run by `bash` have their own stand-ins ([`git`], [`launcher`]).
+pub fn program(name: &str, says: impl Fn(&Path, &[&str]) -> Said + 'static) {
+    PROGRAMS.with_borrow_mut(|p| p.insert(name.to_owned(), Rc::new(says)));
+}
+
+// What the program this thread stands in for answers; None for any other, which is run.
+pub(crate) fn programmed(name: &str, dir: &Path, args: &[&str]) -> Option<Said> {
+    let says = PROGRAMS.with_borrow(|p| p.get(name).cloned())?;
+    Some(says(dir, args))
 }
 
 // A program's answer: its exit and what it printed.
@@ -238,45 +259,47 @@ pub fn held_linked_worktree(base: &Path) -> (PathBuf, PathBuf) {
     (clone.canonicalize().unwrap(), tree.canonicalize().unwrap())
 }
 
-// The develop branch layout made by git: the main checkout `<base>` holds the common directory, and its trees stand under
-// `<base>/.worktrees/`, each with a `.git` file - the coordinator's, whose entry in the registry of trees is what marks the layout, and
-// the lane's. Answers the main checkout, the coordinator's tree and the lane's.
+// `git clone -q <from> <to>` of a repository held in memory ([`git`]), whose branch is `main`: the clone's own repository, its `origin`
+// fetched and `main` on it.
 //
 // # Panics
 //
-// Where a file or a child process fails: a test's setup.
+// Where `from` is no such repository, or a file fails: a test's setup.
+pub fn held_clone(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap();
+    let (at, origin) = (to.display().to_string(), from.display().to_string());
+    assert!(git::run(&at, &["init", "-q", "-b", "main"]).ok());
+    for words in [
+        &["remote", "add", "origin", &origin][..],
+        &["fetch", "-q", "origin"],
+        &["reset", "-q", "--hard", "origin/main"],
+    ] {
+        assert!(ask(to, "git", words, "").ok(), "{words:?}");
+    }
+}
+
+// The develop branch layout, its repository held in memory ([`git`]): the main checkout `<base>` holds the common directory, and its trees
+// stand under `<base>/.worktrees/`, each with a `.git` file - the coordinator's, whose entry in the registry of trees is what marks the
+// layout, and the lane's. Answers the main checkout, the coordinator's tree and the lane's.
+//
+// # Panics
+//
+// Where a file fails: a test's setup.
 #[must_use]
 pub fn layout_trees(base: &Path) -> (PathBuf, PathBuf, PathBuf) {
     use crate::builder_pool::{write, Tree, COORDINATOR};
     std::fs::create_dir_all(base).unwrap();
     let main = base.canonicalize().unwrap();
     let m = main.display().to_string();
-    let git = |args: &[&str]| assert!(ask(Path::new("/"), "git", args, "").ok(), "{args:?}");
-    git(&["init", "-q", &m]);
+    let git = |args: &[&str]| assert!(git::run(&m, args).ok(), "{args:?}");
+    git(&["init", "-q"]);
     std::fs::write(main.join("a.md"), "a\n").unwrap();
-    git(&["-C", &m, "add", "-A"]);
-    git(&[
-        "-C",
-        &m,
-        "-c",
-        "user.email=t@t",
-        "-c",
-        "user.name=t",
-        "commit",
-        "-qm",
-        "base",
-    ]);
+    git(&["add", "-A"]);
+    git(&["commit", "-qm", "base"]);
     let tree = |role: &str| {
         let t = main.join(crate::layout::WORKTREES).join(role);
-        git(&[
-            "-C",
-            &m,
-            "worktree",
-            "add",
-            "-q",
-            "--detach",
-            &t.display().to_string(),
-        ]);
+        let at = t.display().to_string();
+        git(&["worktree", "add", "-q", "--detach", &at]);
         t.canonicalize().unwrap()
     };
     let (coordinator, land) = (tree(COORDINATOR), tree("land"));

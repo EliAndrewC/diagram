@@ -4,18 +4,17 @@
 
 use std::path::PathBuf;
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::put;
 use l7r_lane::lane_wake::owes;
 
 use super::super::built::{said, BUILT};
-use super::{git, moves_named, repo, run_list};
+use super::{git, moves_named, repo, run_list, Stand};
 
 const NOW: &str = "2026-12-21T05:00:00Z";
 const KEY: &str = "ff8983905809d86d";
 
 // A clone whose feature 451 holds T1 (its line naming a key the record holds PASS), T2 (naming none) and T3 ticked (naming it too).
-fn world(tag: &str) -> (TempDir, PathBuf) {
+fn world(tag: &str) -> (Stand, PathBuf) {
     let (t, common) = repo(tag);
     let tasks = format!("- [ ] T1 a refusal renders unreviewed: red on key {KEY}; bundle it\n- [ ] T2 more\n- [x] T3 the same key {KEY}\n");
     put(t.path(), "specs/451-x/tasks.md", &tasks);

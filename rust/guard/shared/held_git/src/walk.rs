@@ -59,7 +59,7 @@ impl Repo {
     }
 
     // The commits `log` and `rev-list` go over by `args`: from the revisions named, without what those a `--not` turns over, after a `^` or
-    // before `..` hold, or both sides of a `...`. HEAD's where none is named. With `--ignore-missing` a revision that names nothing is passed over; without it,
+    // before `..` hold, or both sides of a `...`. HEAD's where none is named, every ref's with `--all`. With `--ignore-missing` a revision that names nothing is passed over; without it,
     // none is answered, nor where a path leaves the repository.
     pub fn walked(&self, from: &str, args: &[&str]) -> Option<Vec<&Commit>> {
         let w = Words::of(args);
@@ -69,6 +69,17 @@ impl Repo {
         let (mut without, mut named) = (false, false);
         for word in args.iter().take_while(|a| **a != "--") {
             without ^= *word == "--not";
+            if *word == "--glob=refs/*" {
+                named = true;
+                let every = self.refs.values().filter_map(|id| self.commit_of(id));
+                if without {
+                    let past = every.flat_map(|c| self.history(c));
+                    left.extend(past.map(|c| &c.id[..]));
+                } else {
+                    tips.extend(every);
+                }
+                continue;
+            }
             if word.starts_with('-') {
                 continue;
             }
@@ -94,6 +105,13 @@ impl Repo {
                     None => return None,
                 }
             }
+        }
+        // every ref and HEAD, of which a repository with no commit has none
+        if w.has("--all") {
+            named = true;
+            let refs = self.refs.values().map(String::as_str);
+            let each = refs.chain(["HEAD"]).filter_map(|r| self.commit_of(r));
+            tips.extend(each);
         }
         if !named {
             tips.push(self.commit_of("HEAD")?);
@@ -157,14 +175,18 @@ impl Repo {
                 .copied()
                 .find(|p| !specs.is_empty() && alike(p));
             let bare = parents.is_empty() && !specs.is_empty();
-            let shows = same.is_none() && !(bare && self.between(None, c, specs).is_empty());
+            // with `--full-history` a merge is named where any one parent holds the paths otherwise, and every parent is followed
+            let full = w.has("--full-history");
+            let differs = same.is_none() || (full && !parents.iter().all(alike));
+            let shows = differs && !(bare && self.between(None, c, specs).is_empty());
             let joins = c.parents.len() > 1;
             let root = c.parents.is_empty() || !w.has("--max-parents=0");
             if root && shows && !(w.has("--no-merges") && joins) && !(w.has("--merges") && !joins) {
                 out.push(c);
             }
             // where a parent holds the paths as they are, git follows that one alone
-            waiting.extend(same.map_or(parents, |p| vec![p]));
+            let one = same.filter(|_| !full);
+            waiting.extend(one.map_or(parents, |p| vec![p]));
         }
         out
     }

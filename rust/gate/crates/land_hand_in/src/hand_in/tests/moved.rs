@@ -13,6 +13,7 @@ use super::{
     commit, done, files, handed, holds, landed, nothing_done, pool, pushed, with_origin, DONE,
     SCRATCH,
 };
+use super::{refusing, stepping};
 
 // A hand-in on `origin/main` stopped on a conflict in rust/lib.rs, `main` then moved by a landing of `later`, and the conflict resolved
 // by hand.
@@ -84,10 +85,9 @@ fn a_re_applied_hand_in_stops_on_what_is_new_alone_and_resumes_from_there() {
 #[test]
 fn a_resume_whose_fetch_fails_is_refused_and_still_resumes() {
     let later = [("rust/later.rs", "fn later() {}\n")];
-    let (dir, root, tree) = resolved_on_a_main_that_moved("hand-in-moved-no-fetch", &later);
+    let (_dir, root, tree) = resolved_on_a_main_that_moved("hand-in-moved-no-fetch", &later);
     let main = git(&root, &["rev-parse", "HEAD"]);
-    let origin = dir.join("origin.git");
-    std::fs::rename(&origin, dir.join("away.git")).unwrap();
+    stepping(refusing("fetch", "no such host"));
     let said = handed(&tree, "origin", &clear);
     nothing_done(
         &root,
@@ -96,7 +96,7 @@ fn a_resume_whose_fetch_fails_is_refused_and_still_resumes() {
         "hand-in: refused - nothing done: git fetch origin failed in ",
     );
     assert!(holds(&root, SCRATCH));
-    std::fs::rename(dir.join("away.git"), &origin).unwrap();
+    stepping(|_| None);
     landed(&handed(&tree, "origin", &clear));
     assert_eq!(done(&root).0, main);
 }

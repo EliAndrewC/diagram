@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
+use l7r_gate_task_tree::told;
 
 use super::super::live::{attempt, branches, built, read, takers, takes_tokens};
 use super::super::{clears, spent, Taker, CHECK, DEVELOP, MAIN};
@@ -21,7 +21,7 @@ fn process(proc: &Path, pid: &str, comm: &str, environ: &[u8]) {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_takers_are_read_with_their_counts() {
-    let t = TempDir::new("progress-proc");
+    let t = told::dir("progress-proc");
     let proc = t.path();
     process(proc, "30", "l7r-gate-land", b"A=1\0L7R_BUILD_TOKENS=12\0");
     process(proc, "20", "make", b"HOME=/h\0");
@@ -56,7 +56,7 @@ fn the_takers_are_read_with_their_counts() {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_run_s_attempt_log_is_found_by_its_id() {
-    let t = TempDir::new("progress-attempts");
+    let t = told::dir("progress-attempts");
     let dir = t.path();
     std::fs::write(dir.join("check-1.log"), "one").unwrap();
     std::fs::write(dir.join("lane-7-1.log"), "first").unwrap();
@@ -72,12 +72,12 @@ fn a_run_s_attempt_log_is_found_by_its_id() {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_branches_are_read_from_their_reflogs() {
-    let t = TempDir::new("progress-branches");
+    let t = told::dir("progress-branches");
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
     let git = |args: &[&str]| {
-        let out = std::process::Command::new("git")
-            .arg("-C")
+        let mut git = std::process::Command::new("git");
+        git.arg("-C")
             .arg(&repo)
             .args([
                 "-c",
@@ -87,9 +87,8 @@ fn the_branches_are_read_from_their_reflogs() {
                 "-c",
                 "core.logAllRefUpdates=always",
             ])
-            .args(args)
-            .output()
-            .unwrap();
+            .args(args);
+        let out = l7r_gate_core::spawn::output(&mut git).unwrap();
         assert!(
             out.status.success(),
             "{args:?}: {}",
@@ -126,7 +125,7 @@ fn the_branches_are_read_from_their_reflogs() {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_crates_built_for_a_run_are_counted_from_the_build_slots_log() {
-    let t = TempDir::new("progress-holds");
+    let t = told::dir("progress-holds");
     let common = t.path().join("clone/.git");
     std::fs::create_dir_all(&common).unwrap();
     let tree = l7r_base::layout::Layout::from_common(&common).role_tree("check");

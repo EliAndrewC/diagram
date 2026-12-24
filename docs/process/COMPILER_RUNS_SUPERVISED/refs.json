@@ -78,8 +78,9 @@
     "Makefile",
     "docs/process/COVERAGE_FLOOR_FULL/ident.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
-    "docs/process/POOL_TREE_PREWARMED/decision.md",
     "docs/process/POOL_TREE_PREWARMED/history.md",
+    "docs/process/POOL_TREE_PREWARMED/refs.json",
+    "docs/process/POOL_TREE_PREWARMED/why.md",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-index.json",
     "docs/process/process-decisions/part-7.md",
@@ -91,6 +92,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-15/477-t577-merge-stops/results.md",
     "docs/records/measurements/2026-12-15/citation-trials/COMPILER_RUNS_SUPERVISED.md",
+    "docs/records/measurements/2026-12-24/citation-trials/POOL_TREE_PREWARMED.md",
     "docs/records/review-ledger/2026-12-30.md",
     "rust/gate/crates/rustc/src/rustc/alive.rs",
     "rust/gate/crates/rustc/src/rustc/cover.rs",
@@ -99,6 +101,7 @@
     "rust/gate/crates/rustc/src/rustc/run.rs",
     "rust/gate/crates/rustc/src/rustc/stale.rs",
     "rust/gate/crates/rustc/src/rustc/tests/alive.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/alive/e2e.rs",
     "rust/gate/crates/rustc/src/rustc/tests/cover.rs",
     "rust/gate/crates/rustc/src/rustc/tests/drain.rs",
     "rust/gate/crates/rustc/src/rustc/tests/left.rs",
@@ -599,7 +602,7 @@
       "rule": "COMPILER_RUNS_SUPERVISED.load_bounded"
     },
     {
-      "file": "docs/process/POOL_TREE_PREWARMED/decision.md",
+      "file": "docs/process/POOL_TREE_PREWARMED/why.md",
       "rule": "COMPILER_RUNS_SUPERVISED.heal_lock_bounded"
     },
     {
@@ -621,6 +624,10 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "COMPILER_RUNS_SUPERVISED.slow_runs_recorded"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-24/citation-trials/POOL_TREE_PREWARMED.md",
+      "rule": "COMPILER_RUNS_SUPERVISED.heal_lock_bounded"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/alive.rs",
@@ -648,6 +655,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/alive.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.slow_runs_recorded"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/alive/e2e.rs",
       "rule": "COMPILER_RUNS_SUPERVISED.slow_runs_recorded"
     },
     {

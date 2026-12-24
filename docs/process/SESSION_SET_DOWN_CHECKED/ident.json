@@ -1,5 +1,6 @@
 {
   "label": "GUESS",
+  "summary": "A stopped session with work open is checked again after an idle wait",
   "values": [
     {
       "name": "IDLE_SECS",
@@ -12,16 +13,183 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "the data its knob row names moves a knob, or a tool citing it misfires, as make guard-log shows"
+      "case": "a session found idle with a task it could start and nothing said, or one told to start a task it could not"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs cites it at its knob constant(s)"
+      "what": "the Stop's background idle check, l7r-guard --idle-check (rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs)"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its knobs are retuned on the data their rows name (481 plan D18)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "make guard-log GUARD=set-down SINCE=<date> counts what the check said, by kind, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/stalls.rs",
+      "why": "the naming of a stalled builder, which no rule of the card holds yet; a filed task places it"
+    },
+    {
+      "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/kept.rs",
+      "why": "how a reading of the transcript or the task files is kept between calls"
+    },
+    {
+      "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/live.rs::a_live_builder_of_no_task_in_progress_is_named_with_its_tree",
+      "why": "make builder-status's list of live builders, which no rule of the card holds yet; a filed task places it"
+    },
+    {
+      "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/idle.rs::only_the_session_s_own_dispatch_is_session_dispatched",
+      "why": "which agents the session itself dispatched, a helper of the naming of builders"
+    },
+    {
+      "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/repeats.rs::a_builder_s_own_sub_agent_runs_while_its_dispatcher_does",
+      "why": "a run's starter, LIVE_RUN_NOT_ABANDONED's"
+    },
+    {
+      "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/repeats.rs::the_running_agents_briefs_are_their_descriptions_and_prompts",
+      "why": "the briefs and the kept reading, plumbing of the transcript reader"
+    },
+    {
+      "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/repeats.rs::one_agent_s_last_word_is_read_from_the_end",
+      "why": "the briefs and the kept reading, plumbing of the transcript reader"
+    },
+    {
+      "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/repeats.rs::a_second_reading_scans_only_the_bytes_appended",
+      "why": "the briefs and the kept reading, plumbing of the transcript reader"
+    },
+    {"tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/late_notice.rs", "why": "how little of the transcript is read again, plumbing of the reader"},
+    {
+      "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests.rs::the_stop_names_an_open_performance_task_before_any_other",
+      "why": "the scheduling policy's pick, BUILDER_SCHEDULING_POLICY's"
+    },
+    {
+      "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests.rs::another_active_feature_s_performance_task_is_named_until_it_is_set_down_or_closed",
+      "why": "the scheduling policy's pick, BUILDER_SCHEDULING_POLICY's"
+    },
+    {
+      "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests.rs::the_policy_pick_s_read_errors_are_errors_the_stop_says",
+      "why": "the scheduling policy's pick, BUILDER_SCHEDULING_POLICY's"
+    },
+    {
+      "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests.rs::the_stop_names_the_scheduling_policy_s_class_pick_a_bugfix_too",
+      "why": "the scheduling policy's pick, BUILDER_SCHEDULING_POLICY's"
+    },
+    {
+      "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests.rs::a_parked_stage_s_task_is_never_the_next_and_only_those_left_name_the_ruling",
+      "why": "the block and the set-down for parked stages, which no rule of the card holds yet; a filed task places it"
+    },
+    {
+      "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests.rs::the_root_is_the_seam_else_the_work_tree",
+      "why": "which tree is read and how a brief is read, plumbing"
+    },
+    {
+      "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests.rs::a_bundle_s_builder_is_read_once_for_all_its_tasks",
+      "why": "which tree is read and how a brief is read, plumbing"
+    },
+    {"tests": "rust/guard/shared/queue/src/builder_queue/readings/tests.rs", "why": "the scheduling policy's pick and its readings, BUILDER_SCHEDULING_POLICY's"},
+    {
+      "tests": "rust/gate/crates/task_tick/src/set_down/tests.rs::an_owed_part_b_holds_the_set_down_until_the_arbiter_rules",
+      "why": "what refuses a set-down, FEATURE_RUN_UNATTENDED's or an owed part B's, and the reading of its files; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/task_tick/src/set_down/tests.rs::under_the_usage_cap_the_set_down_waits_on_a_set_down_ruling",
+      "why": "what refuses a set-down, FEATURE_RUN_UNATTENDED's or an owed part B's, and the reading of its files; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/task_tick/src/set_down/tests.rs::at_the_cap_or_past_its_week_nothing_holds_and_the_account_s_cap_stands_in",
+      "why": "what refuses a set-down, FEATURE_RUN_UNATTENDED's or an owed part B's, and the reading of its files; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/task_tick/src/set_down/tests.rs::a_cap_or_a_figure_of_the_wrong_kind_and_no_session_read_as_python_read_them",
+      "why": "what refuses a set-down, FEATURE_RUN_UNATTENDED's or an owed part B's, and the reading of its files; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/task_tick/src/set_down/tests.rs::python_s_truth_and_get",
+      "why": "what refuses a set-down, FEATURE_RUN_UNATTENDED's or an owed part B's, and the reading of its files; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/task_tick/src/set_down/tests.rs::a_set_down_clears_its_feature_s_started_task_mark_and_a_later_start_sets_it_again",
+      "why": "the set-down's own plumbing: the started-task mark it clears, the directory it writes in"
+    },
+    {
+      "tests": "rust/gate/crates/task_tick/src/set_down/tests.rs::in_the_new_layout_the_coordinator_s_tree_reads_and_writes_the_checkout_s_git_directory",
+      "why": "the set-down's own plumbing: the started-task mark it clears, the directory it writes in"
+    },
+    {
+      "tests": "rust/gate/crates/task_tick/src/set_down/tests.rs::only_parked_stages_left_the_stop_is_taken_under_the_cap_naming_the_ruling",
+      "why": "the block and the set-down for parked stages, which no rule of the card holds yet; a filed task places it"
+    },
+    {
+      "tests": "tests/hooks/test-set-down-hooks.sh::refused, naming the arbiter ask",
+      "why": "what refuses a set-down, FEATURE_RUN_UNATTENDED's or an owed part B's, and the reading of its files; no rule of this card"
+    },
+    {
+      "tests": "tests/hooks/test-set-down-hooks.sh::the escape lets it through",
+      "why": "what refuses a set-down, FEATURE_RUN_UNATTENDED's or an owed part B's, and the reading of its files; no rule of this card"
+    },
+    {
+      "tests": "tests/hooks/test-set-down-hooks.sh::a ruling from before the trigger answers nothing",
+      "why": "what refuses a set-down, FEATURE_RUN_UNATTENDED's or an owed part B's, and the reading of its files; no rule of this card"
+    },
+    {
+      "tests": "tests/hooks/test-set-down-hooks.sh::ruled since: set down",
+      "why": "what refuses a set-down, FEATURE_RUN_UNATTENDED's or an owed part B's, and the reading of its files; no rule of this card"
+    },
+    {
+      "tests": "tests/hooks/test-set-down-hooks.sh::a ticked task's part B holds nothing",
+      "why": "what refuses a set-down, FEATURE_RUN_UNATTENDED's or an owed part B's, and the reading of its files; no rule of this card"
+    },
+    {
+      "tests": "tests/hooks/test-set-down-hooks.sh::under the cap: refused, naming the arbiter ask",
+      "why": "what refuses a set-down, FEATURE_RUN_UNATTENDED's or an owed part B's, and the reading of its files; no rule of this card"
+    },
+    {
+      "tests": "tests/hooks/test-set-down-hooks.sh::a ruling before the task-start answers nothing",
+      "why": "what refuses a set-down, FEATURE_RUN_UNATTENDED's or an owed part B's, and the reading of its files; no rule of this card"
+    },
+    {
+      "tests": "tests/hooks/test-set-down-hooks.sh::ruled since the task-start: set down",
+      "why": "what refuses a set-down, FEATURE_RUN_UNATTENDED's or an owed part B's, and the reading of its files; no rule of this card"
+    },
+    {
+      "tests": "tests/hooks/test-set-down-hooks.sh::at the cap: set down",
+      "why": "what refuses a set-down, FEATURE_RUN_UNATTENDED's or an owed part B's, and the reading of its files; no rule of this card"
+    },
+    {
+      "tests": "tests/hooks/test-set-down-hooks.sh::under the default soft cap: refused",
+      "why": "what refuses a set-down, FEATURE_RUN_UNATTENDED's or an owed part B's, and the reading of its files; no rule of this card"
+    },
+    {
+      "tests": "tests/hooks/test-set-down-hooks.sh::past the account's own soft cap: set down",
+      "why": "what refuses a set-down, FEATURE_RUN_UNATTENDED's or an owed part B's, and the reading of its files; no rule of this card"
+    },
+    {
+      "tests": "tests/hooks/test-set-down-hooks.sh::the cap raised mid-work: refused at the next call",
+      "why": "what refuses a set-down, FEATURE_RUN_UNATTENDED's or an owed part B's, and the reading of its files; no rule of this card"
+    },
+    {
+      "tests": "tests/hooks/test-set-down-hooks.sh::lowered again: set down at the next call",
+      "why": "what refuses a set-down, FEATURE_RUN_UNATTENDED's or an owed part B's, and the reading of its files; no rule of this card"
+    },
+    {
+      "tests": "tests/hooks/test-set-down-hooks.sh::last week's reading decides nothing",
+      "why": "what refuses a set-down, FEATURE_RUN_UNATTENDED's or an owed part B's, and the reading of its files; no rule of this card"
+    },
+    {
+      "tests": "tests/hooks/test-set-down-hooks.sh::no reading: set down",
+      "why": "what refuses a set-down, FEATURE_RUN_UNATTENDED's or an owed part B's, and the reading of its files; no rule of this card"
+    },
+    {
+      "tests": "tests/hooks/test-set-down-hooks.sh::the ruling named, no stage task to start",
+      "why": "the block and the set-down for parked stages, which no rule of the card holds yet; a filed task places it"
+    },
+    {
+      "tests": "tests/hooks/test-set-down-hooks.sh::set down under the cap, naming the ruling",
+      "why": "the block and the set-down for parked stages, which no rule of the card holds yet; a filed task places it"
+    }
+  ]
 }

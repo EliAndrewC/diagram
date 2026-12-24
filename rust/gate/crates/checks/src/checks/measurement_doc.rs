@@ -346,5 +346,14 @@ pub(super) fn cli(args: &[String], named: &[Entry]) -> Outcome {
     Outcome::refuse(said)
 }
 
+// The check as a scan of the tree (`tree_scans.rs`), where the measured tree must be there to judge.
+pub(super) fn scan(root: &Path) -> Vec<String> {
+    let mut problems = judge(root, &NAMED).problems;
+    if !root.join(CRATE).is_dir() {
+        problems.push(format!("{CRATE} is gone, so no measurement was judged - re-point CRATE in {HERE} at the measures' crate"));
+    }
+    problems
+}
+
 #[cfg(test)]
 mod tests;

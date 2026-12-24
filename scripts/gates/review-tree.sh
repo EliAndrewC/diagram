@@ -122,6 +122,7 @@ own=$(printf '%s\n' "$own" | sed '/^$/d' | sort -u)
 left=$(printf '%s\n' "$split" | sed -n 's/^\(unnamed\|other\)\t//p' | wc -l)
 say "$T's own files: $(printf '%s\n' "$own" | sed '/^$/d' | wc -l) (the tree's $left other uncommitted files left out: another task's, or no task's - a make target's or a generator's write, which FILES=\"<paths>\" adds)"
 
+# PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares
 # (3) the temporary commit: HEAD's tree with the bundle's files as the tree holds them
 head=$(git -C "$ROOT" rev-parse HEAD) || exit 2
 idx=$(mktemp "${TMPDIR:-/tmp}/review-tree-index.XXXXXX") || exit 2
@@ -216,9 +217,12 @@ else
   # A NITPICK FIXED ON THE SHEET OWES A ROUND OF ITS EDIT ALONE (451 T199): the builder names the fixed nitpicks; the tool refuses an
   # error or questionable one, and writes the change-scoped prompt (`reviews/prereq/scoped.rs`)
   printf 'a unit whose sheet edit fixed ONLY nitpicks of its last verdict: `make review-fixed UNIT=<unit> FINDING="<ids>"`, then dispatch the change-scoped prompt it writes in place of that unit'"'"'s full round (451 T199)\n'
+  # PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit
+  # PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.sent_together
   printf '\n\033[1mWHEN THE GATE IS GREEN, dispatch %s review agent(s), ONE PER UNIT\033[0m - each Agent call is the unit'"'"'s check (its slug begins with it) and takes the contents of its prompt file named above (.git/review-snapshot/<unit>/dispatch.md). Each unit is judged by the review tree'"'"'s gate at %s, not your tree'"'"'s: another builder'"'"'s edit to its tree neither blocks nor voids it (451 T164).\n' "$n" "${commit:0:10}"
 fi
 
+# PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares
 # (7) the gate, detached in the review tree; its record and its log
 log=$RECS/$commit.log
 gate=$RECS/$commit.json

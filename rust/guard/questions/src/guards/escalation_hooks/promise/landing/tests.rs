@@ -91,6 +91,9 @@ fn an_owe_whose_words_name_a_landing_is_refused_with_its_condition() {
     let r = run(&d, &["owe", "x", "once 490 T51 and T54 land"]);
     let named = r.stderr.contains("WHEN=\"landed:490 T51,T54\"");
     assert!(named, "{}", r.stderr);
+    let r = run(&d, &["owe", "x", "S2 landed"]);
+    let named = r.stderr.contains("WHEN=\"landed:standalone S2\"");
+    assert!(named, "{}", r.stderr);
     let words = [
         "r9's hand-in lands",
         "490 T51's line on develop",
@@ -122,7 +125,7 @@ fn read(text: &str) -> Vec<String> {
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn the_words_that_wait_on_a_landing_and_those_that_do_not() {
-    let wait: [(&str, &[&str]); 9] = [
+    let wait: [(&str, &[&str]); 11] = [
         (FILED, &["490 T54"]),
         (WAITING, &["490 T54"]),
         ("I'll resume it once 490 T54 lands.", &["490 T54"]),
@@ -149,6 +152,12 @@ fn the_words_that_wait_on_a_landing_and_those_that_do_not() {
         (
             "490 T51 is in. After they land I can go on, 490 T9 too.",
             &["490 T51"],
+        ),
+        // a standalone task by its id alone, and it gives a bare `T<n>` after it no feature
+        ("Once S2 lands I'll go on.", &["standalone S2"]),
+        (
+            "I'm waiting for 490 T51, S2 and T54 to land.",
+            &["490 T51", "standalone S2", "490 T54"],
         ),
     ];
     for (text, tasks) in wait {
@@ -207,4 +216,41 @@ fn the_landing_escape_takes_a_reason() {
     assert!(got.starts_with("LANDING_OK WITH NO REASON"), "{got}");
     let passed = format!("{WAITING}\nLANDING_OK: the runner resumes it");
     assert_eq!(said(&d, &passed), "");
+}
+
+// Each branch of each pattern still matches through its word check.
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+#[test]
+fn each_branch_of_a_landing_passes_its_word_check() {
+    use crate::guards::escalation_hooks::builds::matched;
+    matched(&super::SENTENCE, &["a b. c"]);
+    matched(
+        &super::LANDS,
+        &[
+            "once it lands",
+            "when it landed",
+            "after the landing",
+            "as soon as they land",
+            "until it lands",
+        ],
+    );
+    matched(&super::I_DO, &["I'll", "I will", "I can"]);
+    matched(
+        &super::PRONOUN,
+        &[
+            "once it",
+            "when  that",
+            "after this",
+            "as soon as they",
+            "until both",
+        ],
+    );
+    matched(
+        &super::WAITS,
+        &[
+            "I'm still waiting on 490 T54 and T55",
+            "I am waiting for the task T5",
+        ],
+    );
+    matched(&super::TASK, &["490 T54", "T5"]);
 }

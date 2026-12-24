@@ -1,0 +1,4 @@
+git ls-files 'l7r/*.py' 'tests/*.py' 'scripts/*.py' 'pool/*.py' | wc -l
+git ls-files 'scripts/gates/check-function-cap.py' | wc -l
+git grep -l -e function-cap -e PLR0915 -- rust scripts tests Makefile
+git grep -l -e function-cap -e PLR0915 -- .claude docs ':!docs/records' ':!docs/generated' ':!docs/process/PYTHON_FUNCTION_STATEMENT_CAP'

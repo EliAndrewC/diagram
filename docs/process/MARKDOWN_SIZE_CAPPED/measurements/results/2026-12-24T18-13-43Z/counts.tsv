@@ -1,0 +1,12 @@
+what	count	over_bar	largest_bytes
+tracked .md files	11834	609	-
+baseline rows now	601	-	-
+baseline rows at 90217d9c5e	619	-	-
+baseline rows whose file is now within the bar	5	0	-
+over the bar with no row, docs/records/review-ledger/	12	12	26281
+over the bar with no row, specs/*/archive/plan-done/	1	1	24890
+specs/*/plan/ parts	536	0	19971
+specs/*/tasks/ parts	78	0	10107
+specs/*/request/ parts	26	0	19816
+specs/*/backfill/ parts	20	0	19399
+specs/*/plan.md and tasks.md, not judged	-	47	-

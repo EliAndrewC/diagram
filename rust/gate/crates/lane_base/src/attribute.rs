@@ -661,10 +661,14 @@ fn touches(red: &Red, change: &Change) -> bool {
                 && named.iter().all(|t| {
                     // a task as the landing's `T=` wrote it: `T12`, or `461:T12` in a landing of several features
                     let digits = |d: &str| !d.is_empty() && d.chars().all(|c| c.is_ascii_digit());
-                    let id = t
-                        .split_once(':')
-                        .map_or(*t, |(f, id)| if digits(f) { id } else { "" });
-                    id.strip_prefix('T').is_some_and(digits)
+                    let id = t.split_once(':').map_or(*t, |(f, id)| {
+                        if l7r_base::names::is_key(f) {
+                            id
+                        } else {
+                            ""
+                        }
+                    });
+                    id.strip_prefix(['T', 'S']).is_some_and(digits)
                 })
                 && named.iter().any(|t| change.tasks.iter().any(|c| c == t));
             let by_file = |refusal: &String| {

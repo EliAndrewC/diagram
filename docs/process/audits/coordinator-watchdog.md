@@ -31,6 +31,10 @@ covers: PRIORITY_S
 covers: GROWN_MIN
 covers: GAP_S
 covers: WINDOW_S
+covers: BEHIND_S
+covers: BUILDS_N
+covers: BUILDS_S
+covers: TAIL
 ---
 `rust/gate/crates/lane_watch/src/watchdog.rs` (477 T398, RN-188, the GM's third wake layer) asks the Stop hooks' conditions every
 `LANE_WATCHDOG_S` (60 s, a GUESS; the GM asked for every minute) and exits - waking the session - only where one holds and the session's
@@ -94,3 +98,10 @@ switched off (`stage-idle`); `PRIORITY_S` (`priority-unmoved`) and `WINDOW_S` (`
 `GROWN_MIN`, the fewest tasks a growth must add, and `GAP_S`, the most time between two checks that counts as watched, are GUESSES.
 None is measured: on 2026-12-22 such faults stood for hours unsaid (observed, method: the GM's words in 511's `request.md`). Their
 wakes are judged by condition with the rest: a low share for one says its bound is too short, or that the line was right.
+
+`BEHIND_S` = 43200 s (`LANE_WATCHDOG_BEHIND_S`), `BUILDS_N` = 3 binaries (`LANE_WATCHDOG_BUILDS`), `BUILDS_S` = 3600 s and `TAIL` =
+256 KB (`watchdog/stray.rs`), all GUESSES: how long a launcher's tree may lack `develop`'s commits (`launcher-behind`), and how many
+tools an hour built for a source tree nobody owns are said (`stray-builds`), read from the last `TAIL` bytes of the asks' log. The
+builder they were written for stood in a tree three days back and made 6 to 21 binaries an hour (counted 2026-12-24 in
+`~/.cache/l7r-tools/store/asks.log`). A low share for `launcher-behind` says a tree's owner is not being recognized, and that reading,
+not the hours, is mended.

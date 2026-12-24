@@ -40,6 +40,7 @@ RG_HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # environment variable's VALUE is its reason, and `REVIEW_GATE_OK=1` explains nothing to the person
 # auditing later, which is the whole point (GM 2026-08-30).
 # PROCESS: REVIEW_OWED_ON_OCCASION.escape_skips_refusal
+# PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.units_recorded
 if [ -n "${REVIEW_GATE_OK:-}" ]; then
   if ! "$RG_HERE/l7r-gate.sh" escape reason-ok <<<"$REVIEW_GATE_OK" >/dev/null; then
     guard_log review-gate blocked "$REVIEW_GATE_OK" REVIEW_GATE_OK-no-reason
@@ -120,6 +121,7 @@ for spec in $([ -z "$claim_only" ] && printf '%s\n' "$touched_specs" || true); d
   # GUARD_EDIT_OK: the GM 2026-10-10 withdrew filed feature 345 and this check refused the status edit. A spec WITHDRAWN
   # or SUPERSEDED with no tasks.md was never implemented, so it owes no verdict either; one that was planned keeps owing it.
   # The trial form's exemption (438) went with the form (502 T20): a brief that still says `**Form**: trial` owes as any spec does.
+  # PROCESS: SPEC_VERDICT_READ_ONCE.line_names_review
   # A VERDICT, not a MENTION (feature 156, 2026-08-29). The check used to be a bare `grep FAITHFUL`,
   # which two shapes satisfied without a review having passed: a spec whose only occurrence is "NOT
   # FAITHFUL" - i.e. one a reviewer REJECTED - and a spec whose prose merely discusses the word. So
@@ -128,11 +130,13 @@ for spec in $([ -z "$claim_only" ] && printf '%s\n' "$touched_specs" || true); d
   # proves the RECORD exists, never that the review was good. Measured against all 56 specs in the
   # repository when it was written - 71 of 71 unchanged, and it is the guard's own "match INVOCATIONS
   # not mentions" rule finally applied to itself.
+  # PROCESS: SPEC_VERDICT_READ_ONCE.ruling_stands
   # GUARD_EDIT_OK: feature 379 amendment 2 (the GM 2026-10-10: "things should go to the arbiter at the point where they were
   # previously coming to me") - past five rounds the round arbiter rules on a spec review, and its accept or process-fault
   # stands in for the FAITHFUL verdict (the ruling reaches the GM only as a kept for_gm question, feature 432); without this the ruling could not bind
   # only a ruling on the spec AS IT READS NOW (the ruling carries the spec's hash; plan review round 2): an amended spec is
   # never passed on an old ruling, whichever clone pushes it
+  # PROCESS: SPEC_VERDICT_READ_ONCE.one_reader
   # ONE READING OF THE VERDICT (feature 442): the FAITHFUL line and the arbiter's standing ruling, asked of `l7r-gate arbiter spec-verdict`,
   # the function the merge's feature-complete check (`rust/gate/crates/ci/src/ci/features.rs`) asks too - two readings drifted twice (features 387, 440)
   # GUARD_EDIT_OK: 468 T13 - ONE READING OF WHAT A SPEC OWES: the exemptions above (filed, withdrawn or superseded) and the
@@ -199,6 +203,7 @@ if [ -n "$("$RG_HERE/l7r-gate.sh" pool drawn-from "${delta_paths[@]}" 2>/dev/nul
   # PROCESS: REVIEW_OWED_ON_OCCASION.drawn_first
   undrawn="$("$RG_HERE/l7r-gate.sh" reviews owed --root "$ROOT" --undrawn 2>/dev/null)"
 fi
+# PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.failed_draw_recorded
 unknown=()   # GUARD_EDIT_OK: feature 449 T232 - the hamlets whose units are not known at rust-only, recorded with the set-aside units
 if [ -n "$undrawn" ]; then
   port="$(cd "$ROOT" && "$RG_HERE/l7r-gate.sh" cohort port 2>/dev/null || echo integrated)"
@@ -261,6 +266,7 @@ owed_units="$("$RG_HERE/l7r-gate.sh" reviews owed --root "$ROOT" --landing 2>/de
 [ -n "$port" ] || port="$(cd "$ROOT" && "$RG_HERE/l7r-gate.sh" cohort port 2>/dev/null || echo integrated)"
 # GUARD_EDIT_OK: feature 449 T232 - WHAT IS SET ASIDE IS RECORDED, AND THE RECORD SHIPS WITH THE PUSH: the gate runs before the push,
 # and the push lands HEAD, so the record is committed here (as `make land` commits its escape records, feature 408)
+# PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.units_recorded
 record_commit() {
   [ -n "$(git status --porcelain -- docs/records/deferred-reviews.jsonl 2>/dev/null)" ] || return 0
   git add -- docs/records/deferred-reviews.jsonl && git commit -q -m "$1" -- docs/records/deferred-reviews.jsonl \
@@ -270,6 +276,8 @@ record_commit() {
 # owing their settlement-reviews"): a hamlet already in the pool owes no settlement-review the delta detects, so a Rust stage that moved
 # one set nothing aside and the throw back owed nothing (measured 2026-11-19 in scratch: "review-gate: clean"); `--moved` keeps a row
 # open for each live hamlet, written once (one pool walk when nothing is new)
+# PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.hamlet_waits
+# PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.moved_hamlets_recorded
 if [ "$port" = "rust-only" ]; then
   kept=""; aside=()
   for unit in $owed_units; do
@@ -283,6 +291,7 @@ if [ "$port" = "rust-only" ]; then
   done
   owed_units="${kept# }"
   # GUARD_EDIT_OK: feature 449 T232 - the units set aside and the hamlets not known, recorded until the throw back owes them
+  # PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.units_recorded
   if ! "$RG_HERE/l7r-gate.sh" reviews deferred set-aside --root "$ROOT" --utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --moved "${unknown[@]}" "${aside[@]}"; then
     printf '\n\033[1mREVIEW GATE: the reviews set aside at rust-only could not be recorded.\033[0m\n'
     printf 'Without the record they are owed by nothing once this push lands (449 T232): fix what the line above names and push again.\n'
@@ -334,6 +343,7 @@ done
 # GUARD_EDIT_OK: feature 449 T232 - A SET-ASIDE UNIT'S REVIEW IS RECORDED ON MAIN: the verdict files are each clone's own, so the record
 # says it was reviewed, in the push, and no other clone owes it again; `reviews deferred reviewed` writes only the record's open units.
 # Only on a push that ships: a review cleared on a refused one would stand for a hamlet edited again before it lands
+# PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed
 if [ -z "$fail" ] && [ "$port" != "rust-only" ] && [ "${#passed[@]}" -gt 0 ] && [ -f "$ROOT/docs/records/deferred-reviews.jsonl" ]; then
   "$RG_HERE/l7r-gate.sh" reviews deferred reviewed --root "$ROOT" --utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${passed[@]}" || true
   record_commit "the review gate's reviewed set-aside hamlet reviews (444 FR-023, 449 T232)" || true

@@ -53,6 +53,9 @@ untouched() { # untouched <label> - allowed, and NOT rewritten
 says() { case "$OUT" in *"$2"*) printf 'ok    %s\n' "$1"; PASS=$((PASS+1));; *) printf 'FAIL  %s - text lacks: %s\n      out: %s\n' "$1" "$2" "$OUT"; FAIL=$((FAIL+1));; esac; }
 
 echo "--- 1. a write that would land in the mirror THROUGH THE SHELL is moved to the tree ---"
+# --- section 1
+# Asserts SESSION_WRITES_IN_OWN_TREE.write_moved.
+# Asserts SESSION_WRITES_IN_OWN_TREE.program_judged.
 # THE TWO REAL INCIDENTS OF 2026-08-30, in the shape they actually took - refused by 169, rewritten now.
 run "$WORKER" "cd $MAIN && git add -A && git commit -m 'work'"
 check "the 166 incident: cd into the mirror, then add and commit -> rewritten (rc 0)" 0 "$RC"
@@ -101,6 +104,11 @@ run "$MAIN" "$REWRITTEN";                            check "the rewritten comman
 untouched "  ...and not rewritten again"
 
 echo "--- 2. what is still refused, and the refusal names the ACTUAL cause ---"
+# --- section 2
+# Asserts SESSION_WRITES_IN_OWN_TREE.named_refused.
+# Asserts SESSION_WRITES_IN_OWN_TREE.unmovable_refused.
+# Asserts SESSION_WRITES_IN_OWN_TREE.unknown_last_known.
+# Asserts SESSION_WRITES_IN_OWN_TREE.git_forms_read.
 run "$WORKER" "git -C $MAIN commit -am x";           check "a write that NAMES the mirror (git -C) -> refused" 2 "$RC"
 says "  ...as 'names a path inside the mirror'" "names a path inside the mirror"
 run "$WORKER" "git -C $MAIN branch -r --contains abc123"; check "git branch LISTING (-r --contains) names the mirror -> allowed (a read; 447 was refused one)" 0 "$RC"
@@ -132,6 +140,9 @@ case "$OUT" in *"git -C $MAIN"*) printf 'ok    every refusal still gives the git
   *) printf 'FAIL  the refusal does not give the route\n'; FAIL=$((FAIL+1));; esac
 
 echo "--- 3. correct work is untouched (the half that decides whether this guard survives) ---"
+# --- section 3
+# Asserts SESSION_WRITES_IN_OWN_TREE.landing_judged.
+# Asserts SESSION_WRITES_IN_OWN_TREE.reads_unheld.
 run "$WORKER" "cd $MAIN && git log --oneline -5";    check "a READ in the mirror after a cd -> allowed" 0 "$RC"; untouched "  ...untouched"
 run "$WORKER" "cd $MAIN && git status --short";      check "git status in the mirror -> allowed" 0 "$RC"
 run "$WORKER" "git -C $MAIN log --oneline -1";       check "git -C read, no cd at all -> allowed" 0 "$RC"
@@ -170,6 +181,9 @@ check "  ...and one whose body WRITES -> rewritten, free (451 T42)" 0 "$RC"; rew
 run "$MAIN" "curl -s https://example.org -o /tmp/page.html"; check "curl -o into /tmp -> allowed" 0 "$RC"
 
 echo "--- 4. a MENTION is not an invocation; the escape is ---"
+# --- section 4
+# Asserts SESSION_WRITES_IN_OWN_TREE.escape_reasoned.
+# Asserts SESSION_WRITES_IN_OWN_TREE.landing_judged.
 run "$WORKER" "git commit -m 'never cd $MAIN && git commit - name the tree instead'"
 check "the pattern quoted inside a commit message -> allowed" 0 "$RC"; untouched "  ...untouched"
 run "$WORKER" "$(printf 'python3 - <<PY\ntext = "cd %s && git commit"\nPY' "$MAIN")"
@@ -180,6 +194,8 @@ run "$MAIN" "git commit -am x  # MAIN_TREE_OK: render-sync by hand"
 check "standing in the mirror, escaped WITH a reason -> allowed" 0 "$RC"; untouched "  ...untouched"
 
 echo "--- 5. THE CORPUS: every command the old guard refused, replayed with its recorded cwd ---"
+# --- section 5
+# Asserts SESSION_WRITES_IN_OWN_TREE.corpus_replayed.
 # /diagram in the recorded cwd and commands becomes the fake mirror; session "t" resolves to the
 # coordinator's tree (the registry's). The expected split is stated in the fixture and asserted exactly - a change in the
 # judge that moves a single command between allow and rewrite fails here and says which.
@@ -203,6 +219,8 @@ else
 fi
 
 echo "--- 6. it records, with a rule slug and the fields an audit needs (features 168 and 204) ---"
+# --- section 6
+# Asserts SESSION_WRITES_IN_OWN_TREE.named_refused.
 # the entry inspected is the one section 2's FIRST refusal wrote (git -C the mirror, from the coordinator's tree): section 2 writes three named-main entries and the glob's order is the filesystem's (feature 211)
 rules=$(jq -rs --arg w "$WORKER" '(map("(" + ("\u0027" + .event + "\u0027, \u0027" + (.rule // "None") + "\u0027") + ")") | join(" ")), (map(select(.rule == "named-main" and ((.command // "") | startswith("git -C ")))) | .[0] | "FIELDS \(.session) \(.session_name) \(if .cwd == $w then "True" else "False" end) \(.tool) \(if (.command | length) > 0 then "True" else "False" end) \(.context.verdict)")' "$GUARD_LOG_DIR"/*.json 2>/dev/null)
 for want in "'rewrote', 'moved-to-clone'" "'blocked', 'named-main'" "'blocked', 'clone-unresolved'" "'blocked', 'clone-missing'" "'blocked', 'shape'" "'escaped', 'main-tree-ok'" "'blocked', 'MAIN_TREE_OK-no-reason'"; do

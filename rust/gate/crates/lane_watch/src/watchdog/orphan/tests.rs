@@ -7,7 +7,7 @@ use l7r_base::builder_pool::Tree;
 use l7r_base::tempdir::TempDir;
 use serde_json::json;
 
-use super::{named, orphaned, said, standing};
+use super::{named, on_hold, orphaned, said, standing};
 
 fn held(tree: &str, since: &str) -> Tree {
     Tree {
@@ -20,6 +20,7 @@ fn held(tree: &str, since: &str) -> Tree {
 
 // `b4`, held since 13:57Z with its builder gone, is said at 14:40Z, past the ten minutes. It is not said at 14:00Z, nor while its
 // builder lives, nor again once said; and a free tree or a hold whose time does not parse is never said.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_hold_past_the_ceiling_with_no_live_builder_is_said_once() {
     let at = |s: &str| l7r_base::iso::parse(s).unwrap();
@@ -43,6 +44,7 @@ fn a_hold_past_the_ceiling_with_no_live_builder_is_said_once() {
     assert_eq!(orphaned(&trees, late, 600.0, &dead, &again), [b4]);
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_process_whose_cwd_is_in_the_tree_is_a_live_builder() {
     let t = TempDir::new("lane-watchdog-orphan-proc");
@@ -62,6 +64,7 @@ fn a_process_whose_cwd_is_in_the_tree_is_a_live_builder() {
     assert!(standing(&t.path().join("none"), &tree).is_empty());
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_running_brief_naming_the_tree_is_a_live_builder() {
     let b1 = Path::new("/diagram/.worktrees/b1");
@@ -129,4 +132,37 @@ fn a_hold_s_report_state_line_is_read_where_written_since_the_hold() {
     assert_eq!(state(&hold("502", "2026-12-21T15:31:09Z")), None);
     std::fs::write(common.join("l7r-reports/501-T01.md"), "no state\n").unwrap();
     assert_eq!(state(&hold("501", "2026-12-21T15:31:09Z")), None);
+}
+
+// A tree waits under `make pool-hold` where each of its tasks is held, by a feature's number or its directory's name; one briefed for
+// a repair only where that repair is held.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_tree_waits_where_all_it_is_held_for_is_on_hold() {
+    let hold = |names: &[&str]| -> Vec<l7r_lane::pool_hold::Held> {
+        let one = |n: &&str| l7r_lane::pool_hold::Held {
+            name: (*n).to_owned(),
+            reason: "until T39 lands".to_owned(),
+            utc: "2026-12-13T14:00:00Z".to_owned(),
+            until: None,
+        };
+        names.iter().map(one).collect()
+    };
+    let mut b9 = held("/w/b9", "2026-12-13T13:57:00Z");
+    assert!(!on_hold(&[], &[], &b9));
+    assert!(on_hold(&hold(&["477 T440"]), &[], &b9));
+    let brief = json!({"utc": "2026-12-13T13:57:00Z", "event": "brief", "tree": "/w/b9", "detail": "477 T440", "repair": "r7"});
+    let pool = [brief];
+    assert!(!on_hold(&hold(&["477 T440"]), &pool, &b9));
+    assert!(on_hold(&hold(&["r7"]), &pool, &b9));
+    b9.feature = "477-lane".to_owned();
+    b9.tasks.push("T441".to_owned());
+    assert!(!on_hold(&hold(&["477 T440"]), &[], &b9));
+    assert!(on_hold(&hold(&["477 T440", "477 T441"]), &[], &b9));
+    // a tree held for a repair by its id, and a free tree
+    b9.feature = "main".to_owned();
+    b9.tasks = vec!["r7".to_owned()];
+    assert!(on_hold(&hold(&["r7"]), &[], &b9));
+    b9.tasks.clear();
+    assert!(!on_hold(&hold(&["r7"]), &[], &b9));
 }

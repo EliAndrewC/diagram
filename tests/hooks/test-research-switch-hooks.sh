@@ -27,6 +27,7 @@ check() { # label expected payload
 }
 
 echo "1. DEFERRED: research starts are refused"
+# Asserts RESEARCH_WAITS_ON_SWITCH.starts_refused.
 switch deferred
 check "a research-pass dispatch"        blocked "$(agent_ev research-pass "the ford's width")"
 check "make page-session"               blocked "$(bash_ev 'make page-session BRIEF=/x/brief.md')"
@@ -34,12 +35,14 @@ check "page-session after a cd"         blocked "$(bash_ev 'cd /x && make page-s
 
 echo
 echo "2. DEFERRED: everything else passes"
+# Asserts RESEARCH_WAITS_ON_SWITCH.starts_refused.
 check "another agent type"              ok "$(agent_ev impl-drift 'q')"
 check "a mention of page-session"       ok "$(bash_ev 'grep -n page-session Makefile')"
 check "make research-backlog"           ok "$(bash_ev 'make research-backlog STAGE=seat')"
 
 echo
 echo "3. THE REFUSAL NAMES THE SWITCH AND THE STEPS"
+# Asserts RESEARCH_WAITS_ON_SWITCH.starts_refused.
 printf '%s' "$(agent_ev research-pass q)" | "$HOOK" pretool >/dev/null 2>"$HOOK_ERR" || true
 if grep -q 'research is DEFERRED' "$HOOK_ERR" && grep -q 'the GM: defer all of it' "$HOOK_ERR" \
    && grep -q 'make research-backlog' "$HOOK_ERR" && grep -q 'make research-open REASON=' "$HOOK_ERR" && grep -q 'RESEARCH_OK=' "$HOOK_ERR"; then
@@ -48,6 +51,7 @@ else echo "  FAIL    the refusal is missing a part"; FAIL=$((FAIL+1)); fi
 
 echo
 echo "4. THE ESCAPE: RESEARCH_OK with a reason permits and is recorded, a bare token does not"
+# Asserts RESEARCH_WAITS_ON_SWITCH.escape_with_reason.
 check "prompt with a reason"            ok "$(agent_ev research-pass $'q\nRESEARCH_OK: the GM asked for this pass')"
 check "command with a reason"           ok "$(bash_ev 'RESEARCH_OK="the GM asked for it" make page-session BRIEF=b')"
 check "bare in a prompt"                blocked "$(agent_ev research-pass 'q RESEARCH_OK')"
@@ -58,6 +62,7 @@ else echo "  FAIL    the escape was not recorded"; FAIL=$((FAIL+1)); fi
 
 echo
 echo "5. OPEN, MISSING FROM A BARE FIXTURE, OR MALFORMED: silent"
+# Asserts RESEARCH_WAITS_ON_SWITCH.open_is_silent.
 switch open
 check "open: research-pass"             ok "$(agent_ev research-pass q)"
 check "open: page-session"              ok "$(bash_ev 'make page-session BRIEF=b')"
@@ -68,6 +73,7 @@ check "malformed: page-session"         ok "$(bash_ev 'make page-session BRIEF=b
 
 echo
 echo "6. MISSING FROM A TREE OF THIS PROJECT (477 T179): refused, naming the file; the escape still passes"
+# Asserts RESEARCH_WAITS_ON_SWITCH.missing_record_refused.
 rm -f "$FIX/docs/settings/switches.json"; mkdir -p "$FIX/rust"; : > "$FIX/rust/Cargo.toml"
 check "missing in a project tree: research-pass" blocked "$(agent_ev research-pass q)"
 check "missing in a project tree: page-session"  blocked "$(bash_ev 'make page-session BRIEF=b')"

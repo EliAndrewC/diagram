@@ -27,13 +27,19 @@ pub type Env<'a> = &'a (dyn Fn(&str) -> Option<String> + Sync);
 
 // The sweeps' stop, set as `work` ends or unwinds. A panic in `work` that left it unset kept the scope waiting on its threads for good,
 // the runner alive with its lock held and no other started in its place.
-struct Stops<'a>(&'a std::sync::atomic::AtomicBool);
+struct Stops<'a>(&'a std::sync::atomic::AtomicBool, Vec<std::thread::Thread>);
 
 impl Drop for Stops<'_> {
     fn drop(&mut self) {
         self.0.store(true, std::sync::atomic::Ordering::Relaxed);
+        // each sweep's wait between its runs is ended, not sat out
+        self.1.iter().for_each(std::thread::Thread::unpark);
     }
 }
+
+// GUESS knob: the least seconds between two of a sweep's runs, whatever the runner's poll: a poll of 0 would run it without a pause.
+// PROCESS: GUESS
+const POLL_MIN_S: f64 = 0.1;
 
 // [`with_beside`] with its environment `env` given (a test's knobs and stand-in programs). The ends have a thread of their own
 // because a brief takes most of a minute or more, and an end read on the same thread would wait for it and every brief after it.
@@ -52,10 +58,12 @@ pub fn with_beside_as<T>(
     l7r_base::arena::cap();
     let stop = std::sync::atomic::AtomicBool::new(false);
     let starts = || l7r_lane::lane_wake::in_promotion(common) == (which == Which::Check);
+    let poll_s = poll_s.max(POLL_MIN_S);
     std::thread::scope(|s| {
-        s.spawn(|| {
+        let mut sweeps = Vec::new();
+        let ends = s.spawn(|| {
             beside((common, "ends"), poll_s, &stop, &|now| {
-                let proc = Path::new("/proc");
+                let proc = &crate::dispatch::proc();
                 if starts() {
                     let _ = ends(common, env, now, proc);
                 }
@@ -64,7 +72,8 @@ pub fn with_beside_as<T>(
                 }
             });
         });
-        s.spawn(|| {
+        sweeps.push(ends.thread().clone());
+        let handouts = s.spawn(|| {
             beside((common, "handouts"), poll_s, &stop, &|now| {
                 if starts() {
                     let stopping = || stop.load(std::sync::atomic::Ordering::Relaxed);
@@ -72,9 +81,10 @@ pub fn with_beside_as<T>(
                 }
             });
         });
+        sweeps.push(handouts.thread().clone());
         // the coordinating session's restart onto an update is looked for beside the step as the ends are
         if which == Which::Lane {
-            s.spawn(|| {
+            let respawn = s.spawn(|| {
                 beside(
                     (common, "respawn"),
                     crate::dispatch::respawn::CHECK_S,
@@ -84,14 +94,15 @@ pub fn with_beside_as<T>(
                     },
                 );
             });
+            sweeps.push(respawn.thread().clone());
         }
-        let _stops = Stops(&stop);
+        let _stops = Stops(&stop, sweeps);
         work()
     })
 }
 
-// A sweep beside the runner's step: `sweep`, called `name`, given the time every `poll_s` until `stop` is set, which is read in tenths
-// of a second between sweeps. It runs on a thread of the runner's own, so a gate's minutes in the step hold no free tree idle and
+// A sweep beside the runner's step: `sweep`, called `name`, given the time every `poll_s` until `stop` is set, which is read
+// between sweeps and where the thread is unparked ([`Stops`]). It runs on a thread of the runner's own, so a gate's minutes in the step hold no free tree idle and
 // leave no end unread.
 //
 // A sweep that panics is said on the lane's log of `common`, a wake, and the next one runs: the thread would else end alone, the
@@ -103,7 +114,7 @@ pub(super) fn beside(
     sweep: &dyn Fn(&str),
 ) {
     use std::sync::atomic::Ordering;
-    let poll = std::time::Duration::from_secs_f64(poll_s.max(0.1));
+    let poll = std::time::Duration::from_secs_f64(poll_s);
     let mut told = String::new();
     while !stop.load(Ordering::Relaxed) {
         let now = l7r_gate_core::record::repo::utc_now();
@@ -123,8 +134,12 @@ pub(super) fn beside(
         // the sweep's parsed logs are freed; this gives their pages back (`l7r_base`'s `arena.rs`)
         l7r_base::arena::trim();
         let until = std::time::Instant::now() + poll;
-        while std::time::Instant::now() < until && !stop.load(Ordering::Relaxed) {
-            std::thread::sleep(std::time::Duration::from_millis(100));
+        while !stop.load(Ordering::Relaxed) {
+            let left = until.saturating_duration_since(std::time::Instant::now());
+            if left.is_zero() {
+                break;
+            }
+            std::thread::park_timeout(left);
         }
     }
 }

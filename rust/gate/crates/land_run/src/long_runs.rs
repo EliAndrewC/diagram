@@ -34,6 +34,7 @@ fn gate_machinery(names: &[String]) -> Vec<String> {
 }
 
 impl Land {
+    // PROCESS: PUSH_NEEDS_GREEN_GATE.landing_runs_named
     // Pass 2's runs, each only where its record does not cover this content; 0 when the push may go. The green-gate stamp names
     // the gate each stale area owes (make done, make hooks-test, make page-check), and each named one runs: a delta can owe `make
     // hooks-test` or `make page-check` alone, with no whole gate.
@@ -164,15 +165,18 @@ impl Land {
         // the landing the gate runs for: a second red names it, so the ruling on it is filed in this feature and its fix is owed
         // by these tasks, not by whichever feature the clone's `.tooling/feature.json` names (`tree`'s `state::GATE_FEATURE` and
         // `GATE_TASKS`)
-        let mut child = self
-            .command(&[&self.make, "--no-print-directory", target, "NO_CUTOFF=1"])
-            .env("L7R_GATE_FEATURE", self.landing_feature.borrow().as_str())
+        let mut cmd = self.command(&[&self.make, "--no-print-directory", target, "NO_CUTOFF=1"]);
+        cmd.env("L7R_GATE_FEATURE", self.landing_feature.borrow().as_str())
             .env("L7R_GATE_TASKS", self.landing_tasks.borrow().join(" "))
             // `make static` lints only the crates whose own files changed since main. Linting a crate also lints the workspace
             // crates it builds on, so one error in a changed crate would be reported again by every crate that depends on it. The
             // cost: a lint that a dependency's change raises in a dependent's unchanged code goes unlinted here
             .env("LINT_OWN", super::branches::MAIN)
-            .process_group(0)
+            .process_group(0);
+        if let Some(given) = l7r_base::spawn::answered(&cmd, "") {
+            return Ok(super::code_of(given.status));
+        }
+        let mut child = cmd
             .spawn()
             .map_err(|e| super::spawn_error(&self.make, &e))?;
         stop::hold(child.id());
@@ -206,6 +210,7 @@ impl Land {
         Ok((child, log))
     }
 
+    // PROCESS: PUSH_NEEDS_GREEN_GATE.hooks_test_skipped
     // A gate-machinery delta whose stamp passes ([`GATE_MACHINERY`]): `make hooks-test` where the hooks stamp is stale; why
     // nothing lands, or ''.
     fn machinery_tests(&self, machinery: &[String]) -> Result<String, String> {
@@ -269,7 +274,7 @@ fn stop_cohort(cohort: Option<&mut Child>) -> Option<i32> {
     // lands there reaches the shell alone and the forked child runs on in the group. Sent only where the first was, since the pid
     // of a cohort that ended of itself is free for another process
     if running {
-        end_group(child.id());
+        end_group(child.id(), GROUP_TRIES);
     }
     stop::release(child.id());
     Some(status.map_or(1, super::code_of))
@@ -278,7 +283,7 @@ fn stop_cohort(cohort: Option<&mut Child>) -> Option<i32> {
 // How many times [`end_group`] sends TERM to a group with a member left, [`GROUP_PAUSE`] apart, before it sends KILL
 // (`docs/process/audits/cohort-group-term-tries.md`).
 // PROCESS: GUESS
-const GROUP_TRIES: u32 = 100;
+pub(super) const GROUP_TRIES: u32 = 100;
 // The pause between [`end_group`]'s TERMs (a knob, the same audit entry).
 // PROCESS: GUESS
 const GROUP_PAUSE: std::time::Duration = std::time::Duration::from_millis(10);
@@ -286,9 +291,9 @@ const GROUP_PAUSE: std::time::Duration = std::time::Duration::from_millis(10);
 // The cohort's group, its leader waited on, sent TERM until no member is left, then KILL. One TERM is not enough: it can land on
 // a member still between its fork and its exec, which holds the shell's TRAP as its handler and swallows it. A member that is
 // gone, or a zombie its reaper has taken, ends the loop at the first send that finds no process; one that ignores TERM is sent
-// KILL after [`GROUP_TRIES`] pauses (1 s). A stopped landing's held groups are ended so too (`stop.rs`'s `stop_groups`).
-pub(super) fn end_group(pgid: u32) {
-    for _ in 0..GROUP_TRIES {
+// KILL after `tries` pauses ([`GROUP_TRIES`]: 1 s). A stopped landing's held groups are ended so too (`stop.rs`'s `stop_groups`).
+pub(super) fn end_group(pgid: u32, tries: u32) {
+    for _ in 0..tries {
         if !stop::kill_group(pgid) {
             return;
         }

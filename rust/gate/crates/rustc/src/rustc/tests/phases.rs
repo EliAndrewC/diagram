@@ -217,7 +217,7 @@ fn a_build_that_named_no_binary_is_booked_once_and_its_run_alone() {
 #[test]
 fn a_coverage_run_writes_its_family_s_build_and_each_crate_s_run() {
     let (root, _, _) = kept_crates();
-    let world = world_with(&root, LCOV_CARGO);
+    let world = fakes::world_of(&root, fakes::lcov_cargo);
     std::fs::write(world.target.join("lcov"), "").unwrap();
     let (done, lines) = during(&root, 0, || {
         answer(&world, "cover", &["rust/a".to_owned()], false)

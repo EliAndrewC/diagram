@@ -4,7 +4,7 @@
 // each first waits on its task's decisions. Every Agent dispatch is also put to the check state, which counts the checks it knows and may
 // refuse one.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
@@ -29,6 +29,7 @@ pub const GUARD: Guard = Guard {
 
 const NAME: &str = "check-bundle";
 // The checks whose contract reads a bundle (`.claude/agents/<name>.md`, "Read the BUNDLE").
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository
 const CHECKS: [&str; 12] = [
     "quote-check",
     "record-format",
@@ -168,6 +169,7 @@ fn decide_first(
 }
 
 // A check the bundle owes, or what its MANIFEST owes instead: `Some((manifest, owes))` when `atype` is not owed, the MANIFEST's words.
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.unowed_dispatch_refused
 fn not_owed_on(atype: &str, prompt: &str) -> Option<(String, String)> {
     if atype == "record-style" {
         return None;
@@ -249,6 +251,7 @@ fn command_for(path: &str, atype: &str) -> Option<String> {
     })
 }
 
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository
 fn repository_refusal(
     event: &Event,
     session: &Session,
@@ -386,7 +389,8 @@ fn judge(event: &Event, session: &Session, here: &Path, tree: &Path) -> Vec<Answ
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let here = std::env::current_dir().unwrap_or_default();
-    let tree = std::env::var("L7R_GUARD_TREE").map_or_else(|_| here.clone(), PathBuf::from);
+    let tree =
+        std::env::var("L7R_GUARD_TREE").map_or_else(|_| here.clone(), l7r_base::kept_tree::files);
     judge(event, session, &here, &tree)
 }
 

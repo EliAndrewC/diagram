@@ -19,7 +19,7 @@ use kept::Kept;
 pub fn git(dir: &Path, args: &[&str]) -> String {
     // a start that failed for a passing reason (EFAULT under load) is made again
     let done = crate::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).unwrap();
-    assert!(done.status.success());
+    assert!(done.status.success(), "git {args:?}: {done:?}");
     String::from_utf8_lossy(&done.stdout).trim().to_owned()
 }
 

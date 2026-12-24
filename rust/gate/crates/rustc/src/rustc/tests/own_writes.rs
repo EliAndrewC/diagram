@@ -10,8 +10,11 @@ use super::super::own_writes::{own, own_in, stands, state, BESIDE, STATE};
 use super::super::run::Ran;
 use super::super::slot::{take, Slots};
 use super::slot::{quiet, telling};
-use super::{dispatch, fmtfile::fake_rustfmt, kept_crates, scratch, two_crates, world_with};
+use super::{
+    dispatch, fmtfile::e2e::scripted_rustfmt, kept_crates, scratch, two_crates, world_with,
+};
 use l7r_base::spawn::{answering, Answers};
+use l7r_base::tempdir::TempDir;
 
 mod e2e;
 
@@ -119,16 +122,15 @@ fn a_rewrite_whose_code_cannot_be_read_is_said_to_be_unread() {
 }
 
 // The command `words` over `rust/a`, its cargo `cargo`, begun with the file saying the code: the file then says what the rewrite left.
-fn followed(words: &[&str], cargo: &str) {
-    // no commit: every file is one not yet tracked, which the format of what changed takes too
-    let (root, ..) = kept_crates();
+// No commit: every file is one not yet tracked, which the format of what changed takes too.
+fn followed(root: &TempDir, words: &[&str], cargo: &str) {
     let lib = root.join("rust/a/src/lib.rs");
     std::fs::write(&lib, "fn  f( ) {}\n").unwrap();
-    let _told = told(&root);
-    let mut world = world_with(&root, &cargo.replace("$LIB", lib.to_str().unwrap()));
-    fake_rustfmt(&world);
+    let _told = told(root);
+    let mut world = world_with(root, &cargo.replace("$LIB", lib.to_str().unwrap()));
+    scripted_rustfmt(&world);
     let file = root.join("state");
-    world.root = l7r_base::env::Rooted::with(&*root, &[(STATE, file.to_str().unwrap())]);
+    world.root = l7r_base::env::Rooted::with(&**root, &[(STATE, file.to_str().unwrap())]);
     let began = state(&world);
     std::fs::write(&file, &began).unwrap();
     let args: Vec<String> = words.iter().map(|s| (*s).to_owned()).collect();
@@ -142,7 +144,9 @@ fn followed(words: &[&str], cargo: &str) {
 // Its format's rewrite and its clippy pass's, each another text.
 #[test]
 fn the_lint_s_fix_is_followed() {
+    let (root, ..) = kept_crates();
     followed(
+        &root,
         &["lint", "--fix", "--crate", "rust/a"],
         "case \"$*\" in fmt*) echo 'fn f() {}' > '$LIB';; *--fix*) echo 'fn fixed() {}' > '$LIB';; esac\nexit 0",
     );

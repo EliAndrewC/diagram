@@ -5,7 +5,7 @@ use std::path::Path;
 use super::super::{owed, step, Step};
 use super::{answers_for, at, ident, quiz, transcript, QUESTIONS};
 use crate::checks::process_idents::DIR;
-use crate::checks::tests::{put, repo};
+use crate::checks::tests::{held, put};
 
 fn with<'a>(s: Step<'a>, readers: &'a str) -> Step<'a> {
     Step {
@@ -39,7 +39,7 @@ fn first_run(root: &Path, out: &Path, stamp: &str) {
 
 #[test]
 fn a_rerun_takes_the_reader_and_grader_alone_and_is_owed_by_any_file_of_the_decision() {
-    let root = repo("dq-rerun");
+    let root = held("dq-rerun");
     let out = root.join("bundles");
     ident(&root, "SOME_RULE");
     let first = "2026-12-11T10-00-00Z";
@@ -133,7 +133,7 @@ fn a_rerun_takes_the_reader_and_grader_alone_and_is_owed_by_any_file_of_the_deci
 
 #[test]
 fn a_run_s_readers_are_the_known_three_and_a_first_run_keeps_its_control() {
-    let root = repo("dq-readers");
+    let root = held("dq-readers");
     let out = root.join("bundles");
     ident(&root, "SOME_RULE");
     put(&out, "writer/questions.md", QUESTIONS);

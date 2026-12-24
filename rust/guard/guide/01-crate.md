@@ -9,7 +9,7 @@ A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 | file | look here when |
 |---|---|
 | `src/lib.rs` | the crate's surface: `guards()` in their fixed order, `cli` - the command line (`<event>`, `--only`, `--idle-tests`, `--agent-stall`, `--stall-watchdog`, `--scratch-sweep`, `--finished-run`, `--builder-status` (451 T193), `deps`, `trace`, `bench`, `--self-check`, `--version`) |
-| `src/suite_tools/` | the suites' own tooling (T050): `l7r-guard deps` (which suites a change makes stale; `--own`, `deps/own.rs`, the suites whose hook's own sources a delta changed - the correctness tier's `make hooks-changed`, 461 T182), |
+| `src/suite_tools/` | the suites' own tooling (T050): `l7r-guard deps` (which suites a change makes stale; `--check`, `deps/check.rs`, the derivation held to the real tree, a step of `make static`; `--own`, `deps/own.rs`, the suites whose hook's own sources a delta changed - the correctness tier's `make hooks-changed`, 461 T182), |
 |  | `trace` (what a suite read), |
 |  | `bench` (the frozen window replayed through a guard), |
 |  | `pylex` (what a Python file imports and quotes, in `shared/base/src/suite_tools/`, 451 T58), |

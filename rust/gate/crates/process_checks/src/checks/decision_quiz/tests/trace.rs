@@ -3,11 +3,11 @@
 
 use super::super::bundles::writer;
 use crate::checks::process_idents::DIR;
-use crate::checks::tests::{commit, put, repo};
+use crate::checks::tests::{commit, git, held, put};
 
 #[test]
 fn the_writer_reaches_tasks_its_code_s_commits_and_its_own_files_name_but_never_history_s() {
-    let root = repo("hq-trace");
+    let root = held("hq-trace");
     let dir = format!("{DIR}/OLD_RULE");
     // the code that enforces it, committed under a task that never names the ident
     put(
@@ -49,12 +49,7 @@ fn the_writer_reaches_tasks_its_code_s_commits_and_its_own_files_name_but_never_
         "rust/guard/x.rs",
         "// PROCESS: `OLD_RULE` - the rule, held\n",
     );
-    std::process::Command::new("git")
-        .arg("-C")
-        .arg(&*root)
-        .args(["commit", "-qam", "461 T255: the guard built"])
-        .output()
-        .unwrap();
+    git(&root, &["commit", "-qam", "461 T255: the guard built"]);
     let out = root.join("bundles");
     let text =
         std::fs::read_to_string(writer(&root, "OLD_RULE", &out, false, None).unwrap()).unwrap();
@@ -75,7 +70,7 @@ fn the_writer_reaches_tasks_its_code_s_commits_and_its_own_files_name_but_never_
 
 #[test]
 fn a_traced_task_with_no_box_is_named_unfound_and_an_ident_with_no_trace_says_so() {
-    let root = repo("hq-trace-none");
+    let root = held("hq-trace-none");
     let dir = format!("{DIR}/LONE_RULE");
     put(&root, &format!("{dir}/why.md"), "Decided in 999 T1.\n");
     put(&root, &format!("{dir}/history.md"), "- none\n");
@@ -84,7 +79,7 @@ fn a_traced_task_with_no_box_is_named_unfound_and_an_ident_with_no_trace_says_so
     let text =
         std::fs::read_to_string(writer(&root, "LONE_RULE", &out, false, None).unwrap()).unwrap();
     assert!(text.contains("- 999 T1: no task box found"), "{text}");
-    let lone = repo("hq-trace-bare");
+    let lone = held("hq-trace-bare");
     put(&lone, &format!("{DIR}/BARE_RULE/history.md"), "- none\n");
     let text =
         std::fs::read_to_string(writer(&lone, "BARE_RULE", &out, false, None).unwrap()).unwrap();
@@ -97,7 +92,7 @@ fn a_traced_task_with_no_box_is_named_unfound_and_an_ident_with_no_trace_says_so
 // The ident's own subdirectories are read too, and an id with no task number, or one running on into a word, is no id.
 #[test]
 fn a_subdirectory_s_ids_are_traced_and_a_half_id_is_not() {
-    let root = repo("hq-trace-sub");
+    let root = held("hq-trace-sub");
     let dir = format!("{DIR}/DEEP_RULE");
     put(&root, &format!("{dir}/history.md"), "- none\n");
     put(

@@ -2,8 +2,17 @@
 // their sources, the reads they declare - is in `l7r_gate_rustc_base`, so that the lane need not build on this crate.
 
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
+
+use fancy_regex::Regex;
 
 use super::re;
+
+// The patterns a manifest is read by, each compiled once: a run reads every crate's manifest several times over.
+static FEATURES: LazyLock<Regex> = LazyLock::new(|| re(r"(?ms)^\[features\]\n(.*?)(?:^\[|\z)"));
+static NAMED: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^([A-Za-z_][\w-]*)\s*="));
+static DEV: LazyLock<Regex> = LazyLock::new(|| re(r"(?ms)^\[dev-dependencies\]\n(.*?)(?:^\[|\z)"));
+static ITSELF: LazyLock<Regex> = LazyLock::new(|| re(r#"(?m)^[\w-]+\s*=.*\bpath\s*=\s*"\.""#));
 
 // The cargo feature flags naming every feature of the crate but `left_out` (none when that leaves none).
 pub(super) fn features_but(manifest: &Path, left_out: &str) -> Vec<String> {
@@ -21,12 +30,12 @@ pub(super) fn features_but(manifest: &Path, left_out: &str) -> Vec<String> {
 // The names of the crate's own features (its manifest's `[features]`).
 pub(super) fn features(manifest: &Path) -> Vec<String> {
     let text = std::fs::read_to_string(manifest).unwrap_or_default();
-    let section = re(r"(?ms)^\[features\]\n(.*?)(?:^\[|\z)")
+    let section = FEATURES
         .captures(&text)
         .ok()
         .flatten()
         .map_or(String::new(), |c| c[1].to_owned());
-    re(r"(?m)^([A-Za-z_][\w-]*)\s*=")
+    NAMED
         .captures_iter(&section)
         .map_while(Result::ok)
         .map(|c| c[1].to_owned())
@@ -37,14 +46,12 @@ pub(super) fn features(manifest: &Path) -> Vec<String> {
 // test build, and every lint pass that reads `[dev-dependencies]` then has that feature on too.
 pub(super) fn names_itself(manifest: &Path) -> bool {
     let text = std::fs::read_to_string(manifest).unwrap_or_default();
-    let section = re(r"(?ms)^\[dev-dependencies\]\n(.*?)(?:^\[|\z)")
+    let section = DEV
         .captures(&text)
         .ok()
         .flatten()
         .map_or(String::new(), |c| c[1].to_owned());
-    re(r#"(?m)^[\w-]+\s*=.*\bpath\s*=\s*"\.""#)
-        .is_match(&section)
-        .unwrap_or(false)
+    ITSELF.is_match(&section).unwrap_or(false)
 }
 
 // The outermost crate directory holding `manifest`'s: the gate binary's for each of the gate's crates (`rust/gate/crates/*`), and a

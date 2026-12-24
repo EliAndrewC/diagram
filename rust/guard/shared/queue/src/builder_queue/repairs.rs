@@ -189,7 +189,7 @@ fn fixup(
     let text = |k: &str| e[k].as_str().unwrap_or_default().to_owned();
     Some(Repair {
         id: id.to_owned(),
-        key: feature.chars().take_while(char::is_ascii_digit).collect(),
+        key: l7r_base::names::key_of(feature),
         tasks: strings(&e["tasks"]),
         kind: FIXUP.to_owned(),
         batch: batch.to_owned(),
@@ -329,7 +329,7 @@ fn by_batch(lane: &[Value]) -> std::collections::BTreeMap<&str, Vec<&Value>> {
 
 // A feature's key, the digits its spec directory or `F=` opens with: `464` of `464-develop-to-main-tier`.
 fn key_of(feature: &str) -> String {
-    feature.chars().take_while(char::is_ascii_digit).collect()
+    l7r_base::names::key_of(feature)
 }
 
 // Whether task `t` of the feature `feature` is one of an entry's `tasks` under the entry's `key`: a bare id of the entry's feature,
@@ -556,7 +556,7 @@ fn superseded(
 fn landed(ticks: &mut l7r_records::features::tasks::TextsAt, tasks: &[String], key: &str) -> bool {
     !tasks.is_empty()
         && tasks.iter().all(|t| {
-            let (k, id) = t.split_once(':').unwrap_or((key, t.as_str()));
+            let (k, id) = l7r_base::names::own(key, t.as_str());
             let moves = ticks.moves();
             let from = (k.to_owned(), id.to_owned());
             if let Some((k, id)) = l7r_records::features::moved::follow(&moves, &from) {

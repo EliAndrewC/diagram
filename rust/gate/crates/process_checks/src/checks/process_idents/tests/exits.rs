@@ -9,7 +9,7 @@ use super::super::exits::{changed, owed};
 use super::super::DIR;
 use super::layouts::new_ident;
 use super::{cite, ident, run, GOOD};
-use crate::checks::tests::{based, commit, put, repo};
+use crate::checks::tests::{based, commit, held as repo, put};
 
 const CODE: &str = "rust/gate/x.rs";
 
@@ -278,4 +278,16 @@ fn a_refusal_changed_by_a_line_taken_out_is_asked_for() {
         out.stdout,
         out.stderr
     );
+}
+
+// Would catch several exits taken out of one file said in another order than by their words, the later of two alike first.
+#[test]
+fn exits_taken_out_are_said_by_their_words() {
+    let rule = cite("#", "NEW_RULE.bites");
+    let script = format!("#!/bin/sh\n{rule}\ntrue\nz || exit 1\na || exit 1\nb\na || exit 1\nc\n");
+    let root = at_base("pi-exits-order", &[("scripts/a.sh", &script)]);
+    let left = script.replace("z || exit 1\n", "");
+    put(&root, "scripts/a.sh", &left.replace("a || exit 1\n", ""));
+    let at = |n: u32| format!("scripts/a.sh:{n} (its exit) at the base, a line of it taken out");
+    assert_eq!(places(&root), [at(8), at(6), at(5)]);
 }

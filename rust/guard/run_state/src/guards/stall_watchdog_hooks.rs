@@ -52,7 +52,8 @@ impl Config {
                 .and_then(|v| v.parse().ok())
                 .unwrap_or(300.0),
             passes: set("STALL_PASSES").and_then(|v| v.parse().ok()),
-            tree: set("L7R_GUARD_TREE").map_or_else(|| PathBuf::from("/diagram"), PathBuf::from),
+            tree: set("L7R_GUARD_TREE")
+                .map_or_else(|| PathBuf::from("/diagram"), l7r_base::kept_tree::files),
             exe: std::env::current_exe().unwrap_or_default(),
             bash: "bash",
             off: set("L7R_SELF_CHECK").is_some(),

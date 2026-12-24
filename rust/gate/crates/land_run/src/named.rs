@@ -88,7 +88,7 @@ fn leads_with(text: &str, task: &str) -> bool {
     text.split_whitespace()
         .map(|w| w.trim_end_matches([',', ':', ';', '.']))
         .take_while(|w| {
-            w.len() > 1 && w.starts_with('T') && w[1..].chars().all(|c| c.is_ascii_digit())
+            w.len() > 1 && w.starts_with(['T', 'S']) && w[1..].chars().all(|c| c.is_ascii_digit())
         })
         .any(|w| w == task)
 }

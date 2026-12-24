@@ -21,7 +21,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use super::{files_in, re, read, rel, root};
+use super::{files_in, re, read, rel};
 use crate::checks::frontmatter;
 
 pub(super) type Pinned = BTreeMap<String, BTreeMap<String, String>>;
@@ -245,127 +245,101 @@ fn ttl_sources(root: &Path) -> Vec<std::path::PathBuf> {
     out
 }
 
-fn real() -> Pinned {
-    let (pinned, bad) = pinned(&root().join(".claude/agents"));
-    assert_eq!(bad, Vec::<String>::new());
-    pinned
+// The scan: the tier table well formed, every agent file pinned to its row of it and launched without the CLAUDE.md files, and no setting
+// that keeps a subagent's cache for an hour.
+pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
+    let (all, mut bad) = pinned(&root.join(".claude/agents"));
+    bad.extend(malformed(&TIERS));
+    bad.extend(found(&all));
+    bad.extend(session_pinned(&all));
+    bad.extend(claude_md(&all, &KEEPS_CLAUDE_MD));
+    let held = tiered(all);
+    bad.extend(untiered(&held, &TIERS));
+    bad.extend(inherited_model(&held));
+    bad.extend(inherited_effort(&held));
+    bad.extend(disagreeing(&held, &TIERS));
+    bad.extend(hour_ttl(&ttl_sources(root), root));
+    bad
 }
 
-#[test]
-fn the_agents_directory_was_found() {
-    assert_eq!(found(&real()), Vec::<String>::new());
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-// Asserts CHECK_AGENT_PINS_ITS_TIER.tier_pinned.
-#[test]
-fn every_agent_file_has_a_tier_and_every_tier_has_a_file() {
-    assert_eq!(untiered(&tiered(real()), &TIERS), Vec::<String>::new());
-}
+    // The builder's agent runs on the session's model and effort: its file pins neither, and the tier rules pass over it.
+    // Asserts CHECK_AGENT_PINS_ITS_TIER.session_tier_named.
+    #[test]
+    fn a_session_tier_agent_pins_neither_key() {
+        let mut seeded = Pinned::new();
+        seeded.insert(
+            "builder".to_owned(),
+            [("model".to_owned(), "opus".to_owned())].into(),
+        );
+        seeded.insert("x".to_owned(), BTreeMap::new());
+        assert!(session_pinned(&seeded)[0].starts_with("builder: a SESSION_TIER agent"));
+        assert!(session_pinned(&Pinned::new())[0].starts_with("builder: "));
+        assert_eq!(tiered(seeded).keys().collect::<Vec<_>>(), ["x"]);
+    }
 
-// Asserts CHECK_AGENT_PINS_ITS_TIER.tier_pinned.
-#[test]
-fn no_agent_inherits_its_model() {
-    assert_eq!(inherited_model(&tiered(real())), Vec::<String>::new());
-}
+    #[test]
+    fn the_tier_table_itself_is_well_formed() {
+        assert_eq!(malformed(&TIERS), Vec::<String>::new());
+    }
 
-// Asserts CHECK_AGENT_PINS_ITS_TIER.tier_pinned.
-#[test]
-fn no_agent_inherits_its_effort() {
-    assert_eq!(inherited_effort(&tiered(real())), Vec::<String>::new());
-}
+    #[test]
+    fn a_file_without_frontmatter_is_named_and_one_with_it_pinned() {
+        let dir = crate::checks::scratch("agent-models");
+        crate::checks::tests::put(&dir, "a.md", "---\nmodel: opus\n---\n");
+        crate::checks::tests::put(&dir, "b.md", "no frontmatter");
+        let (got, bad) = pinned(&dir);
+        assert_eq!(got.keys().collect::<Vec<_>>(), ["a"]);
+        assert!(bad[0].starts_with("b.md: no YAML frontmatter"), "{bad:?}");
+    }
 
-// Asserts CHECK_AGENT_PINS_ITS_TIER.tier_pinned.
-#[test]
-fn every_agent_file_agrees_with_the_tier_table() {
-    assert_eq!(disagreeing(&real(), &TIERS), Vec::<String>::new());
-}
+    // Asserts CHECK_AGENT_PINS_ITS_TIER.tier_pinned.
+    // Asserts AGENT_OMITS_ROOT_CLAUDE_MD.claude_md_omitted.
+    #[test]
+    fn every_defect_of_the_roster_is_named_with_its_fix() {
+        let fm = |pairs: &[(&str, &str)]| {
+            pairs
+                .iter()
+                .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
+                .collect()
+        };
+        let mut seeded = Pinned::new();
+        seeded.insert(
+            "a".to_owned(),
+            fm(&[("model", "inherit"), ("effort", "high")]),
+        );
+        seeded.insert(
+            "b".to_owned(),
+            fm(&[("model", "opus"), ("omitClaudeMd", "true")]),
+        );
+        let tiers = [("a", "opus", "high"), ("c", "fable", "high")];
+        assert!(found(&seeded)[0].contains("only 2 agent files found"));
+        let missing = untiered(&seeded, &tiers);
+        assert!(missing[0].contains("no recorded tier") && missing[0].contains("\"b\""));
+        assert!(missing[1].contains("do not exist") && missing[1].contains("\"c\""));
+        assert!(inherited_model(&seeded)[0].contains("\"a\": \"inherit\""));
+        assert!(inherited_effort(&seeded)[0].contains("\"b\": \"<missing>\""));
+        assert_eq!(disagreeing(&seeded, &tiers), ["a: the frontmatter says (inherit, high), TIERS says (opus, high) - change both together, recording why"]);
+        let keeps = claude_md(&seeded, &[("b", "carries it"), ("gone", "no file")]);
+        assert!(keeps[0].ends_with("drop the row: b") && keeps[1].ends_with("drop the row: gone"));
+        assert!(keeps[2].contains("missing in: [\"a\"]"), "{keeps:?}");
+        assert_eq!(claude_md(&seeded, &[("a", "measured")]).len(), 0);
+        assert!(malformed(&tiers)[0].starts_with("TIERS row c is (fable, high)"));
+    }
 
-// The builder's agent runs on the session's model and effort: its file pins neither, and the tier rules pass over it.
-// Asserts CHECK_AGENT_PINS_ITS_TIER.session_tier_named.
-#[test]
-fn a_session_tier_agent_pins_neither_key() {
-    assert_eq!(session_pinned(&real()), Vec::<String>::new());
-    let mut seeded = Pinned::new();
-    seeded.insert(
-        "builder".to_owned(),
-        [("model".to_owned(), "opus".to_owned())].into(),
-    );
-    seeded.insert("x".to_owned(), BTreeMap::new());
-    assert!(session_pinned(&seeded)[0].starts_with("builder: a SESSION_TIER agent"));
-    assert!(session_pinned(&Pinned::new())[0].starts_with("builder: "));
-    assert_eq!(tiered(seeded).keys().collect::<Vec<_>>(), ["x"]);
-}
-
-// Asserts AGENT_OMITS_ROOT_CLAUDE_MD.claude_md_omitted.
-#[test]
-fn every_agent_launches_without_the_claude_md_files() {
-    assert_eq!(claude_md(&real(), &KEEPS_CLAUDE_MD), Vec::<String>::new());
-}
-
-#[test]
-fn the_tier_table_itself_is_well_formed() {
-    assert_eq!(malformed(&TIERS), Vec::<String>::new());
-}
-
-#[test]
-fn no_setting_puts_subagents_on_the_hour_long_cache() {
-    let top = root();
-    assert_eq!(hour_ttl(&ttl_sources(&top), &top), Vec::<String>::new());
-}
-
-#[test]
-fn a_file_without_frontmatter_is_named_and_one_with_it_pinned() {
-    let dir = crate::checks::scratch("agent-models");
-    crate::checks::tests::put(&dir, "a.md", "---\nmodel: opus\n---\n");
-    crate::checks::tests::put(&dir, "b.md", "no frontmatter");
-    let (got, bad) = pinned(&dir);
-    assert_eq!(got.keys().collect::<Vec<_>>(), ["a"]);
-    assert!(bad[0].starts_with("b.md: no YAML frontmatter"), "{bad:?}");
-}
-
-// Asserts CHECK_AGENT_PINS_ITS_TIER.tier_pinned.
-// Asserts AGENT_OMITS_ROOT_CLAUDE_MD.claude_md_omitted.
-#[test]
-fn every_defect_of_the_roster_is_named_with_its_fix() {
-    let fm = |pairs: &[(&str, &str)]| {
-        pairs
-            .iter()
-            .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
-            .collect()
-    };
-    let mut seeded = Pinned::new();
-    seeded.insert(
-        "a".to_owned(),
-        fm(&[("model", "inherit"), ("effort", "high")]),
-    );
-    seeded.insert(
-        "b".to_owned(),
-        fm(&[("model", "opus"), ("omitClaudeMd", "true")]),
-    );
-    let tiers = [("a", "opus", "high"), ("c", "fable", "high")];
-    assert!(found(&seeded)[0].contains("only 2 agent files found"));
-    let missing = untiered(&seeded, &tiers);
-    assert!(missing[0].contains("no recorded tier") && missing[0].contains("\"b\""));
-    assert!(missing[1].contains("do not exist") && missing[1].contains("\"c\""));
-    assert!(inherited_model(&seeded)[0].contains("\"a\": \"inherit\""));
-    assert!(inherited_effort(&seeded)[0].contains("\"b\": \"<missing>\""));
-    assert_eq!(disagreeing(&seeded, &tiers), ["a: the frontmatter says (inherit, high), TIERS says (opus, high) - change both together, recording why"]);
-    let keeps = claude_md(&seeded, &[("b", "carries it"), ("gone", "no file")]);
-    assert!(keeps[0].ends_with("drop the row: b") && keeps[1].ends_with("drop the row: gone"));
-    assert!(keeps[2].contains("missing in: [\"a\"]"), "{keeps:?}");
-    assert_eq!(claude_md(&seeded, &[("a", "measured")]).len(), 0);
-    assert!(malformed(&tiers)[0].starts_with("TIERS row c is (fable, high)"));
-}
-
-#[test]
-fn a_seeded_hour_long_cache_is_found() {
-    let dir = crate::checks::scratch("agent-ttl");
-    crate::checks::tests::put(
-        &dir,
-        ".claude/settings.json",
-        r#"{"env": {"CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL": "1h"}, "experimental": {"cacheTtl": "1h"}}"#,
-    );
-    crate::checks::tests::put(&dir, "scripts/container/x.sh", "cacheTtl: 5m\n");
-    let got = hour_ttl(&ttl_sources(&dir), &dir);
-    assert_eq!(got, [".claude/settings.json: a 1-hour subagent cache doubles every write a subagent makes - remove it (feature 383 FR-038)"]);
+    #[test]
+    fn a_seeded_hour_long_cache_is_found() {
+        let dir = crate::checks::scratch("agent-ttl");
+        crate::checks::tests::put(
+            &dir,
+            ".claude/settings.json",
+            r#"{"env": {"CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL": "1h"}, "experimental": {"cacheTtl": "1h"}}"#,
+        );
+        crate::checks::tests::put(&dir, "scripts/container/x.sh", "cacheTtl: 5m\n");
+        let got = hour_ttl(&ttl_sources(&dir), &dir);
+        assert_eq!(got, [".claude/settings.json: a 1-hour subagent cache doubles every write a subagent makes - remove it (feature 383 FR-038)"]);
+    }
 }

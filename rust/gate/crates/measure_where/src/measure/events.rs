@@ -285,11 +285,7 @@ pub fn git(root: &Path, args: &[&str]) -> Result<String, Raised> {
 
 // [`git`] with the program named, so that a test can name one that does not exist.
 fn git_with(program: &str, root: &Path, args: &[&str]) -> Result<String, Raised> {
-    let done = Command::new(program)
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .output()
+    let done = l7r_base::spawn::output(Command::new(program).arg("-C").arg(root).args(args))
         .map_err(|e| format!("FileNotFoundError: {program}: {e}"))?;
     text_of(done)
 }
@@ -352,9 +348,10 @@ pub fn names(dir: &Path) -> Vec<String> {
 // at now where that differs. A reader of its git history needs both, since moving the directory splits the history between them.
 #[must_use]
 pub fn homes(root: &Path, name: &str) -> Vec<String> {
-    let old = l7r_records::features::lookup::old_path(name, "")
-        .trim_end_matches('/')
-        .to_owned();
+    let old = l7r_records::features::spec_dir::root_of(Path::new(""))
+        .join(name)
+        .to_string_lossy()
+        .into_owned();
     let now = l7r_records::features::lookup::dir_named(root, name)
         .map(|d| l7r_records::features::lookup::place_of(&d).1);
     let mut out = vec![old];

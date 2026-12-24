@@ -2,7 +2,7 @@
 // `last-run.sh --state` reads of a repository, and the second's is git's own list of what changed, which the format takes its files from.
 
 use super::super::super::own_writes::state_but;
-use super::super::{two_crates, world_with};
+use super::super::{init, two_crates, world_with};
 use super::followed;
 use l7r_gate_core::ci::fixtures::git;
 
@@ -32,5 +32,11 @@ fn the_real_script_leaves_out_a_crate_s_sources_and_no_other_file() {
 
 #[test]
 fn the_builder_s_format_is_followed() {
-    followed(&["format", "--changed", "--crate", "rust/a"], "exit 0");
+    let (root, ..) = two_crates();
+    init(&root);
+    followed(
+        &root,
+        &["format", "--changed", "--crate", "rust/a"],
+        "exit 0",
+    );
 }

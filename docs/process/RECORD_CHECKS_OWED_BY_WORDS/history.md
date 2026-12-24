@@ -1,21 +1,151 @@
-# RECORD_CHECKS_OWED_BY_WORDS: history
+## A check reads a bundle (2026-09-26, 250)
 
-Append-only: one dated entry a change.
+- **Weighed**: what a record check costs. An agent's context was mostly the instructions attached to the files it opened, not the record
+  (250 research, Finding 2).
+- **Rejected**: leaving the instructions out at launch alone, as before: that drops the copy given at launch and none of those attached
+  when a file is read.
+- **Taken**: `bundle_not_repository`. Reading copies cut one check's peak context by 70% (250 research, Finding 2: one run a leg, so its
+  direction is sure and its size is not).
+- **Reopens**: instructions no longer attached to a file an agent reads.
 
-## 2026-12-07
+## Owed by the words that changed, and refused both ways (2026-10-02, 311)
 
-Made by feature 481 T12 (spec FR-001 to FR-003; plan D13, D14), label `RULED`. Moved verbatim from `docs/process/guards/06-guard-table.md` at 4a1c5b85e1, its relative links rewritten for this directory: the row opening "**a modal whose research section moved underneath it does no" (line 11). Cited by `rust/gate/crates/owed/src/record/owed.rs`.
+- **Weighed**: which checks an edit owes, on the GM's words that an uncited intro should not re-run the checks that read sources, that a
+  formatting tweak must not re-run them all, and that the right thing be enforced (311's request).
+- **Rejected**: every check on every new or changed entry, the written rule until then: two registry sweeps that moved the words of 163
+  and 911 write-ups would have owed 171 and 2,110 checks (311 research R2).
+- **Rejected**: `intro-check` whenever the opening paragraph changes (311's spec, Decisions Recorded): it would be asked of most questions
+  in a sweep.
+- **Rejected**: `record-format` alone for every unmarked block, as first proposed to the GM: new uncited prose may carry a historical
+  claim, so it is kept for the marked intro only (311's spec, Decisions Recorded).
+- **Rejected**: an answer committed beside the question (311's spec, Decisions Recorded): it would change a file for each check and conflict
+  between trees.
+- **Rejected**: a `source-reader` bundle never refused, the plan's first form: a read declared `NEW` passes instead (311's plan, review 1).
+- **Taken**: `words_compared`, `change_owes`, `answer_at_words_read`, `push_refuses`, `unowed_bundle_refused`, `owed_notes_only` and
+  `unowed_dispatch_refused`.
+- **Reopens**: a check that finds a fault in words the listing said owed nothing.
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## An answer holds for what the check read (2026-10-11, 352; 2026-10-19, 395 and 397)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 13 of `docs/process/guards/11-old-claude-md.md`. How each came here (part-line: why): 11-13: sorted: check_bundle_hooks.rs cites no ident; its owed-only rule, its decide-first and no-resend rules and its third round to the arbiter.
+- **Weighed**: whether a unit whose words moved, but not the words its check judged, is owed again. The round arbiter ruled each case.
+- **Rejected**: a full round on all 43 notes owed `quote-check` again: those owed it only because another sentence of their block had
+  changed, their own quotation and claim the same, stood as answered SUPPORTS (`ask:395-round3-all`). And two notes
+  were owed a third read for passages their reader had itself quoted (`round:source-reader|q:0263@3`).
+- **Taken**: `answer_stands`: first a `source-reader` note re-worded in English (352), then `quote-check`'s claim sentences (395) and the
+  reader's own passages (397).
+- **Reopens**: a note that stood answered so and is later found not to support its claim.
 
-| guard | what it does | escape |
-|---|---|---|
-| `check_bundle_hooks.rs` (T043, T86) | a record check (`quote-check`, `record-format`, `source-applicability`, `source-reader`, `entry-drift`, `intro-check`, ...) dispatched into the repository instead of at a bundle is refused, with the `make check-bundle` command; and one its bundle's MANIFEST does not owe (feature 311: a check runs only where the words it reads changed, `make record-owed`) ; feature 375: none before the active task's decisions carry a verdict (`make decide`), none re-sent into a round still running, a record check's third round on a subject to the round arbiter | `CHECK_BUNDLE_OK`, `CHECK_NOT_OWED_OK`, `DECIDE_OK`, `FREEZE_OK`, `ARBITER_OK` |
+## A round's own EDITs owe no round (2026-10-11, 335 and 375 D26; 2026-10-18, 385 T21; 2026-11-23, 451 T188; 2026-12-07, 477 T123)
 
-## 2026-12-23: the listing reads each page once a run (502 T88)
+- **Weighed**: whether a check's fix, applied word for word, is a change the check must read. The arbiter ruled a further round would only
+  confirm the check's own text (`ask:t05-lane-popup-round3`).
+- **Rejected**: an answer recorded later covering an earlier check's unit too: that check never read those words (375 D26).
+- **Rejected**: a pop-up's check after the round's settled too: it reads the edited words next (375 FR-019).
+- **Rejected**: every finding owing the other checks again: on the GM's words of 2026-11-23, only one that something is wrong may (451
+  T188).
+- **Taken**: `own_edits_settle`: a round's own unit (335), in a pop-up's order, a check before the round's, whatever the EDIT (375 FR-019,
+  D26), an EDIT applied by hand (385 T21), a wording EDIT (451 T188) and a punctuation variant, after three commas owed four units again (477 T123).
+- **Reopens**: a settled unit whose applied EDIT is later found wrong.
 
-No rule changed: the units owed and their fingerprints are the same. One run had listed, read and parsed the same pages again for each pop-up, each tagged item and each new page. On one page tree of 4,144 units, three runs of each build in turn at a load of 57 to 67, it went from 55-67 s to 20-33 s, and its processor time from 34-45 s to 14-15 s (measured 2026-12-23, `time`; `specs/502-lane-builder-followups-9/plan.md`, T88).
+## The listing says what is answered (2026-10-17, 385 D12; 2026-11-25, 451 T241; 2026-12-14, 477 T520)
 
-DECLINED, a store of what a tree has not changed since its last run: it would spare the parse of the notes and one `git log`, 131 of the 1,033 samples of the profile taken after the change and 0.4 s of 4.4 s of git calls (measured 2026-12-23, a sampling profiler at 100 Hz and a `git` shim logging each call). What would reopen it: a working day's median still past ten seconds (GUESS: our reading of "in seconds") with those two the larger part of a run.
+- **Weighed**: why a session dispatched, or chased, checks that were already answered, and how a pop-up that was owed came to be missed.
+- **Taken**: `listing_marks_answered`: the marks (385 D12), the closing line, after a pop-up in a listing of 43 units was lost to a read
+  of its tail (451 T241), and the same marks between two revisions, after 48 units were taken for unanswered (477 T520).
+- **Reopens**: an owed unit missed by a session that read the listing.
+
+## An absence note owes no reader (2026-10-18, 385 T42)
+
+- **Weighed**: what `source-reader` could read of a note that says no source was found (385 D57).
+- **Taken**: `absence_note_unread`. What such a note defers to is its sibling notes, each owed and read on its own words.
+- **Reopens**: an absence note that quotes a page.
+
+## A moved link owes the check that opens it (2026-10-20, 407)
+
+- **Weighed**: 27 notes re-pointed to their exact pages, which owed nothing.
+- **Rejected**: the link in every note's fingerprint: every recorded answer would go stale.
+- **Taken**: `moved_link_owes`, carrying out 407's spec, approved by the GM on 2026-10-19: a re-pointed note passes `quote-check`,
+  READABLE on the page it links (User Story 1, scenario 4; FR-004).
+- **Reopens**: a re-pointed note whose passage is not on its new page.
+
+## An answer from another builder's code (2026-11-23, 451 T197; 2026-11-24, 451 T224 and T225)
+
+- **Weighed**: answers judged by a tool built from a tree that held unlanded code.
+- **Rejected**: every changed file counted: it refused a landing over 53 answers, 49 of them for another tool's code and a document
+  (`ask:mixed-build-53-record-answers`).
+- **Rejected**: comparing with the landing's last commit alone: each later commit owed the day's earlier answers again
+  (`ask:stamp-reads-committed-code-as-mixed`).
+- **Taken**: `foreign_build_reasked`, narrowed to the code that can run in an answer (T224) and to code no commit of the landing holds
+  (T225).
+- **Taken**: with no source that weighs it, the `source-reader` exception. 397's rule, that a note holding only what its reader read or
+  quoted is not owed again once `quote-check` is answered (commit 92a59b3e2b), is asked after T197's and passes the units T197 asks
+  again too (commit 58d77915bf).
+- **Reopens**: an answer that stood and was judged by code never landed.
+
+## A hand-in reads its own delta (2026-11-27, 461 T34)
+
+- **Weighed**: a hand-in refused for units that other builders' changes, applied before it, owed.
+- **Rejected**: the merge base with `main` at the hand-in as at the push.
+- **Taken**: `words_compared` takes the base the hand-in names.
+- **Reopens**: a unit no hand-in was asked for that a landing then refuses.
+
+## A hand-in onto `staging` asks no record gate (2026-11-29, 462 T592)
+
+- **Weighed**: which of the first pass's checks a builder's hand-in onto `staging` should run, on the GM's ruling of 2026-11-29 that they
+  belong at the promotion of `develop` to `main` (462's request).
+- **Rejected**: the first pass kept at that hand-in, each check skipped where the delta cannot fail it, as the task was first filed.
+- **Taken**: `push_refuses` leaves that hand-in out; the promotion asks the gate once, for `main`.
+- **Reopens**: a unit found unanswered at the promotion that its builder could have answered at the hand-in.
+
+## An answer that stands at other words (2026-12-07, 477 T127)
+
+- **Weighed**: a batch refused three times for a unit already answered at `develop`'s later text, the refusal not saying so.
+- **Rejected**: recording the answer against the batch's text, which the check did not read.
+- **Taken**: `answered_elsewhere_named`.
+- **Reopens**: a batch refused again after it formed on `develop`'s tip.
+
+## An accepted round answers its units (2026-12-14, 477 T534)
+
+- **Weighed**: the units a page queue's rulings had closed, 4 and 22 of two queues, recorded by hand so that the next batch could pass.
+- **Rejected**: a continue answering too, as the task first asked: it lets another round run.
+- **Taken**: `accepted_round_answers`, held to what the ruled round read and to the words it was ruled on: two rulings said that a later
+  edit, or a sentence left unread, stays owed.
+- **Reopens**: a unit answered so that no round had read, or a ruled unit the 600 seconds left out.
+
+## The listing reads each page once a run (2026-12-23, 502 T88)
+
+- **Weighed**: the time of a listing that read and parsed the same pages again for each pop-up, tagged item and new page.
+- **Rejected**: a store of what a tree has not changed since its last run: it would spare 131 of 1,033 samples of the profile and 0.4 s of
+  4.4 s of git calls (502 T88's plan section).
+- **Taken**: one read and one parse a run, with the same units owed: from 55-67 s to 20-33 s on 4,144 units, processor time from 34-45 s to
+  14-15 s, at a load of 57 to 67 (502 T88's plan section).
+- **Reopens**: a working day's median past ten seconds (a GUESS) with those two the larger part of a run.
+
+## Converted, a rule a line (2026-12-24, 523 T90)
+
+- **Weighed**: which part of the shared row is this decision's, and what stands where the code does less than was decided.
+- **Rejected**: the modals' half stated here: it is `MODAL_ENTRY_DRIFT_CHECKED`'s. The same guard's wait on a task's decisions and its hold
+  on a round are `CHECKS_DECIDE_THEN_FREEZE`'s and `ROUND_ARBITER_RULES_AT_TRIPWIRE`'s.
+- **Rejected**: the text brought to the code where an escape's reason reaches no log (`unowed_bundle_refused`), no ruling having asked for
+  it: filed as 524 T55.
+- **Rejected**: `change_owes` left saying that an intro removed owes `record-format` too, as 311's FR-004 decided: the round arbiter ruled
+  that the text say what the code does (`ask:RECORD_CHECKS_OWED_BY_WORDS-drift`), the code's shortfall filed as 524 T52.
+- **Taken**: the row's rules as they were decided, with what later features added.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-24T15-33-56Z/` - in 30 days the push refused 28 times, no `RECORD_CHECKS_OK` since 2026-10-13; 36
+    dispatches not owed were refused and 13 escaped, 8 of those on 2026-12-23 with one reason.
+- **Reopens**: a rule of the old row that neither directory holds.
+
+## A re-run's wording finding: applied, or held (2026-11-25, 451 T232 and T249; placed 2026-12-24, 524 T63)
+
+- **Weighed**: a pop-up passed in the morning and faulted in the afternoon on the same text, the fix owing a later check again (451 T232).
+- **Weighed**: which decision owns it: this one, `CHECKS_RERUN_ONLY_WHAT_CHANGED`, `LATER_ROUND_READS_DIFF`,
+  `ROUND_ARBITER_RULES_AT_TRIPWIRE` and `CHECKS_DECIDE_THEN_FREEZE`.
+- **Taken**: `rerun_wording_held`, here, first for pop-ups (T232), then for a question's wording checks (T249): the same rule as
+  `answer_stands`, that an answer holds while the words it read stand.
+- **Rejected**: a re-run's factual EDITs held too: a wrong fact would stay on the page.
+- **Rejected**: `CHECKS_RERUN_ONLY_WHAT_CHANGED`: it chooses which of the gate's checks a fix-up runs again, not what a second answer does.
+- **Rejected**: `LATER_ROUND_READS_DIFF`: it hands a spec's reviewer the diff; here no word has changed.
+- **Rejected**: `ROUND_ARBITER_RULES_AT_TRIPWIRE`: it stops a round past a count, and this holds at the first re-run.
+- **Rejected**: `CHECKS_DECIDE_THEN_FREEZE`: its `round_edits_alone` says when a round's EDITs may go in, not which of them stand.
+- **Reopens**: a held wording EDIT later found to have been a wrong fact.

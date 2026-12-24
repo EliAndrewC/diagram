@@ -94,6 +94,9 @@ else echo "  FAIL    refusal did not carry the escape or the categories"; FAIL=$
 # route, marker or no marker (the GM's relayed ruling after feature 207's 914-level recursion).
 echo
 echo "5. A RECIPE COMMENT THAT WOULD RUN IS REFUSED (feature 212)"
+# Asserts RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing.
+# Asserts RECIPE_COMMENT_NEVER_RUNS.no_escape.
+# Asserts RECIPE_COMMENT_NEVER_RUNS.safe_forms_pass.
 TAB=$(printf '\t')
 # Against a Makefile below the root: every Makefile is checked for hazards, and only the root one also takes no marker (section 8).
 hazard() { # label, expected, new_string (Edit)

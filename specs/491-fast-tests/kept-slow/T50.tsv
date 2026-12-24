@@ -1,0 +1,86 @@
+# 491 T50: this task's tests at 10 ms or more, with why, and where each removed or folded one's decision is checked now. Milliseconds: libtest's own, one test at a time, by the census's run-binaries.sh command, 2026-12-24 - before, the least of seven passes of the old binary at load 37 to 73; after, the least of six of the new at load 45 to 65
+test	ms before	ms after	why it is kept, or checked by
+changed::e2e::the_crates_run_are_those_git_says_changed_since_the_merge_base	new	134	real git, end to end: the pick over git's own merge base and its lists of what is committed and untracked; one of the module's cases kept on it
+side::e2e::a_run_starts_cargo_and_the_binary_it_built_and_keeps_the_green	new	122	real git, a real cargo-shaped script and a real binary, end to end: what a started program is given and what is read back of it
+changed::shift::a_lock_change_picks_the_crates_that_reach_what_moved	533	89	whole runs over a repository in memory: the crates picked are those the run then tests
+only::a_run_is_waited_on_with_freed_memory_given_back	103	85	a real process, since its subject is what the kernel says this process holds while it waits on one: it starts itself alone and waits on a shell; the one test outside an `e2e` module that starts a program
+joined::no_cargo_call_names_crates_of_both_the_gate_and_the_guard	288	76	whole runs over four crates of two families, a fake cargo's calls counted: how many builds a run asks is the run's own answer
+joined::a_red_in_either_half_of_a_promotion_s_tests_is_the_run_s	276	72	whole runs over four crates of two families, a fake cargo's calls counted: how many builds a run asks is the run's own answer
+changed::shift::a_manifest_in_a_form_not_read_picks_every_crate	new	70	whole runs over a repository in memory: the crates picked are those the run then tests
+part::the_whole_crate_runs_before_its_coverage_where_no_part_answers_for_this_code	381	63	whole and filtered runs one after another over the same tree: what a part answers for is seen in the next run
+kept::e2e::a_tree_s_content_is_its_index_and_what_differs_from_it	new	62	real git, end to end: the content ids of a file tracked, edited, untracked and deleted; was `a_tree_s_content_is_its_index_and_what_differs_from_it` of `tests.rs`
+reaching::a_file_no_test_can_be_followed_from_runs_the_crate_whole	new	62	whole runs over the shaped crates in memory, one for each kind of change: the tests picked are those the run then starts
+reaching::a_changed_dependency_reaches_the_named_crate_s_tests	227	58	whole runs over the shaped crates in memory, one for each kind of change: the tests picked are those the run then starts
+reaching::a_declared_reader_always_runs_and_a_moved_read_with_no_reader_named_runs_the_crate	193	56	whole runs over the shaped crates in memory, one for each kind of change: the tests picked are those the run then starts
+reaching::a_crate_with_no_test_to_run_is_compiled_beside_the_others_tests	187	54	whole runs over the shaped crates in memory, one for each kind of change: the tests picked are those the run then starts
+reaching::a_change_the_scan_cannot_follow_runs_the_crate_whole	473	53	whole runs over the shaped crates in memory; its first four cases are in `a_file_no_test_can_be_followed_from_runs_the_crate_whole`
+alone_units::a_lane_build_starts_on_a_token_no_long_build_takes	51	52	whole builds, each in turn over the same tree: what is fresh for one crate is what another's build left
+joined::a_family_s_test_binaries_build_in_one_call_and_each_crate_runs_its_own_filters	218	51	whole runs over four crates of two families, a fake cargo's calls counted: how many builds a run asks is the run's own answer
+joined::a_test_run_s_builds_are_one_call_a_family_whoever_asks	208	48	whole runs over four crates of two families, a fake cargo's calls counted: how many builds a run asks is the run's own answer
+changed::shift::a_manifest_change_picks_the_crates_what_moved_reaches	896	48	whole runs, one for each change of the manifest; its other cases are in `a_shared_setting_s_move_picks_every_crate` and `a_manifest_in_a_form_not_read_picks_every_crate`
+changed::shift::a_shared_setting_s_move_picks_every_crate	new	46	whole runs over a repository in memory: the crates picked are those the run then tests
+readers::a_moved_read_over_a_binary_that_passed_whole_runs_the_named_readers_alone	275	43	whole runs over crates that name their readers: the refusal, or the readers run alone, is the run's own answer
+joined::a_change_no_test_can_be_followed_from_joins_the_builds_and_runs_each_crate_whole	105	40	whole runs over four crates of two families, a fake cargo's calls counted: how many builds a run asks is the run's own answer
+part::a_filtered_run_again_on_unmoved_code_builds_and_runs_nothing	349	40	whole and filtered runs one after another over the same tree: what a part answers for is seen in the next run
+alone::a_build_is_told_alone_only_while_its_key_stands_and_no_input_is_newer	166	40	whole builds, each in turn over the same tree: the lane a build is told is read from the keys the build before it left
+reaching::a_changed_test_runs_and_a_changed_helper_runs_the_tests_that_call_it	117	37	whole runs over the shaped crates in memory, one for each kind of change: the tests picked are those the run then starts
+joined::a_promotion_s_first_family_is_tested_while_the_second_builds	114	36	whole runs over four crates of two families, a fake cargo's calls counted: how many builds a run asks is the run's own answer
+reaching::a_crate_reading_the_coverage_cfg_is_selected_and_one_whose_binary_holds_a_test_runs_whole	134	36	whole runs over the shaped crates in memory, one for each kind of change: the tests picked are those the run then starts
+reaching::a_red_test_fails_the_run_and_a_bare_or_unknown_name_is_read_as_any_run_s	145	34	whole runs over the shaped crates in memory, one for each kind of change: the tests picked are those the run then starts
+only::an_edit_s_filtered_runs_leave_its_crate_owed_and_only_a_whole_green_of_it_stands	405	32	whole and filtered runs one after another over the same tree: what a filtered run leaves owed is seen in the next whole one
+readers::under_the_whole_tree_the_crate_s_own_files_and_the_manifests_run_it_whole	132	30	whole runs over crates that name their readers: the refusal, or the readers run alone, is the run's own answer
+across::a_check_the_fix_up_does_not_keep_or_another_attempt_s_mark_runs_as_before	620	30	whole runs over the crates in memory: which crates a fix-up runs again and which it keeps is the answer of the red run, its commit and the run after it together
+alone_units::a_wide_telling_says_which_key_did_not_stand_and_how	85	29	whole builds, each in turn over the same tree: what is fresh for one crate is what another's build left
+alone_units::a_dependency_another_crate_s_build_compiled_is_fresh_for_the_next_crate	94	28	whole builds, each in turn over the same tree: what is fresh for one crate is what another's build left
+joined::a_family_s_compiles_are_one_call_and_each_crate_s_own_after_it_has_nothing_to_compile	56	28	whole runs over four crates of two families, a fake cargo's calls counted: how many builds a run asks is the run's own answer
+kept::a_moved_binary_or_a_failed_build_runs_and_a_fresh_run_runs_every_crate	157	27	whole runs one after another over the same tree: a green kept is seen only in what the next run leaves out
+alone::a_red_build_told_alone_keeps_its_key_and_a_red_wide_build_keeps_none_of_its_own	166	25	whole builds, each in turn over the same tree: the lane a build is told is read from the keys the build before it left
+readers::a_crate_naming_no_readers_or_a_builder_s_filter_runs_as_before	303	25	whole runs over crates that name their readers: the refusal, or the readers run alone, is the run's own answer
+borrow::a_word_lends_one_of_the_critical_paths_tokens_or_both	1281	24	the brokers' own locks on the pool's files, taken and let go by looks asked by hand; nothing slept
+alone_units::a_dependency_s_test_files_and_notes_move_no_dependent_s_telling	132	23	whole builds, each in turn over the same tree: what is fresh for one crate is what another's build left
+part::a_red_filtered_run_keeps_nothing	126	21	whole and filtered runs one after another over the same tree: what a part answers for is seen in the next run
+kept::a_test_run_is_kept_and_an_unchanged_binary_runs_no_test	153	21	whole runs one after another over the same tree: a green kept is seen only in what the next run leaves out
+part::a_green_part_leaves_the_whole_run_to_the_coverage_after_it	170	21	whole and filtered runs one after another over the same tree: what a part answers for is seen in the next run
+across::a_reach_keep_runs_the_crates_the_fix_up_s_commit_reaches_and_keeps_the_rest	248	21	whole runs over the crates in memory: which crates a fix-up runs again and which it keeps is the answer of the red run, its commit and the run after it together
+stood::a_fresh_red_over_a_standing_green_drops_it	105	20	runs one after another over the same tree: the line that says what a green stands on is the later run's
+alone_units::an_outside_crate_is_fresh_only_where_the_family_built_it_by_the_same_words	64	19	whole builds, each in turn over the same tree: what is fresh for one crate is what another's build left
+across::an_untouched_keep_runs_the_crate_the_fix_up_s_commit_touches_and_keeps_the_other	165	19	whole runs over the crates in memory: which crates a fix-up runs again and which it keeps is the answer of the red run, its commit and the run after it together
+joined::a_red_joined_build_leaves_each_crate_to_its_own_and_the_red_one_names_itself	124	19	whole runs over four crates of two families, a fake cargo's calls counted: how many builds a run asks is the run's own answer
+joined::a_fresh_run_joins_nothing	76	18	whole runs over four crates of two families, a fake cargo's calls counted: how many builds a run asks is the run's own answer
+kept::an_unchanged_crate_keeps_its_green_result_and_a_failure_is_never_kept	151	18	whole runs one after another over the same tree: a green kept is seen only in what the next run leaves out
+reaching::a_test_under_an_attribute_of_several_lines_is_a_test	83	18	whole runs over the shaped crates in memory, one for each kind of change: the tests picked are those the run then starts
+changed::shift::another_workspace_file_or_a_missing_lock_picks_every_crate	280	18	whole runs over a repository in memory: the crates picked are those the run then tests
+kept::a_coverage_pass_keeps_the_tests_of_a_crate_with_unit_tests_alone	378	17	whole runs one after another over the same tree: a green kept is seen only in what the next run leaves out
+reaching::a_changed_function_runs_the_tests_that_reach_it_alone	69	17	whole runs over the shaped crates in memory, one for each kind of change: the tests picked are those the run then starts
+borrow::a_critical_build_takes_the_first_token_a_borrower_gives_back	679	17	the brokers' own locks on the pool's files, taken and let go by looks asked by hand; nothing slept
+changed::a_declared_read_a_workspace_manifest_and_an_uncommitted_file_each_pick_their_crates	153	17	whole runs over a repository in memory: the crates picked are those the run then tests
+reaching::a_test_file_a_path_names_is_its_module_s	78	17	whole runs over the shaped crates in memory, one for each kind of change: the tests picked are those the run then starts
+kept::a_failing_test_is_caught_by_the_covered_run_alone_and_a_green_one_answers_for_the_plain_run	144	16	whole runs one after another over the same tree: a green kept is seen only in what the next run leaves out
+alone::a_build_told_alone_takes_the_lane_while_both_wide_slots_are_held_and_a_second_waits_behind_it	39	16	whole builds, each in turn over the same tree: the lane a build is told is read from the keys the build before it left
+changed::a_crate_s_claude_md_is_no_input_of_its_own_unless_compiled_in_or_declared_read	198	15	whole runs over a repository in memory: the crates picked are those the run then tests
+stood::a_stand_names_when_its_green_was_kept_from_the_key_s_own_line	93	15	runs one after another over the same tree: the line that says what a green stands on is the later run's
+reach::an_attribute_above_a_field_is_its_item_s	258	15	the code's text read and followed, nothing started; the first test to use a pattern compiles it
+only::a_filtered_run_reaches_each_binary_and_keeps_no_green_so_the_next_whole_run_runs_the_crate	205	15	whole and filtered runs one after another over the same tree: what a filtered run leaves owed is seen in the next whole one
+alone_units::a_crate_with_no_standing_key_of_its_own_is_told_by_its_family_s_builds	103	14	whole builds, each in turn over the same tree: what is fresh for one crate is what another's build left
+alone_units::a_dependency_another_family_s_build_compiled_is_not_fresh	67	14	whole builds, each in turn over the same tree: what is fresh for one crate is what another's build left
+changed::outside_a_repository_no_delta_can_be_taken	18	14	whole runs over a repository in memory: the crates picked are those the run then tests
+joined::a_promotion_s_red_joined_build_leaves_the_red_crate_to_name_itself	91	14	whole runs over four crates of two families, a fake cargo's calls counted: how many builds a run asks is the run's own answer
+alone::both_builds_of_a_test_run_take_the_lane_they_were_told	101	14	whole builds, each in turn over the same tree: the lane a build is told is read from the keys the build before it left
+alone::a_file_is_its_nearest_crate_s_so_a_crate_inside_a_dependency_is_told_apart_from_it	82	14	whole builds, each in turn over the same tree: the lane a build is told is read from the keys the build before it left
+reaching::a_change_no_test_reaches_is_compiled_and_runs_none	82	13	whole runs over the shaped crates in memory, one for each kind of change: the tests picked are those the run then starts
+changed::shift::a_shared_dependency_written_another_way_picks_every_crate	142	13	whole runs over a repository in memory: the crates picked are those the run then tests
+stood::a_stand_on_a_passed_binary_names_the_binary_s_green	79	13	runs one after another over the same tree: the line that says what a green stands on is the later run's
+borrow::a_critical_build_grows_by_a_token_kept_back	153	13	the brokers' own locks on the pool's files, taken and let go by looks asked by hand; nothing slept
+part::a_green_part_outside_a_repository_is_kept_nowhere	72	12	whole and filtered runs one after another over the same tree: what a part answers for is seen in the next run
+joined::a_red_joined_compile_leaves_the_red_crate_to_name_itself	61	12	whole runs over four crates of two families, a fake cargo's calls counted: how many builds a run asks is the run's own answer
+only::a_filtered_run_leaves_the_counting_build_s_binary_unpassed	80	12	whole and filtered runs one after another over the same tree: what a filtered run leaves owed is seen in the next whole one
+reach::a_bare_call_reaches_only_the_function_its_module_sees	47	12	the code's text read and followed, nothing started; the first test to use a pattern compiles it
+changed::nothing_changed_tests_nothing_and_an_unknown_revision_is_refused	84	12	whole runs over a repository in memory: the crates picked are those the run then tests
+changed::a_crate_s_guide_parts_are_notes_as_its_claude_md_is	93	11	whole runs over a repository in memory: the crates picked are those the run then tests
+reach::a_call_reaches_through_modules_imports_and_blocks_and_a_method_only_a_function_taking_self	28	11	the code's text read and followed, nothing started; the first test to use a pattern compiles it
+changed::a_change_of_comments_alone_tests_no_crate_but_one_that_reads_the_file	135	11	whole runs over a repository in memory: the crates picked are those the run then tests
+kept::a_named_crate_is_kept_and_its_key_follows_the_crates_it_builds_from	106	11	whole runs one after another over the same tree: a green kept is seen only in what the next run leaves out
+alone_units::a_build_with_nothing_to_compile_takes_no_slot_while_every_place_is_held	47	11	whole builds, each in turn over the same tree: what is fresh for one crate is what another's build left
+only::a_filtered_run_s_test_line_is_marked_and_a_whole_run_s_is_not	132	11	whole and filtered runs one after another over the same tree: what a filtered run leaves owed is seen in the next whole one
+only::a_fresh_filtered_run_hands_the_words_to_cargo_and_keeps_nothing	94	10	whole and filtered runs one after another over the same tree: what a filtered run leaves owed is seen in the next whole one
+across::a_crate_green_at_the_red_attempt_is_kept_across_its_fix_up_and_its_next_run_runs_it	126	10	whole runs over the crates in memory: which crates a fix-up runs again and which it keeps is the answer of the red run, its commit and the run after it together

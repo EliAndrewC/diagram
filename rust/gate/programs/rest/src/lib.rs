@@ -10,7 +10,7 @@ pub use l7r_gate_checks::checks;
 pub use l7r_gate_ci::ci;
 pub use l7r_gate_claims::claims;
 pub use l7r_gate_cohort::{close_check, cohort, make_docs, open_features, push};
-pub use l7r_gate_core::{codeid, logs, Reply};
+pub use l7r_gate_core::{codeid, logs, word_origin, Reply};
 pub use l7r_gate_pages as pages;
 pub use l7r_gate_plan::plan;
 pub use l7r_gate_plan_procedure::procedure;
@@ -72,6 +72,7 @@ pub const VERBS: &[&str] = &[
     "make-docs",
     "layout",
     "find",
+    "word-origin",
 ];
 
 // The command line `args` where its verb is this program's.
@@ -126,6 +127,8 @@ fn arm_tree(verb: &str) -> Option<Arm> {
         "layout" => |a| layout::cli(a, &here()),
         // a feature or a task found by its number, for the shell scripts and the Makefile
         "find" => |a| find::cli(a, &mut std::io::stdin(), &top()),
+        // the commit that brought a word in
+        "word-origin" => |a| word_origin::cli(a, &top()),
         _ => return None,
     })
 }

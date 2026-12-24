@@ -54,6 +54,7 @@ fn runs(tr: &Path) -> (bool, bool) {
 // A "finished" queued, the agent resumed, then the notice's dequeue and its stale delivery: the agent reads as running, by both
 // askers.
 // Asserts LIVE_RUN_NOT_ABANDONED.starter_waits.
+// Asserts SESSION_SET_DOWN_CHECKED.running_read_in_order.
 #[test]
 fn a_notice_enqueued_before_a_resume_and_delivered_after_it_ends_nothing() {
     let (_dir, _c, tr) = world("late-notice", "no");
@@ -123,6 +124,7 @@ fn a_delivered_notice_is_read_back_only_to_its_enqueue() {
 
 // A line with no time of its own is read in file order.
 // Asserts LIVE_RUN_NOT_ABANDONED.starter_waits.
+// Asserts SESSION_SET_DOWN_CHECKED.running_read_in_order.
 #[test]
 fn a_notice_with_no_time_is_read_in_file_order() {
     let (_dir, _c, tr) = world("late-notice-untimed", "no");

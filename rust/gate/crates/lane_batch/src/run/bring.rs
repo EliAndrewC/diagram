@@ -94,7 +94,9 @@ pub fn outrun(l: &Lane, id: &str, current: bool) -> Result<bool, String> {
     if current {
         return Ok(false);
     }
-    let tree = reset(l, id)?;
+    let brought = reset(l, id)?;
+    // at the `staged` base the launcher asked is not this tree's, which stands at `origin/main`
+    let tree = crate::built::launcher_tree(l.common).unwrap_or(brought);
     let ask = |own: Option<&str>| crate::built::tool_moved_said(l.common, &tree, own, None);
     moved(l, &ask)
 }
@@ -114,7 +116,8 @@ fn moved(l: &Lane, ask: &Ask) -> Result<bool, String> {
 
 // Whether the runner is the tools' ref's build as its step begins: the commit of its build id (`L7R_GATE_BUILD`, built from no
 // uncommitted source) is the tip of the ref the tools follow ([`crate::built::tools_ref`]). It is one `rev-parse`, with no tree
-// brought and nothing built. A runner handed no id reads as current, as [`outrun`]'s comparison reads it as unmoved.
+// brought and nothing built. The id is the one the runner took last ([`crate::built::own_id`]). A runner handed no id reads as
+// current, as [`outrun`]'s comparison reads it as unmoved.
 //
 // It is read once, at the step's start, and handed to [`outrun`]. A step can take minutes before it reaches [`outrun`], and the
 // correctness tier may move `develop` in that time. Compared only there, a runner could find its tool moved at step after step,
@@ -134,6 +137,7 @@ fn is_tip(own: Option<&str>, tip: &dyn Fn() -> String) -> bool {
     let Some(own) = own.filter(|o| !o.trim().is_empty()) else {
         return true;
     };
+    let own = &crate::built::own_id(own);
     let id: serde_json::Value = serde_json::from_str(own).unwrap_or_default();
     let clean = id["dirty"]
         .as_object()

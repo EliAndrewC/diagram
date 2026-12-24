@@ -5,7 +5,9 @@ use std::fmt;
 use std::path::Path;
 use std::process::Command;
 
-use super::words::{is_standalone, same_standalone};
+use l7r_base::py_text::is_standalone;
+
+use super::words::same_standalone;
 use super::{At, Feature, Folder, FEATURES, SPECS, STANDALONE};
 use crate::features::archive::tasks_parts;
 use crate::features::tasks::{blobs, TextsAt};

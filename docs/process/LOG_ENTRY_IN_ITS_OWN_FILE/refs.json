@@ -23,6 +23,8 @@
     }
   ],
   "named_by": [
+    "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
+    "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/records/perf-log.md",
     "rust/guard/shared/records/src/records.rs"
   ],

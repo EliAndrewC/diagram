@@ -59,7 +59,7 @@ const RETRY: Duration = Duration::from_secs(600);
 // How long a unit waits for the profile's cargo lock, in seconds, as `locked_by` waits for the sweep's. With no wait a unit would now
 // and then be refused: a process forked meanwhile holds the lock just let go until its exec.
 // PROCESS: NONE
-const WAIT: f64 = 1.0;
+pub(crate) const WAIT: f64 = 1.0;
 
 // A tree's Cargo.lock: where, its text as read, each package's dependencies by crate name, what each member's manifest asks for,
 // and the stamp of them all (`manifest::written`).
@@ -462,12 +462,12 @@ fn plan(profile: &Path, lock: &Lock) -> Vec<Vec<PathBuf>> {
         .collect()
 }
 
-// Remove a profile's dead units, each under its cargo lock: the bytes freed, and whether every one went - not where a build holds
+// Remove a profile's dead units, each under its cargo lock, waited for `wait` seconds: the bytes freed, and whether every one went - not where a build holds
 // the profile or the tree's Cargo.lock moved.
-fn remove(profile: &Path, lock: &Lock, units: Vec<Vec<PathBuf>>) -> (u64, bool) {
+fn remove(profile: &Path, lock: &Lock, units: Vec<Vec<PathBuf>>, wait: f64) -> (u64, bool) {
     let mut freed = 0;
     for paths in units {
-        let Ok(Some(_held)) = flock_within(&profile.join(".cargo-lock"), WAIT) else {
+        let Ok(Some(_held)) = flock_within(&profile.join(".cargo-lock"), wait) else {
             return (freed, false);
         };
         if !lock.stands() {
@@ -517,7 +517,7 @@ pub(crate) fn sweep(c: &Config, dry: bool, moved: bool) -> Vec<Item> {
             let (freed, all) = if dry {
                 (units.iter().flatten().map(|p| bytes(p)).sum(), true)
             } else {
-                remove(&profile, &lock, units)
+                remove(&profile, &lock, units, c.cargo_wait)
             };
             whole &= all;
             if freed > 0 {

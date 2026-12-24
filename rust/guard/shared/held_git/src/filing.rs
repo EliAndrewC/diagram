@@ -8,9 +8,6 @@ use super::state::{under, Repo, Tree, Words};
 use super::{fails, refused, said};
 use crate::Said;
 
-// How a path a command is to pass over opens.
-const EXCLUDED: &str = ":(exclude)";
-
 // The files of `tree` below the directory `dir`, each by its path from there; "" is the whole.
 pub(super) fn below(tree: &Tree, dir: &str) -> Tree {
     let dir = dir.trim_end_matches('/');
@@ -22,12 +19,6 @@ pub(super) fn below(tree: &Tree, dir: &str) -> Tree {
     files
         .filter_map(|(p, text)| Some((inside(p)?, text.clone())))
         .collect()
-}
-
-// The paths a command is to pass over, and those it is to read.
-pub(super) fn parted<'a>(paths: &[&'a str]) -> (Vec<&'a str>, Vec<&'a str>) {
-    let (left, taken): (Vec<&str>, Vec<&str>) = paths.iter().partition(|p| p.starts_with(EXCLUDED));
-    (left.iter().map(|p| &p[EXCLUDED.len()..]).collect(), taken)
 }
 
 impl Repo {
@@ -43,6 +34,7 @@ impl Repo {
         };
         if prefix.is_none() {
             self.index.clear();
+            self.stages.clear();
         }
         let at = prefix.unwrap_or_default();
         let named = tree.into_iter().map(|(p, text)| (format!("{at}{p}"), text));
@@ -69,7 +61,13 @@ impl Repo {
         fails(0)
     }
 
-    // `hash-object -w -- <file>`: its text's id, by which the text is kept. The file may stand outside the repository.
+    // `update-index --force-remove -- <path>`: the path out of the index, whether or not the index held it.
+    pub fn off_index(&mut self, path: &str) -> Said {
+        self.index.remove(path);
+        fails(0)
+    }
+
+    // `hash-object -w [--] <file>`: its text's id, by which the text is kept. The file may stand outside the repository.
     pub fn keep_file(&mut self, from: &str, path: &str) -> Said {
         let Ok(text) = std::fs::read_to_string(self.top.join(from).join(path)) else {
             return fails(128);

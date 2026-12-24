@@ -21,6 +21,7 @@ fn hist(end: u64, secs: u64, current: impl Fn(u64) -> u64) -> Vec<Seen> {
         .collect()
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn process_slots_past_their_fraction_step_down_at_once() {
     let h = hist(10_000, 1300, |at| if at == 10_000 { 1500 } else { 300 });
@@ -45,6 +46,7 @@ fn process_slots_past_their_fraction_step_down_at_once() {
     assert_eq!(decide(&unread, 4, 4, None, 10), None);
 }
 
+// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn the_count_steps_back_up_only_once_the_process_slots_have_stayed_under_their_line() {
     // over the line five minutes ago, under since: no up yet

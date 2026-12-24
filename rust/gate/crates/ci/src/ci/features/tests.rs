@@ -92,6 +92,8 @@ fn a_long_list_is_cut_at_three_and_an_unreadable_mark_holds_nothing() {
 #[test]
 fn the_merge_and_the_review_gate_read_one_verdict() {
     // Asserts PAID_CI_RUN_CONDITIONS.feature_complete.
+    // Asserts SPEC_VERDICT_READ_ONCE.one_reader.
+    // Asserts SPEC_VERDICT_READ_ONCE.line_names_review.
     let dir = held_repo("one-verdict");
     let real = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../scripts");
     std::os::unix::fs::symlink(real, dir.join("scripts")).unwrap();

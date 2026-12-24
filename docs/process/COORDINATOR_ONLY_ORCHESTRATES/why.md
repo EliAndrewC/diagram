@@ -34,7 +34,9 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
   and the paths `FILES` names, and an agent's half-written draft standing in the tree is left there, named, not swept into it.
   What the session's own make targets write in its tree is the session's too, so a filing also takes it: the plan sections
   `make task-add` wrote, a feature's report and its `report/` parts, `arbiter.jsonl` done rows a landing appended, the tick's
-  staged archive writes and the `refs.json` the filing regenerates. That `refs.json` is taken so that the copy on `staging` is
+  staged archive writes and the `refs.json` the filing regenerates. A kept file newly opened under `docs/` (a part of the
+  reviewer notes, a trial's paragraph) goes in too, since the page filed beside it links it; one under `specs/` waits for
+  `FILES`, as it may be an agent's draft. A ruling's own filing commits its row alone. That `refs.json` is taken so that the copy on `staging` is
   current and no batch is refused on a stale one (the develop handout's filing too); an ident whose directory holds a change
   the filing does not commit has it written from a clean checkout of HEAD, so a draft never enters it. A file is taken only
   where that is its only change; one holding any other change is left, named. A staged path not the tick's refuses the

@@ -1,0 +1,170 @@
+#!/usr/bin/env bash
+# test-l7r-hook.sh - the hooks' shell from develop's kept build (docs/process/HOOK_AND_GUARD_BRANCH/): what `tools_shell`
+# (scripts/hooks/lib/tool-refresh.sh) keeps beside a tools build, how the launcher scripts/hooks/l7r-hook runs it, and THE LOCKOUT
+# GUARANTEE - a kept copy that is broken in any way never blocks a call: the main checkout's copy answers, then the tree's own.
+# Everything runs over a scratch repository, tools directory and home; the real launcher, dispatcher and gate launcher are copied in,
+# and the guard is a stand-in. The rest of the launcher and the dispatcher is tests/hooks/test-l7r-guard.sh's.
+set -uo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$HERE/../.." && pwd)"
+TMP=$(cd "$(mktemp -d)" && pwd -P); trap 'rm -rf "$TMP"' EXIT
+FAILED=0
+is() { # label wanted got
+  if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\n      wanted [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1; fi
+}
+has() { case "$3" in *"$2"*) printf 'ok    %s\n' "$1" ;; *) printf 'FAIL  %s\n      wanted a part [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1 ;; esac; }
+for v in $(compgen -e | grep -E '^L7R_|^CLONE_MAIN$|^SETUP_'); do unset "$v"; done
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t HOME="$TMP/home"
+mkdir -p "$HOME"; cd "$TMP" || exit 1
+
+# the repository: M its main checkout, whose dispatcher and setup are stubs that say `main`; C the coordinator's tree, whose commit
+# holds the real scripts
+M="$TMP/m" C="$TMP/m/.worktrees/coordinator" TOOLS="$TMP/tools"
+git init -q "$M"; git -C "$M" commit -q --allow-empty -m base
+git -C "$M" worktree add -q --detach "$C"
+mkdir -p "$C/scripts/gates" "$C/scripts/container" "$C/research"
+cp -r "$ROOT/scripts/hooks" "$C/scripts/"; cp "$ROOT/scripts/gates/l7r-gate.sh" "$C/scripts/gates/"
+printf '#!/bin/bash\necho "develop-setup $*"\n' > "$C/scripts/container/setup-dev-env.sh"
+echo 'all:' > "$C/Makefile"; echo '{}' > "$C/research/blocked-domains.json"
+commit() { git -C "$C" add -A && git -C "$C" commit -qm "$1" && git -C "$C" rev-parse HEAD; }
+S1=$(commit scripts)
+stub() { mkdir -p "${1%/*}"; printf '#!/usr/bin/env bash\nprintf "%s %%s|%%s" "$*" "$(cat)"; exit ${STUB_RC:-0}\n' "$2" > "$1"; chmod +x "$1"; }
+stub "$M/scripts/hooks/l7r-guard.sh" main; stub "$M/scripts/container/setup-dev-env.sh" main-setup
+# T the tree a session works in: the real launcher, its own dispatcher a stub that says `tree`
+T="$TMP/t"; stub "$T/scripts/hooks/l7r-guard.sh" tree; cp "$ROOT/scripts/hooks/l7r-hook" "$T/scripts/hooks/"
+
+# a kept build: programs that say what they were asked, and the scripts of <sha> by the real tools_shell
+. "$ROOT/scripts/hooks/lib/tool-refresh.sh"
+exec 9> /dev/null
+programs() { # <directory>
+  mkdir -p "$1"
+  printf '#!/usr/bin/env bash\n[ -z "${GUARD_SAID:-}" ] || cat "$GUARD_SAID" >&2\nprintf "develop %%s|%%s|%%s" "$*" "$(cat)" "$L7R_GUARD_TREE"; exit ${GUARD_RC:-0}\n' > "$1/l7r-guard"
+  printf '#!/usr/bin/env bash\necho "gate $* tree=$L7R_GATE_TREE build=$L7R_GATE_BUILD"\n' > "$1/l7r-gate"
+  printf '#!/usr/bin/env bash\necho "rust $*"\n' > "$1/l7r-rust"
+  chmod +x "$1"/l7r-*; echo id > "$1/l7r-gate.build.json"; echo "$C" > "$1/clone"
+}
+keep() { # <sha>: its kept build made the good one
+  programs "$TOOLS/good.$1"; tools_shell "$C" "$1" "$TOOLS/good.$1" > "$TMP/kept.log" 2>&1; KEPT=$?
+  ln -sfn "good.$1" "$TOOLS/good"; echo "$C" > "$TOOLS/on"
+}
+IN='{"tool_name": "Bash", "tool_input": {"command": "echo $HOME `x` \\ é"}}'
+hook() { # <event>: the launcher called as the harness calls it, OUT, RC and ERR what came of it
+  OUT=$(printf '%s' "$IN" | L7R_TOOLS_DIR="$TOOLS" CLONE_MAIN="$M" "$T/scripts/hooks/l7r-hook" "$@" 2> "$TMP/err"); RC=$?; ERR=$(cat "$TMP/err")
+}
+
+echo "1. the scripts are kept with the build, and a hook runs them"
+keep "$S1"; G="$TOOLS/good.$S1"
+is "tools_shell keeps them" "0|$M" "$KEPT|$(cat "$G/main-checkout" 2>/dev/null)"
+is "what a guard reads is there" "yes" "$([ -x "$G/scripts/hooks/lib/writer-alive.sh" ] && [ -x "$G/scripts/gates/l7r-gate.sh" ] && [ -e "$G/Makefile" ] && [ -e "$G/research/blocked-domains.json" ] && echo yes)"
+hook PreToolUse
+is "a hook's call: develop's guard, given the whole input and the main checkout as its tree" "develop PreToolUse|$IN|$M 0" "$OUT $RC"
+GUARD_RC=2 hook PreToolUse
+is "a block is its answer" "develop PreToolUse|$IN|$M 2" "$OUT $RC"
+hook Idle; is "the idle check" "develop --idle-check|$IN|$M 0" "$OUT $RC"
+hook Watchdog; is "the watchdog" "develop --watchdog-start|$IN|$M 0" "$OUT $RC"
+hook WatchdogGuard; is "the watchdog's guard" "develop --watchdog-guard|$IN|$M 0" "$OUT $RC"
+hook setup; is "the container's setup" "develop-setup --ensure" "$OUT"
+is "a call that is no hook's gets the guard itself, its exit untouched" "develop --finished-run alive /x||$M 7" \
+  "$(GUARD_RC=7 "$TOOLS/good/scripts/hooks/l7r-guard.sh" --finished-run alive /x < /dev/null; echo " $?")"
+
+echo "2. what the guards ask of the kept gate launcher: the programs beside it, nothing built"
+gate() { env -u L7R_TOOLS_DIR "$TOOLS/good/scripts/gates/l7r-gate.sh" "$@"; }
+is "a verb" "gate check x tree=$C build=id" "$(gate check x)"
+is "the Rust checks" "rust test" "$(gate rust test)"
+is "print-fresh" "$TOOLS/good/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 gate check)"
+is "a clone that is gone: the main checkout" "gate check tree=$M build=id" "$(echo /gone > "$G/clone"; gate check; echo "$C" > "$G/clone")"
+stub "$C/scripts/gates/l7r-gate.sh" clone-launcher
+is "an engine is the tree's own launcher's" "clone-launcher browser lit|" "$(gate browser lit < /dev/null)"
+is "the hamlet driver too" "clone-launcher hamlet x|" "$(gate hamlet x < /dev/null)"
+is "the embedder too" "clone-launcher embed x|" "$(gate embed x < /dev/null)"
+git -C "$C" checkout -q -- .
+is "the guard log's entry names the main checkout" "guard-tree=$M" "$(
+  printf '#!/usr/bin/env bash\necho "guard-tree=$L7R_GUARD_TREE" > "%s"\n' "$TMP/logged" > "$G/l7r-gate"
+  ( . "$TOOLS/good/scripts/hooks/lib/guardlog.sh"; guard_log a b c ); cat "$TMP/logged")"
+
+echo "3. THE LOCKOUT GUARANTEE: the kept copy broken, no call is blocked by it"
+D="$G/scripts/hooks/l7r-kept.sh"; cp "$D" "$TMP/whole"
+broken() { # <label>: every event answered by main's copy with the input whole and its own exit, and the break said
+  local ev bad=
+  for ev in SessionStart UserPromptSubmit PreToolUse PostToolUse PostToolUseFailure SubagentStart SubagentStop Stop; do
+    hook "$ev"; [ "$OUT $RC" = "main $ev|$IN 0" ] || bad="$bad $ev:$OUT $RC"
+  done
+  is "$1: main's copy answers every event" "" "$bad"
+  has "$1: said on stderr" "develop's scripts in $TOOLS/good/scripts failed on Stop" "$ERR"
+}
+printf 'if then fi ((\n' > "$D"; sh "$D" < /dev/null 2> /dev/null
+is "(a syntax error exits 2, the exit that blocks)" 2 "$?"
+broken "a syntax error"
+has "...and said by the next command that runs the tools" "develop's scripts" "$(cat "$TOOLS/notice" 2>/dev/null)"
+STUB_RC=2 hook PreToolUse; is "main's own block is still a block" "main PreToolUse|$IN 2" "$OUT $RC"
+{ head -13 "$TMP/whole"; echo 'case x in ('; } > "$D"; broken "cut short"
+printf 'exit 0\n' > "$D"; broken "an exit 0 of its own"
+printf 'exit 2\n' > "$D"; broken "an exit 2 of its own"
+printf 'kill -SEGV $$\n' > "$D"; broken "killed by a signal"
+: > "$D"; broken "empty"
+cp "$TMP/whole" "$D"; mv "$G/l7r-guard" "$TMP/guard"
+hook PreToolUse; is "its guard gone: main's copy answers" "main PreToolUse|$IN 0" "$OUT $RC"
+mv "$TMP/guard" "$G/l7r-guard"
+GUARD_RC=101 hook PreToolUse; has "its guard crashes: main's copy answers" "main PreToolUse|$IN" "$OUT"; is "...with main's exit" 0 "$RC"
+printf 'exit 2\n' > "$D"; mv "$M/scripts" "$M/away"
+hook PreToolUse; is "main's copy missing too: the tree's own answers" "tree PreToolUse|$IN 0" "$OUT $RC"
+mv "$M/away" "$M/scripts"; cp "$TMP/whole" "$D"
+echo 'if then' > "$G/scripts/container/setup-dev-env.sh"; hook setup
+is "a setup with a syntax error: main's" "main-setup --ensure|$IN" "$OUT"
+cp "$C/scripts/container/setup-dev-env.sh" "$G/scripts/container/"
+
+echo "4. where the kept copy is not run"
+aside() { hook PreToolUse; is "$1" "main PreToolUse|$IN 0" "$OUT $RC"; }
+echo x > "$TOOLS/failed"; aside "develop's last tools build failed"; rm "$TOOLS/failed"
+chmod -x "$D"; aside "a dispatcher not executable"; chmod +x "$D"
+echo /other > "$G/clone"; aside "another tree's build"; echo "$C" > "$G/clone"
+echo /other > "$G/main-checkout"; aside "a build that serves another main checkout"
+rm "$G/main-checkout"; aside "no scripts that passed"; echo "$M" > "$G/main-checkout"
+echo /gone > "$TOOLS/on"; aside "the tools' tree gone"; echo "$C" > "$TOOLS/on"
+hook PreToolUse; is "...and with all of it back, develop's" "develop PreToolUse|$IN|$M 0" "$OUT $RC"
+
+echo "5. what tools_shell refuses to keep: the last good build's scripts stand in"
+cp -r "$ROOT/scripts/hooks/." "$C/scripts/hooks/"; echo 'if then' >> "$C/scripts/hooks/lib/guardlog.sh"
+S2=$(commit "a library broken"); programs "$TOOLS/good.$S2"
+rm -f "$TOOLS/good"; tools_shell "$C" "$S2" "$TOOLS/good.$S2" > /dev/null 2>&1
+is "with no build before it, none is kept" "1|has a syntax error in scripts/hooks/lib/guardlog.sh|no" \
+  "$?|$TOOLS_SHELL_WHY|$([ -e "$TOOLS/good.$S2/main-checkout" ] || [ -e "$TOOLS/good.$S2/scripts" ] && echo yes || echo no)"
+ln -sfn "good.$S1" "$TOOLS/good"; keep "$S2"
+is "with one, its scripts go on" "1|$M|same" "$KEPT|$(cat "$TOOLS/good.$S2/main-checkout" 2>/dev/null)|$(cmp -s "$TMP/whole" "$TOOLS/good.$S2/scripts/hooks/l7r-kept.sh" && echo same)"
+git -C "$C" checkout -q "$S1" 2>/dev/null; sed -i '2i exit 2' "$C/scripts/hooks/l7r-kept.sh"
+S3=$(commit "a dispatcher that blocks"); rm "$TOOLS/good"; programs "$TOOLS/good.$S3"
+tools_shell "$C" "$S3" "$TOOLS/good.$S3" > /dev/null 2>&1
+is "a dispatcher that parses and does not answer" "failed a SessionStart call (exit 2)|no" "$TOOLS_SHELL_WHY|$([ -e "$TOOLS/good.$S3/scripts" ] && echo yes || echo no)"
+git -C "$C" checkout -q "$S1" 2>/dev/null; git -C "$C" rm -rq scripts; S4=$(commit "no scripts"); programs "$TOOLS/good.$S4"
+tools_shell "$C" "$S4" "$TOOLS/good.$S4" > "$TMP/none" 2>&1
+is "a commit with no dispatcher keeps none, and says nothing" "0||" "$?|$TOOLS_SHELL_WHY|$(cat "$TMP/none")"
+
+git -C "$C" checkout -q "$S1" 2>/dev/null; programs "$TOOLS/good.probe"
+printf '#!/usr/bin/env bash\nfor v in HOME GUARD_LOG_DIR L7R_EVENTS_DIR MEASURE_STATE_DIR BATCH_STATE_DIR L7R_ARCHIVE_FIRST_STATE L7R_TOOLS_DIR L7R_GUARD_TREE PWD; do\n  case ${!v:-} in "$TMPDIR"/*) ;; *) echo "$v=${!v:-}" >> "%s" ;; esac\ndone\n' "$TMP/outside" > "$TOOLS/good.probe/l7r-guard"
+tools_shell "$C" "$S1" "$TOOLS/good.probe" > /dev/null 2>&1
+is "a check's calls keep their state in its own scratch directory" "0|" "$?|$(cat "$TMP/outside" 2>/dev/null)"
+
+echo "6. the refresh: the scripts given to a build kept without them, and a refusal said"
+git -C "$C" checkout -q "$S1" 2>/dev/null
+tools_first() { TOOLS_LINE=; [ -r "$1" ] && read -r TOOLS_LINE < "$1"; return 0; }
+echo "$S1" > "$G/commit"; tools_shell_none "$G"; tools_refresh "$C" "$S1" > /dev/null 2>&1
+is "a build kept before its scripts were" "$M" "$(cat "$TOOLS/good/main-checkout" 2>/dev/null)"
+tools_shell_none "$TOOLS/good.$S2"; echo "$S2" > "$TOOLS/good.$S2/commit"; tools_refresh "$C" "$S2" > /dev/null 2>&1
+has "a refusal is the tools' notice" "its hooks' shell has a syntax error in scripts/hooks/lib/guardlog.sh, so every hook runs develop's last good one" "$(cat "$TOOLS/notice" 2>/dev/null)"
+
+echo "7. the setup: provisioned once for each copy of it, whichever copy a session runs"
+SD="$TMP/stamps"; mkdir -p "$SD"
+setup() { SETUP_STAMP_DIR="$SD" SETUP_ENSURE_DRY=1 bash "$ROOT/scripts/container/setup-dev-env.sh" --ensure; }
+if [ -f /run/.containerenv ] || [ -f /.dockerenv ]; then
+  key=$(cat "$ROOT"/scripts/container/{setup-dev-env.sh,chromium.pin,install-chromium.sh,onnxruntime.pin,install-onnxruntime.sh} | sha256sum | cut -d' ' -f1)
+  has "never provisioned" "would provision" "$(setup)"
+  echo "$key" > "$SD/l7r-dev-env.stamp"; is "its own key in the stamp" "" "$(setup)"
+  echo other > "$SD/l7r-dev-env.stamp"; has "another copy's key alone" "would provision" "$(setup)"
+  echo "$key" > "$SD/l7r-dev-env.keys"; is "another copy's key, this one's listed" "" "$(setup)"
+  rm "$SD/l7r-dev-env.stamp"; has "a stamp removed asks for a new install" "would provision" "$(setup)"
+else
+  echo "skip  no container: --ensure does nothing here"
+fi
+
+[ "$FAILED" -eq 0 ] && echo "all passed"
+exit "$FAILED"

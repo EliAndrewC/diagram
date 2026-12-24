@@ -9,7 +9,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use super::super::branches::{DEVELOP, STAGING};
 use super::super::take_main::TAKE_TRIES;
 use super::{carried, filed, must, promote, spec_only, under_staging, Track, Unmoved};
-use l7r_gate_land_base::testkit::{repo, TASKS};
+use l7r_gate_land_base::testkit::{held, TASKS};
 
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 
@@ -23,7 +23,7 @@ type Shape = (
 
 // A repository at `start-base` `develop`, `staging` and `develop` at its HEAD, the tree detached.
 pub(super) fn tiers(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
-    let (dir, root) = repo(tag);
+    let (dir, root) = held::repo(tag);
     put(
         &root,
         "docs/settings/switches.json",
@@ -212,39 +212,6 @@ fn a_green_prefix_lacking_a_filing_develop_took_before_the_snapshot_is_merged_wi
     );
 }
 
-// A reference-transaction hook: while `<git dir>/veto` stands, every move of the ref its first line names is refused, and on each
-// refusal the hook moves that ref itself to whichever of its next two lines it does not stand at - a swap lost to another writer;
-// a fourth line `once` lifts the veto after the first.
-const VETO: &str = "#!/bin/sh
-f=\"$(git rev-parse --git-common-dir)/veto\"
-[ -f \"$f\" ] || exit 0
-ref=$(sed -n 1p \"$f\"); a=$(sed -n 2p \"$f\"); b=$(sed -n 3p \"$f\"); once=$(sed -n 4p \"$f\")
-hit=
-while read -r o n name; do [ \"$name\" = \"$ref\" ] && hit=1; done
-[ -n \"$hit\" ] || exit 0
-case \"$1\" in
-prepared) exit 1 ;;
-aborted) cur=$(git rev-parse \"$ref\"); if [ \"$cur\" = \"$a\" ]; then nx=$b; else nx=$a; fi
-  mv \"$f\" \"$f.off\"; git update-ref \"$ref\" \"$nx\"; [ -n \"$once\" ] || mv \"$f.off\" \"$f\"; rm -f \"$f.off\" ;;
-esac
-exit 0
-";
-
-fn veto(root: &Path, name: &str, a: &str, b: &str, once: bool) {
-    std::fs::create_dir_all(root.join(".git/hooks")).unwrap();
-    l7r_gate_core::write_executable(&root.join(".git/hooks/reference-transaction"), VETO);
-    let once = if once { "once" } else { "" };
-    std::fs::write(
-        root.join(".git/veto"),
-        format!("{name}\n{a}\n{b}\n{once}\n"),
-    )
-    .unwrap();
-}
-
-fn unveto(root: &Path) {
-    let _ = std::fs::remove_file(root.join(".git/veto"));
-}
-
 #[test]
 fn a_git_call_that_fails_is_said_and_a_commit_staging_holds_is_taken_as_it_stands() {
     let (_d, root) = tiers("fast-track-helpers");
@@ -270,9 +237,9 @@ fn a_filing_staging_will_not_take_or_whose_swaps_are_lost_waits_and_develop_stay
     // every swap of staging lost to another writer: given up after its tries
     git(&root, &["update-ref", STAGING, &tip]);
     let y = on(&root, &tip, &[("rust/y.rs", "fn y() {}\n")]);
-    veto(&root, STAGING, &tip, &y, false);
+    held::rival(STAGING, [&tip, &y], usize::MAX);
     let said = filed(&root, &tip, &to).unwrap().said();
-    unveto(&root);
+    held::answered();
     let lost = format!(
         "the swap of {STAGING} was lost {} times running",
         TAKE_TRIES + 1
@@ -282,9 +249,9 @@ fn a_filing_staging_will_not_take_or_whose_swaps_are_lost_waits_and_develop_stay
     // develop moved by another writer as its swap is made: the filing waits, naming where develop stands
     git(&root, &["update-ref", STAGING, &tip]);
     let z = on(&root, &tip, &[("specs/451-x/z.md", "z\n")]);
-    veto(&root, DEVELOP, &tip, &z, true);
+    held::rival(DEVELOP, [&tip, &z], 1);
     let said = filed(&root, &tip, &to).unwrap().said();
-    unveto(&root);
+    held::answered();
     let moved = format!("develop was moved meanwhile (to {})", &z[..10]);
     assert!(said.contains(&moved), "{said}");
     assert_eq!(git(&root, &["rev-parse", DEVELOP]), z);
@@ -317,9 +284,9 @@ fn the_tier_s_move_over_a_filing_it_cannot_merge_or_whose_swaps_are_lost_is_the_
     let filed_p = on(&root, &d, &[("specs/451-x/p.md", "p\n")]);
     let filed_q = on(&root, &d, &[("specs/451-x/q.md", "q\n")]);
     git(&root, &["update-ref", DEVELOP, &filed_p]);
-    veto(&root, DEVELOP, &filed_p, &filed_q, false);
+    held::rival(DEVELOP, [&filed_p, &filed_q], usize::MAX);
     let promoted = promote(&root, &green, &d, &filed_p).unwrap();
-    unveto(&root);
+    held::answered();
     let stands = git(&root, &["rev-parse", DEVELOP]);
     assert_eq!(promoted, Err(Unmoved::Moved(stands)));
 }
@@ -349,9 +316,9 @@ fn a_tick_made_on_develop_goes_onto_it_under_staging_and_each_refusal_is_said() 
     // develop moved by another writer as its swap is made
     git(&root, &["update-ref", STAGING, &s]);
     let z = on(&root, &d, &[("specs/451-x/z.md", "z\n")]);
-    veto(&root, DEVELOP, &d, &z, true);
+    held::rival(DEVELOP, [&d, &z], 1);
     let said = carried(&root, &d, &tick).unwrap_err();
-    unveto(&root);
+    held::answered();
     assert_eq!(
         said,
         format!("develop was moved meanwhile (to {})", &z[..10])
@@ -597,8 +564,7 @@ fn a_filing_that_would_take_a_task_line_staging_still_holds_off_develop_waits() 
     let to = on(&root, &tip, &[(TASKS_MD, &blocks(&["T7", "T9", "T10"]))]);
     git(&root, &["update-ref", STAGING, &to]);
     let said = filed(&root, &tip, &to).unwrap().said();
-    let lost =
-        "it would take off develop the task line of specs/451-x T10, which staging still holds";
+    let lost = "it would take off develop the task line of 451 T10, which staging still holds";
     assert!(said.contains(lost), "{said}");
     assert_eq!(git(&root, &["rev-parse", DEVELOP]), d);
     let develop = git(&root, &["show", &format!("{DEVELOP}:{TASKS_MD}")]);

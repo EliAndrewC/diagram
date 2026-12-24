@@ -307,6 +307,7 @@ fn known_place(token: &str, env: &Env, home: &str, eff: Option<&str>) -> Known {
 // known to be in the mirror, and elsewhere otherwise, in a clone too. Read as never the mirror's, it would be a way past the guards:
 // `cd $(somewhere) && git commit`, or `R=$(git rev-parse --show-toplevel); echo x > $R/f` standing in the mirror. What can be read
 // from the text is resolved before this rule is needed (`bind`: a loop's values, a name no one assigns read as empty, `$(dirname X)`).
+// PROCESS: SESSION_WRITES_IN_OWN_TREE.unknown_last_known
 fn settled(path: Option<&str>, known: &Known, hint: &'static str, main: &str) -> &'static str {
     let last_known = if hint == "main" { "main" } else { "elsewhere" };
     match (classify(path, main), known) {

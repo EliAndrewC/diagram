@@ -106,17 +106,9 @@ fn a_file_that_cannot_be_laid_or_a_commit_refused_is_the_filing_s_stop() {
             .unwrap_err(),
         "pool/d/y.json: ",
     );
-    // a pre-commit hook refusing: the commit's failure said, nothing filed
+    // git refusing the commit: its failure said, nothing filed
     put(&fx.root, "pool/e.json", "e\n");
-    let hook = fx.root.join(".git/hooks/pre-commit");
-    put(
-        &fx.root,
-        ".git/hooks/pre-commit",
-        "#!/bin/sh\necho refused >&2\nexit 1\n",
-    );
-    let mut mode = std::fs::metadata(&hook).unwrap().permissions();
-    std::os::unix::fs::PermissionsExt::set_mode(&mut mode, 0o755);
-    std::fs::set_permissions(&hook, mode).unwrap();
+    fx.refuses("commit");
     let e = ["pool/e.json".to_owned()];
     let stop = fx.land.filed_pool(&scratch, &at, &e, "gate");
     has(&stop.unwrap().unwrap(), "its commit failed: ");

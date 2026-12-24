@@ -1,0 +1,8 @@
+# 2026-12-24T15-45-56Z, the main clone's queue logs, all of them; a session cut short with its queue has no `ended` line
+cd "$(git rev-parse --path-format=absolute --git-common-dir)/page-sessions"
+ls run-*.log | wc -l
+cat run-*.log | grep -c '^started'
+cat run-*.log | grep -c '^failed.*then resuming it'
+cat run-*.log | grep '^failed.*then resuming it' | awk '{print $2}' | sort | uniq -c | sort -rn
+cat run-*.log | grep -c '^failed.*not resuming it'
+for s in $(cat run-*.log | grep '^failed' | awk '{print $2}' | sort -u); do grep -h "^ended $s" run-*.log | awk '{print $3}' | grep . || echo 'no end'; done | sort | uniq -c

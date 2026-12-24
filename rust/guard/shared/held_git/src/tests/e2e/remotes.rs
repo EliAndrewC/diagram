@@ -29,6 +29,13 @@ a fetch -q far main
 a push -q far nowhere:refs/heads/main
 a push -q far HEAD:refs/heads/main
 a push -q far HEAD~1:refs/heads/side
+a push -q far HEAD~1:main
+a push -q far HEAD:main
+a push -q far HEAD~1:fresh
+a push -q far HEAD:fresh
+a push -q far refs/heads/main:whole
+a update-ref refs/tags/first HEAD~1
+a push -q far first:marked
 a push -q far HEAD~1:refs/heads/main
 a for-each-ref --format=%(refname)%09%(subject)
 far.git for-each-ref --format=%(refname)%09%(subject)
@@ -45,7 +52,18 @@ b fetch -q origin
 b log --format=%s refs/remotes/origin/side
 b for-each-ref --format=%(refname)%09%(subject) refs/heads refs/remotes/origin/main refs/remotes/origin/side
 b fetch -q @/a main
-. remote add far @/far.git";
+. remote add far @/far.git
+b remote get-url --push origin
+b remote get-url --push none
+a push -q far main
+a commit -q --allow-empty -m three
+a push -q far HEAD:main
+a push -q far HEAD:kept
+far.git for-each-ref --format=%(refname)%09%(subject)
+a remote remove none
+a remote remove far
+a for-each-ref --format=%(refname)%09%(subject)
+a fetch -q far";
 
 #[test]
 fn it_pushes_and_fetches_as_the_real_git_does() {

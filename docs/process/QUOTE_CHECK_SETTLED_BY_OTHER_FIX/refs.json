@@ -1,0 +1,230 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared"
+    },
+    {
+      "file": "rust/gate/crates/core/src/record/units.rs",
+      "citation": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "citation": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers/cli.rs",
+      "citation": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/apply_edits.rs",
+      "citation": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/apply_edits/round.rs",
+      "citation": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/apply_edits/round.rs",
+      "citation": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/apply_edits/round.rs",
+      "citation": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.variant_settles"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/apply_edits/round.rs",
+      "citation": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.variant_settles"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared -->"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles -->"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
+    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/why.md",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/audits/citation-trials/523-T86.md",
+    "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
+    "docs/records/measurements/2026-12-24/citation-trials/QUOTE_CHECK_SETTLED_BY_OTHER_FIX.md",
+    "docs/records/review-ledger/2026-12-120.md",
+    "rust/gate/crates/core/src/record/units.rs",
+    "rust/gate/crates/owed/src/record/owed/answers.rs",
+    "rust/gate/crates/owed/src/record/owed/answers/cli.rs",
+    "rust/gate/crates/owed/src/record/owed/tests.rs",
+    "rust/gate/crates/owed/src/record/owed/tests/answer_modes.rs",
+    "rust/gate/crates/record/src/record/apply_edits.rs",
+    "rust/gate/crates/record/src/record/apply_edits/round.rs",
+    "rust/gate/crates/record/src/record/apply_edits/tests/rare.rs",
+    "rust/gate/crates/record/src/record/apply_edits/tests/rounds.rs",
+    "rust/gate/crates/record/src/record/apply_edits/tests/variants.rs",
+    "scripts/container/page-session-rules.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/CLAUDE.md",
+      "name": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE"
+    },
+    {
+      "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/history.md",
+      "name": "399 T01"
+    },
+    {
+      "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/history.md",
+      "name": "451 T188"
+    },
+    {
+      "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/history.md",
+      "name": "477 T123"
+    },
+    {
+      "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/history.md",
+      "name": "523 T86"
+    },
+    {
+      "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/history.md",
+      "name": "524 T40"
+    },
+    {
+      "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/history.md",
+      "name": "524 T42"
+    },
+    {
+      "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/ident.json",
+      "name": "rust/gate/crates/core/src/record/units/tests.rs"
+    },
+    {
+      "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/ident.json",
+      "name": "rust/gate/crates/owed/src/record/owed/answers.rs"
+    },
+    {
+      "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/ident.json",
+      "name": "rust/gate/crates/owed/src/record/owed/tests.rs"
+    },
+    {
+      "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/ident.json",
+      "name": "rust/gate/crates/owed/src/record/owed/tests/answer_modes.rs"
+    },
+    {
+      "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/ident.json",
+      "name": "rust/gate/crates/record/src/record/apply_edits/round.rs"
+    },
+    {
+      "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/ident.json",
+      "name": "rust/gate/crates/record/src/record/apply_edits/tests.rs"
+    },
+    {
+      "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/ident.json",
+      "name": "rust/gate/crates/record/src/record/apply_edits/tests/rare.rs"
+    },
+    {
+      "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/ident.json",
+      "name": "rust/gate/crates/record/src/record/apply_edits/tests/rerun.rs"
+    },
+    {
+      "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/ident.json",
+      "name": "rust/gate/crates/record/src/record/apply_edits/tests/rounds.rs"
+    },
+    {
+      "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/ident.json",
+      "name": "rust/gate/crates/record/src/record/apply_edits/tests/settled.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.variant_settles"
+    },
+    {
+      "file": "rust/gate/crates/core/src/record/units.rs",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers/cli.rs",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/tests.rs",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/tests/answer_modes.rs",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/apply_edits.rs",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/apply_edits/round.rs",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/apply_edits/round.rs",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/apply_edits/round.rs",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.variant_settles"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/apply_edits/tests/rare.rs",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/apply_edits/tests/rounds.rs",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/apply_edits/tests/rounds.rs",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/apply_edits/tests/variants.rs",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.variant_settles"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles"
+    }
+  ]
+}

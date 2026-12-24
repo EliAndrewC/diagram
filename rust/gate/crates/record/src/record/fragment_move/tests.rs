@@ -35,6 +35,7 @@ fn repo(tag: &str, files: &[(&str, &str)]) -> l7r_base::tempdir::TempDir {
 const A: &str = "research/questions/0001-a.html";
 const B: &str = "research/questions/0002-b.html";
 
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable.
 #[test]
 fn the_selftest_passes_and_a_failure_is_exit_1() {
     let ok = cli(&words(&["--selftest"]));
@@ -48,6 +49,7 @@ fn the_selftest_passes_and_a_failure_is_exit_1() {
     assert!(failed.stderr.contains("selftest failed: a check"));
 }
 
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable.
 #[test]
 fn the_command_line_reports_the_move_or_its_refusal() {
     let root = repo("fm-cli", &[(A, "<h2 id=\"a\">A</h2>")]);
@@ -88,6 +90,7 @@ fn the_root_defaults_to_here_and_a_root_that_is_not_there_refuses() {
     assert_eq!(here.code, 1);
 }
 
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable.
 #[test]
 fn a_kept_slug_leaves_the_heading_and_an_anchor_of_a_drawing_only_question_moves() {
     let root = repo(
@@ -132,6 +135,7 @@ fn a_kept_slug_leaves_the_heading_and_an_anchor_of_a_drawing_only_question_moves
         .contains("href=\"0005-drawn.drawing.html#drawn\""));
 }
 
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable.
 #[test]
 fn a_research_pages_anchor_on_its_drawing_link_stays() {
     let root = repo(
@@ -152,6 +156,7 @@ fn a_research_pages_anchor_on_its_drawing_link_stays() {
     assert!(get(&root, "research/questions/0007-o.html").contains("href=\"0001-z.drawing.html#a\""));
 }
 
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable.
 #[test]
 fn the_confusables_are_reaimed_or_a_malformed_file_stops_the_move() {
     let page = [(A, "<h2 id=\"a\">A</h2>")];
@@ -183,6 +188,7 @@ fn the_confusables_are_reaimed_or_a_malformed_file_stops_the_move() {
     }
 }
 
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable.
 #[test]
 fn the_mapping_moves_only_when_it_names_the_question() {
     let page = (A, "<h2 id=\"a\">A</h2>");
@@ -209,6 +215,7 @@ fn the_mapping_moves_only_when_it_names_the_question() {
         .any(|c| c.contains("moved-303")));
 }
 
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable.
 #[test]
 fn tracked_files_are_repointed_only_where_a_whole_pointer_stands() {
     let root = repo(

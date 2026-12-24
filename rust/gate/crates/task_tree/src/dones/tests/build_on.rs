@@ -6,11 +6,11 @@
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{commit, git, put};
-use l7r_gate_core::write_executable;
 
 use super::whole::held;
 use crate::builder_tree::{self, Env};
-use crate::world::{common_of, layout_world, pool_of, words};
+use crate::told::{carrying, layout_world};
+use crate::world::{common_of, pool_of, words};
 
 // `task`'s done commit made from `tree`'s edits with subject `msg`, kept under its done ref, the tree stepped back and released, as
 // `make builder-done` leaves it: the commit's sha.
@@ -28,19 +28,6 @@ fn handed(root: &Path, e: &Env, tree: &Path, task: &str, msg: &str) -> String {
     let freed = builder_tree::run(&words(&["release", task, "9001"]), root, e);
     assert_eq!(freed.code, 0, "{}", freed.stderr);
     sha
-}
-
-// A stand-in for the no-commit carry's door (`l7r-gate land --carry --no-commit "" <sha>`), its words for the `Env`: it writes the
-// tree it ran in and its arguments to `apply.sh.args` beside it, then runs `body`.
-fn applier(dir: &Path, body: &str) -> Vec<String> {
-    let at = dir.join("apply.sh");
-    write_executable(
-        &at,
-        &format!("#!/bin/sh\nprintf '%s\\n' \"$(git rev-parse --show-toplevel)\" \"$@\" > \"$0.args\"\n{body}\n"),
-    );
-    [&*at.to_string_lossy(), "land", "--carry", "--no-commit"]
-        .map(str::to_owned)
-        .to_vec()
 }
 
 fn take(root: &Path, e: &Env, w: &[&str]) -> l7r_gate_core::Reply {
@@ -84,7 +71,7 @@ fn with_no_apply_program_a_task_is_handed_no_tree_while_its_own_done_commit_wait
 #[test]
 fn a_handout_builds_on_its_task_s_done_commit_uncommitted_at_the_clone_s_head() {
     let (dir, root, mut e, b1) = held("tree-done-builds-on", "T01");
-    e.apply = applier(&dir, "exec git cherry-pick -n \"$5\"");
+    e.apply = carrying();
     put(&b1, "scripts/n.py", "n = 1\n");
     let first = handed(&root, &e, &b1, "T01", "9001 T01: the build half");
     commit(&root, "scripts/m.py", "m = 1\n");
@@ -97,12 +84,10 @@ fn a_handout_builds_on_its_task_s_done_commit_uncommitted_at_the_clone_s_head() 
     )), "{}", took.stderr);
     assert_eq!(git(&b1, &["rev-parse", "HEAD"]), head);
     assert_eq!(git(&b1, &["status", "--porcelain"]), "A  scripts/n.py");
-    let args = std::fs::read_to_string(dir.join("apply.sh.args")).unwrap();
+    // the empty word stands for no conflict option
     let at = b1.canonicalize().unwrap();
-    assert_eq!(
-        args,
-        format!("{}\nland\n--carry\n--no-commit\n\n{first}\n", at.display())
-    );
+    let asked = format!("{}: land --carry --no-commit  {first}", at.display());
+    assert_eq!(dir.doored(), [asked]);
     let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     assert!(log.contains("\"builds-on\""), "{log}");
 }
@@ -125,16 +110,14 @@ fn a_handout_whose_apply_does_not_end_verified_is_refused_with_the_tree_put_back
     );
     let stubs = [
         (
-            "git cherry-pick -n \"$5\" >/dev/null 2>&1\necho 'carry: 1 path(s) unmerged' >&2\nexit 2",
+            (2, "", "carry: 1 path(s) unmerged"),
             "it exited 2:\ncarry: 1 path(s) unmerged",
         ),
-        (
-            "git cherry-pick -n \"$5\" >/dev/null 2>&1\necho NOT VERIFIED\nexit 1",
-            "it exited 1:\nNOT VERIFIED",
-        ),
+        ((1, "NOT VERIFIED\n", ""), "it exited 1:\nNOT VERIFIED"),
     ];
-    for (body, why) in stubs {
-        e.apply = applier(&dir, body);
+    e.apply = carrying();
+    for ((code, out, err), why) in stubs {
+        dir.carried(code, out, err);
         let took = take(&root, &e, &["take", "T01", "9001"]);
         assert_eq!((took.code, took.stdout.as_str()), (2, ""));
         assert!(
@@ -208,7 +191,7 @@ fn the_commits_a_landing_carries_are_its_tasks_uncarried_ones_once_and_oldest_fi
 #[test]
 fn a_brief_s_take_over_its_task_s_own_done_commit_in_conflict_keeps_the_conflict_in_the_tree() {
     let (dir, root, mut e, b1) = held("tree-done-own-conflict", "T01");
-    e.apply = applier(&dir, "exec git cherry-pick -n \"$5\"");
+    e.apply = carrying();
     put(&b1, "scripts/n.py", "n = 1\n");
     let first = handed(&root, &e, &b1, "T01", "9001 T01: the build half");
     commit(&root, "scripts/n.py", "n = 3\n");
@@ -248,8 +231,8 @@ fn a_cold_handout_whose_build_on_fails_is_refused_and_its_new_tree_freed() {
     git(&root, &["reset", "-q", "--hard", "HEAD~1"]);
     git(&root, &["update-ref", "refs/l7r/done/9001-T01", &sha]);
     git(&root, &["update-ref", "refs/l7r/done/9001-T02", &sha]);
-    let mut e = Env {
-        apply: applier(&dir, "exec git cherry-pick -n \"$5\""),
+    let e = Env {
+        apply: carrying(),
         ..crate::world::env(&dir)
     };
     let cold = take(&root, &e, &["take", "T01", "9001"]);
@@ -257,7 +240,7 @@ fn a_cold_handout_whose_build_on_fails_is_refused_and_its_new_tree_freed() {
     assert!(cold.stderr.contains("is NEW and held by 9001 T01: COLD"));
     let built = Path::new(cold.stdout.trim());
     assert_eq!(git(built, &["status", "--porcelain"]), "A  scripts/n.py");
-    e.apply = vec!["false".to_owned()];
+    dir.carried(1, "", "");
     let took = take(&root, &e, &["take", "T02", "9001"]);
     assert_eq!(took.code, 2, "{}", took.stderr);
     assert!(
@@ -314,7 +297,7 @@ fn a_held_task_s_waiting_commit_is_named_and_an_unstarted_read_refuses() {
 #[test]
 fn a_conflict_kept_at_the_first_commit_names_the_later_one_in_the_rest() {
     let (dir, root, mut e, b1) = held("tree-done-rest", "T01,T02");
-    e.apply = applier(&dir, "eval last=\\${$#}\nexec git cherry-pick -n \"$last\"");
+    e.apply = carrying();
     assert_eq!(take(&root, &e, &["release", "T01,T02", "9001"]).code, 0);
     // two done commits, T01's the older, each on no branch of the clone
     let done = |task: &str, file: &str, when: &str| {
@@ -358,8 +341,8 @@ fn a_conflict_kept_at_the_first_commit_names_the_later_one_in_the_rest() {
     git(&root, &["reset", "-q", "--hard", "HEAD~1"]);
     let both = take(&root, &e, &["take", "T01,T02", "9001"]);
     assert_eq!(both.code, 0, "{}", both.stderr);
-    let args = std::fs::read_to_string(dir.join("apply.sh.args")).unwrap();
-    let stacked = format!("--no-commit\n--stacked\n\n{second}\n");
+    let args = dir.doored().pop().unwrap();
+    let stacked = format!("--no-commit --stacked  {second}");
     assert!(args.ends_with(&stacked), "{args}");
     let staged = "A  scripts/m.py\nA  scripts/n.py";
     assert_eq!(git(&b1, &["status", "--porcelain"]), staged);

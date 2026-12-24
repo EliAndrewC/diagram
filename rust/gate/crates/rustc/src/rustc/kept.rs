@@ -3,9 +3,8 @@
 // the first moved. A check whose key stands is not run again.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::io::Write as _;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
@@ -109,7 +108,7 @@ fn hash_file(path: &Path) -> String {
 }
 
 pub(super) fn git_z(root: &Path, args: &[&str]) -> Vec<String> {
-    let done = Command::new("git").arg("-C").arg(root).args(args).output();
+    let done = l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args));
     let out = done.map(|o| o.stdout).unwrap_or_default();
     String::from_utf8_lossy(&out)
         .split('\0')
@@ -150,28 +149,11 @@ fn blob_ids(root: &Path, paths: &[String]) -> Vec<String> {
     if paths.is_empty() {
         return Vec::new();
     }
-    let mut input = paths.join("\n");
-    input.push('\n');
-    let done = Command::new("git")
-        .arg("-C")
+    let mut git = Command::new("git");
+    git.arg("-C")
         .arg(root)
-        .args(["hash-object", "--stdin-paths"])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .spawn()
-        .and_then(|mut child| {
-            // Fed from its own thread while the output is read: written whole first, a long list of paths fills git's output pipe
-            // and both sides wait forever.
-            let feeder = child
-                .stdin
-                .take()
-                .map(|mut s| std::thread::spawn(move || s.write_all(input.as_bytes())));
-            let done = child.wait_with_output();
-            if let Some(fed) = feeder {
-                let _ = fed.join();
-            }
-            done
-        });
+        .args(["hash-object", "--stdin-paths"]);
+    let done = l7r_base::spawn::fed(&mut git, paths.join("\n") + "\n");
     let out = done.map(|o| o.stdout).unwrap_or_default();
     String::from_utf8_lossy(&out)
         .lines()

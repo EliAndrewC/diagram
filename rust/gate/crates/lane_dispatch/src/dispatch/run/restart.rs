@@ -221,7 +221,7 @@ fn bundle(at: At<'_>, lines: &[Value], tries: &[&Value], mark: &str) -> Result<P
     let before = if before.is_empty() { "none\n" } else { &before };
     let git = |args: &[&str]| {
         let mut c = std::process::Command::new("git");
-        let o = c.arg("-C").arg(&tree).args(args).output();
+        let o = l7r_gate_core::spawn::output(c.arg("-C").arg(&tree).args(args));
         o.map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
             .unwrap_or_default()
     };
@@ -269,7 +269,7 @@ fn task_lines(common: &Path, tree: &Path, name: &str) -> String {
         out.extend(its.map(|e| carried(&e.to_string())));
     }
     if out.is_empty() {
-        format!("{name}: its line was not found in the tree's specs/{feature}-* tasks files")
+        format!("{name}: its line was not found in feature {feature}'s tasks files in the tree")
     } else {
         out.join("\n")
     }

@@ -5,7 +5,7 @@
 use std::cell::Cell;
 use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
+use l7r_gate_task_tree::told::{self, Told};
 use serde_json::{json, Value};
 
 use super::super::tests::{git, tick, HOLD_S};
@@ -24,8 +24,8 @@ fn at(common: &Path, utc: &str, event: &str, fields: &Value) {
 
 // A repository whose `develop` is its first commit and whose `staging` holds one hand-in more: the scratch dir, the common
 // directory, `develop`'s tip, the hand-in's sha and its commit time.
-fn tiers(name: &str) -> (TempDir, std::path::PathBuf, String, String, f64) {
-    let t = TempDir::new(name);
+fn tiers(name: &str) -> (Told, std::path::PathBuf, String, String, f64) {
+    let t = told::dir(name);
     git(t.path(), &["init", "-q"]);
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "main"]);
     let develop = git(t.path(), &["rev-parse", "HEAD"]);
@@ -147,7 +147,7 @@ fn a_tier_that_takes_no_snapshot_while_staging_is_ahead_wakes_the_wait_once_a_ce
 // is said once a stall, so a wait started again waits for what comes next, and the repairs are asked at most once each `ASK_S`.
 #[test]
 fn a_repair_no_builder_holds_past_its_bound_wakes_the_wait_once() {
-    let t = TempDir::new("lane-wake-unheld");
+    let t = told::dir("lane-wake-unheld");
     git(t.path(), &["init", "-q"]);
     let common = t.path().join(".git");
     let dir = common.join(log::DIR);
@@ -362,7 +362,7 @@ fn the_last_sign_of_a_builder_is_its_brief_end_release_or_move() {
 // its builder ended, whether or not the runner lived to read that end. A tree held for a task is no repair.
 #[test]
 fn a_repair_whose_held_tree_has_no_builder_is_open() {
-    let t = TempDir::new("lane-wake-empty");
+    let t = told::dir("lane-wake-empty");
     git(t.path(), &["init", "-q"]);
     let common = t.path().join(".git");
     let dir = common.join(log::DIR);
@@ -420,7 +420,7 @@ fn a_repair_whose_held_tree_has_no_builder_is_open() {
 // The production readers on a clone with no tiers' branches and no repairs: nothing ahead, nothing unheld.
 #[test]
 fn the_readers_on_a_bare_clone_find_nothing() {
-    let t = TempDir::new("lane-wake-promotion-bare");
+    let t = told::dir("lane-wake-promotion-bare");
     git(t.path(), &["init", "-q"]);
     let common = t.path().join(".git");
     assert!(ahead(&common).is_none());

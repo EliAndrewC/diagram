@@ -1,0 +1,3 @@
+firings.tsv: make guard-log GUARD=claims-gate FULL=1, its lines counted by month and event
+escapes.tsv: grep -rl CLAIMS_OK <git common dir>/l7r-records/bypass-log/<month> | wc -l, a month a line
+standing.txt: make claims-report, its first line, at d0bcd717ff

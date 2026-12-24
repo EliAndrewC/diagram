@@ -197,3 +197,45 @@ fn the_escape() {
     assert_eq!(got.len(), 1);
     assert!(got[0].contains("UNDERWAY_OK WITH NO REASON"), "{got:?}");
 }
+
+// Each branch of each pattern still matches through its word check.
+#[test]
+fn each_branch_of_work_under_way_passes_its_word_check() {
+    use crate::guards::escalation_hooks::builds::matched;
+    matched(
+        &super::WORKING,
+        &[
+            "I'm now checking",
+            "I am right currently testing",
+            "I'm also fixing it now",
+            "I'm building it at the moment",
+            "Currently, I'm going",
+            "still I'm reading",
+        ],
+    );
+    matched(
+        &super::REPORTS,
+        &[
+            "I'll report once it closes",
+            "I will tell  you when",
+            "I'm on it and  will report after",
+            "I'll let you know later",
+            "I'll update you as soon as",
+            "I'll get  back to you once",
+            "I'll follow up afterwards",
+            "once it is, I'll come back",
+        ],
+    );
+    matched(
+        &super::GM_BACK,
+        &[
+            "when you're back",
+            "once you return",
+            "after you are  ready",
+            "as soon as you're here",
+            "when you're awake",
+            "when you are up",
+        ],
+    );
+    matched(&super::SENTENCE, &["a b."]);
+}

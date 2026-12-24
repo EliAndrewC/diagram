@@ -1,5 +1,4 @@
 // The whole-disk rule's readings: the searches it refuses, and what it must pass.
-// Asserts SHELL_COMMAND_CHECKED_FIRST: its eighth rule, `whole-disk`.
 
 use std::path::Path;
 
@@ -9,6 +8,7 @@ fn said(cmd: &str) -> String {
     whole_disk(cmd, Path::new("/diagram")).unwrap_or_default()
 }
 
+// Asserts SHELL_COMMAND_CHECKED_FIRST.whole_disk.
 #[test]
 fn a_search_over_the_whole_container_is_refused() {
     for cmd in [
@@ -57,6 +57,7 @@ fn a_search_over_the_whole_container_is_refused() {
     assert!(named.contains("~/.cache/l7r-cargo-target/<tree>/debug/deps/<crate>-*"));
 }
 
+// Asserts SHELL_COMMAND_CHECKED_FIRST.whole_disk.
 #[test]
 fn a_search_of_a_folder_a_shallow_one_and_a_mention_pass() {
     for cmd in [
@@ -97,6 +98,7 @@ fn a_search_of_a_folder_a_shallow_one_and_a_mention_pass() {
     }
 }
 
+// Asserts SHELL_COMMAND_CHECKED_FIRST.whole_disk.
 #[test]
 fn a_pkill_of_a_find_by_its_command_line_is_refused() {
     for cmd in [

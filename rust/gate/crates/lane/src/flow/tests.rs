@@ -52,6 +52,7 @@ mod rows_again;
 mod run_dry;
 mod run_stop;
 mod soft_cap;
+mod standalone;
 // the world's repository, made once
 mod start;
 // a stopped builder's task briefed again first

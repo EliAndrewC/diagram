@@ -203,7 +203,7 @@ fn line(p: &mut Policy, raw: &str, classed: &mut bool) -> Result<(), String> {
             *classed = true;
             p.classes.extend(class);
         }
-        [key, ref rest @ ..] if !key.is_empty() && key.chars().all(|c| c.is_ascii_digit()) => {
+        [key, ref rest @ ..] if l7r_base::names::is_key(key) => {
             let form = match rest {
                 ["all"] => Form::All,
                 ["first"] => Form::First,

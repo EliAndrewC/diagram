@@ -14,6 +14,8 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::names::STANDALONE;
+use l7r_records::features::lookup::{self, is_standalone, At, Folder, Missed};
 
 use super::super::sections::re;
 use super::{has_label, shown};
@@ -28,7 +30,7 @@ static BULLET: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^[-*] "));
 static ITEM12: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?ms)^12\.\s+\*\*Before any fix\.?\*\*.*?(?=^\d+\.\s|^\*\*|^#|^<!--|\z)")
 });
-static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\s*- \[([ xX])\] (T\d+[a-z]?)\b"));
+static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\s*- \[([ xX])\] ([ST]\d+[a-z]?)\b"));
 // An item fixed in the task. "not fixed here" is a deferral's reason, never a fix.
 static FIXED: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)(?<!not )(?<!n't )\bfixed here\b"));
 static NO_DEFECT: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bnot a defect\b"));
@@ -39,7 +41,7 @@ static REASON: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 // A task id, its feature's number before it where it is filed in another feature (`489 T16`).
-const TASK: &str = r"(?:\d{3}\s+)?T\d+[a-z]?";
+const TASK: &str = r"(?:\d{3}\s+)?[ST]\d+[a-z]?";
 static FILED: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
         r"(?i)\b(?:filed as|added to|folded into)\s+`?({TASK})\b"
@@ -53,7 +55,7 @@ static ORDER: LazyLock<Regex> = LazyLock::new(|| {
 });
 static ID: LazyLock<Regex> = LazyLock::new(|| re(TASK));
 // A feature-qualified id's two halves: `489 T16`.
-static QUALIFIED: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d{3})\s+(T\d+[a-z]?)$"));
+static QUALIFIED: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d{3})\s+([ST]\d+[a-z]?)$"));
 // A class of defect ("every writer", "each of the forms", "all the files"): the nouns a defect's class is named by, after each of
 // the three openings ("each of the tests" names none). "every crate", "every test" and "every suite" name what a tool or a run covers,
 // not a defect's reach ("`make format` formats every crate"), so they are left out.
@@ -66,7 +68,7 @@ static OBSERVED: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\bobserved\s+20\d\d-\d\d-\d\d\s*,\s*method:"));
 
 // The feature's task boxes: each id filed in `tasks.md` or `tasks-done.md`, and those an unticked box of `tasks.md` holds; and its
-// directory, whose number makes `477 T16` its own `T16` and whose siblings hold another feature's boxes.
+// directory, whose number makes `477 T16` its own `T16` and whose tree holds another feature's boxes.
 pub(super) struct Boxes {
     pub(super) filed: BTreeSet<String>,
     pub(super) open: BTreeSet<String>,
@@ -104,18 +106,20 @@ impl Boxes {
     }
 
     // `id` as this feature reads it: a qualified id resolved through the task map (`l7r_records::features::moved`, `specs/task-map.tsv`
-    // under the repository root two levels above `dir`), so that a moved task's old `477 T241` reads as its `489 T07`; one that then stands
+    // under the root of `dir`'s tree), so that a moved task's old `477 T241` reads as its `489 T07`; one that then stands
     // in this feature is bare (`477 T16` in feature 477 is `T16`), another feature's keeps its number, its space made one.
     fn canon(&self, id: &str) -> String {
         let Some(c) = QUALIFIED.captures(id).ok().flatten() else {
-            return id.to_owned();
+            // a standalone task's id is no feature's, wherever it is named
+            let own = is_standalone(id) && Self::number(&self.dir) != STANDALONE;
+            return if own {
+                format!("{STANDALONE} {id}")
+            } else {
+                id.to_owned()
+            };
         };
-        let root = self
-            .dir
-            .parent()
-            .and_then(Path::parent)
-            .unwrap_or(Path::new(""));
-        let (number, bare) = l7r_records::features::moved::resolve(root, &c[1], &c[2]);
+        let root = lookup::place_of(&self.dir).0;
+        let (number, bare) = l7r_records::features::moved::resolve(&root, &c[1], &c[2]);
         if number == Self::number(&self.dir) {
             bare
         } else {
@@ -124,8 +128,8 @@ impl Boxes {
     }
 
     // Whether `id` (canonical) is open, where it is filed: a bare id in this feature's boxes, a qualified one in the boxes of the
-    // feature directory beside this one whose name opens with its number. Not filed: why. A feature closed by its Status line
-    // (`l7r_records::features::closed_by_status`, the read `make task-add`'s refusal makes) has its tasks read no more: an id there that
+    // feature of its number, wherever that stands in this one's tree. Not filed: why. A feature in the closed folder, or closed by its
+    // Status line (`l7r_records::features::closed_by_status`, the read `make task-add`'s refusal makes), has its tasks read no more: an id there that
     // the map moves nowhere is refused.
     // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.deferral_formed`
     fn state(&self, id: &str) -> Result<bool, &'static str> {
@@ -137,20 +141,18 @@ impl Boxes {
                 Err(NOWHERE)
             };
         };
-        let sibling = self
-            .dir
-            .parent()
-            .and_then(|root| std::fs::read_dir(root).ok())
-            .into_iter()
-            .flatten()
-            .map_while(Result::ok)
-            .map(|e| e.path())
-            .find(|p| Self::number(p) == number)
-            .ok_or(NOWHERE)?;
-        if l7r_records::features::closed_by_status(&sibling).unwrap_or(false) {
+        let root = lookup::place_of(&self.dir).0;
+        let found = lookup::feature(At::Tree(&root), number).map_err(|missed| match missed {
+            Missed::Many(..) => "has a feature number that more than one directory carries",
+            _ => NOWHERE,
+        })?;
+        let other = root.join(&found.path);
+        if found.folder == Some(Folder::Closed)
+            || l7r_records::features::closed_by_status(&other).unwrap_or(false)
+        {
             return Err("is in a closed feature, moved by no line of specs/task-map.tsv");
         }
-        let theirs = boxes(&sibling);
+        let theirs = boxes(&other);
         if theirs.filed.contains(bare) {
             Ok(theirs.open.contains(bare))
         } else {

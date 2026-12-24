@@ -4,8 +4,8 @@
 
 use std::path::PathBuf;
 
-use l7r_base::tempdir::TempDir;
-use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
+use l7r_gate_core::ci::fixtures::{commit, git, put};
+use l7r_gate_task_tree::told::{repo, Told};
 use l7r_lane::lane_log::{lines_of, mooted};
 use l7r_queue::builder_queue::repairs::open;
 use serde_json::{json, Value};
@@ -18,7 +18,7 @@ const WHAT: &str = "The session closes r521 by hand as moot on this ruling.";
 type Case<'a> = (&'a [(&'a str, &'a str)], i32, &'a str);
 
 struct World {
-    dir: TempDir,
+    dir: Told,
     common: PathBuf,
     change: String,
 }

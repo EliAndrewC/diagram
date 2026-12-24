@@ -3,7 +3,7 @@
 // the coordinator's tree of a main checkout is, at `<d>/m/.worktrees/c`, so that the archive's home is found at `<d>/m/.tooling` with no
 // variable set.
 //
-// A test may take a tenth of a second, and much of this file is as it is to spare git runs.
+// No git runs for it: its repositories are held in memory.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -59,9 +59,8 @@ impl Client for Fake {
     }
 }
 
-// Turns off git's upkeep: git starts `git maintenance run --auto` after each commit, which took 2.5 ms of a 6 ms commit, and a test's
-// archive never grows to need it.
-const QUIET: &str = "[gc]\n\tauto = 0\n[maintenance]\n\tauto = false\n";
+// A browser's start, as the lanes take it.
+type Start = dyn Fn(&Path) -> crate::Result<Box<dyn Client>> + Sync;
 
 // Makes `tree` the coordinator's tree of the main checkout `m`, as the layout resolver reads one: its `.git` is a file that names
 // `<m>/.git/worktrees/<name>`, the `commondir` there names `<m>/.git`, and the registry in that names the tree as the coordinator's.
@@ -81,19 +80,6 @@ fn tree_of(m: &Path, tree: &Path) {
     l7r_base::builder_pool::write(&m.join(".git"), &[entry]).unwrap();
 }
 
-// Copies every file under `from` to the same place under `to`.
-fn copy_objects(from: &Path, to: &Path) {
-    for entry in std::fs::read_dir(from).unwrap().flatten() {
-        let (src, dest) = (entry.path(), to.join(entry.file_name()));
-        if src.is_dir() {
-            std::fs::create_dir_all(&dest).unwrap();
-            copy_objects(&src, &dest);
-        } else {
-            std::fs::copy(&src, &dest).unwrap();
-        }
-    }
-}
-
 // The output of `git` in `dir`.
 //
 // # Panics
@@ -106,12 +92,7 @@ fn copy_objects(from: &Path, to: &Path) {
     )
 )]
 pub fn git(dir: &Path, args: &[&str]) -> String {
-    let out = Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(args)
-        .output()
-        .unwrap();
+    let out = l7r_base::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).unwrap();
     assert!(out.status.success());
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
@@ -127,9 +108,8 @@ pub struct World {
 impl World {
     // A new world, its working copy tracking a bare remote with one commit.
     //
-    // The working copy is left as `git clone` leaves one: `origin` is the remote, `main` tracks `origin/main`, and the committer is set.
-    // But it is made by `git init`, a config written here, a commit, and a push done by hand. That is four git runs, where cloning a
-    // seed, pushing it and cloning again takes twelve, about 65 ms. `Archive::ensure`'s own tests do clone.
+    // Both repositories are held in memory (`l7r_base::testkit::git`), their files on disk, so no git runs. A lane, which is a thread of
+    // its own, is given them by the browser's start ([`World::joined`]).
     //
     // # Panics
     // The world cannot be made.
@@ -144,40 +124,25 @@ impl World {
         let home = dir.path().join("m/.tooling");
         let remote = dir.path().join("remote.git");
         let wc = home.join("source-archive");
-        git(
-            dir.path(),
-            &[
-                "init",
-                "-q",
-                "--bare",
-                "-b",
-                "main",
-                remote.to_str().unwrap(),
-            ],
-        );
-        git(
-            dir.path(),
-            &["init", "-q", "-b", "main", wc.to_str().unwrap()],
-        );
-        let config = wc.join(".git/config");
-        let text = std::fs::read_to_string(&config).unwrap();
-        let text = format!(
-            "{text}[remote \"origin\"]\n\turl = {}\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\
-             \tmerge = refs/heads/main\n[user]\n\tname = diagram source archive\n\temail = noreply@anthropic.com\n{QUIET}",
-            remote.display()
-        );
-        std::fs::write(&config, text).unwrap();
+        for (at, how) in [(&remote, "--bare"), (&wc, "-q")] {
+            std::fs::create_dir_all(at).unwrap();
+            let made = l7r_base::testkit::git::run(
+                &at.to_string_lossy(),
+                &["init", "-q", how, "-b", "main"],
+            );
+            assert_eq!(made.code, 0);
+        }
         std::fs::write(wc.join("README"), "seed\n").unwrap();
-        git(&wc, &["add", "-A"]);
-        git(&wc, &["commit", "-q", "-m", "seed"]);
-        // the push of the seed, done by hand: its objects copied to the remote and both refs written. A real push takes 15 ms, and the
-        // tests of pushing do their own
-        copy_objects(&wc.join(".git/objects"), &remote.join("objects"));
-        let head = std::fs::read_to_string(wc.join(".git/refs/heads/main")).unwrap();
-        std::fs::write(remote.join("refs/heads/main"), &head).unwrap();
-        let tracking = wc.join(".git/refs/remotes/origin");
-        std::fs::create_dir_all(&tracking).unwrap();
-        std::fs::write(tracking.join("main"), &head).unwrap();
+        for step in [
+            &["config", "user.name", "diagram source archive"][..],
+            &["config", "user.email", "noreply@anthropic.com"],
+            &["remote", "add", "origin", remote.to_str().unwrap()],
+            &["add", "-A"],
+            &["commit", "-q", "-m", "seed"],
+            &["push", "-q", "origin", "HEAD:main"],
+        ] {
+            git(&wc, step);
+        }
         let gm = dir.path().join("gm");
         std::fs::create_dir_all(&gm).unwrap();
         Self {
@@ -196,6 +161,18 @@ impl World {
         a.remote = self.remote.to_string_lossy().into_owned();
         a.gm.clone_from(&self.gm);
         a
+    }
+
+    // `start` as a lane's thread calls it first: the thread is given this one's repositories, then the browser starts.
+    pub fn joined<'a>(
+        &self,
+        start: &'a Start,
+    ) -> impl Fn(&Path) -> crate::Result<Box<dyn Client>> + Sync + 'a {
+        let share = l7r_base::testkit::git::sharing();
+        move |root| {
+            share();
+            start(root)
+        }
     }
 
     #[must_use]

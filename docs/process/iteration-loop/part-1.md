@@ -114,6 +114,8 @@ duplicated tests in one 11-minute task.
 
 ## Tier relevance (GM 2026-08-26, feature 133 T17) - and the idea kept for later
 
+HISTORY: feature 185 retired the scope lock on 2026-09-05, and the Python tests went with their engine (444 T39).
+
 While scope is locked to the reference hamlet, tests that exercise town/city/capital-only features
 prove nothing about the map on the sheet. Every test carries a `tiers(...)` marker naming the tiers
 it is relevant to (untagged = all); the suite runs with `--tier hamlet` under the lock and deselects
@@ -124,7 +126,7 @@ ordinary decorators so it is reviewable and correctable by hand; hamlet and vill
 homestead engine, so a test naming either stays in.
 
 **Built the same day, off the shelf (T28):** the GM's long-run idea - detecting from what code changed which tests to run, automatically (`specs/503-top-level-tidy/rulings-2026-08-26.md`, "Built the same day, off the shelf (T28) (2026-08-26)") - is `pytest-testmon`, adopted in `make quick`
-on 2026-08-26 with `--testmon-forceselect` (plain `--testmon` stops selecting whenever `-m` is used).
+on 2026-08-26 (HISTORY: it left with pytest, 449 T213) with `--testmon-forceselect` (plain `--testmon` stops selecting whenever `-m` is used).
 It records, per test, the code the test executed, and selects only tests whose executed code
 changed. Measured: nothing changed -> "no tests ran" in 3.3 s; a one-line engine edit -> 10 tests in
 6.7 s; one test function edited -> 1 test in 3.6 s; the first run in a fresh clone pays ~3 s to

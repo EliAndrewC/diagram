@@ -7,7 +7,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_base::py_text::{collapse, strip};
 use l7r_base::sha256;
-use l7r_gate_core::comment_form;
+use l7r_gate_comments::comment_form;
 #[cfg(test)]
 use serde_json::Value;
 
@@ -134,6 +134,7 @@ pub fn from_json(v: &Value) -> Pair {
 }
 
 // The building-map procedure documents. None takes every section; a list takes the sections it names and every heading under them.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.every_decision_claimed
 pub const PROCEDURES: [(&str, Option<&[&str]>); 2] = [
     ("docs/guidance/maps/buildings.md", None),
     (
@@ -535,6 +536,7 @@ pub fn items(text: &str, base_line: usize, prefix: &str, in_impl: bool) -> Vec<I
 }
 
 // A Rust item's core: its tokens, which hold no comment, hashed.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted
 pub fn rust_core(body: &str) -> String {
     sha(&String::from_utf8_lossy(&tokens(body)))
 }
@@ -649,6 +651,7 @@ pub fn rel(path: &Path, root: &Path) -> String {
 // A new crate is walked with no list to join, so that its claims are tracked from its first commit. From then on every unit of it
 // owes a claim: its own `Research:` line, or a module-level one that its units inherit (`- NONE` where the file decides nothing
 // physical). `make static` names a unit that has none (`claims coverage --rust`). The stale-figure check asks this same test.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.every_decision_claimed
 #[must_use]
 pub fn walked(inner: &str) -> bool {
     let parts: Vec<&str> = inner.split('/').collect();

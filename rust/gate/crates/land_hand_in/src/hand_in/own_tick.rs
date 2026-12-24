@@ -217,12 +217,12 @@ pub fn ticked(
                 .filter(|d| l7r_gate_core::spec_dir::name(d).starts_with(&format!("{feature}-")))
                 .count();
             if several > 1 {
-                return Err(format!("no single specs/{feature}* directory under {} - {several} match, so {}' box cannot be told; one feature number names one directory", root.display(), own.join(", ")));
+                return Err(format!("no single feature {feature} under {} - {several} match, so {}' box cannot be told; one feature number names one directory", root.display(), own.join(", ")));
             }
             // none holds a box to tick: said, nothing ticked (the queue and the lane read no box of it either)
             let _ = writeln!(
                 out,
-                "hand-in: no specs/{feature}* directory - {} not ticked",
+                "hand-in: no feature {feature} - {} not ticked",
                 own.join(", ")
             );
             continue;

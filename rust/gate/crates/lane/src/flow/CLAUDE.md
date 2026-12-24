@@ -11,6 +11,6 @@ module; a file's first lines say what its case shows. A case that crosses two st
 | the coordinator's tick | `tick.rs` |
 | promotion | `promotion.rs` first; `lock_wait.rs` a wait on a lock, `stray.rs` a prefix red on another case of its suite |
 | the landing | `accepted.rs` first, the hand-in's walk through to it; `merge_back.rs` main taken back, `bisect.rs` a red searched, `rows_again.rs` two refused changes, `fixup_merge.rs` a fix-up in conflict |
-| an ejection | `eject.rs` first; `repair.rs` its repair handed in, `dispatch.rs` its repair's builder with no room for it |
+| an ejection | `eject.rs` first; `repair.rs` its repair handed in, and that repair ejected in its turn (left on `develop`, or reverted and repaired again), `dispatch.rs` its repair's builder with no room for it |
 | the run list and its builders | `ends.rs` a builder's end read, `draft.rs` a report written early, `run_stop.rs` one stopped, `stopped.rs` one at its context cap, `withdrawn.rs` a task withdrawn, `held_idle.rs` a held tree with no builder, `light.rs` a light task, `run_dry.rs` a listed task held until a time, `soft_cap.rs` the weekly pause |
 | the status line's builder count | `briefing.rs` a tree whose brief is being made |

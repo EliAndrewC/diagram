@@ -64,7 +64,7 @@ fn hit(pattern: &Regex, text: &str) -> bool {
 static FEATURE: LazyLock<Regex> = LazyLock::new(|| {
     re(&[
         l7r_records::features::spec_dir::PATTERN,
-        r"(\d{3}-[a-z0-9][a-z0-9-]*)",
+        r"((?:\d{3}|standalone)-[a-z0-9][a-z0-9-]*)",
     ]
     .concat())
 });
@@ -79,18 +79,20 @@ static EXCEPTION_MODE: LazyLock<Regex> =
 static MODE_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\s*MODE\b[\s:-]*(.*)$"));
 static WORD_EXCEPTION: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bEXCEPTION\b"));
 static WORD_PLAN: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bPLAN\b"));
-static REWRITTEN: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^MODE 3 \(VERIFY\) - round \d+ of feature (\d{3}-[a-z0-9][a-z0-9-]*)"));
+static REWRITTEN: LazyLock<Regex> = LazyLock::new(|| {
+    re(r"^MODE 3 \(VERIFY\) - round \d+ of feature ((?:\d{3}|standalone)-[a-z0-9][a-z0-9-]*)")
+});
 static STATED: LazyLock<Regex> =
     LazyLock::new(|| re(r"[Vv]erdict\W{0,6}(CHANGES REQUIRED|FAITHFUL|NOT-REVIEWABLE)"));
 // The subject that the section dispatch of `make decide` names (`plan::bundle::task_prompt`): "feature <NNN-slug>, task <T>".
-static SECTION: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\bfeature (\d{3}-[a-z0-9][a-z0-9-]*), task (T\d+[a-z]?)\b"));
+static SECTION: LazyLock<Regex> = LazyLock::new(|| {
+    re(r"\bfeature ((?:\d{3}|standalone)-[a-z0-9][a-z0-9-]*), task ([ST]\d+[a-z]?)\b")
+});
 // The subject that the dispatch of `make plan-delta` names (`plan::bundle::delta_prompt`): "of feature <NNN-slug>'s plan", its
 // tasks in the name of its bundle's directory, `plan-<NNN-slug>-blocks-<T05-T07>-<8 hex>`.
 static DELTA: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"\bof feature (\d{3}-[a-z0-9][a-z0-9-]*)'s plan\b(?s:.*?)-blocks-((?:T\d+[a-z]?-)*T\d+[a-z]?)-[0-9a-f]{8}/",
+        r"\bof feature ((?:\d{3}|standalone)-[a-z0-9][a-z0-9-]*)'s plan\b(?s:.*?)-blocks-((?:[ST]\d+[a-z]?-)*[ST]\d+[a-z]?)-[0-9a-f]{8}/",
     )
 });
 static HISTORY: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^## Review history\s*$"));
@@ -936,7 +938,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         return Vec::new();
     }
     let here = std::env::current_dir().unwrap_or_default();
-    let tree = std::env::var("L7R_GUARD_TREE").map_or(here, PathBuf::from);
+    let tree = std::env::var("L7R_GUARD_TREE").map_or(here, l7r_base::kept_tree::files);
     answer(
         event,
         session,

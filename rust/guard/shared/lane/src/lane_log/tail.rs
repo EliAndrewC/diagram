@@ -12,6 +12,10 @@
 // writer mid-line) is parsed into that reading alone and never kept, so its whole line is read once it ends. A rewrite that keeps the
 // inode, grows the file and leaves both runs of 64 bytes alike is read as an append, as the index of `l7r_base::kept_file` reads one.
 //
+// A hand-in's `built_on`, the commits its base held, is kept beside the rows and not in them ([`Built`]): those lists were 27 of the pool's
+// log's 33 MB, each `done` line naming most of the commits the one before it named (2026-12-24). [`super::lines_of`] puts it back in the
+// objects it copies; the token readers' objects come without it, and [`Rows::built_on`] gives it for a row of [`rows`].
+//
 // The kept rows are most of a runner's memory, so a runner about to wait minutes on a check, with nothing reading the logs meanwhile, drops
 // them ([`release`]); its next reading parses the files whole once.
 
@@ -53,6 +57,70 @@ const HEAD: u64 = 64;
 pub struct Rows {
     values: Vec<Value>,
     texts: Vec<Box<str>>,
+    built: Built,
+}
+
+// The `built_on` lists taken out of the rows, by row: each commit's text once, and a list as its commits' numbers.
+#[derive(Debug, Clone, Default)]
+struct Built {
+    of: HashMap<usize, Box<[u32]>>,
+    names: Vec<Box<str>>,
+    at: HashMap<Box<str>, u32>,
+}
+
+impl Built {
+    // The list of the `done` line `v`, whose text is `line`, kept as row `row`'s and taken out of `v`: the text without it. None, and
+    // nothing taken, for any other line, or a list of anything but commits.
+    fn take(&mut self, row: usize, v: &mut Value, line: &str) -> Option<String> {
+        let done = v
+            .as_object_mut()
+            .filter(|o| o.get("event").is_some_and(|e| e == "done"))?;
+        let commit = |c: &Value| {
+            let sha = c
+                .as_str()
+                .filter(|c| c.bytes().all(|b| b.is_ascii_hexdigit()));
+            sha.map(Box::<str>::from)
+        };
+        let list: Vec<Box<str>> = done
+            .get("built_on")?
+            .as_array()?
+            .iter()
+            .map(commit)
+            .collect::<Option<_>>()?;
+        let (before, rest) = line.split_once("\"built_on\"")?;
+        let (_, after) = rest.split_once(']')?;
+        let text = format!("{before}\"built_on\":[]{after}");
+        done.shift_remove("built_on");
+        let ids = list.into_iter().map(|c| self.id(c)).collect();
+        self.of.insert(row, ids);
+        Some(text)
+    }
+
+    // The number of commit `c`, given it here where it has none.
+    fn id(&mut self, c: Box<str>) -> u32 {
+        let next = u32::try_from(self.names.len()).unwrap_or(u32::MAX);
+        let names = &mut self.names;
+        *self.at.entry(c).or_insert_with_key(|c| {
+            names.push(c.clone());
+            next
+        })
+    }
+
+    // Row `row`'s list, where one was taken.
+    fn of(&self, row: usize) -> Option<Vec<&str>> {
+        let ids = self.of.get(&row)?.iter();
+        Some(ids.map(|i| &*self.names[*i as usize]).collect())
+    }
+}
+
+// Objects read some other way, as a test's are: each as it is, with no text.
+impl From<Vec<Value>> for Rows {
+    fn from(values: Vec<Value>) -> Self {
+        Self {
+            values,
+            ..Self::default()
+        }
+    }
 }
 
 impl std::ops::Deref for Rows {
@@ -74,10 +142,38 @@ impl Rows {
     fn extend(&mut self, text: &str) {
         for line in text.lines() {
             if let Ok(v @ Value::Object(_)) = serde_json::from_str::<Value>(line) {
-                self.values.push(v);
-                self.texts.push(line.into());
+                self.push(v, line);
             }
         }
+    }
+
+    // The object `v` of the line `line` added, its `built_on` beside it ([`Built`]).
+    fn push(&mut self, mut v: Value, line: &str) {
+        let text = self.built.take(self.values.len(), &mut v, line);
+        self.values.push(v);
+        self.texts
+            .push(text.map_or_else(|| line.into(), String::into_boxed_str));
+    }
+
+    // Row `row`'s object as its line has it, copied.
+    fn object(&self, row: usize) -> Value {
+        let mut v = self.values[row].clone();
+        if let Some(list) = self.built.of(row) {
+            v["built_on"] = list.into();
+        }
+        v
+    }
+
+    // The commits that row `row`, a hand-in's `done` line, says its base held (`built_on`); none for a line that names none.
+    #[must_use]
+    pub fn built_on(&self, row: usize) -> Vec<&str> {
+        self.built.of(row).unwrap_or_else(|| {
+            let list = self.values[row]["built_on"].as_array();
+            list.into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .collect()
+        })
     }
 
     // The numbers from `from` on of the rows whose line holds one of `tokens` (as [`super::lines_with`] keeps them), in order.
@@ -152,8 +248,7 @@ pub fn rows(file: &Path) -> Arc<Rows> {
         return rows;
     }
     let mut all = Rows::clone(&rows);
-    all.values.extend(unended.values);
-    all.texts.extend(unended.texts);
+    all.push(unended.object(0), &unended.texts[0]);
     Arc::new(all)
 }
 
@@ -174,10 +269,7 @@ fn whole(file: &Path) -> Arc<Rows> {
     let text = std::fs::read_to_string(file).unwrap_or_default();
     let log = KEPT_LOGS.iter().position(|n| file.ends_with(n));
     let Some(log) = log.filter(|_| text.len() < SHORT) else {
-        return Arc::new(Rows {
-            values: super::parse_lines(&text),
-            texts: Vec::new(),
-        });
+        return Arc::new(super::parse_lines(&text).into());
     };
     LAST.with_borrow_mut(|last| {
         let (was, rows) = &mut last[log];
@@ -200,13 +292,14 @@ pub(super) fn lines(file: &Path) -> Option<Vec<Value>> {
     kept_here(file).then(|| {
         let (rows, unended) = read(file);
         let mut out = Vec::with_capacity(rows.len() + unended.len());
-        out.extend_from_slice(&rows);
-        out.extend(unended.values);
+        out.extend((0..rows.len()).map(|i| rows.object(i)));
+        out.extend((0..unended.len()).map(|i| unended.object(i)));
         out
     })
 }
 
-// While on, [`super::lines_with`]'s reading of `file`: the objects whose line holds one of `tokens`; None while off.
+// While on, [`super::lines_with`]'s reading of `file`: the objects whose line holds one of `tokens`, each `done`
+// line's without its `built_on`, which no such reader asks for; None while off.
 pub(super) fn lines_holding(file: &Path, tokens: &[&str]) -> Option<Vec<Value>> {
     kept_here(file).then(|| {
         let (rows, unended) = read(file);

@@ -1,0 +1,3 @@
+agent-stall, the control: 18 firing(s)
+map reviews among the 9335 agents kept, the oldest of 2026-12-12: 0
+verdict files written since 2026-11-24: 90, of them NOT-REVIEWABLE: 0

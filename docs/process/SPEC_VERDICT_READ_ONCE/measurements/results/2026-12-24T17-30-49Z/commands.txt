@@ -1,0 +1,9 @@
+# at ec367a0d2d, 2026-12-24
+# 1. the readers: each hit read for what it does with the word
+git grep -n "FAITHFUL\|spec_ruled\|spec-ruled\|spec-verdict\|spec_verdict\|spec-owes\|spec_owes" -- rust scripts Makefile ':!*fixtures*' ':!*/tests/*' ':!*tests.rs'
+# 2. the specs: for each specs/*/ and specs/open/features/*/ holding a spec.md
+grep FAITHFUL spec.md | grep -viE 'NOT[[:space:]]+\**FAITHFUL' | grep -qiE 'status|verdict|round|spec-fidelity'    # passes on a line
+sed -n '/^## Review history/,$p' spec.md | grep -E 'FAITHFUL|CHANGES REQUIRED' | tail -1    # its last verdict: "asks for changes" where the line has CHANGES REQUIRED and no FAITHFUL
+jq -R 'fromjson? | select(((.trigger//"") | startswith("round:spec-fidelity|") and (startswith("round:spec-fidelity|plan:")|not)) or .review=="spec") | select(.ruling=="accept" or .ruling=="process-fault")' arbiter.jsonl    # a ruling recorded
+# 3. the review gate's refusals: the archives and the live days of ~/.claude/guard-log
+for f in archive/*.tar.gz; do tar -xzOf "$f"; done | jq -c 'select(.guard=="review-gate")'; cat 2026*.json | jq -c 'select(.guard=="review-gate")'

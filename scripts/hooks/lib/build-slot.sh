@@ -41,7 +41,7 @@
 # ceiling with none; under a holder's mark the holder's own, inherited; `L7R_BUILD_TOKENS=0` cargo's own -j. `build_slot_drop` stops
 # the broker, frees every token and puts back what the caller had, so the tool it then execs starts no cargo on the build's fifo.
 
-# A LOWERED MEMORY LIMIT (489 T76; `rust/guard/shared/base/src/mem_limit.rs` says why and holds the same figures): the wide slots are
+# A LOWERED MEMORY LIMIT (489 T76; `rust/gate/crates/memory/src/mem_limit.rs` says why and holds the same figures): the wide slots are
 # counted at each look, and the tokens as the build joins the pool, against the live limit - the lower of `memory.max` under
 # `L7R_MEM_CGROUP` (/sys/fs/cgroup) and the sampler's `mem-limit` beside the slots, read while under 60 s old. At 8 GiB: one wide
 # slot, no room slot and 4 tokens. A count set by hand (`L7R_BUILD_SLOTS`, `L7R_BUILD_TOKENS`) stands whatever the limit; the recorded

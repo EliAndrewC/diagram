@@ -11,7 +11,7 @@ omitClaudeMd: true
 
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->
-<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH -->
+<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each -->
 
 Only on an OCCASION (feature 294, GM 2026-10-01): a sheet new to the pool, a feature's declared `layout-revised: <sheet>`, or
 a declared `new-program: <type> <sheet>`. `l7r-gate reviews owed` (`rust/gate/crates/reviews/src/reviews/owed.rs`) decides it; the dispatch names the sheet and the
@@ -35,7 +35,7 @@ need in ONE message.
 
 ## First stage
 
-<!-- PROCESS: REVIEW_ON_GREEN_GATE -->
+<!-- PROCESS: REVIEW_ON_GREEN_GATE.reviewer_rereads -->
 
 From the root of the tree the dispatch names (never `/diagram`, the one checkout, landed `main` only): `make review-paired-gate UNIT=<your unit>` must print
 `green`, else write NOT-REVIEWABLE and stop. A previous verdict's findings must each be disposed of by a record that read the

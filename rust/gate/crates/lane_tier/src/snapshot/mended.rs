@@ -4,8 +4,8 @@
 //
 // - by a green `recheck` line (`red/tip.rs`): the red snapshot stands on the chain at or before the cut, and the tip its red tests
 //   passed at after it. The cut is carried to that tip.
-// - by an unreverted red change of the prefix answered moot (`unreverted.rs`), as `make repair-moot` answers it by hand. It names no
-//   mend, so the cut is carried to `staging`'s tip.
+// - by an unreverted red change of the prefix answered moot (`unreverted.rs`), itself or by a later repair of its repair, as
+//   `make repair-moot` answers it by hand. It names no mend, so the cut is carried to `staging`'s tip.
 
 use std::path::Path;
 
@@ -37,6 +37,6 @@ pub(super) fn past(
     let (pool, lane) = (crate::log::pool(common), log::read(common));
     let moot = unreverted::entries(common, &chain, &pool, &lane)
         .iter()
-        .any(|u| u.at <= p && unreverted::answered(&pool, u));
+        .any(|u| u.at <= p && u.moot);
     (moot && p + 1 < chain.len()).then(|| s.to_owned())
 }

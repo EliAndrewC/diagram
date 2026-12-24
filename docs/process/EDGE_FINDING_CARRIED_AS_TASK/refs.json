@@ -25,6 +25,8 @@
   "named_by": [
     "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
     "docs/process/DEFECTS_FIXED_WHERE_FOUND/refs.json",
+    "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
+    "docs/process/DEFECT_IS_WRONG_OUTCOME/refs.json",
     "rust/gate/crates/lane_dispatch/src/review/carry.rs",
     "rust/gate/crates/lane_dispatch/src/review/tests/record_carry.rs",
     "rust/gate/crates/reviews/src/reviews/tier_review.rs"

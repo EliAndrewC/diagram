@@ -41,6 +41,7 @@ fn state(root: &Path) -> String {
 
 // The clone's stamp red (another builder's edit), the snapshot's gate green: the verdict is recorded as the reviewer gave it, at the
 // snapshot's key, never NOT-REVIEWABLE at the clone's last dispatch key.
+// Asserts REVIEW_ON_GREEN_GATE.snapshot_judged.
 #[test]
 fn a_verdict_is_judged_by_its_snapshots_gate_not_the_clones() {
     let r = bare("tree-verdict");
@@ -78,6 +79,7 @@ fn a_verdict_is_judged_by_its_snapshots_gate_not_the_clones() {
 }
 
 // The snapshot's gate: green only on its own key, running while its runner lives, else red.
+// Asserts REVIEW_ON_GREEN_GATE.snapshot_judged.
 #[test]
 fn the_snapshots_gate_is_green_on_its_key_running_while_alive_else_red() {
     let r = bare("tree-gate");

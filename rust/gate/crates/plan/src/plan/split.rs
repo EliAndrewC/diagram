@@ -181,7 +181,7 @@ pub(super) fn pack(feature: &str, groups: BTreeMap<String, Value>) -> Vec<Part> 
 fn open_tasks(dir: &Path) -> BTreeSet<String> {
     // read whole, a rolled-over tasks.md's parts too
     let text = super::once::tasks(dir);
-    re(r"(?m)^\s*- \[ \] (T\d+[a-z]?)")
+    re(r"(?m)^\s*- \[ \] ([ST]\d+[a-z]?)")
         .captures_iter(&text)
         .map_while(Result::ok)
         .map(|c| c[1].to_owned())

@@ -55,7 +55,7 @@ use l7r_lane::builder_brief::{
 use l7r_lane::tiers::Reuse;
 use l7r_queue::builder_queue::policy::unpromoted;
 use l7r_queue::builder_queue::repairs::{self, staged::MAIN_KEY, Repair};
-use l7r_records::features::{lookup, marks};
+use l7r_records::features::marks;
 use serde_json::json;
 
 use crate::builder_tree::{self, Env};
@@ -94,10 +94,7 @@ struct Ask<'a> {
 // The path from `tree`'s root of the feature directory named `name`, wherever it stands there; the old layout's path where it
 // stands nowhere.
 fn home_in(tree: &Path, name: &str) -> String {
-    lookup::dir_named(tree, name).map_or_else(
-        || lookup::old_path(name, "").trim_end_matches('/').to_owned(),
-        |d| lookup::place_of(&d).1,
-    )
+    l7r_records::features::spec_dir::rel(tree, name)
 }
 
 fn refused(why: String) -> Reply {
@@ -657,7 +654,7 @@ pub(crate) fn hinted(
     };
     for t in read {
         // another feature's task of a repair spanning features: `<feature>:<task>`, its line read in its own feature
-        let (f, id) = t.split_once(':').unwrap_or((key.as_str(), t.as_str()));
+        let (f, id) = l7r_base::names::own(key.as_str(), t.as_str());
         let line = if f == key {
             task_line(&all, id).ok_or_else(|| unlined((cwd, &clone), &name, &key, id, env.staged))
         } else {
@@ -870,7 +867,7 @@ pub(crate) fn hinted(
                     // a pending entry is ours where it names one of these tasks, `<feature>:<task>` in its own feature
                     &|feature: &str, task: &str| {
                         lines.iter().any(|(t, _)| {
-                            let (f, id) = t.split_once(':').unwrap_or((key.as_str(), t.as_str()));
+                            let (f, id) = l7r_base::names::own(key.as_str(), t.as_str());
                             id == task && (feature == f || feature.starts_with(&format!("{f}-")))
                         })
                     },

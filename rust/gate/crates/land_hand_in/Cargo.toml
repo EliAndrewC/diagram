@@ -11,6 +11,7 @@ l7r_gate_arbiter = { path = "../arbiter" }
 l7r_gate_process_checks = { path = "../process_checks" }
 l7r_gate_claims = { path = "../claims" }
 l7r_gate_cohort = { path = "../cohort" }
+l7r_gate_comments = { path = "../comments" }
 l7r_gate_core = { path = "../core" }
 l7r_gate_land_base = { path = "../land_base" }
 l7r_gate_land_carry = { path = "../land_carry" }
@@ -48,6 +49,8 @@ l7r_gate_task_base = { path = "../task_base", features = ["testkit"] }
 l7r_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
 l7r_gate_land_base = { path = "../land_base", features = ["testkit"] }
 l7r_gate_land_run = { path = "../land_run", features = ["testkit"] }
+# the repository in memory the tests ask (491 T37)
+l7r_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

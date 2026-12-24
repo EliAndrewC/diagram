@@ -52,6 +52,7 @@ fn text(raw: &Value, key: &str) -> String {
     raw[key].as_str().unwrap_or_default().to_owned()
 }
 
+// PROCESS: RESEARCH_WAITS_ON_SWITCH.open_is_silent
 // The research axis of `data`, the file's parsed text (`None` where it did not parse).
 #[must_use]
 pub fn research_of(data: Option<&Value>) -> Research {
@@ -79,6 +80,7 @@ pub fn research_of(data: Option<&Value>) -> Research {
     }
 }
 
+// PROCESS: RESEARCH_WAITS_ON_SWITCH.missing_record_refused
 // The research axis of the repository at `root`; no file is the default, `open`, said where `root` is a tree of this project.
 #[must_use]
 pub fn research(root: &Path) -> Research {

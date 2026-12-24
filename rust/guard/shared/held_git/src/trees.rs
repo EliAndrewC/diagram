@@ -75,6 +75,22 @@ pub(super) fn worktree(repos: &mut Vec<Repo>, at: &Path, words: &[&str]) -> Said
     }
 }
 
+// The tree `at` stands in where code made it by hand of three files: its `.git` names a directory whose `commondir` is that of one of
+// `repos`, and whose `HEAD` names a commit. Its index is empty.
+pub(super) fn by_hand(repos: &[Repo], at: &Path) -> Option<Repo> {
+    let read = |at: PathBuf| Some(std::fs::read_to_string(at).ok()?.trim().to_owned());
+    let top = at.ancestors().find(|d| d.join(".git").is_file())?;
+    let own = PathBuf::from(read(top.join(".git"))?.strip_prefix("gitdir: ")?);
+    let common = own.join(read(own.join("commondir"))?).canonicalize().ok()?;
+    let mut tree = repos.iter().find(|r| r.common == common)?.clone();
+    tree.head = read(own.join("HEAD"))?;
+    (tree.top, tree.own) = (top.to_path_buf(), own);
+    (tree.index, tree.stages, tree.logged) = Default::default();
+    tree.refs.retain(|name, _| !name.starts_with(OF_ONE_TREE));
+    tree.mirrored = false;
+    Some(tree)
+}
+
 // The directory `path` made for a new tree, by its real path; or git's refusal where a file or a directory with something in it stands
 // there, or where it cannot be made.
 fn made(path: &Path) -> Result<PathBuf, Said> {
@@ -144,6 +160,7 @@ fn added(repos: &mut Vec<Repo>, at: &Path, made_on: Option<&str>, w: &Words) -> 
     tree.logged = Vec::new();
     tree.refs.retain(|name, _| !name.starts_with(OF_ONE_TREE));
     tree.fill();
+    tree.index_stands();
     tree.moves(&base.refs);
     if tree.mirrored {
         tree.mirror(&base.refs, "");
@@ -181,9 +198,7 @@ impl Repo {
             "detached".to_owned()
         };
         let locked = if self.locked() { "locked\n" } else { "" };
-        format!(
-            "worktree {}\nHEAD {head}\n{on}\n{locked}\n",
-            self.top.display()
-        )
+        let at = if self.apart() { &self.own } else { &self.top };
+        format!("worktree {}\nHEAD {head}\n{on}\n{locked}\n", at.display())
     }
 }

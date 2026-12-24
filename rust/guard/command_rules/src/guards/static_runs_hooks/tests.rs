@@ -10,6 +10,7 @@ use super::{
 };
 use l7r_base::session::Session;
 use l7r_base::tempdir::TempDir;
+use l7r_base::testkit::git;
 use l7r_event_log::guards::event_log_hooks;
 use l7r_hooks::protocol::{run, Answer, Event};
 
@@ -372,24 +373,7 @@ fn the_crates_are_the_packages_above_the_deltas_rust_files() {
         "rust/a/Cargo.toml",
     ];
     assert_eq!(crates_of(&d, paths.into_iter()), ["rust/a"]);
-    let git = |args: &[&str]| {
-        assert!(std::process::Command::new("git")
-            .arg("-C")
-            .arg(d.path())
-            .args([
-                "-c",
-                "user.name=t",
-                "-c",
-                "user.email=t@t",
-                "-c",
-                "commit.gpgsign=false"
-            ])
-            .args(args)
-            .output()
-            .unwrap()
-            .status
-            .success());
-    };
+    let git = |args: &[&str]| assert!(git::run(&d.to_string_lossy(), args).ok(), "{args:?}");
     git(&["init", "-q"]);
     git(&["add", "rust/Cargo.toml", "rust/b", "docs.md"]);
     git(&["commit", "-qm", "base"]);
@@ -398,12 +382,6 @@ fn the_crates_are_the_packages_above_the_deltas_rust_files() {
     git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
     std::fs::write(d.join("rust/b/src/lib.rs"), "// changed\n").unwrap();
     assert_eq!(delta_crates(&d), ["rust/a", "rust/b"]);
-    // a stale entry: the delta's read leaves the tree's index as it was
-    l7r_base::tool::stale(&d.join("docs.md"));
-    let index = || std::fs::read(d.join(".git/index")).unwrap();
-    let before = index();
-    assert_eq!(delta_crates(&d), ["rust/a", "rust/b"]);
-    assert!(index() == before, "the delta's read rewrote the index");
 }
 
 // The whole chain: the event log writes the call's own line before this guard reads, and that line is not a run; the crate-scoped
@@ -768,14 +746,7 @@ fn the_crates_are_those_of_the_tree_the_make_runs_in() {
     std::fs::create_dir_all(w.join("rust/a/src")).unwrap();
     std::fs::write(w.join("rust/a/Cargo.toml"), "[package]\nname = \"a\"\n").unwrap();
     std::fs::write(w.join("rust/a/src/lib.rs"), "// uncommitted\n").unwrap();
-    assert!(std::process::Command::new("git")
-        .arg("-C")
-        .arg(w.path())
-        .args(["init", "-q"])
-        .output()
-        .unwrap()
-        .status
-        .success());
+    git::run(&w.to_string_lossy(), &["init", "-q"]);
     let top = std::fs::canonicalize(w.path()).unwrap();
     let ask = |cmd: &str| judge(&input(&d, cmd), Path::new("/"), &none, &delta_crates);
     let in_tree = |crates: &[&str], tree: &Path| {
@@ -884,4 +855,29 @@ fn through_the_guard_the_lane_runners_headless_builder_is_a_builder() {
     let main = at(input(&d, "make decide F=451 T=T06"), &none);
     let closing = matches!(main.as_slice(), [Answer::Notice(n)] if !n.contains("builder-checks"));
     assert!(closing, "{main:?}");
+}
+
+// The delta on the real git, whose work-tree diff writes a stale index back.
+mod e2e {
+    use super::delta_crates;
+    use l7r_base::tempdir::TempDir;
+
+    // An entry whose stat data alone is stale: the delta's read leaves the tree's index as it was.
+    #[test]
+    fn the_delta_s_read_leaves_a_stale_index_as_it_was() {
+        let d = TempDir::new("guard-static-index");
+        std::fs::write(d.join("docs.md"), "").unwrap();
+        let git =
+            |args: &[&str]| assert!(l7r_base::tool::ask(&d, "git", args, "").ok(), "{args:?}");
+        git(&["init", "-q"]);
+        git(&["add", "docs.md"]);
+        let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+        git(&[&who[..], &["commit", "-qm", "base"]].concat());
+        git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
+        l7r_base::tool::stale(&d.join("docs.md"));
+        let index = || std::fs::read(d.join(".git/index")).unwrap();
+        let before = index();
+        assert_eq!(delta_crates(&d), Vec::<String>::new());
+        assert!(index() == before, "the delta's read rewrote the index");
+    }
 }

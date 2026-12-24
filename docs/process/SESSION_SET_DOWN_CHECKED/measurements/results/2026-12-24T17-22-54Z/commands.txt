@@ -1,0 +1,3 @@
+# run in the repository; the log is in the common git directory and not versioned
+make guard-log GUARD=set-down SINCE=2026-11-23
+# 16 firings: 8 blocked/not-set-down, 4 of them in a test session named tr; 8 reminded/stalled-agent

@@ -24,7 +24,7 @@ pub const LAND: &str = "land";
 pub const MARK: &str = l7r_gate_plan::plan::HAND_IN_MARK;
 
 // Where a hand-in's scratch commit is kept while it stands.
-pub use l7r_gate_core::comment_form::only::HAND_IN_REFS as REFS;
+pub use l7r_gate_comments::comment_form::only::HAND_IN_REFS as REFS;
 
 // An I/O failure's text, for the landing's own file and process errors, which a caller reads only as its failure.
 pub fn io<E: std::fmt::Display>(e: E) -> String {

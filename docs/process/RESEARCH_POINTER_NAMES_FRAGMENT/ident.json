@@ -1,7 +1,26 @@
 {
   "label": "RULED",
+  "summary": "A pointer to the research names the file it is kept in, never a page built from it, and every pointer resolves",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/gate/crates/checks/src/checks/research_pointers.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "whole batches red by the check on a line that is no wrong pointer, above 5 of the last 50 landed tasks (10%, a GUESS, an upper bound, each batch taken as a task of its own); or a pointer found stranded that the check passed"
+    }
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/gate/crates/checks/src/checks/research_pointers.rs refuses a pointer that does not resolve or is of a retired form"},
+    {"kind": "tool", "what": "rust/gate/crates/cohort/src/push.rs and rust/gate/crates/measure/src/preflight.rs run it, and spec_rows.rs asks it of a filing"},
+    {"kind": "tool", "what": "rust/gate/crates/record/src/record/fragment_move.rs renames a question with every pointer to it"}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "the check's findings on the tree, and the batches the lane's attempt logs show red by it with the line refused, recorded under measurements/results/"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/checks/src/checks/research_pointers/tests.rs", "why": "the check's own plumbing: a tree with no record, a long list cut short, its self-test's reader, the order of a pattern's names"},
+    {"tests": "rust/gate/crates/checks/src/checks/spec_rows/tests.rs", "why": "a seam: a copy that holds no record to read a pointer against"},
+    {"tests": "rust/gate/crates/cohort/src/push/tests.rs", "why": "the push's gates, their stored passes and its table of checks as a whole, not the two rows of this check"},
+    {"tests": "rust/gate/crates/measure/src/preflight/tests.rs", "why": "the preflight's other phases (GATE_PREFLIGHT_FIRST's rules) and its flags, not the pointers' check"},
+    {"tests": "rust/gate/crates/record/src/record/fragment_move/tests.rs", "why": "the command's arguments, its failures to read or write, and its self-test's seed, not what a move carries"}
+  ]
 }

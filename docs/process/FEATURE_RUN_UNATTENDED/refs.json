@@ -24,6 +24,9 @@
   ],
   "named_by": [
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",
+    "docs/process/SESSION_SET_DOWN_CHECKED/refs.json",
+    "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
     "docs/process/feature-work/part-1.md",
     "rust/gate/crates/task_tick/src/set_down.rs",
     "rust/gate/crates/task_tick/src/set_down/tests.rs"
@@ -59,6 +62,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
+      "rule": "FEATURE_RUN_UNATTENDED.set_down_held"
+    },
     {
       "file": "docs/process/feature-work/part-1.md",
       "rule": "FEATURE_RUN_UNATTENDED.blocked_part_passed"

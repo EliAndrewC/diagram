@@ -3,9 +3,10 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put, repo, scratch};
+use l7r_gate_core::ci::fixtures::{git, put, scratch};
 use l7r_gate_reviews::reviews::tier_review::{self, Change};
 use l7r_gate_task_add::task_add::wrote::{Moved, Wrote};
+use l7r_gate_task_tree::told::{repo, Told};
 
 const TASKS: &str = "- [ ] T01 a\n- [ ] T02 b\n- [ ] GM review\n";
 
@@ -28,13 +29,18 @@ fn checked(common: &Path) -> std::path::PathBuf {
 
 // A tree holding feature 461's tasks.md and plan.md, committed. Not feature 468's, whose findings are filed into another feature
 // (`follow_ups.rs`).
-fn tree(tag: &str) -> l7r_base::tempdir::TempDir {
+fn tree(tag: &str) -> Told {
     let dir = repo(tag);
-    put(&dir, "specs/461-x/tasks.md", TASKS);
-    put(&dir, "specs/461-x/plan.md", "## T01 a\n");
-    git(&dir, &["add", "-A"]);
-    git(&dir, &["commit", "-qm", "the feature"]);
+    featured(&dir);
     dir
+}
+
+// That feature committed in the repository `dir`.
+fn featured(dir: &Path) {
+    put(dir, "specs/461-x/tasks.md", TASKS);
+    put(dir, "specs/461-x/plan.md", "## T01 a\n");
+    git(dir, &["add", "-A"]);
+    git(dir, &["commit", "-qm", "the feature"]);
 }
 
 // A stand-in for task-add: its box before the GM's, its section at the plan's end, each text it put in named.
@@ -68,42 +74,39 @@ fn file_box(
 
 #[test]
 fn the_carry_s_filings_are_committed_alone_and_another_writer_s_edit_stays_in_the_tree() {
+    committed_alone(&tree("carry-own"));
+}
+
+// That case, in the repository `dir` of [`tree`]'s feature.
+fn committed_alone(dir: &Path) {
     let common = scratch("carry-own-common");
     let check = checked(&common);
-    let dir = tree("carry-own");
     // the session's own edit of the same tasks.md, uncommitted, two lines above the carry's box
     put(
-        &dir,
+        dir,
         "specs/461-x/tasks.md",
         &TASKS.replace("T01 a", "T01 a, edited"),
     );
-    let (said, code) = super::super::fixed(
-        (&common, &dir),
-        "u",
-        "lane-125",
-        "fff999",
-        &check,
-        &file_box,
-    )
-    .unwrap();
+    let (said, code) =
+        super::super::fixed((&common, dir), "u", "lane-125", "fff999", &check, &file_box).unwrap();
     assert_eq!(code, 0, "{said}");
     assert!(said.contains("  carried: f2 filed as 461 T09\n"), "{said}");
     let line = "  committed alone on the tree's HEAD as ";
     let ok = said.contains(line) && said.contains("make file-staged COMMITTED=1");
     assert!(ok, "{said}");
-    let head = git(&dir, &["show", "HEAD:specs/461-x/tasks.md"]);
+    let head = git(dir, &["show", "HEAD:specs/461-x/tasks.md"]);
     let ok = head.contains("- [ ] T09 the tier review of batch lane-125: finding f2");
     assert!(ok, "{head}");
     assert!(head.contains("- [ ] T01 a\n"), "{head}");
-    assert!(git(&dir, &["show", "HEAD:specs/461-x/plan.md"]).contains("## T09 its section"));
-    let subject = git(&dir, &["log", "-1", "--format=%s"]);
+    assert!(git(dir, &["show", "HEAD:specs/461-x/plan.md"]).contains("## T09 its section"));
+    let subject = git(dir, &["log", "-1", "--format=%s"]);
     let ok = subject.contains("the fix-up fff999's carried findings filed as 461 T09 (468 T117)");
     assert!(ok, "{subject}");
     // the edit stays the session's, uncommitted, and the index follows HEAD
-    let left = git(&dir, &["diff", "HEAD", "--", "specs"]);
+    let left = git(dir, &["diff", "HEAD", "--", "specs"]);
     let ok = left.contains("+- [ ] T01 a, edited") && !left.contains("+- [ ] T09");
     assert!(ok, "{left}");
-    assert_eq!(git(&dir, &["diff", "--cached", "--name-only"]), "");
+    assert_eq!(git(dir, &["diff", "--cached", "--name-only"]), "");
 }
 
 #[test]
@@ -209,10 +212,11 @@ fn a_file_astray_or_a_text_gone_commits_nothing_and_none_written_commits_nothing
 #[test]
 fn each_git_step_that_fails_is_said_never_committed() {
     let dir = tree("carry-own-fails");
-    // a git that exits without reading its input: the feed's broken pipe is said
-    let big = "x".repeat(1 << 20);
-    let fed = super::git(&dir, &["rev-parse", "HEAD"], &big, None);
-    assert!(fed.unwrap_err().starts_with("git rev-parse HEAD: "));
+    // git's own words are said where it fails
+    let none = super::git(&dir, &["rev-parse", "--verify", "none"], "", None);
+    assert!(none
+        .unwrap_err()
+        .starts_with("git rev-parse --verify none: fatal: "));
     // three sides with nowhere to be written
     let nowhere = dir.join("no/such/dir");
     let why = super::merged(&nowhere, "a", "b", "c").unwrap_err();
@@ -321,12 +325,11 @@ fn the_carry_s_commit_waits_on_the_tree_s_commit_lock() {
     let common = scratch("carry-own-locked-common");
     let check = checked(&common);
     let dir = tree("carry-own-locked");
-    let filing =
-        l7r_gate_reviews::reviews::clone_lock::held(&dir, "make file-staged", 0.0).unwrap();
-    let start = std::time::Instant::now();
-    let held = std::thread::spawn(move || {
-        std::thread::sleep(std::time::Duration::from_millis(400));
-        drop(filing);
+    // the lock held for two asks; as it is let go, the carry has committed nothing
+    let (root, before) = (dir.path().to_path_buf(), git(&dir, &["rev-parse", "HEAD"]));
+    let (free, freed) = std::sync::mpsc::channel();
+    dir.held_lock(0, 2, move || {
+        free.send(git(&root, &["rev-parse", "HEAD"])).unwrap();
     });
     let (said, code) = super::super::fixed(
         (&common, &dir),
@@ -338,9 +341,8 @@ fn the_carry_s_commit_waits_on_the_tree_s_commit_lock() {
     )
     .unwrap();
     assert_eq!(code, 0, "{said}");
-    let waited = start.elapsed();
-    assert!(waited.as_millis() >= 400, "{waited:?}");
-    held.join().unwrap();
+    assert_eq!(freed.try_recv().unwrap(), before);
+    assert_ne!(git(&dir, &["rev-parse", "HEAD"]), before);
 }
 
 // Records a filing changed whole (here as an archive step would: a ticked box out of tasks.md into tasks-done.md, a flat record folded
@@ -536,3 +538,5 @@ fn a_reply_naming_no_id_is_a_refusal_keeping_its_archive_moves() {
     assert_eq!(why.why, "task-add: refused, nothing written");
     assert_eq!(why.moved, moved);
 }
+
+mod e2e;

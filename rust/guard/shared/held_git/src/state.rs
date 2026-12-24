@@ -25,6 +25,9 @@ pub(super) type Tree = BTreeMap<String, String>;
 // What opens a path that is a pattern, each `*` in it within one name.
 const GLOB: &str = ":(glob)";
 
+// What opens a path, or a pattern after its own opening, that is left out.
+pub(super) const LEFT_OUT: &str = ":(exclude)";
+
 // A path's text at the merge base, on the stopped side and on the incoming one, none where that side holds no such file.
 pub(super) type Stages = [Option<String>; 3];
 
@@ -39,8 +42,8 @@ pub(super) struct Commit {
     pub tree: Tree,
 }
 
-// An index of a command's own: its files, and the stages of those left unmerged.
-type Aside = (Tree, BTreeMap<String, Stages>);
+// An index: its files, and the stages of those left unmerged.
+pub(super) type Aside = (Tree, BTreeMap<String, Stages>);
 
 #[derive(Clone)]
 pub(super) struct Repo {
@@ -56,7 +59,12 @@ pub(super) struct Repo {
     pub written: BTreeMap<String, Arc<Tree>>,
     // the files `hash-object -w` wrote, each by its id
     pub files: BTreeMap<String, String>,
-    // each index of a command's own (`GIT_INDEX_FILE`) that a `read-tree` began, by its path
+    // the commit each annotated tag names, by the tag's own id, and the stash's commits, the newest first
+    pub tagged: BTreeMap<String, String>,
+    pub stashed: Vec<String>,
+    // what the disk knows the git directory by, wherever it is moved
+    pub inode: u64,
+    // each index of a command's own (`GIT_INDEX_FILE`) that was left with a path unmerged, by the words its file holds
     pub aside: BTreeMap<String, Aside>,
     // what moved this tree's HEAD, the oldest first, in the reflog's words
     pub logged: Vec<String>,
@@ -74,6 +82,8 @@ pub(super) struct Repo {
     pub failing: Vec<String>,
     // every tree of the repository as the command at hand finds them: its top and what its HEAD names
     pub trees: Vec<(String, String)>,
+    // the repositories with no commit below the top, as an `add` or a `status` at hand finds them
+    pub empty: Vec<String>,
 }
 
 // A command's words sorted: its flags, the rest, and what stands past a `--`.
@@ -174,14 +184,19 @@ fn globbed(spec: &str, path: &str) -> bool {
     left.ends_with(tail)
 }
 
-// Whether `path` is one of `specs`, lies under one, or is what a pattern among them names; "" is the top.
+// Whether `path` is one of `specs`, lies under one, or is what a pattern among them names, and is under none they leave out; "" is the
+// top, as is a list that only leaves out.
 pub(super) fn under(specs: &[String], path: &str) -> bool {
-    specs.iter().any(|s| {
-        let below = path.strip_prefix(s.as_str());
+    let named = |s: &str| {
+        let below = path.strip_prefix(s);
         s.is_empty()
             || below.is_some_and(|r| r.is_empty() || r.starts_with('/'))
             || globbed(s, path)
-    })
+    };
+    let mut out = specs.iter().filter_map(|s| s.strip_prefix(LEFT_OUT));
+    let mut within = specs.iter().filter(|s| !s.starts_with(LEFT_OUT));
+    let whole = !specs.is_empty() && specs.iter().all(|s| s.starts_with(LEFT_OUT));
+    (whole || within.any(|s| named(s))) && !out.any(named)
 }
 
 // The files of `tree` under `specs`, all of them where none is named.
@@ -215,6 +230,7 @@ pub(super) const READS: &[&str] = &[
     "blame",
     "cat-file",
     "check-attr",
+    "check-ignore",
     "clean",
     "diff",
     "diff-tree",
@@ -245,6 +261,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "--git-common-dir",
             "--git-dir",
             "--git-path",
+            "--is-inside-work-tree",
             "--path-format=absolute",
             "--quiet",
             "--short",
@@ -257,23 +274,20 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
         ],
         "diff" => &[
             "--cached",
-            "--diff-filter=A",
-            "--diff-filter=ACDMRTUXB",
-            "--diff-filter=AM",
-            "--diff-filter=D",
-            "--diff-filter=R",
-            "--diff-filter=U",
+            "--dst-prefix=b/",
             "--find-renames",
             "--name-only",
             "--name-status",
+            "--no-abbrev",
             "--no-color",
             "--no-ext-diff",
             "--no-renames",
             "--numstat",
             "--quiet",
+            "--raw",
+            "--src-prefix=a/",
+            "--stat",
             "-M",
-            "-U0",
-            "-U1",
             "-l0",
             "-z",
         ],
@@ -292,8 +306,12 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
         "merge-base" => &["--all", "--is-ancestor"],
         "ls-files" => &[
             "--cached",
+            "--error-unmatch",
             "--exclude-standard",
+            "--full-name",
+            "--modified",
             "--others",
+            "--unmerged",
             "-co",
             "-coz",
             "-o",
@@ -308,6 +326,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "--date",
             "--no-edit",
             "--no-verify",
+            "--only",
             "-C",
             "-F",
             "-am",
@@ -316,52 +335,65 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "-qam",
             "-qm",
         ],
-        "update-ref" => &["-d", "-m"],
+        "update-ref" => &["--create-reflog", "--no-deref", "-d", "-m"],
         "rm" => &[
             "--cached",
             "--ignore-unmatch",
             "-f",
             "-q",
             "-qf",
+            "-qr",
             "-r",
             "-rq",
         ],
         "checkout" => &[
-            "--detach", "--force", "--ours", "--theirs", "-B", "-b", "-f", "-q",
+            "--detach", "--force", "--orphan", "--ours", "--theirs", "-B", "-b", "-f", "-q",
         ],
-        "clean" => &["-fdq", "-ffdxq"],
+        "clean" => &["-d", "-f", "-fdq", "-ffdxq", "-q", "-qfd"],
         "blame" => &["--line-porcelain"],
         "log" => &[
+            "--all",
             "--all-match",
             "--cherry-pick",
             "--date=unix",
             "--diff-filter=A",
+            "--diff-filter=D",
             "--diff-filter=R",
             "--first-parent",
+            "--full-history",
             "--ignore-missing",
             "--name-only",
             "--name-status",
             "--no-abbrev",
+            "--no-color",
             "--no-merges",
+            "--no-renames",
             "--no-walk",
             "--no-walk=unsorted",
             "--not",
+            "--pickaxe-regex",
             "--raw",
             "--reverse",
             "--right-only",
+            "--numstat",
             "-1",
             "-3",
+            "-E",
             "-F",
             "-G",
             "-M",
+            "-U0",
             "-g",
             "-i",
+            "-p",
         ],
         "rev-list" => &[
+            "--all",
             "--cherry-pick",
             "--right-only",
             "--count",
             "--first-parent",
+            "--glob=refs/*",
             "--ignore-missing",
             "--max-parents=0",
             "--merges",
@@ -370,21 +402,25 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "--not",
             "--parents",
             "--reverse",
+            "--timestamp",
             "--topo-order",
+            "-n",
             "-n1",
         ],
         "merge" => &[
             "--abort",
+            "--continue",
             "--ff-only",
             "--no-commit",
             "--no-edit",
             "--no-ff",
+            "--quit",
             "-m",
             "-X",
             "-q",
             "-s",
         ],
-        "merge-tree" => &["--write-tree"],
+        "merge-tree" => &["--no-messages", "--write-tree"],
         "revert" => &["--abort", "--no-commit", "--no-edit", "--quit"],
         "cherry-pick" => &[
             "--abort",
@@ -396,7 +432,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "-n",
         ],
         "merge-file" => &["--diff-algorithm", "--diff3", "--union", "-p", "-q"],
-        "commit-tree" => &["-m", "-p"],
+        "commit-tree" => &["-F", "-m", "-p"],
         "diff-tree" => &[
             "--diff-filter=A",
             "--diff-filter=R",
@@ -411,11 +447,12 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "-r",
             "-z",
         ],
-        "for-each-ref" => &["--points-at"],
+        "for-each-ref" => &["--contains", "--points-at"],
         "grep" => &[
             "--no-color",
             "--no-line-number",
             "--untracked",
+            "-A1",
             "-E",
             "-F",
             "-I",
@@ -424,6 +461,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "-l",
             "-lF",
             "-n",
+            "-o",
             "-q",
             "-w",
             "-z",
@@ -435,19 +473,26 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "--first-parent",
             "--name-only",
             "--no-renames",
+            "--numstat",
             "-U0",
+            "-m",
             "-p",
             "-s",
         ],
+        "branch" => &["--show-current", "-f", "-q"],
         "gc" => &["--prune=now", "-q"],
         "reflog" => &["--all", "--expire=now", "--format=%gs"],
-        "read-tree" => &["--empty"],
+        "read-tree" => &["--empty", "--reset"],
         "checkout-index" => &["-a", "-q"],
-        "update-index" => &["--add", "--cacheinfo"],
-        "hash-object" => &["-w"],
+        "update-index" => &["--add", "--cacheinfo", "--force-remove"],
+        "hash-object" => &["--no-filters", "-w"],
         "config" => &["--get", "--get-all", "--local", "--unset"],
+        "stash" => &["-m", "-q"],
         "symbolic-ref" => &["--short", "-q"],
-        "branch" | "check-attr" | "mv" | "write-tree" => &[],
+        "tag" => &["-a", "-m"],
+        "check-ignore" => &["-q"],
+        "mv" => &["-k"],
+        "check-attr" | "write-tree" => &[],
         _ => return None,
     })
 }
@@ -457,7 +502,6 @@ impl Repo {
         Self {
             own: top.join(".git"),
             common: top.join(".git"),
-            top,
             commits: Vec::new(),
             refs: BTreeMap::new(),
             moved: BTreeMap::new(),
@@ -467,12 +511,17 @@ impl Repo {
             stages: BTreeMap::new(),
             written: BTreeMap::new(),
             files: BTreeMap::new(),
+            tagged: BTreeMap::new(),
+            stashed: Vec::new(),
+            inode: super::moved::inode(&top.join(".git")),
             aside: BTreeMap::new(),
             logged: Vec::new(),
             config: BTreeMap::new(),
             mirrored: false,
             failing: Vec::new(),
             trees: Vec::new(),
+            empty: Vec::new(),
+            top,
         }
     }
 
@@ -491,17 +540,24 @@ impl Repo {
         let Some(options) = known(sub) else {
             panic!("the test's git in memory does not know `git {words:?}`");
         };
-        // every commit here is made as the test runs, so `log`'s window in days holds them all
+        // every commit here is made as the test runs, so `log`'s window in days, unlike its day or its second, holds them all
         let worded = |f: &str| match *sub {
-            "log" => ["--since=", "--format=", "--grep=", "-G", "-S"]
+            "log" => ["--since=", "--until=@", "--format=", "--grep=", "-G", "-S"]
                 .iter()
                 .any(|o| f.starts_with(o)),
+            "rev-list" => f
+                .strip_prefix("--since=")
+                .is_some_and(super::list::of_a_day),
             "merge-tree" => f.starts_with("--merge-base="),
             "read-tree" | "checkout-index" => f.starts_with("--prefix="),
             "rev-parse" => f.starts_with("--short="),
-            "for-each-ref" | "show" => f.starts_with("--format="),
+            "for-each-ref" => ["--format=", "--count="].iter().any(|o| f.starts_with(o)),
+            "show" => f.starts_with("--format="),
             // read as plain text, which is all its askers give it
-            "diff" => f.starts_with("-G"),
+            "diff" => ["-G", "-U", "--diff-filter="]
+                .iter()
+                .any(|o| f.starts_with(o)),
+            "commit" => f.starts_with("--author=") || f.starts_with("--date="),
             _ => false,
         };
         let strange = |f: &&&str| !options.contains(*f) && !worded(f);
@@ -516,6 +572,7 @@ impl Repo {
             "commit",
             "merge",
             "mv",
+            "read-tree",
             "reset",
             "restore",
             "revert",
@@ -525,6 +582,9 @@ impl Repo {
         if writes.contains(sub) && lock.exists() {
             let why = format!("fatal: Unable to create '{}': File exists.", lock.display());
             return refused(128, why);
+        }
+        if (writes.contains(sub) || *sub == "status") && self.index_corrupt() {
+            return refused(128, "error: bad signature\nfatal: index file corrupt");
         }
         self.answered(from, words, &w)
     }
@@ -537,14 +597,19 @@ impl Repo {
             "diff" => self.diff(from, &w),
             "status" => self.status(from, &w),
             "show" if w.free.first().is_some_and(|r| r.contains(':')) => self.show(from, w.free[0]),
-            "show" if w.has("-p") || w.has("-U0") => self.show_change(from, &w),
-            "show" if w.has("--name-only") && w.has("--format=") => self.names_of(w.free[0]),
+            "show" if w.has("--name-only") && w.has("--format=") && !w.has("-m") => {
+                self.names_of(w.free[0])
+            }
             "log" if w.has("--no-walk=unsorted") => self.messages(&w),
-            "log" if w.has("-g") => self.last_move(w.free[0]),
+            "log" if w.has("-g") && w.free[0] == super::stash::REF => self.stash_listed(w),
+            "log" if w.has("-g") => self.last_move(&w),
+            "stash" => self.stash(args),
+            "tag" => self.tag(args),
             "log" => self.log(from, args),
-            "show" if w.has("-s") || w.has("--name-only") => {
+            "show" if w.has("-s") || w.has("--name-only") || w.has("--numstat") => {
                 self.log(from, &[&["-1"], args].concat())
             }
+            "show" => self.show_change(from, &w),
             "rev-list" => self.rev_list(from, args),
             "gc" => self.pruned(),
             // no commit is reached here by a reflog entry alone, so there is none to let go
@@ -559,12 +624,14 @@ impl Repo {
             ),
             "read-tree" => self.read_tree(w),
             "checkout-index" => self.checkout_index(w),
+            "update-index" if w.has("--force-remove") => self.off_index(w.paths[0]),
             "update-index" => self.put_by_id(w),
             "for-each-ref" => self.refs_listed(args),
             "grep" => self.grep(from, args),
             "diff-tree" => self.diff_tree(from, &w),
             "check-attr" => self.attribute(&w),
-            "merge-file" => self.merge_file(from, args),
+            "check-ignore" => fails(i32::from(!self.ignores(from, w.paths[0]))),
+            "merge-file" => super::pick::merge_file(&self.top.join(from), args),
             "commit-tree" => self.commit_tree(args),
             "revert" if w.has("--quit") => self.quit(),
             "revert" if w.has("--abort") => self.revert_abort(),
@@ -581,7 +648,9 @@ impl Repo {
             "ls-tree" => self.ls_tree(&w),
             "merge-base" => self.merge_base(&w),
             "ls-files" => self.ls_files(from, &w),
-            "hash-object" if w.has("-w") => self.keep_file(from, w.paths[0]),
+            "hash-object" if w.has("-w") => {
+                self.keep_file(from, w.free.iter().chain(&w.paths).next().unwrap())
+            }
             "hash-object" => self.hash_object(from, w.paths[0]),
             "add" => self.add(from, &w),
             "commit" => self.commit(from, args),
@@ -590,15 +659,30 @@ impl Repo {
             "rm" if w.has("--cached") => self.drop_staged(from, w),
             "rm" => self.remove(from, &w),
             "mv" => self.rename(from, w),
-            "branch" => self.branch(w.free[0], w.free.get(1).unwrap_or(&"HEAD")),
+            "branch" if w.has("--show-current") => {
+                said(self.head.strip_prefix("refs/heads/").unwrap_or_default())
+            }
+            "branch" => {
+                // the branch checked out is not moved by force either
+                let force = w.has("-f") && self.head != format!("refs/heads/{}", w.free[0]);
+                self.branch((w.free[0], force), w.free.get(1).unwrap_or(&"HEAD"))
+            }
             "merge" if w.has("--abort") => self.merge_abort(),
+            "merge" if w.has("--quit") => self.quit(),
+            "merge" if w.has("--continue") => match self.own.join("MERGE_HEAD").exists() {
+                true => self.commit(from, &["--no-edit"]),
+                false => refused(
+                    128,
+                    "fatal: There is no merge in progress (MERGE_HEAD missing).",
+                ),
+            },
             "merge" => self.merge(args),
             "config" => self.setting(w),
             "checkout" => self.checkout(from, &w),
             "reset" if w.has("--merge") => self.reset_merge(),
             "reset" if !w.paths.is_empty() => self.restore_staged(from, &w.paths),
             "reset" => self.reset(w),
-            "restore" => self.restore_staged(from, &w.free),
+            "restore" => self.restore_staged(from, &[&w.free[..], &w.paths].concat()),
             _ => panic!("the test's git in memory does not know `git {words:?}`"),
         }
     }
@@ -614,19 +698,38 @@ impl Repo {
         all
     }
 
-    // The files on disk git would list: each tracked one, and each that `.gitignore` does not name, whole or as `*<ending>`.
+    // The files on disk git would list: each tracked one, and each that `.gitignore` does not name. A rule that opens with `/` is a path
+    // from the top, any other a file's or a directory's name anywhere, whole or as `*<ending>`.
     pub fn work(&self) -> Tree {
         let mut all = self.on_disk();
-        let mut rules = all.get(".gitignore").cloned().unwrap_or_default();
+        self.unignored(&mut all);
+        all
+    }
+
+    // `all` without each path that is not tracked and that a rule names.
+    pub fn unignored(&self, all: &mut Tree) {
+        let rules = std::fs::read_to_string(self.top.join(".gitignore"));
+        let mut rules = rules.unwrap_or_default();
         let own = std::fs::read_to_string(self.common.join("info/exclude"));
         rules += &format!("\n{}", own.unwrap_or_default());
         let ignored: BTreeSet<&str> = rules.lines().map(|l| l.trim_end_matches('/')).collect();
+        let whole = ignored.iter().filter_map(|l| l.strip_prefix('/'));
+        let whole: Vec<String> = whole.map(str::to_owned).collect();
         let endings: Vec<&str> = ignored.iter().filter_map(|l| l.strip_prefix('*')).collect();
-        let named = |part: &str| {
+        let part_named = |part: &str| {
             ignored.contains(part) || endings.iter().any(|ending| part.ends_with(ending))
         };
-        all.retain(|p, _| self.holds(p) || !p.split('/').any(named));
-        all
+        let named = |p: &str| p.split('/').any(part_named) || under(&whole, p);
+        all.retain(|p, _| self.holds(p) || !named(p));
+    }
+
+    // Whether a rule names `path`, which is not tracked; it need not stand on disk.
+    fn ignores(&self, from: &str, path: &str) -> bool {
+        let named = self.spec(from, path).map(|p| (p, String::new()));
+        let mut left: Tree = named.into_iter().collect();
+        let asked = !left.is_empty();
+        self.unignored(&mut left);
+        asked && left.is_empty()
     }
 
     // The tracked files as they stand on disk.
@@ -660,17 +763,24 @@ impl Repo {
             "CHERRY_PICK_HEAD" | "MERGE_HEAD" | "REVERT_HEAD" => {
                 std::fs::read_to_string(self.own.join(rev)).ok()?
             }
-            _ => ["", "refs/", "refs/tags/", "refs/heads/", "refs/remotes/"]
-                .iter()
-                .find_map(|p| self.refs.get(&format!("{p}{rev}")))
-                .map_or(rev, String::as_str)
-                .to_owned(),
+            _ => {
+                let held = self.stash_at(rev).or_else(|| self.ref_of(rev));
+                held.map_or(rev, String::as_str).to_owned()
+            }
         };
         let id = named.trim();
+        let id = self.tagged.get(id).map_or(id, String::as_str);
         self.commits
             .iter()
             .find(|c| id.len() >= 4 && c.id.starts_with(id))
             .map(Arc::as_ref)
+    }
+
+    // What the ref `rev` names, by any of its names, holds.
+    pub fn ref_of(&self, rev: &str) -> Option<&String> {
+        ["", "refs/", "refs/tags/", "refs/heads/", "refs/remotes/"]
+            .iter()
+            .find_map(|p| self.refs.get(&format!("{p}{rev}")))
     }
 
     // Every file of the commit or the tree `rev` names.
@@ -734,7 +844,7 @@ impl Repo {
             .map_or_else(Tree::new, |c| c.tree.clone())
     }
 
-    // The text at `<rev>:<path>`, `:<path>` in the index, or `:<n>:<path>` at an unmerged path's stage.
+    // The text at `<rev>:<path>`, the revision a commit or a tree, `:<path>` in the index, or `:<n>:<path>` at an unmerged path's stage.
     pub fn blob(&self, spec: &str) -> Option<String> {
         let (rev, path) = spec.split_once(':')?;
         if rev.is_empty() {
@@ -747,7 +857,7 @@ impl Repo {
             }
             return self.index.get(path).cloned();
         }
-        self.commit_of(rev)?.tree.get(path).cloned()
+        self.files_of(rev)?.get(path).cloned()
     }
 
     // Each word as a path from the top, read from the directory `from`; None where one leaves the repository.
@@ -756,6 +866,12 @@ impl Repo {
     }
 
     pub fn spec(&self, from: &str, word: &str) -> Option<String> {
+        if let Some(out) = word.strip_prefix(LEFT_OUT) {
+            return Some(LEFT_OUT.to_owned() + &self.spec(from, out)?);
+        }
+        if let Some(out) = word.strip_prefix(":(exclude,glob)") {
+            return Some(format!("{LEFT_OUT}{GLOB}{}", self.spec(from, out)?));
+        }
         if let Some(glob) = word.strip_prefix(GLOB) {
             return Some(GLOB.to_owned() + &self.spec(from, glob)?);
         }

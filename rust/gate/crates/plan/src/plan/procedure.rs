@@ -7,7 +7,7 @@
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
 
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use l7r_records::procedure::{self, Replaces};
 use serde_json::Value;
@@ -20,17 +20,14 @@ pub const HAND_IN_MARK: &str = "Ledger-rows: written by the hand-in (486 T09)";
 
 // A task line's box and id, ticked or open, at any indent.
 static BOX: std::sync::LazyLock<fancy_regex::Regex> =
-    std::sync::LazyLock::new(|| super::sections::re(r"^\s*- \[[ xX]\] (T\d+[a-z]?)\b"));
+    std::sync::LazyLock::new(|| super::sections::re(r"^\s*- \[[ xX]\] ([ST]\d+[a-z]?)\b"));
 
 // The value of a close-out row's `as`, beside the reviewers' names a verdict row carries.
 pub const AS: &str = "procedure";
 
-// The tree a spec directory (`<root>/specs/<feature>`) stands in.
-pub(super) fn root_of(spec_dir: &Path) -> &Path {
-    spec_dir
-        .parent()
-        .and_then(Path::parent)
-        .unwrap_or_else(|| Path::new("."))
+// The tree a spec directory stands in, in either layout.
+pub(super) fn root_of(spec_dir: &Path) -> PathBuf {
+    l7r_records::features::lookup::place_of(spec_dir).0
 }
 
 // A feature's tasks whose procedure replaces the plan review ([`replacing`]).
@@ -76,7 +73,7 @@ pub(super) fn replacing_in(spec_dir: &Path) -> Replacing {
     );
     let dir = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     replacing(
-        root_of(spec_dir),
+        &root_of(spec_dir),
         &tasks,
         dir.split('-').next().unwrap_or_default(),
     )

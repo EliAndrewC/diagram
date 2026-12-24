@@ -10,11 +10,11 @@
 // `source-applicability confirmed` in the features filed since those two were asked. The check fails when a task marked `[x]` and
 // `research: physical` has a box unticked or missing. A task without a `research:` line is older than the rule and is not judged.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use l7r_lane::switches::DEFERRED_ANSWER;
 
-use super::{re, read, root};
+use super::{re, read};
 
 const BOXES: [&str; 3] = [
     "research pass",
@@ -87,112 +87,137 @@ fn violations(text: &str, feature: u32, at: &str) -> Vec<String> {
     bad
 }
 
-// No crate of the task gate declares a read under `specs/`, so a tick or `make task-add` leaves their kept test results standing. Of the
-// gate's crates only `task_brief`, whose tests read the Makefile and what a light tree is told to run, and `task_add`, whose tests read the close-out workflow, declare a read
-// at all.
-#[test]
-fn the_task_crate_declares_no_read_of_specs() {
-    let reads = |dir: &str| {
-        let manifest = read(&root().join(format!("rust/gate/crates/{dir}/Cargo.toml")));
-        manifest
+// What each crate of the task gate may declare that its tests read. None declares a read under `specs/`, so a tick or `make task-add`
+// leaves their kept test results standing. `task_brief`'s tests read the Makefile and what a light tree is told to run, and `task_add`'s
+// the close-out workflow, whose tasks it files.
+const TASK_READS: [(&str, &str); 6] = [
+    (
+        "task_brief",
+        r#"reads = ["Makefile", "docs/process/procedures/", "scripts/container/builder/common.md"]"#,
+    ),
+    ("task_add", r#"reads = [".claude/workflows/close-out.js"]"#),
+    ("task", ""),
+    ("task_base", ""),
+    ("task_tree", ""),
+    ("task_tick", ""),
+];
+
+// Each crate of the task gate whose declared reads are not its row's.
+fn reads_moved(root: &Path) -> Vec<String> {
+    let mut bad = Vec::new();
+    for (krate, told) in TASK_READS {
+        let manifest = read(&root.join(format!("rust/gate/crates/{krate}/Cargo.toml")));
+        let has = manifest
             .lines()
             .find(|l| l.starts_with("reads = "))
-            .unwrap_or_default()
-            .to_owned()
-    };
-    let told = r#"reads = ["Makefile", "docs/process/procedures/", "scripts/container/builder/common.md"]"#;
-    assert_eq!(reads("task_brief"), told);
-    for dir in ["task", "task_base", "task_tree", "task_tick"] {
-        assert_eq!(reads(dir), "", "{dir}");
+            .unwrap_or_default();
+        if has != told {
+            bad.push(format!("rust/gate/crates/{krate}/Cargo.toml declares `{has}`, and TASK_READS says `{told}` - a read under specs/ would run all of the crate's tests again at every tick: take it out, or change the row (rust/gate/crates/checks/src/checks/documents/research_boxes.rs)"));
+        }
     }
-    // its test of the tasks the close-out workflow files
-    let workflow = r#"reads = [".claude/workflows/close-out.js"]"#;
-    assert_eq!(reads("task_add"), workflow);
+    bad
 }
 
-// FR-008's one end-to-end test (ask:449-T167-realtree): the live tree's every `specs/*/tasks.md`, each ticked physical task read for its
-// research boxes.
-#[test]
-fn every_ticked_physical_task_has_its_research_boxes_ticked() {
-    let specs = root().join("specs");
-    // every feature, in either layout of `specs/`
-    let mut files: Vec<PathBuf> = l7r_records::features::feature_dirs(&specs)
+// The scan: every feature's ticked physical tasks, in either layout of `specs/`, and the task crates' declared reads.
+pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
+    let mut homes: Vec<PathBuf> = l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
-        .map(|d| d.join("tasks.md"))
-        .filter(|p| p.is_file())
+        .filter(|d| d.join("tasks.md").is_file())
         .collect();
-    files.sort();
-    // no specs/*/tasks.md found: the repo root resolved wrong
-    assert!(!files.is_empty());
-    let mut bad = Vec::new();
-    for f in &files {
-        let dir = f
-            .parent()
-            .unwrap()
-            .file_name()
-            .unwrap()
-            .to_string_lossy()
-            .into_owned();
-        let n: u32 = dir.split('-').next().unwrap().parse().unwrap();
-        // the ticked tasks archived in `tasks-done.md` owe their boxes as they did in `tasks.md`
-        bad.extend(violations(
-            &l7r_records::features::tasks::all_text(f.parent().unwrap()).unwrap(),
-            n,
-            &format!(
-                "{}/tasks.md ",
-                l7r_records::features::lookup::place_of(f.parent().unwrap()).1
-            ),
-        ));
+    homes.sort();
+    let mut bad = reads_moved(root);
+    if homes.is_empty() {
+        bad.push("no specs/*/tasks.md found - the repository's root resolved wrong".to_owned());
     }
-    // a ticked physical task owes its research boxes (`docs/process/feature-work/part-1.md`): each named in the failure
-    assert_eq!(bad, Vec::<String>::new());
+    for home in &homes {
+        let dir = home.file_name().unwrap_or_default().to_string_lossy();
+        let number = dir.split('-').next().and_then(|n| n.parse().ok());
+        // a directory with no number owes every box
+        let feature = number.unwrap_or(u32::MAX);
+        // the ticked tasks archived in `tasks-done.md` owe their boxes as they did in `tasks.md`
+        let text = l7r_records::features::tasks::all_text(home).unwrap_or_default();
+        let place = l7r_records::features::lookup::place_of(home).1;
+        bad.extend(violations(&text, feature, &format!("{place}/tasks.md ")));
+    }
+    bad
 }
 
-#[test]
-fn the_rule_fires_on_a_ticked_physical_task_with_an_open_box() {
-    let text = "- [x] T01 **x**\n      research: physical\n      - [x] research pass  - [ ] source-reader confirmed  - [x] recorded and cited\n";
-    assert_eq!(
-        violations(text, 0, ""),
-        vec!["T01: `source-reader confirmed` not ticked"]
-    );
-    assert!(violations(&text.replace("[ ] source", "[x] source"), 0, "").is_empty());
-    // an OPEN task may still owe its boxes
-    assert!(violations(&text.replace("- [x] T01", "- [ ] T01"), 0, "").is_empty());
-    let rendering = text.replace("physical", "rendering").replace(
-        "- [x] research pass  - [ ] source-reader confirmed  - [x] recorded and cited",
-        "",
-    );
-    assert!(violations(&rendering, 0, "").is_empty());
-    // a heading ends the entry: a box below it is not the task's
-    let headed = "- [x] T01 **x**\n      research: physical\n## Next\n      - [x] research pass  - [x] source-reader confirmed  - [x] recorded and cited\n";
-    assert_eq!(violations(headed, 0, "").len(), 3);
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-#[test]
-fn the_fourth_and_fifth_boxes_bind_from_their_features() {
-    let four = "- [x] T01 **x**\n      research: physical\n      - [x] research pass  - [x] source-reader confirmed  - [x] recorded and cited  - [x] quote-check confirmed\n";
-    assert!(violations(four, 210, "").is_empty());
-    assert_eq!(
-        violations(four, 211, ""),
-        vec!["T01: `source-applicability confirmed` not ticked"]
-    );
-    assert!(violations(
-        &format!("{four}      - [x] source-applicability confirmed\n"),
-        211,
-        ""
-    )
-    .is_empty());
-    assert!(violations(&four.replace("  - [x] quote-check confirmed", ""), 193, "").is_empty());
-}
+    #[test]
+    fn the_rule_fires_on_a_ticked_physical_task_with_an_open_box() {
+        let text = "- [x] T01 **x**\n      research: physical\n      - [x] research pass  - [ ] source-reader confirmed  - [x] recorded and cited\n";
+        assert_eq!(
+            violations(text, 0, ""),
+            vec!["T01: `source-reader confirmed` not ticked"]
+        );
+        assert!(violations(&text.replace("[ ] source", "[x] source"), 0, "").is_empty());
+        // an OPEN task may still owe its boxes
+        assert!(violations(&text.replace("- [x] T01", "- [ ] T01"), 0, "").is_empty());
+        let rendering = text.replace("physical", "rendering").replace(
+            "- [x] research pass  - [ ] source-reader confirmed  - [x] recorded and cited",
+            "",
+        );
+        assert!(violations(&rendering, 0, "").is_empty());
+        // a heading ends the entry: a box below it is not the task's
+        let headed = "- [x] T01 **x**\n      research: physical\n## Next\n      - [x] research pass  - [x] source-reader confirmed  - [x] recorded and cited\n";
+        assert_eq!(violations(headed, 0, "").len(), 3);
+    }
 
-// A box answered `deferred: UNRESEARCHED` on its line is answered, whatever the research switch says now: a task ticked while research was
-// deferred stays green once the switch reopens.
-#[test]
-fn a_box_answered_deferred_is_no_violation() {
-    let text = "- [x] T01 **x**\n      research: physical\n      - [ ] research pass  - [ ] source-reader confirmed  deferred: UNRESEARCHED (on make research-backlog)\n      - [x] recorded and cited\n";
-    assert!(violations(text, 0, "").is_empty());
-    assert_eq!(
-        violations(&text.replace("  deferred: UNRESEARCHED", ""), 0, "").len(),
-        2
-    );
+    #[test]
+    fn the_fourth_and_fifth_boxes_bind_from_their_features() {
+        let four = "- [x] T01 **x**\n      research: physical\n      - [x] research pass  - [x] source-reader confirmed  - [x] recorded and cited  - [x] quote-check confirmed\n";
+        assert!(violations(four, 210, "").is_empty());
+        assert_eq!(
+            violations(four, 211, ""),
+            vec!["T01: `source-applicability confirmed` not ticked"]
+        );
+        assert!(violations(
+            &format!("{four}      - [x] source-applicability confirmed\n"),
+            211,
+            ""
+        )
+        .is_empty());
+        assert!(violations(&four.replace("  - [x] quote-check confirmed", ""), 193, "").is_empty());
+    }
+
+    // A box answered `deferred: UNRESEARCHED` on its line is answered, whatever the research switch says now: a task ticked while research was
+    // deferred stays green once the switch reopens.
+    #[test]
+    fn a_box_answered_deferred_is_no_violation() {
+        let text = "- [x] T01 **x**\n      research: physical\n      - [ ] research pass  - [ ] source-reader confirmed  deferred: UNRESEARCHED (on make research-backlog)\n      - [x] recorded and cited\n";
+        assert!(violations(text, 0, "").is_empty());
+        assert_eq!(
+            violations(&text.replace("  deferred: UNRESEARCHED", ""), 0, "").len(),
+            2
+        );
+    }
+
+    // Would catch a scan that read `tasks.md` alone, or a task crate that came to declare a read under `specs/`.
+    #[test]
+    fn the_scan_reads_each_feature_s_open_and_archived_tasks_and_the_task_crates_reads() {
+        let dir = crate::checks::scratch("research-boxes");
+        for (krate, told) in TASK_READS {
+            crate::checks::tests::put(
+                &dir,
+                &format!("rust/gate/crates/{krate}/Cargo.toml"),
+                &format!("[package]\n{told}\n"),
+            );
+        }
+        let ticked = "- [x] T02 **x**\n      research: physical\n      - [x] research pass\n      - [x] source-reader confirmed\n";
+        crate::checks::tests::put(&dir, "specs/100-a/tasks.md", "- [ ] T01 **x**\n");
+        assert_eq!(scan(&dir), Vec::<String>::new());
+        crate::checks::tests::put(&dir, "specs/100-a/tasks-done.md", ticked);
+        crate::checks::tests::put(
+            &dir,
+            "rust/gate/crates/task/Cargo.toml",
+            "reads = [\"specs/\"]\n",
+        );
+        let said = scan(&dir);
+        assert_eq!(said.len(), 2, "{said:?}");
+        assert!(said[0].starts_with("rust/gate/crates/task/Cargo.toml declares `reads"));
+        assert!(said[1].ends_with("tasks.md T02: `recorded and cited` not ticked"));
+    }
 }

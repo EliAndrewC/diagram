@@ -5,10 +5,10 @@
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use l7r_gate_core::ci::fixtures::{put, scratch};
+use l7r_gate_core::ci::fixtures::{git, put, scratch};
 use serde_json::Value;
 
-use super::super::tests::{fx, tool, Fx, NOTE};
+use super::super::tests::{fx, given, tool, Fx, NOTE};
 
 // Every landing line in the tree's event logs, in the order written. Every log is read, since a line is filed in its task's
 // feature's log or else in the process's.
@@ -471,15 +471,12 @@ fn a_comma_list_lands_every_task_it_lists() {
         "tasks.md",
         &format!("{}- [ ] T3 three\n", super::super::tests::TASKS),
     );
-    std::process::Command::new("git")
-        .args(["-C", &fx.root.to_string_lossy(), "commit", "-qam", "T3"])
-        .status()
-        .unwrap();
-    put(
-        &fx.stub,
-        "sync-with-main.sh_done.sh",
-        "printf '%s' \"$L7R_LAND_TICKS\" > \"$STUB_DIR/ticks\"\n",
-    );
+    git(&fx.root, &["commit", "-qam", "T3"]);
+    let to = fx.stub.join("ticks");
+    fx.does("sync-with-main.sh done", move |cmd| {
+        std::fs::write(&to, given(cmd, "L7R_LAND_TICKS")).unwrap();
+        String::new()
+    });
     let tasks = super::super::task_ids("T1,T2");
     assert_eq!(fx.land.landing(&d, &tasks, NOTE, SystemTime::now()), Ok(0));
     assert_eq!(

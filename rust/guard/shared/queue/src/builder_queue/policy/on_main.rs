@@ -132,9 +132,7 @@ impl Owed {
 #[must_use]
 pub fn task_at(word: &str) -> Option<(Option<String>, String)> {
     let (feature, rest) = match word.split_once(':') {
-        Some((f, rest)) if !f.is_empty() && f.bytes().all(|b| b.is_ascii_digit()) => {
-            (Some(f), rest)
-        }
+        Some((f, rest)) if l7r_base::names::is_key(f) => (Some(f), rest),
         _ => (None, word),
     };
     let head = rest
@@ -399,8 +397,8 @@ fn git(clone: &Path, args: &[&str], commits: &[&String]) -> Option<String> {
 // THE ONE READER: the tasks of the clone at `clone` (its git common directory `common`) owed their tick, the hand-ins read from the
 // pool's log and each key's open boxes by `open_of` (in `tasks.md`'s order, none for a key with no directory).
 pub fn read(clone: &Path, common: &Path, open_of: &dyn Fn(&str) -> Vec<String>) -> Vec<Owed> {
-    let pool = l7r_lane::lane_log::lines_of(&common.join(l7r_base::names::POOL_LOG));
-    let lane = l7r_lane::lane_log::lines_of(
+    let pool = l7r_lane::lane_log::tail::rows(&common.join(l7r_base::names::POOL_LOG));
+    let lane = l7r_lane::lane_log::tail::rows(
         &common
             .join(l7r_base::names::LANE_DIR)
             .join(l7r_base::names::LANE_LOG),

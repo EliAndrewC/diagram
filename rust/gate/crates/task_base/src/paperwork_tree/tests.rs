@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 
 use l7r_base::tempdir::TempDir;
-use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
+use l7r_gate_core::ci::fixtures::{commit, git, held_repo, put};
 
 use super::{of, run, Paperwork, MARK};
 
@@ -14,7 +14,7 @@ const NOW: &str = "2026-12-17T00:00:00Z";
 // A repository in the develop branch layout - its registry naming the main checkout as the coordinator's tree - with `staging` at
 // its first commit and `.worktrees/` ignored.
 fn world(tag: &str) -> TempDir {
-    let dir = repo(tag);
+    let dir = held_repo(tag);
     put(&dir, ".git/info/exclude", ".worktrees/\n");
     let entry = l7r_base::builder_pool::Tree {
         tree: dir.to_path_buf(),
@@ -170,7 +170,7 @@ fn a_clean_tree_drops_and_one_holding_unfiled_work_is_refused_but_for_a_reason()
 
 #[test]
 fn refused_off_the_layout_with_no_staging_a_bad_name_or_no_verb() {
-    let dir = repo("paperwork-clone-shape");
+    let dir = held_repo("paperwork-clone-shape");
     let said = ask(&dir, &["make", "a"]);
     assert_eq!(said.code, 2);
     assert!(

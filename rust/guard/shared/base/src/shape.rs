@@ -64,6 +64,7 @@ pub(crate) fn run_by_interpreter(before: &str) -> bool {
     INTERPRETER_C.is_match(&before[from..])
 }
 
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.executing_backtick
 // Every backtick span in `text` that bash would execute, in order. A span inside single quotes, in a heredoc whose delimiter is
 // quoted, escaped, or after an unquoted `#` does not run; a span in an unquoted heredoc body does, and that body's quote characters
 // are literal. `in_double` starts the walk inside a double-quoted string.
@@ -366,6 +367,7 @@ mod tests {
         assert_eq!(words(""), Vec::<String>::new());
     }
 
+    // Asserts SHELL_COMMAND_CHECKED_FIRST.executing_backtick.
     #[test]
     fn a_backtick_span_runs_where_bash_would_run_it() {
         assert_eq!(executing_backticks("echo \"a `b` c\"", false), ["`b`"]);

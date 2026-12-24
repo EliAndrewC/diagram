@@ -85,6 +85,10 @@
       "kind": "check",
       "what": "rust/gate/crates/checks/src/checks/guard_deps.rs (`l7r-gate check guard-deps`, a step of make static, 451 T66) - a refusing check: a Cargo.toml under rust/ naming l7r_guard as a dependency; each run recorded passed or refused"
     },
+    "check-tree-scans": {
+      "kind": "check",
+      "what": "rust/gate/crates/checks/src/checks/tree_scans.rs (`l7r-gate check tree-scans`, a step of make static, 491 T30) - a refusing check: every rule about the repository that only a read of the whole of it can ask, its scans side by side; each run recorded passed or refused"
+    },
     "close_check": {
       "kind": "check",
       "what": "rust/gate/crates/cohort/src/close_check.rs (`l7r-gate close-check`) - a refusing check; each run recorded passed or refused"

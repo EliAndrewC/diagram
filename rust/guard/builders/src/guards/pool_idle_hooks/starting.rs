@@ -39,8 +39,8 @@ pub(super) const REAL: Clock<'static> = Clock {
     pause: &std::thread::sleep,
 };
 
-// Whether `argv` is a start of the watchdog: the restart's `l7r-hook Watchdog` (before its exec) or `--watchdog-start` (the guard
-// or its `l7r-guard.sh` launcher), `l7r-gate lane watchdog` or its `l7r-gate.sh` launcher, or `make watchdog`. An empty last
+// Whether `argv` is a start of the watchdog: the restart's `l7r-hook Watchdog`, which lives while what it started does, or
+// `--watchdog-start` (the guard, or the `l7r-kept.sh` or `l7r-guard.sh` that starts it), `l7r-gate lane watchdog` or its `l7r-gate.sh` launcher, or `make watchdog`. An empty last
 // word, which the NUL that ends a `cmdline` leaves, changes nothing.
 pub(super) fn starts_watchdog(argv: &[String]) -> bool {
     let gate = |w: &String| {

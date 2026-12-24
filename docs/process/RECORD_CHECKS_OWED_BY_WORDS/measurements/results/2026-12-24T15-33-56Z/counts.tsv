@@ -1,0 +1,16 @@
+figure	count
+RECORD_CHECKS_OK escapes, 2026-10-08 to 2026-10-13	20
+RECORD_CHECKS_OK escapes in the span of the last 50 landed tasks	0
+record gate refusals, 2026-11 (from 2026-11-24)	2
+record gate refusals, 2026-12	26
+dispatches refused as not owed, 2026-11 (from 2026-11-24)	5
+dispatches refused as not owed, 2026-12	31
+CHECK_NOT_OWED_OK escapes, 2026-11 (from 2026-11-24)	1
+CHECK_NOT_OWED_OK escapes, 2026-12	12
+CHECK_NOT_OWED_OK escapes, 2026-12-23, source-reader sent on a question's bundle	8
+CHECK_NOT_OWED_OK escapes in the span of the last 50 landed tasks	0
+dispatches refused for the repository's files, from 2026-11-24	1
+CHECK_BUNDLE_OK escapes, from 2026-11-24	0
+answers recorded with a reason in place of a bundle, 2026-10	1096
+answers recorded with a reason in place of a bundle, 2026-11	32
+answers recorded with a reason in place of a bundle, 2026-12	797

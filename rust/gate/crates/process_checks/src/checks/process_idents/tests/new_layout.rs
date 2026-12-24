@@ -5,7 +5,7 @@
 use super::super::DIR;
 use super::layouts::{new_ident, new_json, NEW_SUMMARY};
 use super::{ident, refused, run, GOOD};
-use crate::checks::tests::{put, repo};
+use crate::checks::tests::{held as repo, put};
 
 // The refusal of a new-layout ident with no run.
 const NO_RUN: &str = "NEW_RULE/measurements/results/ holds no run - a new-layout ident keeps each run of its measure in a directory of its own there, named for its UTC time (measurements/results/YYYY-MM-DDTHH-MM-SSZ/), holding the run's data and its commands as run (483 plan D2)";

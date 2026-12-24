@@ -5,7 +5,7 @@ use std::path::Path;
 
 use l7r_gate_core::Reply;
 
-use l7r_gate_task_base::testkit::{repo, root_of};
+use l7r_gate_task_base::testkit::{held_repo, root_of};
 
 use super::{verb, LaneSteps};
 
@@ -38,7 +38,7 @@ impl LaneSteps for Asked {
 
 #[test]
 fn builder_next_asks_the_close_first_and_every_verb_the_after_step() {
-    let dir = repo("lane-door");
+    let dir = held_repo("lane-door");
     let root = root_of(&dir);
     let lane = Asked::default();
     let next = verb("builder-next", &[], &root, &lane);
@@ -56,7 +56,7 @@ fn builder_next_asks_the_close_first_and_every_verb_the_after_step() {
 
 #[test]
 fn task_add_is_the_lane_s_filing_and_another_verb_the_task_crate_s() {
-    let dir = repo("lane-door-add");
+    let dir = held_repo("lane-door-add");
     let root = root_of(&dir);
     let lane = Asked::default();
     let added = verb("task-add", &["F=499".to_owned()], &root, &lane);

@@ -3,7 +3,7 @@
 
 use std::cell::Cell;
 
-use l7r_base::tempdir::TempDir;
+use l7r_gate_task_tree::told;
 use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
 
 use super::super::{wait, Wait, FIXUP_STALL_S, SETTLE_S, STALL_S};
@@ -15,7 +15,7 @@ use crate::log;
 // started again is quiet for the rest of that period and says it again at the next.
 #[test]
 fn staging_untaken_past_the_ceiling_wakes_the_wait_once_a_ceiling() {
-    let t = TempDir::new("lane-wake-heartbeat");
+    let t = told::dir("lane-wake-heartbeat");
     git(t.path(), &["init", "-q"]);
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "main"]);
     let main = git(t.path(), &["rev-parse", "HEAD"]);
@@ -87,7 +87,7 @@ fn staging_untaken_past_the_ceiling_wakes_the_wait_once_a_ceiling() {
 // wait.
 #[test]
 fn a_dead_runner_s_line_comes_before_the_heartbeat() {
-    let t = TempDir::new("lane-wake-heartbeat-dead");
+    let t = told::dir("lane-wake-heartbeat-dead");
     git(t.path(), &["init", "-q"]);
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "main"]);
     let main = git(t.path(), &["rev-parse", "HEAD"]);
@@ -168,7 +168,7 @@ fn a_dead_runner_s_line_comes_before_the_heartbeat() {
 // nothing, though `develop` stands ahead of main: the wait goes on to the next line.
 #[test]
 fn main_unmoved_past_the_ceiling_with_no_lane_work_says_nothing() {
-    let t = TempDir::new("lane-wake-heartbeat-idle");
+    let t = told::dir("lane-wake-heartbeat-idle");
     git(t.path(), &["init", "-q"]);
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "main"]);
     let main = git(t.path(), &["rev-parse", "HEAD"]);
@@ -243,7 +243,7 @@ fn a_frozen_tier_said_and_standing_quiets_the_heartbeat_until_a_snapshot() {
 // `info`: the lane rests by choice, so it wakes no one.
 #[test]
 fn the_heartbeat_under_a_lane_hold_is_written_owing_nothing() {
-    let t = TempDir::new("lane-wake-heartbeat-stopped");
+    let t = told::dir("lane-wake-heartbeat-stopped");
     git(t.path(), &["init", "-q"]);
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "main"]);
     let main = git(t.path(), &["rev-parse", "HEAD"]);

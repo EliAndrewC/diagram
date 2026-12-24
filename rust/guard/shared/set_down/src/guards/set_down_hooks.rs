@@ -149,6 +149,7 @@ use last_words::{read_in_order, Read};
 // session's `subagents` directory) must show work of its own running, or an interim sub-agent that runs by this same rule, or
 // that it was woken since its last turn's end. With no transcript it is not running. `known` holds each agent's answer, and one
 // still being asked reads as not running, so that a cycle ends.
+// PROCESS: SESSION_SET_DOWN_CHECKED.running_read_in_order
 fn awake(dir: &Path, id: &str, known: &mut HashMap<String, bool>) -> std::io::Result<bool> {
     if let Some(&is) = known.get(id) {
         return Ok(is);
@@ -172,6 +173,7 @@ fn awake(dir: &Path, id: &str, known: &mut HashMap<String, bool>) -> std::io::Re
 // not show it: some such agents never notify again, and taking them as running for good would keep the guard silent.
 //
 // The transcript is folded a line at a time and never held whole, because it can reach hundreds of megabytes.
+// PROCESS: SESSION_SET_DOWN_CHECKED.running_read_in_order
 fn running(path: &Path) -> std::io::Result<HashSet<String>> {
     let (ids, _) = last_words::kept_read(path, |read| read.ids.clone())?;
     let (live, waiting): (Vec<_>, Vec<_>) = ids
@@ -267,6 +269,10 @@ fn subagents(path: &Path) -> PathBuf {
 
 // The refusal, or None to let the turn end. An Err is a read error, which lets it end too. `listed_idle` says that the Stop's own
 // `background_tasks`, the harness's list of what it runs, was given and empty, so the transcript is not asked what runs.
+// PROCESS: SESSION_SET_DOWN_CHECKED.open_work_told
+// PROCESS: SESSION_SET_DOWN_CHECKED.held_unnamed
+// PROCESS: SESSION_SET_DOWN_CHECKED.waiting_unnamed
+// PROCESS: SESSION_SET_DOWN_CHECKED.runner_counted
 pub(crate) fn verdict(
     root: &Path,
     transcript: &str,
@@ -378,6 +384,8 @@ fn root_of(event: &Event, session: &Session, seam: Option<String>) -> Option<Pat
     said.ok().then(|| PathBuf::from(said.out.trim()))
 }
 
+// PROCESS: SESSION_SET_DOWN_CHECKED.said_once
+// PROCESS: SESSION_SET_DOWN_CHECKED.read_error_passes
 pub(crate) fn judge(event: &Event, session: &Session, seam: Option<String>) -> Vec<Answer> {
     let Some(root) = root_of(event, session, seam) else {
         return Vec::new();

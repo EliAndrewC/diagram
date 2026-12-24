@@ -78,7 +78,7 @@ fn stop_groups() {
     let own = unsafe { getpgrp() };
     l7r_base::signal::send(Target::Group(own.unsigned_abs()), SIGTERM);
     for pgid in held {
-        super::long_runs::end_group(pgid);
+        super::long_runs::end_group(pgid, super::long_runs::GROUP_TRIES);
     }
 }
 

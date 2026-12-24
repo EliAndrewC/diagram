@@ -6,14 +6,18 @@ use std::path::Path;
 
 use super::lines::{Style, BASES};
 use super::pick::favoring;
-use super::read::{blob_id, tree_id};
+use super::read::blob_id;
 use super::state::{under, Commit, Repo, Tree, Words};
 use super::write::valued;
 use super::{fails, refused};
 use crate::Said;
 
 impl Repo {
-    pub fn branch(&mut self, name: &str, at: &str) -> Said {
+    // a branch made at a commit; one that stands is moved by force alone
+    pub fn branch(&mut self, (name, force): (&str, bool), at: &str) -> Said {
+        if !force && self.refs.contains_key(&format!("refs/heads/{name}")) {
+            return fails(128);
+        }
         let Some(id) = self.commit_of(at).map(|c| c.id.clone()) else {
             return fails(128);
         };
@@ -187,8 +191,8 @@ impl Repo {
         }
     }
 
-    // `merge-tree --write-tree [--merge-base=<rev>] <a> <b>`: the tree the two come to, the files left unmerged by their stages, and exit 1
-    // where there is one, then past a blank line each stop in git's words.
+    // `merge-tree --write-tree [--no-messages] [--merge-base=<rev>] <a> <b>`: the tree the two come to, the files left unmerged by their stages, and exit 1
+    // where there is one, then past a blank line each stop in git's words, unless none are asked.
     pub fn merge_tree(&mut self, w: &Words) -> Said {
         let base = w.flags.iter().find_map(|f| f.strip_prefix("--merge-base="));
         let named = base.iter().chain(&w.free);
@@ -215,9 +219,11 @@ impl Repo {
             rows.extend(held.map(|(t, n)| format!("100644 {} {n}\t{path}\n", blob_id(t))));
             tree.insert(path, on_disk);
         }
-        let id = tree_id(&tree);
-        self.written.insert(id.clone(), std::sync::Arc::new(tree));
-        let end = if rows.is_empty() { "" } else { "\n" };
+        let id = self.kept(tree).out;
+        if w.has("--no-messages") {
+            stops.clear();
+        }
+        let end = if stops.is_empty() { "" } else { "\n" };
         Said {
             out: format!("{id}\n{}{end}{stops}", rows.concat()),
             ..fails(i32::from(!rows.is_empty()))
@@ -287,7 +293,8 @@ impl Repo {
         let files = self.index.keys();
         let files: Vec<String> = files.filter(|p| under(&named[..1], p)).cloned().collect();
         if self.top.join(now).exists() || files.is_empty() {
-            return fails(128);
+            // `-k` passes over what cannot be moved
+            return fails(if w.has("-k") { 0 } else { 128 });
         }
         if std::fs::rename(self.top.join(was), self.top.join(now)).is_err() {
             return fails(128);

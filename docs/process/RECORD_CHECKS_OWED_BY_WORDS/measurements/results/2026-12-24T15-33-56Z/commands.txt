@@ -1,0 +1,11 @@
+# at 98a34b7092, 2026-12-24T15:33Z
+B=$(git rev-parse --path-format=absolute --git-common-dir)/l7r-records/bypass-log
+grep -rlE RECORD_CHECKS_OK $B | xargs jq -r '[.utc, .why]|join(" ")' | sort    # each reason read by hand
+grep -rlE record-checked $B | xargs jq -r .utc | cut -c1-7 | sort | uniq -c
+grep -rl NOT_OWED_OK $B | wc -l    # 0
+A=~/.claude/guard-log    # 2026-11-24 to 2026-12-23 archived, and the live days; no read failed
+F='select(.guard=="entry-gate" or .guard=="check-bundle")|[.utc[0:7],.guard,.event,.rule]|join(" ")'
+G='select(.guard=="check-bundle" and (.rule=="check-not-owed-ok" or .rule=="repo-path" or .rule=="check-bundle-ok"))|[.utc,.event,.rule,.detail]|join(" ")'
+for q in "$F" "$G"; do for f in $A/archive/*.tar.gz; do tar -xzOf "$f" | jq -r "$q" || echo "FAILED $f" >&2; done
+find $A -maxdepth 1 -name '2026*.json' -print0 | xargs -0 cat | jq -r "$q" || echo "FAILED live" >&2; done | sort | uniq -c
+git log main --format='%cI %s' | grep -E '^\S+ [0-9]{3} T[0-9]+:' | sed -n '1p;50p'    # 2026-12-20T17:42:32-05:00 to 2026-12-20T23:32:40-05:00

@@ -186,6 +186,10 @@ fn the_crate_s_asks_name_a_procedure_task_and_its_close_out() {
     assert_eq!(super::super::procedure_owed(&dir, "T06"), None);
     assert!(super::super::replaces_plan_review(&dir, "T06"));
     assert_eq!(super::root_of(Path::new("x")), Path::new("."));
+    for d in ["/r/specs/243-x", "/r/specs/open/features/243-x"] {
+        assert_eq!(super::root_of(Path::new(d)), Path::new("/r"), "{d}");
+        assert_eq!(super::super::bundle::tree_of(Path::new(d)), "/r", "{d}");
+    }
 }
 
 // A push landing two procedure tasks, neither closed out, holds the first naming the other; T06's section removed by the push is

@@ -8,7 +8,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::comment_form;
+use l7r_gate_comments::comment_form;
 
 // What starts a Rust item, after any `pub`, `pub(...)` and qualifier.
 const ITEMS: [&str; 10] = [

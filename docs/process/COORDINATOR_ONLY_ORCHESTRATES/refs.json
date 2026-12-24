@@ -312,6 +312,7 @@
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
     "docs/process/PLAN_READ_BY_SECTION/refs.json",
     "docs/process/PLAN_READ_BY_SECTION/why.md",
+    "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
     "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
@@ -342,6 +343,7 @@
     "rust/gate/crates/land_filing/src/file_staged/archive_stop.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/committed.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/new_kept.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/paperwork.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/replay/e2e.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/tick.rs",
@@ -499,6 +501,10 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "484 T34"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "499 T82"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
@@ -1796,6 +1802,10 @@
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/committed.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/new_kept.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },
     {

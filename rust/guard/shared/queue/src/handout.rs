@@ -90,6 +90,7 @@ pub fn passes(
 
 // THE COUNT'S DECISION: refused where `held` builders' trees are at `builders` or past it and the handout is not an owed repair's
 // own (`own`, asked only then).
+// PROCESS: MEASURED_MAX_BUILDERS.refused_at_count
 pub fn counted(held: usize, builders: usize, own: impl FnOnce() -> bool) -> bool {
     held >= builders && !own()
 }

@@ -19,8 +19,19 @@ fn clone_and_worktree() -> (
     std::path::PathBuf,
     std::path::PathBuf,
 ) {
+    clone_and_worktree_at("243-x")
+}
+
+// [`clone_and_worktree`] with the feature standing at `home` under `specs/`.
+fn clone_and_worktree_at(
+    home: &str,
+) -> (
+    l7r_base::tempdir::TempDir,
+    std::path::PathBuf,
+    std::path::PathBuf,
+) {
     let root = repo();
-    let dir = feature_at(&root, Some(PLAN_TASKS), None, "243-x");
+    let dir = feature_at(&root, Some(PLAN_TASKS), None, home);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "c"]);
     let wt = root.join("wt");
@@ -30,7 +41,7 @@ fn clone_and_worktree() -> (
     );
     let built = PLAN_TASKS.replace("the bath 10 x 8 ft", "the bath 12 x 9 ft")
         + "\n## T07 a new task\n\n- its approach\n";
-    std::fs::write(wt.join("specs/243-x/plan.md"), built).unwrap();
+    std::fs::write(wt.join("specs").join(home).join("plan.md"), built).unwrap();
     (root, dir, wt)
 }
 
@@ -108,4 +119,22 @@ fn the_trees_leave_out_their_own() {
         &["worktree", "add", "-q", "--detach", aside.to_str().unwrap()],
     );
     assert_eq!(trees(&root), listed);
+}
+
+// A feature standing in the new layout is looked for in the clone's other trees all the same.
+#[test]
+fn a_feature_in_the_new_layout_names_the_worktree_that_holds_its_section() {
+    let (_root, dir, wt) = clone_and_worktree_at("open/features/243-x");
+    let plan = std::fs::read_to_string(wt.join("specs/open/features/243-x/plan.md")).unwrap();
+    let sha = digest(task_sections(&plan)["T05"].as_bytes());
+    let why = refusal(record_task(
+        &dir,
+        "T05",
+        &json!({"section_sha256": sha, "decisions": [within()]}),
+        "spec-fidelity",
+        Some("2026-11-25"),
+    ));
+    let wt = std::fs::canonicalize(&wt).unwrap().display().to_string();
+    let there = format!("the text reviewed is in {wt} - record");
+    assert!(why.contains(&there), "{why}");
 }

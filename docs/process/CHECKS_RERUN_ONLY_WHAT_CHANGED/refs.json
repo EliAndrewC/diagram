@@ -31,6 +31,8 @@
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/CLAUDE.md",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/why.md",
+    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
     "docs/process/claims-blocks.json",
     "docs/records/measurements/2026-12-24/citation-trials/HOOK_SUITES_RUN_BY_CHANGE.md",
     "rust/gate/crates/lane_batch/src/run/fixup/across.rs",

@@ -57,6 +57,8 @@ pub(crate) struct Config {
     pub state: PathBuf,
     // How long a sweep waits for that lock, in seconds (`locked_by`).
     pub lock_wait: f64,
+    // How long a dead unit waits for its profile's cargo lock, in seconds (`sweep::dead::WAIT`).
+    pub cargo_wait: f64,
     // Idle longer than this and a session's scratch is finished (3 days, `SCRATCH_SWEEP_DAYS`).
     pub age: Duration,
     // At most one sweep this often (1 day).
@@ -146,6 +148,7 @@ impl Config {
             state: set("SCRATCH_SWEEP_STATE")
                 .map_or_else(|| home.join(".claude/scratch-sweep"), PathBuf::from),
             lock_wait: 1.0,
+            cargo_wait: sweep::dead::WAIT,
             age: Duration::from_secs_f64(days * DAY),
             period: Duration::from_secs_f64(DAY),
             keep: set("CLAUDE_CODE_SESSION_ID").unwrap_or_default(),

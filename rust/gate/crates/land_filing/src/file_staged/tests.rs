@@ -563,7 +563,7 @@ fn a_filing_that_puts_a_task_id_on_a_second_line_stops_with_staging_unmoved() {
     assert_eq!(said.code, 1, "{}", said.stdout);
     let err = said.stderr;
     let stopped = err.contains("file-staged: STOPPED - refs/heads/staging unmoved");
-    let named = err.contains("specs/451-x: task id T10 is on two task lines");
+    let named = err.contains("feature 451: task id T10 is on two task lines");
     assert!(stopped && named, "{err}");
     assert_eq!(w.rev(STAGING), held);
     // the clone's own commit made it alone (a fast-forward): stopped the same way
@@ -937,6 +937,7 @@ mod guides;
 mod held;
 mod ledger;
 mod locked;
+mod new_kept;
 mod one_writer;
 mod pages;
 mod paperwork;

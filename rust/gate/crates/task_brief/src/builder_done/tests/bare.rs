@@ -16,7 +16,7 @@ use l7r_gate_core::Reply;
 use serde_json::{json, Value};
 
 use super::super::doors::Doors;
-use super::super::{run_by, Done, Found};
+use super::super::{run_by, Done, Found, Words};
 use crate::builder_tree::{self, NoPool, Pool};
 use crate::world::{coordinator_entry, env, words};
 
@@ -158,7 +158,7 @@ impl World {
 
     pub fn found(&self, tasks: &str, msg: &str) -> Result<Found, Reply> {
         let args = words(&[tasks, "9001"]);
-        super::super::found::found_by(&args, &self.b1, (msg, ""), self.doors())
+        super::super::found::found_by(&args, &self.b1, Words::plain(msg, ""), self.doors())
     }
 
     // `make builder-done T=<tasks> F=9001 MSG=<msg>`.
@@ -167,7 +167,12 @@ impl World {
     }
 
     pub fn run(&self, args: &[&str], msg: &str, guard: &str) -> Reply {
-        run_by(&words(args), &self.b1, (msg, guard), self.doors())
+        run_by(
+            &words(args),
+            &self.b1,
+            Words::plain(msg, guard),
+            self.doors(),
+        )
     }
 
     // `said` a refusal holding `why`, nothing done: no act, no `done` line, the tree still held.
@@ -307,5 +312,10 @@ pub fn outside(w: &World) -> Reply {
         pool: Box::new(|_| Err(NoPool::NotARepo)),
         ..w.doors()
     };
-    run_by(&words(&["T01", "9001"]), &w.common, ("m", ""), doors)
+    run_by(
+        &words(&["T01", "9001"]),
+        &w.common,
+        Words::plain("m", ""),
+        doors,
+    )
 }

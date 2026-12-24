@@ -8,6 +8,8 @@ use super::Step::{self, Git, Remove, Write};
 const ROWS: &str = "head\n- one\n  r\n- two\n  r\n- three\n  r\n";
 
 const SCRIPT: &[Step] = &[
+    // no commit stands yet
+    Git("rev-list -n 1 --all"),
     Git("cherry-pick --continue"),
     Git("cherry-pick --abort"),
     Write("rows.md", ROWS),
@@ -171,6 +173,14 @@ const SCRIPT: &[Step] = &[
     Git("merge --abort"),
     Git("checkout -q -"),
     Git("log -1 --format=%s"),
+    // a merge left uncommitted and gone on with, then none to go on with
+    Git("checkout -q --detach base"),
+    Git("merge -q --no-commit --no-ff l"),
+    Git("-c core.editor=true merge --continue"),
+    Git("rev-list --count HEAD"),
+    Git("status --porcelain"),
+    Git("-c core.editor=true merge --continue"),
+    Git("checkout -q -"),
     // words looked for whole, in what git tracks and in what it does not
     Write("loose.txt", "say A_RULE here\nMY_A_RULE\nB_RULE.\n"),
     Git("grep -n -z -w -E --untracked -e (A_RULE|B_RULE) -- . :(exclude)specs/"),
@@ -201,6 +211,33 @@ const SCRIPT: &[Step] = &[
     Git("add loose.txt"),
     Git("commit -q -F words"),
     Git("log -1 --format=%B"),
+    // what the process idents' check asks: a file taken out, settings by their patterns, main's patches, a binary file named
+    Write(
+        "knobs.rs",
+        "const DAY: u32 = 4;\nconst DAYS: u32 = 5;\nDAY\nDAY\n",
+    ),
+    Write("gone.md", "a decision\nof two lines\n"),
+    Git("add -A"),
+    Git("commit -qm knobs"),
+    Git("rm -q gone.md"),
+    Write("knobs.rs", "const DAYS: u32 = 6;\nDAY\n"),
+    Git("commit -qam fewer"),
+    Write("knobs.rs", "const DAYS: u32 = 7;\nXDAY\nDAY\n"),
+    Git("status --porcelain=v1 -z --untracked-files=no --no-renames"),
+    Git("diff -U0 --no-color --no-ext-diff --no-renames --src-prefix=a/ --dst-prefix=b/ HEAD~1"),
+    Git("commit -qam longer"),
+    Git("rev-list --count --all"),
+    Git("rev-list --count -n 2 --all"),
+    Git("log -1 --diff-filter=D --format=%s -- gone.md"),
+    Git("log -1 --diff-filter=D --format=%s -- knobs.rs"),
+    Git("log --format=%s --pickaxe-regex -S(^|[^A-Z0-9_])DAY([^A-Z0-9_]|$) -- knobs.rs"),
+    Git("log --format=%s --pickaxe-regex -S^DAY$ -- knobs.rs"),
+    Git("log --format=%s --pickaxe-regex -S(const|static).DAY. -- knobs.rs"),
+    Git("log -p -U0 --no-color --no-renames --format=@@%s --since=2000-01-01T00:00:00 -- knobs.rs :(glob)*/none.md"),
+    Git("log -p -U0 --no-color --no-renames --format=@@%s --since=2090-01-01T00:00:00 -- knobs.rs"),
+    Write("some.bin", "DAY\0\nDAY\n"),
+    Write("none.bin", "DAYS\0\n"),
+    Git("grep -n -z -w -E --untracked -e (DAY|NIGHT) -- . :(exclude)old/"),
 ];
 
 #[test]

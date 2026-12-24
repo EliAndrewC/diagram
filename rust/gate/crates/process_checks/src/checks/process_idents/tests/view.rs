@@ -3,7 +3,7 @@
 
 use super::super::DIR;
 use super::{cite, ident, run, with, GOOD};
-use crate::checks::tests::{put, repo};
+use crate::checks::tests::{held as repo, put};
 
 const GUARD: &str = "rust/guard/src/guards/some_hooks.rs";
 

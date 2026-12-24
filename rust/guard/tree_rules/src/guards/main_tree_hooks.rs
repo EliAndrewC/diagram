@@ -1,4 +1,4 @@
-// PROCESS: `SESSION_WRITES_IN_OWN_TREE`
+// PROCESS: SESSION_WRITES_IN_OWN_TREE
 //
 // `main-tree-hooks`: A WRITE THAT WOULD LAND IN THE MAIN CHECKOUT, THE MIRROR, IS MOVED TO THE SESSION'S CLONE; ONE THAT NAMES THE MIRROR IS
 // REFUSED. The verdict is `l7r_tree_walk::tree::judge`; the clone is resolved only when a write would land in the mirror. `MAIN_TREE_OK`
@@ -52,6 +52,7 @@ pub(crate) fn judge(
         return Vec::new();
     }
     let shown: String = cmd.chars().take(200).collect();
+    // PROCESS: SESSION_WRITES_IN_OWN_TREE.escape_reasoned
     match escape_or_refuse(cmd, "MAIN_TREE_OK") {
         Escape::Escaped(why) => {
             log::fire(
@@ -81,6 +82,7 @@ pub(crate) fn judge(
         return Vec::new();
     };
     let main = main.to_string_lossy().into_owned();
+    // PROCESS: SESSION_WRITES_IN_OWN_TREE.landing_judged
     let mut v: Verdict = tree_judge(&event.input, &main, None, home, false);
     if v.verdict == "needs-clone" {
         let clone = session

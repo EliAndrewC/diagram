@@ -1,0 +1,18 @@
+# How the gate reads a file's comments, the files that cite a process decision and the tests beside a code file (519 T35, out of
+# `l7r_gate_core`): its own crate, so an edit of these readers recompiles the crates that read them and not every crate of the gate.
+[package]
+name = "l7r_gate_comments"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+l7r_base = { path = "../../../guard/shared/base" }
+l7r_gate_core = { path = "../core" }
+
+[dev-dependencies]
+l7r_gate_core = { path = "../core", features = ["testkit"] }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

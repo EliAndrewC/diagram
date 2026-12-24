@@ -1,5 +1,6 @@
 # The diagram project's operations: `make help` lists them, `make docs` writes docs/generated/make-targets.html from the `##` lines.
 # A target's `##` line is published help text: keep notes and escape markers off it.
+# PROCESS: RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing
 # Comments go above a target as `#` lines. A recipe's `: "..."` string is shell, so a backtick or $$( in it RUNS.
 # A .PHONY name with no rule still exits 0, a caller passing having run nothing: retire a target's .PHONY entry with its rule
 # (tests/hooks/test-make-only-hooks.sh section 7 fails on one, feature 449 T223).
@@ -25,6 +26,12 @@ $(foreach v,$(FREE_TEXT),$(if $(filter command line environment,$(origin $(v))),
 	 pack-audit help \
 	 notes-census glossary page-lit picture-diff \
 	 ci-status gated-check
+
+# A STANDALONE TASK NAMES ITS OWN HOME (498 T24): `T=S123` needs no F=, and an exported SPECIFY_FEATURE, or an F= given, is another
+# feature's. The recipes take the key `standalone` where a feature's number stands.
+ifneq ($(filter S0% S1% S2% S3% S4% S5% S6% S7% S8% S9%,$(firstword $(T))),)
+override F := standalone
+endif
 
 # ---- performance: a bookend pair over band 1 is a flag mentioned at landing, never a refusal ----
 
@@ -80,6 +87,8 @@ STATE = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" state writ
 # PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held
 # PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence
 # PROCESS: EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free
+# PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green
+# PROCESS: PUSH_NEEDS_GREEN_GATE.hooks_test_skipped
 done:          ## [tests] tier 3, the whole gate: lint, the static checks, the reference map, every test and the 100% floors; run once at the end, backgrounded   FULL=1 INCREMENTAL=0
 	$(DISK_FLOOR)
 	$(if $(ARBITER_OK),$(LOGESCAPE) ARBITER_OK "$$ARBITER_OK",@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" arbiter gate-held || exit 1)
@@ -152,6 +161,7 @@ port-integrated: ## [project] PORT INTEGRATED - make done rolls the map-rolling 
 port-rust-only: ## [project] PORT RUST-ONLY - the default while any stage is Python: no landing waits on the Python stages after the Rust front, make done rolls no map, make land lands on the Rust stage gate alone (feature 444 FR-023)   REASON="..."
 ##  REASON=<text>  why the port goes rust-only - recorded with who and when
 	@$(MAKE) --no-print-directory _switch AXIS=port STATE=rust-only MSG="port rust-only"
+# PROCESS: RESEARCH_WAITS_ON_SWITCH.thrown_with_reason
 research-deferred: ## [project] RESEARCH DEFERRED - no research-pass dispatch and no make page-session starts unasked (RESEARCH_OK="<reason>" escapes, recorded); a physical task's boxes may be answered `deferred: UNRESEARCHED`; a port stage's end lists its backlog, unsearched (feature 451 T244)   REASON="<the GM's words>"
 ##  REASON=<text>  why research is deferred - recorded with who and when
 	@$(MAKE) --no-print-directory _switch AXIS=research STATE=deferred MSG="research deferred"
@@ -199,6 +209,7 @@ _switch:
 # THE OWED LIST IS READ AGAIN AFTER THE REDRAW (449 T289, 2026-11-22): a compound not current has no legend now, so the list read before
 # `make map` redrew it held none of the units its new elements owe; the snapshot took that list and dropped the genkan's glyph-check
 # and size-audit and the round-trip's ten. Don't snapshot the first reading once a map was redrawn.
+# PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares
 # THE REVIEW TREE (451 T164, 2026-11-22): the gate and the snapshot judged the coordinator's shared working tree, so three builders' half-done
 # edits turned the 449 T312 bundle's gate red or "tree moved" four times and seven finished verdicts NOT-REVIEWABLE. Both build in a
 # worktree at a temporary commit of the bundle's own files on HEAD (scripts/gates/review-tree.sh, which keeps the redraw rule above);
@@ -372,6 +383,7 @@ hooks-changed: hooks-test
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel
 # PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
 # PROCESS: CONTAINER_MISSING_PROGRAM_SUDO.self_test
+# PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green
 hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each guard still has a companion; HOOKS_OWN=<rev> runs only the suites whose hook's own sources changed since its merge base with HEAD (l7r-guard deps --own, 461 T182), and each suite HOOKS_NAMED names besides (499 T04), writing the hooks stamp only where every suite is green or unchanged at its key and the messages check green (464 T65); SUITE=<guard> runs that one guard's suite, every shard, stamped at its key, and nothing else (477 T182)   [HOOKS_ALL=1] [HOOKS_OWN=<rev> [HOOKS_NAMED=<guard>,...]] [SUITE=<guard>]
 	@root=$$(git rev-parse --show-toplevel); gitdir=$$(git rev-parse --path-format=absolute --git-common-dir); fail=""; n=0; skipped=0; unpicked=0; across=0; \
 	: "SUITE=<guard> RUNS THAT ONE GUARD'S SUITE (477 T182): hooks-test took no SUITE=, so 484 T28's builder, briefed to run one suite with it, got '0 guard suites green, 74 unchanged' and nothing run; it runs as make guard-messages SUITE= runs it (hookrun.sh --suite: every shard, even at a stamped key, stamped green), its wordings left to that target"; \
@@ -664,6 +676,7 @@ HOOKS_JOBS ?= $(shell [ "$(CPU_COUNT)" -lt 8 ] && echo "$(CPU_COUNT)" || echo 8)
 
 QUICK_BUDGET = 60
 
+# PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green
 page-check:     ## [tests] write the `page` and `browser` stamps - what an asset edit owes at push (its Python tests were deleted, feature 449 FR-001b)
 	@root=$$(git rev-parse --show-toplevel) && "$$root/scripts/gates/l7r-gate.sh" stamp --write page && "$$root/scripts/gates/l7r-gate.sh" stamp --write browser
 
@@ -866,7 +879,7 @@ check-closed:   ## [project] close the checks in flight on a page or pop-up whos
 	@cd "$$(git rev-parse --show-toplevel)" && scripts/gates/l7r-gate.sh checks-close "$$SUBJECT" "$$REASON" $(if $(AGENT),"$(AGENT)",)
 
 arbiter-bundle: ## [project] what the round arbiter reads to rule on a tripwire or a round cap: the rounds marked new/repeated/reversing, the edits, the cascade, the oscillation (feature 375)   TRIGGER=<id the guard named> [OUT=<dir>]
-	@if [ -z "$(TRIGGER)" ] && [ -z "$(BATCH)" ]; then printf 'make arbiter-bundle: TRIGGER=<the trigger the refusal named>, or BATCH=1 for every owed round trigger at once\n' >&2; exit 2; fi
+	@if [ -z "$(TRIGGER)" ] && [ -z "$(BATCH)" ]; then printf 'make arbiter-bundle: TRIGGER=<the trigger the refusal named>, or BATCH=1 for every owed round trigger of this feature at once (TRIGGERS=<one of them> for another feature)\n' >&2; exit 2; fi
 	$(if $(MISSING_OK),$(LOGESCAPE) MISSING_OK "$$MISSING_OK",@:)
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" arbiter bundle $(if $(BATCH),--batch $(if $(TRIGGERS),--triggers "$(TRIGGERS)",),"$(TRIGGER)") --root "$$(git rev-parse --show-toplevel)" $(if $(OUT),--out "$(OUT)",) $(if $(MISSING_OK),--missing-ok "$$MISSING_OK",)
 
@@ -1142,8 +1155,12 @@ watchdog:       ## [project] the coordinator watchdog, run with run_in_backgroun
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog
 
 # PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
-watchdog-stop:  ## [project] the session rightly idle says why, recorded in l7r-lane/watchdog.jsonl; a running make watchdog ends at its next check, and the Stop's restart (l7r-hook Watchdog) starts none, naming the stop, until make watchdog or a soft cap set in caps.json since lifts it (477 T398, T597)   REASON="<why, two words or more>"
+watchdog-stop:  ## [project] the session rightly idle says why, recorded in l7r-lane/watchdog.jsonl; a running make watchdog ends at its next check, and the Stop's restart (l7r-hook Watchdog) starts none, naming the stop, until make watchdog or a soft cap set in caps.json since lifts it (477 T398, T597); the watchdog's guard (l7r-hook WatchdogGuard) is quiet for FOR minutes (10, at most 120), then wakes the session every 10 until a watchdog runs - to take up new code run make watchdog-restart instead   REASON="<why, two words or more>" [FOR=<minutes>]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog stop
+
+# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_guarded`
+watchdog-restart: ## [project] the running watchdog onto the kept tools' current build in one step: it ends its watch and runs the current one in its own place, so the hook or background command that started it is still woken by it; waits until the new one holds the lock (90 s at most), and says so where none runs or none came
+	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog restart
 
 # PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 watchdog-report: ## [project] the coordinator watchdog's wakes judged: the share the session acted on within LANE_WATCHDOG_ACT_S (600, a GUESS knob) - an owed item closed, a builder briefed, a filing (an open box added to a tasks.md on develop or staging), or the owed dispatch made - by kind, the wakes pending and the stops recorded (477 T398)   [LANE_WATCHDOG_ACT_S=<seconds>]
@@ -1529,6 +1546,7 @@ record-owed: ## [project] every record check this delta owes (intro-check, recor
 ##  BETWEEN="a b"   the units revision b owes against revision a (a replay; no entry-drift)
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record record-owed --root "$$(git rev-parse --show-toplevel)" $(if $(Q),--q "$$Q",) $(if $(UNANSWERED),--unanswered,) $(if $(BETWEEN),--between $(BETWEEN),)
 
+# PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared
 record-checked: ## [project] record that a record check returned on the units it read - what answers an owed unit at the push   CHECK=<check> RESULT="<counts>" (BUNDLE=<dir> | Q=<NNNN> NOTES=<k,k> for source-reader | ... REASON="<why>")
 ##  BUNDLE=<dir>    the bundle the check read: its units, at the content it read
 ##  Q= NOTES= KEY= KIND=  the units the tree owes on that subject, at today's content - source-reader on named notes, or any check with REASON= (written to .git/l7r-records/bypass-log/)
@@ -1582,6 +1600,11 @@ reserve: ## [project] reserve the next glossary, registry-entry or question numb
 canon: ## [project] search the GM's setting canon for EVERY term of a claim in one call - each hit with its file, line and heading (feature 250 D16; a direct read of a canon file is refused)   TERMS="imperial road|merchant share|artisan"
 	@if [ -z "$$TERMS" ]; then printf 'make canon: TERMS="<a>|<b>|<c>" is required - every term of the claim at once\n' >&2; exit 2; fi
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record canon "$$TERMS"
+
+# PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_history
+word-origin: ## [project] the commit that brought a word in, its date and subject, in place of `git log -S`, which reads the whole history from disk: the files that hold it at HEAD searched alone, a moved word followed back, one search at a time over the machine, ended at 60 seconds; a word since taken out needs IN=, the paths it stood in; MESSAGE=1 lists the commits whose message holds it, newest first   WORD="<text, no pattern>" [IN="<paths>"] [MESSAGE=1]
+	@test -n "$$WORD" || { echo 'usage: make word-origin WORD="<text>" [IN="<paths>"] [MESSAGE=1]' >&2; exit 2; }
+	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" word-origin $(if $(MESSAGE),--message) "$$WORD" $(IN)
 
 apply-edits: ## [project] apply a quote-check or record-format report's EDIT and GLOSSARY blocks in one command - each only where its old text occurs once in a record file; the rest are listed REFUSED for you (feature 250 D15)   FROM=<the agent's output_file or a saved reply> [SKIP=2,5: EDIT and GLOSSARY blocks counted together, in reply order] [DRY=1] [RERUN_OK="<reason>": apply a re-run's wording EDITs on a pop-up answered before at its text, else held and listed in noted.jsonl - 451 T232]
 	@if [ -z "$(FROM)" ]; then printf 'make apply-edits: FROM=<the output_file the agent dispatch named> is required\n' >&2; exit 2; fi
@@ -1773,7 +1796,7 @@ quick:           ## [tests] tier 2: the fast tree checks (no Python test remains
 
 # make quick's checks, timed whole by `quick` into its Phase line (feature 451 T153)
 # THE DERIVED FILES (451 T198): each file `make done`'s preflight regenerates is checked here too, so a stale one fails a builder's
-# closing checks naming its regenerate command instead of costing a red `make done` (0.4-0.7 s each warm, 2026-12-12; pinned by `derived_quick.rs`).
+# closing checks naming its regenerate command instead of costing a red `make done` (0.4-0.7 s each warm, 2026-12-12; pinned by `derived_quick.rs`, a scan of `check tree-scans`).
 # PROCESS: GATE_PREFLIGHT_FIRST.derived_in_quick
 # PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last
 # PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round
@@ -1797,6 +1820,7 @@ doc-checks:     ## [tests] make quick without its engine build: the text, size, 
 	@printf '\n\033[1mdoc-checks: clean\033[0m\n'
 
 # PROCESS: FILE_LINE_CAP.over_bar_refused
+# PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused
 _doc-checks:
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check house-style-delta --selftest >/dev/null
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check house-style-delta .

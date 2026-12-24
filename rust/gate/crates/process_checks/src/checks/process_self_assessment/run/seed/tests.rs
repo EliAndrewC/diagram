@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use super::super::{bundle, close as run_close, run_of, start, Role};
 use super::{cli, close, day_before, seed, LOG, MARKS};
 use crate::checks::process_idents::DIR;
-use crate::checks::tests::{commit, put, repo};
+use crate::checks::tests::{commit, held, put};
 
 const RUN: &str = "docs/process/SOME_RULE/assessments/2026-12-07";
 // The seeded run: named as an ordinary run is, the first day before the copied run's that no run holds.
@@ -67,7 +67,7 @@ fn author() -> String {
 
 // An ident with its checklist and its assessor's agent file, and a run of 2026-12-07 authored, measured and committed.
 fn measured(tag: &str) -> l7r_base::tempdir::TempDir {
-    let root = repo(tag);
+    let root = held(tag);
     for (file, text) in [
         ("decision.md", "# The decision\n"),
         ("history.md", "- 2026-12-07: written.\n"),

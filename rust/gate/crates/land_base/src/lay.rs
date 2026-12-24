@@ -31,6 +31,7 @@ pub fn lay(
     }
     let out = l7r_base::spawn::output(
         Command::new(super::unfinished::program("merge-file"))
+            .current_dir(scratch)
             .arg("merge-file")
             .arg("-p")
             .args(&files),
@@ -116,7 +117,7 @@ fn fresh<'a>(run: &[&'a str], onto: &[&str], base: &[&str]) -> Vec<&'a str> {
 // A line that opens with a task's id, `T<digits>`, after a box's or a heading's marks (`- [ ] T168 ...`, `### T168 (...)`).
 fn names_task(line: &str) -> bool {
     let rest = line.trim_start_matches(['#', '-', ' ', '[', ']']);
-    rest.strip_prefix('T')
+    rest.strip_prefix(['T', 'S'])
         .is_some_and(|n| n.starts_with(|c: char| c.is_ascii_digit()))
 }
 

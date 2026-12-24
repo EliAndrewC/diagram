@@ -351,7 +351,7 @@ fn brief_of(own: &Path) -> Option<(String, String)> {
 fn spec_dir(tree: &Path, feature: &str) -> Option<PathBuf> {
     let mut found = l7r_records::features::spec_dir::matching(tree, feature)
         .into_iter()
-        .filter(|p| p.join("tasks.md").is_file());
+        .filter(|p| l7r_records::features::spec_dir::has_tasks(p));
     let one = found.next()?;
     found.next().is_none().then_some(one)
 }

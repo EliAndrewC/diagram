@@ -12,20 +12,23 @@ use std::path::{Path, PathBuf};
 use l7r_base::layout::{Layout, WORKTREES};
 
 use super::super::rust_tooling::fnmatches;
-use super::{read, root};
+use super::read;
 
 // The checkout that a tree with no `.git` above it, such as a scratch copy of the files, is checked as.
 const CHECKOUT: &str = "/diagram";
 
-// The layout of the tree at `at`, else the checkout's, its coordinator's tree at `.worktrees/coordinator`, the registry not read.
+// The checkout's own layout, its coordinator's tree at `.worktrees/coordinator`, the registry not read.
+fn checkout_layout() -> Layout {
+    let checkout = Path::new(CHECKOUT);
+    Layout::moving_in(
+        &checkout.join(".git"),
+        &checkout.join(WORKTREES).join("coordinator"),
+    )
+}
+
+// The layout of the tree at `at`, else the checkout's.
 fn layout_at(at: &Path) -> Layout {
-    Layout::of(at).unwrap_or_else(|| {
-        let checkout = Path::new(CHECKOUT);
-        Layout::moving_in(
-            &checkout.join(".git"),
-            &checkout.join(WORKTREES).join("coordinator"),
-        )
-    })
+    Layout::of(at).unwrap_or_else(checkout_layout)
 }
 
 // The copies of the ROOT file a session must not load twice - the coordinator's tree's and a builder's tree's - and the files it
@@ -80,110 +83,80 @@ fn problems(excludes: &[String], layout: &Layout) -> Vec<String> {
     out
 }
 
-// A scratch checkout whose registry names its coordinator's tree at `.worktrees/coordinator`: the scratch directory held, the checkout and its layout.
-fn registered(name: &str) -> (impl Drop, PathBuf, Layout) {
-    let dir = crate::checks::scratch(name);
-    let checkout = std::fs::canonicalize(&*dir).unwrap().join("diagram");
-    let common = checkout.join(".git");
-    std::fs::create_dir_all(&common).unwrap();
-    let entry = l7r_base::builder_pool::Tree {
-        tree: checkout.join(WORKTREES).join("coordinator"),
-        feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    l7r_base::builder_pool::write(&common, &[entry]).unwrap();
-    let layout = Layout::from_common(&common);
-    (dir, checkout, layout)
+// The scan: the settings exclude each tree's copy of the root file and nothing else, by the layout of the tree at `root`, and by the
+// checkout's own with its coordinator's tree registered at `.worktrees/coordinator`.
+pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
+    let excludes = excludes(&read(&root.join(".claude/settings.json")));
+    let mut bad = problems(&excludes, &layout_at(root));
+    let checkout = problems(&excludes, &checkout_layout());
+    let more: Vec<String> = checkout.into_iter().filter(|c| !bad.contains(c)).collect();
+    bad.extend(more);
+    bad
 }
 
-#[test]
-fn the_worktrees_copies_are_the_duplicates() {
-    let (_dir, checkout, layout) = registered("one-root-layout");
-    let at = |rel: &str| format!("{}/{rel}", checkout.display());
-    // the worktrees' own exclusion is enough, and the checkout's and the nested files stay loaded
-    assert_eq!(
-        problems(&[at(".worktrees/*/CLAUDE.md")], &layout),
-        Vec::<String>::new()
-    );
-    // with no exclusion the coordinator's copy loads twice: the message names the worktrees' glob
-    let got = problems(&[], &layout);
-    assert_eq!(got.len(), 1, "{got:?}");
-    assert!(got[0].contains(&at(".worktrees/*/CLAUDE.md")), "{got:?}");
-    let wide = [at("*.md"), at(".worktrees/*/research/CLAUDE.md")];
-    let got = problems(&wide, &layout);
-    assert_eq!(got.len(), 3, "{got:?}");
-    let named = (
-        got[1].starts_with(&at("CLAUDE.md is excluded")),
-        got[2].starts_with(&at(".worktrees/coordinator/research/CLAUDE.md is excluded")),
-    );
-    assert_eq!(named, (true, true), "{got:?}");
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-#[test]
-fn the_trees_copy_of_the_root_claude_md_is_excluded_and_nothing_needed_once_is() {
-    assert_eq!(
-        problems(
-            &excludes(&read(&root().join(".claude/settings.json"))),
-            &layout_at(&root())
-        ),
-        Vec::<String>::new()
-    );
-}
+    // A scratch checkout whose registry names its coordinator's tree at `.worktrees/coordinator`: the scratch directory held, the checkout and its layout.
+    fn registered(name: &str) -> (impl Drop, PathBuf, Layout) {
+        let dir = crate::checks::scratch(name);
+        let checkout = std::fs::canonicalize(&*dir).unwrap().join("diagram");
+        let common = checkout.join(".git");
+        std::fs::create_dir_all(&common).unwrap();
+        let entry = l7r_base::builder_pool::Tree {
+            tree: checkout.join(WORKTREES).join("coordinator"),
+            feature: String::new(),
+            tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+            since: String::new(),
+        };
+        l7r_base::builder_pool::write(&common, &[entry]).unwrap();
+        let layout = Layout::from_common(&common);
+        (dir, checkout, layout)
+    }
 
-// The real settings' excludes, their `/diagram/` moved to `checkout`: the same globs as they would read in a scratch world.
-fn rebased(excludes: &[String], checkout: &Path) -> Vec<String> {
-    excludes
-        .iter()
-        .map(|e| match e.strip_prefix("/diagram/") {
-            Some(rest) => format!("{}/{rest}", checkout.display()),
-            None => e.clone(),
-        })
-        .collect()
-}
+    #[test]
+    fn the_worktrees_copies_are_the_duplicates() {
+        let (_dir, checkout, layout) = registered("one-root-layout");
+        let at = |rel: &str| format!("{}/{rel}", checkout.display());
+        // the worktrees' own exclusion is enough, and the checkout's and the nested files stay loaded
+        assert_eq!(
+            problems(&[at(".worktrees/*/CLAUDE.md")], &layout),
+            Vec::<String>::new()
+        );
+        // with no exclusion the coordinator's copy loads twice: the message names the worktrees' glob
+        let got = problems(&[], &layout);
+        assert_eq!(got.len(), 1, "{got:?}");
+        assert!(got[0].contains(&at(".worktrees/*/CLAUDE.md")), "{got:?}");
+        let wide = [at("*.md"), at(".worktrees/*/research/CLAUDE.md")];
+        let got = problems(&wide, &layout);
+        assert_eq!(got.len(), 3, "{got:?}");
+        let named = (
+            got[1].starts_with(&at("CLAUDE.md is excluded")),
+            got[2].starts_with(&at(".worktrees/coordinator/research/CLAUDE.md is excluded")),
+        );
+        assert_eq!(named, (true, true), "{got:?}");
+    }
 
-#[test]
-fn an_exclude_outside_the_mirror_is_kept_as_written() {
-    let got = rebased(
-        &["**/x".to_owned(), "/diagram/a".to_owned()],
-        Path::new("/c"),
-    );
-    assert_eq!(got, ["**/x", "/c/a"]);
-}
-
-#[test]
-fn the_real_settings_exclude_the_worktrees_copy_once_the_coordinator_is_registered() {
-    // the real settings must cover the coordinator's copy where the registry names its tree at `.worktrees/coordinator`
-    let (_dir, checkout, layout) = registered("one-root-real-layout");
-    let real = excludes(&read(&root().join(".claude/settings.json")));
-    assert_eq!(
-        problems(&rebased(&real, &checkout), &layout),
-        Vec::<String>::new()
-    );
-    // and at the checkout itself, as a scratch copy of the tree is checked
-    assert_eq!(
-        problems(&real, &layout_at(Path::new("/nonexistent-463-t80"))),
-        Vec::<String>::new()
-    );
-}
-
-#[test]
-fn a_seeded_exclusion_is_caught() {
-    assert_eq!(excludes("{}"), Vec::<String>::new());
-    assert_eq!(excludes("not json"), Vec::<String>::new());
-    // a path with no `.git` above it is checked as the checkout `/diagram`
-    let checkout = layout_at(Path::new("/nonexistent-463-t042"));
-    let real = excludes(r#"{"claudeMdExcludes": ["/diagram/.worktrees/*/CLAUDE.md"]}"#);
-    assert_eq!(problems(&real, &checkout), Vec::<String>::new());
-    assert_eq!(problems(&[], &checkout), ["a tree's root CLAUDE.md loads beside the checkout's - add \"/diagram/.worktrees/*/CLAUDE.md\" to claudeMdExcludes in .claude/settings.json"]);
-    let wide = [
-        "/diagram/*.md".to_owned(),
-        "/diagram/.worktrees/*/tests/CLAUDE.md".to_owned(),
-    ];
-    let got = problems(&wide, &checkout);
-    assert_eq!(got.len(), 3, "{got:?}");
-    assert!(
-        got[1].starts_with("/diagram/CLAUDE.md is excluded")
-            && got[2].starts_with("/diagram/.worktrees/coordinator/tests/CLAUDE.md is excluded")
-    );
+    #[test]
+    fn a_seeded_exclusion_is_caught() {
+        assert_eq!(excludes("{}"), Vec::<String>::new());
+        assert_eq!(excludes("not json"), Vec::<String>::new());
+        // a path with no `.git` above it is checked as the checkout `/diagram`
+        let checkout = layout_at(Path::new("/nonexistent-463-t042"));
+        let real = excludes(r#"{"claudeMdExcludes": ["/diagram/.worktrees/*/CLAUDE.md"]}"#);
+        assert_eq!(problems(&real, &checkout), Vec::<String>::new());
+        assert_eq!(problems(&[], &checkout), ["a tree's root CLAUDE.md loads beside the checkout's - add \"/diagram/.worktrees/*/CLAUDE.md\" to claudeMdExcludes in .claude/settings.json"]);
+        let wide = [
+            "/diagram/*.md".to_owned(),
+            "/diagram/.worktrees/*/tests/CLAUDE.md".to_owned(),
+        ];
+        let got = problems(&wide, &checkout);
+        assert_eq!(got.len(), 3, "{got:?}");
+        assert!(
+            got[1].starts_with("/diagram/CLAUDE.md is excluded")
+                && got[2]
+                    .starts_with("/diagram/.worktrees/coordinator/tests/CLAUDE.md is excluded")
+        );
+    }
 }

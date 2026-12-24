@@ -1,0 +1,607 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/building-review.md",
+      "citation": "<!-- PROCESS: REVIEW_ON_GREEN_GATE.reviewer_rereads -->"
+    },
+    {
+      "file": ".claude/agents/fix-check.md",
+      "citation": "<!-- PROCESS: REVIEW_ON_GREEN_GATE.reviewer_rereads -->"
+    },
+    {
+      "file": ".claude/agents/glyph-check.md",
+      "citation": "<!-- PROCESS: REVIEW_ON_GREEN_GATE.reviewer_rereads -->"
+    },
+    {
+      "file": ".claude/agents/settlement-review.md",
+      "citation": "<!-- PROCESS: REVIEW_ON_GREEN_GATE.reviewer_rereads -->"
+    },
+    {
+      "file": ".claude/agents/size-audit.md",
+      "citation": "<!-- PROCESS: REVIEW_ON_GREEN_GATE.reviewer_rereads -->"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares"
+    },
+    {
+      "file": "docs/guidance/engine/loop.md",
+      "citation": "<!-- PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares -->"
+    },
+    {
+      "file": "docs/process/reviews/part-1.md",
+      "citation": "<!-- PROCESS: REVIEW_ON_GREEN_GATE.gate_as_typed -->"
+    },
+    {
+      "file": "docs/process/reviews/part-1.md",
+      "citation": "<!-- PROCESS: REVIEW_ON_GREEN_GATE.green_first -->"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/settlement_review_contract.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.reviewer_rereads"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.figures_recorded"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.findings_answered"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.map_current"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.red_voids"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.snapshot_judged"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.state_named"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq/scoped.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.state_named"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq/tree.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.snapshot_judged"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq/verdict.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.state_named"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.gate_as_typed"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks.rs",
+      "citation": "// PROCESS: `REVIEW_ON_GREEN_GATE`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.fallback_told"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.figures_recorded"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.findings_answered"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.green_first"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.map_current"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.one_sided_escape"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.prereq_escape"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.red_refused"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.snapshot_judged"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.unbuilt_passes"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/state.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.green_first"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/state.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.snapshot_judged"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/state.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.unbuilt_passes"
+    },
+    {
+      "file": "scripts/gates/review-tree.sh",
+      "citation": "# PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares"
+    },
+    {
+      "file": "scripts/gates/review-tree.sh",
+      "citation": "# PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/building-review.md",
+    ".claude/agents/fix-check.md",
+    ".claude/agents/glyph-check.md",
+    ".claude/agents/settlement-review.md",
+    ".claude/agents/size-audit.md",
+    "Makefile",
+    "docs/guidance/engine/loop.md",
+    "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
+    "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
+    "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
+    "docs/process/GLYPH_CHECK_HOURLY/history.md",
+    "docs/process/GLYPH_CHECK_HOURLY/ident.json",
+    "docs/process/GLYPH_CHECK_HOURLY/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/MAP_CACHE_SERVES_NO_STALE_MAP/refs.json",
+    "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/history.md",
+    "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/refs.json",
+    "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
+    "docs/process/REVIEWED_TREE_FROZEN/refs.json",
+    "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/ident.json",
+    "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/refs.json",
+    "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
+    "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
+    "docs/process/REVIEW_OWED_ON_OCCASION/why.md",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/SESSION_STEPS_BACK_HOURLY/ident.json",
+    "docs/process/SESSION_STEPS_BACK_HOURLY/refs.json",
+    "docs/process/SPEC_LINTED_BEFORE_REVIEW/refs.json",
+    "docs/process/audits/citation-trials/524-T51.md",
+    "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
+    "docs/process/reviews/part-1.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
+    "docs/records/measurements/2026-12-24/citation-trials/PUSH_NEEDS_GREEN_GATE.md",
+    "docs/records/measurements/2026-12-24/citation-trials/REVIEW_ON_GREEN_GATE.md",
+    "docs/records/review-ledger/2026-12-121.md",
+    "rust/gate/crates/checks/src/checks/documents/settlement_review_contract.rs",
+    "rust/gate/crates/reviews/src/reviews/prereq.rs",
+    "rust/gate/crates/reviews/src/reviews/prereq/scoped.rs",
+    "rust/gate/crates/reviews/src/reviews/prereq/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/prereq/tree.rs",
+    "rust/gate/crates/reviews/src/reviews/prereq/tree/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/prereq/verdict.rs",
+    "rust/guard/run_state/src/guards/pair_hooks.rs",
+    "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+    "rust/guard/run_state/src/guards/pair_hooks/state.rs",
+    "rust/guard/run_state/src/guards/pair_hooks/state/tests.rs",
+    "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
+    "scripts/gates/review-tree.sh",
+    "tests/hooks/test-pair-hooks.sh",
+    "tests/hooks/test-review-tree.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/history.md",
+      "name": "docs/gm-rulings.md"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/history.md",
+      "name": "scripts/gates/review-tree.sh"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/history.md",
+      "name": "294 T05"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/history.md",
+      "name": "451 T158"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/history.md",
+      "name": "451 T164"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/history.md",
+      "name": "451 T176"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/history.md",
+      "name": "451 T199"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/history.md",
+      "name": "474 T02"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/history.md",
+      "name": "481 T07"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/history.md",
+      "name": "489 T01"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/history.md",
+      "name": "523 T21"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/history.md",
+      "name": "524 T51"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/history.md",
+      "name": "524 T82"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/history.md",
+      "name": "524 T83"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/history.md",
+      "name": "524 T85"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/history.md",
+      "name": "526 T16"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/documents/settlement_review_contract.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/prereq.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/prereq/scoped/tests.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/prereq/tests.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/prereq/tree/tests.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
+      "name": "rust/guard/run_state/src/guards/pair_hooks/review.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
+      "name": "rust/guard/run_state/src/guards/pair_hooks/state/tests.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
+      "name": "rust/guard/run_state/src/guards/pair_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
+      "name": "scripts/gates/review-tree.sh"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
+      "name": "tests/hooks/test-pair-hooks.sh"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/why.md",
+      "name": "docs/guidance/engine/loop.md"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/why.md",
+      "name": "scripts/gates/review-tree.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/building-review.md",
+      "rule": "REVIEW_ON_GREEN_GATE.reviewer_rereads"
+    },
+    {
+      "file": ".claude/agents/fix-check.md",
+      "rule": "REVIEW_ON_GREEN_GATE.reviewer_rereads"
+    },
+    {
+      "file": ".claude/agents/glyph-check.md",
+      "rule": "REVIEW_ON_GREEN_GATE.reviewer_rereads"
+    },
+    {
+      "file": ".claude/agents/settlement-review.md",
+      "rule": "REVIEW_ON_GREEN_GATE.reviewer_rereads"
+    },
+    {
+      "file": ".claude/agents/size-audit.md",
+      "rule": "REVIEW_ON_GREEN_GATE.reviewer_rereads"
+    },
+    {
+      "file": "Makefile",
+      "rule": "REVIEW_ON_GREEN_GATE.verify_prepares"
+    },
+    {
+      "file": "docs/guidance/engine/loop.md",
+      "rule": "REVIEW_ON_GREEN_GATE.verify_prepares"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEW_ON_GREEN_GATE.fallback_told"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEW_ON_GREEN_GATE.gate_as_typed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEW_ON_GREEN_GATE.green_first"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEW_ON_GREEN_GATE.one_sided_escape"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEW_ON_GREEN_GATE.red_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEW_ON_GREEN_GATE.red_voids"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEW_ON_GREEN_GATE.reviewer_rereads"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEW_ON_GREEN_GATE.snapshot_judged"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEW_ON_GREEN_GATE.state_named"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEW_ON_GREEN_GATE.unbuilt_passes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "REVIEW_ON_GREEN_GATE.verify_prepares"
+    },
+    {
+      "file": "docs/process/reviews/part-1.md",
+      "rule": "REVIEW_ON_GREEN_GATE.gate_as_typed"
+    },
+    {
+      "file": "docs/process/reviews/part-1.md",
+      "rule": "REVIEW_ON_GREEN_GATE.green_first"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/settlement_review_contract.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.reviewer_rereads"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.figures_recorded"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.findings_answered"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.map_current"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.red_voids"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.snapshot_judged"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.state_named"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq/scoped.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.state_named"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq/tests.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.figures_recorded"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq/tests.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.findings_answered"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq/tests.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.map_current"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq/tests.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.red_voids"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq/tests.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.state_named"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq/tree.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.snapshot_judged"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq/tree/tests.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.snapshot_judged"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq/verdict.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.state_named"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.gate_as_typed"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.fallback_told"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.figures_recorded"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.findings_answered"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.green_first"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.map_current"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.one_sided_escape"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.prereq_escape"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.red_refused"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.snapshot_judged"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.unbuilt_passes"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/state.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.green_first"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/state.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.snapshot_judged"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/state.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.unbuilt_passes"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/state/tests.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.green_first"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.fallback_told"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.gate_as_typed"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.green_first"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.one_sided_escape"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.prereq_escape"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.red_refused"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.snapshot_judged"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
+      "rule": "REVIEW_ON_GREEN_GATE.unbuilt_passes"
+    },
+    {
+      "file": "scripts/gates/review-tree.sh",
+      "rule": "REVIEW_ON_GREEN_GATE.verify_prepares"
+    },
+    {
+      "file": "tests/hooks/test-pair-hooks.sh",
+      "rule": "REVIEW_ON_GREEN_GATE.fallback_told"
+    },
+    {
+      "file": "tests/hooks/test-pair-hooks.sh",
+      "rule": "REVIEW_ON_GREEN_GATE.figures_recorded"
+    },
+    {
+      "file": "tests/hooks/test-pair-hooks.sh",
+      "rule": "REVIEW_ON_GREEN_GATE.findings_answered"
+    },
+    {
+      "file": "tests/hooks/test-pair-hooks.sh",
+      "rule": "REVIEW_ON_GREEN_GATE.gate_as_typed"
+    },
+    {
+      "file": "tests/hooks/test-pair-hooks.sh",
+      "rule": "REVIEW_ON_GREEN_GATE.green_first"
+    },
+    {
+      "file": "tests/hooks/test-pair-hooks.sh",
+      "rule": "REVIEW_ON_GREEN_GATE.map_current"
+    },
+    {
+      "file": "tests/hooks/test-pair-hooks.sh",
+      "rule": "REVIEW_ON_GREEN_GATE.one_sided_escape"
+    },
+    {
+      "file": "tests/hooks/test-pair-hooks.sh",
+      "rule": "REVIEW_ON_GREEN_GATE.prereq_escape"
+    },
+    {
+      "file": "tests/hooks/test-pair-hooks.sh",
+      "rule": "REVIEW_ON_GREEN_GATE.red_refused"
+    },
+    {
+      "file": "tests/hooks/test-review-tree.sh",
+      "rule": "REVIEW_ON_GREEN_GATE.snapshot_judged"
+    },
+    {
+      "file": "tests/hooks/test-review-tree.sh",
+      "rule": "REVIEW_ON_GREEN_GATE.verify_prepares"
+    }
+  ]
+}

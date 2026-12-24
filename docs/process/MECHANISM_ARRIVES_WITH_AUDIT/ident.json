@@ -5,7 +5,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "over the last 50 landed tasks, more than 1 in 20 is refused falsely or more than 1 in 5 of the refusals is escaped (both a GUESS)"
+      "case": "over the last 50 landed tasks, more than 1 in 20 is refused falsely, or the escapes in their span, each taken as a task of its own (a bound from above, since the guard log names no task), pass 1 in 20 (both a GUESS)"
     }
   ],
   "enforcement": [
@@ -31,6 +31,10 @@
     },
     {
       "tests": "rust/gate/crates/land_base/src/unfinished/tests.rs",
+      "why": "the refusals of an unfinished carry-over themselves; that each one owes an entry is tested with the check"
+    },
+    {
+      "tests": "rust/gate/crates/land_base/src/unfinished/tests/e2e.rs",
       "why": "the refusals of an unfinished carry-over themselves; that each one owes an entry is tested with the check"
     },
     {

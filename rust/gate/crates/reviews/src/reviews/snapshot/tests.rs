@@ -121,6 +121,7 @@ fn an_owed_map_is_snapshot_from_the_tree_and_the_main_checkout() {
     assert!(got.stdout.contains("| main unavailable"), "{}", got.stdout);
 }
 
+// Asserts REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit.
 #[test]
 fn each_check_is_asked_its_own_question() {
     let root = dir("snapshot-checks");

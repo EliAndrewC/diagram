@@ -7,7 +7,7 @@ tools: Read, Grep
 omitClaudeMd: true
 ---
 
-<!-- PROCESS: RESEARCH_CLAIMS_CHECKED -->
+<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.recheck_scoped -->
 
 ## What this check is for
 

@@ -62,8 +62,8 @@ impl Kind {
 //
 // - `builders` the builders at work that the count bounds, `doc` the light builders, `fix` the builders outside the count, the
 //   sum of `lr`, `fu` and `cr` (of lane repairs, of fix-ups, of correctness-tier repairs), `max` the builders the system allows,
-//   `handing_in` and `filing` the held trees with no builder in them whose own hand-in or filing still runs, `empty` those with
-//   neither, `queued` the tasks that wait for a builder;
+//   `handing_in` and `filing` the held trees with no builder in them whose own hand-in or filing still runs, `waiting` those with
+//   neither whose every task `make pool-hold` holds, `empty` the rest, `queued` the tasks that wait for a builder;
 // - `promoting_state` an open snapshot's state (`checking`, `finding bad commit`, `rechecking`, `stuck`, `stopped`), empty with
 //   none open; `promoting` its hand-ins, 0 beside a state where it carries filings alone; `promoting_run` its run, 1 the first;
 //   `promoting_since` its H:MM and `promoting_minutes` the minutes since; `landed_at` and `landed_minutes` the same of
@@ -83,7 +83,7 @@ impl Kind {
 //   for; `validation_rebuilding`, `_since`, `_minutes` its runner's rebuild, or a hold of the lane's tree;
 // - `watchdog_down` the H:MM since when the coordinator's watchdog has been down while the lane runs, or `watchdog_stopped` that
 //   of the `make watchdog-stop` that stands.
-pub(super) const NAMES: [(&str, Kind); 47] = [
+pub(super) const NAMES: [(&str, Kind); 48] = [
     ("builders", Kind::Number),
     ("doc", Kind::Number),
     ("fix", Kind::Number),
@@ -93,6 +93,7 @@ pub(super) const NAMES: [(&str, Kind); 47] = [
     ("max", Kind::Number),
     ("handing_in", Kind::List),
     ("filing", Kind::List),
+    ("waiting", Kind::List),
     ("empty", Kind::List),
     ("queued", Kind::Number),
     ("promoting", Kind::Number),

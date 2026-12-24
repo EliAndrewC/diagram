@@ -91,3 +91,27 @@ The last window overlaps the day above it. Of the 89 tips compiled on 12-23, 29 
 Price: `develop`'s refresh after a promotion takes a median of about 3.5 minutes with no build made ahead, and it compiles `l7r-gate` and
 `l7r-guard` itself, since the check tree makes `l7r-rust` alone. No promotion waits for it: the check runner's own wait for it is a median of 0.2 s.
 What would reopen it: that refresh shown to hold work up.
+
+## A tool is compared by the files it is compiled from (526 T12)
+
+Adopted 2026-12-24. 516 T51 let a move of comments alone pass without a build of develop's tools, but still compared test files and the
+test-only crate `held_git`. Now each build keeps cargo's own list of the files its three programs were compiled from, and a change of any
+other file is no change of a tool. Manifests, the lockfile and cargo's configuration always count.
+
+Measured by replaying develop's builds in the tools' `build.log`, 2026-12-23T06:30Z to 2026-12-24T18:30Z, against the list of 2026-12-24.
+120 builds followed a move of the tool sources. 14 changed comments alone, all before 516 T51 landed. 9 more changed only files no tool is
+compiled from, 7 of them in the 25 hours after it; six of the 7 have a build time in the event log, 766 s together. One more changed
+only the test module that closes a compiled file, which is left out of the compare too.
+
+Still built, since a kept build could otherwise answer for another program: a move of a `mod` line, of a test-only dependency, or of a test
+item with code after it, whose lines could stand inside a string literal of the program.
+
+Not taken: leaving files out by name (`tests.rs`, `testkit.rs`). A name does not say what cargo compiles, and the list does.
+
+Falsifier: a program built from a commit that took over a kept build, differing from it in more than line numbers and paths.
+
+It was shown the same day: promotion's runner stood 21.8 minutes in the 24 hours to 2026-12-24T18:23Z on that refresh, 20.6 of them with a hand-in
+waiting; the median stayed near 5 s, three waits making most of it. The builds ahead stay out. On the GM's word ("there's no reason to have
+promotion wait on the tooling builds") the runner waits for none: it starts the refresh in its own place at the compiler, tests the next snapshot on
+the kept build that stands, asks again before each step, and takes the new build between two batches. Validation's runner still waits.
+Price: a snapshot formed while the refresh runs is promoted by the tools of the `develop` before. What would reopen it: a wrong promotion laid to that.

@@ -18,7 +18,7 @@ use crate::measure::text_err;
 
 // The list as one file, the form it has in a commit older than the folder.
 pub const LEGACY: &str = "research/to-download.md";
-// PROCESS: GUESS
+// PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused
 // The most bytes a part is to have, the same as `check md-size` allows a document. A section already in a part moves on to a new one only
 // past it.
 pub const CAP: usize = 20_000;

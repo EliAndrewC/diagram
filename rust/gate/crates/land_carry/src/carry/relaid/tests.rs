@@ -426,3 +426,5 @@ fn a_commit_written_again_keeps_all_but_its_tree_its_parent_and_its_signature() 
     let given = [&kept[..], b"why\n"].concat();
     assert_eq!(store::again(&raw, "8", "9", Some("why\n")), given);
 }
+
+mod copies;

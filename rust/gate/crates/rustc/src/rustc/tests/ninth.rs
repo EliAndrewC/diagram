@@ -1,20 +1,20 @@
 // The ninth compiler token (`slot/pool.rs`): a short build may start on it where every other token it could start on is held, and no
 // other build may. It is never lent and never grown by, is left untaken near the memory line, and is turned off by one word.
 
-use std::collections::BTreeMap;
 use std::fs::File;
 use std::path::Path;
 use std::time::Duration;
 
-use l7r_base::mem_limit::{write, FILE, USED};
 use l7r_base::tempdir::TempDir;
+use l7r_gate_memory::mem_limit::{write, FILE, USED};
 
-use super::borrow::{joined, none, nothing};
-use super::pool::{comes_to, fifo_of, one_byte, reader};
+use super::borrow::{none, Build};
+use super::pool::comes_to;
+use super::procs::{holds, link, process};
 use super::slot::quick;
 use crate::checks::scratch;
 use crate::rustc::slot::orphan;
-use crate::rustc::slot::pool::{self, Pool, QUICK, TOKENS};
+use crate::rustc::slot::pool::{Pool, QUICK, TOKENS};
 use crate::rustc::slot::Slots;
 
 const GIB: u64 = 1 << 30;
@@ -94,14 +94,11 @@ fn a_short_build_starts_on_the_ninth_with_all_eight_held_and_no_other_build_does
 #[test]
 fn no_build_grows_by_the_ninth() {
     let (dir, cg) = machine("ninth-grow", 7);
-    let (long, mut r) = joined(&pool_in(&none, &dir, &cg, false));
-    assert_eq!((0..5).filter_map(|_| one_byte(&mut r)).count(), 5);
-    assert!(nothing(&mut r), "all it may borrow held, the ninth free");
+    let mut long = Build::of(&pool_in(&none, &dir, &cg, false));
+    assert!(long.grows(5));
+    assert!(long.stays(), "all it may borrow held, the ninth free");
     let short = pool_in(&none, &dir, &cg, false).lane();
-    let mut env = BTreeMap::new();
-    let build = pool::join(&short, first(&short).unwrap(), &mut env).unwrap();
-    assert!(nothing(&mut reader(&fifo_of(&env))));
-    drop((build, long));
+    assert!(Build::on(&short, first(&short).unwrap()).stays());
 }
 
 #[test]
@@ -134,21 +131,13 @@ fn the_ninth_is_left_near_the_memory_line_at_a_lowered_limit_by_hand_and_at_the_
 // Catches: a token with no number passed over by the waiters' sweep
 #[test]
 fn a_ninth_token_nobody_builds_on_is_found() {
-    let (dir, gone) = (scratch("ninth-orphan"), scratch("ninth-gone"));
-    let token = dir.join(QUICK);
-    let script = format!("exec 9> {}; flock 9; exec sleep 60", token.display());
-    let mut holder = std::process::Command::new("bash")
-        .args(["-c", &script])
-        .current_dir(&gone)
-        .spawn()
-        .unwrap();
-    std::fs::remove_dir_all(&gone).unwrap();
-    let wanted = [holder.id()];
-    let look = || orphan::idle(Path::new("/proc"), &dir) == wanted;
-    let found = l7r_base::poll::until(Duration::from_secs(5), Duration::from_millis(5), look);
-    holder.kill().unwrap();
-    holder.wait().unwrap();
-    assert!(found);
+    let (dir, proc) = (scratch("ninth-orphan"), scratch("ninth-proc"));
+    // a pid past any the kernel gives
+    let at = process(&proc, 5_000_000, "sleep", 1);
+    link(&at, "cwd", Path::new("/ninth-gone (deleted)"));
+    let locked = "lock:\t1: FLOCK  ADVISORY  WRITE 1\n";
+    holds(&at, 9, &dir.join(QUICK), locked);
+    assert_eq!(orphan::idle(&proc, &dir), [5_000_000]);
 }
 
 // Catches: a short build's first token taken from those that a critical build waiting for its own could start on, which leaves the

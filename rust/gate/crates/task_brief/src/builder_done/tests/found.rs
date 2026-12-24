@@ -4,6 +4,7 @@ use std::path::Path;
 
 use serde_json::json;
 
+use super::super::Words;
 use super::bare::HEAD;
 use super::{trailer, world, FREED, OLD, SHA};
 
@@ -179,4 +180,23 @@ fn a_waiting_task_s_tree_is_freed_with_its_work_kept() {
     assert_eq!(w.acts(), [format!("wait 9001 T01 {HEAD}")]);
     w.says.borrow_mut().back = Some("not kept".to_owned());
     assert_eq!(f.freed_to_wait(HEAD).err().unwrap(), "not kept");
+}
+
+// Catches a hand-in whose trailer is not the model its caller handed in, or that reads one from the process where none was.
+#[test]
+fn the_commit_names_the_model_the_caller_hands_in() {
+    let w = world("done-model", "T01");
+    let args = ["T01".to_owned(), "9001".to_owned()];
+    let trailed = |model: &str| {
+        let words = Words {
+            msg: "m",
+            guard: "",
+            model,
+        };
+        let f = super::super::found::found_by(&args, &w.b1, words, w.doors());
+        f.ok().unwrap().message()
+    };
+    let by = |name: &str| format!("m\n\nCo-Authored-By: {name} <noreply@anthropic.com>\n");
+    assert_eq!(trailed("claude-opus-5-5"), by("Claude Opus 5.5"));
+    assert_eq!(trailed(""), by("Claude"));
 }

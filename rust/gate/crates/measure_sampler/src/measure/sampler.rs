@@ -69,7 +69,7 @@ pub const MAX_H: u64 = 12;
 // The size past which a sampler ends and the next start begins a new file (the opening comment has the arithmetic).
 pub const MAX_BYTES: u64 = 16 << 20;
 // The margin, the anonymous memory over which the report counts a sample, has no constant here: it is the sample's own limit less 3
-// GiB (`l7r_base::mem_limit::margin`), so that it follows a limit that is changed, unless `L7R_MEM_MARGIN_GIB` sets one.
+// GiB (`l7r_gate_memory::mem_limit::margin`), so that it follows a limit that is changed, unless `L7R_MEM_MARGIN_GIB` sets one.
 
 const USAGE: &str = "usage: l7r-gate measure sampler start | stop | status | run --common <git common dir> | report [--since <ISO UTC>] [--until <ISO UTC>] [--log <file>]...\n";
 
@@ -91,7 +91,7 @@ pub struct Env {
     pub cores: usize,
     // The margin a sample is counted over, GiB, where the knob sets one; none: the sample's limit less the headroom.
     pub margin_gib: Option<f64>,
-    // The build slots' directory, where the live memory limit is written each sample (`l7r_base::mem_limit`).
+    // The build slots' directory, where the live memory limit is written each sample (`l7r_gate_memory::mem_limit`).
     pub slots: PathBuf,
     // The detached sampler's program and arguments.
     pub worker: Vec<String>,
@@ -416,9 +416,10 @@ pub fn sample(env: &Env, secs: u64) -> Value {
 
 // The memory in use, put on `row` as `mem_use`: the shared slice's anon + kernel where the row's `shared` holds it, else this
 // container's own under `cgroup`, with where it came `from`, the `line` that the correctness tier's revive waits under and the
-// `reserve` that line is lowered by (`l7r_base::memuse::reserve`). Nothing where neither can be read.
+// `reserve` that line is lowered by (`l7r_gate_memory::memuse::reserve`). Nothing where neither can be read.
 pub fn mem_use(row: &mut Value, cgroup: &Path, reserve: u64) {
-    let reading = l7r_base::memuse::of_row(row).or_else(|| l7r_base::memuse::own(cgroup));
+    let reading =
+        l7r_gate_memory::memuse::of_row(row).or_else(|| l7r_gate_memory::memuse::own(cgroup));
     if let (Some(u), Some(fields)) = (reading, row.as_object_mut()) {
         fields.insert("mem_use".to_owned(), u.json(reserve));
     }
@@ -577,18 +578,18 @@ pub fn work(
         mem_use(
             &mut row,
             &env.cgroup,
-            l7r_base::memuse::reserve(&env.proc, &env.common),
+            l7r_gate_memory::memuse::reserve(&env.proc, &env.common),
         );
         // asked before the row is written, because it puts the sample's build-slot reading on the row
         let said = adjuster.after(&env.common, &mut row, at, env.ceiling(), env.every_s);
         // the limit as the adjuster reads it, for the build slots
         if let Some(limit) = adjuster.limit.now() {
-            l7r_base::mem_limit::write(&env.slots, l7r_base::mem_limit::FILE, limit);
+            l7r_gate_memory::mem_limit::write(&env.slots, l7r_gate_memory::mem_limit::FILE, limit);
         }
         // and the shared slice's memory in use, by which the build slots give out a ninth compiler token; a sample with none leaves
         // the last to go stale
         if let Some(used) = row["shared"]["used"].as_u64() {
-            l7r_base::mem_limit::write(&env.slots, l7r_base::mem_limit::USED, used);
+            l7r_gate_memory::mem_limit::write(&env.slots, l7r_gate_memory::mem_limit::USED, used);
         }
         append(&env.samples(), &row.to_string());
         // the weekly percentage, where it moved since the usage log's last line
@@ -777,13 +778,17 @@ fn status(env: &Env) -> Reply {
     )
 }
 
+// The wait between two samples: what the last one read, its sweep of the transcripts above all, is freed by now and given back first.
+fn nap(s: u64) {
+    l7r_base::arena::settle();
+    std::thread::sleep(std::time::Duration::from_secs(s));
+}
+
 // `run`: the sampler, as this process, on the clock.
 fn run(env: &Env) -> Reply {
     let pid = std::process::id();
     let me = (pid, began(&env.proc, pid).unwrap_or(0));
-    let why = work(env, me, &mut now, &mut |s| {
-        std::thread::sleep(std::time::Duration::from_secs(s));
-    });
+    let why = work(env, me, &mut now, &mut nap);
     reply(format!("sampler: ended - {why}\n"), 0)
 }
 

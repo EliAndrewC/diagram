@@ -91,6 +91,8 @@ opens in a new tab, so a citation line is written with its URL in plain text. A 
 thereby unreadable: a source only the GM can fetch is read from the GM's archived copy and asked for with `make
 download-add` ([`downloads.md`](downloads.md)).
 
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.change_owes -->
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read -->
 The build refuses a note that resolves to nothing. The **`quote-check`** agent holds the rest -
 per note VERBATIM / SUPPORTS, per section the assertions with no footnote - after `make quote-verbatim`, on
 the units `make record-owed` names, its verdicts recorded with `make record-checked` and in the task (`quote-check
@@ -120,6 +122,7 @@ confirmed`).
   present-day count used as an anchor", said generically. `make reserve KIND=registry KEY=<k> URL=<u> TAGS="period=..;
   region=..; kind=.."` writes the marker; `make record CHECK=1` refuses an entry untagged, tagged with an unknown value,
   or whose tags no section takes. A vocabulary edit is followed by `make source-tags-contract`.
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.change_owes -->
 - **A source is judged before it is used**: the **`source-applicability`** agent on every write-up `make record-owed`
   names, and BEFORE a source's numbers, claims or details reach a map or a rule (a physical task's fifth box). A
   NOT-APPLICABLE source is recorded and listed for the GM, and the assertions resting on it keep their label until the

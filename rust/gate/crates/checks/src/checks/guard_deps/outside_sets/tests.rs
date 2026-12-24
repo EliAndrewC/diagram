@@ -1,8 +1,8 @@
-// The resolver over seeded metadata, the gate's split told and its mends passed, and the real tree held.
+// The resolver over seeded metadata, the gate's split told and its mends passed.
 
 use serde_json::{json, Value};
 
-use super::{graph, problems, resolved, Pkg};
+use super::{graph, judged, metadata, problems, resolved, Pkg};
 
 // A dependency entry: its package, kind (`null`, "dev", "build"), optional, default features, features, target, and whether the
 // lock's graph keeps it for the platform.
@@ -288,51 +288,56 @@ fn an_unlisted_edge_is_passed_over_and_an_optional_dependencys_own_feature_turne
     assert_eq!(on((1, false)), ["q"]);
 }
 
+// Would catch a scan that stayed green where the resolver no longer reached the outside crates, or judged a handful of crates for all.
 #[test]
-fn every_test_build_of_the_gate_compiles_an_outside_library_with_one_feature_set() {
-    let top = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../..")
-        .canonicalize()
-        .unwrap();
-    let cargo = env!("CARGO");
-    let rustc = std::path::Path::new(cargo).with_file_name("rustc");
-    let version = std::process::Command::new(&rustc)
-        .arg("-vV")
-        .output()
-        .unwrap();
-    let version = String::from_utf8_lossy(&version.stdout).into_owned();
-    let host = version
-        .lines()
-        .find_map(|l| l.strip_prefix("host: "))
-        .unwrap();
-    let out = std::process::Command::new(cargo)
-        .args([
-            "metadata",
-            "--offline",
-            "--locked",
-            "--format-version",
-            "1",
-            "--filter-platform",
-            host,
-            "--manifest-path",
-        ])
-        .arg(top.join("rust/Cargo.toml"))
-        .output()
-        .unwrap();
-    let err = String::from_utf8_lossy(&out.stderr);
-    assert!(out.status.success(), "{err}");
-    let meta: Value = serde_json::from_slice(&out.stdout).unwrap();
-    let pkgs = graph(&meta, &top.display().to_string());
-    // the resolver reaches the outside crates: `checks` itself builds `serde_json` with the workspace's features
-    let checks = pkgs
-        .iter()
-        .position(|p| p.dir == "rust/gate/crates/checks")
-        .unwrap();
-    let json = pkgs
-        .iter()
-        .position(|p| p.label.starts_with("serde_json "))
-        .unwrap();
-    assert!(resolved(&pkgs, checks)[&(json, false)].contains("float_roundtrip"));
-    assert!(pkgs.iter().filter(|p| super::of_the_gate(&p.dir)).count() > 30);
-    assert_eq!(problems(&pkgs), Vec::<String>::new());
+fn a_graph_too_small_to_be_the_gate_s_is_named() {
+    let said = judged(&json!({"packages": [], "resolve": {"nodes": []}}), "/top").join("\n");
+    for part in ["only 0 crates of the gate", "does not reach serde_json"] {
+        assert!(said.contains(part), "{said}");
+    }
+}
+
+// The count alone is told where the resolver does reach `serde_json` from the checks crate with the workspace's feature.
+#[test]
+fn a_graph_whose_checks_crate_reaches_serde_json_is_not_told_the_resolver_fell_short() {
+    let m = meta(&[
+        (
+            "serde_json",
+            None,
+            false,
+            &[("float_roundtrip", &[])],
+            vec![],
+        ),
+        (
+            "checks",
+            Some("rust/gate/crates/checks"),
+            false,
+            &[],
+            vec![plain("serde_json", &["float_roundtrip"])],
+        ),
+    ]);
+    let said = judged(&m, "/top");
+    assert_eq!(said.len(), 1, "{said:?}");
+    assert!(said[0].starts_with("only 1 crates of the gate"));
+}
+
+// `cargo metadata`'s words are read as JSON, and a run that failed says why.
+#[test]
+fn the_metadata_is_read_and_a_failed_run_s_words_are_told() {
+    use std::os::unix::process::ExitStatusExt;
+    let said = |code: i32, out: &str, err: &str| {
+        let answer = std::process::Output {
+            status: std::process::ExitStatus::from_raw(code << 8),
+            stdout: out.as_bytes().to_vec(),
+            stderr: err.as_bytes().to_vec(),
+        };
+        let given = move |_: &std::process::Command, _: &str| Some(answer.clone());
+        let before = l7r_base::spawn::answering(Some(std::rc::Rc::new(given)));
+        let got = metadata(std::path::Path::new("/top"));
+        l7r_base::spawn::answering(before);
+        got
+    };
+    assert_eq!(said(0, "{\"a\": 1}", ""), Ok(json!({"a": 1})));
+    assert_eq!(said(101, "", "no lock\n"), Err("no lock".to_owned()));
+    assert!(said(0, "not json", "").is_err());
 }

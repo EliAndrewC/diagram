@@ -813,8 +813,7 @@ const SELFTEST: [Row; 13] = [
 ];
 
 fn checks_one_to_four(dir: &Path) -> Vec<String> {
-    let tree = dir.parent().and_then(Path::parent).unwrap_or(dir);
-    lint(dir, tree)
+    lint(dir, &l7r_records::features::lookup::place_of(dir).0)
         .into_iter()
         .filter(|x| !is_check5(x) && !x.contains(CHECK6_MARK))
         .collect()
@@ -896,8 +895,7 @@ pub(super) fn cli(args: &[String]) -> Outcome {
         return Outcome::out(String::new());
     };
     let tree = std::fs::canonicalize(first)
-        .ok()
-        .and_then(|p| p.parent()?.parent().map(Path::to_owned))
+        .map(|p| l7r_records::features::lookup::place_of(&p).0)
         .unwrap_or_default();
     // what the delta introduced, against the base it was read from
     let merged = if delta {

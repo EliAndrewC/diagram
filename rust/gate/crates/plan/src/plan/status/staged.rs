@@ -30,11 +30,12 @@ pub(super) fn with_staged(spec_dir: &Path, review: &str, plan: &[u8]) -> String 
 
 // The feature's record as staging holds it, read from `spec_dir`'s repository.
 fn staged_record(spec_dir: &Path) -> Option<Value> {
-    let done = Command::new("git")
+    let mut asked = Command::new("git");
+    asked
         .arg("-C")
         .arg(spec_dir)
-        .args(["show", &format!("{STAGING}:./{RECORD}")])
-        .output()
+        .args(["show", &format!("{STAGING}:./{RECORD}")]);
+    let done = l7r_base::spawn::output(&mut asked)
         .ok()
         .filter(|d| d.status.success())?;
     serde_json::from_slice(&done.stdout).ok()

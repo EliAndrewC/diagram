@@ -63,7 +63,7 @@ static SPEC: LazyLock<Regex> = LazyLock::new(|| {
 static FILED_FOR_GM: LazyLock<Regex> =
     LazyLock::new(|| re(r"\A\s*# Request: EliAndrewC/diagram#\d+"));
 static OPEN_BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\s*- \[ \] (.*)$"));
-static TASK_ID: LazyLock<Regex> = LazyLock::new(|| re(r"^(T\d+[a-z]?)\b"));
+static TASK_ID: LazyLock<Regex> = LazyLock::new(|| re(r"^([ST]\d+[a-z]?)\b"));
 
 fn git(repo: &str, args: &[&str]) -> Said {
     let all: Vec<&str> = ["-C", repo]

@@ -23,6 +23,7 @@ fn ask(root: &Path, path: &Path, tool: &str, input: &serde_json::Value) -> i32 {
     cli(&mut question.as_bytes()).code
 }
 
+// Asserts REVIEWED_TREE_FROZEN.engine_edit_waits.
 #[test]
 fn an_engine_edit_waits_and_anything_else_passes() {
     let root = clone_with("pool/a.json", "X = 1\n");
@@ -37,6 +38,7 @@ fn an_engine_edit_waits_and_anything_else_passes() {
     );
 }
 
+// Asserts REVIEWED_TREE_FROZEN.engine_edit_waits.
 #[test]
 fn a_tree_that_is_not_the_diagram_is_not_this_guard_s() {
     let root = repo();
@@ -45,6 +47,7 @@ fn a_tree_that_is_not_the_diagram_is_not_this_guard_s() {
     assert_eq!(ask(&root, &root.join("l7r/a.py"), "Edit", &json!({})), 1);
 }
 
+// Asserts REVIEWED_TREE_FROZEN.engine_edit_waits.
 #[test]
 fn an_edit_that_cannot_be_applied_or_a_file_that_cannot_be_read_waits() {
     let root = clone_with("pool/a.json", "X = 1\n");
@@ -70,6 +73,7 @@ fn an_edit_that_cannot_be_applied_or_a_file_that_cannot_be_read_waits() {
 }
 
 // Every edit of an engine file waits, whatever its kind: a `pool/` JSON's, and a Rust file's comment alone.
+// Asserts REVIEWED_TREE_FROZEN.engine_edit_waits.
 #[test]
 fn a_docstring_edit_waits_as_a_code_change_does() {
     let root = clone_with("pool/a.json", "\"\"\"Doc.\"\"\"\nX = 1\n");

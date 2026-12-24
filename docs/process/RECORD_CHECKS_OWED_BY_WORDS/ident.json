@@ -1,7 +1,39 @@
 {
   "label": "RULED",
+  "summary": "A research-record check runs only where the words it reads changed, and the push refuses one left unanswered",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/gate/crates/owed/src/record/owed.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "`RECORD_CHECKS_OK` and `CHECK_NOT_OWED_OK` escapes above 5 of the last 50 landed tasks (10%, an upper bound, each taken as a task of its own, a GUESS; 0 measured 2026-12-24); or a fault found in words the listing said owed nothing"
+    }
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/gate/crates/core/src/record/units.rs decides what each change owes, and rust/gate/crates/owed/src/record/owed.rs lists it"},
+    {"kind": "tool", "what": "rust/gate/crates/owed/src/record/owed/answers.rs keeps the answers and says which still stand"},
+    {"kind": "tool", "what": "scripts/gates/entry-gate.sh refuses the push and the hand-in while a unit is unanswered"},
+    {"kind": "tool", "what": "rust/gate/crates/bundle/src/record/bundle/owed.rs refuses a bundle for a check nothing owes"},
+    {"kind": "tool", "what": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs refuses a dispatch its bundle does not owe, or into the repository"}
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the record gate's refusals and escapes, the dispatches refused or escaped as not owed, and the answers recorded without a bundle, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/bundle/src/record/bundle/owed/tests.rs", "why": "which units a drawing page's bundle lists, the intro bundle's text and the modals a question is drawn on: what a bundle holds, not whether it is owed"},
+    {"tests": "rust/gate/crates/core/src/build.rs", "why": "the tables of the crates a record or claims answer runs in, held to the manifests; the tests that judge an answer's build state their rule"},
+    {"tests": "rust/gate/crates/core/src/record/units/tests.rs", "why": "the parsing of a page, its notes files and its originals beneath the units"},
+    {"tests": "rust/gate/crates/lane_batch/src/run/unowned/tests.rs", "why": "the lane's other rows that name no change of the batch; the one row read from the record gate states its rule"},
+    {"tests": "rust/gate/crates/owed/src/record/owed/tests.rs", "why": "the file stands at the 1,000-line bar, so no line stating a rule can be added until it is split (filed); the seven tests nearest a rule state theirs"},
+    {"tests": "rust/gate/crates/owed/src/record/owed/tests/answer_modes.rs", "why": "another check's fix answering a quote-check, QUOTE_CHECK_SETTLED_BY_OTHER_FIX's rule"},
+    {"tests": "rust/gate/crates/owed/src/record/owed/tests/layout.rs", "why": "which directory a tree's store of answers is"},
+    {"tests": "rust/gate/crates/owed/src/record/owed/tests/narrow.rs", "why": "how few files a listing reads, and that a listing of one question is the whole listing's part"},
+    {"tests": "rust/gate/crates/owed/src/record/owed/tests/noted.rs", "why": "a reply's listed notes echoed and kept, DEFECT_IS_WRONG_OUTCOME.outside_note_filed's"},
+    {"tests": "rust/gate/crates/owed/src/record/owed/tests/ruled.rs", "why": "what one ruling's commit costs to read, and a commit with no merge base"},
+    {"tests": "rust/gate/crates/pages/src/runner/work/tests.rs", "why": "the page queue's sessions, retries, environment and filing; the call that answers its accepted rounds states its rule"},
+    {"tests": "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs", "why": "the wait on a task's decisions and the round counter, CHECKS_DECIDE_THEN_FREEZE's and ROUND_ARBITER_RULES_AT_TRIPWIRE's, which the same guard file holds"},
+    {"tests": "tests/hooks/test-check-bundle-hooks.sh", "why": "the wait on a task's decisions, CHECKS_DECIDE_THEN_FREEZE's, which the same guard holds"}
+  ]
 }

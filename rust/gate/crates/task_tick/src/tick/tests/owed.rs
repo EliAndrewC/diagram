@@ -4,7 +4,7 @@
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::cli_with;
-use crate::tests::{env_of, repo, root_of, REASON};
+use crate::tests::{env_of, held_repo, root_of, REASON};
 
 fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
@@ -14,7 +14,7 @@ fn words(a: &[&str]) -> Vec<String> {
 // Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn a_hand_tick_of_a_task_owed_its_tick_goes_with_no_lane_line() {
-    let dir = repo("owed-by-lane");
+    let dir = held_repo("owed-by-lane");
     let root = root_of(&dir);
     let head = git(&root, &["rev-parse", "HEAD"]);
     let head = head.trim();

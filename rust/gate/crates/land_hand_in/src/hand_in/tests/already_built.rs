@@ -46,13 +46,15 @@ const CLOSE: Close = Close {
     report: &reported,
 };
 
+mod e2e;
+
 fn ran(tree: &Path, evidence: &str, knob: Base) -> Reply {
     ran_with(tree, evidence, knob, &CLOSE)
 }
 
 fn ran_with(tree: &Path, evidence: &str, knob: Base, close: &Close) -> Reply {
     let args = ["T01".to_owned(), "9001".to_owned()];
-    built(&args, tree, evidence, &Ok(knob), close)
+    built(&args, tree, (evidence, "claude-opus-5-5"), &Ok(knob), close)
 }
 
 fn tip(root: &Path) -> String {
@@ -98,6 +100,9 @@ fn an_already_built_task_is_withdrawn_onto_staging_and_its_tree_freed() {
     has(&text, "- [ ] T02 two");
     let subject = git(&root, &["log", "-1", "--format=%s", &now]);
     has(&subject, "withdrawn as already built: 9001 T01");
+    // it names the model the hand-in was given
+    let trailer = git(&root, &["log", "-1", "--format=%B", &now]);
+    has(&trailer, "Co-Authored-By: Claude Opus 5.5 <");
     // the tree freed, no done ref (the lane has nothing of it to land), the pool's log says it
     assert!(!held(&root));
     assert!(!holds(&root, DONE));
@@ -143,7 +148,13 @@ fn a_built_task_with_a_section_of_its_own_is_ticked_and_its_section_kept() {
     };
     super::register(&root, held_both);
     let args = ["T01,T02".to_owned(), "9001".to_owned()];
-    let said = built(&args, &tree, "built by hand", &Ok(Base::Staged), &CLOSE);
+    let said = built(
+        &args,
+        &tree,
+        ("built by hand", ""),
+        &Ok(Base::Staged),
+        &CLOSE,
+    );
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     has(&said.stdout, "T01 ticked, its plan section kept");
     let now = tip(&root);
@@ -364,7 +375,7 @@ fn a_last_box_whose_report_or_tick_is_refused_leaves_nothing_behind() {
         &root,
         &tree,
         &said,
-        "no single specs/9001* directory under",
+        "no single feature 9001 under",
         (&was, &head),
     );
     assert_eq!(git(&tree, &["status", "--porcelain", "-uall"]), "");
@@ -394,7 +405,7 @@ fn repair_ran(tree: &Path, moot: &dyn Fn(&str, &str) -> Reply) -> Reply {
     built(
         &args,
         tree,
-        "fixed by 9b15 (r197)",
+        ("fixed by 9b15 (r197)", ""),
         &Ok(Base::Staged),
         &close,
     )
@@ -596,7 +607,7 @@ fn an_unread_base_no_task_and_no_staging_are_refused_with_nothing_done() {
     let no_base = built(
         &["T01".to_owned(), "9001".to_owned()],
         &tree,
-        "c",
+        ("c", ""),
         &Err("no switch record".to_owned()),
         &CLOSE,
     );
@@ -610,7 +621,7 @@ fn an_unread_base_no_task_and_no_staging_are_refused_with_nothing_done() {
     let no_task = built(
         &[String::new(), "9001".to_owned()],
         &tree,
-        "c",
+        ("c", ""),
         &Ok(Base::Staged),
         &CLOSE,
     );
@@ -620,23 +631,6 @@ fn an_unread_base_no_task_and_no_staging_are_refused_with_nothing_done() {
     let said = ran(&tree, "c", Base::Staged);
     assert_eq!((said.code, said.stdout.as_str()), (2, ""));
     has(&said.stderr, "refs/heads/staging does not exist");
-    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), head);
-    assert!(held(&root));
-}
-
-// A commit git refuses (a failing pre-commit hook): an error, the tree put back at its HEAD and still held.
-#[test]
-fn a_refused_commit_puts_the_tree_back_and_holds_it() {
-    let (_dir, root, tree) = world("built-hook");
-    let (was, head) = (tip(&root), git(&tree, &["rev-parse", "HEAD"]));
-    l7r_gate_core::write_executable(&root.join(".git/hooks/pre-commit"), "#!/bin/sh\nexit 1\n");
-    let said = ran(&tree, "c", Base::Staged);
-    assert_eq!((said.code, said.stdout.as_str()), (1, ""));
-    has(
-        &said.stderr,
-        "nothing committed, the tree back at its HEAD and still held",
-    );
-    assert_eq!(tip(&root), was);
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), head);
     assert!(held(&root));
 }

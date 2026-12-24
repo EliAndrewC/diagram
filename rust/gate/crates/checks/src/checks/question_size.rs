@@ -260,5 +260,26 @@ fn cli_with(args: &[String], root: &Path, escape: Option<&str>) -> Outcome {
 
 mod limits;
 mod size_edit;
+
+// The record's question pages at least, and the first page that was split to come under the cap: what `every` must still find.
+// PROCESS: GUESS - no process decision owns this scan yet.
+const PAGES_LEAST: usize = 400;
+const FIRST_SPLIT: &str = "/0115-servants-in-a-samurai-household";
+
+// The scan of the record's pages (`tree_scans.rs`): they are found, and the cap still admits the first one split to meet it.
+// `check question-size --all` holds every page to the cap, but would be green over a record it did not find.
+pub(super) fn scan(root: &Path) -> Vec<String> {
+    let found = every(root);
+    let mut bad = Vec::new();
+    if found.len() <= PAGES_LEAST {
+        bad.push(format!("only {} question pages found under {RECORD}/questions, where more than {PAGES_LEAST} stand - the listing in question_size.rs lost them", found.len()));
+    }
+    let split = found.iter().find(|q| q.contains(FIRST_SPLIT));
+    if !split.is_some_and(|q| size(&root.join(q)) <= CAP) {
+        bad.push(format!("the page {RECORD}/questions{FIRST_SPLIT}*.html, split to come under the cap, is gone or over it - split it again, or name another page here where it was renamed"));
+    }
+    bad
+}
+
 #[cfg(test)]
 mod tests;

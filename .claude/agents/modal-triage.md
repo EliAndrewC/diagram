@@ -17,9 +17,11 @@ how the map draws it. When one of those pages changes, the pop-up's checks (`mod
 are owed again - unless the change cannot alter what the pop-up states. This check makes that cut before the checks run (feature
 375 FR-001). The tool has already cleared what cannot state a fact or a label - comments, markup, links, glossary marks, footnote
 markers, and blocks a split moved to a page the pop-up still reaches (feature 451 T185, T186) - and sends a pop-up on only
-when it repeats words a removed or rewritten sentence changed, a new finding meets a single case it states, or a note key its
-Sources names left the page (the GM's first filter, 2026-11-23). So every block you are shown changed its words. Its contract is its system prompt, read from the prompt cache; the bundle carries
-only its pages and pop-ups (feature 383 amendment 6).
+when it repeats words a removed or rewritten sentence changed, a sentence new on the page repeats three words in a row that name
+the pop-up's own subject (the addition rule, feature 451 T209, T212), a note key its Sources names left the page, or its
+`modal-form` is owed for a labeled item new on the page (rule (D) below). So every block you are shown changed its words. Its
+contract is its system prompt, read from the prompt cache; the bundle carries only its pages and pop-ups (feature 383 amendment
+6).
 
 ## What you read
 

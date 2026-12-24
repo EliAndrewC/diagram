@@ -798,7 +798,7 @@ fn the_research_counts_are_the_record_s_and_their_defaults_unread() {
     let (_repo, common) = recorded("tiers-compiler-places", &set("compiler-places", "10"));
     assert_eq!(crate::compiler_places::recorded(&common), 10);
     let (_repo, common) = recorded("tiers-compiler-places-none", &json!({}));
-    let default = l7r_base::mem_limit::TOKENS;
+    let default = crate::compiler_places::TOKENS;
     assert_eq!(crate::compiler_places::recorded(&common), default);
     let row = built_in(crate::compiler_places::KNOB);
     assert_eq!(row.default, default.to_string());
@@ -949,9 +949,10 @@ fn a_list_that_does_not_parse_is_refused_and_a_row_that_does_not_read_is_refused
 // Catches a setting whose default is not the constant an unread record gives, or a start judged by other figures than the record's.
 #[test]
 fn a_start_s_memory_figures_are_the_record_s_and_else_the_constants() {
-    use super::{start_room, START_ROOM_MIB, START_STALL_PCT};
-    use l7r_base::mem_limit;
-    let constants = (mem_limit::START_ROOM_MIB, mem_limit::START_STALL_PCT);
+    use super::{
+        start_room, START_ROOM_MIB, START_ROOM_MIB_UNREAD, START_STALL_PCT, START_STALL_PCT_UNREAD,
+    };
+    let constants = (START_ROOM_MIB_UNREAD, START_STALL_PCT_UNREAD);
     let record = |room: &str, stall: &str| json!({START_ROOM_MIB: {"state": room}, START_STALL_PCT: {"state": stall}});
     for (tag, given, want) in [
         ("none", json!({}), constants),

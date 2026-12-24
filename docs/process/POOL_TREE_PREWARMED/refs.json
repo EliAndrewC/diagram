@@ -1,0 +1,772 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [],
+  "named_by": [
+    "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+    "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
+    "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
+    "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
+    "docs/process/audits/builder-prewarm.md",
+    "docs/process/audits/citation-trials/523-T79.md",
+    "docs/process/process-decisions/part-7.md",
+    "docs/process/process-decisions/part-8.md",
+    "docs/records/measurements/2026-12-24/citation-trials/POOL_TREE_PREWARMED.md",
+    "docs/records/review-ledger/2026-12-120.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "docs/process/audits/builder-prewarm.md"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/plan-done/038-T104-T316.md"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "451 T316"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "451 T336"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "451 T367"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "461 T249"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "468 T229"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "468 T237"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "468 T240"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "470 T08"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "470 T18"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "470 T41"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "470 T69"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "477 T621"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "477 T628"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "477 T631"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "477 T700"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "477 T706"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "490 T49"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "494 T22"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "519 T77"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/history.md",
+      "name": "523 T79"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/ident.json",
+      "name": "docs/process/audits/builder-prewarm.md"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/ident.json",
+      "name": "519 T77"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-11-27/prewarm-keys/demo.txt",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-11-27/prewarm-keys/demo.txt",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-11-27/prewarm-keys/demo.txt",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-11-27/prewarm-keys/demo.txt",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-11-27/prewarm-keys/results.md",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-11-27/prewarm-keys/results.md",
+      "name": "rust/gate/crates/reviews"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-11-27/prewarm-keys/results.md",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-11-27/prewarm-keys/results.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-11-27/prewarm-keys/results.md",
+      "name": "451 T367"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-11-27/prewarm-keys/tellings.py",
+      "name": "451 T367"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-11-27/prewarm-keys/tellings.txt",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-11-27/prewarm-keys/tellings.txt",
+      "name": "rust/gate/crates/checks"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-11-27/prewarm-keys/tellings.txt",
+      "name": "rust/gate/crates/land"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-11-27/prewarm-keys/tellings.txt",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-11-27/prewarm-keys/tellings.txt",
+      "name": "rust/gate/crates/plan"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-11-27/prewarm-keys/tellings.txt",
+      "name": "rust/gate/crates/reviews"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-11-27/prewarm-keys/tellings.txt",
+      "name": "rust/gate/crates/task"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-11-27/prewarm-keys/tellings.txt",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-11-27/prewarm-keys/tellings.txt",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/first_run.sh",
+      "name": "468 T235"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.sh",
+      "name": "468 T235"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/browser"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/embed"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/arbiter"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/archive"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/author"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/bundle"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/checks"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/ci"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/claims"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/cohort"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/core"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/diffrun"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/downloads"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/land"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/owed"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/pages"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/plan"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/pool"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/record"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/registry"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/research"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/reviews"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/semantic"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/task"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/tree"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/trials"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/uncited"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/mode_a"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
+      "name": "rust/phases"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/browser"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/embed"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/core"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/prewarm_logs.txt",
+      "name": "470 T156"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/results.md",
+      "name": "rust/gate/crates/task"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/results.md",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/results.md",
+      "name": "468 T229"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/results.md",
+      "name": "468 T235"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/results.md",
+      "name": "468 T237"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/results.md",
+      "name": "468 T239"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/results.md",
+      "name": "468 T254"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/results.md",
+      "name": "468 T255"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/results.md",
+      "name": "470 T153"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/results.md",
+      "name": "470 T156"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixup-builders.txt",
+      "name": "468 T252"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixup-reruns.txt",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixup-reruns.txt",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixup-reruns.txt",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixup-reruns.txt",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixup-reruns.txt",
+      "name": "468 T223"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/browser"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/embed"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/arbiter"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/archive"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/author"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/bundle"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/checks"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/ci"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/claims"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/cohort"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/core"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/diffrun"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/downloads"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/land"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/owed"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/pages"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/plan"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/pool"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/record"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/registry"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/research"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/reviews"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/semantic"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/task"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/tree"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/trials"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/gate/crates/uncited"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
+      "name": "rust/mode_a"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/browser"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/embed"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/arbiter"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/archive"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/author"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/bundle"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/checks"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/ci"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/claims"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/cohort"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/core"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/diffrun"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/downloads"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/land"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/owed"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/pages"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/plan"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/pool"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/record"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/registry"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/research"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/reviews"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/semantic"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/task"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/tree"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/trials"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/gate/crates/uncited"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
+      "name": "rust/mode_a"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/results.md",
+      "name": "468 T220"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/results.md",
+      "name": "468 T235"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/results.md",
+      "name": "468 T254"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/results.md",
+      "name": "468 T257"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/results.md",
+      "name": "468 T276"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/results.md",
+      "name": "468 T277"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/results/2026-12-24T14-46-37Z/commands.txt",
+      "name": "docs/generated"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/results/2026-12-24T14-46-37Z/commands.txt",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/results/2026-12-24T14-46-37Z/commands.txt",
+      "name": "docs/records"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/results/2026-12-24T14-46-37Z/commands.txt",
+      "name": "docs/settings"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/results/2026-12-24T14-46-37Z/found.txt",
+      "name": "docs/generated"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/results/2026-12-24T14-46-37Z/found.txt",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/results/2026-12-24T14-46-37Z/found.txt",
+      "name": "docs/process/audits/build-slot/part-3.md"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/results/2026-12-24T14-46-37Z/found.txt",
+      "name": "docs/process/audits/measurement-doc-reading/part-2.md"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/results/2026-12-24T14-46-37Z/found.txt",
+      "name": "docs/records"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/results/2026-12-24T14-46-37Z/found.txt",
+      "name": "docs/settings"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/results/2026-12-24T14-46-37Z/found.txt",
+      "name": "rust/gate/crates/task_tree/src/builder_tree.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/measurements/results/2026-12-24T14-46-37Z/found.txt",
+      "name": "rust/gate/crates/task_tree/src/builder_tree/pushed.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/why.md",
+      "name": "docs/process/COMPILER_RUNS_SUPERVISED"
+    }
+  ],
+  "rules": []
+}

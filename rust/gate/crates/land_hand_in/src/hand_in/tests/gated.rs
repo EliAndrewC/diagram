@@ -6,7 +6,7 @@ use super::*;
 // A landing's fixture (`fx`: its tools stubbed, its in-process asks faked) with a pool tree off its clone held by 449 T1, the
 // landing re-rooted at that tree, as [`super::super::first_pass`] roots it.
 pub(super) fn at_hand_in(tag: &str) -> (Fx, PathBuf) {
-    let mut fx = fx(tag);
+    let mut fx = world::landing(tag);
     let tree = fx.dir.join("t1");
     git(
         &fx.root,
@@ -122,7 +122,7 @@ fn a_first_pass_that_cannot_be_asked_refuses_never_clears() {
         staged: false,
     };
     let why = super::super::first_pass(None, ("", ""), &asked).join("\n");
-    has(&why, "no single specs/9001* directory with a tasks.md in ");
+    has(&why, "no single feature 9001 with a tasks.md in ");
     has(&why, "make builder-done T=T01 F=<feature>");
     // through the hand-in, nothing committed
     put(&tree, "rust/held.rs", "fn held() {}\n");
@@ -135,7 +135,7 @@ fn a_first_pass_that_cannot_be_asked_refuses_never_clears() {
         &CLONE,
         &asking,
     );
-    nothing_done(&root, &said, 2, "no single specs/9001* directory");
+    nothing_done(&root, &said, 2, "no single feature 9001");
     // a pass that raises: its tasks.md unreadable as text
     let (fx, tree) = at_hand_in("hand-in-raise");
     std::fs::write(tree.join("specs/449-x/tasks.md"), b"\xff\xfe\n").unwrap();
@@ -198,21 +198,23 @@ fn a_build_half_hands_in_with_its_section_still_to_come() {
     );
 }
 
+// A tree of `kind` holding the feature's last open box.
+fn last(kind: &str) -> (Fx, PathBuf) {
+    let (fx, tree) = briefed_as(&format!("hand-in-{kind}-last"), kind);
+    put(
+        &tree,
+        "specs/449-x/tasks.md",
+        "# Tasks\n\n- [ ] T1 one\n      verify: \n- [x] T2 two\n",
+    );
+    (fx, tree)
+}
+
 // A build half's hand-in of the feature's last open box is not asked the feature-close check (`report.md` owed), which its closing
-// half answers. A fix's and a measurement's hand-in (no closing half follows a measurement) and the landing still ask it.
+// half answers. The landing still asks it.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.build_half_later.
 #[test]
 fn a_build_half_of_the_feature_s_last_task_hands_in_with_its_close_still_to_come() {
-    let last = |tag: &str, kind: &str| {
-        let (fx, tree) = briefed_as(tag, kind);
-        put(
-            &tree,
-            "specs/449-x/tasks.md",
-            "# Tasks\n\n- [ ] T1 one\n      verify: \n- [x] T2 two\n",
-        );
-        (fx, tree)
-    };
-    let (fx, tree) = last("hand-in-build-half-last", "build-half");
+    let (fx, tree) = last("build-half");
     let stops = fx
         .land
         .cheap_refusals(
@@ -226,26 +228,59 @@ fn a_build_half_of_the_feature_s_last_task_hands_in_with_its_close_still_to_come
         .join("\n");
     has(&stops, CLOSE);
     landed(&handed_in(&fx, &tree));
-    for kind in ["fix", "measurement"] {
-        let (fx, tree) = last(&format!("hand-in-{kind}-last"), kind);
-        has(&handed_in(&fx, &tree).stderr, CLOSE);
-    }
+}
+
+// A fix's hand-in of the last open box is asked the feature-close check.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.build_half_later.
+#[test]
+fn a_fix_of_the_feature_s_last_task_is_asked_its_close_at_hand_in() {
+    let (fx, tree) = last("fix");
+    has(&handed_in(&fx, &tree).stderr, CLOSE);
+}
+
+// A measurement's too, since no closing half follows it.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.build_half_later.
+#[test]
+fn a_measurement_of_the_feature_s_last_task_is_asked_its_close_at_hand_in() {
+    let (fx, tree) = last("measurement");
+    has(&handed_in(&fx, &tree).stderr, CLOSE);
 }
 
 // The feature-close ask's refusal.
 const CLOSE: &str = "this tick would close the feature, and:\n  449-x has no report.md";
 
+// A tree of `kind`, "" one never briefed, refused at its hand-in for the section it owes.
+fn owes_its_section(kind: &str) {
+    let (fx, tree) = briefed_as(&format!("hand-in-owed-{}", kind.len()), kind);
+    let said = handed_in(&fx, &tree);
+    refused_by_the_first_pass(&fx, &said, UNREVIEWED);
+    has(&said.stderr, NO_APPROACH);
+}
+
+// Asserts PLAN_REVIEWED_BEFORE_TICK.build_half_later.
+#[test]
+fn a_fix_still_owes_the_section_at_hand_in() {
+    owes_its_section("fix");
+}
+
+// Asserts PLAN_REVIEWED_BEFORE_TICK.build_half_later.
+#[test]
+fn a_closing_half_still_owes_the_section_at_hand_in() {
+    owes_its_section("closing-half");
+}
+
 // A measurement owes its section at the hand-in as a fix does. Its tick asks it all the same, so the hand-in asks it while the
 // builder that holds the context is there to answer.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.build_half_later.
 #[test]
-fn a_fix_a_closing_half_a_measurement_and_an_unbriefed_tree_still_owe_the_section_at_hand_in() {
-    for kind in ["fix", "closing-half", "measurement", ""] {
-        let (fx, tree) = briefed_as(&format!("hand-in-owed-{}", kind.len()), kind);
-        let said = handed_in(&fx, &tree);
-        refused_by_the_first_pass(&fx, &said, UNREVIEWED);
-        has(&said.stderr, NO_APPROACH);
-    }
+fn a_measurement_still_owes_the_section_at_hand_in() {
+    owes_its_section("measurement");
+}
+
+// Asserts PLAN_REVIEWED_BEFORE_TICK.build_half_later.
+#[test]
+fn an_unbriefed_tree_still_owes_the_section_at_hand_in() {
+    owes_its_section("");
 }
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.build_half_later.
@@ -344,19 +379,29 @@ fn the_base_is_read_from_the_clone_s_record_by_every_tree_and_never_from_the_env
     assert_eq!(super::super::base(&tree), Ok(Base::Origin));
 }
 
-// The review tier at the hand-in: a fix's hand-in with no plan section reviewed and a Decisions list in its message is refused at
-// `builder` for the section, and accepted past it; past it a message with no list is refused for the list.
+// A message that lists its decisions.
+const LISTED: &str = "449 T1: the work\n\nDecisions:\n- the knob's default: the GM's words\n";
+
+// The tree's work handed in under the message `msg`.
+fn hand(fx: &Fx, tree: &Path, msg: &str) -> Reply {
+    let args = ["T1".to_owned(), "449".to_owned()];
+    run(&args, tree, (msg, "", ""), &CLONE, &|a| pass(&fx.land, a))
+}
+
+// The review tier `builder` at the hand-in: a fix with no plan section reviewed and a Decisions list in its message is refused for the
+// section.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
 #[test]
-fn a_decisions_only_hand_in_is_refused_at_builder_and_accepted_at_develop_to_main() {
-    let listed = "449 T1: the work\n\nDecisions:\n- the knob's default: the GM's words\n";
-    let hand = |fx: &Fx, tree: &Path, msg: &str| {
-        let args = ["T1".to_owned(), "449".to_owned()];
-        run(&args, tree, (msg, "", ""), &CLONE, &|a| pass(&fx.land, a))
-    };
+fn a_decisions_only_hand_in_is_refused_at_builder() {
     let (fx, tree) = briefed_as("hand-in-tier-builder", "fix");
-    let said = hand(&fx, &tree, listed);
+    let said = hand(&fx, &tree, LISTED);
     refused_by_the_first_pass(&fx, &said, UNREVIEWED);
+}
+
+// Past that tier it is accepted, and a message with no list is refused for the list.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
+#[test]
+fn a_decisions_only_hand_in_is_accepted_at_develop_to_main() {
     let (fx, tree) = briefed_as("hand-in-tier-main", "fix");
     put(
         &fx.root,
@@ -372,7 +417,7 @@ fn a_decisions_only_hand_in_is_refused_at_builder_and_accepted_at_develop_to_mai
         "{}",
         said.stderr
     );
-    landed(&hand(&fx, &tree, listed));
+    landed(&hand(&fx, &tree, LISTED));
     let body = git(
         &fx.root,
         &["log", "-1", "--format=%B", &format!("{REFS_DONE}449-T1")],

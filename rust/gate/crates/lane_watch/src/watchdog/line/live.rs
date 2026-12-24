@@ -130,11 +130,12 @@ fn details(detail: &str, name: &str) -> bool {
     key == k && ids.split(',').any(|x| x.trim() == id)
 }
 
-// Whether a builder works in a tree of `held` that holds the task `task`: held, and not one `shown` calls empty.
+// Whether a builder works in a tree of `held` that holds the task `task`: held, and not one `shown` calls empty or waiting.
 fn worked(held: &[Held], shown: &Shown, task: &str) -> bool {
     held.iter().any(|t| {
         let key = t.feature.split('-').next().unwrap_or_default();
-        details(&format!("{key} {}", t.tasks.join(",")), task) && !shown.empty.contains(&name(t))
+        let mut idle = shown.empty.iter().chain(&shown.waiting);
+        details(&format!("{key} {}", t.tasks.join(",")), task) && !idle.any(|n| *n == name(t))
     })
 }
 

@@ -6,6 +6,8 @@ Part 1 of [reviews.md](../reviews.md), which lists every part; split by its own 
 
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.hand_drawn_exempt -->
+<!-- PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.hamlet_waits -->
+<!-- PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.moved_hamlets_recorded -->
 A review check is owed only on the occasion its answer can change - never because an engine change moved a manifest. The GM, `specs/294-settlement-review-rethink/request.md`, "2026-10-01 - the scope, after the session's review of the process", and of the glyph
 review, as something run only when a new element is added to the map and not at other times (`specs/294-settlement-review-rethink/request.md`, "2026-10-01 - on the draft spec's open questions") - *"a
 category of thing"*. `l7r-gate reviews owed` (`rust/gate/crates/reviews/src/reviews/owed.rs`, feature 449 T89) is the one answer, asked by `make verify`, the pair guard and `review-gate.sh`:
@@ -50,6 +52,9 @@ line (GM 2026-10-01, the household shrine's torii); and a landed feature's secti
 behind the table is `specs/294-settlement-review-rethink/research.md` R1: every check of the three contracts sorted by what it
 needs and when its answer changes, and what a placer or a test now holds instead.
 
+<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each -->
+<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit -->
+<!-- PROCESS: REVIEW_ON_GREEN_GATE.green_first -->
 **The shape, enforced** (the pair guard): one owed UNIT per agent (`<check>:<subject>`), each dispatched from the prompt file
 `make verify T=<task(s)>` writes (`.git/review-snapshot/<unit>/dispatch.md`, with its `UNIT:` line); dispatched once the gate is GREEN for the
 content - the REVIEW TREE's gate (feature 451 T164): the gate and the snapshot build in the review tree `/diagram/.worktrees/review`, set to a temporary
@@ -88,6 +93,7 @@ The other checks are owed on their occasion, as the table says.
 
 <!-- PROCESS: SESSION_STEPS_BACK_HOURLY.tick_held -->
 <!-- PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends -->
+<!-- PROCESS: REVIEW_ON_GREEN_GATE.gate_as_typed -->
 **The hourly checkpoint** (feature 383, the GM 2026-10-12, `specs/383-tooling-caches-and-hourly-step-back/request.md`, "Feature 383 - the GM's request"). The glyph
 clock is the feature's checkpoint. When its hour is up, `make tick` refuses until `make step-back` has opened the checkpoint
 and the round arbiter has ruled on its step-back bundle (a loop, packing against an unresearched number, a slow step or a
@@ -114,8 +120,8 @@ Launch an owed check the moment its gate is green - BEFORE your own visual pass,
 while it runs is free (measured 2026-08-08: one `settlement-review` was 22% of a task's wall clock, with the session idle for
 almost all of it). The GM (2026-08-26), `specs/503-top-level-tidy/rulings-2026-08-26.md`, "Invoking a review agent: launch it EARLY, in the background, and never wait on it (2026-08-26)". So:
 
-- **A review runs in the BACKGROUND, after the map is handed back** - or in parallel with a LONG gate (`make done FULL=1`, a
-  CodeBuild run), never alongside `make quick` (launching a multi-minute review "in parallel" with it just serializes). A
+- **A review runs in the BACKGROUND, after the map is handed back** - or in parallel with a LONG gate (`make done`,
+  `make done FULL=1`), never alongside `make quick` (launching a multi-minute review "in parallel" with it just serializes). A
   finding becomes a follow-up task; it never holds the result.
 - **Each finding is acted on before the change it judged ships**: fixed, or declined with why. The session holds this:
   `scripts/gates/review-gate.sh` ships a unit on a PASS or a NEEDS-WORK record, so a finding left open passes it.
@@ -125,6 +131,7 @@ almost all of it). The GM (2026-08-26), `specs/503-top-level-tidy/rulings-2026-0
 - **What no occasion names still gets a second reader where practical**: the author of a page or a piece of prose is not a reliable
   reviewer of it, so another agent looks. No check asks for it.
 <!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave -->
+<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.sent_together -->
 - **Four or more of one type go as ONE workflow** (feature 383 amendment 7): each hand-launched agent wakes the session when it
   finishes, and each wake re-reads the whole context; `check-wave` wakes it once, staggers the launches itself, and is guarded
   unit by unit as hand launches are. A verify step that runs on a unit's reply is declared with the unit:

@@ -15,7 +15,7 @@ use std::process::Command;
 
 use l7r_gate_core::spawn;
 
-use super::super::unfinished::{git, lines};
+use super::super::unfinished::{git, git_apart, lines};
 use super::super::{common_dir, io};
 use super::ledger::NO_UNION;
 use super::{feature_dir, ident_json, refs_ident, resolve_all, Form, NO_DRIVER, PAGE};
@@ -42,12 +42,13 @@ pub fn stops(root: &Path, sha: &str, onto: &str) -> Result<Vec<String>, String> 
         onto,
         sha,
     ];
-    let (rc, out) = git(root, &args)?;
+    // stdout alone is the stages: a feature's plan, both sides changed, has its driver say on stderr that it leaves it to git's merge
+    let (rc, out, err) = git_apart(root, &args)?;
     if rc == 0 {
         return Ok(Vec::new());
     }
     if rc != 1 {
-        return Err(format!("git merge-tree said: {}", lines(&out).join(" | ")));
+        return Err(format!("git merge-tree said: {}", lines(&err).join(" | ")));
     }
     let (merged, stages) = out.split_once('\n').unwrap_or_default();
     let mut paths: Vec<String> = stages
@@ -83,7 +84,12 @@ fn scratch(root: &Path, dir: &Path, onto: &str) -> Result<PathBuf, String> {
 
 // `tree`'s index as the stopped apply leaves it: the tree `merged` with each of `paths` at its `stages` (merge-tree's lines, which are
 // `update-index`'s own), and the directories the paths' rules read written out.
-fn stopped_index(tree: &Path, merged: &str, stages: &str, paths: &[String]) -> Result<(), String> {
+pub(super) fn stopped_index(
+    tree: &Path,
+    merged: &str,
+    stages: &str,
+    paths: &[String],
+) -> Result<(), String> {
     let ran = |args: &[&str]| match git(tree, args)? {
         (0, _) => Ok(()),
         (_, why) => Err(format!("git {} said: {}", args[0], why.trim())),
@@ -108,11 +114,15 @@ fn stopped_index(tree: &Path, merged: &str, stages: &str, paths: &[String]) -> R
     set.arg("-C")
         .arg(tree)
         .args(["update-index", "--index-info"]);
-    if spawn::fed(&mut set, info).map_err(io)?.status.success() {
-        Ok(())
-    } else {
-        Err("git update-index refused the stages".to_owned())
+    let done = spawn::fed_bytes(&mut set, info.into_bytes()).map_err(io)?;
+    if done.status.success() {
+        return Ok(());
     }
+    let why = String::from_utf8_lossy(&done.stderr);
+    Err(format!(
+        "git update-index refused the stages: {}",
+        lines(&why).join(" | ")
+    ))
 }
 
 // The directory `path`'s rule reads files of beside the path itself: its feature's, or its process ident's.

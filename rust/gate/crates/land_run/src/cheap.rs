@@ -118,6 +118,7 @@ impl Land {
 
     // Every carried claims finding filed as an open task of the feature, and filed onto `staging`: asked in the first pass and
     // again in the claims wait, where a round beside the gate can meet new carries.
+    // PROCESS: RESEARCH_CLAIMS_CHECKED.carried_filed
     pub(super) fn file_carries(&self, d: &Path) -> Result<(), String> {
         let name = name_of(d);
         let num = name.split('-').next().unwrap_or_default();
@@ -146,6 +147,7 @@ impl Land {
 
     // Every known drift the claims gate would refuse as unrecorded, recorded for the GM in its task's feature and filed onto
     // `staging`. The claims gate admits a known drift once `make claims-known` has recorded it, so the landing runs that itself.
+    // PROCESS: RESEARCH_CLAIMS_CHECKED.known_drift_recorded
     pub(super) fn file_known(&self) -> Result<(), String> {
         let (rc, out) = self.claims(&["known"]);
         // ...not its "no known drift is unrecorded"
@@ -178,10 +180,9 @@ impl Land {
     // A stale entry of the coverage-exempt record, asked in seconds here rather than met at the end of the gate's coverage run.
     fn stale_exempt_refusal(&self) -> Result<String, String> {
         let gate = self.gate();
-        let out = self
-            .command(&[&gate, "coverage-exempt", "stale"])
-            .stdin(std::process::Stdio::inherit())
-            .output()
+        let mut cmd = self.command(&[&gate, "coverage-exempt", "stale"]);
+        let out = l7r_base::spawn::answered(&cmd, "")
+            .map_or_else(|| cmd.stdin(std::process::Stdio::inherit()).output(), Ok)
             .map_err(|e| super::spawn_error(&gate, &e))?;
         if !out.status.success() {
             return Ok(strip(&super::decode(&out.stderr)?).to_owned());
@@ -574,6 +575,7 @@ impl Land {
 
     // A phase task lands with no open claim: it is refused while `make claims-report` lists an open finding in the stage's own
     // code, that is the code its delta changes (`claims`' `seam.rs`, `split`). '' otherwise.
+    // PROCESS: RESEARCH_CLAIMS_CHECKED.phase_task_clean
     fn open_claims_refusal(&self, d: &Path, text: &str, task: &str) -> Result<String, String> {
         if phase_of(d, text, task).is_none() {
             return Ok(String::new());

@@ -2,31 +2,19 @@
 // change is read by the core crate's `comment_form/only.rs`, tested there).
 
 use std::path::Path;
-use std::process::Command;
 
 use super::super::comments::{run, verdict};
-
-fn git(root: &Path, words: &[&str]) {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-        .args(words)
-        .output()
-        .unwrap();
-    assert!(done.status.success(), "git {words:?}");
-}
+use super::fakes::{commit, git, held};
 
 #[test]
 fn the_verdict_reads_the_tree_s_delta() {
     let dir = l7r_base::tempdir::TempDir::new("485-t58-comments");
     let root = dir.path();
-    git(root, &["init", "-q", "-b", "main"]);
+    held(root);
     std::fs::create_dir_all(root.join("c/src")).unwrap();
     std::fs::write(root.join("c/src/lib.rs"), "fn f() {}\n").unwrap();
     std::fs::write(root.join("x.sh"), "a\n").unwrap();
-    git(root, &["add", "-A"]);
-    git(root, &["commit", "-qm", "base"]);
+    commit(root, "base");
     git(root, &["branch", "base"]);
 
     let (line, why) = verdict(root, "nowhere");
@@ -107,28 +95,19 @@ fn a_held_tree_s_delta_is_read_from_its_own_start() {
     // a tree taken on staging's tip stands past develop, and the commits between, other tasks', are none of its own
     let dir = l7r_base::tempdir::TempDir::new("485-t69-comments");
     let root = std::fs::canonicalize(dir.path()).unwrap();
-    git(&root, &["init", "-q", "-b", "main"]);
+    held(&root);
     std::fs::write(root.join("lib.rs"), "fn f() {}\n").unwrap();
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "develop"]);
+    commit(&root, "develop");
     git(&root, &["branch", "develop"]);
     // another task's staged work, already on the tree's start
     std::fs::write(root.join("other.rs"), "fn g() {}\n").unwrap();
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "staged"]);
-    let head = Command::new("git")
-        .arg("-C")
-        .arg(&root)
-        .args(["rev-parse", "HEAD"])
-        .output()
-        .unwrap()
-        .stdout;
-    let head = String::from_utf8(head).unwrap();
+    commit(&root, "staged");
+    let head = git(&root, &["rev-parse", "HEAD"]);
     std::fs::write(root.join("lib.rs"), "// why\nfn f() {}\n").unwrap();
     let args = ["--base".to_owned(), "develop".to_owned()];
     // no start recorded: develop's merge base, the other task's file read as code
     assert_eq!(run(&root, &args).stdout, "code\n");
-    let pool = serde_json::json!({"trees": [{"tree": root, "tasks": ["T69"], "start": "staging", "base": head.trim()}]});
+    let pool = serde_json::json!({"trees": [{"tree": root, "tasks": ["T69"], "start": "staging", "base": head}]});
     let file = root.join(".git").join(l7r_base::builder_pool::FILE);
     std::fs::write(file, pool.to_string()).unwrap();
     let reply = run(&root, &args);

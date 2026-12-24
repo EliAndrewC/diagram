@@ -23,7 +23,7 @@ fn by_feature(names: &[String]) -> Vec<(String, Vec<String>)> {
     let tasks = names
         .iter()
         .filter_map(|n| n.split_once(' '))
-        .filter(|(_, t)| t.starts_with('T') && !t.contains(' '));
+        .filter(|(_, t)| t.starts_with(['T', 'S']) && !t.contains(' '));
     for (f, t) in tasks {
         match out.iter_mut().find(|(k, _)| k == f) {
             Some((_, ts)) if !ts.iter().any(|x| x == t) => ts.push(t.to_owned()),
@@ -39,20 +39,11 @@ fn by_feature(names: &[String]) -> Vec<(String, Vec<String>)> {
 fn ticked_ids(common: &Path, branch: &str, feature: &str) -> Vec<String> {
     // the feature's directory in either layout of `specs/`
     let specs = l7r_gate_core::spec_dir::pathspecs_of(feature);
-    let out = std::process::Command::new("git")
-        .arg("--git-dir")
-        .arg(common)
-        .args([
-            "grep",
-            "-h",
-            "-o",
-            "-E",
-            r"^- \[[xX]\] T[^ ]+",
-            branch,
-            "--",
-        ])
-        .args(&specs)
-        .output();
+    let mut ask = std::process::Command::new("git");
+    ask.arg("--git-dir").arg(common);
+    ask.args(["grep", "-h", "-o", "-E", r"^- \[[xX]\] T[^ ]+"]);
+    ask.args([branch, "--"]).args(&specs);
+    let out = l7r_gate_core::spawn::output(&mut ask);
     let Ok(out) = out else { return Vec::new() };
     String::from_utf8_lossy(&out.stdout)
         .lines()
@@ -78,12 +69,11 @@ impl Ticks {
     // The kept ticks where [`BRANCHES`] under `common` stand as they did, else none read yet. A branch made later moves the
     // tips, as one that moves does.
     fn take(common: &Path) -> Self {
-        let out = std::process::Command::new("git")
-            .arg("--git-dir")
-            .arg(common)
-            .args(["for-each-ref", "--format=%(refname) %(objectname)"])
-            .args(["refs/heads/develop", "refs/remotes/origin/main"])
-            .output();
+        let mut ask = std::process::Command::new("git");
+        ask.arg("--git-dir").arg(common);
+        ask.args(["for-each-ref", "--format=%(refname) %(objectname)"]);
+        ask.args(["refs/heads/develop", "refs/remotes/origin/main"]);
+        let out = l7r_gate_core::spawn::output(&mut ask);
         let refs = out.map(|o| o.stdout).unwrap_or_default();
         let tips = format!("{} {}", common.display(), String::from_utf8_lossy(&refs));
         let mut kept = KEPT.take();

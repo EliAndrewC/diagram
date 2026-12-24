@@ -69,7 +69,7 @@ fn unfixed(l: &Lane, lane: &[Value], d: &str) -> Option<(String, String)> {
         .find(|e| e["batch"] == id.as_str())
         .and_then(|e| e["repair"].as_str().map(str::to_owned));
     let queue = l7r_queue::builder_queue::repairs::open(l.common);
-    let pool = log::lines_of(&l.common.join(l7r_base::names::POOL_LOG));
+    let pool = log::pool(l.common);
     let held = |c: &str| super::holds(&coordinator, d, c);
     step::unfixed(&step::Last {
         landed: super::holds(&coordinator, "origin/main", &snapshot),
@@ -125,7 +125,7 @@ pub(in crate::run) fn step(
 // The feature that batch `id`'s gate and repair are filed under, as the name of its spec directory in `tree` where one is there.
 fn feature(l: &Lane, tree: &Path, id: &str) -> String {
     let commits = batch_lines(l, id);
-    let pool = log::lines_of(&l.common.join(l7r_base::names::POOL_LOG));
+    let pool = log::pool(l.common);
     let named = step::named(&commits, &pool);
     let f = named.unwrap_or_else(|| crate::review::HOME.to_owned());
     spec_of(tree, id, &f).unwrap_or(f)

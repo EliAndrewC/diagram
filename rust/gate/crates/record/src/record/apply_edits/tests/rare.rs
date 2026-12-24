@@ -105,6 +105,7 @@ fn a_record_format_round_whose_blocks_raise_no_new_word_settles_its_unit() {
 
 #[test]
 fn another_check_s_fix_outside_a_quotation_on_a_note_nothing_owed_is_settled() {
+    // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles.
     let root = assembled("apply-edits-rare-fresh");
     let note = std::fs::read_to_string(root.join(NOTES))
         .unwrap()

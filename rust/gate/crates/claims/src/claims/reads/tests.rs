@@ -35,6 +35,7 @@ fn cores(root: &std::path::Path, reads: bool) -> std::collections::HashMap<Strin
 
 #[test]
 fn a_units_core_holds_the_value_of_each_constant_it_reads() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted.
     let root = crate::checks::scratch("claims-reads");
     put(&root, "rust/eng/src/lib.rs", LIB);
     put(&root, "rust/eng/src/far.rs", "pub const FAR: f64 = 1.5;\n");
@@ -162,6 +163,7 @@ fn the_migration_carries_an_unchanged_reader_owing_nothing() {
 // A constant a checked unit reads changed: the unit is owed, though its own text - its row's body - is unchanged.
 #[test]
 fn a_changed_constant_owes_each_reader() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted.
     use crate::claims::tests::claims;
     let root = no_python("claims-reads-owed");
     put(

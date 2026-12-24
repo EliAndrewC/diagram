@@ -89,6 +89,7 @@ fn backgrounding_is_read_as_python_reads_truth() {
 
 // Asserts NO_POLLING.file_waits.
 // Asserts WAIT_BOUNDED_BY_PRODUCER.proof_of_life.
+// Asserts WAIT_BOUNDED_BY_PRODUCER.clause_escaped.
 #[test]
 fn a_file_wait_is_given_a_proof_of_life_where_it_lacks_one() {
     let until = proof_of_life(
@@ -186,6 +187,7 @@ fn a_pattern_that_matches_its_own_command_is_found() {
 }
 
 // Asserts WAIT_BOUNDED_BY_PRODUCER.wait_ceiling.
+// Asserts WAIT_BOUNDED_BY_PRODUCER.clause_escaped.
 #[test]
 fn a_loop_gets_a_ceiling_once() {
     let until = add_ceiling("until grep -q x f; do sleep 1; done", WAIT_CEILING_S).unwrap();

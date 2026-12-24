@@ -6,6 +6,7 @@ fn cut(cmd: &str) -> bool {
     cut_conflict(cmd).is_some()
 }
 
+// Asserts SHELL_COMMAND_CHECKED_FIRST.cut_conflict.
 #[test]
 fn a_merge_cherry_pick_or_revert_piped_into_a_cutter_is_refused() {
     for cmd in [
@@ -33,6 +34,7 @@ fn a_merge_cherry_pick_or_revert_piped_into_a_cutter_is_refused() {
     assert!(named, "{said}");
 }
 
+// Asserts SHELL_COMMAND_CHECKED_FIRST.cut_conflict.
 #[test]
 fn a_near_miss_passes() {
     for cmd in [
@@ -69,6 +71,7 @@ fn a_near_miss_passes() {
 }
 
 // The check run BEFORE the merge answers nothing of it, nor a diff that lists more than the unmerged paths.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.cut_conflict.
 #[test]
 fn the_check_counts_only_after_the_merge() {
     assert!(cut(

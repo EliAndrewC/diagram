@@ -326,6 +326,7 @@ fn a_feature_s_landings_are_its_tasks_latest_and_a_line_with_no_time_is_none() {
 }
 
 // The newest of a feature's set-down rulings is the one that holds it: a later `restart` lifts an earlier `continue`.
+// Asserts SESSION_SET_DOWN_CHECKED.held_unnamed.
 #[test]
 fn a_feature_s_newest_set_down_ruling_is_the_one_that_holds_it() {
     let dir = l7r_base::tempdir::TempDir::new("newest-ruling");
@@ -346,6 +347,7 @@ fn a_feature_s_newest_set_down_ruling_is_the_one_that_holds_it() {
 }
 
 // A task's file may wait on another feature's task, on a feature or on a standalone task; one found nowhere still holds it.
+// Asserts SESSION_SET_DOWN_CHECKED.waiting_unnamed.
 #[test]
 fn a_wait_outside_the_feature_holds_a_task_until_it_is_met() {
     let (_dir, c) = world("outside-waits");

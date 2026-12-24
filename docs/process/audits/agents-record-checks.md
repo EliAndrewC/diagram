@@ -7,7 +7,7 @@ measurement: use: docs/records/review-ledger.md, 2026-08-26 to 2026-12-01 (rows 
 command: make review-yield (each check's passes, findings acted on and author-missed, hours and tokens, from the ledger)
 falsifier: an agent whose findings are mostly dismissed, or that never catches what the author missed, over its last 30 passes
 threshold: fewer than 1 in 10 passes with an author-missed finding acted on, or more than half its findings declined (GUESS)
-cost: one agent a unit on Sonnet or the pinned tier; unbooked in make task-time SINCE=24h, 2026-12-01T01:52Z to 2026-12-02T01:52Z, 196 tasks landed (the make-target rows of every task section summed) while the research switch is deferred
+cost: one agent a unit on Sonnet or the pinned tier; unbooked in make task-time SINCE=24h, 2026-12-01T01:52Z to 2026-12-02T01:52Z, 196 tasks landed (the make-target rows of every task section summed) (research open since 2026-11-26T04:22:44Z, docs/settings/switches.json)
 last-audited: never
 cadence-days: 30
 covers: .claude/agents/quote-check.md
@@ -33,6 +33,6 @@ covers: standing orders of .claude/agents/source-applicability.md: the bundle re
 covers: standing orders of .claude/agents/source-filter.md: every file the MANIFEST names read whole, in order; four threshold tests a page; verdicts.jsonl written with a line for every id; a one-line reply; no web fetch
 ---
 
-474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. Their occasions are docs/process/reviews.md's and make record-owed's; each reads a bundle (check-bundle guard). Their standing orders are their files' own. While the research switch is deferred, few run.
+474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. Their occasions are docs/process/reviews.md's and make record-owed's; each reads a bundle (check-bundle guard). Their standing orders are their files' own. Research has been open since 2026-11-26.
 
 474 T24 read each file above whole on 2026-12-02 (T04 had written this entry from the descriptions and the ledger's rows): the `standing orders` covers lines are each file's steps that cost a dispatch time or tokens, condensed; the orders several agents share are audited together in `agent-standing-orders.md`.

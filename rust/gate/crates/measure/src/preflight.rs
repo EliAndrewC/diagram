@@ -389,6 +389,7 @@ fn cheap_steps(root: &Path, tools: &Tools, say: &mut dyn std::io::Write) -> (boo
             moved.join("\n  ")
         );
     }
+    // PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main
     let mut pointers = Command::new(root.join("scripts/gates/l7r-gate.sh"));
     pointers
         .args(["check", "research-pointers"])

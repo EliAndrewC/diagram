@@ -129,10 +129,9 @@ fn a_filtered_run_leaves_the_counting_build_s_binary_unpassed() {
 fn a_filter_that_runs_no_test_fails_its_crate() {
     let (root, world) = built("only");
     for exe in ["a-lib", "a-it"] {
-        crate::write_executable(
-            &world.target.join(exe),
-            "#!/bin/sh\necho 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.01s'\n",
-        );
+        fakes::binary(&world.target.join(exe), "runs none", |_| {
+            fakes::says(0, "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.01s\n")
+        });
     }
     let world = only(world, &["nosuch"]);
     let done = answer(&world, "test", &["rust/a".to_owned()], false);
@@ -153,7 +152,7 @@ fn a_fresh_filtered_run_hands_the_words_to_cargo_and_keeps_nothing() {
     );
     assert!(!calls(&world).iter().any(|c| c.contains("--doc")));
     // a fresh run asks no key: `cargo test` itself, the words after its `--`, and still nothing kept
-    let fresh = only(world_with(&root, BINARY_CARGO), &["carry", "phase"]).map(|w| World {
+    let fresh = only(fakes::world_of(&root, binary_cargo), &["carry", "phase"]).map(|w| World {
         no_reuse: true,
         ..w
     });
@@ -238,10 +237,8 @@ fn edit(root: &Path, world: &World, krate: &str, tag: &str, red: bool) {
         test_binary(&world.target.join(format!("{krate}-{t}")), tag);
     }
     if red {
-        crate::write_executable(
-            &world.target.join(format!("{krate}-lib")),
-            &format!("#!/bin/sh\n# {tag}\necho \"exe {krate}-lib $*\" >> \"$(dirname \"$0\")/calls\"\necho boom; exit 101\n"),
-        );
+        let exe = world.target.join(format!("{krate}-lib"));
+        fakes::binary(&exe, tag, |_| fakes::says(101, "boom\n"));
     }
 }
 

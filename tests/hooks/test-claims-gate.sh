@@ -34,10 +34,12 @@ printf '<h2 id="row-villages-resson">Row villages</h2>\n<p>Farms face the street
 printf '## Walls\n<!-- Research: walls - CONVENTION -->\n' > "$S/buildings.md"
 printf '### Country shrine (a village district'"'"'s shrine)\n<!-- Research: precinct - UNRESEARCHED -->\n' > "$S/buildings/programs.md"
 
+# Asserts RESEARCH_CLAIMS_CHECKED.owed_refused.
 # owed: refused, naming the claim and the command
 out="$( cd "$T" && "$GATE" 2>&1 )"; ok "$?" 1 "owed claims refuse"
 case "$out" in *"owed (new): rust/phases/src/lib.rs::far_row#dry share"*"make claims-bundle"*) ok y y "names the claim and the command" ;; *) ok n y "names the claim and the command" ;; esac
 
+# Asserts RESEARCH_CLAIMS_CHECKED.push_escape.
 # the escape: no reason refused, a reason passes and is logged in the clone's run records (.git/l7r-records)
 ( cd "$T" && CLAIMS_OK=1 "$GATE" >/dev/null 2>&1 ); ok "$?" 1 "CLAIMS_OK without a reason"
 ( cd "$T" && CLAIMS_OK="a fixture with nothing checked" "$GATE" >/dev/null 2>&1 ); ok "$?" 0 "CLAIMS_OK with a reason"
@@ -54,6 +56,7 @@ rm -rf "$B"
 ( cd "$T" && "$GATE" >/dev/null 2>&1 ); ok "$?" 0 "every claim recorded"
 g add -A; g commit -q -m base
 
+# Asserts RESEARCH_CLAIMS_CHECKED.carried_filed.
 # a finding on unchanged code against an IN-STEP base (a re-judgment): a CARRY, refused until filed, the tip naming the command
 # (feature 385 FR-013, the GM 2026-10-17: "Yes, please lock in option three.") - with the claims switch at `clean` (feature 445)
 printf '{"claims": {"state": "clean"}}' > "$S/docs/settings/switches.json"
@@ -62,6 +65,7 @@ out="$( cd "$T" && "$GATE" 2>&1 )"; ok "$?" 1 "an unfiled carry refuses"
 case "$out" in *"carry: DRIFTED"*) ok y y "says carry" ;; *) ok n y "says carry" ;; esac
 case "$out" in *'`make claims-carry F=<n>` files it as an open'*) ok y y "names make claims-carry" ;; *) ok n y "names make claims-carry" ;; esac
 
+# Asserts RESEARCH_CLAIMS_CHECKED.switch_decides.
 # ...and at `report`, the shipped state (feature 445, the GM 2026-10-28: "basically ignore claims so long as they are properly
 # marked and show up in the claims report"), the same carry passes as a warning
 printf '{"claims": {"state": "report"}}' > "$S/docs/settings/switches.json"
@@ -76,6 +80,7 @@ printf '{"claims": {"state": "clean"}}' > "$S/docs/settings/switches.json"
 out="$( cd "$T" && "$GATE" 2>&1 )"; ok "$?" 1 "a pre-existing finding refuses at clean"
 case "$out" in *"open (DRIFTED)"*) ok y y "names the open finding" ;; *) ok n y "names the open finding" ;; esac
 
+# Asserts RESEARCH_CLAIMS_CHECKED.owed_refused.
 # A RUST-ONLY TREE (feature 444 T40, SC-017): with no Python engine at all, an owed Rust claim still refuses - the guard once read
 # `[ -d l7r/diagram/hamletgen ] || exit 0`, which passes every run once the Python hamlet engine is deleted
 R="$(mktemp -d)"

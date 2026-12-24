@@ -5,6 +5,7 @@ use super::super::answers::file_outside_with;
 // Two notes a check lists without a wrong outcome - impl-drift's under `NOTED, NOT FILED`, modal-research's as prose under OUTSIDE THE
 // CHANGE - are filed as nothing, so the recording command echoes and keeps them, or they would be lost. The lines are two real
 // replies' own, verbatim, each in the frame it came in.
+// Asserts DEFECT_IS_WRONG_OUTCOME.outside_note_filed.
 #[test]
 fn a_listed_note_is_echoed_with_its_unit_and_kept() {
     let root = crate::checks::scratch("owed-noted");
@@ -84,6 +85,7 @@ fn a_listed_note_is_echoed_with_its_unit_and_kept() {
 
 // Which replies keep a note in `noted.jsonl`: `make claims-checked` with no feature to keep it under refuses a reply only where the
 // reply holds such a note.
+// Asserts DEFECT_IS_WRONG_OUTCOME.outside_note_filed.
 #[test]
 fn a_reply_keeps_a_note_only_where_it_lists_one_not_filed() {
     use super::super::answers::keeps_notes;

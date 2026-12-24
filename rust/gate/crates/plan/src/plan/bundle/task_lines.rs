@@ -16,7 +16,8 @@ use super::super::sections::re;
 
 // The task a block's key names: `the section of T16` (`make decide`'s) or a heading, `### T16 Approach (checklist part A)` (a changed
 // block's, `make plan-delta`'s).
-static KEY_TASK: LazyLock<Regex> = LazyLock::new(|| re(r"^(?:the section of |#+ )(T\d+[a-z]?)\b"));
+static KEY_TASK: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^(?:the section of |#+ )([ST]\d+[a-z]?)\b"));
 
 // The bundle's `task-lines.md`: each task the blocks' keys name, its box line of `tasks.md` as the file holds it, under a heading that says
 // whose words they are; None when the keys name no task (a plan-wide block), so that bundle stays lean.

@@ -11,7 +11,7 @@ omitClaudeMd: true
 
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->
-<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH -->
+<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each -->
 
 Only on an OCCASION whose answer depends on the WHOLE map (feature 294, GM 2026-10-01: the review runs *"only under certain
 circumstances"*, never because an engine change moved a manifest): a map new to the pool, or a feature's declared
@@ -30,7 +30,7 @@ Send the reads, greps and fetches you already know you need in ONE message.
 
 ## First stage
 
-<!-- PROCESS: REVIEW_ON_GREEN_GATE -->
+<!-- PROCESS: REVIEW_ON_GREEN_GATE.reviewer_rereads -->
 
 From the root of the tree the dispatch names (the snapshots are in `<git common dir>/review-snapshot/`; never `/diagram`, the one
 checkout, landed `main` only):

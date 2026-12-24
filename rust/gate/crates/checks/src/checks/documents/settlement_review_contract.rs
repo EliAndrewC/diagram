@@ -7,7 +7,7 @@
 
 use std::path::Path;
 
-use super::{re, read, root};
+use super::{re, read};
 
 const CHECKS: [&str; 3] = ["settlement-review", "fix-check", "glyph-check"];
 // The files that must stand: the three contracts, `perf-audit`'s and the Makefile, whose targets the contracts name.
@@ -78,6 +78,7 @@ fn first_stage_first(texts: &[(String, String)]) -> Vec<String> {
     bad
 }
 
+// PROCESS: REVIEW_ON_GREEN_GATE.reviewer_rereads
 // A check is dispatched only on a green gate, so its first stage reads the gate once, and again before the verdict.
 fn paired_gate(texts: &[(String, String)]) -> Vec<String> {
     let mut bad = Vec::new();
@@ -152,86 +153,75 @@ fn verdict_last(texts: &[(String, String)]) -> Vec<String> {
     bad
 }
 
-fn real() -> Vec<(String, String)> {
-    let (texts, bad) = load(&root());
-    assert_eq!(bad, Vec::<String>::new());
-    texts
+// The scan: the contracts stand, each in the order it must run.
+pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
+    let (texts, mut bad) = load(root);
+    let asks = [
+        first_stage_first,
+        paired_gate,
+        canopy_example,
+        measures_independently,
+        verdict_last,
+    ];
+    bad.extend(asks.iter().flat_map(|ask| ask(&texts)));
+    bad
 }
 
-#[test]
-fn the_first_stage_runs_before_any_map_is_read() {
-    assert_eq!(first_stage_first(&real()), Vec::<String>::new());
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-#[test]
-fn the_first_stage_reads_the_paired_gate_and_again_before_the_verdict() {
-    assert_eq!(paired_gate(&real()), Vec::<String>::new());
-}
-
-#[test]
-fn the_fix_check_judges_a_records_source_with_the_canopy_as_its_worked_example() {
-    assert_eq!(canopy_example(&real()), Vec::<String>::new());
-}
-
-#[test]
-fn the_reviewer_keeps_the_right_to_measure_independently() {
-    assert_eq!(measures_independently(&real()), Vec::<String>::new());
-}
-
-#[test]
-fn the_verdict_record_is_the_last_act_and_both_commands_exist() {
-    assert_eq!(verdict_last(&real()), Vec::<String>::new());
-}
-
-#[test]
-fn a_seeded_contract_is_caught() {
-    let dir = crate::checks::scratch("review-contract");
-    crate::checks::tests::put(
-        &dir,
-        ".claude/agents/settlement-review.md",
-        "## Output\nx\n## First stage\nmake review-paired-gate\n## End\n",
-    );
-    crate::checks::tests::put(
-        &dir,
-        ".claude/agents/glyph-check.md",
-        "## Inputs\n## First stage\n## Output\n",
-    );
-    crate::checks::tests::put(&dir, "Makefile", "review-verdict:\n");
-    let (texts, gone) = load(&dir);
-    assert_eq!(
+    // Asserts REVIEW_ON_GREEN_GATE.reviewer_rereads.
+    #[test]
+    fn a_seeded_contract_is_caught() {
+        let dir = crate::checks::scratch("review-contract");
+        crate::checks::tests::put(
+            &dir,
+            ".claude/agents/settlement-review.md",
+            "## Output\nx\n## First stage\nmake review-paired-gate\n## End\n",
+        );
+        crate::checks::tests::put(
+            &dir,
+            ".claude/agents/glyph-check.md",
+            "## Inputs\n## First stage\n## Output\n",
+        );
+        crate::checks::tests::put(&dir, "Makefile", "review-verdict:\n");
+        let (texts, gone) = load(&dir);
+        assert_eq!(
         gone,
         [
             ".claude/agents/fix-check.md is gone - the review contract lives there; restore it",
             ".claude/agents/perf-audit.md is gone - the review contract lives there; restore it"
         ]
     );
-    let order = first_stage_first(&texts);
-    assert!(
-        order[0].starts_with("settlement-review.md: '## First stage' must come before")
-            && order[1].starts_with("fix-check.md needs both")
-    );
-    assert!(order[2].starts_with("glyph-check.md: '## First stage' must come before"));
-    let gate = paired_gate(&texts);
-    assert!(
-        gate[0].contains("lost ``green``")
-            && gate[3].starts_with("fix-check.md has no '## First stage'")
-    );
-    assert!(gate[4].starts_with("glyph-check.md's First stage lost `make review-paired-gate`"));
-    assert_eq!(
-        canopy_example(&texts),
-        [absent("fix-check", "What you judge")]
-    );
-    let judged = vec![(
-        "fix-check".to_owned(),
-        "## What you judge\nproxy `source` CROWNS R2\n## Output\n".to_owned(),
-    )];
-    assert_eq!(canopy_example(&judged), ["fix-check.md's What you judge lost `16.3 ft` of the canopy's worked example (feature 240) - put it back"]);
-    assert!(measures_independently(&texts)[0].contains("right to measure independently"));
-    assert_eq!(
-        measures_independently(&[]),
-        [absent("settlement-review", "First stage")]
-    );
-    let last = verdict_last(&texts);
-    assert_eq!(last.len(), 5, "{last:?}");
-    assert!(last[3].contains("\"last act\"") && last[4].contains("`review-paired-gate:`"));
+        let order = first_stage_first(&texts);
+        assert!(
+            order[0].starts_with("settlement-review.md: '## First stage' must come before")
+                && order[1].starts_with("fix-check.md needs both")
+        );
+        assert!(order[2].starts_with("glyph-check.md: '## First stage' must come before"));
+        let gate = paired_gate(&texts);
+        assert!(
+            gate[0].contains("lost ``green``")
+                && gate[3].starts_with("fix-check.md has no '## First stage'")
+        );
+        assert!(gate[4].starts_with("glyph-check.md's First stage lost `make review-paired-gate`"));
+        assert_eq!(
+            canopy_example(&texts),
+            [absent("fix-check", "What you judge")]
+        );
+        let judged = vec![(
+            "fix-check".to_owned(),
+            "## What you judge\nproxy `source` CROWNS R2\n## Output\n".to_owned(),
+        )];
+        assert_eq!(canopy_example(&judged), ["fix-check.md's What you judge lost `16.3 ft` of the canopy's worked example (feature 240) - put it back"]);
+        assert!(measures_independently(&texts)[0].contains("right to measure independently"));
+        assert_eq!(
+            measures_independently(&[]),
+            [absent("settlement-review", "First stage")]
+        );
+        let last = verdict_last(&texts);
+        assert_eq!(last.len(), 5, "{last:?}");
+        assert!(last[3].contains("\"last act\"") && last[4].contains("`review-paired-gate:`"));
+    }
 }

@@ -34,7 +34,7 @@ The question tasks are `research: physical` with their five boxes; the rest are 
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
       verify: `make record-owed` names no unit of #27 Q1's question; `make record CHECK=1` passes; or S3's handoff names no live-in groom
-- [ ] T10 [kind: docs/map] 487 queue 2's leftovers from the round arbiter's 0364 ruling (c2-checks.md): quote the 同断 entries for the other four Iseya boys as a passage (each robe now rests on a comment); registry wording outside the change - isoda's 'Mimasaka' and 'western Japan' are not in the paper, fukui's 'one retired lord' and 'August 2021' are not on the sheet; a possible ニ after 半季奉公 on Morisada koma 41 (re-read the image)
+- [ ] T10 [kind: docs/map] 487 queue 2's leftovers from the round arbiter's 0364 ruling (c2-checks.md): quote the 同断 entries for the other four Iseya boys as a passage (each robe now rests on a comment); registry wording outside the change - isoda's 'Mimasaka' and 'western Japan' are not in the paper (done with 504 T08, 2026-12-24: the entry and 0361), fukui's 'one retired lord' and 'August 2021' are not on the sheet; a possible ニ after 半季奉公 on Morisada koma 41 (re-read the image)
       research: rendering
 - [ ] GM review (make gm-reviewed F=487) [lands-open]
       research: rendering

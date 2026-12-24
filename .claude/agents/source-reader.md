@@ -7,7 +7,8 @@ omitClaudeMd: true
 tools: WebFetch, WebSearch, Read, Grep
 ---
 
-<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS -->
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.change_owes -->
+<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->
 <!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->
 
 ## When to dispatch this agent

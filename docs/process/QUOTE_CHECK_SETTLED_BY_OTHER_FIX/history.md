@@ -1,7 +1,43 @@
-# QUOTE_CHECK_SETTLED_BY_OTHER_FIX: history
+## 2026-10-19: another check's fix outside the quotation (399 T01)
 
-Append-only: one dated entry a change.
+- **Weighed**: question 0251 had six quote-check passes, told apart by the edit before each: new material, a fix of the check's own
+  finding, or another check's small fix. Counting every pass toward the round cap was weighed against skipping the third kind.
+  The GM chose the skip (399's `request.md`).
+- **Rejected**: counting every pass. The session had declined it because it would undo the rule that a later change to a page owes
+  its checks again, with their rounds counted afresh (391's `arbiter.jsonl`); the GM's words choosing the skip give no reason of
+  their own (399's `request.md`). A limit on the length of the fix, which the GM ruled out (399's `report.md`, "For the GM").
+- **Taken**: `quotation_and_claim`, `other_fix_settles` and `hand_fix_declared`. Of 0251's last two passes the locator fix is now
+  skipped; the corrected translation still owes its pass, being inside the quotation.
+- **Reopens**: a later quote-check finding fault with a footnote that was settled so and has not changed since.
 
-## 2026-12-07
+## 2026-11-23: a wording round settles other checks, quote-check excepted (451 T188)
 
-Made by feature 481 T10 (spec FR-001 to FR-003; plan D13, D14), label `RULED`. Moved verbatim from `docs/process/guards/05-guard-table.md` at cdf0f71b88, its relative links rewritten for this directory: the row opening "A QUOTE-CHECK FIX THAT KEEPS FAILING GOES TO THE ARBITER, " (line 3). Cited by `rust/gate/crates/record/src/record/apply_edits.rs`.
+- **Weighed**: a round of wording fixes was to stop owing other checks again. Quote-check could follow that rule or keep its own.
+- **Rejected**: one rule for all: a changed quotation is a change of claim, whoever made it (451 T188's plan section).
+- **Taken**: `quotation_and_claim` stands for quote-check, whatever the kind of the other check's finding.
+- **Reopens**: harmless wording fixes inside a quotation re-owing quote-check in more than 10% of the last 50 landed tasks
+  (a GUESS).
+
+## 2026-12-07: punctuation variants (477 T123)
+
+- **Weighed**: source-reader's own fix of three commas on question 0359 owed four checks again, quote-check among them, each past its
+  round cap. The choice was which marks count as the same, and what a reply with other EDITs beside them does.
+- **Rejected**: a mark added, cut or changed into another, and a full-width letter, counted as variants; and settling a reply of
+  mixed EDITs, whose change to a quotation may be one of fact (commit a7eb94f967).
+- **Taken**: `variant_settles`.
+- **Reopens**: a variant swap that made a quotation differ from its source in a way quote-check would have flagged.
+
+## 2026-12-24: the decision in its present layout (523 T86)
+
+- **Weighed**: stating the rules as the code carries them out, against stating them as they were decided.
+- **Rejected**: the text brought to the code, which would accept what its two faults let pass. The fault under `quotation_and_claim`
+  (524 T42): quote-check never opens the page a link was moved to. The fault under `hand_fix_declared` (524 T40): a fix of
+  quote-check's own finding gets no confirming pass, and is recorded "as another check's fix".
+- **Taken**: `quotation_and_claim` and `hand_fix_declared` as decided, the two faults filed as 524 T42 and 524 T40.
+- **Measurements**: how many quote-check answers rest on these rules, and whose fixes they were.
+  - `measurements/results/2026-12-24T15-21-24Z/` - 91 of 7,573 records, 86 settled at `make apply-edits` and 5 declared; 3 of the
+    5 name quote-check's own finding.
+- **Reopens**: a declaration that names quote-check, once 524 T40 has landed. For 524 T42: a footnote's address is found to be
+  derived from its source key alone, so that no edit can move the link while the key stands. For 524 T40: the GM rules that a hand
+  fix of quote-check's own finding, made outside the quotation and claim, owes no confirming pass; or a declaration that names
+  quote-check is shown to be always another check's finding misnamed by the session, so that refusing it only stops good fixes.

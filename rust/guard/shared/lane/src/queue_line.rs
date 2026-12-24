@@ -265,8 +265,7 @@ pub fn parse(text: &str) -> Result<Vec<Entry>, String> {
 #[must_use]
 pub fn qualified(word: &str) -> Option<(&str, &str)> {
     let (feature, task) = word.split_once(':')?;
-    let digits = !feature.is_empty() && feature.bytes().all(|b| b.is_ascii_digit());
-    (digits && is_task(task)).then_some((feature, task))
+    (l7r_base::names::is_key(feature) && is_task(task)).then_some((feature, task))
 }
 
 // A GM wait's word: `GM`, or `GM:<feature>#<row>`.

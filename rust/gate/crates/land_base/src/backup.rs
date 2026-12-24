@@ -145,12 +145,12 @@ fn lock_within(common: &Path, wait: f64) -> Result<Option<Held>, String> {
 //
 // git that could not be run, the state file that could not be written, or the lock its cleanup asks that could not be taken.
 pub fn due(root: &Path, name: &str, now: u64) -> Result<Option<String>, String> {
-    due_as(root, name, now, false)
+    due_as(root, name, now, Some(LOCK_WAIT_S))
 }
 
-// [`due`], with `held` true where the caller holds the lock already (the child, [`push_with`]). The cleanup then takes none: it would
-// read the child's own hold as another's and never clear the entry.
-fn due_as(root: &Path, name: &str, now: u64, held: bool) -> Result<Option<String>, String> {
+// [`due`], its cleanup's lock waited for `wait` seconds; None where the caller holds the lock already (the child, [`push_with`]). The
+// cleanup then takes none: it would read the child's own hold as another's and never clear the entry.
+fn due_as(root: &Path, name: &str, now: u64, wait: Option<f64>) -> Result<Option<String>, String> {
     let branch = short_name(name);
     let full = format!("refs/heads/{branch}");
     let (Some(at), Some(_)) = (tip(root, &full)?, tip(root, MAIN)?) else {
@@ -165,13 +165,9 @@ fn due_as(root: &Path, name: &str, now: u64, held: bool) -> Result<Option<String
     let mut state = read_state(&common);
     if times.is_empty() {
         if state.contains_key(branch) {
-            let lock = if held {
-                None
-            } else {
-                match lock_within(&common, LOCK_WAIT_S)? {
-                    Some(file) => Some(file),
-                    None => return Ok(None),
-                }
+            let lock = match wait.map(|s| lock_within(&common, s)).transpose()? {
+                Some(None) => return Ok(None),
+                taken => taken,
             };
             let mut now_state = read_state(&common);
             now_state.remove(branch);
@@ -265,7 +261,7 @@ fn lasting(root: &Path) -> PathBuf {
 //
 // git that could not be run, or the state or the log that could not be written.
 pub fn push(root: &Path, branch: &str, now: u64, utc: &str) -> Result<Pushed, String> {
-    push_with(root, branch, now, utc, &github_token)
+    push_with(root, branch, now, utc, &github_token, LOCK_WAIT_S)
 }
 
 // The project's push token, as `l7r-gate github-token` prints it; empty where the tree has no secrets file.
@@ -314,7 +310,7 @@ fn spawn_failed(e: std::io::Error) -> String {
 pub const NO_CREDENTIAL: &str = "no GitHub credential - nothing pushed: fill [github] codebuild_pat in development-secrets.ini (the \
      clone's or its mirror's; `l7r-gate github-token` prints it), or put a non-empty github-credentials in the clone's git directory";
 
-// [`push`] with the token read by `token` (the tree): asked only where `origin` is https.
+// [`push`] with the token read by `token` (the tree), asked only where `origin` is https, and the lock waited for `wait` seconds.
 //
 // # Errors
 //
@@ -325,12 +321,13 @@ pub fn push_with(
     now: u64,
     utc: &str,
     token: &dyn Fn(&Path) -> String,
+    wait: f64,
 ) -> Result<Pushed, String> {
     let common = common(root)?;
-    let Some(_held) = lock_within(&common, LOCK_WAIT_S)? else {
+    let Some(_held) = lock_within(&common, wait)? else {
         return Ok(Pushed::Busy);
     };
-    let Some(commit) = due_as(root, branch, now, true)? else {
+    let Some(commit) = due_as(root, branch, now, None)? else {
         return Ok(Pushed::NotDue);
     };
     let (rc, url) = git(root, &["remote", "get-url", "--push", "origin"])?;
@@ -357,17 +354,10 @@ pub fn push_with(
             file.display()
         ));
     }
-    let out = cmd
-        .args([
-            "push",
-            "-q",
-            "origin",
-            &format!("{commit}:refs/heads/{branch}"),
-        ])
-        .envs(push_env(root, &token))
-        .stdin(Stdio::null())
-        .output()
-        .map_err(spawn_failed)?;
+    cmd.args(["push", "-q", "origin"])
+        .arg(format!("{commit}:refs/heads/{branch}"))
+        .envs(push_env(root, &token));
+    let out = l7r_base::spawn::output(&mut cmd).map_err(spawn_failed)?;
     let seconds = (began.elapsed().as_secs_f64() * 100.0).round() / 100.0;
     let ok = out.status.success();
     let out =

@@ -22,8 +22,7 @@ use crate::Reply;
 // The file `file` of the past feature whose directory is named `name`, wherever it stands in the tree at `root`; the plain
 // `specs/<name>/` path where it stands nowhere.
 fn feature_file(root: &Path, name: &str, file: &str) -> std::path::PathBuf {
-    use l7r_records::features::lookup::{dir_named, old_path};
-    dir_named(root, name).map_or_else(|| root.join(old_path(name, file)), |d| d.join(file))
+    l7r_records::features::spec_dir::file(root, name, file)
 }
 
 // What one measurement printed and the exit it chose, or the error it stopped on.

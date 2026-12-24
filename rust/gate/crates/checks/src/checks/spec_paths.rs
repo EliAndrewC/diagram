@@ -19,7 +19,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::comment_form::text as rust_comment;
+use l7r_gate_comments::comment_form::text as rust_comment;
 use l7r_records::features::lookup::{features, read_in, same_number, task, At, Unit, Which};
 use l7r_records::features::numbered::{kind, numbered, Kind, Reader};
 

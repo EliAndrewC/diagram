@@ -1,7 +1,19 @@
 {
   "label": "RULED",
+  "summary": "No engine edit lands in a tree that a running map review reads, or that a roll is running in",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/guard/run_state/src/guards/engine_freeze_hooks.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "triggers": [
+    {"kind": "event", "case": "in the span of the last 50 landed tasks, more than 1 refusal of an edit that no running review or roll could see, each taken as a task of its own: over 2% of tasks, a bound from above, since the guard log names no task (a GUESS)"},
+    {"kind": "event", "case": "in the span of the last 50 landed tasks, more than 1 comment-only engine edit refused under a review reading its tree, each taken as a task of its own: over 2% of tasks, a bound from above, since the guard log names no task (a GUESS)"},
+    {"kind": "event", "case": "a map review recorded NOT-REVIEWABLE because the engine moved in the tree it read"}
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/guard/run_state/src/guards/engine_freeze_hooks.rs refuses the edit; l7r-gate plan engine-edit (rust/gate/crates/plan/src/plan/engine_edit.rs) tells it which paths are engine"}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "the guard log's engine-freeze refusals since the last run, each held against the trees its reviews read, and the NOT-REVIEWABLE verdicts written since; recorded under measurements/results/"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/plan/src/plan/engine_edit/tests.rs::a_path_that_does_not_exist_is_resolved_as_far_as_it_goes", "why": "how a path with no file is resolved, a helper of the question and no rule of the card"}
+  ]
 }

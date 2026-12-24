@@ -79,6 +79,7 @@ pub(super) fn light_refusal(
 // The refusal of a new tree for `tasks` of `feature` while the builders' trees held in `trees` are at `env.builders` or past it and the
 // tasks do not pass the count (`handout::passes`); none otherwise, and none for the lane's runner's own brief or a close-out's.
 // `common` is the pool's git common directory.
+// PROCESS: MEASURED_MAX_BUILDERS.refused_at_count
 #[must_use]
 pub fn refusal(
     env: &Env,

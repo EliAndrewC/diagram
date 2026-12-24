@@ -282,12 +282,27 @@
     "docs/process/GLYPH_CHECK_HOURLY/ident.json",
     "docs/process/GLYPH_CHECK_HOURLY/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/CLAUDE.md",
+    "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/history.md",
+    "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/ident.json",
+    "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/refs.json",
+    "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/why.md",
+    "docs/process/REVIEWED_TREE_FROZEN/refs.json",
+    "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/ident.json",
+    "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/refs.json",
+    "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/why.md",
+    "docs/process/REVIEW_ON_GREEN_GATE/CLAUDE.md",
+    "docs/process/REVIEW_ON_GREEN_GATE/history.md",
+    "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
+    "docs/process/REVIEW_ON_GREEN_GATE/refs.json",
+    "docs/process/REVIEW_ON_GREEN_GATE/why.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/CLAUDE.md",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/why.md",
+    "docs/process/SPEC_VERDICT_READ_ONCE/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -301,6 +316,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
     "docs/records/measurements/2026-12-19/citation-trials/REVIEW_OWED_ON_OCCASION.md",
+    "docs/records/measurements/2026-12-24/citation-trials/PORT_DEFERRED_REVIEWS_RECORDED.md",
+    "docs/records/measurements/2026-12-24/citation-trials/REVIEWED_TREE_FROZEN.md",
     "docs/records/review-ledger/2026-12-105.md",
     "docs/records/review-ledger/2026-12-45.md",
     "rust/gate/crates/arbiter/src/arbiter.rs",
@@ -578,12 +595,52 @@
       "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
     },
     {
+      "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/why.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.drawn_first"
+    },
+    {
+      "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/why.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.escape_skips_refusal"
+    },
+    {
+      "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/why.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.ruling_discharges"
+    },
+    {
+      "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/why.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/CLAUDE.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
+      "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/why.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.dispatch_answered"
+    },
+    {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/why.md",
       "rule": "REVIEW_OWED_ON_OCCASION.escape_skips_refusal"
     },
     {
       "file": "docs/process/claims-blocks.json",
+      "rule": "REVIEW_OWED_ON_OCCASION.dispatch_answered"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "REVIEW_OWED_ON_OCCASION.drawn_first"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
       "rule": "REVIEW_OWED_ON_OCCASION.escape_skips_refusal"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "REVIEW_OWED_ON_OCCASION.ruling_discharges"
     },
     {
       "file": "docs/process/claims-blocks.json",
@@ -660,6 +717,10 @@
     {
       "file": "docs/process/reviews/part-1.md",
       "rule": "REVIEW_OWED_ON_OCCASION.undeclared_refused"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-24/citation-trials/PORT_DEFERRED_REVIEWS_RECORDED.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.escape_skips_refusal"
     },
     {
       "file": "rust/gate/crates/arbiter/src/arbiter.rs",

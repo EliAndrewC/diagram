@@ -6,31 +6,36 @@ use std::fmt::Write as _;
 
 use fancy_regex::Regex;
 
-use super::filing::parted;
-use super::read::{blob_id, listed};
-use super::state::{changes, limited, under, Change, Commit, Repo, Tree, Words};
+use super::read::{about, blob_id, counted, listed, patch};
+use super::state::{changes, limited, Change, Commit, Repo, Tree, Words};
 use super::write::valued;
 use super::{dates, extended, fails, refused, said};
 use crate::Said;
 
 // `format` with each `%` placeholder of `git log` answered of `c`, written by `who`. One not known here stops the test.
-fn formatted(format: &str, c: &Commit, who: &str) -> String {
+pub(super) fn formatted(format: &str, c: &Commit, who: &str) -> String {
     let mut out = String::new();
     let mut rest = format;
     while let Some((before, after)) = rest.split_once('%') {
         out += before;
         let known = [
+            ("n", "\n".to_owned()),
             ("x00", "\0".to_owned()),
             ("x01", "\x01".to_owned()),
             ("x09", "\t".to_owned()),
             ("x1e", "\x1e".to_owned()),
+            ("x1f", "\x1f".to_owned()),
             ("H", c.id.clone()),
+            ("P", c.parents.join(" ")),
             ("h", c.id[..7].to_owned()),
             ("aI", dates::shown(c.authored)),
+            ("cs", dates::shown(c.when)[..10].to_owned()),
             ("ct", c.when.to_string()),
             ("at", c.authored.to_string()),
+            ("ae", "t@t".to_owned()),
             ("an", who.to_owned()),
             ("B", format!("{}\n", c.message.trim_end())),
+            ("b", body(&c.message)),
             ("s", c.message.lines().next().unwrap_or_default().to_owned()),
         ];
         let named = known.iter().find(|(name, _)| after.starts_with(name));
@@ -44,13 +49,23 @@ fn formatted(format: &str, c: &Commit, who: &str) -> String {
     out + rest
 }
 
+// The words of `message` below its subject, ended by one newline; nothing where it has none.
+fn body(message: &str) -> String {
+    let below = message.trim().split_once("\n\n");
+    below.map_or_else(String::new, |(_, b)| {
+        format!("{}\n", b.trim_start_matches('\n'))
+    })
+}
+
 // The row of the change `c` from `a` to `b`, in the words of `w`: its path, its letter too, or its modes and ids in full.
-fn row(c: &Change, w: &Words, a: &Tree, b: &Tree) -> String {
+pub(super) fn row(c: &Change, w: &Words, a: &Tree, b: &Tree) -> String {
     let id = |text: Option<&String>| text.map_or_else(|| "0".repeat(40), |t| blob_id(t));
     let mode = |text: Option<&String>| if text.is_some() { "100644" } else { "000000" };
     let gap = if w.has("-z") { '\0' } else { '\t' };
     match c.how {
         _ if w.has("--name-only") => c.path.clone(),
+        _ if w.has("--numstat") => counted(c, a, b),
+        _ if w.has("-p") => patch(c, a, b, about(w)).trim_end_matches('\n').to_owned(),
         'R' if w.has("--name-status") => format!("R100{gap}{}{gap}{}", c.old, c.path),
         how if w.has("--name-status") => format!("{how}{gap}{}", c.path),
         how => {
@@ -63,9 +78,11 @@ fn row(c: &Change, w: &Words, a: &Tree, b: &Tree) -> String {
     }
 }
 
-// What `log` looks for in the files a commit changed: the lines a pattern finds (`-G`), or words, as often as they stand (`-S`).
+// What `log` looks for in the files a commit changed: the lines a pattern finds (`-G`), or words as often as they stand (`-S`), given
+// themselves or, with `--pickaxe-regex`, as a pattern.
 enum Sought<'a> {
     Lines(Regex),
+    Times(Regex),
     Words(&'a str),
 }
 
@@ -77,13 +94,15 @@ impl Sought<'_> {
                 let lines = text.lines();
                 lines.filter(|l| found.is_match(l).unwrap()).collect()
             }
+            // told apart by how many there are, whatever each one reads
+            Self::Times(found) => found.find_iter(text).map(|_| "").collect(),
             Self::Words(words) => text.matches(words).collect(),
         }
     }
 }
 
-// Whether the message of `c` holds what each `--grep=` of `w` asks: one of them or with `--all-match` all, in any case with `-i`. What is
-// asked is plain text, or from `^` a pattern that a line opens with, of the letters that mean one thing in every kind of git's patterns.
+// Whether the message of `c` holds what each `--grep=` of `w` asks: one of them or with `--all-match` all, in any case with `-i`,
+// each a pattern but with `-F`.
 fn says(c: &Commit, w: &Words) -> bool {
     let read = |t: &str| {
         if w.has("-i") {
@@ -95,20 +114,96 @@ fn says(c: &Commit, w: &Words) -> bool {
     let asked = w.flags.iter().filter_map(|f| f.strip_prefix("--grep="));
     let asked: Vec<String> = asked.map(read).collect();
     let message = read(&c.message);
-    let holds = |words: &String| {
-        if !words.starts_with('^') {
+    let mut found = asked.iter().map(|words| {
+        if w.has("-F") {
             return message.contains(&**words);
         }
-        let known = !words.contains(['|', '(', ')', '{', '}', '+', '?', '\\']);
-        assert!(known, "no such --grep in memory: {words}");
-        let line = extended::built(&format!("(?m){words}"));
-        line.is_match(&message).unwrap()
-    };
-    let mut found = asked.iter().map(holds);
+        // a basic pattern reads these as themselves
+        let plain = |c: char| !w.has("-E") && "(){}|+?".contains(c);
+        let mut rule = "(?m)".to_owned();
+        for c in words.chars() {
+            rule += if plain(c) { "\\" } else { "" };
+            rule.push(c);
+        }
+        extended::built(&rule).is_match(&message).unwrap()
+    });
     if w.has("--all-match") {
         return found.all(|f| f);
     }
     asked.is_empty() || found.any(|f| f)
+}
+
+// What tells whether a line holds one of a `grep`'s `patterns`, each a whole word with `-w`: plain words where it goes `by` them.
+fn holding<'a>(w: &Words, by: bool, patterns: &'a [&str]) -> impl Fn(&str) -> bool + 'a {
+    let whole = w.has("-w");
+    // the names of a pattern that is `(<name>|<name>...)` are looked for as they stand, since a pattern is slow to build
+    let word = |c: char| c.is_ascii_alphanumeric() || c == '_';
+    let names_in = move |p: &'a str| {
+        let one = p.strip_prefix('(')?.strip_suffix(')')?;
+        let plain = whole && one.chars().all(|c| word(c) || c == '|');
+        plain.then(|| one.split('|').collect::<Vec<&str>>())
+    };
+    let mut names: Vec<&str> = patterns
+        .iter()
+        .filter_map(|p| names_in(p))
+        .flatten()
+        .collect();
+    // a plain pattern asked for whole is one word, found as the names are
+    let known = !(by && whole) || patterns.iter().all(|p| p.chars().all(word));
+    assert!(known, "only single words are found: {patterns:?}");
+    if by && whole {
+        names.extend(patterns);
+    }
+    let rules = patterns
+        .iter()
+        .filter(move |p| !by && names_in(p).is_none());
+    let rules = rules.map(|p| match whole {
+        true => extended::built(&format!(r"(?<![A-Za-z0-9_])(?:{p})(?![A-Za-z0-9_])")),
+        false => extended::built(p),
+    });
+    let rules: Vec<Regex> = rules.collect();
+    move |line| {
+        let mut words = line.split(|c| !word(c));
+        rules.iter().any(|r| r.is_match(line).unwrap())
+            || (!names.is_empty() && words.any(|w| names.contains(&w)))
+            || (by && !whole && patterns.iter().any(|p| line.contains(p)))
+    }
+}
+
+// The lines of `text` that hold what is sought and the one after each, a `--` before each run that does not follow the last.
+fn with_next(text: &str, holds: &impl Fn(&str) -> bool, out: &mut Vec<String>) {
+    let lines: Vec<&str> = text.lines().collect();
+    let shows = |i: &usize| holds(lines[*i]) || (*i > 0 && holds(lines[i - 1]));
+    let mut next = None;
+    for i in (0..lines.len()).filter(shows) {
+        if !out.is_empty() && next != Some(i) {
+            out.push("--".to_owned());
+        }
+        out.push(lines[i].to_owned());
+        next = Some(i + 1);
+    }
+}
+
+// `each` left with the commits up to the second of `--until=@`, and of `--since=` on, where `w` gives them: a second, `@<seconds>`, or a day, `<YYYY-MM-DD>T<HH:MM:SS>`, here one
+// of UTC.
+fn within(each: &mut Vec<&Commit>, w: &Words) {
+    let option = |name: &str| w.flags.iter().find_map(|f| f.strip_prefix(name));
+    if let Some(from) = option("--since=@") {
+        let from: u64 = from.parse().unwrap();
+        each.retain(|c| c.when >= from);
+    }
+    if let Some(to) = option("--until=@") {
+        let to: u64 = to.parse().unwrap();
+        each.retain(|c| c.when <= to);
+    }
+    if let Some(from) = option("--since=").filter(|d| of_a_day(d)) {
+        each.retain(|c| *dates::shown(c.when) >= *from);
+    }
+}
+
+// Whether a `--since=` value is a day with its time, not a window (`7.days`).
+pub fn of_a_day(value: &str) -> bool {
+    value.as_bytes().get(10) == Some(&b'T')
 }
 
 impl Repo {
@@ -123,14 +218,16 @@ impl Repo {
         each = self.picked(&args, each);
         let option = |name: &str| w.flags.iter().find_map(|f| f.strip_prefix(name));
         each.retain(|c| says(c, &w));
-        if let Some(from) = option("--since=@") {
-            let from: u64 = from.parse().unwrap();
-            each.retain(|c| c.when >= from);
-        }
+        within(&mut each, &w);
         let specs = self.specs(from, &w.paths).unwrap();
         let pattern = pattern.first().copied().or(option("-G"));
         let pattern = pattern.map(|p| Sought::Lines(extended::built(p)));
-        let sought = pattern.or(option("-S").map(Sought::Words));
+        let counted = |words| match w.has("--pickaxe-regex") {
+            // `^` and `$` are a line's, as git builds the pattern
+            true => Sought::Times(extended::built(&format!("(?m){words}"))),
+            false => Sought::Words(words),
+        };
+        let sought = pattern.or(option("-S").map(counted));
         let most = ["-1", "-3"].iter().find(|f| w.has(f));
         let most = most.map_or(each.len(), |f| f[1..].parse().unwrap());
         let shown = each.into_iter().filter_map(|c| {
@@ -157,7 +254,7 @@ impl Repo {
     }
 
     // The files `c` changed on its parent under `specs`, a row each in the words of `w` where it lists them. None where a letter or what is
-    // `sought` is asked for and no file changed so. Git names no file of a merge.
+    // `sought` is asked for and no file changed so. Git names no file of a merge, but with `-m --first-parent` those that differ from its first parent.
     fn changed(
         &self,
         c: &Commit,
@@ -165,12 +262,13 @@ impl Repo {
         specs: &[String],
         sought: Option<&Sought>,
     ) -> Option<Vec<String>> {
-        let lists = ["--name-only", "--name-status", "--raw"];
+        let lists = ["--name-only", "--name-status", "--numstat", "--raw", "-p"];
         let lists = lists.iter().any(|l| w.has(l));
         let mut flags = w.flags.iter();
         let letter = flags.find_map(|f| f.strip_prefix("--diff-filter="));
         let picks = letter.is_some() || sought.is_some();
-        if c.parents.len() > 1 || !(lists || picks) {
+        let first = w.has("-m") && w.has("--first-parent");
+        if (c.parents.len() > 1 && !first) || !(lists || picks) {
             return (!picks).then(Vec::new);
         }
         let (none, was) = (Tree::new(), c.parents.first());
@@ -179,7 +277,7 @@ impl Repo {
             limited(was.unwrap_or(&none), specs),
             limited(&c.tree, specs),
         );
-        let mut found = changes(&a, &b, true);
+        let mut found = changes(&a, &b, !w.has("--no-renames"));
         found.retain(|c| letter.is_none_or(|l| l.contains(c.how)));
         if let Some(sought) = sought {
             found.retain(|c| sought.of(a.get(&c.old)) != sought.of(b.get(&c.path)));
@@ -191,10 +289,21 @@ impl Repo {
         Some(rows.map(|c| row(c, w, &a, &b)).collect())
     }
 
-    // `log -g -1 --date=unix --format=%gd <ref> --`: when the ref last moved, as its newest reflog entry names it.
-    pub fn last_move(&self, name: &str) -> Said {
-        if self.commit_of(name).is_none() {
+    // `log -g -1 --format=<form> <ref>`: the ref's newest reflog entry. With `%gd`, asked with `--date=unix`, it is when the ref last moved;
+    // any other form tells the commit it moved to.
+    pub fn last_move(&self, w: &Words) -> Said {
+        let name = w.free[0];
+        let Some(c) = self.commit_of(name) else {
             return fails(128);
+        };
+        let form = w.flags.iter().find_map(|f| f.strip_prefix("--format="));
+        if let Some(form) = form.filter(|f| *f != "%gd") {
+            let stands = self.moved.contains_key(name);
+            return said(if stands {
+                formatted(form, c, "t")
+            } else {
+                String::new()
+            });
         }
         let short = ["refs/heads/", "refs/remotes/"]
             .iter()
@@ -204,11 +313,16 @@ impl Repo {
     }
 
     pub fn rev_list(&self, from: &str, args: &[&str]) -> Said {
-        let w = Words::of(args);
-        let Some(mut each) = self.walked(from, args) else {
+        let (most, args) = valued(args, "-n");
+        let w = Words::of(&args);
+        let Some(mut each) = self.walked(from, &args) else {
             return refused(128, "fatal: bad revision");
         };
-        each = self.picked(args, each);
+        each = self.picked(&args, each);
+        within(&mut each, &w);
+        if let Some(most) = most.first() {
+            each.truncate(most.parse().unwrap());
+        }
         if w.has("--count") {
             return said(each.len().to_string());
         }
@@ -218,9 +332,11 @@ impl Repo {
         if w.has("--reverse") {
             each.reverse();
         }
-        let row = |c: &&Commit| match w.has("--parents") {
-            true => [&[c.id.clone()], &c.parents[..]].concat().join(" "),
-            false => c.id.clone(),
+        let row = |c: &&Commit| {
+            let when = w.has("--timestamp").then(|| c.when.to_string());
+            let parents = c.parents.iter().filter(|_| w.has("--parents")).cloned();
+            let words = when.into_iter().chain([c.id.clone()]).chain(parents);
+            words.collect::<Vec<_>>().join(" ")
         };
         said(each.iter().map(row).collect::<Vec<_>>().join("\n"))
     }
@@ -228,6 +344,11 @@ impl Repo {
     // `for-each-ref`: each ref under one of the patterns, at `--points-at`'s commit where it is given, in the format's words.
     pub fn refs_listed(&self, args: &[&str]) -> Said {
         let (at, rest) = valued(args, "--points-at");
+        let (held, rest) = valued(&rest, "--contains");
+        let held = match held.first().map(|rev| self.commit_of(rev)) {
+            Some(None) => return fails(129),
+            held => held.flatten(),
+        };
         let w = Words::of(&rest);
         let format = w.flags.iter().find_map(|f| f.strip_prefix("--format="));
         let at = match at.first().map(|rev| self.commit_of(rev)) {
@@ -244,7 +365,18 @@ impl Repo {
             if !named || at.is_some_and(|c| c.id != *id) {
                 continue;
             }
-            let made = self.commit_of(id).unwrap();
+            // a ref on a file names no commit
+            let (made, tag) = (self.commit_of(id), self.tagged.get(id));
+            let kind = match (made, tag) {
+                (None, _) => "blob",
+                (_, None) => "commit",
+                _ => "tag",
+            };
+            let when = made.map_or_else(String::new, |c| c.authored.to_string());
+            let subject = made.and_then(|c| c.message.lines().next());
+            if held.is_some_and(|h| !made.is_some_and(|c| self.within(h, c))) {
+                continue;
+            }
             let stands = self.trees.iter().find(|(_, head)| head == name);
             let format = format.unwrap_or("%(objectname) commit%09%(refname)");
             let strip = format
@@ -256,29 +388,32 @@ impl Repo {
                 .replace("%(refname)", name)
                 .replace(&format!("%(refname:lstrip={strip})"), &below.join("/"))
                 .replace("%(objectname)", id)
-                .replace("%(authordate:unix)", &made.authored.to_string())
-                .replace(
-                    "%(subject)",
-                    made.message.lines().next().unwrap_or_default(),
-                )
+                .replace("%(*objectname)", tag.map_or("", String::as_str))
+                .replace("%(objecttype)", kind)
+                .replace("%(authordate:unix)", &when)
+                .replace("%(subject)", subject.unwrap_or_default())
                 .replace("%(worktreepath)", stands.map_or("", |(top, _)| top))
                 .replace("%09", "\t");
             let known = !row.contains("%(");
             assert!(known, "the test's git in memory does not know `{row}`");
             out.push(row);
         }
+        let most = w.flags.iter().find_map(|f| f.strip_prefix("--count="));
+        out.truncate(most.map_or(usize::MAX, |n| n.parse().unwrap()));
         said(out.join("\n"))
     }
 
-    // `grep` for words (`-F`) or a pattern (`-E`), or for each one after an `-e`, in the files of a revision or, with none named, of the disk:
-    // the lines, each after its file's name but with `-h`, or with `-l` the files. Where a `--` stands before the pattern itself, the
-    // revision follows it.
+    // `grep` for words (`-F`, or a pattern with no letter of a pattern in it) or a pattern (`-E`), or for each one after an `-e`, in the files of a revision or, with none named, of the disk:
+    // the lines, with `-l` the files, or with `-q` nothing but the exit. A line stands after its file's name and with `-n` its number, a `:` past each or with `-z` a NUL;
+    // `-h` leaves the name out, and `-A1` shows the line after each too. Where a `--` stands before the pattern itself, the revision
+    // follows it.
     pub fn grep(&self, from: &str, args: &[&str]) -> Said {
         let (mut patterns, rest) = valued(args, "-e");
         let w = Words::of(&rest);
-        let (names, by) = (w.has("-l") || w.has("-lF"), w.has("-F") || w.has("-lF"));
-        let known = by != w.has("-E") && !(w.has("-h") && names);
-        assert!(known, "the test's git in memory greps so: {args:?}");
+        let names = w.has("-l") || w.has("-lF") || w.has("-q");
+        let (h, about) = (w.has("-h"), w.has("-A1"));
+        // the matches alone (`-o`) are asked for one pattern, with no file's name
+        let alone = w.has("-o");
         let (mut words, mut paths) = (&w.free[..], &w.paths[..]);
         if patterns.is_empty() {
             if words.is_empty() {
@@ -287,65 +422,56 @@ impl Repo {
             patterns.push(words[0]);
             words = &words[1..];
         }
-        let (whole, numbered) = (w.has("-w"), w.has("-n"));
-        let known = !numbered || w.has("-z") || by && !names;
-        assert!(known, "the test's git in memory greps so: {args:?}");
-        let (left, taken) = parted(paths);
-        let specs = self.specs(from, &taken).zip(self.specs(from, &left));
-        let Some((specs, left)) = specs else {
+        let Some(specs) = self.specs(from, paths) else {
             return refused(128, "fatal: a path is outside repository");
         };
         let (tree, before) = match words.first() {
             None if w.has("--untracked") => (Cow::Owned(self.work()), String::new()),
             None => (Cow::Owned(self.tracked()), String::new()),
-            Some(rev) => match self.commit_of(rev) {
-                Some(c) => (Cow::Borrowed(&c.tree), format!("{rev}:")),
+            Some(rev) => match self.files_of(rev) {
+                Some(tree) => (tree, format!("{rev}:")),
                 None => return refused(128, format!("fatal: unable to resolve revision: {rev}")),
             },
         };
-        // the names of a pattern that is `(<name>|<name>...)` are looked for as they stand, since a pattern is slow to build
-        let word = |c: char| c.is_ascii_alphanumeric() || c == '_';
-        let names_in = |p: &str| {
-            let one = p.strip_prefix('(')?.strip_suffix(')')?;
-            let plain = whole && one.chars().all(|c| word(c) || c == '|');
-            plain.then(|| one.split('|').map(str::to_owned).collect::<Vec<_>>())
-        };
-        let sought: Vec<String> = match by && whole {
-            true => patterns.iter().map(|p| (*p).to_owned()).collect(),
-            false => patterns
-                .iter()
-                .filter_map(|p| names_in(p))
-                .flatten()
-                .collect(),
-        };
-        let extended = patterns.iter().filter(|p| !by && names_in(p).is_none());
-        let extended = extended.map(|p| match whole {
-            true => extended::built(&format!(r"(?<!\w)(?:{p})(?!\w)")),
-            false => extended::built(p),
-        });
-        let extended: Vec<Regex> = extended.collect();
-        // a plain pattern asked for whole is one word, found as the names are
-        let plain = !(by && whole) || patterns.iter().all(|p| p.chars().all(word));
-        assert!(plain, "only single words are found: {args:?}");
-        let holds = |line: &str| {
-            let mut words = line.split(|c| !word(c));
-            extended.iter().any(|re| re.is_match(line).unwrap())
-                || (!sought.is_empty() && words.any(|w| sought.iter().any(|s| s == w)))
-                || (by && !whole && patterns.iter().any(|p| line.contains(p)))
-        };
+        let plain = |p: &&str| !p.contains(['.', '*', '[', ']', '^', '$', '\\']);
+        let by = w.has("-F") || w.has("-lF") || (!w.has("-E") && patterns.iter().all(plain));
+        let known = by != w.has("-E") && !(h && names) && (h || !about);
+        let known = known && (!alone || (h && !by && !about && patterns.len() == 1));
+        assert!(known, "the test's git in memory greps so: {args:?}");
+        let holds = holding(&w, by, &patterns);
+        let only = alone.then(|| extended::built(patterns[0]));
         let gap = if w.has("-z") { '\0' } else { ':' };
         let mut out = Vec::new();
-        let tree = limited(&tree, &specs);
-        for (path, text) in tree.iter().filter(|(p, _)| !under(&left, p)) {
+        for (path, text) in &*limited(&tree, &specs) {
+            if about {
+                with_next(text, &holds, &mut out);
+                continue;
+            }
             let mut lines = text.lines().zip(1..).filter(|(l, _)| holds(l));
-            if w.has("-h") {
-                out.extend(lines.map(|(l, _)| l.to_owned()));
-            } else if names || w.has("-q") {
+            if alone {
+                let found = lines.flat_map(|(l, _)| only.iter().flat_map(|re| re.find_iter(l)));
+                out.extend(found.map(|m| m.unwrap().as_str().to_owned()));
+                continue;
+            }
+            if names {
                 out.extend(lines.next().map(|_| format!("{before}{path}")));
-            } else if numbered {
-                out.extend(lines.map(|(l, n)| format!("{before}{path}{gap}{n}{gap}{l}")));
-            } else {
-                out.extend(lines.map(|(l, _)| format!("{before}{path}{gap}{l}")));
+                continue;
+            }
+            if text.contains('\0') {
+                // of a file that is no text git tells only that it holds one
+                let told = |_| format!("Binary file {before}{path} matches");
+                out.extend(lines.next().map(told));
+                continue;
+            }
+            for (line, n) in lines {
+                let mut row = String::new();
+                if !h {
+                    let _ = write!(row, "{before}{path}{gap}");
+                }
+                if w.has("-n") {
+                    let _ = write!(row, "{n}{gap}");
+                }
+                out.push(row + line);
             }
         }
         if out.is_empty() {

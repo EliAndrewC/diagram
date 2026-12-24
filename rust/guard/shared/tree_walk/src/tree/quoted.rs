@@ -216,6 +216,7 @@ fn double_end(chars: &[char], at: usize) -> Option<usize> {
 // carried out to `programs`. Blanked to an empty pair instead, it would leave a file tool's destination read from the word before it
 // (`cp /a "/b/x y"` a write of `/a`) and a redirect's place unknown. An unclosed `$(` is hidden, and the rest of the body with it. A
 // backslash in double quotes escapes the character after it: `\$(` is a dollar and a parenthesis, no substitution, and `\\$(` is one.
+// PROCESS: SESSION_WRITES_IN_OWN_TREE.quoted_word_whole
 pub(super) fn held(quote: char, body: &str, programs: &mut Vec<Program>) -> String {
     let chars: Vec<char> = body.chars().collect();
     let (mut word, mut at, mut reads_subs) =

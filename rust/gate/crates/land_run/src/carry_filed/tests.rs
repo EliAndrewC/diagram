@@ -101,16 +101,7 @@ fn no_scratch_tree_is_a_stop() {
 #[test]
 fn a_failed_commit_is_a_stop() {
     let fx = staged("carry-filed-commit");
-    put(
-        &fx.root,
-        ".git/hooks/pre-commit",
-        "#!/bin/sh\necho refused >&2\nexit 1\n",
-    );
-    std::process::Command::new("chmod")
-        .args(["+x"])
-        .arg(fx.root.join(".git/hooks/pre-commit"))
-        .status()
-        .unwrap();
+    fx.refuses("commit");
     put(&fx.root, CARRIED, "{\"task\": \"T9\", \"keys\": [\"k\"]}\n");
     assert_eq!(fx.land.file_records(&paths(), "m"), Ok(()));
     let err = fx.said().1;

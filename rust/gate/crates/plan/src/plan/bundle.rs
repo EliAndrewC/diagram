@@ -31,7 +31,7 @@ const RUN_ON: &str = r"(?:(?:\s*\((?:(?!(?:FR|SC)-\d|\bD\d)[^()])*\))?(?:,\s*|,?
 // carry the reviewed feature's same-named id.
 static QUALIFIED: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
-        r"(?<![-\w])(?:[Ff]eature\s+)?(\d{{3}})(?:'s|,)?\s+(?:amendment\s+\d+,?\s+)?(?:T\d+[a-z]?'s\s+)?\(?(?:(?:plan|spec)\s+)?({ID}\b{RUN_ON})|(?<![-\w])({ID}\b{RUN_ON})(?=\s+(?:in|of|from)\s+(?:[Ff]eature\s+)?\d{{3}}\b)"
+        r"(?<![-\w])(?:[Ff]eature\s+)?(\d{{3}})(?:'s|,)?\s+(?:amendment\s+\d+,?\s+)?(?:[ST]\d+[a-z]?'s\s+)?\(?(?:(?:plan|spec)\s+)?({ID}\b{RUN_ON})|(?<![-\w])({ID}\b{RUN_ON})(?=\s+(?:in|of|from)\s+(?:[Ff]eature\s+)?\d{{3}}\b)"
     ))
 });
 // An id named with a possessive that is no feature number ("house style's D11", "the spec's FR-002"): the name before `'s` says whose it
@@ -64,13 +64,13 @@ static NEXT_TOP: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{1,4} "));
 static HEADING: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{1,6} "));
 static NEXT_TWO: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^##"));
 static MKEY: LazyLock<Regex> = LazyLock::new(|| re(r"\bm:([a-z0-9][a-z0-9-]*)"));
-static BLOCK_TASK: LazyLock<Regex> = LazyLock::new(|| re(r"^#+ (T\d+)\b"));
+static BLOCK_TASK: LazyLock<Regex> = LazyLock::new(|| re(r"^#+ ([ST]\d+)\b"));
 
 const TOO_LONG: usize = 40;
 
 // A task section's own decision label, `T256-D1`, is not the spec's D1, which `IDS` would read in it, the `-` being a word boundary: the
 // label is dropped before the ids are read.
-static TASK_LABEL: LazyLock<Regex> = LazyLock::new(|| re(r"\bT\d+[a-z]?-D\d+[a-z]?\b"));
+static TASK_LABEL: LazyLock<Regex> = LazyLock::new(|| re(r"\b[ST]\d+[a-z]?-D\d+[a-z]?\b"));
 
 // `text` with each cited requirement or decision range written out id by id; a range whose ends are more than 40 apart is left as it is.
 fn expand_ranges(text: &str) -> String {
@@ -549,10 +549,7 @@ pub(super) fn build(
 
 // The tree a bundle is built from: the spec directory's, absolute, where the reviewed text is and where its verdict records.
 pub(super) fn tree_of(spec_dir: &Path) -> String {
-    let root = spec_dir
-        .parent()
-        .and_then(Path::parent)
-        .unwrap_or(Path::new("."));
+    let root = l7r_records::features::lookup::place_of(spec_dir).0;
     std::path::absolute(root)
         .unwrap_or_default()
         .display()

@@ -2,7 +2,7 @@
 
 use l7r_gate_core::ci::fixtures::put;
 
-use super::super::tests::{fx, tool, Stepped};
+use super::super::tests::{fx, key, tool, Stepped};
 use super::{claims_cure, claims_route, claims_stop_line};
 
 fn ticks() -> Vec<String> {
@@ -60,7 +60,12 @@ fn a_carry_met_while_waiting_is_filed_and_the_gate_asked_again() {
     let fx = fx("wait-carry");
     let gate = tool("gates/claims-gate.sh");
     fx.answer(&gate, "rcs", "1\n0\n");
-    fx.answer(&gate, "sh", "[ -s \"$STUB_DIR/$key.rcs\" ] && [ \"$(head -n1 \"$STUB_DIR/$key.rcs\")\" = 1 ] && echo 'carry: a page moved'\n");
+    // it says the carry with each red
+    let rcs = fx.stub.join(format!("{}.rcs", key(&gate)));
+    fx.does(&gate, move |_| {
+        let red = std::fs::read_to_string(&rcs).is_ok_and(|queued| queued.starts_with("1\n"));
+        (if red { "carry: a page moved\n" } else { "" }).to_owned()
+    });
     let d = fx.root.join("specs/449-x");
     assert_eq!(fx.land.wait_for_claims(&ticks(), &[&d]), Ok(String::new()));
     let asked = fx.answers.asked.borrow().join("\n");
