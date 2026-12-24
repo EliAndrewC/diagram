@@ -120,3 +120,5 @@ money-candidates` reads every part.
 - 0555-what-did-ink-sticks-brushes-and-inkstones-cost.notes | * | feature 520: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment; the prose marks the headline sums
 - 0556-what-did-a-personal-seal-cost | * | feature 520: a line's sum divided by its count, sums restated from a marked figure or from 0460, a doubted story of the 1700s and this project's arithmetic; the headline sums are marked
 - 0556-what-did-a-personal-seal-cost.notes | * | feature 520: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment; the prose marks the headline sums
+- 0558-what-did-ink-sticks-brushes-and-inkstones-cost-in-china | * | feature 520: a quoted sum beside its marked figure, wages restated from 0250 and this project's arithmetic; the headline sums are marked
+- 0558-what-did-ink-sticks-brushes-and-inkstones-cost-in-china.notes | * | feature 520: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment; the prose marks the headline sums
