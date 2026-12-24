@@ -125,6 +125,7 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
   (`make open-features BY=affects`, `CHECK=1` at the push). An item owed at a tier goes into that tier's placeholder (380 village,
   381 town, 382 provincial city), never filed alone. A feature closes when every task is ticked, or when its status line opens
   `Done`, `Superseded by NNN` or `Withdrawn` with the evidence beside it.
+<!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first -->
 - Decide first, then check: a task's decisions carry a verdict before its checks run (`make decide`). The TRIPWIRES -
   a check's third round on one subject, a block an earlier version had and a later dropped coming back,
   a second red gate in a row, check dispatches past 1.0 a changed line - each owe the `round-arbiter`'s ruling

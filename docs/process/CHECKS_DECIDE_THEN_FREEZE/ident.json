@@ -1,7 +1,39 @@
 {
   "label": "CONVENTION",
-  "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/guard/run_state/src/guards/pair_hooks/review.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "summary": "A check waits for its task's decisions, and what it checks is frozen while it runs",
+  "values": [
+    {"name": "STALE_S", "value": 90, "date": "2026-10-10", "measurement": null, "at": "rust/guard/shared/check_rounds/src/checks/rounds.rs:STALE_S#1"},
+    {"name": "PENDING_S", "value": 120, "date": "2026-10-10", "measurement": null, "at": "rust/guard/shared/check_rounds/src/checks/rounds.rs:PENDING_S"},
+    {"name": "WAVE_PENDING_S", "value": 30, "date": "2026-11-10", "measurement": null, "at": "rust/guard/shared/check_rounds/src/checks/rounds.rs:WAVE_PENDING_S#1"},
+    {"name": "HOLD_MAX_S", "value": 1800, "date": "2026-10-19", "measurement": null, "at": "rust/guard/shared/check_rounds/src/checks/planhold.rs:HOLD_MAX_S"},
+    {"name": "PLAN_PENDING_S", "value": 60, "date": "2026-10-19", "measurement": null, "at": "rust/guard/shared/check_rounds/src/checks/planhold.rs:PENDING_S"}
+  ],
+  "triggers": [
+    {"kind": "event", "case": "FREEZE_OK taken in more than 5 of the last 100 landed tasks (a GUESS; a bound, each escape in the window's span taken as a task of its own), as make guard-log GUARD=checks EVENT=escaped shows"}
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs and rust/guard/run_state/src/guards/pair_hooks/review.rs refuse a check before its task's decisions"},
+    {"kind": "tool", "what": "rust/guard/shared/check_rounds/src/checks/rounds.rs and rounds/freeze.rs hold the page and the round, and close a silent check"},
+    {"kind": "tool", "what": "rust/guard/shared/check_rounds/src/checks/planhold.rs holds a plan section under review and restores it"}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "measurements/results/<run>/tally.py over make guard-log's listings of check-bundle, pair, record-edit and checks for the last 14 days: each rule's refusals, and the FREEZE_OK escapes with how many say the edit was the round's own"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/plan/src/plan/task/tests.rs", "why": "which task a tree works on, the push and the archive of a plan, which PLAN_REVIEWED_BEFORE_TICK owns; asserts no rule of this card but those its tests name"},
+    {"tests": "rust/gate/crates/plan/src/plan/task/tests/", "why": "what a push owes a plan review, PLAN_REVIEWED_BEFORE_TICK's; asserts no rule of this card"},
+    {"tests": "rust/guard/shared/check_rounds/src/checks/handle/tests.rs", "why": "the check state's counts, the red gate and the arbiter's holds, ROUND_ARBITER_RULES_AT_TRIPWIRE's; asserts no rule of this card but those its tests name"},
+    {"tests": "rust/guard/shared/check_rounds/src/checks/handle/hold_writes.rs", "why": "which calls write or lock the check state, a cost and no rule; asserts no rule of this card but those its tests name"},
+    {"tests": "rust/guard/shared/check_rounds/src/checks/planhold/tests.rs", "why": "a regex's bound on a long command; asserts no rule of this card but those its tests name"},
+    {"tests": "rust/guard/shared/check_rounds/src/checks/rounds/tests.rs", "why": "the counting of rounds, waves and the cascade, ROUND_ARBITER_RULES_AT_TRIPWIRE's; asserts no rule of this card but those its tests name"},
+    {"tests": "rust/guard/shared/check_rounds/src/checks/rounds/tests/", "why": "the round cap and what a rounded dispatch keeps; asserts no rule of this card but those its tests name"},
+    {"tests": "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs", "why": "which bundle a check is given and owes, RECORD_CHECKS_OWED_BY_WORDS's; asserts no rule of this card but those its tests name"},
+    {"tests": "rust/guard/tree_rules/src/guards/checks_hooks/tests.rs", "why": "plumbing: how an event's state is found and read; asserts no rule of this card but those its tests name"},
+    {"tests": "rust/guard/tree_rules/src/guards/record_edit_hooks/tests.rs", "why": "the re-aiming of an edit at the fragment holding its text; asserts no rule of this card but those its tests name"},
+    {"tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs", "why": "the review checks' gate, units and hours, REVIEW_ON_GREEN_GATE's and its siblings'; asserts no rule of this card but those its tests name"},
+    {"tests": "tests/hooks/test-pair-hooks.sh", "why": "the review checks' gate, units and hours, REVIEW_ON_GREEN_GATE's and its siblings'; asserts no rule of this card"},
+    {"tests": "tests/hooks/test-check-bundle-hooks.sh", "why": "which bundle a check is given and owes, RECORD_CHECKS_OWED_BY_WORDS's; asserts no rule of this card but those its tests name"},
+    {"tests": "tests/hooks/test-checks-hooks.sh", "why": "a reversal's hold, ROUND_ARBITER_RULES_AT_TRIPWIRE's; asserts no rule of this card but those its tests name"},
+    {"tests": "tests/hooks/test-record-edit-hooks.sh", "why": "the re-aiming of an edit at the fragment holding its text; asserts no rule of this card but those its tests name"}
+  ]
 }

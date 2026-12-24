@@ -347,11 +347,6 @@
 {"file":"rust/guard/shared/src/checks.rs","name":"SERIAL","kind":"rust","init":"AtomicU64::new(0)"}
 {"file":"rust/guard/shared/src/checks.rs","name":"PARSES","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
 {"file":"rust/guard/shared/src/checks/handle.rs","name":"BATCHES_FRESH_S","kind":"rust","init":"7200.0"}
-{"file":"rust/guard/shared/src/checks/planhold.rs","name":"HOLD_MAX_S","kind":"rust","init":"1800.0"}
-{"file":"rust/guard/shared/src/checks/planhold.rs","name":"PENDING_S","kind":"rust","init":"60.0"}
-{"file":"rust/guard/shared/src/checks/rounds.rs","name":"STALE_S","kind":"rust","init":"90.0 * 60.0"}
-{"file":"rust/guard/shared/src/checks/rounds.rs","name":"PENDING_S","kind":"rust","init":"120.0"}
-{"file":"rust/guard/shared/src/checks/rounds.rs","name":"WAVE_PENDING_S","kind":"rust","init":"30.0 * 60.0"}
 {"file":"rust/guard/shared/src/checks/rounds/freeze.rs","name":"COUNTED","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
 {"file":"rust/guard/shared/src/context.rs","name":"TAIL_BYTES","kind":"rust","init":"16 << 20"}
 {"file":"rust/guard/shared/src/context.rs","name":"CHUNK","kind":"rust","init":"64 << 10"}

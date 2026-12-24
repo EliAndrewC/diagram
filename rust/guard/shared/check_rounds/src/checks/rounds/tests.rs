@@ -423,6 +423,7 @@ fn a_later_batch_starts_its_own_count() {
     );
 }
 
+// Asserts CHECKS_DECIDE_THEN_FREEZE.round_not_resent.
 #[test]
 fn a_round_running_refuses_the_same_check_and_a_batch_is_one_round() {
     let mut running_state = json!({"dispatches": {"a": {"check": "quote-check", "subjects": ["q:0105"], "state": "running", "t": 1000.0, "manifest": "/m/MANIFEST.md"}}});
@@ -722,6 +723,8 @@ fn drop_run_and_record_answer_rewrite_the_state_under_its_lock() {
     assert_eq!(answered_count(&mut json!({}), "x", &[]), 0);
 }
 
+// Asserts CHECKS_DECIDE_THEN_FREEZE.page_frozen.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.round_edits_alone.
 #[test]
 fn an_edit_is_frozen_while_its_checks_run() {
     let path = "research/questions/0105-x.html";
@@ -749,6 +752,8 @@ fn an_edit_is_frozen_while_its_checks_run() {
     assert!(edit_refusal(&state, path, "absent", "x", 1000.0).contains("none of the"));
 }
 
+// Asserts CHECKS_DECIDE_THEN_FREEZE.page_frozen.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.round_edits_alone.
 #[test]
 fn make_apply_edits_is_read_from_its_reply() {
     let d = dir("apply");
@@ -824,6 +829,7 @@ fn the_cascade_counts_dispatches_and_changed_lines() {
     assert_eq!(changed_lines(&root, &window(&root).0), 0);
 }
 
+// Asserts CHECKS_DECIDE_THEN_FREEZE.silent_check_closed.
 #[test]
 fn a_silent_check_is_closed_by_name_or_silence() {
     let mut state = json!({"dispatches": {

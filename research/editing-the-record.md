@@ -67,6 +67,9 @@ one can wholly read (`paywalled`, `gm-partial`, `never-read`) stands only on a p
 readable part, recorded in `research/partial-confirmations.jsonl` - the push and `make quick` refuse it otherwise
 (`l7r-gate check partial-citations`).
 
+<!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen -->
+<!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE.round_edits_alone -->
+<!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE.silent_check_closed -->
 **A check round, as the tooling holds it (feature 375).** A pop-up owed only because a page it names moved is TRIAGED first
 (`make modal-triage`, one ad-hoc opus agent, `make modal-triaged`), as claims are (`make claims-triage`). While a check on a
 page or pop-up runs, the page is frozen; when the round returns, its EDIT blocks go in (`make apply-edits`) and nothing
