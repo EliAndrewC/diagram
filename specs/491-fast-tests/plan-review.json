@@ -624,6 +624,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T45 (rustc's pre-warm, slot and process tests)": {
+   "sha256": "69b8ad99fb2fc69bcff9804d60e7ba9c08ebc2f3c1ad952b7cf3085fa1b666e7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T45 Approach (checklist part A)": {
+   "sha256": "3820961bea151479816bf2a8522cf1cfce30cd4dde829b186ba58dae7ce8fb4a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T45 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "44304dcf2d78605e5f691ff7ea7cd52f1251411ee38c246649323d71d6730fab",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4549,6 +4567,78 @@
      "why": "It measures what the GM asked about and sets no lower target. Its silence on FR-002's branch coverage and FR-006's tier split waives neither."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T45 (rustc's pre-warm, slot and process tests)",
+    "### T45 Approach (checklist part A)",
+    "### T45 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "scope",
+     "summary": "The task covers the thirteen remaining rustc test modules; the pre-warm and its tests are left out because 519 T77 removed them whole.",
+     "class": "within",
+     "why": "Code and tests that no longer exist cannot be made faster; everything still standing of the task line is named."
+    },
+    {
+     "id": "values",
+     "summary": "The clock, /proc, the lock, drain's waits and pipe holders, left's grace and the broker's look are handed in as values; no bound, grace, notice or ceiling of a run changes.",
+     "class": "within",
+     "why": "This is the rewrite the GM asked for (anything over 100 ms) and FR-001's shape, with FR-004's unchanged behavior kept."
+    },
+    {
+     "id": "slot-lock",
+     "summary": "slot.rs asks flock(2) itself in place of starting the flock program at each look; still mutually visible with build-slot.sh, and an unlockable file still told apart from a held one.",
+     "class": "within",
+     "why": "The lock does the same job for its callers; a different means with the same outcome is no regression and removes a real cause of slow tests."
+    },
+    {
+     "id": "broker-wake",
+     "summary": "The token broker's thread is woken when its call ends in place of sleeping out its tick.",
+     "class": "within",
+     "why": "Only an idle wait goes; what the run waits for, says or ends is stated unchanged."
+    },
+    {
+     "id": "test-waits",
+     "summary": "Tests wait on the waiter's own mark or a log line, never a fixed pause; procs.rs writes a /proc of the test's own; kept_crates writes an empty repository by hand in place of git init.",
+     "class": "within",
+     "why": "FR-001: decisions tested on a description, with no git subprocess."
+    },
+    {
+     "id": "kept-over-100ms",
+     "summary": "A few tests stay on real git, real processes and a real SIGTERM, within D4's cap a module; at load some still read past 100 ms, and the kept run of left sleeps out a fixed wait. Each has a row with its reason.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM said anything over 100 ms is definitely to be fixed, so leaving some is a narrowing. His own words allow it: 'in most cases, without extremely special circumstances' and 'not every test will be that quick'. FR-003 keeps a capped few end to end, each with its reason. What these check (a real process left behind, a real signal ending a token holder, real git's output) is what a handed-in value cannot show. The ruling reaches only tests kept for that reason and within the cap, not any other test over the bar."
+    },
+    {
+     "id": "kept-10-to-99ms",
+     "summary": "Tests still between the lower and upper bars are left with a row and a reason each.",
+     "class": "within",
+     "why": "The GM asked for those over 10 ms 'if that seems doable'; a named reason for each is that condition applied."
+    },
+    {
+     "id": "removed-tests-map",
+     "summary": "Each removed test is listed in kept-slow/T45.tsv with where its decision is checked now.",
+     "class": "within",
+     "why": "FR-004 and SC-002; D4 allows a tsv."
+    },
+    {
+     "id": "T97",
+     "summary": "l7r_base's own flock helpers still start the flock program for every other tool's lock; filed as T97, landing before T73.",
+     "class": "within",
+     "why": "Outside this task's crate, and those locks work: a cost, not a defect. Filed with an order, not dropped."
+    },
+    {
+     "id": "measure",
+     "summary": "Before and after are the modules' tests one at a time, old and new binaries in turn, on the loaded host, with each run's load given.",
+     "class": "within",
+     "why": "FR-006's serial seconds with their load. The section does not set aside the rest of FR-006 or FR-002, which still bind at landing."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5832,6 +5922,75 @@
      "summary": "Done is builder-checks clean, each kept test with its row, and serial seconds before and after with load; a claim that something cannot be done goes to the arbiter",
      "class": "within",
      "why": "It measures what the GM asked about and sets no lower target. Its silence on FR-002's branch coverage and FR-006's tier split waives neither."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T45": {
+   "section_sha256": "310c6a9474debff30f2a83336d555149714730938a63ade9bde32b58806b0f74",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "scope",
+     "summary": "The task covers the thirteen remaining rustc test modules; the pre-warm and its tests are left out because 519 T77 removed them whole.",
+     "class": "within",
+     "why": "Code and tests that no longer exist cannot be made faster; everything still standing of the task line is named."
+    },
+    {
+     "id": "values",
+     "summary": "The clock, /proc, the lock, drain's waits and pipe holders, left's grace and the broker's look are handed in as values; no bound, grace, notice or ceiling of a run changes.",
+     "class": "within",
+     "why": "This is the rewrite the GM asked for (anything over 100 ms) and FR-001's shape, with FR-004's unchanged behavior kept."
+    },
+    {
+     "id": "slot-lock",
+     "summary": "slot.rs asks flock(2) itself in place of starting the flock program at each look; still mutually visible with build-slot.sh, and an unlockable file still told apart from a held one.",
+     "class": "within",
+     "why": "The lock does the same job for its callers; a different means with the same outcome is no regression and removes a real cause of slow tests."
+    },
+    {
+     "id": "broker-wake",
+     "summary": "The token broker's thread is woken when its call ends in place of sleeping out its tick.",
+     "class": "within",
+     "why": "Only an idle wait goes; what the run waits for, says or ends is stated unchanged."
+    },
+    {
+     "id": "test-waits",
+     "summary": "Tests wait on the waiter's own mark or a log line, never a fixed pause; procs.rs writes a /proc of the test's own; kept_crates writes an empty repository by hand in place of git init.",
+     "class": "within",
+     "why": "FR-001: decisions tested on a description, with no git subprocess."
+    },
+    {
+     "id": "kept-over-100ms",
+     "summary": "A few tests stay on real git, real processes and a real SIGTERM, within D4's cap a module; at load some still read past 100 ms, and the kept run of left sleeps out a fixed wait. Each has a row with its reason.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM said anything over 100 ms is definitely to be fixed, so leaving some is a narrowing. His own words allow it: 'in most cases, without extremely special circumstances' and 'not every test will be that quick'. FR-003 keeps a capped few end to end, each with its reason. What these check (a real process left behind, a real signal ending a token holder, real git's output) is what a handed-in value cannot show. The ruling reaches only tests kept for that reason and within the cap, not any other test over the bar."
+    },
+    {
+     "id": "kept-10-to-99ms",
+     "summary": "Tests still between the lower and upper bars are left with a row and a reason each.",
+     "class": "within",
+     "why": "The GM asked for those over 10 ms 'if that seems doable'; a named reason for each is that condition applied."
+    },
+    {
+     "id": "removed-tests-map",
+     "summary": "Each removed test is listed in kept-slow/T45.tsv with where its decision is checked now.",
+     "class": "within",
+     "why": "FR-004 and SC-002; D4 allows a tsv."
+    },
+    {
+     "id": "T97",
+     "summary": "l7r_base's own flock helpers still start the flock program for every other tool's lock; filed as T97, landing before T73.",
+     "class": "within",
+     "why": "Outside this task's crate, and those locks work: a cost, not a defect. Filed with an order, not dropped."
+    },
+    {
+     "id": "measure",
+     "summary": "Before and after are the modules' tests one at a time, old and new binaries in turn, on the loaded host, with each run's load given.",
+     "class": "within",
+     "why": "FR-006's serial seconds with their load. The section does not set aside the rest of FR-006 or FR-002, which still bind at landing."
     }
    ],
    "verdict": "CLEAR"

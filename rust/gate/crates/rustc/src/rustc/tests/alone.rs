@@ -382,12 +382,11 @@ fn a_lane_of_none_is_a_wide_slot_and_a_lane_that_cannot_be_taken_is_said_in_its_
     let held = around_small(&world, &a, &args, &mut env);
     assert!(held.is_some() && dir.join("slot-0").is_file() && !dir.join("small-0").exists());
     assert_eq!(phases(&root).len(), 0);
-    // a lane with no `flock` to ask: the build runs without, and its line says so
+    // a lane whose directory cannot be made: the build runs without, and its line says so
+    let file = dir.join("a-file");
+    std::fs::write(&file, "").unwrap();
     let broken = world.map(|w| World {
-        small: Slots {
-            flock: "/nonexistent/flock".to_owned(),
-            ..lane(&dir, 1)
-        },
+        small: lane(&file.join("under"), 1),
         ..w
     });
     let mut env = std::collections::BTreeMap::new();

@@ -662,6 +662,10 @@
       "rule": "COMPILER_RUNS_SUPERVISED.leaks_named"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/left.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.pipes_drained"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/tests/under_load.rs",
       "rule": "COMPILER_RUNS_SUPERVISED.load_bounded"
     },

@@ -4,10 +4,13 @@
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use super::phases::phases;
 use super::{kept_crates, world_with};
+use crate::checks::scratch;
+use crate::rustc::runlock::{Clock, Wall};
 use crate::rustc::under_load::warden::{load, sentinel};
 use crate::rustc::under_load::{entry, parse, Knobs, STEP};
 
@@ -23,13 +26,66 @@ fn knobs(root: &Path) -> Knobs {
     Knobs {
         exe: PathBuf::from("/no/such/warden"),
         argv: Vec::new(),
-        poll: Duration::from_millis(20),
+        poll: Duration::from_millis(2),
         grace: Duration::from_millis(500),
         burner: "sleep 600".to_owned(),
         shell: "sh".to_owned(),
         proc_root,
         out_root,
         cores: 4,
+        clock: Arc::new(Wall(Instant::now())),
+    }
+}
+
+// How many copies' logs under `root` say `set`: the copies that have come to where a test wants them.
+fn set(root: &Path) -> usize {
+    std::fs::read_dir(root.join("out"))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .flat_map(|run| {
+            std::fs::read_dir(run.path())
+                .into_iter()
+                .flatten()
+                .flatten()
+        })
+        .filter(|log| std::fs::read_to_string(log.path()).is_ok_and(|t| t.starts_with("set\n")))
+        .count()
+}
+
+// A clock that stands still until `copies` copies are set, and then moves by each sleep on it: the bound falls once every copy is where
+// the test wants it, however long the host took to start it, and no test waits the bound's own seconds. A sleep is a millisecond.
+struct OnceSet {
+    root: PathBuf,
+    copies: usize,
+    at: Mutex<Duration>,
+}
+
+impl Clock for OnceSet {
+    fn now(&self) -> Duration {
+        *self.at.lock().unwrap()
+    }
+
+    fn sleep(&self, d: Duration) {
+        std::thread::sleep(Duration::from_millis(1));
+        if set(&self.root) >= self.copies {
+            *self.at.lock().unwrap() += d;
+        }
+    }
+}
+
+// `knobs` on that clock, looked at each second of it, a run cut short given `grace` of it.
+fn once_set(root: &Path, copies: usize, grace: Duration) -> Knobs {
+    let clock = OnceSet {
+        root: root.to_path_buf(),
+        copies,
+        at: Mutex::new(Duration::ZERO),
+    };
+    Knobs {
+        poll: Duration::from_secs(1),
+        grace,
+        clock: Arc::new(clock),
+        ..knobs(root)
     }
 }
 
@@ -237,13 +293,12 @@ fn the_bound_ends_every_copy_and_burner_and_counts_them_cut_not_red() {
     let world = world_with(&root, "");
     let (caller, _w) = pipe();
     let began = Instant::now();
-    // 0.05 minutes: a bound of 3 s, so that each copy has set its trap before the TERM even under a coverage run's load; a shorter one
-    // can end a copy first, its log empty
-    let cmd = "trap 'echo termed; exit 7' TERM; sleep 30 & wait";
+    // the bound falls once each copy has set its trap, and the grace outlasts any host's delay in running it
+    let cmd = "trap 'echo termed; exit 7' TERM; echo set; sleep 30 & wait";
     let reply = entry(
         &world,
         &words(cmd, "2", "5", "0.05", "2"),
-        &knobs(&root),
+        &once_set(&root, 2, Duration::from_secs(30_000)),
         true,
         caller,
     );
@@ -269,7 +324,7 @@ fn the_bound_ends_every_copy_and_burner_and_counts_them_cut_not_red() {
         .path();
     assert_eq!(
         std::fs::read_to_string(dir.join("c1-l1.log")).unwrap(),
-        "termed\n"
+        "set\ntermed\n"
     );
     assert_eq!(phases(&root)[0]["cut"].as_u64(), Some(2));
 }
@@ -280,15 +335,17 @@ fn a_copy_deaf_to_term_is_killed_after_the_grace() {
     let (root, _, _) = kept_crates();
     let world = world_with(&root, "");
     let (caller, _w) = pipe();
+    let k = once_set(&root, 1, Duration::from_secs(5));
     let began = Instant::now();
     let reply = entry(
         &world,
-        &words("trap '' TERM; sleep 30", "1", "1", "0.05", "0"),
-        &knobs(&root),
+        &words("trap '' TERM; echo set; sleep 30", "1", "1", "0.05", "0"),
+        &k,
         true,
         caller,
     );
-    assert!(began.elapsed() >= Duration::from_millis(3500));
+    // the bound's 3 s and the grace's 5 s, on the clock it was given
+    assert!(k.clock.now() >= Duration::from_secs(8));
     assert!(began.elapsed() < CEILING);
     assert!(
         reply.stdout.contains("ran 1 of 1: 0 red, 1 cut, 0 green"),
@@ -296,16 +353,6 @@ fn a_copy_deaf_to_term_is_killed_after_the_grace() {
         reply.stdout
     );
     assert!(!alive(group_of(&reply.stdout)));
-}
-
-// How many processes run with exactly these `cmdline` bytes.
-fn running(cmdline: &[u8]) -> usize {
-    std::fs::read_dir("/proc")
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|e| std::fs::read(e.path().join("cmdline")).unwrap_or_default() == cmdline)
-        .count()
 }
 
 // Asserts COMPILER_RUNS_SUPERVISED.load_bounded.
@@ -316,19 +363,17 @@ fn the_caller_s_going_ends_the_run_at_once_and_its_line_is_still_written() {
     let (caller, w) = pipe();
     let began = Instant::now();
     // the caller goes once both copies run (at most 20 s), because after a fixed short pause the second copy can still be unstarted
-    // under load; the sleep's fraction is this run's pid, so no other test's child, and no other copy's under make under-load COPIES=,
-    // is counted
-    let cmd = format!("sleep 30.{}", std::process::id());
-    let cmdline = format!("{}\0", cmd.replacen(' ', "\0", 1)).into_bytes();
+    // under load
+    let logs = root.to_path_buf();
     let goes = std::thread::spawn(move || {
         // `poll::until`: every line covered whatever the timing
-        let twenty = Duration::from_millis(20);
-        let _ = l7r_base::poll::until(twenty * 1_000, twenty, || running(&cmdline) >= 2);
+        let two = Duration::from_millis(2);
+        let _ = l7r_base::poll::until(two * 10_000, two, || set(&logs) >= 2);
         drop(w);
     });
     let reply = entry(
         &world,
-        &words(&cmd, "2", "2", "1", "1"),
+        &words("echo set; exec sleep 30", "2", "2", "1", "1"),
         &knobs(&root),
         true,
         caller,
@@ -351,7 +396,18 @@ fn the_caller_s_going_ends_the_run_at_once_and_its_line_is_still_written() {
 // Asserts COMPILER_RUNS_SUPERVISED.load_bounded.
 #[test]
 fn the_sentinel_alone_kills_its_group_at_its_bound() {
-    let mut sentinel = sentinel("sh", 0.3).unwrap();
+    // a shell whose `sleep` ends once the test says so, and writes how long it was asked for: the bound falls once the orphan has joined
+    let dir = scratch("under-load-sentinel");
+    let (shell, go, asked) = (dir.join("sh"), dir.join("go"), dir.join("asked"));
+    crate::write_executable(
+        &shell,
+        &format!(
+            "#!/bin/sh\nafter=$3\nsleep() {{ echo \"$after\" > '{}'; until [ -e '{}' ]; do command sleep 0.002; done; }}\neval \"$2\"\n",
+            asked.display(),
+            go.display()
+        ),
+    );
+    let mut sentinel = sentinel(&shell.display().to_string(), 0.3).unwrap();
     let group = sentinel.id();
     let began = Instant::now();
     let mut orphan = {
@@ -362,11 +418,13 @@ fn the_sentinel_alone_kills_its_group_at_its_bound() {
             .spawn()
             .unwrap()
     };
+    std::fs::write(&go, "").unwrap();
     let status = orphan.wait().unwrap();
     assert_eq!(status.code(), None);
     assert!(began.elapsed() < CEILING);
     let _ = sentinel.wait();
     assert!(!alive(u64::from(group)));
+    assert_eq!(std::fs::read_to_string(&asked).unwrap(), "0.300\n");
 }
 
 // Asserts COMPILER_RUNS_SUPERVISED.load_bounded.
@@ -423,7 +481,7 @@ fn the_caller_starts_its_warden_in_a_group_of_its_own_and_hands_back_its_report(
     let fake = root.join("warden");
     crate::write_executable(
         &fake,
-        "#!/bin/sh\n[ \"$(ps -o pgid= -p $$ | tr -d ' ')\" = \"$$\" ] && echo own-group\necho \"warden=$L7R_UNDER_LOAD_WARDEN args=$*\"\nexit 3\n",
+        "#!/bin/sh\nread -r _ _ _ _ group _ < /proc/$$/stat; [ \"$group\" = \"$$\" ] && echo own-group\necho \"warden=$L7R_UNDER_LOAD_WARDEN args=$*\"\nexit 3\n",
     );
     k.exe = fake;
     k.argv = vec!["a".into(), "b".into()];

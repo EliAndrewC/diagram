@@ -7,7 +7,6 @@ use std::fs::{File, OpenOptions};
 use std::io::{Read as _, Write as _};
 use std::os::unix::fs::OpenOptionsExt as _;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::AtomicBool;
 use std::sync::Mutex;
 use std::time::Duration;
 
@@ -18,7 +17,7 @@ use super::slot::{quick, quiet};
 use super::{world_with, World};
 use crate::checks::scratch;
 use crate::rustc::slot::jobs::{self, CARGO as JOBS};
-use crate::rustc::slot::pool::{self, Pool, Wait, EXPRESS, FLAGS, RESERVED, TOKENS};
+use crate::rustc::slot::pool::{self, Broker, Pool, Wait, EXPRESS, FLAGS, RESERVED, TOKENS};
 use crate::rustc::slot::{around, take, with_pool, Slots};
 
 // The longest a test's wait runs (`poll::until`).
@@ -65,6 +64,22 @@ pub(super) fn comes_to(dir: &Path, count: usize, want: usize) -> bool {
     until(FIVE_S, Duration::from_millis(5), || {
         held(dir, count) == want
     })
+}
+
+// Whether a call comes to wait for its first token of `p`, its mark standing.
+fn waits(p: &Pool) -> bool {
+    until(FIVE_S, Duration::from_millis(1), || p.wanted())
+}
+
+// A fifo end as `join` makes it, its own broker stopped and any byte that broker offered read out.
+fn fifo_end(p: &Pool) -> File {
+    let mut env = BTreeMap::new();
+    let joined = pool::join(p, p.take_free().unwrap(), &mut env).unwrap();
+    let mut end = reader(&fifo_of(&env));
+    drop(joined);
+    let mut left = [0u8; 8];
+    while end.read(&mut left).is_ok_and(|n| n > 0) {}
+    end
 }
 
 // The fifo a joined `env` names.
@@ -133,21 +148,33 @@ fn a_lone_build_joins_the_machines_token_pool_not_a_fixed_jobs() {
 fn the_broker_feeds_a_reader_token_by_token_and_frees_each_it_returns() {
     let dir = scratch("pool-broker");
     let p = pool_at(&dir, 4, 0);
+    // joined: any fixed -j taken out, and the broker's thread offers a reader a byte
     let mut env = BTreeMap::from([(JOBS.to_owned(), "3".to_owned())]);
-    let first = p.take_free().unwrap();
-    let joined = pool::join(&p, first, &mut env).unwrap();
-    // any fixed -j taken out
+    let joined = pool::join(&p, p.take_free().unwrap(), &mut env).unwrap();
     assert!(!env.contains_key(JOBS), "{env:?}");
-    let mut r = reader(&fifo_of(&env));
-    // a reader blocked on the fifo gets a byte at a time, each a token: the call's first and three more, every one of the pool
-    for _ in 0..3 {
+    assert_eq!(one_byte(&mut reader(&fifo_of(&env))), Some(b'+'));
+    drop(joined);
+    assert!(comes_to(&dir, 4, 0));
+    // look by look: a reader blocked on the fifo gets a byte at a time, each a token, to every one of the pool
+    let end = fifo_end(&p);
+    let mut r = end.try_clone().unwrap();
+    let mut broker = Broker::new(p.clone(), end, Duration::ZERO);
+    // (looked again where a child another test starts holds a copy of a token's file until its exec; an offer unread is made anew)
+    let mut comes = |want: usize| {
+        until(FIVE_S, Duration::from_millis(1), || {
+            broker.look(Duration::ZERO);
+            held(&dir, 4) == want
+        })
+    };
+    for n in 1..=4 {
+        assert!(comes(n));
         assert_eq!(one_byte(&mut r), Some(b'+'));
     }
-    assert_eq!(held(&dir, 4), 4);
-    // the bytes it returns come back to the pool
+    assert!(comes(4) && r.read(&mut [0u8; 1]).is_err(), "no fifth");
+    // the bytes it returns come back to the pool, and one token is offered again
     r.write_all(b"++").unwrap();
-    assert!(comes_to(&dir, 4, 2));
-    drop(joined);
+    assert!(comes(3));
+    drop(broker);
     assert!(comes_to(&dir, 4, 0));
 }
 
@@ -155,44 +182,26 @@ fn the_broker_feeds_a_reader_token_by_token_and_frees_each_it_returns() {
 fn an_offer_no_reader_takes_is_taken_back_and_no_offer_is_made_while_a_call_waits_for_its_first() {
     let dir = scratch("pool-unread");
     let p = pool_at(&dir, 3, 0);
-    // a fifo end as `join` makes it, its own broker stopped
-    let mut env = BTreeMap::new();
-    let joined = pool::join(&p, p.take_free().unwrap(), &mut env).unwrap();
-    let mut end = reader(&fifo_of(&env));
-    drop(joined);
-    // any byte its broker offered before it stopped, read out
-    let mut left = [0u8; 8];
-    while end.read(&mut left).is_ok_and(|n| n > 0) {}
-    // a broker on a fifo no one reads: the offer stands one look, is taken back, and the next is a long quiet away
-    let stop = AtomicBool::new(false);
-    let q = pool_at(&dir, 3, 0);
-    std::thread::scope(|s| {
-        let (q, stop) = (&q, &stop);
-        s.spawn(move || {
-            pool::broke(
-                q,
-                end,
-                stop,
-                Duration::from_millis(50),
-                Duration::from_secs(30),
-            );
-        });
-        let (offer, back) = (comes_to(&dir, 3, 1), comes_to(&dir, 3, 0));
-        // stopped before any assert, so a red never leaves the broker running
-        stop.store(true, std::sync::atomic::Ordering::Relaxed);
-        assert!(offer && back, "the offer {offer}, taken back {back}");
-    });
-    // a waiter's mark stands: no broker offers
+    let quiet = Duration::from_secs(30);
+    let mut broker = Broker::new(p.clone(), fifo_end(&p), quiet);
+    // a fifo no one reads: the offer stands one look and is taken back, and the next is the quiet away
+    broker.look(Duration::ZERO);
+    assert!(comes_to(&dir, 3, 1), "offered");
+    broker.look(Duration::ZERO);
+    assert!(comes_to(&dir, 3, 0), "taken back");
+    let almost = quiet.saturating_sub(Duration::from_millis(1));
+    broker.look(almost);
+    assert!(comes_to(&dir, 3, 0), "quiet");
+    // a waiter's mark stands: no broker offers, the quiet over or not
     let want = p.want();
     assert_eq!(want.len(), 3, "a critical run's, on every kind");
     assert!(p.wanted());
-    let mut env = BTreeMap::new();
-    let joined = pool::join(&p, p.take_free().unwrap(), &mut env).unwrap();
-    std::thread::sleep(Duration::from_millis(100));
-    assert!(comes_to(&dir, 3, 1));
+    broker.look(quiet);
+    assert!(comes_to(&dir, 3, 0), "a call waits");
     drop(want);
-    assert!(until(FIVE_S, Duration::from_millis(5), || !p.wanted()));
-    drop(joined);
+    assert!(until(FIVE_S, Duration::from_millis(1), || !p.wanted()));
+    broker.look(quiet);
+    assert!(comes_to(&dir, 3, 1), "none waits: offered again");
 }
 
 #[test]
@@ -219,9 +228,9 @@ fn the_first_token_is_waited_for_said_each_notice_and_given_up_past_the_ceiling(
     let said = Mutex::new(Vec::new());
     let say = |l: &str| said.lock().unwrap().push(l.to_owned());
     let w = Wait {
-        ceiling: Duration::from_millis(60),
+        ceiling: Duration::from_millis(5),
         notice: Duration::ZERO,
-        poll: Duration::from_millis(5),
+        poll: Duration::from_millis(1),
         say: &say,
     };
     let (none, waited) = p.take_first(Some(&w));
@@ -238,7 +247,7 @@ fn the_first_token_is_waited_for_said_each_notice_and_given_up_past_the_ceiling(
     };
     std::thread::scope(|s| {
         s.spawn(|| {
-            std::thread::sleep(Duration::from_millis(50));
+            assert!(waits(&p));
             drop(other);
         });
         let (got, waited) = p.take_first(Some(&w));
@@ -252,7 +261,7 @@ fn a_call_with_every_token_held_waits_past_the_slots_ceiling_and_its_wait_is_a_s
     let dir = scratch("pool-none");
     let world = world_with(&root, "exit 0").map(|w| World {
         slots: Slots {
-            ceiling: Duration::from_millis(30),
+            ceiling: Duration::ZERO,
             pool: Some(pool_at(&dir, 1, 0)),
             ..quick(&dir, 1)
         },
@@ -260,10 +269,10 @@ fn a_call_with_every_token_held_waits_past_the_slots_ceiling_and_its_wait_is_a_s
     });
     let other = pool_at(&dir, 1, 0).take_free();
     assert!(other.is_some());
-    // never a compile outside the count: the call waits on, well past the slots' 30 ms, for the token let go
+    // never a compile outside the count: the call waits on, past the slots' ceiling of none, for the token let go
     std::thread::scope(|s| {
         s.spawn(|| {
-            std::thread::sleep(Duration::from_millis(200));
+            assert!(waits(&pool_at(&dir, 1, 0)));
             drop(other);
         });
         let mut env = BTreeMap::new();
@@ -435,8 +444,8 @@ fn a_call_whose_every_token_is_held_waits_says_so_and_joins_on_the_one_freed() {
     let other = pool_at(&dir, 1, 0).take_free().unwrap();
     let mut env = BTreeMap::new();
     let (joined, waited) = std::thread::scope(|s| {
-        s.spawn(move || {
-            std::thread::sleep(Duration::from_millis(50));
+        s.spawn(|| {
+            assert!(waits(&pool_at(&dir, 1, 0)));
             drop(other);
         });
         jobs::bound(&mut env, &slots)
