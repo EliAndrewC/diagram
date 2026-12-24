@@ -9,6 +9,9 @@
 - [x] T04 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T11, the conversion of `NO_LOCAL_BRANCHES`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T05 [kind: docs/tooling] the pages that still teach the deleted CodeBuild path as the gated route's: docs/process/worktrees/part-2.md (the GATED bullet), part-3.md (TWO ROUTES TO MAIN) and docs/process/efficiency-tooling/part-2.md (the CodeBuild dispatcher's row), rewritten to PAID_CI_RUN_CONDITIONS's rules; 449 T73 deleted that path (found by 523 T14)
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T07 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T14, the conversion of `PAID_CI_RUN_CONDITIONS`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
