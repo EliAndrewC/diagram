@@ -982,3 +982,5 @@ fn a_full_feature_s_successor_s_records_are_in_scope() {
     assert!(takes("specs/450-y/tasks/01-t1-to-t9.md"));
     assert!(!takes("specs/450-y/spec.md") && !takes("specs/451-z/plan.md"));
 }
+
+mod told;

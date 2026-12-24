@@ -41,7 +41,7 @@ use std::path::Path;
 use std::process::Command;
 
 use l7r_gate_core::comment_form::only::same_code;
-use l7r_gate_core::ident_scope::{self, cites};
+use l7r_gate_core::ident_scope::{self, asserts, cites};
 use l7r_lane::queue_line;
 use l7r_records::ledger::{self, folder};
 
@@ -479,6 +479,43 @@ struct Work<'a> {
 }
 
 impl Work<'_> {
+    // The files of `diff` stating a rule of the ident, where every file of it is put in scope by its path, the queue's `files=`, its own
+    // `PROCESS:` or `Asserts` line at the new revision, or is read by another rule ([`out_of_scope_at`]). None where some file is told
+    // in or out only by the citing files of the whole tree. The baseline is one such, since its prune may ask where a setting moved to.
+    fn told(&self, root: &Path, diff: &str, next: &[String]) -> Option<Vec<String>> {
+        let scope = Scope {
+            ident: self.ident,
+            feature: self.feature,
+            declared: self.listed,
+        };
+        let mut stating = Vec::new();
+        for f in files_of(diff) {
+            let p = f.path.as_str();
+            if scope.by_path(p)
+                || folder::is_ledger(p)
+                || scope.other_refs(p).is_some()
+                || of_successor(next, p)
+            {
+                continue;
+            }
+            if p == BASELINE {
+                return None;
+            }
+            if scope.declared(p) {
+                continue;
+            }
+            let text = git(root, &["show", &format!("{}:{p}", self.revs.1)])?;
+            if cites(&text, self.ident) {
+                continue;
+            }
+            if f.binary || !asserts(&text, self.ident) {
+                return None;
+            }
+            stating.push(f.path);
+        }
+        Some(stating)
+    }
+
     // Each file out of scope with its refusal ([`out_of_scope_at`]), the citing files and their tests read at both revisions; none
     // where git gives no diff. `commit` is the commit another ident's `refs.json` is regenerated at ([`regenerated`]); with none, at a
     // hand-in, each stands.
@@ -491,17 +528,23 @@ impl Work<'_> {
         let (was, now) = self.revs;
         let args = ["diff", "-U0", "--no-color", "--no-renames", was, now];
         let diff = git(root, &args)?;
+        let next = successors(root, self.feature);
         let mut declared = self.listed.to_vec();
-        for rev in [now, was] {
-            declared.extend(ident_scope::files(root, rev, self.ident));
-        }
+        // a hand-in whose every file is told by its path or its own lines reads neither revision whole, each read a grep of every file
+        let told = commit
+            .is_none()
+            .then(|| self.told(root, &diff, &next))
+            .flatten();
+        declared.extend(told.unwrap_or_else(|| {
+            let files = |rev| ident_scope::files(root, rev, self.ident);
+            [now, was].into_iter().flat_map(files).collect()
+        }));
         let scope = Scope {
             ident: self.ident,
             feature: self.feature,
             declared: &declared,
         };
         let same = commit.map(|c| regenerated(root, c, &diff, &scope).unwrap_or_default());
-        let next = successors(root, self.feature);
         let at = |rev: &str, p: &str| git(root, &["show", &format!("{rev}:{p}")]);
         let sides = |p: &str| {
             let side = |rev| at(rev, p).unwrap_or_default();
