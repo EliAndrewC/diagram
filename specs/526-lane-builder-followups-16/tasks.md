@@ -60,3 +60,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T56 [kind: local/tooling] [procedure: process-decision-conversion] conversion 99 of the rollout: `WAKEUP_ONLY_FOR_LIVE_LOOP` (the GM, 2026-12-22, approving the full rollout, and 2026-12-23 at night, asking that it go on to the end: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
       research: rendering
+- [ ] T75 [blocking] [bugfix] [kind: local/tooling] a check round trips the round arbiter once, not once a footnote: hold (rust/guard/shared/check_rounds/src/checks/fixloop.rs) lists every flagged footnote of the unit and round in one trigger, and one ruling clears them all (the round arbiter's own fix, round:quote-check|q:0486@4, specs/514-money-debt-and-clothing-care/arbiter.jsonl). Until it is recorded as filed, make tick refuses every task of feature 514: T04, T06 and T09, done and on staging on 2026-12-24, stand unticked
+      research: rendering
