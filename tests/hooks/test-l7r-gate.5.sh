@@ -658,6 +658,45 @@ is "gate first: a long build takes no first token while a builder's gate build w
 kill "$wanting"; wait "$longw"
 is "gate first: and goes on once none does" done "$(cat "$TMP/long-ended" 2>/dev/null)"
 release
+# ONE IDLE PLACE IS LENT AS A FIRST (`slot/pool.rs`' `borrowed`): a long build that waits starts on token-1 once it stood idle for
+# `lend-idle` seconds. Catches one lent with none left below it, near the memory line, past a critical build or at `off`, one that
+# critical builds are kept waiting by, and one held on beside a common place that stands free
+started() { grep '"ev":"Token"' "$SLOTS/holds.jsonl" 2>/dev/null | tail -n 1 | sed 's/.*"token":"//; s/".*//'; }
+# lends <label> <wanted token> [VAR=value]...: the token a long build has started on after a second, or none; then its places let go
+lends() {
+  local label=$1 wanted=$2; shift 2
+  fresh; rm -f "$SLOTS/holds.jsonl"; hold token-2 token-3 token-4 token-5 token-6 token-7
+  ( lent "$@" "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1 ) & longw=$!
+  for _ in $(seq 20); do [ -n "$(started)" ] && break; sleep 0.05; done
+  is "one place lent: $label" "$wanted" "$(started)"
+  kill "$HELD_token_7"; wait "$longw"
+}
+echo 0 > "$SLOTS/lend-idle"; echo $((1 << 30)) > "$SLOTS/mem-used"
+lends "a long build that waits starts on the idle one" token-1 env; release
+lends "none before it stood idle for the knob's time" "" env L7R_BUILD_LEND_IDLE=60; release
+lends "none at the word off" "" env L7R_BUILD_LEND_IDLE=off; release
+lends "a short build is lent none" "" env L7R_TOOL_BUILD_SLOT=small L7R_BUILD_POLICY=eight; release
+hold token-0; lends "none with the other held" "" env; release
+bash -c 'exec 9> "$1" && flock -s 9 && exec sleep 60' _ "$SLOTS/token-want-more" & wanting=$!
+for _ in $(seq 100); do [ "$(mark_of token-want-more)" = held ] && break; sleep 0.05; done
+lends "none while a critical build is short of one" "" env; release
+echo $((9 << 30)) > "$SLOTS/mem-used"
+lends "none with memory near its line" "" env; release
+echo $((1 << 30)) > "$SLOTS/mem-used"
+hold token-1; fresh; rm -f "$SLOTS/holds.jsonl"; hold token-2 token-3 token-4 token-5 token-6 token-7
+L7R_BUILD_CRITICAL=1 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
+is "one place lent: a critical build starts at once on the other" token-0 "$(started)"
+release
+# (the broker alone, its launcher a sleep: the lent token open here as the launcher holds it, a common one free)
+sleep 60 & parent=$!
+mkfifo "$SLOTS/lend.fifo" "$SLOTS/lend.fifo.tick"
+back=$( . "$C/scripts/hooks/lib/build-slot.sh"; exec {BUILD_SLOT_TOKEN}<> "$SLOTS/token-1"; flock "$BUILD_SLOT_TOKEN"
+  _build_slot_broker "$SLOTS" "$SLOTS/lend.fifo" 4 8 "$parent" 2 4 "" lent < /dev/null > /dev/null 2>&1 & broker=$!
+  for _ in $(seq 100); do [ "$(mark_of token-1)" = free ] && break; sleep 0.05; done
+  echo "$(mark_of token-1) $(mark_of token-4)"; rm -f "$SLOTS/lend.fifo" "$SLOTS/lend.fifo.tick"; wait "$broker" )
+is "one place lent: it comes back once a common one is free, kept in its stead" "free held" "$back"
+rm -f "$SLOTS/lend-idle" "$SLOTS/mem-used" "$SLOTS/lend.fifo.lent"
+release
 # ANY TOOL BUILD OF A PRIORITIZED TREE GOES FIRST TOO (511 T22, `slot/first.rs`): develop's `l7r-rust first` answers for the tree, by the
 # tree alone. Catches a prioritized builder's tool build waiting behind the others
 ASK="$TMP/ask"; mkdir -p "$ASK/good"

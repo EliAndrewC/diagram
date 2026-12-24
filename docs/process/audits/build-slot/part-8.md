@@ -115,3 +115,22 @@ waiting; the median stayed near 5 s, three waits making most of it. The builds a
 promotion wait on the tooling builds") the runner waits for none: it starts the refresh in its own place at the compiler, tests the next snapshot on
 the kept build that stands, asks again before each step, and takes the new build between two batches. Validation's runner still waits.
 Price: a snapshot formed while the refresh runs is promoted by the tools of the `develop` before. What would reopen it: a wrong promotion laid to that.
+
+## One idle place is lent as a first (2026-12-24, by hand)
+
+Adopted 2026-12-24; the GM agreed to it that day at 1:45 PM ET. In 476 looks over 40 minutes from 18:03Z a mean of 6.2 of the 8 places were
+in use while 9.3 builds waited, and in 289 looks a build waited while a place stood free. A long build starts on places 4 to 7 alone, and
+waited 7 to 10 minutes for one; of the builds started from 17:00Z to 19:30Z none started on `token-1` and 29 on `token-0`.
+
+Now the first long build in line starts on `token-1` once it has seen it idle for 10 s (a GUESS), while `token-0` stands free too. So one is
+lent at a time and a critical build that comes finds a place at once. None is lent while a critical build waits or is short of a place, at a
+count set by hand or lowered, or with the memory in use past the ninth token's line. The rule stands in `slot/pool.rs` (`borrowed`) and in
+`build-slot.sh` (`_build_slot_borrowed`). No build grows by the two, as 511 T14 has it (part 6).
+
+It comes back once the borrower could grow by a common place, else at that build's end. Cargo hands back no place for the one job it always
+runs, so a build on the lent place alone cannot be cut short at a crate; giving a returned common place up for it would free one and take
+one, no gain to the critical build.
+
+Price: a critical build that comes meanwhile grows by one place fewer until then. Back-out, for every build that waits after it:
+`echo off > ~/.cache/l7r-build-slots/lend-idle`; a number there is the seconds. Falsifier: over a day with it in the trees' tools,
+promotion's `slot-wait` minutes above the day before's, or a critical build left on one place for many minutes again, as check-3636 was.

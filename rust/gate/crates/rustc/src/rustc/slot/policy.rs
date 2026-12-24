@@ -17,6 +17,7 @@
 // tokens lent cut the long builds' time from asked to done by more than half (`docs/process/audits/build-slot/part-5.md`).
 
 use std::path::Path;
+use std::time::Duration;
 
 // The machine's word, beside the slot files.
 pub(in crate::rustc) const FILE: &str = "policy";
@@ -33,12 +34,26 @@ const ALL: &str = "all";
 // How many of the critical path's tokens no ordinary build borrows: two, MEASURED by a replay of two days
 // (`docs/process/audits/build-slot/part-6.md`). One costs ordinary builds less and may leave a critical build on it alone.
 const KEPT: usize = 2;
+// How long the critical path's second token stands idle before a long build that waits may start on it (`pool.rs`, "ONE IDLE PLACE
+// IS LENT"): seconds, a run's own over the machine's file beside the slots, or the word [`OFF`], the back-out:
+// `echo off > ~/.cache/l7r-build-slots/lend-idle`. `build-slot.sh`'s `_build_slot_lend_idle` reads the same.
+pub(in crate::rustc) const LEND: &str = "L7R_BUILD_LEND_IDLE";
+pub(in crate::rustc) const LEND_FILE: &str = "lend-idle";
+const OFF: &str = "off";
+// PROCESS: GUESS
+// Ten seconds (UNRESEARCHED, a knob): past the gap from one cargo call of a critical run to its next.
+pub(in crate::rustc) const LEND_DEFAULT: Duration = Duration::from_secs(10);
 
 // The word a run whose slots are under `dir` follows; empty where none is given.
 fn word(env: &dyn Fn(&str) -> Option<String>, dir: &Path) -> String {
-    env(KNOB)
+    said(env, KNOB, dir, FILE)
+}
+
+// What a run's own `knob` says, or without it `file` under `dir`; empty where neither does.
+fn said(env: &dyn Fn(&str) -> Option<String>, knob: &str, dir: &Path, file: &str) -> String {
+    env(knob)
         .filter(|v| !v.trim().is_empty())
-        .or_else(|| std::fs::read_to_string(dir.join(FILE)).ok())
+        .or_else(|| std::fs::read_to_string(dir.join(file)).ok())
         .map_or_else(String::new, |v| v.trim().to_owned())
 }
 
@@ -59,4 +74,11 @@ pub(in crate::rustc) fn kept(env: &dyn Fn(&str) -> Option<String>, dir: &Path) -
         ONE => 1,
         _ => KEPT,
     }
+}
+
+// How long the critical path's second token stands idle before that run may start a long build on it: none at `off`, and the
+// default where the word is no number.
+pub(in crate::rustc) fn lend(env: &dyn Fn(&str) -> Option<String>, dir: &Path) -> Option<Duration> {
+    let word = said(env, LEND, dir, LEND_FILE);
+    (word != OFF).then(|| word.parse().map_or(LEND_DEFAULT, Duration::from_secs))
 }
