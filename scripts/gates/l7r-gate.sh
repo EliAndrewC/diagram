@@ -110,7 +110,7 @@ gate_program() {
     stamp|delta|ci|cohort|switches|github-token|plan|rust|push-gate|push-checks|lock|own-make|state) GATE_AREA=rest ;;
     coverage-exempt|content-ids|log|escape|json-field|record|registry|arbiter|checks-close|gm-review) GATE_AREA=rest ;;
     open-features|close-check|impl-check|claims|tunables|research-backlog|claim) GATE_AREA=rest ;;
-    patch|page-session|brief-load|coord|research-claims|diff-run|pool|make-docs|layout|find) GATE_AREA=rest ;;
+    patch|page-session|brief-load|coord|research-claims|diff-run|pool|make-docs|layout|find|word-origin) GATE_AREA=rest ;;
   esac
 }
 SHARED=${BIN##*/} GATE_AREA= TAG=
