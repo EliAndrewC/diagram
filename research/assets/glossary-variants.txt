@@ -2107,6 +2107,8 @@ goguryeo	Goguryeo
 gohei	paper wand
 gokaido	Five Highways
 gokan	gokan
+gokata	gokata
+gokata accounts	gokata
 gokenin	gokenin
 gokujo	gokujo
 gokumon	gokumon
@@ -4367,6 +4369,8 @@ ochiba	ochiba
 ocr	OCR
 odamaki	odamaki
 odamaki-mushi	odamaki
+odawara lantern	Odawara lantern
+odawara lanterns	Odawara lantern
 odo	ōdo
 odoguchi	odoguchi
 odoi	Odoi
@@ -5765,6 +5769,7 @@ species richness	species richness
 sperm oil	sperm whale
 sperm whale	sperm whale
 sperm whales	sperm whale
+spermaceti	spermaceti
 sphere	Sphere
 spillway	spillway
 spillways	spillway
@@ -5829,6 +5834,7 @@ state cult's	state cult
 state shinto	State Shinto
 steading	steading
 steadings	steading
+stearic acid	stearic acid
 steelyard	steelyard
 steelyards	steelyard
 stelae	stele
@@ -7111,6 +7117,8 @@ yueyang	Yochow
 yugyo shonin	Yugyo Shonin
 yugyō shōnin	Yugyo Shonin
 yui	yui
+yuima	Yuima rite
+yuima rite	Yuima rite
 yukaku	yukaku
 yukimi	yukimi
 yulanpen	Zhongyuan festival
