@@ -1,0 +1,10 @@
+# at 93ebc8ce55, origin/main 9a7fb23c19
+git ls-remote origin 'refs/heads/backup/*'
+# for each branch <b>:
+git fetch -q origin refs/heads/<b>
+git merge-base --is-ancestor FETCH_HEAD origin/main
+git rev-list --count origin/main..FETCH_HEAD
+git log -1 --format='%h %ad %s' --date=iso FETCH_HEAD
+# backup/diagram-backlog-land      9a024ddb6a  2026-11-25  not held by main, 2 ahead (the plan reviews' ledger rows, written at landing)
+# backup/diagram-backlog-tooling   6104bb84db  2026-10-11  not held by main, 1 ahead (landed alone mid-feature, make land-tooling)
+# backup/diagram-research-tooling  df9fb2dba4  2026-10-10  not held by main, 1 ahead (landed alone mid-feature, make land-tooling)

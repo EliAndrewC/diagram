@@ -70,3 +70,9 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T84 [kind: docs/tooling] [procedure: close-out] the close-out of 526 T56, the conversion of `WAKEUP_ONLY_FOR_LIVE_LOOP`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T66 [kind: local/tooling] a tree's own backup that main holds is not deleted where HEAD lacks it: scripts/sync-with-main.sh's backup_step deletes backup/<name> only where main holds HEAD too, so with a backup main holds but HEAD does not descend from (a tree remade on an older base) it takes the diverged branch, says HEAD is NOT backed up and asks the GM for a merge, where UNLANDED_WORK_BACKED_UP.deleted_once_on_main says the branch goes; delete it, then push HEAD, with a case in tests/hooks/sync-with-main-cases.land.sh
+      research: rendering
+- [ ] T67 [kind: docs/tooling] the backup push of staging and develop belongs to no process decision: rust/gate/crates/land_base/src/backup.rs (STAGE_BACKUP_S, STAGE_BACKUP_COMMITS; 461 T145, plan D16) cites none; place it by docs/process/placement-checklist.md, a rule of UNLANDED_WORK_BACKED_UP or an ident of its own (found by 526 T54)
+      research: rendering
+- [ ] T88 [kind: docs/tooling] [procedure: close-out] the close-out of 526 T54, the conversion of `UNLANDED_WORK_BACKED_UP`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

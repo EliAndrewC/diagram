@@ -262,6 +262,7 @@ if [ -n "$failed" ]; then
   die "the checks failed in the worktree (${failed# }; full log: $log) - fix in the clone, commit, run this again"
 fi
 push=${LAND_TOOLING_PUSH:-scripts/sync-with-main.sh done}
+# PROCESS: UNLANDED_WORK_BACKED_UP.off_in_tool_trees
 # SYNC_BACKUP=off: the worktree is not a clone - its work is the clone's own commits, backed up at the clone's own stop. Backed
 # up under the fixed name backup/<clone>-tooling, a refused landing left a tip no later landing contained, and every one
 # after it warned "HEAD is NOT backed up" (2026-10-11)

@@ -688,6 +688,7 @@ backup_last() { # git's reason in one line: what the remote said and the rejecti
 # On no answer the reason is the bound ALONE: git's words up to the cut (a remote's message, or the killed push's own 'send-pack:
 # unexpected disconnect', which raced into the line in check-601 and 2 of 6 runs of the suite's case 40 alone) are not why it failed,
 # so its output is held until git ends (stdout and stderr together, as every caller reads them) and dropped on the bound's exit.
+# PROCESS: UNLANDED_WORK_BACKED_UP.failure_is_one_line
 backup_git() { # <git args...>: git under the bound, its output on stdout; exit 124 and the bound's line alone on no answer
   local rc out
   out=$(timeout -k 5 "${SYNC_BACKUP_SECS:-120}" git "$@" 2>&1); rc=$?
@@ -696,6 +697,7 @@ backup_git() { # <git args...>: git under the bound, its output on stdout; exit 
   return "$rc"
 }
 
+# PROCESS: UNLANDED_WORK_BACKED_UP.deleted_once_on_main
 backup_delete() { # <branch> <tip judged contained in origin/main>
   local out
   # The lease here is a compare-and-DELETE, not a force: it only adds the condition "the remote still holds the tip
@@ -707,8 +709,10 @@ backup_delete() { # <branch> <tip judged contained in origin/main>
   fi
 }
 
+# PROCESS: UNLANDED_WORK_BACKED_UP.remote_branch_only
 backup_step() {
   local name br tip head out b t
+  # PROCESS: UNLANDED_WORK_BACKED_UP.off_in_tool_trees
   # land-tooling's worktree (SYNC_BACKUP=off): its work is the clone's own commits, backed up at the clone's stop
   [ "${SYNC_BACKUP:-}" = off ] && return 0
   push_token
@@ -719,12 +723,14 @@ backup_step() {
   git rev-parse -q --verify refs/remotes/origin/main >/dev/null || { echo "sync-with-main: backup NOT checked - origin has no main" >&2; return 0; }
   head=$(git rev-parse HEAD) || return 0
   tip=$(git rev-parse -q --verify "refs/remotes/origin/$br" || true)
+  # PROCESS: UNLANDED_WORK_BACKED_UP.deleted_once_on_main
   if git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
     if [ -n "$tip" ] && git merge-base --is-ancestor "$tip" refs/remotes/origin/main; then backup_delete "$br" "$tip"
     elif [ -n "$tip" ]; then echo "sync-with-main: $br on GitHub holds commits main lacks - kept (only a branch main contains is deleted)" >&2
     fi
   elif [ "$tip" = "$head" ]; then :
   elif [ -n "$tip" ] && ! git merge-base --is-ancestor "$tip" HEAD; then
+    # PROCESS: UNLANDED_WORK_BACKED_UP.fast_forward_only
     echo "sync-with-main: this clone's HEAD is NOT backed up - $br on GitHub holds commits HEAD lacks (a clone rebuilt under this name?); nothing was forced. The command below merges that backup's commits into this clone's HEAD, so they land on main with this clone's work - it is the GM's decision, never run by a session unasked:" >&2
     echo "  git -C $ROOT fetch origin refs/heads/$br && git -C $ROOT merge --no-edit FETCH_HEAD && git -C $ROOT push origin HEAD:refs/heads/$br" >&2
   elif out=$(backup_git push -q --no-follow-tags origin "HEAD:refs/heads/$br" 2>&1); then
@@ -732,6 +738,7 @@ backup_step() {
   else
     echo "sync-with-main: backup NOT pushed to $br: $(backup_last "$out")" >&2
   fi
+  # PROCESS: UNLANDED_WORK_BACKED_UP.deleted_once_on_main
   # THE SWEEP (FR-009): every other backup/* whose tip main holds - a clone abandoned after its work landed.
   while read -r b t; do
     b=${b#refs/remotes/origin/}
@@ -741,6 +748,8 @@ backup_step() {
   return 0
 }
 
+# PROCESS: UNLANDED_WORK_BACKED_UP.backed_up_at_stop
+# PROCESS: UNLANDED_WORK_BACKED_UP.failure_is_one_line
 backup_on_exit() { # <the exit code the stop was leaving with>
   trap - EXIT; set +e
   [ "$1" = 0 ] || settings_missing
@@ -751,7 +760,9 @@ backup_on_exit() { # <the exit code the stop was leaving with>
 
 case "${1:-}" in
   sync-in)     shift; sync_in "$@" ;;
+  # PROCESS: UNLANDED_WORK_BACKED_UP.backed_up_at_stop
   push)        trap 'backup_on_exit $?' EXIT; push_cmd ;;
+  # PROCESS: UNLANDED_WORK_BACKED_UP.saved_without_landing
   # THE WORK SAVED WITHOUT A LANDING (the GM 2026-11-07: "we should stop landing things until we've gotten this time down. We
   # already push to the remote branch to save our work"): HEAD to backup/<clone> on GitHub, fast-forward only, no gate run
   backup)      backup_step ;;
@@ -762,6 +773,7 @@ case "${1:-}" in
   mirror)      mirror_refresh; render_sync_background ;;
   render-sync) render_sync ;;
   render-sync-runner) render_sync_runner ;;
+  # PROCESS: UNLANDED_WORK_BACKED_UP.backed_up_at_stop
   # GUARD_EDIT_OK: feature 405 T35 (D7) - the landing returns once its work is on main; main's renders refresh behind it
   # (render_sync_background). A hand `render-sync` stays in the foreground.
   # PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout

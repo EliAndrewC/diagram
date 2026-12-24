@@ -352,6 +352,7 @@ fn the_landing_s_command_names_its_set_and_the_batch_and_drops_the_caller_s_vari
             "NOTE= - landed by the lane, batch lane-1"
         ]
     );
+    // Asserts UNLANDED_WORK_BACKED_UP.off_in_tool_trees.
     let env = |k: &str| {
         let of = c.get_envs().find(|(n, _)| *n == k).map(|(_, v)| v);
         of.map(|v| v.map(|v| v.to_string_lossy().into_owned()))

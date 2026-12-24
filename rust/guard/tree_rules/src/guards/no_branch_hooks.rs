@@ -22,6 +22,7 @@ pub const GUARD: Guard = Guard {
 
 // PROCESS: NO_LOCAL_BRANCHES.hand_branch_refused
 // PROCESS: NO_LOCAL_BRANCHES.creation_alone
+// PROCESS: UNLANDED_WORK_BACKED_UP.guards_pass_it
 // The options that make a branch, by subcommand: `checkout`'s, then `switch`'s.
 const CREATES: [(&str, &[&str]); 2] = [
     ("checkout", &["-b", "-B", "--branch"]),

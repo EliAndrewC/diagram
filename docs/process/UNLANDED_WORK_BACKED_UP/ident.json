@@ -1,19 +1,53 @@
 {
   "label": "RULED",
-  "values": [],
+  "summary": "Unlanded work is backed up off the machine: each stop pushes its commits to a branch on GitHub until main has them",
+  "values": [
+    {
+      "name": "SYNC_BACKUP_SECS",
+      "value": 120,
+      "date": "2026-12-01",
+      "measurement": null,
+      "at": "scripts/sync-with-main.sh:SYNC_BACKUP_SECS"
+    }
+  ],
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "committed work is lost that no branch on GitHub held"
+    },
+    {
+      "kind": "event",
+      "case": "a stop is held or lengthened noticeably by its backup step, or a backup push is cut at SYNC_BACKUP_SECS"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
-      "what": "scripts/sync-with-main.sh pushes HEAD to its remote-only backup branch at every done or push"
+      "what": "scripts/sync-with-main.sh pushes HEAD to its backup branch on GitHub at every done or push, and deletes the backups main holds"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the backup branches standing on GitHub, each asked whether main holds it and how old it is, by the commands in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/lane_batch/src/run/attempt/tests.rs",
+      "why": "the lane's reading of an attempt's end and its run lines, asserting no rule of this card but where a test names the landing's environment"
+    },
+    {
+      "tests": "rust/guard/tree_rules/src/guards/no_branch_hooks/tests.rs",
+      "why": "the guard's own refusals of branches made, moved or pushed by hand, their escape and their wording, asserting no rule of this card but where a test names the backup"
+    },
+    {
+      "tests": "rust/guard/tree_rules/src/guards/repo_safety_hooks/tests.rs",
+      "why": "the refusals of force pushes, history rewrites and writes at the host's repository, other decisions' rules; the backup's passing is held by the case table"
+    },
+    {
+      "tests": "tests/hooks/test-no-branch-hooks.sh",
+      "why": "the guard's own refusals of branches made, moved or pushed by hand, their escape and their wording, asserting no rule of this card but where a test names the backup"
+    }
+  ]
 }

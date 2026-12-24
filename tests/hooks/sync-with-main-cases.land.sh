@@ -225,6 +225,7 @@ OUT=$(syncmain "$D" sync-in)
 
 case_18() {  # 4 s measured 2026-10-11
 echo "11b. SYNC_BACKUP=off (land-tooling's worktree) backs nothing up, even on a refused stop"
+# Asserts UNLANDED_WORK_BACKED_UP.off_in_tool_trees.
 D=$(topology bkoff)
 in_progress "$D"
 OUT=$(CI_ROUTE=DIRECT SYNC_BACKUP=off syncmain "$D" done); check "a refused done keeps its exit code with the backup off" 1 $?
@@ -233,6 +234,8 @@ OUT=$(CI_ROUTE=DIRECT SYNC_BACKUP=off syncmain "$D" done); check "a refused done
 
 case_19() {  # 10 s measured 2026-10-11
 echo "11. a REFUSED stop backs the clone's HEAD up to backup/<clone-name>, and nothing else (feature 321, SC-001, SC-002)"
+# Asserts UNLANDED_WORK_BACKED_UP.backed_up_at_stop.
+# Asserts UNLANDED_WORK_BACKED_UP.remote_branch_only.
 D=$(topology bk)
 git -C "$D/github.git" config core.logAllRefUpdates always
 in_progress "$D"
@@ -255,6 +258,7 @@ OUT=$(syncmain "$D" push); check "push (the stop without the render) is refused 
 
 case_20() {  # 4 s measured 2026-10-11
 echo "12. a DIVERGED backup is never forced; the message says HEAD is NOT backed up and prints the GM's merge (SC-003)"
+# Asserts UNLANDED_WORK_BACKED_UP.fast_forward_only.
 D=$(topology bd)
 ( cd "$D/seed" && echo old > lost && git add -A && git commit -qm "a dead clone's work" && git push -q "$D/github.git" HEAD:refs/heads/backup/c )
 old=$(rref "$D" backup/c)
@@ -273,6 +277,7 @@ git -C "$D/github.git" merge-base --is-ancestor "$old" "$new" && git -C "$D/gith
 
 case_21() {  # 10 s measured 2026-10-11
 echo "13. a remote that refuses or cannot be reached changes nothing about the stop (SC-004)"
+# Asserts UNLANDED_WORK_BACKED_UP.failure_is_one_line.
 D=$(topology bu)
 printf '#!/bin/sh\nwhile read o n r; do case "$r" in refs/heads/backup/*) echo "backups refused here"; exit 1 ;; esac; done\n' > "$D/github.git/hooks/pre-receive"; chmod +x "$D/github.git/hooks/pre-receive"
 in_progress "$D"
@@ -310,6 +315,7 @@ for _ in $(seq 1 300); do grep -q '^ok' "$D/main/.worktrees/.render-sync.status"
 
 case_22() {  # 11 s measured 2026-10-11
 echo "14. landing deletes the clone's backup; the sweep deletes exactly the backups main contains (SC-006)"
+# Asserts UNLANDED_WORK_BACKED_UP.deleted_once_on_main.
 D=$(topology bl)
 ( cd "$D/main/.worktrees/c" && echo docs > note.md && git add -A && git commit -qm docs )
 OUT=$(CI_ROUTE=DIRECT CI_WORK_BUDGET_REVIEW=false syncmain "$D" done); check "a refused stop (work budget review) backs up" 1 $?
@@ -419,6 +425,7 @@ case "$OUT" in *"uncommitted changes - commit first"*) no_ "the refusal with the
 
 case_40() {  # 463 T069 repair r111: not yet measured (about 4 s alone)
 echo "40. a backup push the remote never answers is cut at its bound and changes nothing about the stop (463 T069, r111)"
+# Asserts UNLANDED_WORK_BACKED_UP.failure_is_one_line.
 # check-554 (2026-12-01): this suite hung 77 minutes in a backup push into a local bare repository, blocked in git-receive-pack while the
 # container ran out of processes (its pids cgroup at its limit); a push GitHub never answers held a stop the same way. red before the fix:
 # the push had no bound, so the stop waited on the hook below until the outer timeout cut it (rc=124)

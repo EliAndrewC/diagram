@@ -251,6 +251,7 @@ land scripts/a.sh docs/guidance/research/research-doctrine/part-2.md; rc=$?
 ok "a part of the doctrine lands beside the guard fix" '[ "$rc" -eq 0 ] && [ "$(on_main docs/guidance/research/research-doctrine/part-2.md)" = "| 1 | row |" ]'
 
 echo "6. the push runs with the backup off: the tooling worktree is no session's tree (a stale backup/<clone>-tooling, 2026-10-11)"
+# Asserts UNLANDED_WORK_BACKED_UP.off_in_tool_trees.
 setup
 LAND_TOOLING_PUSH='echo "backup=${SYNC_BACKUP:-on}" >&2; exit 1' land scripts/a.sh; rc=$?
 ok "the push saw SYNC_BACKUP=off, and a refusal's reason is shown" '[ "$rc" -ne 0 ] && grep -q "backup=off" "$T/out"'
