@@ -39,12 +39,12 @@ use super::take_main::TAKE_TRIES;
 use super::unfinished::{git, lines};
 
 // Whether `path` is spec-only: under `specs/` or `docs/process/audits/`, or another of the coordinator's own files
-// ([`l7r_lane::coordinator::kept_path`]: the review ledger).
+// ([`l7r_paths::coordinator::kept_path`]: the review ledger).
 #[must_use]
 pub fn spec_only(path: &str) -> bool {
     path.starts_with("specs/")
         || path.starts_with("docs/process/audits/")
-        || l7r_lane::coordinator::kept_path(path)
+        || l7r_paths::coordinator::kept_path(path)
 }
 
 // Whether `path` is an ident's `refs.json` (`docs/process/<IDENT>/refs.json`), which `make process-refs` and the filing's door write.

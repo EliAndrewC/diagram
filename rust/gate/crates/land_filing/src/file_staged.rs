@@ -10,7 +10,7 @@
 //    tick's staged archive writes (`specs/*/archive/**`, `plan-done.md`, `tasks-done.md`) and a staged roll-over that leaves the file
 //    reading the same (`rolled::only`) are not unfinished work; any other staged path is.
 // 2. The clone's own changes are committed on its HEAD as `MSG`, refused with none given. They are:
-//    - changes to the files the coordinator keeps by hand (`l7r_lane::coordinator` lists them: a feature's `tasks.md`, `request.md` and
+//    - changes to the files the coordinator keeps by hand (`l7r_paths::coordinator` lists them: a feature's `tasks.md`, `request.md` and
 //      `queue.txt`, the reviewer notes, the review ledger and a few more), and a new month file of the review ledger;
 //    - a plan.md whose only change is the sections `make task-add` wrote beside the boxes filed (`sections`);
 //    - a feature's `report.md` and the `report/` parts it links, new or tracked (`report_path`);
@@ -58,7 +58,7 @@ use std::path::Path;
 use l7r_base::builder_pool::Base;
 use l7r_gate_core::spec_dir;
 use l7r_gate_core::Reply;
-use l7r_lane::coordinator;
+use l7r_paths::coordinator;
 use l7r_records::features::archive;
 
 use super::branches::{self, short, Swap, STAGING};

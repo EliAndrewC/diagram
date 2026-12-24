@@ -54,7 +54,7 @@
 //   to `core` that turns `lane`'s tests red is placed on nobody here and is left to the caller's search.
 // - A file's: every change whose delta holds that path.
 // - A suite's: every change that holds the guard's script of that name, its `tests/hooks/test-<stem>.` files, or its guard's
-//   sources (`<snake>*` in a directory of `l7r_base::guard_files::MODULE_DIRS`, the stem's dashes as underscores).
+//   sources (`<snake>*` in a directory of `l7r_paths::guard_files::MODULE_DIRS`, the stem's dashes as underscores).
 // - A row's: the changes whose tasks the row opens with (`T13, T14: ...`, the first pass's own form for a task's refusal), and
 //   those with a path the row's text names. Where one of the row's refusals ([`refusals`]) names a failing line
 //   (`<path>:<line>`), that refusal is read by those files alone, whether or not a change holds one. A push row is read by what
@@ -639,7 +639,7 @@ fn touches(red: &Red, change: &Change) -> bool {
             let stem = guard.strip_suffix(".sh").unwrap_or(guard);
             let test = format!("tests/hooks/test-{stem}.");
             let snake = stem.replace('-', "_");
-            let sources = l7r_base::guard_files::MODULE_DIRS.map(|d| format!("{d}{snake}"));
+            let sources = l7r_paths::guard_files::MODULE_DIRS.map(|d| format!("{d}{snake}"));
             change.files.iter().any(|f| {
                 Path::new(f)
                     .file_name()

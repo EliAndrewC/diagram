@@ -40,7 +40,7 @@ const LEDGER_READERS: &[(&str, &str)] = &[
         "no row read: the ledger named as one of the files the coordinator may write (461 T255)",
     ),
     (
-        "rust/guard/shared/lane/src/coordinator.rs",
+        "rust/guard/shared/paths/src/coordinator.rs",
         "no row read: the ledger named in the coordinator's kept files, which make file-staged commits alone (462 T626)",
     ),
     (

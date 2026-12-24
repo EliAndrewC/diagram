@@ -14,6 +14,8 @@ name = "l7r_guard_questions"
 [dependencies]
 l7r_guard_run_state = { path = "../run_state" }
 l7r_base = { path = "../shared/base" }
+# which paths are whose: the kept files, the ones a tree is behind on, the guard files (519 T28)
+l7r_paths = { path = "../shared/paths" }
 l7r_records = { path = "../shared/records" }
 # the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)
 l7r_check_rounds = { path = "../shared/check_rounds" }
@@ -30,6 +32,7 @@ fancy-regex = "0.14"
 # the tests read their own environment map (feature 451 T32, T58), one feature set over the guard's crates (451 T325)
 [dev-dependencies]
 l7r_base = { path = "../shared/base", features = ["test-env"] }
+l7r_paths = { path = "../shared/paths", features = ["test-env"] }
 l7r_records = { path = "../shared/records", features = ["test-env"] }
 l7r_check_rounds = { path = "../shared/check_rounds", features = ["test-env"] }
 l7r_tree_walk = { path = "../shared/tree_walk", features = ["test-env"] }

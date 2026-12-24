@@ -11,11 +11,11 @@ use serde::Serialize;
 use serde_json::{json, Value};
 
 use crate::suite_tools::deps::tool_root;
-use l7r_base::guard_files::MODULE_DIRS;
 use l7r_base::session::Session;
 use l7r_base::tool::ask;
 use l7r_hooks::guards::house_style_hooks::WORDS;
 use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
+use l7r_paths::guard_files::MODULE_DIRS;
 use l7r_tree_walk::tree::walk;
 
 // silent | corrected | reported | blocked, from what a decision answered.

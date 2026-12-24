@@ -224,7 +224,7 @@ pub(crate) fn held(file: &str) -> bool {
 }
 
 // A guard file by its name alone, wherever it stands.
-pub(crate) use l7r_base::guard_files::named;
+pub(crate) use l7r_paths::guard_files::named;
 
 // The project's trees: the checkout with the trees nested in it, and the l7r mount. `CLONE_MAIN` adds a test's own
 // world.

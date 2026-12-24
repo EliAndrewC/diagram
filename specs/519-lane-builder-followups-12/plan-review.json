@@ -90,6 +90,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T28 (519 T23: an edit of a path file recompiles every crate above the lane or the base)": {
+   "sha256": "64fc6dee6560600ffee2bea03a5fa783cc1243ed30e742341e87cbb576383f3e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T28 Approach (checklist part A)": {
+   "sha256": "98d5ce98333dfca3cbe96f97562132220103c1274264714afb2dd94641c30412",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -508,6 +520,64 @@
      "summary": "A new test starts the stand-in 50 times and asks without pause for a GUESS of 10 ms each, run on the old stand-in first; a red on the new stand-in refutes the cause",
      "class": "within",
      "why": "Shows the found cause and the mend; the time is labeled a guess, and the test excuses nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T28 (519 T23: an edit of a path file recompiles every crate above the lane or the base)",
+    "### T28 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T28-1",
+     "summary": "coordinator, behind and guard_files leave the lane and base crates whole, with their tests, for one crate l7r_paths",
+     "class": "within",
+     "why": "It is the task line's own cut, and it splits by who uses the parts, which is what the GM's RN-251 asks a crate split to do."
+    },
+    {
+     "id": "T28-2",
+     "summary": "Neither old crate re-exports the moved modules; every reader names l7r_paths",
+     "class": "within",
+     "why": "A re-export would leave the old crates and everything above them stale, defeating the split; nothing asked for is dropped."
+    },
+    {
+     "id": "T28-3",
+     "summary": "One cut only, the one T23 chose; the other cuts that pay are not part of this task",
+     "class": "within",
+     "why": "The task line names this one cut. RN-251 asks that further splitting be thought about, not that every cut land in one task."
+    },
+    {
+     "id": "T28-4",
+     "summary": "No hook's rule or message changes; the lists naming each shared crate (launcher sweep, guard-deps' message and feature sets, readers.rs) are updated for the new crate",
+     "class": "within",
+     "why": "The move is meant to change compile cost only, and the lists must follow the new crate for everything to keep working."
+    },
+    {
+     "id": "T28-5",
+     "summary": "Done is 27 crates above l7r_paths counted from cargo's manifests, with no old path named outside the records",
+     "class": "within",
+     "why": "It is the task line's own figure, and crates rebuilt is the metric the GM preferred in RN-250."
+    },
+    {
+     "id": "T28-6",
+     "summary": "The launcher's link-failure test also gets the missing seeds for l7r_event_log and l7r_set_down",
+     "class": "within",
+     "why": "A defect found in the list this task edits, fixed here and not left."
+    },
+    {
+     "id": "T28-7",
+     "summary": "On red, the failure is recorded and the task set down; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "It does not let the task be ticked or shrunk without the work done."
+    },
+    {
+     "id": "T28-8",
+     "summary": "Not treated as performance work or as decided by its own measurement; T23's audit entry is marked built",
+     "class": "within",
+     "why": "A classification of the work that takes nothing away from what the task or the GM asked."
     }
    ]
   }

@@ -21,7 +21,7 @@
 // - `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` (`archive_merge.rs`): a write under a feature's `archive/` while a merge is in
 //   progress is refused, and no escape passes it.
 // - `COORDINATOR_ONLY_ORCHESTRATES.other_writes`, `other`: a write of any other file of the clone is refused, naming `make
-//   builder-brief`, but for the files the coordinator keeps by hand (`l7r_lane::coordinator` lists them) and its git directory. A
+//   builder-brief`, but for the files the coordinator keeps by hand (`l7r_paths::coordinator` lists them) and its git directory. A
 //   shell command that only discards such a file, putting the committed text back, passes
 //   (`COORDINATOR_ONLY_ORCHESTRATES.git_discards`, `held_shell`).
 // - `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`, `logs` (`logs.rs`): a Bash script over `.git/l7r-events`,
@@ -146,11 +146,11 @@ pub(crate) fn held(path: &str, clone: &Path) -> Option<(Rule, String)> {
     Some((rule, rel))
 }
 
-// Whether the clone's file `parts` is one the coordinator keeps by hand: one of the shared list `l7r_lane::coordinator`, which
+// Whether the clone's file `parts` is one the coordinator keeps by hand: one of the shared list `l7r_paths::coordinator`, which
 // `make file-staged` commits by too, or a file of its git directory, the records and reports its make targets write.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`
 fn kept(parts: &[&str]) -> bool {
-    matches!(parts, [".git", ..]) || l7r_lane::coordinator::kept(parts)
+    matches!(parts, [".git", ..]) || l7r_paths::coordinator::kept(parts)
 }
 
 // The rule that holds `path` for the Edit, Write and `NotebookEdit` tools and, through `held_shell`, for the shell: a spec's or

@@ -10,7 +10,6 @@ pub mod cited_url;
 pub mod difflib;
 pub mod env;
 pub mod escape;
-pub mod guard_files;
 pub mod held;
 
 pub mod harness;

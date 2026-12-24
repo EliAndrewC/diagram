@@ -16,7 +16,7 @@
 //
 // No gate asks for the check: it is run when someone asks. `check process-coverage` reads its rulings only to hold a split item to the
 // ruling that the split names. The check has an agent and records of its own because its verdicts and what it reads differ from the tier
-// review's and from `impl-drift`'s. `l7r_lane::coordinator` keeps the rulings' file as the coordinating session's own, so `make
+// review's and from `impl-drift`'s. `l7r_paths::coordinator` keeps the rulings' file as the coordinating session's own, so `make
 // file-staged` commits it with no `FILES=`.
 
 mod record;
