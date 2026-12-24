@@ -2147,7 +2147,8 @@
   "def": "A large glazed storage jar, the brewery's fermenting and storage vessel; heavy and cheap by weight, so made near where it is used.",
   "variants": [
    "kame"
-  ]
+  ],
+  "cased": true
  },
  "kami-yashiki": {
   "def": "A domain lord's upper mansion in Edo, the principal compound of their household there; a small lord's ran 2,500-7,000 tsubo.",
@@ -2712,7 +2713,8 @@
   "def": "Pine; the black pine (kuromatsu) is the windbreak pine of coasts and homestead groves.",
   "variants": [
    "matsu"
-  ]
+  ],
+  "cased": true
  },
  "meander": {
   "def": "A loop a channel cuts in its own floodplain; how tight it turns scales with the channel's width.",
@@ -6585,7 +6587,8 @@
   "variants": [
    "Tenjin",
    "Tenjin shrine"
-  ]
+  ],
+  "cased": true
  },
  "plinth": {
   "def": "The block or low stone base that a pillar, post or wall stands on, keeping the timber or earth above it off the wet ground.",
@@ -6888,7 +6891,9 @@
   "def": "A house that rented private rooms by the evening, where guests met entertainers or lovers; in Japanese a machiai, one of the customer trades of the Edo-period towns.",
   "variants": [
    "assignation house",
-   "assignation houses"
+   "assignation houses",
+   "house of assignation",
+   "houses of assignation"
   ]
  },
  "Suzaku-oji": {
@@ -8037,7 +8042,8 @@
    "mitsuke",
    "gate-mound",
    "gate-mounds"
-  ]
+  ],
+  "cased": true
  },
  "through-passage plan": {
   "def": "A townhouse plan with an earth-floored passage running from the street door to the back of the lot, the rooms beside it; the busy post towns built their inns this way.",
@@ -8516,7 +8522,9 @@
    "meshimori",
    "meshimori women",
    "meshimori-onna",
-   "meshimori onna"
+   "meshimori onna",
+   "meal-serving",
+   "meal-selling"
   ]
  },
  "bakuhan": {
@@ -15456,7 +15464,7 @@
   ]
  },
  "servitude": {
-  "def": "In law, a right to use land that belongs to someone else for a set purpose, such as crossing it to reach the road or drawing water from a well on it.",
+  "def": "Two senses. Of a person, being bound to serve another without freedom to leave, for a time or for life. In land law, a right to use land that belongs to someone else for a set purpose, such as crossing it to reach the road or drawing water from a well on it.",
   "variants": [
    "servitude",
    "servitudes"
@@ -16973,7 +16981,8 @@
   "def": "A Japanese unit of weight, 160 monme or 16 ryo of weight. Today's legal kin is 600 g (~1.3 lb); the Edo-period kin was somewhat lighter. A hundred kin made a picul. In older European books on China, kin is the Chinese catty (jin).",
   "variants": [
    "kin"
-  ]
+  ],
+  "cased": true
  },
  "liang": {
   "def": "A Chinese unit of weight, a sixteenth of a jin. Used as a weight of silver, the same unit is the tael.",
@@ -20770,7 +20779,11 @@
   "def": "One year in the repeating cycle of twelve, each named for an animal, by which East Asian calendars counted. It comes round every twelfth year, so a paper dated only by it could belong to any of several.",
   "variants": [
    "year of the dragon",
-   "years of the dragon"
+   "years of the dragon",
+   "dragon year",
+   "rat year",
+   "snake year",
+   "monkey year"
   ]
  },
  "Board of War": {
@@ -23140,7 +23153,8 @@
   "def": "A money of account in Edo-period Japan, used to state sums smaller than a gold ryo: 1,000 mon of ei made one ryo, and a fun was a tenth of a mon.",
   "variants": [
    "ei"
-  ]
+  ],
+  "cased": true
  },
  "hour of the sheep": {
   "def": "One of the twelve two-hour divisions of the old Japanese day, about 1 to 3 in the afternoon.",
@@ -24302,7 +24316,8 @@
   "variants": [
    "Zhoushan",
    "Chusan"
-  ]
+  ],
+  "cased": true
  },
  "Akashi": {
   "def": "A castle town and its domain on the Inland Sea west of Osaka, in what is now Hyogo prefecture.",
@@ -26375,6 +26390,40 @@
   "variants": [
    "peck-sugar",
    "peck-sugars"
+  ]
+ },
+ "mekuri": {
+  "def": "A card game played for money in Edo-period Japan. Court judgments record it at stakes from a few copper mon up to small gold coins.",
+  "variants": [
+   "mekuri",
+   "mekuri cards"
+  ]
+ },
+ "kakoi": {
+  "def": "A rank of courtesan in Kyoto's Shimabara quarter: the third rank in 1678, at 18 monme, and the cheapest on the price list of 1801.",
+  "variants": [
+   "kakoi",
+   "kakoi's"
+  ]
+ },
+ "false mother": {
+  "def": "In China, the woman who kept a courtesan and was called her mother, though she had not borne her. She had usually bought the girl, and it was she who was paid when a client redeemed her.",
+  "variants": [
+   "false mother",
+   "false mothers"
+  ]
+ },
+ "segment house": {
+  "def": "A brothel of the lowest class in Edo, found in the Yoshiwara and also outside it, as at Nezu.",
+  "variants": [
+   "segment house",
+   "segment houses"
+  ]
+ },
+ "mizukin": {
+  "def": "The part of a courtesan's advance wage that the brothel kept back when it took her on. Some said that it paid for her clothes, others that the name meant money the parents never saw.",
+  "variants": [
+   "mizukin"
   ]
  }
 }
