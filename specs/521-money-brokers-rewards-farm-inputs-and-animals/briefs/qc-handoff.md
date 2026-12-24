@@ -148,3 +148,4 @@ WAITS ON:
 - Kawachi 1754, cotton seed 2.5 kan a tan: https://dl.ndl.go.jp/pid/1213801/1/52, `fuse-choshi-ndl-1213801`, still only in `pages5`.
 
 FOR A CORRECTION TASK: none new.
+Session S5 and later go on in F521/briefs/qc-handoff-2.md.
