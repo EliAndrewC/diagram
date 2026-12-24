@@ -10,9 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [x] T07 [kind: docs/map] The close, once all three queues have landed: `implementation-check.md` joined from the three handoffs' lines, and make impl-check F=504 reports nothing missing (D7; FR-005)
-      research: rendering
-      verify: DONE. implementation-check.md joined from the queues' handoffs (0a1334e273), make impl-check F=504 names nothing missing. The archive searches: 504a-broker and 504b-2 ran whole; the other seven ran in their word half on 2026-12-24, over all 7,175 archived texts, and gave one lead for 0419, not written in; their meaning half is still owed and was not run, held for memory, by the close's brief (briefs/launch.md). Still named by make record-owed: the source-reader on four notes of 0115 and 0361 from one source, past its cap (T08)
 - [ ] GM review (make gm-reviewed F=504) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
