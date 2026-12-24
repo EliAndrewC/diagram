@@ -1,8 +1,8 @@
 # F520 C3 checks, 2026-12-24: 0555, 0556, 0558, 0559, 0560, 0563, 0571
 - intro-check: one round, 7 questions - NO-INTRO-NEEDED 7.
 - quote-check: two rounds a question, every scan passage read on its page image but the Morisada frame named below - no DOES-NOT-SUPPORT in either round, one original misread (0559 bungo-1788) and put right; chief corrections: the 1829 letter prices a book on the snow country, the blocks of 1730 were probably cut at Kyoto, the southern Siku sets were paid copying, the 1820 New Testament's place is unstated.
-- record-format: two rounds a question - 72 words faulted in the first, 5 in the second, 0 session notes, 0 history; about 40 glossary terms added, and fang and koya now match by case.
-- translation-check: 413 pairs in the first round (2 WRONG, 24 LOOSE, 1 CANNOT-TELL, all mended); second round on six questions, 1 LOOSE, mended; 0556's second round accepted by the arbiter, its corrections standing word for word.
+- record-format: two rounds a question - 72 words faulted in the first, 6 in the second, 0 session notes, 0 history; about 40 glossary terms added, and fang and koya now match by case.
+- translation-check: 413 pairs in the first round (2 WRONG, 25 LOOSE, 1 CANNOT-TELL, all mended); second round on six questions, 1 LOOSE, mended; 0556's second round accepted by the arbiter, its corrections standing word for word.
 - source-applicability: 63 write-ups, then 25 corrected ones, then 2 new (huang-pilie-enwiki, kamo-no-mabuchi-enwiki) - none NOT-APPLICABLE; every missing or overstated limit and wrong tag mended.
 - source-reader: 0571's two changed notes READ; the changed notes of 0555, 0558, 0559, 0560 and 0563 accepted by the round arbiter on quote-check's reading of the same pages.
 - round arbiter: four rulings, all accept - ask:520-c3-0560-0563-source-reader, ask:520-c3-0556-0560-round-caps, ask:520-c3-source-reader-second-cap, ask:520-c3-third-rounds; the Mitsui wage cells it asked about agree with the project's dump, cell for cell.
