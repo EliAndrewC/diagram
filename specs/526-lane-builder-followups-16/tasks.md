@@ -68,3 +68,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T69 [kind: docs/tooling] [procedure: close-out] the close-out of 526 T49, the conversion of `STALLED_SESSION_MARKED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T72 [kind: docs/tooling] make doc-checks is red on develop (a4ee7e160d): check measurement-doc finds Makefile target watchdog-restart (Makefile:1162, added by 6368bbd47c) neither a measurement target nor ruled out - one line for it in docs/records/measurement-ruled-out.jsonl with its reason, as the check's message says; every light tree's doc-checks stops there before its last five checks, of which file-scale is red too on six files past the 1,000-line bar (.claude/workflows/close-out.js by 59, the rest by 1 to 5: guard shared base tool.rs, task_brief builder_brief/tests.rs, guard session review_round_hooks.rs, lane_dispatch dispatch/run.rs, owed record/owed/tests.rs) (found by 526 T50, 2026-12-24)
+      research: rendering
+- [ ] T74 [kind: docs/tooling] [procedure: close-out] the close-out of 526 T50, the conversion of `STATIC_RUNS_PER_TASK`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

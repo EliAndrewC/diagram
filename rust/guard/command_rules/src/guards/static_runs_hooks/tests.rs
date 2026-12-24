@@ -126,6 +126,7 @@ fn two_runs() -> Vec<Value> {
     .concat()
 }
 
+// Asserts STATIC_RUNS_PER_TASK.third_run_refused.
 #[test]
 fn the_third_run_since_the_first_start_is_refused_naming_the_crates_checks() {
     let d = clone("third", &[("T06", "2026-11-20T10:00:00Z")], &two_runs());
@@ -153,6 +154,7 @@ fn the_third_run_since_the_first_start_is_refused_naming_the_crates_checks() {
     assert!(refusal(F, "T06", 2, &[]).contains("no Rust crate change against"));
 }
 
+// Asserts STATIC_RUNS_PER_TASK.count_from_landing.
 #[test]
 fn a_landing_that_went_out_starts_the_count_again_whatever_its_exit_code() {
     for (tag, landing) in [
@@ -177,6 +179,7 @@ fn a_landing_that_went_out_starts_the_count_again_whatever_its_exit_code() {
     }
 }
 
+// Asserts STATIC_RUNS_PER_TASK.count_from_landing.
 #[test]
 fn a_refused_landing_resets_nothing_whatever_its_exit_code() {
     for (tag, landing) in [
@@ -198,6 +201,7 @@ fn a_refused_landing_resets_nothing_whatever_its_exit_code() {
     }
 }
 
+// Asserts STATIC_RUNS_PER_TASK.count_from_landing.
 #[test]
 fn a_task_never_landed_counts_from_its_first_start_and_a_second_start_resets_nothing() {
     let mut lines = ran("old", "2026-11-20T09:59:00.000Z", "T06").to_vec();
@@ -223,6 +227,7 @@ fn a_task_never_landed_counts_from_its_first_start_and_a_second_start_resets_not
     assert_eq!(runs(&two_runs(), "", F, "T06", "x"), 2);
 }
 
+// Asserts STATIC_RUNS_PER_TASK.reached_runs_counted.
 #[test]
 fn only_the_tasks_runs_that_ran_are_counted() {
     let mut lines = ran("a", "2026-11-20T10:01:00.000Z", "T06").to_vec();
@@ -254,6 +259,7 @@ fn only_the_tasks_runs_that_ran_are_counted() {
 }
 
 // The writer's half: a call running more than one target lists them all, so a `make static` after another target is counted.
+// Asserts STATIC_RUNS_PER_TASK.reached_runs_counted.
 #[test]
 fn the_log_line_of_a_call_running_several_targets_lists_them_all() {
     let line = |cmd: &str| {
@@ -269,6 +275,7 @@ fn the_log_line_of_a_call_running_several_targets_lists_them_all() {
     assert!(line("ls").get("makes").is_none());
 }
 
+// Asserts STATIC_RUNS_PER_TASK.count_from_landing.
 #[test]
 fn a_start_and_a_line_are_compared_as_times() {
     assert_eq!(stamp("2026-11-20T10:00:00Z"), "2026-11-20T10:00:00.000Z");
@@ -289,6 +296,7 @@ fn a_start_and_a_line_are_compared_as_times() {
     assert_eq!(runs(&lines, &starts, F, "T06", "x"), 2);
 }
 
+// Asserts STATIC_RUNS_PER_TASK.third_run_refused.
 #[test]
 fn the_escape_passes_with_a_reason_and_is_refused_without_one() {
     let d = clone("escape", &[("T06", "2026-11-20T10:00:00Z")], &two_runs());
@@ -301,6 +309,7 @@ fn the_escape_passes_with_a_reason_and_is_refused_without_one() {
     );
 }
 
+// Asserts STATIC_RUNS_PER_TASK.whole_task_counted.
 #[test]
 fn a_call_that_runs_no_static_is_not_read_and_one_with_no_task_passes_recorded() {
     let d = clone("mention", &[("T06", "2026-11-20T10:00:00Z")], &two_runs());
@@ -326,6 +335,7 @@ fn a_call_that_runs_no_static_is_not_read_and_one_with_no_task_passes_recorded()
     );
 }
 
+// Asserts STATIC_RUNS_PER_TASK.whole_task_counted.
 #[test]
 fn a_builder_and_the_main_session_share_the_count_by_task() {
     // one run by the main session (a fallback line) and one by the task's builder
@@ -356,6 +366,7 @@ fn a_builder_and_the_main_session_share_the_count_by_task() {
     );
 }
 
+// Asserts STATIC_RUNS_PER_TASK.third_run_refused.
 #[test]
 fn the_crates_are_the_packages_above_the_deltas_rust_files() {
     let d = TempDir::new("guard-static-crates");
@@ -386,6 +397,7 @@ fn the_crates_are_the_packages_above_the_deltas_rust_files() {
 
 // The whole chain: the event log writes the call's own line before this guard reads, and that line is not a run; the crate-scoped
 // checks the refusal names pass every guard that reads a Bash command.
+// Asserts STATIC_RUNS_PER_TASK.reached_runs_counted.
 #[test]
 fn through_the_chain_the_calls_own_line_is_no_run_and_the_named_checks_pass() {
     l7r_base::log::quiet();
@@ -497,6 +509,7 @@ fn closing(id: &str, t: &str, task: &str) -> [Value; 3] {
     [pre, post, reached(t, task)]
 }
 
+// Asserts STATIC_RUNS_PER_TASK.reached_runs_counted.
 #[test]
 fn a_closing_checks_start_that_never_reached_static_is_no_run() {
     // two starts that died before `make static`, as at the disk floor, then one that ran
@@ -526,6 +539,7 @@ fn a_closing_checks_start_that_never_reached_static_is_no_run() {
     assert_eq!(said(&d, "make closing-checks T=T06"), None);
 }
 
+// Asserts STATIC_RUNS_PER_TASK.bare_closing_refused.
 #[test]
 fn a_closing_run_with_no_t_of_its_own_is_counted_by_its_call_under_its_task() {
     // no `own_t`: the script of a run with no `T=` writes no launch line, so its call is counted
@@ -557,6 +571,7 @@ fn a_closing_run_with_no_t_of_its_own_is_counted_by_its_call_under_its_task() {
     assert_eq!(said(&d2, "make static"), None);
 }
 
+// Asserts STATIC_RUNS_PER_TASK.reached_runs_counted.
 #[test]
 fn a_closing_checks_run_is_a_static_run_and_a_call_of_it_is_counted() {
     let lines = [
@@ -584,6 +599,7 @@ fn a_closing_checks_run_is_a_static_run_and_a_call_of_it_is_counted() {
     );
 }
 
+// Asserts STATIC_RUNS_PER_TASK.closing_order_told.
 #[test]
 fn through_the_guard_a_decide_before_the_closing_checks_is_told_the_order_and_recorded() {
     l7r_base::log::quiet();
@@ -626,6 +642,7 @@ fn through_the_guard_a_decide_before_the_closing_checks_is_told_the_order_and_re
 // A `make closing-checks` with no `T=` of its own is refused, naming the caller's own closing run: such a call is counted by its call,
 // whose end line comes back at its launch, so a start that died before `make static` would cost a run. A call naming its own `T=` (a
 // bundle's too), another target, a mention and a `T=` in a heredoc's body are judged as the count's tests say.
+// Asserts STATIC_RUNS_PER_TASK.bare_closing_refused.
 #[test]
 fn through_the_guard_a_bare_closing_run_is_refused_with_its_own_t_form() {
     l7r_base::log::quiet();
@@ -670,6 +687,7 @@ fn through_the_guard_a_bare_closing_run_is_refused_with_its_own_t_form() {
 
 // The two rules together: a foreground closing check is refused whatever the count, and past the count both refusals are said at once;
 // each rule is escaped only by its own token.
+// Asserts STATIC_RUNS_PER_TASK.foreground_closing_refused.
 #[test]
 fn through_the_guard_a_foreground_closing_check_is_refused_beside_the_count() {
     l7r_base::log::quiet();
@@ -739,6 +757,7 @@ fn through_the_guard_a_foreground_closing_check_is_refused_beside_the_count() {
 // The crates are those of the tree the command's `make` runs in. A builder's call is filed in the session's clone while its `cd
 // <worktree> && make static` runs in its worktree, so the clone's delta would say "changes no Rust crate" of a worktree whose crates
 // were edited. A call that names no other tree keeps the clone's.
+// Asserts STATIC_RUNS_PER_TASK.third_run_refused.
 #[test]
 fn the_crates_are_those_of_the_tree_the_make_runs_in() {
     let d = clone("worktree", &[("T06", "2026-11-20T10:00:00Z")], &two_runs());
@@ -786,6 +805,7 @@ fn the_crates_are_those_of_the_tree_the_make_runs_in() {
 // An unstart resets no count. A task undone by `make task-unstart`, with nothing started after it, leaves the call with no task; but
 // the runs a task made since its last landing are counted whatever unstarts lie between: after a start, two runs, an unstart and a new
 // start, the next run is still the third.
+// Asserts STATIC_RUNS_PER_TASK.count_from_landing.
 #[test]
 fn an_unstart_and_a_new_start_restart_no_count() {
     let d = clone("undone", &[("T06", "2026-11-20T10:00:00Z")], &two_runs());
@@ -812,6 +832,8 @@ fn an_unstart_and_a_new_start_restart_no_count() {
 // transcript's first prompt - is a builder here as a dispatched one is: its foreground check past the review tier `builder` is not
 // refused, and its `make decide` is told the first tier's run, not the main session's closing run. Without the lane's marker the same
 // session is the main session's.
+// Asserts STATIC_RUNS_PER_TASK.foreground_closing_refused.
+// Asserts STATIC_RUNS_PER_TASK.closing_order_told.
 #[test]
 fn through_the_guard_the_lane_runners_headless_builder_is_a_builder() {
     l7r_base::log::quiet();

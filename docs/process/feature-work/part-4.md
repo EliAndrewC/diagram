@@ -6,6 +6,7 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
 
 (the section's last two rules, from "A bundle of small tasks pays the fixed cost once" on, moved here from part 3 when it neared the 20,000-byte bar, 500 T10)
 
+<!-- PROCESS: STATIC_RUNS_PER_TASK.whole_task_counted -->
 - **A bundle of small tasks pays the fixed cost once** (feature 451 T141; the GM 2026-11-22, `specs/451-time-retro-and-efficiency/request.md`, "The GM, 2026-11-22, on bundling small tasks (T141)"). Open tasks tiny enough to be worked at the same time go as one: `make task-start F= T=Ta,Tb,Tc` (commas or spaces) marks
   the bundle - every member's refusal asked first, nothing written while one stands; a phase task is never a member - under its
   first task, which the event log, the static-runs guard and the plan-round tripwire count it by, so its `make static` runs and its

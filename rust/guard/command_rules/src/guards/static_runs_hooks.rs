@@ -49,7 +49,7 @@ pub const GUARD: Guard = Guard {
 
 // The runs of `make static` a task may make between landings before the next is refused: a guess of two, one to see the static checks'
 // findings and one to confirm them fixed before the landing.
-// PROCESS: `STATIC_RUNS_PER_TASK`
+// PROCESS: STATIC_RUNS_PER_TASK.third_run_refused
 pub const STATIC_RUNS_A_TASK: usize = 2;
 
 const TOKEN: &str = "STATIC_OK";
@@ -108,6 +108,7 @@ fn answer(
 // run. Refused before it runs, it leaves no end line and is no run; the refusal names the caller's own closing run. It is refused, not
 // tied to a launch line of its own, because callers give `T=`, so the refusal costs next to nothing. [`BARE_TOKEN`] with a reason
 // escapes, recorded, for a call whose task the pattern misreads or a caller filed under no task; such a call is counted by its call.
+// PROCESS: STATIC_RUNS_PER_TASK.bare_closing_refused
 fn bare_answer(
     input: &Value,
     here: &Path,
@@ -267,6 +268,7 @@ fn refusals(said: Option<Said>, log: &dyn Fn(&str, &str, &str)) -> Vec<Answer> {
 // its runs counted, in the session's clone, while a builder's `cd <worktree> && make closing-checks` runs in its worktree: the clone's
 // delta would show none of the crates the builder edited. The walk also places a `make -C <dir>` in its directory, so the `-C` is not
 // read here as well: it would be joined twice.
+// PROCESS: STATIC_RUNS_PER_TASK.third_run_refused
 fn run_tree(cmd: &str, start: &Path, home: &str) -> Option<PathBuf> {
     let walk = walk(cmd, Some(&start.to_string_lossy()), "", home);
     let dir = walk
@@ -337,6 +339,7 @@ fn judge(
 
 // A target that is a run of `make static`: itself, or `make closing-checks`, which runs it beside `make hooks-test` and `make quick`.
 // That is one run, counted once: by its launch line where it names its own `T=`, else by its call.
+// PROCESS: STATIC_RUNS_PER_TASK.reached_runs_counted
 fn is_run(target: &str) -> bool {
     target == "static" || target == "closing-checks"
 }
@@ -356,6 +359,9 @@ fn stamp(t: &str) -> String {
 
 // The task's `make static` runs the log records since its last landing, else its first start for `feature`, else ever; `own` is the
 // call being judged, never counted.
+// PROCESS: STATIC_RUNS_PER_TASK.count_from_landing
+// PROCESS: STATIC_RUNS_PER_TASK.reached_runs_counted
+// PROCESS: STATIC_RUNS_PER_TASK.whole_task_counted
 fn runs(lines: &[Value], starts: &str, feature: &str, task: &str, own: &str) -> usize {
     let landed = lines
         .iter()

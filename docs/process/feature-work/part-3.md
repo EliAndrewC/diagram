@@ -63,6 +63,7 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   section filled in, the host's section not CLEAR, the host neither in the hand-in nor ticked. `make task-withdraw` still refuses
   a task whose code is carried; `make builder-done ALREADY_BUILT=` closes one whose commit is on `staging`, its box naming the commit (ticked with its section kept where that is filled in),
   unless the newest such commit leaves the task open (`Leaves open:`) (519 T37).
+<!-- PROCESS: STATIC_RUNS_PER_TASK.count_from_landing -->
 - **The two ways back out of a task** (feature 451 T359; 2026-11-26: `make land` refused T322, T323, T356 and T358 for their
   unfilled plan stubs, and a task started by mistake held every landing that carried its edits until its mark was moved by hand).
   `make task-withdraw F= T="<task(s)>" WHY="<two words or more>"` closes a FILED task found to be a duplicate or no defect, with no

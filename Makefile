@@ -1848,6 +1848,8 @@ _doc-checks:
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record check glossary
 	@if "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check needs partial-citations; then "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check partial-citations .; fi
 
+# PROCESS: STATIC_RUNS_PER_TASK.reached_runs_counted
+# PROCESS: STATIC_RUNS_PER_TASK.closing_order_told
 # THE CLOSING CHECKS AT ONCE (feature 451 T55): a builder's three closing checks ran one after another while it wrote its plan section,
 # decide and report, none of which needs their result; started in the background the moment the code is done, they run side by side.
 # One run of `make static` for static-runs-hooks; FRESH=1 REASON= and HOOKS_ALL=1 reach the checks as on their own targets.
@@ -1965,6 +1967,7 @@ rust-test:       ## [project] cargo test over the Rust phases' crates (or CRATE=
 under-load:      ## [tests] run CMD in COPIES copies at once, each LOOPS times, beside BURNERS busy loops, every process ended at MAX_MINUTES (at most 60) plus 20 s whatever the caller does - a sentinel in the run's process group kills it - and at once if the caller goes; prints the red count (a run cut by the bound counted apart), the load at its start, peak and end, and writes a Phase line (step under-load); build first (a kill at the bound can cut a rustc), give make rust-test FRESH=1 REASON= so each loop runs again (ONLY= reads a standing green and runs nothing), and run it ALONE in its batch (462 T321)   CMD="<command>" COPIES=<n> LOOPS=<n> MAX_MINUTES=<m> [BURNERS=<n>]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" rust under-load --cmd "$$CMD" --copies "$(COPIES)" --loops "$(LOOPS)" --max-minutes "$(MAX_MINUTES)" --burners "$(or $(BURNERS),0)"
 
+# PROCESS: STATIC_RUNS_PER_TASK.third_run_refused
 # THE EDIT LOOP OF A TASK'S CRATES IN ONE COMMAND (451 T170): static-runs' refusal (451 FR-007) names this with the delta's crates
 # said once, where it named four commands a crate and reached builders at up to 7,909 characters; each step runs every crate at once.
 # FASTEST RED FIRST (468 T230): lane-217's fix-up ran it 11.7 min, coverage green, then red on rustfmt alone, and the day's 11 fix-ups'
