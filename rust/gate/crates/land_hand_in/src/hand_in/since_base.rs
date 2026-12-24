@@ -21,19 +21,6 @@ use super::{git, lines, must, staged};
 // the fold stops at the newest commit since the base that `staging` or another task's hand-in ref holds ([`others`]): the builder's
 // delta is taken from there, and that work stays its own task's to land.
 pub fn fold(f: &Found, tree: &Path, knob: Base) -> Result<Option<String>, String> {
-    let Some((head, to)) = folds_to(f, tree, knob)? else {
-        return Ok(None);
-    };
-    must(tree, &["reset", "-q", "--soft", &to])?;
-    Ok(Some(head))
-}
-
-// The tree's HEAD and the commit [`fold`] folds it to, none where it folds nothing.
-pub(super) fn folds_to(
-    f: &Found,
-    tree: &Path,
-    knob: Base,
-) -> Result<Option<(String, String)>, String> {
     let Some(at) = builder_pool::started(f.common(), tree) else {
         return Ok(None);
     };
@@ -46,7 +33,11 @@ pub(super) fn folds_to(
         return Ok(None);
     }
     let to = others_newest(f, tree, &at.base, &head)?.unwrap_or(at.base);
-    Ok((to != head).then_some((head, to)))
+    if to == head {
+        return Ok(None);
+    }
+    must(tree, &["reset", "-q", "--soft", &to])?;
+    Ok(Some(head))
 }
 
 // The commits `staging` and every hand-in ref not of `f`'s own tasks keep (`task_refs::read`, which passes over a branch checked

@@ -20,8 +20,6 @@ In `src/hand_in/`:
 
 - `relocated.rs`: `MOVED=`. `reverted.rs`: `REVERTED=`. `waived.rs`: `RULED=`. `rerun.rs`: the command printed to run it again.
 
-**Asked before the hand-in**: `foreseen.rs`, the conflict with `staging` it would stop on (`scripts/gates/meets-staging.sh`).
-
 **What it refuses**
 
 - `confirmed.rs`: work with no green `make builder-checks` over it. The hand-in tests, builds and checks nothing itself.

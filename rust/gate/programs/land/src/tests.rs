@@ -139,7 +139,5 @@ fn the_land_verbs_reach_the_land_crate_and_no_other() {
     );
     assert!(dispatch_with(&words(&["lane"]), &lane, &d).is_none());
     assert!(dispatch(&[]).is_none());
-    let usage = dispatch_with(&words(&["meets-staging"]), &lane, &d).unwrap();
-    assert_eq!(usage.code, 2);
-    assert_eq!(VERBS, ["land", "tick", "backup-push", "meets-staging"]);
+    assert_eq!(VERBS, ["land", "tick", "backup-push"]);
 }

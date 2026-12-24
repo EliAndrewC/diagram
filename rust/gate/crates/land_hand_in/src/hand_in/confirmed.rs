@@ -151,10 +151,6 @@ fn shown(paths: &[String]) -> String {
     }
 }
 
-// Kept in place of the snapshot by a stop of `ONTO_STAGING=1`, which asked no green of the work: a plain hand-in that resumes it is asked
-// for the whole tree's.
-const BROUGHT: &str = "brought";
-
 fn left_at(hand: &Hand) -> PathBuf {
     hand.file("left")
 }
@@ -166,12 +162,7 @@ pub(super) fn leave(hand: &Hand) -> Result<(), String> {
     if !hand.files.is_dir() || at.exists() {
         return Ok(());
     }
-    let left = if hand.named.bring {
-        BROUGHT.to_owned()
-    } else {
-        kept_work::snapshot(&hand.tree)?
-    };
-    io(std::fs::write(at, left))
+    io(std::fs::write(at, kept_work::snapshot(&hand.tree)?))
 }
 
 // The work applied anew: what an earlier stop left is no longer what stands.
@@ -184,9 +175,6 @@ pub(super) fn edited(hand: &Hand) -> Result<Option<String>, String> {
     let left = std::fs::read_to_string(left_at(hand)).unwrap_or_default();
     if left.is_empty() || !hand.tree.join(WRITER).is_file() {
         return Ok(None);
-    }
-    if left == BROUGHT {
-        return refused(&hand.tree);
     }
     let now = kept_work::snapshot(&hand.tree)?;
     let changed = code(&hand.tree, &left, &now)?;
