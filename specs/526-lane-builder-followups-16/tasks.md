@@ -64,3 +64,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T80 [bugfix] [kind: local/tooling] a builder the runner resumes counts against the builder count: at 20:42:39 UTC on 2026-12-24 491 T68's builder ended without a report, the runner briefed it again in b7 and in the same pass handed 491 T70 out in b3, so nine ran beside a count of eight until one ended (the watchdog, 18 minutes later). The pass takes a resume's place off the free places before it hands out a new task, by one test
       research: rendering
+- [ ] T90 [blocking] [bugfix] [kind: local/tooling] a task's line that names only a bare folder of crates (rust/gate, rust/guard) as where a search ran is held behind any tree that works under it: on 2026-12-24 498 T22, 499 T65 and 491 T54, the first a priority of the GM's, stood 78 minutes behind 526 T59's tree for the words 'git grep over rust/gate', and make builder-next printed that rewording the line frees it, which nobody read. A folder that holds crates and is no crate is read as evidence, not as a file to edit; one test for each of the two folders
+      research: rendering
