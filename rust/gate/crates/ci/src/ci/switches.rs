@@ -205,6 +205,7 @@ fn who_am_i(root: &Path) -> String {
         .unwrap_or("unknown".to_owned())
 }
 
+// PROCESS: RESEARCH_WAITS_ON_SWITCH.thrown_with_reason
 // Set one axis and keep the others. A malformed file is replaced here, because a throw is how it is repaired, and the change is a
 // diff that someone reads.
 pub fn write(

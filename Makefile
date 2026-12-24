@@ -155,6 +155,7 @@ port-integrated: ## [project] PORT INTEGRATED - make done rolls the map-rolling 
 port-rust-only: ## [project] PORT RUST-ONLY - the default while any stage is Python: no landing waits on the Python stages after the Rust front, make done rolls no map, make land lands on the Rust stage gate alone (feature 444 FR-023)   REASON="..."
 ##  REASON=<text>  why the port goes rust-only - recorded with who and when
 	@$(MAKE) --no-print-directory _switch AXIS=port STATE=rust-only MSG="port rust-only"
+# PROCESS: RESEARCH_WAITS_ON_SWITCH.thrown_with_reason
 research-deferred: ## [project] RESEARCH DEFERRED - no research-pass dispatch and no make page-session starts unasked (RESEARCH_OK="<reason>" escapes, recorded); a physical task's boxes may be answered `deferred: UNRESEARCHED`; a port stage's end lists its backlog, unsearched (feature 451 T244)   REASON="<the GM's words>"
 ##  REASON=<text>  why research is deferred - recorded with who and when
 	@$(MAKE) --no-print-directory _switch AXIS=research STATE=deferred MSG="research deferred"

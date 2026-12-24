@@ -56,3 +56,9 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T76 [kind: docs/tooling] [procedure: close-out] the close-out of 524 T46, the conversion of `RESEARCH_POINTER_NAMES_FRAGMENT`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T73 [kind: local/tooling] two behaviors of 451 T244 no process decision records: a physical task's box answered 'deferred: UNRESEARCHED' (rust/gate/crates/task_tick/src/tick/text.rs boxes_refusal, rust/gate/crates/checks/src/checks/documents/research_boxes.rs) and a port stage's end that lists its backlog unsearched while research is deferred (docs/guidance/research/research-doctrine.md 151-154): give each its owner by docs/process/placement-checklist.md, RESEARCH_WAITS_ON_SWITCH or an ident of its own (found by 524 T48)
+      research: rendering
+- [ ] T74 [kind: docs/tooling] documents that misstate the research switch: docs/process/audits/research-switch.md (its last lines) says a missing record reads open and docs/process/switches.md names the malformed entry alone, where since 477 T179 the guard refuses on a record missing from a project tree; and agents-record-checks.md, agents-research-and-dormant.md, page-session-runner-bounds.md, source-fetch-and-archive-bounds.md, doc-rules-research-steps.md and triage-text-rules.md in docs/process/audits/ say research was deferred on 2026-12-02, where docs/settings/switches.json's log holds it open since 2026-11-26T04:22:44Z (found by 524 T48)
+      research: rendering
+- [ ] T77 [kind: docs/tooling] [procedure: close-out] the close-out of 524 T48, the conversion of `RESEARCH_WAITS_ON_SWITCH`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

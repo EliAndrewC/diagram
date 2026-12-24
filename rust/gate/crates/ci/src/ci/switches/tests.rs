@@ -46,6 +46,7 @@ fn an_axis_is_thrown_alone_the_others_kept_and_a_release_returns_the_default() {
     assert!(text.starts_with("{\n  \"claims\": {\n    \"state\": \"report\""));
 }
 
+// Asserts RESEARCH_WAITS_ON_SWITCH.thrown_with_reason.
 #[test]
 fn an_empty_reason_and_an_unknown_state_or_axis_are_refused() {
     let dir = scratch("refuse");
@@ -202,6 +203,7 @@ fn the_guard_refuses_outside_make_and_answers_under_it() {
 
 // The research axis is read, thrown and shown like the others, and kept by a later throw of another axis: a `write` that knows only
 // some of the axes erases the rest.
+// Asserts RESEARCH_WAITS_ON_SWITCH.thrown_with_reason.
 #[test]
 fn the_research_axis_is_thrown_shown_and_kept_by_another_throw() {
     let dir = held_repo("research");

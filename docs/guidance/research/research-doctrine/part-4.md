@@ -10,6 +10,8 @@ The full record with the GM's rulings is `docs/guidance/research/research-doctri
 operative form of the citation rules (the footnote shape, the notes and the works cited) is `research/CLAUDE.md`, which
 auto-loads when a session edits the record; the archive and the download list are `research/downloads.md`.
 
+<!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.starts_refused -->
+<!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.escape_with_reason -->
 - A question about how a place was built, farmed, planted or lived in is a RESEARCH question. Run
   the search pass (the `research-pass` agent runs one) before asking the GM and before writing "guess". Where the
   record is silent on a choice, take a knob or the easier route and say which; an ask that does reach the GM says what was searched and found. A NEW rendering decision may

@@ -1,15 +1,32 @@
-# RESEARCH_WAITS_ON_SWITCH: history
+## 2026-11-25: research waits on a switch (451 T244)
 
-Append-only: one dated entry a change.
+- **Weighed**: the GM's wish to put all queued research off, and his question whether the project's procedures would start it anyway
+  (451 T244; his words in 451's `request.md`, "2026-11-25: the task time breakdown (451 T243)"). For the switch: which state a
+  broken file reads as. For the exception by which a foundational or likely wrong decision is searched first: whether it stands
+  while research is deferred.
+- **Taken**: a `research` entry beside the claims and port switches, with `starts_refused`, `open_is_silent`,
+  `thrown_with_reason` and `escape_with_reason`. The exception goes through the escape too, because the GM deferred all of it. What
+  a physical task's boxes answer and what a port stage's end does while research is deferred came in the same task; no decision
+  owns either yet (524 T73 is to place them).
+- **Rejected**: a broken file that reads `deferred`, which would put research off silently.
+- **Reopens**: more than 1 in 5 of the decisions drawn `UNRESEARCHED` while deferred changing a map visibly once searched, or more
+  than 1 in 3 of the guard's refusals escaped (both a GUESS, `docs/process/audits/research-switch.md`).
+- **Measurements**: none was taken when it was made.
+  - `2026-12-24T16-31-44Z`: research was deferred once, for 11.5 hours, and the guard log holds no firing.
 
-## 2026-12-07
+## 2026-12-01: which tree's record is read (463 T022)
 
-Made by feature 481 T06 (plan D12 to D14): the guard table's row(s) "research waits while the GM defers it" (line 46) moved verbatim from `docs/process/guards/01-guard-table.md`, read at 9794f093a7, into `decision.md`, their relative links rewritten for this directory; label `RULED`; cited by `rust/guard/src/guards/research_switch_hooks.rs`.
+- **Weighed**: where a session names no tree of its own, reading the main checkout's record as before, against asking the layout
+  resolver for the switch's home.
+- **Taken**: `coordinator_record`, by the resolver, for the develop branch layout alone; any other layout reads the file it did.
+- **Rejected**: the main checkout's record in that layout, the one defect the move of three guards onto the resolver found.
+- **Reopens**: the switch thrown in another tree than the coordinator's.
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## 2026-12-08: a record that is missing (477 T179)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 10 of `docs/process/guards/12-old-claude-md.md`. How each came here (part-line: why): 12-10: cited.
-
-| guard | what it does | escape |
-|---|---|---|
-| `research_switch_hooks.rs` | while `docs/settings/switches.json`'s `research` is `deferred` (`make research-deferred`, 451 T244), a `research-pass` dispatch and a `make page-session` are refused, naming the switch; silent while `open` | `RESEARCH_OK="<reason>"` in the prompt or the command, recorded; `make research-open REASON=` reopens |
+- **Weighed**: a missing file read as never set, so `open`, against refusing: the reader had taken it for `open` while the GM might
+  have deferred research.
+- **Taken**: `missing_record_refused`, with the same escape. The reader itself still answers `open` and says the file is missing,
+  because its other readers need a state, and a tick must not take a missing record for a deferral.
+- **Rejected**: silence on a missing record in a tree of this project; it stays for a scratch directory, which has none to lose.
+- **Reopens**: a move of `switches.json` that leaves working trees refused.
