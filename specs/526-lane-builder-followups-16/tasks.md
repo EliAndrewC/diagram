@@ -60,3 +60,11 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T56 [kind: local/tooling] [procedure: process-decision-conversion] conversion 99 of the rollout: `WAKEUP_ONLY_FOR_LIVE_LOOP` (the GM, 2026-12-22, approving the full rollout, and 2026-12-23 at night, asking that it go on to the end: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
       research: rendering
+- [ ] T61 [kind: local/tooling] the stall watchdog reads every tree on develop as unfinished between promotions: unfinished() in rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs asks whether main holds the HEAD, and develop stood 5,246 commits ahead of main on 2026-12-24; 5 of the log's 12 stalls (2026-11-07 to 2026-12-24) had 'commits not on main' alone; weigh asking develop too in the branch layout, and change STALLED_SESSION_MARKED.stall_shape with it
+      research: rendering
+- [ ] T62 [kind: local/tooling] the stall watchdog's long-make bound was sized on gate runs, and builders' runs now trip it: 235 of its 315 tellings are make builder-checks (147) or make builder-done (88), and 244 of the 315 came from 2026-12-21 on (docs/process/STALLED_SESSION_MARKED/measurements/results/2026-12-24T20-35-46Z/long-makes.txt); judge a sample for how many needed nothing, then weigh STALL_LONG_RUN (1,800 s) or its exemptions (long_run in rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs)
+      research: rendering
+- [ ] T63 [kind: docs/tooling] rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch.rs (start, line) enforces COORDINATOR_KEPT_AWAKE.watchdog_idle_wake and cites the pointer rule STALLED_SESSION_MARKED.lane_watchdog_watched alone: cite the owner's rule first, its three tests given the owner's Asserts lines, and the 29 cases of tests/hooks/test-stall-watchdog-hooks.sh listed in COORDINATOR_KEPT_AWAKE's untested_by_design, which the check then asks (out of 526 T49's scope)
+      research: rendering
+- [ ] T69 [kind: docs/tooling] [procedure: close-out] the close-out of 526 T49, the conversion of `STALLED_SESSION_MARKED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

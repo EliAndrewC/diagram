@@ -1,7 +1,26 @@
 {
   "label": "CONVENTION",
-  "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/guard/run_state/src/guards/stall_watchdog_hooks.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "summary": "A stalled session is seen and marked from outside every session",
+  "values": [
+    {"name": "STALL_AFTER", "value": 3600, "date": "2026-09-30", "measurement": null, "at": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs:Paths.from_env"},
+    {"name": "STALL_PERIOD", "value": 300, "date": "2026-09-30", "measurement": null, "at": "rust/guard/run_state/src/guards/stall_watchdog_hooks.rs:Config.from_env"},
+    {"name": "RETRY_SLACK", "value": 300, "date": "2026-09-30", "measurement": null, "at": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs:RETRY_SLACK"},
+    {"name": "STALL_LONG_RUN", "value": 1800, "date": "2026-11-09", "measurement": 1, "at": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs:LONG_RUN"},
+    {"name": "STALL_LEAK_AGE", "value": 21600, "date": "2026-12-17", "measurement": null, "at": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/leaked.rs:LEAK_AGE"}
+  ],
+  "triggers": [
+    {"kind": "event", "case": "a stall found by hand that the loop did not mark"},
+    {"kind": "event", "case": "in the span of the last 50 landed tasks, more than 10% told of a long make that needed nothing, each telling taken as a task of its own: a bound from above, since the log names no task (a GUESS)"}
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/guard/run_state/src/guards/stall_watchdog_hooks.rs starts the loop at a prompt; each pass is rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs"}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "the stall watchdog's log since the last run: its stalls grouped by session and start and each judged from the session's transcript, its long makes counted by target, its leaked processes counted; recorded under measurements/results/"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/guard/run_state/src/guards/stall_watchdog_hooks/tests.rs::the_environment_sets_the_paths_and_the_pace", "why": "it reads the settings from the environment, which no rule states"},
+    {"tests": "rust/guard/run_state/src/guards/stall_watchdog_hooks/tests.rs::the_command_line_answers_each_mode", "why": "it is the command line's plumbing"},
+    {"tests": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/tests.rs::the_paths_come_from_the_environment", "why": "it reads the settings from the environment, which no rule states"}
+  ]
 }

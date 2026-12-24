@@ -1,23 +1,93 @@
-# STALLED_SESSION_MARKED: history
+## 2026-09-30: a loop outside every session marks a stall (feature 295 item 4)
 
-Append-only: one dated entry a change.
+- **Weighed**: how a stall reaches the GM, and whether the loop may type into a session. Both were put to him and are answered in the
+  spec's clarifications (`specs/295-hook-misfires-and-silent-stalls/spec.md`). That file is a session's, not a record of his
+  words, so the label is `CONVENTION`.
+- **Taken**: the tab's title and the bell (`tab_marked`), and one nudge a stall on an empty input line (`nudged_in_own_pane`). The hour of
+  `stall_shape` is the request's own. Every live session is judged, so one with no pane has its host's tab (`host_tab_marked`). The loop is
+  started by a prompt (`loop_outside_sessions`), and `retry_wait_exempt` asks for a live runner and a current line.
+- **Rejected**:
+  The timed check inside the session, which dies with it.
+  Judging interactive sessions alone: the stall that prompted the item was a headless session's (the spec review's round 1).
+  Typing into a host's tab: the GM approved the stalled session's own pane only (round 2).
+  A retry line alone as proof of a wait: three trees held a stale one (the plan review's round 1).
+- **Reopens**: a stall found by hand that the loop did not mark.
+- **Measurements**:
+  - `measurements/results/2026-12-24T20-35-46Z/`: 12 stalls marked or logged in 48 days, 5 of them nudged; 315 long makes told, and 31 processes
+    named as left behind.
 
-## 2026-12-07
+## 2026-11-09: a make that runs too long is told (449 T067)
 
-Made by feature 481 T08 (spec FR-001 to FR-003; plan D13, D14), label `CONVENTION`. Moved verbatim from `docs/process/guards/03-guard-table.md` at cb60627bad, its relative links rewritten for this directory: the row opening "**A STALL IS SEEN FROM OUTSIDE EVERY SESSION** (feature 295 " (line 9). Cited by `rust/guard/src/guards/stall_watchdog_hooks.rs`.
+- **Weighed**: a check spun for 4 hours and 10 minutes beside a session that went on answering, which no rule on silence sees. The
+  commit, b4f5afd072, names the GM's ask of that day; no feature, task or `docs/gm-rulings.md` entry records it.
+- **Taken**: `long_make_told`, at 30 minutes.
+- **Rejected**: ending the make, since only the session knows whether it is meant to be long.
+- **Reopens**: over the last 50 landed tasks, more than 10% told of a make that was at work and needed nothing (a GUESS), each telling
+  taken as a task of its own: a bound from above, since the log names no task.
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## 2026-11-27: the session that waits on its lane is no stall (461 T12, 461 T47)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 5 of `docs/process/guards/12-old-claude-md.md`. How each came here (part-line: why): 12-5: cited.
+- **Weighed**: the coordinating session ends its turn on `make lane-wait` while a batch runs, and each nudge over that wait would be a
+  wake the lane's design does not list.
+- **Taken**: `own_lane_wait_exempt`; and `long_make_told` passes over that make while the exemption holds.
+- **Rejected**:
+  A live runner alone, which would exempt every session of the tree (461 T12's first plan review).
+  Any wait in the tree, since nothing ties it to the session judged (its second).
+  Leaving out the whole long-make check during a wait: a long `make static` beside it would go unseen (461 T47).
+- **Reopens**: a session that waited on the lane and had in truth stopped.
 
-| guard | what it does | escape |
-|---|---|---|
-| `stall_watchdog_hooks.rs` | one loop outside every session: a session silent an hour with unfinished work, not waiting on the GM, gets its tab marked and the bell, and a nudge typed when its own input line is empty (once per stall); a paneless one is marked on its host's tab, never nudged; a `make` running over 30 minutes in a session's clone, whatever the session is doing, is told to that session the same way, once per make (the GM 2026-11-09; `STALL_LONG_RUN`) | - |
+## 2026-12-03: a lane wait is never told as a long make (468 T137)
 
-## 2026-12-22: the lane's watchdog watched too (502 T36)
+- **Weighed**: `make lane-wait` had come to outlive an idle lane, so the condition of a live runner made the warning fire on a healthy
+  wait, at 44 minutes and at 1 hour 9 minutes on that day.
+- **Taken**: `long_make_told` always passes over it.
+- **Rejected**: judging the wait by the age of the lane's last event. It was the longer route, and the wait itself reports a dead
+  runner over an open batch.
+- **Reopens**: a lane wait that hung and was found by hand.
 
-- **Weighed**: the loop marking sessions alone, against it also asking at each pass whether the lane's watchdog runs.
-- **Rejected**: sessions alone: the lane's watchdog was down from 2026-12-21T13:35Z to 2026-12-22T18:25Z and nothing said so.
-- **Taken**: the pass's `lane_watch.rs`: down over 10 minutes while a runner of the lane lives, the lane's log is told, once and
-  then hourly, and a stand-in started, none over a stop that stands, which the line names. The rule is `COORDINATOR_KEPT_AWAKE`'s; this loop is where it runs,
-  since it outlives every session.
+## 2026-12-12: two more makes that wait by design (477 T397, 477 T398)
+
+- **Weighed**: `make wait-for` with `make owe`, and `make watchdog`, were new makes that run until they have something to say.
+- **Taken**: `long_make_told` passes over them as it does the lane wait.
+- **Rejected**: telling them like any other make, which would wake a session over a healthy wait.
+- **Reopens**: a make of these that hung and was found by hand.
+
+## 2026-12-13: a headless session's pane is not its own (477 T509)
+
+- **Weighed**: a builder's stall retitled the GM's own tab, because the builder's record named the pane it was started from.
+- **Taken**: `host_tab_marked` reads that pane as nobody's: not the session's own, and not a host's.
+- **Rejected**: marking a headless session nowhere. Where a host rule holds, the tab found is that of a session it works for,
+  which the design of feature 295 means to mark.
+- **Reopens**: a tab marked for a session its reader has nothing to do with.
+
+## 2026-12-17: a process nobody reaps is named (477 T753)
+
+- **Weighed**: a pipeline 20 hours old kept a finished agent showing as at work, and a test's stand-in had lived for over 3 days.
+- **Taken**: `leak_named`, at 6 hours.
+- **Rejected**:
+  Passing over every wait that is long by design, as `long_make_told` does: both leaks were waits (the plan review).
+  Killing what is found, for the reason `long_make_told` kills nothing.
+- **Reopens**: a leaked process found by hand that the log does not name.
+
+## 2026-12-22: the lane's watchdog is watched too (502 T36)
+
+- **Weighed**: the loop marking sessions alone, or also asking at each pass whether the lane's watchdog runs.
+- **Taken**: asking (`lane_watchdog_watched`), as `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` rules.
+- **Rejected**: sessions alone. The lane's watchdog was down from 2026-12-21T13:35Z to 2026-12-22T18:25Z and nothing said so.
+- **Reopens**: the lane's watchdog found down by hand with no line in either log.
+
+## 2026-12-23: a workflow's agents count as the session's (502 T62)
+
+- **Weighed**: a workflow's agents write one directory deeper than others, so a session silent for an hour while its workflow
+  wrote was judged stalled and nudged.
+- **Taken**: `stall_shape` reads those transcripts too.
+- **Rejected**: reading the session's direct agents alone, for that false stall.
+- **Reopens**: a session at work marked as stalled.
+
+## 2026-12-24: the entries that run the watchdog are passed over (commit 6368bbd47c)
+
+- **Weighed**: the hooks that run the lane's watchdog and its guard now last as long as the session, so `leak_named` would name
+  each. No task records the change; the commit names the GM's ask of that day for the guard.
+- **Taken**: `leak_named` passes over the two entries as it does `make watchdog`.
+- **Rejected**: naming them, since they run by design until they have something to tell.
+- **Reopens**: one of them found left behind by a session that had ended.

@@ -1,0 +1,21 @@
+A stalled session is seen and marked from outside every session
+
+No rule here refuses anything, so none has an escape.
+
+- `loop_outside_sessions`: any session's prompt starts one detached loop when none lives. It makes a pass over every live session
+  each 5 minutes (`STALL_PERIOD`, a GUESS) and logs each action in `~/.claude/stall-watchdog/log`.
+- `stall_shape`: a session has stalled when it has been silent an hour (`STALL_AFTER`, the figure in the GM's request), is not
+  waiting on the GM, and has unfinished work in its working tree: uncommitted changes, a HEAD that `main` does not hold, or a
+  live make.
+- `retry_wait_exempt`: a page-session queue's own session is no stall while the queue is in a current usage-limit retry wait.
+- `own_lane_wait_exempt`: a session whose own `make lane-wait` runs while the lane's runner lives is no stall.
+- `tab_marked`: a stalled session's tab is retitled `⚠ STALLED <idle> - <name>` at each pass, the bell rung once a stall.
+- `nudged_in_own_pane`: one nudge a stall is typed, in the session's own pane alone, and only when its input line is empty.
+  Nudged, say in one line that you wait on the GM and stop, or check your background work and carry on.
+- `host_tab_marked`: a session with no pane of its own is marked on its host's tab, never nudged; with no host it is only logged.
+  The log line gives the command that resumes it.
+- `long_make_told`: a `make` running over 30 minutes (`STALL_LONG_RUN`) in a session's tree is told to that session, once a
+  make, whatever the session is doing. Kill it by its pid if stuck, else say why it is long.
+- `leak_named`: a process over 6 hours old (`STALL_LEAK_AGE`, a GUESS) under a session's shell or the tests' scratch directory is
+  named in the log, once. Nothing is killed.
+- `lane_watchdog_watched`: each pass also asks whether the lane's watchdog runs, as `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` rules.

@@ -394,8 +394,10 @@
     "docs/process/POOL_TREES_KEPT_BUSY/why.md",
     "docs/process/SESSION_SET_DOWN_CHECKED/refs.json",
     "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
-    "docs/process/STALLED_SESSION_MARKED/decision.md",
+    "docs/process/STALLED_SESSION_MARKED/CLAUDE.md",
     "docs/process/STALLED_SESSION_MARKED/history.md",
+    "docs/process/STALLED_SESSION_MARKED/refs.json",
+    "docs/process/STALLED_SESSION_MARKED/why.md",
     "docs/process/audits/citation-trials.md",
     "docs/process/audits/lane-promotion-heartbeat.md",
     "docs/process/audits/run-dispatch.md",
@@ -1219,6 +1221,14 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/why.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/CLAUDE.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {
