@@ -226,6 +226,7 @@ fn a_kind_or_a_key_answers_its_own_units() {
 // A fix by another check's finding is a quote-check's alone, and on notes owed one.
 #[test]
 fn a_fix_by_another_check_is_a_quote_check_s_on_notes_owed_one() {
+    // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared.
     let root = record("owed-answers-fixed");
     edit_everything(&root);
     assert_eq!(
@@ -265,6 +266,7 @@ fn a_fix_by_another_check_is_a_quote_check_s_on_notes_owed_one() {
 // A fix by another check's finding is refused while the quotation's keys were never kept.
 #[test]
 fn a_fix_by_another_check_is_refused_while_no_quotation_key_was_kept() {
+    // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared.
     let root = record("owed-answers-fixed-refused");
     edit_everything(&root);
     let fixed = run(
@@ -286,6 +288,7 @@ fn a_fix_by_another_check_is_refused_while_no_quotation_key_was_kept() {
 // A fix by another check's finding answers its quote-check once the quotation's keys were kept.
 #[test]
 fn a_fix_by_another_check_answers_once_the_quotation_s_keys_are_kept() {
+    // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared.
     let root = record("owed-answers-fixed-kept");
     edit_everything(&root);
     write_answer(&store(&root), "quote-check:0094#n", "old", "r", None).unwrap();
@@ -317,6 +320,7 @@ fn a_fix_by_another_check_answers_once_the_quotation_s_keys_are_kept() {
 // A note owed no quote-check answers none and refuses none, and a source-reader's answer on notes needs no bundle.
 #[test]
 fn a_fix_on_a_note_owed_nothing_answers_none() {
+    // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared.
     let root = record("owed-answers-fixed-none");
     edit_everything(&root);
     assert!(bundle_less_refusal("source-reader", "n", "").is_empty());

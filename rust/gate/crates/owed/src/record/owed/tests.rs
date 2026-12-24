@@ -583,6 +583,7 @@ fn the_store_with_the_test_variable_given() {
 
 #[test]
 fn a_record_with_no_commit_and_the_seams_noise() {
+    // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared.
     let root = crate::checks::scratch("owed-nocommit");
     git(&root, &["init", "-q"]);
     put(

@@ -778,6 +778,7 @@ pub fn reading_of(rec: &Record, slug: &str) -> String {
     String::new()
 }
 
+// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim
 // The fingerprint of a quote-check note's quotation, the sources it cites and the claim it backs, and of nothing else of the note.
 pub fn quotation_key(rec: &Record, slug: &str) -> String {
     let (stem, note) = stem_note(slug.split_once(':').map_or("", |p| p.1));

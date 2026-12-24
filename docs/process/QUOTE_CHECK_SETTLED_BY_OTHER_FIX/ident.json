@@ -1,7 +1,25 @@
 {
   "label": "RULED",
+  "summary": "A footnote is not quote-checked again after another check's fix that left its link, quoted passages and claim unchanged",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/gate/crates/record/src/record/apply_edits.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "triggers": [
+    {"kind": "event", "case": "a quote-check finds fault with a footnote that another check's fix had settled and that has not changed since, or a declared fix names quote-check's own finding"}
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/gate/crates/record/src/record/apply_edits/round.rs settles the footnotes another check's EDIT blocks moved"},
+    {"kind": "tool", "what": "rust/gate/crates/owed/src/record/owed/answers.rs verifies a declared hand fix and refuses one whose quotation or claim moved"}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "the quote-check answers settled at make apply-edits and by declaration, and the check each names, counted by a run's commands.sh"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/core/src/record/units/tests.rs", "why": "how the record's units, notes and fingerprints are read; the quotation key is only asked for its length there"},
+    {"tests": "rust/gate/crates/owed/src/record/owed/tests.rs", "why": "the list of what is owed, the answer store and its commands, whatever the check"},
+    {"tests": "rust/gate/crates/owed/src/record/owed/tests/answer_modes.rs", "why": "how a check's own answer is recorded: by bundle, by kind or key, and a source-reader's reply kept"},
+    {"tests": "rust/gate/crates/record/src/record/apply_edits/tests.rs", "why": "how a reply's EDIT and GLOSSARY blocks are read and applied, before anything is settled"},
+    {"tests": "rust/gate/crates/record/src/record/apply_edits/tests/rare.rs", "why": "a run's refusals, the glossary's reservation, and a record-format unit's own settlement"},
+    {"tests": "rust/gate/crates/record/src/record/apply_edits/tests/rerun.rs", "why": "when a re-run's EDIT is held, on text answered before"},
+    {"tests": "rust/gate/crates/record/src/record/apply_edits/tests/rounds.rs", "why": "how a round settles its own check's units and those before it in the pop-up order, and says it could not"},
+    {"tests": "rust/gate/crates/record/src/record/apply_edits/tests/settled.rs", "why": "what a wording round settles of the checks other than quote-check, and an EDIT that puts back replaced words"}
+  ]
 }

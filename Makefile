@@ -1533,6 +1533,7 @@ record-owed: ## [project] every record check this delta owes (intro-check, recor
 ##  BETWEEN="a b"   the units revision b owes against revision a (a replay; no entry-drift)
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record record-owed --root "$$(git rev-parse --show-toplevel)" $(if $(Q),--q "$$Q",) $(if $(UNANSWERED),--unanswered,) $(if $(BETWEEN),--between $(BETWEEN),)
 
+# PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared
 record-checked: ## [project] record that a record check returned on the units it read - what answers an owed unit at the push   CHECK=<check> RESULT="<counts>" (BUNDLE=<dir> | Q=<NNNN> NOTES=<k,k> for source-reader | ... REASON="<why>")
 ##  BUNDLE=<dir>    the bundle the check read: its units, at the content it read
 ##  Q= NOTES= KEY= KIND=  the units the tree owes on that subject, at today's content - source-reader on named notes, or any check with REASON= (written to .git/l7r-records/bypass-log/)

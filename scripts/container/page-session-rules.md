@@ -105,6 +105,8 @@ on. The research record's own `CLAUDE.md` still loads when you touch `research/`
   and `make check-bundle` refuses a bundle for a check nothing owes. When a check returns, record it -
   `make record-checked CHECK=<check> BUNDLE=<dir> RESULT="<counts>"` - or the push refuses the unit. A source-reader
   read before its note exists is declared on its bundle: `NEW="<the claim>"`.
+<!-- PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared -->
+<!-- PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles -->
 - A fix you make BY HAND for another check's finding (source-reader words no EDIT blocks) that leaves a note's link, quoted
   passages and claim sentences as they were owes no quote-check pass: declare it, `make record-checked CHECK=quote-check
   Q=<NNNN> NOTES=<k> FIXED_BY="<check>: <its finding>"` - refused, naming the note, if the quotation or claim moved (feature

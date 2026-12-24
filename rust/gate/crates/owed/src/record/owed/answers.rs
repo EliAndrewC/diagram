@@ -698,6 +698,7 @@ fn quotation_keys_in(
         .collect())
 }
 
+// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared
 // Answers quote-check notes that a hand fix of another check's finding changed, as the caller declares: at today's words, where the
 // quotation and its claim stand. It answers all of them or none, and gives the units answered and the units refused.
 //

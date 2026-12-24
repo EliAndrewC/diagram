@@ -54,6 +54,7 @@ fn plain_mark(c: char) -> char {
     }
 }
 
+// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.variant_settles
 // Whether `new` differs from `old` only in punctuation marks swapped for a variant of the same mark (、 for ，, 。 for ．). Such an
 // edit moves no word a check reads, so it is no fact and owes no other check. A mark added, cut or turned into another mark (a
 // comma into a stop) is no variant and stays a fact.
@@ -199,6 +200,9 @@ impl Round {
         self.checks.join("/")
     }
 
+    // PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles
+    // PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim
+    // PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.variant_settles
     // Each quote-check note this run's blocks moved. It settles where its quotation and claim stand as before, or where only
     // punctuation variants were swapped, unless it was already owed and unanswered.
     fn settle_quotes(&self, root: &Path, store: &Path) -> Result<Vec<String>, String> {
