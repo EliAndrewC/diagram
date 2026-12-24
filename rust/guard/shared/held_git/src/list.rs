@@ -324,7 +324,12 @@ impl Repo {
             limited(&c.tree, specs),
         );
         let mut found = changes(&a, &b, !w.has("--no-renames"));
-        found.retain(|c| letter.is_none_or(|l| l.contains(c.how)));
+        // `d` is every change but that one
+        found.retain(|c| match letter {
+            Some("d") => c.how != 'D',
+            Some(letters) => letters.contains(c.how),
+            None => true,
+        });
         if let Some(sought) = sought {
             found.retain(|c| sought.of(a.get(&c.old)) != sought.of(b.get(&c.path)));
         }

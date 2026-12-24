@@ -497,3 +497,26 @@ fn a_batch_within_its_limit_answers_and_one_that_cannot_start_is_none() {
     let missing = Command::new("/nonexistent/477-t530");
     assert_eq!(answered(missing, "", Duration::from_secs(1)), None);
 }
+
+// The text of a task that is a file of its own has its earlier versions: each commit of the file is a version of the plan, read whole where
+// the feature has a plan.md and from the file alone where it has none.
+#[test]
+fn a_task_s_own_file_has_its_earlier_texts() {
+    for plan in [Some("# Plan\n\n## T02 b\n\nkept\n"), None] {
+        let root = repo();
+        let dir = root.join("specs/1-x");
+        std::fs::create_dir_all(dir.join("tasks")).unwrap();
+        if let Some(plan) = plan {
+            std::fs::write(dir.join("plan.md"), plan).unwrap();
+        }
+        let own = |words: &str| format!("---\nid: F1.T01\ntitle: a\n---\n\n## T01 a\n\n{words}\n");
+        let versions = ["the first", "the second", "the third"].map(own);
+        committed(&root, "specs/1-x/tasks/F1.T01.md", &versions);
+        let history = History::new(&dir.join("plan.md"), "HEAD");
+        for words in ["the first", "the second"] {
+            let text = format!("## T01 a\n\n{words}\n");
+            let found = history.section("T01", &digest(text.as_bytes()));
+            assert_eq!(found.as_deref(), Some(text.as_str()), "{plan:?}");
+        }
+    }
+}

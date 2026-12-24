@@ -368,6 +368,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "--diff-filter=A",
             "--diff-filter=D",
             "--diff-filter=R",
+            "--diff-filter=d",
             "--end-of-options",
             "--first-parent",
             "--full-history",
@@ -638,7 +639,7 @@ impl Repo {
                 self.names_of(w.free[0])
             }
             "log" if w.has("--no-walk=unsorted") && w.has("--stdin") => self.each_named(w),
-            "log" if w.has("--no-walk=unsorted") => self.messages(&w),
+            "log" if w.has("--no-walk=unsorted") && !w.has("--name-only") => self.messages(&w),
             "log" if w.has("-g") && w.free[0] == super::stash::REF => self.stash_listed(w),
             "log" if w.has("-g") => self.last_moves(&w),
             "stash" => self.stash(args),

@@ -225,3 +225,59 @@ fn a_note_or_a_box_gone_while_quick_ran_is_said() {
         assert!(said.stderr.contains(said_), "{}", said.stderr);
     }
 }
+
+// Where the task is a file of its own the note goes into that file's text, before what a plan review judges; a red `make quick` takes it
+// out again, and a finished task or one whose file cannot be read takes none.
+#[test]
+fn a_finding_is_folded_into_a_task_s_own_file() {
+    let (_dir, root) = quick_repo("task-add-fold-file");
+    let own = |id: &str| format!("---\nid: F9001.{id}\ntitle: a step\n---\n\nWhy.\n");
+    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 one\n");
+    put(&root, "specs/9001-x/tasks/F9001.T02.md", &own("T02"));
+    put(&root, "specs/9001-x/tasks/closed/F9001.T03.md", &own("T03"));
+    put(&root, "specs/9001-x/tasks/F9001.T04.md", "no header\n");
+    landed(&root);
+    let fold = |title: &str, into: &str, more: &[(&str, &str)]| {
+        let env = [&[("TASK_FOLD_INTO", into)], more].concat();
+        super::super::cli_with(&words(&["9001"]), &root, title, &env_of(&env))
+    };
+    let read = |name: &str| std::fs::read_to_string(root.join("specs/9001-x").join(name)).unwrap();
+    let said = fold("a quote", "T02", &[]);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let told = "folded into T02 - a note in its file specs/9001-x/tasks/F9001.T02.md";
+    assert!(said.stdout.contains(told), "{}", said.stdout);
+    let noted = own("T02").replace("Why.", "      folded in: a quote\n\nWhy.");
+    assert_eq!(read("tasks/F9001.T02.md"), noted);
+    assert_eq!(read("tasks.md"), "- [ ] T01 one\n");
+    let said = fold("late", "T03", &[]);
+    assert!(
+        said.stderr.contains("T03 is no open box"),
+        "{}",
+        said.stderr
+    );
+    let said = fold("lost", "T04", &[]);
+    assert!(
+        said.stderr.contains("its first line is not"),
+        "{}",
+        said.stderr
+    );
+
+    crate::held::one_check("specs", |at| {
+        let text = std::fs::read_to_string(at.join("specs/9001-x/tasks/F9001.T02.md")).unwrap();
+        let red = text.contains("a red one");
+        (
+            i32::from(red),
+            if red { "red: a red one\n" } else { "" }.to_owned(),
+        )
+    });
+    let said = fold("a red one", "T02", &[]);
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    let again = "the note withdrawn, taken out of its task's file";
+    assert!(said.stderr.contains(again), "{}", said.stderr);
+    assert!(said.stderr.contains("make task-add F=9001 FOLD_INTO=T02"));
+    assert_eq!(read("tasks/F9001.T02.md"), noted);
+    let ok = [("QUICK_OK", "the red is another's")];
+    let said = fold("a red one", "T02", &ok);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(read("tasks/F9001.T02.md").contains("folded in: a quote\n      folded in: a red one\n"));
+}

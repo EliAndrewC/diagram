@@ -9,6 +9,8 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
+use l7r_records::features::{task_file, task_view};
+
 use super::index::{field, is, live_rows, owed, Cur, Index, INDEX};
 use super::report::{base_tree, classify, load_deferred, open_findings, Base};
 use crate::record::repo::{fail, git, read_text, Fail};
@@ -176,13 +178,10 @@ fn file_into(text: &str, task: &str, keys: &[String], by: &str) -> Result<String
         }
         let whole = c.get(0).unwrap_or_else(|| unreachable!());
         let line = whole.as_str();
-        let (body, tail) = line
-            .strip_suffix(LANDS_OPEN)
-            .map_or((line, ""), |b| (b, LANDS_OPEN));
         return Ok(format!(
-            "{}{body}; carried by {by}: {}{tail}{}",
+            "{}{}{}",
             &text[..whole.start()],
-            keys.join(", "),
+            carrying(line, keys, by),
             &text[whole.end()..]
         ));
     }
@@ -303,6 +302,14 @@ pub fn carry(
     file_keys(&d, task, keys, ruling)
 }
 
+// The task line, or the title of a task's own file, `line` with `keys` carried into it by `by`.
+fn carrying(line: &str, keys: &[String], by: &str) -> String {
+    let (body, tail) = line
+        .strip_suffix(LANDS_OPEN)
+        .map_or((line, ""), |b| (b, LANDS_OPEN));
+    format!("{body}; carried by {by}: {}{tail}", keys.join(", "))
+}
+
 // `keys` filed into feature directory `d`: into its open `task`, or a new box where `task` is "" - its tasks.md and its carry
 // record written; what was done. The landing replays a carry onto `staging` through it
 // (`rust/gate/crates/land_run/src/carry_filed.rs`).
@@ -311,11 +318,16 @@ pub fn carry(
 //
 // A ticked or missing `task`, or a file that cannot be read or written.
 pub fn file_keys(d: &Path, task: &str, keys: &[String], ruling: &str) -> Result<String, String> {
-    // a task's box is filed into in the file it stands in, a rolled-over part where one holds it; a new box goes into tasks.md
-    let tasks = if task.is_empty() {
-        d.join("tasks.md")
+    // a task is filed into where it stands, its own file, tasks.md or a rolled-over part; a new box goes into tasks.md
+    let own = if task.is_empty() {
+        None
     } else {
-        l7r_records::features::archive::tasks_parts::holding(d, task)
+        task_view::file_of(d, task)
+    };
+    let tasks = match &own {
+        Some((path, _)) => path.clone(),
+        None if task.is_empty() => d.join("tasks.md"),
+        None => l7r_records::features::archive::tasks_parts::holding(d, task),
     };
     let text = read_text(&tasks)?;
     let by = if ruling.is_empty() {
@@ -336,6 +348,13 @@ pub fn file_keys(d: &Path, task: &str, keys: &[String], ruling: &str) -> Result<
         return Err(format!(
             "{task} is ticked; file into an open task, or leave T= off for a new one"
         ));
+    } else if own.is_some() {
+        let faults = |why: Vec<String>| why.join("; ");
+        let (fields, _) = task_file::split(&text).map_err(faults)?;
+        let title = fields.iter().find(|(key, _)| *key == "title");
+        let title = carrying(title.map_or("", |(_, title)| title), keys, &by);
+        let text = task_file::with_field(&text, "title", &title).map_err(faults)?;
+        (text, task.to_owned())
     } else {
         (file_into(&text, task, keys, &by)?, task.to_owned())
     };
@@ -355,7 +374,7 @@ pub fn file_keys(d: &Path, task: &str, keys: &[String], ruling: &str) -> Result<
         .map_err(fail)?;
     std::io::Write::write_all(&mut f, line.as_bytes()).map_err(fail)?;
     let name = d.file_name().unwrap_or_default().to_string_lossy();
-    Ok(format!("claims-carry: {} finding(s) filed into {name} {task}; commit tasks.md and {RECORD} with the landing", keys.len()))
+    Ok(format!("claims-carry: {} finding(s) filed into {name} {task}; commit {} and {RECORD} with the landing", keys.len(), tasks.strip_prefix(d).unwrap_or(&tasks).display()))
 }
 
 // The claim key a classified line names (the verdict padded to 14 characters, then `<key> - <note>`).
