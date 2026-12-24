@@ -53,3 +53,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T28 [bugfix] [kind: local/tooling] the close-out workflow (.claude/workflows/close-out.js, the drift step's open tasks) offers its held check the tasks of numbered features alone, so a fault filed as a standalone task (specs/open/standalone-tasks/) is filed again: 519 T55's close-out filed 522 T25 beside S3, though the check's own reply named S3 (2026-12-24, one case); offer the open standalone tasks too, and take a filed: entry that names one
       research: rendering
+- [ ] T30 [bugfix] [kind: local/tooling] a conversion whose feature is at its task cap cannot file what it finds: make task-add sends it to the successor, and the hand-in's scope (rust/gate/crates/plan_procedure/src/procedure/close/scope.rs) refuses the successor's plan.md and queue.txt, taking its tasks.md alone; met by 519 T85, T87 and T88 (2026-12-24), whose findings the session filed by hand
+      research: rendering
