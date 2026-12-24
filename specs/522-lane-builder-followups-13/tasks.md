@@ -62,3 +62,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T81 [bugfix] [kind: local/tooling] a code task sent to a light tree cannot be turned back while the tree is empty: make builder-done refuses (nothing to commit, unfit_of in rust/gate/crates/task_brief/src/builder_done.rs) before the turn-back, so no light-back line is logged and the task stays a light builder's; and builder_brief::measurement reads the words 'first measure' or 'measure first' anywhere in a line as a measurement, though the line's kind tag says structural, speed or local (502 T35, 2026-12-24): the tag decides where there is one
       research: rendering
+- [ ] T82 [bugfix] [kind: local/tooling] a close-out resumed by a second builder writes 0 ledger rows: the ledger step of .claude/workflows/close-out.js (make ledger-owed WRITE= SUBJECT=) keeps to the running session's passes; BEFORE=<tomorrow> beside SUBJECT= would take the first builder's too (522 T11's report, 2026-12-24)
+      research: rendering
