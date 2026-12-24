@@ -11,6 +11,7 @@ threshold: zero firings in ninety days for a refusal, or the cheap phase past 10
 cost: the landings' side of make task-time: `landing` 1.8 min, `the lane's batch runs` 158.2 min, in make task-time SINCE=24h, 2026-12-01T01:52Z to 2026-12-02T01:52Z, 196 tasks landed (the make-target rows of every task section summed)
 last-audited: never
 cadence-days: 60
+covers: landing script scripts/gates/work-range.sh
 covers: landing phase cheap
 covers: landing phase gate
 covers: landing phase claims
