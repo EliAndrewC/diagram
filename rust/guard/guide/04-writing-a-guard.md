@@ -111,8 +111,10 @@ incorrectly and then supply the correct thing to do, then it is at least possibl
 do is simply do the correct thing and then inform the session through hook context that we have done
 it"*). The verdict is made PER REFUSAL BRANCH rather than per guard, because a guard-level verdict
 converts one branch and leaves the rest unexamined:
-`specs/212-guards-that-do-the-right-thing/research.md` R1 classifies every branch, and the corpus
-`tests/hooks/fixtures/guard-refusals-2026-09.json` is replayed by `tests/tooling/test_guard_corpus.py`.
+`specs/212-guards-that-do-the-right-thing/research.md` R1 classifies every branch. Of the corpus
+`tests/hooks/fixtures/guard-refusals-2026-09.json`, the 97 `make-only` rows alone are held to their recorded verdicts
+(`rust/guard/src/guards/case_tables.rs`, `the_make_only_rows_of_the_refusal_corpus_keep_their_verdicts`); nothing asks the verdicts
+of the `no-poll`, `pair` and `clone-sync` rows, whose guards are held by their own suites.
 What stays refused, and why: `make-only`'s `guard-write` and `guard-file`'s no-marker (the compliant
 form is an Edit carrying a REASON, which only the session has), `batching` (the fix is to make fewer
 turns, which no rewrite of one command can do), and the destructive or decision-shaped refusals
@@ -123,15 +125,16 @@ above.
 **An escape is an invocation too.** Every guard's BLOCKING decision is anchored through
 [`rust/guard/shared/base/src/escape.rs`](../shared/base/src/escape.rs), and every token matched in a COMMAND goes through
 `l7r_base::escape::used` (`hm_escape.py escape <TOKEN>` until feature 449 T129), which blanks heredocs and quoted strings, drops search-command
-segments and drops `for VAR in` word lists. The census of which tokens those are is DERIVED
-(`tests/tooling/test_guard_firing_log.py`): it enumerates every `*_OK` in `scripts/` and the skill
-Makefile and fails on any that is not classified as `command`, `content` (a marker inside edit
-text), `environment` (read as `${TOKEN:-}`, which a mention cannot set), `make-variable` or
-`not-an-escape`; a second check fails the build if a guard ever decides a command escape by
-substring. Why it matters: the escape RATE is the statistic this project acts on, and `measure`
-clears its counter and `gate` removes its state file on the escape branch, so a session grepping for
-a token to learn how the escape works would otherwise switch the guard off for its next command. The
-one deliberate exclusion, stated at the point of change: `pair`'s AGENT-PROMPT branch, because a
+segments and drops `for VAR in` word lists; that file's own tests hold it (`a_mention_is_not_an_escape`,
+`a_searcher_s_leading_assignment_is_an_escape`). NOTHING CHECKS THAT EVERY TOKEN GOES THROUGH IT, or that every branch an escape
+opens records it: the census that listed every `*_OK` and refused an unclassified one was a Python test, deleted with the others
+(449 T78, `ad8097a50b`), and no Rust test took its place. So the author of a new escape holds both by hand: decide a command's
+token by `escape::escape_or_refuse` or `escape::used`, never by `contains`; log the escape with its reason; and give the guard's
+own tests one case of the token used (let through and recorded, as `an_escape_is_recorded_with_its_reason` in
+`rust/guard/command_rules/src/guards/make_only_hooks/tests.rs`) and one of it only mentioned (still refused). Why it matters: the
+escape RATE is the statistic this project acts on, and `measure` clears its counter and `gate` removes its state file on the escape
+branch, so a session grepping for a token to learn how the escape works would otherwise switch the guard off for its next command.
+The one deliberate exclusion, stated at the point of change: an AGENT'S PROMPT (`pair`'s and `escalation`'s branches), because a
 prompt is prose with no command grammar.
 
 **When you add a guard**, three properties, each learned by getting it wrong: match INVOCATIONS not

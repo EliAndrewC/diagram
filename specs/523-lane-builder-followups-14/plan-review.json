@@ -335,6 +335,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T23 (522 T58's report: the guard guide names Python tests deleted by 449 T78)": {
+   "sha256": "a91ffcb6f9dbe6a500a088846b1295bc122e5736642d32eff0564cf84adf5dbc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T23 Approach (checklist part A)": {
+   "sha256": "b99e919af97994c0ee34bbf00a835d95aec09b33054e1185a09b2a61e61695b4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -446,6 +458,52 @@
      "summary": "Whether the batch gate waits on these three tests is stated as not measured",
      "class": "within",
      "why": "The task's benefit is itself marked unknown, GUESS; the plan discloses the gap and drops no work over it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T23 (522 T58's report: the guard guide names Python tests deleted by 449 T78)",
+    "### T23 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T23-D1",
+     "summary": "Documents and comments alone: no code, no guard's behavior or wording changes",
+     "class": "within",
+     "why": "The task line asks the guide to say what holds the rule today, or that nothing does; that is a prose change."
+    },
+    {
+     "id": "T23-D2",
+     "summary": "The guide says escape.rs's own tests hold how a token is read, and that nothing checks every token goes through it or that every opened branch records it; the author holds both by hand",
+     "class": "within",
+     "why": "It answers both halves of the line: what holds the rule, and where nothing does."
+    },
+    {
+     "id": "T23-D3",
+     "summary": "The deleted census is not rebuilt",
+     "class": "within",
+     "why": "The line offers 'or that nothing does' as a complete answer and asks for no check. The block reports no escape breaking the rule, so no known defect is left."
+    },
+    {
+     "id": "T23-D4",
+     "summary": "The same guide's mention of the deleted test_guard_corpus.py is corrected, and its 'one exclusion' names both guards citing prompt_excepted",
+     "class": "within",
+     "why": "Same guide and same kind of stale statement; it adds corrections and drops nothing asked."
+    },
+    {
+     "id": "T23-D5",
+     "summary": "Three hook suites' header comments drop the dead test name",
+     "class": "within",
+     "why": "Same dead reference cleared from comments; nothing asked is reduced."
+    },
+    {
+     "id": "T23-D6",
+     "summary": "Two house-style path patterns that match nothing and dated records still name the deleted files",
+     "class": "within",
+     "why": "The line names the guide only; a pattern that matches nothing and a dated record give no wrong outcome, so neither is a defect left."
     }
    ]
   }
