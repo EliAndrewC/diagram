@@ -174,6 +174,24 @@ fn with_next(text: &str, holds: &impl Fn(&str) -> bool, out: &mut Vec<String>) {
     }
 }
 
+// `each` left with the commits of `--since=` on, where `w` gives one: a second, `@<seconds>`, or a day, `<YYYY-MM-DD>T<HH:MM:SS>`, here one
+// of UTC.
+fn within(each: &mut Vec<&Commit>, w: &Words) {
+    let option = |name: &str| w.flags.iter().find_map(|f| f.strip_prefix(name));
+    if let Some(from) = option("--since=@") {
+        let from: u64 = from.parse().unwrap();
+        each.retain(|c| c.when >= from);
+    }
+    if let Some(from) = option("--since=").filter(|d| of_a_day(d)) {
+        each.retain(|c| *dates::shown(c.when) >= *from);
+    }
+}
+
+// Whether a `--since=` value is a day with its time, not a window (`7.days`).
+pub fn of_a_day(value: &str) -> bool {
+    value.as_bytes().get(10) == Some(&b'T')
+}
+
 impl Repo {
     // `log`, and `show -s` of one commit: each commit in the format's words, and where its files are asked for, those it changed on its
     // parent under the paths named, one of them at least where a letter or a line is looked for.
@@ -186,15 +204,7 @@ impl Repo {
         each = self.picked(&args, each);
         let option = |name: &str| w.flags.iter().find_map(|f| f.strip_prefix(name));
         each.retain(|c| says(c, &w));
-        if let Some(from) = option("--since=@") {
-            let from: u64 = from.parse().unwrap();
-            each.retain(|c| c.when >= from);
-        }
-        // a day, `<YYYY-MM-DD>T<HH:MM:SS>`, here one of UTC
-        let day = option("--since=").filter(|d| d.as_bytes().get(10) == Some(&b'T'));
-        if let Some(from) = day {
-            each.retain(|c| *dates::shown(c.when) >= *from);
-        }
+        within(&mut each, &w);
         let specs = self.specs(from, &w.paths).unwrap();
         let pattern = pattern.first().copied().or(option("-G"));
         let pattern = pattern.map(|p| Sought::Lines(extended::built(p)));
@@ -284,6 +294,7 @@ impl Repo {
             return refused(128, "fatal: bad revision");
         };
         each = self.picked(&args, each);
+        within(&mut each, &w);
         if let Some(most) = most.first() {
             each.truncate(most.parse().unwrap());
         }

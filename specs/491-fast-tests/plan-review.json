@@ -1020,6 +1020,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T62 (task_tick, task_base and task)": {
+   "sha256": "5d462514dfe6796e4cb3446677b4f70ef41c8463a712dcc48be30ae28be982ef",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T62 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "0889e97cf4aae56f50afd391b33e532e8a1b9ccc8d45b99bab991231c2eadf48",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7102,6 +7114,166 @@
      "why": "It does not let the builder excuse a slow test on its own word."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T62 (task_tick, task_base and task)",
+    "### T62 Approach (checklist part A)",
+    "### T62 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1-2",
+     "summary": "Change the shared fixture (held_repo/held_at on the git in memory) rather than rewrite tests one by one; fixture files are still written to disk",
+     "class": "within",
+     "why": "The GM asked that tests over 100 ms, and probably over 10 ms, be made fast; he named no method. Replacing the common cause reaches every test on the fixture, not a chosen few, and FR-001's described repository state is what the held git is."
+    },
+    {
+     "id": "2b/9",
+     "summary": "The real-git repo fixture stays for task_add's e2e and task_tree's pool world; the sibling crates are left as they are",
+     "class": "within",
+     "why": "Those crates are outside this task's three and are said to have fixtures in memory of their own; no test of task_tick, task_base or task is excused by it."
+    },
+    {
+     "id": "3",
+     "summary": "Add ls-files --full-name and rev-list --since to the git in memory, compared with the real git by script; another --since form stops the test",
+     "class": "within",
+     "why": "Needed for the tests to leave the real git, and an unsupported question fails loudly rather than answering wrongly."
+    },
+    {
+     "id": "4",
+     "summary": "Three git starts in the plan crate go through or ask l7r_base::spawn; two now retry a start that fails for a passing reason",
+     "class": "within",
+     "why": "Makes the starts answerable by a test, the described-state seam FR-001 asks for. Same command and same answers; a retried transient failure to start is not a changed decision under FR-004."
+    },
+    {
+     "id": "5",
+     "summary": "glob tests' pattern cut to a tenth, still past the size limit; the template's old wordings made once a process",
+     "class": "within",
+     "why": "Removes repeated work the GM asked to have removed; the same refusal is asserted and the same text produced."
+    },
+    {
+     "id": "6",
+     "summary": "One ten-gate test split in two, every assertion kept",
+     "class": "within",
+     "why": "Nothing is dropped, and each resulting test is still held to the bars and to a row of its own when over the lower one, so the split does not hide time."
+    },
+    {
+     "id": "7",
+     "summary": "The --since=True question is answered by the test itself",
+     "class": "within",
+     "why": "The module's decision is what it asks git, and that is still checked; behavior is unchanged as FR-004 requires."
+    },
+    {
+     "id": "8a",
+     "summary": "Tests of a git that cannot read its config, and task_base's of a directory in no repository, stay on the real git within the cap of five a module",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM said 'definitely fixing anything over 100ms' but himself allowed 'extremely special circumstances'. Judged apart: a config failure is the real git's own failure, which a described git cannot show; the no-repository case likewise has git's own refusal as its subject. FR-003 accepts such tests, capped and each with its reason, so the purpose, no slow run, is kept."
+    },
+    {
+     "id": "8b",
+     "summary": "Tests of the pool's locks stay on the real flock",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The kernel's lock is the thing tested; a value in its place would test nothing. This is a special circumstance in the GM's own terms, and each over the lower bar still owes its row and reason."
+    },
+    {
+     "id": "8c/A9",
+     "summary": "A test may stay over a bar when its row gives its time before and after and its reason",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the GM's words: 'without extremely special circumstances' over the bars and 'if that seems doable' for 10 ms. Item 8 requires a row and a reason of EVERY test over the lower bar, so A9's 'on this work's account' cannot excuse one over 100 ms unexplained. It is legitimate on that reading only: a reason must be a special circumstance, not that the fix was awkward."
+    },
+    {
+     "id": "P5",
+     "summary": "Measured before and after by passes of old and new binaries in turn, one test at a time, with the load",
+     "class": "within",
+     "why": "FR-006's record of serial seconds with its load."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T62 (task_tick, task_base and task)",
+    "### T62 Approach (checklist part A)",
+    "### T62 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1-2",
+     "summary": "The shared fixture is replaced by held_repo/held_at on the git in memory; the real-git repo stays only for the crates that still ask it",
+     "class": "within",
+     "why": "This is the rewrite asked for: tests answered from values instead of git starts (FR-001), at the cause rather than test by test."
+    },
+    {
+     "id": "3",
+     "summary": "ls-files --full-name and rev-list --since are added to the git in memory, compared with the real git by its own e2e; other --since forms stop the test",
+     "class": "within",
+     "why": "Needed for the rewrite, and an unsupported form fails loudly rather than answering wrongly."
+    },
+    {
+     "id": "4",
+     "summary": "Three git starts in the plan crate go through, or first ask, l7r_base's spawn so a test can answer them",
+     "class": "within",
+     "why": "The seam the rewrite needs; the same commands, with only a retry of a start that fails for a passing reason, so FR-004's unchanged behavior holds."
+    },
+    {
+     "id": "5a",
+     "summary": "glob's test pattern is cut to a tenth of its length, still past the size limit",
+     "class": "within",
+     "why": "The same refusal is asserted; only surplus work goes."
+    },
+    {
+     "id": "5b",
+     "summary": "The plan template's eight old wordings are built once a process",
+     "class": "within",
+     "why": "The same text made once: removes work, changes no answer."
+    },
+    {
+     "id": "6",
+     "summary": "One test split in two, every assertion kept",
+     "class": "within",
+     "why": "No decision is left unchecked; both parts are still held to the bars by A9."
+    },
+    {
+     "id": "7",
+     "summary": "The --since=True question is answered by the test itself, which checks the word is asked",
+     "class": "within",
+     "why": "A git answer taken as a value is what the task line asks for."
+    },
+    {
+     "id": "8a",
+     "summary": "Tests whose subject is a git that cannot read its config stay on the real git, each in an e2e with its reason, within the cap of five a module; those in no repository now move to memory",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-003 and D4 provide for exactly these: the real git's own failure is the thing tested, so a described answer would test nothing. The set is smaller than the one ruled on in round 1, and A9 now lets none stay over the upper bar."
+    },
+    {
+     "id": "8b",
+     "summary": "Tests of the pool's locks stay on the real flock",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The lock is the thing tested; a value in its place would defeat the test. No git or make is involved (FR-001), and the time bars still bind these tests."
+    },
+    {
+     "id": "8c/A9",
+     "summary": "No test is left over the upper bar; one may stay over the lower bar with a row giving its time before and after and its reason",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words are 'definitely fixing anything over 100ms and probably anything over 10ms if that seems doable'. The first is now met without exception, the round 1 text's 'without a reason' escape being gone; the second carries his own condition, and each kept test must give its reason."
+    },
+    {
+     "id": "9",
+     "summary": "task_add, task_brief and task_tree are left as they are, having in-memory fixtures already",
+     "class": "within",
+     "why": "They are outside this task's three crates and the cause is already met there."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -9895,6 +10067,83 @@
      "summary": "On failure the task is recorded and set down; a claim that it cannot be done goes to the round arbiter",
      "class": "within",
      "why": "It does not let the builder excuse a slow test on its own word."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T62": {
+   "section_sha256": "7eefde99de15d6792c1951b362d807d0efcacd7f2fb5547e15ac6819f6d0f431",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1-2",
+     "summary": "The shared fixture is replaced by held_repo/held_at on the git in memory; the real-git repo stays only for the crates that still ask it",
+     "class": "within",
+     "why": "This is the rewrite asked for: tests answered from values instead of git starts (FR-001), at the cause rather than test by test."
+    },
+    {
+     "id": "3",
+     "summary": "ls-files --full-name and rev-list --since are added to the git in memory, compared with the real git by its own e2e; other --since forms stop the test",
+     "class": "within",
+     "why": "Needed for the rewrite, and an unsupported form fails loudly rather than answering wrongly."
+    },
+    {
+     "id": "4",
+     "summary": "Three git starts in the plan crate go through, or first ask, l7r_base's spawn so a test can answer them",
+     "class": "within",
+     "why": "The seam the rewrite needs; the same commands, with only a retry of a start that fails for a passing reason, so FR-004's unchanged behavior holds."
+    },
+    {
+     "id": "5a",
+     "summary": "glob's test pattern is cut to a tenth of its length, still past the size limit",
+     "class": "within",
+     "why": "The same refusal is asserted; only surplus work goes."
+    },
+    {
+     "id": "5b",
+     "summary": "The plan template's eight old wordings are built once a process",
+     "class": "within",
+     "why": "The same text made once: removes work, changes no answer."
+    },
+    {
+     "id": "6",
+     "summary": "One test split in two, every assertion kept",
+     "class": "within",
+     "why": "No decision is left unchecked; both parts are still held to the bars by A9."
+    },
+    {
+     "id": "7",
+     "summary": "The --since=True question is answered by the test itself, which checks the word is asked",
+     "class": "within",
+     "why": "A git answer taken as a value is what the task line asks for."
+    },
+    {
+     "id": "8a",
+     "summary": "Tests whose subject is a git that cannot read its config stay on the real git, each in an e2e with its reason, within the cap of five a module; those in no repository now move to memory",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-003 and D4 provide for exactly these: the real git's own failure is the thing tested, so a described answer would test nothing. The set is smaller than the one ruled on in round 1, and A9 now lets none stay over the upper bar."
+    },
+    {
+     "id": "8b",
+     "summary": "Tests of the pool's locks stay on the real flock",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The lock is the thing tested; a value in its place would defeat the test. No git or make is involved (FR-001), and the time bars still bind these tests."
+    },
+    {
+     "id": "8c/A9",
+     "summary": "No test is left over the upper bar; one may stay over the lower bar with a row giving its time before and after and its reason",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words are 'definitely fixing anything over 100ms and probably anything over 10ms if that seems doable'. The first is now met without exception, the round 1 text's 'without a reason' escape being gone; the second carries his own condition, and each kept test must give its reason."
+    },
+    {
+     "id": "9",
+     "summary": "task_add, task_brief and task_tree are left as they are, having in-memory fixtures already",
+     "class": "within",
+     "why": "They are outside this task's three crates and the cause is already met there."
     }
    ],
    "verdict": "CLEAR"

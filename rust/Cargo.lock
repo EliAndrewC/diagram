@@ -1834,6 +1834,7 @@ dependencies = [
  "l7r_gate_registry",
  "l7r_gate_research",
  "l7r_gate_task_base",
+ "l7r_held_git",
  "l7r_hooks",
  "l7r_lane",
  "l7r_records",

@@ -7,7 +7,7 @@ use l7r_gate_core::ci::fixtures::put;
 
 use super::{cli, split};
 use crate::closing_split::World;
-use crate::tests::{repo, root_of};
+use crate::tests::{held_repo, root_of};
 
 const NOW: &str = "2026-11-27T10:00:00Z";
 
@@ -89,7 +89,7 @@ fn the_command_reads_the_clone_and_prints_its_split() {
         ),
         (2, true)
     );
-    let dir = repo("own-split");
+    let dir = held_repo("own-split");
     let root = root_of(&dir);
     let top = root.to_string_lossy().into_owned();
     put(&root, "mine.md", "x\n");

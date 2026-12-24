@@ -519,7 +519,10 @@ fn count(fetched: usize, parsed: usize) {
 fn batch(dir: &Path, input: &str) -> Option<Vec<u8>> {
     let mut git = Command::new("git");
     git.arg("-C").arg(dir).args(["cat-file", "--batch"]);
-    answered(git, input, LIMIT)
+    match l7r_base::spawn::given(&git, input) {
+        Some(given) => Some(given.stdout),
+        None => answered(git, input, LIMIT),
+    }
 }
 
 // `command`'s standard output, `input` its standard input; none where it could not start. One still running at `limit` is killed and

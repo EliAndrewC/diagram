@@ -6,7 +6,7 @@ use serde_json::json;
 
 use super::super::{checks, refusal::Section};
 use super::words;
-use crate::tests::{env_of, repo, root_of};
+use crate::tests::{env_of, held_repo, root_of};
 
 const UNREVIEWED: &str = "plan decisions have no current CLEAR review";
 
@@ -17,7 +17,7 @@ const UNREVIEWED: &str = "plan decisions have no current CLEAR review";
 // feature's brief of the same task id names none of this one's.
 #[test]
 fn a_tick_asks_the_plan_review_only_of_a_task_briefed_at_builder() {
-    let dir = repo("briefed-tier");
+    let dir = held_repo("briefed-tier");
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     let tasks = "- [ ] T05 a\n- [ ] T06 b\n- [ ] T07 c\n- [ ] T08 d\n- [ ] T09 e\n- [ ] T10 f\n- [ ] T11 g\n- [ ] T13 h\n- [ ] T12 left open\n";

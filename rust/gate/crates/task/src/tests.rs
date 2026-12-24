@@ -1,11 +1,11 @@
 // The verbs, dispatched.
 
-use l7r_gate_task_base::testkit::{repo, root_of};
+use l7r_gate_task_base::testkit::{held_repo, root_of};
 use l7r_gate_task_tree::world::into_layout;
 
 #[test]
 fn the_binary_s_three_verbs_are_dispatched() {
-    let dir = repo("dispatch");
+    let dir = held_repo("dispatch");
     // the pool's verb asks its coordinator's tree, so the scratch repository is put into the pool's layout
     let root = into_layout(&root_of(&dir));
     assert!(crate::cli("tick", &[], &root)

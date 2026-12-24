@@ -431,6 +431,8 @@ impl Repo {
             each.retain(|p| work.get(p) != self.index.get(p));
         }
         each.retain(|p| under(&specs, p));
+        // named from the top, else from the directory asked in
+        let from = if w.has("--full-name") { "" } else { from };
         let named = |p: &String| {
             let below = p.strip_prefix(from).unwrap();
             let name = below.trim_start_matches('/');

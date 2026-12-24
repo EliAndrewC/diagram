@@ -7,7 +7,7 @@ use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::ci::fixtures::put;
 
 use super::{checks, words, Section};
-use crate::tests::{env_of, repo, root_of, REASON};
+use crate::tests::{env_of, held_repo, root_of, REASON};
 
 const RULING: &str = "ask:t92-baseline-row";
 
@@ -54,7 +54,7 @@ fn held(root: &Path, task: &str) -> bool {
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
 #[test]
 fn a_fix_a_builder_is_working_holds_the_ruling_s_task_and_no_other() {
-    let dir = repo("fix-worked");
+    let dir = held_repo("fix-worked");
     let root = root_of(&dir);
     world(&root, "- [ ] T92 ruled on\n- [ ] T94 no part in it\n");
     // no one works the fix: every tick of the feature is held
@@ -67,7 +67,7 @@ fn a_fix_a_builder_is_working_holds_the_ruling_s_task_and_no_other() {
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
 #[test]
 fn a_fix_being_worked_still_holds_the_feature_s_closing() {
-    let dir = repo("fix-worked-close");
+    let dir = held_repo("fix-worked-close");
     let root = root_of(&dir);
     world(&root, "- [ ] T94 the last open task\n");
     held_by_a_builder(&root, &["T21"]);
@@ -79,7 +79,7 @@ fn a_fix_being_worked_still_holds_the_feature_s_closing() {
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
 #[test]
 fn a_fix_no_open_task_cites_is_refused_with_the_citation_to_add() {
-    let dir = repo("fix-uncited");
+    let dir = held_repo("fix-uncited");
     let root = root_of(&dir);
     world(&root, "- [ ] T92 ruled on\n- [ ] T94 no part in it\n");
     held_by_a_builder(&root, &["T21"]);

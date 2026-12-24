@@ -110,12 +110,7 @@ impl Started {
 //
 // The start's ([`retried`]).
 pub fn started(cmd: &mut Command) -> io::Result<Started> {
-    if let Some(given) = answered(cmd, "") {
-        return Ok(Started::Given(given));
-    }
-    // a test's repository in memory answers here as it does through `tool`, since some readers ask git through this function
-    #[cfg(any(test, feature = "testkit"))]
-    if let Some(given) = crate::testkit::git::output(cmd, "") {
+    if let Some(given) = given(cmd, "") {
         return Ok(Started::Given(given));
     }
     cmd.stdin(Stdio::null())
@@ -144,12 +139,7 @@ pub fn fed_bytes(cmd: &mut Command, input: Vec<u8>) -> io::Result<Output> {
 }
 
 fn piped(cmd: &mut Command, input: Vec<u8>, stderr: Stdio) -> io::Result<Output> {
-    let text = String::from_utf8_lossy(&input);
-    if let Some(given) = answered(cmd, &text) {
-        return Ok(given);
-    }
-    #[cfg(any(test, feature = "testkit"))]
-    if let Some(given) = crate::testkit::git::output(cmd, &text) {
+    if let Some(given) = given(cmd, &String::from_utf8_lossy(&input)) {
         return Ok(given);
     }
     cmd.stdin(Stdio::piped())
@@ -182,6 +172,17 @@ std::thread_local! {
 // this one place.
 pub fn answering(answers: Option<std::rc::Rc<Answers>>) -> Option<std::rc::Rc<Answers>> {
     ANSWERS.with(|a| a.replace(answers))
+}
+
+// What this thread answers in place of `cmd` started with `input` on its stdin: what it was given ([`answering`]), else a test's
+// repository in memory, which answers here as it does through `crate::tool`. None: it is to be started. A caller that starts its own
+// child, for a limit of its own, asks this first.
+#[must_use]
+pub fn given(cmd: &Command, input: &str) -> Option<Output> {
+    let told = answered(cmd, input);
+    #[cfg(any(test, feature = "testkit"))]
+    let told = told.or_else(|| crate::testkit::git::output(cmd, input));
+    told
 }
 
 // What this thread was given for `cmd` with `input` on its stdin, if anything.

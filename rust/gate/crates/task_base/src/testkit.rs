@@ -47,6 +47,33 @@ pub fn repo(tag: &str) -> TempDir {
     dir
 }
 
+// [`repo`], its commits, refs and index and those of its bare clone held in memory (`l7r_base::testkit::git`) and its files on disk as the
+// code under test reads them: no process is started for it, nor for what is asked of it through `l7r_gate_core::spawn`.
+pub fn held_repo(tag: &str) -> TempDir {
+    quiet_census();
+    let dir = scratch(&format!("task-{tag}"));
+    let root = root_of(&dir);
+    std::fs::create_dir_all(&root).unwrap();
+    held_at(&root);
+    written(&root);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "base"]);
+    let origin = dir.join("origin.git");
+    let origin = origin.to_string_lossy();
+    git(&root, &["init", "-q", "--bare", &origin]);
+    git(&root, &["remote", "add", "origin", &origin]);
+    git(&root, &["push", "-q", "origin", "main:refs/heads/main"]);
+    dir
+}
+
+// An empty repository on `main`, held in memory, its refs and `HEAD` written in its git directory as git leaves them.
+pub fn held_at(root: &Path) {
+    l7r_base::testkit::git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    l7r_held_git::mirrored(root);
+    git(root, &["config", "user.email", "t@t"]);
+    git(root, &["config", "user.name", "t"]);
+}
+
 // The config of the repository of `dir`, whose remote names `dir`'s own bare clone: written again after a copy.
 fn configured(dir: &Path) {
     put(

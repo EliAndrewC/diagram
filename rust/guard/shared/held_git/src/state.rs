@@ -304,6 +304,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
         "ls-files" => &[
             "--cached",
             "--exclude-standard",
+            "--full-name",
             "--modified",
             "--others",
             "--unmerged",
@@ -534,6 +535,9 @@ impl Repo {
             "log" => ["--since=", "--format=", "--grep=", "-G", "-S"]
                 .iter()
                 .any(|o| f.starts_with(o)),
+            "rev-list" => f
+                .strip_prefix("--since=")
+                .is_some_and(super::list::of_a_day),
             "merge-tree" => f.starts_with("--merge-base="),
             "read-tree" | "checkout-index" => f.starts_with("--prefix="),
             "rev-parse" => f.starts_with("--short="),
