@@ -1,7 +1,12 @@
 // The working tree's ledger after a commit of one cycle's rows, and the commit's refusals.
 
-use super::{attempt, commit, commit_each, io, tree_after, tries, with_rows, written, At};
-use crate::reviews::tests::{dir, sh};
+use std::path::Path;
+
+use super::{
+    attempt, commit, commit_each, commit_under, io, tree_after, tries, with_rows, written, At,
+};
+use crate::reviews::git;
+use crate::reviews::tests::{commit as commit_all, dir, held, put, repo};
 
 fn rows(rs: &[&str]) -> Vec<String> {
     rs.iter().map(|r| (*r).to_owned()).collect()
@@ -37,11 +42,12 @@ fn the_tree_keeps_the_other_rows_after_the_committed_text() {
 fn a_ledger_in_no_repository_or_with_no_head_is_refused() {
     let d = dir("own-commit-refused");
     let ledger = d.join("docs/records/review-ledger.md");
+    let _in_memory = l7r_base::testkit::git::elsewhere();
     std::fs::create_dir_all(ledger.parent().unwrap()).unwrap();
     std::fs::write(&ledger, "h\n").unwrap();
     let outside = commit(&ledger, &rows(&["r"]), "m").unwrap_err();
     assert!(outside.contains("git rev-parse --show-prefix"), "{outside}");
-    sh(&d, "git init -q");
+    held(&d);
     let unborn = commit(&ledger, &rows(&["r"]), "m").unwrap_err();
     assert!(unborn.contains("git rev-parse --verify HEAD"), "{unborn}");
 }
@@ -52,8 +58,6 @@ fn each_failing_step_says_its_own_words() {
     let failed = io::<()>(&["show", "x"], Err(std::io::Error::other("gone")));
     assert_eq!(failed, Err("git show x: gone".to_owned()));
     // each step's type of value, as `git` asks it
-    let child = io::<std::process::Child>(&["a"], Err(std::io::Error::other("no git")));
-    assert_eq!(child.err().as_deref(), Some("git a: no git"));
     let output = io::<std::process::Output>(&["b"], Err(std::io::Error::other("cut")));
     assert_eq!(output.err().as_deref(), Some("git b: cut"));
     let d = dir("own-commit-steps");
@@ -74,16 +78,9 @@ fn each_failing_step_says_its_own_words() {
 
 #[test]
 fn a_try_at_a_head_that_moved_commits_nothing() {
-    let d = dir("own-commit-moved");
-    sh(
-        &d,
-        "git init -q && git config user.name t && git config user.email t@t && git commit -q --allow-empty -m one",
-    );
-    sh(
-        &d,
-        "git rev-parse HEAD > old && git commit -q --allow-empty -m two",
-    );
-    let old = std::fs::read_to_string(d.join("old")).unwrap();
+    let d = repo("own-commit-moved");
+    let old = git(&d, &["rev-parse", "HEAD"]).unwrap();
+    commit_all(&d, "two");
     let at = At {
         ledger: &d.join("ledger.md"),
         opening: String::new(),
@@ -91,7 +88,7 @@ fn a_try_at_a_head_that_moved_commits_nothing() {
         rel: "ledger.md".to_owned(),
         index: d.join(".git/l7r-test.index"),
     };
-    let tried = attempt(&at, old.trim(), &rows(&["r"]), "m");
+    let tried = attempt(&at, &old, &rows(&["r"]), "m");
     assert_eq!(tried, Ok(None));
 }
 
@@ -100,15 +97,16 @@ fn a_try_at_a_head_that_moved_commits_nothing() {
 // Asserts WHO_MAY_WRITE_WHERE.ledger_by_tool.
 #[test]
 fn each_month_files_rows_are_committed_and_a_new_one_opens_with_its_head() {
-    let d = dir("own-commit-folder");
+    month_files_committed(&repo("own-commit-folder"));
+}
+
+// The rows of two month files committed in the repository `d`, the one file standing at HEAD and the other new.
+fn month_files_committed(d: &Path) {
     let folder = d.join("docs/records/review-ledger");
     std::fs::create_dir_all(&folder).unwrap();
     let (old, new) = (folder.join("2026-11.md"), folder.join("2026-12-2.md"));
     std::fs::write(&old, "h\n").unwrap();
-    sh(
-        &d,
-        "git init -q && git config user.name t && git config user.email t@t && git add . && git commit -q -m one",
-    );
+    commit_all(d, "one");
     let opening = l7r_records::ledger::folder::head("2026-12", 2);
     std::fs::write(&old, "h\nother\nmine\n").unwrap();
     std::fs::write(&new, format!("{opening}late\n")).unwrap();
@@ -118,15 +116,7 @@ fn each_month_files_rows_are_committed_and_a_new_one_opens_with_its_head() {
     ];
     let made = commit_each(&written, "rows").unwrap();
     assert_eq!(made.split(", ").count(), 2, "{made}");
-    let shown = |rel: &str| {
-        let out = std::process::Command::new("git")
-            .arg("-C")
-            .arg(&d)
-            .args(["show", &format!("HEAD:{rel}")])
-            .output()
-            .unwrap();
-        String::from_utf8_lossy(&out.stdout).into_owned()
-    };
+    let shown = |rel: &str| git(d, &["show", &format!("HEAD:{rel}")]).unwrap() + "\n";
     assert_eq!(shown("docs/records/review-ledger/2026-11.md"), "h\nmine\n");
     assert_eq!(
         shown("docs/records/review-ledger/2026-12-2.md"),
@@ -140,24 +130,55 @@ fn each_month_files_rows_are_committed_and_a_new_one_opens_with_its_head() {
     assert!(commit_each(&[(d.join("../nowhere/x.md"), "r".to_owned())], "m").is_err());
 }
 
-// The commit waits on the tree's commit lock that a filing holds: a commit made on the merge of a filing at work could end on no
-// ref.
+// A lock that does `F` as it is let go.
+struct Lock<F: Fn()>(F);
+
+impl<F: Fn()> Drop for Lock<F> {
+    fn drop(&mut self) {
+        (self.0)();
+    }
+}
+
+// The commit is made under the tree's commit lock, which a filing holds: a commit made on the merge of a filing at work could end on no
+// ref. The filing's commit, made while the lock is waited on, is the one the rows land on; the lock is let go only once they are
+// committed; and where the lock is refused nothing is committed.
 #[test]
 fn a_commit_waits_on_the_tree_s_commit_lock() {
-    let d = dir("own-commit-locked");
-    sh(
-        &d,
-        "git init -q && git config user.name t && git config user.email t@t && printf 'h\\n' > ledger.md && git add . && git commit -qm one",
-    );
-    let filing = crate::reviews::clone_lock::held(&d, "make file-staged", 0.0).unwrap();
-    let start = std::time::Instant::now();
-    let held = std::thread::spawn(move || {
-        std::thread::sleep(std::time::Duration::from_millis(400));
-        drop(filing);
+    let d = repo("own-commit-locked");
+    let ledger = d.join("ledger.md");
+    put(&d, "ledger.md", "h\n");
+    commit_all(&d, "one");
+    let subject = |rev: &str| git(&d, &["log", "-1", "--format=%s", rev]).unwrap();
+    let refused = commit_under(&ledger, &rows(&["r"]), "m", |_| Err::<(), _>("held".into()));
+    assert_eq!(refused, Err("held".to_owned()));
+    assert_eq!(subject("HEAD"), "one");
+    let let_go_at = std::cell::RefCell::new(String::new());
+    let made = commit_under(&ledger, &rows(&["r"]), "m", |top| {
+        assert_eq!(top, &*d);
+        put(top, "filed.md", "x\n");
+        commit_all(top, "a filing");
+        Ok(Lock(|| *let_go_at.borrow_mut() = subject("HEAD")))
     });
-    let made = commit(&d.join("ledger.md"), &rows(&["r"]), "m");
     assert!(made.is_ok(), "{made:?}");
-    let waited = start.elapsed();
-    assert!(waited.as_millis() >= 400, "{waited:?}");
-    held.join().unwrap();
+    assert_eq!(*let_go_at.borrow(), "m");
+    assert_eq!(subject("HEAD~1"), "a filing");
+}
+
+// The test kept on the real program.
+mod e2e {
+    use super::*;
+    use crate::reviews::{clone_lock, tests::real_repo};
+
+    // Kept on real `git` and `flock`: the private index a commit is built in, the swap of HEAD under it and the shared index left as it
+    // was are git's own, and the lock taken is the one a filing holds, its holder's line written into it.
+    // Asserts WHO_MAY_WRITE_WHERE.ledger_by_tool.
+    #[test]
+    fn the_rows_are_committed_by_git_itself_under_the_filings_lock() {
+        let d = real_repo("own-commit-real");
+        month_files_committed(&d);
+        let holder = std::fs::read_to_string(clone_lock::path(&d).unwrap()).unwrap();
+        let ours = holder.starts_with("make ledger-owed COMMIT= (pid ");
+        assert!(ours, "{holder}");
+        assert_eq!(git(&d, &["diff", "--cached", "--name-only"]).unwrap(), "");
+    }
 }

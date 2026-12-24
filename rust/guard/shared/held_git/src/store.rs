@@ -52,8 +52,21 @@ impl Repo {
             }
             ["hash-object", ..] => self.commit_of_text(input),
             ["mktree", _] => self.tree_of_rows(input),
+            ["update-index", "--add", "--cacheinfo", row] => self.set_path(row),
+            // its message from its stdin
+            ["commit-tree", tree, "-p", parent, ..] => {
+                self.commit_tree(&[tree, "-p", parent, "-m", input])
+            }
             _ => self.set_paths(input),
         }
+    }
+
+    // `update-index --add --cacheinfo <mode>,<id>,<path>`: the file `<id>` names, which the store must hold, at `<path>` in the index.
+    fn set_path(&mut self, row: &str) -> Said {
+        let words: Vec<&str> = row.splitn(3, ',').collect();
+        let text = self.text_of(words[1]).unwrap();
+        self.index.insert(words[2].to_owned(), text);
+        fails(0)
     }
 
     // The text of the file `id` names, as an id or as `<rev>:<path>`.

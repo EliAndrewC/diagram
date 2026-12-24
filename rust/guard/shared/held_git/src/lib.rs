@@ -236,6 +236,10 @@ fn told(repos: &mut Vec<Repo>, at: &Path, options: &[&str], words: &[&str]) -> S
     let Some(repo) = innermost(repos, at) else {
         return outside();
     };
+    // a tree whose HEAD file is gone is no repository to git
+    if repo.mirrored && !repo.own.join("HEAD").exists() {
+        return outside();
+    }
     let ours = trees.into_iter().flatten();
     let ours = ours.filter(|(common, ..)| *common == repo.common);
     repo.trees = ours.map(|(_, top, head)| (top, head)).collect();
@@ -346,6 +350,8 @@ pub fn given(dir: &Path, words: &[&str], input: &str) -> Option<Output> {
         | ["hash-object", "-w", "--stdin"]
         | ["hash-object", "-t", "commit", "-w", "--stdin"]
         | ["mktree", "-z"]
+        | ["update-index", "--add", "--cacheinfo", _]
+        | ["commit-tree", _, "-p", _, "-F", "-"]
         | ["update-index", "-z", "--index-info"] => placed_in(dir, words, |repos, at, words| {
             let Some(repo) = innermost(repos, at) else {
                 return outside();

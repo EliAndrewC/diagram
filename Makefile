@@ -178,6 +178,7 @@ tiers-staged:   ## [project] THE SWITCH TO THE TIERS - hand-in-base staged, then
 tiers-origin:   ## [project] THE SWITCH BACK - start-base origin, then hand-in-base origin, one commit of the switch record; refuses nothing of the branches or the runners: the lane at origin batches every hand-in still waiting, a staged one among them, the correctness tier takes main into staging and moves develop until all three hold the same, and new handouts start at origin/main (feature 464 T05, 461 plan D24)   REASON="<why>"
 ##  REASON=<text>  why the switch back - recorded with who and when on each knob it sets
 	@$(MAKE) --no-print-directory _tiers-switch WAY=origin
+# PROCESS: MEASURED_MAX_BUILDERS.count_recorded
 builders-set:   ## [project] THE BUILDER COUNT, one recorded setting (feature 461 T161): the builders at once - the count make builder-next and the pool-idle Stop guard keep filled and, plus the tiers' knob tree-spare (default 3, 499 T89), the pool's cap and the trees the cache sweep keeps warm - set as the tiers' knob builders (default 4) in the coordinator's tree's docs/settings/switches.json and committed there, as make tiers SET= sets any knob; every tree of the repository and every hook read it at once, no restart; no environment variable is over it (511 T23); the repository's sampler steps the count kept filled below it while another container is busy (461 T231, make sampler shows it)   N=<count> REASON="<why>"
 ##  N=<count>      the builders at once, a whole number, at least 1
 ##  REASON=<text>  why - recorded with who and when

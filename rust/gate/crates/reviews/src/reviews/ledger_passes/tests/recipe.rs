@@ -31,47 +31,53 @@ fn ledger_owed(root: &Path, vars: &[&str]) -> (Option<i32>, Vec<String>) {
     (ran.status.code(), called)
 }
 
-#[test]
-fn make_ledger_owed_hands_the_gate_the_ledger_folder_and_write_as_separate_words() {
-    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
-    let dir = l7r_base::tempdir::TempDir::new("ledger-owed-recipe");
-    let root = dir.path();
-    git(root, &["init", "-q", "."]);
-    let makefile = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../Makefile");
-    std::fs::copy(&makefile, root.join("Makefile")).unwrap();
-    std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
-    write_executable(
-        &root.join("scripts/gates/l7r-gate.sh"),
-        &format!(
-            "#!/bin/sh\nprintf '[%s]' \"$@\" >> '{}'\necho >> '{}'\nexit 0\n",
-            root.join("seen").display(),
-            root.join("seen").display()
-        ),
-    );
-    let top = git(root, &["rev-parse", "--show-toplevel"]);
-    let ledger = format!("[reviews][ledger-owed][--ledger][{top}/docs/records/review-ledger]");
-    // no WRITE=: the listing alone
-    assert_eq!(ledger_owed(root, &[]), (Some(0), vec![ledger.clone()]));
-    // WRITE=: the folder and --write two words, the note whole
-    assert_eq!(
-        ledger_owed(root, &["WRITE=a note"]),
-        (
-            Some(0),
-            vec![format!("{ledger}[--write][a note][--by-hand]")]
-        )
-    );
-    // a session writes its own passes, and with BEFORE= every session's of before that day
-    let session = "CLAUDE_CODE_SESSION_ID=s1";
-    assert_eq!(
-        ledger_owed(root, &["WRITE=a note", session]).1,
-        [format!(
-            "{ledger}[--write][a note][--by-hand][--session][s1]"
-        )]
-    );
-    assert_eq!(
-        ledger_owed(root, &["WRITE=a note", session, "BEFORE=2026-12-22"]).1,
-        [format!(
-            "{ledger}[--before][2026-12-22][--write][a note][--by-hand]"
-        )]
-    );
+// The test kept on the real programs.
+mod e2e {
+    use super::*;
+
+    // Kept on real `make`, and the `git` its recipe asks for the tree: how the recipe's words reach the gate is `make`'s own reading.
+    #[test]
+    fn make_ledger_owed_hands_the_gate_the_ledger_folder_and_write_as_separate_words() {
+        // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
+        let dir = l7r_base::tempdir::TempDir::new("ledger-owed-recipe");
+        let root = dir.path();
+        git(root, &["init", "-q", "."]);
+        let makefile = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../Makefile");
+        std::fs::copy(&makefile, root.join("Makefile")).unwrap();
+        std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
+        write_executable(
+            &root.join("scripts/gates/l7r-gate.sh"),
+            &format!(
+                "#!/bin/sh\nprintf '[%s]' \"$@\" >> '{}'\necho >> '{}'\nexit 0\n",
+                root.join("seen").display(),
+                root.join("seen").display()
+            ),
+        );
+        let top = git(root, &["rev-parse", "--show-toplevel"]);
+        let ledger = format!("[reviews][ledger-owed][--ledger][{top}/docs/records/review-ledger]");
+        // no WRITE=: the listing alone
+        assert_eq!(ledger_owed(root, &[]), (Some(0), vec![ledger.clone()]));
+        // WRITE=: the folder and --write two words, the note whole
+        assert_eq!(
+            ledger_owed(root, &["WRITE=a note"]),
+            (
+                Some(0),
+                vec![format!("{ledger}[--write][a note][--by-hand]")]
+            )
+        );
+        // a session writes its own passes, and with BEFORE= every session's of before that day
+        let session = "CLAUDE_CODE_SESSION_ID=s1";
+        assert_eq!(
+            ledger_owed(root, &["WRITE=a note", session]).1,
+            [format!(
+                "{ledger}[--write][a note][--by-hand][--session][s1]"
+            )]
+        );
+        assert_eq!(
+            ledger_owed(root, &["WRITE=a note", session, "BEFORE=2026-12-22"]).1,
+            [format!(
+                "{ledger}[--before][2026-12-22][--write][a note][--by-hand]"
+            )]
+        );
+    }
 }

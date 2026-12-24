@@ -11,11 +11,13 @@ Work is isolated by its tree, not a branch: a local branch made by hand is refus
 **Escape**, for both:
 
 - `escape_with_reason`: `NO_BRANCH_OK="<reason>"` in the command, for a branch truly needed: a throwaway bisect, recovering another
-  session's work, a handout's branch repaired by hand. A bare one is refused, by `GUARD_ESCAPE_STATES_REASON`'s floor.
+  session's work, a handout's branch repaired by hand. A bare one, or one whose reason is under two words or under eight
+  characters, is refused: `GUARD_ESCAPE_STATES_REASON`'s floor.
 
 **Passes**, needing no escape:
 
-- `creation_alone`: switching to a branch, listing, renaming a `task/` branch away and deleting; a push to a branch on GitHub alone.
+- `creation_alone`: switching to a branch, listing, deleting, and renaming a branch, a `task/` one too, to a name outside `task/`; a
+  push to a branch on GitHub alone. A rename that ends in a `task/` name is refused, under `task_branch_by_handout`.
 - `mention_passes`: a branch-making command only quoted, in a task title, a commit message or a heredoc.
 - `other_repository_passes`: a command on another repository, `/host-l7r-repo`.
 

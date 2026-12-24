@@ -313,7 +313,7 @@ pub fn read(common: &Path, now: f64, queued_s: f64) -> Lane {
         .cloned()
         .collect();
     let unmoved = heartbeat::stall_in(&r, now, queued_s).map(|s| (s.line(), s.quiet.since));
-    let pool = crate::log::pool(common);
+    let pool = crate::log::pool_lean(common);
     let placed = if tier_red(&tier).is_some() {
         placed::placings(&l7r_base::layout::Layout::from_common(common).coordinator())
     } else {

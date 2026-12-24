@@ -5,8 +5,11 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_plan::plan::template::{PERFORMANCE, TEMPLATE};
 
 use super::{cli, cli_with, code_commits, names, naming, without_stub};
-use crate::tests::{env_of, repo, root_of};
+use crate::held::{published, repo};
+use crate::tests::{env_of, root_of};
 use crate::{now_secs, utc_text};
+
+mod e2e;
 
 fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
@@ -192,7 +195,7 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
     let carried = cli_with(&words(&["9001", "T02"]), &root, WHY, &env);
     assert!(carried.stderr.contains("  T02's code is carried in the clone (the commit \"9001 T02: the second, built\", since origin/main): a task with code closes by a landing - make land F=9001 T=T02\n"), "{}", carried.stderr);
     assert!(!carried.stderr.contains("is started"), "{}", carried.stderr);
-    git(&root, &["push", "-q", "origin", "main"]);
+    published(&root);
     // the feature's last open boxes: the closing check is the last tick's
     put(
         &root,
@@ -204,7 +207,7 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
     // a file that cannot be read raises, and a held filing lock refuses
     std::fs::write(root.join("specs/9001-x/plan.md"), [0xff]).unwrap();
     assert_eq!(cli_with(&words(&["9001", "T02"]), &root, WHY, &env).code, 1);
-    let _held = l7r_base::tool::flock_within(&root.join(".git/task-add-9001-x.lock"), 1.0).unwrap();
+    dir.held_lock(0, usize::MAX, || {});
     let at_once = env_of(&[("L7R_TASK_ADD_LOCK_WAIT", "0")]);
     let locked = cli_with(&words(&["9001", "T02"]), &root, WHY, &at_once);
     assert!(locked.stderr.contains("still holds"), "{}", locked.stderr);
@@ -327,8 +330,7 @@ fn a_task_whose_commit_staging_holds_closes_as_built_from_its_own_tree_alone() {
     let said = by_hand.stderr;
     assert!(said.contains("make land F=9001 T=T02"), "{said}");
     // a commit main holds already is what it was built by all the same
-    git(&root, &["push", "-q", "origin", "main"]);
-    git(&root, &["fetch", "-q", "origin", "main"]);
+    published(&root);
     // its section an unfilled stub, a withdrawal closes it; filled in or reviewed, it is decided and a tick does
     let ruled = "{\"tasks\": {\"T02\": {\"reviewed\": \"2026-12-23\"}}}";
     for (plan, review, decided) in [
@@ -401,23 +403,6 @@ fn a_subject_names_its_task_and_a_stub_is_the_template_alone() {
         without_stub("### T358, T359 (bundle)\n\nfilled\n", "T359"),
         Err(())
     );
-}
-
-// Where git fails, nothing is recorded in the event log, and that is said with git's words.
-#[test]
-fn a_withdrawal_where_git_fails_is_not_recorded_and_says_so() {
-    let dir = repo("withdraw-git-fails");
-    let root = root_of(&dir);
-    std::fs::write(root.join(".git/config"), "[[[bad\n").unwrap();
-    let said = super::record(
-        &root,
-        "9001-x",
-        &[("T01".to_owned(), "a duplicate".to_owned())],
-        &env_of(&[]),
-    );
-    let words =
-        said.starts_with("; not recorded in the event log - ") && said.contains("bad config");
-    assert!(words, "{said}");
 }
 
 // Whether the tasks named are the feature's last open boxes, which a withdrawal refuses and `make builder-done ALREADY_BUILT=`

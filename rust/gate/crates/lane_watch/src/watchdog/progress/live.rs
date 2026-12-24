@@ -83,7 +83,7 @@ pub fn branches(common: &Path) -> (Option<Branch>, Option<Branch>) {
 pub fn read(common: &Path, proc: &Path) -> Seen {
     let (develop, main) = branches(common);
     Seen {
-        lines: crate::log::read(common).to_vec(),
+        lines: l7r_lane::lane_log::lines_of(&crate::log::path(common)),
         develop,
         main,
         takers: takers(proc),

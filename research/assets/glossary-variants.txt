@@ -340,6 +340,7 @@ batten ceilings	batten ceiling
 battens	batten
 batter	batter
 battered	batter
+battle of sekigahara	Sekigahara
 baulk	baulk
 baulks	baulk
 bay	bay
@@ -2367,6 +2368,7 @@ half-river closure	half-river closure
 half-river closures	half-river closure
 half-stories	half-story
 half-story	half-story
+half-tachi	tachi
 hall of the heavenly kings	hall of the Heavenly Kings
 hall scroll	hall scroll
 hall scrolls	hall scroll
@@ -2702,6 +2704,8 @@ hour of xu	hour of xu
 hour of yin	hour of yin
 hour of you	hour of you
 house chancellery	House Chancellery
+house elder	house elder
+house elders	house elder
 house lamb	house lamb
 house manager	yamori
 house manager's	yamori
@@ -2881,6 +2885,7 @@ inner city	Inner City
 inner medicine	inner medicine
 inner moat	uchibori
 inner moats	uchibori
+inner sanctuary	inner sanctuary
 insect wax	insect wax
 inshu	Inshu
 intake	intake
@@ -3361,6 +3366,7 @@ kinryuzan	Kinryuzan
 kinsei fuzokushi	Morisada manko
 kiogan	kiogan
 kiridashi	kiridashi
+kirigami	kirigami
 kirimai	kirimai
 kirime-en	kirime-en
 kirisute-gomen	kirisute-gomen
@@ -3404,6 +3410,8 @@ kofu basin	Kofu
 kofun	Kofun period
 kofun period	Kofun period
 kogein	kogein
+kogen itto	Kogen Itto
+kogen itto school	Kogen Itto
 kogin	kogin
 koguchi	koguchi
 kohai	worship porch
@@ -3993,6 +4001,7 @@ men-hai	taiping-gang
 menbansho	menbansho
 mencius	Mencius
 mengxi bitan	Mengxi Bitan
+menkyo	menkyo
 mere	mere
 meres	mere
 meshimori	meshimori
@@ -4136,6 +4145,7 @@ mogao	Mogao caves
 mogao caves	Mogao caves
 moist sugar	soft sugar
 mokoshi	mokoshi
+mokuroku	mokuroku
 mokutachibana	mokutachibana
 momi	momi
 momiage	momiage
@@ -4962,6 +4972,8 @@ racked off	racking
 racking	racking
 raft-mat	raft-mat
 raft-mats	raft-mat
+rain dragon	rain dragon
+rain dragons	rain dragon
 raised-bed river	raised-bed river
 raised-bed rivers	raised-bed river
 raising the tower	yagura
@@ -5012,6 +5024,8 @@ readjustment	kochi seiri
 real earnings	real earnings
 real wage	real wage
 real wages	real wage
+rear vassal	rear vassal
+rear vassals	rear vassal
 receive a discharge	discharge from bankruptcy
 recension	recension
 recensions	recension
@@ -5411,6 +5425,8 @@ schima superba	Schima
 scotch pint	Scotch pint
 scotch pints	Scotch pint
 scour	scour
+scouring rush	scouring rush
+scouring rushes	scouring rush
 screen gate	screen gate
 screen gates	screen gate
 screen hill	screen hill
@@ -5490,6 +5506,7 @@ seji kenbunroku	Seji kenbunroku
 sekai daihyakka jiten	Sekai Daihyakka Jiten
 seki	Seki
 seki-juku	Seki
+sekigahara	Sekigahara
 sekisho	sekisho
 sekku-sen	sekku-sen
 self-watch house	jishinban
@@ -5890,8 +5907,11 @@ somokuka shasei zukan	Somokuka shasei zukan
 son of heaven	Son of Heaven
 song	Song dynasty
 song dynasty	Song dynasty
+song list	song list
+song lists	song list
 song yingxing	Song Yingxing
 song-dynasty	Song dynasty
+song-list	song list
 songjiang	Songjiang
 songluo	Songluo
 songluo tea	Songluo
@@ -6221,6 +6241,7 @@ tabu	tabu
 tabune	field boat
 tabunoki	tabu
 tac	TAC
+tachi	tachi
 tachimuba	tachimuba
 tadaaki	Matsudaira Tadaaki
 tael	tael
@@ -6470,6 +6491,8 @@ three rations	men's rations
 three treasures	Three Treasures
 three-bay two-corridor house	three-bay two-corridor house
 three-bay two-corridor houses	three-bay two-corridor house
+three-shuttle cloth	three-shuttle cloth
+three-shuttle white cloth	three-shuttle cloth
 three-squads	three-squads courtyard
 three-squads courtyard	three-squads courtyard
 three-worlds-myriad-spirits	three-worlds-myriad-spirits
@@ -6835,6 +6858,7 @@ upright book	upright book
 ura side	ura side
 ura-nagaya	ura-nagaya
 uradana	back tenement
+uraga	Uraga
 urajiro	urajiro
 urajiro door	urajiro
 urajirodo	urajiro

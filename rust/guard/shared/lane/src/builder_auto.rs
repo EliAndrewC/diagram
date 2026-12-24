@@ -21,7 +21,7 @@ use serde_json::Value;
 // The settled count of builders at once, which the pool is kept at unless a recorded count says otherwise. A GUESS
 // and a knob: four trees at once were seen to fit the machine's memory and CPU, and nothing yet says that they finish work faster
 // than three or five.
-// PROCESS: `MEASURED_MAX_BUILDERS`
+// PROCESS: MEASURED_MAX_BUILDERS.count_recorded
 pub const BUILDERS: usize = 4;
 
 // The stepped count's file, in the git common directory.
@@ -79,6 +79,7 @@ pub fn read(common: &Path) -> Option<usize> {
 }
 
 // The count a reader keeps filled: `recorded` (`make builders-set`), lowered to `stepped` where there is one.
+// PROCESS: MEASURED_MAX_BUILDERS.filled_to_count
 #[must_use]
 pub fn within(recorded: usize, stepped: Option<usize>) -> usize {
     stepped.map_or(recorded, |s| s.min(recorded))
@@ -107,6 +108,7 @@ pub fn holding(common: &Path, proc: &Path, recorded: usize, now: u64) -> Option<
 
 // The count recorded in the clone holding `at` (`make builders-set`, [`crate::tiers::builders_at`]), else `default`: a record, not
 // an environment knob, because a running session cannot change its hooks' environment.
+// PROCESS: MEASURED_MAX_BUILDERS.count_recorded
 #[must_use]
 pub fn recorded(at: Option<&Path>, default: usize) -> usize {
     at.and_then(crate::tiers::builders_at).unwrap_or(default)
@@ -126,6 +128,7 @@ mod tests {
         format!("{pid} {}", began(Path::new("/proc"), pid).unwrap())
     }
 
+    // Asserts MEASURED_MAX_BUILDERS.filled_to_count.
     #[test]
     fn a_stepped_count_is_read_only_while_its_sampler_lives_and_only_ever_lowers() {
         let t = TempDir::new("builder-auto");
@@ -185,6 +188,8 @@ mod tests {
     }
 
     // The settled count is the builder-count knob's default and the pool's cap; what the clone records is over it.
+    // Asserts MEASURED_MAX_BUILDERS.count_recorded.
+    // Asserts MEASURED_MAX_BUILDERS.cap_follows_count.
     #[test]
     fn the_settled_count_is_the_knob_s_default_and_the_pool_s_cap() {
         // a directory with no list of its own reads the built-in one

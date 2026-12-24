@@ -285,20 +285,24 @@ impl Live<'_> {
         ceiling: f64,
         proc: &Path,
     ) -> Vec<l7r_base::builder_pool::Tree> {
-        let (lines, pool) = (crate::log::read(self.common), self.pool());
-        let written = |p: &str| crate::dispatch::reap::written(p);
-        self.gone(
+        let gone = self.gone(
             now,
             ceiling,
             proc,
             &super::orphan::said(&super::lines(self.common), now - super::stall::AGAIN_S),
-        )
-        .into_iter()
-        .filter(|t| {
-            super::heal::heal((&lines, &pool), t, &super::heal::clean, &written)
-                != super::heal::Heal::Said
-        })
-        .collect()
+        );
+        // most checks find none gone, and then neither log is parsed
+        if gone.is_empty() {
+            return gone;
+        }
+        let (lines, pool) = (crate::log::read(self.common), self.pool());
+        let written = |p: &str| crate::dispatch::reap::written(p);
+        gone.into_iter()
+            .filter(|t| {
+                super::heal::heal((&lines, &pool), t, &super::heal::clean, &written)
+                    != super::heal::Heal::Said
+            })
+            .collect()
     }
 
     // Frees, through `release`, each tree whose builder is gone, whether or not it was said, where [`super::heal`] rules that it
@@ -310,10 +314,13 @@ impl Live<'_> {
         clean: &dyn Fn(&Path) -> bool,
         release: &dyn Fn(&Path, &l7r_base::builder_pool::Tree) -> l7r_gate_core::Reply,
     ) -> Vec<Value> {
+        let gone = self.gone(now, ceiling, proc, &[]);
+        if gone.is_empty() {
+            return Vec::new();
+        }
         let (lines, pool) = (crate::log::read(self.common), self.pool());
         let written = |p: &str| crate::dispatch::reap::written(p);
-        self.gone(now, ceiling, proc, &[])
-            .into_iter()
+        gone.into_iter()
             .filter(|t| {
                 super::heal::heal((&lines, &pool), t, clean, &written) == super::heal::Heal::Release
             })
@@ -329,7 +336,7 @@ impl Live<'_> {
     // The pool's log, whose `brief`, `done` and `moot` lines say whether a hold's repair is closed
     // ([`super::heal::repair_closed`]).
     fn pool(&self) -> Vec<Value> {
-        l7r_lane::lane_log::lines_of(&self.common.join(l7r_base::names::POOL_LOG))
+        crate::log::pool_lean(self.common)
     }
 
     // The trees held past `ceiling` at `now` with no live builder and not in `said` ([`super::orphan::orphaned`]); none with no

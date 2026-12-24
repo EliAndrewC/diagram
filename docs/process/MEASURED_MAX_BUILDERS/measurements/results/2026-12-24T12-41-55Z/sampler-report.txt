@@ -1,0 +1,45 @@
+Which minutes block (never add one kind to another):
+- not measured whether the work waits: every figure (stall seconds, slot waits and hours, over all trees together)
+
+sampler-report: /diagram/.git/l7r-events/samples/mem-samples.jsonl - 9235 samples, 2026-12-23T01:03:29Z to 2026-12-24T12:41:59Z (2138.5 minutes); memory.max 10.00 GiB, 22 cores, margin 7.00 GiB (the limit less 3, a GUESS; L7R_MEM_MARGIN_GIB sets one)
+  held | code | samples | hours | anon GiB median / 90th / 95th / peak | peak of max | within 1 GiB of max | over margin | mem stall s some / full | cpu stall s | load median / 95th / max | max over cores | rustc max | OOM kills | hand-ins, a clock hour | slot-wait min a tree-hour | largest outside the builds
+   all |    - |    9235 | 35.06 | 5.92 / 7.56 / 8.03 / 10.49 | 105% | 0 | 311 | 8145.5 / 4770.0 | 51658.7 | 62.5 / 151.3 / 265.9 | 12.1x | 23 | 0 | 356, 10.15 | 14.04 | python3 (pid 2901996) 2.27 GiB
+     4 |    4 |      72 | 0.27 | 5.99 / 7.02 / 7.20 / 7.91 | 79% | 0 | 8 | 82.4 / 52.4 | 337.6 | 48.8 / 101.5 / 112.5 | 5.1x | 10 | 0 | 0, 0.00 | 2.71 | l7r-embed (pid 1438907) 0.89 GiB
+     5 |    5 |     793 | 3.04 | 5.45 / 6.40 / 6.70 / 7.45 | 74% | 0 | 13 | 651.4 / 420.7 | 3350.6 | 53.2 / 102.8 / 148.5 | 6.8x | 14 | 0 | 43, 14.16 | 8.89 | python3 (pid 518606) 2.16 GiB
+     6 |    6 |    2404 | 8.56 | 5.35 / 6.49 / 6.79 / 8.68 | 87% | 0 | 50 | 1824.9 / 1191.3 | 8816.6 | 49.9 / 124.0 / 258.8 | 11.8x | 22 | 0 | 128, 14.96 | 17.21 | rust-analyzer (pid 3487536) 2.21 GiB
+     7 |    7 |    1688 | 6.87 | 6.07 / 7.44 / 7.76 / 9.32 | 93% | 0 | 20 | 1688.1 / 1036.0 | 9603.5 | 64.8 / 122.5 / 201.0 | 9.1x | 23 | 0 | 72, 10.48 | 11.80 | python3 (pid 2205881) 2.15 GiB
+     8 |    8 |    1298 | 5.16 | 6.07 / 7.16 / 7.49 / 8.98 | 90% | 0 | 71 | 1285.8 / 752.9 | 7900.7 | 63.7 / 129.6 / 257.9 | 11.7x | 22 | 0 | 52, 10.08 | 14.68 | l7r-gate (pid 116120) 0.98 GiB
+     9 |    9 |    1252 | 4.63 | 5.82 / 6.92 / 7.23 / 9.55 | 95% | 0 | 65 | 854.3 / 533.6 | 7455.4 | 60.8 / 162.4 / 223.9 | 10.2x | 19 | 0 | 36, 7.78 | 10.89 | python3 (pid 2901996) 2.27 GiB
+    10 |   10 |     599 | 2.19 | 6.34 / 7.50 / 7.72 / 8.32 | 83% | 0 | 9 | 345.8 / 106.3 | 4792.7 | 107.4 / 223.9 / 261.9 | 11.9x | 11 | 0 | 11, 5.02 | 17.67 | python3 (pid 2757151) 2.17 GiB
+    11 |   11 |      63 | 0.24 | 6.94 / 7.88 / 8.00 / 8.20 | 82% | 0 | 3 | 53.1 / 13.5 | 607.0 | 119.3 / 206.7 / 208.3 | 9.5x | 8 | 0 | 2, 8.41 | 3.89 | l7r-gate (pid 2404076) 0.33 GiB
+    12 |   12 |     139 | 0.60 | 7.84 / 8.71 / 9.28 / 10.49 | 105% | 0 | 10 | 230.0 / 95.0 | 1366.6 | 96.9 / 232.9 / 265.9 | 12.1x | 8 | 0 | 2, 3.34 | 13.32 | l7r-gate (pid 846312) 0.41 GiB
+    13 |   13 |     430 | 1.70 | 8.08 / 9.18 / 9.56 / 10.45 | 104% | 0 | 59 | 763.5 / 403.6 | 3715.2 | 93.2 / 195.0 / 237.7 | 10.8x | 12 | 0 | 5, 2.94 | 21.20 | l7r-gate (pid 846312) 0.45 GiB
+    14 |   14 |     497 | 1.81 | 7.50 / 8.22 / 8.39 / 9.16 | 92% | 0 | 3 | 366.1 / 164.7 | 3712.9 | 71.5 / 153.9 / 231.3 | 10.5x | 10 | 0 | 5, 2.76 | 11.51 | git (pid 2373810) 0.83 GiB
+  memory.current: sampled peak 11.79 GiB; the cgroup's memory.peak 11.75 GiB at the last sample, risen -0.07 GiB in the window - DISAGREE: a sampled figure over the cgroup's own peak is a broken report
+  gaps: 4 (two samples more than 120 s apart, or a counter that fell: the stall and OOM kills across one are in no row); lines that are no sample: 0
+  held = the pool trees a task holds at the sample (a hand log's builders=, ? where it has none); a held tree's builder may be idle, so a row is at most that many at work; code = those whose brief is not a measurement (the pool log's brief lines; ? where the sample names no holders)
+  hours = the row's counted pairs; hand-ins = the pool log's done lines, slot waits = the pool trees' slot-wait Phase lines, each booked to the sample before it, as a span's hours are; largest outside the builds = the samples' top, with its pid since 461 T209 (none before 461 T163)
+  at work = the pool trees with a build, test, lint or cover Phase span over the sample (the event logs; a tree held and idle is not at work), each count a row; its slot-wait minutes are over the trees at work
+  work |    - | samples | hours | anon GiB median / 90th / 95th / peak | peak of max | within 1 GiB of max | over margin | mem stall s some / full | cpu stall s | load median / 95th / max | max over cores | rustc max | OOM kills | hand-ins, a clock hour | slot-wait min a tree-hour | largest outside the builds
+     0 |    - |     728 | 2.64 | 5.73 / 6.80 / 7.18 / 8.25 | 82% | 0 | 11 | 435.6 / 265.5 | 4275.7 | 71.9 / 130.8 / 247.3 | 11.2x | 10 | 0 | 29, 11.00 | - | git (pid 1707085) 2.00 GiB
+     1 |    - |    1678 | 6.36 | 5.93 / 7.29 / 7.68 / 8.78 | 88% | 0 | 56 | 1439.2 / 952.1 | 9164.2 | 64.5 / 173.7 / 228.3 | 10.4x | 14 | 0 | 70, 11.01 | 119.82 | python3 (pid 518606) 2.16 GiB
+     2 |    - |    2881 | 10.90 | 5.88 / 7.48 / 7.89 / 9.60 | 96% | 0 | 80 | 2257.8 / 1292.1 | 15703.7 | 61.9 / 142.1 / 246.7 | 11.2x | 22 | 0 | 128, 11.74 | 56.24 | python3 (pid 2205881) 2.15 GiB
+     3 |    - |    2134 | 8.15 | 6.27 / 8.11 / 8.49 / 10.49 | 105% | 0 | 93 | 2167.9 / 1198.0 | 12998.0 | 63.2 / 155.5 / 265.9 | 12.1x | 23 | 0 | 79, 9.70 | 38.70 | python3 (pid 2901996) 2.27 GiB
+     4 |    - |    1086 | 4.19 | 5.95 / 7.68 / 8.31 / 10.20 | 102% | 0 | 45 | 1078.0 / 613.9 | 5981.5 | 62.1 / 136.4 / 220.8 | 10.0x | 22 | 0 | 30, 7.16 | 25.85 | rust-analyzer (pid 3487536) 2.21 GiB
+     5 |    - |     466 | 1.94 | 5.35 / 7.27 / 7.68 / 10.45 | 104% | 0 | 24 | 633.1 / 371.9 | 2582.5 | 53.9 / 197.7 / 257.9 | 11.7x | 21 | 0 | 13, 6.71 | 22.37 | python3 (pid 2757151) 2.17 GiB
+     6 |    - |     227 | 0.77 | 4.67 / 6.29 / 6.80 / 8.84 | 88% | 0 | 2 | 123.6 / 69.3 | 879.5 | 43.5 / 132.0 / 163.3 | 7.4x | 11 | 0 | 7, 9.05 | 20.56 | l7r-embed (pid 1461043) 0.89 GiB
+     7 |    - |      31 | 0.09 | 4.63 / 5.98 / 6.40 / 7.35 | 73% | 0 | 0 | 9.9 / 6.8 | 69.9 | 39.5 / 75.2 / 100.4 | 4.6x | 11 | 0 | 0, 0.00 | 10.11 | l7r-gate (pid 191363) 0.69 GiB
+     8 |    - |       4 | 0.02 | 4.75 / 4.94 / 4.94 / 4.94 | 49% | 0 | 0 | 0.3 / 0.3 | 3.8 | 29.7 / 35.8 / 35.8 | 1.6x | 11 | 0 | 0, 0.00 | 0.00 | l7r-gate (pid 1206989) 0.51 GiB
+  host against own pressure (461 T230; /proc/pressure is every container's, the cgroup's this one's), median / max of the samples:
+    io full avg60: host 9.2 / 84.0 %, own 9.1 / 85.5 %, host over own 0.0 / 3.2 %
+    io full avg300: host 10.6 / 61.4 %, own 10.6 / 62.8 %, host over own 0.0 / 1.8 %
+    cpu some avg60: host 39.1 / 86.5 %, own 38.0 / 85.8 %, host over own 1.0 / 3.3 %
+    memory full avg60: host 2.5 / 62.0 %, own 2.1 / 61.4 %, host over own 0.3 / 4.5 %
+  other containers (host-diag; this one is the scope whose memory.current matches its own within 2%): 2 seen; 317 samples unknown, the last: 0 of 3 scopes are within 2% of this container's memory.current (10197626880) - which is this container is not known
+    scope | samples | io full avg60 % median / max | cpu cores median / max | process memory GiB peak (anon + kernel)
+    1eba0032f1f1 | 8918 | 3.7 / 30.3 | 0.18 / 1.38 | 0.33
+    dbdd2a58fc33 | 8918 | 0.0 / 2.0 | 0.04 / 0.11 | 0.01
+  the containers' shared memory cap (461 T256; anon + kernel of their slice): 8980 samples, used 8.00 / 11.83 GiB median / max of 12.00, least room 0.09 GiB
+  the builder count's own steps (461 T231, the lane log's builders-auto lines): 2
+    2026-12-23T09:42:05Z 6 -> 5: the container's process slots: 3392 of 4096 tasks in use (pids.current), over 0.7 of pids.max (2867)
+    2026-12-23T09:53:28Z 5 -> 6: no other container busy for 10 min, host io full avg300 only reported, host-io-report-only on (2.4% now), build-slot waits only reported, slot-wait-report-only on (-0.0 now) and process slots under 0.7 of pids.max for 10 min (908 of 4096 now)

@@ -9,6 +9,7 @@ use std::sync::Arc;
 use super::filing::below;
 use super::list::matched;
 use super::read::tree_id;
+use super::write::valued;
 use super::{fails, refused, said};
 use crate::Said;
 
@@ -247,6 +248,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "--path-format=absolute",
             "--quiet",
             "--short",
+            "--show-prefix",
             "--show-toplevel",
             "--verify",
             // a caller's own word taken for a revision, which names none
@@ -314,7 +316,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "-qam",
             "-qm",
         ],
-        "update-ref" => &["-d"],
+        "update-ref" => &["-d", "-m"],
         "rm" => &[
             "--cached",
             "--ignore-unmatch",
@@ -534,7 +536,7 @@ impl Repo {
             "rev-parse" => self.rev_parse(from, args),
             "diff" => self.diff(from, &w),
             "status" => self.status(from, &w),
-            "show" if w.free.first().is_some_and(|r| r.contains(':')) => self.show(w.free[0]),
+            "show" if w.free.first().is_some_and(|r| r.contains(':')) => self.show(from, w.free[0]),
             "show" if w.has("-p") || w.has("-U0") => self.show_change(from, &w),
             "show" if w.has("--name-only") && w.has("--format=") => self.names_of(w.free[0]),
             "log" if w.has("--no-walk=unsorted") => self.messages(&w),
@@ -574,7 +576,7 @@ impl Repo {
             "merge-tree" => self.merge_tree(w),
             "write-tree" => self.write_tree(),
             "blame" => self.blame(w.paths[0]),
-            "clean" => self.clean(w),
+            "clean" => self.clean(from, w),
             "cat-file" => self.cat_file(&w),
             "ls-tree" => self.ls_tree(&w),
             "merge-base" => self.merge_base(&w),
@@ -583,7 +585,7 @@ impl Repo {
             "hash-object" => self.hash_object(from, w.paths[0]),
             "add" => self.add(from, &w),
             "commit" => self.commit(from, args),
-            "update-ref" => self.update_ref(&w),
+            "update-ref" => self.update_ref(&Words::of(&valued(args, "-m").1)),
             "symbolic-ref" => self.symbolic_ref(w),
             "rm" if w.has("--cached") => self.drop_staged(from, w),
             "rm" => self.remove(from, &w),
@@ -612,14 +614,18 @@ impl Repo {
         all
     }
 
-    // The files on disk git would list: each tracked one, and each that `.gitignore` does not name.
+    // The files on disk git would list: each tracked one, and each that `.gitignore` does not name, whole or as `*<ending>`.
     pub fn work(&self) -> Tree {
         let mut all = self.on_disk();
         let mut rules = all.get(".gitignore").cloned().unwrap_or_default();
         let own = std::fs::read_to_string(self.common.join("info/exclude"));
         rules += &format!("\n{}", own.unwrap_or_default());
         let ignored: BTreeSet<&str> = rules.lines().map(|l| l.trim_end_matches('/')).collect();
-        all.retain(|p, _| self.holds(p) || !p.split('/').any(|part| ignored.contains(part)));
+        let endings: Vec<&str> = ignored.iter().filter_map(|l| l.strip_prefix('*')).collect();
+        let named = |part: &str| {
+            ignored.contains(part) || endings.iter().any(|ending| part.ends_with(ending))
+        };
+        all.retain(|p, _| self.holds(p) || !p.split('/').any(named));
         all
     }
 

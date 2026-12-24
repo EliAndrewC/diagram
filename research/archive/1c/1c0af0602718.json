@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-24T10:04:45+00:00",
+ "final_url": "https://web.archive.org/web/20231203064921id_/https://kokubunken.repo.nii.ac.jp/record/4198/files/KA1702.pdf",
+ "first": "1c/1c0af0602718/20261224T100434Z",
+ "gm_copies": [],
+ "keys": [
+  "nishiguchi-2021-tsuchiura-swords"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "1c/1c0af0602718/20261224T100434Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "6ea2c159b9ec46a2733cf5e649d06c1a7d3a7994f1b3c66d58a72ef183e76c3c",
+ "url": "https://kokubunken.repo.nii.ac.jp/record/4198/files/KA1702.pdf"
+}

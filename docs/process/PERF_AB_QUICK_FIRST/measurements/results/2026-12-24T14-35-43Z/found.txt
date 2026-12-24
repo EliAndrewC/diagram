@@ -1,0 +1,9 @@
+$ make -n perf-ab
+make: *** No rule to make target 'perf-ab'.  Stop.
+$ code naming it
+$ documents naming it
+.claude/agents/perf-audit.md
+docs/process/PERF_CALL_COUNTS_GATED/decision.md
+docs/process/performance-checklist.md
+$ make guard-log
+(no matching firings)
