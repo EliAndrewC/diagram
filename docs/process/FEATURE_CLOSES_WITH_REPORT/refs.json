@@ -91,6 +91,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md",
+    "docs/records/review-ledger/2026-12-102.md",
     "rust/gate/crates/cohort/src/close_check.rs",
     "rust/gate/crates/cohort/src/close_check/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",
