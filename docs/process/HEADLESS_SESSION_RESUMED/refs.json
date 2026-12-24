@@ -87,10 +87,14 @@
     "docs/process/FINISHED_RUN_REPORTED/refs.json",
     "docs/process/NO_POLLING/refs.json",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",
+    "docs/process/audits/citation-trials/522-T61.md",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/HEADLESS_SESSION_RESUMED.md",
+    "docs/records/review-ledger/2026-12-107.md",
     "rust/gate/crates/pages/src/runner.rs",
     "rust/gate/crates/pages/src/runner/retry.rs",
     "rust/gate/crates/pages/src/runner/retry/tests.rs",
@@ -147,6 +151,22 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HEADLESS_SESSION_RESUMED.reports_handed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HEADLESS_SESSION_RESUMED.resumes_capped"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HEADLESS_SESSION_RESUMED.returned_resumed_early"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "HEADLESS_SESSION_RESUMED.stall_resumed"
+    },
     {
       "file": "rust/gate/crates/pages/src/runner.rs",
       "rule": "HEADLESS_SESSION_RESUMED.reports_handed"

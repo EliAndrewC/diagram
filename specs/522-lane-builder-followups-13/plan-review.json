@@ -176,6 +176,15 @@
     "format": "/diagram/.git/l7r-close-out/522-T03-format3.md",
     "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md"
    }
+  },
+  "T61": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:25:48Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T61-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light1/reply.md"
+   }
   }
  }
 }

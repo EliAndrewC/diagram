@@ -37,8 +37,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T13 [kind: docs/tooling] name the process decision that owns the page-session runner's resume of a FAILED session, which no ident holds: rust/gate/crates/pages/src/runner/retry.rs and work.rs `run_session` (RETRIES 44, RETRY_EVERY 15 min, BACKOFF 15, 30 and 60 min, RESET_BOUND 6 h, the queue stopped at a far reset); `HEADLESS_SESSION_RESUMED` holds the stall alone; found by 522 T61
       research: rendering
-- [ ] T22 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T61, the conversion of `HEADLESS_SESSION_RESUMED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
-      research: rendering
 - [ ] T25 [kind: docs/tooling] WAIT_BOUNDED_BY_PRODUCER does not state that the clause the guard inserts into a loop (ceiling or proof of life) is escaped for the double quotes it lands in: the behavior is built (295 T06, fit() in rust/guard/shared/base/src/wait.rs) and its one old text stood in FINISHED_RUN_REPORTED, converted by 522 T02. Add the rule clause_escaped to its card, why.md and history.md, a PROCESS citation on fit() and an Asserts line on its test in rust/guard/shared/base/src/wait/tests.rs; then point docs/process/FINISHED_RUN_REPORTED/history.md at the rule. The drafted text, taken out of 522 T63 by the scope check: /diagram/.git/l7r-handoffs/522-T63-clause-escaped.patch
       research: rendering
 - [ ] T27 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T60, the conversion of `GUARD_FIRINGS_LOGGED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md

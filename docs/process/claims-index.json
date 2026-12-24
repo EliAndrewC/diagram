@@ -14801,6 +14801,595 @@
   "research": "a2976076075c7a08",
   "verdict": "DRIFTED"
  },
+ "rust/gate/crates/pages/src/runner.rs::plan#HEADLESS_SESSION_RESUMED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HEADLESS_SESSION_RESUMED.reports_handed",
+  "code": "91001b53a782ce2e",
+  "note": "a resume asked for by hand names the reports' file too",
+  "pages": {
+   "HEADLESS_SESSION_RESUMED": {
+    "blocks": [
+     "1b43760d927006e0",
+     "a5f824948e3d7da4",
+     "258ce6c84d4430be",
+     "452f784bd5b53e51",
+     "afcf53c7ddd968dc",
+     "b451f3cfc612459c",
+     "75b871e60dd4d7e2",
+     "f6f2f9c6151bf5f4",
+     "6816bede413d4a31",
+     "442522924fd7038c",
+     "0cf8e7fb51e21d4e",
+     "91d309bde57d77ef",
+     "5d3548fb20d19702",
+     "eefb126b048ff3ee",
+     "597685638aaed3e6",
+     "b789c13227da95f4"
+    ],
+    "ident": "aaab78b96ade962b"
+   }
+  },
+  "research": "60241cf49c905314",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/pages/src/runner/retry.rs::RETURNED#HEADLESS_SESSION_RESUMED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HEADLESS_SESSION_RESUMED.reports_handed",
+  "code": "7a828228b5aba5aa",
+  "note": "names the file and says not to dispatch again",
+  "pages": {
+   "HEADLESS_SESSION_RESUMED": {
+    "blocks": [
+     "1b43760d927006e0",
+     "a5f824948e3d7da4",
+     "258ce6c84d4430be",
+     "452f784bd5b53e51",
+     "afcf53c7ddd968dc",
+     "b451f3cfc612459c",
+     "75b871e60dd4d7e2",
+     "f6f2f9c6151bf5f4",
+     "6816bede413d4a31",
+     "442522924fd7038c",
+     "0cf8e7fb51e21d4e",
+     "91d309bde57d77ef",
+     "5d3548fb20d19702",
+     "eefb126b048ff3ee",
+     "597685638aaed3e6",
+     "b789c13227da95f4"
+    ],
+    "ident": "aaab78b96ade962b"
+   }
+  },
+  "research": "60241cf49c905314",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/pages/src/runner/retry.rs::resume_command#HEADLESS_SESSION_RESUMED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HEADLESS_SESSION_RESUMED.reports_handed",
+  "code": "bfefd0adcdfca7a6",
+  "note": "same session resumed, file named only where one was written",
+  "pages": {
+   "HEADLESS_SESSION_RESUMED": {
+    "blocks": [
+     "1b43760d927006e0",
+     "a5f824948e3d7da4",
+     "258ce6c84d4430be",
+     "452f784bd5b53e51",
+     "afcf53c7ddd968dc",
+     "b451f3cfc612459c",
+     "75b871e60dd4d7e2",
+     "f6f2f9c6151bf5f4",
+     "6816bede413d4a31",
+     "442522924fd7038c",
+     "0cf8e7fb51e21d4e",
+     "91d309bde57d77ef",
+     "5d3548fb20d19702",
+     "eefb126b048ff3ee",
+     "597685638aaed3e6",
+     "b789c13227da95f4"
+    ],
+    "ident": "aaab78b96ade962b"
+   }
+  },
+  "research": "60241cf49c905314",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/pages/src/runner/watch.rs::(file)#HEADLESS_SESSION_RESUMED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HEADLESS_SESSION_RESUMED",
+  "code": "26391c02fd9a44eb",
+  "note": "the file is the decision's watch; its one fault is ruled at the @2 key",
+  "pages": {
+   "HEADLESS_SESSION_RESUMED": {
+    "blocks": [
+     "1b43760d927006e0",
+     "a5f824948e3d7da4",
+     "258ce6c84d4430be",
+     "452f784bd5b53e51",
+     "afcf53c7ddd968dc",
+     "b451f3cfc612459c",
+     "75b871e60dd4d7e2",
+     "f6f2f9c6151bf5f4",
+     "6816bede413d4a31",
+     "442522924fd7038c",
+     "0cf8e7fb51e21d4e",
+     "91d309bde57d77ef",
+     "5d3548fb20d19702",
+     "eefb126b048ff3ee",
+     "597685638aaed3e6",
+     "b789c13227da95f4"
+    ],
+    "ident": "aaab78b96ade962b"
+   }
+  },
+  "research": "60241cf49c905314",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/pages/src/runner/watch.rs::(file)#HEADLESS_SESSION_RESUMED@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HEADLESS_SESSION_RESUMED.stall_resumed",
+  "code": "26391c02fd9a44eb",
+  "note": "`None => return (false, 0)` in `watch` ends the watch at the first check past 5 quiet minutes when the last assistant entry's `message` is of no known form, so that session is never ended at 15; decided: \"ends and resumes a headless session silent 15 minutes with its process alive\"; fix: code; effect: such a session, once stalled, sits until somebody kills it and holds the queue behind it; reopens: a session whose last assistant entry has a form the runner cannot read is ended at 15 quiet minutes while still at work, and loses that work",
+  "pages": {
+   "HEADLESS_SESSION_RESUMED": {
+    "blocks": [
+     "1b43760d927006e0",
+     "a5f824948e3d7da4",
+     "258ce6c84d4430be",
+     "452f784bd5b53e51",
+     "afcf53c7ddd968dc",
+     "b451f3cfc612459c",
+     "75b871e60dd4d7e2",
+     "f6f2f9c6151bf5f4",
+     "6816bede413d4a31",
+     "442522924fd7038c",
+     "0cf8e7fb51e21d4e",
+     "91d309bde57d77ef",
+     "5d3548fb20d19702",
+     "eefb126b048ff3ee",
+     "597685638aaed3e6",
+     "b789c13227da95f4"
+    ],
+    "ident": "aaab78b96ade962b"
+   }
+  },
+  "research": "60241cf49c905314",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/pages/src/runner/watch.rs::(file)#HEADLESS_SESSION_RESUMED@3": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HEADLESS_SESSION_RESUMED.returned_resumed_early",
+  "code": "26391c02fd9a44eb",
+  "note": "5 quiet minutes suffice only with the turn ended and reports waiting",
+  "pages": {
+   "HEADLESS_SESSION_RESUMED": {
+    "blocks": [
+     "1b43760d927006e0",
+     "a5f824948e3d7da4",
+     "258ce6c84d4430be",
+     "452f784bd5b53e51",
+     "afcf53c7ddd968dc",
+     "b451f3cfc612459c",
+     "75b871e60dd4d7e2",
+     "f6f2f9c6151bf5f4",
+     "6816bede413d4a31",
+     "442522924fd7038c",
+     "0cf8e7fb51e21d4e",
+     "91d309bde57d77ef",
+     "5d3548fb20d19702",
+     "eefb126b048ff3ee",
+     "597685638aaed3e6",
+     "b789c13227da95f4"
+    ],
+    "ident": "aaab78b96ade962b"
+   }
+  },
+  "research": "60241cf49c905314",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/pages/src/runner/watch.rs::RETURNED_AFTER#HEADLESS_SESSION_RESUMED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HEADLESS_SESSION_RESUMED.returned_resumed_early",
+  "code": "f6ac00054dc80858",
+  "note": "5 minutes, as decided",
+  "pages": {
+   "HEADLESS_SESSION_RESUMED": {
+    "blocks": [
+     "1b43760d927006e0",
+     "a5f824948e3d7da4",
+     "258ce6c84d4430be",
+     "452f784bd5b53e51",
+     "afcf53c7ddd968dc",
+     "b451f3cfc612459c",
+     "75b871e60dd4d7e2",
+     "f6f2f9c6151bf5f4",
+     "6816bede413d4a31",
+     "442522924fd7038c",
+     "0cf8e7fb51e21d4e",
+     "91d309bde57d77ef",
+     "5d3548fb20d19702",
+     "eefb126b048ff3ee",
+     "597685638aaed3e6",
+     "b789c13227da95f4"
+    ],
+    "ident": "aaab78b96ade962b"
+   }
+  },
+  "research": "60241cf49c905314",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/pages/src/runner/watch.rs::STALL_AFTER#HEADLESS_SESSION_RESUMED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HEADLESS_SESSION_RESUMED.stall_resumed",
+  "code": "f28bb42ec824cbee",
+  "note": "15 minutes, as decided",
+  "pages": {
+   "HEADLESS_SESSION_RESUMED": {
+    "blocks": [
+     "1b43760d927006e0",
+     "a5f824948e3d7da4",
+     "258ce6c84d4430be",
+     "452f784bd5b53e51",
+     "afcf53c7ddd968dc",
+     "b451f3cfc612459c",
+     "75b871e60dd4d7e2",
+     "f6f2f9c6151bf5f4",
+     "6816bede413d4a31",
+     "442522924fd7038c",
+     "0cf8e7fb51e21d4e",
+     "91d309bde57d77ef",
+     "5d3548fb20d19702",
+     "eefb126b048ff3ee",
+     "597685638aaed3e6",
+     "b789c13227da95f4"
+    ],
+    "ident": "aaab78b96ade962b"
+   }
+  },
+  "research": "60241cf49c905314",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/pages/src/runner/watch.rs::STALL_CHECK#HEADLESS_SESSION_RESUMED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HEADLESS_SESSION_RESUMED.stall_resumed",
+  "code": "0b9361cf294062bc",
+  "note": "60 s, as recorded",
+  "pages": {
+   "HEADLESS_SESSION_RESUMED": {
+    "blocks": [
+     "1b43760d927006e0",
+     "a5f824948e3d7da4",
+     "258ce6c84d4430be",
+     "452f784bd5b53e51",
+     "afcf53c7ddd968dc",
+     "b451f3cfc612459c",
+     "75b871e60dd4d7e2",
+     "f6f2f9c6151bf5f4",
+     "6816bede413d4a31",
+     "442522924fd7038c",
+     "0cf8e7fb51e21d4e",
+     "91d309bde57d77ef",
+     "5d3548fb20d19702",
+     "eefb126b048ff3ee",
+     "597685638aaed3e6",
+     "b789c13227da95f4"
+    ],
+    "ident": "aaab78b96ade962b"
+   }
+  },
+  "research": "60241cf49c905314",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/pages/src/runner/watch.rs::STALL_RESUMES#HEADLESS_SESSION_RESUMED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HEADLESS_SESSION_RESUMED.resumes_capped",
+  "code": "13e11f35bbfc933e",
+  "note": "8, as decided",
+  "pages": {
+   "HEADLESS_SESSION_RESUMED": {
+    "blocks": [
+     "1b43760d927006e0",
+     "a5f824948e3d7da4",
+     "258ce6c84d4430be",
+     "452f784bd5b53e51",
+     "afcf53c7ddd968dc",
+     "b451f3cfc612459c",
+     "75b871e60dd4d7e2",
+     "f6f2f9c6151bf5f4",
+     "6816bede413d4a31",
+     "442522924fd7038c",
+     "0cf8e7fb51e21d4e",
+     "91d309bde57d77ef",
+     "5d3548fb20d19702",
+     "eefb126b048ff3ee",
+     "597685638aaed3e6",
+     "b789c13227da95f4"
+    ],
+    "ident": "aaab78b96ade962b"
+   }
+  },
+  "research": "60241cf49c905314",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/pages/src/runner/watch.rs::last_activity#HEADLESS_SESSION_RESUMED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HEADLESS_SESSION_RESUMED.stall_resumed",
+  "code": "8b9b35ac27218de9",
+  "note": "newest write of the session's and its subagents' transcripts",
+  "pages": {
+   "HEADLESS_SESSION_RESUMED": {
+    "blocks": [
+     "1b43760d927006e0",
+     "a5f824948e3d7da4",
+     "258ce6c84d4430be",
+     "452f784bd5b53e51",
+     "afcf53c7ddd968dc",
+     "b451f3cfc612459c",
+     "75b871e60dd4d7e2",
+     "f6f2f9c6151bf5f4",
+     "6816bede413d4a31",
+     "442522924fd7038c",
+     "0cf8e7fb51e21d4e",
+     "91d309bde57d77ef",
+     "5d3548fb20d19702",
+     "eefb126b048ff3ee",
+     "597685638aaed3e6",
+     "b789c13227da95f4"
+    ],
+    "ident": "aaab78b96ade962b"
+   }
+  },
+  "research": "60241cf49c905314",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/pages/src/runner/watch.rs::returned_file#HEADLESS_SESSION_RESUMED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HEADLESS_SESSION_RESUMED.reports_handed",
+  "code": "a53aa05dc72872f8",
+  "note": "returned.md in the log directory, none when nothing waits",
+  "pages": {
+   "HEADLESS_SESSION_RESUMED": {
+    "blocks": [
+     "1b43760d927006e0",
+     "a5f824948e3d7da4",
+     "258ce6c84d4430be",
+     "452f784bd5b53e51",
+     "afcf53c7ddd968dc",
+     "b451f3cfc612459c",
+     "75b871e60dd4d7e2",
+     "f6f2f9c6151bf5f4",
+     "6816bede413d4a31",
+     "442522924fd7038c",
+     "0cf8e7fb51e21d4e",
+     "91d309bde57d77ef",
+     "5d3548fb20d19702",
+     "eefb126b048ff3ee",
+     "597685638aaed3e6",
+     "b789c13227da95f4"
+    ],
+    "ident": "aaab78b96ade962b"
+   }
+  },
+  "research": "60241cf49c905314",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/pages/src/runner/watch.rs::turn_ended#HEADLESS_SESSION_RESUMED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HEADLESS_SESSION_RESUMED.returned_resumed_early",
+  "code": "9893487428654668",
+  "note": "a session in a tool call is not counted as ended",
+  "pages": {
+   "HEADLESS_SESSION_RESUMED": {
+    "blocks": [
+     "1b43760d927006e0",
+     "a5f824948e3d7da4",
+     "258ce6c84d4430be",
+     "452f784bd5b53e51",
+     "afcf53c7ddd968dc",
+     "b451f3cfc612459c",
+     "75b871e60dd4d7e2",
+     "f6f2f9c6151bf5f4",
+     "6816bede413d4a31",
+     "442522924fd7038c",
+     "0cf8e7fb51e21d4e",
+     "91d309bde57d77ef",
+     "5d3548fb20d19702",
+     "eefb126b048ff3ee",
+     "597685638aaed3e6",
+     "b789c13227da95f4"
+    ],
+    "ident": "aaab78b96ade962b"
+   }
+  },
+  "research": "60241cf49c905314",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/pages/src/runner/watch.rs::undelivered#HEADLESS_SESSION_RESUMED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HEADLESS_SESSION_RESUMED.reports_handed",
+  "code": "ab882df019d7d2e6",
+  "note": "reports queued since the last one taken up",
+  "pages": {
+   "HEADLESS_SESSION_RESUMED": {
+    "blocks": [
+     "1b43760d927006e0",
+     "a5f824948e3d7da4",
+     "258ce6c84d4430be",
+     "452f784bd5b53e51",
+     "afcf53c7ddd968dc",
+     "b451f3cfc612459c",
+     "75b871e60dd4d7e2",
+     "f6f2f9c6151bf5f4",
+     "6816bede413d4a31",
+     "442522924fd7038c",
+     "0cf8e7fb51e21d4e",
+     "91d309bde57d77ef",
+     "5d3548fb20d19702",
+     "eefb126b048ff3ee",
+     "597685638aaed3e6",
+     "b789c13227da95f4"
+    ],
+    "ident": "aaab78b96ade962b"
+   }
+  },
+  "research": "60241cf49c905314",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/pages/src/runner/watch.rs::undelivered#HEADLESS_SESSION_RESUMED@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HEADLESS_SESSION_RESUMED.returned_resumed_early",
+  "code": "ab882df019d7d2e6",
+  "note": "supplies the reports-waiting condition",
+  "pages": {
+   "HEADLESS_SESSION_RESUMED": {
+    "blocks": [
+     "1b43760d927006e0",
+     "a5f824948e3d7da4",
+     "258ce6c84d4430be",
+     "452f784bd5b53e51",
+     "afcf53c7ddd968dc",
+     "b451f3cfc612459c",
+     "75b871e60dd4d7e2",
+     "f6f2f9c6151bf5f4",
+     "6816bede413d4a31",
+     "442522924fd7038c",
+     "0cf8e7fb51e21d4e",
+     "91d309bde57d77ef",
+     "5d3548fb20d19702",
+     "eefb126b048ff3ee",
+     "597685638aaed3e6",
+     "b789c13227da95f4"
+    ],
+    "ident": "aaab78b96ade962b"
+   }
+  },
+  "research": "60241cf49c905314",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/pages/src/runner/work.rs::run_session#HEADLESS_SESSION_RESUMED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HEADLESS_SESSION_RESUMED.stall_resumed",
+  "code": "13c5002b8b1d6c58",
+  "note": "resumed at once with no backoff, and logged",
+  "pages": {
+   "HEADLESS_SESSION_RESUMED": {
+    "blocks": [
+     "1b43760d927006e0",
+     "a5f824948e3d7da4",
+     "258ce6c84d4430be",
+     "452f784bd5b53e51",
+     "afcf53c7ddd968dc",
+     "b451f3cfc612459c",
+     "75b871e60dd4d7e2",
+     "f6f2f9c6151bf5f4",
+     "6816bede413d4a31",
+     "442522924fd7038c",
+     "0cf8e7fb51e21d4e",
+     "91d309bde57d77ef",
+     "5d3548fb20d19702",
+     "eefb126b048ff3ee",
+     "597685638aaed3e6",
+     "b789c13227da95f4"
+    ],
+    "ident": "aaab78b96ade962b"
+   }
+  },
+  "research": "60241cf49c905314",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/pages/src/runner/work.rs::run_session#HEADLESS_SESSION_RESUMED@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HEADLESS_SESSION_RESUMED.resumes_capped",
+  "code": "13c5002b8b1d6c58",
+  "note": "eight resumes, the ninth stall logged and moved past",
+  "pages": {
+   "HEADLESS_SESSION_RESUMED": {
+    "blocks": [
+     "1b43760d927006e0",
+     "a5f824948e3d7da4",
+     "258ce6c84d4430be",
+     "452f784bd5b53e51",
+     "afcf53c7ddd968dc",
+     "b451f3cfc612459c",
+     "75b871e60dd4d7e2",
+     "f6f2f9c6151bf5f4",
+     "6816bede413d4a31",
+     "442522924fd7038c",
+     "0cf8e7fb51e21d4e",
+     "91d309bde57d77ef",
+     "5d3548fb20d19702",
+     "eefb126b048ff3ee",
+     "597685638aaed3e6",
+     "b789c13227da95f4"
+    ],
+    "ident": "aaab78b96ade962b"
+   }
+  },
+  "research": "60241cf49c905314",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/pages/src/runner/work.rs::run_session#HEADLESS_SESSION_RESUMED@3": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HEADLESS_SESSION_RESUMED.reports_handed",
+  "code": "13c5002b8b1d6c58",
+  "note": "a stall's resume names the reports' file",
+  "pages": {
+   "HEADLESS_SESSION_RESUMED": {
+    "blocks": [
+     "1b43760d927006e0",
+     "a5f824948e3d7da4",
+     "258ce6c84d4430be",
+     "452f784bd5b53e51",
+     "afcf53c7ddd968dc",
+     "b451f3cfc612459c",
+     "75b871e60dd4d7e2",
+     "f6f2f9c6151bf5f4",
+     "6816bede413d4a31",
+     "442522924fd7038c",
+     "0cf8e7fb51e21d4e",
+     "91d309bde57d77ef",
+     "5d3548fb20d19702",
+     "eefb126b048ff3ee",
+     "597685638aaed3e6",
+     "b789c13227da95f4"
+    ],
+    "ident": "aaab78b96ade962b"
+   }
+  },
+  "research": "60241cf49c905314",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/pages/src/runner/work.rs::run_session#HEADLESS_SESSION_RESUMED@4": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HEADLESS_SESSION_RESUMED.reports_handed",
+  "code": "13c5002b8b1d6c58",
+  "note": "a failure's resume names the reports' file",
+  "pages": {
+   "HEADLESS_SESSION_RESUMED": {
+    "blocks": [
+     "1b43760d927006e0",
+     "a5f824948e3d7da4",
+     "258ce6c84d4430be",
+     "452f784bd5b53e51",
+     "afcf53c7ddd968dc",
+     "b451f3cfc612459c",
+     "75b871e60dd4d7e2",
+     "f6f2f9c6151bf5f4",
+     "6816bede413d4a31",
+     "442522924fd7038c",
+     "0cf8e7fb51e21d4e",
+     "91d309bde57d77ef",
+     "5d3548fb20d19702",
+     "eefb126b048ff3ee",
+     "597685638aaed3e6",
+     "b789c13227da95f4"
+    ],
+    "ident": "aaab78b96ade962b"
+   }
+  },
+  "research": "60241cf49c905314",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/plan/src/plan.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`",
@@ -48445,6 +49034,37 @@
   },
   "research": "22a51ab6f087339e",
   "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/page-session-rules.md::Agents#HEADLESS_SESSION_RESUMED": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: HEADLESS_SESSION_RESUMED.returned_resumed_early -->",
+  "code": "67596075595df956",
+  "note": "states the 5-minute resume after background agents return",
+  "pages": {
+   "HEADLESS_SESSION_RESUMED": {
+    "blocks": [
+     "1b43760d927006e0",
+     "a5f824948e3d7da4",
+     "258ce6c84d4430be",
+     "452f784bd5b53e51",
+     "afcf53c7ddd968dc",
+     "b451f3cfc612459c",
+     "75b871e60dd4d7e2",
+     "f6f2f9c6151bf5f4",
+     "6816bede413d4a31",
+     "442522924fd7038c",
+     "0cf8e7fb51e21d4e",
+     "91d309bde57d77ef",
+     "5d3548fb20d19702",
+     "eefb126b048ff3ee",
+     "597685638aaed3e6",
+     "b789c13227da95f4"
+    ],
+    "ident": "aaab78b96ade962b"
+   }
+  },
+  "research": "60241cf49c905314",
   "verdict": "IN-STEP"
  },
  "scripts/container/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#ARCHIVE_READ_BEFORE_WEB": {
