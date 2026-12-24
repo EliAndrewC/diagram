@@ -22,9 +22,9 @@ The question tasks are `research: physical` with their five boxes; the rest are 
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
       verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places, grades, sizes and kinds; no question but one tagged `subject=comparative,money` cites a comparative source
-- [ ] T07 [kind: docs/map] The reply on diagram#55, after T03 and T06: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades, sizes and kinds found and empty, what came with a meal, what made a fine house dear, how the entertainers were paid, and what is still open, the canon beside (D1, D4, D5, D7; FR-001, FR-002, FR-006 to FR-011, FR-013)
+- [x] T07 [kind: docs/map] The reply on diagram#55, after T03 and T06: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades, sizes and kinds found and empty, what came with a meal, what made a fine house dear, how the entertainers were paid, and what is still open, the canon beside (D1, D4, D5, D7; FR-001, FR-002, FR-006 to FR-011, FR-013)
       research: rendering
-      verify: the reply is on diagram#55
+      verify: DONE. the reply is on diagram#55: issuecomment-8024661796, 2026-12-24; taken in by gm-assistant (issuecomment-8024718026), a follow-up at issuecomment-8045334777; what T06 added is drafted for the coordinating session to post
 - [ ] T08 [kind: docs/map] The close, once the three queues, T04 and T06 have landed, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the handoffs' lines, and make impl-check F=517 reports nothing missing (D1, D7; FR-005)
       research: rendering
       verify: `make impl-check F=517` reports nothing missing
