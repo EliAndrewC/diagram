@@ -208,3 +208,25 @@
 
 - **Approach**: 0359's Yixing block says that Zhang Dai prices a clay pot or a pewter ewer, just off the maker's hands, at five or six "gold", as the quoted passage does.
 
+<!-- plan-archive: archived 2026-12-24 -->
+### T01 Approach (checklist part A)
+
+1. **The goal, in the world.** n/a
+2. **The constraints.** D1; FR-001, FR-002, FR-005, FR-006, FR-007.
+3. **Where each comes from.** The FRs above, from `request.md`.
+4. **Do they describe the world here?** Yes.
+5. **The order.** S1 writes, then C1 checks and applies; before the reply.
+6. **The exits.** Green: landed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** SC-001, SC-002, SC-003.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** n/a: not a fix; the task writes the history the issue asks for.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
