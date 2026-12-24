@@ -108,3 +108,4 @@ WAITS ON: as S1's.
 FOR A CORRECTION TASK: S1's on 0407 stands; and `research/questions/0392-what-did-a-bride-bring-and-what-did-it-take-of-a-households-means.html` is worth a second look, for the *Eitaigura* clause above.
 
 **The continuation S1c** has what the key cap left (`qingbai-leichao`, de Groot vol. 3, *Moromori-ki*, *Daijoin jisha zojiki*, *Seidan*) and the two held entries.
+**Recorded wider than read**: S1b recorded 0550's, 0551's and 0552's source-reader rounds by whole bundle, so every note in each bundle is marked answered. All but one had been read by S1's readers or S1b's; 0550 `customs-decennial-1892-1901` (Wuzhou, about 1901) is on neither session's list, S1 having read its page image itself, so the check session reads it at quote-check.
