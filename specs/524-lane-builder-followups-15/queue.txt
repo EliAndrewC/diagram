@@ -9,3 +9,4 @@ T48 fix crates=- files=docs/process/RESEARCH_WAITS_ON_SWITCH procedure=process-d
 T49 fix crates=- files=docs/process/REVIEWED_TREE_FROZEN procedure=process-decision-conversion
 T50 fix crates=- files=docs/process/REVIEW_ONE_UNIT_PER_DISPATCH procedure=process-decision-conversion
 T51 fix crates=- files=docs/process/REVIEW_ON_GREEN_GATE procedure=process-decision-conversion
+T53 fix crates=- files=docs/process/SESSION_SET_DOWN_CHECKED procedure=process-decision-conversion
