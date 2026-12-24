@@ -97,3 +97,68 @@ WAITS ON: nothing. The keys other trees held on 2026-12-23 (Edo's price returns 
 FOR A CORRECTION TASK:
 
 - `research/questions/0165-martial-training-grounds-and-dojo.html`, "Did an Edo-period pupil pay a monthly fee?" ("no page we read says"): 0553 now bears on it. The Kushibuchi hall's tables, 1820 to 1850, name entrance money and gifts at the seasons and no monthly fee (https://bujutsu.jp/bujutsushiryoshui_235/); its page's Evidence comment lists "a pupil's fee in the Edo period" as a silence. A sentence naming 0553 would do.
+
+## Session S1b (the continuation of S1: Q1 and Q2), 2026-12-24
+
+- SECTION=0553/what-did-entering-a-sword-school-and-a-months-training-cost (changed: opening; `sword-fee-city`, `sword-fee-domain`, `sword-fee-china`)
+- SECTION=0554/what-did-a-martial-arts-license-cost (changed: `license-grades`, `license-what-it-held`)
+
+### Verdicts changed or added (the rest stand as S1 gave them)
+
+| Q | Part | Verdict |
+|---|---|---|
+| 1 | city hall, a month | still NOT ATTESTED as a fee. Beside it, a month's MEANS at Chiba's hall about 1830, 200 hiki, coin unsaid, told in 1893 (ATTESTED ONLY FOR what a pupil was said to need) |
+| 1 | domain school, entry | ATTESTED in eleven places now: fans, or up to 1 monme in most; 1 to 3 monme by means (Mikazuki); 1 ryo of silver by weight, 4.3 monme (Tokushukan); a sum at will (Okada) |
+| 1 | domain school, afterward | ATTESTED: 2 monme at each of five festivals (Tokushukan); goods (Taku, Nabari); presents to be dispensed with (Fukuyama, rule as revised in 1856) |
+| 1 | boarding | ATTESTED ONLY FOR Mikazuki: one man's ration, the domain paying the rest. The Renpeikan's rule: UNREAD (below) |
+| 1 | China | SILENT in any record of its time. One modern scholar's figures for Foshan after 1901, 20 taels and 8 a month, no source named: outside the window, no verdict |
+| 2 | catalog, license | ATTESTED also ONLY FOR Mikazuki: 100 to 200 hiki, 1 to 2 bu, paid from the domain's funds to send to the teacher |
+| 2 | a village school | ATTESTED ONLY FOR one gift, Maniwa Nen school, 300 hiki for one-heir secrets, a dragon year, no era |
+| 2 | who paid | ATTESTED: the domain (Okada, Mikazuki); a loan repaid by the year (Numata, no year) |
+| 2 | banquet | still SILENT on a sum; ATTESTED as limited, Fukuyama 1856 and Tono 1860 |
+
+### Canon beside the new figures
+
+- E0430 (a month's tuition, 20-100 sen): 200 hiki a month is 35 or 11 days' pay in gold, 455 or 145 sen, and 21 or 7 days in copper, 275 or 87 sen; it is all a pupil needed, not tuition, so the estimate is not contradicted.
+- E0429 (entry, 50-200 sen): a domain school asked a third of a day to 5 days, about 4 to 70 sen; below the estimate, which fits the city halls.
+- E0431 (a full license, 2,000-10,000 sen): Mikazuki's fee for one grade, 15 to 30 days, is about 200 to 400 sen. The sen are this session's arithmetic at 13 a day.
+
+### The Renpeikan's rule (item 1): not read, not cited
+
+- Tried once, 2026-12-24, with the machine's load at 64 to 95: the viewer loaded two page tiles, then the browser ran out its 170 seconds with no picture. The plain image address is 404. No key was reserved. It is on the download list, entry 349: any reader can open the page in a browser. S1's words in 0553 ("What did a month cost?", "And if a pupil lived in?", `month-fee-absence`) stand unchanged.
+
+### Traps for whoever edits these next
+
+- Mikazuki: the Hyogo history of 1943 (pid 1461403), the pass's source, only reprints the return in 『日本教育史資料』 vol. 2, pp. 540-545. The older one is cited; a key for the reprint was reserved and taken out unused, and its archive rows stand.
+- The pass gives Fukuyama's scroll as each PUPIL's to supply: the page says 銘々塲ヨリ, from each hall. Who had sent the catalog money that was stopped is not said.
+- Nabari's 炭二俵宛 may be two bales a year, or to each teacher.
+- Inoue came to Chiba's hall at the end of Tenpo 1 by this book (p. 3); Japanese Wikipedia has 1828.
+- Volume 2 is a FIRST printing: the library's catalog says so of volumes 2, 3 and 5, though its title field for the set reads 再版.
+
+### Sources and scans
+
+- New keys, seven: `kyoikushi-shiryo-3-ndl-1752432`, `kyoikushi-shiryo-2-ndl-1751344`, `kyoikushi-shiryo-4-ndl-809557`, `inoue-enryo-den-ndl-781051`, `takahashi-2017-maniwa-nenryu`, `judkins-chan-wah-shun-2012`, `tono-shiso-3-1923-ndl-965324` (Tono took the place the Renpeikan left).
+- Images a check needs, all from the library's plain address (S1's command): 1752432: 174, 175 (right), 235, 270, 274 (left); 1751344: 277, 278 and 279 (right halves), 318 (left); 809557: 74 (left), 156 (right); 781051: 6, 7; 965324: 17 (right). Cuts, while they last: `/tmp/s1b/chk/`.
+- Archive hashes: 1752432 3a/3a8742cd1bd7 (235); 1751344 81/810eccdf1d3a (318); 809557 72/7275997513e1 (156); 965324 50/50aed0a11a03; Judkins 25/25af3ea27d9e; the rest by `make archive-find KEY=`.
+- Every passage from an NDL scan is NOT-ON-PAGE for `make quote-verbatim`; Takahashi's and Judkins's are on text pages.
+
+### Checks
+
+- Run: source-reader on all seven sources and the 1943 reprint, and a second on Mikazuki's 1890 text; every EDIT applied, or answered here (volume 2's printing, above).
+- Owed, for the check session: quote-check, record-format, intro-check, source-applicability on the sixteen entries of S1 and S1b, translation-check.
+
+### Downloads asked for
+
+- Entry 349, the life of Saito Yakuro (the Renpeikan's rule).
+
+### Leads not followed
+
+- Judkins and Nielson, The Creation of Wing Chun (2015), for the footnotes to the Foshan sums. The rest of 『日本教育史資料』 for 開傳料 and 稽古料 in other domains.
+
+IMPLEMENTATION-CHECK LINES: S1's two stand.
+
+FOR THE MERGE: none.
+
+WAITS ON: nothing.
+
+FOR A CORRECTION TASK: S1's, on 0165, stands; the domain schools' gifts (0553, `sword-fee-domain`) bear on it too.
