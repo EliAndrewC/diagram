@@ -3,6 +3,9 @@
 - [x] T01 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T10, the conversion of `GUARD_CRATE_NOT_DEPENDED_ON`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T05 [kind: local/tooling] [procedure: process-decision-conversion] conversion 61 of the rollout: `LARGE_FILE_EDITED_BY_TOOL` (the GM, 2026-12-22, approving the full rollout, and 2026-12-23 at night, asking that it go on to the end: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T06 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T58, the conversion of `GUARD_ESCAPE_STATES_REASON`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
@@ -40,3 +43,8 @@
 - [x] T74 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T72, the conversion of `LANE_STOPPED_BY_COMMAND`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T89 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T05, the conversion of `LARGE_FILE_EDITED_BY_TOOL`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T99 [kind: local/tooling] research-claims sweep releases the claims of a feature that is done with its GM review pending, wider than LARGE_FILE_EDITED_BY_TOOL.forgotten_swept decided (a closed feature's live claims; 376's plan D1 says closed, and no ruling widened it): settled_features in rust/gate/crates/pages/src/research_claims.rs takes the state 'done - GM review pending' beside 'closed', as it has since bd18b880ad, and the line written calls such a feature closed; take closed alone, with a case in research_claims/tests.rs for a feature whose review is pending, its claims left live Withdrawn 2026-12-24: no defect: the code states the pending-review case as its choice, the arbiter's ruling on 523 T05's drift claims (ask:LARGE_FILE_EDITED_BY_TOOL-drift)
+      research: rendering

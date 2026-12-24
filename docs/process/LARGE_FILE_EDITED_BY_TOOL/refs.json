@@ -96,12 +96,16 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/audits/citation-trials/523-T05.md",
+    "docs/process/claims-index.json",
     "docs/process/efficiency-tooling/part-4.md",
     "docs/process/worktrees/part-1.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/LARGE_FILE_EDITED_BY_TOOL.md",
+    "docs/records/review-ledger/2026-12-109.md",
     "rust/gate/crates/pages/src/research_claims.rs",
     "rust/gate/crates/pages/src/research_claims/moving.rs",
     "rust/gate/crates/pages/src/research_claims/moving/tests.rs",
@@ -122,7 +126,19 @@
     },
     {
       "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/history.md",
+      "name": "specs/463-develop-branch-layout/migration.md"
+    },
+    {
+      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/history.md",
+      "name": "451 T306"
+    },
+    {
+      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/history.md",
       "name": "451 T453"
+    },
+    {
+      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/history.md",
+      "name": "463 T92"
     },
     {
       "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/history.md",
@@ -157,6 +173,10 @@
       "name": "523 T77"
     },
     {
+      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/history.md",
+      "name": "523 T99"
+    },
+    {
       "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/ident.json",
       "name": "rust/gate/crates/pages/src/research_claims/moving.rs"
     },
@@ -185,6 +205,42 @@
     {
       "file": "Makefile",
       "rule": "LARGE_FILE_EDITED_BY_TOOL.moved_under_lock"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.edited_by_tool"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.forgotten_swept"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.latest_line_live"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.live_claims_printed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.mention_passes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.moved_under_lock"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.owner_moved"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
     },
     {
       "file": "docs/process/efficiency-tooling/part-4.md",

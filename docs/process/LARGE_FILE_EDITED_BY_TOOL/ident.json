@@ -13,7 +13,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "a hand route to the claims sheet is found to pass, or, once 523 T77 has landed, mentions are more than half of the refusals (a GUESS) over the last 50 landed tasks"
+      "case": "a hand route to the claims sheet is found to pass, or, once 523 T77 has landed, refused mentions and listings, each taken as a task of its own (a bound), exceed 0.4% of the last 500 landed tasks (a GUESS)"
     }
   ],
   "enforcement": [

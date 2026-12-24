@@ -97,6 +97,28 @@
     "format": "/diagram/.git/l7r-close-out/522-T72-format-close.md",
     "triage": "/diagram/.git/l7r-close-out/522-T72-triage3/reply.md"
    }
+  },
+  "T05": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T13:25:37Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T05-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md",
+    "ruled": "ask:LARGE_FILE_EDITED_BY_TOOL-format-close",
+    "waived": []
+   }
+  },
+  "T89": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T13:25:37Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T05-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md",
+    "ruled": "ask:LARGE_FILE_EDITED_BY_TOOL-format-close",
+    "waived": []
+   }
   }
  }
 }

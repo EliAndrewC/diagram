@@ -11,6 +11,7 @@ A potentially large file a process edits is read and written through a tool, nev
 - `claimed_under_lock`: `make research-claim Q= FEATURE=` records a claim under the sheet's lock, refused while another tree holds
   one of the questions. `STATUS=done` releases your own, `RELEASE=<owner> WHY="<reason>"` another's stale one.
 - `latest_line_live`: a claim is live while it is its owner's latest line on the question and holds no done-like word.
-- `forgotten_swept`: `scripts/gates/l7r-gate.sh research-claims sweep` releases a closed feature's live claims, a written line each.
+- `forgotten_swept`: `scripts/gates/l7r-gate.sh research-claims sweep` releases the live claims of a feature closed, or done
+  with a review pending: one written line for each owner's claims of a feature, naming every question released.
 - `moved_under_lock`: the sheet moves only by `make research-claims-move TO=<dir> THEN="<switch>"`.
 - `owner_moved`: `REOWN=<from>=<to>` on that move hands one tree's live claims to another.

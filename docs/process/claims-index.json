@@ -5574,6 +5574,114 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "Makefile::research-claim#LARGE_FILE_EDITED_BY_TOOL": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock",
+  "code": "3e8c13179aeaa457",
+  "note": "claims and releases through the locked tool, RELEASE with WHY",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "f435c8970e6fc7c5",
+     "0be5fd51e65be8ae",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "74c581797ecb5ae1",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::research-claims#LARGE_FILE_EDITED_BY_TOOL": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: LARGE_FILE_EDITED_BY_TOOL.live_claims_printed",
+  "code": "3b34b13571969ced",
+  "note": "asks only the named questions",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "f435c8970e6fc7c5",
+     "0be5fd51e65be8ae",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "74c581797ecb5ae1",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::research-claims-move#LARGE_FILE_EDITED_BY_TOOL": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: LARGE_FILE_EDITED_BY_TOOL.moved_under_lock",
+  "code": "0a34d9d5abb26941",
+  "note": "the one move route, as decided",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "f435c8970e6fc7c5",
+     "0be5fd51e65be8ae",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "74c581797ecb5ae1",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "Makefile::review-discharge#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "# PROCESS: REVIEW_OWED_ON_OCCASION.ruling_discharges",
@@ -7546,6 +7654,42 @@
    }
   },
   "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/efficiency-tooling/part-4.md::Verification and iteration, from the root CLAUDE.md, in full#LARGE_FILE_EDITED_BY_TOOL": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.edited_by_tool -->",
+  "code": "38d73237b85dd5ac",
+  "note": "states the rule, and that a new process brings its target",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "f435c8970e6fc7c5",
+     "0be5fd51e65be8ae",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "74c581797ecb5ae1",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -10306,6 +10450,42 @@
   },
   "research": "a697c60efd3e8e69",
   "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/worktrees/part-1.md::The layout#LARGE_FILE_EDITED_BY_TOOL": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.moved_under_lock -->",
+  "code": "aa228b6abaa64b0b",
+  "note": "the sheet's place, moved only by the target",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "f435c8970e6fc7c5",
+     "0be5fd51e65be8ae",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "74c581797ecb5ae1",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/process/worktrees/part-2.md::The stop-work procedure and render-sync#HISTORY_NEVER_REWRITTEN": {
@@ -17588,6 +17768,257 @@
    }
   },
   "research": "d3ea656107d7bef6",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/pages/src/research_claims.rs::claim#LARGE_FILE_EDITED_BY_TOOL": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock",
+  "code": "3a737e5e0030aef6",
+  "note": "read, checked and appended in one hold; a release needs its reason",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "f435c8970e6fc7c5",
+     "0be5fd51e65be8ae",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "74c581797ecb5ae1",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/pages/src/research_claims.rs::live#LARGE_FILE_EDITED_BY_TOOL": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.latest_line_live",
+  "code": "d1e1de0c3bb3e0f6",
+  "note": "the owner's latest line on the question, with no done-like word",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "f435c8970e6fc7c5",
+     "0be5fd51e65be8ae",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "74c581797ecb5ae1",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/pages/src/research_claims.rs::query#LARGE_FILE_EDITED_BY_TOOL": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.live_claims_printed",
+  "code": "3bc6647748243e50",
+  "note": "live claims on the asked questions, a line each and a summary",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "f435c8970e6fc7c5",
+     "0be5fd51e65be8ae",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "74c581797ecb5ae1",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/pages/src/research_claims.rs::sweep#LARGE_FILE_EDITED_BY_TOOL": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.forgotten_swept",
+  "code": "9d25785949d770bc",
+  "note": "one line for each owner's live claims of a feature closed or done with a review pending, naming every question; both earlier differences are mended in the text",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "f435c8970e6fc7c5",
+     "0be5fd51e65be8ae",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "74c581797ecb5ae1",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/pages/src/research_claims/moving.rs::give_back#LARGE_FILE_EDITED_BY_TOOL": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.owner_moved",
+  "code": "c5bd23eb96d1f4dd",
+  "note": "claims given back on the live sheet, the copy placed again to match",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "f435c8970e6fc7c5",
+     "0be5fd51e65be8ae",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "74c581797ecb5ae1",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/pages/src/research_claims/moving.rs::relocate#LARGE_FILE_EDITED_BY_TOOL": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.moved_under_lock",
+  "code": "4292e59149b4ae87",
+  "note": "lock wait, compared copy, switch inside the hold and seal all as decided",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "f435c8970e6fc7c5",
+     "0be5fd51e65be8ae",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "74c581797ecb5ae1",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/pages/src/research_claims/moving.rs::reown_at#LARGE_FILE_EDITED_BY_TOOL": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.owner_moved",
+  "code": "7cac1e4d5b98fdcb",
+  "note": "a release and a claim line per feature and status before the copy; why.md now states the unreadable-sheet case",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "f435c8970e6fc7c5",
+     "0be5fd51e65be8ae",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "74c581797ecb5ae1",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -51936,6 +52367,258 @@
   "research": "cd83af696b0b853a",
   "verdict": "IN-STEP"
  },
+ "rust/guard/tree_rules/src/guards/claims_file_hooks.rs::(file)#LARGE_FILE_EDITED_BY_TOOL": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused",
+  "code": "c815c965e85267c0",
+  "note": "decided: \"a Bash command acting on it (its path an operand of `cat`, `>>`, `sed`, `make lines`, `make append`, ...; a mere mention passes), is refused\", but `VERB` is a fixed list of programs without `cut`, `sort`, `tac`, `dd` or `ln`; fix: code; effect: a wrong write passes: `dd of=<sheet>`, `sort -o <sheet>` or `ln -sf <x> <sheet>` overwrites or replaces the sheet with no lock, and `cut`, `sort` and `tac` print it whole; reopens: a session is found to have needed `sort`, `cut` or `dd` on the claims sheet for a repair or question that none of the research-claims targets could do",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "f435c8970e6fc7c5",
+     "0be5fd51e65be8ae",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "74c581797ecb5ae1",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/claims_file_hooks.rs::(file)#LARGE_FILE_EDITED_BY_TOOL@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes",
+  "code": "c815c965e85267c0",
+  "note": "decided: \"a mere mention passes\", but a bare `>` anywhere in the piece counts as acting on the sheet, so `ls -l <sheet> 2>&1` is refused, as is a script editing another file with the sheet's name in its text; fix: code; effect: good work refused: a harmless listing, or an edit of another file, is blocked with no escape; reopens: a listing with `2>&1`, or a script that only quotes the sheet's name, is let through as a mention and is found to have printed or changed the claims sheet",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "f435c8970e6fc7c5",
+     "0be5fd51e65be8ae",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "74c581797ecb5ae1",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/claims_file_hooks.rs::a_script#LARGE_FILE_EDITED_BY_TOOL": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes",
+  "code": "8e1e120dc255f8b7",
+  "note": "a script's quote is still read, any word of the segment counting",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "f435c8970e6fc7c5",
+     "0be5fd51e65be8ae",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "74c581797ecb5ae1",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/claims_file_hooks.rs::hit#LARGE_FILE_EDITED_BY_TOOL": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused",
+  "code": "d4fc5e6d865c046d",
+  "note": "decided: \"a Bash command acting on it (its path an operand of `cat`, `>>`, `sed`, `make lines`, `make append`, ...; a mere mention passes), is refused\", but the Bash arm rests on `piece_touches`, whose `VERB` list lacks `cut`, `sort`, `tac`, `dd` and `ln` (the same fault as the file's first claim); fix: code; effect: a wrong write passes: `dd of=<sheet>`, `sort -o <sheet>` or `ln -sf <x> <sheet>` returns None and the sheet is overwritten or replaced outside its lock; reopens: a session is found to have needed `sort`, `cut` or `dd` on the claims sheet for a repair or question that none of the research-claims targets could do",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "f435c8970e6fc7c5",
+     "0be5fd51e65be8ae",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "74c581797ecb5ae1",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/claims_file_hooks.rs::makes_a_touch#LARGE_FILE_EDITED_BY_TOOL": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes",
+  "code": "523a4089e49c8656",
+  "note": "only a real `make lines` or `make append` counts, a quoted one is a mention",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "f435c8970e6fc7c5",
+     "0be5fd51e65be8ae",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "74c581797ecb5ae1",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/claims_file_hooks.rs::piece_touches#LARGE_FILE_EDITED_BY_TOOL": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes",
+  "code": "09e8dec7760a51a9",
+  "note": "decided: \"a mere mention passes\", but `VERB.is_match(&rest)` takes any `>` or listed program word in the piece, whether or not the sheet is its operand, so `ls -l <sheet> 2>&1` and a script editing another file that names the sheet are touches (the same fault as the file's second claim); fix: code; effect: good work refused: a harmless listing, or an edit of another file, is blocked with no escape; reopens: a listing with `2>&1`, or a script that only quotes the sheet's name, is let through as a mention and is found to have printed or changed the claims sheet",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "f435c8970e6fc7c5",
+     "0be5fd51e65be8ae",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "74c581797ecb5ae1",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/claims_file_hooks.rs::unquoted#LARGE_FILE_EDITED_BY_TOOL": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: LARGE_FILE_EDITED_BY_TOOL.mention_passes",
+  "code": "1d17f970424d2ac7",
+  "note": "quoted prose blanked, the three quotes that can open the file kept",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "f435c8970e6fc7c5",
+     "0be5fd51e65be8ae",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "74c581797ecb5ae1",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/tree_rules/src/guards/discard_hooks.rs::(file)#UNCOMMITTED_WORK_NOT_DISCARDED": {
   "checked": "2026-12-23",
   "claim": "// PROCESS: `UNCOMMITTED_WORK_NOT_DISCARDED`",
@@ -57802,6 +58485,150 @@
    }
   },
   "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#LARGE_FILE_EDITED_BY_TOOL": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused -->",
+  "code": "d12795389d68ec33",
+  "note": "\"The sheet itself is never opened\"",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "f435c8970e6fc7c5",
+     "0be5fd51e65be8ae",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "74c581797ecb5ae1",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#LARGE_FILE_EDITED_BY_TOOL@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.live_claims_printed -->",
+  "code": "d12795389d68ec33",
+  "note": "asks by question through the target",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "f435c8970e6fc7c5",
+     "0be5fd51e65be8ae",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "74c581797ecb5ae1",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#LARGE_FILE_EDITED_BY_TOOL@3": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock -->",
+  "code": "d12795389d68ec33",
+  "note": "claims, refusal and STATUS=done as decided",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "f435c8970e6fc7c5",
+     "0be5fd51e65be8ae",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "74c581797ecb5ae1",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#LARGE_FILE_EDITED_BY_TOOL@4": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.edited_by_tool -->",
+  "code": "d12795389d68ec33",
+  "note": "other coordination files read and written by `make lines` and `make append",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "f435c8970e6fc7c5",
+     "0be5fd51e65be8ae",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "74c581797ecb5ae1",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "scripts/container/page-session-rules.md::Working in the tree#HISTORY_NEVER_REWRITTEN": {
