@@ -3,6 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::process::Output;
 
+use super::differ::changed_lines;
 use super::walk::asked_for;
 use super::{disk, ended, id_of, said, Repo};
 
@@ -57,7 +58,7 @@ impl Repo {
     pub(super) fn read(&self, i: usize, args: &[&str], input: &str) -> Option<Output> {
         Some(match args {
             ["for-each-ref", format, under @ ..] => said(self.each_ref(format, under)),
-            ["config", "--local", "--get", key] => self
+            ["config", "--local", "--get", key] | ["config", key] => self
                 .config
                 .get(*key)
                 .map_or_else(|| ended(1, "", ""), |v| said(format!("{v}\n"))),
@@ -80,6 +81,32 @@ impl Repo {
                 let under = self.history(Some(new)).contains(&old);
                 ended(i32::from(!under), "", "")
             }
+            ["log", "--no-walk=unsorted", "--ignore-missing", "--format=%H%x00%B%x1e", ids @ ..] => {
+                // none named: HEAD's own, as git reads an empty list
+                let ids: Vec<&str> = if ids.is_empty() {
+                    vec!["HEAD"]
+                } else {
+                    ids.to_vec()
+                };
+                said(
+                    ids.iter()
+                        .filter_map(|c| self.commit(i, c))
+                        .fold(String::new(), |all, c| {
+                            format!("{all}{c}\0{}\n\x1e\n", self.commits[&c].message)
+                        }),
+                )
+            }
+            ["log", rev, "--format=>%H", "--name-only", moved, "--", paths @ ..] => {
+                said(self.moved(i, rev, moved.strip_prefix("-G")?, paths))
+            }
+            ["log", rest @ ..] => self.logged(i, rest, false)?,
+            _ => return self.held_in(i, args, input),
+        })
+    }
+
+    // What a commit, the index or a tree's files hold; none where the question is another.
+    fn held_in(&self, i: usize, args: &[&str], input: &str) -> Option<Output> {
+        Some(match args {
             ["diff-tree", "--no-commit-id", "--name-only", "-r", rev] => {
                 let c = &self.commits[&self.commit(i, rev)?];
                 // a merge names nothing, and neither does a first commit
@@ -89,6 +116,10 @@ impl Repo {
                     Vec::new()
                 };
                 said(one.iter().fold(String::new(), |all, (_, n)| all + n + "\n"))
+            }
+            ["diff-tree", "--name-only", "-r", from, to] => {
+                let all = self.changed(&self.files_of(i, from)?, &self.files_of(i, to)?, &[]);
+                said(all.iter().fold(String::new(), |all, (_, n)| all + n + "\n"))
             }
             ["cat-file", "-e", at] => {
                 ended(if self.object(i, at).is_some() { 0 } else { 128 }, "", "")
@@ -110,12 +141,6 @@ impl Repo {
                 named.sort();
                 said(named.iter().fold(String::new(), |all, n| all + n + "\n"))
             }
-            // the described clone has no remote
-            ["fetch", "-q", "origin", ..] => ended(
-                128,
-                "",
-                "fatal: 'origin' does not appear to be a git repository",
-            ),
             ["hash-object", "--", path] => std::fs::read_to_string(self.trees[i].top.join(path))
                 .map_or_else(
                     |_| {
@@ -128,24 +153,22 @@ impl Repo {
                     |text| said(format!("{}\n", id_of(&text))),
                 ),
             ["diff", "--name-only", "--diff-filter=U"] => said(self.unmerged(i)),
-            ["log", "--no-walk=unsorted", "--ignore-missing", "--format=%H%x00%B%x1e", ids @ ..] => {
-                // none named: HEAD's own, as git reads an empty list
-                let ids: Vec<&str> = if ids.is_empty() {
-                    vec!["HEAD"]
-                } else {
-                    ids.to_vec()
-                };
-                said(
-                    ids.iter()
-                        .filter_map(|c| self.commit(i, c))
-                        .fold(String::new(), |all, c| {
-                            format!("{all}{c}\0{}\n\x1e\n", self.commits[&c].message)
-                        }),
-                )
+            // a commit's words, or its change against its first parent
+            ["show", "-s", format, rev] => {
+                match self.commit(i, rev).filter(|c| self.commits.contains_key(c)) {
+                    Some(c) => said(self.shown(&c, format.strip_prefix("--format=")?) + "\n"),
+                    None => ended(128, "", &format!("fatal: bad object {rev}")),
+                }
             }
-            ["log", rev, "--format=>%H", "--name-only", moved, "--", paths @ ..] => {
-                said(self.moved(i, rev, moved.strip_prefix("-G")?, paths))
+            ["show", "--format=", "--first-parent", "-p", rev] => {
+                let c = &self.commits[&self.commit(i, rev)?];
+                let from = self.before(c);
+                let all = self.changed(&from, &c.files, &[]);
+                let of =
+                    |(_, n): &(char, String)| changed_lines(n, [from.get(n), c.files.get(n)], 3);
+                said(all.iter().map(of).collect::<String>())
             }
+            ["check-attr", "merge", "--", path] => said(format!("{path}: merge: unspecified\n")),
             ["show", at] => self.file(i, at).map_or_else(
                 || ended(128, "", &format!("fatal: no '{at}'")),
                 |text| said(text.clone()),
@@ -158,7 +181,6 @@ impl Repo {
                 )
             })),
             ["diff", rest @ ..] => self.differs(i, rest)?,
-            ["log", rest @ ..] => self.logged(i, rest, false)?,
             ["blame", "--line-porcelain", "--", path] => self.blamed(i, path),
             ["grep", "-I", "-F", words, rev, "--", path] => self.holding(i, words, rev, path),
             ["status", "--porcelain", how @ ..] => said(self.status(i, how)),
@@ -190,7 +212,7 @@ impl Repo {
                 .replace("%(refname)", name)
                 .replace("%(objectname)", id)
                 .replace("%(worktreepath)", &at)
-                .replace("%(authordate:unix)", &c.at.to_string())
+                .replace("%(authordate:unix)", &c.authored.to_string())
                 .replace("%(subject)", c.message.lines().next().unwrap_or_default());
             out.push('\n');
         }
@@ -250,7 +272,7 @@ impl Repo {
         // a directory's entry with all it holds, so its name moves with any file in it
         let mut entries: BTreeMap<String, (bool, String)> = BTreeMap::new();
         for (path, text) in &self.commits[&c].files {
-            if !dirs.iter().any(|d| path.starts_with(d)) {
+            if !dirs.is_empty() && !dirs.iter().any(|d| path.starts_with(d)) {
                 continue;
             }
             let mut ends = path.match_indices('/').map(|(at, _)| at);

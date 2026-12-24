@@ -576,6 +576,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T31 (lane_tier, the rest)": {
+   "sha256": "819efdf0dfe01010755b421648f04edf407a4dcc4ce0f6e4b59cd5b38de6e45c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T31 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "615a2e46ea380c8b32eae9265d982ea7593eb39431ddaaaa822e0994716e1ecc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4118,6 +4130,156 @@
      "why": "Matches FR-006's before and after; no measured figure is made to stop the work, which FR-007 keeps for the GM."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T31 (lane_tier, the rest)",
+    "### T31 Approach (checklist part A)",
+    "### T31 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1-told-remote",
+     "summary": "told gains a described remote, changed diff lines, commit -C and worktree add -f -f, each compared with real git; all commits share one store, and an unanswered question panics",
+     "class": "within",
+     "why": "FR-001 asks for decisions checked on a description of the repository; the one-store limit is stated in the header and a real-git case with an origin holding its own objects is kept for it"
+    },
+    {
+     "id": "2-tests-moved",
+     "summary": "The remaining real-repository tests stand on told, the second writer of origin being a worktree that pushes by path; every name and assertion kept",
+     "class": "within",
+     "why": "This is the rewrite the GM asked for of tests over 100 ms, and FR-004 is met because no checked decision is dropped"
+    },
+    {
+     "id": "3a-kept-bisection-and-direct-pick",
+     "summary": "T29's bisection and one direct-route pick to an origin with its own objects stay on real git",
+     "class": "within",
+     "why": "FR-003 and D4 allow at most five kept real-git tests a module, each with its reason; the pick covers what the one-store description cannot show, and also runs described"
+    },
+    {
+     "id": "3b-kept-merge-conflict",
+     "summary": "The merge of main stopped in conflict stays on real git",
+     "class": "within",
+     "why": "Inside FR-003's allowance of five a module, with a reason and a row in T31.tsv"
+    },
+    {
+     "id": "3c-kept-pick-no-second-box",
+     "summary": "The pick that lays no box a second time stays on real git",
+     "class": "within",
+     "why": "Inside FR-003's allowance; its question is git's own line merge, which a description would only assume"
+    },
+    {
+     "id": "4-make-tests-kept",
+     "summary": "Tests that run the real Makefile's recipes keep make, started fewer times where one start answers for several targets",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-001 wants no make subprocess and the GM wants tests over 100 ms rewritten, but these ask what make does with the file, which cannot be answered without make; a stand-in would remove the check. The GM left room for special circumstances, the task line allows a kept test named with its reason, the section promises that for each, and the starts are cut. It covers only tests whose question is make's reading of the Makefile, not one that merely reaches tier code through make"
+    },
+    {
+     "id": "5-edges-red",
+     "summary": "The edges cases red on staging are mended by the new worktree add -f -f answer",
+     "class": "within",
+     "why": "A known failure fixed by the same work, with nothing asked for left out"
+    },
+    {
+     "id": "6-other-sites",
+     "summary": "Snapshot's other modules are timed again with rows for those over the lower bar; other crates are left to their own census tasks",
+     "class": "within",
+     "why": "The task is lane_tier's; the other crates' slow tests stay owed under their own tasks, so none is dropped"
+    },
+    {
+     "id": "7-no-tier-code-change",
+     "summary": "Only tests and the test-only told change; no test moves to a later tier",
+     "class": "within",
+     "why": "FR-004 asks for unchanged behavior, and the cost is removed, not moved"
+    },
+    {
+     "id": "8-exits-and-measure",
+     "summary": "Done is every test passing, a T31.tsv row for each test over the lower bar, and serial seconds before and after on one host",
+     "class": "within",
+     "why": "Holds the GM's 100 ms and 10 ms bars or a named reason, and gives FR-006's before and after serial seconds"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T31 (lane_tier, the rest)",
+    "### T31 Approach (checklist part A)",
+    "### T31 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1-told-remote",
+     "summary": "told gains a described remote, changed diff lines, commit -C and worktree add -f -f, each held to real git by told's comparison test; all commits share one store; an unknown question panics",
+     "class": "within",
+     "why": "FR-001 asks for tests on a description of the repository's state; the comparison keeps the description honest and an unanswered question fails loudly."
+    },
+    {
+     "id": "2-tests-moved",
+     "summary": "direct and all built on its world, review, tip, reverts, pin, tiers, tiers/switch, red and red/tip move onto told, every name and assertion kept",
+     "class": "within",
+     "why": "It is the rewrite the GM asked for of tests over 100 ms, and FR-004 holds since no test or assertion is dropped."
+    },
+    {
+     "id": "2b-second-writer",
+     "summary": "The second writer of origin is a worktree that pushes by path, in place of a second clone",
+     "class": "within",
+     "why": "A fixture's shape; what one shared store cannot show, an origin with objects of its own, stays checked by the real-git direct-route case."
+    },
+    {
+     "id": "3-kept-real-git",
+     "summary": "At most five real-git tests a module stay: the bisection, a direct-route pick to an origin with its own objects (also run described), the merge stopped in conflict, the pick that lays no box twice",
+     "class": "within",
+     "why": "FR-003 and D4 allow up to five kept a module, each with its reason, and each here has a named reason and a row."
+    },
+    {
+     "id": "4-make-tests-kept",
+     "summary": "Tests that run the real Makefile's recipes keep make, started fewer times where one start answers for several targets",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-001 says unit tests run no make, but what these ask is what make does with the real file, which no description can answer; dropping make would drop the check. The GM left room for special circumstances, the task line for a kept test named with its reason, and the starts are cut."
+    },
+    {
+     "id": "5-tree-stand-in",
+     "summary": "The tests hand the tier a stand-in for the pool's tree: the pool makes the tree at the first ask and answers for a commit it cannot reach, otherwise its own three commands run; one test asks both and holds them to the same answers",
+     "class": "within",
+     "why": "It removes the largest cost left in the slowest case, through a function the tier already takes, so no tier code changes. The pool's real path is still run at the first ask and in the comparison test, so no tier decision goes unchecked."
+    },
+    {
+     "id": "5b-settings-reread-left",
+     "summary": "The pool's own cost of reading its settings again at each ask is not changed here; T88 is named as holding it for the knobs",
+     "class": "within",
+     "why": "The request and this task are the time lane_tier's tests take, which the stand-in removes; the pool's running cost is another crate's, not a wrong outcome, and is named with its task."
+    },
+    {
+     "id": "6-edges-red-mended",
+     "summary": "edges cases red on staging are mended by told's answer to worktree add -f -f",
+     "class": "within",
+     "why": "A known failure in the same tests fixed as found."
+    },
+    {
+     "id": "7-other-sites",
+     "summary": "The snapshot's other modules are timed again with a row for each over the lower bar; other crates' tests are left to their own census tasks",
+     "class": "within",
+     "why": "The task is lane_tier's; FR-005 takes modules one at a time and the census files the others."
+    },
+    {
+     "id": "8-behavior",
+     "summary": "No code of the tier changes, only tests and told, which tests alone use",
+     "class": "within",
+     "why": "FR-004: the module's behavior is unchanged."
+    },
+    {
+     "id": "9-measure-exits",
+     "summary": "Done is the crate's serial seconds before and after on one host, a row for each test over the lower bar, no target set; a claim it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "FR-006 and SC-003 ask for a before and after record with its load and set no target."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5182,6 +5344,81 @@
      "summary": "Done is git starts and wall time of the same test binaries before and after, with load; red is recorded and a cannot-be-done claim goes to the arbiter",
      "class": "within",
      "why": "Matches FR-006's before and after; no measured figure is made to stop the work, which FR-007 keeps for the GM."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T31": {
+   "section_sha256": "63d54b5f362eda6ee358f2735945fbeb658c7692827aafdb41e3c5ea02ccf553",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1-told-remote",
+     "summary": "told gains a described remote, changed diff lines, commit -C and worktree add -f -f, each held to real git by told's comparison test; all commits share one store; an unknown question panics",
+     "class": "within",
+     "why": "FR-001 asks for tests on a description of the repository's state; the comparison keeps the description honest and an unanswered question fails loudly."
+    },
+    {
+     "id": "2-tests-moved",
+     "summary": "direct and all built on its world, review, tip, reverts, pin, tiers, tiers/switch, red and red/tip move onto told, every name and assertion kept",
+     "class": "within",
+     "why": "It is the rewrite the GM asked for of tests over 100 ms, and FR-004 holds since no test or assertion is dropped."
+    },
+    {
+     "id": "2b-second-writer",
+     "summary": "The second writer of origin is a worktree that pushes by path, in place of a second clone",
+     "class": "within",
+     "why": "A fixture's shape; what one shared store cannot show, an origin with objects of its own, stays checked by the real-git direct-route case."
+    },
+    {
+     "id": "3-kept-real-git",
+     "summary": "At most five real-git tests a module stay: the bisection, a direct-route pick to an origin with its own objects (also run described), the merge stopped in conflict, the pick that lays no box twice",
+     "class": "within",
+     "why": "FR-003 and D4 allow up to five kept a module, each with its reason, and each here has a named reason and a row."
+    },
+    {
+     "id": "4-make-tests-kept",
+     "summary": "Tests that run the real Makefile's recipes keep make, started fewer times where one start answers for several targets",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-001 says unit tests run no make, but what these ask is what make does with the real file, which no description can answer; dropping make would drop the check. The GM left room for special circumstances, the task line for a kept test named with its reason, and the starts are cut."
+    },
+    {
+     "id": "5-tree-stand-in",
+     "summary": "The tests hand the tier a stand-in for the pool's tree: the pool makes the tree at the first ask and answers for a commit it cannot reach, otherwise its own three commands run; one test asks both and holds them to the same answers",
+     "class": "within",
+     "why": "It removes the largest cost left in the slowest case, through a function the tier already takes, so no tier code changes. The pool's real path is still run at the first ask and in the comparison test, so no tier decision goes unchecked."
+    },
+    {
+     "id": "5b-settings-reread-left",
+     "summary": "The pool's own cost of reading its settings again at each ask is not changed here; T88 is named as holding it for the knobs",
+     "class": "within",
+     "why": "The request and this task are the time lane_tier's tests take, which the stand-in removes; the pool's running cost is another crate's, not a wrong outcome, and is named with its task."
+    },
+    {
+     "id": "6-edges-red-mended",
+     "summary": "edges cases red on staging are mended by told's answer to worktree add -f -f",
+     "class": "within",
+     "why": "A known failure in the same tests fixed as found."
+    },
+    {
+     "id": "7-other-sites",
+     "summary": "The snapshot's other modules are timed again with a row for each over the lower bar; other crates' tests are left to their own census tasks",
+     "class": "within",
+     "why": "The task is lane_tier's; FR-005 takes modules one at a time and the census files the others."
+    },
+    {
+     "id": "8-behavior",
+     "summary": "No code of the tier changes, only tests and told, which tests alone use",
+     "class": "within",
+     "why": "FR-004: the module's behavior is unchanged."
+    },
+    {
+     "id": "9-measure-exits",
+     "summary": "Done is the crate's serial seconds before and after on one host, a row for each test over the lower bar, no target set; a claim it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "FR-006 and SC-003 ask for a before and after record with its load and set no target."
     }
    ],
    "verdict": "CLEAR"

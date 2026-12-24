@@ -58,17 +58,6 @@ fn read_of_blame(text: &str) -> String {
         .join("\n")
 }
 
-// A diff's marked lines, those dropped before those added, as its readers read them; its headers and each hunk's place left out.
-fn marked(text: &str) -> String {
-    let of = |mark: &str, head: &str| -> Vec<&str> {
-        let lines = text.lines();
-        lines
-            .filter(|l| l.starts_with(mark) && !l.starts_with(head))
-            .collect()
-    };
-    [of("-", "---"), of("+", "+++")].concat().join("\n")
-}
-
 // What the pool's readers ask of a tree, a question a line: its words, `~` a space inside one and `@` the tree's HEAD.
 const QUESTIONS: &str = r"
 rev-parse --path-format=absolute --git-common-dir --show-toplevel
@@ -139,7 +128,7 @@ impl Asked {
             "cherry-pick" | "merge" | "revert" => String::new(),
             // the messages after the blank line are read by no one
             "merge-tree" => conflicts(&text),
-            "diff" if args.contains(&"-U0") => marked(&text),
+            "diff" | "show" => lines_of(&text),
             _ => text,
         };
         let question = plain(&args.join(" "), &self.top, &mut self.seen);
@@ -278,6 +267,22 @@ fn clashed(a: &mut Asked, b1: &Path) {
         a.out
             .push((path.to_owned(), text.replace(&change[..7], "CHANGE")));
     }
+    // both sides adding below one line: that line stands outside the marks
+    a.steps(b1, "reset -q --hard");
+    let added = |a: &mut Asked, line: &str| {
+        put(b1, "added.txt", &format!("one\n{line}"));
+        a.steps(b1, "add -A\ncommit -qm added");
+        git(b1, &["rev-parse", "HEAD"])
+    };
+    let both = added(a, "");
+    let theirs = added(a, "theirs\n");
+    a.steps(b1, &format!("reset -q --hard {both}"));
+    added(a, "ours\n");
+    a.then(b1, &format!("cherry-pick -n {theirs}"));
+    let text = std::fs::read_to_string(b1.join("added.txt")).unwrap();
+    a.out
+        .push(("added".to_owned(), text.replace(&theirs[..7], "CHANGE")));
+    a.steps(b1, &format!("reset -q --hard {both}^\n{pick}"));
     // over unmerged paths nothing is picked
     a.then(b1, &pick);
     a.then(b1, "add specs/z.txt");
@@ -287,6 +292,21 @@ fn clashed(a: &mut Asked, b1: &Path) {
         b1,
         &format!("reset -q --hard\nclean -fdq\n{pick}\nreset -q --hard"),
     );
+}
+
+// A change's lines without the objects' names, a file's mode and what a hunk stands under: no reader asks them.
+fn lines_of(text: &str) -> String {
+    let left = ["index ", "new file ", "deleted file "];
+    let kept = text
+        .lines()
+        .filter(|l| !left.iter().any(|w| l.starts_with(w)));
+    let kept = kept.map(|l| {
+        l.match_indices(" @@")
+            .next()
+            .filter(|_| l.starts_with("@@ "))
+            .map_or(l, |(at, _)| &l[..at])
+    });
+    kept.map(|l| format!("{l}\n")).collect()
 }
 
 // A `merge-tree`'s answer without its messages, nor the name of a tree in conflict: nothing reads that tree's marks.
@@ -315,6 +335,9 @@ fn between(a: &mut Asked, dir: &Path, [x, y]: [&str; 2]) {
             log --format=%H {y} -- specs/
             log --first-parent -F --grep=side --format=%H {x}..{y}
             log --no-walk --ignore-missing --format=%s {y} {y}
+            log --no-merges --format=%H -i --all-match --grep=SIDE --grep=the {y} ^{x}
+            log --no-merges --format=%H -i --grep=SIDE --grep=one {y} ^{x}
+            diff-tree --name-only -r {y}^ {y}
             log --format=%s none
             merge-tree --write-tree {x} {y}
             merge-tree --write-tree --merge-base=none^ {x} none
@@ -471,6 +494,12 @@ fn laid(a: &mut Asked, dir: &Path, [last, other, side]: [&str; 3]) {
     let since = git(dir, &["rev-parse", "HEAD"]);
     // changed since: undone, it would be a removal of what was changed
     tried(a, &since, &format!("revert --no-commit {last}"), "last.txt");
+    a.steps(
+        dir,
+        &format!("checkout -q --detach {since}\nrevert --no-commit {last}\nrevert --abort"),
+    );
+    a.steps(dir, WORK);
+    a.steps(dir, "reset -q --hard");
     // removed since: the change of it has nothing to go to
     let removed = gone(a);
     tried(
@@ -547,6 +576,96 @@ fn stood(a: &mut Asked, root: &Path, common: &Path) {
     a.then(&at, "rev-parse --absolute-git-dir");
 }
 
+// Lines of a file changed, added, removed and put back, and a commit copied; then a remote made, pushed to by name and by path,
+// moved by another writer, fetched, refused and left with no main, and what stands in it.
+fn remotes(a: &mut Asked, root: &Path) {
+    let dir = a.top.join(".worktrees/b3");
+    let origin = a.top.join(".worktrees/origin.git");
+    let to = origin.display().to_string();
+    a.steps(
+        root,
+        &format!("worktree add -q -f -f --detach {} HEAD", dir.display()),
+    );
+    for (n, text) in ["1\n2\n3\n4\n", "1\n2b\n3\nnew\n4\n", "2b\n3\n4\n"]
+        .iter()
+        .enumerate()
+    {
+        put(&dir, "lines.txt", text);
+        a.steps(&dir, &format!("add -A\ncommit -qm lines~{n}"));
+        a.steps(
+            &dir,
+            "diff HEAD^ HEAD -- lines.txt
+            diff -U0 --no-color --no-renames --diff-filter=AM HEAD^ HEAD
+            show --format= --first-parent -p HEAD
+            show -s --format=%B HEAD",
+        );
+        let short = git(
+            &dir,
+            &[
+                "log",
+                "--first-parent",
+                "--no-merges",
+                "--format=%h",
+                "HEAD^..HEAD",
+            ],
+        );
+        let head = git(&dir, &["rev-parse", "HEAD"]);
+        assert_eq!(short, head[..7]);
+    }
+    a.steps(
+        &dir,
+        "rm -q lines.txt\ncommit -qm gone\ndiff HEAD^ HEAD -- lines.txt
+        diff -U0 --no-color --no-renames --diff-filter=AM HEAD^ HEAD
+        show -s --format=%B 0000000000000000000000000000000000000000
+        config user.name t
+        config user.name
+        check-attr merge -- lines.txt",
+    );
+    let (first, last) = (
+        git(&dir, &["rev-parse", "HEAD~3"]),
+        git(&dir, &["rev-parse", "HEAD"]),
+    );
+    a.steps(
+        &dir,
+        &format!(
+            "checkout -q --detach {first}^
+            fetch -q nowhere main
+            fetch -q nowhere
+            push -q nowhere HEAD:refs/heads/main
+            init -q --bare -b main {to}
+            remote add o2 {to}
+            fetch -q o2 main
+            push -q o2 {first}:refs/heads/main
+            rev-parse refs/remotes/o2/main
+            push -q {to} {last}:refs/heads/main
+            rev-parse refs/remotes/o2/main
+            push -q o2 {first}:refs/heads/main
+            fetch -q o2 main
+            rev-parse refs/remotes/o2/main
+            cherry-pick -n -m 1 {first}
+            diff --cached --name-only --diff-filter=A HEAD
+            commit -q --no-verify --allow-empty -C {first}
+            log -1 --format=%s HEAD"
+        ),
+    );
+    let of = |rev: &str| git(&dir, &["log", "-1", "--format=%at%x09%s", rev]);
+    assert_eq!(of("HEAD"), of(&first));
+    a.steps(
+        &origin,
+        "rev-parse refs/heads/main
+        rev-parse refs/heads/main^
+        ls-tree -r --name-only refs/heads/main
+        show refs/heads/main:specs/9001-x/tasks.md
+        rev-parse --verify --quiet refs/heads/develop
+        update-ref -d refs/heads/main
+        rev-parse --verify --quiet refs/heads/main",
+    );
+    a.steps(
+        &dir,
+        "fetch -q o2 main\nrev-parse refs/remotes/o2/main\nrev-parse refs/heads/main",
+    );
+}
+
 // The steps the pool's tests take in the coordinator's tree `root`, every question asked after each: each with its answer.
 fn asked(root: &Path) -> Vec<(String, String)> {
     let common = root.join("../../.git").canonicalize().unwrap();
@@ -564,6 +683,7 @@ fn asked(root: &Path) -> Vec<(String, String)> {
     clashed(&mut a, &b1);
     merged(&mut a, root);
     stood(&mut a, root, &common);
+    remotes(&mut a, root);
     // a directory in no repository, and one that is not there
     a.one(Path::new("/"), &["rev-parse", "HEAD"], "");
     let gone = a.top.join("gone");

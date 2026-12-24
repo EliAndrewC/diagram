@@ -15,7 +15,7 @@ const FIX: &str = "crate_b/fix.rs";
 fn stepped(w: &World, meanwhile: &dyn Fn(usize)) -> usize {
     let checks = vec!["rust-test".to_owned()];
     let clock = || 100.0;
-    let t = |c: &str| tree(&w.common, c);
+    let t = |c: &str| brought(&w.common, c);
     let n = Cell::new(0);
     let make = |tree: &Path, target: &str, attempt: &Path| {
         if target == "rust-test" {

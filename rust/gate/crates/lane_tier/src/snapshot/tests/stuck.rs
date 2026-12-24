@@ -59,7 +59,7 @@ fn run(tree: &Path, target: &str, attempt: &Path) -> i32 {
 fn one(w: &World) -> bool {
     let checks = checks();
     let clock = || 100.0;
-    let t = |c: &str| tree(&w.common, c);
+    let t = |c: &str| brought(&w.common, c);
     let tier = Tier {
         common: &w.common,
         now: &clock,

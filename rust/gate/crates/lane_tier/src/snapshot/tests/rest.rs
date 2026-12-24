@@ -11,7 +11,7 @@ fn poll(w: &World, (wait_s, now): (f64, f64), passes: &Cell<usize>, held: &mut H
     let checks = checks();
     let t = |c: &str| {
         passes.set(passes.get() + 1);
-        tree(&w.common, c)
+        brought(&w.common, c)
     };
     let make = |_: &Path, _: &str, _: &Path| 0;
     let tier = Tier {

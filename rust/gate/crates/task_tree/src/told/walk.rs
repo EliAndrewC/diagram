@@ -17,7 +17,9 @@ struct Asked<'a> {
     merges_out: bool,
     most: Option<usize>,
     since: u64,
-    grep: Option<&'a str>,
+    greps: Vec<&'a str>,
+    any_case: bool,
+    all_match: bool,
     format: Option<&'a str>,
     paths: Vec<&'a str>,
 }
@@ -166,7 +168,9 @@ impl Repo {
                 "--not" => not = !not,
                 "-1" => a.most = Some(1),
                 "--since" => a.since = value.strip_prefix('@')?.parse().ok()?,
-                "--grep" => a.grep = Some(value),
+                "--grep" => a.greps.push(value),
+                "-i" => a.any_case = true,
+                "--all-match" => a.all_match = true,
                 "--format" => a.format = Some(value),
                 "--" => a.paths = left.by_ref().copied().collect(),
                 rev if rev.starts_with('-') => return None,
@@ -215,7 +219,21 @@ impl Repo {
         };
         all.retain(|c| {
             let of = &self.commits[c];
-            let said = a.grep.is_none_or(|w| of.message.contains(w));
+            let read = |t: &str| {
+                if a.any_case {
+                    t.to_lowercase()
+                } else {
+                    t.to_owned()
+                }
+            };
+            let message = read(&of.message);
+            let mut found = a.greps.iter().map(|w| message.contains(&read(w)));
+            let said = a.greps.is_empty()
+                || if a.all_match {
+                    found.all(|f| f)
+                } else {
+                    found.any(|f| f)
+                };
             of.at >= a.since && said && !(a.merges_out && of.parents.len() > 1)
         });
         all.truncate(a.most.unwrap_or(all.len()));
@@ -228,11 +246,18 @@ impl Repo {
     }
 
     // The commit `c` in the `log` format `format`.
-    fn shown(&self, c: &str, format: &str) -> String {
+    pub(super) fn shown(&self, c: &str, format: &str) -> String {
+        let known = ["%H", "%h", "%at", "%ct", "%an", "%x09", "%x00", "%s", "%B"];
+        let left = known
+            .iter()
+            .fold(format.to_owned(), |f, k| f.replace(k, ""));
+        assert!(!left.contains('%'), "undescribed: {format}");
         let of = &self.commits[c];
         format
             .replace("%H", c)
-            .replace("%at", &of.at.to_string())
+            .replace("%h", &c[..7])
+            .replace("%x00", "\0")
+            .replace("%at", &of.authored.to_string())
             .replace("%ct", &of.at.to_string())
             .replace(
                 "%an",

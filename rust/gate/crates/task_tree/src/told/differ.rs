@@ -20,7 +20,7 @@ impl Repo {
         of.map(|n| (letter(n), n.clone())).collect()
     }
 
-    // `diff [--cached] [<rev> [<rev>]] [-- <paths>]` as names, letters or an exit; none where a word of it is not described.
+    // `diff [--cached] [<rev> [<rev>]] [-- <paths>]` as names, letters, an exit or changed lines; none where a word of it is not described.
     pub(super) fn differs(&self, i: usize, args: &[&str]) -> Option<Output> {
         let (args, paths) = args
             .iter()
@@ -34,25 +34,24 @@ impl Repo {
             "--quiet",
             "--no-renames",
             "--find-renames",
-            "-U0",
             "--no-color",
+            "-U0",
+            "--diff-filter=A",
             "--diff-filter=AM",
         ];
         if !flags.iter().all(|f| known.contains(f)) {
             return None;
         }
         let has = |f: &str| flags.contains(&f);
+        // with none of these it is the changed lines that are asked for
+        let names = ["--name-only", "--name-status", "--quiet"];
+        let lines = !names.iter().any(|f| has(f));
         let mut sides = Vec::new();
         for rev in &revs {
             let Some(files) = self.files_of(i, rev) else {
                 return Some(ended(128, "", &format!("fatal: bad revision '{rev}'")));
             };
             sides.push(files);
-        }
-        // With none of these it is the changed lines that are asked for, and they are not described; nor is a filter by letter.
-        let names = ["--name-only", "--name-status", "--quiet"];
-        if !names.iter().any(|f| has(f)) || has("--diff-filter=AM") {
-            return None;
         }
         let tree = &self.trees[i];
         let index = || tree.index.clone();
@@ -68,6 +67,14 @@ impl Repo {
             _ => return None,
         };
         let mut all = self.changed(&from, &to, paths);
+        if let Some(only) = flags.iter().find_map(|f| f.strip_prefix("--diff-filter=")) {
+            all.retain(|(letter, _)| only.contains(*letter));
+        }
+        if lines {
+            let about = if has("-U0") { 0 } else { 3 };
+            let hunk = |(_, n): &(char, String)| changed_lines(n, [from.get(n), to.get(n)], about);
+            return Some(said(all.iter().map(hunk).collect::<String>()));
+        }
         if has("--cached") {
             all.retain(|(_, n)| !tree.unmerged.contains_key(n));
             let unmerged = tree.unmerged.keys().filter(|n| asked_for(n, paths));
@@ -110,6 +117,82 @@ fn renamed(from: &Files, to: &Files, all: &[(char, String)]) -> Vec<(String, Str
         let whole = old.is_empty() || old.len() == 1 && from[old[0]] == *text;
         assert!(whole, "{new}: moved and changed: not described");
         out.extend(old.first().map(|o| ((*o).clone(), new.clone())));
+    }
+    out
+}
+
+// How `path` is changed from one text to the other, as git's `-U<about>` prints it: the longest run of lines both hold stands, the rest
+// is removed and then added. The objects' names and a new or removed file's mode are left out: no reader asks them.
+pub(super) fn changed_lines(path: &str, [from, to]: [Option<&String>; 2], about: usize) -> String {
+    let lines = |t: Option<&String>| -> Vec<String> {
+        t.map_or_else(Vec::new, |t| t.lines().map(str::to_owned).collect())
+    };
+    let all = in_both(&lines(from), &lines(to));
+    let side = |t: Option<&String>, mark: &str| {
+        t.map_or_else(|| "/dev/null".to_owned(), |_| format!("{mark}/{path}"))
+    };
+    let mut out = format!(
+        "diff --git a/{path} b/{path}\n--- {}\n+++ {}\n",
+        side(from, "a"),
+        side(to, "b")
+    );
+    let changed: Vec<usize> = (0..all.len()).filter(|n| all[*n].0 != ' ').collect();
+    // each hunk's first and last changed line: two with no more than twice `about` between them are one
+    let mut hunks: Vec<(usize, usize)> = Vec::new();
+    for n in changed {
+        match hunks.last_mut() {
+            Some((_, last)) if n - *last <= 2 * about + 1 => *last = n,
+            _ => hunks.push((n, n)),
+        }
+    }
+    for (first, last) in hunks {
+        let shown = first.saturating_sub(about)..(last + about + 1).min(all.len());
+        let held = |of: &[(char, String)], not: char| of.iter().filter(|(m, _)| *m != not).count();
+        let place = |not: char| {
+            let (before, n) = (
+                held(&all[..shown.start], not),
+                held(&all[shown.clone()], not),
+            );
+            let at = before + usize::from(n > 0);
+            if n == 1 {
+                at.to_string()
+            } else {
+                format!("{at},{n}")
+            }
+        };
+        out += &format!("@@ -{} +{} @@\n", place('+'), place('-'));
+        for (mark, line) in &all[shown.clone()] {
+            out += &format!("{mark}{line}\n");
+        }
+    }
+    out
+}
+
+// Every line of `a` and `b` in order, each marked as standing in both, removed or added.
+fn in_both(a: &[String], b: &[String]) -> Vec<(char, String)> {
+    // the longest common run from each pair of places on
+    let mut best = vec![vec![0_usize; b.len() + 1]; a.len() + 1];
+    for i in (0..a.len()).rev() {
+        for j in (0..b.len()).rev() {
+            best[i][j] = if a[i] == b[j] {
+                best[i + 1][j + 1] + 1
+            } else {
+                best[i + 1][j].max(best[i][j + 1])
+            };
+        }
+    }
+    let (mut i, mut j, mut out) = (0, 0, Vec::new());
+    while i < a.len() || j < b.len() {
+        if i < a.len() && j < b.len() && a[i] == b[j] {
+            out.push((' ', a[i].clone()));
+            (i, j) = (i + 1, j + 1);
+        } else if i < a.len() && (j == b.len() || best[i + 1][j] >= best[i][j + 1]) {
+            out.push(('-', a[i].clone()));
+            i += 1;
+        } else {
+            out.push(('+', b[j].clone()));
+            j += 1;
+        }
     }
     out
 }
