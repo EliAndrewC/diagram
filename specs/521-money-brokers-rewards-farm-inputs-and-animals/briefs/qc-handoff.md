@@ -80,3 +80,71 @@ FOR A CORRECTION TASK (from this queue's search session; pages not touched):
 - `research/questions/0369-what-did-a-farm-horse-or-packhorse-cost.html`: "No price was found" for a farm ox in China; the Kong estate's of 1651 and Hunan's are such prices.
 - `research/questions/0260-what-did-hiring-a-horse-or-a-porter-cost.html`: a horse by the day in Japan is on record, 32 monme, 1843, for the shogun's journey (`shichu-gosankei-237-ndl`, 2588429/17).
 - `research/questions/0372-how-many-years-did-a-horse-work-and-what-was-an-old-one-worth.html`: an ox stood five or six years' use on a Settsu farm of 1792 (Sakai part 2, p. 60).
+
+## Session S4b, write: DONE 2026-12-24 (the continuation; no further continuation, one item waits)
+
+**Sections extended**, no new question:
+
+- SECTION=0577/what-did-fertilizer-for-a-tan-of-rice-or-cotton-cost
+- SECTION=0578/what-did-seed-for-a-tan-of-rice-or-cotton-cost
+
+**Verdicts changed, diagram#64 Q1** (0577):
+
+- A tan of rice, a year: ATTESTED, and wider. Seven Suo villages of the 1840s at 5, 25.5, 30, 38, 40, 40 and 40 monme. At Nakamura, the lowest, most manure was grass.
+- How much went on rice, by weight: was NOT ATTESTED, now ATTESTED ONLY FOR Kaga and Etchu. Nomi 1678, 13 kan of oil cake, then 15 kan more or one bale of ground sardines. Tonami 1786, three bales of sardines for 10 monme, about 14 days' pay at 0.7 monme a day.
+- A tan of cotton: the tax office allowed 15 monme (between 1716 and 1736), far under what villages said they spent. The unit is printed as an unclear sign, read as monme.
+- Undated officials' handbook: about 1 bu of gold of oil cake a tan.
+- Share of a farm's costs, the whole Kaga domain's model budgets: 10 to 20 percent in the 1650s, 30 to 40 or more in the 1700s.
+- Dried sardines' price over time: ATTESTED. Nozoe in Harima, 1 monme bought 4.75 to 6.5 sho in 1720-1735, about 2 in 1738-1743, 1.5 to 4 in 1747-1836. Osaka's yearly averages 1724-1743 have no stated quantity.
+
+**Verdicts changed, diagram#64 Q3** (0578):
+
+- Seed rice in coin, an ordinary year: was SILENT, now ATTESTED ONLY FOR Tonami 1786, 2.5 sho of hulled rice, 1.25 monme, not quite two days.
+- Seed rice, amount: rows added for 1657, 1678, 1682, the 1690s and 1786, 4 to 15 sho in all.
+- A loan of seed: ATTESTED for Fukuoka as well, from the start of Kuroda rule, 15 percent in hulled rice on husk (in truth 30), added to the tax every year and never ended; one village's sheet is of 1646.
+- Cotton seed, amount: 1.5 to 3 kan a tan called usual, and a waste, by a farm book copied in Mikawa in 1859.
+
+**The grid.** Filled: sardine prices 1720-1836, manure by weight on rice from 1678, seed from 1657, Shikoku for seed. Still empty: the size of the sardine bale, rapeseed, anything before 1603, Kyushu's fertilizer, and what S4 lists for China.
+
+**The canon beside the history** (added to S4's list only where it changes): seed rice at about two days in 1786 agrees with the two or three days S4 had. Bought fertilizer on rice in Suo runs from 5 to 40 monme by village, so a village with grass spends almost nothing beside one without.
+
+**What differs from the continuation's brief:**
+
+- Item 7, Harima 1721: "five sho" is a PRICE (5 sho of meal to 1 monme), not a dose; Kusano tabulates it so. The price series is cited, no amount.
+- Item 3, Fukuoka: the compilers doubt their own 1 to a tan with a question mark; the page says "perhaps".
+- Item 1: the shares are of the domain's budgets, not Tonami's alone.
+- Item 4: one hill village at 5 monme was read; "5 to 6 in four" was not checked. Nakamura was short of grass too and brought it from two other villages' hills.
+- Item 9 waits (below).
+
+**New keys, six**: `takazawa-1967-tahi-shuyaku`, `nihon-nomin-shiryo-shusui-11-ndl-1914732`, `chikuzen-densei-koso-ndl-1901069`, `suo-fudoki-ndl-2560800`, `suo-fudoki-ndl-2560804`, `suo-fudoki-ndl-2560805`. **Entries extended**: `kusano-1996-kinsei-shijo-keizai`, `jikata-kikigaki-ndl-1171170`.
+
+**Checks run**: `source-reader`, 2026-12-24, 8 dispatches. 26 of 27 notes READ. One clause CONTRADICTED and fixed: at Tsurugi the 1 to of seed is around the lagoon (潟廻り, misprinted 後廻り), not "on the back side". 14 edits applied. After the round, by hand from the page images: Kusano's trend (p. 148) in the text and note of 0577 `kusano-1996`; "chiefly from the two places" in 0577 `suo-fudoki-2560804-4`; the lagoon's 10 sho in the table of 0578; limits in two entries.
+
+**source-reader, NOT RUN BY AN AGENT**: 0577 `osaka-shi-shi-1`, read by me on the image of 1218100/412. The guard refused the dispatch because the key's bundle also carries a note of 0431, past its round cap (with 0408 and 0411). It needs the arbiter's batch ruling, or a bundle of this note alone. 0577 `kusano-1996` is owed a second reading for the trend added after its round (two of the three passages are ones the agent itself quoted). The nine S4 names stay as S4 left them.
+
+**Checks owed**: quote-check, record-format, intro-check and translation-check on 0577 and 0578; source-applicability on the six new entries and the two extended (and S4's).
+
+**Scans a check must see**, key, frame = archive path (images as S4 says):
+
+- `nihon-nomin-shiryo-shusui-11-ndl-1914732`: 73 = 16/1648458b4307, 169 = e8/e8ccfa54bc74, 302 = 82/82120b2c890e, 15 = 50/5052a46fd30b
+- `chikuzen-densei-koso-ndl-1901069`: 31 = ba/baf401ab03d0; 5, the preface, not archived
+- `suo-fudoki-ndl-2560800`: 160 = 8b/8bdcdd726e2a, 189 = 2d/2d5f48173906; 158, the heading, not archived
+- `suo-fudoki-ndl-2560804`: 5 = 2b/2b4d11281bd6, 44 = 68/682a78016083, 118 = 5a/5a9f659cb77a, 205 = ec/ecf16659588f; headings 3, 47 and 120, not archived
+- `suo-fudoki-ndl-2560805`: 45 = 01/01cb87317d4b; heading 3 and the paddy total 42, not archived
+- `jikata-kikigaki-ndl-1171170`: 5 = af/afe8b1680e53, 139 = 40/406fd7a12916, 233 = 2a/2a2b4d965737, 7 = 0e/0e8829d1cbe1
+- `osaka-shi-shi-1-ndl`: 1218100/412 = 2d/2da8dbef14fc
+- PDFs, whose file the archive holds: `takazawa-1967-tahi-shuyaku` 7d/7d511d97e5d6, pages 5, 7, 8, 9, 17, 18, 19, 28, 29; `kusano-1996-kinsei-shijo-keizai` 2f/2f678fe214af, PDF pages 154, 242-245, 254, 260-262, 268
+
+**`make quote-verbatim`**: every note on a library scan comes back NOT-ON-PAGE (the archive has the viewer's text) and every Takazawa note and Kusano's trend passages NOT-CHECKED (garbled text layer): all read on the images.
+
+**Leads not followed**: Takazawa's other seed figures (p. 29) and horse hire (p. 17, for S5); Kusano's fourth sheet of sardine prices, from 1837 (p. 257); Yabara's own rice rate, 1.1 koku to 100 monme (2560805/43), which may settle which silver Suo counted in; a second printing of Tsuji's text, to settle the monme (Nihon keizai sosho 6, Nihon keizai taiten 11).
+
+FOR THE MERGE:
+
+- `osaka-shi-shi-1-ndl`, not edited here because `pages4` and `pages5` list a commit for it (`git diff` on the file is empty in both). Its entry owes: the address https://dl.ndl.go.jp/pid/1218100/1/412 on the citation line; frame 412 in the READ comment; in "What it is", the limits and "Used for", the yearly average price of Kanto dried sardines at Osaka, 1724-1743, from the dealers' answer of 1743, no quantity stated.
+
+WAITS ON:
+
+- Kawachi 1754, cotton seed 2.5 kan a tan: https://dl.ndl.go.jp/pid/1213801/1/52, `fuse-choshi-ndl-1213801`, still only in `pages5`.
+
+FOR A CORRECTION TASK: none new.
