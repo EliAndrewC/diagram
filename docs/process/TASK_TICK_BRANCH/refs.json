@@ -422,6 +422,10 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/edges.rs"
     },
     {
@@ -438,7 +442,15 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/known.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/mended.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/mends.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",

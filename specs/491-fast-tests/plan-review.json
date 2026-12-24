@@ -458,7 +458,7 @@
    "declared": "spec-fidelity"
   },
   "### T29 Approach (checklist part A)": {
-   "sha256": "eae4b6c57232971c334113637385b42b47eb5a91b5b4768de723b7c9834ede4b",
+   "sha256": "a59ac72e1dff6e694b232cd4eeb3d6d9ac971df3afe61408a9e4e315832da75d",
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
@@ -501,6 +501,12 @@
   },
   "### T33 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
    "sha256": "83378c49696c4d712658008edce282abd39c3a5669cc26201c5f2a2f1099716a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T29 repair r706 (snapshot check-3804 red in rust/gate/crates/lane_tier test, in `snapshot::tests::edges`)": {
+   "sha256": "5dd3b9c46f4872d39c8bbebb8681529a7b6c33c5b0ec8a966c92a605de5ce3c5",
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
@@ -3610,6 +3616,64 @@
      "why": "The session does not excuse itself from the task on its own word."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T29 Approach (checklist part A)",
+    "### T29 repair r706 (snapshot check-3804 red in rust/gate/crates/lane_tier test, in `snapshot::tests::edges`)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-describe-forms",
+     "summary": "The described repository learns the filing's standing-tree worktree add, instead of the red tests going back to real git",
+     "class": "within",
+     "why": "Keeps the tests on a description of the repository, as FR-001 and the GM's 2026-12-21 bars ask."
+    },
+    {
+     "id": "D2-other-two-forms",
+     "summary": "Also describes checkout -q --detach --force and clean -ffdxq, which no described test has reached yet",
+     "class": "within",
+     "why": "Same cause in the same file, needed by the next test that files twice; adds nothing beyond the refactor and leaves nothing out."
+    },
+    {
+     "id": "D3-stood-comparison",
+     "summary": "told::tests::e2e gains stood, which compares each answer with real git's over the standing tree's life",
+     "class": "within",
+     "why": "A real-git check of the description of the kind FR-003 keeps; it removes and weakens no check."
+    },
+    {
+     "id": "D4-no-ignored-files",
+     "summary": "The description knows no ignored files, so its clean -ffdxq removes what clean -fdq does",
+     "class": "within",
+     "why": "By the section no described test has an ignore file, so no test gets a wrong answer: a stated limit of the test description, not a wrong outcome."
+    },
+    {
+     "id": "D5-refuse-unknown",
+     "summary": "A command the description lacks is still refused in words",
+     "class": "within",
+     "why": "Keeps a gap visible as a red test; behavior unchanged."
+    },
+    {
+     "id": "D6-nothing-else-changes",
+     "summary": "No assertion of the red tests changes and neither the tier nor a filing changes what it does",
+     "class": "within",
+     "why": "FR-004 asks that behavior be unchanged."
+    },
+    {
+     "id": "D7-red-exit",
+     "summary": "On red, a further missing form is added with its comparison; otherwise the failure is recorded, the task set down, and a cannot-be-done claim goes to the arbiter",
+     "class": "within",
+     "why": "Drops nothing on the session's own word."
+    },
+    {
+     "id": "D8-plan-delta-filed",
+     "summary": "The make plan-delta failure is not fixed here but filed as T91, to land before T25",
+     "class": "within",
+     "why": "A plan-tool fault outside this repair and outside what the request asks of these tests; filed with a landing order, not dropped."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4203,75 +4267,57 @@
    "verdict": "CLEAR"
   },
   "T29": {
-   "section_sha256": "20a368d40527a690e49f651bf002068ec7cecf54849355e5087c8565ef1c46a3",
+   "section_sha256": "ab8d96b7f043e32f42f327b463e91cb595a4de01c39ce4933c8ad36367628721",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity",
    "decisions": [
     {
-     "id": "T29-1",
-     "summary": "The line's tests keep their names and assertions and stand on the described repository (told) in place of real git",
+     "id": "D1-describe-forms",
+     "summary": "The described repository learns the filing's standing-tree worktree add, instead of the red tests going back to real git",
      "class": "within",
-     "why": "This is FR-001 and the GM's ask to rewrite tests over 100 ms; nothing checked is dropped."
+     "why": "Keeps the tests on a description of the repository, as FR-001 and the GM's 2026-12-21 bars ask."
     },
     {
-     "id": "T29-2",
-     "summary": "told learns merges, merge-tree, reverts, picks, walks and unmerged sides; an unanswered question or a merge sharing a line panics",
+     "id": "D2-other-two-forms",
+     "summary": "Also describes checkout -q --detach --force and clean -ffdxq, which no described test has reached yet",
      "class": "within",
-     "why": "Extends the description the spec asks for; a panic is loud, so a gap cannot pass as an answer."
+     "why": "Same cause in the same file, needed by the next test that files twice; adds nothing beyond the refactor and leaves nothing out."
     },
     {
-     "id": "T29-3",
-     "summary": "World makes its clone described by default; other modules' tests make a real one by name where something is not described",
+     "id": "D3-stood-comparison",
+     "summary": "told::tests::e2e gains stood, which compares each answer with real git's over the standing tree's life",
      "class": "within",
-     "why": "The means of FR-001; the other modules' tests keep what they check."
+     "why": "A real-git check of the description of the kind FR-003 keeps; it removes and weakens no check."
     },
     {
-     "id": "T29-4",
-     "summary": "One product change: moot.rs drops its copy of l7r_base::spawn::fed and calls the shared one",
+     "id": "D4-no-ignored-files",
+     "summary": "The description knows no ignored files, so its clean -ffdxq removes what clean -fdq does",
      "class": "within",
-     "why": "Needed so its git can be answered in a test (FR-001); behavior is stated unchanged, as FR-004 requires. The earlier text said no product code changes; the new text discloses the one that does."
+     "why": "By the section no described test has an ignore file, so no test gets a wrong answer: a stated limit of the test description, not a wrong outcome."
     },
     {
-     "id": "T29-5",
-     "summary": "The test's stand-in arbiter-ask recipe reads the .git file in place of running git",
+     "id": "D5-refuse-unknown",
+     "summary": "A command the description lacks is still refused in words",
      "class": "within",
-     "why": "Test-side only, and removes a git start from a unit test as FR-001 asks."
+     "why": "Keeps a gap visible as a red test; behavior unchanged."
     },
     {
-     "id": "T29-6",
-     "summary": "told::tests::e2e compares a real and a described clone over the new forms",
+     "id": "D6-nothing-else-changes",
+     "summary": "No assertion of the red tests changes and neither the tier nor a filing changes what it does",
      "class": "within",
-     "why": "Shows the description answers as git does; adds a check and removes none."
+     "why": "FR-004 asks that behavior be unchanged."
     },
     {
-     "id": "T29-7",
-     "summary": "One kept real-git test, a whole bisection, with its reason; it also runs described",
+     "id": "D7-red-exit",
+     "summary": "On red, a further missing form is added with its comparison; otherwise the failure is recorded, the task set down, and a cannot-be-done claim goes to the arbiter",
      "class": "within",
-     "why": "FR-003 and D4 allow up to five, each named with its reason."
+     "why": "Drops nothing on the session's own word."
     },
     {
-     "id": "T29-8",
-     "summary": "Each test left over the lower bar gets a row with its reason in kept-slow/T29.tsv",
+     "id": "D8-plan-delta-filed",
+     "summary": "The make plan-delta failure is not fixed here but filed as T91, to land before T25",
      "class": "within",
-     "why": "The GM asked for anything over 100 ms definitely and over 10 ms if doable; the task line asks that a kept one be named with its reason."
-    },
-    {
-     "id": "T29-9",
-     "summary": "No map of removed tests, because no test is removed",
-     "class": "within",
-     "why": "FR-004 and SC-002 owe a map only for removed tests."
-    },
-    {
-     "id": "T29-10",
-     "summary": "The crate's other tests, and what they ask of the description, are left to T31",
-     "class": "within",
-     "why": "The task line is the first half of the snapshot; the rest is assigned to a named task, not dropped."
-    },
-    {
-     "id": "T29-11",
-     "summary": "The tier's test minutes and their split by step (FR-006) for these modules are recorded by T82, before T73, not in this section",
-     "class": "within",
-     "why": "FR-006 asks for the measurement of each landing before and after; the after side exists only once the landing has run. The whole record is still owed, by a filed task with an order; serial seconds before and after stay in this task."
+     "why": "A plan-tool fault outside this repair and outside what the request asks of these tests; filed with a landing order, not dropped."
     }
    ],
    "verdict": "CLEAR"

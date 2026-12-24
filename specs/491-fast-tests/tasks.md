@@ -79,3 +79,5 @@ FILE=<file> WHY="<reason>"` for each before the first edit. Every task writes pr
       research: rendering
 - [ ] T87 [perf] [kind: speed/tooling] [benefit: unknown, GUESS] the gate's test fixture repo() (rust/gate/crates/core/src/ci/fixtures.rs) makes each repository with 7 git starts: write it with none, by copying a repository made once a process or its files written as bytes, so every crate's git tests (491 T34 to T72's among them) lose them; seen by T33
       research: rendering
+- [ ] T91 [bugfix] [kind: local/tooling] make plan-delta F=491 writes no bundle: tasks_without_approach (rust/gate/crates/plan/src/plan/lint.rs) refuses the whole feature for 39 open tasks whose sections in specs/491-fast-tests/plan/ (T25, T30 to T72) have no Approach block, none of them the asking builder's; it should ask only the sections the delta changes (seen 2026-12-24 by T29 repair r706 and 2026-12-23 by T75 repair r703; make decide T= still writes a bundle)
+      research: rendering
