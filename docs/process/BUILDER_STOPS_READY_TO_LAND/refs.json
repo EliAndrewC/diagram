@@ -115,6 +115,7 @@
     "docs/process/BUILDER_PRE_REVIEW/refs.json",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/why.md",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",

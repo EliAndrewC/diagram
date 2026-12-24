@@ -28,6 +28,7 @@
 # thing, and "no-poll fired 32 times" cannot say which of its three rules is carrying the cost - the
 # unit a future improvement acts on is a RULE, not a script. Absent, it records as the event.
 #
+# PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded
 # AN ESCAPE IS A BRANCH, and the one that matters most: the escape RATE is what this project has
 # actually acted on (feature 162 retired a refusal that was being escaped 62% of the time), and before
 # this feature it was computable for exactly one guard.

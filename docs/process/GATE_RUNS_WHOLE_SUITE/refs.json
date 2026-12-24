@@ -49,6 +49,7 @@
   "named_by": [
     "docs/guidance/engine/loop.md",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/iteration-loop.md",
     "docs/process/iteration-loop/part-1.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",

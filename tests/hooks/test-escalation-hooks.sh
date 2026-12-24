@@ -82,6 +82,8 @@ stop_call; rc=$?
 
 echo "4. the escape works, and it is recorded"
 # Asserts GM_ESCALATIONS_FILTERED.review_filtered.
+# Asserts GUARD_ESCAPE_STATES_REASON.prompt_excepted.
+# Asserts GUARD_ESCAPE_STATES_REASON.escape_recorded.
 agent settlement-review "review Sawada" >/dev/null
 agent settlement-review 'review Sawada ESCALATION_OK="nothing from this pass is relayed, it is a confirmation run"' >/dev/null
 [ -z "$(armed_by)" ] && ok "ESCALATION_OK in the dispatch disarms it" || no "the escape did not disarm it"

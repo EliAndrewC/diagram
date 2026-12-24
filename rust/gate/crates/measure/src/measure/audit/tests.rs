@@ -103,6 +103,7 @@ fn a_record_the_recipe_raised_on_fails_the_section() {
     assert_eq!(run(&["runs"], &dir, &none).code, 1);
 }
 
+// Asserts GUARD_ESCAPE_STATES_REASON.record_read_at_close.
 #[test]
 fn the_guard_firings_are_counted_by_guard_and_rule() {
     let dir = scratch("audit-guards");

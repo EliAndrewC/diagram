@@ -524,6 +524,7 @@ fn guards(dir: &Path, cwd: &Path, out: &mut Out) -> Result<(), String> {
     if empty {
         out.line("  (none recorded yet)");
     }
+    // PROCESS: GUARD_ESCAPE_STATES_REASON.record_read_at_close
     let mut esc: Vec<(Value, &Value)> = Vec::new();
     for r in &rows {
         if field(r, "event")? == "escaped" {
