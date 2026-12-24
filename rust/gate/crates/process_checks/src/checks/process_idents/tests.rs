@@ -530,6 +530,7 @@ mod rewrite;
 mod rules;
 mod specs_alone;
 mod speed;
+mod streamed;
 mod summary;
 mod tested;
 mod untested;
