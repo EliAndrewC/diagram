@@ -41,6 +41,7 @@ use l7r_lane_facts::runner::OPEN_FIELD;
 use serde_json::Value;
 
 pub mod built;
+pub mod follow;
 pub mod kept;
 pub mod promotion;
 pub mod tail;
@@ -122,11 +123,12 @@ fn parse_by(text: &str, each: fn(&str) -> Vec<Value>) -> Vec<Value> {
     on_threads(&parts, each, std::thread::Builder::new)
 }
 
-// A part's lines, each line's object in order: [`parse_lines`]' parse of one part.
+// A part's lines, each line's object in order and at its own size ([`tail::exact`]): [`parse_lines`]' parse of one part.
 fn objects(part: &str) -> Vec<Value> {
     part.lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .filter(Value::is_object)
+        .map(tail::exact)
         .collect()
 }
 
