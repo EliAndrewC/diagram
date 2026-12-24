@@ -58,6 +58,9 @@ pub(super) struct Repair {
     pub from: usize,
     pub to: usize,
     pub commit: String,
+    // The ejected changes never reverted that the repair is fixed on top of, by index and commit, oldest first (`later.rs`): a prefix
+    // that lacks one runs with it applied before the repair.
+    pub under: Vec<(usize, String)>,
     // The change is the one the repair mends, red without it and never reverted, not a dependent of an ejected one.
     pub own: bool,
 }
@@ -138,7 +141,7 @@ fn documents(tree: &Path, change: &str) -> bool {
 // - the first later hand-in that may repair it ([`Logs::after`]), the repair of an ejected repair with them, which the chain holds
 // after the dependent, that its revert does not hold and that is not ejected. A dependency with no such repair on the chain (one on `develop` already, or
 // none) names nothing: the prefix holds its repair, or the wait holds the chain. An unreverted red change's own repair is named the
-// same way, the change as its dependent.
+// same way, the change as its dependent. Each repair is named with the red changes it is fixed on top of ([`Logs::under`]).
 pub(super) fn repaired(
     common: &Path,
     tree: &Path,
@@ -158,6 +161,7 @@ pub(super) fn repaired(
                 from,
                 to,
                 commit,
+                under: logs.under(chain, to),
                 own,
             })
         })
@@ -178,6 +182,7 @@ pub(super) fn repaired(
                         from: i,
                         to: j,
                         commit: chain[j].clone(),
+                        under: logs.under(chain, j),
                         own: false,
                     });
                 }
