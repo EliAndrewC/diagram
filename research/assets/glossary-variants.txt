@@ -6257,6 +6257,7 @@ sun-vigil	sun-vigil
 sun-vigils	sun-vigil
 sunk character	sunk characters
 sunk characters	sunk characters
+sunpu	Sunpu
 sunzi	Sunzi
 sunzi's	Sunzi
 suo	Suo
