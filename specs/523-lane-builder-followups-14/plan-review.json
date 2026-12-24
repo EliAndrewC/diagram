@@ -193,6 +193,15 @@
     "format": "/diagram/.git/l7r-close-out/523-T08-format-close.md",
     "triage": "/diagram/.git/l7r-close-out/523-T08-triage1/reply.md"
    }
+  },
+  "T78": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T15:18:40Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T78-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/523-T78-triage3/reply.md"
+   }
   }
  }
 }

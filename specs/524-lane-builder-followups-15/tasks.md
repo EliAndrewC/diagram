@@ -46,8 +46,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T27 [kind: local/tooling] an archive part grows past the 20,000-byte bound when a hand-in merges a section another branch archived into it (PLAN_READ_BY_SECTION.records_cut; found by 523 T78): specs/502-lane-builder-followups-9/archive/plan-done/001-T03-T34.md was cut at 19,196 bytes (af9985c4c9) and stood at 24,890 after 502 T21's hand-in (79cf9052ec, 2026-12-22); the likely writer is rust/gate/crates/land_carry/src/carry/sections/archived.rs, which puts a carried section into its existing part and never cuts the part again
       research: rendering
-- [ ] T28 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T78, the conversion of `PLAN_READ_BY_SECTION`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
-      research: rendering
 - [ ] T29 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T79, the conversion of `POOL_TREE_PREWARMED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
 - [ ] T30 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T82, the conversion of `PORT_DEFERRED_REVIEWS_RECORDED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
@@ -67,4 +65,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - [ ] T33 [bugfix] [kind: local/tooling] the browser stamp area has no reader: make done and make page-check write gate-green-browser and no command asks stamp --fresh browser (its reader, make test's skip of the browser tests, went with the Python tests, 449 T78), so the area, its Chromium salt and the undefined BROWSER_SKIP in the Makefile's done recipe do nothing (rust/gate/crates/tree/src/stamp.rs); delete them or give the skip its reader back
       research: rendering
 - [ ] T39 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T83, the conversion of `PUSH_NEEDS_GREEN_GATE`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+- [ ] T41 [kind: local/tooling] PLAN_READ_BY_SECTION: the code disagrees with the decision's text, which stands (process-drift in 523 T78's close-out): rust/guard/shared/records/src/features/archive.rs::cut#PLAN_READ_BY_SECTION - Some(run) if run.0.contains(&lead) joins a piece only to the run just before it, so a task shorter than a part whose sections stand apart (a bundle's member with a later section of its own) can be divided among parts, where records_cut says a task is divided only where it is longer than a part and why.md itself names this a fault of the code; decided: cut, whole task by whole task, into parts of a bounded size; fix: code; effect: a reader or tool wanting one such task opens several parts instead of one, though the index names them all and no text is lost
       research: rendering

@@ -20952,6 +20952,38 @@
   "research": "f190cc9d4d5ccab9",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/plan/src/plan.rs::answer#PLAN_READ_BY_SECTION": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: PLAN_READ_BY_SECTION.cut_when",
+  "code": "6dfd22c5f64d16d5",
+  "note": "plan-archive folds unforced, on the two conditions decided",
+  "pages": {
+   "PLAN_READ_BY_SECTION": {
+    "blocks": [
+     "8028507979c500b2",
+     "82aca1f1c6b12fd9",
+     "7d8612cc5d66c566",
+     "80ad66fa662bc23b",
+     "3cb7f7d7fa3c79ec",
+     "fc11af45eea0155c",
+     "ab8214af0c277ee0",
+     "411fae687443faac",
+     "c457d6a8a4bf5080",
+     "bedfec7d2e5f3582",
+     "28a8a6cb28da1573",
+     "d65eda05fab474ba",
+     "9d982cd658d2d70c",
+     "c38e5b9eb16c45f9",
+     "2ff4f9d2d530049b",
+     "005fc35940dc1ccd"
+    ],
+    "ident": "b6e97ca84e188aea"
+   }
+  },
+  "research": "3d87e0e57703dd72",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/plan/src/plan.rs::answer#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`",
@@ -23640,6 +23672,70 @@
   "research": "4d42d27224ae4704",
   "triaged": "2026-12-16",
   "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan/show.rs::text_for#PLAN_READ_BY_SECTION": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: PLAN_READ_BY_SECTION.part_by_index",
+  "code": "ee412d5d0ee8b4d1",
+  "note": "an archived task is read from its indexed parts and the flat tail",
+  "pages": {
+   "PLAN_READ_BY_SECTION": {
+    "blocks": [
+     "8028507979c500b2",
+     "82aca1f1c6b12fd9",
+     "7d8612cc5d66c566",
+     "80ad66fa662bc23b",
+     "3cb7f7d7fa3c79ec",
+     "fc11af45eea0155c",
+     "ab8214af0c277ee0",
+     "411fae687443faac",
+     "c457d6a8a4bf5080",
+     "bedfec7d2e5f3582",
+     "28a8a6cb28da1573",
+     "d65eda05fab474ba",
+     "9d982cd658d2d70c",
+     "c38e5b9eb16c45f9",
+     "2ff4f9d2d530049b",
+     "005fc35940dc1ccd"
+    ],
+    "ident": "b6e97ca84e188aea"
+   }
+  },
+  "research": "3d87e0e57703dd72",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/plan/src/plan/split.rs::pack#PLAN_READ_BY_SECTION": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: PLAN_READ_BY_SECTION.review_cut",
+  "code": "b4073bd919ce58b4",
+  "note": "CLAUDE.md `review_cut` says \"JSON parts of at most `BOUND`\", but `p.2 + size <= BOUND` counts only the groups and `body[\"part\"]` (a label of over 100 bytes) is added after, so a part packed close to BOUND passes it with no group larger than BOUND; the old decision says only \"parts of a bounded size\"; fix: claim - say the entries are packed to at most `BOUND`, the part's own label line not counted (from pack's code; no reason recorded); effect: none",
+  "pages": {
+   "PLAN_READ_BY_SECTION": {
+    "blocks": [
+     "8028507979c500b2",
+     "82aca1f1c6b12fd9",
+     "7d8612cc5d66c566",
+     "80ad66fa662bc23b",
+     "3cb7f7d7fa3c79ec",
+     "fc11af45eea0155c",
+     "ab8214af0c277ee0",
+     "411fae687443faac",
+     "c457d6a8a4bf5080",
+     "bedfec7d2e5f3582",
+     "28a8a6cb28da1573",
+     "d65eda05fab474ba",
+     "9d982cd658d2d70c",
+     "c38e5b9eb16c45f9",
+     "2ff4f9d2d530049b",
+     "005fc35940dc1ccd"
+    ],
+    "ident": "b6e97ca84e188aea"
+   }
+  },
+  "research": "3d87e0e57703dd72",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
  },
  "rust/gate/crates/plan/src/plan/status.rs::block_status_of#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
@@ -31155,6 +31251,38 @@
   },
   "research": "38a2b3cadd62bec5",
   "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/task_tick/src/tick.rs::archived#PLAN_READ_BY_SECTION": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: PLAN_READ_BY_SECTION.cut_when",
+  "code": "e3fe7536432b8a43",
+  "note": "why.md `cut_when` says a feature never ticked again \"keeps its flat records whole until `make archive-split` is run on it\", and CLAUDE.md names only a tick and `make plan-archive`, but this function's header says it is also the last step \"of the filing onto `staging`\", which folds on the same conditions, as plan-archive does; the old decision is silent on when; fix: claim - add the filing onto staging to `cut_when`, and in why.md say \"until a filing, `make plan-archive` or `make archive-split` cuts them\"; effect: none",
+  "pages": {
+   "PLAN_READ_BY_SECTION": {
+    "blocks": [
+     "8028507979c500b2",
+     "82aca1f1c6b12fd9",
+     "7d8612cc5d66c566",
+     "80ad66fa662bc23b",
+     "3cb7f7d7fa3c79ec",
+     "fc11af45eea0155c",
+     "ab8214af0c277ee0",
+     "411fae687443faac",
+     "c457d6a8a4bf5080",
+     "bedfec7d2e5f3582",
+     "28a8a6cb28da1573",
+     "d65eda05fab474ba",
+     "9d982cd658d2d70c",
+     "c38e5b9eb16c45f9",
+     "2ff4f9d2d530049b",
+     "005fc35940dc1ccd"
+    ],
+    "ident": "b6e97ca84e188aea"
+   }
+  },
+  "research": "3d87e0e57703dd72",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
  },
  "rust/gate/crates/task_tick/src/tick.rs::cli_with#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
@@ -40420,7 +40548,7 @@
     "blocks": [
      "493082c1cc9758ed",
      "75d7624df16b2282",
-     "aa87802b8d70e465",
+     "9e9e5eb26998a1a3",
      "4b9a09d4098b7745",
      "b2cbebe2ef4054c9",
      "0c13fbc6e059f103",
@@ -40430,7 +40558,7 @@
      "8a01aaa12889df69",
      "df866ef09b6c3024",
      "a833b8b09fc5f5ae",
-     "54949c830a562c66",
+     "680acee44d7d38b6",
      "4e2ea2f3df222f8f",
      "31744efc24d3f8a4",
      "2ce85183e2ea5ca6",
@@ -40442,7 +40570,8 @@
     "ident": "d0b51206d493e2c7"
    }
   },
-  "research": "58f13ed0b0c84489",
+  "research": "fa55c85542c486eb",
+  "triage": "touched",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -54080,6 +54209,261 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/records/src/features/archive.rs::BOUND#PLAN_READ_BY_SECTION": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: PLAN_READ_BY_SECTION.review_cut",
+  "code": "4e9e12aed3516eee",
+  "note": "65,536, a GUESS, as ident.json holds",
+  "pages": {
+   "PLAN_READ_BY_SECTION": {
+    "blocks": [
+     "8028507979c500b2",
+     "82aca1f1c6b12fd9",
+     "7d8612cc5d66c566",
+     "80ad66fa662bc23b",
+     "3cb7f7d7fa3c79ec",
+     "fc11af45eea0155c",
+     "ab8214af0c277ee0",
+     "411fae687443faac",
+     "c457d6a8a4bf5080",
+     "bedfec7d2e5f3582",
+     "28a8a6cb28da1573",
+     "d65eda05fab474ba",
+     "9d982cd658d2d70c",
+     "c38e5b9eb16c45f9",
+     "2ff4f9d2d530049b",
+     "005fc35940dc1ccd"
+    ],
+    "ident": "b6e97ca84e188aea"
+   }
+  },
+  "research": "3d87e0e57703dd72",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/records/src/features/archive.rs::cut#PLAN_READ_BY_SECTION": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: PLAN_READ_BY_SECTION.records_cut",
+  "code": "21642ecbf2e3220c",
+  "note": "`Some(run) if run.0.contains(&lead)` joins a piece only to the run just before it, so a task shorter than a part whose sections stand apart (a bundle's member with a later section of its own) can be divided among parts, where records_cut says \"a task is divided only where it is longer than a part\" and why.md itself names this a fault of the code; decided: \"cut, whole task by whole task, into parts of a bounded size\"; fix: code; effect: a reader or tool wanting one such task opens several parts instead of one, though the index names them all and no text is lost; reopens: a bundle member's sections, gathered into one part, are found read back in another order than the record wrote them",
+  "pages": {
+   "PLAN_READ_BY_SECTION": {
+    "blocks": [
+     "8028507979c500b2",
+     "82aca1f1c6b12fd9",
+     "7d8612cc5d66c566",
+     "80ad66fa662bc23b",
+     "3cb7f7d7fa3c79ec",
+     "fc11af45eea0155c",
+     "ab8214af0c277ee0",
+     "411fae687443faac",
+     "c457d6a8a4bf5080",
+     "bedfec7d2e5f3582",
+     "28a8a6cb28da1573",
+     "d65eda05fab474ba",
+     "9d982cd658d2d70c",
+     "c38e5b9eb16c45f9",
+     "2ff4f9d2d530049b",
+     "005fc35940dc1ccd"
+    ],
+    "ident": "b6e97ca84e188aea"
+   }
+  },
+  "research": "3d87e0e57703dd72",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/shared/records/src/features/archive.rs::fold#PLAN_READ_BY_SECTION": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: PLAN_READ_BY_SECTION.cut_when",
+  "code": "83cd7695d7a89fd9",
+  "note": "forced, or archive/ stands, or a record is past the trigger",
+  "pages": {
+   "PLAN_READ_BY_SECTION": {
+    "blocks": [
+     "8028507979c500b2",
+     "82aca1f1c6b12fd9",
+     "7d8612cc5d66c566",
+     "80ad66fa662bc23b",
+     "3cb7f7d7fa3c79ec",
+     "fc11af45eea0155c",
+     "ab8214af0c277ee0",
+     "411fae687443faac",
+     "c457d6a8a4bf5080",
+     "bedfec7d2e5f3582",
+     "28a8a6cb28da1573",
+     "d65eda05fab474ba",
+     "9d982cd658d2d70c",
+     "c38e5b9eb16c45f9",
+     "2ff4f9d2d530049b",
+     "005fc35940dc1ccd"
+    ],
+    "ident": "b6e97ca84e188aea"
+   }
+  },
+  "research": "3d87e0e57703dd72",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/records/src/features/archive.rs::note_with#PLAN_READ_BY_SECTION": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: PLAN_READ_BY_SECTION.note_for_reader",
+  "code": "8c54e40c53560183",
+  "note": "says what is where, how to find a task, and warns off whole reads and broad greps",
+  "pages": {
+   "PLAN_READ_BY_SECTION": {
+    "blocks": [
+     "8028507979c500b2",
+     "82aca1f1c6b12fd9",
+     "7d8612cc5d66c566",
+     "80ad66fa662bc23b",
+     "3cb7f7d7fa3c79ec",
+     "fc11af45eea0155c",
+     "ab8214af0c277ee0",
+     "411fae687443faac",
+     "c457d6a8a4bf5080",
+     "bedfec7d2e5f3582",
+     "28a8a6cb28da1573",
+     "d65eda05fab474ba",
+     "9d982cd658d2d70c",
+     "c38e5b9eb16c45f9",
+     "2ff4f9d2d530049b",
+     "005fc35940dc1ccd"
+    ],
+    "ident": "b6e97ca84e188aea"
+   }
+  },
+  "research": "3d87e0e57703dd72",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/records/src/features/archive.rs::place#PLAN_READ_BY_SECTION": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: PLAN_READ_BY_SECTION.part_numbers",
+  "code": "85d08557051ea2a7",
+  "note": "numbers follow the highest in the index or on disk",
+  "pages": {
+   "PLAN_READ_BY_SECTION": {
+    "blocks": [
+     "8028507979c500b2",
+     "82aca1f1c6b12fd9",
+     "7d8612cc5d66c566",
+     "80ad66fa662bc23b",
+     "3cb7f7d7fa3c79ec",
+     "fc11af45eea0155c",
+     "ab8214af0c277ee0",
+     "411fae687443faac",
+     "c457d6a8a4bf5080",
+     "bedfec7d2e5f3582",
+     "28a8a6cb28da1573",
+     "d65eda05fab474ba",
+     "9d982cd658d2d70c",
+     "c38e5b9eb16c45f9",
+     "2ff4f9d2d530049b",
+     "005fc35940dc1ccd"
+    ],
+    "ident": "b6e97ca84e188aea"
+   }
+  },
+  "research": "3d87e0e57703dd72",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/records/src/features/archive.rs::review#PLAN_READ_BY_SECTION": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: PLAN_READ_BY_SECTION.part_by_index",
+  "code": "6c4598771d6d8a28",
+  "note": "opens the parts the index names, then the flat record",
+  "pages": {
+   "PLAN_READ_BY_SECTION": {
+    "blocks": [
+     "8028507979c500b2",
+     "82aca1f1c6b12fd9",
+     "7d8612cc5d66c566",
+     "80ad66fa662bc23b",
+     "3cb7f7d7fa3c79ec",
+     "fc11af45eea0155c",
+     "ab8214af0c277ee0",
+     "411fae687443faac",
+     "c457d6a8a4bf5080",
+     "bedfec7d2e5f3582",
+     "28a8a6cb28da1573",
+     "d65eda05fab474ba",
+     "9d982cd658d2d70c",
+     "c38e5b9eb16c45f9",
+     "2ff4f9d2d530049b",
+     "005fc35940dc1ccd"
+    ],
+    "ident": "b6e97ca84e188aea"
+   }
+  },
+  "research": "3d87e0e57703dd72",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/records/src/features/archive.rs::task_text#PLAN_READ_BY_SECTION": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: PLAN_READ_BY_SECTION.part_by_index",
+  "code": "ac48b883c7f818fb",
+  "note": "opens the parts the index names, then the flat tail",
+  "pages": {
+   "PLAN_READ_BY_SECTION": {
+    "blocks": [
+     "8028507979c500b2",
+     "82aca1f1c6b12fd9",
+     "7d8612cc5d66c566",
+     "80ad66fa662bc23b",
+     "3cb7f7d7fa3c79ec",
+     "fc11af45eea0155c",
+     "ab8214af0c277ee0",
+     "411fae687443faac",
+     "c457d6a8a4bf5080",
+     "bedfec7d2e5f3582",
+     "28a8a6cb28da1573",
+     "d65eda05fab474ba",
+     "9d982cd658d2d70c",
+     "c38e5b9eb16c45f9",
+     "2ff4f9d2d530049b",
+     "005fc35940dc1ccd"
+    ],
+    "ident": "b6e97ca84e188aea"
+   }
+  },
+  "research": "3d87e0e57703dd72",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/records/src/features/archive/merge.rs::RULE#PLAN_READ_BY_SECTION": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: PLAN_READ_BY_SECTION.part_numbers",
+  "code": "a90936bafcc49b7c",
+  "note": "incoming names kept, the other side's renumbered after them",
+  "pages": {
+   "PLAN_READ_BY_SECTION": {
+    "blocks": [
+     "8028507979c500b2",
+     "82aca1f1c6b12fd9",
+     "7d8612cc5d66c566",
+     "80ad66fa662bc23b",
+     "3cb7f7d7fa3c79ec",
+     "fc11af45eea0155c",
+     "ab8214af0c277ee0",
+     "411fae687443faac",
+     "c457d6a8a4bf5080",
+     "bedfec7d2e5f3582",
+     "28a8a6cb28da1573",
+     "d65eda05fab474ba",
+     "9d982cd658d2d70c",
+     "c38e5b9eb16c45f9",
+     "2ff4f9d2d530049b",
+     "005fc35940dc1ccd"
+    ],
+    "ident": "b6e97ca84e188aea"
+   }
+  },
+  "research": "3d87e0e57703dd72",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/shared/records/src/features/archive/report.rs::INLINE#FEATURE_CLOSES_WITH_REPORT": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.large_report_cut",
@@ -54108,6 +54492,38 @@
    }
   },
   "research": "68468b789f4c0117",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/records/src/features/archive/report.rs::INLINE#PLAN_READ_BY_SECTION": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: PLAN_READ_BY_SECTION.report_elsewhere",
+  "code": "135930a37bb77a39",
+  "note": "a report setting; the owning decision is cited beside it, as the pointer says",
+  "pages": {
+   "PLAN_READ_BY_SECTION": {
+    "blocks": [
+     "8028507979c500b2",
+     "82aca1f1c6b12fd9",
+     "7d8612cc5d66c566",
+     "80ad66fa662bc23b",
+     "3cb7f7d7fa3c79ec",
+     "fc11af45eea0155c",
+     "ab8214af0c277ee0",
+     "411fae687443faac",
+     "c457d6a8a4bf5080",
+     "bedfec7d2e5f3582",
+     "28a8a6cb28da1573",
+     "d65eda05fab474ba",
+     "9d982cd658d2d70c",
+     "c38e5b9eb16c45f9",
+     "2ff4f9d2d530049b",
+     "005fc35940dc1ccd"
+    ],
+    "ident": "b6e97ca84e188aea"
+   }
+  },
+  "research": "3d87e0e57703dd72",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/shared/records/src/ledger.rs::CHECKS#CHECK_PASS_OWES_LEDGER_ROW": {

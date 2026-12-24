@@ -1,0 +1,123 @@
+{
+  "tasks": {
+    "plan-done.md": {
+      "T05": [
+        "plan-done/001-T05-T15.md"
+      ],
+      "T07": [
+        "plan-done/001-T05-T15.md"
+      ],
+      "T11": [
+        "plan-done/001-T05-T15.md"
+      ],
+      "T14": [
+        "plan-done/001-T05-T15.md"
+      ],
+      "T10": [
+        "plan-done/001-T05-T15.md"
+      ],
+      "T15": [
+        "plan-done/001-T05-T15.md"
+      ],
+      "T08": [
+        "plan-done/001-T05-T15.md"
+      ],
+      "T78": [
+        "plan-done/002-T78-T78.md"
+      ]
+    },
+    "tasks-done.md": {
+      "T01": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T05": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T06": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T07": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T08": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T10": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T11": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T14": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T15": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T19": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T22": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T26": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T27": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T33": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T42": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T43": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T48": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T61": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T62": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T64": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T70": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T74": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T75": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T78": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T89": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T98": [
+        "tasks-done/001-T01-T99.md"
+      ],
+      "T99": [
+        "tasks-done/001-T01-T99.md"
+      ]
+    }
+  },
+  "parts": {
+    "plan-done.md": [
+      "plan-done/001-T05-T15.md",
+      "plan-done/002-T78-T78.md"
+    ],
+    "tasks-done.md": [
+      "tasks-done/001-T01-T99.md"
+    ]
+  },
+  "bound": 20000
+}
