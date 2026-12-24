@@ -253,6 +253,15 @@ tools_compile() {
   [ -z "$TOOLS_WHY" ] || { tool_store_fail "$TOOLS_WHY"; return 1; }
 }
 
+# tools_lay <program> <to>: <program> laid at <to> as a hard link of the good build's where it is the same byte for byte, else copied.
+# Most moves of develop change no tool, and 62 kept builds stood at 18 GB, a copy each (2026-12-24); one inode also tells a runner at
+# once that its program did not change (`same_program`, rust/gate/crates/lane_batch/src/built.rs). NOTHING MAY WRITE A KEPT PROGRAM IN
+# PLACE, or every build sharing it changes: put a new file there and rename it
+tools_lay() {
+  local last="$TOOLS/good/${2##*/}"
+  { [ -x "$last" ] && cmp -s "$1" "$last" && ln "$last" "$2" 2>/dev/null; } || cp "$1" "$2"
+}
+
 # tools_build <clone> <sha>: develop's <sha> checked out into `src/`, built in `target/`, checked and kept as `good.<sha>`; TOOLS_WHY says
 # why not, empty where it is kept. Run under the lock.
 tools_build() {
@@ -280,7 +289,7 @@ tools_build() {
     [ -z "$TOOLS_WHY" ] || break
     at=$tgt/tool/$b
     [ -n "${STORE_DONE[$b]:-}" ] || { tool_store_at "$b"; at=$STORE_AT/$b; touch "$STORE_AT"; tool_store_log "$b" "${STORE_WAITED:-served}"; }
-    cp "$at" "$new/$b" || TOOLS_WHY="could not be kept"
+    tools_lay "$at" "$new/$b" || TOOLS_WHY="could not be kept"
   done
   [ -n "$TOOLS_WHY" ] || tools_passes "$new"
   [ -z "$TOOLS_WHY" ] || rm -rf "$new"
@@ -295,13 +304,14 @@ tools_build() {
 }
 
 # tools_adopt <clone> <from> <sha>: true where <sha>'s tool sources differ from <from>'s in comments alone (`TOOLS_QUIET`), <from>'s kept
-# build then copied and kept as <sha>'s, so a tree at <sha> finds one that holds its sources exactly (`tools_may`). Sources that did not
-# move at all are left to the build, whose three programs the store then serves
+# build then kept as <sha>'s too, its programs linked (`tools_lay`), so a tree at <sha> finds one that holds its sources exactly
+# (`tools_may`). Sources that did not move at all are left to the build, whose three programs the store then serves
 tools_adopt() {
   local clone=$1 from=$2 sha=$3 new="$TOOLS/new.adopt.$BASHPID" b
   tools_kept "$from" && ! git -C "$clone" diff --quiet "$from" "$sha" -- "${TOOLS_SOURCES[@]}" 2>/dev/null \
     && git -C "$clone" "${TOOLS_QUIET[@]}" "$from" "$sha" -- "${TOOLS_SOURCES[@]}" 2>/dev/null || return 1
-  rm -rf "$new" && cp -a "$TOOLS/good.$from" "$new" || return 1
+  rm -rf "$new" && mkdir -p "$new" || return 1
+  for b in l7r-guard l7r-gate l7r-rust; do tools_lay "$TOOLS/good.$from/$b" "$new/$b" || return 1; done
   for b in l7r-gate l7r-rust; do printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/$b.build.json" || return 1; done
   tools_shell "$clone" "$sha" "$new"
   printf '%s\n' "$sha" > "$new/commit" && printf '%s\n' "$clone" > "$new/clone" && rm -rf "$TOOLS/good.$sha" && mv -T "$new" "$TOOLS/good.$sha"
@@ -352,7 +362,9 @@ tools_prune() {
   # 00:53Z; its next call a full own build; docs/records/measurements/2026-11-30/461-t214-tools-share/). Chosen over a bigger knob, which
   # only moves the horizon: a build any worktree of the clone stands at (HEAD) or whose `.tools-same.*` stamp (under
   # `L7R_TOOLS_TARGETS`, a test seam, else <home>/.cache/l7r-cargo-target, /<the tree's name>/tool/) names is not counted or
-  # removed; a removed tree pins nothing. Bounded by the trees: at most three builds a tree, in practice one or two in all.
+  # removed; a removed tree pins nothing. Bounded by the trees: at most three builds a tree, in practice one or two in all. So is a
+  # build some process runs: a runner stays on the program it started as while develop's moves leave it the same, for more moves than
+  # are kept, and starts others by its own path.
   local keep=${L7R_TOOLS_KEEP:-8} n=0 pins=" $* " w h f d targets=${L7R_TOOLS_TARGETS:-$HOME/.cache/l7r-cargo-target}
   [ "$keep" -ge 2 ] 2>/dev/null || keep=2
   while read -r w h; do
@@ -362,6 +374,10 @@ tools_prune() {
         for f in "$targets/${f##*/}"/tool/.tools-same.*; do [ -r "$f" ] && { tools_first "$f"; pins="$pins $TOOLS_LINE"; }; done ;;
     esac
   done < <(git -C "$clone" worktree list --porcelain 2>/dev/null)
+  while IFS= read -r d; do
+    d=${d#*/good.}; pins="$pins ${d%%/*}"
+  # by `find`: the image's `readlink` ends at the first link it may not read, and names none after it
+  done < <(find /proc -maxdepth 2 -path '/proc/[0-9]*/exe' -printf '%l\n' 2>/dev/null | grep -F "/good." | sort -u)
   while IFS= read -r d; do
     d=${d%/}
     case " $pins " in *" ${d##*/good.} "*) continue ;; esac

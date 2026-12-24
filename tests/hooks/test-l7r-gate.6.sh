@@ -7,7 +7,7 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-TMP=$(cd "$(mktemp -d)" && pwd -P); trap 'rm -rf "$TMP"' EXIT
+TMP=$(cd "$(mktemp -d)" && pwd -P); trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$TMP"' EXIT
 FAILED=0
 is() { # label wanted got
   if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\n      wanted [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1; fi
@@ -160,6 +160,24 @@ git -C "$C" worktree remove --force "$L"; git -C "$C" worktree remove --force "$
 L7R_TOOLS_KEEP=2 develop v9 rust/gate/lib.rs i; L7R_TOOLS_KEEP=2 refresh
 is "a removed tree's stamp and HEAD keep nothing: the newest two and the checkout's and coordinator's HEAD's" 3 "$(ls -d "$TOOLS"/good.*/ | wc -l | tr -d ' ')"
 is "a removed tree's stamped build: gone" no "$([ -d "$TOOLS/good.$dev5" ] && echo yes || echo no)"
+# 3c. A BUILD A PROCESS RUNS OUTLASTS THEM TOO: a runner whose program develop's moves leave alone stays on the build it started as
+dev9=$(git -C "$C" rev-parse develop); mv "$TOOLS/good.$dev9/l7r-gate" "$TMP/gate.dev9"; cp "$(readlink -f "$(command -v bash)")" "$TOOLS/good.$dev9/l7r-gate"
+mkfifo "$TMP/held9"; exec 7<> "$TMP/held9"; "$TOOLS/good.$dev9/l7r-gate" -c 'read -r _ <&7' & ran=$!
+for v in v9a v9b v9c; do L7R_TOOLS_KEEP=2 develop $v rust/gate/lib.rs $v; L7R_TOOLS_KEEP=2 refresh; done
+is "a build a process runs: kept past L7R_TOOLS_KEEP=2" yes "$([ -d "$TOOLS/good.$dev9" ] && echo yes || echo no)"
+echo go >&7; wait "$ran"; exec 7>&-
+L7R_TOOLS_KEEP=2 develop v9 rust/gate/lib.rs v9d; L7R_TOOLS_KEEP=2 refresh
+is "...and gone once it ends" no "$([ -d "$TOOLS/good.$dev9" ] && echo yes || echo no)"
+
+# 3d. AN UNCHANGED PROGRAM IS A LINK OF THE LAST BUILD'S, NOT A COPY: v9's three again under a move of a tool source; a changed one its own
+prog() { stat -c %i "$TOOLS/good.$1/$2"; }
+was=$(git -C "$C" rev-parse develop); develop v9 rust/gate/lib.rs v9e; refresh; is9=$(git -C "$C" rev-parse develop)
+for b in l7r-guard l7r-gate l7r-rust; do is "$b, the same bytes: one file" "$(prog "$was" $b)" "$(prog "$is9" $b)"; done
+is "each build's id its own commit" "$was $is9" "$(for s in "$was" "$is9"; do sed 's/.*"commit": "\([^"]*\)".*/\1/' "$TOOLS/good.$s/l7r-gate.build.json"; echo; done | xargs)"
+develop v9x rust/gate/lib.rs v9f; refresh; now=$(git -C "$C" rev-parse develop)
+is "a program that changed: a file of its own" differs "$([ "$(prog "$is9" l7r-gate)" = "$(prog "$now" l7r-gate)" ] && echo same || echo differs)"
+is "...and the one before it as it was" "develop v9 l7r-gate x" "$("$TOOLS/good.$is9/l7r-gate" x)"
+develop v9 rust/gate/lib.rs v9g; refresh
 unset L7R_TOOLS_TARGETS
 
 # 4. HOOKS-TEST'S PRINT-FRESH (461 T215): a matching tree names the shared build, so its run builds no l7r-gate of its own, and a call
