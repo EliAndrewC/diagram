@@ -30,10 +30,10 @@
     "utc": "2026-11-29T08:46:52Z"
   },
   "builders": {
-    "state": "7",
-    "why": "the memory cap is 12 GB from 1 to 6 AM ET; no memory kill since 11:35 PM",
+    "state": "5",
+    "why": "memory back to 10 GB at 6 AM ET: the GM's night setting ends",
     "who": "Eli Courtwright",
-    "utc": "2026-12-24T06:01:58Z"
+    "utc": "2026-12-24T10:28:40Z"
   },
   "builders-light": {
     "state": "9",
