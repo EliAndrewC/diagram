@@ -108,13 +108,16 @@ pub fn judge(
         (v.verdict, v.reason, v.cause) = (verdict, reason, cause);
         v.clone()
     };
+    // PROCESS: SESSION_WRITES_IN_OWN_TREE.named_refused
     if named {
         return out("refuse", "named-main", "named");
     }
+    // PROCESS: SESSION_WRITES_IN_OWN_TREE.landing_judged
     if !shell {
         return out("allow", "no-write-in-main", "");
     }
     let cause = if w.cd_into_main { "cd" } else { "standing" };
+    // PROCESS: SESSION_WRITES_IN_OWN_TREE.unmovable_refused
     let Some(clone) = clone else {
         return out(
             if resolved { "refuse" } else { "needs-clone" },
@@ -128,6 +131,7 @@ pub fn judge(
     if FUNCTION_DEF.is_match(cmd) {
         return out("refuse", "shape", cause);
     }
+    // PROCESS: SESSION_WRITES_IN_OWN_TREE.write_moved
     let mut new = rewrite_cds(cmd, main, clone);
     let mut prepended = false;
     let mut w2 = walk_judged(&new, start, main, home);

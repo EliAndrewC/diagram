@@ -32,6 +32,7 @@
   ],
   "named_by": [
     "docs/process/AGENT_STALL_REPORTED/refs.json",
+    "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",

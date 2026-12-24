@@ -1,15 +1,104 @@
-# SESSION_WRITES_IN_OWN_TREE: history
+## 2026-08-30: a write after a `cd` into the mirror is refused (169 FR-006)
 
-Append-only: one dated entry a change.
+- **Weighed**: two incidents that day, each a bare `cd` into the mirror followed by an edit and a commit, which none of the three
+  guards then standing saw, since none sees a `git commit`. Whether this reopens the hook declined on 2026-08-17
+  (`docs/process/worktrees/part-4.md`).
+- **Taken**: a refusal of the write alone, now part of `landing_judged`; the 2026-08-17 decision stands beside it as `reads_unheld`.
+- **Rejected**: holding a read-only `cd` or asking `git -C` of every git call: the declined hook again.
+- **Reopens**: for `reads_unheld`, a mechanism that catches a single-`cd` command whose section header names the other tree.
 
-## 2026-12-07
+## 2026-08-30: the shell's directory is read too, and an escape owes a reason (170 FR-005)
 
-Made by feature 481 T09 (spec FR-001 to FR-003; plan D13, D14), label `RULED`. Moved verbatim from `docs/process/guards/04-guard-table.md` at 36af3c77ed, its relative links rewritten for this directory: the row opening "a write that would LAND in the mirror through the shell's di" (line 1). Cited by `rust/guard/src/guards/main_tree_hooks.rs`.
+- **Weighed**: the reported incident was a `cd` in one call and the write in the next, and a `cd` inside the project does persist
+  from call to call, so a guard of the command's text alone let it through.
+- **Taken**: the directory the hook's payload carries, kept in `landing_judged`; `escape_reasoned`, by that feature's rule for every
+  guard.
+- **Rejected**: a free warning on entering the mirror: it prevents nothing, and fires on a read.
+- **Reopens**: a harness that resets the shell's directory between calls.
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## 2026-09-07: judged by where the write lands, moved and not refused (204)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 25 of `docs/process/guards/10-old-claude-md.md`. How each came here (part-line: why): 10-25: cited.
+- **Weighed**: the GM's words in 204's `request.md`, asking that the `cd` be rewritten to the session's tree and the session told,
+  not blocked. The census of 173 refusals (204 research R3): 146 with no `cd`, 2 the shape the guard was built for, and 16 escapes
+  that each misread the cause.
+- **Taken**: `landing_judged`, `write_moved` (D4), `unmovable_refused` (FR-005), `named_refused` (D2), `unknown_last_known` (D6) and
+  `corpus_replayed` (FR-010), for the reasons in `why.md`; a Python `-c` program kept as a write (D5), the start of
+  `program_judged`.
+- **Rejected**: a context line on a write that lands elsewhere (D3); a new log or a reader of transcripts beside the guard log (D1);
+  repairing a shape that cannot be rebuilt exactly.
+- **Reopens**: a rewrite that put a session's work in the wrong tree.
 
-| guard | what it does | escape |
-|---|---|---|
-| the main-tree guard (`rust/guard/src/guards/main_tree_hooks.rs`) | a write that would land in the mirror is moved to the clone; one naming it is refused | `MAIN_TREE_OK` |
+## 2026-11-20: a program that only reads is no write (451 T31, 451 T42)
+
+- **Weighed**: 204's D5 held that calling every `-c` program a write cost nothing, which fails where no tree is found to move it to:
+  a read was refused. A program run from stdin was judged by no guard.
+- **Taken**: `program_judged`, by a list of known writers, for `-c` and stdin alike.
+- **Rejected**: keeping D5 whole, which refuses a read.
+- **Reopens**: a program that wrote the mirror and was passed as a read.
+
+## 2026-11-21: which git forms write (451 T33, 451 T50)
+
+- **Weighed**: twelve git subcommands read as no write; T33's first reading of them had four mistakes and was dropped.
+- **Taken**: `git_forms_read`, from 62 forms run in a scratch repository and compared.
+- **Rejected**: counting every form of the twelve: most write `.git` alone or nothing.
+- **Reopens**: a git form that changed the mirror's files and passed.
+
+## 2026-11-21: one rule for a place the walk cannot settle (451 T79, 451 T83)
+
+- **Weighed**: a `cp`'s unknown place was read toward the mirror and a git form's was not placed at all. Three arms for an unknown
+  word: never the mirror's, always by the last known place, or resolved first and only then by the last known place.
+- **Taken**: the third, `text_resolved` before `unknown_last_known`, the same for every tool; and `quoted_word_whole`. Over 59,116
+  recorded commands it passed 30 the guard had refused, each a scratch write, and refused 2 it had passed, each a Python program
+  writing scratch through `sys.argv` in a loop.
+- **Rejected**: never the mirror's: it passed five writes of the mirror. Always the last known place: it refused 13 of the corpus's
+  scratch writes.
+- **Reopens**: a write of the mirror that passed through a variable.
+
+## 2026-11-22: the last value in straight-line code, and `sys.argv` (451 T89, 451 T91)
+
+- **Weighed**: `text_resolved` judged a name assigned twice at both values, and past 64 values read it as unknown; `program_judged`
+  placed a write through `sys.argv[N]` where the shell stands. Each refused scratch writes.
+- **Taken**: in straight-line code a read takes the last value before it; a lone loop is read up to `MAX_VALUES`, 128, a convention,
+  and a product of names keeps `MAX_BINDINGS`, 64 (T91's D-b); `sys.argv[N]` is the command's N-th word.
+- **Rejected**: the straight-line reading after `&&` or a branch, where the assignment may not have run; 256 values, for its cost.
+  The old text of this decision said 256, against T91's own D-b.
+- **Reopens**: a loop past 128 values met in real work.
+
+## 2026-12-01: the walk reads more of what bash does (451 T295, 451 T306, 451 T409, 451 T433, 451 T436, 467)
+
+- **Weighed**: forms that passed a write or placed it wrongly: a program spelled by its path, quoted, behind a wrapper or `xargs`
+  (T295, T306), a make's own `-C` (T409), `>& FILE` (T433), a `cd`'s redirect (T436), and in 467 `CDPATH` (T10), nested quotes (T12,
+  T13), an empty name's default (T19) and an array element (T41); and forms that refused scratch: a `[[ ]]` test (T14), a program
+  from stdin that names `sys.argv` (T16), a quoted `"$f"` counted as many words (T18), a harmless form between a name's last value
+  and its read (T20).
+- **Taken**: each read as bash reads it, under `landing_judged`, `text_resolved`, `quoted_word_whole` and `program_judged`. The two
+  loops 451 T89 had left refused were T18's case.
+- **Rejected**: placing a `cd` under a `CDPATH` whose first directory is not there yet: it stays unknown.
+- **Reopens**: another form bash reads otherwise than the walk.
+
+## 2026-12-01: the mirror and the trees come from the layout (463 T005, 463 T011)
+
+- **Weighed**: the guard cut its tree's path at `.clones/`, so in a tree under `.worktrees/` it would take the tree for the mirror.
+- **Taken**: `landing_judged` asks the layout's resolver for the mirror and reads both directories of trees.
+- **Rejected**: reading only the directory the registry names: a tree's write is never the mirror's in either.
+- **Reopens**: the main checkout moving, or standing on another branch (524 T60).
+
+## 2026-12-16: the records in the common git directory are no mirror (485 T157)
+
+- **Weighed**: a close-out's reply written under `/diagram/.git/l7r-close-out/` was refused as naming the mirror, and one written
+  after a `cd` there was moved to the tree's root.
+- **Taken**: `records_outside`, for the project's records alone.
+- **Rejected**: freeing the whole `.git`: git's own files there are the mirror's.
+- **Reopens**: a record of the project's kept there under another name (524 T98).
+
+## 2026-12-24: the rules as decided, three faults of the code named (524 T56)
+
+- **Weighed**: the guard refuses records the prefix does not name (524 T98), takes a scratch repository inside a tree for the mirror
+  (524 T99) and reads no Edit or Write call (526 T04). Either the rules narrow to the code, or the code is at fault.
+- **Taken**: `records_outside`, `landing_judged` and `named_refused` as decided; the code is at fault. The refusals' old words are
+  476 T83's.
+- **Rejected**: naming those reaches as limits: no ruling drew them.
+- **Reopens**: a ruling on any of the three.
+- **Measurements**:
+  - `measurements/results/2026-12-24T17-27-56Z/`: 144 firings from 2026-12-17 to 2026-12-23: 69 writes moved, 58 refused, 17
+    escaped. Of the 54 refused for naming the mirror, the first write of 41 was the page runner's record under `.git/page-sessions/`.

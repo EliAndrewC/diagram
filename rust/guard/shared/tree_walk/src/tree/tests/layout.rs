@@ -19,6 +19,7 @@ fn layout(tag: &str) -> (l7r_base::tempdir::TempDir, String, String) {
     )
 }
 
+// Asserts SESSION_WRITES_IN_OWN_TREE.landing_judged.
 #[test]
 fn a_tree_under_the_worktrees_directory_is_a_tree_never_the_mirror() {
     assert_eq!(
@@ -41,6 +42,7 @@ fn a_tree_under_the_worktrees_directory_is_a_tree_never_the_mirror() {
     }
 }
 
+// Asserts SESSION_WRITES_IN_OWN_TREE.landing_judged.
 #[test]
 fn a_cd_into_a_layout_tree_is_left_and_a_write_there_allowed() {
     let (_d, m, c) = layout("cd");

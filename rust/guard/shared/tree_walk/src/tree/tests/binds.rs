@@ -26,6 +26,7 @@ fn at(path: &str, class: &'static str, how: &'static str) -> Place {
 
 // Writes of the mirror, standing in it: a relative word led by a variable no one assigns and loops over literal values, which
 // resolve from the text, and a word led by a substitution the walk cannot run, which lands where the shell was last known.
+// Asserts SESSION_WRITES_IN_OWN_TREE.unknown_last_known.
 #[test]
 fn the_reviews_five_probes_write_the_mirror() {
     let (_d, m, _c) = mirror("probes");
@@ -54,6 +55,7 @@ fn the_reviews_five_probes_write_the_mirror() {
 
 // Writes, standing in the mirror, whose place resolves from the text: scratch is read as elsewhere, so it is not refused as an
 // unknown place would be, and a bare name is read where the shell stands.
+// Asserts SESSION_WRITES_IN_OWN_TREE.text_resolved.
 #[test]
 fn a_scratch_write_resolves_from_the_text() {
     let (_d, m, _c) = mirror("rescues");
@@ -124,6 +126,7 @@ fn a_scratch_write_resolves_from_the_text() {
 
 // The first word of a loop's or an `if`'s body is a command, so a write there is read, and a name the command assigns twice is
 // judged by every value it takes.
+// Asserts SESSION_WRITES_IN_OWN_TREE.text_resolved.
 #[test]
 fn a_body_and_a_second_value_are_read() {
     let (_d, m, _c) = mirror("bodies");
@@ -144,6 +147,7 @@ fn a_body_and_a_second_value_are_read() {
 // What the text cannot resolve is read where the shell was last known, the mirror standing in it and elsewhere standing in
 // `/tmp`: a name read from input, a loop over a substitution, a function's parameter, a sourced file's names, a parameter
 // expansion the walk does not read, a glob, more values than the walk tries, a `cd` to a name it cannot place.
+// Asserts SESSION_WRITES_IN_OWN_TREE.unknown_last_known.
 #[test]
 fn what_stays_unknown_lands_where_the_shell_was_last_known() {
     let (_d, m, _c) = mirror("unknown");
@@ -189,6 +193,7 @@ fn what_stays_unknown_lands_where_the_shell_was_last_known() {
 
 // A name the environment sets is its value there, word-safe; the walk's bindings that end in different places leave its final
 // place unknown; `dirname /` is `/`, a word with no slash is in `.` (bash's `dirname a`).
+// Asserts SESSION_WRITES_IN_OWN_TREE.text_resolved.
 #[test]
 fn the_environment_and_the_bindings_places() {
     let (_d, m, _c) = mirror("environ");
@@ -241,6 +246,7 @@ fn a_targets_segment_starts_at_its_command() {
 
 // A name assigned from `$PWD` takes where the shell stands at the assignment, not at the command's start, so `cd <tree> &&
 // WT=$PWD; touch $WT/f` standing in the mirror writes the tree.
+// Asserts SESSION_WRITES_IN_OWN_TREE.text_resolved.
 #[test]
 fn a_name_assigned_from_pwd_is_where_the_shell_stands_then() {
     let (_d, m, c) = mirror("pwd");
@@ -259,6 +265,7 @@ fn a_name_assigned_from_pwd_is_where_the_shell_stands_then() {
 // A name reassigned from its own value (`S=$S/sub`, `S=${S}/a`, a prefix `S=$S cmd`) gets no new value of its own to be judged
 // by: it follows the one before. Read from itself it would be unknown, and a scratch write standing in the mirror would be the
 // mirror's.
+// Asserts SESSION_WRITES_IN_OWN_TREE.text_resolved.
 #[test]
 fn a_name_reassigned_from_itself_follows_its_value() {
     let (_d, m, _c) = mirror("itself");
@@ -277,6 +284,7 @@ fn a_name_reassigned_from_itself_follows_its_value() {
 
 // A loop's variable that is also assigned is judged at each of its loop's values and at each literal value it is assigned, so a
 // write by either is seen. An assignment the walk cannot read leaves it unknown.
+// Asserts SESSION_WRITES_IN_OWN_TREE.text_resolved.
 #[test]
 fn a_loop_variable_also_assigned_takes_both() {
     let (_d, m, _c) = mirror("loopset");
@@ -306,6 +314,7 @@ fn a_loop_variable_also_assigned_takes_both() {
 // not behind a `&&` or `||`, in a subshell, a pipe or the background), and no branch, loop or function stands between it and the
 // read. A `&&` after it or a closed subshell between the two changes nothing. So `D=<mirror>/x; D=/s/y; touch $D/f` standing in
 // the mirror writes scratch, as it does in bash.
+// Asserts SESSION_WRITES_IN_OWN_TREE.text_resolved.
 #[test]
 fn a_straight_reassignment_reads_its_last_value() {
     let (_d, m, _c) = mirror("straight");
@@ -387,6 +396,7 @@ fn a_straight_reassignment_reads_its_last_value() {
 // value is read wherever the reassignment may not hold for the read: a prefix, a subshell, a pipe, a background, a condition, a
 // substitution, a function, a loop's next pass, a branch, a quoted or escaped or commented `D=`, `readonly`, `local`, a read that
 // assigns, and a read whose default word turns on the value (`${D:-W}`, `${D-W}`).
+// Asserts SESSION_WRITES_IN_OWN_TREE.text_resolved.
 #[test]
 fn a_mirror_value_at_either_end_is_still_read() {
     let (_d, m, _c) = mirror("either-end");
@@ -434,6 +444,7 @@ fn a_mirror_value_at_either_end_is_still_read() {
 // values written standing in the mirror pass, and one mirror value among them, first, middle or last, is refused standing in the
 // mirror and in `/tmp`. Repeated values are one binding. Past `MAX_VALUES`, and past 64 for a cross product of names, a name is
 // unknown, since a product walked at one value of the other names would miss the pair that writes the mirror.
+// Asserts SESSION_WRITES_IN_OWN_TREE.text_resolved.
 #[test]
 fn a_loop_past_the_cap_is_judged_value_by_value() {
     let (_d, m, _c) = mirror("past-cap");
@@ -468,6 +479,7 @@ fn a_loop_past_the_cap_is_judged_value_by_value() {
 
 // A default the shell takes for an assigned name is read: `D=; echo x > ${D:-<mirror>/x}/f` from `/tmp` writes the mirror's
 // `x/f`, as in bash. `:-` and `:=` take the default for an empty value, `-` and `=` only for an unset one.
+// Asserts SESSION_WRITES_IN_OWN_TREE.text_resolved.
 #[test]
 fn an_assigned_names_default_is_judged_by_its_value() {
     let (_d, m, _c) = mirror("assigned-default");
@@ -495,6 +507,7 @@ fn an_assigned_names_default_is_judged_by_its_value() {
 // An array element's assignment is the name's own: `$D` is `${D[0]}`, so `D=/s/y; D=/s/z; D[0]=<mirror>/x; touch $D/f` from
 // `/tmp` writes the mirror's `x/f` in bash. Each `D[...]=` is one of D's values, in a binding of its own. A `D[...]+=` appends,
 // as `D+=` does, and leaves D unknown, so standing in the mirror it is the mirror's.
+// Asserts SESSION_WRITES_IN_OWN_TREE.text_resolved.
 #[test]
 fn an_array_elements_assignment_is_the_names() {
     let (_d, m, _c) = mirror("array-element");

@@ -375,8 +375,6 @@
 {"file":"rust/guard/shared/src/tempdir/signals.rs","name":"SIGINT","kind":"rust","init":"2"}
 {"file":"rust/guard/shared/src/tempdir/signals.rs","name":"SIGTERM","kind":"rust","init":"15"}
 {"file":"rust/guard/shared/src/tempdir/signals.rs","name":"IGNORED","kind":"rust","init":"1"}
-{"file":"rust/guard/shared/src/tree/bind.rs","name":"MAX_BINDINGS","kind":"rust","init":"64"}
-{"file":"rust/guard/shared/src/tree/bind.rs","name":"MAX_VALUES","kind":"rust","init":"128"}
 {"file":"rust/guard/shared/src/tree/marks.rs","name":"GLOB_BASE","kind":"rust","init":"0x10_0000"}
 {"file":"rust/guard/shared/src/tree/marks.rs","name":"GLOB_LIMIT","kind":"rust","init":"0xFFF0"}
 {"file":"rust/guard/shared/src/tree/program/root.rs","name":"DEPTH","kind":"rust","init":"4"}

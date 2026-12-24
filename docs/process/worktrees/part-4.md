@@ -6,6 +6,7 @@ Part 4 of [worktrees.md](../worktrees.md), which lists every part; split by its 
 
 ### Name the tree in the command
 
+<!-- PROCESS: SESSION_WRITES_IN_OWN_TREE.reads_unheld -->
 - **`git -C <abs-path> ...` for every git call.** No `cd` at all, and - the part that actually matters - the tree is named IN THE COMMAND TEXT, so a mislabeled section header cannot survive a re-read of what you ran.
 - **One tree per command.** If you want `/diagram` and a worktree side by side, that is two `git -C` calls, not one `cd` and a header.
 

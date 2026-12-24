@@ -1,0 +1,447 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/worktrees/part-2.md",
+      "citation": "<!-- PROCESS: SESSION_WRITES_IN_OWN_TREE.landing_judged -->"
+    },
+    {
+      "file": "docs/process/worktrees/part-4.md",
+      "citation": "<!-- PROCESS: SESSION_WRITES_IN_OWN_TREE.reads_unheld -->"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree.rs",
+      "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.unknown_last_known"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/bind.rs",
+      "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.text_resolved"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/bind.rs",
+      "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.text_resolved"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/class.rs",
+      "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.landing_judged"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/class.rs",
+      "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.records_outside"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/git.rs",
+      "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.git_forms_read"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/py_c.rs",
+      "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.program_judged"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/py_c.rs",
+      "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.program_judged"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/quoted.rs",
+      "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.quoted_word_whole"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/verdict.rs",
+      "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.landing_judged"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/verdict.rs",
+      "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.named_refused"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/verdict.rs",
+      "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.unmovable_refused"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/verdict.rs",
+      "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.write_moved"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/main_tree_hooks.rs",
+      "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/main_tree_hooks.rs",
+      "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.escape_reasoned"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/main_tree_hooks.rs",
+      "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.landing_judged"
+    }
+  ],
+  "named_by": [
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/REVIEWED_TREE_FROZEN/refs.json",
+    "docs/process/REVIEWED_TREE_FROZEN/why.md",
+    "docs/process/claims-blocks.json",
+    "docs/process/worktrees/part-2.md",
+    "docs/process/worktrees/part-4.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
+    "rust/guard/shared/tree_walk/src/tree.rs",
+    "rust/guard/shared/tree_walk/src/tree/bind.rs",
+    "rust/guard/shared/tree_walk/src/tree/class.rs",
+    "rust/guard/shared/tree_walk/src/tree/git.rs",
+    "rust/guard/shared/tree_walk/src/tree/py_c.rs",
+    "rust/guard/shared/tree_walk/src/tree/py_c/tests.rs",
+    "rust/guard/shared/tree_walk/src/tree/quoted.rs",
+    "rust/guard/shared/tree_walk/src/tree/tests.rs",
+    "rust/guard/shared/tree_walk/src/tree/tests/binds.rs",
+    "rust/guard/shared/tree_walk/src/tree/tests/cdpath.rs",
+    "rust/guard/shared/tree_walk/src/tree/tests/git_clone.rs",
+    "rust/guard/shared/tree_walk/src/tree/tests/layout.rs",
+    "rust/guard/shared/tree_walk/src/tree/tests/quotes.rs",
+    "rust/guard/shared/tree_walk/src/tree/tests/words.rs",
+    "rust/guard/shared/tree_walk/src/tree/verdict.rs",
+    "rust/guard/tree_rules/src/guards/main_tree_hooks.rs",
+    "rust/guard/tree_rules/src/guards/main_tree_hooks/tests.rs",
+    "tests/hooks/test-main-tree-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "docs/process/worktrees/part-4.md"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "451 T31"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "451 T33"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "451 T42"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "451 T50"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "451 T79"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "451 T83"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "451 T89"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "451 T91"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "451 T295"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "451 T306"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "451 T409"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "451 T433"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "451 T436"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "463 T005"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "463 T011"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "476 T83"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "485 T157"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "524 T56"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "524 T60"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "524 T98"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "524 T99"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "526 T04"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/ident.json",
+      "name": "rust/guard/shared/tree_walk/src/tree/bind.rs"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/ident.json",
+      "name": "rust/guard/shared/tree_walk/src/tree/bind/tests.rs"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/ident.json",
+      "name": "rust/guard/shared/tree_walk/src/tree/py_c/tests.rs"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/ident.json",
+      "name": "rust/guard/shared/tree_walk/src/tree/quoted/tests.rs"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/ident.json",
+      "name": "rust/guard/shared/tree_walk/src/tree/tests"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/ident.json",
+      "name": "rust/guard/shared/tree_walk/src/tree/tests.rs"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/main_tree_hooks.rs"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/ident.json",
+      "name": "tests/hooks/test-main-tree-hooks.sh"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/measurements.jsonl",
+      "name": "451 T91"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/why.md",
+      "name": "docs/process/worktrees/part-4.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/worktrees/part-2.md",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.landing_judged"
+    },
+    {
+      "file": "docs/process/worktrees/part-4.md",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.reads_unheld"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.unknown_last_known"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/bind.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.text_resolved"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/class.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.landing_judged"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/class.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.records_outside"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/git.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.git_forms_read"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/py_c.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.program_judged"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/py_c/tests.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.program_judged"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/quoted.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.quoted_word_whole"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/tests.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.git_forms_read"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/tests.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.landing_judged"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/tests.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.named_refused"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/tests.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.program_judged"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/tests.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.records_outside"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/tests.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.unknown_last_known"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/tests.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.unmovable_refused"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/tests.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.write_moved"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/tests/binds.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.text_resolved"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/tests/binds.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.unknown_last_known"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/tests/cdpath.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.landing_judged"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/tests/cdpath.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.unknown_last_known"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/tests/git_clone.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.git_forms_read"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/tests/layout.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.landing_judged"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/tests/quotes.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.quoted_word_whole"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/tests/words.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.text_resolved"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/tests/words.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.unknown_last_known"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/verdict.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.landing_judged"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/verdict.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.named_refused"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/verdict.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.unmovable_refused"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/verdict.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.write_moved"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/main_tree_hooks.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.escape_reasoned"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/main_tree_hooks.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.landing_judged"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/main_tree_hooks/tests.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.escape_reasoned"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/main_tree_hooks/tests.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.landing_judged"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/main_tree_hooks/tests.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.named_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/main_tree_hooks/tests.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.program_judged"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/main_tree_hooks/tests.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.records_outside"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/main_tree_hooks/tests.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.unmovable_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/main_tree_hooks/tests.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.write_moved"
+    },
+    {
+      "file": "tests/hooks/test-main-tree-hooks.sh",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.corpus_replayed"
+    },
+    {
+      "file": "tests/hooks/test-main-tree-hooks.sh",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.escape_reasoned"
+    },
+    {
+      "file": "tests/hooks/test-main-tree-hooks.sh",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.git_forms_read"
+    },
+    {
+      "file": "tests/hooks/test-main-tree-hooks.sh",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.landing_judged"
+    },
+    {
+      "file": "tests/hooks/test-main-tree-hooks.sh",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.named_refused"
+    },
+    {
+      "file": "tests/hooks/test-main-tree-hooks.sh",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.program_judged"
+    },
+    {
+      "file": "tests/hooks/test-main-tree-hooks.sh",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.reads_unheld"
+    },
+    {
+      "file": "tests/hooks/test-main-tree-hooks.sh",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.unknown_last_known"
+    },
+    {
+      "file": "tests/hooks/test-main-tree-hooks.sh",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.unmovable_refused"
+    },
+    {
+      "file": "tests/hooks/test-main-tree-hooks.sh",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.write_moved"
+    }
+  ]
+}
