@@ -13,6 +13,7 @@ the research or the GM set is changed only by new research or the GM.
 A fix made by hand, with no plan section, answers `hand-edit-checklist.md` instead (RN-260).
 
 ## A. At task start (the Approach block)
+<!-- PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick -->
 
 Answer each in writing in the task's plan section. One line each is enough where one line is true.
 
@@ -73,8 +74,11 @@ Answer each in writing in the task's plan section. One line each is enough where
    added passes without it (the gate reads the marker; feature 449 T196). (*T188-T194 fixed a chain of sub-pixel "defects" in code that no reader of the map would see*; the GM,
    2026-11-19, `specs/449-rust-codebase/request.md`, "2026-11-19, the tolerance rule, and not fixing what is not wrong".)
    <!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.effect_named -->
+   <!-- PROCESS: TASK_APPROACH_ANSWERED.asked_where_written -->
 
 ## B. When the work resists
+<!-- PROCESS: TASK_APPROACH_ANSWERED.trigger_owes -->
+<!-- PROCESS: TASK_APPROACH_ANSWERED.trigger_answered -->
 
 Triggers: a seed or cohort the change refuses; the same validator failing on a second attempt; a second red gate; the hourly
 step-back; the task past twice its budget; an approach about to change. Answer before the next attempt, dated, beside the task.

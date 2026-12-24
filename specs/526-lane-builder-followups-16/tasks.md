@@ -82,3 +82,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T87 [kind: docs/tooling] [procedure: close-out] the close-out of 526 T53, the conversion of `UNFINISHED_CARRY_LANDS_NOTHING`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T78 [kind: docs/tooling] two lists of questions cite TASK_APPROACH_ANSWERED and stand under none of its rules: docs/process/map-work-checklist.md, sixteen questions a plan section answers and no tool asks (503 T44), whose rule is this decision's or another's by docs/process/placement-checklist.md; and docs/process/approach-checklist.md, whose 'Load this file when' line still says feature 385 alone, though every feature's plan is asked it since 385 T11
+      research: rendering
+- [ ] T86 [kind: docs/tooling] [procedure: close-out] the close-out of 526 T52, the conversion of `TASK_APPROACH_ANSWERED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

@@ -356,6 +356,7 @@ fn the_decide_commands_and_the_guard_that_waits_for_them() {
 }
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.other_holds and PLAN_LINTED_BEFORE_REVIEW.before_review.
+// Asserts TASK_APPROACH_ANSWERED.answered_before_tick.
 #[test]
 fn decide_refuses_on_the_lint_and_on_the_checklist_before_any_review() {
     let root = repo();
@@ -434,6 +435,7 @@ fn a_wording_only_section_is_named_and_a_missing_request_writes_no_bundle() {
 }
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged and PLAN_LINTED_BEFORE_REVIEW.before_review.
+// Asserts TASK_APPROACH_ANSWERED.stamp_not_ahead.
 #[test]
 fn the_delta_owes_changed_blocks_and_says_when_none_is() {
     let root = repo();
@@ -789,6 +791,7 @@ fn a_tree_with_no_dev_directory_records_no_bypass() {
     assert!(!root.join("dev").exists() && !root.join(".git").exists());
 }
 
+// Asserts TASK_APPROACH_ANSWERED.trigger_owes.
 #[test]
 fn the_verbs_report_what_is_owed_after_and_read_the_active_feature() {
     let root = repo();

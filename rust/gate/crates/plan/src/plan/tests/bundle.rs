@@ -164,6 +164,7 @@ fn a_bundle_s_one_verdict_is_each_task_s() {
 }
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
+// Asserts TASK_APPROACH_ANSWERED.answered_before_tick.
 #[test]
 fn a_bundle_s_approach_block_answers_for_each_task() {
     let (root, dir) = bundle_feature(BUNDLE);

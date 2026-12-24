@@ -399,6 +399,7 @@ fn a_block_review_names_each_block_and_a_removal_leaves_the_record() {
     assert!(read(&dir)["blocks"].get("## A").is_none());
 }
 
+// Asserts TASK_APPROACH_ANSWERED.trigger_owes.
 #[test]
 fn a_changed_decisions_block_owes_the_approach_answered_again() {
     for home in ["243-x", "open/features/243-x"] {

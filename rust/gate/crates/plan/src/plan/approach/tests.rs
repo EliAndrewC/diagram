@@ -60,6 +60,8 @@ fn the_checklist_s_items_are_read_by_part() {
     assert_eq!(parse_utc("no stamp"), None);
 }
 
+// Asserts TASK_APPROACH_ANSWERED.answered_before_tick.
+// Asserts TASK_APPROACH_ANSWERED.one_checklist.
 #[test]
 fn a_task_is_ticked_only_with_every_part_a_item_answered() {
     let (root, dir) = feature();
@@ -77,6 +79,7 @@ fn a_task_is_ticked_only_with_every_part_a_item_answered() {
     assert_eq!(refusal(&dir, &root, "T03"), None);
 }
 
+// Asserts TASK_APPROACH_ANSWERED.trigger_answered.
 #[test]
 fn a_trigger_owes_a_block_stamped_after_it() {
     let (root, dir) = feature();
@@ -135,6 +138,7 @@ fn a_trigger_owes_a_block_stamped_after_it() {
     .contains("Approach (re-answered 2026-10-17T22:00Z)"));
 }
 
+// Asserts TASK_APPROACH_ANSWERED.trigger_owes.
 #[test]
 fn an_hour_or_red_gate_ruling_owes_the_active_task_part_b() {
     let (root, dir) = feature();
@@ -155,6 +159,7 @@ fn an_hour_or_red_gate_ruling_owes_the_active_task_part_b() {
     assert_eq!(ruled(&root, "hour:999-x@5", None), None);
 }
 
+// Asserts TASK_APPROACH_ANSWERED.trigger_answered.
 #[test]
 fn the_heading_owe_asks_for_passes_at_a_trigger_with_seconds() {
     let (root, dir) = feature();
@@ -182,6 +187,7 @@ fn the_heading_owe_asks_for_passes_at_a_trigger_with_seconds() {
     assert!(why(&dir, &root, "T01").contains("no block stamped after it"));
 }
 
+// Asserts TASK_APPROACH_ANSWERED.stamp_not_ahead.
 #[test]
 fn a_part_b_stamped_after_the_clock_is_refused() {
     let plan = "### T08 part B (2026-10-18T16:40Z)\n\n1. x\n\n### T46 part B (2026-10-18T16:31Z)\n\n1. y\n";
@@ -227,6 +233,7 @@ fn part_a_holds_the_constant_the_arithmetic_and_the_before_any_fix_items() {
 
 // Item 12, asked where written: a section without its line passes, and one that writes its line answers it - on the real checklist, so its
 // marker is read where the gate reads it.
+// Asserts TASK_APPROACH_ANSWERED.asked_where_written.
 #[test]
 fn item_12_is_owed_only_by_a_section_that_writes_it() {
     let (root, dir) = feature();
@@ -260,6 +267,7 @@ fn item_12_is_owed_only_by_a_section_that_writes_it() {
     assert!(why(&dir, &root, "T09").contains("(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)"));
 }
 
+// Asserts TASK_APPROACH_ANSWERED.answered_before_tick.
 #[test]
 fn the_most_complete_block_counts() {
     let plan = "### T01 Approach\n\n1. a\n\n### T01 Approach\n\n1. a\n2. b\n";
@@ -270,6 +278,7 @@ fn the_most_complete_block_counts() {
     assert_eq!(best(plan, "T09", "A", (&[1], &[]), None), (false, vec![1]));
 }
 
+// Asserts TASK_APPROACH_ANSWERED.every_task_in_flight.
 #[test]
 fn a_trigger_charges_every_task_in_flight_not_only_the_last_started() {
     let (root, dir) = feature();
@@ -345,6 +354,7 @@ fn outside_a_repository_the_git_directory_is_the_conventional_one_and_nothing_is
     assert_eq!(in_flight(&dir, &dir, "T01"), ["T01"]);
 }
 
+// Asserts TASK_APPROACH_ANSWERED.trigger_answered.
 #[test]
 fn a_row_for_another_task_is_not_this_task_s() {
     let (root, dir) = feature();
@@ -369,6 +379,7 @@ fn a_row_for_another_task_is_not_this_task_s() {
 
 // A part B standing apart from its task's other sections is refused at `make decide`, a bundle's its first task's, and only for the tasks
 // decided.
+// Asserts TASK_APPROACH_ANSWERED.beside_its_task.
 #[test]
 fn a_part_b_apart_from_its_tasks_sections_is_named() {
     let tasks = |t: &[&str]| t.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
@@ -387,6 +398,7 @@ fn a_part_b_apart_from_its_tasks_sections_is_named() {
 // In the develop branch layout every tree is `<checkout>/.worktrees/<role>`, the coordinator's the registry's entry, and a block owed in a
 // builder's tree is owed in the coordinator's and the main checkout's: all read the main checkout's common directory, and the task starts
 // too - wherever the task lands, its block is owed there.
+// Asserts TASK_APPROACH_ANSWERED.trigger_answered.
 #[test]
 fn in_the_new_layout_a_block_owed_in_a_builder_s_tree_is_owed_in_the_coordinator_s() {
     let (root, _dir) = feature();
@@ -424,6 +436,7 @@ fn in_the_new_layout_a_block_owed_in_a_builder_s_tree_is_owed_in_the_coordinator
 // A red gate's ruling owes one part B section for the batch, never one a task: the run log records a red gate's failing steps (`failed:
 // static`), never their files, so no task's share of it can be told. A task built inside another's section is left out, since a heading
 // naming it would fill its stub, and the section still answers once its first task is archived.
+// Asserts TASK_APPROACH_ANSWERED.one_section_a_gate.
 #[test]
 fn a_red_gate_ruling_owes_one_section_for_the_batch() {
     let (root, dir) = feature();
@@ -496,6 +509,7 @@ fn a_red_gate_ruling_owes_one_section_for_the_batch() {
 
 // A red gate's ruling filed in the landing's feature owes part B there, by the landing's tasks still open and not built inside another's,
 // and charges no task of the feature the tree's pointer names.
+// Asserts TASK_APPROACH_ANSWERED.one_section_a_gate.
 #[test]
 fn a_red_gate_ruling_for_a_landing_owes_its_open_tasks_alone() {
     let (root, dir) = feature();
@@ -579,6 +593,7 @@ fn withdraw_cli(root: &Path, words: &[&str], why: &str) -> crate::Reply {
 
 // An owing a misfiled ruling charged is withdrawn by feature, task and trigger, its reason recorded; one whose ruling still stands for the
 // task - its `tasks` name it, or an hour ruling of that feature - or that no ruling charged is refused.
+// Asserts TASK_APPROACH_ANSWERED.misfiled_withdrawn.
 #[test]
 fn a_misfiled_ruling_s_owing_is_withdrawn_and_a_standing_one_is_refused() {
     let (root, dir) = feature();
