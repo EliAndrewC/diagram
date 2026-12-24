@@ -7,6 +7,10 @@
 - [x] T02 [kind: docs/map] The reply on diagram#34, after queue A lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict, the periods and classes found and empty, and what is still open, the canon beside (D2, D6; FR-001, FR-002, FR-006, FR-009, FR-010)
       research: rendering
       verify: DONE. the reply posted on diagram#34 on 2026-12-23 (issuecomment-7979646729), taken in by gm-assistant
+- [x] T03 [kind: docs/map] S2+C2, queue B: weddings, dowries, the other rites, prayers and amulets and divination, diagram#35 Q1-Q4 (D1, D3-D6; FR-001 to FR-010) - briefs/s2-write.md, then briefs/c2-check.md, in a free page tree (a continuation and its checks where the key cap or a split sends them)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0391 to 0394, 0417 and 0428 on staging, their last checks at 41e46b96af and 3d39341804; make record-owed names none of them and make record CHECK=1 passes, 2026-12-24
 - [x] T05 [kind: docs/map] The standing silences of 0258, 0269, 0271 and 0274, once both queues have landed and outside them: read the source behind each figure first; where it bears it and a new question now gives the figure one of them says was not found, its sentence points to that question's file; nothing else in the four moves (D7; FR-007, FR-009)
       research: physical
       - [x] research pass  - [x] source passages read on the page images by the session (no source-reader unit was owed)  - [x] quote-check confirmed  - [x] source-applicability: no write-up changed, none owed  - [x] recorded and cited
