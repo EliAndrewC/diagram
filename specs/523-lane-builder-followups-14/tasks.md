@@ -49,3 +49,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T31 [bugfix] [kind: local/tooling] make task-add withdrew a good filing when its process-idents check failed on a tool-cache file another run had moved (mv: cannot stat .../light5/tool/.tools-same.l7r-gate.checks.new); the same command passed on the second try (522 T63, 2026-12-24): two runs write one .new name - give each its own, and a lost race is no failure
       research: rendering
+- [ ] T32 [bugfix] [kind: local/tooling] the lane's runner starts a new task in a freed tree while a builder that stopped at its context cap waits to be briefed again in its own, so eight ran where make tiers says seven from 4:16 to 4:40 AM ET on 2026-12-24 (491 T92 stopped, T48 started, T92 resumed): a stopped builder the runner will resume counts as one
+      research: rendering
