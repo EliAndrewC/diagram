@@ -22,9 +22,9 @@ The question tasks are `research: physical` with their five boxes; the rest are 
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
       verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places, grades and kinds; no question but one tagged `subject=comparative,money` cites a comparative source
-- [ ] T06 [kind: docs/map] The reply on diagram#62, after T01 and T05: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades and kinds found and empty, a day chosen apart from a reading, the go-between's share of the dowry and the broker's share of the wage among them, and what is still open, the canon beside (D1, D2, D6, D8; FR-001, FR-002, FR-006 to FR-011, FR-012)
+- [x] T06 [kind: docs/map] The reply on diagram#62, after T01 and T05: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades and kinds found and empty, a day chosen apart from a reading, the go-between's share of the dowry and the broker's share of the wage among them, and what is still open, the canon beside (D1, D2, D6, D8; FR-001, FR-002, FR-006 to FR-011, FR-012)
       research: rendering
-      verify: the reply is on diagram#62
+      verify: DONE. the reply is on diagram#62: issuecomment-8034550284, 2026-12-24; taken in by gm-assistant (issuecomment-8034626647); a follow-up on T05 is drafted for the coordinating session
 - [ ] T08 [kind: docs/map] The reply on diagram#63, after T02 and T07: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades and kinds found and empty, a reward by crime, a ransom by class and a household's share of the watch among them, and what is still open, the canon beside (D1, D3, D6, D8; FR-001, FR-002, FR-006 to FR-011, FR-013)
       research: rendering
       verify: the reply is on diagram#63
