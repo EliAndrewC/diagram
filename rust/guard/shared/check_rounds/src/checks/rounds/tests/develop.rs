@@ -4,6 +4,7 @@ use l7r_base::testkit::clone_at;
 
 // Where `develop` stands a round is counted in its tip. Would catch the cap lifted by this tree's own page reaching `develop`, and
 // held against another session's change of that page.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped.
 #[test]
 fn on_develop_another_s_change_of_the_subject_restarts_the_count_and_this_tree_s_own_does_not() {
     let root = clone_at("new-cause-develop");
