@@ -401,6 +401,24 @@
     "ruled": "ask:RESEARCH_CLAIMS_CHECKED-format-close",
     "waived": []
    }
+  },
+  "T51": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T19:01:41Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/524-T51-REVIEW_ON_GREEN_GATE-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light3/reply.md"
+   }
+  },
+  "T90": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T19:01:41Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/524-T51-REVIEW_ON_GREEN_GATE-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light3/reply.md"
+   }
   }
  },
  "blocks": {

@@ -27,7 +27,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/checks/src/checks/documents/settlement_review_contract.rs refuses a review check's agent file that no longer reads the gate first and again before the verdict"
+      "what": "rust/gate/crates/checks/src/checks/documents/settlement_review_contract.rs refuses the agent file of settlement-review, fix-check or glyph-check that no longer reads the gate first and again before the verdict; building-review's and size-audit's are not checked"
     }
   ],
   "self_assessment": [
@@ -40,6 +40,10 @@
     {
       "tests": "rust/gate/crates/reviews/src/reviews/prereq/tests.rs",
       "why": "plumbing: the content keys, the command line and the figure pattern; and a verdict carried to its sheet, REVIEW_OWED_ON_OCCASION's; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "rust/gate/crates/reviews/src/reviews/prereq/scoped/tests.rs",
+      "why": "the change-scoped round, REVIEW_OWED_ON_OCCASION.ships_on_verdict's; one step of a_nitpick_fixed_on_the_sheet_is_carried_by_a_clean_change_scoped_round does assert state_named, a round refused on a probe that failed, and its comment does not name the rule yet"
     },
     {
       "tests": "rust/gate/crates/reviews/src/reviews/prereq/tree/tests.rs",

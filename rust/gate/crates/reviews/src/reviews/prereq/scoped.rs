@@ -257,6 +257,7 @@ pub fn record(clone: &Path, unit: &str, verdict: &str, findings: &[Value], by: &
         return refuse(format!("{unit}'s sheet moved since the declaration: `make review-fixed` again on the sheet as it reads now"));
     }
     let gate = unit_gate_state(clone, unit, by);
+    // PROCESS: REVIEW_ON_GREEN_GATE.state_named
     if gate == PROBE_FAILED {
         return refuse(format!(
             "nothing recorded for {unit} - {}",

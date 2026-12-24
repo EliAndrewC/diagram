@@ -611,12 +611,24 @@
       "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
     },
     {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/CLAUDE.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
+      "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
+    },
+    {
       "file": "docs/process/REVIEW_ON_GREEN_GATE/why.md",
       "rule": "REVIEW_OWED_ON_OCCASION.dispatch_answered"
     },
     {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/why.md",
       "rule": "REVIEW_OWED_ON_OCCASION.escape_skips_refusal"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "REVIEW_OWED_ON_OCCASION.dispatch_answered"
     },
     {
       "file": "docs/process/claims-blocks.json",
