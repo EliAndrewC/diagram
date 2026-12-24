@@ -535,6 +535,10 @@
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "rust/guard/shared/check_rounds/src/checks/rounds/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
       "name": "rust/guard/shared/check_rounds/src/checks/rounds/tests/rounded.rs"
     },
     {
