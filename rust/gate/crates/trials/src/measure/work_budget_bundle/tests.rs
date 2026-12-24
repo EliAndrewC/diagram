@@ -127,12 +127,8 @@ pub(super) fn tree(root: &Path) {
 pub(super) fn rekey(root: &Path) {
     // `.git/HEAD` and not `.git`: the call-chain report written into the tree already made `.git/l7r-records/`
     if !root.join(".git/HEAD").exists() {
-        let done = std::process::Command::new("git")
-            .args(["init", "-q"])
-            .current_dir(root)
-            .output()
-            .unwrap();
-        assert!(done.status.success());
+        let said = l7r_base::testkit::git::run(&root.to_string_lossy(), &["init", "-q"]);
+        assert!(said.ok(), "{}", said.err);
     }
     let key = crate::measure::work_budget::code_key(root).unwrap();
     put(
@@ -404,6 +400,13 @@ fn a_mode_a_derivation_bundles_and_a_hamlet_stage_cannot_take_its_form() {
         .contains("- Sizes: pool sheets: county-magistracy-example"));
     let hamlet = budget(&d, t198);
     assert_eq!(hamlet.stderr, "work-budget-bundle: REFUSED - the derivation is short of the template's fields (.tooling/templates/derivation.md):\n  `Sizes:` pool sheets - `grid` is a hamlet stage of docs/settings/work-budget.json, sized by households\n");
+}
+
+#[test]
+fn a_form_of_a_hamlet_stage_cannot_take_a_mode_a_form_and_with_no_table_any_stage_can() {
+    let d = scratch("wbb-mode-a-form");
+    tree(&d);
+    let t198 = include_str!("derivation/sheets/T198-placer.md");
     // a form of a roll's stage is the roll's
     put(
         &d,
@@ -717,6 +720,15 @@ fn an_audit_fails_where_the_python_raised() {
             (RECORD, "{\"rows\": [{\"households\": 1, \"stages\": {\"hem\": {}}}], \"summary\": {\"stages\": {}}}", 1),
             (RECORD, "{\"rows\": [{\"seed\": 1, \"households\": 1, \"stages\": {\"hem\": [1]}}], \"summary\": {\"stages\": {}}}", 1),
             (RECORD, "{\"rows\": [{\"seed\": 1, \"households\": 1, \"stages\": [\"hem\"]}], \"summary\": {\"stages\": {}}}", 1),
+        ],
+    );
+}
+
+#[test]
+fn an_audit_fails_on_a_row_whose_operations_are_no_count() {
+    audits_answer(
+        "wbb-raise-rows",
+        &[
             (RECORD, "{\"rows\": [{\"seed\": 1, \"households\": 2, \"stages\": {\"hem\": {\"seed\": 9, \"ops\": [\"call@make\", \"plain\"]}}}], \"summary\": {\"stages\": {\"hem\": null}}}", 0),
             (RECORD, "{\"rows\": [{\"seed\": 1, \"households\": 2, \"stages\": {\"hem\": {\"ops\": [5]}}}], \"summary\": {\"stages\": {}}}", 1),
             (RECORD, "{\"rows\": [{\"seed\": 1, \"households\": 2, \"stages\": {\"hem\": {\"ops\": 5}}}], \"summary\": {\"stages\": {}}}", 1),
@@ -753,7 +765,7 @@ fn audits_answer(tag: &str, table: &[(&str, &str, i32)]) {
 }
 
 #[test]
-fn an_audit_fails_where_the_record_or_a_source_cannot_be_read() {
+fn an_audit_fails_where_the_record_or_the_budgets_cannot_be_read() {
     audits_answer(
         "wbb-raise-sources",
         &[
@@ -762,10 +774,27 @@ fn an_audit_fails_where_the_record_or_a_source_cannot_be_read() {
             (RECORD, "{\"rows\": []}", 1),
             ("docs/settings/work-budget.json", "{}", 1),
             ("docs/settings/work-budget.json", "{", 1),
+        ],
+    );
+}
+
+#[test]
+fn an_audit_answers_for_a_source_it_cannot_parse_or_follow() {
+    audits_answer(
+        "wbb-raise-code",
+        &[
             ("rust/phases/src/z.rs", "\u{ff}", 0),
-            ("l7r/diagram/labels/bad.py", "COUNTER = \"write@field_ink\"\ndef (:\n", 1),
+            (
+                "l7r/diagram/labels/bad.py",
+                "COUNTER = \"write@field_ink\"\ndef (:\n",
+                1,
+            ),
             ("l7r/diagram/settlement/bad.py", "def (:\n", 1),
-            ("rust/phases/src/sink/stage.rs", "pub(crate) fn stage_sink() { crate::field::x(); crate::course::y(); }\n", 0),
+            (
+                "rust/phases/src/sink/stage.rs",
+                "pub(crate) fn stage_sink() { crate::field::x(); crate::course::y(); }\n",
+                0,
+            ),
         ],
     );
 }

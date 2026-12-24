@@ -4,7 +4,10 @@
   "values": [
     {"name": "HOLD_MINUTES", "value": 60, "date": "2026-11-28", "measurement": null, "at": "rust/guard/questions/src/guards/escalation_hooks/owed.rs:HOLD_MINUTES"},
     {"name": "WAIT_MINUTES", "value": 10, "date": "2026-11-28", "measurement": 1, "at": "rust/guard/questions/src/guards/escalation_hooks/owed.rs:WAIT_MINUTES"},
-    {"name": "SHARED", "value": 3, "date": "2026-12-03", "measurement": null, "at": "rust/guard/questions/src/guards/escalation_hooks/owed.rs:SHARED"}
+    {"name": "SHARED", "value": 3, "date": "2026-12-03", "measurement": null, "at": "rust/guard/questions/src/guards/escalation_hooks/owed.rs:SHARED"},
+    {"name": "LIMIT", "value": 60, "date": "2026-12-24", "measurement": 2, "at": "rust/guard/questions/src/guards/escalation_hooks/lapse.rs:LIMIT"},
+    {"name": "GM_CHARS", "value": 3000, "date": "2026-12-24", "measurement": null, "at": "rust/guard/questions/src/guards/escalation_hooks/lapse.rs:GM_CHARS"},
+    {"name": "MESSAGE_CHARS", "value": 30000, "date": "2026-12-24", "measurement": null, "at": "rust/guard/questions/src/guards/escalation_hooks/lapse.rs:MESSAGE_CHARS"}
   ],
   "triggers": [
     {"kind": "event", "case": "an item sent to the GM that he calls no problem, or `ESCALATION_OK` (make guard-log GUARD=escalation EVENT=escaped) in the span of more than 10% of the last 50 landed tasks (a GUESS; a bound, each escape taken as a task)"}
@@ -12,6 +15,7 @@
   "enforcement": [
     {"kind": "tool", "what": "rust/guard/questions/src/guards/escalation_hooks.rs cites it: the Stop held over a review's findings, a question or an offer"},
     {"kind": "tool", "what": "rust/guard/questions/src/guards/escalation_hooks/promise.rs and owed.rs cite it: the Stop held over a one-off put off and a standing change promised"},
+    {"kind": "tool", "what": "rust/guard/questions/src/guards/escalation_hooks/lapse.rs cites it: the message that admits a lapse and names nothing that mends it, read from l7r-guard --idle-check"},
     {"kind": "tool", "what": "rust/guard/shared/records/src/ledger.rs cites it: whether a review's rows dispose of its findings"},
     {"kind": "tool", "what": ".claude/agents/escalation-check.md cites it: the filter's rubric, a required fix cut and an offer judged by its significance"}
   ],

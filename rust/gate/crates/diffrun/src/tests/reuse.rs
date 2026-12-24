@@ -9,7 +9,7 @@ use crate::cases::load;
 use crate::runner::{execute, Opts};
 
 // The named cases, each the same step: it reads and lists the checkout, then writes in it and beside it, and leaves the listing of the
-// worker's worlds (`work/`) in the root, where no comparison reads it. Every side runs on a whole world at `old` (`reuse_tests.rs` covers
+// worker's worlds (`work/`) in the root, where no comparison reads it. Every side runs on a whole world at `old` (`reuse/tests/e2e.rs` covers
 // the working tree's changes).
 fn writing(old: &str, names: &[&str]) -> Value {
     let cases: Vec<Value> = names
@@ -78,46 +78,53 @@ fn run(fx: &Fx, v: &Value, opts: &Opts) -> (Value, Vec<String>) {
     (json!([rows, results]), left)
 }
 
-// The second case of each side runs in the world the first left, reset: its results are the first's, which ran in a world made fresh,
-// so a reset world gave a fresh world's results; and no world or copy outlives the run.
-#[test]
-fn a_reset_world_gives_the_fresh_world_s_results_and_none_outlives_the_run() {
-    let fx = Fx::new();
-    let (_repo, sha) = repo(&fx);
-    // the worlds' clones without git's sample hooks, a dozen files fewer a world to write and copy, which keeps the test fast
-    std::fs::create_dir_all(fx.root().join("templates")).unwrap();
-    let reused = run(&fx, &writing(&sha, &["one", "two"]), &Opts::default());
-    assert_eq!(steps_of(&reused, "one"), steps_of(&reused, "two"));
-    let one = steps_of(&reused, "one").concat();
-    assert!(!one.contains("more") && !one.contains("made.txt"), "{one}");
-    // and the worlds were kept: the second case's side ran beside its world's copy
-    let work = std::fs::read_to_string(fx.root().join("work-two-old")).unwrap();
-    assert!(work.contains("old.git"), "{work}");
-    assert_eq!(reused.1, Vec::<String>::new());
-}
+// On the real git: a world here is a clone that git makes and resets between a run's cases, and what it leaves in the files, the index
+// and the git directory is the thing tested.
+mod e2e {
+    use super::*;
 
-// `--fresh-worlds` on the command line: every world made fresh and removed, none kept beside it.
-#[test]
-fn fresh_worlds_keep_no_world() {
-    let fx = Fx::new();
-    let (_repo, sha) = repo(&fx);
-    std::fs::create_dir_all(fx.root().join("templates")).unwrap();
-    let (r, _) = fx.run(&writing(&sha, &["one"]), &["--fresh-worlds"]);
-    assert_eq!(r.code, 0, "{}{}", r.stdout, r.stderr);
-    let work = std::fs::read_to_string(fx.root().join("work-one-old")).unwrap();
-    assert_eq!(work.trim_end(), "../../old");
-    let left = std::fs::read_dir(fx.root().join("cases.diff-run/work")).map_or(0, Iterator::count);
-    assert_eq!(left, 0);
-}
+    // The second case of each side runs in the world the first left, reset: its results are the first's, which ran in a world made fresh,
+    // so a reset world gave a fresh world's results; and no world or copy outlives the run.
+    #[test]
+    fn a_reset_world_gives_the_fresh_world_s_results_and_none_outlives_the_run() {
+        let fx = Fx::new();
+        let (_repo, sha) = repo(&fx);
+        // the worlds' clones without git's sample hooks, a dozen files fewer a world to write and copy, which keeps the test fast
+        std::fs::create_dir_all(fx.root().join("templates")).unwrap();
+        let reused = run(&fx, &writing(&sha, &["one", "two"]), &Opts::default());
+        assert_eq!(steps_of(&reused, "one"), steps_of(&reused, "two"));
+        let one = steps_of(&reused, "one").concat();
+        assert!(!one.contains("more") && !one.contains("made.txt"), "{one}");
+        // and the worlds were kept: the second case's side ran beside its world's copy
+        let work = std::fs::read_to_string(fx.root().join("work-two-old")).unwrap();
+        assert!(work.contains("old.git"), "{work}");
+        assert_eq!(reused.1, Vec::<String>::new());
+    }
 
-#[test]
-fn a_whole_world_whose_checkout_fails_is_removed() {
-    let fx = Fx::new();
-    let _ = repo(&fx);
-    let (report, left) = run(&fx, &writing("no-such-rev", &["one"]), &Opts::default());
-    assert!(
-        report.to_string().contains("checkout -q no-such-rev"),
-        "{report}"
-    );
-    assert_eq!(left, Vec::<String>::new());
+    // `--fresh-worlds` on the command line: every world made fresh and removed, none kept beside it.
+    #[test]
+    fn fresh_worlds_keep_no_world() {
+        let fx = Fx::new();
+        let (_repo, sha) = repo(&fx);
+        std::fs::create_dir_all(fx.root().join("templates")).unwrap();
+        let (r, _) = fx.run(&writing(&sha, &["one"]), &["--fresh-worlds"]);
+        assert_eq!(r.code, 0, "{}{}", r.stdout, r.stderr);
+        let work = std::fs::read_to_string(fx.root().join("work-one-old")).unwrap();
+        assert_eq!(work.trim_end(), "../../old");
+        let left =
+            std::fs::read_dir(fx.root().join("cases.diff-run/work")).map_or(0, Iterator::count);
+        assert_eq!(left, 0);
+    }
+
+    #[test]
+    fn a_whole_world_whose_checkout_fails_is_removed() {
+        let fx = Fx::new();
+        let _ = repo(&fx);
+        let (report, left) = run(&fx, &writing("no-such-rev", &["one"]), &Opts::default());
+        assert!(
+            report.to_string().contains("checkout -q no-such-rev"),
+            "{report}"
+        );
+        assert_eq!(left, Vec::<String>::new());
+    }
 }

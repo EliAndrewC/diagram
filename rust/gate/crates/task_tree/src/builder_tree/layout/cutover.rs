@@ -82,6 +82,7 @@ const ENTRIES: &[(&str, Rule)] = &[
     ("l7r-said", Rule::Merge),
     // append-only, the clone's only - moved in
     ("builder-pool.log", Rule::MoveIn),
+    ("builder-pool-built.jsonl", Rule::MoveIn),
     ("l7r-events-dispatches", Rule::MoveIn),
     ("l7r-handoffs", Rule::MoveIn),
     ("l7r-hooks-failed", Rule::MoveIn),

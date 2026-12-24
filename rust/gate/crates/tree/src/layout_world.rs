@@ -1,11 +1,10 @@
 // The develop branch layout for the tree crate's test worlds; other crates have copies of their own, which this one cannot reach. It is
-// a real repository whose main checkout holds the git common directory, every tree a linked worktree under
+// a repository held in memory (`l7r_base::testkit::git`), its files on disk, whose main checkout holds the git common directory, every tree a linked worktree under
 // `<checkout>/.worktrees/<role>`, with a registry naming the coordinator's tree: the world that the resolver reads as
 // [`Shape::Layout`] (`l7r_base::layout`).
 
 use std::ops::Deref;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use l7r_base::builder_pool::{self, Tree, COORDINATOR};
 use l7r_base::layout::{Layout, Shape, WORKTREES};
@@ -26,14 +25,8 @@ impl Deref for Checkout {
 }
 
 fn git(dir: &Path, args: &[&str]) {
-    let out = Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(args)
-        .output()
-        .unwrap();
-    let why = String::from_utf8_lossy(&out.stderr);
-    assert!(out.status.success(), "{why}");
+    let said = l7r_base::testkit::git::run(&dir.to_string_lossy(), args);
+    assert!(said.ok(), "{args:?}: {}", said.err);
 }
 
 // A fresh main checkout `<scratch>/` (one empty commit on `main`) with its coordinator's tree `.worktrees/coordinator` made and

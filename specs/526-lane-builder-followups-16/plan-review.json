@@ -234,6 +234,97 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T43": {
+   "section_sha256": "b553ddb7f9b4507d48ac52bf5386a6335d60ab507f01161d3ca03af8352a187f",
+   "reviewed": "2026-12-24",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:526-lane-builder-followups-16#T43@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T43's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR",
+   "accepted_over": {
+    "section_sha256": "57b2e26b88ac9acbfa8d5693afb058c14606b185736e75c628b56dc2a8f251ce",
+    "reviewed": "2026-12-24",
+    "declared": "spec-fidelity",
+    "decisions": [
+     {
+      "id": "decision-1-background",
+      "summary": "The read runs in the background idle check and wakes the session, instead of holding the Stop.",
+      "class": "within",
+      "why": "The message is on the GM's screen before any Stop hook runs, so the session is still made to give the fix; nothing he asked for is lost."
+     },
+     {
+      "id": "decision-2-readers-agree",
+      "summary": "A first read, then two confirming reads; a hold only where all agree.",
+      "class": "within",
+      "why": "How the separate LLM check he named is built; it sets precision, and his own case is held."
+     },
+     {
+      "id": "decision-3-once-a-message",
+      "summary": "Each message is read once and held at most once.",
+      "class": "within",
+      "why": "The session is told of every hold; saying it once drops no message from the check."
+     },
+     {
+      "id": "answer-to-a-hold-not-read",
+      "summary": "The session's answer to a hold is not itself read.",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "Unchanged since round 1, where it was ruled LEGITIMATE: reading the answer to a hold can hold the answer in turn, a loop that defeats the check's purpose."
+     },
+     {
+      "id": "decision-4-no-escape-word",
+      "summary": "The hold speaks once and blocks nothing; no escape word.",
+      "class": "within",
+      "why": "Form of the hold only."
+     },
+     {
+      "id": "decision-5-failed-read",
+      "summary": "A failed read says nothing to the session and leaves a failed-open row in the guard log.",
+      "class": "within",
+      "why": "A failure is recorded and visible; no class of message is excluded by it."
+     },
+     {
+      "id": "tool-and-process-faults-off",
+      "summary": "Holds on a tool's or a process's fault stay off, filed as T64, landing before T44.",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "Unchanged since round 1, where it was ruled LEGITIMATE: 3 of 3 holds measured wrong, and it is deferred to a filed task with a landing order, not dropped."
+     },
+     {
+      "id": "longer-messages-of-turns-the-GM-did-not-start-off",
+      "summary": "Messages of more than one line in turns the GM did not start stay off, filed as T81, landing before T44.",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "This is round 1's blocked item, now measured: 5 holds in 300 sampled messages, 2 right at most. Waking the session mostly wrongly would defeat the purpose and spend the turns RN-261 complains of. It is deferred to a filed task, on the same ground as the tool faults."
+     },
+     {
+      "id": "one-line-replies-to-notices-not-read",
+      "summary": "One-line replies to notices are never read, with no reason, no measurement and no task.",
+      "class": "narrowing",
+      "ruling": "NOT LEGITIMATE",
+      "why": "Round 1 blocked the exclusion of every message in a turn the GM did not start; this is the part of it left unanswered. The sample was of messages of more than one line and T81 is stated for the longer messages, so neither covers these. RN-262 asks about the checks of the session's messages and excepts none by length; an admission such as 'That was too slow on my part' fits on one line. The words 'never the one-line replies to notices' are the task line's, the session's own, not the GM's. Cure: run the frozen prompts on a sample of them and apply the same bar, live if most holds are right, otherwise in T81; or widen T81 to name them and say here that they are off until then."
+     },
+     {
+      "id": "builder-and-headless-stops-not-read",
+      "summary": "A builder's or any headless session's Stop is not read.",
+      "class": "within",
+      "why": "The GM asked about the checks of the coordinating session's messages to him; a builder's final message does not go to him."
+     },
+     {
+      "id": "ok-lines-only-not-read",
+      "summary": "A message holding nothing but ..._OK: lines is not read.",
+      "class": "within",
+      "why": "Such a message is hook escape lines and is no statement to the GM."
+     }
+    ],
+    "verdict": "BLOCKED"
+   }
   }
  },
  "blocks": {
@@ -344,6 +435,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T43 (a message that admits a lapse and says nothing that mends it is held; RN-262)": {
+   "sha256": "390457f92b8b03bd8ac21ced59b936490f6b56bd673b0178af65e58c343b77df",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "round-arbiter"
+  },
+  "### T43 Approach (checklist part A)": {
+   "sha256": "479a57581c2cb11700a5179302d87888a71f1a29a21be8884cd27ddf6812ae4e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -1023,6 +1126,190 @@
      "class": "within",
      "why": "This is the placement the task asks for, made checkable."
     }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T43 (a message that admits a lapse and says nothing that mends it is held; RN-262)",
+    "### T43 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "not-read-turns-the-GM-did-not-start",
+     "summary": "The reader skips every final message of a turn in which no message of the GM stands, so a lapse the coordinating session admits in a turn begun by a notice, a builder's return or a wake-up is never held.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "RN-262 asks to 'expand our checks of your messages' because 'you clearly identified a problem, and then there was no proposed fix'; it sets no limit to messages that answer him. Such a turn's message stands in the same session he reads, so an admitted lapse there leaves him to ask what is done about it, which is the plan's own stated goal defeated. Reading it is possible, and the plan gives no reason and no measurement for skipping it, nor files it. The no-loop reason in Decision 3 covers only the answer to a hold, a different case. The task line's 'never the one-line replies to notices' is the session's wording, not the GM's, and is narrower than skipping the whole turn class."
+    },
+    {
+     "id": "answer-to-a-hold-not-read",
+     "summary": "Decision 3, second half: the session's answer to a hold is not itself read.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Reading it could wake the session over its own answer again and again; the hold has already asked for the fix, and the GM objects the same day (RN-261) to messages that waste turns and tokens. Judged apart from other turns the GM did not start."
+    },
+    {
+     "id": "tool-and-process-faults-off",
+     "summary": "Holds on a tool's or a process's fault stay off and are filed as T64, landing before T44; only the session's own lapses go live.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words are 'a problem', so this narrows them. As measured all 3 such holds were wrong, so switching them on as built would catch no unfixed problem and spend a turn each time, against the request's purpose and RN-261. His own case is the session's own lapse and is held. The remainder is deferred to a filed task with a landing order, not dropped; the ruling rests on T64 being filed as stated."
+    },
+    {
+     "id": "Decision 1",
+     "summary": "The read runs in the background idle check and wakes the session, rather than holding the turn.",
+     "class": "within",
+     "why": "The message is on the GM's screen before any Stop hook runs, so holding the turn would not keep it from him; the session is still made to give the fix unasked."
+    },
+    {
+     "id": "Decision 2",
+     "summary": "A first read, then two confirming reads that must all agree before a hold.",
+     "class": "within",
+     "why": "How a fault is recognized; no kind of message or own lapse is excluded by rule."
+    },
+    {
+     "id": "Decision 3",
+     "summary": "Each message is read once and held at most once.",
+     "class": "within",
+     "why": "One hold asks for the fix; the request asks for no repetition."
+    },
+    {
+     "id": "Decision 4",
+     "summary": "No escape word; the hold speaks once and blocks nothing.",
+     "class": "within",
+     "why": "The request asks that a missing fix be caught; it sets no form of refusal."
+    },
+    {
+     "id": "Decision 5",
+     "summary": "A failed read says nothing to the session and leaves a row in the guard log.",
+     "class": "within",
+     "why": "A failure of the reader, not a carved-out case, and it is made visible."
+    },
+    {
+     "id": "not-read-builders-and-headless",
+     "summary": "Builders' and headless sessions' Stops are not read.",
+     "class": "within",
+     "why": "The GM speaks of the coordinating session's messages to him."
+    },
+    {
+     "id": "not-read-ok-lines",
+     "summary": "A message holding only ..._OK: lines is not read.",
+     "class": "within",
+     "why": "Such lines answer a guard and carry no prose to the GM."
+    },
+    {
+     "id": "live-only-where-mostly-right",
+     "summary": "A kind of hold goes live only where most of its holds are right on messages the prompts were not tuned on; the red exit goes to the arbiter.",
+     "class": "within",
+     "why": "How the check is shown to do its job; what it leaves off is ruled on separately above."
+    }
+   ],
+   "tasks": [
+    "T43"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T43 (a message that admits a lapse and says nothing that mends it is held; RN-262)",
+    "### T43 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "decision-1-background",
+     "summary": "The read runs in the background idle check and wakes the session, instead of holding the Stop.",
+     "class": "within",
+     "why": "The message is on the GM's screen before any Stop hook runs, so the session is still made to give the fix; nothing he asked for is lost."
+    },
+    {
+     "id": "decision-2-readers-agree",
+     "summary": "A first read, then two confirming reads; a hold only where all agree.",
+     "class": "within",
+     "why": "How the separate LLM check he named is built; it sets precision, and his own case is held."
+    },
+    {
+     "id": "decision-3-once-a-message",
+     "summary": "Each message is read once and held at most once.",
+     "class": "within",
+     "why": "The session is told of every hold; saying it once drops no message from the check."
+    },
+    {
+     "id": "answer-to-a-hold-not-read",
+     "summary": "The session's answer to a hold is not itself read.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1, where it was ruled LEGITIMATE: reading the answer to a hold can hold the answer in turn, a loop that defeats the check's purpose."
+    },
+    {
+     "id": "decision-4-no-escape-word",
+     "summary": "The hold speaks once and blocks nothing; no escape word.",
+     "class": "within",
+     "why": "Form of the hold only."
+    },
+    {
+     "id": "decision-5-failed-read",
+     "summary": "A failed read says nothing to the session and leaves a failed-open row in the guard log.",
+     "class": "within",
+     "why": "A failure is recorded and visible; no class of message is excluded by it."
+    },
+    {
+     "id": "tool-and-process-faults-off",
+     "summary": "Holds on a tool's or a process's fault stay off, filed as T64, landing before T44.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1, where it was ruled LEGITIMATE: 3 of 3 holds measured wrong, and it is deferred to a filed task with a landing order, not dropped."
+    },
+    {
+     "id": "longer-messages-of-turns-the-GM-did-not-start-off",
+     "summary": "Messages of more than one line in turns the GM did not start stay off, filed as T81, landing before T44.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is round 1's blocked item, now measured: 5 holds in 300 sampled messages, 2 right at most. Waking the session mostly wrongly would defeat the purpose and spend the turns RN-261 complains of. It is deferred to a filed task, on the same ground as the tool faults."
+    },
+    {
+     "id": "one-line-replies-to-notices-not-read",
+     "summary": "One-line replies to notices are never read, with no reason, no measurement and no task.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Round 1 blocked the exclusion of every message in a turn the GM did not start; this is the part of it left unanswered. The sample was of messages of more than one line and T81 is stated for the longer messages, so neither covers these. RN-262 asks about the checks of the session's messages and excepts none by length; an admission such as 'That was too slow on my part' fits on one line. The words 'never the one-line replies to notices' are the task line's, the session's own, not the GM's. Cure: run the frozen prompts on a sample of them and apply the same bar, live if most holds are right, otherwise in T81; or widen T81 to name them and say here that they are off until then."
+    },
+    {
+     "id": "builder-and-headless-stops-not-read",
+     "summary": "A builder's or any headless session's Stop is not read.",
+     "class": "within",
+     "why": "The GM asked about the checks of the coordinating session's messages to him; a builder's final message does not go to him."
+    },
+    {
+     "id": "ok-lines-only-not-read",
+     "summary": "A message holding nothing but ..._OK: lines is not read.",
+     "class": "within",
+     "why": "Such a message is hook escape lines and is no statement to the GM."
+    }
+   ],
+   "tasks": [
+    "T43"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T43 (a message that admits a lapse and says nothing that mends it is held; RN-262)",
+    "### T43 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:526-lane-builder-followups-16#T43@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T43's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T43"
    ]
   }
  ]

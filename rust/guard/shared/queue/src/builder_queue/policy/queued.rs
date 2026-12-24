@@ -125,8 +125,12 @@ pub fn queued(clone: &Path, logs: &l7r_lane::lane_wake::Reading) -> Vec<String> 
 // The tasks the ranking of the clone `clone` over `logs` offers a free builder now, in its order, as `<key> <task>`: each task of
 // each entry, no lane repair (the module's doc, WITH NO RUN LIST STANDING).
 fn ready(clone: &Path, logs: &l7r_lane::lane_wake::Reading) -> Vec<String> {
-    super::kept::ranked(clone, logs)
-        .work
+    of(&super::kept::ranked(clone, logs))
+}
+
+// The tasks the ranking `r` offers a free builder, a lane repair's left out.
+pub(super) fn of(r: &super::Ranking) -> Vec<String> {
+    r.work
         .iter()
         .filter(|r| !matches!(r.work.source, super::Source::Repair(_)))
         .flat_map(|r| r.work.tasks.iter().map(|t| format!("{} {t}", r.work.key)))

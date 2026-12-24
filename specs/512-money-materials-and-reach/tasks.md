@@ -31,8 +31,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 - [ ] T06 [kind: docs/map] The close, once all three queues have landed, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the three handoffs' lines, and make impl-check F=512 reports nothing missing (D1, D7; FR-005)
       research: rendering
       verify: `make impl-check F=512` reports nothing missing
-- [ ] T07 [bugfix] [kind: docs/map] Four statements of older pages corrected: 0257 and 0269 say that no mason's day wage was found, where 0388, 0402, 0458 and 0464 hold some; 0268 says that beam ends by the piece were found only northwest of Kyoto, against its own source (hinata-1989-nakai-carvers, note 16), and labels as Tanba 1820 a hall that source puts in Tajima; 0268's tooltip on relief is the map term
-      research: rendering
 - [ ] GM review (make gm-reviewed F=512) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

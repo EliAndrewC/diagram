@@ -368,7 +368,11 @@ fn write(file: &Path, print: &Print, ranking: &Ranking) {
 // every input still reads as its print does, else ranked afresh and kept with the print taken before it.
 #[must_use]
 pub fn ranked(clone: &Path, logs: &l7r_lane::lane_wake::Reading) -> Ranking {
-    ranked_by(clone, || super::ranked_in(clone, "", logs))
+    ranked_by(clone, || {
+        let r = super::ranked_in(clone, "", logs);
+        super::count::ranked(logs.common(), &r);
+        r
+    })
 }
 
 // [`ranked`], its fresh ranking `rank`'s.

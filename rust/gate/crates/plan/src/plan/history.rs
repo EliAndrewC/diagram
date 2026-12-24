@@ -467,7 +467,8 @@ fn fetch(dir: &Path, revs: &[&str], rel: &str) -> Vec<Option<Version>> {
 }
 
 // Each object `names` (`<rev>:<path>`) names, read by one `cat-file --batch`; None for one that could not be read whole.
-fn blobs(dir: &Path, names: &[String]) -> Vec<Option<String>> {
+#[must_use]
+pub fn blobs(dir: &Path, names: &[String]) -> Vec<Option<String>> {
     if names.is_empty() {
         return Vec::new();
     }

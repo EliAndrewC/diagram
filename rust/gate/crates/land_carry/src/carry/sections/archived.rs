@@ -97,25 +97,33 @@ fn grep(
     }
 }
 
-// How many lines of `rev`'s archive of `dir` are the heading `head`, a longer heading it begins aside.
-fn count(root: &Path, rev: &str, dir: &str, head: &str) -> Result<usize, String> {
-    let out = grep(root, Some(rev), dir, head, "-h")?;
-    Ok(out.lines().filter(|l| l.trim_end() == head).count())
+// The lines of `rev`'s archive of `dir` that may be a section's heading, each trimmed at its end.
+fn heads(root: &Path, rev: &str, dir: &str) -> Result<Vec<String>, String> {
+    let out = grep(root, Some(rev), dir, "### T", "-h")?;
+    Ok(out.lines().map(|l| l.trim_end().to_owned()).collect())
 }
 
-// The question [`merged_with`] asks, answered from two commits: did `whose` side archive `head`, its archive holding more copies?
+// The question [`merged_with`] asks, answered from two commits: did `whose` side archive `head`, its archive holding more copies? Each
+// side's archive is read once, at the first question: a plan of many sections asks one for each.
 fn asked<'a>(
     root: &'a Path,
     clone: &'a str,
     builder: &'a str,
     dir: &'a str,
 ) -> impl FnMut(Whose, &str) -> Result<bool, String> + 'a {
+    let mut read: Option<[Vec<String>; 2]> = None;
     move |whose, head| {
-        let (mine, other) = match whose {
-            Whose::Clone => (clone, builder),
-            Whose::Builder => (builder, clone),
+        let sides = match &mut read {
+            Some(sides) => sides,
+            none => none.insert([heads(root, clone, dir)?, heads(root, builder, dir)?]),
         };
-        Ok(count(root, mine, dir, head)? > count(root, other, dir, head)?)
+        let [clone, builder] = sides
+            .each_ref()
+            .map(|lines| lines.iter().filter(|l| *l == head).count());
+        Ok(match whose {
+            Whose::Clone => clone > builder,
+            Whose::Builder => builder > clone,
+        })
     }
 }
 

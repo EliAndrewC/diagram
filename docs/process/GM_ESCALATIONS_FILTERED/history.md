@@ -165,3 +165,17 @@
 - **Taken**: the text stands, decided before the conversion ("A QUESTION TO THE GM IS FILTERED, REVIEW OR NO REVIEW"; "a message carrying only offers is refused once with the SIGNIFICANCE instruction"; "escape `ESCALATION_OK` with a reason"; "dispatch ARMS a requirement and an `escalation-check` dispatch DISARMS it; the turn may not close in between"), and the code is to follow, filed as 522 T93, 523 T44.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a question in the final message reaches the GM unfiltered whenever a review is pending or has just been disposed of; the session is not told that a minor offer should be dropped, so it spends a filter pass on one it could have cut; a review's findings can reach the GM unfiltered with no reason given or recorded; the first review's open findings reach the GM unfiltered.
 - **Reopens**: the GM rules that a question sent while a review is armed or just disposed of needs no filter of its own (522 T93); sessions refused over an offer drop the minor ones as often without the significance words in the refusal as with them (523 T44); a review dispatch carrying a true `ESCALATION_OK` reason is refused because the reason's form could not be read, and the bare token would have let it run (523 T44); two reviews dispatched together are each refused for, and the second refusal only repeats a filter pass that had already read both reviews' findings in one draft (523 T44).
+
+## A lapse admitted with nothing that mends it (2026-12-24, 526 T43)
+
+- **Weighed**: the GM's words (RN-262: "you clearly identified a problem, and then there was no proposed fix for it"). A longer list of words,
+  against a small model reading each message to him; a hold at the Stop, against one from the background check; every fault, against
+  the session's own lapses alone; one read, against three that agree.
+- **Taken**: `lapse_mended`. Haiku reads from the background check, three reads agreeing, on the session's own lapses.
+- **Rejected**: words, since an admitted fault has none of its own; the Stop itself, whose guards share one second, while the message is
+  before the GM by then; the faults of tools and processes, all 3 holds on them wrong (filed as 526 T64); the
+  messages of turns the GM did not start, 5 holds in 300 long ones, 2 right at most, and 2 in 300 one-line ones, neither right (filed as 526 T81); one read, which held 30 of
+  244 messages, about a third of them rightly, or passed the message the GM named.
+- **Reopens**: most of the holds of a week found wrong, read beside their messages, or a lapse the GM meets that it passed.
+- **Measurements**:
+  - `measurements/results/2026-12-24T20-55-00Z/results.md`: 11 holds in the last week's 488 messages, 7 right; 5 in the 255 before, 4 right.

@@ -527,6 +527,9 @@ fn a_git_started_by_hand_prints_what_the_real_one_prints() {
     };
     let kinds = "--batch-check=%(objectname) %(objecttype)";
     let asks = "HEAD:a.md\nHEAD:none.md\nnowhere:a.md\nHEAD:whole.md\n";
+    // files asked by their ids, one of them of no file held
+    let ids =
+        "c3392815ddc19598f8b105d806e7d57a8f721294\n0123456789012345678901234567890123456789\n";
     let questions = |at: &str| {
         let [ours, base] = ["whole.md", "a.md"].map(|f| format!("{at}/{f}"));
         let joins = ["merge-file", "-p", &ours, &base, &base];
@@ -540,6 +543,7 @@ fn a_git_started_by_hand_prints_what_the_real_one_prints() {
             given(at, &["rev-parse", "--show-toplevel"], None),
             given(at, &["cat-file", "--batch"], Some(asks)),
             given(at, &["cat-file", kinds], Some(asks)),
+            given(at, &["cat-file", "--batch"], Some(ids)),
             // three files joined, asked where no repository is
             given("/", &joins, None),
         ]

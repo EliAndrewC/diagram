@@ -140,7 +140,7 @@ pub fn held_idle<'a>(
         .collect()
 }
 
-// [`held_idle`] over the logs read afresh under `common`, only the lines it reads parsed (`lane_log::lines_with`): the lane's
+// [`held_idle`] over the logs read afresh under `common`, only the lines it reads parsed (`lane_log::kept`): the lane's
 // (`l7r-lane/lane.jsonl`) run-list and restart moves and the pool's (`builder-pool.log`) briefs and builders' ends. The
 // `lane_wake::Reading` a caller may hold keeps neither.
 #[must_use]
@@ -148,8 +148,9 @@ pub fn held_idle_in<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<(&
     if trees.iter().all(Tree::free) {
         return Vec::new();
     }
-    let lane = l7r_lane::lane_log::lines_with(
+    let lane = l7r_lane::lane_log::kept::lines_kept(
         &l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG),
+        common,
         &[
             "\"run-dispatch\"",
             "\"run-ended\"",
@@ -159,8 +160,9 @@ pub fn held_idle_in<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<(&
             "\"restart-brief\"",
         ],
     );
-    let pool = l7r_lane::lane_log::lines_with(
+    let pool = l7r_lane::lane_log::kept::lines_kept(
         &common.join(l7r_base::names::POOL_LOG),
+        common,
         &["\"brief\"", "\"builder-ended\""],
     );
     held_idle(common, proc, (&lane, &pool), trees)

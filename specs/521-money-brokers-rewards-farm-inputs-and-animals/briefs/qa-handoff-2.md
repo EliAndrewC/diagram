@@ -47,3 +47,18 @@ FOR THE MERGE:
 WAITS ON: `gray-1878-china-1` (`pages11`): S1's item, unchanged. `rulin-waishi` is DONE.
 
 FOR A CORRECTION TASK: none new; S1's on 0407 and S1b's on 0392 stand.
+
+## Task T05, what of diagram#62 waited: DONE 2026-12-24 (pages5)
+
+Every WAITS ON and FOR THE MERGE line of queue A is closed; the sources had all landed on staging.
+
+- `gray-1878-china-1` (p. 241): Canton's hired carpenters and bricklayers, at most a quarter dollar a day and three meals, set beside the geomancer's visit in 0550 (at least 32 days). Pp. 240-241 also gave 0407 its hiring fair.
+- `xingshi-yinyuan-zhuan` (chapter 49): 0552's bullet on the 1600s. Corrected against S1's wording: Young Wei is the go-between; the woman she brought two days later is the nurse's mother-in-law, not the nurse.
+- `ogyu-seidan-1894-ndl-783370` (frames 70 and 71): 0552's bullet on the years before the placing fee. Images kept under `/diagram/.git/l7r-handoffs/kept/sources/`.
+- `jin-ping-mei-cihua`: chapters 48 and 65 and the funeral use are on its entry.
+- The correction S1 filed on 0407 is made: it no longer says that no broker's fee was found for China before 1912.
+- IMPLEMENTATION-CHECK LINE, 0407: no code implements it - consumed by gm-assistant's money skill, as 0552.
+
+**Checks**: source-reader on every new note (all READ), but 0407's `gray-1878-china-1-3`, written from that reader's own findings and compared by script; quote-check on 0550 and 0552, record-format on 0407, source-applicability on Seidan, Gray, Xingshi yinyuan and Jin Ping Mei; their edits are applied. **Past the round cap, not run**: quote-check on 0407 (its quotations compared by script with the saved text), record-format on 0550 and 0552, translation-check on 0552 (the session read both originals on the page).
+
+**Left**: 0392's second look for the *Eitaigura* clause (S1b's correction) is no part of T05 and is not done. Chapter 50 of *Xingshi yinyuan zhuan* quotes ten-cash coins, then being withdrawn, at some 77 to 93 to the tael: a lead on the story's own rate, not read in full, which could make the go-between's 300 cash nearer a tenth of the wage.

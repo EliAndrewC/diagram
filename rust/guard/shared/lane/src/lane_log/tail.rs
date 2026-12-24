@@ -14,7 +14,8 @@
 //
 // A hand-in's `built_on`, the commits its base held, is kept beside the rows and not in them ([`Built`]): those lists were 27 of the pool's
 // log's 33 MB, each `done` line naming most of the commits the one before it named (2026-12-24). [`super::lines_of`] puts it back in the
-// objects it copies; the token readers' objects come without it, and [`Rows::built_on`] gives it for a row of [`rows`].
+// objects it copies; the token readers' objects come without it, and [`Rows::built_on`] gives it for a row of [`rows`]. A list
+// may stand in a file of its own beside the pool's log instead ([`super::built`]), kept the same way.
 //
 // The kept rows are most of a runner's memory, so a runner about to wait minutes on a check, with nothing reading the logs meanwhile, drops
 // them ([`release`]); its next reading parses the files whole once.
@@ -226,7 +227,12 @@ pub fn release(common: &Path) {
 
 // The logs kept: the lane's and the pool's, which every poll reads and each writer only appends to. Any other file is read whole, so that
 // one which a writer rewrites in place is never read stale.
-pub const KEPT_LOGS: [&str; 2] = [l7r_base::names::LANE_LOG, l7r_base::names::POOL_LOG];
+// The hand-ins' lists stand third: a runner asks them at each poll that reads what a hand-in was built on.
+pub const KEPT_LOGS: [&str; 3] = [
+    l7r_base::names::LANE_LOG,
+    l7r_base::names::POOL_LOG,
+    l7r_base::names::POOL_BUILT,
+];
 
 // Whether `file` is read through the kept rows: the switch on and `file` one of [`KEPT_LOGS`] by its name.
 fn kept_here(file: &Path) -> bool {
@@ -259,7 +265,7 @@ const SHORT: usize = 2 * super::PART_BYTES;
 
 thread_local! {
     // The last text [`whole`] read of each of [`KEPT_LOGS`], where it was a short one, and its rows.
-    static LAST: RefCell<[(String, Arc<Rows>); 2]> = RefCell::default();
+    static LAST: RefCell<[(String, Arc<Rows>); 3]> = RefCell::default();
 }
 
 // While off, `file`'s objects in order, the file read whole at every call. A short log's rows are kept for the text they came from: the

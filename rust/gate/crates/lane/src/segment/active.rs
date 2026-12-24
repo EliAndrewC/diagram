@@ -130,7 +130,7 @@ fn name(t: &Tree) -> String {
 // The brief lines of the pool's log under `common`.
 fn briefs(common: &Path) -> Vec<Value> {
     let log = common.join(l7r_base::names::POOL_LOG);
-    l7r_lane::lane_log::lines_with(&log, &["\"brief\""])
+    l7r_lane::lane_log::kept::lines_kept(&log, common, &["\"brief\""])
 }
 
 // The trees of `idle`, held with no builder at work, that stand empty at `now` by the pool's log's `briefs`: one whose

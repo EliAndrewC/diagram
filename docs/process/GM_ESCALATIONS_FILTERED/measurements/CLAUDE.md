@@ -3,3 +3,5 @@
 - The bound: a firing says that a line was held, not whether it truly asked or promised anything; that takes a reading of the
   messages, as `specs/429-memory-rules-as-guards/research.md` did.
 - `2026-11-26/escalation-levers/` - the filter run on a cheaper model and on a narrower bundle.
+- `results/2026-12-24T20-55-00Z/` - the small model's reading of 743 messages to the GM for a lapse with nothing that mends it: what it
+  held, right and wrong apart, its seconds and tokens.
