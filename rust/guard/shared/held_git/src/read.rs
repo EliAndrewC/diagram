@@ -437,6 +437,9 @@ impl Repo {
         each.retain(|p| under(&specs, p));
         // named from the top, else from the directory asked in
         let from = if w.has("--full-name") { "" } else { from };
+        // each path asked must name a file of the list, which is said all the same
+        let unmatched = |s: &String| !each.iter().any(|p| under(std::slice::from_ref(s), p));
+        let code = i32::from(w.has("--error-unmatch") && specs.iter().any(unmatched));
         let named = |p: &String| {
             let below = p.strip_prefix(from).unwrap();
             let name = below.trim_start_matches('/');
@@ -446,7 +449,11 @@ impl Repo {
                 name.to_owned()
             }
         };
-        listed(w, &each.iter().map(named).collect::<Vec<_>>())
+        let each: Vec<_> = each.iter().map(named).collect();
+        Said {
+            code,
+            ..listed(w, &each)
+        }
     }
 
     // The untracked files, a directory that holds no tracked file named once for all of its own, unless each is asked for or the

@@ -16,10 +16,10 @@
 // on NOT MET, `NEEDS-MEASUREMENT` on that verdict (nothing goes back to the measurer: the figures are planted), `MISSED` on any
 // other. It writes no `findings.jsonl`: a seeded run says nothing of the decision.
 
-use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Command;
 
+use l7r_base::spawn;
 use serde_json::{json, Value};
 
 use super::{complete, git, run_of, Run, BUNDLED};
@@ -60,16 +60,9 @@ pub const MARKS: &str = "docs/process/seeded-runs.txt"; // PROCESS: NONE - the r
 
 // The run `rel`'s mark in [`MARKS`]: git's blob id of its path, none where git cannot hash it.
 fn mark(root: &Path, rel: &str) -> Option<String> {
-    let mut child = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["hash-object", "--stdin"])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .spawn()
-        .ok()?;
-    child.stdin.take()?.write_all(rel.as_bytes()).ok()?;
-    let done = child.wait_with_output().ok()?;
+    let mut git = Command::new("git");
+    git.arg("-C").arg(root).args(["hash-object", "--stdin"]);
+    let done = spawn::fed(&mut git, rel.to_owned()).ok()?;
     done.status
         .success()
         .then(|| String::from_utf8_lossy(&done.stdout).trim().to_owned())

@@ -6,7 +6,7 @@ use std::path::Path;
 use super::super::{step, Step, WRITER};
 use super::{at, ident, quiz, QUESTIONS};
 use crate::checks::process_idents::DIR;
-use crate::checks::tests::{put, repo};
+use crate::checks::tests::{held, put};
 
 // A writer's transcript `id` under `out`'s transcripts, of type `kind`, its prompt naming `out`'s writer bundle and then `lines`.
 pub(super) fn writer_transcript(out: &Path, id: &str, kind: &str, lines: &[String]) {
@@ -52,7 +52,7 @@ fn taken(root: &Path) -> bool {
 
 #[test]
 fn a_set_whose_writer_read_the_decision_s_directory_or_had_its_card_attached_is_refused() {
-    let root = repo("dq-blind");
+    let root = held("dq-blind");
     let out = root.join("bundles");
     ident(&root, "SOME_RULE");
     let s = "2026-12-11T10-00-00Z";
@@ -125,7 +125,7 @@ fn a_set_whose_writer_read_the_decision_s_directory_or_had_its_card_attached_is_
 #[test]
 fn the_writer_is_the_agent_named_else_the_newest_of_its_type_naming_the_bundle_and_none_is_refused()
 {
-    let root = repo("dq-blind-named");
+    let root = held("dq-blind-named");
     let out = root.join("bundles");
     ident(&root, "SOME_RULE");
     let s = "2026-12-11T10-00-00Z";

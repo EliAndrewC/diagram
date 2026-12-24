@@ -293,7 +293,8 @@ impl Repo {
         let files = self.index.keys();
         let files: Vec<String> = files.filter(|p| under(&named[..1], p)).cloned().collect();
         if self.top.join(now).exists() || files.is_empty() {
-            return fails(128);
+            // `-k` passes over what cannot be moved
+            return fails(if w.has("-k") { 0 } else { 128 });
         }
         if std::fs::rename(self.top.join(was), self.top.join(now)).is_err() {
             return fails(128);

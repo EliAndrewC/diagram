@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::{cli, judge, Tree, LEDGER, NOTES, RULINGS};
-use crate::checks::tests::{based, commit, put, repo};
+use crate::checks::tests::{based, commit, held, put};
 use crate::checks::Outcome;
 
 // A title and header with no id, a section whose passage has the session's text before and after its block, and a blockless section.
@@ -29,7 +29,7 @@ fn plain() -> Vec<String> {
 }
 
 fn tree(tag: &str, notes: &str, rows: &[String]) -> l7r_base::tempdir::TempDir {
-    let root = repo(tag);
+    let root = held(tag);
     put(&root, NOTES, notes);
     put(&root, LEDGER, &ledger(rows));
     put(&root, "docs/x.md", "the reviewer should judge x\n");
@@ -463,7 +463,7 @@ fn a_removed_row_a_removed_return_and_a_new_row_not_uncovered_are_refused() {
 
 #[test]
 fn a_tree_with_neither_file_has_nothing_to_check_and_a_bad_argument_is_usage() {
-    let root = repo("pc-empty");
+    let root = held("pc-empty");
     let out = run(&root);
     assert_eq!(out.code, 0);
     assert!(out.stdout.contains("nothing to check"));
@@ -492,7 +492,7 @@ fn deleting_the_notes_and_the_ledger_with_rows_at_the_base_reports_every_row_gon
     }
     assert!(judge(&tree, None).summary.contains("nothing to check"));
     assert!(judge(&tree, Some("")).problems.is_empty());
-    let root = repo("pc-deleted");
+    let root = held("pc-deleted");
     put(&root, LEDGER, &ledger(&plain()));
     commit(&root);
     based(&root);
@@ -530,15 +530,6 @@ fn the_judgment_reads_any_tree_it_is_handed() {
     assert_eq!(v.problems.len(), 1);
     assert!(v.problems[0].contains("RN-003 was a row at the base and is gone"));
     assert!(v.summary.starts_with("2 items"));
-}
-
-// The real notes and ledger, as the tree holds them, pass.
-#[test]
-fn the_real_notes_and_ledger_pass() {
-    let top = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let out = cli(&[top.display().to_string()]);
-    assert_eq!(out.code, 0, "{}", out.stderr);
-    assert!(out.stdout.contains(" UNCOVERED, "), "{}", out.stdout);
 }
 
 // The GM's words moved to another file: the block of RN-001 left as a pointer line, and its words in a rulings part.

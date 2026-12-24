@@ -6,7 +6,7 @@ use std::path::Path;
 use super::super::parts::{blob, read, split, write};
 use super::{at, ident, quiz, transcript};
 use crate::checks::process_idents::DIR;
-use crate::checks::tests::{put, repo};
+use crate::checks::tests::{git, held, put};
 
 const CAP: usize = 20_000;
 
@@ -31,7 +31,7 @@ fn within(dir: &Path) {
 
 #[test]
 fn a_quiz_past_the_bar_is_stored_in_parts_and_its_run_goes_on_reading_them_whole() {
-    let root = repo("hq-parts");
+    let root = held("hq-parts");
     let out = root.join("bundles");
     ident(&root, "SOME_RULE");
     let first = "2026-12-11T10-00-00Z";
@@ -130,7 +130,7 @@ fn a_split_cuts_before_a_heading_else_after_a_line_else_at_the_bar_and_joins_bac
 
 #[test]
 fn a_write_removes_parts_a_longer_text_left_and_a_blob_is_git_s_own() {
-    let root = repo("hq-parts-write");
+    let root = held("hq-parts-write");
     let file = root.join("q/questions.md");
     let long_text = format!(
         "## Q1\n{}## Q2\n{}## Q3\n{}",
@@ -145,16 +145,8 @@ fn a_write_removes_parts_a_longer_text_left_and_a_blob_is_git_s_own() {
     assert_eq!(read(&file).unwrap(), "## Q1\nshort\n");
     assert!(read(&root.join("q/none.md")).is_none());
     std::fs::write(root.join("whole.md"), &long_text).unwrap();
-    let git = std::process::Command::new("git")
-        .arg("-C")
-        .arg(&root)
-        .args(["hash-object", "whole.md"])
-        .output()
-        .unwrap();
-    assert_eq!(
-        blob(&root, &long_text),
-        String::from_utf8_lossy(&git.stdout).trim()
-    );
+    let id = git(&root, &["hash-object", "--", "whole.md"]);
+    assert_eq!(blob(&root, &long_text), id.trim());
     // a part that cannot be written is said
     std::fs::write(root.join("file"), "").unwrap();
     assert!(write(&root.join("file/x.md"), "a")

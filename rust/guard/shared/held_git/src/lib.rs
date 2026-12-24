@@ -78,11 +78,11 @@ fn held(repos: &Repos) -> MutexGuard<'_, Vec<Repo>> {
     repos.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-// This thread's repositories given to a thread the test starts, for that thread to call.
+// This thread's repositories given to the threads the test, or the code it runs, starts: for each of them to call.
 #[must_use]
-pub fn sharing() -> impl FnOnce() + Send {
+pub fn sharing() -> impl Fn() + Send + Sync {
     let repos = REPOS.with_borrow(Arc::clone);
-    move || REPOS.set(repos)
+    move || REPOS.set(Arc::clone(&repos))
 }
 
 // The repository at `repo` has its refs and each tree's HEAD written in its git directory from here on, as git leaves them: for code that
@@ -398,6 +398,7 @@ pub fn given(dir: &Path, words: &[&str], input: &str) -> Option<Output> {
         | ["update-index", "--index-info"]
         | ["update-index", "--add", "--index-info"] => fed(dir, words, input)?,
         ["cat-file", "commit", _]
+        | ["hash-object", "--stdin"]
         | ["hash-object", "-w", "--stdin"]
         | ["hash-object", "-t", "commit", "-w", "--stdin"]
         | ["mktree", "-z"]

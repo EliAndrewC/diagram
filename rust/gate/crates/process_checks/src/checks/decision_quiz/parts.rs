@@ -5,9 +5,10 @@
 // A long set of questions or answers passes the bar, and `check md-size` would then refuse it. The tool splits these files itself,
 // since it also reads them again: a split made by hand under other names would not be read back.
 
-use std::io::Write as _;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Command;
+
+use l7r_base::spawn;
 
 use crate::checks::MD_SIZE_CAP as CAP;
 
@@ -70,18 +71,9 @@ pub(super) fn read(path: &Path) -> Option<String> {
 
 // `text`'s blob id as git would store it whole, the record of what a run read.
 pub(super) fn blob(root: &Path, text: &str) -> String {
-    Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["hash-object", "--stdin"])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .spawn()
-        .ok()
-        .and_then(|mut child| {
-            child.stdin.take()?.write_all(text.as_bytes()).ok()?;
-            child.wait_with_output().ok()
-        })
+    let mut git = Command::new("git");
+    git.arg("-C").arg(root).args(["hash-object", "--stdin"]);
+    spawn::fed(&mut git, text.to_owned())
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
         .unwrap_or_default()
 }

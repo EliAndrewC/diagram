@@ -20,7 +20,8 @@ fn ask(args: &[&str], cwd: &Path) -> Reply {
 fn mirror(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
     let dir = scratch(tag);
     let m = resolved(&dir);
-    git(&m, &["init", "-q", "-b", "main"]);
+    // held in memory, the files on disk
+    l7r_base::testkit::git::run(&m.to_string_lossy(), &["init", "-q", "-b", "main"]);
     git(&m, &["config", "user.email", "t@t"]);
     git(&m, &["config", "user.name", "t"]);
     commit(&m, "specs/104-fetched/spec.md", "x\n");
@@ -113,7 +114,7 @@ fn the_renumber_form_moves_a_directory_tracked_or_not() {
         .stderr
         .contains("renumbered specs/050-tracked/ -> specs/105-tracked/"));
     assert!(a.join("specs/105-tracked/spec.md").is_file() && !a.join(".tooling").exists());
-    assert!(git(&a, &["status", "--short"]).contains("specs/105-tracked/spec.md"));
+    assert!(git(&a, &["status", "--porcelain"]).contains("specs/105-tracked/spec.md"));
     assert_eq!(
         ask(&["--renumber=specs/051-loose"], &a).stdout,
         "106-loose\n"

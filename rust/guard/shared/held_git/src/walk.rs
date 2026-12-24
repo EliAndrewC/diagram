@@ -175,14 +175,18 @@ impl Repo {
                 .copied()
                 .find(|p| !specs.is_empty() && alike(p));
             let bare = parents.is_empty() && !specs.is_empty();
-            let shows = same.is_none() && !(bare && self.between(None, c, specs).is_empty());
+            // with `--full-history` a merge is named where any one parent holds the paths otherwise, and every parent is followed
+            let full = w.has("--full-history");
+            let differs = same.is_none() || (full && !parents.iter().all(alike));
+            let shows = differs && !(bare && self.between(None, c, specs).is_empty());
             let joins = c.parents.len() > 1;
             let root = c.parents.is_empty() || !w.has("--max-parents=0");
             if root && shows && !(w.has("--no-merges") && joins) && !(w.has("--merges") && !joins) {
                 out.push(c);
             }
             // where a parent holds the paths as they are, git follows that one alone
-            waiting.extend(same.map_or(parents, |p| vec![p]));
+            let one = same.filter(|_| !full);
+            waiting.extend(one.map_or(parents, |p| vec![p]));
         }
         out
     }

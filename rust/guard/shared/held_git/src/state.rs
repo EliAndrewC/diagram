@@ -306,6 +306,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
         "merge-base" => &["--all", "--is-ancestor"],
         "ls-files" => &[
             "--cached",
+            "--error-unmatch",
             "--exclude-standard",
             "--full-name",
             "--modified",
@@ -325,6 +326,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "--date",
             "--no-edit",
             "--no-verify",
+            "--only",
             "-C",
             "-F",
             "-am",
@@ -340,6 +342,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "-f",
             "-q",
             "-qf",
+            "-qr",
             "-r",
             "-rq",
         ],
@@ -357,6 +360,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "--diff-filter=D",
             "--diff-filter=R",
             "--first-parent",
+            "--full-history",
             "--ignore-missing",
             "--name-only",
             "--name-status",
@@ -485,8 +489,9 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
         "stash" => &["-m", "-q"],
         "symbolic-ref" => &["--short", "-q"],
         "tag" => &["-a", "-m"],
-        "check-attr" | "mv" | "write-tree" => &[],
         "check-ignore" => &["-q"],
+        "mv" => &["-k"],
+        "check-attr" | "write-tree" => &[],
         _ => return None,
     })
 }

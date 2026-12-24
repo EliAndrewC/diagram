@@ -2,7 +2,7 @@
 
 use super::{cli, form, reply};
 use crate::checks::process_idents::{judge, DIR};
-use crate::checks::tests::{put, repo};
+use crate::checks::tests::{held, put};
 use crate::checks::Outcome;
 
 // A checklist that passes: its PROCESS tag, two items, each with its evidence and origin, the open question last.
@@ -63,13 +63,13 @@ fn ident_with(root: &std::path::Path, checklist: &str) {
 }
 
 fn idents_problems(checklist: &str) -> Vec<String> {
-    let root = repo("psa-form");
+    let root = held("psa-form");
     ident_with(&root, checklist);
     judge(&root, "2026-12-07", None).problems
 }
 
 fn run(text: &str) -> Outcome {
-    let root = repo("psa-reply");
+    let root = held("psa-reply");
     put(&root, "reply.md", text);
     cli(&[root.join("reply.md").display().to_string()])
 }

@@ -492,7 +492,7 @@ fn consulted_archives_the_kept_pages_in_lanes() {
     let say = |l: &str| said.lock().unwrap().push(l.to_owned());
     let store = w.store();
     let reach = Reach {
-        start: &browser,
+        start: &w.joined(&browser),
         say: &say,
         store: &store,
     };
@@ -521,7 +521,7 @@ fn consulted_with_no_limit_takes_every_page_and_a_browser_that_will_not_start_fa
     let say = |l: &str| said.lock().unwrap().push(l.to_owned());
     let store = w.store();
     let reach = Reach {
-        start: &browser,
+        start: &w.joined(&browser),
         say: &say,
         store: &store,
     };
@@ -560,7 +560,7 @@ fn consulted_whose_last_push_is_refused_exits_one() {
     );
     std::fs::remove_file(crate::manifest::row_path(&w.root, "https://k.org/2")).ok();
     let reach = Reach {
-        start: &browser,
+        start: &w.joined(&browser),
         say: &say,
         store: &store,
     };

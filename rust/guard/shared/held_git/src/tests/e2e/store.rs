@@ -42,6 +42,7 @@ fn told(at: &str, git: &dyn Fn(&str, &[&str]) -> Said) -> Vec<String> {
 
     let new = ask(&["hash-object", "-w", "--stdin"], "new, no last newline");
     ask(&["cat-file", "blob", &new], "");
+    ask(&["hash-object", "--stdin"], "a text no file holds\n");
     ask(&["cat-file", "blob", "HEAD:d/x.md"], "");
     ask(&["cat-file", "blob", "HEAD:none"], "");
     ask(&["cat-file", "commit", "none"], "");

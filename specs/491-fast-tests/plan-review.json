@@ -1062,6 +1062,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T66 (process_checks' other tests, archive and author)": {
+   "sha256": "2c2c18b6a4830a16aefafe55bb7427fbe567d0f1b28ff4fae6db2a8925e98410",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T66 Approach (checklist part A)": {
+   "sha256": "d359471d6dbed0dd176a407819aca56bdc10b869b2e40dcdf663ce350169162c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T66 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "30425831721f11206218d67bddcdacfffd3b216b92d4b51a59c5b0b1df84806e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7616,6 +7634,77 @@
      "why": "A known test defect fixed in the step that found it."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T66 (process_checks' other tests, archive and author)",
+    "### T66 Approach (checklist part A)",
+    "### T66 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D-a fixtures",
+     "summary": "Move the fixtures of the three crates (T56's held; archive's World; author's claim fixture) onto a git held in memory, files staying on disk, rather than rewriting tests one by one",
+     "class": "within",
+     "why": "The GM asked for tests over 100 ms, and probably those over 10 ms, to be fixed; he set times, not a method. It removes the git processes FR-001 names. Files on disk are cheaper than processes, and any test still over 10 ms gets its row and reason."
+    },
+    {
+     "id": "D-b spawn",
+     "summary": "Product code's bare git starts go through l7r_base::spawn, which also retries a start that failed for a passing reason",
+     "class": "within",
+     "why": "The commands are the same; this is the seam that lets a test answer them. The retry takes nothing from what was asked."
+    },
+    {
+     "id": "D-c joined",
+     "summary": "Backfill lane threads are handed the test's repositories at the browser's start, by World::joined in the test build alone",
+     "class": "within",
+     "why": "Test wiring only; the backfill's tests stay in scope and get the same speed-up."
+    },
+    {
+     "id": "D-d in-memory gaps",
+     "summary": "Missing git commands are added to the in-memory git, each with an e2e step compared against real git; an unknown command stops the test",
+     "class": "within",
+     "why": "Keeps the stand-in truthful so the tests still check something. It is not an exactness standard on a port's output."
+    },
+    {
+     "id": "D-e real-tree scan",
+     "summary": "Remove the_real_notes_and_ledger_pass; its check stays a step of make doc-checks and make quick, its rules held on fixtures by the module's other tests",
+     "class": "within",
+     "why": "The GM named a test that scans the entire repo as one to optimize. The scan of the real tree still runs, by the plan's statement, and FR-004 allows a removed test named against the check that holds its rule, which the plan records in kept-slow/T66.tsv."
+    },
+    {
+     "id": "D-f kept e2e",
+     "summary": "Two tests stay on real programs: the dispute through the real Makefile's recipes, and the archive's clone of an empty remote and its push",
+     "class": "within",
+     "why": "FR-003 and D4 settle this: at most 5 a module, each with its reason. Both are named and the real program is what they test."
+    },
+    {
+     "id": "D-g left over a bar",
+     "summary": "A test left over 10 ms gets a row and a reason; none is left over 100 ms without its reason",
+     "class": "within",
+     "why": "The GM allowed special circumstances and asked for the 10 ms bar 'if that seems doable'. The default stays that every test is rewritten, and a claim that it cannot be done goes to the arbiter."
+    },
+    {
+     "id": "D-h other programs",
+     "summary": "A few tests still start grep, pdftotext or a stand-in make",
+     "class": "within",
+     "why": "FR-001 and SC-001 bar the real git and make; a stand-in the fixture supplies is neither. Such a test over 10 ms still owes its row and reason."
+    },
+    {
+     "id": "D-i other crates",
+     "summary": "Other crates' fixtures stay with the census's other tasks, and uncited's and semantic's own fixtures beyond World with T68",
+     "class": "within",
+     "why": "T66's line names archive, author and process_checks only; the rest is assigned elsewhere, not dropped."
+    },
+    {
+     "id": "D-j record",
+     "summary": "Before and after are each test's milliseconds and the serial seconds, in kept-slow/T66.tsv and the report, with no results file of its own",
+     "class": "within",
+     "why": "Measures what the GM's 2026-12-21 bars are about. The plan does not name FR-006's tier test minutes and split, but does not say they are dropped either; if this landing owes them, FR-006 still binds it."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -10636,6 +10725,74 @@
      "summary": "The fixup tests' lock race is mended by releasing the lock for every copy",
      "class": "within",
      "why": "A known test defect fixed in the step that found it."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T66": {
+   "section_sha256": "f011c2c0a195fab3737db3626b1792006a913b2adf9eb7834e1ebc811ec6aa2f",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D-a fixtures",
+     "summary": "Move the fixtures of the three crates (T56's held; archive's World; author's claim fixture) onto a git held in memory, files staying on disk, rather than rewriting tests one by one",
+     "class": "within",
+     "why": "The GM asked for tests over 100 ms, and probably those over 10 ms, to be fixed; he set times, not a method. It removes the git processes FR-001 names. Files on disk are cheaper than processes, and any test still over 10 ms gets its row and reason."
+    },
+    {
+     "id": "D-b spawn",
+     "summary": "Product code's bare git starts go through l7r_base::spawn, which also retries a start that failed for a passing reason",
+     "class": "within",
+     "why": "The commands are the same; this is the seam that lets a test answer them. The retry takes nothing from what was asked."
+    },
+    {
+     "id": "D-c joined",
+     "summary": "Backfill lane threads are handed the test's repositories at the browser's start, by World::joined in the test build alone",
+     "class": "within",
+     "why": "Test wiring only; the backfill's tests stay in scope and get the same speed-up."
+    },
+    {
+     "id": "D-d in-memory gaps",
+     "summary": "Missing git commands are added to the in-memory git, each with an e2e step compared against real git; an unknown command stops the test",
+     "class": "within",
+     "why": "Keeps the stand-in truthful so the tests still check something. It is not an exactness standard on a port's output."
+    },
+    {
+     "id": "D-e real-tree scan",
+     "summary": "Remove the_real_notes_and_ledger_pass; its check stays a step of make doc-checks and make quick, its rules held on fixtures by the module's other tests",
+     "class": "within",
+     "why": "The GM named a test that scans the entire repo as one to optimize. The scan of the real tree still runs, by the plan's statement, and FR-004 allows a removed test named against the check that holds its rule, which the plan records in kept-slow/T66.tsv."
+    },
+    {
+     "id": "D-f kept e2e",
+     "summary": "Two tests stay on real programs: the dispute through the real Makefile's recipes, and the archive's clone of an empty remote and its push",
+     "class": "within",
+     "why": "FR-003 and D4 settle this: at most 5 a module, each with its reason. Both are named and the real program is what they test."
+    },
+    {
+     "id": "D-g left over a bar",
+     "summary": "A test left over 10 ms gets a row and a reason; none is left over 100 ms without its reason",
+     "class": "within",
+     "why": "The GM allowed special circumstances and asked for the 10 ms bar 'if that seems doable'. The default stays that every test is rewritten, and a claim that it cannot be done goes to the arbiter."
+    },
+    {
+     "id": "D-h other programs",
+     "summary": "A few tests still start grep, pdftotext or a stand-in make",
+     "class": "within",
+     "why": "FR-001 and SC-001 bar the real git and make; a stand-in the fixture supplies is neither. Such a test over 10 ms still owes its row and reason."
+    },
+    {
+     "id": "D-i other crates",
+     "summary": "Other crates' fixtures stay with the census's other tasks, and uncited's and semantic's own fixtures beyond World with T68",
+     "class": "within",
+     "why": "T66's line names archive, author and process_checks only; the rest is assigned elsewhere, not dropped."
+    },
+    {
+     "id": "D-j record",
+     "summary": "Before and after are each test's milliseconds and the serial seconds, in kept-slow/T66.tsv and the report, with no results file of its own",
+     "class": "within",
+     "why": "Measures what the GM's 2026-12-21 bars are about. The plan does not name FR-006's tier test minutes and split, but does not say they are dropped either; if this landing owes them, FR-006 still binds it."
     }
    ],
    "verdict": "CLEAR"

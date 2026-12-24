@@ -18,6 +18,8 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use l7r_base::spawn;
+
 use super::{read, reply, QUESTION};
 use crate::checks::process_coverage::ledger::ident_form;
 use crate::checks::process_idents::DIR;
@@ -106,12 +108,7 @@ fn run_of(root: &Path, ident: &str, date: Option<&str>) -> Result<Run, String> {
 }
 
 fn git(root: &Path, args: &[&str]) -> Option<String> {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .output()
-        .ok()?;
+    let done = spawn::output(Command::new("git").arg("-C").arg(root).args(args)).ok()?;
     done.status
         .success()
         .then(|| String::from_utf8_lossy(&done.stdout).trim().to_owned())
