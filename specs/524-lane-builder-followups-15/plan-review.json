@@ -80,6 +80,15 @@
     "format": "/diagram/.git/l7r-close-out/523-T18-format3.md",
     "triage": "/diagram/.git/l7r-close-out/523-T18-triage1/reply.md"
    }
+  },
+  "T29": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T17:10:00Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T79-format3.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light7/reply.md"
+   }
   }
  }
 }

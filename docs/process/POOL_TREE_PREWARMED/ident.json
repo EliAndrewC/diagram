@@ -5,7 +5,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "builders are measured waiting long on the first test build after a handout, and a trial finds more than half of those builds warm (docs/process/audits/builder-prewarm.md)"
+      "case": "in more than 10 of the last 50 landed tasks (20%) the first test build after the handout took over 30 s, and a trial finds that build warm in more than half of those same tasks (each figure a GUESS; docs/process/audits/builder-prewarm.md)"
     }
   ],
   "enforcement": {

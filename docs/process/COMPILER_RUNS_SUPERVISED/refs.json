@@ -92,6 +92,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-15/477-t577-merge-stops/results.md",
     "docs/records/measurements/2026-12-15/citation-trials/COMPILER_RUNS_SUPERVISED.md",
+    "docs/records/measurements/2026-12-24/citation-trials/POOL_TREE_PREWARMED.md",
     "docs/records/review-ledger/2026-12-30.md",
     "rust/gate/crates/rustc/src/rustc/alive.rs",
     "rust/gate/crates/rustc/src/rustc/cover.rs",
@@ -623,6 +624,10 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "COMPILER_RUNS_SUPERVISED.slow_runs_recorded"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-24/citation-trials/POOL_TREE_PREWARMED.md",
+      "rule": "COMPILER_RUNS_SUPERVISED.heal_lock_bounded"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/alive.rs",
