@@ -363,7 +363,13 @@ fn refresh_work_writes_the_lists_the_tree_moves_against_its_base_and_says_each()
     new_ident(&root, "NEW_RULE");
     commit(&root);
     put(&root, "docs/a.md", "held by NEW_RULE.\n");
+    let _ = l7r_base::untracked::scans();
     let out = super::run(&root, &["--refresh-work", "HEAD"]);
+    assert_eq!(
+        l7r_base::untracked::scans(),
+        1,
+        "every reader shares one scan"
+    );
     assert_eq!(out.code, 0, "{}", out.stderr);
     assert_eq!(out.stdout, format!("{WRITTEN}{}\n", path("NEW_RULE")));
     assert!(refs(&root, "NEW_RULE").contains("\"docs/a.md\""));
@@ -426,4 +432,30 @@ fn an_ident_whose_name_begins_another_s_is_found_beside_it() {
     };
     assert_eq!(named("NEW_RULE"), [false, true, false]);
     assert_eq!(named("NEW_RULE_LONG"), [true, true, false]);
+}
+
+// A line's words are looked up, not searched for: an ident is found at a line's start and end, beside any mark and any letter outside
+// ASCII, in a file git calls binary too, and never inside a longer word.
+#[test]
+fn an_ident_is_found_as_a_whole_word_alone() {
+    let root = repo("pi-refresh-words");
+    new_ident(&root, "ONE_RULE");
+    commit(&root);
+    let files = [
+        ("docs/alone.md", "ONE_RULE", true),
+        ("docs/marks.md", "x (ONE_RULE.one), y\n", true),
+        ("docs/accent.md", "\u{e9}ONE_RULE\u{e9}\n", true),
+        ("docs/binary.dat", "\0-ONE_RULE\0", true),
+        ("docs/before.md", "XONE_RULE _ONE_RULE 1ONE_RULE\n", false),
+        ("docs/after.md", "ONE_RULES ONE_RULE_ ONE_RULE1\n", false),
+    ];
+    for (path, text, _) in files {
+        put(&root, path, text);
+    }
+    let paths = files.map(|(path, ..)| path);
+    refresh_work(&root, &changed(&paths)).unwrap();
+    let written = refs(&root, "ONE_RULE");
+    for (path, _, named) in files {
+        assert_eq!(written.contains(path), named, "{path}");
+    }
 }
