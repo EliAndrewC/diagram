@@ -47,3 +47,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T27 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T60, the conversion of `GUARD_FIRINGS_LOGGED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T30 [bugfix] [kind: local/tooling] a close-out's fix round may edit another decision's directory and a Rust file, and make procedure-close records the close-out all the same; only make builder-done refuses it, at the end (495 T60's scope; seen on 522 T63, 5 files, 2026-12-24): the fix step or procedure-close asks the same scope, naming the files
+      research: rendering
