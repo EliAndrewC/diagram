@@ -1,14 +1,14 @@
 // The listing between two revisions says which of its units are answered.
 
 use super::run;
-use crate::record::testkit::{commit, edit_everything, git, record};
+use crate::record::testkit::{commit, edit_everything, git, held};
 
 // `make record-owed BETWEEN=` lists every unit the delta owes, answered or not, so it marks the answered ones, or its count would be
 // read as answers still to get; `--unanswered` drops them.
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.listing_marks_answered.
 #[test]
 fn the_listing_between_two_revisions_marks_its_answered_units() {
-    let root = record("owed-between-answered");
+    let root = held("owed-between-answered");
     edit_everything(&root);
     let answer = [
         "--answer",

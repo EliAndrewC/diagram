@@ -68,9 +68,9 @@
    "declared": "spec-fidelity"
   },
   "### T04 Approach (checklist part A)": {
-   "sha256": "9e75ce979bb2942d9fba27747e5a4b819c3c2e3b40803e9d7f732f67290b7e8f",
+   "sha256": "51aaeb6018be0796559a458b717fa50cec8fccb6e5a106bb3f401e8def725035",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-14",
+   "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
   },
   "### T05 (<why: the finding or measurement that files it>)": {
@@ -80,9 +80,9 @@
    "declared": "spec-fidelity"
   },
   "### T05 Approach (checklist part A)": {
-   "sha256": "f4eb42bf21afc43d52f4e5bdb110e69263a8df23e3e1029516f1ab2e7b69bb49",
+   "sha256": "0316598fb3007b3a3eabf72bb4d710c738ba26281e4b7bb3f36c25065f037875",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-14",
+   "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
   },
   "### T06 (<why: the finding or measurement that files it>)": {
@@ -92,9 +92,9 @@
    "declared": "spec-fidelity"
   },
   "### T06 Approach (checklist part A)": {
-   "sha256": "c5c2050fc7eae44868f2037ac0f79f93cd2042957e7cd56d5ffc26abd2c8a7bb",
+   "sha256": "f2daaecc0a74d95c1c121dc5d96aa5e2cbe67578b162684dd0b655eccdfb7c4c",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-14",
+   "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
   },
   "### T08 (the pages tree's 480 S2/C2 commits refused by make file-staged on md-size)": {
@@ -131,6 +131,24 @@
    "sha256": "f6bf9a733530079fde1c59fbf4e97851270bbc9aadf552ed976a1864cc279dc3",
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
+   "declared": "spec-fidelity"
+  },
+  "### T04 (record-format's rounds 1 and 3; the round arbiter's batch ruling on q:0359, 2026-12-07)": {
+   "sha256": "a3249722cd3da88b59016c6d48f0dbe06b399cedaaad82fbdfaef98a71069e67",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T05 (a style point record-format passed on; the round arbiter's batch ruling on q:0359, 2026-12-07)": {
+   "sha256": "ab95c29f0f7a5dcee27d74958a25a5e25c11112b0657391a4b3fc3d0c757d95f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T06 (record-format's EDIT; the round arbiter's batch ruling on q:0359, 2026-12-07)": {
+   "sha256": "51a08d0acd5a4461ac6bc3ea90ca50bf820bfa4acb544eecb04e1ffcba68b904",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
   }
  },
@@ -415,6 +433,50 @@
      "summary": "Exits and done: make record CHECK=1 builds clean and make record-owed Q=0359 shows the three named units answered; a failure is recorded and a claim that the task cannot be done goes to make arbiter-ask.",
      "class": "within",
      "why": "This is verification of FR-002/SC-002 and only enforces what was asked. The page count carries a one-shot label (2026-12-14, its own output line)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T04 (record-format's rounds 1 and 3; the round arbiter's batch ruling on q:0359, 2026-12-07)",
+    "### T04 Approach (checklist part A)",
+    "### T05 (a style point record-format passed on; the round arbiter's batch ruling on q:0359, 2026-12-07)",
+    "### T05 Approach (checklist part A)",
+    "### T06 (record-format's EDIT; the round arbiter's batch ruling on q:0359, 2026-12-07)",
+    "### T06 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T04-a",
+     "summary": "The Takashimaya block names the ware and its reading, hiiro, ahead of the museum's description; the Mikiya and Hiroseya blocks point back to it instead of repeating it",
+     "class": "within",
+     "why": "Wording of a finding FR-002 asks to be written into the record. No part, figure or grade of the issue is dropped, and the term is still accounted for at each of the three bills the task line names."
+    },
+    {
+     "id": "T04-b",
+     "summary": "The later bills' ware is called only 'perhaps' the one the museum describes, since neither source joins the two",
+     "class": "within",
+     "why": "FR-006 states the history as found; the hedge marks an inference no source makes and withholds no finding."
+    },
+    {
+     "id": "T05-a",
+     "summary": "The translation reads 'the commoners' response'; found so already on 2026-12-24, so T05 makes no edit",
+     "class": "within",
+     "why": "The task's outcome already stands on the page; nothing asked for is left undone. The task was a style point, not part of the GM's request."
+    },
+    {
+     "id": "T06-a",
+     "summary": "Zhang Dai's price is stated for a clay pot or a pewter ewer, just off the maker's hands, at five or six 'gold'",
+     "class": "within",
+     "why": "States the source's price as quoted (FR-006), in its source's units first (D1); the Yixing price is kept and what it covers is made plain."
+    },
+    {
+     "id": "T04-T06-order",
+     "summary": "T04, T05 and T06 are done together after T01's page stands, in one landing",
+     "class": "within",
+     "why": "Order of work on one page; it leaves out nothing asked for."
     }
    ]
   }
