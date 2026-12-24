@@ -59,3 +59,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T42 [kind: docs/tooling] both links on every download-list entry (drafts() in rust/gate/crates/downloads/src/record/downloads/add.rs; 242 D6) has no rule on any process card: find the card that owns it, or give it its own (519 T92's report, 2026-12-24)
       research: rendering
+- [ ] T58 [kind: local/tooling] [procedure: process-decision-conversion] conversion 51 of the rollout: `GUARD_ESCAPE_STATES_REASON` (the GM, 2026-12-22, approving the full rollout, and 2026-12-23 at night, asking that it go on to the end: held only where a conversion comes out wrong or two meet one new fault): its old-layout decision converted by the conversion procedure, its rule sites cited in the bare rule form; measured as trial 13 (500 T04) was
+      research: rendering
