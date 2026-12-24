@@ -58,3 +58,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T37 [kind: local/tooling] make builder-done ALREADY_BUILT= refuses a task whose own commit already carries its code: rust/gate/crates/task_add/src/task_withdraw.rs refusal() (names, code_subjects) answers 'T<n>'s code is carried in the clone ... make land', a verb a builder never runs, though that commit is on staging and develop and only the box was left open. Met 2026-12-23 by 501 T49, built by a3d30bba51 (a coordinator commit, 2026-12-21) and dispatched again two days later. Where ALREADY_BUILT= is asked and the commit is an ancestor of staging, tick the box as built, naming the commit; make task-withdraw keeps its refusal
       research: rendering
+- [ ] T39 [blocking] [kind: docs/tooling] [procedure: close-out] the close-out of 502 T61, the conversion of `ARCHIVE_READ_BEFORE_WEB`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
