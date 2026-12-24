@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use super::state::{Repo, Tree, Words};
+use super::state::{Repo, Tree, Words, OF_ONE_TREE};
 use super::write::valued;
 use super::{fails, innermost, outside, refused, said, shared};
 use crate::Said;
@@ -38,7 +38,11 @@ pub(super) fn worktree(repos: &mut Vec<Repo>, at: &Path, words: &[&str]) -> Said
         },
         "list" => {
             let ours = repos.iter().filter(|r| r.common == common);
-            said(ours.map(Repo::listed_tree).collect::<String>())
+            let row = match w.has("--porcelain") {
+                true => Repo::listed_tree,
+                false => Repo::tree_row,
+            };
+            said(ours.map(row).collect::<String>())
         }
         "lock" => match place(repos) {
             Ok(i) => {
@@ -71,13 +75,21 @@ pub(super) fn worktree(repos: &mut Vec<Repo>, at: &Path, words: &[&str]) -> Said
     }
 }
 
-// The directory `path` made for a new tree, by its real path; none where one stands there with something in it.
-fn made(path: &Path) -> Option<PathBuf> {
-    if std::fs::read_dir(path).is_ok_and(|mut d| d.next().is_some()) {
-        return None;
+// The directory `path` made for a new tree, by its real path; or git's refusal where a file or a directory with something in it stands
+// there, or where it cannot be made.
+fn made(path: &Path) -> Result<PathBuf, Said> {
+    let full = std::fs::read_dir(path).is_ok_and(|mut d| d.next().is_some());
+    if full || path.is_file() {
+        let why = format!("fatal: '{}' already exists", path.display());
+        return Err(refused(128, why));
     }
-    std::fs::create_dir_all(path).unwrap();
-    path.canonicalize().ok()
+    let new = std::fs::create_dir_all(path).and_then(|()| path.canonicalize());
+    new.map_err(|e| {
+        refused(
+            128,
+            format!("fatal: could not make '{}': {e}", path.display()),
+        )
+    })
 }
 
 // `worktree add <path> [<commit>]` in `at`: the new tree, a repository of its own here that stands on the branch named, detached at any
@@ -95,10 +107,7 @@ fn added(repos: &mut Vec<Repo>, at: &Path, made_on: Option<&str>, w: &Words) -> 
     };
     let path = at.join(w.free[0]);
     let mut tree = base.clone();
-    let Some(top) = made(&path) else {
-        let why = format!("fatal: '{}' already exists", path.display());
-        return Err(refused(128, why));
-    };
+    let top = made(&path)?;
     if let Some(stood) = repos.iter().position(|r| r.top == top) {
         if !w.has("-f") && !w.has("--force") {
             std::fs::remove_dir(&top).unwrap();
@@ -132,6 +141,8 @@ fn added(repos: &mut Vec<Repo>, at: &Path, made_on: Option<&str>, w: &Words) -> 
     }
     tree.index = Tree::new();
     tree.stages = BTreeMap::new();
+    tree.logged = Vec::new();
+    tree.refs.retain(|name, _| !name.starts_with(OF_ONE_TREE));
     tree.fill();
     tree.moves(&base.refs);
     if tree.mirrored {
@@ -141,6 +152,16 @@ fn added(repos: &mut Vec<Repo>, at: &Path, made_on: Option<&str>, w: &Words) -> 
 }
 
 impl Repo {
+    // Its row in the plain `worktree list`.
+    fn tree_row(&self) -> String {
+        let head = self.commit_of("HEAD").map_or("", |c| &c.id[..7]);
+        let on = match self.head.strip_prefix("refs/heads/") {
+            Some(branch) => format!("[{branch}]"),
+            None => "(detached HEAD)".to_owned(),
+        };
+        format!("{} {head} {on}\n", self.top.display())
+    }
+
     // Whether it is a linked tree, not the checkout.
     fn linked(&self) -> bool {
         self.own != self.common

@@ -6,6 +6,7 @@ so a citation line had no room); "the section above" and "the section below" are
 
 ## An hour trigger: step back over the hour (feature 383)
 
+<!-- PROCESS: SESSION_STEPS_BACK_HOURLY.ruling_restarts_hour -->
 The GM, 2026-10-12: *"convert the hourly check that we are doing here into something that like happens automatically ... this
 sanity check or stepping back and looking at the problem from above check"*. On an `hour:<feature>@<n>` trigger you judge one
 hour of the session's work from outside, from its step-back bundle: where the time went (`time.md`), the checks it dispatched

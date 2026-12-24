@@ -44,6 +44,7 @@ fn default_out(root: &Path) -> PathBuf {
 
 // Whether the unit is owed only because a page it names moved.
 #[must_use]
+// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.moved_page_triaged
 pub fn triage_only(why: &str) -> bool {
     why.starts_with("a page its ")
 }
@@ -326,6 +327,7 @@ struct Unit<'a> {
 
 // Each page of a unit's that still owes it the agent: its key in the MANIFEST and its change, after the tool's clears, a split's moves
 // and the filter of [`change::fires`].
+// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.tool_clears_first
 fn unit_changes(
     u: &mut Unit<'_>,
     slug: &str,
@@ -807,6 +809,7 @@ pub fn refusal(
 // # Errors
 //
 // Where what it reads, writes or runs fails: the error says which and why.
+// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.moved_page_triaged
 pub fn refusal_in(
     root: &Path,
     store: &Path,

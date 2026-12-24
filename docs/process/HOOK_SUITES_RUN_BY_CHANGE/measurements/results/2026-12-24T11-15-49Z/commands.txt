@@ -1,0 +1,7 @@
+# at 0d910a0766, in <git common dir>/l7r-lane/attempts
+ls -t lane-*.log | head -200 | xargs grep -m1 -h -o "^hooks-test: [0-9]* guard suites green.*"
+# 84 of the 200 logs hold the line; 53 of those kept nothing across a fix-up. Suites run in the 53: median 63, 90th percentile 74,
+# most 76; none ran no suite
+cat <git common dir>/hooks-test/*.s    # one figure a suite or shard, its last run's seconds
+# 108 figures, 39 over 20 s, 97 of the 108 written 2026-12-23 or later; the longest 668.3 (conflict-marker-hooks.sh) and 540.3
+# (sync-with-main.sh). The load of the machine during those runs is not recorded, so the figures are not the suites' own cost

@@ -30,18 +30,6 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/background.rs",
-      "why": "a line that is no hook event's own (a background run's end, a gate tool's row, the soft cap's), which no rule of the card names yet"
-    },
-    {
-      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/soft_cap.rs",
-      "why": "a line that is no hook event's own (a background run's end, a gate tool's row, the soft cap's), which no rule of the card names yet"
-    },
-    {
-      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests.rs::a_phase_line_is_one_form",
-      "why": "a line that is no hook event's own (a background run's end, a gate tool's row, the soft cap's), which no rule of the card names yet"
-    },
-    {
       "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/ended.rs",
       "why": "the reversal wire read from the log, ROUND_ARBITER_RULES_AT_TRIPWIRE's"
     },
@@ -76,6 +64,18 @@
     {
       "tests": "rust/guard/shared/tree_walk/src/tree/program/tests.rs",
       "why": "the shared reader's parsing, its patterns' cost and what the guards alone ask of it"
+    },
+    {
+      "tests": "rust/guard/command_rules/src/guards/gate_write_hooks/tests.rs",
+      "why": "what gate-write holds while a gate runs, GATE_PREFLIGHT_FIRST's"
+    },
+    {
+      "tests": "rust/guard/command_rules/src/guards/gate_write_hooks/tests/",
+      "why": "what gate-write holds while a gate runs, GATE_PREFLIGHT_FIRST's"
+    },
+    {
+      "tests": "tests/hooks/test-gate-write-hooks.sh",
+      "why": "what gate-write holds while a gate runs, GATE_PREFLIGHT_FIRST's"
     }
   ]
 }

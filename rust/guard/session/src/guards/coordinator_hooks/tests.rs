@@ -840,6 +840,9 @@ fn layout_world(tag: &str, builders: bool) -> (TempDir, PathBuf, PathBuf) {
         put(&gd.join("commondir"), "../..\n");
         put(&tree.join(".git"), &format!("gitdir: {}\n", gd.display()));
     }
+    for tree in [&checkout, &coord, &b1] {
+        l7r_base::testkit::git::run(&tree.to_string_lossy(), &["init", "-q"]);
+    }
     let mut trees =
         vec![json!({"tree": coord, "feature": "", "tasks": ["coordinator"], "since": ""})];
     if builders {

@@ -164,6 +164,7 @@ fn pretool(cx: &Ctx) -> Vec<Answer> {
     let tool = cx.event.tool();
     let (cmd, atype) = (cx.field("command"), cx.field("subagent_type"));
     let gate = tool == "Bash" && is_gate_invocation(cmd);
+    // PROCESS: SESSION_STEPS_BACK_HOURLY.opened_past_hour
     if gate || tool == "Agent" {
         let due = reviews(
             cx,

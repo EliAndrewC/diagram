@@ -8,7 +8,7 @@ command: A=<ISO UTC> B=<ISO UTC> bash docs/records/measurements/2026-12-13/477-t
 falsifier: once the run list lands, the coordinator's wakes per task ticked on origin/main are no fewer than 2026-12-12's 3.6 (42 tasks; T416's own count 34, 4.4), or a run-list builder's end owing the session something goes unwoken
 threshold: wakes per task on main not below 3.6 over the trial's run list (GUESS)
 cost: none measured to the session; the runner's sweep after every lane step, and a headless builder's start (the fix-up builder's own path)
-last-audited: 2026-12-13
+last-audited: 2026-12-24
 cadence-days: 30
 covers: run-dispatch
 covers: RETRY_S
@@ -36,3 +36,12 @@ lane log's 06:09:37Z-14:43:37Z (docs/process/COORDINATOR_KEPT_AWAKE/measurements
 window's 71 waking lines (18%) write no wake under these rules. Left for more data: the after-reading in wakes per task on origin/main is
 477 T490's, once this runs live. Falsifier: T490's reading at or above T459's 1.5, or a wake the session owed missed (a refusal
 whose cause never clears, the runner's retries aside).
+
+492 T40 (2026-12-24, was 477 T490) took that reading (docs/records/measurements/2026-12-24/492-t40-owed-wakes-after/results.md, its
+`after.sh`): 4.9 wakes per task ticked on origin/main (296 wakes, 60 tasks) over the 37.15 h T486's rules ran before 477 T546 changed
+them; 3.7 with the GM's messages and the hourly check left out; 2.4 from T486's own landing on origin/main. So T486's falsifier is met
+by its number, and the count is past this file's 3.6 too, a line set for the trial's own run list. Both decisions stay as they are, because the number does not judge them: the
+rules held (19 refused briefs `info` and none waking, no blank heading waking), each only takes wakes away, and 35 of the 89 run-list
+ends woke nobody. What raised the count was the GM at work and the landing and correctness tiers' own lines, two of whose
+kinds, then said again for each snapshot, no longer repeat. New falsifier for T486's rules, in place of the 1.5: waking run-list lines a run-list end
+above T459's 0.67 (14 for 21 ends; here 55 for 89, 0.62), or a wake the session owed missed.

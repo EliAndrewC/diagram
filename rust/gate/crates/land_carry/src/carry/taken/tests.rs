@@ -2,7 +2,7 @@
 
 use l7r_gate_core::ci::fixtures::{commit, git};
 
-use crate::held::begun as repo;
+use crate::held::bare as repo;
 
 use super::{added, dropped, pick_copy, task, unstubbed, withdrawn};
 

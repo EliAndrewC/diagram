@@ -100,11 +100,10 @@ fn a_file_out_of_a_procedure_task_s_scope_refuses_its_hand_in_by_name() {
     let status = git(&tree, &["status", "--porcelain"]);
     refused("T1: rust/held.rs is outside docs/process/X_Y/");
     assert_eq!(git(&tree, &["status", "--porcelain"]), status);
-    // a work git cannot read refuses, never clears: here the index held by another process
-    let lock = tree.join(git(&tree, &["rev-parse", "--git-path", "index.lock"]));
-    std::fs::write(&lock, "").unwrap();
+    // a work git cannot read refuses, never clears: here a repository inside the tree with no commit, which git cannot add
+    git(&tree, &["init", "-q", "rust/inner"]);
     let unread = out_of_scope(&tree, "449", &args[..1]);
-    std::fs::remove_file(&lock).unwrap();
+    std::fs::remove_dir_all(tree.join("rust/inner")).unwrap();
     let ok = unread.len() == 1 && unread[0].starts_with("T1: the work's scope could not be read: ");
     assert!(ok, "{unread:?}");
     // taken out, and stopped by a first pass: a file added meanwhile is refused on the resume

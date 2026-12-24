@@ -6,7 +6,8 @@ Part 1 of [process-idents.md](../process-idents.md), which lists every part; spl
 
 <!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.existing_ident_used -->
 - New and changed tooling - a setting, a check, a hook, an agent file - cites the process idents it carries out, in a comment
-  opening `PROCESS:` (below), or `GUESS` where no ident stands yet, or `NONE` where no process decision is behind it.
+  opening `PROCESS:` (below), or `GUESS` where no ident stands yet, or `NONE` where no process decision is behind it. Which ident,
+  or a new one: `docs/process/placement-checklist.md`.
 - A checklist carries the ident of the process it encapsulates, and work done by a checklist cites that ident and any others
   relevant ("Checklists", below).
 - A new note for the process reviewer is written in `docs/process/reviewer-notes.md` alone; any other file that needs it points at
@@ -20,9 +21,11 @@ example: `MEASURED_MAX_BUILDERS` for "Max builder count is set based on measured
 max number of builders is 5". The ident stays while the value it governs, and how that value is measured, change. Several settings
 may cite one ident.
 
-<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.changed_rule_new_ident -->
-A CHANGED RULE (not a changed value) is a new ident. The old ident's `ident.json` gains `retired`, naming the new one, and every
-place that cites the old one is listed as owed a check (`make process-owed`) until it is moved.
+<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.changed_rule_same_ident -->
+A CHANGED RULE, like a changed value, stays in its ident, with an entry in its `history.md` (`docs/process/process-format.md`,
+`history_on_change`). A NEW IDENT is for a decision that is itself replaced, so that the old name no longer says what is decided.
+The old ident's `ident.json` then gains `retired`, naming the new one, and every place that cites the old one is listed as owed a
+check (`make process-owed`) until it is moved.
 
 ## The ident's form (plan D8)
 
@@ -105,7 +108,7 @@ ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and t
   "triggers": [{"kind": "landings", "count": 50, "since": "2026-12-01"}],
   "enforcement": [{"kind": "tool", "what": "make builder-tree refuses a tree past the count"}],
   "self_assessment": [{"kind": "checklist", "what": "self-assessment.md"}],
-  "retired": {"date": "2027-01-10", "replaced_by": "<the new ident>", "why": "the rule changed: ..."}
+  "retired": {"date": "2027-01-10", "replaced_by": "<the new ident>", "why": "the decision was replaced: ..."}
 }
 ```
 
@@ -115,7 +118,7 @@ ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and t
   - `RULED`: the GM's ruling, the record of his words named as `check gm-attributions` requires.
   - `CONVENTION`: a choice made for consistency, with no figure behind it.
   - `GUESS`: a value stands with no measurement behind it.
-  - `UNMEASURED`: no value stands yet, or there is nothing to measure yet (the meta-idents, which have no procedure).
+  - `UNMEASURED`: no value stands yet, or there is nothing to measure yet (a meta-ident with no procedure yet).
 - `values`, where a value stands: each `{name, value, date, measurement, at}`. `measurement` is its line in `measurements.jsonl`, or
   `null`. `at` is the code item that holds it (plan D13).
 - `triggers`, one or more (plan D12), each of four kinds:
@@ -123,10 +126,9 @@ ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and t
   - `{"kind": "landings", "count": <n>, "since": "YYYY-MM-DD"}`: due once n tasks have landed on `origin/main` since that day.
   - `{"kind": "figure", "target": "<make target>", "figure": "<a pattern whose first group is the number>", "above": <n>}`, or
     `"below"`: due when the target's printed figure crosses the line.
-<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.first_case_writes_procedure -->
-<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.first_case_writes_procedure -->
-  - `{"kind": "event", "case": "<the case in words>"}`: never due by any tool. A meta-ident's trigger is "the first case that
-    arises".
+<!-- PROCESS: IDENT_SPLIT_WHEN_OVERGROWN.first_case_writes_procedure -->
+  - `{"kind": "event", "case": "<the case in words>"}`: never due by any tool. A meta-ident with no procedure yet has
+    "the first case that arises".
 - `enforcement` and `self_assessment`, two fields kept apart (plan D16; spec FR-018, FR-019). Each is either a list of `{kind, what}`,
   `kind` one of `tool`, `checklist` or `reviewer`, or `{"none": "<why>"}`.
   - `enforcement` says how the process itself is carried: a tool (the mechanically detectable), a checklist step (a judgment at a

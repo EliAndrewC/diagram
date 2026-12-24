@@ -53,10 +53,9 @@ fn sent_after(g: &Given, last: &str) -> (String, String) {
     std::fs::create_dir_all(&sub).unwrap();
     std::fs::create_dir_all(dir.join(".git")).unwrap();
     std::fs::create_dir_all(dir.join("scripts/gates")).unwrap();
-    l7r_base::testkit::write_executable(
-        &dir.join("scripts/gates/l7r-gate.sh"),
-        "#!/bin/sh\ntrue\n",
-    );
+    l7r_base::testkit::launcher(&dir.join("scripts/gates/l7r-gate.sh"), |_| {
+        l7r_base::testkit::says(0, "")
+    });
     if !g.what.is_empty() {
         rule(&dir, g.what);
     }
@@ -114,6 +113,7 @@ const APPLIED: &str = "- 2026-12-15, round 1: CHANGES REQUIRED, 2 items, applied
 
 #[test]
 fn a_close_the_session_recorded_ends_the_pass() {
+    // Asserts LATER_ROUND_READS_DIFF.pass_restarted.
     let prompt = next_after(&Given {
         entry: CLOSE,
         ..GIVEN
@@ -124,6 +124,8 @@ fn a_close_the_session_recorded_ends_the_pass() {
 
 #[test]
 fn a_whole_reread_after_a_recorded_close_opens_the_next_pass() {
+    // Asserts LATER_ROUND_READS_DIFF.full_read_escapes.
+    // Asserts LATER_ROUND_READS_DIFF.pass_restarted.
     let full = " REVIEW_ROUND_OK=\"the next amendment read whole\"";
     let (_, pass) = sent_after(
         &Given {
@@ -148,6 +150,7 @@ fn a_whole_reread_after_a_recorded_close_opens_the_next_pass() {
 
 #[test]
 fn a_close_in_spec_md_itself_ends_the_pass() {
+    // Asserts LATER_ROUND_READS_DIFF.pass_restarted.
     let prompt = next_after(&Given {
         file: "spec.md",
         entry: CLOSE,
@@ -158,6 +161,7 @@ fn a_close_in_spec_md_itself_ends_the_pass() {
 
 #[test]
 fn a_round_applied_is_no_close() {
+    // Asserts LATER_ROUND_READS_DIFF.pass_restarted.
     let prompt = next_after(&Given {
         entry: APPLIED,
         ..GIVEN
@@ -168,6 +172,7 @@ fn a_round_applied_is_no_close() {
 
 #[test]
 fn a_close_no_ruling_backs_ends_nothing() {
+    // Asserts LATER_ROUND_READS_DIFF.pass_restarted.
     let bare = "- 2026-12-15, round 1: FAITHFUL.\n";
     assert_eq!(
         round_of(&next_after(&Given {
@@ -192,6 +197,7 @@ fn a_close_no_ruling_backs_ends_nothing() {
 
 #[test]
 fn a_close_already_in_the_snapshot_is_an_earlier_pass() {
+    // Asserts LATER_ROUND_READS_DIFF.pass_restarted.
     let old = "- 2026-12-14, round 1: FAITHFUL, closed @1.\n  Its second line.\n";
     let prompt = next_after(&Given {
         before: old,
@@ -203,6 +209,7 @@ fn a_close_already_in_the_snapshot_is_an_earlier_pass() {
 
 #[test]
 fn a_close_in_another_file_is_not_the_reviews() {
+    // Asserts LATER_ROUND_READS_DIFF.pass_restarted.
     let prompt = next_after(&Given {
         file: "plan-notes.md",
         entry: CLOSE,
@@ -213,6 +220,7 @@ fn a_close_in_another_file_is_not_the_reviews() {
 
 #[test]
 fn with_no_transcript_the_previous_verdict_is_the_newest_parts() {
+    // Asserts LATER_ROUND_READS_DIFF.verdict_recovered.
     let entry = "- 2026-12-15, round 1: CHANGES REQUIRED, the D5 item.\n";
     let g = Given {
         entry,

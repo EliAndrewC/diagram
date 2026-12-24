@@ -21,6 +21,10 @@ a log --format=%s
 a push -q far HEAD:refs/heads/main
 a fetch -q far
 a remote add far @/far.git
+a remote set-url far @/none.git
+a fetch -q far
+a remote set-url other @/far.git
+a remote set-url far @/far.git
 a fetch -q far main
 a push -q far nowhere:refs/heads/main
 a push -q far HEAD:refs/heads/main

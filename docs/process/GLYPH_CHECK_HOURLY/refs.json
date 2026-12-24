@@ -26,10 +26,6 @@
       "citation": "<!-- PROCESS: GLYPH_CHECK_HOURLY.waiting_named -->"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
-      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.checkpoint_holds_tick"
-    },
-    {
       "file": "rust/gate/crates/reviews/src/reviews/glyph.rs",
       "citation": "// PROCESS: GLYPH_CHECK_HOURLY.batch_together"
     },
@@ -138,6 +134,10 @@
     "docs/process/REVIEW_OWED_ON_OCCASION/why.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/SESSION_STEPS_BACK_HOURLY/history.md",
+    "docs/process/SESSION_STEPS_BACK_HOURLY/ident.json",
+    "docs/process/SESSION_STEPS_BACK_HOURLY/refs.json",
+    "docs/process/SESSION_STEPS_BACK_HOURLY/why.md",
     "docs/process/audits/citation-trials/522-T05.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -150,8 +150,6 @@
     "docs/records/measurements/2026-12-24/citation-trials/GLYPH_CHECK_HOURLY.md",
     "docs/records/review-ledger/2026-12-102.md",
     "docs/records/review-ledger/2026-12-103.md",
-    "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
-    "rust/gate/crates/reviews/src/reviews/checkpoint/tests.rs",
     "rust/gate/crates/reviews/src/reviews/glyph.rs",
     "rust/gate/crates/reviews/src/reviews/glyph/tests.rs",
     "rust/gate/crates/reviews/src/reviews/owed.rs",
@@ -168,10 +166,6 @@
     "tests/hooks/test-review-gate.sh"
   ],
   "names": [
-    {
-      "file": "docs/process/GLYPH_CHECK_HOURLY/CLAUDE.md",
-      "name": "docs/settings/step-back.json"
-    },
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
       "name": "rust/guard/shared/base/src/session.rs"
@@ -218,10 +212,6 @@
     },
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/checkpoint/tests.rs"
-    },
-    {
-      "file": "docs/process/GLYPH_CHECK_HOURLY/ident.json",
       "name": "rust/gate/crates/reviews/src/reviews/glyph.rs"
     },
     {
@@ -259,12 +249,12 @@
   ],
   "rules": [
     {
-      "file": "docs/process/claims-index.json",
-      "rule": "GLYPH_CHECK_HOURLY.batch_together"
+      "file": "docs/process/SESSION_STEPS_BACK_HOURLY/why.md",
+      "rule": "GLYPH_CHECK_HOURLY.hour_from_reopening"
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "GLYPH_CHECK_HOURLY.checkpoint_holds_tick"
+      "rule": "GLYPH_CHECK_HOURLY.batch_together"
     },
     {
       "file": "docs/process/claims-index.json",
@@ -313,14 +303,6 @@
     {
       "file": "docs/process/reviews/part-1.md",
       "rule": "GLYPH_CHECK_HOURLY.waiting_named"
-    },
-    {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
-      "rule": "GLYPH_CHECK_HOURLY.checkpoint_holds_tick"
-    },
-    {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint/tests.rs",
-      "rule": "GLYPH_CHECK_HOURLY.checkpoint_holds_tick"
     },
     {
       "file": "rust/gate/crates/reviews/src/reviews/glyph.rs",

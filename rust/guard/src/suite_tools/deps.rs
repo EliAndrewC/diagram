@@ -1,4 +1,5 @@
-// PROCESS: `HOOK_SUITES_RUN_BY_CHANGE`
+// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.affected_alone
+// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derived_from_code
 //
 // `l7r-guard deps`: what each guard suite depends on, derived transitively. The failure that matters is UNDER-running: a derivation
 // that misses a dependency skips a suite a change has broken and reports green, while over-running is merely slow, so every doubtful
@@ -34,6 +35,7 @@ fn found(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
+// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.doubt_runs_it
 const HELD_WHOLE_TREE: &str = "sync-with-main.sh";
 // A suite that drives `l7r-guard` tests the binary built from these, which the name index over scripts/ and tests/hooks/ never sees.
 const RUST_GUARD: [&str; 4] = [

@@ -10,6 +10,9 @@ T243) and `make where-time`. When the talk decides an item, its entry moves here
 at it. The fresh session that holds the talk starts from `specs/449-rust-codebase/port-talk-handoff.md` (what landed
 overnight, what is closed under the pre-approval, what is the GM's to decide, how to restore a new container).
 
+<!-- PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing -->
+<!-- PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.overdue_listed -->
+<!-- PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.prose_by_hand -->
 ## The audit register (451 T259)
 
 Every optimization or procedure that costs time or tokens has an entry under `docs/process/audits/` (one Markdown file each: what it is

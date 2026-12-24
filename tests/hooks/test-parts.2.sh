@@ -161,6 +161,7 @@ mkdir -p "$F8/nobin"; for b in bash sh env setsid stat id chmod rm mkdir ls grep
 rm -f "$F8/fs.out"; f8run PATH="$F8/nobin"
 check "where no namespace can be made, the suite runs on the disk and its log says why" '[ "$(cat "$F8/w/fs.rc")" = ok ] && [ "$(tail -1 "$F8/fs.out")" = shared ] && grep -q "TMPDIR stays on the disk" "$F8/w/fs.log"'
 
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_split.
 # THE SHARD FORM (feature 451 T20): two shards of a fixture suite `fx.sh`, the second red until its flag file exists; each run
 # outside make hooks-test's read recorder (HOOKS_SHIM unset), whose trace stamp is not what these cases pin
 S="$D/sh"; mkdir -p "$S/w" "$S/g" "$S/tmp"
@@ -181,6 +182,7 @@ check "a shard that never ran keeps the suite unstamped" '[ "$code" = 1 ] && [ !
 run "$S/w" "$S/g" fx.sh test-fx.2.sh k1
 run --close "$S/w" "$S/g" fx.sh k1 test-fx.1.sh test-fx.2.sh
 check "every shard green stamps the suite, its key's line keeping its shard list" '[ "$(cat "$S/g/hooks-test/fx.sh")" = "k1 test-fx.1.sh test-fx.2.sh" ]'
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content.
 # feature 451 T304: the stamp is a SET of keys, newest first, a key's rendering kept beside each, bounded by HOOKS_STAMP_KEEP; a key
 # stamped again moves to the front, and a stamp of the form before T304 (one key, no newline, its shard list in <guard>.jobs) is read as one
 printf '#!/bin/sh\nexit 0\n' > "$S/test-one.sh"; chmod +x "$S/test-one.sh"
@@ -205,6 +207,7 @@ out=$(run --jobs "$S" test-fx.sh 2> "$S/err")
 check "a suite beside its shards is refused with the fix" '[ "$out" = "test-fx.sh !" ] && case $(cat "$S/err") in *"SUITE AND SHARDS BOTH"*"fix: "*) true ;; *) false ;; esac'
 rm "$S/test-fx.sh"
 rm "$S/test-fx.notes.sh" "$S/test-one.sh"
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_split.
 # --orphans: a lone shard, whose suite no guard on the roster owns, would never run - named, with the fix
 : > "$S/test-lone.1.sh"
 out=$(run --orphans "$S" test-fx.sh test-whole.sh); code=$?

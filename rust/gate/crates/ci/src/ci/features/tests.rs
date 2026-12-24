@@ -5,6 +5,7 @@ use super::{active_feature, feature_status, FeatureStatus};
 
 #[test]
 fn no_name_and_a_missing_directory_each_say_what_to_do() {
+    // Asserts PAID_CI_RUN_CONDITIONS.feature_complete.
     let dir = scratch("none");
     assert!(FeatureStatus::default()
         .why()
@@ -34,6 +35,7 @@ fn the_environment_names_it_first_and_the_feature_json_after() {
 
 #[test]
 fn only_the_held_box_counts_and_a_missing_verdict_is_named_beside_it() {
+    // Asserts PAID_CI_RUN_CONDITIONS.feature_complete.
     // Asserts LANDING_TAKES_FINISHED_WORK.active_task_holds.
     let dir = held_repo("held");
     put(&dir, "specs/9-x/tasks.md", "- [ ] T01 open and held\n- [ ] T02 open but nobody started it\n- [x] T03 done\n- [ ] not a task\n");
@@ -89,6 +91,7 @@ fn a_long_list_is_cut_at_three_and_an_unreadable_mark_holds_nothing() {
 // the arbiter's `spec_verdict`, which the review gate asks too.
 #[test]
 fn the_merge_and_the_review_gate_read_one_verdict() {
+    // Asserts PAID_CI_RUN_CONDITIONS.feature_complete.
     let dir = held_repo("one-verdict");
     let real = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../scripts");
     std::os::unix::fs::symlink(real, dir.join("scripts")).unwrap();

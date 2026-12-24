@@ -1,0 +1,5 @@
+- The records of `<git common dir>/l7r-records/idle-log/`, one a run, read by `jq`; `count.sh` of the last run counts them.
+- Red runs over all runs: each names a regression an idle hour found (`verdict_told`).
+- Aborted and skipped runs (`prompt_ends_it`, `unchanged_skipped`), and deferrals and suspends (`one_runner`, `suspend_restarts`).
+- The runs under 10 seconds: too short for a whole gate, so what they ran is to be read from their logs (`whole_gate`).
+- While `arming_off` holds no new record comes, and the count stays as the last run gives it.

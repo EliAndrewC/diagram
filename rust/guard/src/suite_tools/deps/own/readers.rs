@@ -1,3 +1,4 @@
+// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier
 // A shared module as a guard's own source: a change to one moves the key of each guard that reads it but touches no file of the guard,
 // so without this the guard's suite would go unrun. A changed file of a shared module (`rust/guard/shared/<piece>/src/<m>.rs` or
 // under `<m>/`, its tests left out) names `m`, and a guard is selected where its own module's code reads `m`, comments

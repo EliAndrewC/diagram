@@ -84,12 +84,8 @@ fn a_filing_replaying_onto_a_moved_tip_leaves_the_coordinator_s_tree_where_a_com
     );
     assert_eq!(w.rev(&format!("{tip}^")), handed);
     let under = |c: &str, of: &str| {
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(&w.root)
-            .args(["merge-base", "--is-ancestor", c, of])
-            .status()
-            .unwrap()
+        crate::held::asked(&w.root, &["merge-base", "--is-ancestor", c, of])
+            .status
             .success()
     };
     assert!(!under(&theirs, &tip));

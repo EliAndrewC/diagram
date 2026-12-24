@@ -15,6 +15,9 @@ Note what this is and is not for: actually WRITING in `/diagram` is already caug
 
 ### No feature branches
 
+<!-- PROCESS: NO_LOCAL_BRANCHES.hand_branch_refused -->
+<!-- PROCESS: NO_LOCAL_BRANCHES.escape_with_reason -->
+<!-- PROCESS: NO_LOCAL_BRANCHES.task_branch_by_handout -->
 **NO FEATURE BRANCHES** (GM 2026-07-27). Isolation already comes from the session's own tree; a branch on top of it is a second axis that buys nothing and broke the stop-work procedure for a whole session. [`rust/guard/tree_rules/src/guards/no_branch_hooks.rs`](../../../rust/guard/tree_rules/src/guards/no_branch_hooks.rs) blocks a hand-rolled `git checkout -b` (escape hatch: `NO_BRANCH_OK` in the command, with a reason). The tools' own branches are not a session's: `staging` and `develop` (below) and a builder's `task/<feature>-<tasks>`, which only the handout's own command makes (463 D5). The tools still need to know which feature is active: **`export SPECIFY_FEATURE=NNN-slug`**, which the gate reads ahead of `.tooling/feature.json` (`rust/gate/crates/ci/src/ci/features.rs`, `active_feature`). **Export `SPECIFY_FEATURE_DIRECTORY` alongside it** - `export SPECIFY_FEATURE_DIRECTORY=specs/NNN-slug`. The exports alone are NOT enough and the difference is silent: the arbiter's and the plan's tools read `.tooling/feature.json` and no export, so with a stale pointer present they work on a PEER's feature while every log line looks right. `make claim` prints both exports and writes the pointer; `make use-feature F=<number>` points it at a feature already claimed.
 
 ### The three branches and the switch
@@ -76,7 +79,7 @@ higher level of enforcement in validation to go to main."). A builder and a prom
 stops another crate from compiling is first met here. Promotion's runner looks at the tools' files at every poll, beside its loop, and
 where `develop`'s tip failed for its code writes one `owed` line, which wakes the session, and files one `integrate` repair `why`
 `develop`, batch `tools-<tip>`, handed out before every other pick. A later failing tip joins it; one that builds closes it unless a
-builder holds it. A build killed or out of disk or memory opens nothing: it is built again after ten minutes. The rules are the
+builder holds it. A build killed or out of disk or memory, its linker included, opens nothing: it is built again after ten minutes. The rules are the
 head comment of `rust/gate/crates/lane_dispatch/src/dispatch/run/tools_red.rs`.
 
 - **How often it happens**: `grep '"tools-red"' /diagram/.git/l7r-lane/lane.jsonl | grep -vc '"closed"'` counts the failing tips, and

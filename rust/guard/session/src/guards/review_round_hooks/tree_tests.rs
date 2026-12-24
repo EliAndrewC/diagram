@@ -95,6 +95,7 @@ fn a_repair_section_is_read_from_the_tree_its_bundle_was_built_from() {
 // A spec named, and standing, in the new layout of `specs/` is its feature's, its rounds counted alike.
 #[test]
 fn a_spec_of_the_new_layout_is_its_feature_s() {
+    // Asserts LATER_ROUND_READS_DIFF.snapshot_base.
     let d = world("moved-layout");
     let c = plain(&d);
     std::fs::create_dir_all(d.join("specs/open/features")).unwrap();

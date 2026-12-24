@@ -47,5 +47,6 @@ under `refs/l7r/done/<feature>-<task>`. The clone `diagram-backlog` is parked by
   `make tiers-staged REASON=` and `make tiers-origin REASON=` switch both bases together; `make tiers` shows them (full text:
   `docs/session-clones.md`, "The three branches and the switch").
 <!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->
+<!-- PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused -->
 - Never rewrite history (no rebase, squash, amend or force push); never commit or push against
   `/host-l7r-repo`. `git -C <path>` for every git call, one tree per command, no bare `cd`.

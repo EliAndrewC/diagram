@@ -608,6 +608,7 @@ fn held_back(
         .collect();
     // the store named by the environment the root carries, so that a test gives its own and never reads a session's exported one
     let store = store_in(root);
+    // PROCESS: MODAL_ENTRY_DRIFT_CHECKED.moved_page_triaged
     let refused = triage::refusal_in(root, &store, m, for_, Some(&modal_rows))?;
     if !refused.is_empty() && split(reason).len() < 2 {
         run.warn(&format!(

@@ -12,8 +12,9 @@ turn. So the saving is about 0.2 wakes a wave, real but small.
   those of the type that passed in the last 10 seconds. It counts by the session's id, which a subagent's call carries too, so a
   subagent's launches count with its session's and another session's do not; no source explains that boundary. The window is a design number with no measurement, meant to be moved. A wave
   launched more slowly passes unseen. The model is not compared, since the wake is the same whatever model the agent ran on. A
-  refused launch is not counted, and neither is a unit the Workflow guard puts through the `Agent` guards (`L7R_WAVE_UNIT=1`):
-  it is launched by the workflow, not by hand.
+  wave's unit is left out of the count because the workflow launches it, not a hand. The code falls short in one way, a fault: it
+  does count such units. It never refuses one as a fourth, but it records each that passes under the session's id, so a hand
+  launch of that type within 10 seconds of a run of three or more units is refused.
 - **`wave_ok_with_reason`: for a batch whose launches must go together by hand**, such as a seeded measurement, or a type that is no
   wave job and must not wait for a second message. Two words as the least is `docs/process/GUARD_ESCAPE_STATES_REASON/`'s
   floor. The guard records no use of it, so how often it is taken cannot be counted. The code falls short in one way, a

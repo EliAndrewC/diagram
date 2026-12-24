@@ -68,6 +68,7 @@ pub fn base_of(root: &Path) -> (String, String) {
 }
 
 // What a modal is written FROM: the page's heading and the words of every block but its intro.
+// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.findings_compared
 fn findings(page: &str) -> Vec<String> {
     let p = page_kept(page);
     std::iter::once(p.heading)
@@ -131,6 +132,7 @@ fn moved_anchors(delta: &mut Delta, base: &str) -> Result<BTreeSet<String>, Fail
 }
 
 // A modal's explanation prose: every tag the registry does not class as data, joined; None where the text does not parse.
+// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.explanation_compared
 fn prose_of(text: &str, class: &str) -> Option<String> {
     let parts = parse_explanation(Some(text), class).ok()?;
     let prose: Vec<&str> = TAGS
@@ -185,6 +187,7 @@ fn fragments_line(hit: &[&String], cwd: &Path, known: &mut HashMap<String, Vec<S
 }
 
 // The decision: a kind is named when a page its entry names moved and its own prose did not; a kind new in this delta is never named.
+// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.moved_modal_named
 fn named_pairs(
     moved: &BTreeSet<String>,
     anchors: &BTreeMap<String, BTreeSet<String>>,

@@ -1,19 +1,49 @@
 {
   "label": "CONVENTION",
+  "summary": "The lane's runners are stopped by `make lane-stop`, never by a hand kill, which is refused",
   "values": [],
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "a hand kill ends a runner or its gate again, or, once 523 T67 has landed, more than 1 in 50 landed tasks (a GUESS) met a refusal of a kill that could not have reached either, over the span of the last 50 landed; an upper bound, each refusal taken as a task of its own"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/run_state/src/guards/builder_pool_hooks/runner.rs cites it: a kill reaching a live lane runner is refused, naming make lane-stop NOW=1 with the runner's TIER="
+      "what": "rust/guard/run_state/src/guards/builder_pool_hooks/runner.rs refuses the kill, naming make lane-stop NOW=1 with the runner's TIER=, or the gate's process its pattern reaches"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane/src/lane/stop.rs is the command, and rust/gate/crates/lane_runner/src/runner/term.rs ends the group on a TERM"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "make guard-log GUARD=builder-pool FULL=1: each firing of the rule lane-runner-killed, its command read for whether it could have reached a runner or its gate; recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "tests/hooks/test-builder-pool-hooks.sh",
+      "why": "the pool's trees and a kill of the whole container, other rules of the same guard; asserts no rule of this card but those its cases name"
+    },
+    {
+      "tests": "rust/gate/crates/lane/src/lane/stop/tests.rs",
+      "why": "the command's closing line, which says what became of each runner; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "rust/gate/crates/lane_runner/src/runner/tests.rs",
+      "why": "the runner's start, lock, idle clock and resume; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "rust/gate/crates/lane_runner/src/runner/tests/critical.rs",
+      "why": "the memory guard's critical marks, no stop of a runner"
+    },
+    {
+      "tests": "rust/gate/crates/lane_runner/src/runner/check/tests.rs",
+      "why": "the correctness tier's runner's start, lock, loop and dispatches; asserts no rule of this card but those its tests name"
+    }
+  ]
 }

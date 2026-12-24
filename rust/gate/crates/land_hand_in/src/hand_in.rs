@@ -680,7 +680,7 @@ fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
     if on.trim().starts_with(l7r_lane::task_refs::TASK_BRANCHES) {
         must(&hand.tree, &["checkout", "-q", "--detach"])?;
     }
-    must(&hand.tree, &["add", "-A"])?;
+    staging::all(&hand.tree)?;
     let (rc, out) = git(
         &hand.tree,
         &["commit", "-q", "-F", &message.to_string_lossy()],
@@ -912,6 +912,7 @@ mod scratch;
 mod section_built;
 mod since_base;
 mod staged;
+mod staging;
 mod unreviewed;
 mod used;
 mod waiting;

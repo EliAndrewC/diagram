@@ -1,10 +1,11 @@
 // Branches and merges of a repository in memory: `branch`, `checkout <branch>`, `merge` and its `--abort`, `merge-tree`, what is done with a
 // path a merge left unmerged, `rm` and `mv`.
 
+use std::borrow::Cow;
 use std::path::Path;
 
 use super::lines::{Style, BASES};
-use super::pick::Union;
+use super::pick::favoring;
 use super::read::{blob_id, tree_id};
 use super::state::{under, Commit, Repo, Tree, Words};
 use super::write::valued;
@@ -16,6 +17,10 @@ impl Repo {
         let Some(id) = self.commit_of(at).map(|c| c.id.clone()) else {
             return fails(128);
         };
+        if let Some(why) = self.barred(&format!("refs/heads/{name}")) {
+            let why = format!("fatal: cannot lock ref 'refs/heads/{name}'{why}");
+            return refused(128, why);
+        }
         self.refs.insert(format!("refs/heads/{name}"), id);
         fails(0)
     }
@@ -35,10 +40,15 @@ impl Repo {
 
     // HEAD's branch or commit made `head`, and the tree `next`, that commit's. What is changed and not committed is carried where the two
     // trees agree on it, and refused where they do not, as git does; `force` throws it away.
-    pub fn moved(&mut self, head: String, mut next: Tree, force: bool) -> Said {
+    // `to` is where it goes, as the command names it.
+    pub fn moved(&mut self, head: String, mut next: Tree, force: bool, to: &str) -> Said {
+        let from = self.head.strip_prefix("refs/heads/").unwrap_or(&self.head);
+        let words = format!("checkout: moving from {from} to {to}");
         if force {
             self.last = std::mem::replace(&mut self.head, head);
-            return self.reset_to("HEAD");
+            let said = self.reset_to("HEAD");
+            *self.logged.last_mut().unwrap() = words;
+            return said;
         }
         let was = self.head_tree();
         let every: std::collections::BTreeSet<&String> =
@@ -55,11 +65,13 @@ impl Repo {
                 None => next.remove(&path),
             };
         }
-        if self.blocked(&next) {
-            return fails(1);
+        if let Some((path, whose)) = self.in_the_way(&next) {
+            let why = format!("error: {whose} would be overwritten by checkout:\n\t{path}");
+            return refused(1, why);
         }
         self.stand_at(next);
         self.last = std::mem::replace(&mut self.head, head);
+        self.logged.push(words);
         fails(0)
     }
 
@@ -72,21 +84,19 @@ impl Repo {
         }
     }
 
-    // `checkout <branch>`, or with `-` what HEAD stood on before.
-    pub fn switch(&mut self, branch: &str) -> Said {
-        if branch == "-" {
+    // `checkout <branch>`, with `-` what HEAD stood on before, or a commit by any other name, on which HEAD stands detached.
+    pub fn switch(&mut self, to: &str) -> Said {
+        if to == "-" {
             let last = self.last.clone();
-            let Some(name) = last.strip_prefix("refs/heads/") else {
-                let next = self.commit_of(&last).unwrap().tree.clone();
-                return self.moved(last, next, false);
-            };
-            return self.switch(name);
+            return self.switch(last.strip_prefix("refs/heads/").unwrap_or(&last));
         }
-        let name = format!("refs/heads/{branch}");
-        let Some(next) = self.commit_of(&name).map(|c| c.tree.clone()) else {
+        let name = format!("refs/heads/{to}");
+        let Some(c) = self.commit_of(to) else {
             return fails(1);
         };
-        self.moved(name, next, false)
+        let (id, next) = (c.id.clone(), c.tree.clone());
+        let branch = self.refs.contains_key(&name);
+        self.moved(if branch { name } else { id }, next, false, to)
     }
 
     // `merge <rev>`: a fast forward, a merge commit, or where both sides changed the same lines the three stages, git's marks around the
@@ -94,6 +104,8 @@ impl Repo {
     pub fn merge(&mut self, args: &[&str]) -> Said {
         let (words, rest) = valued(args, "-m");
         let (strategy, rest) = valued(&rest, "-s");
+        let (side, rest) = valued(&rest, "-X");
+        let style = favoring(&side);
         let w = Words::of(&rest);
         let rev = w.free[0];
         let sides = self.commit_of("HEAD").zip(self.commit_of(rev));
@@ -111,6 +123,7 @@ impl Repo {
             }
             self.stand_at(next);
             self.move_head(incoming);
+            self.logged.push(format!("merge {rev}: Fast-forward"));
             return fails(0);
         }
         if w.has("--ff-only") {
@@ -125,9 +138,9 @@ impl Repo {
         } else {
             &theirs.tree
         };
-        let union = self.union([&base, &ours.tree, theirs], ["HEAD", rev], Style::Marks);
+        let union = self.union([&base, &ours.tree, theirs], ["HEAD", rev], style);
         let stopped: Vec<String> = union.stopped.keys().cloned().collect();
-        if !self.take(union) {
+        if self.take(union).is_err() {
             return fails(2);
         }
         let branch = self.refs.contains_key(&format!("refs/heads/{rev}"));
@@ -139,6 +152,8 @@ impl Repo {
         let mut message = words.first().map_or(message, |m| (*m).to_owned());
         if stopped.is_empty() && !w.has("--no-commit") {
             self.committed(vec![mine, incoming], self.index.clone(), message);
+            let made = format!("merge {rev}: Merge made by the 'ort' strategy.");
+            self.logged.push(made);
             return fails(0);
         }
         if !stopped.is_empty() {
@@ -159,7 +174,9 @@ impl Repo {
             [] => Tree::new(),
             [one] => one.tree.clone(),
             [older, newer] => {
-                let mut union = self.two(older, newer, None, BASES);
+                let below = self.base_tree(older, newer);
+                let sides = [&below, &older.tree, &newer.tree];
+                let mut union = self.union(sides, BASES, Style::Marks);
                 let stopped = union.stopped.into_iter();
                 union
                     .tree
@@ -170,27 +187,21 @@ impl Repo {
         }
     }
 
-    // The commits `a` and `b` joined over `base`, or where none is given over what they share.
-    fn two(&self, a: &Commit, b: &Commit, base: Option<&Commit>, names: [&str; 2]) -> Union {
-        let base = base.map_or_else(|| self.base_tree(a, b), |c| c.tree.clone());
-        self.union([&base, &a.tree, &b.tree], names, Style::Marks)
-    }
-
     // `merge-tree --write-tree [--merge-base=<rev>] <a> <b>`: the tree the two come to, the files left unmerged by their stages, and exit 1
     // where there is one, then past a blank line each stop in git's words.
     pub fn merge_tree(&mut self, w: &Words) -> Said {
         let base = w.flags.iter().find_map(|f| f.strip_prefix("--merge-base="));
         let named = base.iter().chain(&w.free);
-        if let Some(none) = named.copied().find(|r| self.commit_of(r).is_none()) {
+        if let Some(none) = named.copied().find(|r| self.files_of(r).is_none()) {
             return refused(128, format!("fatal: could not parse as tree '{none}'"));
         }
-        let [a, b] = [0, 1].map(|n| self.commit_of(w.free[n]).unwrap());
-        let union = self.two(
-            a,
-            b,
-            base.and_then(|r| self.commit_of(r)),
-            [w.free[0], w.free[1]],
-        );
+        let names = [w.free[0], w.free[1]];
+        let [a, b] = names.map(|r| self.files_of(r).unwrap());
+        let base = base.and_then(|r| self.files_of(r)).unwrap_or_else(|| {
+            let [a, b] = names.map(|r| self.commit_of(r).unwrap());
+            Cow::Owned(self.base_tree(a, b))
+        });
+        let union = self.union([&base, &a, &b], names, Style::Marks);
         let (mut tree, mut rows) = (union.tree, Vec::new());
         let mut stops = String::new();
         for (path, (stages, on_disk)) in union.stopped {

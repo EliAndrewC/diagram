@@ -1,7 +1,41 @@
 {
   "label": "CONVENTION",
+  "summary": "Engine code lands only when the gated route's conditions pass",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/gate/crates/ci/src/ci/gated.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "more than 1 in 20 of the last 100 gated pushes (a GUESS) refused by a rule of this card, each push taken as a task of its own, an upper bound; or engine code found on main that no green gate saw"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "scripts/sync-with-main.sh push asks the route and, on GATED, runs make gated-check and lands nothing where it refuses"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/ci/src/ci/gated.rs evaluates the conditions, and rust/gate/crates/tree/src/delta.rs the route"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the lane's landing logs, their gated pushes counted by verdict and condition, by the commands in a run's commands.txt; recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/ci/src/ci/gated/tests.rs",
+      "why": "the refusal outside make, the expedite and an unreadable repository; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "rust/gate/crates/ci/src/ci/features/tests.rs",
+      "why": "where the feature's name is read and how a long list of tasks is cut; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "rust/gate/crates/tree/src/delta/tests.rs",
+      "why": "how the content key is computed, git's plumbing and the command line; asserts no rule of this card but those its tests name"
+    }
+  ]
 }

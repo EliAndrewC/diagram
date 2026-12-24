@@ -6,8 +6,9 @@ use std::fmt::Write as _;
 
 use fancy_regex::Regex;
 
+use super::filing::parted;
 use super::read::{blob_id, listed};
-use super::state::{changes, limited, Change, Commit, Repo, Tree, Words};
+use super::state::{changes, limited, under, Change, Commit, Repo, Tree, Words};
 use super::write::valued;
 use super::{dates, extended, fails, refused, said};
 use crate::Said;
@@ -108,6 +109,7 @@ impl Repo {
         let Some(mut each) = self.walked(from, &args) else {
             return refused(128, "fatal: bad revision");
         };
+        each = self.picked(&args, each);
         let option = |name: &str| w.flags.iter().find_map(|f| f.strip_prefix(name));
         each.retain(|c| says(c, &w));
         if let Some(from) = option("--since=@") {
@@ -118,7 +120,8 @@ impl Repo {
         let pattern = pattern.first().copied().or(option("-G"));
         let pattern = pattern.map(|p| Sought::Lines(extended::built(p)));
         let sought = pattern.or(option("-S").map(Sought::Words));
-        let most = if w.has("-1") { 1 } else { each.len() };
+        let most = ["-1", "-3"].iter().find(|f| w.has(f));
+        let most = most.map_or(each.len(), |f| f[1..].parse().unwrap());
         let shown = each.into_iter().filter_map(|c| {
             let rows = self.changed(c, &w, &specs, sought.as_ref())?;
             Some((c, rows))
@@ -194,6 +197,7 @@ impl Repo {
         let Some(mut each) = self.walked(from, args) else {
             return refused(128, "fatal: bad revision");
         };
+        each = self.picked(args, each);
         if w.has("--count") {
             return said(each.len().to_string());
         }
@@ -272,11 +276,12 @@ impl Repo {
             patterns.push(words[0]);
             words = &words[1..];
         }
-        if w.has("-w") {
-            return self.named_in(patterns[0], &w);
-        }
-        assert!(!w.has("-n"), "no numbered lines known: {args:?}");
-        let Some(specs) = self.specs(from, paths) else {
+        let (whole, numbered) = (w.has("-w"), w.has("-n"));
+        let known = (!numbered || w.has("-z")) && (!whole || !by);
+        assert!(known, "the test's git in memory greps so: {args:?}");
+        let (left, taken) = parted(paths);
+        let specs = self.specs(from, &taken).zip(self.specs(from, &left));
+        let Some((specs, left)) = specs else {
             return refused(128, "fatal: a path is outside repository");
         };
         let (tree, before) = match words.first() {
@@ -287,26 +292,50 @@ impl Repo {
                 None => return refused(128, format!("fatal: unable to resolve revision: {rev}")),
             },
         };
-        let extended = patterns.iter().filter(|_| !by);
-        let extended: Vec<Regex> = extended.map(|p| extended::built(p)).collect();
+        // the names of a pattern that is `(<name>|<name>...)` are looked for as they stand, since a pattern is slow to build
+        let word = |c: char| c.is_ascii_alphanumeric() || c == '_';
+        let names_in = |p: &str| {
+            let one = p.strip_prefix('(')?.strip_suffix(')')?;
+            let plain = whole && one.chars().all(|c| word(c) || c == '|');
+            plain.then(|| one.split('|').map(str::to_owned).collect::<Vec<_>>())
+        };
+        let sought: Vec<String> = patterns
+            .iter()
+            .filter_map(|p| names_in(p))
+            .flatten()
+            .collect();
+        let extended = patterns.iter().filter(|p| !by && names_in(p).is_none());
+        let extended = extended.map(|p| match whole {
+            true => extended::built(&format!(r"(?<!\w)(?:{p})(?!\w)")),
+            false => extended::built(p),
+        });
+        let extended: Vec<Regex> = extended.collect();
         let holds = |line: &str| {
+            let mut words = line.split(|c| !word(c));
             extended.iter().any(|re| re.is_match(line).unwrap())
+                || (!sought.is_empty() && words.any(|w| sought.iter().any(|s| s == w)))
                 || (by && patterns.iter().any(|p| line.contains(p)))
         };
         let gap = if w.has("-z") { '\0' } else { ':' };
         let mut out = Vec::new();
-        for (path, text) in &*limited(&tree, &specs) {
-            let mut lines = text.lines().filter(|l| holds(l));
+        let tree = limited(&tree, &specs);
+        for (path, text) in tree.iter().filter(|(p, _)| !under(&left, p)) {
+            let mut lines = text.lines().zip(1..).filter(|(l, _)| holds(l));
             if w.has("-h") {
-                out.extend(lines.map(str::to_owned));
-            } else if names {
+                out.extend(lines.map(|(l, _)| l.to_owned()));
+            } else if numbered {
+                out.extend(lines.map(|(l, n)| format!("{before}{path}\0{n}\0{l}")));
+            } else if names || w.has("-q") {
                 out.extend(lines.next().map(|_| format!("{before}{path}")));
             } else {
-                out.extend(lines.map(|l| format!("{before}{path}{gap}{l}")));
+                out.extend(lines.map(|(l, _)| format!("{before}{path}{gap}{l}")));
             }
         }
         if out.is_empty() {
             return fails(1);
+        }
+        if w.has("-q") {
+            return fails(0);
         }
         // with `-z` a file's name ends by a NUL, a line by its own end
         if names {
@@ -315,47 +344,31 @@ impl Repo {
         said(out.join("\n"))
     }
 
-    // `grep -n -z -w -E --untracked -e (<name>|<name>) -- . :(exclude)<dir>/`: each line of the files on disk that holds one of the names as
-    // a whole word, as `<path> NUL <line's number> NUL <line>`.
-    fn named_in(&self, pattern: &str, w: &Words) -> Said {
-        let names = pattern.strip_prefix('(').and_then(|p| p.strip_suffix(')'));
-        let but = w.paths.get(1).and_then(|p| p.strip_prefix(":(exclude)"));
-        let known = names
-            .zip(but)
-            .filter(|_| w.paths[0] == "." && w.free.is_empty());
-        let (names, but) = known.expect("the test's git in memory greps no other whole words");
-        let names: Vec<&str> = names.split('|').collect();
-        let part = |c: char| !(c.is_ascii_alphanumeric() || c == '_');
-        let mut out = String::new();
-        for (path, text) in self.work().iter().filter(|(p, _)| !p.starts_with(but)) {
-            for (line, n) in text.lines().zip(1..) {
-                if line.split(part).any(|word| names.contains(&word)) {
-                    let _ = writeln!(out, "{path}\0{n}\0{line}");
-                }
-            }
-        }
-        fails(i32::from(out.is_empty())).saying(out)
-    }
-
-    // `diff-tree`: the files a commit changed on its one parent, nothing of a merge or a first commit, or what changed between two.
+    // `diff-tree`: the files a commit changed on its one parent, nothing of a merge, or of a first commit but with `--root`, or what
+    // changed between two.
     pub fn diff_tree(&self, from: &str, w: &Words) -> Said {
+        let none = Tree::new();
         let sides = match w.free[..] {
             [one] => {
                 let Some(c) = self.commit_of(one) else {
                     return fails(128);
                 };
                 match &c.parents[..] {
-                    [parent] => Some((self.commit_of(parent).unwrap(), c)),
+                    [parent] => Some((&self.commit_of(parent).unwrap().tree, &c.tree)),
+                    [] if w.has("--root") => Some((&none, &c.tree)),
                     _ => return said(""),
                 }
             }
-            _ => self.commit_of(w.free[0]).zip(self.commit_of(w.free[1])),
+            _ => {
+                let of = |rev: &str| self.commit_of(rev).map(|c| &c.tree);
+                of(w.free[0]).zip(of(w.free[1]))
+            }
         };
         let Some((a, b)) = sides else {
             return fails(128);
         };
         let specs = self.specs(from, &w.paths).unwrap();
-        let (a, b) = (limited(&a.tree, &specs), limited(&b.tree, &specs));
+        let (a, b) = (limited(a, &specs), limited(b, &specs));
         let mut found = changes(&a, &b, w.has("-M"));
         let mut flags = w.flags.iter();
         if let Some(letter) = flags.find_map(|f| f.strip_prefix("--diff-filter=")) {

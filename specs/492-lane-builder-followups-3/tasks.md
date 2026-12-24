@@ -1,5 +1,7 @@
 # Tasks - feature 492, a further successor claimed by make task-move (489 D9)
 
+Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.
+
 ## Tasks
 <!-- tasks split into tasks/ (477 T330): the open tasks that stood here are in the parts listed below, in order - a task's box is ticked, tagged and withdrawn in its part -->
 - `tasks/01-t01-to-t16.md`
@@ -19,8 +21,6 @@
 - [ ] T38 (moved from 477 T475) [kind: local/tooling] the plan read once after a merge (477 T465's plan_parts::once) runs only in carry::resolve_all's tree merges - fast_track/spec_files.rs's blob merges (a filing laid onto develop, promote's merge) and pull_archive.rs's by_section do not call it, and tasks.md's parts (tasks_parts) rolled by two trees from one base are not checked for a box read twice - run it there or show those merges cannot meet two rolls
       research: rendering
 - [ ] T39 (moved from 477 T483) [kind: local/tooling] the lane's fix hold (rust/gate/crates/lane/src/runner/run/snapshot/pending.rs, ticked) reads a task's box in the candidate's tasks alone, while land's ticked::drop_ticked reads the batch's snapshot's ticks too since 477 T480: a change whose tasks were ticked at promotion on a candidate built on a fix-up ref is held for a pending fix the first pass would drop - read the snapshot there too, so the hold and the first pass agree (477 T210)
-      research: rendering
-- [ ] T40 (moved from 477 T490) [kind: local/tooling] measure 477 T486's after-reading: the coordinator's wakes per task ticked on origin/main over a run-list window after 477 T486 lands and the runner and lane wait restart on it, by 477 T459's method (docs/records/measurements/2026-12-13/477-t421-run-dispatch-wakes/wakes.sh), against 477 T459's 1.5 (06:09Z-11:24Z 2026-12-13) and 477 T486's replay (13 of 71 waking owed lines, 18%, would write no wake; docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-13/477-t486-owed-wakes/results.md)
       research: rendering
 - [ ] T41 (moved from 477 T492) [kind: local/tooling] at run-dispatch=runner a run-list task whose line names a repair with a done commit on staging (477 T159's maybe-built check) is refused at the runner's brief and can only be briefed by the session's hand (BUILT_OK=), against the GM's rule that run-list builders are the runner's (477 T447, 2026-12-13: its defect still stands on develop - archive plan-done/142-T397-477 T402.md and tasks-done/187-T402-477 T402.md exist and index.json lists neither) - a make target records the session's ruling (built: withdraw; not built: BUILT_OK with its reason) that the runner's brief then reads
       research: rendering

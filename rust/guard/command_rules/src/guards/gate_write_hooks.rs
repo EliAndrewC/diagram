@@ -513,6 +513,7 @@ fn shell_write(event: &Event, cmd: &str, c: &Gate) -> Option<String> {
 // neither. A directory counts only when the program writes a path it computes (`computed`), which can land under it: `R
 // = Path("research")`, `p = R / path`, `p.write_text(..)`. Beside no such write a directory is only read
 // (`sys.path.insert(0, "scripts")`, `Path("specs").glob(...)`).
+// PROCESS: HOOK_EVENTS_LOGGED.computed_write_counted
 fn file_named(p: &str, computed: &dyn Fn() -> bool) -> bool {
     let path = Path::new(p);
     let named = p.rsplit('/').next().is_some_and(|n| n.contains('.')) || path.exists();

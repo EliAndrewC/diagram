@@ -1,7 +1,7 @@
 <!-- page-load: kind=assertions -->
 # Brief - feature 518, pilgrimage and travel budgets (diagram#56 Q1 to Q4). Session P1: search
 
-You are a FRESH session for one queue's searches, the first of queue A. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
+You are a FRESH session for one queue's searches, the first of queue A. Work in this tree (`/diagram/.worktrees/pages`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
 **FIRST, read `specs/518-money-pilgrimage-medicine-and-pleasure-quarters/briefs/shared.md` whole**: its sections 1 and 2 bind you, and its section 5 is your procedure. Then `request.md` beside `briefs/`, section "diagram#56, verbatim". With those and this brief you need not read the spec or plan. Your queue's letter is `a`. The write sessions that follow you in this tree read only what you save.
 

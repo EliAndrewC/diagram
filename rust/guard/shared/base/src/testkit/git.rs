@@ -8,7 +8,7 @@ use crate::tempdir::TempDir;
 use crate::tool::Said;
 
 pub(crate) use l7r_held_git::output;
-pub use l7r_held_git::stage;
+pub use l7r_held_git::{dated, stage};
 
 fn told(said: l7r_held_git::Said) -> Said {
     Said {
