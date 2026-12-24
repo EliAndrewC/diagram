@@ -40,6 +40,7 @@ use crate::{locks, real};
 pub mod find;
 pub mod guard;
 pub mod heal;
+pub mod idle;
 pub mod judge;
 pub mod line;
 pub mod orphan;
@@ -380,7 +381,13 @@ fn stood_still(
     })
 }
 
-type AllBounds = (stall::Bounds, progress::Bounds, line::Bounds, stray::Bounds);
+type AllBounds = (
+    stall::Bounds,
+    progress::Bounds,
+    line::Bounds,
+    stray::Bounds,
+    idle::Bounds,
+);
 
 // The bounds of the findings that have several, from `env`; the stalls' period is the progress's and the strays' too.
 fn all_bounds(env: &dyn Fn(&str) -> Option<String>) -> Result<AllBounds, String> {
@@ -390,6 +397,7 @@ fn all_bounds(env: &dyn Fn(&str) -> Option<String>) -> Result<AllBounds, String>
         progress::Bounds::of(env, stalled.again_s)?,
         line::Bounds::of(env)?,
         stray::Bounds::of(env, stalled.again_s)?,
+        idle::Bounds::of(env)?,
     ))
 }
 
@@ -414,7 +422,7 @@ pub fn cli(
         Ok(k) => k,
         Err(e) => return reply(String::new(), e, 2),
     };
-    let (bounds, progressed, compared, strayed) = match all_bounds(env) {
+    let (bounds, progressed, compared, strayed, idled) = match all_bounds(env) {
         Ok(b) => b,
         Err(e) => return reply(String::new(), e, 2),
     };
@@ -454,6 +462,7 @@ pub fn cli(
             let at = (common, proc.as_path(), tools.as_path());
             stray::found(at, &mut seen.borrow_mut(), &lines, now(), &strayed)
         },
+        idle: &|| idle::live::found(common, now(), &idled),
         // a recorded lane hold is a deliberate stop
         held: &|| l7r_lane::deliberate::held(common),
         stalls: &|| lane_stalls(common, env, now(), &bounds, &progressed),
