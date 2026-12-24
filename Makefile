@@ -1678,6 +1678,7 @@ downloads-tag: ## [project] tag every download-list entry [money] or [diagram] a
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record downloads tag
 
 # PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended
+# PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.both_links
 download-add: ## [project] append a source only the GM can fetch at the end of the canonical download list, under the next number taken under a host-wide lock (feature 313)   FILE=<draft.md, entries headed "### NEW. <the work>">
 	@if [ -z "$(FILE)" ]; then printf 'make download-add: FILE=<draft.md> is required - entries headed "### NEW. <the work>", each with a link line, "- Fallback:", "- **Rests on it:**" naming research/questions/<file>, and "- Blocked by:"\n' >&2; exit 2; fi
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record downloads add "$(FILE)"
