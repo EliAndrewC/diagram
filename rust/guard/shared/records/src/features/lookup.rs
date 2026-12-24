@@ -29,7 +29,7 @@ pub use words::{
 };
 
 // The spec root, from the repository's.
-const SPECS: &str = "specs";
+pub(super) const SPECS: &str = "specs";
 // The two kinds of folder under `open/` and `closed/`.
 const FEATURES: &str = "features";
 const STANDALONE: &str = "standalone-tasks";
@@ -256,13 +256,6 @@ pub fn pathspecs(name: &str) -> [String; 3] {
 // The regular expression of where a feature's directory stands, up to its name, in both layouts: for a caller that looks for a feature's
 // path in a text, its own words before and after it.
 pub const PATTERN: &str = r"specs/(?:(?:open|closed)/features/)?";
-
-// The path of `file` inside the feature named `name` as the flat layout has it: for a list made with no tree to ask, whose readers
-// take a path by the name in it ([`read`]) wherever the feature stands.
-#[must_use]
-pub fn old_path(name: &str, file: &str) -> String {
-    format!("{SPECS}/{name}/{file}")
-}
 
 // What a new file or directory is written for.
 #[derive(Debug, Clone, Copy)]

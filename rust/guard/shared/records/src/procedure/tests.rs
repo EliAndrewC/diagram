@@ -11,7 +11,7 @@ use super::{
 #[test]
 fn a_conversion_s_own_records_are_its_feature_s_and_the_two_triages() {
     assert_eq!(
-        conversion_records("9001-x"),
+        conversion_records("specs/9001-x"),
         [
             "specs/9001-x/tasks.md",
             "specs/9001-x/plan.md",
@@ -30,6 +30,13 @@ fn a_conversion_s_own_records_are_its_feature_s_and_the_two_triages() {
             "docs/records/claims-triage-skips.jsonl",
         ]
     );
+    // each listed where the feature stands, and each known as its record there
+    for dir in ["specs/open/features/9001-x", "specs/closed/features/9001-x"] {
+        let listed = conversion_records(dir);
+        assert_eq!(listed[0], format!("{dir}/tasks.md"));
+        assert_eq!(listed[8], format!("{dir}/archive/"));
+        assert!(listed.iter().all(|r| is_conversion_record("9001-x", r)));
+    }
 }
 
 // A record is matched whole, a directory of records with every file under it, a closing `/` ignored; another feature's, a name merely

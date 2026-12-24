@@ -24,14 +24,25 @@
     {
       "file": "docs/process/feature-work/part-2.md",
       "citation": "<!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.wrong_outcome -->"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers/cli.rs",
+      "citation": "// PROCESS: DEFECT_IS_WRONG_OUTCOME.outside_note_filed"
     }
   ],
   "named_by": [
     ".claude/agents/impl-drift.md",
+    "docs/process/DEFECTS_FIXED_WHERE_FOUND/refs.json",
+    "docs/process/EDGE_FINDING_CARRIED_AS_TASK/refs.json",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/refs.json",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/why.md",
+    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
     "docs/process/approach-checklist.md",
-    "docs/process/feature-work/part-2.md"
+    "docs/process/feature-work/part-2.md",
+    "research/editing-the-record.md",
+    "rust/gate/crates/owed/src/record/owed/answers/cli.rs",
+    "rust/gate/crates/owed/src/record/owed/tests/noted.rs"
   ],
   "names": [
     {
@@ -49,6 +60,10 @@
     {
       "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
       "name": "specs/449-rust-codebase/request.md"
+    },
+    {
+      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
+      "name": "375 T10"
     },
     {
       "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
@@ -72,7 +87,19 @@
     },
     {
       "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
+      "name": "451 T219"
+    },
+    {
+      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
+      "name": "451 T229"
+    },
+    {
+      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
       "name": "503 T42"
+    },
+    {
+      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
+      "name": "524 T63"
     },
     {
       "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/ident.json",
@@ -97,6 +124,10 @@
       "rule": "DEFECT_IS_WRONG_OUTCOME.effect_named"
     },
     {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "rule": "DEFECT_IS_WRONG_OUTCOME.outside_note_filed"
+    },
+    {
       "file": "docs/process/approach-checklist.md",
       "rule": "DEFECT_IS_WRONG_OUTCOME.effect_named"
     },
@@ -111,6 +142,18 @@
     {
       "file": "docs/process/feature-work/part-2.md",
       "rule": "DEFECT_IS_WRONG_OUTCOME.wrong_outcome"
+    },
+    {
+      "file": "research/editing-the-record.md",
+      "rule": "DEFECT_IS_WRONG_OUTCOME.outside_note_filed"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers/cli.rs",
+      "rule": "DEFECT_IS_WRONG_OUTCOME.outside_note_filed"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/tests/noted.rs",
+      "rule": "DEFECT_IS_WRONG_OUTCOME.outside_note_filed"
     }
   ]
 }

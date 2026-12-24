@@ -47,6 +47,7 @@ fn at(w: &super::World, rev: &str, path: &str) -> String {
 // The clone's commit holds plan.md and tasks.md as it wrote them, and the commit `staging` takes, on the clone's commit laid on a hand-in
 // that moved it meanwhile, rolls the plan over and moves the finished T01 to the archive. Rolled over in the clone, its parts would meet
 // those of a hand-in's own roll-over as add/add conflicts.
+// Asserts MARKDOWN_SIZE_CAPPED.one_writer_rolls.
 #[test]
 fn the_filing_rolls_over_and_archives_on_the_merged_commit_and_the_clone_keeps_its_own() {
     let w = with_a_foreign_draft("file-staged-one-writer");

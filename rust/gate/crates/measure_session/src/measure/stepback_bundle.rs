@@ -557,8 +557,7 @@ pub fn build(
         ),
     )?;
     // where the feature's directory stands, in either layout of `specs/`
-    let home = l7r_records::features::lookup::dir_named(root, feature)
-        .unwrap_or_else(|| root.join(l7r_records::features::lookup::old_path(feature, "")));
+    let home = l7r_records::features::spec_dir::dir(root, feature);
     let open = open_tasks(&home)?;
     write(
         &out.join("task.md"),

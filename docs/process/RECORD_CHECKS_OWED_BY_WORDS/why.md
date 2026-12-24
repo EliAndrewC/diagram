@@ -42,6 +42,11 @@ seen to repeat; no source weighs the others.
   itself quoted, on pages it had read, once `quote-check` has answered it.
 - `quote-check`: the note and the sentences carrying its mark. Another sentence of the block may change.
 
+**`rerun_wording_held`** - A re-run's new wording finding is on text an earlier answer let stand, and applying it in the middle of a landing
+owes the checks after it again. A fact found wrong is wrong whenever it is found, so it applies. It covers a pop-up's units and a
+question's `record-format` and `intro-check`, and holds only where every check of the reply is a re-run at the text as it stands; the
+same bundle recorded twice is no re-run. A held EDIT is fixed as a task of its own; the escape is for one wanted now, and is logged.
+
 **`own_edits_settle`** - A further round would re-read the check's own wording. It reaches an EDIT applied by hand word for word, once the
 same command is given the reply. A hand edit that departs from the EDIT owes its unit again. A wording EDIT, or one that swaps a
 punctuation mark for its variant, settles the other checks' answers too, because no fact moved; a factual one owes them.

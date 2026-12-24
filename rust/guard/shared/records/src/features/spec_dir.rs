@@ -29,7 +29,12 @@ pub fn root_of(root: &Path) -> PathBuf {
 // today's layout puts it.
 #[must_use]
 pub fn dir(root: &Path, name: &str) -> PathBuf {
-    lookup::dir_named(root, name).unwrap_or_else(|| root.join(lookup::old_path(name, "")))
+    lookup::dir_named(root, name).unwrap_or_else(|| root.join(nowhere(name)))
+}
+
+// The path from the root given to a feature named `name` that stands nowhere: where today's layout would put it.
+fn nowhere(name: &str) -> String {
+    format!("{}/{name}", lookup::SPECS)
 }
 
 // [`dir`]'s path from `root`, `/`-joined: `specs/498-x`, or `specs/open/features/498-x`.
@@ -37,7 +42,7 @@ pub fn dir(root: &Path, name: &str) -> PathBuf {
 pub fn rel(root: &Path, name: &str) -> String {
     match lookup::dir_named(root, name) {
         Some(d) => lookup::place_of(&d).1,
-        None => lookup::old_path(name, "").trim_end_matches('/').to_owned(),
+        None => nowhere(name),
     }
 }
 
@@ -81,10 +86,7 @@ pub fn found(root: &Path, rel: &str) -> String {
 // today's layout's where the revision holds no one such feature.
 #[must_use]
 pub fn rel_at(tree: &Path, rev: &str, name: &str) -> String {
-    lookup::feature(At::Rev(tree, rev), name).map_or_else(
-        |_| lookup::old_path(name, "").trim_end_matches('/').to_owned(),
-        |f| f.path,
-    )
+    lookup::feature(At::Rev(tree, rev), name).map_or_else(|_| nowhere(name), |f| f.path)
 }
 
 // The one feature directory under `root` whose name is `word` or opens with `word-` (a number, or a whole name), either layout; none

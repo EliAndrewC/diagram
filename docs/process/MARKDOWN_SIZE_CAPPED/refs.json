@@ -1,0 +1,379 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/md_size.rs",
+      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.appender_rolls"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/md_size.rs",
+      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/md_size.rs",
+      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.baseline_shrinks"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/md_size.rs",
+      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.merge_passes_once"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/md_size.rs",
+      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.one_writer_rolls"
+    },
+    {
+      "file": "rust/gate/crates/core/src/split_doc.rs",
+      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/downloads/src/record/downloads/parts.rs",
+      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/md_size.rs",
+      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/settled.rs",
+      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.one_writer_rolls"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/plan.rs",
+      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.one_writer_rolls"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/coord/handoff.rs",
+      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/checks.rs",
+      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/archive.rs",
+      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/archive/backfill_parts.rs",
+      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.units_moved_whole"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/archive/plan_parts.rs",
+      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.units_moved_whole"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/archive/request.rs",
+      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.units_moved_whole"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/archive/series.rs",
+      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.units_moved_whole"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/archive/series.rs",
+      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.units_moved_whole"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/archive/tasks_parts.rs",
+      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.units_moved_whole"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/FILE_LINE_CAP/refs.json",
+    "docs/process/LARGE_FILE_EDITED_BY_TOOL/refs.json",
+    "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/refs.json",
+    "docs/process/PLAN_READ_BY_SECTION/refs.json",
+    "docs/process/PLAN_READ_BY_SECTION/why.md",
+    "docs/process/RESEARCH_QUESTION_SIZE_CAPPED/refs.json",
+    "rust/gate/crates/checks/src/checks/md_size.rs",
+    "rust/gate/crates/checks/src/checks/md_size/tests.rs",
+    "rust/gate/crates/core/src/split_doc.rs",
+    "rust/gate/crates/downloads/src/record/downloads/parts.rs",
+    "rust/gate/crates/land_filing/src/file_staged/md_size.rs",
+    "rust/gate/crates/land_filing/src/file_staged/settled.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/one_writer.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/plan.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/plan.rs",
+    "rust/gate/crates/pages/src/coord/handoff.rs",
+    "rust/gate/crates/tree/src/checks.rs",
+    "rust/guard/shared/records/src/features/archive.rs",
+    "rust/guard/shared/records/src/features/archive/backfill_parts.rs",
+    "rust/guard/shared/records/src/features/archive/backfill_parts/tests.rs",
+    "rust/guard/shared/records/src/features/archive/plan_parts.rs",
+    "rust/guard/shared/records/src/features/archive/plan_parts/tests.rs",
+    "rust/guard/shared/records/src/features/archive/request.rs",
+    "rust/guard/shared/records/src/features/archive/request/tests.rs",
+    "rust/guard/shared/records/src/features/archive/series.rs",
+    "rust/guard/shared/records/src/features/archive/tasks_parts.rs",
+    "rust/guard/shared/records/src/features/archive/tasks_parts/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/CLAUDE.md",
+      "name": "docs/process/PLAN_READ_BY_SECTION"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/CLAUDE.md",
+      "name": "docs/settings/md-rolling.jsonl"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/CLAUDE.md",
+      "name": "docs/settings/md-size-baseline.jsonl"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
+      "name": "477 T238"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
+      "name": "477 T328"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
+      "name": "477 T577"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
+      "name": "477 T588"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
+      "name": "484 T08"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
+      "name": "484 T40"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
+      "name": "487 T08"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
+      "name": "500 T45"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
+      "name": "524 T26"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/md_size.rs"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/md_size/tests.rs"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+      "name": "rust/gate/crates/core/src/split_doc/tests.rs"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+      "name": "rust/gate/crates/downloads/src/record/downloads/parts/tests.rs"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/md_size.rs"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/settled.rs"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/plan.rs"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/plan.rs"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+      "name": "rust/gate/crates/tree/src/checks.rs"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+      "name": "rust/gate/crates/tree/src/checks/tests.rs"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+      "name": "rust/guard/shared/records/src/features/archive.rs"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+      "name": "rust/guard/shared/records/src/features/archive/backfill_parts/tests.rs"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+      "name": "rust/guard/shared/records/src/features/archive/plan_parts/tests.rs"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+      "name": "rust/guard/shared/records/src/features/archive/request/tests.rs"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+      "name": "rust/guard/shared/records/src/features/archive/series.rs"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+      "name": "rust/guard/shared/records/src/features/archive/tasks_parts/tests.rs"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+      "name": "rust/guard/shared/records/src/features/archive/tests.rs"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/measurements/results/2026-12-24T18-13-43Z/commands.txt",
+      "name": "docs/settings/md-size-baseline.jsonl"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/measurements/results/2026-12-24T18-13-43Z/commands.txt",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/measurements/results/2026-12-24T18-13-43Z/counts.tsv",
+      "name": "docs/records/review-ledger"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/why.md",
+      "name": "docs/process/FILE_LINE_CAP"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "MARKDOWN_SIZE_CAPPED.bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/md_size.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.appender_rolls"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/md_size.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/md_size.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.baseline_shrinks"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/md_size.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.merge_passes_once"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/md_size.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.one_writer_rolls"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/md_size/tests.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.appender_rolls"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/md_size/tests.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/md_size/tests.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.baseline_shrinks"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/md_size/tests.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.merge_passes_once"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/md_size/tests.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.one_writer_rolls"
+    },
+    {
+      "file": "rust/gate/crates/core/src/split_doc.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/downloads/src/record/downloads/parts.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/md_size.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/settled.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.one_writer_rolls"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/one_writer.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.one_writer_rolls"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/plan.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.one_writer_rolls"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/plan.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.appender_rolls"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/plan.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.one_writer_rolls"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/plan.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.units_moved_whole"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/coord/handoff.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/checks.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.bar_refused"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/archive.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.bar_refused"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/archive/backfill_parts.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.units_moved_whole"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/archive/backfill_parts/tests.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.units_moved_whole"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/archive/plan_parts.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.units_moved_whole"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/archive/plan_parts/tests.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.units_moved_whole"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/archive/request.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.units_moved_whole"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/archive/request/tests.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.units_moved_whole"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/archive/series.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.units_moved_whole"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/archive/tasks_parts.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.units_moved_whole"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/archive/tasks_parts/tests.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.units_moved_whole"
+    }
+  ]
+}

@@ -103,11 +103,13 @@ fn the_records_in_scope_by_path_are_the_shared_list() {
         feature: "485-f",
         declared: &[],
     };
-    for r in l7r_records::procedure::conversion_records("485-f") {
-        assert!(scope.by_path(&r), "{r}");
-    }
-    for r in l7r_records::procedure::conversion_records("999-g") {
-        assert!(r.starts_with("docs/") || !scope.by_path(&r), "{r}");
+    for at in ["specs", "specs/open/features", "specs/closed/features"] {
+        for r in l7r_records::procedure::conversion_records(&format!("{at}/485-f")) {
+            assert!(scope.by_path(&r), "{r}");
+        }
+        for r in l7r_records::procedure::conversion_records(&format!("{at}/999-g")) {
+            assert!(r.starts_with("docs/") || !scope.by_path(&r), "{r}");
+        }
     }
 }
 

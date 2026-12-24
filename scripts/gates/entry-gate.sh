@@ -79,6 +79,7 @@ fi
 if why="$("$EG_HERE/l7r-gate.sh" push-gate skip entry 2>/dev/null)"; then printf '  %s\n' "$why"; exit 0; fi
 # GUARD_EDIT_OK: 511 T04 - a wait for one of the record's places is said, every other word of stderr dropped as before; a landing's,
 # made with the lane held, ends after 15 minutes (a GUESS), the check then run with no place; a hand-in's (`L7R_DELTA_BASE` set) has no end
+# PROCESS: MEMORY_BOUGHT_WITH_TIME.record_takes_turns
 most=900; [ -z "${L7R_DELTA_BASE:-}" ] || most=""
 OWED="$(L7R_RECORD_PLACES_MOST=$most "$EG_HERE/l7r-gate.sh" record record-owed --root "$ROOT" --unanswered $SKIP 2> >(sed -n '/^record: /p' >&2) || true)"  # GUARD_EDIT_OK: 449 T87 - the port of record_owed.py
 case "$OWED" in ""|"record-owed: no record check is owed"*) [ -z "$SKIP" ] && "$EG_HERE/l7r-gate.sh" push-gate pass entry 2>/dev/null; exit 0 ;; esac  # an escaped pass is never stored

@@ -20,3 +20,16 @@
 - **Reopens**: the memory limit raised well past what the sessions use together.
 - **Measurements**: the setting as it stands
   - `2026-12-23T17-31-51Z`: `TILE_WORKERS` is 3, as first measured (324)
+
+## The record's heavy commands, all at once or in turn (2026-12-23, 511 T04 and T93; placed 2026-12-24, 524 T63)
+
+- **Weighed**: how check bundles started together are kept from filling the memory. On 2026-12-23 seven, of 208 to 228 MB each, started
+  within a minute, and three processes were killed (`docs/process/audits/record-places.md`).
+- **Weighed**: which decision owns it: this one, `MEASURED_MAX_BUILDERS`, `WAIT_BOUNDED_BY_PRODUCER` and `RECORD_CHECKS_OWED_BY_WORDS`.
+- **Taken**: `record_takes_turns`, here: the same rule, time given up for memory, at another place.
+- **Rejected**: a `make` put on the research sessions' PATH, the stopgap of 2026-12-22: it held only the calls whose session's PATH named
+  it, and said nothing of the wait.
+- **Rejected**: `MEASURED_MAX_BUILDERS`: it sets how many builders work at once, by what lands; the record's commands are no builders.
+- **Rejected**: `WAIT_BOUNDED_BY_PRODUCER`: it bounds a session's shell loops, by whether their writer lives.
+- **Rejected**: `RECORD_CHECKS_OWED_BY_WORDS`: which checks are owed does not change with how many run at once.
+- **Reopens**: a process killed for memory while the places are held, or a landing's wait that reaches its end.

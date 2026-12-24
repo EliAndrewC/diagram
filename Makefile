@@ -1814,6 +1814,7 @@ doc-checks:     ## [tests] make quick without its engine build: the text, size, 
 	@printf '\n\033[1mdoc-checks: clean\033[0m\n'
 
 # PROCESS: FILE_LINE_CAP.over_bar_refused
+# PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused
 _doc-checks:
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check house-style-delta --selftest >/dev/null
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check house-style-delta .

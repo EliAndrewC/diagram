@@ -32,6 +32,9 @@
 - [x] T25 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T16, the conversion of `PERF_BOOKENDS_REQUIRED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T26 [kind: docs/tooling] two rules with no owning process decision, found by 523 T78 converting PLAN_READ_BY_SECTION: the 20,000-byte md-size bar (rust/gate/crates/checks/src/checks/md_size.rs CAP, docs/settings/md-rolling.jsonl) and the roll-over of a feature's open files into parts at that bar (rust/guard/shared/records/src/features/archive/{series,plan_parts,tasks_parts,request,backfill_parts}.rs; 477 T238, T294, T330, 487 T08) - place each by docs/process/placement-checklist.md and cite its sites
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T28 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T78, the conversion of `PLAN_READ_BY_SECTION`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
@@ -63,6 +66,9 @@
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T57 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T88, the conversion of `RECIPE_COMMENT_NEVER_RUNS`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T63 [kind: docs/tooling] three behaviors of the record checks' answer store have no rule and no owner - placed by docs/process/placement-checklist.md: a check's OUTSIDE THE CHANGE and NOTED lines filed or kept (rust/gate/crates/owed/src/record/owed/answers/cli.rs; 375 T10, 451 T219, T229), a re-run on answered text having its wording findings held (rust/gate/crates/owed/src/record/owed/answers.rs RERUN; 451 T232), and the record's heavy commands taking turns, a landing's wait ending at 900 s (scripts/gates/entry-gate.sh, rust/gate/crates/record/src/record/places.rs; 511 T04)
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T65 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T90, the conversion of `RECORD_CHECKS_OWED_BY_WORDS`: its checks, fix rounds and record, by docs/process/procedures/close-out.md

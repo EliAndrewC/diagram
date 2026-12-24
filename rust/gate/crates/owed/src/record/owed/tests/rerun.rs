@@ -5,6 +5,7 @@ use super::super::answers::{answer_unit, keep_noted_rows, rerun_at, rerun_said, 
 
 const FP: &str = "ee9707b851db0435";
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held.
 #[test]
 fn a_second_answer_on_one_fingerprint_is_a_re_run_and_a_new_fingerprint_clears_it() {
     let root = crate::checks::scratch("owed-rerun");
@@ -51,6 +52,7 @@ fn a_second_answer_on_one_fingerprint_is_a_re_run_and_a_new_fingerprint_clears_i
     assert_eq!(rerun_at(&store, "modal-form:sheet/y"), None);
 }
 
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held.
 #[test]
 fn rows_kept_as_listed_notes() {
     let root = crate::checks::scratch("owed-rerun-kept");

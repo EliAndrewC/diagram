@@ -221,6 +221,62 @@
     "format": "/diagram/.git/l7r-close-out/524-T49-format3.md",
     "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light5/reply.md"
    }
+  },
+  "T26": {
+   "section_sha256": "07db676f87207b52ca4daf6df31622bc68da70a4cbf2602df4e4d950720bfbe7",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One new process decision, MARKDOWN_SIZE_CAPPED, owns both the 20,000-byte bar and the roll-over, instead of one ident each",
+     "class": "within",
+     "why": "The task asks that each rule be placed by the checklist, not that each get its own ident; both are placed and both get rules on the card."
+    },
+    {
+     "id": "D2",
+     "summary": "No existing ident (FILE_LINE_CAP, RESEARCH_QUESTION_SIZE_CAPPED, PLAN_READ_BY_SECTION, LARGE_FILE_EDITED_BY_TOOL, LOG_ENTRY_IN_ITS_OWN_FILE) fits either rule",
+     "class": "within",
+     "why": "This is the placement the task orders, with a reason given per candidate and recorded in history.md."
+    },
+    {
+     "id": "D3",
+     "summary": "The card states six rules: bar_refused, baseline_shrinks, appender_rolls, units_moved_whole, one_writer_rolls, merge_passes_once",
+     "class": "within",
+     "why": "They cover the bar and the roll-over the task names; none exempts a file or relaxes the bar."
+    },
+    {
+     "id": "D4",
+     "summary": "Documents and comments alone, no behavior change",
+     "class": "within",
+     "why": "The task is kind docs/tooling and asks for placement and citations only; no code change was asked for."
+    },
+    {
+     "id": "D5",
+     "summary": "Sites cited: md_size.rs, archive.rs and its five named parts, the staging writers, _doc-checks, and four other constants holding the same bar; docs/settings/md-rolling.jsonl is not listed",
+     "class": "within",
+     "why": "Every code site the task names is covered and more are added. The settings file is data read by the size check, whose code is cited; the plan does not declare it excluded."
+    },
+    {
+     "id": "D6",
+     "summary": "The four other constants stop reading PROCESS: GUESS and cite the new ident, the figure being the GM's",
+     "class": "within",
+     "why": "484 request.md, 'The size bar': the GM proposed 'Something like 20 KB?' and the 20,000 bytes was the session's agreed form of it."
+    },
+    {
+     "id": "D7",
+     "summary": "Mended in passing: the stale plan_parts.rs comment, a moved file's citation-baseline row, and why.md's statement that the bar had no owner",
+     "class": "within",
+     "why": "Corrections of statements that are false or become false with this task, in the files it touches; nothing asked for is dropped."
+    },
+    {
+     "id": "D8",
+     "summary": "Worked before 524 T27, in one landing",
+     "class": "within",
+     "why": "Order only; T27 remains its own filed task and nothing is dropped."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -232,6 +288,18 @@
   },
   "### T19 Approach (checklist part A)": {
    "sha256": "d720b3a15dc58256b5283bb1582b444fd3c5da44e9c9fde39a60d2803334776a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T63 Approach (checklist part A)": {
+   "sha256": "d2298ae30db28b440efeee337afda93e34d20a82b6d8d7178134a21e080576b6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Approach (checklist part A)": {
+   "sha256": "97f2d76e376331ed4810a17e2079833f83a8007fa9165b6a82d5fb421584bbaf",
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
@@ -275,6 +343,116 @@
      "summary": "Done when builder-checks is clean, the text names the four reasons and the old rule is nowhere stated as current; a claim that it cannot be done goes to the arbiter",
      "class": "within",
      "why": "The exit measures the finding itself and gives no way to finish with the stale account left in place."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T63 (three behaviors of the record checks' answer store have no rule and no owner: the conversion of RECORD_CHECKS_OWED_BY_WORDS left two of them listed as \"a behavior no rule of this card states\")",
+    "### T63 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T63-1",
+     "summary": "No behavior changes: documents, comments and test assertion labels alone",
+     "class": "within",
+     "why": "The task line asks that three existing behaviors be placed under an owner by the placement checklist; it asks for no change to them."
+    },
+    {
+     "id": "T63-2",
+     "summary": "Notes outside the change (OUTSIDE THE CHANGE and NOTED lines filed or kept) go to DEFECT_IS_WRONG_OUTCOME.outside_note_filed, not DEFECTS_FIXED_WHERE_FOUND",
+     "class": "within",
+     "why": "The task leaves the owner to the checklist; the first of its three behaviors gets one named rule and one owner."
+    },
+    {
+     "id": "T63-3",
+     "summary": "A re-run's held wording EDITs go to RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held",
+     "class": "within",
+     "why": "The second behavior the task names gets one named rule and one owner."
+    },
+    {
+     "id": "T63-4",
+     "summary": "The heavy commands' turns, a landing's bounded wait included, go to MEMORY_BOUGHT_WITH_TIME.record_takes_turns, not WAIT_BOUNDED_BY_PRODUCER; that decision's summary is widened to cover them",
+     "class": "within",
+     "why": "The third behavior the task names, with its 900 s end, gets one named rule and one owner; the widening is what holding it there requires."
+    },
+    {
+     "id": "T63-5",
+     "summary": "The counts and times, 900 s among them, stay as they are, stated as GUESSes; the audit record-places.md stays the mechanism's own",
+     "class": "within",
+     "why": "The task asks for ownership, not for new values; no limit is raised or lowered, and the rule says openly that they are guesses."
+    },
+    {
+     "id": "T63-6",
+     "summary": "Each rule is cited at the named code sites and asserted by its behavior's tests; untested_by_design entries saying no rule states it are removed or pointed at the owner",
+     "class": "within",
+     "why": "Covers every site the task line names and ends the listing the task was filed about."
+    },
+    {
+     "id": "T63-7",
+     "summary": "The preflight's wait is named in why.md and not cited in its file",
+     "class": "within",
+     "why": "The task line does not name the preflight; the plan mentions it beyond what was asked and leaves out nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T26 (two rules with no owning process decision, found by 523 T78 converting PLAN_READ_BY_SECTION)",
+    "### T26 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One new process decision, MARKDOWN_SIZE_CAPPED, owns both the 20,000-byte bar and the roll-over, instead of one ident each",
+     "class": "within",
+     "why": "The task asks that each rule be placed by the checklist, not that each get its own ident; both are placed and both get rules on the card."
+    },
+    {
+     "id": "D2",
+     "summary": "No existing ident (FILE_LINE_CAP, RESEARCH_QUESTION_SIZE_CAPPED, PLAN_READ_BY_SECTION, LARGE_FILE_EDITED_BY_TOOL, LOG_ENTRY_IN_ITS_OWN_FILE) fits either rule",
+     "class": "within",
+     "why": "This is the placement the task orders, with a reason given per candidate and recorded in history.md."
+    },
+    {
+     "id": "D3",
+     "summary": "The card states six rules: bar_refused, baseline_shrinks, appender_rolls, units_moved_whole, one_writer_rolls, merge_passes_once",
+     "class": "within",
+     "why": "They cover the bar and the roll-over the task names; none exempts a file or relaxes the bar."
+    },
+    {
+     "id": "D4",
+     "summary": "Documents and comments alone, no behavior change",
+     "class": "within",
+     "why": "The task is kind docs/tooling and asks for placement and citations only; no code change was asked for."
+    },
+    {
+     "id": "D5",
+     "summary": "Sites cited: md_size.rs, archive.rs and its five named parts, the staging writers, _doc-checks, and four other constants holding the same bar; docs/settings/md-rolling.jsonl is not listed",
+     "class": "within",
+     "why": "Every code site the task names is covered and more are added. The settings file is data read by the size check, whose code is cited; the plan does not declare it excluded."
+    },
+    {
+     "id": "D6",
+     "summary": "The four other constants stop reading PROCESS: GUESS and cite the new ident, the figure being the GM's",
+     "class": "within",
+     "why": "484 request.md, 'The size bar': the GM proposed 'Something like 20 KB?' and the 20,000 bytes was the session's agreed form of it."
+    },
+    {
+     "id": "D7",
+     "summary": "Mended in passing: the stale plan_parts.rs comment, a moved file's citation-baseline row, and why.md's statement that the bar had no owner",
+     "class": "within",
+     "why": "Corrections of statements that are false or become false with this task, in the files it touches; nothing asked for is dropped."
+    },
+    {
+     "id": "D8",
+     "summary": "Worked before 524 T27, in one landing",
+     "class": "within",
+     "why": "Order only; T27 remains its own filed task and nothing is dropped."
     }
    ]
   }

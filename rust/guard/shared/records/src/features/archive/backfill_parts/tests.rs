@@ -31,6 +31,7 @@ fn scratch(tag: &str, feature: &str, text: &str) -> (TempDir, std::path::PathBuf
     (t, d)
 }
 
+// Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
 #[test]
 fn a_backfill_past_the_bar_rolls_over_whole_and_reads_back_as_it_stood() {
     let whole = backfill(200);
