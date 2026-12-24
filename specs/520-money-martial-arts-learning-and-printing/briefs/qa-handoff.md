@@ -162,3 +162,4 @@ FOR THE MERGE: none.
 WAITS ON: nothing.
 
 FOR A CORRECTION TASK: S1's, on 0165, stands; the domain schools' gifts (0553, `sword-fee-domain`) bear on it too.
+Session S2 (Q3 and Q4: 0564, 0565) and the sessions after it go on in `qa-handoff-2.md`, beside this file.
