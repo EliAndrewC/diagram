@@ -1,0 +1,193 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
+      "citation": "// PROCESS: README_WRITTEN_BY_GM.destination_judged"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
+      "citation": "// PROCESS: README_WRITTEN_BY_GM.destination_judged"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
+      "citation": "// PROCESS: README_WRITTEN_BY_GM.destination_judged"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
+      "citation": "// PROCESS: README_WRITTEN_BY_GM.gm_delegated_escape"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
+      "citation": "// PROCESS: README_WRITTEN_BY_GM.knowledge_home"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
+      "citation": "// PROCESS: README_WRITTEN_BY_GM.readme_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
+      "citation": "// PROCESS: README_WRITTEN_BY_GM.readme_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
+      "citation": "// PROCESS: README_WRITTEN_BY_GM.tree_bounds"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
+      "citation": "// PROCESS: README_WRITTEN_BY_GM.tree_bounds"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
+      "citation": "// PROCESS: README_WRITTEN_BY_GM.tree_bounds"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
+      "citation": "// PROCESS: README_WRITTEN_BY_GM.unresolved_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
+      "citation": "// PROCESS: README_WRITTEN_BY_GM.unresolved_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
+      "citation": "// PROCESS: README_WRITTEN_BY_GM.unresolved_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
+      "citation": "// PROCESS: `README_WRITTEN_BY_GM`"
+    }
+  ],
+  "named_by": [
+    "docs/gm-rulings/part-12.md",
+    "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/HOOK_EVENTS_LOGGED/refs.json",
+    "docs/process/HOOK_EVENTS_LOGGED/why.md",
+    "docs/process/claims-blocks.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "rust/guard/command_rules/src/guards/readme_hooks.rs",
+    "rust/guard/command_rules/src/guards/readme_hooks/tests.rs",
+    "tests/hooks/test-readme-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/history.md",
+      "name": "docs/gm-rulings/part-12.md"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/history.md",
+      "name": "451 T67"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/history.md",
+      "name": "451 T75"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/history.md",
+      "name": "451 T79"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/history.md",
+      "name": "496 T11"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/history.md",
+      "name": "523 T87"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/history.md",
+      "name": "524 T43"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/ident.json",
+      "name": "rust/guard/command_rules/src/guards/readme_hooks.rs"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/ident.json",
+      "name": "rust/guard/command_rules/src/guards/readme_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/measurements/results/2026-12-24T15-25-03Z/commands.txt",
+      "name": "tests/hooks/readme-hooks.sh"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/why.md",
+      "name": "docs/process/GUARD_ESCAPE_STATES_REASON"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
+      "rule": "README_WRITTEN_BY_GM.destination_judged"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
+      "rule": "README_WRITTEN_BY_GM.gm_delegated_escape"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
+      "rule": "README_WRITTEN_BY_GM.knowledge_home"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
+      "rule": "README_WRITTEN_BY_GM.readme_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
+      "rule": "README_WRITTEN_BY_GM.tree_bounds"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks.rs",
+      "rule": "README_WRITTEN_BY_GM.unresolved_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/tests.rs",
+      "rule": "README_WRITTEN_BY_GM.destination_judged"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/tests.rs",
+      "rule": "README_WRITTEN_BY_GM.gm_delegated_escape"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/tests.rs",
+      "rule": "README_WRITTEN_BY_GM.readme_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/tests.rs",
+      "rule": "README_WRITTEN_BY_GM.tree_bounds"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/tests.rs",
+      "rule": "README_WRITTEN_BY_GM.unresolved_refused"
+    },
+    {
+      "file": "tests/hooks/test-readme-hooks.sh",
+      "rule": "README_WRITTEN_BY_GM.destination_judged"
+    },
+    {
+      "file": "tests/hooks/test-readme-hooks.sh",
+      "rule": "README_WRITTEN_BY_GM.gm_delegated_escape"
+    },
+    {
+      "file": "tests/hooks/test-readme-hooks.sh",
+      "rule": "README_WRITTEN_BY_GM.knowledge_home"
+    },
+    {
+      "file": "tests/hooks/test-readme-hooks.sh",
+      "rule": "README_WRITTEN_BY_GM.readme_refused"
+    },
+    {
+      "file": "tests/hooks/test-readme-hooks.sh",
+      "rule": "README_WRITTEN_BY_GM.tree_bounds"
+    },
+    {
+      "file": "tests/hooks/test-readme-hooks.sh",
+      "rule": "README_WRITTEN_BY_GM.unresolved_refused"
+    }
+  ]
+}

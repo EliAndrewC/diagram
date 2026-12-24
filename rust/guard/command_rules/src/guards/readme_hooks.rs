@@ -97,17 +97,20 @@ const SEGMENT_KEPT: usize = 120;
 // A quoted string held in a string's text (`'(tmp / "README.md").write_text(1)'`): the string is a program's text, not a path.
 static HELD: LazyLock<Regex> = LazyLock::new(|| re(r#"(['"])[^'"]*\1"#));
 
+// PROCESS: README_WRITTEN_BY_GM.readme_refused
 // Whether a path is a README by its name.
 fn named(path: &str) -> bool {
     FILE.is_match(path.trim_matches(['\'', '"']))
         .unwrap_or(false)
 }
 
+// PROCESS: README_WRITTEN_BY_GM.tree_bounds
 // Whether a path lies in the tree: the mirror, one of its clones, or a copy of this project anywhere else (`copy`).
 fn in_tree(path: &str, main: &str) -> bool {
     matches!(classify(Some(path), main), "main" | "clone") || copy(path, main)
 }
 
+// PROCESS: README_WRITTEN_BY_GM.tree_bounds
 // Whether a path lies in a copy of this project outside the mirror and its clones, known by what its directory is, never by its
 // path: the repository nearest above it is a copy when its common git dir is the mirror's or a clone's (a `git worktree add` into
 // scratch), or its origin is this repository - the mirror, a clone, the mirror's own origin by any scheme, or a local repository that is
@@ -136,6 +139,7 @@ fn mirror_git(main: &str) -> String {
     repo(Path::new(main)).unwrap_or_else(|| format!("{main}/.git"))
 }
 
+// PROCESS: README_WRITTEN_BY_GM.tree_bounds
 // Whether the repository whose git dir is `git` is this project's: the mirror's or a clone's, or its origin this repository.
 fn ours(git: &str, main: &str, hops: u8) -> bool {
     let tree = |p: &str| matches!(classify(Some(&normpath(p)), main), "main" | "clone");
@@ -186,6 +190,7 @@ fn key(url: &str) -> String {
         .replacen(':', "/", 1)
 }
 
+// PROCESS: README_WRITTEN_BY_GM.destination_judged
 // A Python program with each one-line string that holds a quoted string of its own blanked to `""`, read as Python's lexer reads
 // it (a `#` outside a string ends the line's code, kept as it is; a backslash escapes the next character; a string left open at
 // its line's end kept as it is). Such a string is the program's text - a test's `write_text('(tmp / "README.md").write_text(1)')` -
@@ -320,6 +325,7 @@ fn humanish(src: &str) -> Option<String> {
     (!name.is_empty() && !name.contains(['$', '`'])).then(|| name.to_owned())
 }
 
+// PROCESS: README_WRITTEN_BY_GM.unresolved_refused
 // The places of the work trees of this project a command makes, or None where one cannot be resolved: every README the command writes
 // then counts, failing closed. Such a tree is made by a `git worktree add` whose repository (its `-C`, else where the command stands) is the
 // tree, or by a `git clone` of this repository: a URL by the mirror's origin, a path in the tree, a copy, or a work tree an earlier call
@@ -434,6 +440,7 @@ fn command_hit(
     })
 }
 
+// PROCESS: README_WRITTEN_BY_GM.destination_judged
 // The README a write target puts in the tree, or None.
 fn written(t: &Target, tree: &dyn Fn(&str) -> bool) -> Option<String> {
     if t.how == "read" {
@@ -444,6 +451,7 @@ fn written(t: &Target, tree: &dyn Fn(&str) -> bool) -> Option<String> {
     }
     match &t.path {
         Some(p) => (named(p) && tree(p)).then(|| p.clone()),
+        // PROCESS: README_WRITTEN_BY_GM.unresolved_refused
         // a destination the walk cannot resolve (a variable read from input) is judged by where it stands in the segment, whose quoted text
         // and heredoc bodies the walk has already blanked: a README there counts, failing closed
         None => UNRESOLVED
@@ -454,6 +462,7 @@ fn written(t: &Target, tree: &dyn Fn(&str) -> bool) -> Option<String> {
     }
 }
 
+// PROCESS: README_WRITTEN_BY_GM.destination_judged
 // The README a Python program writes in the tree, standing in `here` (None where unknown), or None.
 fn program_writes(body: &str, here: Option<&str>, tree: &dyn Fn(&str) -> bool) -> Option<String> {
     // Only the lines that write are read: a literal that a line compares, passes on or reads is no destination, nor is a string's
@@ -474,6 +483,7 @@ fn program_writes(body: &str, here: Option<&str>, tree: &dyn Fn(&str) -> bool) -
     if reads(&|p: &str| named(p)).is_some() {
         return None;
     }
+    // PROCESS: README_WRITTEN_BY_GM.unresolved_refused
     // a README joined onto a base the program computes (`Path(d) / 'README.md'`) and written counts, failing closed
     PY_WRITE
         .find(&writing)
@@ -511,6 +521,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         .input
         .get("tool_input")
         .map_or("", |t| field(t, "command"));
+    // PROCESS: README_WRITTEN_BY_GM.gm_delegated_escape
     match escape_or_refuse(cmd, "README_OK") {
         Escape::Escaped(why) => {
             log::fire(
@@ -548,6 +559,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         &event.input,
         session,
     );
+    // PROCESS: README_WRITTEN_BY_GM.knowledge_home
+    // PROCESS: README_WRITTEN_BY_GM.readme_refused
     vec![Answer::Refuse(format!(
         "BLOCKED: writing a README ({found}).\n\n\
 A README is not loaded into context; a directory CLAUDE.md is, whenever work happens there. Put it in:\n  \

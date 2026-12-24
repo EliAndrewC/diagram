@@ -31,6 +31,8 @@ fn bash(cmd: &str) -> Option<String> {
     at(cmd, CLONE)
 }
 
+// Asserts README_WRITTEN_BY_GM.readme_refused.
+// Asserts README_WRITTEN_BY_GM.destination_judged.
 #[test]
 fn a_write_of_a_readme_is_a_hit_and_a_read_or_mention_is_not() {
     let tool = |name: &str, path: &str| hit(&event(name, &json!({"file_path": path})), MAIN, "/");
@@ -69,6 +71,8 @@ fn a_write_of_a_readme_is_a_hit_and_a_read_or_mention_is_not() {
     );
 }
 
+// Asserts README_WRITTEN_BY_GM.destination_judged.
+// Asserts README_WRITTEN_BY_GM.tree_bounds.
 #[test]
 fn the_destination_in_the_tree_is_judged_never_a_name_the_command_holds() {
     // the destination is a README by its name, but it stands in scratch
@@ -138,6 +142,8 @@ fn the_destination_in_the_tree_is_judged_never_a_name_the_command_holds() {
     assert!(bash("rm docs/README.md").is_some());
 }
 
+// Asserts README_WRITTEN_BY_GM.destination_judged.
+// Asserts README_WRITTEN_BY_GM.unresolved_refused.
 #[test]
 fn a_git_redirect_a_shell_program_and_a_python_program_are_judged_by_where_they_write() {
     let py = |body: &str| {
@@ -210,6 +216,7 @@ fn a_git_redirect_a_shell_program_and_a_python_program_are_judged_by_where_they_
 
 // A README's write that a program only quotes - in a comment on a line that writes, or inside another string - is no write of it; the
 // README it writes is.
+// Asserts README_WRITTEN_BY_GM.destination_judged.
 #[test]
 fn a_readme_quoted_in_a_programs_comment_or_string_is_no_write() {
     let py = |body: &str| {
@@ -286,6 +293,7 @@ fn copies(root: &std::path::Path) {
 }
 
 // A copy of this project anywhere is the tree, known by what its directory is (`copies`, the fixture), never by its path.
+// Asserts README_WRITTEN_BY_GM.tree_bounds.
 #[test]
 fn a_copy_of_the_project_anywhere_is_the_tree_known_by_what_it_is() {
     let root = std::env::temp_dir().join(format!("l7r-readme-t67-{}", std::process::id()));
@@ -348,6 +356,7 @@ fn a_copy_of_the_project_anywhere_is_the_tree_known_by_what_it_is() {
 }
 
 // A work tree the command itself makes is not on disk when the guard reads: judged by what it is a work tree of.
+// Asserts README_WRITTEN_BY_GM.tree_bounds.
 #[test]
 fn a_work_tree_the_command_makes_is_judged_by_what_it_copies() {
     let root = std::env::temp_dir().join(format!("l7r-readme-t67-made-{}", std::process::id()));
@@ -433,6 +442,8 @@ fn a_work_tree_the_command_makes_is_judged_by_what_it_copies() {
 // A work tree the command makes holds the READMEs written under its place and no other. The place is the walk's where the call runs -
 // `worktree add`'s path past its valued options, relative to its `-C`; a clone's directory, else the one git names from its source; a
 // variable's as the walk expands it - and one the walk cannot resolve fails closed, every README the command writes counted.
+// Asserts README_WRITTEN_BY_GM.tree_bounds.
+// Asserts README_WRITTEN_BY_GM.unresolved_refused.
 #[test]
 fn a_work_tree_the_command_makes_holds_the_readmes_under_its_place() {
     let long = format!(
@@ -500,6 +511,8 @@ fn a_work_tree_the_command_makes_holds_the_readmes_under_its_place() {
     std::fs::remove_dir_all(&root).unwrap_or_default();
 }
 
+// Asserts README_WRITTEN_BY_GM.readme_refused.
+// Asserts README_WRITTEN_BY_GM.gm_delegated_escape.
 #[test]
 fn the_refusal_and_the_escape() {
     // the session's tree through its `CLONE_MAIN` seam
@@ -533,6 +546,7 @@ fn the_refusal_and_the_escape() {
 
 // A Python program's triple-quoted text that nothing closes, forty escapes after its opening: a backtracking pattern in place of the
 // scan would try 2^40 readings and never answer. The lone quote after them does not close the text. Judged in a child under a deadline.
+// Asserts README_WRITTEN_BY_GM.destination_judged.
 #[test]
 fn a_triple_quote_nothing_closes_is_judged_in_time() {
     const CHILD: &str = "L7R_README_TRIPLE_IN_TIME";
@@ -571,6 +585,7 @@ fn the_text_without_its_triples_is_the_patterns() {
 // The mirror holds the common git directory and every tree is a `.worktrees/<role>` whose `.git` is a file. A README in the
 // coordinator's tree or a builder's is then the tree's; a worktree of the mirror made anywhere is a copy (its pointer followed by the
 // resolver to the mirror's common directory), and so is a clone of the mirror's origin; a scratch repository beside it is not.
+// Asserts README_WRITTEN_BY_GM.tree_bounds.
 #[test]
 fn in_the_develop_branch_layout_a_tree_and_a_worktree_of_the_mirror_are_the_tree() {
     let root = std::env::temp_dir().join(format!("l7r-readme-t022-{}", std::process::id()));

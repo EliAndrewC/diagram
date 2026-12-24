@@ -1,0 +1,7 @@
+# at 98a34b7092, 2026-12-24
+git ls-files | grep -iE '(^|/)readme(\.[a-z0-9]+)?$'
+git log --diff-filter=A --since=2026-11-21 --name-only -- '*README' '*README.*' '*readme.*'
+make guard-log GUARD=readme FULL=1
+make guard-log GUARD=readme SINCE=2026-08-30 EVENT=escaped
+# the gaps: each call below sent to the built guard as a PreToolUse event, CLONE_MAIN=/repo, cwd /repo/.worktrees/coordinator
+tests/hooks/readme-hooks.sh pretool
