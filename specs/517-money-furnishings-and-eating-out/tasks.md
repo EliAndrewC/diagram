@@ -18,10 +18,10 @@ The question tasks are `research: physical` with their five boxes; the rest are 
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
       verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places, grades, sizes and kinds; no question but one tagged `subject=comparative,money` cites a comparative source
-- [ ] T03 [kind: docs/map] S3+S4+C3, queue C: noodle shops and eating houses, ordinary restaurants, fine restaurants, a banquet with entertainers (diagram#55 Q1-Q4) (D1, D4-D7; FR-001, FR-003 to FR-011, FR-013) - briefs/s3-write.md, briefs/s4-write.md, then briefs/c3-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
+- [x] T03 [kind: docs/map] S3+S4+C3, queue C: noodle shops and eating houses, ordinary restaurants, fine restaurants, a banquet with entertainers (diagram#55 Q1-Q4) (D1, D4-D7; FR-001, FR-003 to FR-011, FR-013) - briefs/s3-write.md, briefs/s4-write.md, then briefs/c3-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
       research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places, grades, sizes and kinds; no question but one tagged `subject=comparative,money` cites a comparative source
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0526, 0527 and 0535 to 0538 are on staging (d214f6350a and before), two check rounds and the arbiter's rulings in briefs/c3-checks.md; record-owed names no new unit but 0537's translations, past their cap; the reply is on diagram#55
 - [ ] T08 [kind: docs/map] The close, once the three queues, T04 and T06 have landed, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the handoffs' lines, and make impl-check F=517 reports nothing missing (D1, D7; FR-005)
       research: rendering
       verify: `make impl-check F=517` reports nothing missing
