@@ -31,6 +31,8 @@
     }
   ],
   "named_by": [
+    "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
+    "docs/process/DEFECT_IS_WRONG_OUTCOME/refs.json",
     "docs/process/EDGE_FINDING_CARRIED_AS_TASK/refs.json",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/CLAUDE.md",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/refs.json",

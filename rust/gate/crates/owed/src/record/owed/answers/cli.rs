@@ -175,6 +175,7 @@ pub fn keep_noted_rows(root: &Rooted, rows: &[Value]) -> Result<Option<String>, 
     keep_noted(root, rows, None)
 }
 
+// PROCESS: DEFECT_IS_WRONG_OUTCOME.outside_note_filed
 // Appends the findings a reply lists outside its change to the active feature's `found.jsonl` as open rows, and keeps its other notes.
 //
 // # Errors

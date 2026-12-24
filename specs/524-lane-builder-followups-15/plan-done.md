@@ -117,6 +117,41 @@
 4. **What is left and where filed.** Nothing left.
 
 <!-- plan-archive: archived 2026-12-24 -->
+### T63 (three behaviors of the record checks' answer store have no rule and no owner: the conversion of RECORD_CHECKS_OWED_BY_WORDS left two of them listed as "a behavior no rule of this card states")
+
+- **Approach**: each concern is placed by `docs/process/placement-checklist.md` and becomes one named rule of the decision that owns it, on its card, in `why.md` and in a `history.md` entry with what was weighed, and is cited where the code carries it. No behavior changes: documents and comments alone.
+  - **The cause**: the behaviors came with 375 T10, 451 T219, T229, T232 and T249 and 511 T04 and T93, none of which named a rule; the conversion kept to the old row's own rules.
+  - **(1) Notes outside the change** go to `DEFECT_IS_WRONG_OUTCOME.outside_note_filed`: the same rule, that only a wrong outcome is work. `DEFECTS_FIXED_WHERE_FOUND` states the filing alone, a part of the concern.
+  - **(2) A re-run's wording EDITs** go to `RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held`: the same rule as its `answer_stands`, that an answer holds while the words it read stand.
+  - **(3) The heavy commands' turns** go to `MEMORY_BOUGHT_WITH_TIME.record_takes_turns`: the same rule, time given up for memory. Its summary, which named renders and tests alone, is widened to the record's heavy commands. A landing's bounded wait (900 s, a GUESS) is part of this rule, not of `WAIT_BOUNDED_BY_PRODUCER`, which bounds a session's shell loops. The counts and times stay GUESSes and the rule says so; the audit `docs/process/audits/record-places.md` stays as the mechanism's own.
+  - **The sites**: `rust/gate/crates/owed/src/record/owed/answers.rs` and `answers/cli.rs`, `rust/gate/crates/record/src/record/apply_edits/rerun.rs` and `places.rs`, `scripts/gates/entry-gate.sh`, `research/editing-the-record.md`; the tests of each behavior say `Asserts <IDENT>.<rule>`, and each `untested_by_design` entry that said no rule states it is removed or points to the owner. The preflight's wait (`rust/gate/crates/measure/src/preflight.rs`) is named in `why.md` and not cited in its file, whose tests are about the preflight.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| none: no engine code | n/a | n/a | none | n/a |
+
+### T63 Approach (checklist part A)
+
+1. **The goal, in the world.** A session that meets a held EDIT, a note not filed or a command waiting its turn finds one rule that says why, and one decision to weigh before changing it.
+2. **The constraints.** `docs/process/placement-checklist.md`; `docs/process/process-format.md`; no behavior changed.
+3. **Where each comes from.** O: the code and the history of the tasks named above. The figures in the histories are those tasks' own.
+4. **Do they describe the world here?** Read in the code on 2026-12-24: each rule's text against the function it is cited at.
+5. **The order.** After 523 T90, which converted the decision. 524 T26 edits the placement checklist, which this task only reads.
+6. **The exits.** Green: `make builder-checks`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make builder-checks` passes with the three rules on their cards, each cited in code and asserted by a test.
+10. **Before moving a constant.** n/a: none moves.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** No map changes. The finding is the task line's: the behaviors have no owner, so a change to one would be asked of no decision's history (the hand-in asks by citation).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+<!-- plan-archive: archived 2026-12-24 -->
 ### T49 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.

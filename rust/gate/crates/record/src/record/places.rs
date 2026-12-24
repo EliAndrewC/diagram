@@ -81,6 +81,7 @@ fn look(dir: &Path, count: usize, who: &str) -> std::io::Result<Result<File, Vec
     Ok(Err(holders))
 }
 
+// PROCESS: MEMORY_BOUGHT_WITH_TIME.record_takes_turns
 // One of `dir`'s `count` places, held as `who` until the file is dropped; None where the call runs without one.
 pub fn take(dir: &Path, count: usize, who: &str, wait: &Wait) -> Option<File> {
     let began = Instant::now();
