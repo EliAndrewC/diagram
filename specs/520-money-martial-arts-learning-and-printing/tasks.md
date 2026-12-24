@@ -14,10 +14,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
       verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places, grades and kinds; no question but one tagged `subject=comparative,money` cites a comparative source
-- [x] T04 [kind: docs/map] What of diagram#59 waited, after T01: each `WAITS ON:` line of queue A's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
-      research: physical
-      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
-      verify: DONE. what of diagram#59 waited is answered in briefs/qa-handoff-3.md; staging c21b64d09a and the three commits before it write the six sources queue A left for the merge; no question's words changed; source-applicability two rounds; Bakin's bill of 1828 for 0564 is tree pages6's, not yet on staging
 - [ ] T05 [kind: docs/map] The reply on diagram#59, after T01 and T04: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades and kinds found and empty, a domain school's cost, what a license held and the years between repairs, and what is still open, the canon beside (D1, D2, D5, D7; FR-001, FR-002, FR-006 to FR-011, FR-012)
       research: rendering
       verify: the reply is on diagram#59
