@@ -10,6 +10,10 @@ publish = false
 [lib]
 name = "l7r_held_git"
 
+[dependencies]
+# `grep -E`'s patterns, the engine the tools read theirs by
+fancy-regex = { workspace = true }
+
 # the tests alone: the scratch directory, and the real git its answers are held to
 [dev-dependencies]
 l7r_base = { path = "../base", features = ["test-env"] }

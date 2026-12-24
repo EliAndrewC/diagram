@@ -36,6 +36,8 @@ pub(super) struct Repo {
     // the branch HEAD names, or the commit it is detached at
     pub head: String,
     pub index: Tree,
+    // each setting `config` was given, by its name
+    pub config: BTreeMap<String, String>,
     // the paths a stopped merge left unmerged, which `index` does not hold
     pub stages: BTreeMap<String, Stages>,
     // the merge drivers the command at hand has set to fail (`-c merge.<name>.driver=false`)
@@ -118,9 +120,29 @@ pub(super) fn changes(a: &Tree, b: &Tree, renames: bool) -> Vec<Change> {
     out
 }
 
-// Whether `path` is one of `specs` or lies under one; "" is the top.
+// Whether git takes `path` for the pattern `spec`, whose `*` stands for anything, a `/` too.
+fn globbed(spec: &str, path: &str) -> bool {
+    let (head, rest) = spec.split_once('*').unwrap();
+    let Some(mut left) = path.strip_prefix(head) else {
+        return false;
+    };
+    let mut parts: Vec<&str> = rest.split('*').collect();
+    let tail = parts.pop().unwrap();
+    for part in parts {
+        let Some(at) = left.find(part) else {
+            return false;
+        };
+        left = &left[at + part.len()..];
+    }
+    left.ends_with(tail)
+}
+
+// Whether `path` is one of `specs`, lies under one, or is what a pattern among them names; "" is the top.
 pub(super) fn under(specs: &[String], path: &str) -> bool {
     specs.iter().any(|s| {
+        if s.contains('*') {
+            return globbed(s, path);
+        }
         let below = path.strip_prefix(s.as_str());
         s.is_empty() || below.is_some_and(|r| r.is_empty() || r.starts_with('/'))
     })
@@ -153,8 +175,11 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "--git-path",
             "--path-format=absolute",
             "--quiet",
+            "--short",
             "--show-toplevel",
             "--verify",
+            // a caller's own word taken for a revision, which names none
+            "--all^{commit}",
             "-q",
         ],
         "diff" => &[
@@ -182,10 +207,20 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "--untracked-files=normal",
             "-z",
         ],
-        "cat-file" => &["--batch", "-e"],
+        "cat-file" => &["--batch", "-e", "-s", "-t"],
+        "merge-tree" => &["--write-tree"],
         "ls-tree" => &["--full-tree", "--name-only", "-d", "-r", "-z"],
         "merge-base" => &["--all", "--is-ancestor"],
-        "ls-files" => &["--exclude-standard", "--others", "-s", "-u", "-z"],
+        "ls-files" => &[
+            "--cached",
+            "--exclude-standard",
+            "--others",
+            "-co",
+            "-coz",
+            "-s",
+            "-u",
+            "-z",
+        ],
         "add" => &["--dry-run", "--ignore-missing", "-A", "-u"],
         "commit" => &[
             "--allow-empty",
@@ -203,6 +238,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
         "rm" => &["--cached", "--ignore-unmatch", "-f", "-q"],
         "checkout" => &["--detach", "--ours", "--theirs", "-b", "-f", "-q"],
         "log" => &[
+            "--diff-filter=A",
             "--first-parent",
             "--ignore-missing",
             "--no-merges",
@@ -249,7 +285,18 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "-z",
         ],
         "for-each-ref" => &["--points-at"],
-        "grep" => &["-F", "-e", "-h", "-l"],
+        "grep" => &[
+            "--no-color",
+            "--untracked",
+            "-E",
+            "-F",
+            "-I",
+            "-e",
+            "-h",
+            "-l",
+            "-lF",
+            "-z",
+        ],
         "worktree" => &["--force", "--porcelain"],
         "reset" => &["--hard", "-q"],
         "restore" => &["--staged"],
@@ -269,6 +316,7 @@ impl Repo {
             refs: BTreeMap::new(),
             head: "refs/heads/main".to_owned(),
             index: Tree::new(),
+            config: BTreeMap::new(),
             stages: BTreeMap::new(),
             failing: Vec::new(),
             trees: Vec::new(),
@@ -288,6 +336,8 @@ impl Repo {
                 .iter()
                 .any(|o| f.starts_with(o)),
             "for-each-ref" => f.starts_with("--format="),
+            // read as plain text, which is all its askers give it
+            "diff" => f.starts_with("-G"),
             _ => false,
         };
         let strange = |f: &&&str| !options.contains(*f) && !worded(f);
@@ -341,12 +391,15 @@ impl Repo {
             "symbolic-ref" => self.point_head(w.free[1]),
             "rm" if w.has("--cached") => self.unstage(from, &w.free),
             "rm" => self.remove(from, &w),
-            "mv" => self.rename(from, w.paths[0], w.paths[1]),
+            "mv" => {
+                let named: Vec<&str> = w.free.iter().chain(&w.paths).copied().collect();
+                self.rename(from, named[0], named[1])
+            }
             "branch" => self.branch(w.free[0], w.free.get(1).unwrap_or(&"HEAD")),
             "merge" if w.has("--abort") => self.merge_abort(),
             "merge" => self.merge(args),
-            // the author and the like, which nothing here reads
-            "config" => fails(0),
+            "merge-tree" => self.merge_tree(w.free[0], w.free[1]),
+            "config" => self.setting(w.free[0], w.free.get(1).copied()),
             "checkout" => self.checkout(from, &w),
             "reset" => self.reset_to(w.free.first().unwrap_or(&"HEAD")),
             "restore" => self.restore_staged(from, &w.free),
@@ -375,9 +428,16 @@ impl Repo {
         work
     }
 
-    // The commit `rev` names: HEAD, a merge's other side, a ref by any of its names, or an id or its start.
+    // The commit `rev` names: HEAD, a merge's other side, a ref by any of its names, an id or its start, or one by its place behind
+    // another (`^`, `^2`, `~<n>`).
     pub fn commit_of(&self, rev: &str) -> Option<&Commit> {
         let rev = rev.strip_suffix("^{commit}").unwrap_or(rev);
+        if let Some((of, back)) = rev.split_once('~') {
+            let mut steps = 0..back.parse::<usize>().ok()?;
+            return steps.try_fold(self.commit_of(of)?, |c, _| {
+                self.commit_of(c.parents.first()?)
+            });
+        }
         for (end, nth) in [("^", 0), ("^1", 0), ("^2", 1)] {
             if let Some(child) = rev.strip_suffix(end) {
                 return self.commit_of(self.commit_of(child)?.parents.get(nth)?);

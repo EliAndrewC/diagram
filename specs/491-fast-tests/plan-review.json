@@ -606,6 +606,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T38 (the checks crate's other tests and ci)": {
+   "sha256": "dbea501b7f8c0915ac0704a8db89e1f073f858ea783ab088e9d90512fb50d87b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T38 Approach (checklist part A)": {
+   "sha256": "73c6eafaaaa8cc3880d8da6f50564bd9370ff57beb5ab31762eea4c17a8a47bc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T38 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "474a50d23c9e59ef40c57c514ecfc725ec24456b34133e3a25bfe710ac44c604",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4465,6 +4483,72 @@
      "why": "FR-004 is met with nothing to map."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T38 (the checks crate's other tests and ci)",
+    "### T38 Approach (checklist part A)",
+    "### T38 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "A2-memory-repo",
+     "summary": "The in-memory repository stands in for git under l7r_base::spawn and every reader starts git there; passing a git value down through each reader's signature is rejected",
+     "class": "within",
+     "why": "FR-001 asks for decisions on a description of the repository's state with no git or make subprocess; a repository held in memory is that description and removes the starts the GM wants gone. The choice of seam is design, not a reduction of what was asked."
+    },
+    {
+     "id": "A2-retry",
+     "summary": "A start that fails for a passing reason is made again, for the readers moved to spawn; no reader's words or answers change",
+     "class": "within",
+     "why": "FR-004 keeps the modules' behavior unchanged; a retry of a transient failure to start changes no decision."
+    },
+    {
+     "id": "A3-testkit-feature",
+     "summary": "The stand-in gets a testkit feature of its own, apart from test-env; no normal build holds it",
+     "class": "within",
+     "why": "Test-only wiring that lets the gate crates use the stand-in; it takes nothing from the request."
+    },
+    {
+     "id": "A4-what-it-learns",
+     "summary": "The stand-in learns the listed git commands, compared with real git in one e2e script, three by unit test instead; an unknown command stops the test",
+     "class": "within",
+     "why": "It is how the description is kept true, within D4's e2e placement. Judging merge-tree by unit test because its tree id differs applies no exactness standard."
+    },
+    {
+     "id": "A5-kept-over-100ms",
+     "summary": "A test may be left at or over 100 ms, named in kept-slow/T38.tsv with its milliseconds and reason",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM said 'definitely fixing anything over 100ms', but his own words the same day allow a slow test in 'extremely special circumstances', and FR-003 and D4 allow a few kept real-git tests a module. The ruling reaches only a test whose row names such a circumstance. It does not cover a test of cause (b), patterns built and files read, left at 100 ms or more merely because Approach item 2 describes a change for git starts only: the GM named a test 'scanning the entire repo' as one to optimize, and the section's own Approach line and the task line still owe it a rewrite."
+    },
+    {
+     "id": "A5-kept-10-to-99ms",
+     "summary": "A test left at 10 to 99 ms is named with its milliseconds and reason",
+     "class": "within",
+     "why": "The GM's words for this band are 'probably anything over 10ms if that seems doable'; a named reason is what that asks."
+    },
+    {
+     "id": "A5-no-removal",
+     "summary": "No test is removed, so no removal map is written",
+     "class": "within",
+     "why": "FR-004 asks for a map of removed tests only; with none removed nothing is owed."
+    },
+    {
+     "id": "A6-class-scope",
+     "summary": "Every hand-started git reader in core, tree, registry, checks and ci moves to spawn; the arbiter crate's two stay as they are",
+     "class": "within",
+     "why": "The task is the checks and ci crates' tests. The arbiter's readers are reached by none of them, so leaving them leaves no slow test of this task."
+    },
+    {
+     "id": "Exits-and-measure",
+     "summary": "Done is builder-checks clean, each kept test with its row, and serial seconds before and after with load; a claim that something cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "It measures what the GM asked about and sets no lower target. Its silence on FR-002's branch coverage and FR-006's tier split waives neither."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5685,6 +5769,69 @@
      "summary": "No test is removed; all 118 keep what they assert, and only the three moved to e2e change names.",
      "class": "within",
      "why": "FR-004 is met with nothing to map."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T38": {
+   "section_sha256": "ca41e4da345d52644378c151b47d9375cdf610e5d868d3e622c21264115b5d82",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "A2-memory-repo",
+     "summary": "The in-memory repository stands in for git under l7r_base::spawn and every reader starts git there; passing a git value down through each reader's signature is rejected",
+     "class": "within",
+     "why": "FR-001 asks for decisions on a description of the repository's state with no git or make subprocess; a repository held in memory is that description and removes the starts the GM wants gone. The choice of seam is design, not a reduction of what was asked."
+    },
+    {
+     "id": "A2-retry",
+     "summary": "A start that fails for a passing reason is made again, for the readers moved to spawn; no reader's words or answers change",
+     "class": "within",
+     "why": "FR-004 keeps the modules' behavior unchanged; a retry of a transient failure to start changes no decision."
+    },
+    {
+     "id": "A3-testkit-feature",
+     "summary": "The stand-in gets a testkit feature of its own, apart from test-env; no normal build holds it",
+     "class": "within",
+     "why": "Test-only wiring that lets the gate crates use the stand-in; it takes nothing from the request."
+    },
+    {
+     "id": "A4-what-it-learns",
+     "summary": "The stand-in learns the listed git commands, compared with real git in one e2e script, three by unit test instead; an unknown command stops the test",
+     "class": "within",
+     "why": "It is how the description is kept true, within D4's e2e placement. Judging merge-tree by unit test because its tree id differs applies no exactness standard."
+    },
+    {
+     "id": "A5-kept-over-100ms",
+     "summary": "A test may be left at or over 100 ms, named in kept-slow/T38.tsv with its milliseconds and reason",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM said 'definitely fixing anything over 100ms', but his own words the same day allow a slow test in 'extremely special circumstances', and FR-003 and D4 allow a few kept real-git tests a module. The ruling reaches only a test whose row names such a circumstance. It does not cover a test of cause (b), patterns built and files read, left at 100 ms or more merely because Approach item 2 describes a change for git starts only: the GM named a test 'scanning the entire repo' as one to optimize, and the section's own Approach line and the task line still owe it a rewrite."
+    },
+    {
+     "id": "A5-kept-10-to-99ms",
+     "summary": "A test left at 10 to 99 ms is named with its milliseconds and reason",
+     "class": "within",
+     "why": "The GM's words for this band are 'probably anything over 10ms if that seems doable'; a named reason is what that asks."
+    },
+    {
+     "id": "A5-no-removal",
+     "summary": "No test is removed, so no removal map is written",
+     "class": "within",
+     "why": "FR-004 asks for a map of removed tests only; with none removed nothing is owed."
+    },
+    {
+     "id": "A6-class-scope",
+     "summary": "Every hand-started git reader in core, tree, registry, checks and ci moves to spawn; the arbiter crate's two stay as they are",
+     "class": "within",
+     "why": "The task is the checks and ci crates' tests. The arbiter's readers are reached by none of them, so leaving them leaves no slow test of this task."
+    },
+    {
+     "id": "Exits-and-measure",
+     "summary": "Done is builder-checks clean, each kept test with its row, and serial seconds before and after with load; a claim that something cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "It measures what the GM asked about and sets no lower target. Its silence on FR-002's branch coverage and FR-006's tier split waives neither."
     }
    ],
    "verdict": "CLEAR"

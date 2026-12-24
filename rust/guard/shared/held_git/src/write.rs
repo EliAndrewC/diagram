@@ -1,9 +1,11 @@
 // What a fixture does to its repository in memory: `add`, `commit`, `update-ref`, `rm --cached`, `checkout`, `reset --hard`,
 // `restore --staged`, `symbolic-ref`, `worktree add`, `commit-tree`.
 
+use std::hash::{Hash, Hasher};
 use std::path::Path;
 use std::rc::Rc;
 
+use super::read::blob_id;
 use super::state::{changes, under, Commit, Repo, Tree, Words};
 use super::{fails, said};
 use crate::Said;
@@ -142,8 +144,11 @@ impl Repo {
     // A commit of `tree` on `parents`, no ref moved: its id.
     fn made(&mut self, parents: Vec<String>, tree: Tree, message: String) -> String {
         let since = std::time::SystemTime::UNIX_EPOCH.elapsed();
-        let id =
-            crate::sha1::hex(format!("{} {parents:?} {tree:?}", self.commits.len()).as_bytes());
+        // the tree by a quick hash: a sha1 of every file's text was most of a test's time
+        let mut held = std::hash::DefaultHasher::new();
+        tree.hash(&mut held);
+        let named = format!("{} {parents:?} {}", self.commits.len(), held.finish());
+        let id = crate::sha1::hex(named.as_bytes());
         let when = since.unwrap().as_secs();
         self.commits.push(Rc::new(Commit {
             id: id.clone(),
@@ -233,6 +238,25 @@ impl Repo {
             std::fs::create_dir_all(at.parent().unwrap()).unwrap();
             std::fs::write(at, text).unwrap();
         }
+    }
+
+    // `config <name> <value>`, or with no value the one it was given.
+    pub fn setting(&mut self, name: &str, value: Option<&str>) -> Said {
+        if let Some(value) = value {
+            self.config.insert(name.to_owned(), value.to_owned());
+            return fails(0);
+        }
+        self.config.get(name).map_or_else(|| fails(1), said)
+    }
+
+    // `update-index --add --index-info`, fed `<mode> <id>\t<path>` a line: each path in the index. Of an id only the empty file's is known.
+    pub fn index_info(&mut self, rows: &str) -> Said {
+        for row in rows.lines() {
+            let (what, path) = row.split_once('\t').unwrap();
+            assert!(what.ends_with(&blob_id("")), "a file not empty: {row}");
+            self.index.insert(path.to_owned(), String::new());
+        }
+        fails(0)
     }
 
     // `reset --hard <rev>`: whatever a merge or a revert left is gone.

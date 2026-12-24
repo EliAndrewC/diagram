@@ -4,7 +4,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use super::super::scratch;
-use super::super::tests::{commit, put, repo};
+use super::super::tests::{commit, git, put, repo};
 use super::{
     cli, crowded, dir_counts, raw_lines, run, DIR_GUIDANCE, GUIDANCE, HEADER_LINES, MARKER,
     MAX_LINES,
@@ -183,15 +183,13 @@ fn a_crowded_directory_fails_the_check() {
         );
         all
     });
-    let mut index = std::process::Command::new("git")
+    let mut index = std::process::Command::new("git");
+    index
         .arg("-C")
         .arg(&*dir)
-        .args(["update-index", "--add", "--index-info"])
-        .stdin(std::process::Stdio::piped())
-        .spawn()
-        .unwrap();
-    std::io::Write::write_all(&mut index.stdin.take().unwrap(), entries.as_bytes()).unwrap();
-    assert!(index.wait().unwrap().success());
+        .args(["update-index", "--add", "--index-info"]);
+    let done = l7r_base::spawn::fed(&mut index, entries).unwrap();
+    assert!(done.status.success());
     let refused = ask(&[&dir.display().to_string()]);
     assert_eq!(refused.code, 1);
     assert!(
@@ -254,16 +252,6 @@ fn several_over_the_bar_list_largest_first_and_a_path_is_shown_from_its_root() {
         }
     }
     assert_eq!(crowded(&dir, 3).len(), 3);
-}
-
-fn git(dir: &Path, args: &[&str]) {
-    let done = std::process::Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(args)
-        .output()
-        .unwrap();
-    assert!(done.status.success(), "{args:?}");
 }
 
 // `make builder-checks` asks the bar of the delta's files - an untracked one and an edited one - and never of a file the base already

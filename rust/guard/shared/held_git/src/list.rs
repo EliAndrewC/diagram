@@ -41,10 +41,10 @@ fn formatted(format: &str, c: &Commit) -> String {
 impl Repo {
     // The commits `log` and `rev-list` go over by `args`: from the revisions named, without what those after `--not` or before `..` hold,
     // the newest first, two of one second in the order git meets them. With paths, those alone that changed one. None where a revision
-    // names nothing.
+    // names nothing or a path leaves the repository.
     fn walked(&self, from: &str, args: &[&str]) -> Option<Vec<&Commit>> {
         let w = Words::of(args);
-        let specs = self.specs(from, &w.paths).unwrap();
+        let specs = self.specs(from, &w.paths)?;
         let mut left: BTreeSet<&str> = BTreeSet::new();
         let mut waiting: Vec<&Commit> = Vec::new();
         let mut without = false;
@@ -109,6 +109,14 @@ impl Repo {
             .collect()
     }
 
+    // Whether `c` added a file under `specs`.
+    fn added(&self, c: &Commit, specs: &[String]) -> bool {
+        let was = c.parents.first().and_then(|p| self.commit_of(p));
+        let was = was.map_or_else(Tree::new, |p| p.tree.clone());
+        let came = changes(&was, &c.tree, false);
+        came.iter().any(|c| c.how == 'A' && under(specs, &c.path))
+    }
+
     // `log`, and `show -s` of one commit: each commit in the format's words, and with `--name-only` the files it changed from its parent.
     pub fn log(&self, from: &str, args: &[&str]) -> Said {
         let w = Words::of(args);
@@ -118,6 +126,11 @@ impl Repo {
         let option = |name: &str| w.flags.iter().find_map(|f| f.strip_prefix(name));
         if let Some(words) = option("--grep=") {
             each.retain(|c| c.message.contains(words));
+        }
+        if w.has("--diff-filter=A") {
+            // the commits that added a file of the paths named, a merge left out
+            let specs = self.specs(from, &w.paths).unwrap();
+            each.retain(|c| c.parents.len() < 2 && self.added(c, &specs));
         }
         if w.has("-1") || w.has("-s") {
             each.truncate(1);
@@ -195,37 +208,52 @@ impl Repo {
         said(out.join("\n"))
     }
 
-    // `grep -F -e <words> [<rev>] -- <paths>`: the lines that hold the words, or with `-l` the files, in a commit's tree or the tracked
-    // files on disk.
+    // `grep` for a pattern, or each one after an `-e`, in the files of a revision or, with none named, of the disk: the lines, or with
+    // `-l` the files. Where a `--` stands before the pattern itself, the revision follows it.
     pub fn grep(&self, from: &str, args: &[&str]) -> Said {
-        let (words, rest) = valued(args, "-e");
+        let (mut patterns, rest) = valued(args, "-e");
         let w = Words::of(&rest);
-        let known = w.has("-F") && w.has("-h") != w.has("-l");
-        assert!(known, "the test's git in memory greps so: {args:?}");
-        let (tree, before) = match w.free.first() {
+        let (mut words, mut paths) = (&w.free[..], &w.paths[..]);
+        if patterns.is_empty() {
+            if words.is_empty() {
+                (words, paths) = (paths, &[]);
+            }
+            patterns.push(words[0]);
+            words = &words[1..];
+        }
+        let Some(specs) = self.specs(from, paths) else {
+            return fails(128);
+        };
+        let (tree, before) = match words.first() {
+            None if w.has("--untracked") => (self.work(), String::new()),
             None => (self.tracked(), String::new()),
             Some(rev) => match self.commit_of(rev) {
                 Some(c) => (c.tree.clone(), format!("{rev}:")),
                 None => return fails(128),
             },
         };
-        let specs = self.specs(from, &w.paths).unwrap();
+        let extended = patterns.iter().filter(|_| w.has("-E"));
+        let extended: Vec<_> = extended.map(|p| super::extended::built(p)).collect();
+        let holds = |line: &str| {
+            extended.iter().any(|re| re.is_match(line).unwrap())
+                || (extended.is_empty() && patterns.iter().any(|p| line.contains(p)))
+        };
         let mut out = Vec::new();
-        for (path, text) in tree
-            .iter()
-            .filter(|(p, _)| specs.is_empty() || under(&specs, p))
-        {
-            let mut lines = text.lines().filter(|l| l.contains(words[0]));
+        let taken = |p: &str| specs.is_empty() || under(&specs, p);
+        for (path, text) in tree.iter().filter(|(p, _)| taken(p)) {
+            let mut lines = text.lines().filter(|l| holds(l));
             if w.has("-h") {
                 out.extend(lines.map(str::to_owned));
-            } else if lines.next().is_some() {
-                out.push(format!("{before}{path}"));
+            } else if w.has("-l") || w.has("-lF") {
+                out.extend(lines.next().map(|_| format!("{before}{path}")));
+            } else {
+                out.extend(lines.map(|l| format!("{before}{path}:{l}")));
             }
         }
         if out.is_empty() {
             return fails(1);
         }
-        said(out.join("\n"))
+        listed(&w, &out)
     }
 
     // `diff-tree`: the files a commit changed on its one parent, nothing of a merge or a first commit, or what changed between two.

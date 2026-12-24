@@ -2,10 +2,12 @@
 // merge left unmerged, `rm` and `mv`, and the trees of `worktree list` and `remove`.
 
 use std::path::Path;
+use std::rc::Rc;
 
-use super::fails;
-use super::state::{under, Repo, Tree, Words};
+use super::read::tree_id;
+use super::state::{under, Commit, Repo, Tree, Words};
 use super::write::valued;
+use super::{fails, said};
 use crate::Said;
 
 // Whether `tree` is the linked tree `worktree remove`'s words name; where it is, its files and its own git directory are removed.
@@ -97,6 +99,34 @@ impl Repo {
             return fails(1);
         };
         self.moved(name, next, false)
+    }
+
+    // `merge-tree --write-tree`: the merge's files as a tree of its own, named by its id, or exit 1 and each path that conflicts. The tree
+    // is held as a commit no ref names, since a revision's files are read from one.
+    pub fn merge_tree(&mut self, ours: &str, theirs: &str) -> Said {
+        let Some((a, b)) = self.commit_of(ours).zip(self.commit_of(theirs)) else {
+            return fails(128);
+        };
+        let base = self.shared(a, b).map_or_else(Tree::new, |c| c.tree.clone());
+        let union = self.union([&base, &a.tree, &b.tree], [ours, theirs]);
+        if !union.stopped.is_empty() {
+            let each = union.stopped.keys();
+            let each = each.map(|p| format!("CONFLICT (content): Merge conflict in {p}\n"));
+            return Said {
+                code: 1,
+                ..said(each.collect::<String>())
+            };
+        }
+        let id = tree_id(&union.tree);
+        self.commits.push(Rc::new(Commit {
+            id: id.clone(),
+            parents: Vec::new(),
+            when: 0,
+            authored: 0,
+            message: String::new(),
+            tree: union.tree,
+        }));
+        said(id)
     }
 
     // `merge <rev>`: a fast forward, a merge commit, or where both sides changed the same lines the three stages, git's marks around the

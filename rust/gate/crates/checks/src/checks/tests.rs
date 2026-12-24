@@ -1,25 +1,18 @@
 // The shared helpers and the command line.
 
-use std::process::Command;
-
 use super::cli;
 
+// `git <args>` in a repository held in memory ([`l7r_base::testkit::git`]), what it said; no process is started.
+pub(super) fn git(dir: &std::path::Path, args: &[&str]) -> String {
+    let said = l7r_base::testkit::git::run(&dir.to_string_lossy(), args);
+    assert!(said.ok(), "{args:?}: {}", said.err);
+    said.out
+}
+
+// A repository held in memory, which each check asks through `l7r_base::spawn` as it asks the real git.
 pub(super) fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
     let dir = super::scratch(tag);
-    for args in [
-        vec!["init", "-q", "-b", "main"],
-        vec!["config", "user.email", "t@t"],
-        vec!["config", "user.name", "t"],
-    ] {
-        assert!(Command::new("git")
-            .arg("-C")
-            .arg(&dir)
-            .args(args)
-            .output()
-            .unwrap()
-            .status
-            .success());
-    }
+    git(&dir, &["init", "-q", "-b", "main"]);
     dir
 }
 
@@ -30,27 +23,12 @@ pub(super) fn put(dir: &std::path::Path, rel: &str, text: &str) {
 }
 
 pub(super) fn commit(dir: &std::path::Path) {
-    for args in [vec!["add", "-A"], vec!["commit", "-qm", "c"]] {
-        assert!(Command::new("git")
-            .arg("-C")
-            .arg(dir)
-            .args(args)
-            .output()
-            .unwrap()
-            .status
-            .success());
-    }
+    git(dir, &["add", "-A"]);
+    git(dir, &["commit", "-qm", "c"]);
 }
 
 pub(super) fn based(dir: &std::path::Path) {
-    assert!(Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(["update-ref", "refs/remotes/origin/main", "HEAD"])
-        .output()
-        .unwrap()
-        .status
-        .success());
+    git(dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
 }
 
 fn owned(args: &[&str]) -> Vec<String> {

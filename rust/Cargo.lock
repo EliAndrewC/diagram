@@ -2113,6 +2113,7 @@ dependencies = [
 name = "l7r_held_git"
 version = "0.1.0"
 dependencies = [
+ "fancy-regex",
  "l7r_base",
 ]
 

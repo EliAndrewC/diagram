@@ -10,13 +10,16 @@ use super::state::{changes, under, Change, Commit, Repo, Tree, Words};
 use super::{fails, said};
 use crate::Said;
 
+// The id git gives the tree that holds nothing, which every repository can compare with.
+const EMPTY_TREE: &str = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
+
 // A text's id as git's object store names it.
 pub(super) fn blob_id(text: &str) -> String {
     crate::sha1::hex(format!("blob {}\0{text}", text.len()).as_bytes())
 }
 
 // An id for a directory's files: alike for two that hold the same, though not the one git gives it.
-fn tree_id(files: &Tree) -> String {
+pub(super) fn tree_id(files: &Tree) -> String {
     crate::sha1::hex(format!("tree {files:?}").as_bytes())
 }
 
@@ -31,7 +34,7 @@ fn side(at: usize, count: usize) -> String {
 
 // Names as a command prints them: a line each, or with `-z` each ended by a NUL.
 pub(super) fn listed(w: &Words, each: &[String]) -> Said {
-    if w.has("-z") {
+    if w.has("-z") || w.has("-coz") {
         return said(each.iter().map(|e| format!("{e}\0")).collect::<String>());
     }
     said(each.join("\n"))
@@ -141,6 +144,11 @@ impl Repo {
                 "--git-dir" | "--absolute-git-dir" => shown(&self.own),
                 "--git-common-dir" => shown(&self.common),
                 "--git-path" => shown(&self.own.join(args.next().unwrap())),
+                "--short" => {
+                    let c = args.next().and_then(|rev| self.commit_of(rev));
+                    let Some(c) = c else { return fails(128) };
+                    c.id[..7].to_owned()
+                }
                 rev if rev.contains(':') => match self.blob(rev) {
                     Some(text) => blob_id(&text),
                     None => return fails(1),
@@ -162,7 +170,10 @@ impl Repo {
 
     // The two trees a `diff` compares: HEAD and the index, the index and the disk, a revision and the disk, or two revisions.
     fn sides(&self, w: &Words) -> Option<(Tree, Tree)> {
-        let tree = |rev: &str| self.commit_of(rev).map(|c| c.tree.clone());
+        let tree = |rev: &str| match rev {
+            EMPTY_TREE => Some(Tree::new()),
+            _ => self.commit_of(rev).map(|c| c.tree.clone()),
+        };
         Some(match w.free[..] {
             [] if w.has("--cached") => (self.head_tree(), self.index.clone()),
             [rev] if w.has("--cached") => (tree(rev)?, self.index.clone()),
@@ -212,16 +223,26 @@ impl Repo {
                 found.retain(|c| c.how == how);
             }
         }
+        // the files where a line that came or went holds the text
+        if let Some(asked) = w.flags.iter().find_map(|f| f.strip_prefix("-G")) {
+            let turned = |l: &str| l.starts_with(['+', '-']) && l[1..].contains(asked);
+            found.retain(|c| {
+                let (was, now) = (a.get(&c.old), b.get(&c.path));
+                let text = |t: Option<&String>| t.cloned().unwrap_or_default();
+                hunks(&text(was), &text(now)).lines().any(turned)
+            });
+        }
         if w.has("--quiet") {
             return fails(i32::from(!found.is_empty()));
         }
+        let gap = if w.has("-z") { '\0' } else { '\t' };
         let each: Vec<String> = found
             .iter()
             .map(|c| match c.how {
                 _ if w.has("--name-only") => c.path.clone(),
                 _ if w.has("--numstat") => counted(c, &a, &b),
-                'R' if w.has("--name-status") => format!("R100\t{}\t{}", c.old, c.path),
-                how if w.has("--name-status") => format!("{how}\t{}", c.path),
+                'R' if w.has("--name-status") => format!("R100{gap}{}{gap}{}", c.old, c.path),
+                how if w.has("--name-status") => format!("{how}{gap}{}", c.path),
                 _ => patch(c, &a, &b),
             })
             .collect();
@@ -248,14 +269,23 @@ impl Repo {
             }
             return listed(w, &each);
         }
-        self.settled("ls-files");
-        let mut each: Vec<String> = if w.has("--others") {
-            self.untracked(&self.work(), &[], true)
-                .into_iter()
-                .collect()
-        } else {
-            self.index.keys().cloned().collect()
-        };
+        if w.has("-s") {
+            self.settled("ls-files -s");
+        }
+        // `-co` lists the untracked files, then the tracked
+        let both = w.has("-co") || w.has("-coz");
+        let mut each: Vec<String> = Vec::new();
+        if both || w.has("--others") {
+            each.extend(self.untracked(&self.work(), &[], true));
+        }
+        if !w.has("--others") {
+            // an unmerged path is named once for each stage it has
+            let stages = self.stages.iter();
+            let unmerged = stages.flat_map(|(p, s)| s.iter().flatten().map(move |_| p));
+            let mut held: Vec<&String> = self.index.keys().chain(unmerged).collect();
+            held.sort();
+            each.extend(held.into_iter().cloned());
+        }
         each.retain(|p| under(&specs, p));
         let named = |p: &String| {
             let below = p.strip_prefix(from).unwrap();
@@ -386,16 +416,37 @@ impl Repo {
         said(each.collect::<String>())
     }
 
+    // `cat-file -e` of anything at a revision, or `-t` or `-s` of a file at one.
     pub fn cat_file(&self, w: &Words) -> Said {
         let named = w.free[0];
+        if w.has("-t") || w.has("-s") {
+            return match self.blob(named) {
+                None => fails(128),
+                Some(_) if w.has("-t") => said("blob"),
+                Some(text) => said(text.len().to_string()),
+            };
+        }
         let there = self.blob(named).is_some() || self.commit_of(named).is_some();
         fails(if there { 0 } else { 128 })
     }
 
+    // `ls-tree` of a revision, or of a directory at one (`<rev>:<dir>`), whose files are named from there.
     pub fn ls_tree(&self, w: &Words) -> Said {
-        let Some(c) = self.commit_of(w.free[0]) else {
+        let (rev, dir) = w.free[0].split_once(':').unwrap_or((w.free[0], ""));
+        let Some(c) = self.commit_of(rev) else {
             return fails(128);
         };
+        let mut tree = c.tree.clone();
+        if !dir.is_empty() {
+            let below = format!("{dir}/");
+            let named = tree.into_iter();
+            tree = named
+                .filter_map(|(p, text)| Some((p.strip_prefix(&below)?.to_owned(), text)))
+                .collect();
+            if tree.is_empty() {
+                return fails(128);
+            }
+        }
         let asked: Vec<&str> = w.free[1..].iter().chain(&w.paths).copied().collect();
         let dirs: Vec<String> = asked
             .iter()
@@ -407,7 +458,7 @@ impl Repo {
             .collect();
         if w.has("-d") {
             let rows = specs.iter().filter_map(|dir| {
-                let mut below = c.tree.clone();
+                let mut below = tree.clone();
                 below.retain(|p, _| p.starts_with(&format!("{dir}/")));
                 let id = tree_id(&below);
                 (!below.is_empty()).then(|| format!("040000 tree {id}\t{dir}"))
@@ -415,7 +466,8 @@ impl Repo {
             return listed(w, &rows.collect::<Vec<_>>());
         }
         let mut out = BTreeMap::new();
-        for (path, text) in c.tree.iter().filter(|(p, _)| under(&specs, p)) {
+        let taken = |p: &str| specs.is_empty() || under(&specs, p);
+        for (path, text) in tree.iter().filter(|(p, _)| taken(p)) {
             // without -r, `specs/` lists what stands in the directory, not what stands below it
             let cut = Some(shown(&dirs, path)).filter(|_| !w.has("-r"));
             let name = cut.unwrap_or(path);
@@ -474,6 +526,16 @@ impl Repo {
     // The nearest commit both descend from.
     pub fn shared<'a>(&'a self, a: &'a Commit, b: &Commit) -> Option<&'a Commit> {
         self.history(a).into_iter().find(|c| self.within(c, b))
+    }
+
+    // `hash-object --stdin-paths`: each path's id, a line; git stops at the first that is not there.
+    pub fn hash_each(&self, from: &str, paths: &str) -> Said {
+        let ids: Vec<Said> = paths.lines().map(|p| self.hash_object(from, p)).collect();
+        if ids.iter().any(|s| !s.ok()) {
+            return fails(128);
+        }
+        let ids: Vec<String> = ids.into_iter().map(|s| s.out + "\n").collect();
+        said(ids.concat())
     }
 
     pub fn hash_object(&self, from: &str, path: &str) -> Said {

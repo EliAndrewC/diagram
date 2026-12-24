@@ -1,9 +1,8 @@
 // What the record's checks read of the repository: git's answers, many of a revision's files by one git process, and files with
 // their line ends made `\n`.
 
-use std::io::Write;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Command;
 
 use l7r_base::spawn::output;
 
@@ -78,24 +77,11 @@ pub fn cat_blobs(root: &Path, objects: &[String]) -> Vec<String> {
     out
 }
 
-// Runs `cmd` with `input` on its stdin. The input is written from a thread while the output is read: with one after the other, both
-// pipes could fill and each side wait for the other.
-fn piped(cmd: &mut Command, input: &str) -> std::io::Result<std::process::Output> {
-    let mut child = cmd
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()?;
-    let (pipe, body) = (child.stdin.take(), input.to_owned());
-    let writer = std::thread::spawn(move || pipe.map(|mut p| p.write_all(body.as_bytes())));
-    let done = child.wait_with_output();
-    let _ = writer.join();
-    done
-}
-
 // The bytes `git -C root args...` prints when fed `input`, whatever its exit.
 fn git_stdin(root: &Path, args: &[&str], input: &str) -> Vec<u8> {
-    piped(Command::new("git").arg("-C").arg(root).args(args), input)
+    let mut cmd = Command::new("git");
+    cmd.arg("-C").arg(root).args(args);
+    l7r_base::spawn::fed(&mut cmd, input.to_owned())
         .map(|o| o.stdout)
         .unwrap_or_default()
 }

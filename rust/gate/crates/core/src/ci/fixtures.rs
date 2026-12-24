@@ -88,3 +88,19 @@ pub fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
     REPO.write(&dir);
     dir
 }
+
+// [`repo`], held in memory ([`l7r_base::testkit::git`]): no process is started for it, nor for what is asked of it through
+// [`crate::spawn`].
+pub fn held_repo(tag: &str) -> l7r_base::tempdir::TempDir {
+    let dir = scratch(tag);
+    l7r_base::testkit::git::run(&dir.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    based(&dir);
+    dir
+}
+
+fn based(dir: &Path) {
+    git(dir, &["config", "user.email", "t@t"]);
+    git(dir, &["config", "user.name", "t"]);
+    commit(dir, "l7r/diagram/m.py", "x = 1\n");
+    git(dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+}

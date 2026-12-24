@@ -47,6 +47,8 @@ const SCRIPT: &[Step] = &[
     Git("diff --name-status"),
     Git("diff -U0 HEAD -- a.md"),
     Git("diff -U0"),
+    Git("diff --name-only -Gthree HEAD"),
+    Git("diff --name-only -G2 HEAD"),
     Git("status --porcelain"),
     Git("status --porcelain -- sub fresh"),
     Git("status --porcelain -z --no-renames --untracked-files=normal"),
@@ -85,6 +87,24 @@ const SCRIPT: &[Step] = &[
     Git("rev-parse -q --verify HEAD:none.md"),
     Git("hash-object -- a.md"),
     Git("hash-object -- none.md"),
+    // the tracked and the untracked files together, those a pattern names, and a file's kind and size
+    Git("ls-files -co --exclude-standard --"),
+    Git("ls-files -coz --exclude-standard -- sub/*.md *resh*.m* a.md"),
+    Git("ls-files -z --cached -- *.md"),
+    Git("cat-file -t HEAD:a.md"),
+    Git("cat-file -s HEAD:a.md"),
+    Git("cat-file -t HEAD:none.md"),
+    // a search of the disk and of a commit
+    Git("grep -I --no-color -E ^(t|n)[a-z]+$ -- a.md sub"),
+    Git("grep -I --no-color --untracked -E ^(t|n)[a-z]+$ -- a.md sub"),
+    Git("grep -I --no-color -E ^(t|n)[a-z]+$ HEAD -- a.md"),
+    Git("grep -h -F -- three HEAD"),
+    Git("grep -h -F -- (three HEAD"),
+    Git("grep -h -F -- three nowhere"),
+    Git("grep --untracked -lF -e n -- fresh sub"),
+    Git("grep -h -F -e n -- ../outside"),
+    Git("grep -l -z -F --no-color -e four -e clean HEAD --"),
+    Git("grep -h -F -e clean -e none"),
     // one path committed beside what is staged, then the rest by -a
     Git("commit -q -m two -- sub/deep/x.md"),
     Git("status --porcelain"),
@@ -107,6 +127,8 @@ const SCRIPT: &[Step] = &[
     Git("status --porcelain -z"),
     Git("status --porcelain -z --no-renames"),
     Git("diff --cached -M --name-status"),
+    Git("diff --cached -M --name-status -z"),
+    Git("diff --cached --no-renames --name-status"),
     Git("diff --cached -U0"),
     Git("diff --cached --name-only --diff-filter=D"),
     Git("restore --staged moved/ok.md"),
@@ -122,11 +144,28 @@ const SCRIPT: &[Step] = &[
     Git("ls-tree -r --name-only origin/main -- sub"),
     Git("ls-tree -r --name-only HEAD -- none"),
     Git("ls-tree -r --name-only nowhere -- sub"),
+    Git("ls-tree --name-only HEAD:sub"),
+    Git("ls-tree --name-only HEAD:none"),
+    Git("ls-tree -r HEAD"),
+    // a commit by its place behind another
+    Git("show HEAD~1:a.md"),
+    Git("show HEAD~2:a.md"),
+    Git("show HEAD~99:a.md"),
+    Git("rev-parse --verify -q HEAD~99^{commit}"),
+    Git("rev-parse --verify --quiet --all^{commit}"),
+    Git("rev-parse --short nowhere"),
     // what each commit changed, and when
     Git("log -1 --format=%ct"),
     Git("log --format=@%ct --name-only --since=7.days"),
     Git("log --format=@%ct --name-only origin/main..HEAD"),
     Git("log --format=@%ct nowhere"),
+    // the commits that changed a file, or added it
+    Git("log --format=@%ct -- a.md"),
+    Git("log --format=@%ct -- none.md"),
+    Git("log --format=@%ct -- ../outside"),
+    Git("log --diff-filter=A --format=@%ct -- a.md"),
+    Git("log --diff-filter=A --format=%H -1 HEAD -- a.md"),
+    Git("diff -M --name-status 4b825dc642cb6eb9a060e54bf8d69288fbee4904 -- moved"),
     Git("show -s --format=%ct HEAD"),
     Git("diff --numstat origin/main -- a.md"),
     // a merge both sides stop, on a file each changed, one each added and one each side alone removed
@@ -157,12 +196,17 @@ const SCRIPT: &[Step] = &[
     Git("commit -q -m ours"),
     Git("diff --name-only main...side"),
     Git("diff --name-only nowhere...side"),
+    Git("merge-tree --write-tree main nowhere"),
+    Git("merge-tree --write-tree main side"),
+    Git("merge-tree --write-tree main main"),
     Git("merge -q --no-edit nowhere"),
     Git("merge -q --abort"),
     Git("merge -q --no-edit side"),
     Git("diff --name-only --diff-filter=U"),
     Git("ls-files -u"),
     Git("ls-files -u -- both.md"),
+    Git("ls-files"),
+    Git("ls-files -co --exclude-standard"),
     Git("rev-parse -q --verify :1:both.md"),
     Git("show :2:both.md"),
     Git("show :3:both.md"),
@@ -211,6 +255,8 @@ const SCRIPT: &[Step] = &[
     Git("log --no-walk=unsorted --format=%H%x00%B%x1e"),
     // moves, and what git will not move or remove
     Git("mv -- other.md sub/other.md"),
+    Git("mv sub/other.md sub/again.md"),
+    Git("mv sub/again.md sub/other.md"),
     Git("mv -- none.md x.md"),
     Git("mv -- a.md side.md"),
     Git("status --porcelain"),
@@ -220,6 +266,8 @@ const SCRIPT: &[Step] = &[
     Git("reset -q --hard"),
     Git("checkout -q main"),
     Git("config user.name t"),
+    Git("config user.name"),
+    Git("config none.such"),
     // what is thrown away
     Write("a.md", "lost\n"),
     Git("checkout -- a.md"),
@@ -231,6 +279,10 @@ const SCRIPT: &[Step] = &[
     Git("update-ref -d refs/remotes/origin/main"),
     Git("merge-base HEAD origin/main"),
     Git("commit -q --allow-empty -m five"),
+    Git("reset -q --hard HEAD~1"),
+    Git("reset -q --hard nowhere"),
+    Git("status --porcelain"),
+    Git("diff --name-only side"),
     Git("checkout -q --detach HEAD"),
     Git("commit -q --allow-empty -m six"),
     Git("symbolic-ref HEAD refs/heads/unborn"),
@@ -342,9 +394,15 @@ fn compared(script: &[Step]) {
                 let mut ours = run(&held, &words.split(' ').collect::<Vec<_>>());
                 let theirs = asked.next().unwrap();
                 // why a commit was refused, or where a merge stopped, is prose no guard reads
-                if ["commit -", "merge ", "revert ", "cherry-pick "]
-                    .iter()
-                    .any(|w| words.contains(w))
+                if [
+                    "commit -",
+                    "merge ",
+                    "merge-tree ",
+                    "revert ",
+                    "cherry-pick ",
+                ]
+                .iter()
+                .any(|w| words.contains(w))
                 {
                     ours.out.clone_from(&theirs.out);
                 }
