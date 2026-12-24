@@ -4,6 +4,7 @@ Part 1 of [process-idents.md](../process-idents.md), which lists every part; spl
 
 ## The rule (plan D15, D5; the root `CLAUDE.md`'s "Process idents" points here)
 
+<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.existing_ident_used -->
 - New and changed tooling - a setting, a check, a hook, an agent file - cites the process idents it carries out, in a comment
   opening `PROCESS:` (below), or `GUESS` where no ident stands yet, or `NONE` where no process decision is behind it.
 - A checklist carries the ident of the process it encapsulates, and work done by a checklist cites that ident and any others
@@ -120,6 +121,7 @@ ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and t
   - `{"kind": "landings", "count": <n>, "since": "YYYY-MM-DD"}`: due once n tasks have landed on `origin/main` since that day.
   - `{"kind": "figure", "target": "<make target>", "figure": "<a pattern whose first group is the number>", "above": <n>}`, or
     `"below"`: due when the target's printed figure crosses the line.
+<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.first_case_writes_procedure -->
   - `{"kind": "event", "case": "<the case in words>"}`: never due by any tool. A meta-ident's trigger is "the first case that
     arises".
 - `enforcement` and `self_assessment`, two fields kept apart (plan D16; spec FR-018, FR-019). Each is either a list of `{kind, what}`,

@@ -31,3 +31,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T16 [bugfix] [kind: local/tooling] check process-idents and doc-checks are red on develop: 10 tests of rust/gate/crates/lane_tier/src/snapshot/tests/known.rs and mends.rs name no rule of TASK_TICK_BRANCH, and CONFLICT in land_hand_in/src/hand_in/foreseen.rs has no PROCESS citation; first look whether they still stand (519 T85's and T86's reports, 2026-12-24)
       research: rendering
+- [ ] T18 [kind: docs/tooling] [procedure: close-out] the close-out of 519 T87, the conversion of `CONCERN_FITS_EXISTING_IDENT`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

@@ -1,7 +1,8 @@
 {
   "label": "UNMEASURED",
+  "summary": "A concern that falls under a process decision already standing is recorded there, and its tooling cites that ident",
   "values": [],
   "triggers": [{"kind": "event", "case": "the first case that arises: a concern whose fit under an existing ident is in question"}],
   "enforcement": {"none": "no procedure yet (FR-015)"},
-  "self_assessment": {"none": "no procedure yet (FR-015)"}
+  "self_assessment": [{"kind": "tool", "what": "the plans that name this decision while placing a concern, each to be read for where the concern went, and the tasks filed to find a behavior's ident, listed by the searches in a run's commands.txt"}]
 }

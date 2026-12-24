@@ -48,6 +48,7 @@ bar. It stands here and not in `procedures/`, where every page is read as a proc
   `WAIT_BOUNDED_BY_PRODUCER`'s proof of life, ceiling and self-match refusal) - is cited at each site of what it points to,
   the owner first and the pointer rule after, a line each, as a duplicate is. It records nothing a second time, so no
   duplicate note or task is filed for it. Uncited, it has no site any check reads. 485 T33 cited 5 such sites this way.
+<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.session_judges -->
 - A BEHAVIOR NO CARD RULE NAMES, found at a site in the decision's own code (`no_poll_hooks/waiter.rs`, 477 T397), is cited
   to the ident alone, the bare `PROCESS: <IDENT>`, and filed (`make task-add`) to name its rule or rule it another
   ident's. No rule is written for it in the conversion: its owner is a ruling of its own (477 T399 proposed T397's waiter
