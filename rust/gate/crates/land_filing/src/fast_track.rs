@@ -287,6 +287,25 @@ pub fn carried(tree: &Path, d: &str, c: &str) -> Result<(), String> {
     }
 }
 
+// Whether `develop`'s move `from` -> `to` changed documents alone, as a filing's does ([`spec_only`]).
+//
+// # Errors
+// A git call that fails.
+pub fn documents_alone(tree: &Path, from: &str, to: &str) -> Result<bool, String> {
+    Ok(not_spec(tree, from, to)?.is_none())
+}
+
+// `c`, the change `fix` of `staging` picked onto `develop`'s tip `d`, put onto `develop` (`make develop-fix`): `staging` takes `c`
+// first, keeping its own files while it holds both `d` and `fix`, then `develop` is moved from `d` to `c`. Returns the swap, and the
+// tip `staging` holds.
+//
+// # Errors
+// A git call that fails, or `staging` that does not take `c`.
+pub fn put(tree: &Path, d: &str, fix: &str, c: &str) -> Result<(Swap, String), String> {
+    let staging = under_staging(tree, c, &[d, fix])??;
+    Ok((branches::advance(tree, DEVELOP, c, d)?, staging))
+}
+
 // Why [`promote`] left `develop` where it stands.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Unmoved {

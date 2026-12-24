@@ -120,6 +120,76 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T42": {
+   "section_sha256": "5dd8a9f2d1709fc932f35291838699d775e83f9771881cb55fdf0b801568b33a",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D-a",
+     "summary": "The route needs a red promotion batch in the lane's log and a stated reason; without them it is refused",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM set the condition himself: 'when they are critical showstopper bugs that are ruining our ability to have good throughput'. One red batch is enough, and the session judges whether the red is chance, so no flaky test that stops promotion is shut out."
+    },
+    {
+     "id": "D-b-pick",
+     "summary": "The commit must be on staging and not ejected; it is picked alone onto develop's tip",
+     "class": "within",
+     "why": "The request is to get the fix onto develop ahead of the queue; taking it alone is that."
+    },
+    {
+     "id": "D-b-refusal",
+     "summary": "A fix that does not apply without changes staging holds ahead, or that adds nothing, is refused",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Such a fix cannot be put on develop alone; carrying the changes ahead of it would expedite unpromoted work the GM did not ask to expedite. A fix that adds nothing is on develop already. The session can still write the fix so that it applies to develop."
+    },
+    {
+     "id": "D-c",
+     "summary": "The named crates' tests run afresh, then promotion's own checks on this one change; a red moves nothing",
+     "class": "within",
+     "why": "The request is to expedite, not to skip tests; the wait removed is the queue's."
+    },
+    {
+     "id": "D-d",
+     "summary": "Tests run in a standing scratch tree at the critical compile place while promotion goes on",
+     "class": "within",
+     "why": "Where the tests run; it keeps promotion's throughput, which is the request's purpose."
+    },
+    {
+     "id": "D-e",
+     "summary": "Promotion's runner is stopped only for the swap and started again on every way out",
+     "class": "within",
+     "why": "The mechanics of moving develop, with the shortest pause."
+    },
+    {
+     "id": "D-f",
+     "summary": "If code moved develop, test again, three tries; if it moved in the moment of the stop, refuse and run again; filings of documents alone need no new test",
+     "class": "within",
+     "why": "It delays a fix under a race and denies none: the command can be run again."
+    },
+    {
+     "id": "D-g",
+     "summary": "Staging takes develop's new commit by merge first, then develop moves by compare-and-swap",
+     "class": "within",
+     "why": "The link the hand-made move also made; it limits nothing asked for."
+    },
+    {
+     "id": "D-h",
+     "summary": "One log line records the move; nothing goes to main by this command",
+     "class": "within",
+     "why": "The GM asked for develop and did not name main."
+    },
+    {
+     "id": "rules",
+     "summary": "EXPEDITE_BYPASSES_FULL_GATE gains develop_for_chance_red and develop_tests_first; its rules for main are unchanged",
+     "class": "within",
+     "why": "It records develop's case as built in D-a and D-c."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -203,6 +273,18 @@
   },
   "### T63 Approach (checklist part A)": {
    "sha256": "4d2942fbd4d69cd74540fe4cf0eaf4c992373930ac621e0103ebe8916fabbf1a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T42 (a fix of a chance test waited on staging behind the promotion batches it mends; the GM asked for it on develop at once, 2026-12-24)": {
+   "sha256": "0c7383d4e3ae814eb7ddfce833fb373a08e9bd70bca4bd43dcb1a2ceebcd01fe",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T42 Approach (checklist part A)": {
+   "sha256": "9c30dd22fb0ed666f6c3176833838a0f4d29e579b96491e0845a6897defd0cc4",
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
@@ -766,6 +848,78 @@
      "summary": "Exits: green on make builder-checks; red is recorded and the task set down, a claim that it cannot be done going to the arbiter",
      "class": "within",
      "why": "No part of the work is dropped by it: a failure is recorded and an impossibility claim is ruled on by another."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T42 (a fix of a chance test waited on staging behind the promotion batches it mends; the GM asked for it on develop at once, 2026-12-24)",
+    "### T42 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D-a",
+     "summary": "The route needs a red promotion batch in the lane's log and a stated reason; without them it is refused",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM set the condition himself: 'when they are critical showstopper bugs that are ruining our ability to have good throughput'. One red batch is enough, and the session judges whether the red is chance, so no flaky test that stops promotion is shut out."
+    },
+    {
+     "id": "D-b-pick",
+     "summary": "The commit must be on staging and not ejected; it is picked alone onto develop's tip",
+     "class": "within",
+     "why": "The request is to get the fix onto develop ahead of the queue; taking it alone is that."
+    },
+    {
+     "id": "D-b-refusal",
+     "summary": "A fix that does not apply without changes staging holds ahead, or that adds nothing, is refused",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Such a fix cannot be put on develop alone; carrying the changes ahead of it would expedite unpromoted work the GM did not ask to expedite. A fix that adds nothing is on develop already. The session can still write the fix so that it applies to develop."
+    },
+    {
+     "id": "D-c",
+     "summary": "The named crates' tests run afresh, then promotion's own checks on this one change; a red moves nothing",
+     "class": "within",
+     "why": "The request is to expedite, not to skip tests; the wait removed is the queue's."
+    },
+    {
+     "id": "D-d",
+     "summary": "Tests run in a standing scratch tree at the critical compile place while promotion goes on",
+     "class": "within",
+     "why": "Where the tests run; it keeps promotion's throughput, which is the request's purpose."
+    },
+    {
+     "id": "D-e",
+     "summary": "Promotion's runner is stopped only for the swap and started again on every way out",
+     "class": "within",
+     "why": "The mechanics of moving develop, with the shortest pause."
+    },
+    {
+     "id": "D-f",
+     "summary": "If code moved develop, test again, three tries; if it moved in the moment of the stop, refuse and run again; filings of documents alone need no new test",
+     "class": "within",
+     "why": "It delays a fix under a race and denies none: the command can be run again."
+    },
+    {
+     "id": "D-g",
+     "summary": "Staging takes develop's new commit by merge first, then develop moves by compare-and-swap",
+     "class": "within",
+     "why": "The link the hand-made move also made; it limits nothing asked for."
+    },
+    {
+     "id": "D-h",
+     "summary": "One log line records the move; nothing goes to main by this command",
+     "class": "within",
+     "why": "The GM asked for develop and did not name main."
+    },
+    {
+     "id": "rules",
+     "summary": "EXPEDITE_BYPASSES_FULL_GATE gains develop_for_chance_red and develop_tests_first; its rules for main are unchanged",
+     "class": "within",
+     "why": "It records develop's case as built in D-a and D-c."
     }
    ]
   }
