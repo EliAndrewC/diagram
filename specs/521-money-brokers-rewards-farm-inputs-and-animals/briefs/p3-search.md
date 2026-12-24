@@ -3,7 +3,7 @@
 
 You are a FRESH session for one queue's searches: queue C, first half. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
-**FIRST, read `specs/521-money-brokers-rewards-farm-inputs-and-animals/briefs/shared.md` whole**: its sections 1 and 2 bind you, and its section 5 is your procedure. Then `request.md` beside `briefs/`, sections "diagram#64, verbatim" and "diagram#65, verbatim". With those and this brief you need not read the spec or plan. Your queue's letter is `c`. The write sessions that follow you in this tree read only what you save.
+**FIRST, read `shared.md` beside this brief (`F521/briefs/shared.md`) whole**: its sections 1 and 2 bind you, and its section 5 is your procedure. Then `request.md` beside `briefs/`, sections "diagram#64, verbatim" and "diagram#65, verbatim". With those and this brief you need not read the spec or plan. Your queue's letter is `c`. The write sessions that follow you in this tree read only what you save.
 
 **What the record holds is not searched again** (read each before its pass; the figures are named so that a pass goes past them):
 - **diagram#64 Q1**: 0413 (dried sardines by the bale: about a seventeenth of a ryo in 1802 and a fifth in 1848 on the Kujukuri shore, 47 to 65 monme a koku before freight in Settsu, 15 monme a bale in a village of Suo, 10 at Uwajima in 1732; pressed lees; herring in Ezo), 0498 (`pages10`, not landed: fertilizer on credit), 0304 (Osaka's index), 0312 (days spent cutting grass for manure), 0251 (land against its yield).

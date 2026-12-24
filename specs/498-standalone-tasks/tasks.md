@@ -39,5 +39,3 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T27 [kind: local/tooling] the lane's copy of a commit cut before the move is tested on a tip that holds the move (lands before T13): pick_copy (rust/gate/crates/land_carry/src/carry/taken.rs) asks relaid::onto, and its tests in carry/taken/tests.rs and the lane crates all pick on a tip without the move, so the copy written again in the new layout has never been run (498 T11's report, 2026-12-24)
       research: rendering
-- [ ] T25 [kind: local/tooling] one line of T15's guidance brought forward, before the move: a feature, a task or a file in a feature is named by number (F498, F498.T09, F498/spec.md), since T09's check refuses a new path at the landing; in root CLAUDE.md, scripts/container/builder/common.md (a step for every builder: docs/process/builder-step-checklist.md judges it) and the research features' brief templates, whose briefs wrote most of the 699 new references in 1,348 commits from 2026-12-22 (measured 2026-12-23, docs/process/audits/spec-paths-check.md)
-      research: rendering

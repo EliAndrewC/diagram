@@ -58,6 +58,10 @@ on. The research record's own `CLAUDE.md` still loads when you touch `research/`
   question in hand, write the items you have not reached to `$L7R_CONTINUE` as a brief of the same shape (the same
   header, a `## Your items` list of just those items, the same handoff path), commit and stop; the runner starts it
   next in a fresh session.
+- **A feature, a task or a file in a feature is written by number**, `F498`, `F498.T09`, `F498/briefs/shared.md`, never by its path, in
+  a handoff, a checks file and a continuation's brief too, even where the brief you copy has the path: they move between folders, and the
+  landing refuses a new path (498 T09). No folder has such a name: `scripts/gates/l7r-gate.sh find F498/briefs/shared.md` prints the path to
+  open; a file not made yet goes in the folder `find F498` prints.
 - **A page over its size cap is split, never trimmed** (451 T184): the moved section becomes its own question, and the
   source page keeps a sentence pointing to it as `<a class="moved" href="NNNN-<slug>.html">` - the one pointer the triage
   and `check question-size` follow; a plain link leaves every moved block owed as removed.
