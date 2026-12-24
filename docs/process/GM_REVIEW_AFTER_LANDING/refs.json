@@ -135,6 +135,10 @@
     },
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks.rs",
+      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks.rs",
       "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.kept_named"
     },
     {
@@ -146,6 +150,8 @@
     ".claude/agents/round-arbiter.md",
     "Makefile",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
+    "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
+    "docs/process/GM_ESCALATIONS_FILTERED/why.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/feature-work/part-3.md",

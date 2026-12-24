@@ -4,6 +4,7 @@ Load this file when: you are the `escalation-check` agent and your prompt opens 
 [`.claude/agents/escalation-check.md`](../../../.claude/agents/escalation-check.md), moved here whole (500 T66: that file stood at its
 md-size row, so a citation line had no room); "the five tests above" are that file's.
 
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled -->
 ## MODE: PROMISE - a standing change in how the session works
 
 A prompt that opens `MODE: PROMISE` hands you no draft to filter. It hands you one or more PROMISES: lines in which the session

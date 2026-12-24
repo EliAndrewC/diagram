@@ -1,3 +1,5 @@
+// PROCESS: GM_ESCALATIONS_FILTERED
+//
 // A KNOWN DEFECT, DEFERRED: the promise rule's neighbor on the coordinating session's Stop. A defect of the lane or the tools costs
 // every session until it is mended, so a crucial one is escalated and not left to wait its turn in the queue. A final message that
 // puts off a known open one - `should be fixed soon`, `until <task> lands`, `is still open`, `left to the queue` - on a line naming an
