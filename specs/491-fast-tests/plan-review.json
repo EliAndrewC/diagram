@@ -936,6 +936,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T97 (the shared lock started a program at each look: T45's find)": {
+   "sha256": "7f416e0945ee7d453e513c0c97950682706080bac09bc050ed51b2020b17ec79",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T97 Approach (checklist part A)": {
+   "sha256": "4f7f7a280c7d532b4c406a62f9c4fc914e82a3a6c03d71ccdb7e9be8fc4d1f06",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T97 Performance checklist (docs/process/performance-checklist.md)": {
+   "sha256": "896398bf432b96766eac7390436441046cf96f848a1bb94861839b27e3bbb613",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6466,6 +6484,65 @@
    "tasks": [
     "T56"
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T97 (the shared lock started a program at each look: T45's find)",
+    "### T97 Approach (checklist part A)",
+    "### T97 Performance checklist (docs/process/performance-checklist.md)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T97-call",
+     "summary": "flock(2) asked in-process from a new l7r_base module os_lock; taken asks it first for every non-waiting mode and for a waiting mode whose lock is free; no caller's signature or mode changes",
+     "class": "within",
+     "why": "Removes the process start per take, look and release, which is the speed the GM asked for in the tools and their tests; nothing asked is left out."
+    },
+    {
+     "id": "T97-wait-kept",
+     "summary": "A wait for a lock that is really held still stands in a flock child process",
+     "class": "within",
+     "why": "Neither the GM's words nor the spec asks that no program ever start; they ask for slow tests and tools made fast. The kept start falls only where the caller is already blocked on another holder, and the lane's lock-wait line finds the wait by that process, so removing it would break a working tool for no time worth having. Free takes, looks and releases, where the cost is, are all covered."
+    },
+    {
+     "id": "T97-wait-no-program",
+     "summary": "A wait whose flock program cannot start looks again in-process until its deadline and answers held as None, where it was an error; an unlockable file stays an error",
+     "class": "within",
+     "why": "A changed answer in a failure case that is now a true one; differing from the old behavior is not a narrowing, and the real error is kept."
+    },
+    {
+     "id": "T97-answers-first",
+     "summary": "The tests' described answers (spawn::answering) are still asked first, with the same words",
+     "class": "within",
+     "why": "Keeps tests running on a described state (FR-001)."
+    },
+    {
+     "id": "T97-rustc",
+     "summary": "rustc's slot.rs, slot/pool.rs and tests/borrow.rs drop their own flock(2) declarations and use os_lock::asked",
+     "class": "within",
+     "why": "What the task line names; no behavior given up."
+    },
+    {
+     "id": "T97-other-sites",
+     "summary": "lane_base/src/probe.rs and embed/src/places.rs keep their own flock(2) declarations",
+     "class": "within",
+     "why": "They already start no program, so there is no time to save; the request is for speed, not for one declaration, and duplicate declarations are not a wrong outcome."
+    },
+    {
+     "id": "T97-tests",
+     "summary": "Three tests: an unstartable program named for every look, take and release; a held wait stands in flock and takes the lock once let go; os_lock and the shell's flock(1) see each other's locks",
+     "class": "within",
+     "why": "They hold the saving and what must keep working; FR-001's bar is on git and make subprocesses, not on flock."
+    },
+    {
+     "id": "T97-measure",
+     "summary": "Time of 500 takes and releases by each way in one process, given in the task's report; nothing decided by it",
+     "class": "within",
+     "why": "FR-006's record of serial seconds and tier split is owed for a module's test refactor landing; this task refactors no test module. The before and after is still measured and reported."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -8896,6 +8973,62 @@
     ],
     "verdict": "BLOCKED"
    }
+  },
+  "T97": {
+   "section_sha256": "b05dd499f597f55a6ca042867fef98a5185f9174a9e8e71f7ca9cb598f7cfa04",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T97-call",
+     "summary": "flock(2) asked in-process from a new l7r_base module os_lock; taken asks it first for every non-waiting mode and for a waiting mode whose lock is free; no caller's signature or mode changes",
+     "class": "within",
+     "why": "Removes the process start per take, look and release, which is the speed the GM asked for in the tools and their tests; nothing asked is left out."
+    },
+    {
+     "id": "T97-wait-kept",
+     "summary": "A wait for a lock that is really held still stands in a flock child process",
+     "class": "within",
+     "why": "Neither the GM's words nor the spec asks that no program ever start; they ask for slow tests and tools made fast. The kept start falls only where the caller is already blocked on another holder, and the lane's lock-wait line finds the wait by that process, so removing it would break a working tool for no time worth having. Free takes, looks and releases, where the cost is, are all covered."
+    },
+    {
+     "id": "T97-wait-no-program",
+     "summary": "A wait whose flock program cannot start looks again in-process until its deadline and answers held as None, where it was an error; an unlockable file stays an error",
+     "class": "within",
+     "why": "A changed answer in a failure case that is now a true one; differing from the old behavior is not a narrowing, and the real error is kept."
+    },
+    {
+     "id": "T97-answers-first",
+     "summary": "The tests' described answers (spawn::answering) are still asked first, with the same words",
+     "class": "within",
+     "why": "Keeps tests running on a described state (FR-001)."
+    },
+    {
+     "id": "T97-rustc",
+     "summary": "rustc's slot.rs, slot/pool.rs and tests/borrow.rs drop their own flock(2) declarations and use os_lock::asked",
+     "class": "within",
+     "why": "What the task line names; no behavior given up."
+    },
+    {
+     "id": "T97-other-sites",
+     "summary": "lane_base/src/probe.rs and embed/src/places.rs keep their own flock(2) declarations",
+     "class": "within",
+     "why": "They already start no program, so there is no time to save; the request is for speed, not for one declaration, and duplicate declarations are not a wrong outcome."
+    },
+    {
+     "id": "T97-tests",
+     "summary": "Three tests: an unstartable program named for every look, take and release; a held wait stands in flock and takes the lock once let go; os_lock and the shell's flock(1) see each other's locks",
+     "class": "within",
+     "why": "They hold the saving and what must keep working; FR-001's bar is on git and make subprocesses, not on flock."
+    },
+    {
+     "id": "T97-measure",
+     "summary": "Time of 500 takes and releases by each way in one process, given in the task's report; nothing decided by it",
+     "class": "within",
+     "why": "FR-006's record of serial seconds and tier split is owed for a module's test refactor landing; this task refactors no test module. The before and after is still measured and reported."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  }
 }

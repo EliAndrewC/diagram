@@ -26,6 +26,7 @@ pub mod mem_limit;
 pub mod memuse;
 pub mod names;
 pub mod once;
+pub mod os_lock;
 pub mod pids;
 pub mod plan_text;
 pub mod poll;
