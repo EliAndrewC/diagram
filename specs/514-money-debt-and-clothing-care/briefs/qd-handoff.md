@@ -119,3 +119,99 @@ Three pages were split for their size, nothing trimmed: 0566 (the courts and a m
 ### WAITS ON:
 
 - None.
+
+## Session S6
+
+All eight items are written in, and the six archive searches owed (514c-1 to -4, 507c-2, 507c-3) ran and were sorted. Nothing is left over. No page was split; none is over the cap.
+
+### Sections changed
+
+- 0476: opening; `sewing-robes` (Sakai, Mikawa, Shimoda); `sewing-japan` (new: an Osaka household's sewing bills of 1785, 1803 and 1804, beside its hired men's pay); `sewing-who` (Morisada; new: women hired by the day to sew, Matsue 1814).
+- 0485: opening; `washing-parts`, `dyeing-a-length`, `washing-how-often`, `washing-china` (new: Jiading 1690s, Kashimo 1774, a Muromachi dye list, Matsue 1814, women's paid washing). 0497 had no figure it lacked.
+- 0497: the five edits of item 3; a massage of 1862 at 20 mon on the road.
+- 0496: intro (Fox lands); Yoshida Shoin's baths; new: Takada's fees of 1772 and 1868 and Naoetsu's of 1813 and 1865, 21 men's hair at Osaka in 1803 (about 33 mon each), a woman traveler's hairdresser of 1862.
+- 0521: intro (Fox lands); new: shaves of the head, Jiading 1690s, 3 to 43 cash.
+- 0315: the bath fee of 1842 to 1846; used clothes, washing and mending answered by links.
+- 0261: opening, new and used kimono, sewing, and new: a prince's silk quilt and sleeping robe, 1659.
+
+### Verdicts and the grid
+
+- Each page's comments carry its verdicts. Now ATTESTED ONLY FOR one source where the page had SILENT: washing and dyeing a garment in China (one mission, 1690s), a plain shave in China (the same), a man's hair in Japan before 1835 (one Osaka funeral, 1803), women hired by the day to sew (Matsue, no sum), silk bedding (one prince, 1659).
+- Still empty after the searches: re-dyeing a garment in a pattern; how often a household washed; a price for washing a robe apart in China; women sewing at home by the piece; a man's hair from the early 1600s to 1803; a woman's before about 1790; a bath before 1591; a letter's price in Japan; patching in Japan; one new kimono's shop price; pongee. None is PROVISIONAL on these pages now.
+
+### New keys
+
+- None reserved. `kotobank-kogaki` moved from the uncited works to the cited ones. `nenzi-2006-nukemairi` (48070) was copied unchanged, with its archive row, from the tree of queue A (`pages`), so the merge finds the same file twice.
+
+### Scans a check must see (archive hash, NDL frame), read on the image by S6
+
+- Yoshida (1048683): 81 = 03db05b784d7, 84 = 112713d90f4a, 86 = d4f45e116b7f, 88 = bbb9e9a711de, 95 = 267d3e068ca1. Frames 89 to 94 were read too: the expense book ends on the 25th of the 8th month, hence no bath money for that month.
+- Bath handbook of 1851 (2539997): 28 = cec272528403. Morisada 25 (2592411): 13 = 272aeee3c226. Morisada 5 (2592394): 24 = 0a4a8c4fc714. Prince's accounts (1920647): 175 = 3d21a3bf67bf.
+- Osaka funerals: kaitoku_57 = 5aceef72d30f, PDF pp. 17 and 27 (printed 118 and 128); kaitoku_54 = 0e8f14be3eba, PDF p. 17 (printed 99). Joetsu sheet = 716ee1077283, p. 2: its fee table is an image.
+- For task 507 T07: the handbook's frames 27 and 28 and Morisada's frame 13 were read on the image. They do not conflict: 8 mon by the order of 1841, 6 for all from the 5th month of 1842, 8 again (a child 4) from the 4th month of 1846. Morisada leaves the 6 out.
+
+### Archive searches
+
+- Sorted by filters on the terms, not read whole. A first filter that wanted a price in the same line missed the Matsue plan; 514c-1, -2 and -3 were sorted again without it.
+- 514c-1: the Osaka bills, Matsue. 514c-2: nothing for Japan. 514c-3: Jiading, Kashimo, the Muromachi list. 514c-4: Kashimo's used clothes (below). 507c-2: Takada, the woman traveler, Jiading. 507c-3: nothing on a letter or patching.
+
+### Checks run
+
+- source-reader on the new notes read from images: 0496 (8 claims, 8 READ), 0476 (12: 11 READ, 1 CONTRADICTED), 0315 (6 READ), 0261 (8 READ). Six EDITs, one `make apply-edits`, 0 refused. Bundles /tmp/l7r-check/514d-<NNNN>-s6.
+- source-reader again on 0261, its three notes copied from 0486: 8 READ. The hospital robe's 11.75 monme was the price before the cut of 1842 to 9.98, and the page now says so.
+- `make record-checked` with BUNDLE= marks every image-read note of the bundle, not only those the reader was given. So 0476's notes `muramatsu-1930-tojin-okichi-ndl` (2), `oshioki-reiruishu-otsu-31-ndl` (2) and `sakai-nesage-1842-ndl-2`, copied word for word from 0497, stand as answered and were not read again on 0476. Matsue's two notes there were marked the same way; a comment in each now makes them owed again.
+- The CONTRADICTED one: 0476 called a Kyoto laborer's day "the nearest wage", and the same bills pay hired men 300 mon each. Both now stand on the page.
+- `make record CHECK=1` builds (5,553 pages); `make question-sizes` 0 over; `make money-candidates CHECK=1` 0 owed.
+
+### Checks owed
+
+- source-reader on the notes written after those bundles: 0485 (ten new notes), 0521 (four), 0496 (joetsu, nenzi, yamanaka), 0476 (watanabe, yamanaka-3), 0497 (nenzi). The guard refuses a further source-reader on 0476 (past its cap) until a round arbiter rules on the batch of 57 rounds owed; S6 did not use the escape. S6 read each source itself, which is no independent check.
+- quote-check, record-format, translation-check on all seven pages; intro-check on 0496 and 0521; source-applicability on the write-ups of `kotobank-kogaki`, `zhang-wenqin-2010-jiading`, `watanabe-2011-matsue-merchant-thrift`, `rinseishi-booklet-9-kashimo` and the two Osaka funerals. `make record-owed` was not run.
+
+### ANSWERED:
+
+- qc-handoff.md WAITS ON (507's queue C; leads S32, S33, S34, S68): 0476, `sewing-robes` and `sewing-who`.
+- qc-handoff.md FOR THE MERGE (Pinhua baojian's 40 cash paid): 0477 has it, and 0497 links 0477. Its keys and frames stand on staging.
+- qc-handoff.md FOR A CORRECTION TASK: the 0261 and 0315 lines are done. Those on 0394, 0417 and 0275 stay theirs.
+- qc-handoff-2.md WAITS ON (a laundress's charge): 0497 has Sakai's list alone, which 0485 had; linked both ways. Its FOR THE MERGE on Sakai's sewing parts: 0476 and 0497. Its line for 0261 (20.5 monme, Edo 1843): 0261.
+- c3-checks.md WAITS ON: as above. Its lines on `suo-fudoki-ndl-2560846`, the glossary and the arbiters stay for the merge.
+
+### FOR THE NOTE ON #51:
+
+- A lined kimono sewn for 200 mon in Mikawa in 1832, a little under a Sakai laborer's day (a court's record; the sewer is not called a tailor). An unlined kimono and undershirt, 4.5 monme together at Shimoda in the late 1850s, a little over two days of a craftsman's pay there (a foreigner's price). Sakai 1842: 130, 110 and 80 mon, about 0.6, 0.5 and 0.4 of a day.
+- Who sewed: craftsmen for hire in all three cities; widows taught it in Kyoto and Osaka, mothers and elder sisters in Edo; at Matsue women hired by the day, until 1814 in one house.
+- Osaka, for funerals: a kamishimo 3.5 monme (1803) and 2.5 (1804), a robe 1.5 to 1.8.
+- China, Jiading, 1690s: washing clothes 10 cash, a quarter of a laborer's day; dyeing a coat two days or a little more.
+
+### FOR THE NOTE ON #38:
+
+- One customer's baths: 100 mon a month in Edo in 1851, about 12 visits. A castle town was cheaper than Edo: 5 mon a man, 4 a woman, 2 a child (Takada 1772). A man's hair at Osaka, about 33 mon in 1803. A shave in China, 3 cash and up, 1690s.
+- The bathhouses the canon gives to the Temples of Ebisu and Jurojin are those of Fox lands; 0496 and 0521 now say so. 0315 has the 6 mon of 1842 to 1846.
+
+### Leads
+
+- Kashimo (`rinseishi-booklet-9-kashimo`, p. 20) for 0486 and 0261: a used woman's lined robe 1 bu and 100 mon and a used lined haori 750 mon (1772), beside a pongee lined haori at 1 bu and 724 mon the same year.
+- Jiading (`zhang-wenqin-2010-jiading`, p. 102) for 0515: mending a pot 20 cash, riveting a bowl 4 to 8, hooping a tub 4 to 20.
+- `toyama-archives-2011-tabi` (queue A's key): a man's hair and shave at 16 mon on the road in 1839; the table's row was not read on the image.
+
+### FOR A CORRECTION TASK:
+
+- 0477: "One price for mending was found, and it is in a story" and its verdicts. Jiading has real ones, pp. 97 and 101: eight old summer garments mended, 0.215 tael (1696); an unlined gown's sleeves patched, work included, 0.26; a tailor's mending, 0.02.
+- 0483: its absence note for a plain garment in China. Jiading, p. 101: "ready-made work" of 0.34 tael, "sewing labor" of 0.05 and 15 cash, garments not named; two pairs of cloth trousers, 0.36, cloth in it.
+- 0486: used against new, above. It, 0477 and 0483 still call 514c-4, -2 and -1 owed and their silences provisional; all three ran. 0487 says the same of 514c-4.
+- 0315, `china-city-absence`: says no reading on washing or used clothes in a Chinese city, and 0477 and 0487 have some.
+
+### IMPLEMENTATION-CHECK LINES:
+
+- None: no new question.
+
+### FOR THE MERGE:
+
+- `morisada-manko-5-ndl`, "Used for": add `, and who sewed for hire in Edo, Kyoto and Osaka and where girls learned to sew`; add frame 24 to its READ comment.
+- `chikkyo-yohitsu-ndl`, "Used for" (held by `pages7`): add `, and what a prince's silk quilt and sleeping robe cost in 1659`.
+- `nenzi-2006-nukemairi`, "Used for" (queue A's): add `; what a woman traveler paid for her hair and a massage in 1862`.
+- `sakai-nesage-1842-ndl`: nothing to add.
+
+### WAITS ON:
+
+- None.
