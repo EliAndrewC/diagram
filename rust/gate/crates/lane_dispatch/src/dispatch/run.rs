@@ -879,7 +879,7 @@ pub fn handouts_until(
 // The cgroup [`room`] reads in place of the container's own, named by a test alone.
 pub const CGROUP: &str = "LANE_RUN_CGROUP";
 
-// Whether the container has room in memory for one more builder (`l7r_base::mem_limit::start_room`), by the figures the clone of
+// Whether the container has room in memory for one more builder (`l7r_gate_memory::mem_limit::start_room`), by the figures the clone of
 // `common` records (`l7r_lane::tiers::start_room`), read at each ask. Its cgroup is read in the gate's own program alone, or a test
 // would pass or fail by what else the machine does.
 pub(super) fn room(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
@@ -887,7 +887,7 @@ pub(super) fn room(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool 
     let cgroup = env(CGROUP).or_else(own);
     cgroup.is_none_or(|c| {
         let asks = l7r_lane::tiers::start_room(common);
-        l7r_base::mem_limit::start_room(Path::new(&c), asks)
+        l7r_gate_memory::mem_limit::start_room(Path::new(&c), asks)
     })
 }
 

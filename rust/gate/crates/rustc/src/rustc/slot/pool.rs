@@ -91,7 +91,7 @@ pub(in crate::rustc) const TOKENS: &str = "L7R_BUILD_TOKENS";
 // THE COUNT (UNRESEARCHED, a knob for the process reviewer): eight. A line fitted to measured builds (3.83 GiB with no rustc, 0.235
 // GiB for each) puts eight at 5.7 GiB, well under memguard's kill at about 9.3. Each crate's own peak is unmeasured, and would
 // judge it.
-pub(in crate::rustc) const TOKENS_DEFAULT: usize = l7r_base::mem_limit::TOKENS;
+pub(in crate::rustc) const TOKENS_DEFAULT: usize = l7r_lane::compiler_places::TOKENS;
 // How many of them only a run marked critical takes.
 pub(in crate::rustc) const RESERVED: &str = "L7R_BUILD_TOKENS_RESERVED";
 // PROCESS: GUESS
@@ -216,7 +216,7 @@ impl Pool {
 
     // The tokens the machine has at this look.
     fn counted(&self) -> usize {
-        use l7r_base::mem_limit;
+        use l7r_gate_memory::mem_limit;
         self.cgroup.as_ref().map_or(self.count, |cg| {
             let limit = mem_limit::live(cg, &self.dir, std::time::SystemTime::now());
             mem_limit::tokens(limit, self.count)
@@ -291,7 +291,7 @@ impl Pool {
         let open = self.ninth
             && self.rank() == LANE
             && self.counted() == self.count
-            && l7r_base::mem_limit::quick(cg, &self.dir, std::time::SystemTime::now());
+            && l7r_gate_memory::mem_limit::quick(cg, &self.dir, std::time::SystemTime::now());
         open.then(|| self.open(QUICK).filter(|f| locked(f, LOCK_EX | LOCK_NB)))
             .flatten()
     }

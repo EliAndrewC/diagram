@@ -9,9 +9,6 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
-mod apart;
-pub use apart::ask_gate_apart;
-
 // What a tool answered.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Said {
@@ -42,7 +39,7 @@ pub const UNBUILT: i32 = 75;
 // A hook's gate query never compiles. Every gate asker here is a guard's, run inside a hook, where a build of the gate would hold the
 // call for minutes. So each runs the binary there is, stale or not (`L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`), and with none it answers
 // [`UNBUILT`] (`L7R_GATE_HOOK`), which says when the launcher starts a detached build.
-fn hook_query(bash: &mut Command) {
+pub fn hook_query(bash: &mut Command) {
     bash.env("L7R_GATE_STALE_OK", "1")
         .env("L7R_GATE_NO_BUILD", "1")
         .env("L7R_GATE_HOOK", "1");
@@ -59,7 +56,8 @@ fn hook_query(bash: &mut Command) {
 // whatever the variable says, where a file's stat data is stale and its content unchanged; and `git add --dry-run`, which takes the lock
 // on every call and dies where it is held. The guards' direct `Command::new("git")` calls refresh no index (`rev-parse`, `for-each-ref`,
 // a tree-to-tree diff).
-pub(crate) fn command(program: &str) -> Command {
+#[must_use]
+pub fn command(program: &str) -> Command {
     let mut asked = Command::new(program);
     asked.env("GIT_OPTIONAL_LOCKS", "0");
     asked
@@ -246,7 +244,8 @@ fn account_home() -> Option<std::path::PathBuf> {
 // What a test's thread answers in place of a program: `git` from the repositories it holds in memory ([`crate::testkit::git`]), a
 // launcher it stands in for ([`crate::testkit::launcher`]). None for any other, which is started.
 #[cfg(any(test, feature = "testkit"))]
-fn in_memory(program: &Command, dir: &Path, args: &[&str]) -> Option<Said> {
+#[must_use]
+pub fn in_memory(program: &Command, dir: &Path, args: &[&str]) -> Option<Said> {
     let name = program.get_program().to_str()?;
     let known = match name {
         "git" => crate::testkit::git::answer(dir, args),

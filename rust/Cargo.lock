@@ -1180,6 +1180,7 @@ dependencies = [
  "l7r_gate_land_carry",
  "l7r_gate_land_run",
  "l7r_gate_lane_base",
+ "l7r_gate_memory",
  "l7r_gate_owed",
  "l7r_gate_plan",
  "l7r_gate_process_checks",
@@ -1209,6 +1210,7 @@ dependencies = [
  "l7r_gate_lane_dispatch",
  "l7r_gate_lane_snapshot",
  "l7r_gate_lane_tier",
+ "l7r_gate_memory",
  "l7r_gate_owed",
  "l7r_gate_registry",
  "l7r_gate_research",
@@ -1356,6 +1358,7 @@ dependencies = [
  "l7r_gate_core",
  "l7r_gate_measure_usage",
  "l7r_gate_measure_where",
+ "l7r_gate_memory",
  "l7r_gate_owed",
  "l7r_gate_registry",
  "l7r_gate_research",
@@ -1438,6 +1441,14 @@ dependencies = [
  "l7r_records",
  "memchr",
  "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "l7r_gate_memory"
+version = "0.1.0"
+dependencies = [
+ "l7r_base",
  "serde_json",
 ]
 
@@ -1753,6 +1764,7 @@ dependencies = [
  "l7r_base",
  "l7r_event_log",
  "l7r_gate_core",
+ "l7r_gate_memory",
  "l7r_gate_rustc_base",
  "l7r_gate_tree",
  "l7r_held_git",

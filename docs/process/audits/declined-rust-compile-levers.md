@@ -125,6 +125,7 @@ every module of the three a crate, 5.0% of the lines recompiled are saved, since
 Decided, 5.9% together: six crates stop naming `shared/queue`, so 27 stand above it, not 46 (4.99M lines, T26); the list of knobs in
 `tiers.rs` becomes a settings file (4.38M, T27); `coordinator`, `behind` and `guard_files` make one small crate (1.59M, T28; built 2026-12-23 as `l7r_paths`). What would
 reopen it: `modules.txt` rerun over a later week, showing a module edited often with few crates above it. Compile hours are modeled.
+Built since: `memory` out of the base (519 T34, `docs/records/measurements/2026-12-24/519-t34-base-users/results.md`).
 
 The `plan` cut is built (501 T96, 2026-12-22): `procedure-close`, `procedure-take` and `procedure-apply` are the crate
 `plan_procedure` (4.2k lines), above `plan` (24.2k). It answers `l7r-gate plan <verb>` for its three verbs and hands every other to

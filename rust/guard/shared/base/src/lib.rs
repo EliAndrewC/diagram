@@ -22,8 +22,6 @@ pub mod light_builds;
 pub mod listed;
 pub mod log;
 pub mod make;
-pub mod mem_limit;
-pub mod memuse;
 pub mod names;
 pub mod once;
 pub mod os_lock;

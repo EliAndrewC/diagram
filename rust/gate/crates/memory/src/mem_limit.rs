@@ -34,9 +34,6 @@ pub const FULL: u64 = 10 << 30;
 // holds the same.
 pub const WIDE: usize = 2;
 // PROCESS: GUESS
-// The compiler tokens at the full limit, the default of `slot/pool.rs`, which says why eight; `build-slot.sh` holds the same.
-pub const TOKENS: usize = 8;
-// PROCESS: GUESS
 // The room kept under the limit, MiB. A GUESS: the builders' runs were judged against this margin at 10 GiB.
 pub const HEADROOM_MIB: u64 = 3 * 1024;
 // PROCESS: GUESS
@@ -57,16 +54,6 @@ pub const USED: &str = "mem-used";
 // the 1.42 GiB that a build of one crate alone, the kind the token is for, was measured to take at the most. At 10 GiB the token
 // is left untaken past 7.88 GiB in use.
 pub const QUICK_ROOM_MIB: u64 = 2171;
-// GUARD_EDIT_OK: feature 511 T23 - adding an operation, the room a builder's start needs
-// PROCESS: GUESS
-// The room a builder's start asks under the container's own limit, MiB. A start was seen to grow by up to 0.9 GiB, and past 7.25
-// GiB of 10 in use the disk stood stalled a fifth of the time, the programs' own code being read back in. The default of
-// the setting `start-room-mib` (`l7r_lane::tiers`).
-pub const START_ROOM_MIB: u64 = 2560;
-// PROCESS: GUESS
-// The share of the last minute, in percent, for which every task of the container stood waiting on memory, past which no builder
-// is started. At 26% with 8.5 GB in use the machine did almost no work. The default of the setting `start-stall-pct`.
-pub const START_STALL_PCT: u32 = 10;
 // PROCESS: GUESS
 // The seconds since [`FILE`] or [`USED`] was written within which it is read. A GUESS: six samples, as `memuse::FRESH_S`.
 pub const FRESH_S: u64 = 60;
@@ -182,10 +169,9 @@ pub fn write(slots: &Path, name: &str, bytes: u64) {
 #[cfg(test)]
 mod tests {
     use super::{
-        live, margin, of_row, quick, start_room, tokens, wide, write, FILE, FRESH_S, FULL,
-        START_ROOM_MIB, START_STALL_PCT, USED,
+        live, margin, of_row, quick, start_room, tokens, wide, write, FILE, FRESH_S, FULL, USED,
     };
-    use crate::tempdir::TempDir;
+    use l7r_base::tempdir::TempDir;
     use std::time::{Duration, SystemTime};
 
     const GIB: u64 = 1 << 30;
@@ -266,8 +252,8 @@ mod tests {
         assert!(!quick(&cg, &slots, now), "never written");
     }
 
-    // The settings' defaults.
-    const SET: (u64, u32) = (START_ROOM_MIB, START_STALL_PCT);
+    // The room and the stall a start asks, the settings' defaults (`l7r_lane::tiers::start_room`).
+    const SET: (u64, u32) = (2560, 10);
 
     // Catches a builder started into a container short of memory, or none started where its figures cannot be read.
     #[test]

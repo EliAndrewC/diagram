@@ -47,7 +47,7 @@ lowered limit for an hour with builds waiting on a slot (too large); either reop
 with `"why":"memory-limit"` and each sample's `limit`.
 
 **The memory line's reserve and its step down (470 T38, T41).** The handout's memory line reserves `RESERVE_BYTES` (0.97e9, 0.90 GiB,
-`rust/guard/shared/base/src/memuse.rs`) for each of the lane's gate and the correctness tier's runner - MEASURED by 470 T40
+`rust/gate/crates/memory/src/memuse.rs`) for each of the lane's gate and the correctness tier's runner - MEASURED by 470 T40
 (`docs/records/measurements/2026-12-02/470-t40-mem-peaks/results.md`; `docs/process/process-decisions.md`, "The memory line reserves less than the
 runners' whole peaks; the count is not the peak's lever": the sampler's trailing 180 s read past the line on 0.9% / 2.1% of
 2026-12-01..02's samples at 2 / 3 trees, against 25.6% / 30.6% at 470 T38's first 1.6e9). The count steps down once the reading has
