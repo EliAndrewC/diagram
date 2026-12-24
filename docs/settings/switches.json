@@ -108,9 +108,9 @@
     "utc": "2026-12-20T20:37:30Z"
   },
   "compiler-places": {
-    "state": "4",
-    "why": "the hand-in's own fix waited on a token at 2, critical or not; back to 2 or 3 once it is filed if the disk still stands",
+    "state": "8",
+    "why": "the GM, 10 AM 2026-12-24: raise it quickly, eight ran before, back off if it hurts",
     "who": "Eli Courtwright",
-    "utc": "2026-12-24T13:43:51Z"
+    "utc": "2026-12-24T14:58:26Z"
   }
 }
