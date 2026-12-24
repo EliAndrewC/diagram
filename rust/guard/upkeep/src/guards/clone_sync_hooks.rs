@@ -146,7 +146,7 @@ fn dirty(clone: &Path) -> bool {
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let tree = std::env::var("L7R_GUARD_TREE").map_or_else(
         |_| std::env::current_dir().unwrap_or_default(),
-        PathBuf::from,
+        l7r_base::kept_tree::files,
     );
     judge(&Ctx {
         event,

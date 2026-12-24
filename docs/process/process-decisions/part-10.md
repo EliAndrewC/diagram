@@ -71,7 +71,7 @@ guard had no fallback: `exec` handed the hook's exit to the harness, where it co
 through unguarded.
 
 **DECIDED** (built by 477 T45):
-- **The guards are develop's, the shell main's.** The dispatcher stays main's because it IS the fallback: a develop copy with a
+- **The guards are develop's, the shell main's** (the shell too is develop's since 2026-12-24, below). The dispatcher stays main's because it IS the fallback: a develop copy with a
   syntax error exits 2, bash's own code for one. The harness reads exit 2 as a block, so every call of every session would be
   blocked: the lockout itself.
 - **The lockout fallback** (the part that cannot be negotiated away): a hook's call runs develop's good guard as a child, its
@@ -95,6 +95,25 @@ revert on develop, as 464 T62 accepted.
 develop guard's wrong block locks sessions out (the case above that the fallback does not catch), or if the guard log's
 `develop-crashed` entries show main's guard answering for long stretches. In that last case main's older guards would be doing
 the work, and the last good develop build may be the better fallback for a failed build.
+
+**THE SCRIPTS ARE DEVELOP'S TOO** (the GM, 2026-12-24, 10:11 AM Eastern): "why is anything still running scripts from the main
+checkout? Everything should be running scripts from develop, right? Can we find what things are still running out of the main
+checkout and then make them not do that?"
+
+- **What ran from the main checkout**: the hooks' dispatcher, the container's setup, and every script or file a guard reads by
+  `L7R_GUARD_TREE` (the gate launcher, `writer-alive.sh`, the watchdog's loop, the Makefile, the list of blocked hosts). The agents a
+  runner starts were also handed the runner's own tree, `.worktrees/land`, as `L7R_GATE_TREE`.
+- **What they run now**: the scripts kept in `~/.cache/l7r-tools/good/` with develop's build (`tools_shell`,
+  `scripts/hooks/lib/tool-refresh.sh`), kept only once each parses and the dispatcher passes a call of every event. A guard finds them by
+  `rust/guard/shared/base/src/kept_tree.rs`. An agent's launcher names its own tree.
+- **What stays the main checkout's**: git's common directory, the rendered maps, the comparison with GitHub's main, the ledgers and
+  archives under `.tooling/`, and the fallback.
+- **No lockout**: `scripts/hooks/l7r-hook` runs the kept dispatcher as a child whose pass is exit 80 and block 82. Any other exit,
+  a syntax error's 2 among them, sends the same input to the main checkout's copy, then the tree's own. Pinned by
+  `tests/hooks/test-l7r-hook.sh`, section 3, which breaks the kept copy six ways and fires every event.
+- **Cost**: a hook call's CPU, 17.4 ms before and 14.5 after with a 2 KB input, 11.9 and 10.0 with 60 KB (best of 3 rounds of 60
+  interleaved calls, a stub guard, load 65, 2026-12-24). The kept dispatcher is POSIX sh; as bash it was 10.3 before and 10.8 after.
+- **Not changed**: while develop's last tools build stands failed, the main checkout's guard and scripts answer.
 
 ## The guard table's process idents counted before any is written (481 T02, spec FR-004 and SC-003, plan D10 and D11, 2026-12-07)
 

@@ -221,7 +221,8 @@ fn owed(root: &Path, ledger: &Path, c: &Ctx) -> String {
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let here = std::env::current_dir().unwrap_or_default();
-    let tree = std::env::var("L7R_GUARD_TREE").map_or_else(|_| here.clone(), PathBuf::from);
+    let tree =
+        std::env::var("L7R_GUARD_TREE").map_or_else(|_| here.clone(), l7r_base::kept_tree::files);
     let projects = Path::new(&std::env::var("HOME").unwrap_or_default()).join(".claude/projects");
     judge(
         event,

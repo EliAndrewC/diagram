@@ -89,7 +89,7 @@ pub(crate) fn gate(cx: &Ctx, args: &[&str]) -> l7r_base::tool::Said {
 
 // The tree the guard runs from: `L7R_GUARD_TREE`, which the wrapper and the suites' shim export, else `cwd`.
 fn tree(seam: Option<String>, cwd: &Path) -> PathBuf {
-    seam.map_or_else(|| cwd.to_path_buf(), PathBuf::from)
+    seam.map_or_else(|| cwd.to_path_buf(), l7r_base::kept_tree::files)
 }
 
 // This session's clone, or the work tree `cwd` stands in where none resolves, and whether that fell back onto main's tree.

@@ -128,6 +128,67 @@ tools_passes() {
   fi
 }
 
+# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop
+# tools_shell <clone> <sha> <directory>: develop's <sha>'s own scripts kept in <directory>, a kept build, for the hooks to run
+# (`scripts/hooks/l7r-hook`, and the guards by rust/guard/shared/base/src/kept_tree.rs): `scripts/`'s hooks, gate launcher and container
+# setup, and the two files a guard reads. `main-checkout`, the path of the checkout they serve, is written last and only
+# where they pass (`tools_shell_passes`). Where they do not, the last good build's scripts are kept in their place, and with none of
+# those either every hook runs the main checkout's copy. TOOLS_SHELL_WHY says what failed; the build itself is kept either way. A commit that holds no dispatcher (a suite's fixture) keeps none, and says nothing.
+tools_shell() {
+  local clone=$1 sha=$2 to=$3 main= p paths=()
+  TOOLS_SHELL_WHY=
+  tools_shell_none "$to"
+  git -C "$clone" cat-file -e "$sha:scripts/hooks/l7r-kept.sh" 2>/dev/null || return 0
+  main=$(git -C "$clone" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); main=${main%/.git}
+  while IFS= read -r p; do paths+=("$p"); done < <(git -C "$clone" ls-tree --name-only "$sha" -- \
+    scripts/hooks scripts/container scripts/gates/l7r-gate.sh Makefile research/blocked-domains.json 2>/dev/null)
+  if ! git -C "$clone" archive "$sha" -- "${paths[@]}" 9>&- | tar -x -C "$to" 9>&-; then TOOLS_SHELL_WHY="could not be copied"
+  elif tools_shell_passes "$to"; then printf '%s\n' "$main" > "$to/main-checkout"; return 0
+  fi
+  # the last good build's scripts go on, where they pass beside this one's guard: a wait or a watchdog names them by `good/scripts/`
+  tools_shell_none "$to"
+  p=$TOOLS_SHELL_WHY
+  if [ -r "$TOOLS/good/main-checkout" ] && [ ! "$TOOLS/good" -ef "$to" ]; then
+    TOOLS_SHELL_WHY=
+    ( cd "$TOOLS/good" && for f in scripts Makefile research; do [ ! -e "$f" ] || cp -a "$f" "$to/" || exit 1; done ) \
+      && tools_shell_passes "$to" && printf '%s\n' "$main" > "$to/main-checkout" || tools_shell_none "$to"
+  fi
+  TOOLS_SHELL_WHY=$p
+  return 1
+}
+
+# tools_shell_none <directory>: the scripts kept there removed, the file that offers them first
+tools_shell_none() { rm -f "${1:?}/main-checkout"; rm -rf "${1:?}/scripts" "${1:?}/Makefile" "${1:?}/research"; }
+
+# tools_shell_passes <directory>: each script there parses, and its dispatcher passes one harmless call of every event the settings
+# hook, by the launcher's own exits (80 a pass). A call's world is a scratch one - its home, logs, events and working directory, a main
+# checkout with nothing in it, no session named - and starts no watchdog (`L7R_SELF_CHECK`), so nothing live is read or written.
+tools_shell_passes() {
+  # PROCESS: GUESS - 30 seconds for a call that takes under 1, unmeasured at load
+  local at=$1 f ev try rc secs=${L7R_TOOLS_SHELL_SECS:-30}
+  try=$(mktemp -d) || { TOOLS_SHELL_WHY="could not be tried"; return 1; }
+  for f in l7r-hook l7r-kept.sh; do sh -n "$at/scripts/hooks/$f" 9>&- || TOOLS_SHELL_WHY="has a syntax error in scripts/hooks/$f"; done
+  for f in "$at"/scripts/hooks/*.sh "$at"/scripts/hooks/lib/*.sh "$at"/scripts/container/*.sh "$at"/scripts/gates/*.sh; do
+    [ -z "$TOOLS_SHELL_WHY" ] && [ -e "$f" ] || continue
+    bash -n "$f" 9>&- || TOOLS_SHELL_WHY="has a syntax error in ${f#"$at"/}"
+  done
+  mkdir -p "$try/home" "$try/main"
+  # the marker the dispatcher reads is the scratch main's until the calls have passed
+  printf '%s\n' "$try/main" > "$at/main-checkout"
+  for ev in SessionStart UserPromptSubmit PreToolUse PostToolUse PostToolUseFailure SubagentStart SubagentStop Stop; do
+    [ -z "$TOOLS_SHELL_WHY" ] || break
+    ( cd "$try/main" && printf '{"hook_event_name": "%s", "tool_name": "Bash", "tool_input": {"command": "true"}}' "$ev" \
+      | timeout "$secs" env -i PATH="$PATH" HOME="$try/home" TMPDIR="$try" L7R_TOOLS_DIR="$try/tools" CLONE_MAIN="$try/main" \
+        GUARD_LOG_DIR="$try/log" L7R_EVENTS_DIR="$try/events" MEASURE_STATE_DIR="$try/state" L7R_SELF_CHECK=1 \
+        L7R_GUARD_HOOK=1 sh "$at/scripts/hooks/l7r-kept.sh" "$ev" ) > "$try/said" 2>&1 9>&-
+    rc=$?
+    [ "$rc" -eq 80 ] || { TOOLS_SHELL_WHY="failed a $ev call (exit $rc)"; cat "$try/said"; }
+  done
+  rm -f "$at/main-checkout"
+  rm -rf "${try:?}"
+  [ -z "$TOOLS_SHELL_WHY" ]
+}
+
 # tools_slot: the slot for the build of STORE_MINE, `tool_store_turn`'s <take>, in tools_build's names
 # A BUILD SLOT AND A PHASE LINE (feature 461 T207, `build-slot.sh`): the refresh was the largest build no slot bounded once T62
 # landed (T207's census); it takes a wide slot, and is booked as `tool-build` named `l7r-tools` - a test's
@@ -222,6 +283,7 @@ tools_build() {
   [ -n "$TOOLS_WHY" ] || tools_passes "$new"
   [ -z "$TOOLS_WHY" ] || rm -rf "$new"
   [ -z "$TOOLS_WHY" ] || return 1
+  tools_shell "$clone" "$sha" "$new"
   # made beside and renamed whole, so no call meets a part of one
   { printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/l7r-gate.build.json" \
     && printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/l7r-rust.build.json" \
@@ -239,6 +301,7 @@ tools_adopt() {
     && git -C "$clone" "${TOOLS_QUIET[@]}" "$from" "$sha" -- "${TOOLS_SOURCES[@]}" 2>/dev/null || return 1
   rm -rf "$new" && cp -a "$TOOLS/good.$from" "$new" || return 1
   for b in l7r-gate l7r-rust; do printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/$b.build.json" || return 1; done
+  tools_shell "$clone" "$sha" "$new"
   printf '%s\n' "$sha" > "$new/commit" && printf '%s\n' "$clone" > "$new/clone" && rm -rf "$TOOLS/good.$sha" && mv -T "$new" "$TOOLS/good.$sha"
 }
 
@@ -246,12 +309,14 @@ tools_adopt() {
 # the good build - or stamped failed, the good build left as it was, with one line saying so. Run under the lock by
 # tools_check. 75 where it gave way (502 T38, the header): no build of <sha>, no stamp of a failed one.
 tools_refresh() {
-  local clone=$1 sha=$2 good=
+  local clone=$1 sha=$2 good= TOOLS_SHELL_WHY=
   tools_first "$TOOLS/good/commit"; good=$TOOLS_LINE
   [ "$good" = "$sha" ] && { printf '%s\n' "$clone" > "$TOOLS/good/clone"; return 0; }
   tools_first "$TOOLS/failed"; [ "$TOOLS_LINE" = "$sha" ] && return 0
   if tools_kept "$sha"; then
     touch "$TOOLS/good.$sha"; printf '%s\n' "$clone" > "$TOOLS/good.$sha/clone"
+    # one kept before the hooks' scripts were (or by a refresh of then) is given them
+    [ -e "$TOOLS/good.$sha/main-checkout" ] || tools_shell "$clone" "$sha" "$TOOLS/good.$sha"
   elif [ -n "$good" ] && tools_adopt "$clone" "$good" "$sha"; then
     echo "l7r-tools: develop's ${sha:0:10} changes no tool past its comments: ${good:0:10}'s build is its own (516 T51)"
   elif ! tools_build "$clone" "$sha"; then
@@ -268,6 +333,8 @@ tools_refresh() {
   ln -sfn "good.$sha" "$TOOLS/good.link" && mv -T "$TOOLS/good.link" "$TOOLS/good" || return 1
   tools_prune "$clone" "$sha" "$good"
   rm -f "$TOOLS/failed" "$TOOLS/notice"
+  [ -z "$TOOLS_SHELL_WHY" ] || printf "l7r-tools: develop's %s: its hooks' shell %s, so every hook runs %s until develop's next build (%s)\n" \
+    "${sha:0:10}" "$TOOLS_SHELL_WHY" "$([ -e "$TOOLS/good/main-checkout" ] && echo "develop's last good one" || echo "the main checkout's")" "$TOOLS/build.log" | tee "$TOOLS/notice"
   echo "l7r-tools: develop's ${sha:0:10} is the tools' build"
 }
 

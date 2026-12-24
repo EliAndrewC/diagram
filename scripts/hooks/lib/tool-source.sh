@@ -20,11 +20,11 @@
 #
 # THE LAYOUT, under TOOLS (`L7R_TOOLS_DIR`, a test seam; else <home>/.cache/l7r-tools): `src/` develop's checkout, kept by a
 # private index (`src.index`) and `read-tree -u`, so a move rewrites only the files it changes and the incremental build stays warm
-# (an archive's fresh times rebuilt every crate); `target/` its cargo target; `good` a link to `good.<sha>/`, the last build that
-# passed (`l7r-guard`, `l7r-gate`, `l7r-rust`, each gate binary's `.build.json` naming the commit, `commit`, and `clone` the clone it
-# was built from, 463 T147); `failed` the sha whose build did not pass, never retried until develop moves; `on` the clone the tools
-# come from, present while its record reads `staged`; `notice` the failed build's one line, said once by the next gate call; `lock`
-# one refresh at a time; `build.log`.
+# (an archive's fresh times rebuilt every crate); `target/` its cargo target; `good` a link to `good.<sha>/`, the last build that passed
+# (`l7r-guard`, `l7r-gate`, `l7r-rust`, each gate binary's `.build.json` naming the commit, `commit`, and `clone` the clone it was built
+# from, 463 T147; and that commit's hook scripts, `main-checkout` naming the checkout they serve, `tools_shell`); `failed` the sha whose
+# build did not pass, never retried until develop moves; `on` the clone the tools come from, present while its record reads `staged`;
+# `notice` the failed build's one line, said once by the next gate call; `lock` one refresh at a time; `build.log`.
 #
 # NOTHING IS BUILT FOR STAGING'S TIP AHEAD OF AN ASK (the GM, 2026-12-23, taking out what 495 T36 and 501 T73 added): a tree there that
 # matches no kept build and is no builder's builds the one program it runs, and the store (`tool-store.sh`) hands that build to every

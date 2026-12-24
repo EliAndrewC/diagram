@@ -6,13 +6,20 @@
 # session's transcript, 6,665 stored occurrences (measured 2026-11-23). So each entry is `"$CLAUDE_PROJECT_DIR"/scripts/hooks/l7r-hook <event>`,
 # held to 64 characters by tests/hooks/test-l7r-guard.sh, and what the commands carried is here:
 #
-# - THE MIRROR'S COPY FIRST: /diagram is main's mirror, so its scripts are what every session runs once they land (feature 449
-#   research R6); the copy beside this file only where the mirror has none. This file is the project tree's own, found by
-#   $CLAUDE_PROJECT_DIR, which the harness sets for every hook. CLONE_MAIN is the mirror's test seam, as in scripts/sync-with-main.sh.
-#   WHAT IS MAIN'S AND WHAT IS DEVELOP'S (477 T45): this launcher and the dispatcher stay main's, the GUARDS (the binary) are develop's -
-#   the dispatcher runs develop's good tools build (464 T62) and falls back to main's own guard where that build failed or the guard
-#   crashes, so one bad promotion cannot lock every session out (its header, "MAIN'S COPY IS THE LOCKOUT FALLBACK"). The shell stays
-#   main's because it IS the fallback: a develop copy with a syntax error exits 2, a block on every call.
+# - DEVELOP'S SCRIPTS FIRST. The GM, 2026-12-24, 10:11 AM Eastern: "why is anything still running scripts from the main checkout?
+#   Everything should be running scripts from develop, right? Can we find what things are still running out of the main checkout and
+#   then make them not do that?" So the dispatcher and the setup are the copy kept with develop's good tools build
+#   (`~/.cache/l7r-tools/good/scripts/`, put there and tried on every event by `tools_shell`, scripts/hooks/lib/tool-refresh.sh), then
+#   the main checkout's, then the tree's own beside this file, each where the one before is missing or fails.
+#   PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop
+#   THE KEPT COPY CANNOT LOCK A SESSION OUT: a shell exits 2 on a script's syntax error, and exit 2 is a hook's block, so the kept
+#   dispatcher's (l7r-kept.sh) own exit is never this file's. It runs as a child and says what its guard answered: 80 a pass, 82 a block, 99 a guard
+#   that crashed. Anything else is a broken script, and like a crash it leaves the call to the main checkout's copy, given the same
+#   input (so the input is read here first, by `cat` from fd 0: a hook's is a socket, which /dev/stdin cannot open).
+#   NOT the kept copy: while develop's last tools build stands failed (`failed`; HOOK_AND_GUARD_BRANCH.failed_build_falls_back), or
+#   where the build is another tree's or serves another main checkout (its file `main-checkout`; a suite's).
+#   This file is the project tree's own, found by $CLAUDE_PROJECT_DIR, which the harness sets for every hook. Test seams: CLONE_MAIN,
+#   the main checkout, as in scripts/sync-with-main.sh; L7R_TOOLS_DIR, the tools' directory.
 # - <event>: the Rust guards' one dispatcher, scripts/hooks/l7r-guard.sh (feature 449 T005). Each entry's timeout (60 s; PreToolUse
 #   600 s) stays above the wrapper's 45 s build limit (L7R_GUARD_BUILD_SECS), the longest an unmarked call waits for a build, as a
 #   margin; the suite checks it. A hook's call waits for none (below).
@@ -36,19 +43,45 @@
 # 3 ms before bash on every hook call - the chain 12.28 against 9.23 ms median, 40 runs, load 15.5, 2026-11-27
 # (docs/records/measurements/2026-11-27/hook-floor/t456-launcher.txt). `bash` by PATH, as the setup line runs its script: dash's PATH search is
 # a few stats and no fork, and no fixed path is assumed (here /bin/bash and /usr/bin/bash are one file, but a container need not be).
-# The mirror-or-tree choice still asks the exec bit, so a copy not executable is passed over as before.
-d=${0%/*} m=${CLONE_MAIN:-/diagram}
+# The choice still asks the exec bit, so a copy not executable is passed over as before.
+d=${0%/*} m=${CLONE_MAIN:-/diagram} t=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools} k=
+# k: the kept copy, where it may be used. No process, on every hook call
+if [ ! -e "$t/failed" ] && [ -x "$t/good/scripts/hooks/l7r-kept.sh" ] && read -r on < "$t/on" && [ -e "$on/.git" ] \
+  && read -r at < "$t/good/clone" && [ "$at" = "$on" ] && read -r at < "$t/good/main-checkout" && [ "$at" = "$m" ]; then
+  k=$t/good/scripts
+fi 2>/dev/null
 if [ "${1:-}" = setup ]; then
-  s=$m/scripts/container/setup-dev-env.sh; [ -f "$s" ] || s=$d/../container/setup-dev-env.sh
+  s=$k/container/setup-dev-env.sh
+  { [ -n "$k" ] && [ -f "$s" ] && bash -n "$s" 2>/dev/null; } || s=$m/scripts/container/setup-dev-env.sh
+  [ -f "$s" ] || s=$d/../container/setup-dev-env.sh
   exec bash "$s" --ensure
 fi
-h=$m/scripts/hooks/l7r-guard.sh; [ -x "$h" ] || h=$d/l7r-guard.sh
 export L7R_GUARD_HOOK=1
-# Idle: the Stop's background idle check (451 T183), an asyncRewake entry - its exit 2 wakes an idle session
-# PROCESS: SESSION_SET_DOWN_CHECKED.idle_check_says
-[ "${1:-}" = Idle ] && exec bash "$h" --idle-check
-# Watchdog: the coordinator watchdog started at session start (477 T488), an asyncRewake entry routed as Idle is (477 T498)
-[ "${1:-}" = Watchdog ] && exec bash "$h" --watchdog-start
-# WatchdogGuard: the watchdog's guard, at the same two events: its exit 2 wakes the session where no watchdog has run for 3 minutes
-[ "${1:-}" = WatchdogGuard ] && exec bash "$h" --watchdog-guard
-exec bash "$h" "$@"
+case ${1:-} in
+  # Idle: the Stop's background idle check (451 T183), an asyncRewake entry - its exit 2 wakes an idle session
+  # PROCESS: SESSION_SET_DOWN_CHECKED.idle_check_says
+  Idle) set -- --idle-check ;;
+  # Watchdog: the coordinator watchdog started at session start (477 T488), an asyncRewake entry routed as Idle is (477 T498)
+  Watchdog) set -- --watchdog-start ;;
+  # WatchdogGuard: the watchdog's guard, at the same two events: its exit 2 wakes the session where no watchdog has run for 3 minutes
+  WatchdogGuard) set -- --watchdog-guard ;;
+esac
+h=$m/scripts/hooks/l7r-guard.sh; [ -x "$h" ] || h=$d/l7r-guard.sh
+[ -n "$k" ] || exec bash "$h" "$@"
+in=$(cat)
+sh "$k/hooks/l7r-kept.sh" "$@" << E
+$in
+E
+rc=$?
+case $rc in
+  80) exit 0 ;;
+  82) exit 2 ;;
+  99) ;;  # its guard crashed, and it said so
+  *) n="l7r-hook: develop's scripts in $t/good/scripts failed on ${1:-} (exit $rc), so $h answered: \`sh -n\` its l7r-kept.sh, and fix it on develop"
+    echo "$n" >&2
+    # the next command that runs the tools says it (scripts/gates/l7r-gate.sh)
+    [ -e "$t/notice" ] || { echo "$n" > "$t/notice"; } 2>/dev/null ;;
+esac
+exec bash "$h" "$@" << E
+$in
+E

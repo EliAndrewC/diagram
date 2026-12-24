@@ -66,6 +66,24 @@ fi
 # (a page session's runner too, whose queue's end runs `record record-owed`: one of 983 MB once held no place; and
 # the arbiter's, whose bundle is one of the heavy commands, 511 T93; and the push checks, which build the record in their own process, 519 T07)
 case ${1:-} in record|page-session|arbiter|push-checks) export L7R_RECORD_PLACES_DIR=${L7R_RECORD_PLACES_DIR:-$real/.cache/l7r-record-places} ;; esac
+# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop
+# THE COPY KEPT WITH DEVELOP'S TOOLS BUILD (`tools_shell`, ../hooks/lib/tool-refresh.sh), which the hooks' guards ask: it runs the
+# programs beside its `scripts/` and builds nothing. The tree it answers for is the one the build came from (`clone`), else the main
+# checkout it serves; an engine, of which no build is kept, is that tree's own launcher's.
+if [ -r "$TREE/main-checkout" ] && [ -x "$TREE/l7r-gate" ]; then
+  at=; [ -r "$TREE/clone" ] && read -r at < "$TREE/clone"
+  [ -n "$at" ] && [ -e "$at/.git" ] || read -r at < "$TREE/main-checkout"
+  case ${BIN##*/}:${1:-} in
+    l7r-browser:*) exec "$at/scripts/gates/l7r-gate.sh" browser "$@" ;;
+    l7r-embed:*) exec "$at/scripts/gates/l7r-gate.sh" embed "$@" ;;
+    l7r-gate:mode-a|l7r-gate:hamlet) exec "$at/scripts/gates/l7r-gate.sh" "$@" ;;
+  esac
+  BIN=$TREE/${BIN##*/}
+  [ -z "${L7R_GATE_PRINT_FRESH:-}" ] || { printf '%s\n' "$BIN"; exit 0; }
+  L7R_GATE_BUILD=; [ -r "$BIN.build.json" ] && L7R_GATE_BUILD=$(< "$BIN.build.json")
+  export L7R_GATE_BUILD L7R_GATE_TREE="$at" L7R_GATE_FRESH="$BIN" L7R_GATE_STARTED="$BIN"
+  exec "$BIN" "$@"
+fi
 # THE BUILDING-MAP ENGINE IS ITS OWN PROGRAM (feature 449 T168, the engine port's step 1): `mode-a <cmd>` runs `l7r-mode-a` (`rust/mode_a/`),
 # built from its own sources and the gate crates it reads (the registry, and what the registry builds on); neither `l7r-gate` nor
 # `l7r-guard` depends on it, so their builds never compile the geometry and rendering crates the engine will pull.

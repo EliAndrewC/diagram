@@ -258,6 +258,8 @@ fn start_with(
         .args(args)
         .current_dir(tree)
         .env(ENV, batch)
+        // the tree of the runner's own launcher, whose scripts are not the agent's to run: its launcher names its own
+        .env_remove(l7r_gate_core::build::TREE)
         .stdin(stdin)
         .stdout(out)
         .stderr(err)

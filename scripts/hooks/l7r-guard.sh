@@ -4,8 +4,8 @@
 # WHY ONE BINARY BEHIND A WRAPPER (research R1-R2, `m:hooks-bash`): a Bash call ran 26 shell guards and 29 Python starts, 1,045 ms
 # of CPU summed, to read one JSON input 26 times. `l7r-guard` reads it once and runs every guard's check in one process.
 #
-# WHY THE BINARY FROM THIS TREE (research R6): settings run main's copy of this script, so a guard reaches every session once it is
-# on main; build output is gitignored, so the binary is built here, from the sources beside this script, when they are newer.
+# WHY THE BINARY FROM THIS TREE (research R6): where this copy is not the one kept with develop's tools build (below), it is the main
+# checkout's or a tree's; build output is gitignored, so the binary is built here, from the sources beside this script, when they are newer.
 #
 # WHY THE LAST GOOD BINARY (D7; the plan review of 2026-11-07): one binary is every guard, so a broken build must not turn them all
 # off. Each build that passes `l7r-guard --self-check` is copied to `l7r-guard.good`, and that copy is the one that runs: a build that
@@ -28,6 +28,14 @@ HOOK=${L7R_GUARD_HOOK:-}; unset L7R_GUARD_HOOK
 HERE=${BASH_SOURCE[0]%/*}
 case "$HERE" in */..*|[!/]*) HERE="$(cd "$HERE" && pwd)" ;; esac  # settings call it by its absolute path; a relative call, or one through `..` (451 T61: writer-alive.sh reached it as lib/../, read `..` as the tree and ran a stale build), resolves
 TREE=${HERE%/scripts/hooks}
+# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop
+# THE COPY KEPT WITH DEVELOP'S TOOLS BUILD (`tools_shell`, lib/tool-refresh.sh): `main-checkout` beside `scripts/` names the main
+# checkout it serves. It runs the guard it was built with and never builds one. Its callers are the scripts and loops a guard starts by
+# their kept paths (lib/writer-alive.sh, the watchdog's loop); a hook's call takes l7r-kept.sh instead.
+if [ -r "$TREE/main-checkout" ]; then
+  read -r L7R_GUARD_TREE < "$TREE/main-checkout"; export L7R_GUARD_TREE
+  exec "$TREE/l7r-guard" "$@"
+fi
 TARGET=${L7R_GUARD_TARGET:-$HOME/.cache/l7r-cargo-target/${TREE##*/}}
 GOOD="$TARGET/l7r-guard.good" CHEAP= PROFILE=tool OUT=tool
 # a builder's own guard, the cheap profile's (below, where it is stale): the detached build is told so, a run's fresh guard named so
@@ -43,7 +51,6 @@ SOURCES=("$TREE/rust/guard" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TR
 PROVISIONED="${SETUP_STAMP_DIR:-$HOME/.cache}/l7r-dev-env.stamp"
 
 # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
-# PROCESS: HOOK_AND_GUARD_BRANCH.wrapper_from_main
 # PROCESS: HOOK_AND_GUARD_BRANCH.crash_falls_back
 # PROCESS: HOOK_AND_GUARD_BRANCH.failed_build_falls_back
 # THE TOOLS FROM DEVELOP (feature 464 T62; `lib/tool-source.sh`'s header): a HOOK's call, where develop's tools are on and their
@@ -71,8 +78,8 @@ if [ -n "$HOOK" ] && [ -z "${L7R_GUARD_PRINT_FRESH:-}${L7R_GUARD_BUILD_SECS:-}" 
   # and opening /dev/stdin on a socket fails (ENXIO, "No such device or address"), so from main's 396b745741 (2026-12-07 04:10Z) to
   # this fix every hook gave develop's guard an empty input and passed - no guard ran, and no check pass, event or check state was
   # written. `cat` reads the descriptor it inherits, a pipe's or a socket's alike (one fork and exec, about a millisecond). NOT A FALLBACK: a develop guard that blocks wrongly with exit 2 (a block is
-  # its answer), or one that hangs (the harness's timeout ends the hook, a non-blocking error). This wrapper is main's on purpose: a
-  # develop copy of it with a syntax error would exit 2, bash's own code for one - a block on every call, the lockout itself.
+  # its answer), or one that hangs (the harness's timeout ends the hook, a non-blocking error). This copy is
+  # the fallback of develop's kept one (above), which scripts/hooks/l7r-hook runs so that a syntax error in it, bash's exit 2, blocks nothing.
   if [ ! -e "$tools/failed" ] && [ -r "$tools/on" ] && read -r on < "$tools/on" && [ -e "$on/.git" ] && [ -x "$tools/good/l7r-guard" ] \
     && read -r built < "$tools/good/clone" 2>/dev/null && [ "$built" = "$on" ]; then
     INPUT=$(cat)

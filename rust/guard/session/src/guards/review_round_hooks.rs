@@ -936,7 +936,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         return Vec::new();
     }
     let here = std::env::current_dir().unwrap_or_default();
-    let tree = std::env::var("L7R_GUARD_TREE").map_or(here, PathBuf::from);
+    let tree = std::env::var("L7R_GUARD_TREE").map_or(here, l7r_base::kept_tree::files);
     answer(
         event,
         session,
