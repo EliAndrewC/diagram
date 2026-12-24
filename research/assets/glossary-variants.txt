@@ -356,6 +356,7 @@ beam-end noses	beam-end nose
 bean cake	bean cake
 bean cakes	bean cake
 beancake	bean cake
+beaten cotton	beaten cotton
 bed load	bedload
 bed shear stress	bed shear stress
 bedload	bedload
@@ -4677,6 +4678,8 @@ paper ingots	paper ingot
 paper silver	paper silver
 paper wand	paper wand
 paper wands	paper wand
+paper-mounter	paper-mounter
+paper-mounters	paper-mounter
 parapet	parapet
 parish	parish
 parish ground	parish
@@ -5082,8 +5085,11 @@ relay stations	relay station
 relay town	relay town
 relay towns	relay town
 relief	relief
+relief shed	relief shed
+relief sheds	relief shed
 relief work	relief works
 relief works	relief works
+relief-shed	relief shed
 reliquaries	reliquary
 reliquary	reliquary
 remand	remand

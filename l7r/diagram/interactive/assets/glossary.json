@@ -27050,5 +27050,26 @@
    "standing flowers",
    "standing flower"
   ]
+ },
+ "relief shed": {
+  "def": "A temporary shed put up for those in distress, as in Edo after the great fire of 1806, when the town office's account entered the straw mats, the rope for tying the sheds and the empty bales for their roofs.",
+  "variants": [
+   "relief shed",
+   "relief sheds",
+   "relief-shed"
+  ]
+ },
+ "beaten cotton": {
+  "def": "Ginned cotton that has been loosened and cleaned by striking it with the string of a large bow, ready for spinning or for padding bedding and clothes.",
+  "variants": [
+   "beaten cotton"
+  ]
+ },
+ "paper-mounter": {
+  "def": "A craftsman who pasted and mounted paper and cloth, making the covers and bindings of books and scrolls.",
+  "variants": [
+   "paper-mounter",
+   "paper-mounters"
+  ]
  }
 }

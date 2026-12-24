@@ -1,7 +1,7 @@
 <!-- page-load: kind=check -->
 # Brief - feature 514, session C5: check and apply, queue E
 
-You are a FRESH session for one queue's record checks. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all.
+You are a FRESH session for one queue's record checks. Work in this tree (`/diagram/.worktrees/pages7`). The research record's `CLAUDE.md` applies to you above all.
 
 **FIRST, read `specs/514-money-debt-and-clothing-care/briefs/shared.md` whole**: its sections 1 and 2 bind you, and its section 4 is your procedure. Your queue's letter is `e`; name every bundle `OUT=/tmp/l7r-check/514e-<key or n>-<check>`.
 
