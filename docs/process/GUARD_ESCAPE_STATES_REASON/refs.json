@@ -135,6 +135,8 @@
     "docs/process/NO_LOCAL_BRANCHES/history.md",
     "docs/process/NO_LOCAL_BRANCHES/refs.json",
     "docs/process/NO_LOCAL_BRANCHES/why.md",
+    "docs/process/PERF_AB_QUICK_FIRST/refs.json",
+    "docs/process/PERF_AB_QUICK_FIRST/why.md",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/why.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
