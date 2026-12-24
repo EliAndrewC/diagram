@@ -354,6 +354,50 @@
     "ruled": "ask:IDLE_SESSION_RUNS_TESTS-drift-d10",
     "waived": []
    }
+  },
+  "T69": {
+   "section_sha256": "d42ddaaa97ebe4880d698a49b6834767253c52ca47794ef99853d6312a3604ee",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-new-ident",
+     "summary": "A new ident, SESSION_STEPS_BACK_HOURLY, owns the hourly checkpoint rather than one already standing.",
+     "class": "within",
+     "why": "The task line asks for an owner to be named, 'a new ident or one standing'; the section picks one of the two and says why."
+    },
+    {
+     "id": "D2-five-rules",
+     "summary": "The card holds five rules: hour_of_work, opened_past_hour, tick_held, ruling_restarts_hour, switch_suspends, written from 383's spec and plan, later rulings, 385 D42, 405 amendment 4 and the code.",
+     "class": "within",
+     "why": "It records the checkpoint of FR-008 and FR-011 as it stands. FR-009 and FR-010 have no rule named for them, but the section drops neither and changes no behavior, and the task asks for an owner, not a set of rules."
+    },
+    {
+     "id": "D3-rule-moved",
+     "summary": "checkpoint_holds_tick leaves GLYPH_CHECK_HOURLY, whose history says where it went.",
+     "class": "within",
+     "why": "Moving the rule to its owner is what naming one owner means; the rule is kept as tick_held."
+    },
+    {
+     "id": "D4-three-rows-left",
+     "summary": "REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH and PORT_DEFERRED_REVIEWS_RECORDED keep the copied table row until their own conversions.",
+     "class": "within",
+     "why": "The task names these copies as where the checkpoint was recorded and asks for an owner, which it gets; it does not ask for the copies' removal. The section states the leftover and where it goes, and no tool or map comes out wrong by it."
+    },
+    {
+     "id": "D5-no-behavior-change",
+     "summary": "Documents and comments alone; the refusal and code sites are cited to the new ident and nothing behaves differently.",
+     "class": "within",
+     "why": "The task is kind docs/tooling and its finding is a missing decision, not a wrong behavior."
+    },
+    {
+     "id": "D6-stays-suspended",
+     "summary": "The step-back stays suspended and is not removed.",
+     "class": "within",
+     "why": "The task line records the suspension by 405 T43 as the standing state; the section leaves it unchanged and neither restores nor deletes what 383's GM request asked for."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -365,6 +409,18 @@
   },
   "### T42 Approach (checklist part A)": {
    "sha256": "b3d9a7929426514871fa38df6486da93f76a02eefeea279f08c1de20a9ba2ac4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T69 (found converting GLYPH_CHECK_HOURLY, 522 T05: the hourly checkpoint had no process decision)": {
+   "sha256": "d4c3667aea9fd68d908ce1ec9f5f858529d362152ba750663399faeb36ce1929",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T69 Approach (checklist part A)": {
+   "sha256": "2766ed4ef0f8c398a032df041dec7bf2f3b17bfbd684f6b16f759d67b59975ab",
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
@@ -408,6 +464,52 @@
      "summary": "Cited at drafts(), its test, the download-add target and the four documents that state the rule",
      "class": "within",
      "why": "Citing the rule where it is applied and stated carries out the task and drops nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T69 (found converting GLYPH_CHECK_HOURLY, 522 T05: the hourly checkpoint had no process decision)",
+    "### T69 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-new-ident",
+     "summary": "A new ident, SESSION_STEPS_BACK_HOURLY, owns the hourly checkpoint rather than one already standing.",
+     "class": "within",
+     "why": "The task line asks for an owner to be named, 'a new ident or one standing'; the section picks one of the two and says why."
+    },
+    {
+     "id": "D2-five-rules",
+     "summary": "The card holds five rules: hour_of_work, opened_past_hour, tick_held, ruling_restarts_hour, switch_suspends, written from 383's spec and plan, later rulings, 385 D42, 405 amendment 4 and the code.",
+     "class": "within",
+     "why": "It records the checkpoint of FR-008 and FR-011 as it stands. FR-009 and FR-010 have no rule named for them, but the section drops neither and changes no behavior, and the task asks for an owner, not a set of rules."
+    },
+    {
+     "id": "D3-rule-moved",
+     "summary": "checkpoint_holds_tick leaves GLYPH_CHECK_HOURLY, whose history says where it went.",
+     "class": "within",
+     "why": "Moving the rule to its owner is what naming one owner means; the rule is kept as tick_held."
+    },
+    {
+     "id": "D4-three-rows-left",
+     "summary": "REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH and PORT_DEFERRED_REVIEWS_RECORDED keep the copied table row until their own conversions.",
+     "class": "within",
+     "why": "The task names these copies as where the checkpoint was recorded and asks for an owner, which it gets; it does not ask for the copies' removal. The section states the leftover and where it goes, and no tool or map comes out wrong by it."
+    },
+    {
+     "id": "D5-no-behavior-change",
+     "summary": "Documents and comments alone; the refusal and code sites are cited to the new ident and nothing behaves differently.",
+     "class": "within",
+     "why": "The task is kind docs/tooling and its finding is a missing decision, not a wrong behavior."
+    },
+    {
+     "id": "D6-stays-suspended",
+     "summary": "The step-back stays suspended and is not removed.",
+     "class": "within",
+     "why": "The task line records the suspension by 405 T43 as the standing state; the section leaves it unchanged and neither restores nor deletes what 383's GM request asked for."
     }
    ]
   }

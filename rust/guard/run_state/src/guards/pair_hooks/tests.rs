@@ -147,6 +147,7 @@ fn a_gate_runs_as_typed_with_its_key_kept() {
     assert!(other.judge().is_empty() && !other.has("pairing-state.json"));
 }
 
+// Asserts SESSION_STEPS_BACK_HOURLY.opened_past_hour.
 #[test]
 fn the_step_back_refuses_a_gate_and_an_agent_past_its_hour() {
     let f = Fixture::new("due", "Bash", &json!({"command": "make done"}));

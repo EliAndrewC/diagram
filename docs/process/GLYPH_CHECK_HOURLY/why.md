@@ -24,20 +24,6 @@ together.
   - A fault of the code: the mark is one file for all the trees, naming one feature. Another feature's refused push overwrites it and
     any clean push removes it, so a unit can go back to waiting before its own push is clean. A push refused again marks it again.
 - `other_checks_unheld`: the yield above was the glyph check's alone; the others are due as soon as they are owed.
-- `checkpoint_holds_tick`: suspended, not removed, by the GM's ruling of 2026-10-21; the ids are in history.md. It has no escape
-  because a session going in circles is the one the step-back is there to catch.
-  - Its hour is `GLYPH_HOUR_S` too, 3,600 s: the GM asked for the step-back once a session has spent longer than an hour on a single
-    feature, on the glyph check's logic. It was not sized from a measurement.
-  - Its hour begins where `hour_from_reopening` says, and begins again at the time `make step-back` opened the last checkpoint, once
-    the ruling on it is recorded. Why it restarts from the opening and not from the ruling is unexplained, no source giving a reason.
-    A glyph dispatch does not restart it, and its ruling does not restart the glyph check's hour.
-  - Unlike the glyph check's hour it leaves out the waits for the GM, since it counts the session's time and not his, and the part
-    past 20 minutes of any gap in the feature's event log that no turn's end opened, since idle time is not work on the
-    feature. The 20 minutes, `IDLE_S`, is a GUESS.
-  - With no live feature, as `landing_due` counts one, there is no checkpoint and `make tick` is not held; why is unexplained, no
-    source giving a reason.
-  - The hold is there because the step-back is not optional. Why it falls on `make tick` and not on another command is unexplained, no
-    source giving a reason.
 - `waiting_named`: so a session knows what is waiting. It is said when `make verify` is run, and nowhere at a turn's end.
 - `early_refused`: without a refusal a session slips back into checking after each wave. The rule reads a `glyph-check` dispatch that
   names its unit; one naming none has no hour to ask, and is left to the other rules on a review's dispatch. The refusal
