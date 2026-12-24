@@ -14,8 +14,10 @@ use super::{map_mut, resolved, text};
 use l7r_base::plan_text::blocks;
 use l7r_records::features::lookup;
 
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.dead_hold_dropped
 // A plan review returns in about 1 to 4 minutes; past half an hour its hold is dead.
 const HOLD_MAX_S: f64 = 1800.0;
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.dead_hold_dropped
 const PENDING_S: f64 = 60.0;
 
 fn re(pattern: &str) -> Regex {
@@ -56,6 +58,7 @@ pub fn dispatched_tree(prompt: &str) -> Option<PathBuf> {
     built_from(&m[1])
 }
 
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.plan_text_held
 // Records the hold a plan review's dispatch takes, at its `PreToolUse`. Its tree is the one its bundle was built from - the plan the review
 // reads, and the one tree its write-back runs in - else `root`, the tree its call ran in. The bundle's comes first because a builder's
 // dispatch runs with the session's clone as its cwd: held there, a call that changed the clone's own plan would be blamed for changing the
@@ -188,6 +191,7 @@ pub fn live(h: &Value, now: f64) -> bool {
     text(h, "state") == "running" && !dead(h, now)
 }
 
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.dead_hold_dropped
 // A dead hold goes, and the text kept for a hold gone, so that an empty state costs a call nothing: a pending one past `PENDING_S` never
 // launched and never will, and a running one past `HOLD_MAX_S` lost its return (a session killed, a stop no hook saw). Purged, a hold puts
 // nothing back: `prune_snaps` drops its kept text, so a call begun under it writes nothing back at its end, and its review's late return
@@ -442,6 +446,7 @@ fn moved(now: &[String], before: &[String]) -> bool {
     now != before && (now.len() == before.len() || now.concat() != before.concat())
 }
 
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.held_text_restored
 // After the write: any held text it changed is written back and the change refused, naming the review; or "". A snapshot under the call's
 // own id is read first ([`snapshot`] writes none, but a state kept by an earlier build may hold one), then its tree's kept text. After a
 // write-back the tree's kept text is retaken, so a place no write-back could find is named once, not at every later call.
@@ -544,6 +549,7 @@ fn bash_hits(cmd: &str, feature: &str, texts: &[String], rest: Option<&str>) -> 
             .any(|q| held_only(q) && texts.iter().any(|t| t.contains(q)))
 }
 
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.plan_text_held
 // Why this write is refused while a plan review holds what it would change, or "". A dead hold is skipped, as `purge` would have dropped
 // it.
 pub fn refusal(state: &Value, root: Option<&Path>, tool: &str, ti: &Value, now: f64) -> String {

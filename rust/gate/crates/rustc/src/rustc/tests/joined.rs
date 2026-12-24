@@ -1,5 +1,4 @@
-// The dependents' test builds joined (`kept/joined.rs`): a change can have more than twenty dependents, and a run for each would
-// cost a cargo call and a reading of the tree every time.
+// Several crates' builds joined (`kept/joined.rs`): a run's test binaries, and the compiles of a builder's own crates.
 
 use super::alone::lane;
 use super::phases::phases;
@@ -9,7 +8,7 @@ use super::*;
 use crate::Reply;
 
 // A fake cargo: a joined build (`-p`) says it compiled, a crate's own names its library's test binary; `$RED` a word that fails a call.
-const CARGO: &str = r#"d="$(dirname "$0")"; for m in "$@"; do :; done; c="$(basename "$(dirname "$m")")"
+const CARGO: &str = r#"d="$(dirname "$0")"; [ -n "$CARGO_MAKEFLAGS" ] && echo "$CARGO_MAKEFLAGS" >> "$d/joins"; for m in "$@"; do :; done; c="$(basename "$(dirname "$m")")"
 [ -f "$d/held" ] && case "$*" in *guard*) i=0; until grep -q '^exe land-lib' "$d/calls"; do i=$((i+1))
   [ $i -gt 1000 ] && { echo 'the gate tests wait for this build' >&2; exit 101; }; sleep 0.01; done;; esac
 [ -f "$d/red" ] && case "$*" in *"$(cat "$d/red")"*) echo 'error[E0308]: mismatched types' >&2; exit 101;; esac
@@ -21,8 +20,8 @@ exit 0"#;
 
 const PLAN: &str = "pub fn held(x: u8) -> bool {\n    x > 1\n}\n";
 
-// `plan`; `land` and `lane` of its family and the guard of another, each with one test that reaches `held` and one that does not.
-fn shape() -> (TempDir, Held<World>) {
+// `plan`; `land` and `lane` of its family and the guard of another, each with tests of its own.
+pub(super) fn shape() -> (TempDir, Held<World>) {
     let root = scratch("rustc-joined");
     let make = |dir: &str, deps: &str, lib: &str| {
         std::fs::create_dir_all(root.join(format!("rust/{dir}/src"))).unwrap();
@@ -64,16 +63,32 @@ fn plan(root: &Path, text: &str) {
     std::fs::write(root.join("rust/gate/crates/plan/src/lib.rs"), text).unwrap();
 }
 
-// `test --dependents` over `plan` as the command line runs it: its reply, the builds asked (the packages a joined one names, else the
-// crate's directory), and each test binary's run with its filters.
-fn ran(root: &Path, world: &World, fresh: bool) -> (Reply, Vec<String>, Vec<String>) {
-    asked(root, world, fresh, ("test", "test --no-run"))
+// `test --reaching` over the three crates built on `plan`, as `make builder-checks` asks it: its reply, the builds asked (the packages
+// a joined one names, else the crate's directory), and each test binary's run with its filters.
+fn ran(root: &Path, world: &World) -> (Reply, Vec<String>, Vec<String>) {
+    let args = own(&[
+        "test",
+        "--reaching",
+        "--crate",
+        "rust/gate/crates/land rust/gate/crates/lane rust/guard",
+    ]);
+    run_as(root, world, (false, 0), (&args, "test --no-run"))
 }
 
 // A plain `test` over `land`, `lane` and the guard, as the correctness tier's `rust-changed` runs its crates, `critical` or not.
 fn plain(root: &Path, world: &World, critical: usize) -> (Reply, Vec<String>, Vec<String>) {
+    each_of(root, world, (false, critical), ("test", "test --no-run"))
+}
+
+// `cmd` over the three crates named, its cargo calls those opening with `opens`.
+fn each_of(
+    root: &Path,
+    world: &World,
+    how: (bool, usize),
+    (cmd, opens): (&str, &str),
+) -> (Reply, Vec<String>, Vec<String>) {
     let args = own(&[
-        "test",
+        cmd,
         "--crate",
         "rust/gate/crates/land",
         "--crate",
@@ -81,18 +96,7 @@ fn plain(root: &Path, world: &World, critical: usize) -> (Reply, Vec<String>, Ve
         "--crate",
         "rust/guard",
     ]);
-    run_as(root, world, (false, critical), (&args, "test --no-run"))
-}
-
-// `ran` for either step of the dependents: `cmd`, its cargo calls those opening with `opens`.
-fn asked(
-    root: &Path,
-    world: &World,
-    fresh: bool,
-    (cmd, opens): (&str, &str),
-) -> (Reply, Vec<String>, Vec<String>) {
-    let args = own(&[cmd, "--dependents", "--crate", "rust/gate/crates/plan"]);
-    run_as(root, world, (fresh, 0), (&args, opens))
+    run_as(root, world, how, (&args, opens))
 }
 
 // The command line `args` over a world `fresh` or not, `critical` slots its own.
@@ -103,19 +107,36 @@ fn run_as(
     (args, opens): (&[String], &str),
 ) -> (Reply, Vec<String>, Vec<String>) {
     let slots = root.join(".git/slots");
-    std::fs::create_dir_all(&slots).unwrap();
-    let here = || World {
-        cargo: world.cargo.clone(),
-        path_dir: world.path_dir.clone(),
-        target: world.target.clone(),
-        no_reuse: fresh,
-        slots: quick(&slots, 2),
-        small: lane(&slots, 2),
-        critical: crate::rustc::slot::Slots {
+    let sets = || {
+        let critical = crate::rustc::slot::Slots {
             stem: "critical",
             ..quick(&slots, critical)
-        },
-        ..part_of(root)(Vec::new())
+        };
+        [quick(&slots, 2), lane(&slots, 2), critical]
+    };
+    run_on(root, world, (fresh, &sets), (args, opens))
+}
+
+// [`run_as`] on the slots `sets` gives: the wide, the lane's and the critical.
+pub(super) fn run_on(
+    root: &Path,
+    world: &World,
+    (fresh, sets): (bool, &dyn Fn() -> [crate::rustc::slot::Slots; 3]),
+    (args, opens): (&[String], &str),
+) -> (Reply, Vec<String>, Vec<String>) {
+    std::fs::create_dir_all(root.join(".git/slots")).unwrap();
+    let here = || {
+        let [slots, small, critical] = sets();
+        World {
+            cargo: world.cargo.clone(),
+            path_dir: world.path_dir.clone(),
+            target: world.target.clone(),
+            no_reuse: fresh,
+            slots,
+            small,
+            critical,
+            ..part_of(root)(Vec::new())
+        }
     };
     let before = calls(world).len();
     let taker = super::runlock::taker(std::process::id().into(), 60_000);
@@ -153,10 +174,10 @@ const EACH: [&str; 3] = [
 fn a_family_s_test_binaries_build_in_one_call_and_each_crate_runs_its_own_filters() {
     let (root, world) = shape();
     plan(&root, "pub fn held(x: u8) -> bool {\n    x > 0\n}\n");
-    let (done, builds, exes) = ran(&root, &world, false);
+    let (done, builds, exes) = ran(&root, &world);
     assert_eq!(done.code, 0, "{}{}", done.stdout, done.stderr);
-    // the guard, alone of its family, has no joined build
-    assert_eq!(builds, ["pkg-land+pkg-lane", "land", "lane", "guard"]);
+    // the guard, alone of its family, has no joined build; it is asked before the crates with nothing left to compile
+    assert_eq!(builds, ["pkg-land+pkg-lane", "guard", "land", "lane"]);
     assert_eq!(exes, EACH);
     for (krate, test) in [("land", "lands"), ("lane", "lanes")] {
         let line = format!("test ONLY \"tests::{test}\" on rust/gate/crates/{krate}: ");
@@ -169,7 +190,7 @@ fn a_family_s_test_binaries_build_in_one_call_and_each_crate_runs_its_own_filter
         .filter(|l| l["step"] == "slot-tell")
         .map(|l| format!("{} {}", l["crates"][0].as_str().unwrap(), l["code"]))
         .collect();
-    let own_asks = &told[3..];
+    let own_asks = &told[4..];
     assert_eq!(own_asks[0], "rust/gate/crates/land 2", "{told:?}");
     assert_eq!(own_asks[1], "rust/gate/crates/lane 2", "{told:?}");
     let joined = lines.iter().find(|l| l["step"] == "build").unwrap();
@@ -178,12 +199,12 @@ fn a_family_s_test_binaries_build_in_one_call_and_each_crate_runs_its_own_filter
         (2, &serde_json::json!(0))
     );
     // each crate's pass is its own: again, nothing builds or runs; with one crate moved, that crate alone
-    let (again, builds, exes) = ran(&root, &world, false);
+    let (again, builds, exes) = ran(&root, &world);
     assert_eq!((again.code, builds.len(), exes.len()), (0, 0, 0));
     let land = root.join("rust/gate/crates/land/src/lib.rs");
     let text = std::fs::read_to_string(&land).unwrap();
     std::fs::write(&land, format!("{text}pub fn more() {{}}\n")).unwrap();
-    let (_, builds, exes) = ran(&root, &world, false);
+    let (_, builds, exes) = ran(&root, &world);
     assert_eq!((builds, exes), (own(&["land"]), own(&EACH[1..2])));
 }
 
@@ -192,7 +213,7 @@ fn a_red_joined_build_leaves_each_crate_to_its_own_and_the_red_one_names_itself(
     let (root, world) = shape();
     plan(&root, "pub fn held(x: u8) -> bool {\n    x > 0\n}\n");
     std::fs::write(world.target.join("red"), "lane").unwrap();
-    let (done, builds, exes) = ran(&root, &world, false);
+    let (done, builds, exes) = ran(&root, &world);
     assert_eq!(done.code, 1);
     assert_eq!(builds[..3], ["pkg-land+pkg-lane", "land", "lane"]);
     assert!(exes.contains(&EACH[1].to_owned()), "{exes:?}");
@@ -211,7 +232,7 @@ fn a_red_joined_build_leaves_each_crate_to_its_own_and_the_red_one_names_itself(
 fn a_change_no_test_can_be_followed_from_joins_the_builds_and_runs_each_crate_whole() {
     let (root, world) = shape();
     plan(&root, &format!("{PLAN}std::thread_local!();\n"));
-    let (done, builds, exes) = ran(&root, &world, false);
+    let (done, builds, exes) = ran(&root, &world);
     assert_eq!(done.code, 0, "{}{}", done.stdout, done.stderr);
     assert_eq!(builds[0], "pkg-land+pkg-lane");
     assert_eq!(exes, ["guard-lib", "land-lib", "lane-lib"]);
@@ -222,14 +243,13 @@ fn a_change_no_test_can_be_followed_from_joins_the_builds_and_runs_each_crate_wh
 #[test]
 fn a_fresh_run_joins_nothing() {
     let (root, world) = shape();
-    plan(&root, "pub fn held(x: u8) -> bool {\n    x > 0\n}\n");
-    let (_, builds, _) = ran(&root, &world, true);
+    let (_, builds, _) = each_of(&root, &world, (true, 1), ("test", "test --no-run"));
     assert_eq!(builds, ["land", "lane", "guard"]);
 }
 
-// Catches a promotion's test run going back in line for a compile place at every crate.
+// Catches a test run going back in line for a compile place at every crate, a promotion's or a builder's.
 #[test]
-fn a_promotion_s_test_builds_are_one_call_a_family_and_a_builder_s_are_not() {
+fn a_test_run_s_builds_are_one_call_a_family_whoever_asks() {
     let (root, world) = shape();
     let (done, builds, exes) = plain(&root, &world, 1);
     assert_eq!(done.code, 0, "{}{}", done.stdout, done.stderr);
@@ -248,14 +268,14 @@ fn a_promotion_s_test_builds_are_one_call_a_family_and_a_builder_s_are_not() {
     assert_eq!(done.code, 0, "{}{}", done.stdout, done.stderr);
     assert_eq!(builds, ["pkg-land+pkg-lane", "land", "lane"]);
     assert_eq!(exes, ["land-lib", "lane-lib"]);
-    // a builder's own run of the same crates keeps the short lane, crate by crate
+    // a builder's own run of the same crates, all its builds before the asks that compile nothing
     let (root, world) = shape();
     let (_, builds, _) = plain(&root, &world, 0);
-    assert_eq!(builds, ["land", "lane", "guard"]);
+    assert_eq!(builds, ["pkg-land+pkg-lane", "guard", "land", "lane"]);
 }
 
 // `shape` with a second crate in the guard's family, so a promotion joins a build in each of the two.
-fn two_families() -> (TempDir, Held<World>) {
+pub(super) fn two_families() -> (TempDir, Held<World>) {
     let (root, world) = shape();
     let dir = root.join("rust/guard/crates/hooks");
     std::fs::create_dir_all(dir.join("src")).unwrap();
@@ -267,6 +287,10 @@ fn two_families() -> (TempDir, Held<World>) {
 
 // A promotion's `test` over all four crates.
 fn promoted(root: &Path, world: &World) -> (Reply, Vec<String>, Vec<String>) {
+    run_as(root, world, (false, 1), (&all_four(), "test --no-run"))
+}
+
+pub(super) fn all_four() -> Vec<String> {
     let crates = [
         "rust/gate/crates/land",
         "rust/gate/crates/lane",
@@ -276,7 +300,7 @@ fn promoted(root: &Path, world: &World) -> (Reply, Vec<String>, Vec<String>) {
     let args: Vec<&str> = std::iter::once("test")
         .chain(crates.iter().flat_map(|c| ["--crate", *c]))
         .collect();
-    run_as(root, world, (false, 1), (&own(&args), "test --no-run"))
+    own(&args)
 }
 
 // Catches a promotion whose first tests wait for every family's build, minutes on the real crates: the guard's build here ends only
@@ -347,7 +371,10 @@ fn a_red_in_either_half_of_a_promotion_s_tests_is_the_run_s() {
 fn a_panic_while_the_second_family_builds_ends_the_run() {
     let (_root, world) = two_families();
     let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        crate::rustc::side::tests_beside(&world, 4, |_| panic!("the build's half"))
+        crate::rustc::side::tests_beside(&world, 4, |start| {
+            start(&[]);
+            panic!("the build's half")
+        })
     }));
     let why = ran.map(|((), _)| ()).unwrap_err();
     assert_eq!(why.downcast_ref(), Some(&"the build's half"));
@@ -373,23 +400,13 @@ fn a_promotion_s_red_joined_build_leaves_the_red_crate_to_name_itself() {
     );
 }
 
-// `check --dependents`, the step before the tests: crate by crate, each compile waits for a token of its own.
+// `check`, the compile of a builder's own crates no test of which reaches the change (`reaching.rs`), joined a family.
 const CHECK: (&str, &str) = ("check", "check --all-targets");
-
-// `plan` with a function added that no dependent's test reaches: a change to `held` is reached by every dependent's test, whose
-// step's build compiles them, so the check leaves them all to it (`dependents.rs`'s `untested`).
-fn unreached(root: &Path) {
-    plan(
-        root,
-        &format!("{PLAN}\npub fn unread() -> u8 {{\n    1\n}}\n"),
-    );
-}
 
 #[test]
 fn a_family_s_compiles_are_one_call_and_each_crate_s_own_after_it_has_nothing_to_compile() {
     let (root, world) = shape();
-    unreached(&root);
-    let (done, compiles, _) = asked(&root, &world, false, CHECK);
+    let (done, compiles, _) = each_of(&root, &world, (false, 0), CHECK);
     assert_eq!(done.code, 0, "{}{}", done.stdout, done.stderr);
     // catches a crate left to its own wait, and a pass taken from its family's call alone
     assert_eq!(compiles.len(), 4, "{compiles:?}");
@@ -401,24 +418,15 @@ fn a_family_s_compiles_are_one_call_and_each_crate_s_own_after_it_has_nothing_to
         (&joined["code"], &joined["compiled"]),
         (&0.into(), &1.into())
     );
-    for krate in ["land", "lane"] {
-        let at = format!("rust/gate/crates/{krate}");
-        let told = lines
-            .iter()
-            .rfind(|l| l["step"] == "slot-tell" && l["crates"][0] == *at)
-            .unwrap();
-        assert_eq!(told["code"], 2, "{told}");
-    }
-    let (again, compiles, _) = asked(&root, &world, false, CHECK);
+    let (again, compiles, _) = each_of(&root, &world, (false, 0), CHECK);
     assert_eq!((again.code, compiles.len()), (0, 0));
 }
 
 #[test]
 fn a_red_joined_compile_leaves_the_red_crate_to_name_itself() {
     let (root, world) = shape();
-    unreached(&root);
     std::fs::write(world.target.join("red"), "lane").unwrap();
-    let (done, compiles, _) = asked(&root, &world, false, CHECK);
+    let (done, compiles, _) = each_of(&root, &world, (false, 0), CHECK);
     assert_eq!((done.code, compiles.len()), (1, 4), "{compiles:?}");
     let why = done.stderr;
     assert!(
@@ -428,11 +436,23 @@ fn a_red_joined_compile_leaves_the_red_crate_to_name_itself() {
     assert!(!why.contains("FAILED on rust/gate/crates/land"), "{why}");
 }
 
+// Catches the gate's crates and the guard's named in one cargo call: the guard's tests turn `test-env` on in crates the gate's share, so
+// a call over both would compile those a second way. Whoever asks, tests and compiles alike.
 #[test]
-fn a_fresh_run_s_compiles_are_not_joined() {
-    let (root, world) = shape();
-    unreached(&root);
-    let (_, compiles, _) = asked(&root, &world, true, CHECK);
-    assert!(!compiles.iter().any(|c| c.contains('+')), "{compiles:?}");
-    assert_eq!(compiles.len(), 3);
+fn no_cargo_call_names_crates_of_both_the_gate_and_the_guard() {
+    for (cmd, opens) in [("test", "test --no-run"), CHECK] {
+        for critical in [0, 1] {
+            let (root, world) = two_families();
+            let mut args = all_four();
+            cmd.clone_into(&mut args[0]);
+            let (done, calls, _) = run_as(&root, &world, (false, critical), (&args, opens));
+            assert_eq!(done.code, 0, "{}{}", done.stdout, done.stderr);
+            let joined: Vec<&String> = calls.iter().filter(|c| c.contains('+')).collect();
+            assert_eq!(
+                joined,
+                ["pkg-land+pkg-lane", "pkg-guard+pkg-hooks"],
+                "{cmd}"
+            );
+        }
+    }
 }

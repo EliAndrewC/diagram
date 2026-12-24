@@ -3,7 +3,7 @@
 // module are in `docs/process/audits/build-slot.md`, its parts 3 to 6; a builder's gate build's are in
 // `docs/process/audits/declined-rust-compile-levers.md`.
 //
-// So the machine has ONE pool of `L7R_BUILD_TOKENS` compiler tokens, files `token-<i>` beside the slot files, each held by an
+// So the machine has ONE pool of compiler tokens (the setting `compiler-places`, or `L7R_BUILD_TOKENS`), files `token-<i>` beside the slot files, each held by an
 // `flock(2)` of its open file - a holder that dies, killed or not, frees its tokens with no daemon and nothing to clear. Every
 // cargo a slot's take starts joins the pool through a GNU make jobserver of its own: a fifo (`jobserver-<pid>-<n>`) named to it by
 // `CARGO_MAKEFLAGS` and `MAKEFLAGS` as `--jobserver-auth=fifo:<path>`, which cargo joins and hands on to each rustc it starts. The
@@ -24,7 +24,7 @@
 // THE LANE'S OWN TOKENS (`L7R_BUILD_TOKENS_EXPRESS`): the ones just past the reserve start a small-lane build, or a critical one,
 // and no other; the lane asks them where no common one is free - so a short build starts while the long ones hold every token they
 // may. Without them the lane's builds had their place and then waited minutes for a token. At the defaults: 0-1 the critical
-// path's, 2-3 the lane's, 4-7 common; of the four left under an 8 GiB memory limit the lane and the long builds have one each,
+// path's, 2-3 the lane's, 4-7 common (a count set past eight adds common ones alone); of the four left under an 8 GiB memory limit the lane and the long builds have one each,
 // since a common token is always left.
 //
 // IDLE TOKENS ARE LENT (`policy.rs`): kept for their owners alone, those tokens stood idle while the long builds shared four. So a
@@ -56,8 +56,12 @@
 // times the length it has alone. So that build (`build-slot.sh`'s `_build_slot_gate`, the shell's alone; a hand-in's tool builds in
 // a builder's tree count as one) marks its wait for a first token on [`GATE`], which a long build's first gives way to as to a
 // short one's, and while it is short of a further token it holds [`GATE_MORE`], which every build's growth here gives way to - a
-// critical build's alone excepted, which still grows first. A pre-warm reads both as asked ([`Pool::asked`]). The count stands; a
+// critical build's alone excepted, which still grows first. The count stands; a
 // token given there is one another compile waits for. Its back-out: `echo off > ~/.cache/l7r-build-slots/gate-first`.
+//
+// SO DOES A PRIORITIZED TASK'S (`first.rs`): a long build of its tree marks [`GATE`] for its wait too and does not give way to that mark
+// itself. Its tickets are of a kind of their own, so it stands behind no longer waiter off the list, only behind an older one on it. It
+// marks no wait for a further token.
 //
 // THE WAITER FIRST: a call waiting for its first token holds a shared lock on each of `WANTS` whose tokens it may take, for the
 // wait, and no broker takes a further token of that kind meanwhile, so every call runs one rustc before any runs a second. (One
@@ -81,7 +85,8 @@ use std::time::{Duration, Instant};
 
 use super::ticket::{self, Ticket};
 
-// How many compiler tokens the machine has; `0` is no pool (cargo's own -j: a back-out, never a setting).
+// How many compiler tokens the machine has, for one run: over the machine's setting (`make tiers SET=compiler-places=`,
+// `l7r_lane::compiler_places`), which stands over the default. `0` is no pool (cargo's own -j: a back-out, never a setting).
 pub(in crate::rustc) const TOKENS: &str = "L7R_BUILD_TOKENS";
 // PROCESS: GUESS
 // THE COUNT (UNRESEARCHED, a knob for the process reviewer): eight. A line fitted to measured builds (3.83 GiB with no rustc, 0.235
@@ -171,6 +176,8 @@ pub(in crate::rustc) struct Pool {
     pub(in crate::rustc) kept: usize,
     // Whether the policy gives the lane the ninth token (`QUICK`).
     pub(in crate::rustc) ninth: bool,
+    // Whether its tree is held by a task that goes first (`first.rs`), which a long build alone reads ([`Pool::goes_first`]).
+    pub(in crate::rustc) first: bool,
 }
 
 impl Pool {
@@ -181,7 +188,8 @@ impl Pool {
         critical: bool,
     ) -> Option<Self> {
         let knob = |k: &str, d: usize| env(k).and_then(|v| v.trim().parse().ok()).unwrap_or(d);
-        let count = knob(TOKENS, TOKENS_DEFAULT);
+        let set = l7r_lane::compiler_places::read(dir).unwrap_or(TOKENS_DEFAULT);
+        let count = knob(TOKENS, set);
         let most = count.saturating_sub(1);
         let reserved = knob(RESERVED, RESERVED_DEFAULT).min(most);
         let express = knob(EXPRESS, EXPRESS_DEFAULT).min(most - reserved);
@@ -199,6 +207,7 @@ impl Pool {
                 super::policy::kept(env, dir)
             },
             ninth: super::policy::ninth(env, dir),
+            first: false,
         })
     }
 
@@ -209,7 +218,7 @@ impl Pool {
 
     // The tokens this run may take at this look, `from..count`: fewer under a lowered memory limit, never none. A token held past
     // the lowered count is kept until its build gives it back.
-    fn range(&self) -> std::ops::Range<usize> {
+    pub(in crate::rustc) fn range(&self) -> std::ops::Range<usize> {
         let count = self.counted();
         self.from.min(count.saturating_sub(1))..count
     }
@@ -232,6 +241,11 @@ impl Pool {
         } else {
             0
         }
+    }
+
+    // Whether its first token goes before every other long build's: a prioritized task's long build, where tokens are lent.
+    const fn goes_first(&self) -> bool {
+        self.first && self.rank() == 0 && self.lent.is_some()
     }
 
     // A further token free at this instant for a build already running: a common one, else one lent - each kind only while no call
@@ -292,7 +306,7 @@ impl Pool {
     }
 
     // A call's first token free at this instant: a common one, else one of the lane's own, else the ninth. Where tokens are lent,
-    // none for a long build while a short or critical one, or a builder's gate build, waits for its own; and for a short one the
+    // none for a long build while a short or critical one, or a builder's gate build, or a prioritized task's, waits for its own; and for a short one the
     // ninth alone, which no critical build takes, while a critical one waits for its own. None at all while one of its kind that
     // has waited longer than the call, whose ticket is `own`, still waits.
     fn first_free(&self, own: Option<&Ticket>) -> Option<File> {
@@ -300,7 +314,8 @@ impl Pool {
             return None;
         }
         if self.lent.is_some() {
-            if self.rank() == 0 && (self.waited_on(WANTS[LANE]) || self.waited_on(GATE)) {
+            let gate = !self.goes_first() && self.waited_on(GATE);
+            if self.rank() == 0 && (self.waited_on(WANTS[LANE]) || gate) {
                 return None;
             }
             if self.rank() == LANE && self.waited_on(WANTS[CRITICAL]) {
@@ -315,7 +330,8 @@ impl Pool {
     // How the tickets of the calls that may start on the same tokens as this one begin (`ticket.rs`).
     pub(in crate::rustc) fn kind(&self) -> String {
         format!(
-            "wait-{}-{}-{}-{}-{}{}{}-",
+            "wait-{}{}-{}-{}-{}-{}{}{}-",
+            if self.goes_first() { "first-" } else { "" },
             self.rank(),
             self.from,
             self.express,
@@ -336,8 +352,10 @@ impl Pool {
     // The waiter's marks taken: a shared lock on each of `WANTS` to its rank, held while the files are (blocking: a broker's look
     // holds one exclusively for an instant); none of one that cannot be opened.
     pub(in crate::rustc) fn want(&self) -> Vec<File> {
+        let gate = self.goes_first().then_some(&GATE);
         WANTS[..=self.rank()]
             .iter()
+            .chain(gate)
             .filter_map(|w| self.open(w).filter(|f| locked(f, LOCK_SH)))
             .collect()
     }
@@ -354,10 +372,9 @@ impl Pool {
             .flatten()
     }
 
-    // Whether a build anyone waits for asks for a token: a call for its first, or a critical one or a builder's gate build that is
-    // building for a further one.
-    pub(in crate::rustc) fn asked(&self) -> bool {
-        self.wanted() || self.waited_on(MORE) || self.waited_on(GATE_MORE)
+    // Whether a critical build waits for its first token.
+    pub(in crate::rustc) fn critical_wanted(&self) -> bool {
+        self.waited_on(WANTS[CRITICAL])
     }
 
     fn waited_on(&self, want: &str) -> bool {

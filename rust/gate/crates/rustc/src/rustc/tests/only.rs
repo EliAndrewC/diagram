@@ -299,3 +299,11 @@ fn a_run_is_waited_on_with_freed_memory_given_back() {
         run("sh", &own(&["-c", script]), &BTreeMap::new()).stdout
     }));
 }
+
+#[test]
+fn a_run_s_line_names_three_and_how_many_more() {
+    let names = args(&["a", "b", "c", "d", "e"]);
+    let first_three = super::super::only::first_three;
+    assert_eq!(first_three(&names), "a b c and 2 more");
+    assert_eq!(first_three(&names[..2]), "a b");
+}

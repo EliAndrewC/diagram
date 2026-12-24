@@ -128,7 +128,8 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   needs another builder gets another line. No Stop is held over a free pool tree and a READY entry (477 T633 retired that
   demand): the lane's runner briefs the run list as trees free, and the watchdog wakes an idle session naming a free tree's pick
   (`make watchdog`); where the pick should wait, RECORD why - its queue line's `waits=` (`make queue-add ... WAITS=`) or `make
-  pool-hold`. A run-list task already at work is stopped by `make run-stop T= F= REASON=`, never by a kill (494 T49).
+  pool-hold`; one that can start only after a date by its line's `(waits: 2026-12-25T00:00Z)` or `make pool-hold TASKS= UNTIL=
+  REASON=` (a `[perf]` task's the hold alone), which end by themselves (501 T51). A run-list task already at work is stopped by `make run-stop T= F= REASON=`, never by a kill (494 T49).
 - A builder's commit reaches the carry's tree by `make carry FROM=<its worktree> [COMMIT=<sha>]` run in the carry's tree, the one
   `scripts/gates/l7r-gate.sh layout carry-tree` names (the coordinator's tree, `/diagram/.worktrees/coordinator`, since the cutover; 463 T069, 451 T292), never a hand `git cherry-pick`: `make land` refuses a carry-over left unfinished.
 - TWO code builders at once, each in a REUSED worktree (its build cache warm); three or four at once only for batches that
@@ -143,7 +144,6 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
 <!-- PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool -->
 <!-- PROCESS: WHO_MAY_WRITE_WHERE.pool_trees -->
 - A builder's tree comes from `make builder-tree T=<task> [F=<feature>]` and nothing else: it prints the tree's path for the brief, `make land` releases it, and a hand `git worktree add` is refused (451 T285).
-- A warm handout's pre-warm no longer cuts a build (451 T336): it finishes the crate in flight in its build slot (never given back mid-build: a slot let go became a compile beside the slots' count, 470 T42), and yields between crates (a build past `L7R_PREWARM_HUNG`, fifteen minutes, is killed as hung, 470 T18), so hand trees out with it on (no `L7R_PREWARM=0`); what that costs a builder's first run is in `builder/common.md`.
 
 Why: of 97 builders briefed since 2026-11-24, a brief of 4 or more jobs handed off 52% of the time against 16-22% at 1-3 jobs;
 4 or more files edited, 39-45% against 22% at three or fewer; a brief that began with a measurement, 46% against 25%. A one-turn edit by the

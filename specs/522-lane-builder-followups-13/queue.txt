@@ -1,0 +1,25 @@
+# The builders' queue of this feature: one entry a line, in the order to hand out. make queue lists it with each entry's state
+# computed (landed, built, in flight, waiting, READY); make builder-next names the next; make queue-add appends, and with WAITS=
+# on an entry already open adds to its waits, with FILES="+<path> -<path>" adds and drops its files. A line STAYS until its task is landed; a task that needs another builder gets another line. The format and the
+# rules: rust/guard/shared/queue/src/builder_queue.rs.
+# <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,<feature>:T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]
+T01 fix crates=- files=docs/process/FILE_LINE_CAP procedure=process-decision-conversion
+T02 fix crates=- files=docs/process/FINISHED_RUN_REPORTED procedure=process-decision-conversion
+T03 fix crates=- files=docs/process/GATE_RUNS_WHOLE_SUITE procedure=process-decision-conversion
+T04 fix crates=- files=docs/process/GATE_TIME_ATTRIBUTED procedure=process-decision-conversion
+T05 fix crates=- files=docs/process/GLYPH_CHECK_HOURLY procedure=process-decision-conversion
+T06 fix crates=- files=docs/process/GM_ASSISTANT_TREE_UNWRITTEN procedure=process-decision-conversion
+T07 fix crates=- files=docs/process/GM_ESCALATIONS_FILTERED procedure=process-decision-conversion
+T08 fix crates=- files=docs/process/GM_REVIEW_AFTER_LANDING procedure=process-decision-conversion
+T09 fix crates=- files=docs/process/GM_SOURCE_BLOCKS_UNEDITABLE procedure=process-decision-conversion
+T10 fix crates=- files=docs/process/GUARD_CRATE_NOT_DEPENDED_ON procedure=process-decision-conversion
+T58 fix crates=- files=docs/process/GUARD_ESCAPE_STATES_REASON procedure=process-decision-conversion
+T60 fix crates=- files=docs/process/GUARD_FIRINGS_LOGGED procedure=process-decision-conversion
+T61 fix crates=- files=docs/process/HEADLESS_SESSION_RESUMED procedure=process-decision-conversion
+T62 fix crates=- files=docs/process/HISTORY_NEVER_REWRITTEN procedure=process-decision-conversion
+T64 fix crates=- files=docs/process/HOOK_EVENTS_LOGGED procedure=process-decision-conversion
+T66 fix crates=- files=docs/process/HOOK_SUITES_RUN_BY_CHANGE procedure=process-decision-conversion
+T67 fix crates=- files=docs/process/HOST_REPO_NO_GIT_WRITES procedure=process-decision-conversion
+T70 fix crates=- files=docs/process/IDENT_SPLIT_WHEN_OVERGROWN procedure=process-decision-conversion
+T71 fix crates=- files=docs/process/IDLE_SESSION_RUNS_TESTS procedure=process-decision-conversion
+T72 fix crates=- files=docs/process/LANE_STOPPED_BY_COMMAND procedure=process-decision-conversion

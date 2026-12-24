@@ -202,6 +202,7 @@ fn cli(args: &[String], root: &Path, specify: Option<&str>) -> crate::Reply {
     answer.unwrap_or_else(|why| reply(String::new(), format!("ci: {why}\n"), 2))
 }
 
+// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make
 // `l7r-gate ci ...`, refused outside this project's make.
 fn guarded(
     args: &[String],

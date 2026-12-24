@@ -45,6 +45,7 @@ fn clock(root: &Path) -> Value {
     serde_json::from_str(&std::fs::read_to_string(root.join(".git").join(CLOCK)).unwrap()).unwrap()
 }
 
+// Asserts GLYPH_CHECK_HOURLY.landing_due.
 #[test]
 fn the_active_feature_is_the_open_one_the_pointer_names() {
     let r = bare("active");
@@ -63,6 +64,7 @@ fn the_active_feature_is_the_open_one_the_pointer_names() {
     assert_eq!(active_feature(&n), "");
 }
 
+// Asserts GLYPH_CHECK_HOURLY.hour_from_reopening.
 #[test]
 fn the_start_is_the_first_event_or_the_last_reopening() {
     let r = bare("start");
@@ -94,6 +96,7 @@ fn the_start_is_the_first_event_or_the_last_reopening() {
 
 // A line that marks no event is never the feature's start: a `Phase` line, or a background run's `BgEnd`, written first in the log is
 // passed over for the first event, and a log of those alone has no start.
+// Asserts GLYPH_CHECK_HOURLY.hour_from_reopening.
 #[test]
 fn a_phase_or_a_bgend_line_is_never_the_feature_s_start() {
     let r = bare("start-aside");
@@ -135,6 +138,7 @@ fn the_start_reads_the_log_only_to_its_first_event() {
 
 // The reopening read from the feature's changes, newest first, their states given: the commit after which the feature is open again
 // where the change before it left it closed.
+// Asserts GLYPH_CHECK_HOURLY.hour_from_reopening.
 #[test]
 fn a_reopening_is_the_commit_after_which_the_feature_is_open_again() {
     let log = "d 400\nc 300\nb 200\na 100\n";
@@ -159,6 +163,7 @@ fn a_reopening_is_the_commit_after_which_the_feature_is_open_again() {
     assert_eq!(c["900-x"], json!({"k": 1}));
 }
 
+// Asserts GLYPH_CHECK_HOURLY.landing_due.
 #[test]
 fn the_landing_mark_names_its_feature() {
     let r = bare("landing");
@@ -178,6 +183,9 @@ fn the_landing_mark_names_its_feature() {
     assert!(!nowhere.join(".git").exists());
 }
 
+// Asserts GLYPH_CHECK_HOURLY.due_on_hour.
+// Asserts GLYPH_CHECK_HOURLY.batch_together.
+// Asserts GLYPH_CHECK_HOURLY.landing_due.
 #[test]
 fn a_glyph_unit_is_due_on_the_hour_in_its_batch_or_at_landing() {
     let r = bare("due");
@@ -227,6 +235,8 @@ fn a_glyph_unit_is_due_on_the_hour_in_its_batch_or_at_landing() {
 }
 
 // The gate's answers for a unit not owed, not a glyph check, escaped or not yet due.
+// Asserts GLYPH_CHECK_HOURLY.early_refused.
+// Asserts GLYPH_CHECK_HOURLY.other_checks_unheld.
 #[test]
 fn the_gate_passes_a_unit_not_owed_another_check_or_an_escape_and_holds_one_not_due() {
     let r = bare("gate");
@@ -246,6 +256,7 @@ fn the_gate_passes_a_unit_not_owed_another_check_or_an_escape_and_holds_one_not_
     assert!(said.contains("due at landing"));
 }
 
+// Asserts GLYPH_CHECK_HOURLY.batch_together.
 #[test]
 fn a_dispatch_on_the_hour_or_escaped_opens_a_batch() {
     let r = bare("batch");
@@ -263,6 +274,7 @@ fn a_dispatch_on_the_hour_or_escaped_opens_a_batch() {
 }
 
 // On the hour the gate passes and a plain dispatch opens the batch.
+// Asserts GLYPH_CHECK_HOURLY.batch_together.
 #[test]
 fn on_the_hour_a_plain_dispatch_opens_the_batch() {
     let r = bare("batch-hour");
@@ -284,6 +296,7 @@ mod e2e {
 
     // on real `git`: the walk's own reading, `git log` of the feature's directory and its state at each commit; and the answer kept in
     // the clock under the newest commit, read again from there
+    // Asserts GLYPH_CHECK_HOURLY.hour_from_reopening.
     #[test]
     fn a_reopening_is_read_from_the_history_once_and_kept_by_its_newest_commit() {
         let r = repo("reopen");

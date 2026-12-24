@@ -6,8 +6,6 @@
 //   each. A tree that would start at the clone's HEAD waits while that HEAD holds commits its hand-in's base lacks (`settled.rs`).
 //   A batch's fix-up (`at=<ref>`, which `make builder-brief KIND=fixup` asks) starts at the commit that ref names and builds on no done
 //   commit: the batch's changes stand committed there already, and their done refs would apply them a second time.
-// - The pre-warm: a warm handout starts, detached, the test builds of the crates that moved since the tree's cache was last warm, so
-//   they build while the builder reads. A release does the same for the freed tree while it is idle (`prewarm.rs`).
 // - The sampler: every handout asks for the repository's memory and load sampler, so the samples the builder count rests on never wait
 //   on someone remembering to start it. Nothing it does fails the handout.
 // - What holds a free tree: an uncommitted path - modified, deleted or untracked - whose content is not the start's. A released tree can
@@ -211,18 +209,6 @@ fn some(paths: &[String]) -> String {
     }
 }
 
-// The new tree's guard binary, built before the tree is handed out by the tree's own hook wrapper, with a limit a cold build fits: under
-// load a cold build outlasts the wrapper's own limit, and the tree's first closing checks would fail on it. A print-fresh call waits
-// within that limit for another call's build, then builds, so no `L7R_GUARD_COLD_SECS` is set: it would add a second wait before that one.
-fn build_guard(tree: &Path, secs: &str) -> bool {
-    Command::new(tree.join("scripts/hooks/l7r-guard.sh"))
-        .env("L7R_GUARD_PRINT_FRESH", "1")
-        .env("L7R_GUARD_BUILD_SECS", secs)
-        .stdin(Stdio::null())
-        .output()
-        .is_ok_and(|o| o.status.success())
-}
-
 // Every task holding `tree` is ticked in its feature's `tasks.md` or archived in `tasks-done.md`, by whatever route. Such a tree is
 // named with its release at each handout and left held: its builder may still be working, and its hand-in needs the tree. A hold naming
 // no feature never reads as landed.
@@ -256,14 +242,18 @@ fn landed(p: &Pool, tree: &Tree) -> bool {
     !tree.free() && !tree.feature.is_empty() && tree.tasks.iter().all(ticked)
 }
 
-// The tree's own git directory, as git names it, its start retried (`l7r_base::spawn`): where the tree keeps the commit it was last
-// handed out at and its pre-warm's log. A git that did not start, failed or named no absolute path is an error, never an empty path:
+// The tree's own git directory: where the tree keeps the commit it was last handed out at. It is read from the
+// tree's `.git` where that settles it, since one hand-in asks it a dozen times over; else git names it, its start retried
+// (`l7r_base::spawn`). A git that did not start, failed or named no absolute path is an error, never an empty path:
 // an empty one would put those files, and the wipe of the message store, in the process's working directory.
 //
 // # Errors
 //
 // What git said, or why it did not start, with the tree named.
 pub fn tree_git_dir(tree: &Path) -> Result<PathBuf, String> {
+    if let Some(dir) = l7r_base::layout::settled_git_dir(tree) {
+        return Ok(dir);
+    }
     let asked = crate::unstarted(
         crate::git_out(tree, &["rev-parse", "--absolute-git-dir"]),
         &format!(
@@ -292,44 +282,16 @@ pub fn tree_git_dir(tree: &Path) -> Result<PathBuf, String> {
     ))
 }
 
+// The file under a tree's own git directory naming the commit it was last handed out at, the start of the tree's own work, which
+// `pushed` reads. Its name is older than its use: trees already held keep theirs in it, so it is not renamed.
 pub(super) const BASE: &str = "prewarm-base";
-// The commit the tree's build cache is warm for, under its own git directory. The pre-warm writes the same name (`rustc/prewarm.rs`'s
-// `BUILT`); the two crates share no module, so each one's tests pin it.
-const BUILT: &str = "prewarm-built";
 // The tree's store of rendered guard messages, under its own git directory (the guard's `suite_tools::messages::store`).
 const MESSAGES: &str = "hooks-test/messages";
-// The pre-warm's word for a fix-up's coverage builds too (`rustc/prewarm.rs`'s `COVER`; each crate's tests pin it).
-const PREWARM_COVER: &str = "--cover";
-// The pre-warm's word naming a fix-up's repair entry after `--cover` (`rustc/prewarm.rs`'s `REPAIR`).
-const PREWARM_REPAIR: &str = "--repair";
-// What a crate's build reads: the crates and the workspace's manifests, cargo's configuration and the toolchain's pin.
-const BUILT_FROM: [&str; 4] = ["rust", ".cargo", "rust-toolchain", "rust-toolchain.toml"];
-
-// The commit `tree`'s build cache was last warm for. This handout's commit, `head`, is kept as the tree's last handout's (`BASE`, the
-// start of the tree's own work, which `pushed` reads). The warm commit (`BUILT`) moves on only as far as a pre-warm built: `prewarm`
-// moves it to `head` where nothing a build reads moved, and the pre-warm itself where it built all it was asked. Moved on here, it
-// would hide the crates a pre-warm ended early left unbuilt from the next handout. A tree with no warm commit kept counts from its last
-// handout, else from `was`, its HEAD before this one.
-fn last_handout(tree: &Path, was: &str, head: &str) -> String {
-    // no git directory named: nothing kept or read, the tree's HEAD before this handout its base
-    let Ok(dir) = tree_git_dir(tree) else {
-        return was.to_owned();
-    };
-    let read = |name: &str| {
-        Some(
-            std::fs::read_to_string(dir.join(name))
-                .unwrap_or_default()
-                .trim()
-                .to_owned(),
-        )
-        .filter(|k| !k.is_empty())
-    };
-    let warm = read(BUILT)
-        .or_else(|| read(BASE))
-        .unwrap_or_else(|| was.to_owned());
-    let _ = std::fs::write(dir.join(BASE), format!("{head}\n"));
-    let _ = std::fs::write(dir.join(BUILT), format!("{warm}\n"));
-    warm
+// `head`, the commit `tree` is handed out at, kept as its last handout's (`BASE`); nothing kept where git names no directory for it.
+fn handed_out_at(tree: &Path, head: &str) {
+    if let Ok(dir) = tree_git_dir(tree) {
+        let _ = std::fs::write(dir.join(BASE), format!("{head}\n"));
+    }
 }
 
 // This repository's memory and load sampler asked for, which starts where none is running. What it said, or that it could not be asked;
@@ -589,7 +551,6 @@ fn take(
         if passed_over(p, (&trees[i], light), env, &mut notes, &mut busy) {
             continue;
         }
-        let was = text(&git(&tree, &["rev-parse", "HEAD"]).1);
         let lost = bring(&tree, &start.sha, !env.discard.is_empty());
         if !pinned_over(p, &tree, &lost, &start, env, &mut notes) {
             blocked = true;
@@ -621,7 +582,7 @@ fn take(
         notes.push_str(&crate::go::go(&p.common, tasks, feature));
         let holder = trees[i].holder();
         drop(turn);
-        // outside the registry's turn (an apply can take longer than a waiting command's), before the pre-warm reads the tree
+        // outside the registry's turn (an apply can take longer than a waiting command's), before the builder starts in the tree
         let (said, based) = match base::based(p, &tree, tasks, feature, &start, env) {
             Ok(x) => x,
             Err(why) => return refused(format!("{notes}{why}")),
@@ -638,8 +599,7 @@ fn take(
             let _ = release(p, tasks, feature, env);
             return refused(format!("{notes}{why}"));
         }
-        let base = last_handout(&tree, &was, &based);
-        notes.push_str(&warmed(p, &tree, (&base, &based), at, env));
+        handed_out_at(&tree, &based);
         return reply(format!("{}\n", tree.display()), notes, 0);
     }
     if blocked {
@@ -676,54 +636,27 @@ fn warm_work(
     keep::keep_in(p, tree, holder, keep, env)
 }
 
-// What a warm handout says of its pre-warm, started from `base`. A batch's fix-up runs `make crate-checks`, so its pre-warm warms the
-// coverage builds too, its log kept by its repair's id (`prewarm::kept_by`).
-fn warmed(
-    p: &Pool,
-    tree: &Path,
-    (base, based): (&str, &str),
-    at: Option<&str>,
-    env: &Env,
-) -> String {
-    // a light tree has no build cache to warm
-    if builder_pool::is_light(tree) {
-        return String::new();
-    }
-    let fixup = at
-        .filter(|r| r.starts_with(start::BATCH))
-        .map(|r| prewarm::kept_by(p, r));
-    prewarm::start(p, tree, (base, based), &prewarm::By::Handout { fixup }, env)
-}
-
 // The trees `tasks` of `feature` hold freed ([`freed`]), then the free clean trees past the cap dropped (`shed.rs`).
 #[must_use]
 pub fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> Reply {
-    let (mut r, idle) = match briefing_turn(p, tasks, feature, env) {
+    let mut r = match briefing_turn(p, tasks, feature, env) {
         Ok(_turn) => freed(p, tasks, feature, env),
         Err(no) => return no,
     };
     if r.code == 0 {
         r.stdout.push_str(&shed::shed(p, env).0);
     }
-    // each still in the pool warmed while it is idle - after the drop, which a pre-warm running in the tree would stop
-    for tree in idle
-        .iter()
-        .filter(|t| t.is_dir() && !builder_pool::is_light(t))
-    {
-        r.stdout.push_str(&prewarm::idle(p, tree, env));
-    }
     r
 }
 
-// The release itself: what it said, and the trees freed with nothing of a builder's under them.
-fn freed(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> (Reply, Vec<PathBuf>) {
+// The release itself: what it said.
+fn freed(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> Reply {
     if reserved(tasks) {
-        return (refused(RESERVED.to_owned()), Vec::new());
+        return refused(RESERVED.to_owned());
     }
     let _turn = lock(&p.common, env.lock_tries);
     let mut trees = builder_pool::read_all(&p.common);
     let mut said = String::new();
-    let mut idle = Vec::new();
     for t in trees.iter_mut().filter(|t| holds(t, tasks, feature)) {
         let was = t.holder();
         let held = (t.feature.clone(), t.tasks.clone());
@@ -733,7 +666,7 @@ fn freed(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> (Reply, Vec<Pa
         t.since.clone_from(&env.now);
         let gone = !t.tree.is_dir();
         let mut stood = None;
-        // a tree a close-out holds is left where it stands, its HEAD detached at its commit, unparked and unwarmed
+        // a tree a close-out holds is left where it stands, its HEAD detached at its commit, unparked
         let closing = close_out::holding(&p.common, &t.tree).map(|h| h.holder());
         let (lost, parked) = if gone {
             (Vec::new(), None)
@@ -764,17 +697,14 @@ fn freed(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> (Reply, Vec<Pa
             )
         };
         let _ = writeln!(said, "builder-tree: {} is free ({was} released), the tree and its build cache left in place, {state}", t.tree.display());
-        if !gone && lost.is_empty() && closing.is_none() {
-            idle.push(t.tree.clone());
-        }
     }
     if said.is_empty() {
         let none = format!("builder-tree: {} holds no pool tree\n", tasks.join(","));
-        return (reply(none, String::new(), 0), idle);
+        return reply(none, String::new(), 0);
     }
     let failed = save(p, &trees);
     let code = i32::from(!failed.is_empty());
-    (reply(said, failed, code), idle)
+    reply(said, failed, code)
 }
 
 #[must_use]
@@ -899,7 +829,6 @@ mod park;
 pub mod pause;
 mod pids;
 mod pin;
-mod prewarm;
 mod pushed;
 mod rehand;
 mod rehold;
@@ -911,7 +840,7 @@ pub mod stopped_merge;
 pub mod task_branch;
 mod turn;
 
-pub use back::turned_back;
+pub use back::{turned_back, waiting};
 pub use base::record_crates;
 use cold::{make_cold, NO_CACHE};
 use standing::{adopt, drop_tree, lane_start, list};

@@ -3,7 +3,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
+use crate::asks::tests::{checkout, commit, point, repo, tip};
+use l7r_gate_core::ci::fixtures::put;
 use serde_json::json;
 
 use super::{lines, local, pool, pool_log, segment, AT};
@@ -210,13 +211,13 @@ fn a_taking_of_main_in_conflict_reads_as_main_waiting_until_staging_holds_that_m
 ) {
     let dir = repo("lane-segment-conflict");
     let root = dir.path();
-    let base = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["update-ref", "refs/heads/develop", &base]);
-    git(root, &["update-ref", "refs/heads/staging", &base]);
-    git(root, &["checkout", "-qb", "side"]);
-    commit(root, "m.txt", "m\n");
-    let main = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["checkout", "-q", "main"]);
+    let base = tip(root, "HEAD");
+    point(root, "refs/heads/develop", &base);
+    point(root, "refs/heads/staging", &base);
+    checkout(root, "side");
+    commit(root, "m.txt");
+    let main = tip(root, "HEAD");
+    checkout(root, "main");
     let conflict =
         json!({"event": "take-main", "main": main, "conflict": ["a.rs"], "repair": "r4"});
     lines(root, std::slice::from_ref(&conflict));
@@ -263,8 +264,8 @@ fn a_taking_of_main_in_conflict_reads_as_main_waiting_until_staging_holds_that_m
     );
     assert!(segment(root).starts_with("promotion queue empty · "));
     // the repair handed in: staging holds that tip of main, though no later take-main line was written
-    git(root, &["update-ref", "refs/heads/staging", &main]);
-    git(root, &["update-ref", "refs/heads/develop", &main]);
+    point(root, "refs/heads/staging", &main);
+    point(root, "refs/heads/develop", &main);
     lines(root, &[conflict]);
     assert!(segment(root).starts_with("promotion queue empty · "));
 }

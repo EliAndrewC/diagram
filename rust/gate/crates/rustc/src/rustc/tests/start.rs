@@ -1,11 +1,10 @@
 // The commit a builder's delta is read from (`start.rs`): a held tree's own start, else develop's merge base, over a scratch repository.
-// Its readers are `make builder-checks`, `test --reaching` and `test --dependents` (`dependents::base_of`).
+// Its readers are `make builder-checks` and `test --reaching`.
 
 use std::path::Path;
 use std::process::Command;
 
-use super::super::dependents::base_of;
-use super::super::start::{of, run};
+use super::super::start::{base_of, of, run};
 
 fn git(root: &Path, words: &[&str]) -> String {
     let done = Command::new("git")

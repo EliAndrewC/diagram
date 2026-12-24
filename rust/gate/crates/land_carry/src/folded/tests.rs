@@ -1,13 +1,15 @@
 // A superseded batch's fix-up folded into the next one: the fold is read from the lane's log, and a kept commit is parked off the
 // done refs that a carry spends.
 
-use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
+use l7r_gate_core::ci::fixtures::{commit, git, put};
+
+use crate::held::repo;
 
 use super::{into, park, KEPT};
 
 #[test]
 fn the_fold_is_read_from_the_lane_s_last_line_naming_the_repair() {
-    let dir = repo("folded-into");
+    let (_held, dir) = repo("folded-into");
     let common = dir.join(".git");
     assert_eq!(into(&common, "r1"), None);
     put(
@@ -28,7 +30,7 @@ fn the_fold_is_read_from_the_lane_s_last_line_naming_the_repair() {
 
 #[test]
 fn a_kept_commit_is_parked_off_its_done_refs_and_one_a_carry_spent_is_left() {
-    let dir = repo("folded-park");
+    let (_held, dir) = repo("folded-park");
     commit(&dir, "fix.rs", "fn fix() {}\n");
     let sha = git(&dir, &["rev-parse", "HEAD"]);
     git(&dir, &["update-ref", "refs/l7r/done/9001-T01", &sha]);

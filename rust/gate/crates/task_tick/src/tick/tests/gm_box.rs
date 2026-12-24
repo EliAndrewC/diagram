@@ -11,6 +11,7 @@ use crate::tests::{repo, root_of};
 // The GM's review box, the one box the last task's tick leaves open, is ticked with it where no gm-review.jsonl row waits on the GM and the
 // close check passes, as `make gm-reviewed` ticks it (`reviews::gm_review`), so that tasks.md agrees with the state rule. A row still
 // unreviewed keeps it open, and so does a close check owed, which is said.
+// Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
 #[test]
 fn the_last_tick_ticks_the_gm_box_where_no_row_waits_and_the_close_check_passes() {
     let dir = repo("gm-box");

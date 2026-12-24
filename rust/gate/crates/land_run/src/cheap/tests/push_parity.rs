@@ -201,7 +201,7 @@ fn the_landing_s_write_takes_its_own_pass_and_leaves_an_untraced_one_owed() {
             "T1",
         ];
         words.extend(tail.map(str::to_owned));
-        Real.ledger(&words, &root)
+        Real::default().ledger(&words, &root)
     };
     let wrote = ask(&["--write", "specs/449-x/"]);
     has(
@@ -235,12 +235,7 @@ fn reviewed_plan(fx: &Fx) {
         .to_string_lossy()
         .into_owned();
     let words = ["record", "449", &src, "--as", "spec-fidelity"].map(str::to_owned);
-    let claims = |_: &[String]| l7r_gate_core::Reply {
-        stdout: String::new(),
-        stderr: String::new(),
-        code: 0,
-    };
-    let recorded = l7r_gate_plan::plan::cli(&words, &fx.root, &claims);
+    let recorded = l7r_gate_plan::plan::cli(&words, &fx.root);
     has(&recorded.stdout, "CLEAR recorded");
     std::fs::remove_file(fx.root.join("review-in.json")).unwrap();
     fx.in_delta("specs/449-x/plan.md", plan);

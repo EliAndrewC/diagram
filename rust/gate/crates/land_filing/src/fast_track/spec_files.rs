@@ -14,6 +14,8 @@
 // - Outside a filing's lay, a queue.txt, request.md or tasks.md that one side only added to is tried first by putting the additions into
 //   the other side's text (`additions.rs`).
 // - A feature's archive index, note and parts go by the archive's own rule (`archive_index.rs`).
+// - A box that the merge lays in tasks.md beside the same task in the merged archive is left out, last (`archived_box.rs`).
+// - An ident's `refs.json` is no one's words: the first side's copy is taken, and [`super::refs`] writes the list from the merged tree.
 //
 // The same rules serve [`super::under_staging`], a filing's lay onto `develop` and `promote`'s merge of a snapshot with `develop`'s tip.
 // For a filing's lay the base is given, `staging`'s tip before the filing. `develop`'s side then reads as the hand-ins' change taken
@@ -156,7 +158,8 @@ pub(super) fn merged(
     if rc == 0 {
         // a box one side rolled into a part and the other edited: git's text merge lays the edit under another box
         return Ok(rolled_parts::clean(tree, base, [ours, theirs], &written)
-            .and_then(|of| laid_once(tree, [ours, theirs], &of)));
+            .and_then(|of| laid_once(tree, [ours, theirs], &of))
+            .and_then(|of| archived_box::once_filed(tree, [ours, theirs], &of)));
     }
     // the conflicted file info, up to the blank line before the messages: `<mode> <blob> <stage>\t<path>`, a path's stages together
     let mut paths: Vec<Conflicted> = Vec::new();
@@ -180,7 +183,8 @@ pub(super) fn merged(
     }
     Ok(
         settled(tree, &written, &paths, (ours, theirs), base.is_some())
-            .and_then(|of| laid_once(tree, [ours, theirs], &of)),
+            .and_then(|of| laid_once(tree, [ours, theirs], &of))
+            .and_then(|of| archived_box::once_filed(tree, [ours, theirs], &of)),
     )
 }
 
@@ -296,7 +300,7 @@ fn settled(
     sides_at: (&str, &str),
     lay: bool,
 ) -> Result<String, String> {
-    let mut files = Vec::new();
+    let (mut files, mut gone) = (Vec::new(), Vec::new());
     let mut features: Vec<&str> = Vec::new();
     let mut archived = Vec::new();
     let mut moved = Vec::new();
@@ -307,6 +311,13 @@ fn settled(
             }
             continue;
         }
+        if super::refs::regenerated(path) {
+            match file(tree, sides_at.0, path) {
+                Ok((mode, text)) => files.push((mode, path.clone(), text)),
+                Err(_) => gone.push(path.clone()),
+            }
+            continue;
+        }
         let blobs = [0, 1, 2].map(|i| blobs[i].as_deref());
         let (text, carried, boxes) =
             ruled(tree, path, blobs, sides_at, lay).map_err(|why| format!("{path} ({why})"))?;
@@ -314,7 +325,7 @@ fn settled(
         archived.push((path, carried));
         moved.extend(boxes.into_iter().map(|m| (path.clone(), m)));
     }
-    let of = written(tree, of, &files, &[])?;
+    let of = written(tree, of, &files, &gone)?;
     let of = archive_index::settled(tree, &of, &features, paths)?;
     // a box's edit into the part the other side rolled it into
     let into = rolled_parts::carried(tree, &of, &moved)?;
@@ -338,5 +349,6 @@ fn settled(
 }
 
 mod archive_index;
+mod archived_box;
 mod known;
 mod rolled_parts;

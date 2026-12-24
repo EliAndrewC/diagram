@@ -1,8 +1,7 @@
 // THE COMMIT A BUILDER'S DELTA IS READ FROM: the tree's own start where the pool's registry records one (`comments::own_start`),
 // else develop's merge base with HEAD. A tree can be taken on staging's tip past develop, and read from develop's merge base other
 // tasks' staged work would count as its own. `l7r-gate rust base` prints the commit for `make builder-checks`, which hands it as
-// `L7R_DELTA_BASE` to its checks that read a delta, and `test --reaching` and `test --dependents` read it here
-// (`dependents::base_of`).
+// `L7R_DELTA_BASE` to its checks that read a delta, and `test --reaching` reads it here ([`base_of`]).
 
 use std::path::Path;
 
@@ -20,6 +19,11 @@ pub(super) fn of(root: &Path) -> Option<String> {
     super::comments::own_start(root)
         .or_else(develop)
         .filter(|b| !b.trim().is_empty())
+}
+
+// The commit a builder's change is taken from: [`of`]'s, or HEAD itself where there is none.
+pub(super) fn base_of(root: &Path) -> String {
+    of(root).unwrap_or_else(|| "HEAD".to_owned())
 }
 
 // `rust base`: that commit on stdout, an empty line where there is none; any word after the step is a usage error (exit 2).

@@ -39,20 +39,19 @@ money-candidates` reads every part.
 - `backfill/16-0447-to-0472.md`
 - `backfill/17-0447-to-0464.md`
 - `backfill/18-0458-to-0478.md`
+- `backfill/19-0495-to-0526.md`
 <!-- the backfill's parts end here: a line below it was added since the last split -->
 
-- 0512-what-did-timber-cost-near-the-forest-in-japan | * | feature 512: table cells and sums restated beside a marked figure, or this project's arithmetic; the headline prices and wages are marked
-- 0512-what-did-timber-cost-near-the-forest-in-japan.notes | * | feature 512: every amount is a source's own figure quoted in translation or read from its table, or this project's arithmetic in a session comment; the prose marks the headline figures
-- 0479-how-did-a-creditor-collect-a-debt-in-japan | * | feature 514: the classes and installments of a historian's table and terms of repayment, each spanning decades, and this project's arithmetic; the headline debt, demand and fine are marked
-- 0479-how-did-a-creditor-collect-a-debt-in-japan.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
-- 0480-what-happened-in-japan-when-a-debtor-could-not-pay | * | feature 514: sums of silver in kanme from novels and a merchant's book, dated only to within years, and shares of them
-- 0480-what-happened-in-japan-when-a-debtor-could-not-pay.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
-- 0481-what-happened-in-china-when-a-debtor-could-not-pay | * | feature 514: sums that divide a law's punishments, a day wage restated from 0250, foreigners' claims and dollars at Canton; the duty owed is marked
-- 0481-what-happened-in-china-when-a-debtor-could-not-pay.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
-- 0482-how-long-did-a-person-serve-against-a-debt-in-japan | * | feature 514: loans in rice, and in copper counted by the monme at a local 60 or 70 mon, two contracts of Iwaki, 1810 and 1860, whose exchange was not read, silver of 1627, a day wage restated from 0275, and this project's arithmetic
-- 0482-how-long-did-a-person-serve-against-a-debt-in-japan.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
-- 0500-when-did-japans-rulers-cancel-debts | * | feature 514: the 100 ryo that divides an order's terms, a debt of 200 ryo made up for this project's arithmetic, and the price in a deed of 1518, outside every era; the sums of 1840 to 1846 are marked
-- 0500-when-did-japans-rulers-cancel-debts.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0527-what-did-a-meal-at-an-ordinary-restaurant-cost | * | feature 517: ranges and ceilings outside the eras on the list (Asakusa, Kanazawa, a novel's Nanjing), Kyoto and Osaka sums beside Edo's, or a wage and its arithmetic marked on its own page
+- 0527-what-did-a-meal-at-an-ordinary-restaurant-cost.notes | * | feature 517: every other amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0535-what-did-a-cheap-set-meal-cost | * | feature 517: every other amount is outside every era or place on the list (Edo before 1818, the inland and coast roads, a pilgrim's Shikoku, Hirosaki, a novel's China, Beijing in 1861, Sichuan), an offer refused, or a wage marked on its own page
+- 0535-what-did-a-cheap-set-meal-cost.notes | * | feature 517: every other amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0536-what-did-a-meal-at-a-fine-restaurant-cost | * | feature 517: every other amount is a repeat of a marked one, a range, a conversion or a tale's sum, a coin of Beijing in 1889 to 1890, Lanzhou, Hangzhou, Chizhou or Shanghai outside the eras on the list, or tableware's worth
+- 0536-what-did-a-meal-at-a-fine-restaurant-cost.notes | * | feature 517: every other amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0537-what-did-a-party-with-entertainers-cost | * | feature 517: every other amount is a repeat of a marked one, a share or a reckoning made from it, an account of 1899 looking back with no year for the fee, or outside the eras on the list (Edo 1766, Kyoto 1768, Kotohira 1869)
+- 0537-what-did-a-party-with-entertainers-cost.notes | * | feature 517: every other amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0538-what-did-a-feast-with-entertainers-cost-in-china | * | feature 517: every other amount is a repeat of a marked one, a range, or outside the eras and places on the list (Beijing in 1842 and about 1890, Chengdu 1868, Shanghai, Chongqing, Xiamen), or a call or feast with no year
+- 0538-what-did-a-feast-with-entertainers-cost-in-china.notes | * | feature 517: every other amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
 - 0553-what-did-entering-a-sword-school-and-a-months-training-cost | * | feature 520: day wages restated from 0250 and 0275, sums of domains whose returns give no year, ranges and sums for several pupils whose headline figure is marked, and this project's arithmetic
 - 0553-what-did-entering-a-sword-school-and-a-months-training-cost.notes | * | feature 520: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment
 - 0554-what-did-a-martial-arts-license-cost | * | feature 520: day wages restated from 0250 and 0275, a domain's rule by rank with no market of its own, shares of a sum already marked, and this project's arithmetic; what single pupils paid is marked

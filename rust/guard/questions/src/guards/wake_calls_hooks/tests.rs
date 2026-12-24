@@ -104,6 +104,7 @@ fn lines(clone: &Path) -> Vec<Value> {
         .collect()
 }
 
+// Asserts TOOL_CALLS_BATCHED.wake_turns_noticed.
 #[test]
 fn a_wakes_turns_are_its_tool_calling_messages_since_its_last_wake() {
     let (_dir, clone) = world("read");
@@ -126,6 +127,7 @@ fn a_wakes_turns_are_its_tool_calling_messages_since_its_last_wake() {
     assert_eq!((unseen.turns, unseen.found, unseen.first), (4, false, true));
 }
 
+// Asserts TOOL_CALLS_BATCHED.wake_turns_noticed.
 #[test]
 fn each_wake_kind_is_told_by_its_record() {
     let (_dir, clone) = world("kinds");
@@ -146,6 +148,7 @@ fn each_wake_kind_is_told_by_its_record() {
     assert_eq!(read(&path.to_string_lossy(), "").kind, "compact");
 }
 
+// Asserts TOOL_CALLS_BATCHED.wake_turns_noticed.
 #[test]
 fn the_notice_speaks_past_the_bar_on_a_turns_first_call_alone() {
     let (_dir, clone) = world("notice");
@@ -165,6 +168,7 @@ fn the_notice_speaks_past_the_bar_on_a_turns_first_call_alone() {
 
 // The notice is said on the first turn past the bar of a wake and not on the wake's later turns; a new wake past the bar is told
 // again.
+// Asserts TOOL_CALLS_BATCHED.wake_turns_noticed.
 #[test]
 fn the_notice_is_said_once_a_wake() {
     let (_dir, clone) = world("once");
@@ -182,6 +186,7 @@ fn the_notice_is_said_once_a_wake() {
     assert!(said.contains(want), "{said}");
 }
 
+// Asserts TOOL_CALLS_BATCHED.wake_turns_noticed.
 #[test]
 fn the_notice_names_the_count_the_wake_and_the_batch() {
     let w = Wake {
@@ -197,6 +202,7 @@ parallel calls in ONE message."
     );
 }
 
+// Asserts TOOL_CALLS_BATCHED.wake_count_logged.
 #[test]
 fn a_stop_logs_the_wakes_turns_and_calls_as_a_phase_line() {
     let (_dir, clone) = world("stop");
@@ -228,6 +234,7 @@ fn a_stop_logs_the_wakes_turns_and_calls_as_a_phase_line() {
 }
 
 // The Stop hook's re-prompt as the harness writes it, an `isMeta` record, is a wake of its own.
+// Asserts TOOL_CALLS_BATCHED.wake_count_logged.
 #[test]
 fn a_stop_reprompts_meta_record_is_a_wake_of_its_own_logged_once() {
     let (_dir, clone) = world("meta");
@@ -294,6 +301,8 @@ fn the_hook_reads_its_clone_from_coordinator_root() {
     assert!(said.contains("WAKE NOTICE: turn 6"), "{said}");
 }
 
+// Asserts TOOL_CALLS_BATCHED.wake_turns_noticed.
+// Asserts TOOL_CALLS_BATCHED.wake_count_logged.
 #[test]
 fn a_subagent_a_clone_with_no_pool_and_no_transcript_pass() {
     let (_dir, clone) = world("pass");
@@ -317,6 +326,8 @@ fn a_subagent_a_clone_with_no_pool_and_no_transcript_pass() {
 
 // A session that the lane's runner started (its environment marker, `l7r_lane::lane_wake::agent`) is no coordinator: past the bar
 // its call has no notice and its Stop logs no line, where the coordinator's are said and logged.
+// Asserts TOOL_CALLS_BATCHED.wake_turns_noticed.
+// Asserts TOOL_CALLS_BATCHED.wake_count_logged.
 #[test]
 fn a_session_the_lane_s_runner_started_is_not_counted() {
     let (_dir, clone) = world("runner-agent");

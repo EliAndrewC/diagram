@@ -282,6 +282,7 @@ fn reds_of(
         n,
         attempt: at.to_owned(),
         units: reds.iter().map(|r| r.unit.clone()).collect(),
+        reds: reds.clone(),
         one_pass: fixup::one_pass(&reds),
         verdict: attribute::attribute(&reds, &changes),
         review: Vec::new(),

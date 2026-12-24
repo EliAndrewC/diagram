@@ -313,10 +313,6 @@
     },
     {
       "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/hung-test-runs/results.md",
-      "name": "rust/gate/crates/rustc/src/rustc/tests/prewarm.rs"
-    },
-    {
-      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/hung-test-runs/results.md",
       "name": "451 T316"
     },
     {

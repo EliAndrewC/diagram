@@ -57,7 +57,7 @@ use l7r_event_log::guards::event_log_hooks::{self as writer, brief_feature, Star
 
 use super::reply;
 use crate::measure::events::ts;
-use crate::measure::task_time::held::{self, Hold};
+use crate::measure::shared::held::{self, Hold};
 use crate::Reply;
 
 const USAGE: &str = "usage: l7r-gate measure event-log refile --root <tree> [--dir <events dir>] [--from <events dir>] [--projects <dir>] [--retask <session id>]... [--by-builder] [--dry-run]\n";

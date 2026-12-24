@@ -1,7 +1,7 @@
 // THE CHECKS' PHASE LINES: without them a `make static` is one span in the event log, its compiling and its tests one figure. Each step
 // a check runs writes one `Phase` line at its end, through the writer the hooks use: a test binary's `build` (`kept.rs`'s
 // `binary_key`), its `test` run (`side.rs`, or a `cargo test` after its own `--no-run` build, `stepped`), a family's `cover-build` and
-// each crate's `cover-run` (`cover.rs`), a compile alone, `check` (`dependents.rs`), and a crate's `lint` and `format`. A kept result
+// each crate's `cover-run` (`cover.rs`), a compile alone, `check` (`reaching.rs`), and a crate's `lint` and `format`. A kept result
 // ran nothing and writes none; `dead`, `hamlet` and `test-times` write none either (no cargo; a stage run; a timing tool of its own).
 // The readers book the `build` and `cover-build` spans as compiling.
 //
@@ -14,10 +14,10 @@
 //
 // A slot's wait or use on a scratch slot directory says `"scratch": true`, and its wait is booked to no category.
 //
-// WHETHER A COMPILE COMPILED: each `build`, `cover-build`, `check`, `lint` and `prewarm` line carries `compiled`, the crates cargo
+// WHETHER A COMPILE COMPILED: each `build`, `cover-build`, `check` and `lint` line carries `compiled`, the crates cargo
 // built afresh - read from its JSON messages ([`JSON`]: a `compiler-artifact` whose `fresh` is false) - so that `make task-time` tells
 // a check with nothing to compile from real work by cargo's word, not by its span. The field is left out where cargo exited non-zero or
-// named no artifact (a fake cargo, a spawn that failed), and on the pre-warm's `l7r-gate` build, whose cargo the launcher runs; the
+// named no artifact (a fake cargo, a spawn that failed); the
 // reader goes by the span for those. WHY JSON and not the `Checking` lines: every pass runs `--quiet`, which prints none. The JSON
 // build leaves the run after it fresh, and a red pass's diagnostics stay rendered on stderr.
 //
@@ -39,6 +39,7 @@ use super::{shown, slot, Ran, World};
 // The message format a counted compile asks for: cargo's messages as JSON on stdout, its diagnostics rendered on stderr as ever.
 pub(super) const JSON: &str = "--message-format=json-render-diagnostics";
 
+// PROCESS: GATE_TIME_ATTRIBUTED.noop_told
 // How many crates a build's JSON says cargo compiled: the packages of its `compiler-artifact` messages not `fresh`; None where it names
 // no artifact at all.
 pub(super) fn compiled(stdout: &str) -> Option<usize> {
@@ -84,8 +85,9 @@ pub(super) fn run_target(run_what: &str, cmd: &str) -> String {
         .unwrap_or_else(|| format!("rust-{cmd}"))
 }
 
-// The step a check run in `answer`'s loop is, where it is one: a lint, a format, a test run's `cargo test` (its build is booked apart
-// first, `stepped`), and `check --dependents`' compile of each crate, whose line closes its slot's start mark for `make holder-peaks`.
+// The step a check run in `answer`'s loop is, where it is one: a lint, a format, a test run's `cargo test` (its build booked apart
+// first, `stepped`), and the `check` of a builder's own crate that no test reaches (`reaching.rs`), whose slot's start mark is step
+// `check`, which this line closes for `make holder-peaks`.
 pub(super) fn step_of(cmd: &str) -> Option<&'static str> {
     match cmd {
         "lint" => Some("lint"),

@@ -7,7 +7,8 @@
   refused, so nothing but the briefs had stood in the way (its plan section). The report's text: its brief asked for the
   verdict store, and no reason is recorded.
 - **Taken**: `not_ready_held`, with `review_awaited`, `cap_passes` (at 451 T12's cap),
-  `gate_unanswered` at `ASK_LIMIT`, 40 s, a GUESS, and the escape `STOP_OK` (`escapes_apart`).
+  `gate_unanswered` at `ASK_LIMIT`, 40 s, a GUESS, and the escape `STOP_OK` (`escapes_apart`). A builder is told from a defined
+  checker by 451's FR-006 and its plan's D8; the escape's floor of two words and eight characters is feature 170's FR-001.
 - **Reopens**: `STOP_OK` taken in more than 5 of the last 50 landed tasks (10%, a GUESS), each escape counted as a task of its own,
   an upper bound; it replaces the old trigger, an escape taken on most of a week's holds.
 - **Measurements**:
@@ -69,8 +70,8 @@
 - **Rejected**: the tree alone: 495 T37's builder, handed in at 16:46:31Z on 2026-12-19, was held for a review, since the
   coordinator's tree had not taken the hand-in and still held the task's stub; the same would hold any task's builder (497 T03's
   plan section).
-- **Taken**: the hand-in since the latest start read as the tick it carries, a later start holding again; `not_ready_held` itself
-  stands as decided, a started, open task held.
+- **Taken**: a hand-in on record at or after the task's latest start passes the stop, recorded, since its first pass ran the plan
+  gate on the section as the builder wrote it; a later start holds again.
 - **Reopens**: a task handed in whose section the hand-in had not judged.
 
 ## The hand-in: a pass of its own, or the reading of an open task (2026-12-22, 511 T16)
@@ -82,3 +83,10 @@
 - **Taken**: `not_ready_held` as decided. Where the code passes more, there and past the cap (`cap_passes`), it is to follow the text,
   filed as 511 T20.
 - **Reopens**: a ruling that a task handed in and left open may stop unreviewed.
+
+## Where the code and the text disagreed at the close-out (502 T66, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `handed_in` in `builder_stop_hooks.rs` (519 T44): it matches any hand-in at or after the start and never asks whether that hand-in left the box open, so a `Leaves open:` or build-half hand-in counts as the tick. `judge_at` in `builder_stop_hooks.rs` (519 T44): `past_cap` is asked of any agent, so under the background hold a defined agent past 300,000 tokens passes with its shell running, though the cap refuses it no call and it could still wait. `judge_at` in `builder_stop_hooks.rs` (519 T44): with a live shell, `Escape::Escaped(why) => return Said::Passed("background-stop-ok", ..)` ends the judgment before the not-ready hold is asked, so `BACKGROUND_STOP_OK` opens both holds. `judge_at` in `builder_stop_hooks.rs` (519 T44): the pass on `handed_in` is given though the task is still open in the hand-in itself. `background.rs` (519 T45): the header lists as an exit "a defined agent, which the cap does not hold, passes too", the behavior `judge_at`'s `past_cap` carries out, and gives no reason for it.
+- **Taken**: the text stands, decided before the conversion ("a builder whose brief names a started, open task" is held on "no current CLEAR verdict, or a deferral naming no filed open task"; "holds every agent, builder or not: none ends its turn while a background shell of its own runs", the pass being for "a builder past `CONTEXT_CAP_TOKENS` (its handoff is its exit)"; the not-ready hold's escape is "`STOP_OK="<reason>"` in the final message", `BACKGROUND_STOP_OK` standing in the background hold's row alone; "holds every agent, builder or not: none ends its turn while a background shell of its own runs", the cap's pass being "a builder"'s), and the code is to follow, filed as 519 T44, 519 T45.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a builder whose task is still open stops with its plan section unreviewed or its deferral unfiled; a defined agent with a large context ends over its own running or hung shell, unseen; a builder with a shell running and `BACKGROUND_STOP_OK` stops with its plan unreviewed or its deferral unfiled, never told of either; a builder whose task is still open stops with its section unreviewed; a defined agent past the cap ends over its own running shell.
+- **Reopens**: a builder whose `Leaves open:` hand-in had its plan section judged at that hand-in is held at its stop for that same section (519 T44); a defined agent past 300,000 tokens, held over its own running shell, is found unable to make the foreground wait or the kill the refusal names (519 T44); a builder told to stop with its run going gives `BACKGROUND_STOP_OK` and is then held for a plan review it cannot ask while that run stands (519 T44); a build half's builder, its half handed in, is held at its stop for a plan review that only the closing half's builder can ask (519 T44); a measure-reader or other defined agent past 300,000 tokens is stopped by its own context's limit while it waits on its shell as the refusal told it to (519 T45).

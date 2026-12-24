@@ -146,3 +146,24 @@ fn a_priority_of_no_task_removes_the_file_and_one_absent_is_no_error() {
     assert!(!common.join(PRIORITY_FILE).exists());
     assert_eq!(write_priority(&common, &[], "u"), Ok(()));
 }
+
+// At the end of the priority: behind the last prioritized task of a run list, whose other tasks keep their order, else of the
+// standing list; a name prioritized already keeps its place.
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
+#[test]
+fn a_name_put_last_goes_behind_the_prioritized_ones_and_one_listed_stays() {
+    let (_d, common) = five("first-last");
+    // ahead of every plain task while none is prioritized
+    assert_eq!(last(&common, "477 T5", "u"), Ok(1));
+    assert_eq!(last(&common, "477 T9", "u"), Ok(2));
+    assert_eq!(last(&common, "477 T5", "u"), Ok(1));
+    let r = read(&common).unwrap();
+    let order = ["477 T5", "477 T9", "477 T1", "477 T2", "477 T3", "477 T4"];
+    assert_eq!(names(&r), order);
+    assert_eq!(r.priority, ["477 T5", "477 T9"]);
+    // with no run standing, the standing list
+    clear(&common).unwrap();
+    write_priority(&common, &["477 T2".to_owned()], "u").unwrap();
+    assert_eq!(last(&common, "477 T1", "u"), Ok(2));
+    assert_eq!(standing_priority(&common), ["477 T2", "477 T1"]);
+}

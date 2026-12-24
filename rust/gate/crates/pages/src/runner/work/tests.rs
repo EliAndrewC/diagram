@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 use super::super::tests::{checkout, ctx, executable, put, tree, unset_var, write_brief};
 use super::super::watch::Times;
 use super::super::{plan, Ctx};
-use super::{dispatcher, headless_env, ledger_rows, session_env, work, Run};
+use super::{dispatcher, end_gate, headless_env, ledger_rows, session_env, work, Run};
 use crate::escape_log;
 
 const STUB: &str = r#"#!/bin/sh
@@ -571,38 +571,32 @@ fn the_queue_s_end_files_its_tree_and_says_how_it_went() {
     work(&run, Vec::new(), &at).unwrap();
     assert_eq!(
         std::fs::read_to_string(&log).unwrap(),
-        "ruled rc=2: file-staged: STOPPED - one | file-staged: refused - two\nfiled rc=2: file-staged: STOPPED - one | file-staged: refused - two\nALL DONE\n"
+        "ruled rc=2: file-staged: STOPPED - one | file-staged: refused - two\nfiled rc=2: file-staged: STOPPED - one | file-staged: refused - two\nALL DONE - NOT FILED: filed rc=2: file-staged: STOPPED - one | file-staged: refused - two\n"
     );
-    // run as the rest program, which has no `land`, the filing goes through the launcher of the tree its environment names, else of its
-    // own tree; `record` is still its own
-    let rest = w.stub.join("bin/l7r-gate-rest");
-    executable(&rest, "#!/bin/sh\necho \"rest: $1\"\n");
-    for (tree, named) in [
-        (w.stub.join("gate-tree"), true),
-        (PathBuf::from(&w.root), false),
-    ] {
-        let launcher = tree.join("scripts/gates/l7r-gate.sh");
-        executable(&launcher, "#!/bin/sh\necho \"launcher: $1 $2\"\n");
-        let mut environ = run.environ.clone();
-        environ.retain(|(k, _)| k != "L7R_GATE_TREE");
-        if named {
-            environ.push(("L7R_GATE_TREE".to_owned(), tree.display().to_string()));
-        }
-        let run = Run {
-            gate: rest.clone(),
-            environ,
-            home: run.home.clone(),
-            proc: run.proc.clone(),
-            times: quick(),
-            ctx: &c,
-        };
-        std::fs::remove_file(&log).unwrap();
-        work(&run, Vec::new(), &at).unwrap();
-        assert_eq!(
-            std::fs::read_to_string(&log).unwrap(),
-            "ruled rc=0: rest: record\nfiled rc=0: launcher: land --file-pages\nALL DONE\n"
-        );
-    }
+    // both steps ask for the tools' build that stands now, never the one the runner's start named; a long refusal is cut in the last line
+    let asked = w.stub.join("asked");
+    executable(
+        &asked,
+        "#!/bin/sh\necho \"$1 tools=$L7R_GATE_TOOLS fresh=${L7R_GATE_FRESH:-none}\"\n[ $1 = record ] || { printf '%0300d' 0; exit 1; }\n",
+    );
+    let mut environ = run.environ.clone();
+    environ.push(("L7R_GATE_FRESH".to_owned(), "/t/good.1/l7r-gate".to_owned()));
+    let run = Run {
+        gate: asked,
+        environ,
+        ..run
+    };
+    std::fs::remove_file(&log).unwrap();
+    work(&run, Vec::new(), &at).unwrap();
+    let text = std::fs::read_to_string(&log).unwrap();
+    let filed = format!("filed rc=1: land tools=1 fresh=none | {}", "0".repeat(300));
+    assert_eq!(
+        text,
+        format!(
+            "ruled rc=0: record tools=1 fresh=none\n{filed}\nALL DONE - NOT FILED: {}\n",
+            &filed[..200]
+        )
+    );
     let run = Run {
         gate: PathBuf::from("/no/such/l7r-gate"),
         ..run
@@ -613,7 +607,28 @@ fn the_queue_s_end_files_its_tree_and_says_how_it_went() {
     let unrun = text.starts_with("ruled: not run - /no/such/l7r-gate: ")
         && text.contains("\nfiled: not run - /no/such/l7r-gate: ");
     assert!(unrun, "{text}");
-    assert!(text.ends_with("\nALL DONE\n"), "{text}");
+    let last = text.lines().last().unwrap_or_default();
+    let named = last.starts_with("ALL DONE - NOT FILED: filed: not run - /no/such/l7r-gate: ");
+    assert!(named, "{text}");
+}
+
+// The end of a queue hours long must not run the binary its runner started on, a kept build removed or old by then: whichever program
+// of the gate that is, its tree's launcher is run in its place. A stand-in is itself.
+#[test]
+fn the_queue_s_end_runs_its_tree_s_launcher_for_any_gate_program() {
+    let launcher = Path::new("/r/pages9/scripts/gates/l7r-gate.sh");
+    for exe in [
+        "/h/l7r-tools/good.0a1b/l7r-gate",
+        "/t/tool/l7r-gate-rest",
+        "/t/tool/l7r-gate (deleted)",
+    ] {
+        let got = end_gate(Path::new(exe), "/r/pages9");
+        assert_eq!(got, launcher, "{exe}");
+    }
+    assert_eq!(
+        end_gate(Path::new("/bin/true"), "/r/pages9"),
+        Path::new("/bin/true")
+    );
 }
 
 // The runner marks its queue running in its tree's own git directory (`page-queue.running`: its pid and run log) from its start to its

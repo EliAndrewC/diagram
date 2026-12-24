@@ -1,0 +1,69 @@
+2026-12-20T12:16:21Z to 2026-12-23T22:47:38Z, 3.44 days, 2090 built
+repeats of a kept key 32 4073 s; no hold found 11
+program {'l7r-gate': [5, 1374], 'l7r-gate-rest': [2, 1314], 'l7r-gate-checks': [1, 608], 'l7r-rust': [17, 413], 'l7r-guard': [7, 364]}
+day {'2026-12-21': [22, 2137], '2026-12-22': [9, 1927], '2026-12-20': [1, 9]}
+tree {'pages': [1, 1312], 'check': [19, 1122], 'pages3': [1, 608], 'b7': [1, 552], 'src': [8, 477], 'b11': [1, 2], 'land': [1, 0]}
+rule | avoided | seconds | min/day | GB peak last day | GB mean
+keep 12 | 0 | 0 | 0.0 | 3.5 | 3.4
+keep 18 | 9 | 247 | 1.2 | 4.9 | 4.8
+keep 24 | 14 | 369 | 1.8 | 6.1 | 5.8
+keep 36 | 19 | 447 | 2.2 | 8.2 | 7.9
+keep 48 | 27 | 2650 | 12.8 | 10.3 | 10.0
+keep 73 | 32 | 4073 | 19.7 | 14.1 | 13.8
+keep 100 | 32 | 4073 | 19.7 | 18.2 | 17.9
+12 or used in 2 h | 3 | 12 | 0.1 | 4.2 | 3.6
+12 or used in 4 h | 10 | 14 | 0.1 | 5.9 | 4.6
+12 or used in 6 h | 26 | 3836 | 18.6 | 7.2 | 5.8
+12 or used in 8 h | 32 | 4073 | 19.7 | 8.7 | 7.1
+12 or used in 12 h | 32 | 4073 | 19.7 | 11.0 | 9.6
+12 or used in 24 h | 32 | 4073 | 19.7 | 18.2 | 16.7
+4 or used in 7 h, at most 64 | 32 | 4073 | 19.7 | 6.6 | 5.4
+4 or used in 8 h, at most 64 | 32 | 4073 | 19.7 | 7.6 | 6.1
+4 or used in 10 h, at most 64 | 32 | 4073 | 19.7 | 8.4 | 7.3
+6 or used in 7 h, at most 64 | 32 | 4073 | 19.7 | 6.9 | 5.7
+6 or used in 8 h, at most 64 | 32 | 4073 | 19.7 | 7.8 | 6.3
+6 or used in 10 h, at most 64 | 32 | 4073 | 19.7 | 8.7 | 7.5
+12 or used in 7 h, at most 64 | 32 | 4073 | 19.7 | 7.7 | 6.4
+12 or used in 8 h, at most 64 | 32 | 4073 | 19.7 | 8.6 | 7.1
+12 or used in 10 h, at most 64 | 32 | 4073 | 19.7 | 9.4 | 8.3
+used in 2 h | 3 | 12 | 0.1 | 2.5 | 1.8
+used in 4 h | 10 | 14 | 0.1 | 4.5 | 3.2
+used in 6 h | 26 | 3836 | 18.6 | 5.8 | 4.5
+used in 12 h | 32 | 4073 | 19.7 | 9.9 | 8.5
+used in 24 h | 32 | 4073 | 19.7 | 17.5 | 15.9
+2026-12-22T19:42:59Z pages l7r-gate-rest rank 39 age 5.1h 1312s
+2026-12-22T20:11:21Z pages3 l7r-gate-checks rank 51 age 5.6h 608s
+2026-12-21T12:19:28Z b7 l7r-gate rank 41 age 5.0h 552s
+2026-12-21T11:59:40Z check l7r-gate rank 50 age 5.9h 510s
+2026-12-21T12:24:41Z src l7r-rust rank 36 age 5.1h 232s
+2026-12-21T12:24:40Z src l7r-guard rank 17 age 4.4h 231s
+2026-12-21T12:32:44Z check l7r-gate rank 48 age 5.7h 177s
+2026-12-21T12:11:09Z check l7r-gate rank 61 age 6.9h 126s
+2026-12-21T12:19:44Z check l7r-rust rank 44 age 6.3h 79s
+2026-12-21T11:50:19Z check l7r-guard rank 23 age 5.7h 76s
+2026-12-21T10:54:14Z check l7r-rust rank 32 age 4.8h 67s
+2026-12-21T12:41:39Z check l7r-guard rank 22 age 5.2h 34s
+2026-12-21T12:05:55Z check l7r-rust rank 43 age 6.2h 19s
+2026-12-21T12:29:02Z check l7r-guard rank 23 age 5.8h 12s
+2026-12-21T12:08:51Z check l7r-guard rank 24 age 6.2h 11s
+2026-12-20T15:48:41Z src l7r-gate rank 12 age 0.7h 9s
+2026-12-21T12:37:06Z check l7r-rust rank 42 age 5.6h 9s
+2026-12-22T20:18:56Z src l7r-rust rank 13 age 0.8h 3s
+2026-12-21T12:04:09Z check l7r-gate-rest rank 17 age 6.1h 2s
+2026-12-22T18:47:59Z src l7r-rust rank 12 age 2.2h 2s
+2026-12-22T20:19:52Z b11 l7r-rust rank 48 age 5.4h 2s
+2026-12-21T19:30:23Z check l7r-rust rank 17 age 3.6h 0s
+2026-12-21T19:44:27Z check l7r-rust rank 31 age 5.3h 0s
+2026-12-21T20:17:05Z check l7r-rust rank 42 age 6.1h 0s
+2026-12-21T20:43:47Z src l7r-rust rank 25 age 1.9h 0s
+2026-12-21T21:42:25Z check l7r-rust rank 38 age 5.6h 0s
+2026-12-21T22:06:05Z check l7r-rust rank 22 age 2.4h 0s
+2026-12-21T22:28:56Z check l7r-rust rank 15 age 2.2h 0s
+2026-12-22T01:03:07Z check l7r-rust rank 25 age 4.3h 0s
+2026-12-22T01:07:09Z src l7r-guard rank 15 age 3.4h 0s
+2026-12-22T01:07:13Z src l7r-rust rank 20 age 3.4h 0s
+2026-12-22T01:18:59Z land l7r-guard rank 16 age 3.5h 0s
+served 3157 lost under each floor beside 8 h: {1: 3, 2: 3, 4: 2, 6: 0, 8: 0, 12: 0}
+served rank 4 age 9.7h 2026-12-21T13:11:14Z b2 l7r-browser
+served rank 4 age 9.7h 2026-12-21T13:11:29Z b2 l7r-embed
+served rank 2 age 10.1h 2026-12-21T15:02:06Z land hamlet

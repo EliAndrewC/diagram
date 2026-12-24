@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use l7r_base::builder_pool::{self, Tree};
 use l7r_base::tempdir::TempDir;
 
-use super::{concerns, worked, Fix, Named};
+use super::{concerns, uncited, worked, Fix, Named};
 use crate::pool_hold::run;
 
 const ROWS: &str = "{\"trigger\": \"ask:t92-row\", \"fix\": \"open\", \"tooling_fix\": \"x\"}\n";
@@ -108,4 +108,31 @@ fn the_ruling_s_task_and_the_fix_s_own_stay_held() {
     assert!(held("T092"));
     assert!(held("T93"));
     assert!(!held("T94"));
+}
+
+// Catches a fix whose filed task words the trigger without its `ask:` form, which no one is then told of.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
+#[test]
+fn a_fix_no_open_task_cites_names_the_citation_missing() {
+    let dir = world();
+    let root = dir.path();
+    // cited in its own feature and in another's
+    assert_eq!(uncited(fix(root), None), None);
+    tasks(root, "490-x", "- [ ] T92 ruled\n");
+    assert_eq!(uncited(fix(root), None), None);
+    // its one citing task ticked, and an open one that words the trigger another way
+    let near = "- [x] T21 the fix (ask:t92-row)\n- [ ] T22 the fix of ask t92-row\n";
+    tasks(root, "495-y", near);
+    let missing = Some("(ask:t92-row)".to_owned());
+    assert_eq!(uncited(fix(root), None), missing);
+    // a pending row's task needs no citation while its box is open
+    let on = |t: &str| ("495-y".to_owned(), t.to_owned());
+    assert_eq!(uncited(fix(root), Some(&on("T022"))), None);
+    assert_eq!(uncited(fix(root), Some(&on("T21"))), missing);
+    // a trigger no line can cite
+    let hour = Fix {
+        trigger: "hour:490@2",
+        ..fix(root)
+    };
+    assert_eq!(uncited(hour, None), None);
 }

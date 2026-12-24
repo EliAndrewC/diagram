@@ -1,0 +1,480 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/verdict-apply.md",
+      "citation": "<!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour"
+    },
+    {
+      "file": "docs/process/conversion-sites.md",
+      "citation": "<!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.budget_by_its_targets"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.budget_by_its_targets"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.files_held"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.reason_stated"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.reason_stated"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.scratch_free"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.scratch_free"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.told_on_read"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/guide/04-writing-a-guard.md",
+      "citation": "<!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->"
+    },
+    {
+      "file": "rust/guard/shared/paths/src/guard_files.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.files_held"
+    },
+    {
+      "file": "rust/guard/shared/paths/src/guard_files.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.files_held"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/verdict-apply.md",
+    "Makefile",
+    "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/CLAUDE.md",
+    "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
+    "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
+    "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/why.md",
+    "docs/process/audits/citation-trials/519-T55.md",
+    "docs/process/claims-index.json",
+    "docs/process/conversion-sites.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/GUARD_EDIT_STATES_REASON.md",
+    "docs/records/review-ledger/2026-12-100.md",
+    "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+    "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
+    "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+    "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
+    "rust/guard/command_rules/src/guards/make_only_hooks/tests/forms.rs",
+    "rust/guard/guide/04-writing-a-guard.md",
+    "rust/guard/shared/paths/src/guard_files.rs",
+    "rust/guard/shared/paths/src/guard_files/tests.rs",
+    "tests/hooks/test-guard-file-hooks.sh",
+    "tests/hooks/test-make-only-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/CLAUDE.md",
+      "name": ".claude/settings.json"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/CLAUDE.md",
+      "name": "docs/settings/switches.json"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/CLAUDE.md",
+      "name": "docs/settings/work-budget.json"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/CLAUDE.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/CLAUDE.md",
+      "name": "scripts/hooks/l7r-guard.sh"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/CLAUDE.md",
+      "name": "scripts/hooks/l7r-hook"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": ".claude/settings.json"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "docs/settings/switches.json"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "docs/settings/work-budget.json"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "scripts/gates/review-gate.sh"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "scripts/hooks/l7r-guard.sh"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "scripts/hooks/l7r-hook"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/plan-done/018-T83-T105.md"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "specs/494-lane-builder-followups-5/archive/plan-done/004-T40-T40.md"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "specs/494-lane-builder-followups-5/archive/plan-done/030-T41-T41.md"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "443 T03"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "449 T78"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "449 T225"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "449 T227"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "449 T229"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "451 T58"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "451 T87"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "451 T169"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "467 T04"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "467 T07"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "467 T10"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "467 T23"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "477 T307"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "494 T40"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "494 T41"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "519 T55"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "519 T63"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "519 T64"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "519 T65"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "522 T19"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "522 T21"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "522 T22"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "522 T25"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+      "name": "rust/guard/command_rules/src/guards/guard_file_hooks.rs"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+      "name": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks.rs"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+      "name": "rust/guard/shared/paths/src/guard_files.rs"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+      "name": "tests/hooks/test-guard-file-hooks.sh"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+      "name": "tests/hooks/test-make-only-hooks.sh"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/why.md",
+      "name": "scripts/gates"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/verdict-apply.md",
+      "rule": "GUARD_EDIT_STATES_REASON.reason_stated"
+    },
+    {
+      "file": "Makefile",
+      "rule": "GUARD_EDIT_STATES_REASON.permit_an_hour"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_EDIT_STATES_REASON.budget_by_its_targets"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_EDIT_STATES_REASON.files_held"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_EDIT_STATES_REASON.makefile_permit_only"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_EDIT_STATES_REASON.permit_an_hour"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_EDIT_STATES_REASON.reason_stated"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_EDIT_STATES_REASON.scratch_free"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GUARD_EDIT_STATES_REASON.told_on_read"
+    },
+    {
+      "file": "docs/process/conversion-sites.md",
+      "rule": "GUARD_EDIT_STATES_REASON.reason_stated"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.budget_by_its_targets"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.files_held"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.makefile_permit_only"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.permit_an_hour"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.reason_stated"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.scratch_free"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.told_on_read"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.budget_by_its_targets"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.files_held"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.makefile_permit_only"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.permit_an_hour"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.reason_stated"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.scratch_free"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.told_on_read"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.scratch_free"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests/forms.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/guide/04-writing-a-guard.md",
+      "rule": "GUARD_EDIT_STATES_REASON.reason_stated"
+    },
+    {
+      "file": "rust/guard/shared/paths/src/guard_files.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.files_held"
+    },
+    {
+      "file": "rust/guard/shared/paths/src/guard_files/tests.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.files_held"
+    },
+    {
+      "file": "tests/hooks/test-guard-file-hooks.sh",
+      "rule": "GUARD_EDIT_STATES_REASON.files_held"
+    },
+    {
+      "file": "tests/hooks/test-guard-file-hooks.sh",
+      "rule": "GUARD_EDIT_STATES_REASON.makefile_permit_only"
+    },
+    {
+      "file": "tests/hooks/test-guard-file-hooks.sh",
+      "rule": "GUARD_EDIT_STATES_REASON.permit_an_hour"
+    },
+    {
+      "file": "tests/hooks/test-guard-file-hooks.sh",
+      "rule": "GUARD_EDIT_STATES_REASON.reason_stated"
+    },
+    {
+      "file": "tests/hooks/test-guard-file-hooks.sh",
+      "rule": "GUARD_EDIT_STATES_REASON.scratch_free"
+    },
+    {
+      "file": "tests/hooks/test-guard-file-hooks.sh",
+      "rule": "GUARD_EDIT_STATES_REASON.told_on_read"
+    },
+    {
+      "file": "tests/hooks/test-make-only-hooks.sh",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    }
+  ]
+}

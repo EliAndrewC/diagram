@@ -1,0 +1,11 @@
+860 commits to rust/ since 2026-12-16 at HEAD, 48 of them to l7r_gate_measure_time
+as it stands: time 41.1k (under 14 crates)
+    its commits: 41.1k of its own a commit, 523.2k with all built on it, 25.11M in all; every commit 258.24M
+two: where_time and what it reads below the rest: time 28.4k (under 13 crates), where 12.7k (under 15 crates)
+    its commits: 31.3k of its own a commit, 516.3k with all built on it, 24.78M in all; every commit 257.91M
+three: the usage log and the sampler above the task times: time 16.8k (under 4 crates), usage 11.6k (under 12 crates), where 12.7k (under 16 crates)
+    its commits: 21.1k of its own a commit, 505.0k with all built on it, 24.24M in all; every commit 257.37M
+four: the usage log apart from the sampler: sampler 6.6k (under 3 crates), time 16.8k (under 4 crates), usage 5.0k (under 13 crates), where 12.7k (under 17 crates)
+    its commits: 18.3k of its own a commit, 500.8k with all built on it, 24.04M in all; every commit 257.17M
+five: the event lines apart too: events 2.3k (under 18 crates), sampler 6.6k (under 3 crates), time 16.8k (under 4 crates), usage 5.0k (under 13 crates), where 10.5k (under 16 crates)
+    its commits: 17.6k of its own a commit, 498.7k with all built on it, 23.94M in all; every commit 257.06M

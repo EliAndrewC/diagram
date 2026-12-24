@@ -77,7 +77,8 @@ pub fn ref_of(id: &str) -> String {
 pub const STARTED: &str = "its builder started by the lane's runner (468 T144)";
 
 // The words of a red merge's end line where the runner asked for its repair's builder and none started. The tier's own `owed`
-// line, not marked moved, is the session's to answer, so the batch's end line owes nothing beside it.
+// line, not marked moved, is the session's to answer, or marked moved where the repair waits for memory
+// and the runner briefs it later, so the batch's end line owes nothing beside it.
 pub const APART: &str = "its builder not started: the repair's own owed line asks it (468 T144)";
 
 #[must_use]

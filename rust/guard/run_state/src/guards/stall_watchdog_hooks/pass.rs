@@ -177,9 +177,13 @@ fn transcripts(p: &Paths, sid: &str) -> Vec<PathBuf> {
         if main.exists() {
             out.push(main);
         }
+        // the session's own agents write in `subagents`, a workflow's in `subagents/workflows/<run>`
+        let own = project.join(sid).join("subagents");
+        let mut dirs = listed(&own.join("workflows"));
+        dirs.push(own);
         out.extend(
-            listed(&project.join(sid).join("subagents"))
-                .into_iter()
+            dirs.iter()
+                .flat_map(|d| listed(d))
                 .filter(|f| has_ext(f, "jsonl")),
         );
     }

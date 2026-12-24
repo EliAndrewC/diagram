@@ -71,7 +71,7 @@ use l7r_lane::tiers;
 use l7r_queue::builder_queue::repairs;
 
 use super::carry::apply::{apply, ended, verified, Applied};
-use super::carry::{resolve_all, Form};
+use super::carry::{relaid, resolve_all, Form};
 use super::unfinished::{git, git_dir, lines};
 use super::{Land, Pass};
 use crate::{must, REFS};
@@ -135,9 +135,10 @@ pub fn cli_held(
     var: &dyn Fn(&str) -> String,
     hold: &dyn super::HandHold,
 ) -> Reply {
+    let home = var("HOME");
     let close = Close {
         moot: &|r: &str, why: &str| hold.moot(r, why),
-        report: &already_built::report,
+        report: &|t: &Path, f: &str| super::closing_report::write(t, f, &home),
     };
     let done = cli_with(args, cwd, var, &close);
     used::logged(args, cwd, var, &done);
@@ -156,18 +157,23 @@ pub(super) fn cli_with(
     if !var("ALREADY_BUILT").trim().is_empty() {
         return built(args, cwd, &var("ALREADY_BUILT"), &base(cwd), close);
     }
+    // a task its builder found must wait on another frees its tree, the wait written on its queue line (`waiting.rs`)
+    if !var(waiting::VAR).trim().is_empty() {
+        return waiting::run(args, cwd, &var(waiting::VAR), &base(cwd));
+    }
     // each task `ALSO=` names, built in full by this hand-in, is written into the message as its `Built here:` line
     let msg = match builder_done::also(&msg, &var("ALSO")) {
         Ok(msg) => msg,
         Err(why) => return said(why, 2),
     };
     let (moved, ruled) = (var(relocated::VAR), var(waived::VAR));
-    let reverted = var(reverted::VAR);
+    let (reverted, home) = (var(reverted::VAR), var("HOME"));
     let named = Named {
         moved: &moved,
         ruled: &ruled,
         reverted: &reverted,
         bring: false,
+        home: &home,
     };
     // the work is brought onto `staging`'s tip and left there uncommitted
     if onto_staging::given(var) {
@@ -175,22 +181,20 @@ pub(super) fn cli_with(
     }
     // a hand-in that rests on the round arbiter's ruling, or on a revert its resolver names, says so in its message
     let msg = reverted::into_msg(&waived::into_msg(&msg, &ruled), &reverted);
-    run_named(
-        args,
-        cwd,
-        (&msg, &guard),
-        named,
-        &base(cwd),
-        &asking(fix_of(var), var(GATE_TREE)),
-    )
+    let first = asking(fix_of(var), var(GATE_TREE), &home);
+    run_named(args, cwd, (&msg, &guard), named, &base(cwd), &first)
 }
 
 // The tree of the hand-in's tools, which `l7r-gate.sh` sets; read through `var`, so a test's hand-in runs its own.
 const GATE_TREE: &str = "L7R_GATE_TREE";
 
-// The first pass as the process asks it, the fix it was given and its tools' tree kept beside it.
-pub(super) fn asking(fix: Option<Fix>, tools: String) -> impl Fn(&Asked) -> Vec<String> {
-    move |asked| first_pass(fix.as_ref(), &tools, asked)
+// The first pass as the process asks it, the fix it was given, its tools' tree and its `HOME` kept beside it.
+pub(super) fn asking(
+    fix: Option<Fix>,
+    tools: String,
+    home: &str,
+) -> impl Fn(&Asked) -> Vec<String> + '_ {
+    move |asked| first_pass(fix.as_ref(), (&tools, home), asked)
 }
 
 // The round arbiter's tooling fix that a hand-in carries, given as `make arbiter-fix-done` takes it, `ARBITER_FIX=` standing for
@@ -268,18 +272,19 @@ pub(super) fn base_of(cwd: &Path, var: Option<&str>) -> Result<Base, String> {
 
 // The first pass at hand-in as the process asks it: a landing rooted at the builder's tree - never at `cwd`, since the registry
 // finds the tree and `make builder-done` may be run from the clone - its tools where a landing's are.
-pub(super) fn first_pass(fix: Option<&Fix>, tools: &str, asked: &Asked) -> Vec<String> {
-    pass_with(&land_for(asked, tools), fix, asked)
+pub(super) fn first_pass(fix: Option<&Fix>, from: (&str, &str), asked: &Asked) -> Vec<String> {
+    pass_with(&land_for(asked, from), fix, asked)
 }
 
-// The landing [`first_pass`] asks, judged by the tools of the tree `tools` names, the hand-in tree's own where that is empty.
-fn land_for(asked: &Asked, tools: &str) -> Land {
+// The landing [`first_pass`] asks, judged by the tools of the tree `tools` names, the hand-in tree's own where that is empty; the
+// ledger it asks is priced from `home`.
+fn land_for(asked: &Asked, (tools, home): (&str, &str)) -> Land {
     let of = if tools.is_empty() {
         asked.tree
     } else {
         Path::new(tools)
     };
-    Land::new(asked.tree, &of.join("scripts"))
+    Land::new(asked.tree, &of.join("scripts")).priced_from(home)
 }
 
 // What is asked of the applied tree before its commit, each reason with its fixing command. A pass that cannot be asked - no spec
@@ -492,13 +497,15 @@ impl Hand<'_> {
 // What the resolver names on the resume for the verified end to hold: `MOVED=`, each file whose change it moved into another, as
 // `<file>=<to>` (`relocated.rs`); `RULED=`, the round arbiter's trigger whose ruling names the files dropped because the base holds
 // their change already (`waived.rs`); `REVERTED=`, the base's reverts that took out the code a change edits (`reverted.rs`).
-// `bring` asks for the work to be left on `staging`'s tip with no hand-in (`onto_staging.rs`).
+// `bring` asks for the work to be left on `staging`'s tip with no hand-in (`onto_staging.rs`). `home` is the
+// hand-in's `HOME`, whose transcripts its ledger rows and its feature report are priced from.
 #[derive(Clone, Copy, Default)]
 pub struct Named<'a> {
     pub moved: &'a str,
     pub ruled: &'a str,
     pub reverted: &'a str,
     pub bring: bool,
+    pub home: &'a str,
 }
 
 // [`run_named`] with no ruling named: the tests' door.
@@ -743,26 +750,23 @@ fn resumed(hand: &mut Hand, scratch: &str) -> Result<Resumed, String> {
         return Ok(Resumed::Refused(said(format!("hand-in: refused - nothing done: {scratch} stands (a hand-in's scratch commit, {}), but this tree did not leave it or is no longer on its base - its work is kept there: take what you need of it (`git show {scratch}`), then `git update-ref -d {scratch}` and run this again\n", Hand::short(&hand.sha)), 2)));
     }
     hand.base = base;
+    // the work as it was applied, in the features' new layout where the base has it; `hand.sha` stays the builder's
+    let laid = relaid::onto(&hand.tree, &hand.sha, "HEAD")?;
     let unmerged = lines(&git(&hand.tree, &["diff", "--name-only", "--diff-filter=U"])?.1);
     let mut kept = lines(&std::fs::read_to_string(hand.file("resolved")).unwrap_or_default());
     if !unmerged.is_empty() {
-        match resolve_all(&hand.tree, &unmerged, &hand.sha, Form::NoCommit)? {
+        match resolve_all(&hand.tree, &unmerged, &laid, Form::NoCommit)? {
             Err(stops) => return Ok(Resumed::Ended(Applied::Conflict(stops))),
             Ok(paths) => kept.extend(paths),
         }
     }
     // each file whose change its resolver moved into another and named, held as a rule-resolved one
-    kept.extend(relocated::named(&hand.tree, &hand.sha, hand.named.moved)?);
+    kept.extend(relocated::named(&hand.tree, &laid, hand.named.moved)?);
     // each file of the work the round arbiter's ruling names as dropped, its change being the base's already
     let homes = waived::homes(hand.f);
-    kept.extend(waived::named(
-        &hand.tree,
-        &hand.sha,
-        &homes,
-        hand.named.ruled,
-    )?);
-    kept.extend(reverted::named(&hand.tree, &hand.sha, hand.named.reverted)?);
-    let end = ended(verified(&hand.tree, &hand.sha, &kept)?, kept);
+    kept.extend(waived::named(&hand.tree, &laid, &homes, hand.named.ruled)?);
+    kept.extend(reverted::named(&hand.tree, &laid, hand.named.reverted)?);
+    let end = ended(verified(&hand.tree, &laid, &kept)?, kept);
     Ok(Resumed::Ended(end))
 }
 
@@ -770,7 +774,12 @@ fn resumed(hand: &mut Hand, scratch: &str) -> Result<Resumed, String> {
 fn resume(hand: &mut Hand, scratch: &str, first: FirstPass) -> Result<Reply, String> {
     let began = SystemTime::now();
     // read before the rules resolve what they can: what they write is no edit of the builder's
-    let untested = confirmed::edited(hand)?;
+    // work only brought onto `staging` is not handed in: it is compiled after, and the hand-in asks its green then
+    let untested = if hand.named.bring {
+        None
+    } else {
+        confirmed::edited(hand)?
+    };
     let read = resumed(hand, scratch);
     let code = match &read {
         Ok(Resumed::Refused(r)) => r.code,
@@ -875,6 +884,7 @@ mod decisions;
 mod direct;
 mod fixup;
 pub use fixup::lane_pass;
+pub mod foreseen;
 mod generated;
 mod integrate;
 mod kept_times;
@@ -904,6 +914,7 @@ mod since_base;
 mod staged;
 mod unreviewed;
 mod used;
+mod waiting;
 mod waived;
 mod wording;
 

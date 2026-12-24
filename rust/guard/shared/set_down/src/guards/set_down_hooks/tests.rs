@@ -19,7 +19,7 @@ fn common(c: &Path) -> PathBuf {
     c.parent().unwrap().parent().unwrap().join(".git")
 }
 
-// A started feature and an empty transcript, in the layout with a coordinator's tree: the checkout `m` (a real repository, one
+// A started feature and an empty transcript, in the layout with a coordinator's tree: the checkout `m` (a repository in memory, one
 // empty commit) and the coordinator's tree `m/.worktrees/coordinator`, linked to it, named in the registry and answered as `c`.
 // The feature's specs are in that tree and its task starts in the checkout's `.git` ([`common`]). `closed` gives its spec a
 // status line that closes it.
@@ -34,7 +34,7 @@ fn world(tag: &str, closed: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathB
     };
     let m = d.join("m");
     let c = m.join(".worktrees/coordinator");
-    let git = |args: &[&str]| assert!(ask(Path::new("/"), "git", args, "").ok(), "{args:?}");
+    let git = |args: &[&str]| assert!(l7r_base::testkit::git::run("/", args).ok(), "{args:?}");
     let at = m.to_string_lossy().into_owned();
     git(&["init", "-q", &at]);
     git(&[

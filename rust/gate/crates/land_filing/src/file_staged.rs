@@ -6,11 +6,12 @@
 // The steps:
 // 1. The filing is refused, nothing done: where `hand-in-base` is not `staged` (a filing then goes to main by
 //    `scripts/sync-with-main.sh done`); outside the clone's own tree (a pool tree hands in by `make builder-done`, but a paperwork
-//    dispatch's tree, `make paperwork-tree`, files as the clone does); on unfinished work; or where `staging` does not exist. The
+//    dispatch's tree, `make paperwork-tree`, files as the clone does); on unfinished work; where `staging` does not exist; or while a
+//    check pass of the session's own, older than a day, has no ledger row ([`own_passes`]). The
 //    tick's staged archive writes (`specs/*/archive/**`, `plan-done.md`, `tasks-done.md`) and a staged roll-over that leaves the file
 //    reading the same (`rolled::only`) are not unfinished work; any other staged path is.
 // 2. The clone's own changes are committed on its HEAD as `MSG`, refused with none given. They are:
-//    - changes to the files the coordinator keeps by hand (`l7r_lane::coordinator` lists them: a feature's `tasks.md`, `request.md` and
+//    - changes to the files the coordinator keeps by hand (`l7r_paths::coordinator` lists them: a feature's `tasks.md`, `request.md` and
 //      `queue.txt`, the reviewer notes, the review ledger and a few more), and a new month file of the review ledger;
 //    - a plan.md whose only change is the sections `make task-add` wrote beside the boxes filed (`sections`);
 //    - a feature's `report.md` and the `report/` parts it links, new or tracked (`report_path`);
@@ -42,7 +43,7 @@
 // Before the swap, the commit `staging` would move to is asked for a task id on a second task line that `staging`'s tip did not have
 // (`taken_ids`) and for the audit register's delta check against that tip ([`register`]), as a hand-in is. Either stops the filing,
 // `staging` unmoved and the clone untouched. So do the md-size bar, asked first ([`md_size`]), and the reviewer notes' coverage check,
-// asked after the hold-back ([`coverage`]). Each stop's words are [`stopped`]'s.
+// asked after the hold-back ([`coverage`]), and the checks of the whole tree the filing can trip ([`whole`]). Each stop's words are [`stopped`]'s.
 //
 // A replay the rules cannot finish is aborted in the scratch tree, `staging` unmoved, and the stop names the hand merge of `staging` in
 // the clone, or `make archive-split` for an archive path ([`archive_stop`]). The next run files a hand merge with `staging`'s tip as its
@@ -58,7 +59,7 @@ use std::path::Path;
 use l7r_base::builder_pool::Base;
 use l7r_gate_core::spec_dir;
 use l7r_gate_core::Reply;
-use l7r_lane::coordinator;
+use l7r_paths::coordinator;
 use l7r_records::features::archive;
 
 use super::branches::{self, short, Swap, STAGING};
@@ -77,13 +78,19 @@ enum Stop {
     Coverage(Vec<String>),
     // The audit register's delta check over what the filing would put on `staging`: its lines ([`register`]).
     Register(Vec<String>),
+    // A row of the landing's first pass that reads the whole tree, which the filing would turn red: its lines ([`whole`]).
+    Whole(Vec<String>),
 }
 
 impl Stop {
     // What stops the filing, a line each: a file no rule finishes, or a check's refusal.
     fn said(&self) -> &[String] {
         match self {
-            Self::Merge(v) | Self::Taken(v) | Self::Coverage(v) | Self::Register(v) => v,
+            Self::Merge(v)
+            | Self::Taken(v)
+            | Self::Coverage(v)
+            | Self::Register(v)
+            | Self::Whole(v) => v,
         }
     }
 }
@@ -596,6 +603,18 @@ fn stopping(tree: &Path, tip: &str, to: &str) -> Result<Option<Stop>, String> {
     Ok((!unnamed.is_empty()).then_some(Stop::Register(unnamed)))
 }
 
+// What the landing's first pass would refuse of a move of `develop` from `from` to `to`, "" for nothing: the hold-back's own
+// reading ([`held::newly`]), the reviewer notes' check ([`coverage`]) and the checks of the whole tree ([`whole`]).
+pub(super) fn refused_on_develop(tree: &Path, from: &str, to: &str) -> Result<String, String> {
+    let mut why = coverage::refusals(tree, from, to)?;
+    why.extend(whole::brought_to_develop(tree, from, to)?);
+    let newly = held::newly(tree, from, to)?;
+    if !newly.is_empty() {
+        why.push(held::Held::said_all(&newly));
+    }
+    Ok(why.join("; "))
+}
+
 // Steps 3 and 4: `head` brought under `staging`, a lost swap done again on the tip that stands; `between` the test seam between the
 // commit and the swap. The tip `staging` now holds and how it got there, or what stops.
 fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, String> {
@@ -654,6 +673,12 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
                 settled: String::new(),
             }));
         };
+        // asked of the commit `staging` takes, the held directories out of it
+        let refused = whole::brought(tree, &tip, &to)?;
+        if !refused.is_empty() {
+            onto(tree, &merged, head)?;
+            return Ok(Err(Stop::Whole(refused)));
+        }
         if let Some(seam) = between {
             seam();
         }
@@ -706,19 +731,31 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
 }
 
 // The filing, from the clone at `tree`: `msg` the commit's subject, `files` the new paths to add, `between` the test seam (none
-// outside the tests).
+// outside the tests). `home` is its `HOME`, whose transcripts the ledger prices its passes from.
 #[must_use]
-pub fn file(tree: &Path, msg: &str, files: &[String], between: Option<&dyn Fn()>) -> Reply {
-    match run(tree, msg, files, between) {
+pub fn file_from_home(
+    tree: &Path,
+    home: &str,
+    msg: &str,
+    files: &[String],
+    between: Option<&dyn Fn()>,
+) -> Reply {
+    match run(tree, home, (msg, files), between) {
         Ok(reply) => reply,
         Err(why) => said(String::new(), format!("file-staged: {why}\n"), 1),
     }
 }
 
+// [`file_from_home`] with no home, so no transcript is read: the tests' door.
+#[cfg(test)]
+pub fn file(tree: &Path, msg: &str, files: &[String], between: Option<&dyn Fn()>) -> Reply {
+    file_from_home(tree, "", msg, files, between)
+}
+
 fn run(
     tree: &Path,
-    msg: &str,
-    files: &[String],
+    home: &str,
+    (msg, files): (&str, &[String]),
     between: Option<&dyn Fn()>,
 ) -> Result<Reply, String> {
     if let Some(why) = ground(tree, Door::Clone)? {
@@ -731,7 +768,11 @@ fn run(
         l7r_gate_reviews::reviews::clone_lock::WAIT,
     )?;
     // the session's plan reviews' ledger rows, written into the clone for step 2 to commit with the rest (`plan_rows.rs`)
-    let rows = plan_rows::written(tree);
+    let rows = plan_rows::written(tree, home);
+    let escape = std::env::var("LEDGER_ROWS_OK").unwrap_or_default();
+    if let Some(why) = own_passes::refusal(tree, home, &escape, &l7r_base::log::dir()) {
+        return Ok(refused(&why));
+    }
     let (made, left, done, mut split) = match committed(tree, msg, files)? {
         Ok(done) => done,
         Err(why) => return Ok(refused(&why)),
@@ -898,8 +939,8 @@ fn filing(
     }
 }
 
-// `l7r-gate land --file-staged` (`make file-staged`), from the clone: `MSG`, `FILES` and `COMMITTED` ([`file_committed`]) are read from
-// the environment, as `make builder-done` reads MSG. `verb` `--file-pages` is the pages tree's filing at its queue's end ([`pages`]).
+// `l7r-gate land --file-staged` (`make file-staged`), from the clone: `MSG`, `FILES` and `COMMITTED` ([`file_committed`]) and `HOME` are read
+// from the environment, as `make builder-done` reads MSG. `verb` `--file-pages` is the pages tree's filing at its queue's end ([`pages`]).
 #[must_use]
 pub fn cli(verb: &str, tree: &Path) -> Reply {
     if verb == "--file-pages" {
@@ -913,6 +954,7 @@ pub fn cli(verb: &str, tree: &Path) -> Reply {
         .collect();
     chosen(
         tree,
+        &std::env::var("HOME").unwrap_or_default(),
         &msg,
         &files,
         &std::env::var("COMMITTED").unwrap_or_default(),
@@ -920,11 +962,11 @@ pub fn cli(verb: &str, tree: &Path) -> Reply {
 }
 
 // The filing `COMMITTED` chooses: a set value files HEAD alone ([`file_committed`]), refused beside a `MSG` or `FILES`.
-fn chosen(tree: &Path, msg: &str, files: &[String], committed: &str) -> Reply {
+fn chosen(tree: &Path, home: &str, msg: &str, files: &[String], committed: &str) -> Reply {
     match (!committed.trim().is_empty(), msg.trim().is_empty() && files.is_empty()) {
         (true, true) => file_committed(tree, None),
         (true, false) => refused("COMMITTED=1 files the clone's HEAD and commits nothing, so MSG= and FILES= name nothing to it - give one or the other"),
-        (false, _) => file(tree, msg, files, None),
+        (false, _) => file_from_home(tree, home, msg, files, None),
     }
 }
 
@@ -938,6 +980,7 @@ mod from_held;
 mod held;
 mod kept_ref;
 mod md_size;
+mod own_passes;
 mod pages;
 mod plan_rows;
 pub use plan_rows::file_rows;
@@ -948,6 +991,7 @@ mod sections;
 mod settled;
 mod stopped;
 pub mod tick;
+mod whole;
 
 #[cfg(test)]
 mod tests;

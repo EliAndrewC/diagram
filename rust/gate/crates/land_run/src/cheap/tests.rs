@@ -439,6 +439,7 @@ fn a_phase_task_s_refusals_and_a_stale_exempt_entry_join_the_first_pass() {
 
 // The push's own checks before the gate: a row of the push's table and the record gate would each refuse a landing only after its
 // gate had run. The first pass asks both, told what the push is told, and says every refusal with the rest.
+// Asserts FEATURE_CLOSES_WITH_REPORT.push_escape.
 #[test]
 fn the_push_s_table_and_the_record_gate_are_asked_in_the_first_pass() {
     let mut fx = fx("cheap-push-table");
@@ -479,7 +480,8 @@ fn the_push_s_table_and_the_record_gate_are_asked_in_the_first_pass() {
         .unwrap();
     assert!(fx.log().contains("--skip ledger-owed --skip closing\n"));
     // the rows left to the push are rows of its table, and only the gate's own stamp and the ledger's
-    let listed = l7r_gate_cohort::push::checks_cli(&["--list".to_owned()], &fx.root, true).stdout;
+    let listed =
+        l7r_gate_cohort::push::checks_cli(&["--list".to_owned()], &fx.root, true, |_| None).stdout;
     let skipped: Vec<&str> = super::AFTER_GATE
         .iter()
         .chain(&super::OWN_FORM)

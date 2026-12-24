@@ -89,8 +89,9 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   promotion's, since validation can be held or off for days (the GM, 2026-12-23); elsewhere it is validation's. With no run list
   it works the ranking, no list having to be kept filled: it leaves a documentation task or tree, whose builder is started
   apart with its scripts' memory capped, and hands no refused task to the session, but waits longer after each refusal past the third,
-  ten minutes at most (GUESSes). None is started within 2,560 MiB of the container's limit or past a 10% stall (GUESSes), and an end
-  that owes something is left unread till there is room, since it is read once. With the knob `run-dispatch` at
+  ten minutes at most (GUESSes). None is started within 2,560 MiB of the container's limit or past a 10% stall (GUESSes, the settings
+  `start-room-mib` and `start-stall-pct`). An end that owes something is left unread till there is room, since it is read once, and a red
+  promotion's repair waits as the runner's own and is briefed first; one restarted for a joined ejection asks none. With the knob `run-dispatch` at
   `runner` (`make tiers SET=`, with its reason) the lane's runner briefs the run list's next task as a tree frees, and the
   run's lane repairs too, a refused repair held back by its own name, never its task's; the session's own walk passes those
   picks over while the runner lives, but a pick the runner gave back after a refusal under this list, which is the session's to
@@ -124,7 +125,7 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   overrides. A refused hand-in is never reviewed: what refused it is the session's to answer. A task under `make pool-hold` is
   never briefed again: the session set it aside. Its tree is freed at its builder's end where it holds no change, else stays held
   with its work. A hold stops no builder, so `make pool-hold` of a task that holds a tree names the tree and the command that does.
-  A tree's own pre-warm is no builder at work in it, so it refuses no release. `make run-stop` holds a task, ends its builder and frees
+  `make run-stop` holds a task, ends its builder and frees
   its tree where it holds no change; the runner reads that end as the session's, wakes no one and counts no attempt, where a
   builder killed by hand reads as one that stopped short. A resume, a release of the tree, a hold and a stop of one task take the
   same lock, so no tree is freed under a builder being started in it.

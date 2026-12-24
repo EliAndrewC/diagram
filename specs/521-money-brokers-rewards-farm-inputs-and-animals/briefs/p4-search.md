@@ -3,7 +3,7 @@
 
 You are a FRESH session for one queue's searches: queue C, second half. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
-**FIRST, read `specs/521-money-brokers-rewards-farm-inputs-and-animals/briefs/shared.md` whole**: its sections 1 and 2 bind you, and its section 5 is your procedure. Then `request.md` beside `briefs/`, section "diagram#65, verbatim". With those and this brief you need not read the spec or plan. Your queue's letter is `d`. The write sessions that follow you in this tree read only what you save.
+**FIRST, read `shared.md` beside this brief (`F521/briefs/shared.md`) whole**: its sections 1 and 2 bind you, and its section 5 is your procedure. Then `request.md` beside `briefs/`, section "diagram#65, verbatim". With those and this brief you need not read the spec or plan. Your queue's letter is `d`. The write sessions that follow you in this tree read only what you save.
 
 **What the record holds is not searched again** (read each before its pass; the figures are named so that a pass goes past them):
 - **diagram#65 Q2**: 0377 (a boiled egg from a street seller, 1837-1853), 0315 (an egg at 7 to 20 mon, by a magazine that cites nothing), 0535 (`pages9`, not landed: an egg at 5 cash in China, 1894), 0045 and 0049 (which farms kept hens, no price).

@@ -8,11 +8,12 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::write_executable;
 
 use super::super::super::tests::has;
-use super::super::none as clear;
 use super::super::tests::staged::{second, two};
 use super::super::tests::{handed, landed, nothing_done};
+use super::super::{none as clear, Named};
 use super::{named, shown, WRITER};
 
+// The live script, since it is the code tested, over fixture trees.
 fn script() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../../..")
@@ -138,6 +139,38 @@ fn a_resume_is_asked_for_the_code_edited_since_its_stop() {
     has(&said.stdout, "refs/heads/staging moved to it");
 }
 
+// Would catch `ONTO_STAGING=1`, which asks no green, opening a way in for work nobody tested: its stop resumed by a plain hand-in, and the
+// work it left on the tip, are each asked for every crate the work changes and for the quick checks.
+#[test]
+fn work_brought_onto_staging_is_handed_in_on_its_green_alone() {
+    for resumed in [true, false] {
+        let (_dir, root, t01, t02) = world("confirmed-brought");
+        let file = "rust/one/src/lib.rs";
+        put(&t01, file, "fn ours() {}\n");
+        put(&t01, "rust/two/src/lib.rs", "fn untested() {}\n");
+        put(&t02, file, "fn theirs() {}\n");
+        green(&t02, &["one"]);
+        landed(&second(&t02));
+        let args = ["T01".to_owned(), "9001".to_owned()];
+        let bring = || super::super::onto_staging::run(&args, &t01, Named::default());
+        nothing_done(&root, &bring(), 2, "STOPPED");
+        put(&t01, file, "fn ours() {}\nfn theirs() {}\n");
+        git(&t01, &["add", "--", file]);
+        if !resumed {
+            assert_eq!(bring().code, 0);
+        }
+        let refused = |why: &str| nothing_done(&root, &handed(&t01, "staged", &clear), 2, why);
+        refused("CRATE=\"rust/one rust/two\"");
+        green(&t01, &["one"]);
+        refused("CRATE=\"rust/two\"");
+        green(&t01, &["one", "two"]);
+        put(&t01, "docs/since.md", "a\n");
+        refused("since the last one these moved: docs/since.md)");
+        green(&t01, &[]);
+        landed(&handed(&t01, "staged", &clear));
+    }
+}
+
 // The checks read the files as they went: a file moved meanwhile leaves no green, but for the lock their own builds write.
 #[test]
 fn a_green_over_files_that_moved_while_it_ran_is_not_kept() {
@@ -160,4 +193,30 @@ fn a_crate_and_the_paths_shown_are_named_one_way() {
     assert_eq!(named("rust"), "rust");
     let paths: Vec<String> = (0..7).map(|n| format!("p{n}")).collect();
     assert_eq!(shown(&paths), "p0, p1, p2, p3, p4 (+2 more)");
+}
+
+// An edit of the same size made in the clock tick the tree's index was written in is in both readings of the tree: the hand-in's and
+// the green's. git tells such an edit by the index's mtime, no newer than the file's; a copy of the index with a new one hid it, so the
+// work kept, and the green taken to stand for it, could lack a builder's last edit.
+#[test]
+fn an_edit_in_the_tick_the_index_was_written_in_is_read() {
+    let (_dir, _root, t01, _t02) = world("confirmed-tick");
+    let path = t01.join("rust/one/src/lib.rs");
+    // the tick is made by hand: the change time, which no test can set, left out of git's comparison
+    git(&t01, &["config", "core.trustctime", "false"]);
+    let tick = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_700_000_000);
+    let at_tick = |p: &Path| {
+        let file = std::fs::File::options().write(true).open(p).unwrap();
+        file.set_modified(tick).unwrap();
+    };
+    at_tick(&path);
+    git(&t01, &["update-index", "--refresh"]);
+    let was = git(&t01, &["write-tree"]);
+    std::fs::write(&path, "fn other() {}\n").unwrap();
+    at_tick(&path);
+    let index = git(&t01, &["rev-parse", "--absolute-git-dir"]);
+    at_tick(&Path::new(&index).join("index"));
+    let kept = super::super::kept_work::snapshot(&t01).unwrap();
+    assert_ne!(kept, was);
+    assert_eq!(run(&t01, &["tree"]), (true, kept));
 }

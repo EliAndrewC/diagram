@@ -9,8 +9,8 @@
 //   for `owed::wait_minutes` and no longer; a NOT ENFORCED ruling also owes the final message the plain words that it is an
 //   intention and no guarantee.
 //
-// A FILING DONE IN ITS OWN TURN OWES NOTHING ([`promises`]): `I'll file X after the landing`, then a `make task-add`, `make claim`
-// or `make trial` later in the same turn whose result is no error. `file` is the one verb with a command that does it; a tag, a
+// A FILING DONE IN ITS OWN TURN OWES NOTHING ([`promises`]): `I'll file X after the landing`, then a `make task-add` or `make claim`
+// later in the same turn whose result is no error. `file` is the one verb with a command that does it; a tag, a
 // note or a spec edit put off and then done is an edit like any other of the work in hand, so its answer stays `OWED_OK`. This spares
 // a rare case, not a common one.
 //
@@ -106,9 +106,8 @@ const CEASE: &str = concat!(
     r"|\bI\s+(?:won't|will\s+not)\b(?:(?![.!?;:](?:\s|$)).)*?\b(?:again|anymore|any\s+more|any\s+longer|ever)\b",
     r"(?!(?:(?![.!?;:](?:\s|$)).)*?\b(?:until|till|unless|before|while)\b)"
 );
-// A command that files: a task, a feature or a trial.
-static FILING: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\bmake\b[^;&|\n]*?\s(?:task-add|claim|trial)\b"));
+// A command that files: a task or a feature.
+static FILING: LazyLock<Regex> = LazyLock::new(|| re(r"\bmake\b[^;&|\n]*?\s(?:task-add|claim)\b"));
 // A deferral whose verb is `file`: the one verb with a command that does it.
 static FILES: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bfile\b"));
 // What a NOT ENFORCED promise must be called in the final message.

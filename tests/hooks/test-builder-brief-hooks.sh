@@ -83,6 +83,10 @@ expect_allow builder "$COV"$'\n'"The guard refuses a note in a builder brief tha
 # --- blocked (477 T97): a genuine ask told in the third person, no refusal named in its sentence
 # Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
 expect_block builder "$COV"$'\n'"The GM asks the builder to run coverage before the hand-in." 'the landing tier measures it'
+# a negation excuses the words it governs and no others (500 T88)
+# Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
+expect_block builder "$COV"$'\n'"Run coverage before you hand in, do not skip it." 'the landing tier measures it'
+expect_allow builder "$COV"$'\n'"Run the tests and do not run coverage."
 # --- blocked (451 T353): a builder's brief written by hand - the block's STOP POINT line, no marker - into the coordinator's tree, or naming no tree
 # Asserts BUILDER_BRIEF_FROM_TOOLING.block_required.
 expect_block '' "Fix 451 T240 in $K, the coordinator's tree."$'\n'"STOP POINT (fix): red-first, then the plan section." 'make builder-brief T=<task> F=<feature> KIND='
@@ -113,7 +117,7 @@ expect_allow '' "Summarize docs/guidance/maps/usage.md"
 expect_allow '' "Read $K and report: a builder's STOP POINT is its plan review."
 expect_allow impl-drift "Fix it in $K."$'\n'"STOP POINT (fix): red-first."
 expect_allow '' "Fix it in $K."$'\n'"STOP POINT (fix): red-first."$'\n'"BUILDER_BRIEF_OK: a repair staged in the coordinator's tree"
-expect_allow '' "Read the pre-warm log under $T and report its last line."$'\n'"BUILDER_BRIEF_OK: a reader of one log"
+expect_allow '' "Read the build log under $T and report its last line."$'\n'"BUILDER_BRIEF_OK: a reader of one log"
 # --- 470 T15: a brief sent by SendMessage to a builder that has reported - refused while builder-reuse is fresh (the default, no
 # record), held to its marker when warm; a message with no marker passes either way
 # Asserts BUILDER_BRIEF_FROM_TOOLING.reuse_by_knob.

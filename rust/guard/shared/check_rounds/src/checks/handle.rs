@@ -298,6 +298,7 @@ fn book_keep(mode: &str, tool: &str, state: &mut Value, payload: &Value, path: &
             let aid = text(&resp, "agentId");
             rounds::placed(state, aid, &launched_at(payload, aid));
         }
+        // PROCESS: CHECKS_DECIDE_THEN_FREEZE.silent_check_closed
         ("launched", "TaskStop") => {
             let stopped = stopped_by(payload);
             for d in map_mut(state, "dispatches").values_mut() {
@@ -729,6 +730,7 @@ pub fn blocked_text(msg: &str) -> String {
     }
 }
 
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.silent_check_closed
 // `make check-closed`: `(exit code, stdout, stderr)`.
 #[must_use]
 pub fn close(

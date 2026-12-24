@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 
 use super::handle;
 use crate::checks::{load, save};
-use l7r_base::testkit::clone_at;
+use l7r_base::testkit::memory_clone_at as clone_at;
 
 const PAGE: &str = "research/questions/0105-x.html";
 const SOURCE: &str = "research/sources/010-w.html";

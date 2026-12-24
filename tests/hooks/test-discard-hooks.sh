@@ -49,6 +49,8 @@ mrun() {  # the same shape as run(), against the merge fixture
 mblock() { mrun "$1"; if [ "$RC" -eq 2 ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected BLOCK, got rc=$RC for: $1"; fi; }
 mallow() { mrun "$1"; if [ "$RC" -eq 0 ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected ALLOW, got rc=$RC for: $1"; fi; }
 
+# --- a merge's own sides
+# Asserts UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes.
 # OUTSIDE a merge the flags mean something else and are refused exactly as before
 mblock 'git checkout --ours -- mine.txt'
 git -C "$MRG" merge side >/dev/null 2>&1 || true
@@ -57,12 +59,15 @@ git -C "$MRG" merge side >/dev/null 2>&1 || true
 mallow 'git checkout --ours -- f.txt'
 mallow 'git checkout --theirs -- f.txt'
 mallow 'git restore --ours f.txt'
-mallow 'git checkout --ours .'
+# ...but only of a file in conflict: `.` reaches mine.txt too, and git writes the staged copy over its edit (519 T70)
+mblock 'git checkout --ours .'
+mblock 'git restore --theirs mine.txt'
 # ...while a plain discard of the session own work is refused, merge or no merge
 mblock 'git checkout -- mine.txt'
 rm -rf "$MRG"
 
 # --- blocked: every spelling that discards a MODIFIED file
+# Asserts UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused.
 expect_block 'git checkout -- dirty.py'
 expect_block 'git checkout dirty.py'
 expect_block 'git checkout HEAD -- dirty.py'
@@ -73,8 +78,24 @@ expect_block 'git restore .'
 expect_block "git -C $TMP checkout -- sub/deep.py"
 expect_block 'echo measuring; git checkout -- dirty.py 2>/dev/null; echo "(checkout would discard my diff - NOT run)"'
 expect_block 'git checkout -- clean.py dirty.py'
+# 519 T62 and T89: any line, a subshell, after a cd, a forced switch, a bare name, git's own options, a heredoc a shell runs
+git -C "$TMP" branch side
+printf 'c\n' > "$TMP/Makefile"; git -C "$TMP" add Makefile
+git -C "$TMP" -c user.email=t@t -c user.name=t commit -q -m makefile Makefile; printf 'd\n' >> "$TMP/Makefile"
+expect_block $'git status\ngit checkout -- dirty.py'
+expect_block '(git checkout -- dirty.py)'
+expect_block 'cd sub && git checkout -- ../dirty.py'
+expect_block 'git checkout -f side'
+expect_block 'git checkout Makefile'
+expect_block "cd / && cd $TMP && git checkout -- dirty.py"
+expect_block 'git -c k=v checkout -- dirty.py'
+expect_block 'git --no-pager checkout -- dirty.py'
+expect_block 'git --no-pager restore dirty.py'
+expect_block $'bash <<\'S\'\ngit checkout -- dirty.py\nS'
 
 # --- allowed: nothing is lost
+# Asserts UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes.
+# Asserts UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason.
 expect_allow 'git checkout -- clean.py'
 expect_allow 'git restore clean.py'
 expect_allow 'git checkout main'
@@ -83,16 +104,28 @@ expect_allow 'git restore --staged dirty.py'
 expect_allow 'git status --short'
 expect_allow 'git diff -- dirty.py'
 expect_allow 'grep -n "git checkout -- ways.py" docs/process/iteration-loop.md'
+expect_allow 'echo git checkout -- dirty.py'
+expect_allow 'git commit -m "a note; git checkout -- dirty.py"'
+expect_allow $'git commit -F - <<\'M\'\ngit checkout -- dirty.py\nM'
+expect_allow $'cat > s.sh <<\'S\'\ncd /elsewhere\ngit checkout HEAD -- dirty.py\nS'
+printf 'staged\n' >> "$TMP/clean.py"; git -C "$TMP" add clean.py
+expect_allow 'git checkout -- clean.py'
+expect_block 'git checkout HEAD -- clean.py'
+git -C "$TMP" reset -q clean.py; git -C "$TMP" checkout -q -- clean.py
 expect_allow 'git checkout -- dirty.py   # DISCARD_OK reverting the experiment on purpose'
 
 # --- 467 T05: a worktree removal deletes the tree's modified AND untracked files (found 2026-11-21: a forced removal of
 # /tmp/t114/wt, holding changed and new files, ran with no DISCARD_OK asked). Real worktrees under the new layout's .worktrees/.
+# Asserts UNCOMMITTED_WORK_NOT_DISCARDED.tree_removal_refused.
+# Asserts UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason.
 printf '.worktrees/\n' > "$TMP/.git/info/exclude"
 for n in held clean; do git -C "$TMP" worktree add -q --detach ".worktrees/$n"; done
 printf 'probe\n' > "$TMP/.worktrees/held/probe.rs"
 expect_block 'git worktree remove --force .worktrees/held'
 expect_block 'git worktree remove .worktrees/held'
 expect_block "git -C $TMP worktree remove -f -f $TMP/.worktrees/held"
+expect_block 'git --no-pager worktree remove --force .worktrees/held' # 519 T96
+expect_allow $'cat > s.sh <<\'S\'\ngit worktree remove --force .worktrees/held\nS'
 expect_allow 'git worktree remove --force .worktrees/clean'
 expect_allow 'git worktree remove --force .worktrees/held   # DISCARD_OK the probe is copied out already'
 expect_allow 'git worktree list'

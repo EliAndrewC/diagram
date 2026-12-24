@@ -43,6 +43,13 @@
       "date": "2026-12-10",
       "measurement": null,
       "at": "rust/guard/shared/lane/src/tiers.rs:run-follow-cap"
+    },
+    {
+      "name": "FIRST",
+      "value": 8,
+      "date": "2026-12-23",
+      "measurement": null,
+      "at": "rust/guard/shared/lane/src/pool_hold/first.rs:FIRST"
     }
   ],
   "triggers": [
@@ -67,6 +74,14 @@
     {
       "kind": "tool",
       "what": "rust/guard/shared/base/src/change_kind.rs and pool_hold/run.rs cite it: a run list's follow-ups limited by each kind"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/lane/src/pool_hold/first.rs cites it: the priority's first names, read by the start's base and the compile places"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/task_add/src/task_add/priority.rs cites it: a filing says whether the GM's words call it a priority, and is placed"
     }
   ],
   "self_assessment": [

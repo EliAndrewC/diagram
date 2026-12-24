@@ -1,4 +1,4 @@
-// This family's guards, one module each (501 T94).
+// This family's guards, one module each.
 
 pub mod builder_confine_hooks;
 pub mod builder_stop_hooks;

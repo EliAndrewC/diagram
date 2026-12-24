@@ -19,7 +19,7 @@ use crate::dispatch::PROGRAM;
 
 // The builders active, as the status line's head says them.
 fn head(w: &World) -> String {
-    let line = crate::segment::line(&w.common, &w.root);
+    let line = crate::segment::line(&w.common, &w.root, &crate::asks::Programs(&w.root));
     line.split_once(" / ").unwrap().0.to_owned()
 }
 
@@ -82,7 +82,7 @@ fn a_tree_a_repair_s_brief_is_making_ready_is_no_builder_of_the_count() {
         b9.display()
     );
     l7r_gate_core::write_executable(&shell, &script);
-    l7r_gate_core::write_executable(&claude, "#!/bin/sh\nexec sleep 120\n");
+    l7r_gate_core::write_executable(&claude, "#!/bin/sh\nsleep 120\n");
     let env = |k: &str| match k {
         PROGRAM => Some(claude.to_string_lossy().into_owned()),
         SHELL => Some(shell.to_string_lossy().into_owned()),
@@ -101,9 +101,7 @@ fn a_tree_a_repair_s_brief_is_making_ready_is_no_builder_of_the_count() {
     });
     let pid = built.unwrap().unwrap().sent.pid;
     let after = (head(&w), outside(&w));
-    let _ = std::process::Command::new("kill")
-        .arg(pid.to_string())
-        .status();
+    crate::dispatch::builder::stop(&[pid]);
     assert_eq!(during, (true, "6".to_owned(), vec![b9.clone()]));
     // its builder started: marked as a lane repair's
     assert_eq!(after, ("6 + 1fix".to_owned(), vec![b9]));

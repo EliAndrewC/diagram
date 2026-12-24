@@ -54,6 +54,17 @@ fn a_chain_behind_queued_work_is_queued_whole_and_one_behind_a_held_task_is_not(
     // the chain's first task held: every one behind it is effectively held
     list(&clone, &all, &["462 T10", "462 T01"]);
     assert_eq!(now(&clone), ["462 T40"]);
+    // So is every one behind a task whose own line waits until a time still ahead, and none once it has come
+    let tasks = clone.join("specs/462-efficiency-backlog/tasks.md");
+    let text = std::fs::read_to_string(&tasks).unwrap();
+    list(&clone, &["462 T01", "462 T02"], &[]);
+    for (time, queued) in [("2999-01-01T00:00Z", 0), ("2026-01-01T00:00Z", 2)] {
+        put(
+            &tasks,
+            &text.replace("T01 first", &format!("T01 (waits: {time}) first")),
+        );
+        assert_eq!(now(&clone).len(), queued, "{time}");
+    }
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.run_list.

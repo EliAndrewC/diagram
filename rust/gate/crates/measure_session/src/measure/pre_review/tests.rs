@@ -6,7 +6,7 @@ use std::path::Path;
 use l7r_gate_core::ci::fixtures::{git, put, repo, scratch};
 use serde_json::json;
 
-use super::super::task_time::iso_of;
+use super::super::shared::iso_of;
 use super::{cli, cut, stats, task_keys};
 
 fn words(list: &[&str]) -> Vec<String> {

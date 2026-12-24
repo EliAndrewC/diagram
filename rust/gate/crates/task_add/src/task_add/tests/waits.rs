@@ -36,3 +36,63 @@ fn a_waits_clause_no_tool_can_read_is_refused_with_the_forms_and_a_list_is_filed
     let filed = "- [ ] T03 [kind: local/tooling] (waits: T01, T02 land) the third\n";
     assert!(tasks().contains(filed), "{}", tasks());
 }
+
+// A wait until a UTC time ahead is filed as written; one past, or on a performance task, is refused with the forms.
+#[test]
+fn a_wait_until_a_time_is_filed_and_one_past_or_on_a_performance_task_is_refused() {
+    let (_dir, root) = quick_repo("task-add-waits-time");
+    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 one\n");
+    put(&root, "specs/9001-x/plan.md", "");
+    landed(&root);
+    let env = [
+        ("TASK_KIND", "local/tooling"),
+        ("TASK_BENEFIT", "5 min/day, GUESS"),
+    ];
+    let add = |args: &[&str], title: &str| {
+        super::super::cli_with(&words(args), &root, title, &env_of(&env))
+    };
+    let far = "(waits: 2999-01-01T00:00Z) the cap";
+    for (args, title, why) in [
+        (
+            &["9001"][..],
+            "(waits: 2026-01-01T00:00Z) the cap",
+            "its wait until 2026-01-01T00:00:00Z is past",
+        ),
+        (
+            &["9001", "--performance"][..],
+            far,
+            "a PERF=1 task's line waits on no time",
+        ),
+        (
+            &["9001"][..],
+            "[perf] (waits: 2999-01-01T00:00Z) the cap",
+            "no tool reads `(waits: 2999-01-01T00:00Z)`",
+        ),
+    ] {
+        let r = add(args, title);
+        assert!(r.code == 2 && r.stderr.contains(why), "{}", r.stderr);
+        assert!(r.stderr.contains("make pool-hold TASKS= UNTIL="));
+    }
+    // a speed filing is tagged [perf] as it is filed, its time then no form
+    let speed = [
+        ("TASK_KIND", "speed/tooling"),
+        ("TASK_BENEFIT", "5 min/day, GUESS"),
+        ("TASK_BLOCKING", "0"),
+    ];
+    let r = super::super::cli_kind_with(&words(&["9001"]), &root, far, &env_of(&speed));
+    assert!(
+        r.code == 2 && r.stderr.contains("no tool reads"),
+        "{}",
+        r.stderr
+    );
+    let filed = super::super::cli_with(
+        &words(&["9001"]),
+        &root,
+        far,
+        &env_of(&[("TASK_KIND", "local/tooling")]),
+    );
+    assert_eq!(filed.code, 0, "{}", filed.stderr);
+    let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    let line = format!("- [ ] T02 [kind: local/tooling] {far}\n");
+    assert!(tasks.contains(&line), "{tasks}");
+}

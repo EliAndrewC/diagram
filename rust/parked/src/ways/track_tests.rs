@@ -1,4 +1,4 @@
-// The track out's unit tests (feature 444 T30).
+// The track out's unit tests.
 //
 // Research:
 //     the track's tests - NONE: fixtures and assertions, deciding nothing about the place
@@ -108,7 +108,7 @@ fn the_checker_counts_each_foul_segment_and_the_decks_too_close() {
         &brook,
         &waters,
     );
-    // a segment wholly inside the crop crosses no edge and is caught by its samples
+    // a segment wholly inside the crop crosses no edge and is caught by its ends and its middle
     assert_eq!(chk.violations(&[(120.0, 150.0), (180.0, 150.0)], &mut t), 1);
     // across the crop, the brook, the pond's berth, and two decks too close
     assert_eq!(chk.violations(&[(80.0, 150.0), (220.0, 150.0)], &mut t), 1);

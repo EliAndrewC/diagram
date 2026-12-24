@@ -128,7 +128,8 @@
 ## Where the code and the text disagreed at the close-out (500 T60, drift run 1)
 
 - **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `evict` in `low.rs` (500 T78): the `Some((items, Err(build)))` arm writes no `said(c)` line although `items` were removed. `credentials_kept` in `leftovers.rs` (500 T79): only the file and its direct parent are kept, so an entry holding it deeper is taken whole. `SAME_NUMBER` in `tmp.rs` (500 T80): another feature's start holds a shared number for one day only. `idle_scratch` in `tmp.rs` (500 T80): `rendezvous` is asked only of the names no rule reads. `landed` in `tmp.rs` (500 T80): `shared` counts only starts since `SAME_NUMBER`, so a task another feature started over a day ago and still works is not shared. `outputs` in `tmp.rs` (500 T80): it takes idle `.output` files "under every session of every slug", and its caller `aged` does not filter them by `running` or `c.keep`.
-- **Taken**: the text stands and the code is to follow, filed as 500 T78, 500 T79, 500 T80.
+- **Taken**: the text stands and the code is to follow, filed as 500 T78, 500 T79, 500 T80; of 500 T80's four,
+  `idle_scratch` alone (the entry of 2026-12-23).
 - **Rejected**: the text brought to the code: it would accept what the faults do: when a build runs during a low-disk eviction, the scratch and dead builds it removed are never reported at the next prompt; a wrong write passes - a sweep of an idle entry such as /tmp/t`<N>` deletes a github-credentials two or more levels down, which nothing can make again; a wrong write passes - see tmp.rs::landed, the same defect, which this window causes; a wrong write passes - a listening server's socket under /tmp/t`<N>` or /tmp/tmp.* is deleted after 24 h, as no /proc link names it; a wrong write passes - a landing deletes another feature's /tmp/t`<N>` while that task is open, unless a process holds it; a wrong write passes - a running session's task output is deleted 24 h after its last write, and the session can no longer read it.
 - **Reopens**: a fault of 500 T78, 500 T79 or 500 T80 whose mend would leave dead scratch standing that the sweep must take, or would
   slow the sweep or a landing past use.
@@ -154,3 +155,16 @@
   317 free after the run, above its 20%, nothing calls for them now.
 - **Reopens**: a live unit rebuilt because it was taken; or the disk below 20% free with the dead builds swept and a build always
   running, when `idle_profiles` and `variants_last` would never get their turn.
+
+## 2026-12-23: a shared number, a running session's outputs, and sockets (500 T80)
+
+- **Weighed**: the four faults the close-out of 500 T60 filed against `tmp.rs`. The conversion had written the text the night before;
+  the code had chosen three of the four since 451 T158, and its comments say so.
+- **Taken**: the text brought to the code for those three: `landed_scratch` leaves a shared number in `/tmp` and the git directory for
+  a day after another feature's start, and `scratch_by_age` takes a running session's task output at 24 h, now an exception of
+  `live_kept`. The code brought to the text for the fourth: `scratch_by_age` stops at a socket or a pipe under every name, a
+  finished session's entries and a clean worktree's among them, where it asked only of names no rule reads.
+- **Rejected**: a shared number held in `/tmp` while the other feature's task is open, as in the scratchpad: 451 T158 chose the day,
+  and a brief now names scratch by its feature, which no other landing takes.
+- **Reopens**: a landing takes scratch another feature still needed, a session looks for a task output the sweep took, or dead sockets
+  keep large scratch standing.

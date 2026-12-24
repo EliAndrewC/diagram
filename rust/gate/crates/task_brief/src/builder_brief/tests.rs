@@ -34,9 +34,6 @@ fn env(dir: &Path) -> Env {
         lock_tries: 1,
         discard: String::new(),
         reason: String::new(),
-        guard_secs: "5".to_owned(),
-        prewarm: false,
-        prewarm_idle: false,
         sampler: Vec::new(),
         lane_tree: String::new(),
         apply: Vec::new(),
@@ -260,7 +257,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
         "Read first: scripts/container/builder/common.md, fix.md. Scratch files: `/tmp/9001-t01-*`.\n".to_owned(),
         // the block names the plan read, so a builder takes it without opening the rules file
         "Read plan sections by `make plan-section T=T01` only, never grep, sed or Read plan.md or plan-done.md.\n".to_owned(),
-        "STOP POINT (fix): the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen - then the plan section, `make decide`, the plan review (`make plan-delta F=9001`) and `make claims-triage`; you dispatch no claims-triage or impl-drift agent.\n".to_owned(),
+        "STOP POINT (fix): the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen - then the plan section, `make decide`, the plan review (`make plan-delta F=9001`). No claims step: the promotion asks it. Review tier: builder.\n".to_owned(),
         "CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's (a batch gate's coverage repair: `make crate-checks`). Long runs, repeated till they end: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review`; no sleep, no turn end.\n".to_owned(),
         format!("{SHAPE}Make no advisor (consult) call.\n"),
         "FILE what you find and leave: `make task-add F=9001 TITLE=\"<title, paths, figures>\"`.\n".to_owned(),
@@ -545,6 +542,25 @@ fn a_task_whose_wait_has_not_landed_is_refused_naming_the_wait() {
     assert_eq!(landed.code, 0, "{}", landed.stderr);
 }
 
+// A task whose line waits until a UTC time still ahead is refused before any tree is taken, and briefed once it has come.
+// Found 2026-12-21: 501 T24 and T40, their dates in prose, were each briefed and their builders stopped.
+#[test]
+fn a_task_whose_time_has_not_come_is_refused_naming_the_time() {
+    let (dir, root) = world("brief-untimely");
+    let e = env(&dir);
+    let tasks = |time: &str| format!("# Tasks\n\n- [ ] T01 (waits: {time}) the cap\n");
+    put(&root, "specs/9001-x/tasks.md", &tasks("2999-01-01T00:00Z"));
+    let brief = || run(&words(&["T01", "9001", "fix"]), &root, &e, "");
+    let no = brief();
+    assert_eq!((no.code, no.stdout.as_str()), (2, ""));
+    let said = "builder-brief: refused - T01 waits until 2999-01-01T00:00:00Z, which its line's (waits: ...) names";
+    assert!(no.stderr.starts_with(said), "{}", no.stderr);
+    assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
+    put(&root, "specs/9001-x/tasks.md", &tasks("2026-01-01T00:00Z"));
+    let come = brief();
+    assert_eq!(come.code, 0, "{}", come.stderr);
+}
+
 // THE ENTRY A BUILDER SERVES IS NAMED: `ENTRY=` is written on a `brief` line of the pool's log beside the take, a successor briefed
 // by hand without it inherits the entry its tree was briefed for, and `make builder-done` writes that entry on its `done` line; a
 // word that is no entry's number is refused before any tree is taken.
@@ -766,7 +782,9 @@ fn the_checks_line_names_the_170_s_wait_and_a_repair_s_coverage_note_only_on_a_c
     assert!(covered.contains(&format!("{note}{wait}")), "{covered}");
     let linted = at(&["rust/x lint"]);
     assert!(!linted.contains(note), "{linted}");
-    assert!(linted.contains(&format!("the landing tier's.{wait}")),);
+    // a repair's line leaves the landing tier's checks to common.md, which says them whole
+    let short = format!("SUITE=<guard changed>`.{wait}");
+    assert!(linted.contains(&short), "{linted}");
 }
 
 // A fix's ask of 9001 for repair r3.

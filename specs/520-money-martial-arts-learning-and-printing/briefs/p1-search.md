@@ -3,7 +3,7 @@
 
 You are a FRESH session for one queue's searches, the first of queue A. Work in this tree (`/diagram/.worktrees/pages8`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
-**FIRST, read `specs/520-money-martial-arts-learning-and-printing/briefs/shared.md` whole**: its sections 1 and 2 bind you, and its section 5 is your procedure. Then `request.md` beside `briefs/`, section "diagram#59, verbatim". With those and this brief you need not read the spec or plan. Your queue's letter is `a`. The write sessions that follow you in this tree read only what you save.
+**FIRST, read `shared.md` beside this brief (`F520/briefs/shared.md`) whole**: its sections 1 and 2 bind you, and its section 5 is your procedure. Then `request.md` beside `briefs/`, section "diagram#59, verbatim". With those and this brief you need not read the spec or plan. Your queue's letter is `a`. The write sessions that follow you in this tree read only what you save.
 
 **What the record holds is not searched again** (read each before its pass; the figures are named so that a pass goes past them):
 - **Q1**: 0165 (the halls themselves; "Whether a pupil in the Edo period paid one [a monthly fee] ... no page we read says"), 0166 (domain schools as places), 0367 (a writing school's entrance gifts, festival money and dues; Osaka's Kaitokudo, 5 to 10 monme a year). No question holds a sword school's fee.

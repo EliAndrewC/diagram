@@ -172,12 +172,16 @@ git -C "$FIX" add -A >/dev/null 2>&1
 spec 378-widget-cache '**Approved**: the GM, 2026-10-10, "Yes, please go ahead and file this as a feature"'
 run "git commit -m staged-without-line"
 [ "$RC" -eq 2 ] && ok "the staged copy has no line, so the commit is refused though the working tree has one" || no "a plain commit read the working tree" "(rc=$RC)"
+run "git commit -m 'git add specs/378-widget-cache'"
+[ "$RC" -eq 2 ] && ok "...even when its message holds the words git add (the subcommand decides, not the word)" || no "a message holding 'git add' made a plain commit read the working tree" "(rc=$RC)"
+run "git commit -m x -- specs/378-widget-cache/"
+[ "$RC" -eq 0 ] && ok "a commit naming the path takes the working tree's copy, so its line there passes (500 T44)" || no "a commit naming the path read the staged copy" "(rc=$RC)"
 clean
-spec 378-add-thing ""
-git -C "$FIX" add -A >/dev/null 2>&1
 spec 378-add-thing '**Approved**: the GM, 2026-10-10, "Yes, please go ahead and file this as a feature"'
+git -C "$FIX" add -A >/dev/null 2>&1
+spec 378-add-thing ""
 run "git commit -m x specs/378-add-thing/spec.md"
-[ "$RC" -eq 2 ] && ok "...even when the path itself holds the word add (the subcommand decides, not the word)" || no "a slug holding 'add' made a plain commit read the working tree" "(rc=$RC)"
+[ "$RC" -eq 2 ] && ok "...and a line dropped there after the staging is refused (500 T44)" || no "a commit naming the path passed on the staged copy's line" "(rc=$RC)"
 clean
 mkdir -p "$FIX/specs/301-old-style"; printf '# 301\n' > "$FIX/specs/301-old-style/spec.md"
 run "git add -A"

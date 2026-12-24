@@ -21,13 +21,14 @@ use super::{manifests, uncommented};
 // A feature that is NOT one set across the workspace, on purpose: the crate, the feature, and the directory whose crates alone are held
 // to it. The shared crates' `test-env` makes `env` read a test thread's own map. The guard's tests need that, and a gate crate's tests
 // read the process's environment, so only the guard's family is held to one set.
-const APART: [(&str, &str, &str); 6] = [
+const APART: [(&str, &str, &str); 7] = [
     ("l7r_base", "test-env", "rust/guard"),
     ("l7r_records", "test-env", "rust/guard"),
     ("l7r_tree_walk", "test-env", "rust/guard"),
     ("l7r_check_rounds", "test-env", "rust/guard"),
     ("l7r_hooks", "test-env", "rust/guard"),
     ("l7r_lane", "test-env", "rust/guard"),
+    ("l7r_paths", "test-env", "rust/guard"),
 ];
 
 // What a manifest says of its crate.
@@ -151,7 +152,9 @@ fn resolved(crates: &BTreeMap<String, Crate>, root: &str) -> BTreeMap<String, BT
             continue;
         };
         if on.entry(dir.clone()).or_default().insert(feature.clone()) {
-            for turned in krate.features.get(&feature).into_iter().flatten() {
+            // `dep:<name>` takes an optional dependency in and is no feature of any crate
+            let turns = krate.features.get(&feature).into_iter().flatten();
+            for turned in turns.filter(|t| !t.starts_with("dep:")) {
                 let (to, turned) = match turned.split_once('/') {
                     // a dependency's feature, the dependency named as its package
                     Some((name, its)) => (crates.iter().find(|(_, c)| c.name == name), its),
@@ -205,7 +208,7 @@ fn every_test_build_under_rust_compiles_a_library_with_one_feature_set() {
 // A workspace of four: `low` and `mid` carry a test-only feature, `top` turns `mid`'s on, `other` does not.
 fn seeded() -> BTreeMap<String, Crate> {
     let low = "[package]\nname = \"low\" # the base\n\n[features]\nkit = []\n";
-    let mid = "[package]\nname = \"mid\"\n[features]\nkit = [\"low/kit\", \"more\", \"gone/kit\"]\nmore = []\n[dependencies]\n\
+    let mid = "[package]\nname = \"mid\"\n[features]\nkit = [\"dep:low\", \"low/kit\", \"more\", \"gone/kit\"]\nmore = []\n[dependencies]\n\
                serde = { workspace = true }\nlow = { path = \"../low\" }\n[dev-dependencies]\nfar = { path = \"../far\", features = [\"kit\"] }\n";
     let top = "[package]\nname = \"top\"\n[dependencies]\nmid = { path = \"../mid\" }\nout = { path = \"../../out\" }\n\
                [dev-dependencies]\nmid = { path = \"./../mid\", features = [\"kit\"] }\n[[bin]]\npath = \"src/main.rs\"\n";
@@ -228,7 +231,7 @@ fn a_root_that_gets_fewer_features_is_told_its_line() {
     let mut crates = seeded();
     let top = resolved(&crates, "rust/x/top");
     let on = |dir: &str| top[dir].iter().map(String::as_str).collect::<Vec<_>>();
-    // a feature turns on its own and its dependency's; a dev-dependency below the root (`far`) and a path outside are not followed
+    // a feature turns on its own and its dependency's, a `dep:` none; a dev-dependency below the root (`far`) and a path outside are not followed
     assert_eq!(on("rust/x/mid"), ["kit", "more"]);
     assert_eq!(on("rust/x/low"), ["kit"]);
     assert_eq!(top.len(), 3);

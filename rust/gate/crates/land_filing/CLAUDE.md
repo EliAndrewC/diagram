@@ -26,4 +26,6 @@ In `src/fast_track/`:
 
 - `record.rs`: a tick that waits for its review record or plan section.
 - `additions.rs`: a conflicting filing that only adds, put into `develop`'s own copies.
+- `refs.rs`: the idents' `refs.json` written from `develop`'s own tree with the filing laid, and from a merged one.
 - `spec_files.rs` and `spec_files/`: the merge of tasks.md, plan.md and the archive's index on a tree, by `land_carry`'s rules.
+  `spec_files/archived_box.rs` leaves out a box the merged archive holds.

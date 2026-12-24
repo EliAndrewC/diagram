@@ -11,9 +11,7 @@ use l7r_gate_core::write_executable;
 use super::{run, Env};
 
 mod light;
-pub(crate) use crate::world::{
-    common_of, coordinator_entry, env, layout_world, pool_of, words, GATE_WRAPPER,
-};
+pub(crate) use crate::world::{common_of, coordinator_entry, env, layout_world, pool_of, words};
 
 // Asserts BUILDER_TREES_FROM_POOL.made_by_pool.
 // Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
@@ -21,7 +19,7 @@ pub(crate) use crate::world::{
 fn a_tree_is_made_cold_handed_out_again_warm_and_survives_its_landing() {
     let (dir, root) = layout_world("pool-take");
     let e = env(&dir);
-    // none in the pool: one made, held, said to be cold, its guard built
+    // none in the pool: one made, held, said to be cold, no guard built in it
     let first = run(&words(&["take", "T01", "9001-x"]), &root, &e);
     let b1 = dir.join("repo/.worktrees/b1");
     assert_eq!(first.code, 0, "{}", first.stderr);
@@ -31,10 +29,7 @@ fn a_tree_is_made_cold_handed_out_again_warm_and_survives_its_landing() {
         "{}",
         first.stderr
     );
-    assert!(
-        first.stderr.contains("its guard binary is built")
-            && dir.join("repo/.worktrees/b1.guard-built").exists()
-    );
+    assert!(!dir.join("repo/.worktrees/b1.guard-built").exists());
     assert_eq!(pool_of(&root)[0].holder(), "9001 T01");
     assert!(!common_of(&root).join("builder-pool.lock").exists());
     // asked again by its task, from the tree itself: the same tree
@@ -323,18 +318,8 @@ fn what_cannot_be_done_says_so_and_a_landing_s_release_never_fails() {
     assert!(pool_of(&root).is_empty());
     assert_eq!(super::size_word(""), "?");
     assert_eq!(super::size_word("8.1G\t/x\n"), "8.1G");
-    // a guard that does not build is said, and the tree still handed out, with what builds it next: the disk floor's bounded build,
-    // not the hook wrapper's shorter limit
-    git(&root, &["rm", "-q", "scripts/hooks/l7r-guard.sh"]);
-    git(&root, &["commit", "-qm", "no wrapper"]);
     let made = run(&words(&["take", "T01", "9001"]), &root, &e);
-    assert!(
-        made.code == 0 && made.stderr.contains("its guard binary did NOT build"),
-        "{}",
-        made.stderr
-    );
-    assert!(made.stderr.contains("the disk floor of its first `make closing-checks`, `make done` or `make land` builds it, waiting up to L7R_GUARD_COLD_SECS (600 s) for another call's build"), "{}", made.stderr);
-    assert!(!made.stderr.contains("45 s limit"), "{}", made.stderr);
+    assert_eq!(made.code, 0, "{}", made.stderr);
     // the registry unwritable: a release says so and fails, a landing's says so and does not
     let registry = common_of(&root).join("builder-pool.json");
     let kept = std::fs::read_to_string(&registry).unwrap();
@@ -428,122 +413,6 @@ fn a_tree_whose_tasks_are_ticked_under_it_stays_held_across_a_handout() {
     assert_eq!(gone.code, 0, "{}", gone.stderr);
     assert!(gone.stdout.contains("GONE from disk"), "{}", gone.stdout);
     assert!(pool_of(&root)[1].free());
-}
-
-// The fixture's clone with a gate wrapper too, which notes its words in `<tree>.prewarm` beside the tree it runs from.
-pub(super) fn warm_world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
-    let (dir, root) = layout_world(tag);
-    std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
-    write_executable(&root.join("scripts/gates/l7r-gate.sh"), GATE_WRAPPER);
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "the gate wrapper"]);
-    (dir, root)
-}
-
-// The pre-warms the pool's log says were started.
-fn prewarms(root: &Path) -> usize {
-    std::fs::read_to_string(common_of(root).join("builder-pool.log"))
-        .unwrap()
-        .lines()
-        .filter(|l| l.contains("\"event\":\"prewarm\""))
-        .count()
-}
-
-#[test]
-fn a_warm_handout_starts_the_pre_warm_of_what_moved_since_the_tree_s_last_handout() {
-    let (dir, root) = warm_world("pool-prewarm");
-    let mut e = env(&dir);
-    let b1 = dir.join("repo/.worktrees/b1");
-    // a cold tree: nothing to warm it for, and its handout is what the next is measured from
-    let cold = run(&words(&["take", "T01", "9001"]), &root, &e);
-    assert!(!cold.stderr.contains("pre-warm"), "{}", cold.stderr);
-    let first = git(&root, &["rev-parse", "HEAD"]);
-    // others land a crate's edit; the release brings the tree to it, so the tree's HEAD at the next handout says nothing moved
-    commit(&root, "rust/a/src/lib.rs", "// x\n");
-    run(&words(&["release", "T01", "9001"]), &root, &e);
-    assert_eq!(
-        git(&b1, &["rev-parse", "HEAD"]),
-        git(&root, &["rev-parse", "HEAD"])
-    );
-    let warm = run(&words(&["take", "T02", "9001"]), &root, &e);
-    assert_eq!(
-        (warm.code, warm.stdout.as_str()),
-        (0, format!("{}\n", b1.display()).as_str())
-    );
-    let log = common_of(&root).join("worktrees/b1/prewarm.log");
-    assert!(warm.stderr.contains(&format!("builder-tree: pre-warming it in the background - the test builds of the crates moved since its cache was last warm ({}); log {} (L7R_PREWARM=0 for none)", &first[..10], log.display())), "{}", warm.stderr);
-    assert_eq!(prewarms(&root), 1);
-    // the tree's own gate was started in the tree, told the commit, and was not waited for
-    let marker = dir.join("repo/.worktrees/b1.prewarm");
-    let began = std::time::Instant::now();
-    // a wait that sleeps before each read, so that every line runs whether the marker is written yet or not
-    let mut said = String::new();
-    while said.is_empty() && began.elapsed().as_secs() < 60 {
-        std::thread::sleep(std::time::Duration::from_millis(5));
-        said = std::fs::read_to_string(&marker).unwrap_or_default();
-    }
-    assert_eq!(
-        said,
-        format!("rust prewarm --since {first} in {}\n", b1.display())
-    );
-    assert!(log.is_file());
-    // the stand-in pre-warm says it built everything, as a real one that ended green does
-    std::fs::write(
-        common_of(&root).join("worktrees/b1/prewarm-built"),
-        format!("{}\n", git(&b1, &["rev-parse", "HEAD"])),
-    )
-    .unwrap();
-    // a handout after commits that moved no crate's build starts none
-    commit(&root, "docs/a.md", "words\n");
-    run(&words(&["release", "T02", "9001"]), &root, &e);
-    let same = run(&words(&["take", "T03", "9001"]), &root, &e);
-    assert!(same.stderr.contains("builder-tree: nothing to pre-warm - no crate's build moved since the tree's cache was last warm ("), "{}", same.stderr);
-    assert_eq!(prewarms(&root), 1);
-    // off at the knob: none, whatever moved
-    commit(&root, "rust/a/src/lib.rs", "// y\n");
-    run(&words(&["release", "T03", "9001"]), &root, &e);
-    e.prewarm = false;
-    let off = run(&words(&["take", "T04", "9001"]), &root, &e);
-    assert!(
-        off.code == 0
-            && off
-                .stderr
-                .contains("builder-tree: no pre-warm (L7R_PREWARM=0)"),
-        "{}",
-        off.stderr
-    );
-    assert_eq!(prewarms(&root), 1);
-    e.prewarm = true;
-    // a tree with no handout on record is measured from where it stood: brought on by its release, nothing
-    commit(&root, "rust/a/src/lib.rs", "// z\n");
-    run(&words(&["release", "T04", "9001"]), &root, &e);
-    std::fs::remove_file(common_of(&root).join("worktrees/b1/prewarm-base")).unwrap();
-    std::fs::remove_file(common_of(&root).join("worktrees/b1/prewarm-built")).unwrap();
-    let unknown = run(&words(&["take", "T05", "9001"]), &root, &e);
-    assert!(
-        unknown.stderr.contains("nothing to pre-warm"),
-        "{}",
-        unknown.stderr
-    );
-    // a pre-warm that cannot start - the tree has no gate wrapper - fails no handout
-    std::fs::remove_file(root.join("scripts/gates/l7r-gate.sh")).unwrap();
-    git(&root, &["add", "-A"]);
-    commit(&root, "rust/a/src/lib.rs", "// w\n");
-    run(&words(&["release", "T05", "9001"]), &root, &e);
-    let broken = run(&words(&["take", "T06", "9001"]), &root, &e);
-    assert_eq!(
-        (broken.code, broken.stdout.as_str()),
-        (0, format!("{}\n", b1.display()).as_str())
-    );
-    assert!(
-        broken
-            .stderr
-            .contains("builder-tree: its pre-warm did not start (")
-            && broken.stderr.contains("the handout stands"),
-        "{}",
-        broken.stderr
-    );
-    assert_eq!(prewarms(&root), 1);
 }
 
 #[test]
@@ -740,9 +609,6 @@ mod park;
 mod pause;
 mod pids;
 mod pin;
-mod prewarm_built;
-mod prewarm_cover;
-mod prewarm_idle;
 mod rehanded;
 mod repaired;
 mod role;
@@ -983,10 +849,7 @@ fn a_git_that_cannot_name_the_tree_s_git_dir_is_an_error_never_a_relative_path()
     let (_world, root) = layout_world("pool-git-dir-names");
     let named = super::tree_git_dir(&root).unwrap();
     assert_eq!(named, common_of(&root).join("worktrees/coordinator"));
-    // and the handout's readers say the failure instead of acting on a relative path: the base kept is HEAD's before the handout
-    assert_eq!(
-        super::last_handout(&dir.path().join("gone"), "was", "head"),
-        "was"
-    );
+    // and a handout whose tree git cannot name keeps no commit, never one at a relative path
+    super::handed_out_at(&dir.path().join("gone"), "head");
     assert!(!Path::new(super::BASE).exists());
 }

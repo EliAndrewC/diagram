@@ -5,28 +5,15 @@ use std::path::{Path, PathBuf};
 
 use l7r_base::builder_pool::{self, Started};
 use l7r_gate_core::ci::fixtures::{commit, git};
-use l7r_gate_core::write_executable;
 
-use super::{common_of, env, layout_world, pool_of, words};
+use super::{common_of, env, pool_of, words};
 use crate::builder_tree::{run, Env};
+use crate::told::{doors, layout_world};
 
 const MAIN: &str = "refs/remotes/origin/main";
 const DEVELOP: &str = "refs/heads/develop";
 const STAGING: &str = "refs/heads/staging";
 const BASE: &str = "refs/l7r/base/9001-T01";
-
-// The stand-in for the gate binary's `land` doors: `--file-onto-staging <sha>` moves `staging` to that sha. No handout runs any
-// other door (the taking of main, its merge onto `develop`), so those fail.
-pub(super) fn doors(dir: &Path) -> Vec<String> {
-    let script = dir.join("land-doors");
-    write_executable(
-        &script,
-        &format!(
-            "#!/bin/sh\n[ \"$2\" = --file-onto-staging ] || {{ echo \"a door no handout runs: $2\" >&2; exit 2; }}\ngit update-ref {STAGING} \"$3\"; echo \"file-staged: filed $3\"\n"
-        ),
-    );
-    vec![script.to_string_lossy().into_owned(), "land".to_owned()]
-}
 
 // The clone with `develop` one commit past its HEAD and `origin/main` one commit past it the other way: their shas.
 fn branches(root: &Path) -> (String, String) {
@@ -41,10 +28,11 @@ fn branches(root: &Path) -> (String, String) {
     (develop, main)
 }
 
+// A `develop` start whose filing door moves `staging` to the commit it is given; no handout asks any other form of it.
 pub(super) fn at_develop(dir: &Path) -> Env {
     Env {
         develop: true,
-        land: doors(dir),
+        land: doors(""),
         ..env(dir)
     }
 }
@@ -121,7 +109,7 @@ fn a_develop_handout_is_refused_where_develop_is_missing_or_its_checkout_fails()
     // a checkout git refuses (another git's index lock in the tree): refused naming it, no base kept
     git(&root, &["update-ref", DEVELOP, "HEAD"]);
     let p = crate::builder_tree::pool(&root).unwrap();
-    let lock = root.join(git(&root, &["rev-parse", "--git-path", "index.lock"]));
+    let lock = common_of(&root).join("worktrees/coordinator/index.lock");
     std::fs::write(&lock, "").unwrap();
     let tasks = words(&["T01"]);
     let locked =

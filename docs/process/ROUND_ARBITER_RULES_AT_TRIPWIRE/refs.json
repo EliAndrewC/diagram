@@ -186,6 +186,10 @@
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
     },
     {
+      "file": "rust/guard/shared/lane/src/fix_task.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/repairs/set_aside.rs",
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
     }
@@ -198,8 +202,16 @@
     "Makefile",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
+    "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
+    "docs/process/FEATURE_CLOSES_WITH_REPORT/CLAUDE.md",
+    "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
+    "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/FEATURE_RUN_UNATTENDED/history.md",
     "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
+    "docs/process/GLYPH_CHECK_HOURLY/history.md",
+    "docs/process/GLYPH_CHECK_HOURLY/ident.json",
+    "docs/process/GLYPH_CHECK_HOURLY/refs.json",
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/decision.md",
@@ -210,6 +222,9 @@
     "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/why.md",
     "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+    "docs/process/SPEC_REVIEWED_BEFORE_BUILD/ident.json",
+    "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
+    "docs/process/SPEC_REVIEWED_BEFORE_BUILD/why.md",
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/claims-blocks.json",
@@ -526,6 +541,10 @@
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "rust/guard/shared/check_rounds/src/checks/rounds/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
       "name": "rust/guard/shared/check_rounds/src/checks/rounds/tests/rounded.rs"
     },
     {
@@ -687,6 +706,10 @@
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
     },
     {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
+    },
+    {
       "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
     },
@@ -695,8 +718,16 @@
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
     },
     {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/why.md",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {
       "file": "docs/process/claims-index.json",

@@ -42,6 +42,7 @@ The value is a GitHub fine-grained personal access token that may push to `EliAn
 used, alone: the file the `DIAGRAM_SECRETS` environment variable names, the working tree's own, the main checkout's, then
 `/host-l7r-repo/gm-assistant/webapp/development-secrets.ini` (`rust/gate/crates/ci/src/ci/config.rs`).
 
+<!-- PROCESS: CONTAINER_MISSING_PROGRAM_SUDO.sudo_reminder -->
 **INSTALL WHAT YOU NEED - never work around a missing dependency.** This container has **passwordless sudo** precisely so a session can `sudo apt-get install` anything it wants without asking, and pip installs are equally free. Adding a dependency is a normal, cheap decision here, not a last resort: if a library would make an approach simpler, faster, or more correct, install it and use it. Never reject a design *because* the dependency is not currently installed - that reasoning is invalid in this repo. (When a new dependency becomes permanent, add its install and a check of it to `setup-dev-env.sh` so the next container gets it too. A one-off exploratory install needs none of that.)
 
 `scripts/container/` holds the container's own setup: `setup-dev-env.sh`, the system-prompt text its `claude()` wrapper loads, and the page-session rules. `setup-dev-env.sh` may freely `apt-get install`; it refuses to run outside a container so it cannot spray packages across the GM's laptop. (It was a separate top-level directory until 2026-10-08; everything in `scripts/` runs inside the container, the hooks included, so the split marked nothing.)
@@ -82,7 +83,7 @@ line comes when the limit is raised.
 
 | | at 10 GiB | at 8 GiB |
 |---|---|---|
-| builders | the recorded count | one fewer at once; a further one each 10 minutes while memory in use is over 5 GiB; never under two |
+| builders | the recorded count, back in one step once the limit has been whole for 10 minutes (the knob `step-up-builders`) | one fewer at once; a further one each 10 minutes while memory in use is over 5 GiB; never under two |
 | wide build slots | 2 and the 14 room slots (2 at the build policy `places`) | 1 |
 | compiler tokens | 8 | 4 |
 

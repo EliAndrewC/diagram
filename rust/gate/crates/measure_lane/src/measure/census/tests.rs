@@ -46,13 +46,7 @@ fn machine(dir: &Path) -> Env {
         );
     };
     proc(&p, (10, "bash", 1), &["bash"], 10, false);
-    proc(
-        &p,
-        (20, "l7r-rust", 10),
-        &["l7r-rust", "prewarm"],
-        10,
-        false,
-    );
+    proc(&p, (20, "l7r-rust", 10), &["l7r-rust", "lint"], 10, false);
     proc(&p, (21, "cargo", 20), &["cargo", "test"], 10, false);
     rustc(30, 21, true);
     proc(
@@ -170,7 +164,7 @@ fn each_compiler_is_named_by_the_first_ancestor_that_names_it() {
     let d = crate::checks::scratch("census");
     let env = machine(&d);
     let cases = [
-        (30, "prewarm"),
+        (30, "checks:lint"),
         (42, "guard-rebuild"),
         (52, "tool-rebuild"),
         (61, "tool-rebuild:unknown-wrapper"),
@@ -241,7 +235,7 @@ fn a_look_writes_every_compiler_and_the_l7r_processes_it_keeps() {
     let procs = v["procs"].as_array().unwrap();
     assert_eq!(procs.len(), 10);
     let first = &procs[0];
-    assert_eq!(first["origin"], "prewarm");
+    assert_eq!(first["origin"], "checks:lint");
     assert_eq!(
         (
             first["tree"].as_str(),
@@ -256,7 +250,7 @@ fn a_look_writes_every_compiler_and_the_l7r_processes_it_keeps() {
     );
     assert_eq!(
         first["chain"],
-        serde_json::json!(["cargo", "l7r-rust:prewarm", "bash"])
+        serde_json::json!(["cargo", "l7r-rust:lint", "bash"])
     );
     let named = procs.iter().find(|p| p["comm"] == "clippy-driver").unwrap();
     assert_eq!(
@@ -406,7 +400,7 @@ fn the_tables_count_each_origin_its_episodes_and_the_processes_kept() {
             "20:00:10",
             vec![
                 p("checks:test", "b1", false, 10),
-                p("prewarm", "b2", false, 10),
+                p("checks:lint", "b2", false, 10),
             ],
             vec![
                 lane(9, "l7r-guard.good", "PreToolUse", 250_000),
@@ -424,7 +418,7 @@ fn the_tables_count_each_origin_its_episodes_and_the_processes_kept() {
         "looks: 3, 2026-11-29T20:00:00Z to 2026-11-29T20:00:10Z\n",
         "| checks:test | 4 | 2 | 2.00 | no, yes | b1: 2, 4,2 |\n",
         "| lane | 1 | 1 | 0.00 | yes | lane: 1, 2 |\n",
-        "| prewarm | 1 | 1 | 0.00 | no | b2: 1, 2 |\n",
+        "| checks:lint | 1 | 1 | 0.00 | no | b2: 1, 2 |\n",
         "looks with an unslotted compile beside a slotted one: 1 of 3; the most unslotted at once: 2 at 2026-11-29T20:00:10Z (2 compiler processes in all)\n",
         "  7 l7r-gate lane --work 2026-11-29T20:00:00Z - 2026-11-29T20:00:02Z (2 looks)  14 / 14 / 10\n",
         "  8 l7r-gate measure task-time 2026-11-29T20:00:02Z - 2026-11-29T20:00:02Z (1 looks)  684 / 684 / 684\n",

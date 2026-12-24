@@ -56,14 +56,14 @@ impl Lane {
     }
 }
 
-// The note line of a lane's refusal: how many passes, tied to none of the batch's tasks, were left to the session's own push; ""
+// The note line of a lane's refusal: how many passes, tied to none of the batch's tasks, were left to the session's own filing; ""
 // where none was.
 #[must_use]
 pub fn note(batch: &str, left: usize) -> String {
     if left == 0 {
         return String::new();
     }
-    format!("ledger-owed: lane batch {batch}: {left} pass(es) tied to none of its tasks left to the session's own push, which refuses them (461 T122)\n")
+    format!("ledger-owed: lane batch {batch}: {left} pass(es) tied to none of its tasks left to the session's own filing (make file-staged), which refuses them once a day old (461 T122)\n")
 }
 
 #[cfg(test)]

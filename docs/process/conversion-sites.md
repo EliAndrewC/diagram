@@ -26,7 +26,8 @@ bar. It stands here and not in `procedures/`, where every page is read as a proc
 - Pitfall: a site in a file with no comment form (`.json`) cannot be cited: list it in the notes as uncited and say why,
   and count it in the run's figures. A file of a kind `procedure/close/scope.rs`'s `opener` does not read is refused at the
   close-out: mend its table (485 T23 added TOML and YAML), never leave the site uncited.
-- Pitfall: a site in a GUARD FILE (`l7r_base::guard_files::named`: `rust/guard/src/`, `rust/guard/shared/<piece>/src/` but
+<!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->
+- Pitfall: a site in a GUARD FILE (`l7r_paths::guard_files::named`: `rust/guard/src/`, `rust/guard/shared/<piece>/src/` but
   their tests, the guard's `Cargo.toml`, the root `Makefile`, a `-hooks.sh` under `scripts/`, `.claude/settings.json`) is
   refused a plain write. From a shell, end the command with a trailing comment, `<command>  # GUARD_EDIT_OK: PROCESS: <IDENT>
   citation comment lines only` (a marker inside the text written does not count); with the Edit tool, run `make guard-edit
@@ -47,6 +48,8 @@ bar. It stands here and not in `procedures/`, where every page is read as a proc
   `WAIT_BOUNDED_BY_PRODUCER`'s proof of life, ceiling and self-match refusal) - is cited at each site of what it points to,
   the owner first and the pointer rule after, a line each, as a duplicate is. It records nothing a second time, so no
   duplicate note or task is filed for it. Uncited, it has no site any check reads. 485 T33 cited 5 such sites this way.
+<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.session_judges -->
+<!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.session_judges -->
 - A BEHAVIOR NO CARD RULE NAMES, found at a site in the decision's own code (`no_poll_hooks/waiter.rs`, 477 T397), is cited
   to the ident alone, the bare `PROCESS: <IDENT>`, and filed (`make task-add`) to name its rule or rule it another
   ident's. No rule is written for it in the conversion: its owner is a ruling of its own (477 T399 proposed T397's waiter

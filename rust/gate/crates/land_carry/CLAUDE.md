@@ -15,6 +15,9 @@ asked for it. Under `src/`:
 In `src/carry/`, the forms of the carry:
 
 - `pick.rs`: one commit picked and committed. `apply.rs`: applied and left uncommitted, as a hand-in does.
+- `relaid.rs` (498 T11): a commit cut before the features moved, written again in the new layout before either picks it; its
+  `feature.rs` puts a task's line, section and tick in the task's own file, `store.rs` writes the git objects.
+- `foresee.rs`: what `apply.rs` would stop on, asked with nothing applied.
 - `resolve.rs`: the rules run over a stopped pick's paths. `paths.rs`: which path is a tasks file, which a plan.
 - `taken.rs` and `taken/`: what the base already holds, dropped from a pick; a file added to a directory that has since moved.
 - `deleted.rs`, `generated.rs`: a deletion, or a generated `refs.json`, accepted at the final check.
@@ -35,4 +38,5 @@ And its rules by file:
 | prose, a comment or a help line | `words.rs` |
 | lines both sides added at one place | `added.rs` |
 | a page's checks brief, or a merge with two merge bases | `crossed.rs` |
+| `docs/process/claims-index.json`, `claims-blocks.json` | `claims_rows.rs`; what each key becomes: `../claims/src/claims/process/merge.rs` |
 | `specs/*/request.md`, the make-targets page, or an ident's `refs.json` or `ident.json` | `carry.rs` itself |

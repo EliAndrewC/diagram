@@ -338,15 +338,7 @@ pub fn verdict_of(reply: &str) -> Option<(&'static str, String)> {
 
 // The reviews asked that no verdict answers.
 fn open(lines: &[Value]) -> Vec<&Value> {
-    let answered = |a: &Value| {
-        lines
-            .iter()
-            .any(|v| is(v, VERDICT) && v["agent_log"] == a["agent_log"])
-    };
-    lines
-        .iter()
-        .filter(|a| is(a, ASKED) && !answered(a))
-        .collect()
+    super::unanswered(lines, ASKED, VERDICT)
 }
 
 // Whether a reviewer still lives (`proc` is the `/proc` read): the runner does not count as idle while one does.

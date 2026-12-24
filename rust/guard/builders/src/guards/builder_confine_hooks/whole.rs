@@ -1,23 +1,24 @@
-// A BUILDER'S CALL READS AT MOST THE BAR'S BYTES OF FILES, ALL ITS READS TOGETHER (499 T20's bar on one whole file, 501 T84's sum):
-// the files one tool call shows - a Read's, whole or by its offset and limit, and each a Bash command's `cat`, `nl`, `sed`, `head`
-// and `tail` print (no pipe after it, no redirect to a file) - are sized as the call would print them and added up; past the bar
-// (`l7r_lane::tiers::read_bar`, the knob `builder-read-bar`, 8,000 bytes) the call is refused before it runs, naming each file's
-// bytes read and its own size, and the ranged read that replaces it: `grep -n` for the place, then `sed -n '<a>,<b>p'`.
+// A BUILDER'S CALL READS AT MOST THE BAR'S BYTES OF FILES, ALL ITS READS TOGETHER. The files one tool call shows are sized as the call
+// would print them and added up: a Read's, whole or by its offset and limit, and each that a Bash command's `cat`, `nl`, `sed`, `head` and
+// `tail` print with no pipe after it and no redirect to a file. Past the bar (`l7r_lane::tiers::read_bar`, the knob `builder-read-bar`)
+// the call is refused before it runs. The refusal names each file's bytes read and its own size, and the ranged read that replaces it:
+// `grep -n` for the place, then `sed -n '<a>,<b>p'`.
 //
-// WHY: 499 T16's estimate (`docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t16-context-cut/results.md`) set the bar on one
-// whole file. 501 T80 (`docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/results.md`) found what it let
-// through: in the 24 sessions past the cap that started 2026-12-21 on, 84,000 of 173,000 tokens of reads a session came in results over 8
-// kB made of several reads in one call, and a `sed` range as long as the file passed too. At 8 kB a call, estimated: 72,000 tokens off a
-// capped session's peak at the median, 36,000 with half read back.
+// Large reads are much of what fills a builder's context up to its cap. They are counted together because a bar on one whole file let two
+// kinds through: several files read in one call, and a `sed` range as long as its file.
 //
-// NOT COUNTED: a file the brief orders read whole (its `Read first` rules, its REPORT line's format; a file it names elsewhere is
-// a working read, counted); an image or a PDF, which the Read tool shows, not prints; a read piped on or written to a file; a file
-// that does not stand; what is not known before the call runs - a `sed` address by pattern, a name from `$(...)` or a variable the
-// command does not set, what `grep` and `awk` print; `git show`, sized only by running git. Two calls sent together are two calls. The escapes, each recorded (`make
-// guard-log GUARD=builder-confine`): `WHOLE_READ_OK="<reason>"` in a Bash command, and a brief line `WHOLE_READ_OK: <reason>` for
-// the Read tool.
-// GUARD_EDIT_OK: 499 T20 - adding an operation, a pool builder's whole read of a large file refused
-// GUARD_EDIT_OK: 501 T84 - adding an operation, one call's reads counted together and a range counted by its bytes
+// NOT COUNTED:
+// - a file the brief orders read whole (its `Read first` rules, its REPORT line's format); one it names elsewhere is a working read,
+//   counted;
+// - an image or a PDF, which the Read tool shows and does not print;
+// - a read piped on or written to a file, and a file that does not stand;
+// - what is not known before the call runs: a `sed` address by pattern, a name from `$(...)` or a variable the command does not set, and
+//   what `grep` and `awk` print;
+// - `git show`, which could be sized only by running git.
+// Two calls sent together are two calls.
+//
+// The escapes, each recorded (`make guard-log GUARD=builder-confine`): `WHOLE_READ_OK="<reason>"` in a Bash command, and a brief line
+// `WHOLE_READ_OK: <reason>` for the Read tool.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -515,9 +516,8 @@ pub(crate) fn over(reads: &[(PathBuf, Part)], bar: u64, brief: &str) -> Vec<Coun
     over
 }
 
-// The brief's lines that order a file read whole: its launch rules (`Read first: ...`) and its report's format (`REPORT to ...
-// as <format> says`). A file the brief names elsewhere - the task's sources, results, scripts - is a working read, which the bar
-// is for (499 T20's plan review).
+// The brief's lines that order a file read whole: its launch rules (`Read first: ...`) and its report's format (`REPORT to ... as <format>
+// says`). A file the brief names elsewhere - the task's sources, results, scripts - is a working read, which the bar is for.
 const ORDERED: [&str; 2] = ["Read first", "REPORT"];
 
 // Whether the brief `brief` orders the file `path` read whole: its name stands as a word, after a space, a slash or a quote, on

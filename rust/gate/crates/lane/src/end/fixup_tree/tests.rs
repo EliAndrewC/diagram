@@ -4,11 +4,13 @@
 use std::path::Path;
 
 use l7r_base::builder_pool::{self, Tree};
-use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
+use l7r_base::tempdir::TempDir;
+use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_core::Reply;
 use serde_json::{json, Value};
 
 use super::freed;
+use crate::asks::tests::repo;
 
 // The release a case asks never to run.
 fn never(_: &Path, _: &Tree) -> Reply {
@@ -28,10 +30,13 @@ fn fixup() -> Vec<Value> {
     ]
 }
 
-// A repository whose lane holds r9's entry (tasks T01, T02), and the pool holding `trees`.
-fn world(tag: &str, trees: &[Tree]) -> l7r_base::tempdir::TempDir {
-    let dir = repo(tag);
-    commit(dir.path(), "a.rs", "a\n");
+// A clone whose lane holds r9's entry (tasks T01, T02), and the pool holding `trees`.
+fn world(tag: &str, trees: &[Tree]) -> TempDir {
+    held(repo(tag), trees)
+}
+
+// [`world`]'s files under the clone `dir`.
+fn held(dir: TempDir, trees: &[Tree]) -> TempDir {
     let other = json!({"repair": "r10", "tasks": ["T09"]});
     let entry = json!({"repair": "r9", "tasks": ["T02", "T01"]});
     put(
@@ -99,42 +104,6 @@ fn a_tree_gone_from_disk_is_freed_but_not_while_another_holds_part_of_the_batch(
 }
 
 #[test]
-fn a_kept_ref_already_standing_leaves_the_tree_held_and_a_refused_release_is_named() {
-    let dir = world("fixup-tree-kept", &[]);
-    let p = dir.path();
-    let common = p.join(".git");
-    let b1 = p.join(".worktrees/b1");
-    git(
-        p,
-        &[
-            "worktree",
-            "add",
-            "-q",
-            "--detach",
-            &b1.to_string_lossy(),
-            "HEAD",
-        ],
-    );
-    std::fs::write(b1.join("new.rs"), "work\n").unwrap();
-    builder_pool::write(&common, &[tree(&b1, &["T01", "T02"])]).unwrap();
-    // a ref already standing at the kept name is never moved
-    git(p, &["update-ref", "refs/l7r/fixup-ended/lane-7", "HEAD"]);
-    let said = freed(&common, &fixup(), "lane-7", &never);
-    let head = format!("; its fix-up r9's tree {} left held: its uncommitted work could not be kept (git update-ref exited", b1.display());
-    assert!(said.starts_with(&head), "{said}");
-    let end = said.ends_with(" - save it, then make builder-tree-release");
-    assert!(end, "{said}");
-    // kept, then the release refused: named with its first line
-    git(p, &["update-ref", "-d", "refs/l7r/fixup-ended/lane-7"]);
-    let said = freed(&common, &fixup(), "lane-7", &answer(1));
-    let kept = " left held (its uncommitted work kept at refs/l7r/fixup-ended/lane-7, ";
-    assert!(said.contains(kept), "{said}");
-    let refused = said.ends_with("): builder-tree: refused - its builder reads as at work there");
-    assert!(refused, "{said}");
-    assert!(!common.join("l7r-lane/fixup-ended-lane-7.index").exists());
-}
-
-#[test]
 fn a_tree_whose_head_cannot_be_read_says_why_its_work_was_not_kept() {
     let dir = world("fixup-tree-nohead", &[]);
     let common = dir.path().join(".git");
@@ -156,3 +125,5 @@ fn a_git_that_cannot_start_is_said_by_its_verb() {
     let said = super::scratch(dir.path(), Path::new("a\0b"), &["status"]);
     assert_eq!(said, Err("git status could not be started".to_owned()));
 }
+
+mod e2e;

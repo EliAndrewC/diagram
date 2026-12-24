@@ -161,6 +161,8 @@
     "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-31-11Z/answers-reader.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/why.md",
+    "docs/process/FINISHED_RUN_REPORTED/history.md",
+    "docs/process/FINISHED_RUN_REPORTED/refs.json",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/CLAUDE.md",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
@@ -190,8 +192,9 @@
     "docs/records/review-ledger/2026-12-33.md",
     "rust/gate/crates/core/src/comment_form/only/tests.rs",
     "rust/gate/crates/core/src/ident_scope.rs",
+    "rust/gate/crates/land_filing/src/file_staged/whole/tests.rs",
     "rust/gate/crates/pages/src/runner.rs",
-    "rust/gate/crates/plan/src/plan/procedure/apply/tests.rs",
+    "rust/gate/crates/plan_procedure/src/procedure/apply/tests.rs",
     "rust/gate/crates/task_add/src/task_add/tests/procedure.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
     "rust/gate/crates/tree/src/lock.rs",
@@ -207,8 +210,8 @@
     "rust/guard/session/src/guards/coordinator_hooks/tests/records.rs",
     "rust/guard/shared/base/src/wait.rs",
     "rust/guard/shared/base/src/wait/tests.rs",
-    "rust/guard/shared/lane/src/coordinator.rs",
     "rust/guard/shared/lane/src/wait_for.rs",
+    "rust/guard/shared/paths/src/coordinator.rs",
     "tests/hooks/test-coordinator-hooks.sh",
     "tests/hooks/test-no-poll-hooks.sh"
   ],
@@ -406,6 +409,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/why.md",
       "rule": "NO_POLLING.waiter_backgrounded"
+    },
+    {
+      "file": "docs/process/FINISHED_RUN_REPORTED/history.md",
+      "rule": "NO_POLLING.periodic_reports"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/CLAUDE.md",

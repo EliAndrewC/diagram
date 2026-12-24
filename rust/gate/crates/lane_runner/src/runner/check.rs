@@ -362,7 +362,8 @@ pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
 
 // Looks after the repair builders this runner started, after each step. One that ended with nothing handed in has its owed line
 // written again, which wakes the session. One that lingers after its hand-in is ended once its grace is over. The answer is whether
-// one still runs: that counts as work, so the runner does not idle out while there is a builder to wake for or to end.
+// one still runs, or a repair waits for memory: that counts as work, so the runner does not idle out while there is a builder to wake
+// for, to end or to start.
 fn repair_builders(common: &Path) -> bool {
     let proc = Path::new("/proc");
     let now = l7r_gate_core::record::repo::utc_now();
@@ -370,6 +371,7 @@ fn repair_builders(common: &Path) -> bool {
     let grace = crate::dispatch::reap::grace(&|k: &str| l7r_base::env::opt(k));
     let _ = crate::dispatch::builder::tier::reap(common, &now, proc, grace);
     crate::dispatch::builder::tier::running(common, proc)
+        || !crate::dispatch::builder::tier::held(common).is_empty()
 }
 
 // [`work_cli`] with its `exec` handed in, so that a test can give one that fails.

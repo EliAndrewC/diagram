@@ -1,0 +1,24 @@
+# 517 queue C - what the checks said (session C3), 2026-12-23 and 24
+
+The replies are kept whole outside the repository, in
+`/diagram/.git/l7r-handoffs/517-C-check-replies/` (485 KB): round 1 in `c3-round1-replies.md` and `c3-round1-replies-2.md`, round 2 in `c3-round2-replies.md`.
+
+- source-reader, round 1: 54 sources of the six questions, each read once (51 in round 1, three wage sources with round 2). `tobi-wage` was read by nobody: the library refuses the frame.
+- source-reader, what it overturned: the "Beijing" singing girls' prices are Mukden's, after 1907 (0538); the examiners' banquets are of 1591, not 1593 (0538); the Edo box of 64 mon is of 1841 and "extremely dear" (0535); the 100-mon set meal is of the 1700s and early 1800s, not the 1830s to 1850s (0535); Little's inn bill is of the mid-1880s (0535); Morrison's rice and eggs are Yunnan's (0535); Hodogaya's meal was 32 mon, not 132, and the account book a net master's, not a headman's (0535, 0527); Kyoto 1768 has 2,135 mon of copper, not 2,535 (0537); half a monme in 1690 was 40 mon, not 33 (0526); Hirosaki's unit is an unexplained "ori" (0526); the letter of 1867 is of the first month (0526, 0527).
+- quote-check: round 1, 150 SUPPORTS and 53 PARTIAL over the six; round 2, on the four questions owed, 107 SUPPORTS and 17 PARTIAL, mended. No DOES-NOT-SUPPORT in either.
+- translation-check: round 1, 269 pairs, 23 LOOSE, 2 WRONG, 1 CANNOT-TELL; round 2, 310 pairs, 4 LOOSE, mended.
+- record-format: round 1, 36 VOCABULARY; round 2, 11, mended. 20 new glossary terms; Xiamen, Tien-tsin made variants of Amoy and Tientsin; `yui` matched in lower case only.
+- intro-check: round 1, 3 INTRO-FIX; round 2, all OK.
+- source-applicability: round 1, 41 write-ups, all APPLICABLE-WITH-LIMITS, most with a limit added; round 2, 27, six with one limit reworded.
+- round-arbiter: `reversal:q:0470@9` (another queue's question, met by the guard on the first dispatch), ruled accept; `ask:517-c3-r2-own-edits`, ruled accept: no third round, 74 units moved only by round 2's own fixes recorded with REASON. The host clause of 0536's `chizhou` was matched by the session against the archived text, as the ruling asked.
+- `ARBITER_OK` was used on bundles that also hold other queues' closed or capped questions; each agent was told to judge this queue's alone, and only this queue's units were recorded from them.
+
+New in the pages beyond the corrections, all from pages the readers had open: Fuzhou's 3 or 5 dollars a guest about 1911 and a half-tael birthday share with plays and singers (0538); a geisha's "olden days" fee of 2 shu an hour (0537); sake at 150 mon for 4 go on the road, 1837 (0527); a 48 mon box, 1862 (0535).
+
+Changes to the handoff's verdicts: "cost a guest", China, is now ATTESTED ONLY FOR official banquets of 1591 (not 1593), a story's shares, and Fuzhou about 1911 (a set sum each friend put down). "By the hour", Japan, gains 2 shu an hour with no year. The set meal's 100 mon is of the 1700s and early 1800s; the wages beside it are of the 1830s to 1850s.
+
+Leads not followed: Yoshimi Takao's paper on the Ishokuju ki (https://hokkyodai.repo.nii.ac.jp/record/7185/files/KJ00000696063.pdf, p. 9) has Edo teahouse meals at 10 and 20 monme a head, ordered the day before, beside Asakusa's 5 for those who walked in: it wants a registry key and belongs in 0527. Jin Ping Mei chapter 65: officials' shares of 3 and 5 taels for a feast with a play (its printed total does not add up). Tsu 1848: a noon meal at 322 mon, diners not counted (0535). The bank's sheet says the market rate passed 8,000 mon to the ryo at the end of the shogunate, so the days "by the higher wage" of 1859 may be low.
+
+FOR THE MERGE: the lines in `qc-handoff.md` and `qc-handoff-2.md` stand (morisada-litters-ndl and shen-bang-wanshu-zaji's write-ups; 0537's link to 0530 once it lands, now as a new sentence after "This is the price of music and company."). In the second, the shen-bang line's banquets are of 1591. Commit this tree's 02/02fe41f76c2f.json archive row as merged: it names 0520 and 0526 both.
+FOR A CORRECTION TASK: `mitsui-wage` in 0250, 0470, 0471, 0472 and 0512 says "rows 9-124" where the sheet has 9-123 (the arbiter's finding; no figure moves).
+STILL OWED: the archive searches KEY=517c-1, KEY=517c-2, KEY=517d-3 and KEY=517d-4 (none run; every SILENT and NOT ATTESTED resting on them stays PROVISIONAL); `tobi-wage` (300 mon, NDL 991466 frame 88), unread because the library refuses the image, standing on the screenshots of 2026-10-19; `make page-check` for the 20 new glossary terms; the arbiter's rulings are in the coordinator tree's `arbiter.jsonl`, the second (`ask:517-c3-r2-own-edits`) not yet filed to staging, since 140 older check passes have no ledger row. `make record-owed` lists nothing of 0526, 0527, 0535-0538 or their sources (its 5 left are other queues').

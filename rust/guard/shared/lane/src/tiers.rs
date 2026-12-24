@@ -11,39 +11,23 @@
 // entry that does not parse, and a value the knob does not take, are refused with the knob's values, and each caller says what it
 // does with a refusal: the hand-in stops, while the handout and the Stop rule keep their stricter reading.
 //
+// The list of the knobs is a settings file beside the record ([`knobs`]). A new knob is a row of that file, and its name stands where
+// it is read, as the text handed to [`value`], [`whole`] or [`seconds`]: a constant here would compile every crate built on this one.
+//
 // Two values are refused together: `start-base` `develop` with `hand-in-base` `origin` ([`set`]). Knobs have audit entries under
 // `docs/process/audits/`.
 
+use std::cell::RefCell;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use serde_json::{json, Map, Value};
 
 use crate::switches::FILE;
 use l7r_base::builder_pool::Base;
 
-// What a knob takes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Takes {
-    // One of these words.
-    Words(&'static [&'static str]),
-    // A whole number of seconds.
-    Seconds,
-    // Make targets, in order, a space between.
-    Targets,
-    // A whole number, at least one.
-    Count,
-    // A whole number, 0 or more.
-    Whole,
-}
-
-// One knob of the record: its name (the file's key), what it takes, where it starts and what it sets.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Knob {
-    pub name: &'static str,
-    pub takes: Takes,
-    pub default: &'static str,
-    pub sets: &'static str,
-}
+pub mod knobs;
+pub use knobs::{Knob, Knobs, Takes};
 
 // Where a hand-in applies the work: `l7r_base::builder_pool::Base`.
 pub const HAND_IN_BASE: &str = "hand-in-base";
@@ -83,6 +67,10 @@ pub const SLOT_WAIT_REPORT_ONLY: &str = "slot-wait-report-only";
 
 // Whether the host's io full only reports, stepping no builder down and holding none up: [`host_io_report_only`].
 pub const HOST_IO_REPORT_ONLY: &str = "host-io-report-only";
+
+// GUARD_EDIT_OK: feature 501 T67 - adding an operation, the size of the sampler's step up on the record
+// The most builders one step up of the sampler adds, 0 for all the way: [`step_up_builders`].
+pub const STEP_UP_BUILDERS: &str = "step-up-builders";
 
 // Where a hand-in's commit is kept, under a done ref a task or on its handout's task branch: [`hand_in_branch`].
 pub const HAND_IN_REF: &str = "hand-in-ref";
@@ -149,211 +137,31 @@ pub const RECORD_PLACES: &str = "record-places";
 pub const RESEARCH_TREES: &str = "research-trees";
 // The account a builder runs on where the record names none: the logged-in one.
 pub const INHERIT: &str = "inherit";
+// The memory a builder's start asks free under the container's limit, MiB ([`start_room`]).
+pub const START_ROOM_MIB: &str = "start-room-mib";
+// The percent of the last minute stalled on memory past which no builder is started ([`start_room`]).
+pub const START_STALL_PCT: &str = "start-stall-pct";
 
-// The record's knobs.
-pub const KNOBS: [Knob; 29] = [
-    Knob {
-        name: HAND_IN_BASE,
-        takes: Takes::Words(&["clone", "origin", "staged"]),
-        default: "origin",
-        sets: "where make builder-done applies a builder's work: the clone's HEAD, origin/main after a fetch, or staging's tip",
-    },
-    Knob {
-        name: START_BASE,
-        takes: Takes::Words(&["origin", "develop"]),
-        default: "origin",
-        sets: "where make builder-tree starts a builder's tree: the clone's HEAD (held equal to origin/main), or develop's tip",
-    },
-    Knob {
-        name: CHECK_TIER_CHECKS,
-        takes: Takes::Targets,
-        // lint-changed is clippy over the delta's own crates; its red is reported and ejects no change (`REPORTED` in
-        // `rust/gate/crates/lane_tier/src/snapshot.rs`)
-        default: "rust-changed lint-changed hooks-changed",
-        sets: "the make targets the correctness tier runs over staging before develop moves, in order",
-    },
-    Knob {
-        name: CHECK_TIER_WAIT_S,
-        takes: Takes::Seconds,
-        default: "0",
-        sets: "the seconds the correctness tier waits, once staging has moved, before it takes its snapshot",
-    },
-    Knob {
-        name: LAND_TIER_CHECKS,
-        // the default is the stricter of the two: the whole gate on every attempt
-        takes: Takes::Words(&["full", "fixup-partial"]),
-        default: "full",
-        sets: "the landing tier's checks: the gate and the push checks whole on every attempt (full), or whole on the first and, on the attempt after a batch's fix-up over the same main, only what the fix-up's commit reaches - its crates and those built on them, the guard suites its paths select - every other check standing on the red attempt's green (fixup-partial)",
-    },
-    Knob {
-        name: LAND_TIER_WAIT_S,
-        takes: Takes::Seconds,
-        default: "0",
-        sets: "the seconds the lane waits, idle with a hand-in waiting, before it forms a batch (LANE_WAIT_S)",
-    },
-    Knob {
-        name: REVIEW_TIER,
-        takes: Takes::Words(&["builder", "staged-to-develop", "develop-to-main"]),
-        default: "develop-to-main",
-        sets: "where a task's review is asked: by each builder (plan section, make decide, plan review), or batched over the commits' Decisions lists at the correctness tier's snapshot (staged-to-develop, 483 T55) or the landing tier's run (develop-to-main)",
-    },
-    // The count is recorded because a running session cannot raise an environment variable for its own hooks. The default is
-    // `builder_queue::BUILDERS` and `builder_pool::CAP`, which tests hold equal to it.
-    Knob {
-        name: BUILDER_COUNT,
-        takes: Takes::Count,
-        default: "4",
-        sets: "the builders at once: the count make builder-next and the pool-idle guard keep filled and, with tree-spare added, the trees the pool holds (its cap) and the cache sweep keeps warm (make builders-set N=)",
-    },
-    // Three is two repairs and one fix-up running while every builder is at work. At a cap of the builder count alone their trees
-    // would stand over it, each dropped with its build cache at its first release and built cold again. The disk floor still
-    // frees trees.
-    Knob {
-        name: TREE_SPARE,
-        takes: Takes::Whole,
-        default: "3",
-        sets: "the trees the pool holds past the builder count, for the repairs and fix-ups that run while every builder is at work: the pool's cap is builders plus this, and a free clean tree past it is dropped with its build cache at a release or the disk floor",
-    },
-    // GUARD_EDIT_OK: feature 511 T23 - adding an operation, the light builders' count on the record
-    // 511 T23: an environment variable before it, which a runner and a session each read differently. Its default is
-    // `builder_pool::LIGHT`, 2 - a test pins the two equal.
-    // PROCESS: GUESS
-    Knob {
-        name: BUILDERS_LIGHT,
-        takes: Takes::Whole,
-        default: "2",
-        sets: "the light builders at once, those of documents and measurements alone, each in a light tree that compiles nothing: counted beside the builders, never in their count; 0 gives no task a light tree",
-    },
-    // `fresh` is the rule of `scripts/container/builder-brief.md`, a builder ends at its report. A warm builder's cached context
-    // may make it the cheaper one, which `make task-time`'s builder-reuse table counts for each value
-    // (`docs/process/audits/builder-reuse.md`).
-    Knob {
-        name: BUILDER_REUSE,
-        takes: Takes::Words(&["fresh", "warm"]),
-        default: "fresh",
-        sets: "whether a builder ends at its report and the next task gets a fresh one (fresh), or the session sends the next task's brief to a builder that has reported, its cached context kept (warm); each brief's pool-log line records it and make task-time counts builder minutes, tokens and cache reads under each",
-    },
-    // The default starts no headless agent: one started by the runner was a kind of dispatch no live run had measured when it was
-    // set.
-    Knob {
-        name: LANE_DISPATCH,
-        takes: Takes::Words(&["session", "runner"]),
-        default: "session",
-        sets: "who dispatches a batch's owed tier review, fix-up check or fix-up builder: the coordinating session, woken by the lane's owed line (session), or the lane's runner, which starts a headless claude -p --agent tier-cycle, or a headless builder in the pool tree make builder-brief takes, and wakes the session only where that agent ends without its reply recorded or its fix-up handed in (runner)",
-    },
-    // `on` is for a trial of the builder count judged by task throughput alone, in which slot waits are reported and decide
-    // nothing.
-    Knob {
-        name: SLOT_WAIT_REPORT_ONLY,
-        takes: Takes::Words(&["off", "on"]),
-        default: "off",
-        sets: "whether the sampler's build-slot wait reading steps the builder count (off), or is only reported - on each sample's row and in make sampler-report - stepping nothing down and holding nothing up, while memory, the process slots, the host's io and a busy container still step it (on)",
-    },
-    // `on` exists because the host's io line was measured to predict no slower builder, and a step-down not to lower it: the io
-    // is this container's own lane gate and tier.
-    Knob {
-        name: HOST_IO_REPORT_ONLY,
-        takes: Takes::Words(&["off", "on"]),
-        default: "off",
-        sets: "whether the sampler's host io full avg300 reading steps the builder count (off), or is only reported - on each sample's row and in the step-up's words - stepping nothing down and holding nothing up, while memory, the process slots and a busy container still step it (on)",
-    },
-    Knob {
-        name: HAND_IN_REF,
-        takes: Takes::Words(&["done-ref", "branch"]),
-        default: "done-ref",
-        sets: "where a hand-in's commit is kept: under refs/l7r/done/<feature>-<task>, one ref a task (done-ref), or on the task branch task/<feature>-<tasks> its handout made and checked its tree out on, the tree detached at its release (branch)",
-    },
-    Knob {
-        name: RUN_FOLLOW_DEPTH,
-        takes: Takes::Whole,
-        default: "2",
-        sets: "how many levels of a listed task's follow-ups join a make pool-run FOLLOW=1 list where the task has no kind tag (a tagged one takes its kind's): a follow-up joins while its parent's depth is above 0 and takes that depth less 1 (a task's own :<n> in the list over it)",
-    },
-    Knob {
-        name: RUN_FOLLOW_CAP,
-        takes: Takes::Whole,
-        default: "10",
-        sets: "how many follow-ups of the listed tasks with no kind tag may join a make pool-run FOLLOW=1 list before the next one is held (a tagged task's count against its kind's cap)",
-    },
-    // The default is the one that starts no headless agent.
-    Knob {
-        name: RUN_DISPATCH,
-        takes: Takes::Words(&["session", "runner"]),
-        default: "session",
-        sets: "who briefs and starts the run list's next task (make pool-run) as a pool tree frees: the coordinating session (session), or the lane's runner, which runs make builder-next's pick's make builder-brief with its tree, memory and count checks and starts a headless builder in that tree, waking the session only where the builder's report owes it something (a FOR THE SESSION item, no hand-in, no report), its brief is refused, and once when the whole run list is ticked on develop and once on origin/main (runner)",
-    },
-    Knob {
-        name: RESTART_S,
-        takes: Takes::Seconds,
-        default: "300",
-        sets: "the seconds within which a dead lane or correctness-tier runner (its lock free, work waiting, its last line no stop by design) is started again by its supervisor; the supervisor's wait after a death is the lesser of LANE_DEAD_GRACE_S and this",
-    },
-    Knob {
-        name: RESTART_MAX,
-        takes: Takes::Whole,
-        default: "3",
-        sets: "how many restarts of one runner within restart-window-s its supervisor makes before it writes one gave-up line, which wakes the session once, and restarts it no more",
-    },
-    Knob {
-        name: RESTART_WINDOW_S,
-        takes: Takes::Seconds,
-        default: "3600",
-        sets: "the seconds over which restart-max counts a runner's restarts (its restart lines on the lane's log)",
-    },
-    Knob {
-        name: MAP_WORK,
-        takes: Takes::Words(&["on", "off"]),
-        default: "on",
-        sets: "whether the process checks build, test and run the map code (on), or leave out rust/mode_a and rust/phases - the Rust checks' crates, builder-checks' built-on compile, a tree's pre-warm, the lane's tiers - and skip make quick's mode-a building-programs --check, the work-budget review and render-sync's maps, each skip naming map-work (off)",
-    },
-    Knob {
-        name: VALIDATION,
-        takes: Takes::Words(&["on", "off"]),
-        default: "on",
-        sets: "whether the landing tier validates (on), or forms no batch, runs no gate attempt and dispatches no fix-up, tier review or repair - an open batch parked as it stands, resumed once it is on again - while the lane's runner still starts the run list's builders and the correctness tier still promotes staging to develop (off)",
-    },
-    // Off by default, so that a session is restarted only where someone chose it.
-    Knob {
-        name: SESSION_RESTART,
-        takes: Takes::Words(&["off", "on"]),
-        default: "off",
-        sets: "whether the lane's runner restarts the coordinating session (claude respawn) onto an installed Claude Code update, one try an update, once its turn is over, no agent or workflow or make run of its own runs and the GM has written nothing for 10 minutes; a terminal attached to it closes, claude attach <id> opens it again (on), or never (off)",
-    },
-    // 8,000 bytes rests on an estimate for single whole reads: it would keep two in three of the sessions that reach the context
-    // cap under it, with half the cut read back, and a higher bar fewer. Held to a call's reads together it saves less
-    // (`docs/process/audits/builder-read-bar.md`).
-    Knob {
-        name: BUILDER_READ_BAR,
-        takes: Takes::Whole,
-        default: "8000",
-        sets: "the bytes of files one call of a pool builder may read, all its reads together (what its cat, nl, sed, head and tail print, or a Read, whole or by its offset and limit): over them the call is refused before it runs, naming each file's bytes and the ranged read that replaces it; a file its brief orders read whole (its Read first and REPORT lines) counts nothing; 0 refuses none",
-    },
-    Knob {
-        name: BUILDER_ACCOUNT,
-        takes: Takes::Words(&[INHERIT, "julie", "eli"]),
-        default: INHERIT,
-        sets: "the account the lane's runner starts a builder on: the logged-in account (inherit), or that person's API key and workspace from the git directory's l7r-secrets/builder-keys.env, passed over for the other key once its month-to-date spend reaches its budget less the margin, and no builder started once every key's has (julie, eli)",
-    },
-    // A loaded model holds 1.13 GB for a question and 1.34 GB for a batch of 8 passages, on 4 threads.
-    Knob {
-        name: EMBED_PLACES,
-        takes: Takes::Count,
-        default: "1",
-        sets: "the archive searches (make research-search, semantic-find, semantic-index) that hold the search model in memory at once on this machine, about 1.3 GB each; one past the count waits, naming who holds the place",
-    },
-    Knob {
-        name: RECORD_PLACES,
-        takes: Takes::Count,
-        default: "3",
-        sets: "the record's heavy commands (make check-bundle, record-owed, apply-edits, modal-bundle) that run at once on this machine; one past the count waits before it reads anything, naming who holds the places (a landing's record gate 15 minutes at most)",
-    },
-    Knob {
-        name: RESEARCH_TREES,
-        takes: Takes::Count,
-        default: "3",
-        sets: "the research queues (make page-session) that run at once, each in a pages tree of its own (pages, pages2, pages3), made as it is first taken; one past the count is refused",
-    },
-];
+// The seconds a foreground Bash call of the coordinating session holds its turn before Claude Code moves it to the background:
+// [`foreground_s`].
+pub const COORDINATOR_FOREGROUND_S: &str = "coordinator-foreground-s";
+// The cap where the record names none, or does not read: the GM's "like, five seconds probably" (2026-12-21), a GUESS to tune by
+// guess and check.
+//
+// PROCESS: GUESS
+pub const FOREGROUND_S: u64 = 5;
+
+// The seconds a foreground Bash call of the coordinating session may hold its turn ([`COORDINATOR_FOREGROUND_S`]) in the clone whose
+// git common directory is `common`, None for no cap (0); a record that does not read is the default.
+#[must_use]
+pub fn foreground_s(common: &Path) -> Option<u64> {
+    let set = value(&clone_of(common), COORDINATOR_FOREGROUND_S);
+    let s = set
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(FOREGROUND_S);
+    Some(s).filter(|s| *s > 0)
+}
 
 // The bytes of files one call of a pool builder may read ([`BUILDER_READ_BAR`]) in the clone whose git common directory is
 // `common`, None for no bar (0); a record that does not read is the default.
@@ -388,6 +196,22 @@ pub fn record_places_at(at: &Path) -> usize {
 #[must_use]
 pub fn research_trees(common: &Path) -> usize {
     count(common, RESEARCH_TREES, 3)
+}
+
+// The memory a builder's start asks in the clone of `common` (`l7r_base::mem_limit::start_room`): the MiB free under the container's
+// limit, and the percent of the last minute stalled past which none starts. That module's constants where the record does not read.
+#[must_use]
+pub fn start_room(common: &Path) -> (u64, u32) {
+    use l7r_base::mem_limit;
+    let read = |name: &str| value(&clone_of(common), name).ok();
+    (
+        read(START_ROOM_MIB)
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(mem_limit::START_ROOM_MIB),
+        read(START_STALL_PCT)
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(mem_limit::START_STALL_PCT),
+    )
 }
 
 // The count the knob `name` records, `unread` where the record does not read.
@@ -431,58 +255,12 @@ pub fn fixup_partial(common: &Path) -> bool {
     value(&clone_of(common), LAND_TIER_CHECKS).is_ok_and(|v| v == "fixup-partial")
 }
 
-impl Knob {
-    // The knob's values in words: its list, or what kind of value it takes.
-    #[must_use]
-    pub fn values(&self) -> String {
-        match self.takes {
-            Takes::Words(words) => words.join(", "),
-            Takes::Seconds => "a whole number of seconds".to_owned(),
-            Takes::Targets => "make targets, a space between (rust-test hooks-test)".to_owned(),
-            Takes::Count => "a whole number, at least 1".to_owned(),
-            Takes::Whole => "a whole number, 0 or more".to_owned(),
-        }
-    }
-
-    // `value` as the knob takes it, else the refusal naming its values.
-    //
-    // # Errors
-    // A value the knob does not take, in words that list what it takes.
-    pub fn takes(&self, value: &str) -> Result<(), String> {
-        let fits = match self.takes {
-            Takes::Words(words) => words.contains(&value),
-            Takes::Seconds | Takes::Whole => value.parse::<u64>().is_ok(),
-            Takes::Targets => !value.is_empty() && value.split(' ').all(target),
-            Takes::Count => value.parse::<usize>().is_ok_and(|n| n >= 1),
-        };
-        if fits {
-            return Ok(());
-        }
-        Err(format!(
-            "{} takes {}, not {value:?}",
-            self.name,
-            self.values()
-        ))
-    }
-}
-
-// Is `word` a make target's name: letters, digits and hyphens, at least one.
-fn target(word: &str) -> bool {
-    !word.is_empty() && word.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
-}
-
-// The knob `name`, else the refusal listing every knob.
+// The knob `name` of the tree `clone`'s list, else the refusal listing every knob.
 //
 // # Errors
-// A name the record does not hold, in words that list the ones it does.
-pub fn knob(name: &str) -> Result<&'static Knob, String> {
-    match KNOBS.iter().find(|k| k.name == name) {
-        Some(knob) => Ok(knob),
-        None => Err(format!(
-            "no knob {name:?}: the knobs are {}",
-            KNOBS.map(|k| k.name).join(", ")
-        )),
-    }
+// [`Knobs::of`]'s and [`Knobs::knob`]'s.
+pub fn knob(clone: &Path, name: &str) -> Result<Knob, String> {
+    Knobs::of(clone)?.knob(name)
 }
 
 // The tree whose `docs/settings/switches.json` is the record that every tree of the repository whose git common directory is
@@ -493,23 +271,28 @@ pub fn clone_of(common: &Path) -> PathBuf {
     l7r_base::layout::Layout::from_common(common).switch_home()
 }
 
+thread_local! {
+    // The record's last text and its entries ([`knobs::kept`]).
+    static RECORD: knobs::Last = const { RefCell::new(None) };
+}
+
 // The record's file parsed: an empty object where there is none, but refused where `clone` is a tree of this project, which
 // tracks the record ([`l7r_base::settings::missing`]): a record that was moved would otherwise be read as one never set.
-fn record(clone: &Path) -> Result<Map<String, Value>, String> {
+fn record(clone: &Path) -> Result<Arc<Map<String, Value>>, String> {
     if let Some(why) = l7r_base::settings::missing(clone, FILE) {
         return Err(why);
     }
     let path = clone.join(FILE);
     let Ok(body) = std::fs::read_to_string(&path) else {
-        return Ok(Map::new());
+        return Ok(Arc::default());
     };
-    match serde_json::from_str::<Value>(&body) {
-        Ok(Value::Object(map)) => Ok(map),
-        _ => Err(format!(
+    let entries = RECORD.with(|last| knobs::kept(last, body, knobs::rows));
+    entries.ok_or_else(|| {
+        format!(
             "{} is MALFORMED (no JSON object): mend it, or set a switch again (make switches)",
             path.display()
-        )),
-    }
+        )
+    })
 }
 
 // How a knob is set, the fix every refusal of a value ends on.
@@ -523,9 +306,10 @@ fn setting(name: &str) -> String {
 // # Errors
 // A name that is no knob; a file or an entry that does not parse; a value the knob does not take - each with the values.
 pub fn value(clone: &Path, name: &str) -> Result<String, String> {
-    let knob = knob(name)?;
-    let Some(entry) = record(clone)?.remove(name) else {
-        return Ok(knob.default.to_owned());
+    let knob = knob(clone, name)?;
+    let all = record(clone)?;
+    let Some(entry) = all.get(name) else {
+        return Ok(knob.default);
     };
     let file = clone.join(FILE);
     let Some(state) = entry["state"].as_str() else {
@@ -688,6 +472,13 @@ pub fn host_io_report_only(common: &Path) -> bool {
     value(&clone_of(common), HOST_IO_REPORT_ONLY).is_ok_and(|v| v == "on")
 }
 
+// The most builders one step up adds ([`STEP_UP_BUILDERS`]) in the clone whose git common directory is `common`; a record that does
+// not read is 0, the default: all the way.
+#[must_use]
+pub fn step_up_builders(common: &Path) -> usize {
+    count(common, STEP_UP_BUILDERS, 0)
+}
+
 // A seconds knob's value; a value that is no whole number reads 0.
 //
 // # Errors
@@ -707,7 +498,7 @@ pub fn whole(common: &Path, name: &str) -> Result<u64, String> {
 
 // The builder count (`make builders-set N= REASON=`) recorded in the clone holding `at`, any tree of it: its value, the knob's
 // default where the record has none. None where `at` is in no git tree or the record does not read, and each reader then keeps
-// its own default (`builder_queue::BUILDERS`, `builder_pool::CAP`). Spawns no git, as [`common_of`] does not.
+// its own default (`builder_auto::BUILDERS`, `builder_pool::CAP`). Spawns no git, as [`common_of`] does not.
 #[must_use]
 pub fn builders_at(at: &Path) -> Option<usize> {
     let common = common_of(at)?;
@@ -756,7 +547,7 @@ pub fn env_refusal(var: Option<&str>) -> Option<String> {
 // What a set changed: the knob, the value it had and the value it has.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Change {
-    pub knob: &'static str,
+    pub knob: String,
     pub from: String,
     pub to: String,
 }
@@ -796,15 +587,15 @@ pub fn set(clone: &Path, name: &str, to: &str, by: By) -> Result<Change, String>
     if by.why.trim().is_empty() {
         return Err("a reason is required (REASON=...) - a reason someone will READ is a decision you have to defend".to_owned());
     }
-    let knob = knob(name)?;
+    let knob = knob(clone, name)?;
     knob.takes(to)?;
     if let Some(why) = clash(clone, name, to) {
         return Err(why);
     }
-    let mut all = record(clone)?;
+    let mut all = Arc::unwrap_or_clone(record(clone)?);
     let from = match all.get(name).and_then(|e| e["state"].as_str()) {
         Some(state) => state.to_owned(),
-        None => knob.default.to_owned(),
+        None => knob.default,
     };
     if from == to {
         return Err(format!("{name} is {to} already: nothing written"));
@@ -831,16 +622,16 @@ pub fn set(clone: &Path, name: &str, to: &str, by: By) -> Result<Change, String>
 // names a setting's reason and age. None where the record does not read or holds no entry.
 #[must_use]
 pub fn entry(clone: &Path, name: &str) -> Option<Value> {
-    record(clone).ok()?.remove(name)
+    record(clone).ok()?.get(name).cloned()
 }
 
 // One knob's line of [`describe`]: its value, its reason where it was set, what it takes and what it sets.
-fn described(clone: &Path, all: &Map<String, Value>, k: &Knob) -> String {
-    let state = match value(clone, k.name) {
+fn described(clone: &Path, all: &Map<String, Value>, knobs: &Knobs, name: &str) -> String {
+    let state = match value(clone, name) {
         Ok(state) => state,
         Err(why) => format!("UNREADABLE - {why}"),
     };
-    let since = match all.get(k.name) {
+    let since = match all.get(name) {
         Some(e) => format!(
             "since {} by {}: {}",
             e["utc"].as_str().unwrap_or("?"),
@@ -849,13 +640,12 @@ fn described(clone: &Path, all: &Map<String, Value>, k: &Knob) -> String {
         ),
         None => "(default)".to_owned(),
     };
-    format!(
-        "  {:<18} {state:<22} {since}\n  {:<18} takes {}; sets {}",
-        k.name,
-        "",
-        k.values(),
-        k.sets
-    )
+    let what = match knobs.knob(name) {
+        Ok(k) if k.sets.is_empty() => format!("takes {}", k.values()),
+        Ok(k) => format!("takes {}; sets {}", k.values(), k.sets),
+        Err(_) => format!("mend its row of {}", knobs::LIST),
+    };
+    format!("  {name:<18} {state:<22} {since}\n  {:<18} {what}", "")
 }
 
 // The knobs of the clone's record as `make tiers` and `make switches` show them.
@@ -866,7 +656,10 @@ pub fn describe(clone: &Path) -> String {
         "tiers (the coordinator's tree's docs/settings/switches.json; make tiers SET=<knob>=<value> REASON=\"<why>\"):"
             .to_owned(),
     ];
-    out.extend(KNOBS.iter().map(|k| described(clone, &all, k)));
+    match Knobs::of(clone) {
+        Ok(knobs) => out.extend(knobs.names().map(|n| described(clone, &all, &knobs, n))),
+        Err(why) => out.push(format!("  UNREADABLE - {why}")),
+    }
     out.join("\n")
 }
 

@@ -1,0 +1,2 @@
+# run 2026-12-24 in /diagram/.worktrees/b5 by 500 T70, read-only
+bash steps.sh /diagram/.worktrees/.sync-in.steps.log > steps-all.txt

@@ -66,7 +66,7 @@ fn routed(verdict: &Value, event: &Event, session: &Session) -> Vec<Answer> {
             };
             fire(event, "blocked", "edit", rule, &shown, session);
             vec![Answer::Refuse(format!(
-                "BLOCKED: {}\n(scripts/hooks/record-edit-hooks.sh; feature 258, spec FR-028)\n",
+                "BLOCKED: {}\n(record-edit-hooks)\n",
                 field(verdict, "message")
             ))]
         }
@@ -84,6 +84,9 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path, tree: &Path) 
     let Some(mode) = mode_for(event, from) else {
         return Vec::new();
     };
+    // PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen
+    // PROCESS: CHECKS_DECIDE_THEN_FREEZE.round_edits_alone
+    // PROCESS: CHECKS_DECIDE_THEN_FREEZE.plan_text_held
     let held = handle::handle("edit", &event.input, None);
     if !held.is_empty() {
         let text = handle::blocked_text(&held);

@@ -18,7 +18,7 @@ fn procedure_is_written_beside_the_kind_and_a_name_with_neither_file_nor_list_is
     );
     landed(&root);
     let add = |title: &str, env: &[(&str, &str)]| {
-        super::super::cli_kind_with(&words(&["9001"]), &root, title, &env_of(env))
+        super::cli_no_priority(&words(&["9001"]), &root, title, &env_of(env))
     };
     let tasks = || std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
     // neither a file nor the list: refused, nothing written, both named
@@ -111,7 +111,7 @@ fn a_conversion_names_its_one_ident_in_backticks_at_filing() {
     put(&root, "docs/process/GATE_FIRST/what.md", "x\n");
     landed(&root);
     let add = |title: &str| {
-        super::super::cli_kind_with(
+        super::cli_no_priority(
             &words(&["9001"]),
             &root,
             title,
@@ -197,7 +197,7 @@ fn a_conversion_s_filing_queues_it_with_its_files() {
         ("TASK_KIND", "docs/tooling"),
         ("TASK_PROCEDURE", "process-decision-conversion"),
     ]);
-    let r = super::super::cli_kind_with(&words(&["9001"]), &root, "convert `NO_POLLING`", &env);
+    let r = super::cli_no_priority(&words(&["9001"]), &root, "convert `NO_POLLING`", &env);
     assert_eq!(r.code, 0, "{}", r.stderr);
     let queue = std::fs::read_to_string(root.join("specs/9001-x/queue.txt")).unwrap_or_default();
     assert!(
@@ -210,7 +210,7 @@ fn a_conversion_s_filing_queues_it_with_its_files() {
         r.stdout
     );
     // a task that runs no conversion: no entry
-    let r = super::super::cli_kind_with(
+    let r = super::cli_no_priority(
         &words(&["9001"]),
         &root,
         "x",
@@ -224,7 +224,7 @@ fn a_conversion_s_filing_queues_it_with_its_files() {
     assert!(!queue.contains("T03"), "{queue}");
     // from a pool tree: the box kept, the entry's command said for the clone
     let b1 = super::tree(&root, "b1");
-    let r = super::super::cli_kind_with(&words(&["9001"]), &b1, "convert `NO_POLLING` again", &env);
+    let r = super::cli_no_priority(&words(&["9001"]), &b1, "convert `NO_POLLING` again", &env);
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
         r.stderr
@@ -262,7 +262,7 @@ fn a_verdict_apply_filing_is_refused_as_no_task() {
             .into_iter()
             .filter(|(_, v)| !v.is_empty())
             .collect();
-        let r = super::super::cli_kind_with(&words(&["9001"]), &root, title, &env_of(&env));
+        let r = super::cli_no_priority(&words(&["9001"]), &root, title, &env_of(&env));
         assert_eq!(r.code, 2, "{}", r.stderr);
         assert!(r.stderr.contains("procedure verdict-apply is no task's: the close-out cycle dispatches the verdict-apply agent"), "{}", r.stderr);
         assert!(!tasks().contains("T02"), "{}", tasks());
@@ -288,7 +288,7 @@ fn a_conversion_s_filing_queues_it_with_its_waits() {
         ("TASK_PROCEDURE", "process-decision-conversion"),
         ("TASK_WAITS", "T01"),
     ]);
-    let r = super::super::cli_kind_with(&words(&["9001"]), &root, "convert `NO_POLLING`", &env);
+    let r = super::cli_no_priority(&words(&["9001"]), &root, "convert `NO_POLLING`", &env);
     assert_eq!(r.code, 0, "{}", r.stderr);
     let queue = std::fs::read_to_string(root.join("specs/9001-x/queue.txt")).unwrap_or_default();
     assert!(
@@ -296,7 +296,7 @@ fn a_conversion_s_filing_queues_it_with_its_waits() {
         "{queue}"
     );
     // a filing that queues nothing: WAITS= said unused, the box kept
-    let r = super::super::cli_kind_with(
+    let r = super::cli_no_priority(
         &words(&["9001"]),
         &root,
         "x",
@@ -334,6 +334,7 @@ fn a_conversion_s_queue_line_is_in_what_its_filing_wrote() {
     );
     landed(&root);
     let env = env_of(&[
+        ("TASK_PRIORITY", "no"),
         ("TASK_KIND", "docs/tooling"),
         ("TASK_PROCEDURE", "process-decision-conversion"),
     ]);

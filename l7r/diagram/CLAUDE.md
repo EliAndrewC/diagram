@@ -2,8 +2,8 @@
 
 Building maps and settlement maps are one project in one repository.
 
-Working on the engine (the `l7r/diagram/` packages and the pool generators), as opposed to drawing a map with it (that
-is [`docs/guidance/maps/usage.md`](../../docs/guidance/maps/usage.md)). This file auto-loads under `l7r/diagram/`, and `pool/CLAUDE.md`
+Working on the engine (`rust/mode_a/`, `rust/phases/`, and the data and words here in `l7r/diagram/`), as opposed to drawing a map with it
+(that is [`docs/guidance/maps/usage.md`](../../docs/guidance/maps/usage.md)). This file auto-loads under `l7r/diagram/`, and `pool/CLAUDE.md`
 imports it. The project-wide doctrine - iterate once and gate once, the regression baseline in a
 detached worktree, fix what you find, build what was asked, reviews on their occasion, the research ladder
 and knobs, the `Research:` claims gate - is the root [`CLAUDE.md`](../../CLAUDE.md); this file holds only what is
@@ -12,25 +12,22 @@ specific to the engine. Every command is a `make` target at the repository root,
 
 ## Where things live
 
-The engine is grouped by what a module is FOR, and each package carries its own `CLAUDE.md` index: open the one your
-task is in.
+The engine is Rust, and each crate has its own `CLAUDE.md` index: open the one your task is in. The Python engine is deleted; it is in git
+history, and nothing here is Python.
 
-**The hamlet engine is Rust** (feature 444 amendment 11): the Python hamlet engine - `hamletgen/`, `settlement/`, `waterfields/`,
-`sitegen/`, `overlap/` - was deleted on 2026-11-07 and lives in git history; the stages are `rust/phases/` (the ones after the
-last efficient stage parked in `rust/parked/`), and the stage-by-stage reference is `docs/generated/placement-stages-frozen/`.
-
-| path | what is in it | load its index when |
+| path | what is in it | open it when |
 |---|---|---|
-| `rust/gate/crates/pool/` ([`rust/gate/crates/pool/cache.md`](../../rust/gate/crates/pool/cache.md)) | how a map is regenerated, cached, rendered and indexed: the pool walk, the generation cache, `make map`'s one driver, the pool index and main's `make render-sync` (feature 449 T220-T222; the Python `pipeline/` package deleted by T222) | the cache behaves oddly, or you change how generation is DRIVEN |
-| [`interactive/`](interactive/CLAUDE.md) | the interactive HTML page: the feature-class vocabulary, the modals, the page writer, the record's build | you add a KIND of feature, change what a modal says, or the map-vocabulary gate test fired |
-| `rust/mode_a/src/caption_place.rs`, `rust/mode_a/src/labels/` | THE ONE CAPTION PLACER (feature 266) and the hand sheet's reader, in Rust (rebuilt from its derivation by feature 449 T202; the Python `labels/` package deleted by T152) | you add a captioned feature (name its SUBJECT and declare its caption; never pick a seat), or a caption sits wrong |
-| [`buildings/types.json`](buildings/types.json) | the Mode A building TYPES, declared once (feature 254; read by `rust/mode_a` and the pool walk, no Python left beside it since 449 T222) | you add or change a building type or its program |
-| `rust/mode_a/src/compound/` and each generated sheet's `<map>.compound.json` | the Mode A compound generator (feature 449 T152: rebuilt in Rust from `specs/449-rust-codebase/derivations/T208-compound.md`; the Python `compound*.py` and `well_gear.py` deleted): the program read from its spec, the perimeter-first seating, the parts, the open ground, the sheet written; `l7r-mode-a compound <spec>` | you change a compound plan's draft or its program |
-| `rust/mode_a/src/dwellings.rs` (the Python `dwellings.py` deleted with the page writer it served, feature 449 T150) | what counts as a DWELLING, in one leaf module with no imports of its own | a count of houses or households disagrees between two readers |
-| [`tools/`](tools/CLAUDE.md) | read-only diagnostics and audits | a map came out wrong and you need to ask WHY, or a number needs measuring |
-| [`tests/`](../../tests/CLAUDE.md) | the guard suites and the fixtures the Rust tests read; no Python test is left (feature 449 T211, T213) | you need to find a fixture or a guard's suite |
+| `rust/phases/` ([its index](../../rust/phases/CLAUDE.md)) | the hamlet generator, stage by stage. The stages set aside are in `rust/parked/` | you change how a hamlet is placed, drawn or checked |
+| `rust/mode_a/` ([its index](../../rust/mode_a/CLAUDE.md)) | building and compound maps: a hand sheet's captions and page, a compound drawn whole from its `<map>.compound.json`, the audit | you change a building map's drawing, its checks or its page |
+| `rust/mode_a/src/caption_place.rs`, `caption_place/` | the one caption placer | you add a captioned feature (name its subject and declare its caption, never pick a seat), or a caption sits wrong |
+| `rust/gate/crates/pool/` ([`cache.md`](../../rust/gate/crates/pool/cache.md)) | how a map is drawn again, cached and indexed: the pool walk, the generation cache, `make map`, `make render-sync` | the cache behaves oddly, or you change how drawing is driven |
+| [`interactive/`](interactive/CLAUDE.md) | the clickable page's words, style and script, and how a kind of feature is tagged | you add a kind, change what a pop-up says, or a sheet is refused for ink with no kind |
+| [`buildings/types.json`](buildings/types.json) | the building types, each declared once with its program | you add or change a building type |
+| `knobs.json` | the hamlet's knobs and their values, read by the pop-ups' checks | a pop-up's item depends on a knob |
+| [`tools/`](tools/CLAUDE.md) | which command answers which question about a map | a map came out wrong and you need to ask why, or a number needs measuring |
+| [`tests/`](../../tests/CLAUDE.md) | the guard suites, and the fixtures the Rust tests read | you need a fixture or a guard's suite |
 
-`pool/` holds the shipped maps (each folder its spec - a hamlet's `.spec.json`, a compound's `.compound.json`, a hand sheet's `.svg` - its renders and `.notes.md`; the `.gen.py` wrappers went with feature 449 T221); `legacy-hand-authored-pool/` the frozen hand-authored exhibits.
+`pool/` holds the live maps (its `CLAUDE.md` says what each folder has); `legacy-hand-authored-pool/` the frozen hand-drawn exhibits.
 
 ## The dev docs (load the one your task is in)
 
@@ -68,22 +65,18 @@ needed (a small change, a long test, again) - and, where the cause is the toolin
 
 **The loop** ([`docs/guidance/engine/loop.md`](../../docs/guidance/engine/loop.md))
 
+<!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target -->
 - **Nothing runs outside make**: an engine entry point, a bare cargo or a foreign makefile is refused
-  (`rust/guard/command_rules/src/guards/make_only_hooks.rs`; the gate's own binaries refuse a run outside make too, `rust/gate/crates/ci/src/ci/via_make.rs`;
-  the Python's in-process check, `_invocation.py`, left with feature 449 T222). A refusal on correct
+  (`rust/guard/command_rules/src/guards/make_only_hooks.rs`; the gate's own binaries refuse a run outside make too, `rust/gate/crates/ci/src/ci/via_make.rs`). A refusal on correct
   work is a BUG in the guard to fix (it was always a MENTION mistaken for an INVOCATION).
 - `make map MAP=pool/<tier>/<map>` draws one map - a hamlet, a generated compound or a hand sheet - through the generation cache
-  (one Rust driver, `rust/gate/crates/pool/src/cache.rs`, feature 449 T221) and prints `CACHED` / `REGENERATED` (with why) / `FROZEN`
+  (`rust/gate/crates/pool/src/cache.rs`) and prints `CACHED` / `REGENERATED` (with why) / `FROZEN`
   ([`rust/gate/crates/pool/cache.md`](../../rust/gate/crates/pool/cache.md)). Iterate on that ONE map, `make quick` while iterating, `make rust-test CRATE=<dir>`
-  for one crate's tests. The Python tests, their planner and the coverage floor over Python were deleted (feature 449 FR-001b, the GM 2026-11-10), and pytest with them (T213); `make done` runs once, backgrounded, never polled.
-- **The cohort, by stage** (feature 386, the GM 2026-10-17): `make cohort` (the Rust driver, N seeds from SEED, each refusal or
-  broken rule named) after each fix. The LANDING cohort (`make cohort-landing`, seeds 1-48 and the pinned rows, its record read by
-  `scripts/gates/cohort-gate.sh` on a GATED push) is owed only at the port switch's `integrated` (feature 444 FR-023); at rust-only,
-  the switch's state now, no landing owes it, and the target refuses - nothing writes its record since the Python driver was deleted
-  (feature 449 T223).
-- Never run a test BESIDE a running gate - two writers on the same pool maps is a source of false RED. The one exception is
-  `make land`'s landing cohort (feature 405 T48): it writes no pool map, its rolls are no gate's, and its new record is unseen by
-  the gate's tree check.
+  for one crate's tests; `make done` runs once, backgrounded, never polled.
+- **The cohort, by stage** (feature 386, the GM 2026-10-17): `make cohort` (N seeds from SEED, each refusal or broken rule named) after
+  each fix. No landing owes a cohort while the port switch stands at `rust-only`, as it does (`make switches`), and `make cohort-landing`
+  refuses.
+- Never run a test BESIDE a running gate - two writers on the same pool maps is a source of false RED.
 - Update the predictably-affected unit tests in the SAME edit as the engine change. **Cycle discipline**
   (GM 2026-08-26, feature 133 T10): re-read the WHOLE diff for convention misses before the first test run, fix everything a
   failing run lists before re-running, use the scaffold where one exists (`make task-add`, `make builder-brief`) and not a convention
@@ -106,8 +99,8 @@ needed (a small change, a long test, again) - and, where the cause is the toolin
   free (451 T175); one naming no tree freezes every tree the session owns, and a roll freezes the tree it runs in, so draft a fix
   outside it until they have returned.
 - **Deleting a repair step** is measured on a fresh block rolled BEFORE the change, seed by seed
-  (`make cohort N=48 SEED=<that block's first seed> FRESH=0 JOBS=3`), bisecting any new failure: the landing cohort's
-  fixed seeds passed feature 417 T41's deletion while a fresh seed regressed.
+  (`make cohort N=48 SEED=<that block's first seed>`), bisecting any new failure: a fixed set of seeds once passed a deletion that a
+  fresh seed showed to be a regression.
 - **A CPU-time bound in a test** inflates 2-4x under load on this hybrid CPU: scale it by a calibration loop, never a hard-coded figure.
 - **Time is the goal of performance work, calls the measure** (feature 435, the GM 2026-10-27: "timings are not a gate, but improving timings is the goal of any performance improvement ticket"): plan a speed change
   with `docs/process/performance-checklist.md` (`make task-add ... PERF=1`) - where the time goes, whether it removes work or only
@@ -115,10 +108,8 @@ needed (a small change, a long test, again) - and, where the cause is the toolin
   a before-and-after timing as evidence, never as a gate.
 - **Counted work is the measure, timings only recorded** (feature 427 T03, the GM 2026-10-26: "keep recording the timings, but
   completely stop using timings as a gate on anything ... the call counts themselves are the thing that we are gating on"): the
-  Rust stages' counted operations, `make work-budget` (a hamlet stage) and `make budget-sheets` (a Mode A stage), against their
-  budgets (feature 443). The Python call-count bookends (`make perf`, `perf-report`, `perf-review`, `perf-profile`, the
-  perf-explain family) counted the Python engine and went with it (feature 444 T39); their names left the Makefile with
-  feature 449 T223.
+  stages' counted operations, `make work-budget` (a hamlet stage) and `make budget-sheets` (a stage of a building or compound sheet),
+  against their budgets (feature 443).
 
 **Placement** ([`docs/process/map-work-checklist.md`](../../docs/process/map-work-checklist.md) asks these in the plan)
 
@@ -139,11 +130,11 @@ record, not by running a generator again.
 
 **Performance** ([`docs/guidance/engine/performance.md`](../../docs/guidance/engine/performance.md))
 
-- Every slow gen profiled here was *a per-candidate scan of geometry that does not change during the scan*: build the
+- Every slow map drawing profiled here was *a per-candidate scan of geometry that does not change during the scan*: build the
   blocked ground ONCE and ask it per candidate (`OVERLAP_SCAN_INDEXED_ONCE`; the shapes: `docs/process/performance-checklist.md`).
 - **Maps may ALWAYS change for speed** (GM 2026-09-30: *"They do NOT need to remain identical in output"*; 2026-10-18:
   *"anytime we are trying to make things faster, it's always okay for maps to change, so long as the changes don't violate
-  our research findings"*), held to the rules and the research claims, rather than to byte-identity. A slow CHECK is INDEXED, never coarsened. Trust the A/B against HEAD, not cProfile's seconds.
+  our research findings"*), held to the rules and the research claims, rather than to byte-identity. A slow CHECK is INDEXED, never coarsened. Trust the A/B against HEAD.
 - **So may any port or change** (GM 2026-11-18, `docs/process/feature-work/part-2.md`: *"remove any references to things needing to be bitwise
   identical or anything like that as an exactness standard"*): an output may differ so long as everything works - tests pass,
   callers get their job done, research claims hold - a drawn output must pass its checks, a ported check must still do its job (red fixtures fail, good sheets pass). The same code and
@@ -155,7 +146,7 @@ record, not by running a generator again.
 conversion. `ONE_MAP_PROVEN_BEFORE_MANY`: a cohort of seeds is a stronger test than one map, and a seed that passed before your
 change and fails after it is a REGRESSION.
 
-**A fix that FAILED is recorded at the point of change** (as the hamlet generator's modules record their dead ends), so
+**A fix that FAILED is recorded at the point of change** (a comment beside the code it concerns), so
 a later session does not re-try it. **Before you build on a property of the engine, check whether anyone DECIDED it**
 ([`docs/guidance/engine/decisions.md`](../../docs/guidance/engine/decisions.md)); a decision left open
 carries its sketch (`PLAN_LINTED_BEFORE_REVIEW.open_decision_sketched`).

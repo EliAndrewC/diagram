@@ -6,13 +6,13 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use super::slot::{quick, quiet};
+use super::slot::{quick, quiet, spare};
 use super::{two_crates, world_with, World};
 use crate::checks::scratch;
 use crate::rustc::slot::mark::FILE;
 use crate::rustc::slot::policy::KNOB as POLICY;
 use crate::rustc::slot::room::{Room, EXTRA};
-use crate::rustc::slot::{around, around_small, free_now, pool, spare, take, Slots, COUNT, SMALL};
+use crate::rustc::slot::{around, around_small, first_free, pool, take, Slots, COUNT, SMALL};
 
 // `count` quick slots under `dir` with one room slot.
 pub(super) fn roomy(dir: &Path, count: usize) -> Slots {
@@ -39,7 +39,7 @@ fn a_third_wide_slot_is_taken_whatever_the_memory_reads() {
     let two = take(&slots, "two\n", &mut quiet);
     assert!(!one.hold.as_ref().unwrap().room() && !two.hold.as_ref().unwrap().room());
     assert!(spare(&slots), "the room slot is spare while it is free");
-    // `spare`'s look locked the room slot for an instant, and a sibling test's spawn can hold that lock a moment past the look (fork
+    // the look locked the room slot for an instant, and a sibling test's spawn can hold that lock a moment past the look (fork
     // before exec), so the third is given a ceiling of 10 s to wait that moment out, where the others have none
     let patient = Slots {
         ceiling: std::time::Duration::from_secs(10),
@@ -56,7 +56,7 @@ fn a_third_wide_slot_is_taken_whatever_the_memory_reads() {
     );
     // never a fourth: the room is one slot wide
     assert!(take(&slots, "four\n", &mut quiet).hold.is_none());
-    assert!(free_now(&slots, "five\n").is_none());
+    assert!(first_free(&slots, "five\n").unwrap().is_none());
     // no room configured is the count alone
     assert!(take(&at_once(quick(&dir, 2)), "six\n", &mut quiet)
         .hold
@@ -109,7 +109,7 @@ fn a_fourth_wide_build_runs_at_places_and_marks_its_place() {
         marks,
         [Some("wide"), Some("wide"), Some("room"), Some("room-2")]
     );
-    assert!(free_now(&slots, "a fifth\n").is_none());
+    assert!(first_free(&slots, "a fifth\n").unwrap().is_none());
 }
 
 #[test]
@@ -176,7 +176,7 @@ fn the_lane_s_overflow_into_a_room_slot_marks_itself_room() {
     assert!(held_lane.is_some() && held_wide.is_some());
     let args = ["test".to_owned(), "--no-run".to_owned()];
     let hold = around_small(&world, &a, &args, &mut BTreeMap::new());
-    assert!(hold.as_ref().is_some_and(super::super::slot::Hold::room));
+    assert!(hold.as_ref().is_some_and(|h| h.room()));
     assert_eq!(marked(&dir), [("room".to_owned(), "build".to_owned())]);
     // with the counted slot free the same overflow is an ordinary one, marked `overflow`. The room slot stays held meanwhile: a slot's
     // lock outlives its hold's drop while a sibling test's spawn still holds an inherited copy (fork before exec), and with the room

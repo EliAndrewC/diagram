@@ -1,19 +1,61 @@
 {
   "label": "CONVENTION",
-  "values": [],
+  "summary": "A guard file is edited only with its reason stated",
+  "values": [
+    {
+      "name": "PERMIT_SECONDS",
+      "value": 3600.0,
+      "date": "2026-10-18",
+      "measurement": null,
+      "at": "rust/guard/command_rules/src/guards/guard_file_hooks.rs:PERMIT_SECONDS"
+    }
+  ],
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "more than 25 refusals for want of a reason per 100 of the last 1,000 landed tasks, each refusal taken as a task of its own, so a bound from above (a GUESS; 224 against 1,444 tasks, 16 per 100, on 2026-12-10 to 2026-12-23)"
+    },
+    {
+      "kind": "event",
+      "case": "a guard found weakened by an edit no permit, marker or commit message gave a reason for"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/command_rules/src/guards/guard_file_hooks.rs refuses an edit of a guard file with no permit or marker reason"
+      "what": "rust/guard/command_rules/src/guards/guard_file_hooks.rs refuses an edit of a guard file with no permit or marker reason, tells a Read of one, and grants the permits of make guard-edit"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/paths/src/guard_files.rs names the guard files"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/command_rules/src/guards/make_only_hooks.rs refuses a shell write of a guard file"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the guard log's guard-file firings counted by event and rule over a window, with the refusals a Read had warned of and those followed by the same edit with its reason, against the tasks landed, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
+      "why": "the make-only guard's other rules (make, cargo, entry points) and the seams of its shell reading; the tests of a guard file's shell write name their rule"
+    },
+    {
+      "tests": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
+      "why": "the recipe-comment detector, which is RECIPE_COMMENT_NEVER_RUNS's, and an input naming no file"
+    },
+    {
+      "tests": "tests/hooks/test-guard-file-hooks.sh",
+      "why": "the recipe-comment section, which is RECIPE_COMMENT_NEVER_RUNS's"
+    },
+    {
+      "tests": "tests/hooks/test-make-only-hooks.sh",
+      "why": "the make-only guard's other rules; the section of guard files written from a shell names its rule"
+    }
+  ]
 }

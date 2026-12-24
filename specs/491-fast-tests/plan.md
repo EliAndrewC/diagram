@@ -130,17 +130,22 @@ otherwise (FR-008), his words recorded: a change he directs changes the file.
 - `plan/22-t75-to-t77.md`
 - `plan/23-t78.md`
 - `plan/24-t79-to-t83.md`
-- `plan/25-t80.md`
+- `plan/25-t82-to-t75.md`
+- `plan/26-t85-to-t86.md`
+- `plan/27-t88-to-t93.md`
+- `plan/28-t29-to-t91.md`
+- `plan/29-t89.md`
+- `plan/30-t90-to-t94.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T82 (<why: the finding or measurement that files it>)
+### T95 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T82 Approach (checklist part A)
+### T95 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
@@ -160,11 +165,4 @@ otherwise (FR-008), his words recorded: a change he directs changes the file.
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
-
-### T82 Filing checklist (in place of the plan review)
-
-1. **Every figure the line names.** the tier's test-side minutes and step split before and after; each module's branches covered of all
-2. **The population and the share sampled.** the check-tier runs of the days before and after each landing; the modules of T27 to T72
-3. **What it must run before.** none: it waits for the follow-ups to land
-4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>
 

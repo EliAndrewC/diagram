@@ -13,21 +13,21 @@ use super::super::take_main::TAKE_TRIES;
 use super::{cli, file, file_from};
 use l7r_gate_land_base::testkit::{repo, TASKS};
 
-const TASKS_MD: &str = "specs/451-x/tasks.md";
+pub(super) const TASKS_MD: &str = "specs/451-x/tasks.md";
 // A spec the review gate passes: its Review history records FAITHFUL.
 const FAITHFUL_SPEC: &str =
-    "# Feature\n\n**Status**: Draft\n**Affects**: tooling\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n";
-const STAGED: &str = "{\"hand-in-base\": {\"state\": \"staged\"}}\n";
+    "# Feature\n\n**Status**: Draft\n**Approved**: the GM, 2026-12-01, \"please build this one\"\n**Affects**: tooling\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n";
+pub(super) const STAGED: &str = "{\"hand-in-base\": {\"state\": \"staged\"}}\n";
 
 // A clone at `hand-in-base` `staged` (or `knob`), `staging` at its HEAD, a tool tree detached beside it for a hand-in's stand-in.
-struct World {
+pub(super) struct World {
     dir: TempDir,
-    root: PathBuf,
+    pub(super) root: PathBuf,
     tool: PathBuf,
 }
 
 impl World {
-    fn new(tag: &str, knob: &str) -> Self {
+    pub(super) fn new(tag: &str, knob: &str) -> Self {
         let (dir, root) = repo(tag);
         put(&root, "docs/settings/switches.json", knob);
         // the fixture's feature reviewed, so a filing of its tasks.md is held back by nothing
@@ -51,7 +51,7 @@ impl World {
         hand_in_at(&self.tool, files)
     }
 
-    fn rev(&self, name: &str) -> String {
+    pub(super) fn rev(&self, name: &str) -> String {
         git(&self.root, &["rev-parse", name])
     }
 }
@@ -966,7 +966,7 @@ fn committed_files_the_clone_s_head_alone_and_leaves_every_uncommitted_edit() {
         TASKS_MD,
         &with_task("T10").replace("T1 ", "T1 edited "),
     );
-    let said = super::chosen(&w.root, "", &[], "1");
+    let said = super::chosen(&w.root, "", "", &[], "1");
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(w.rev(STAGING), made);
     assert_eq!(git(&w.root, &["log", "-1", "--format=%s"]), tool_s);
@@ -978,9 +978,9 @@ fn committed_files_the_clone_s_head_alone_and_leaves_every_uncommitted_edit() {
         git(&w.root, &["status", "--porcelain", "--untracked-files=no"]),
         format!("M {TASKS_MD}")
     );
-    let again = super::chosen(&w.root, "", &[], "1");
+    let again = super::chosen(&w.root, "", "", &[], "1");
     assert!(again.stdout.contains("nothing to file"), "{}", again.stdout);
-    let both = super::chosen(&w.root, "451: x", &[], "1");
+    let both = super::chosen(&w.root, "", "451: x", &[], "1");
     assert_eq!(both.code, 2);
     assert!(
         both.stderr

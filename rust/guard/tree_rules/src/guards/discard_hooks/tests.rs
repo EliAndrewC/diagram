@@ -41,6 +41,7 @@ fn refused(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Refuse(t)] if t.contains(words))
 }
 
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused.
 #[test]
 fn every_spelling_that_discards_a_modified_file_is_refused() {
     let at = repo("block");
@@ -67,6 +68,7 @@ fn every_spelling_that_discards_a_modified_file_is_refused() {
     );
 }
 
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes.
 #[test]
 fn what_discards_nothing_passes() {
     let at = repo("allow");
@@ -87,6 +89,8 @@ fn what_discards_nothing_passes() {
     }
 }
 
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused.
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes.
 #[test]
 fn an_unclosed_quote_falls_back_to_whitespace() {
     let at = repo("quote");
@@ -98,20 +102,202 @@ fn an_unclosed_quote_falls_back_to_whitespace() {
     assert!(run("git checkout -- new.txt", &at).is_empty());
 }
 
+// A merge under way does not open the flags for a file not in conflict: git writes its staged copy over it (519 T70). A real
+// conflict is `e2e.rs`'s.
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes.
 #[test]
-fn a_side_of_a_merge_is_resolution_only_during_a_merge() {
+fn a_side_of_a_merge_is_refused_for_a_file_not_in_conflict() {
     let at = repo("merge");
-    assert!(refused(
-        &run("git checkout --ours -- dirty.py", &at),
-        "dirty.py"
-    ));
+    let refuse = || {
+        for cmd in [
+            "git checkout --ours -- dirty.py",
+            "git restore --theirs dirty.py",
+            "git checkout -- dirty.py",
+        ] {
+            assert!(refused(&run(cmd, &at), "dirty.py"), "{cmd}");
+        }
+    };
+    refuse();
     std::fs::write(format!("{at}/.git/MERGE_HEAD"), "x").unwrap();
-    assert!(run("git checkout --ours -- dirty.py", &at).is_empty());
-    assert!(run("git restore --theirs dirty.py", &at).is_empty());
-    assert!(refused(&run("git checkout -- dirty.py", &at), "dirty.py"));
+    refuse();
     assert!(run("git checkout --ours -- dirty.py", "/no/such/repo").is_empty());
 }
 
+// Git's own options before the subcommand, one or several, in any order (519 T89).
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused.
+#[test]
+fn an_option_of_git_before_the_subcommand_hides_nothing() {
+    let at = repo("global");
+    for cmd in [
+        "git -c k=v checkout -- dirty.py",
+        "git --no-pager checkout -- dirty.py",
+        "git --no-pager restore dirty.py",
+        "git -c a=b --no-pager -c c=d -P restore dirty.py",
+        "git --namespace n --config-env=a=B checkout dirty.py",
+        "git  checkout -- dirty.py",
+        "git -C sub -C .. checkout -- dirty.py",
+        "git --no-pager -C sub checkout -- ../dirty.py",
+    ] {
+        assert!(refused(&run(cmd, &at), "dirty.py"), "{cmd}");
+    }
+    for cmd in [
+        "git -c k=v checkout -- clean.py",
+        "git --no-pager checkout main",
+        "git --no-pager log -- checkout",
+        "git --no-pager",
+        "git -c",
+    ] {
+        assert!(run(cmd, &at).is_empty(), "{cmd}");
+    }
+}
+
+// A command is judged wherever the shell would run it, and in the directory it would run in (519 T62).
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused.
+#[test]
+fn a_discard_is_found_on_any_line_and_in_the_directory_it_runs_in() {
+    let at = repo("placed");
+    for cmd in [
+        "git status\ngit checkout -- dirty.py",
+        "(git checkout -- dirty.py)",
+        "cd sub && git checkout -- ../dirty.py",
+        "(cd sub); git checkout -- dirty.py",
+        "if git restore dirty.py; then echo x; fi",
+        "bash <<'S'\ngit checkout -- dirty.py\nS",
+        "sh -s <<'S'\ncd sub\ngit checkout -- ../dirty.py\nS",
+        "cat <<'S' | bash\ngit checkout -- dirty.py\nS",
+        "bash -c 'git checkout -- dirty.py'",
+        // a `cd` to a place not there, or that only the shell knows, may leave the shell where it was
+        "cd /no/such/place; git checkout -- dirty.py",
+        "cd \"$W\" && git checkout -- dirty.py",
+    ] {
+        assert!(refused(&run(cmd, &at), "dirty.py"), "{cmd}");
+    }
+    for cmd in [
+        format!("cd {at} && git checkout -- dirty.py"),
+        format!("W={at}\ncd $W\ngit checkout -- dirty.py"),
+    ] {
+        assert!(refused(&run(&cmd, "/"), "dirty.py"), "{cmd}");
+    }
+}
+
+// What only names a command, or writes it to a file, runs nothing (519 T62).
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes.
+#[test]
+fn a_command_only_mentioned_passes() {
+    let at = repo("mention");
+    for cmd in [
+        "echo git checkout -- dirty.py",
+        "git commit -m \"a note; git checkout -- dirty.py\"",
+        "git commit -F - <<'M'\nnever run\ngit checkout -- dirty.py\nM",
+        "cat > s.sh <<'S'\ncd /elsewhere\ngit checkout HEAD -- dirty.py\nS",
+        "cat <<'S' > s.sh\ngit checkout main -- dirty.py\nS\nchmod +x s.sh",
+        "ls # git checkout -- dirty.py",
+        // judged in the directory it runs in, where no such file is changed
+        "cd sub && git checkout -- dirty.py",
+        "cd / && git checkout -- dirty.py",
+    ] {
+        assert!(run(cmd, &at).is_empty(), "{cmd}");
+    }
+}
+
+// A forced switch writes over every changed file, staged or not; a plain one keeps them (519 T62).
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused.
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes.
+#[test]
+fn a_forced_switch_over_changed_files_is_refused_and_a_plain_one_passes() {
+    let at = repo("forced");
+    git(&at, &["update-ref", "refs/heads/side", "HEAD"]);
+    git(&at, &["update-ref", "refs/remotes/origin/far", "HEAD"]);
+    let forced = [
+        "git checkout -f side",
+        "git checkout --force side",
+        "git checkout -qf side --",
+        "git checkout -f",
+        "git checkout -f far",
+        "git checkout -f -",
+        "git checkout -f -b new",
+        "git checkout -fbnew",
+        "cd sub && git checkout -f side",
+    ];
+    for cmd in forced {
+        assert!(refused(&run(cmd, &at), "dirty.py"), "{cmd}");
+    }
+    for cmd in [
+        "git checkout side",
+        "git checkout far",
+        "git checkout -",
+        "git checkout side --",
+        "git checkout -b new side",
+        "git checkout --orphan=new",
+        "git checkout -f clean.py",
+        "git checkout",
+    ] {
+        assert!(run(cmd, &at).is_empty(), "{cmd}");
+    }
+    git(&at, &["add", "dirty.py"]);
+    assert!(refused(&run(forced[0], &at), "dirty.py"));
+    git(&at, &["commit", "-q", "-m", "two"]);
+    std::fs::write(format!("{at}/new.txt"), "").unwrap();
+    for cmd in forced {
+        assert!(run(cmd, &at).is_empty(), "{cmd}");
+    }
+}
+
+// A lone name is a file's where no branch has it (519 T62, 509 T49).
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused.
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes.
+#[test]
+fn a_bare_name_is_a_file_unless_a_branch_has_it() {
+    let at = repo("bare");
+    std::fs::write(format!("{at}/Makefile"), "a\n").unwrap();
+    git(&at, &["add", "."]);
+    git(&at, &["commit", "-q", "-m", "two"]);
+    assert!(run("git checkout Makefile", &at).is_empty());
+    std::fs::write(format!("{at}/Makefile"), "b\n").unwrap();
+    assert!(refused(&run("git checkout Makefile", &at), "Makefile"));
+    git(&at, &["update-ref", "refs/heads/Makefile", "HEAD"]);
+    assert!(run("git checkout Makefile", &at).is_empty());
+    assert!(refused(&run("git checkout -- Makefile", &at), "Makefile"));
+}
+
+// What the index holds is not lost by a checkout from it; it is by one that writes over the index too (519 T62, 509 T49).
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused.
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes.
+#[test]
+fn a_change_staged_whole_is_lost_only_where_the_index_is_written_over() {
+    let at = repo("staged");
+    for cmd in ["git restore -S dirty.py", "git restore -s HEAD -S dirty.py"] {
+        assert!(run(cmd, &at).is_empty(), "{cmd}");
+    }
+    assert!(refused(
+        &run("git restore -sHEAD dirty.py", &at),
+        "dirty.py"
+    ));
+    git(&at, &["add", "dirty.py"]);
+    for cmd in [
+        "git checkout -- dirty.py",
+        "git checkout dirty.py",
+        "git checkout dirty.py clean.py",
+        "git checkout --conflict diff3 -- dirty.py",
+        "git restore dirty.py",
+        "git restore --source HEAD dirty.py",
+        "git restore --source=HEAD -- dirty.py",
+    ] {
+        assert!(run(cmd, &at).is_empty(), "{cmd}");
+    }
+    for cmd in [
+        "git checkout HEAD -- dirty.py",
+        "git checkout main dirty.py",
+        "git restore -SW dirty.py",
+        "git restore --staged --worktree dirty.py",
+    ] {
+        assert!(refused(&run(cmd, &at), "dirty.py"), "{cmd}");
+    }
+    std::fs::write(format!("{at}/dirty.py"), "c\n").unwrap();
+    assert!(refused(&run("git checkout -- dirty.py", &at), "dirty.py"));
+}
+
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason.
 #[test]
 fn the_escape_needs_a_reason_and_the_entry_reads_the_cwd() {
     let at = repo("esc");
@@ -133,6 +319,7 @@ fn the_escape_needs_a_reason_and_the_entry_reads_the_cwd() {
 
 // A `git checkout .` names every modified file of the tree; the refusal names the first few and `git status --short`.
 // Asserts GUARD_MESSAGE_TERSE.list_capped.
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused.
 #[test]
 fn a_checkout_of_many_modified_files_names_the_first_few_and_the_command_for_the_rest() {
     let at = repo("many");
@@ -151,6 +338,7 @@ fn a_checkout_of_many_modified_files_names_the_first_few_and_the_command_for_the
 }
 
 // Git spelled by its path, behind a `\` or a wrapper is git; a program whose name only ends in git is not.
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.any_spelling_read.
 #[test]
 fn git_is_read_however_it_is_spelled() {
     let at = repo("spelled");
@@ -206,6 +394,7 @@ fn trees(tag: &str) -> l7r_base::tempdir::Held<String> {
 }
 
 // `git worktree remove` (forced or not) of a worktree that holds modified or untracked files is refused, both kinds named.
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.tree_removal_refused.
 #[test]
 fn removing_a_worktree_that_holds_uncommitted_work_is_refused() {
     let at = trees("block");
@@ -237,6 +426,32 @@ fn removing_a_worktree_that_holds_uncommitted_work_is_refused() {
             "/",
             "f.py",
         ),
+        // an option of git's own before `worktree` (519 T96), a line of its own, a subshell and a `cd`
+        (
+            "git --no-pager worktree remove --force .worktrees/modified",
+            at.as_str(),
+            "f.py",
+        ),
+        (
+            "git --no-pager -c k=v worktree remove -f .worktrees/untracked",
+            at.as_str(),
+            "probe.rs",
+        ),
+        (
+            "git status\n(git worktree remove --force .worktrees/modified)",
+            at.as_str(),
+            "f.py",
+        ),
+        (
+            "cd .worktrees && git worktree remove --force modified",
+            at.as_str(),
+            "f.py",
+        ),
+        (
+            &*format!("bash <<'S'\ncd {at}\ngit worktree remove --force .worktrees/modified\nS"),
+            "/",
+            "f.py",
+        ),
     ] {
         let got = run(cmd, base);
         assert!(refused(&got, names), "{cmd}: {got:?}");
@@ -245,6 +460,8 @@ fn removing_a_worktree_that_holds_uncommitted_work_is_refused() {
     }
 }
 
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.tree_removal_refused.
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason.
 #[test]
 fn removing_a_worktree_that_holds_nothing_uncommitted_passes() {
     let at = trees("allow");
@@ -255,6 +472,9 @@ fn removing_a_worktree_that_holds_nothing_uncommitted_passes() {
         "git worktree remove --force plain",
         "git worktree remove",
         "git worktree list",
+        "git --no-pager worktree remove --force .worktrees/clean",
+        "echo git worktree remove --force .worktrees/modified",
+        "cat > s.sh <<'S'\ngit worktree remove --force .worktrees/modified\nS",
         "git worktree add .worktrees/new",
         "git worktree remove --force .worktrees/modified  # DISCARD_OK: the probe is copied out already",
     ] {
@@ -262,6 +482,8 @@ fn removing_a_worktree_that_holds_nothing_uncommitted_passes() {
     }
 }
 
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused.
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.tree_removal_refused.
 #[test]
 fn a_checkout_and_a_worktree_removal_in_one_command_are_both_named() {
     let at = trees("both");
@@ -273,3 +495,5 @@ fn a_checkout_and_a_worktree_removal_in_one_command_are_both_named() {
     assert!(refused(&got, "probe.rs"));
     assert!(refused(&got, "worktree removal"));
 }
+
+mod e2e;

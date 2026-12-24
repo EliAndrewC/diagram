@@ -1,5 +1,5 @@
 // A git start whose tries are spent (`l7r_base::spawn`) is never read as an empty answer where that answer steers a write: a tree's
-// held paths, the pre-warm's "nothing moved", a branch's tip.
+// held paths, a branch's tip.
 
 use std::io;
 use std::os::unix::process::ExitStatusExt as _;
@@ -7,7 +7,6 @@ use std::path::Path;
 use std::process::{ExitStatus, Output};
 
 use super::super::base::tip_of;
-use super::super::prewarm::moved_none;
 use super::super::{differs, held_of};
 
 // A git start that failed, as one does with a bad address.
@@ -47,13 +46,6 @@ fn a_path_whose_blob_could_not_be_read_differs() {
     assert!(differs(&ran(0, "abc\n"), &unstarted()));
     assert!(!differs(&ran(0, "abc\n"), &ran(0, "abc")));
     assert!(differs(&ran(0, "abc"), &ran(1, "")));
-}
-
-#[test]
-fn a_diff_that_did_not_start_says_nothing_moved_is_not_so() {
-    assert!(!moved_none(&unstarted()));
-    assert!(moved_none(&ran(0, "\n")));
-    assert!(!moved_none(&ran(0, "rust/Cargo.toml\n")));
 }
 
 #[test]

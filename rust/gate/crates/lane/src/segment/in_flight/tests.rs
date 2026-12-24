@@ -1,6 +1,7 @@
 // What each runner would lose to `make lane-stop NOW=1`, over logs of the forms the runners write.
 
-use l7r_gate_core::ci::fixtures::{put, repo};
+use crate::asks::tests::repo;
+use l7r_gate_core::ci::fixtures::put;
 use serde_json::{json, Value};
 
 use super::{promotion, validation};

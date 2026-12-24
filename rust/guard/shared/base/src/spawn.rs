@@ -86,7 +86,7 @@ pub fn output(cmd: &mut Command) -> io::Result<Output> {
     }
     // a test's repository in memory answers here as it does through `tool`, since some readers ask git through this function
     #[cfg(any(test, feature = "test-env"))]
-    if let Some(given) = crate::testkit::git::output(cmd) {
+    if let Some(given) = crate::testkit::git::output(cmd, "") {
         return Ok(given);
     }
     cmd.stdin(Stdio::null())
@@ -103,6 +103,10 @@ pub fn output(cmd: &mut Command) -> io::Result<Output> {
 // [`output`]'s.
 pub fn fed(cmd: &mut Command, input: String) -> io::Result<Output> {
     if let Some(given) = answered(cmd, &input) {
+        return Ok(given);
+    }
+    #[cfg(any(test, feature = "test-env"))]
+    if let Some(given) = crate::testkit::git::output(cmd, &input) {
         return Ok(given);
     }
     cmd.stdin(Stdio::piped())

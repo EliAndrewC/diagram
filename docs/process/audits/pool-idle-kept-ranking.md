@@ -11,6 +11,7 @@ cost: the print's walk and the kept file's write on a miss (about 0.1 s, in the 
 last-audited: 2026-12-09
 cadence-days: 30
 covers: RACY_SECS
+covers: HELD_SECS
 ---
 
 477 T335 (`rust/guard/shared/queue/src/builder_queue/policy/kept.rs`): the ranking is written beside a print of every input it reads -
@@ -21,3 +22,5 @@ feature's event log for a landing's day is never kept. RACY_SECS, 2 s, is a GUES
 is used for its own Stop alone, since a write in the same timestamp tick as the print could leave a file's times and size as printed.
 Weighed against the task line's other choices: a ranking written by its writers (every writer of every input, git's included, would
 have to write it) and the bar restated for this rule (left to T339, which carries the Stops whose inputs moved).
+
+The lane's runners keep their ranking and their walk in memory (2026-12-23): about 15 s of processor time for a pick whose inputs changed, 0.5 s for one whose did not. `HELD_SECS` (60 s, a GUESS) bounds how long a free tree waits on an answer that was wrong when it was made.

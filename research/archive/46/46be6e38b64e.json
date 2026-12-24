@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T13:41:59+00:00",
+ "final_url": "https://nagaoka-id.repo.nii.ac.jp/record/228/files/p55-59.pdf",
+ "first": "46/46be6e38b64e/20261223T134150Z",
+ "gm_copies": [],
+ "keys": [
+  "hirayama-2018-nail-prices"
+ ],
+ "notes": [],
+ "outcome": "partial",
+ "path": "46/46be6e38b64e/20261223T134150Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "f3f3a2b772fc88392c6efc02d9c01c222d22aea9c87dbcf32ee591d8beaa2ae9",
+ "url": "https://nagaoka-id.repo.nii.ac.jp/record/228/files/p55-59.pdf"
+}

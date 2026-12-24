@@ -217,6 +217,39 @@ fn a_commit_is_read_from_the_index_unless_it_takes_the_tree() {
     assert!(judge_staging("git commit -m x", "/no/such/dir", asked).is_empty());
 }
 
+// A commit naming paths takes their copies on disk, whatever is staged, so a line dropped after the staging is seen.
+// Asserts FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted.
+#[test]
+fn a_commit_naming_paths_is_read_from_the_disk() {
+    let (_dir, at, _) = repo("named");
+    let on_disk = |text: &str| spec(&at, "381-named", text);
+    on_disk(&line(QUOTE));
+    git(&at, &["add", "."]);
+    on_disk("# no line now\n");
+    let said = [format!("yes, {QUOTE}")];
+    let kinds = |cmd: &str| -> Vec<String> {
+        let bad = judge_staging(cmd, &at, || &said[..]);
+        bad.into_iter().map(|(kind, _)| kind).collect()
+    };
+    for named in [
+        "git commit -m x -- specs/381-named/",
+        "git commit -m x specs/381-named/spec.md",
+        "git commit -i -m x -- specs/381-named/spec.md",
+        // the staged copy is committed, then the one on disk staged
+        "git commit -m x && git add specs",
+    ] {
+        assert_eq!(kinds(named), ["no-line"], "{named}");
+    }
+    assert!(kinds("git commit -m 'x -- specs/381-named/'").is_empty());
+    // the other way round: the bad copy is the staged one
+    git(&at, &["add", "."]);
+    on_disk(&line(QUOTE));
+    assert_eq!(kinds("git commit -m x"), ["no-line"]);
+    assert_eq!(kinds("git commit -m x && git add specs"), ["no-line"]);
+    assert!(kinds("git commit -m x -- specs/381-named/").is_empty());
+    assert!(kinds("git add specs && git commit -m x").is_empty());
+}
+
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.new_features_only.
 #[test]
 fn a_rename_a_renumber_and_a_copy() {
@@ -243,6 +276,9 @@ fn an_issue_filed_for_the_gm_is_approved_by_his_standing_words() {
     let std = "you should treat features that I have asked to be filed as automatic approval";
     let req = "# Request: EliAndrewC/diagram#7\n\n**[gm-assistant]** the body\n";
     assert!(standing(&line(std), req));
+    // the heading quoted further down files nothing
+    let later = format!("# Request: my own idea\n\nLike this one:\n\n{req}");
+    assert!(!standing(&line(std), &later));
     assert!(
         !standing(&line(std), "# Request: other\n**[gm-assistant]**")
             && !standing(&line("other words here"), req)
@@ -450,6 +486,75 @@ fn the_gm_review_box_under_a_closed_status_passes_a_push() {
     assert!(run_push(&at, &tr).is_empty());
 }
 
+// A push is read wherever the command runs the script, and a mention of it runs nothing.
+// Asserts FEATURE_FILED_WITH_GM_APPROVAL.landed_open.
+#[test]
+fn every_run_of_the_push_script_is_read_and_no_mention_of_it() {
+    let (_dir, at, _) = based("runs", &[]);
+    let read = |cmd: &str| super::push_repos(cmd, &at).len();
+    for run in [
+        "timeout 600 scripts/sync-with-main.sh push",
+        "timeout -k 5 600 bash -x ./scripts/sync-with-main.sh done",
+        "if true; then\n    scripts/sync-with-main.sh push 2>&1 | tee log\nfi",
+        "A=1 nohup \"$PWD/scripts/sync-with-main.sh\" push &",
+        "(cd specs && ../scripts/sync-with-main.sh push)",
+        "bash -c 'scripts/sync-with-main.sh push'",
+        "D=specs; cd $D; ../scripts/sync-with-main.sh done",
+    ] {
+        assert_eq!(read(run), 1, "{run}");
+    }
+    for mention in [
+        "echo scripts/sync-with-main.sh push",
+        "grep -n 'x; scripts/sync-with-main.sh push' notes",
+        "# scripts/sync-with-main.sh push",
+        "cat > notes <<'EOF'\nscripts/sync-with-main.sh push\nEOF",
+        "scripts/sync-with-main.sh sync-in",
+        "scripts/sync-with-main.sh",
+        "cd /no/such && scripts/sync-with-main.sh push",
+    ] {
+        assert_eq!(read(mention), 0, "{mention}");
+    }
+}
+
+// A run behind a wrapper is judged as a plain one is.
+// Asserts FEATURE_FILED_WITH_GM_APPROVAL.landed_open.
+#[test]
+fn a_push_behind_a_wrapper_is_refused_as_a_plain_one_is() {
+    let (_dir, at, tr) = based("wrapped", &[CLOSED]);
+    spec(&at, "300-closed", "**Status**: Filed - more work\n");
+    commit(&at, "reopen");
+    let push = "set -e\n  timeout 600 scripts/sync-with-main.sh push";
+    assert!(refused(
+        &run(push, &at, &tr),
+        "300-closed/spec.md: closed before"
+    ));
+}
+
+// A work task added to a feature closed by its ticks reopens it, though a row waits for the GM's review.
+// Asserts FEATURE_FILED_WITH_GM_APPROVAL.landed_open.
+#[test]
+fn a_task_added_beside_an_unreviewed_row_lands_the_feature_open() {
+    let (_dir, at, tr) = repo("row-waits");
+    spec(&at, "307-tasks", "**Status**: In progress\n");
+    let file = |name: &str, text: &str| {
+        std::fs::write(format!("{at}/specs/307-tasks/{name}"), text).unwrap();
+    };
+    file("tasks.md", "- [x] T01 a\n");
+    file("gm-review.jsonl", "{\"row\": 1}\n");
+    commit(&at, "base");
+    git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    file("tasks.md", "- [x] T01 a\n- [ ] T02 new\n");
+    commit(&at, "a task");
+    assert_eq!(
+        super::at_rev(&at, "HEAD", "307-tasks").unwrap().state,
+        "open"
+    );
+    assert!(refused(
+        &run_push(&at, &tr),
+        "307-tasks/spec.md: closed before"
+    ));
+}
+
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.landed_open.
 #[test]
 fn a_feature_one_gm_box_from_done_stays_settled() {
@@ -457,7 +562,7 @@ fn a_feature_one_gm_box_from_done_stays_settled() {
     spec(&at, "305-pending", "**Status**: Filed\n");
     std::fs::write(
         format!("{at}/specs/305-pending/tasks.md"),
-        "- [x] T01 a\n- [ ] T02 b\n",
+        "- [x] T01 a\n- [ ] GM review (make gm-reviewed F=305)\n",
     )
     .unwrap();
     std::fs::write(
@@ -468,11 +573,15 @@ fn a_feature_one_gm_box_from_done_stays_settled() {
     git(&at, &["add", "."]);
     git(&at, &["commit", "-q", "-m", "base"]);
     git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    std::fs::write(format!("{at}/specs/305-pending/gm-review.jsonl"), "").unwrap();
-    commit(&at, "reviewed");
-    // its one open box was a task, not the GM's, so the refusal still says to finish the work
+    std::fs::write(
+        format!("{at}/specs/305-pending/tasks.md"),
+        "- [x] T01 a\n- [ ] T02 b\n- [ ] GM review (make gm-reviewed F=305)\n",
+    )
+    .unwrap();
+    commit(&at, "a task");
+    // its one open box was the GM's, so the refusal says to take the task out again
     let got = run_push(&at, &tr);
-    assert!(refused(&got, "finish the work and close") && !refused(&got, "the GM's to tick"));
+    assert!(refused(&got, "the GM's to tick") && !refused(&got, "finish the work and close"));
     assert!(refused(&got, "305-pending/spec.md: closed before"));
     assert_eq!(
         run(

@@ -3,7 +3,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put, repo};
+use crate::asks::tests::{commit, openable, repo, tip};
+use l7r_gate_core::ci::fixtures::put;
 use serde_json::{json, Value};
 
 use super::slots::{stamp_now, whole};
@@ -48,8 +49,12 @@ fn owed(root: &Path, rows: &[(&str, &str, &str, &str, &str)], moved: &[&str]) {
         })
         .collect();
     put(root, ".git/l7r-lane/repairs.jsonl", &entries);
-    git(root, &["commit", "-q", "--allow-empty", "-m", "the batch"]);
-    let tip = git(root, &["rev-parse", "HEAD"]);
+    commit(root, "the batch");
+    // a fix-up's entry is open while its batch's ref stands where the fix-up was asked, which the queue asks of `git`
+    if rows.iter().any(|r| r.2 == "fixup") {
+        openable(root);
+    }
+    let tip = tip(root, "HEAD");
     let mut lane = String::new();
     for (r, f, kind, _, batch) in rows {
         if *kind == "fix" && !f.is_empty() {
@@ -115,9 +120,19 @@ fn the_2026_12_18_case_a_lane_repair_s_builder_reads_apart_from_the_task_builder
     // no task builder at work: the repair's alone
     held(root, &six[6..]);
     assert_eq!(head(root), "0 + 1fix");
-    // given back to the session, or at its dispatch: a builder the count bounds
+    // given back to the session, or at its dispatch: a builder the count bounds, for the pool-idle Stop too
     owed(root, &r622, &[]);
     assert_eq!(head(root), "1");
+    let common = root.join(".git");
+    let stop = || {
+        let read = l7r_lane::lane_wake::Reading::new(common.clone());
+        l7r_queue::builder_queue::held_at(&read, &l7r_base::builder_pool::read(&common), 1)
+    };
+    assert_eq!(stop(), Some(1));
+    // started by the run list's sweep, its `run-dispatch` move alone and no moved `owed` line: outside both counts
+    let sent = json!({"move": "run-dispatch", "task": "main r622 (repair r622)", "agent_log": "/a/run.log"});
+    crate::log::append(&common, "2026-12-18T15:02:00Z", "move", &sent).unwrap();
+    assert_eq!((head(root), stop()), ("0 + 1fix".to_owned(), None));
 }
 
 #[test]

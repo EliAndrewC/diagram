@@ -121,6 +121,10 @@ fn a_fix_round_s_filing_whose_door_regenerates_refs_stands_on_develop() {
     );
     let on = git(&w.root, &["show", &format!("{DEVELOP}:{rel}")]);
     assert!(on.contains("T09 HELD_RULE fix round of T01"), "{on}");
+    // and develop's own list names the file filed, or a landing of develop would be refused for it
+    let list = format!("{DEVELOP}:docs/process/HELD_RULE/refs.json");
+    let list = git(&w.root, &["show", &list]);
+    assert!(list.contains(&words), "{list}");
 }
 
 // A CLOSE-OUT'S RECORD FILED BESIDE CODE'S OWN FILES, THEN ITS TICK ALONE. The record waits on `staging` for the promotion, so the tick
@@ -256,8 +260,7 @@ fn a_measurement_no_entry_names_never_reaches_staging() {
         &format!("The trials: adopted ({figures}).\n"),
     );
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
-    assert!(w.promote());
-    let on = git(&w.root, &["show", &format!("{DEVELOP}:{figures}")]);
+    let on = git(&w.root, &["show", &format!("{STAGING}:{figures}")]);
     assert_eq!(on, "48.2 min");
 }
 
@@ -352,4 +355,49 @@ fn a_filing_s_merge_of_plan_review_json_compiles_nothing() {
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     let merged = std::fs::read_to_string(out.join("merged")).unwrap_or_default();
     assert!(merged.contains("merge-record"), "{}", said.stdout);
+}
+
+// A TASK TICKED IN A FEATURE WITH NO PLAN REVIEW, FILED: `staging` holds the feature back and `develop` never takes the tick, where the
+// plan gate would refuse every batch after it. The same task withdrawn, which decides nothing, reaches both at once.
+#[test]
+fn a_tick_with_no_plan_review_reaches_neither_branch_and_a_withdrawal_reaches_both() {
+    let w = World::new("flow-filing-no-review");
+    let c = &w.coordinator;
+    let by = || l7r_lane::tiers::By {
+        why: "the flow test asks each builder's plan review",
+        who: "t",
+        utc: "2026-12-23T00:00:00Z",
+    };
+    let clone = l7r_lane::tiers::clone_of(&w.common);
+    l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by()).unwrap();
+    l7r_lane::tiers::set(&clone, l7r_lane::tiers::REVIEW_TIER, "builder", by()).unwrap();
+    let rel = format!("{SPEC}/tasks.md");
+    let open = "- [ ] T02 [kind: mechanism/tooling] the flow's second task";
+    let tasks = std::fs::read_to_string(c.join(&rel)).unwrap();
+    assert!(tasks.contains(open));
+    let file = |line: &str| {
+        put(c, &rel, &tasks.replace(open, line));
+        git(c, &["commit", "-qam", "T02 closed"]);
+        let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
+        assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
+        said.stdout
+    };
+    let ticked = open.replace("[ ]", "[x]");
+    let said = file(&ticked);
+    assert!(
+        said.contains("the plan gate refuses it: no plan-review.json"),
+        "{said}"
+    );
+    for branch in [STAGING, DEVELOP] {
+        assert!(w.tasks_at(branch).contains(open), "{branch}");
+    }
+    file(&format!(
+        "{ticked} Withdrawn 2026-12-23: measured elsewhere"
+    ));
+    for branch in [STAGING, DEVELOP] {
+        assert!(
+            w.tasks_at(branch).contains("Withdrawn 2026-12-23"),
+            "{branch}"
+        );
+    }
 }

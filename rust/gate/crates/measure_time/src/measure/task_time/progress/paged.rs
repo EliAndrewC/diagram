@@ -30,7 +30,7 @@ impl Runner {
 }
 
 // The page sessions running: each run log of the clone (`<git dir>/page-sessions/run-*.log`) written since the read-back that has not
-// said `ALL DONE`, with the brief it is in. A log untouched since the read-back is taken as a dead runner's, since a runner that was
+// said `ALL DONE` (more words may follow it on that line), with the brief it is in. A log untouched since the read-back is taken as a dead runner's, since a runner that was
 // killed leaves its log without that line for good.
 pub fn runners(common: &Path, (lo, now): (f64, f64)) -> Vec<Runner> {
     let dir = common.join("page-sessions");
@@ -46,7 +46,7 @@ pub fn runners(common: &Path, (lo, now): (f64, f64)) -> Vec<Runner> {
             .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
             .map_or(0.0, |d| d.as_secs_f64());
         let text = std::fs::read_to_string(&path).unwrap_or_default();
-        if written < lo || text.lines().any(|l| l == "ALL DONE") {
+        if written < lo || text.lines().any(|l| l.starts_with("ALL DONE")) {
             continue;
         }
         let word = |l: &str, i: usize| l.split(' ').nth(i).map(str::to_owned);

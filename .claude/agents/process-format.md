@@ -15,6 +15,7 @@ decisions in the future, something will be checking whether we did things correc
 pilot ident is one named rule of `docs/process/process-format.md`. The rules marked `checked` are refused by `l7r-gate check
 process-idents`; the rules marked `judged` are this agent's.
 
+<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave -->
 Dispatch on each new-layout ident (`docs/process/<IDENT>/` holding `CLAUDE.md` and `why.md`) a delta adds or changes - `make
 process-format-owed` lists them: one agent an ident. A conversion's runs are dispatched by the saved `close-out` workflow
 (`.claude/workflows/close-out.js`); others by hand, or as a `check-wave` wave where there are four or more. `make
@@ -40,7 +41,7 @@ on what it wrote after the last of the three, is judged as a later run.
 ## Read the BUNDLE, and nothing else
 
 Your dispatch names one bundle file. Read it once, whole: it holds the standards file, every file of the ident's directory but
-its measurement runs, which it names, the `decision.md` a conversion replaced, and the text each `history.md` entry names - its tasks' lines and its rulings - for
+its measurement runs, which it names, the `decision.md` and `history.md` a conversion replaced, and the text each `history.md` entry names (tasks, plan and research sections, briefs, notes, rulings) for
 `reasons_sourced`. Open no other file - a file read under the repository attaches instructions meant for another
 session, and a file you fetched beyond the bundle is one the record cannot show you judged. If your dispatch names no bundle, say so
 on the first line and stop.
@@ -89,10 +90,13 @@ The four capture rules (483 T29, plan D16), what a decision must capture so it i
   `.py` file" is CHANGED, however `why.md` explains it. CHANGED or LOST is BROKEN unless a history.md entry records the ruling
   that changed the rule; quote that entry's heading. A task is none unless the entry gives the ruling it carried out. An entry saying what the code does, or filing its fault, changed no rule.
   Not a rule, so never LOST: a reason, an anecdote, a path, a test count, the label, a word for a target since deleted. A detail
-  the old text did not state, added by the new, is no change. No such section: `old_rules_kept: HOLDS`.
+  the old text did not state, added by the new, is no change. A section "No old decision"
+  instead: `old_rules_kept: HOLDS`. Neither section: `old_rules_kept: BROKEN` - an old build of the tools wrote the bundle, so no old
+  rule could be read; the FIX is a new bundle from a current build, no edit of the ident's files.
 - `reasons_sourced` - each reason an entry gives agrees with the source it names, as the bundle's section "The sources
-  history.md's entries name" quotes it. Quote both where they differ; a reason the source does not hold is BROKEN, a source the
-  bundle could not find ("no task line found") is reported under this rule as unverifiable, not ruled broken.
+  history.md's entries name" quotes it, or with the old history.md a conversion replaced, which that section ends with: a source of any
+  entry's reason, named or not. Quote both where they differ; a reason none of them holds is BROKEN, a source the
+  bundle could not find ("no task line found", "none found", "not kept") is reported under this rule as unverifiable, not ruled broken.
 - `rules_testable` - each named rule says, on the card or in why.md, what happens when it fires, its escape or that it has none,
   the case each escape is for (the situation it passes, not only the rule it opens), and what to do instead: could a reader
   given a situation say what the guard does and whether the escape fits it? Name the rule where they could not.

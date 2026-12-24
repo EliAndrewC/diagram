@@ -40,6 +40,14 @@ Load this file when: you need feature 501's request - the GM's words verbatim, t
 
 > ... So maybe it's like multiple tasks where one of the tasks is making the lists, and then there's a task that, like, waits on me where you as the orchestrator would let me know when that is ready, and then I can look and then tell you whether to proceed. ...
 
+## 2026-12-21: long-running calls keep the orchestrator from answering (501 T30)
+
+(the GM, 2026-12-21, 17:27Z, from the coordinating session's transcript)
+
+> ... I see it says, "Reading one file, running 11 shell commands," which as of this exact moment that I'm saying this, has been running for seven minutes and 70-- and 45 seconds. So, um, I thought that part of what we were trying to do with the orchestrator session was to keep it clear so that my questions can be quickly answered, and that long-running things like that would get either run by the orchestrator but backgrounded or dispatched to sub-agents. So, um, I guess, is there some kind of setting we can tweak that makes it so that long-running tasks that have run for longer than, I don't know, like even, frankly, even longer than, like, five seconds probably, kind of get automatically backgrounded or something? I mean, I don't know if that's even, like, a thing that you can do or not. But is there a way to background a task that you run after the task has been started, or does that require canceling the task and then rerunning it?
+>
+> This is clearly the kind of thing that needs to be enforced by tooling rather than just something that you remember to do, which is why I'm asking about the semantics and limitations of that.
+
 ## 2026-12-22: the other crates split, and when a crate is too big (RN-233)
 
 (the GM, 2026-12-22, about 12:35Z; asked whether to rank and split rustc, reviews, session and plan, over 20k lines and on no list)
@@ -88,3 +96,13 @@ bad if it makes compiles take longer".)
 (the GM, 2026-12-22, as T91's task line quotes him, the ellipsis its own)
 
 > Surely there's a better way to protect unsaved work, right? ... why would a builder be finished but then have unsaved work that we need to protect?
+
+## 2026-12-23: a crate is split by who uses its parts, not by its lines (RN-251)
+
+"And also, when it comes to crate splitting, I do hope that we are doing the splitting in a somewhat intelligible way. For example, let's say that we have crate number zero.
+
+So crate zero is currently used by crates one through 20. But then if it turned out that half of the functions and data types and whatnot in crate zero were actually used by crates one through 10, and the other half were used by crates 11 through 20, then it makes so much sense to split those up into two crates, right? And then similarly, if you have a version where crate zero is used by crates one through 20, and like, most of it is used by crates one through 17, but then a few functions are only used by crates 18 through 20, then it might make sense to split it up there as well, right? I mean, basically, like, we've been looking at lines of code, and I understand that splitting up a crate based on lines of code does not necessarily help, even though there probably will be some kind of best practices around this or whatever. But like, really if you have a crate that is where like every single thing in it is being used by the same other dependent crates, then splitting it up doesn't really do that much for you. I mean, it actually can do a little bit, but that's what you're talking about with the savings being small. But when you have kind of disjoint dependencies, then it can make sense to split it up even if it's already small and even if, like, the number of dependencies won't change, you know? Because then you are saving some amount of time there, right?
+
+So I haven't looked at the code, so I don't actually know what's true, but this is the kind of thing that I think we should hand off to our process reviewer notes for a start, and then think about a little ourselves in order to see whether we actually do want to do any more crate splitting. Because it sounds like, as of now, the answer is that we don't think that we do, but I just wanna make sure that we're asking the right questions."
+
+(Copied whole from 519's request.md: 501 T56's plan cites these words.)

@@ -30,6 +30,8 @@ on. The research record's own `CLAUDE.md` still loads when you touch `research/`
   convention, guess (searched, silent), unresearched (not yet searched). An unlabeled guess is the one failure.
 - Record the why of every research-driven rule and magic number beside the rule. A decision to ACCEPT a limitation
   records what it costs, the alternatives that were priced, and who chose.
+<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->
+<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes -->
 - A citation is a footnote at the assertion quoting the passage verbatim from a public page a reader can open, in
   English translation marked as one (the original after). A source that cannot be read is not cited. A source only
   the GM can fetch is appended with `make download-add FILE=<draft>` to `research/to-download/` (never the GM's copy).
@@ -58,6 +60,10 @@ on. The research record's own `CLAUDE.md` still loads when you touch `research/`
   question in hand, write the items you have not reached to `$L7R_CONTINUE` as a brief of the same shape (the same
   header, a `## Your items` list of just those items, the same handoff path), commit and stop; the runner starts it
   next in a fresh session.
+- **A feature, a task or a file in a feature is written by number**, `F498`, `F498.T09`, `F498/briefs/shared.md`, never by its path, in
+  a handoff, a checks file and a continuation's brief too, even where the brief you copy has the path: they move between folders, and the
+  landing refuses a new path (498 T09). No folder has such a name: `scripts/gates/l7r-gate.sh find F498/briefs/shared.md` prints the path to
+  open; a file not made yet goes in the folder `find F498` prints.
 - **A page over its size cap is split, never trimmed** (451 T184): the moved section becomes its own question, and the
   source page keeps a sentence pointing to it as `<a class="moved" href="NNNN-<slug>.html">` - the one pointer the triage
   and `check question-size` follow; a plain link leaves every moved block owed as removed.
@@ -74,6 +80,7 @@ on. The research record's own `CLAUDE.md` still loads when you touch `research/`
   registry entry takes its source tags too: `TAGS="period=..; region=..; kind=.."` (values and cut-offs in
   `research/source-tags.json`; period follows the evidence, not the publication), and its limits paragraph states only
   what is specific to the work - its labels carry the category's standard limits (feature 305).
+<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
 - Send the lookups you already know you need in one message.
 - Scratch files go in the scratchpad directory your system prompt names, never a named `/tmp` path (`/tmp/owed.txt`): page
   sessions run side by side, and of 547 `/tmp` names 201 sessions wrote, 33 were written by more than one, 26 on the same day

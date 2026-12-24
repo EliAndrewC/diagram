@@ -17,6 +17,7 @@ use l7r_base::pyjson::falsy;
 use l7r_base::sha1;
 use l7r_base::sha256;
 
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen
 // The checks whose subject is a question page or a pop-up, and so freeze it while they run.
 pub const PAGE_CHECKS: [&str; 10] = [
     "quote-check",
@@ -34,18 +35,22 @@ pub const PAGE_CHECKS: [&str; 10] = [
 // rounds of one unit spread over several features would never reach it.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
 pub const ROUND_CAP: u64 = 2;
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.silent_check_closed
 // A check still running this long after its dispatch is reported stale and may be closed by hand.
 const STALE_S: f64 = 90.0 * 60.0;
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen
 // A dispatch recorded at `PreToolUse` and never launched stops counting after this.
 const PENDING_S: f64 = 120.0;
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen
 // A `check-wave` unit's dispatch waits longer for its agent, since a long wave queues behind the workflow's cap on agents at once. A
 // guess.
+// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits
 const WAVE_PENDING_S: f64 = 30.0 * 60.0;
 // How long after its dispatch a `check-wave` row still waits for an agent to pair (`pair_wave`), pending or returned with no reply. A
 // guess: the queue above plus the longest wave agent's run, about 10 minutes, many times over. Without a bound, a row returned empty
 // would wait forever, and every agent's stop would read and rewrite the whole state for it. A reply later than this is not paired: its
 // round is not counted and its blocks are not booked as the row's edits, as for any agent no row names.
-// PROCESS: `AGENT_WAVE_THROUGH_WORKFLOW`
+// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits
 const WAVE_WAIT_S: f64 = 6.0 * 3600.0;
 
 // Whether a wave row in `state`, with or without a `reply`, dispatched at `t`, still waits for an agent at `now`.
@@ -379,6 +384,7 @@ fn same_run(a: &str, b: &str) -> bool {
 }
 
 // Drops the dispatches of a refused `check-wave` run: it launches nothing, so none of them may freeze a page.
+// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.units_guarded
 pub fn drop_run(cwd: &str, prefix: &str) {
     let Some(path) = super::state_path(cwd).filter(|p| p.is_file()) else {
         return;
@@ -636,6 +642,7 @@ pub fn dispatch(state: &mut Value, ask: &Dispatch) -> String {
     let v = view(state, ask, &subjects, &notes);
     for s in &subjects {
         let check_ok = ask.freeze_ok || v.sibling[s];
+        // PROCESS: CHECKS_DECIDE_THEN_FREEZE.round_not_resent
         let same = !check_ok
             && open_round(state, s, ask.now)
                 .iter()
@@ -954,10 +961,11 @@ pub fn record_answer(root: &Path, check: &str, slugs: &[String]) {
 }
 
 mod cap;
-pub use cap::batch_of;
 use cap::cap_refusal;
+pub(super) use cap::home_rulings;
 #[cfg(test)]
 use cap::record_store;
+pub use cap::{batch_of, unit_rulings};
 mod freeze;
 #[cfg(test)]
 pub(crate) use freeze::counted;

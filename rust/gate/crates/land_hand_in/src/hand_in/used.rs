@@ -5,7 +5,7 @@
 use std::path::Path;
 
 use l7r_gate_core::Reply;
-use l7r_gate_measure_time::measure::usage_log::{finished, Homes};
+use l7r_gate_measure_usage::measure::usage_log::{finished, Homes};
 use l7r_gate_task_tree::builder_tree::{feature_key, task_list};
 
 use super::{common_of, onto_staging};

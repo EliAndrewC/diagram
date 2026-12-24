@@ -17,17 +17,34 @@ const DEVELOP: &str = "refs/heads/develop";
 const MAIN: &str = "refs/remotes/origin/main";
 
 struct World {
-    _dir: l7r_base::tempdir::TempDir,
+    _dir: Box<dyn std::any::Any>,
     root: PathBuf,
     common: PathBuf,
 }
 
 impl World {
+    // The world on a repository described, no `git` started (`task_tree`'s `told`, which a test there holds to `git`).
     fn new(tag: &str) -> Self {
-        // the checkout one directory down, so the side trees made beside it stay inside the scratch directory
+        let (dir, root) = Self::place(tag);
+        let told = l7r_gate_task_tree::told::empty(dir, &root);
+        Self::made(Box::new(told), root)
+    }
+
+    // The same world on real `git`, for a test that asks what the description does not answer.
+    fn real(tag: &str) -> Self {
+        let (dir, root) = Self::place(tag);
+        Self::made(Box::new(dir), root)
+    }
+
+    // the checkout one directory down, so the side trees made beside it stay inside the scratch directory
+    fn place(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
         let dir = l7r_base::tempdir::TempDir::new(tag);
         let root = dir.join("clone");
         std::fs::create_dir_all(&root).unwrap();
+        (dir, root)
+    }
+
+    fn made(dir: Box<dyn std::any::Any>, root: PathBuf) -> Self {
         git(&root, &["init", "-q", "-b", "main"]);
         git(&root, &["config", "user.email", "t@t"]);
         git(&root, &["config", "user.name", "t"]);
@@ -313,7 +330,7 @@ fn main_is_taken_into_staging_before_the_snapshot() {
 // at `lane-dispatch=runner` its builder starts headless; and it is not owed again while the conflict stands.
 #[test]
 fn a_take_main_conflict_owes_its_repair_once_through_the_tier_s_builder() {
-    let w = World::new("check-take-main-conflict");
+    let w = World::real("check-take-main-conflict");
     let m = Make {
         codes: Vec::new(),
         calls: RefCell::new(Vec::new()),
@@ -412,6 +429,11 @@ fn the_production_make_runs_the_goal_first_and_appends_its_output() {
     assert_eq!(super::make(&w.root, "ok", &w.root.join("no/such/file")), -1);
 }
 
+// The goal `target` runs, its variables left out: a suite or crate asked by name is red as the whole run is.
+fn named(target: &str) -> &str {
+    target.split_whitespace().next().unwrap_or_default()
+}
+
 // A make stand-in: `rust-test` red (2) wherever the tree holds one of `bad`, each run's HEAD and the bad files it held recorded;
 // a red run with `crate` set writes a red `test` Phase line naming that crate in the clone's event log.
 struct ByFile {
@@ -435,6 +457,10 @@ impl ByFile {
         text.push_str(target);
         text.push('\n');
         std::fs::write(attempt, text).unwrap();
+        // one crate asked fresh is red as the whole run is, and no run of the snapshot or a prefix
+        if target.starts_with("rust-test CRATE=") {
+            return 2 * i32::from(self.bad.iter().any(|f| tree.join(f).exists()));
+        }
         if target != "rust-test" {
             return 0;
         }
@@ -464,6 +490,10 @@ impl ByFile {
 }
 
 fn step_by(w: &World, m: &ByFile, seen: &mut Option<Seen>) -> bool {
+    tried(w, m, seen).unwrap()
+}
+
+fn tried(w: &World, m: &ByFile, seen: &mut Option<Seen>) -> Result<bool, String> {
     let checks = checks();
     let clock = || 100.0;
     let t = |c: &str| tree(&w.common, c);
@@ -480,7 +510,7 @@ fn step_by(w: &World, m: &ByFile, seen: &mut Option<Seen>) -> bool {
         refresh: &refreshed,
         env: &no_env,
     };
-    step(&tier, seen).unwrap()
+    step(&tier, seen)
 }
 
 fn of(w: &World, event: &str) -> Vec<Value> {
@@ -786,11 +816,14 @@ mod carry;
 mod contested;
 mod develop;
 mod direct;
+mod e2e;
 mod edges;
 mod first;
 mod hand_ins;
 mod joined;
+mod known;
 mod mended;
+mod mends;
 mod on_top;
 mod pin;
 mod promoted;
@@ -804,4 +837,5 @@ mod stray;
 mod stuck;
 mod taken;
 mod timed;
+mod tip;
 mod waits;

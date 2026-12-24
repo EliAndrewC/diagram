@@ -86,6 +86,10 @@ fn a_dispatch_into_the_repository_is_refused_with_its_command() {
         "FOR=translation-check"
     ));
     assert!(refused(
+        &call(&event("Agent", at, "translation-check", q), &d, &d),
+        "CHECK_BUNDLE_OK=\"<why, 2+ words>\" in the prompt.\n(check-bundle-hooks)\n"
+    ));
+    assert!(refused(
         &call(&event("Agent", at, "source-applicability", s), &d, &d),
         "make check-bundle KEY=edo-enwiki\n"
     ));
@@ -106,7 +110,7 @@ fn a_dispatch_into_the_repository_is_refused_with_its_command() {
             &d,
             &d
         ),
-        "Q=<question number>"
+        "Q=<question number>   (or KEY=<registry key> WHOLE=1)"
     ));
     assert!(call(
         &event("Agent", at, "record-format", "no paths here"),
@@ -163,11 +167,15 @@ fn a_bundle_is_held_to_what_it_owes() {
     assert!(call(&event("Agent", at, "record-format", &read(&owes)), &d, &d).is_empty());
     assert!(refused(
         &call(&event("Agent", at, "quote-check", &read(&owes)), &d, &d),
-        "owes: record-format"
+        "owes: record-format\nA check is owed only where the words it reads changed"
+    ));
+    assert!(refused(
+        &call(&event("Agent", at, "quote-check", &read(&owes)), &d, &d),
+        "CHECK_NOT_OWED_OK=\"<why, 2+ words>\"\nin the prompt.\n(check-bundle-hooks)\n"
     ));
     assert!(refused(
         &call(&event("Agent", at, "record-format", &read(&old)), &d, &d),
-        "build it again"
+        "build it again: make check-bundle Q=<question number>"
     ));
     assert!(call(&event("Agent", at, "record-style", &read(&old)), &d, &d).is_empty());
     assert!(call(
@@ -202,6 +210,7 @@ fn a_bundle_is_held_to_what_it_owes() {
     .is_empty());
 }
 
+// Asserts CHECKS_DECIDE_THEN_FREEZE.decided_first.
 #[test]
 fn decide_first_and_the_dispatch_counter_run_first() {
     l7r_base::log::quiet();
@@ -278,6 +287,7 @@ fn decide_first_and_the_dispatch_counter_run_first() {
 
 // DECIDE FIRST JUDGES THE CHECK'S OWN TASK. Two open tasks, T1 decided and T2 not; the stub gate answers `plan decided` by its task, and
 // its form with none (the mark's) names T2, as the real gate does while T2 is the task started last.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.decided_first.
 #[test]
 fn a_check_is_judged_on_its_own_task_never_the_mark_s() {
     l7r_base::log::quiet();

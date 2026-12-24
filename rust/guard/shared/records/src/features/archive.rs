@@ -240,7 +240,7 @@ fn owned(record: &str, line: &str) -> Option<Vec<String>> {
 
 // What stands before the first piece (the header's title and blank lines dropped: an archive marker, say), and (the leading task,
 // the ids the piece owns, its text) for each piece of a flat record, in the file's order.
-fn pieces(record: &str, text: &str) -> (String, Vec<(String, Vec<String>, String)>) {
+pub(super) fn pieces(record: &str, text: &str) -> (String, Vec<(String, Vec<String>, String)>) {
     let mut out: Vec<(String, Vec<String>, String)> = Vec::new();
     let mut head = String::new();
     for line in text.split_inclusive('\n') {
@@ -597,6 +597,7 @@ One row a record, not a part: `index.json` lists every part (477 T214).\n\n\
 }
 
 pub mod backfill_parts;
+pub mod less;
 pub mod merge;
 pub mod plan_parts;
 pub mod report;

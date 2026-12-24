@@ -305,3 +305,25 @@ fn a_red_over_a_repair_chain_is_read_on_its_repair_or_the_changes_its_units_name
     let rest = desc(&["x", "E", "R", "y", "m", "z"]);
     assert_eq!(gone(&rest, "m"), ["m"]);
 }
+
+// A red whose own crates and suites, run afresh, answer it whole asks the base past a green prefix too: red there it is the base's,
+// the green prefix landed all the same; green there the change found is ejected. Where they do not, only a red first change asks.
+#[test]
+fn a_red_asked_afresh_asks_the_base_past_a_green_prefix_too() {
+    let bad = red();
+    let reds = landing("b", &bad);
+    for (afresh, green) in [(true, false), (true, true), (false, false)] {
+        let mut d = desc(&["a", "b"]);
+        d.afresh = afresh;
+        let (calls, end) = walk(&d, |a| match a {
+            Do::Gate { k: 0, .. } => Some(Outcome::Gated(green)),
+            _ => reds(a),
+        });
+        let end = end.unwrap();
+        assert_eq!(calls.contains(&gate(0, false)), afresh);
+        assert_eq!(end.landed, ["a"]);
+        let of_the_base = afresh && !green;
+        assert_eq!(calls.last() == Some(&Do::Base), of_the_base, "{calls:?}");
+        assert_eq!(end.gone.is_empty(), of_the_base);
+    }
+}

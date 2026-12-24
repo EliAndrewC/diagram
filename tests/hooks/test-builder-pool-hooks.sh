@@ -84,6 +84,14 @@ expect_allow 'kill 100  # LANE_KILL_OK: a fixture for a suite'
 # Asserts CONTAINER_KILL_REFUSED.fallback_target.
 expect_block "pkill -P \$(pgrep -f 'x y' || echo 1)" 'kill only a pid you found'
 expect_allow "p=\$(pgrep -f 'x y') && [ -n \"\$p\" ] && kill \$p"
+# --- 511 T71: a kill reaching the sleep that keeps the container running, by name or by pid
+# Asserts CONTAINER_KILL_REFUSED.keep_alive.
+mkdir -p "$P/1" "$P/7"
+printf "tini\\0--\\0sleep\\0infinity\\0" > "$P/1/cmdline"; echo tini > "$P/1/comm"; echo "1 (tini) S 0 1 1 0" > "$P/1/stat"
+printf "sleep\\0infinity\\0" > "$P/7/cmdline"; echo sleep > "$P/7/comm"; echo "7 (sleep) S 1 7 7 0" > "$P/7/stat"
+expect_block "pkill sleep" "this kill reaches pid 7 (sleep infinity)"
+expect_block "kill 7" "this kill reaches pid 7 (sleep infinity)"
+expect_allow "pkill -f 'sleep 300'"
 unset BUILDER_POOL_PROC
 
 printf '{}' | "$HOOK" pretool >/dev/null 2>&1

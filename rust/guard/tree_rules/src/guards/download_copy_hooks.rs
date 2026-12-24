@@ -1,4 +1,4 @@
-// PROCESS: `DOWNLOAD_COPY_MARKED_BY_GM`
+// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes
 // `download-copy-hooks`: A SESSION DOES NOT WRITE THE GM'S COPY OF THE DOWNLOAD LIST. `/host-l7r-repo/academic-sources/TO-DOWNLOAD.md` is
 // the GM's working copy, whose boxes the GM ticks; the canonical list is `research/to-download/`, a folder of parts. `DOWNLOAD_COPY_OK`
 // with a reason that quotes the GM is the escape.

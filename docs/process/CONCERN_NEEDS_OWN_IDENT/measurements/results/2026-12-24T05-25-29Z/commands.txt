@@ -1,0 +1,7 @@
+# at 1f6130bd89
+git ls-tree -r --name-only 6b5c607486 docs/process | grep -cE '^docs/process/[A-Z0-9_]+/ident.json$'    # 104 (2026-12-08)
+git ls-tree -r --name-only 1f6130bd89 docs/process | grep -cE '^docs/process/[A-Z0-9_]+/ident.json$'    # 161
+git grep -h -o '"replaced_by": *[^,}]*' 1f6130bd89 -- 'docs/process/*/ident.json'    # 5 lines, each null
+git grep -l CONCERN_NEEDS_OWN_IDENT 1f6130bd89 -- 'specs/*/archive/plan-done/*.md'    # 3 files
+#   490 .../036-T49-T49.md and 043-T49-T66.md: T49, the pre-warm, given an ident of its own; "hold no procedure", the task's judgment
+#   496 .../013-T11-T33.md: T33, the GM's passage pointed to; no concern placed

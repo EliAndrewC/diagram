@@ -73,3 +73,9 @@ after a cut call with its code unmoved.
 such cuts were followed by a call that joined the same run, and at most 26 can have lost one, so nothing was changed
 (`docs/records/measurements/2026-12-23/502-t47-cut-waits/results.md`). It reopens where that `cuts.py` finds more than one waiting cut in
 twenty going to another run with the code unmoved (GUESS).
+
+511 T84 (2026-12-23) took out one more false move: the length git shortens an object's name to. It hangs on how many objects the packs
+hold, so while a repack in any tree has written the new pack and not yet dropped the old one, every `index` line of `git diff` is a digit
+longer, and the key was made from those lines. Two builder-checks of 501 T45 were ended so, at 12:23Z and 12:26Z: the transcripts of that
+hour show 10-digit names to 12:20:59Z, 11 at 12:25:01Z and 12:25:27Z, and 10 again from 12:30:11Z. The key now reads whole names. Its
+falsifier: a run ended as moved code whose files did not move.

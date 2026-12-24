@@ -373,10 +373,10 @@ fn keep_both_takes_only_list_lines_both_sides_added() {
     );
 }
 
-// Files a task in `tree` by the real `make task-add`, commits it and returns what was printed. The title carries the kind tag that
-// `make task-add` asks of every box: a mechanism, which unlike a speed or fix filing is asked no rank.
+// Files a task in `tree` by the filing `make task-add` runs, commits it and returns what was printed. It is the form that is asked for
+// no kind and no priority, which `make task-add` reads from the environment (511 T22).
 fn filed(tree: &Path, title: &str) -> String {
-    let said = l7r_gate_task_add::task_add::cli(&["451".to_owned()], tree, title);
+    let (said, _) = l7r_gate_task_add::task_add::cli_wrote(&["451".to_owned()], tree, title);
     assert_eq!(said.code, 0, "{}", said.stderr);
     git(tree, &["add", "-A"]);
     git(tree, &["commit", "-qm", title]);
@@ -580,7 +580,7 @@ fn waiting(root: &Path) -> String {
 // The sequence that `make builder-done` exists for. It commits a pool tree's work and releases the tree; the tree is handed out again,
 // detached at a HEAD of the coordinator's tree that has moved on; and only then comes the carry, which finds the commit by nothing but
 // the ref that kept it, every reflog being expired and every unreachable object pruned. The handout is played by the git step it takes
-// (`bring` of `builder_tree`), because `make builder-tree` would start the pre-warm and the sampler from its own program, which here
+// (`bring` of `builder_tree`), because `make builder-tree` would start the sampler from its own program, which here
 // is the test's. A second done commit is then carried with no tree named. Each carry that ends verified, whether it carried, picked
 // nothing or found the commit in HEAD's history, deletes the ref that said the commit waits.
 #[test]
@@ -767,6 +767,7 @@ fn the_arguments_are_checked() {
 
 mod appended;
 mod blank;
+mod claims_rows;
 mod ended;
 mod files;
 mod generated;

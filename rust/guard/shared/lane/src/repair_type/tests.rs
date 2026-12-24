@@ -121,6 +121,17 @@ fn a_red_or_a_merge_s_red_is_read_from_the_gate_s_output() {
     for why in ["red", "main", WHY_DEVELOP, WHY_HAND_INS, WHY_ON_TOP] {
         assert_eq!(on_main(why, &["x"]).read(), gate, "{why}");
     }
+    // develop's shared tools that do not build: what failed is named beside the build's output
+    let failed = [
+        "error[E0425]: no `x` at rust/a/src/x.rs:3:5",
+        "rust/a build",
+    ];
+    let tools = Repair {
+        batch: "tools-0123456789".to_owned(),
+        ..on_main(WHY_DEVELOP, &failed)
+    };
+    assert_eq!(tools.read(), "develop's shared tools' failed build /a/1.log: error[E0425]: no `x` at rust/a/src/x.rs:3:5; rust/a build");
+    assert_eq!(tools.crates(), ["rust/a"]);
     // a carried batch's red that names no unit, held under its own feature, no units
     assert_eq!(repair(INTEGRATE, WHY_UNNAMED, &[]).read(), gate);
 }

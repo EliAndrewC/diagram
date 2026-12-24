@@ -7,7 +7,8 @@
 //    commands to run by hand named. That last one is a decision: at the other settings a hand-in goes to a lane this does not feed.
 // 2. The tree is detached at `staging`'s tip, where the task's line is read, and the withdrawal written as `make task-withdraw`
 //    writes it, its reason `already built - <evidence>`. Every refusal of a withdrawal stands but the hold and the start that are
-//    this tree's own (`task_withdraw::in_own_tree`). A refusal puts the tree back at its HEAD.
+//    this tree's own, and a commit of the task's own that `staging` holds, which the box names (`task_withdraw::in_own_tree`). A
+//    refusal puts the tree back at its HEAD.
 // 3. It is committed there and `staging` moved to it by the swap (`branches::advance`), as a hand-in's commit moves it. Its subject
 //    is `withdrawn as already built: <feature> <tasks> (<evidence>)`, never the `<feature> T<n>:` head a task's own code carries. A
 //    lost swap writes the withdrawal again on the tip that stands, at most [`HAND_IN_TRIES`] times, then stops with nothing done.
@@ -15,10 +16,13 @@
 // 4. `Found::withdrawn`: a `withdrawn` line on the pool's log and no done ref, since the lane has nothing of it to land; the tree
 //    released, its starts ended, one line printed.
 //
-// Two cases a withdrawal cannot close are closed here:
+// Three cases a withdrawal cannot close are closed here:
 // - The feature's last open boxes (`task_withdraw::last_boxes`), which a withdrawal refuses because the last tick runs the closing
 //   check. In step 2 the feature report is written ([`report`]) and each task ticked as `make tick` ticks it, its note `already
 //   built - <evidence>`, then committed and swapped as in step 3 with the subject `ticked as already built: ...`.
+// - A task whose own commit `staging` holds and whose plan section is filled in or reviewed (`task_withdraw::built`): each is
+//   ticked as above with no report, so its section stays and the plan gate is asked of it. The gate asks it here because the
+//   promotion's gate would ask it all the same and stop the batch; `PLAN_REVIEW_OK` is its recorded escape.
 // - A lane repair (the tree briefed with `REPAIR=`, `Found::repair`), which has no tasks.md to withdraw from. It is answered moot
 //   as `make repair-moot` answers it (the lane's verb, reached through [`Close::moot`]), and `Found::mooted` frees the tree. A
 //   refused moot (its change on neither main nor staging, say) is said, nothing done, the tree still held. Its tasks are then
@@ -28,7 +32,7 @@ use std::path::Path;
 
 use l7r_base::builder_pool::{self, Base};
 use l7r_gate_core::Reply;
-use l7r_gate_task_add::task_withdraw::{in_own_tree, last_boxes};
+use l7r_gate_task_add::task_withdraw::{self, in_own_tree, last_boxes, Built};
 use l7r_gate_task_brief::builder_done::{self, Found};
 use l7r_gate_task_tick::tick;
 use l7r_gate_task_tree::builder_tree;
@@ -47,9 +51,6 @@ pub(in super::super) struct Close<'a> {
     // The feature report written into a tree: `(tree, feature)`, its refusal said.
     pub report: &'a dyn Fn(&Path, &str) -> Result<(), String>,
 }
-
-// The writer of the feature report, which the hand-in's own tick shares.
-pub use crate::closing_report::write as report;
 
 // `make builder-done T= F= ALREADY_BUILT="<evidence>"`: `args` the hand-in's (`<tasks> <feature>`), `base` the knob's reading.
 pub fn built(
@@ -132,17 +133,33 @@ fn closed(f: &Found, knob: Base, evidence: &str, close: &Close) -> Result<Reply,
     let write = |tree: &Path| {
         // the task's line is read at staging's tip, so whether it is the feature's last box is asked there
         let last = last_boxes(tree, feature, f.tasks());
-        if last {
-            ticked(tree, feature, f.tasks(), &why, close, true)?;
-        } else {
-            in_own_tree(tree, feature, f.tasks(), &why)?;
+        let all = task_withdraw::built(tree, feature, f.tasks(), &why)?;
+        let ticks: Vec<Built> = all.iter().filter(|b| last || b.decided).cloned().collect();
+        // the withdrawals first: they are refused where they would leave no open box, which a tick made before them could do
+        let rest: Vec<String> = all
+            .iter()
+            .filter(|b| !last && !b.decided)
+            .map(|b| b.task.clone())
+            .collect();
+        if !rest.is_empty() {
+            in_own_tree(tree, feature, &rest, &why)?;
+        }
+        let place = if last { LAST } else { DECIDED };
+        if !ticks.is_empty() {
+            ticked(tree, feature, &ticks, close, place)?;
         }
         let moved = if last {
             format!(", {STAGING} moved to it; ticked, the feature's last box, its report written")
+        } else if !ticks.is_empty() {
+            let ids: Vec<&str> = ticks.iter().map(|b| b.task.as_str()).collect();
+            format!(
+                ", {STAGING} moved to it; {} ticked, its plan section kept",
+                ids.join(" ")
+            )
         } else {
             format!(", {STAGING} moved to it")
         };
-        Ok(Some((subject(f.message(), last), moved)))
+        Ok(Some((subject(f.message(), rest.is_empty()), moved)))
     };
     Ok(match onto_staging(f, &write)? {
         Onto::Moved(sha, moved) => f.withdrawn(&sha, evidence, &moved),
@@ -227,26 +244,30 @@ fn onto_staging(f: &Found, write: &Write) -> Result<Onto, String> {
     Ok(Onto::Lost)
 }
 
-// The commit's message: the withdrawal's, or for the feature's last boxes (`last`) the tick's subject in its place.
-fn subject(message: String, last: bool) -> String {
-    if last {
+// The commit's message: the withdrawal's, or where every task was `ticked` the tick's subject in its place.
+fn subject(message: String, ticked: bool) -> String {
+    if ticked {
         message.replacen("withdrawn as already built:", "ticked as already built:", 1)
     } else {
         message
     }
 }
 
-// Each of `tasks` ticked in `tree` as `make tick` ticks it, with the note `why`; where they are the feature's `last` boxes, its
-// report is written first, since the last tick asks the closing check. The first refusal is said.
+// What a task ticked here is, as its tick's refusal says it.
+const LAST: &str = "the feature's last open box";
+const DECIDED: &str = "a built task with a plan section of its own";
+const REPAIRED: &str = "a moot repair's task";
+
+// Each of `tasks` ticked in `tree` as `make tick` ticks it, its reason the note; where they are the feature's last boxes (`place`
+// is [`LAST`]), its report is written first, since the last tick asks the closing check. The first refusal is said.
 fn ticked(
     tree: &Path,
     feature: &str,
-    tasks: &[String],
-    why: &str,
+    tasks: &[Built],
     close: &Close,
-    last: bool,
+    place: &str,
 ) -> Result<String, String> {
-    if last {
+    if place == LAST {
         (close.report)(tree, feature).map_err(|e| {
             format!(
                 "builder-done: refused - nothing done: the feature report could not be written: {e}"
@@ -262,16 +283,11 @@ fn ticked(
     })?;
     let env = |k: &str| std::env::var(k).ok();
     let mut out = String::new();
-    for task in tasks {
+    for Built { task, why, .. } in tasks {
         let mut ask = tick::Ask::with_env(&root, &dir, task, why, &env);
         ask.tree = tree.to_path_buf();
         let r = tick::tick(&ask, false, false);
         if r.code != 0 {
-            let place = if last {
-                "the feature's last open box"
-            } else {
-                "a moot repair's task"
-            };
             return Err(format!("builder-done: refused - nothing done: {task} is {place}, and its tick refused:\n{}{}", r.stdout, r.stderr));
         }
         out.push_str(&r.stdout);

@@ -1,7 +1,7 @@
 <!-- page-load: kind=assertions -->
 # Brief - feature 517, chests and umbrellas, and footwear (diagram#54 Q3 and Q4). Session S2: write
 
-You are a FRESH session for the record edits of one queue. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
+You are a FRESH session for the record edits of one queue. Work in this tree (`/diagram/.worktrees/pages6`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
 **FIRST, read `specs/517-money-furnishings-and-eating-out/briefs/shared.md` whole**: the machine, the other queues, the rules of a figure and the procedure (its section 3) bind you and are not repeated here. Then `request.md` beside it, section "diagram#54, verbatim", its opening and its parts 3 and 4. With those and this brief you need not read the spec or plan. Your queue's letter is `b`; your handoff is `specs/517-money-furnishings-and-eating-out/briefs/qb-handoff.md`. You are the queue's only first write session.
 

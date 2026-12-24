@@ -38,11 +38,15 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
 - Every task is `research: rendering` or `research: physical`; a physical task carries the boxes
   `research pass`, `source-reader confirmed`, `recorded and cited`, `quote-check confirmed` and
   `source-applicability confirmed`, ticked before the task is (`rust/gate/crates/checks/src/checks/documents/research_boxes.rs`, the port of `tests/test_task_research_boxes.py`, feature 449 T131).
+<!-- PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks -->
+<!-- PROCESS: FEATURE_CLOSES_WITH_REPORT.report_stands -->
+<!-- PROCESS: FEATURE_CLOSES_WITH_REPORT.carried_key_held -->
 - Every feature ends with `make feature-report F=NNN WRITE=1` - where its time and dispatches went, from the hooks' event
   log; its last `make tick`, a closing status line and `make gm-reviewed` refuse without it, and without any measurement
   another spec carried to it (`Carried: SC-nnn -> NNN <key>`). A feature lands with the GM's review open when it has a row
   for him (a kept question, `make accept`); `make gm-review` lists them, his decisions first (feature 432). (Feature 375.) A row the GM discussed in the session and
   agreed needs no more action IS his review: run `make gm-reviewed F=NNN WORDS="<his words, verbatim>"` in that turn (GM 2026-10-10).
+<!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first -->
 - Decide first, then check (feature 375): a task's decisions carry a verdict before its checks run - the plan-stage review,
   or `make decide F= T=` on a plan section naming the task (`make task-start` names the task). A tripwire is not the session's
   to judge: its refusal names `make arbiter-bundle`, and an advisor asked about a loop is handed that MANIFEST too.
@@ -55,7 +59,8 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   `TaskBuiltInside` event line; one left open under a ticked host is a line of `make owed`, and `make tick` ticks it. T<n> is
   judged by the host's plan gate and its current CLEAR verdict, not an Approach block of its own. Refused at the tick: its own
   section filled in, the host's section not CLEAR, the host neither in the hand-in nor ticked. `make task-withdraw` still refuses
-  a task whose code is carried.
+  a task whose code is carried; `make builder-done ALREADY_BUILT=` closes one whose commit is on `staging`, its box naming the commit (ticked with its section kept where that is filled in),
+  unless the newest such commit leaves the task open (`Leaves open:`) (519 T37).
 - **The two ways back out of a task** (feature 451 T359; 2026-11-26: `make land` refused T322, T323, T356 and T358 for their
   unfilled plan stubs, and a task started by mistake held every landing that carried its edits until its mark was moved by hand).
   `make task-withdraw F= T="<task(s)>" WHY="<two words or more>"` closes a FILED task found to be a duplicate or no defect, with no

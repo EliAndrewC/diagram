@@ -13,15 +13,16 @@
 // A key is never printed: [`Chosen`]'s `Debug` shows only the names of its variables, and a refusal quotes nothing of the file's
 // values but the dollars.
 //
-// DECISION: the secrets file lies in the git directory, outside every tree, so it can never be committed.
+// DECISION: the secrets file lies under the runner's `HOME`, outside every repository, so it can never be committed, and it is the
+// keys' one place: they are never copied, and no second place is looked in.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 pub mod spend;
 
-// The secrets file under the git common directory: `KEY=value` lines, `#` comments.
-pub const FILE: &str = "l7r-secrets/builder-keys.env";
+// The secrets file under the runner's `HOME`: `KEY=value` lines, `#` comments.
+pub const FILE: &str = ".config/l7r/builder-keys.env";
 // The variable a builder's API key is passed in.
 pub const KEY_VAR: &str = "ANTHROPIC_API_KEY";
 // The variable a builder's workspace header is passed in.
@@ -77,10 +78,11 @@ impl std::fmt::Debug for Chosen {
     }
 }
 
-// The secrets file's path under the git common directory `common`.
+// The secrets file's path under the `HOME` of the runner's environment `env`; none where it names no home.
 #[must_use]
-pub fn path(common: &Path) -> PathBuf {
-    common.join(FILE)
+pub fn path(env: &dyn Fn(&str) -> Option<String>) -> Option<PathBuf> {
+    let home = env("HOME").filter(|h| !h.is_empty())?;
+    Some(Path::new(&home).join(FILE))
 }
 
 // The `KEY=value` lines of `text`, a value's surrounding quotes dropped; comments and blank lines skipped.
@@ -149,43 +151,49 @@ fn key_of(vars: &[(String, String)], account: &str) -> Result<Key, Vec<String>> 
 }
 
 // The words a knob takes; none where it takes no words.
-fn words_of(takes: &l7r_lane::tiers::Takes) -> &'static [&'static str] {
+fn words_of(takes: l7r_lane::tiers::Takes) -> Vec<String> {
     match takes {
         l7r_lane::tiers::Takes::Words(w) => w,
-        _ => &[],
+        _ => Vec::new(),
     }
 }
 
-// The accounts tried for `named`, in order: it, then the knob's other key accounts in their order.
+// The accounts tried for `named` in the clone of `common`, in order: it, then the knob's other key accounts in their order.
 #[must_use]
-pub fn order(named: &str) -> Vec<String> {
-    let words = l7r_lane::tiers::knob(l7r_lane::tiers::BUILDER_ACCOUNT)
-        .map(|k| words_of(&k.takes).to_vec())
+pub fn order(common: &Path, named: &str) -> Vec<String> {
+    let clone = l7r_lane::tiers::clone_of(common);
+    let words = l7r_lane::tiers::knob(&clone, l7r_lane::tiers::BUILDER_ACCOUNT)
+        .map(|k| words_of(k.takes))
         .unwrap_or_default();
-    std::iter::once(named)
+    std::iter::once(named.to_owned())
         .chain(
             words
                 .into_iter()
-                .filter(|w| *w != named && *w != l7r_lane::tiers::INHERIT),
+                .filter(|w| w != named && w != l7r_lane::tiers::INHERIT),
         )
-        .map(str::to_owned)
         .collect()
 }
 
-// Chooses the account in the clone of `common` (see the module's comment); `spent` gives each key account's month-to-date dollars
-// ([`spend::spent`]).
+// Chooses the account in the clone of `common` (see the module's comment), the secrets file read under the `HOME` of `env`; `spent`
+// gives each key account's month-to-date dollars ([`spend::spent`]).
 //
 // # Errors
 //
-// The words of a refused start, with its fix: no secrets file, the account named missing a variable (each named), or no key with
+// The words of a refused start, with its fix: no `HOME`, no secrets file, the account named missing a variable (each named), or no key with
 // budget left (why each was passed over).
-pub fn choose(common: &Path, spent: &dyn Fn(&str) -> f64) -> Result<Chosen, String> {
+pub fn choose(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    spent: &dyn Fn(&str) -> f64,
+) -> Result<Chosen, String> {
     let named = l7r_lane::tiers::builder_account(common);
     if named == l7r_lane::tiers::INHERIT {
         return Ok(Chosen::inherit());
     }
-    let file = path(common);
     let inherit = "or make tiers SET=builder-account=inherit REASON=\"<why>\" to run builders on the logged-in account";
+    let file = path(env).ok_or_else(|| {
+        format!("builder-account is {named} but its secrets file ~/{FILE} is not looked for, the runner's environment naming no HOME - no builder started; start the runner with HOME set, {inherit}")
+    })?;
     let text = std::fs::read_to_string(&file).map_err(|e| {
         format!("builder-account is {named} but its secrets file {} does not read ({e}) - no builder started; write it (mode 600) with L7R_KEY_{}=, L7R_WORKSPACE_{}= and L7R_BUDGET_{}=, {inherit}", file.display(), named.to_uppercase(), named.to_uppercase(), named.to_uppercase())
     })?;
@@ -197,7 +205,7 @@ pub fn choose(common: &Path, spent: &dyn Fn(&str) -> f64) -> Result<Chosen, Stri
         .and_then(|(_, v)| v.parse::<f64>().ok())
         .unwrap_or(MARGIN);
     let mut passed = Vec::new();
-    for account in order(&named) {
+    for account in order(common, &named) {
         let key = match key_of(&vars, &account) {
             Ok(key) => key,
             Err(missing) if account == named => {
@@ -234,8 +242,8 @@ fn keyed(account: String, key: Key) -> Chosen {
     }
 }
 
-// [`choose`] at a dispatch in the clone of `common`, `env` the runner's environment (its `HOME` or `CLAUDE_CONFIG_DIR` naming the
-// transcripts [`spend::spent`] reads), this month's spend.
+// [`choose`] at a dispatch in the clone of `common`, `env` the runner's environment (its `HOME` naming the secrets
+// file, it or `CLAUDE_CONFIG_DIR` the transcripts [`spend::spent`] reads), this month's spend.
 //
 // # Errors
 //
@@ -243,7 +251,7 @@ fn keyed(account: String, key: Key) -> Chosen {
 pub fn at_dispatch(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Result<Chosen, String> {
     let projects = spend::projects(env);
     let month = l7r_gate_core::record::repo::utc_now()[..7].to_owned();
-    choose(common, &|a| {
+    choose(common, env, &|a| {
         spend::spent(common, projects.as_deref(), a, &month)
     })
 }

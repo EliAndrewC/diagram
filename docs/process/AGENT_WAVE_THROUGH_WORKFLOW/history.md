@@ -1,20 +1,98 @@
-# AGENT_WAVE_THROUGH_WORKFLOW: history
+## How a wave of one type is launched (2026-10-17, 383 T52 and T53)
 
-Append-only: one dated entry a change.
+- **Weighed**: each agent launched by hand, the first alone so that the rest read its cached prefix (383 plan D42), against one
+  workflow for the wave (383 `request.md`, "Amendment 7", the GM's words; plan D46, D47).
+- **Rejected**: the first alone: it costs one more turn of the main session, about 92k token-equivalents for a context of 917k, to
+  save about 3.4k a later launch (383 research R20).
+- **Taken**: `wave_through_check_wave`, held by `fourth_launch_refused` with `wave_ok_with_reason` as its way out. The window of 10
+  seconds is a design number (plan D46).
+- **Reopens**: a hand wave refused in more than 20 of the last 200 landed tasks (10%, a GUESS; a bound, each wave taken as a task
+  of its own), as `measurements/results/<run>/commands.sh` counts it; or waves launched by hand found to wake the session no more
+  than a workflow does.
+- **Measurements**:
+  - `measurements/results/2026-12-24T04-49-11Z/`: 4 hand waves refused over the last 200 landed tasks (2%), so the bar stands.
+  - 383 research R20, the wakes of a month and a probe workflow of four agents: one notification, the later three starting 1.4 s
+    after the first.
+  - 383 research R21, 671 hand waves of a month: 803 wakes.
 
-## 2026-12-07
+## What a workflow's agents are held to (2026-10-17, 383 T54)
 
-Made by feature 481 T08 (spec FR-001 to FR-003; plan D13, D14), label `RULED`. Moved verbatim from `docs/process/guards/03-guard-table.md` at cb60627bad, its relative links rewritten for this directory: the row opening "**A BLOCK EVERY DISPATCH SHARES GOES IN THE AGENT FILE; A WA" (line 2). Cited by `rust/guard/src/guards/agent_prefix_hooks.rs`.
+- **Weighed**: a check run in a workflow left to its script, against each unit put through the guards a hand launch meets (383 plan
+  D48); and a verify step built from the reply before it, against one declared at the start (383 plan D47).
+- **Rejected**: the script left alone: no `Agent` hook fires for a workflow's agents (383 research R20). The step built from a reply:
+  its prompt would be made during the run, where nothing is documented as able to refuse a launch.
+- **Taken**: `units_guarded`, `defined_type_outside_refused` and `untyped_call_refused`; and a unit's dispatch counted as running for
+  30 minutes (`wave_dispatch_waits`). Plan D48 listed only the types the `Agent` guards cover; as built the same day,
+  `defined_type_outside_refused` took every agent with a file in `.claude/agents/` (commit `3fddff1d15`). Why it went past the
+  plan's list is unexplained.
+- **Reopens**: a hook that fires for a workflow's agent and can refuse it.
+- **Measurements**: 383 research R20.
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## Which types a wave may run (2026-10-17, 383 T55; 2026-12-12, 483 T38)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 16 of `docs/process/guards/10-old-claude-md.md`; line 18 of `docs/process/guards/10-old-claude-md.md`. How each came here (part-line: why): 10-16: sorted: workflow_hooks.rs cites no ident; the row's model rule and its check-wave rule; 10-18: cited, both: the row states both.
+- **Weighed**: any defined agent, against a list of the recurring checks (383 plan D49).
+- **Rejected**: any defined agent: the authorization is for named jobs, and nothing broader without the GM's request (383 FR-044).
+- **Taken**: `wave_jobs_authorized`. The GM added `translation-check` (2026-10-26, his words in
+  `scripts/container/append-system-prompt.md`) and `process-format` (483 T38, granted 2026-12-12).
+- **Reopens**: the GM's word on another type.
 
-| guard | what it does | escape |
-|---|---|---|
-| `workflow_hooks.rs` | a `Workflow` whose `agent(` names no `agentType` (the default subagent writes ~35k at its first request), or an ad-hoc one neither `model: 'sonnet'` (or `'haiku'`) nor, with no model, `SESSION_MODEL: <reason>` in the call (451 T216), the marker only where the call names `general-purpose`, `Plan` or `claude` - an untyped stage may only read (451 T217); a defined agent outside `check-wave`; a `check-wave` run whose job is not authorized or any of whose units - or their declared verify steps - an Agent guard refuses (each unit is put through every Agent hook, since none fires inside a workflow; feature 383 amendment 7) | `GP_OK` |
-| `agent_prefix_hooks.rs` | an Agent prompt repeating 2,000+ characters of an earlier dispatch of its type and model is refused wherever the block sits - only the agent file is reused across launches, so move it there; a 4th launch of a type within ten seconds is sent to the `check-wave` workflow (feature 383 amendments 6, 7) | `AGENT_PREFIX_OK`, `WAVE_OK` |
+## A headless session's fourth launch: refused, or passed (2026-10-18, 390, the arbiter's ruling on `hour:390-money-foundation-research@1`)
 
-## 2026-12-07: the knob table's row(s) moved here (481 T15)
+- **Weighed**: the fourth launch refused in every session, against passed where the session has no Workflow tool
+  (`specs/390-money-foundation-research/gm-review.jsonl`).
+- **Rejected**: refused everywhere: it named a route the session did not have.
+- **Taken**: `headless_wave_passes`, logged as an escape.
+- **Reopens**: a headless session given the Workflow tool.
 
-Moved by feature 481 T15 (spec FR-011, FR-005; plan D13, D16, D18) verbatim from `docs/process/guards/13-knob-table.md` at 5657917e50 into `decision.md`'s `## Its knobs`, the label kept: the knob row `WAVE_WAIT_S` (line 19). Cited now by `rust/guard/shared/src/checks/rounds.rs` `WAVE_WAIT_S`, in each knob constant's doc comment (`PROCESS:`). `values` entries added to `ident.json`: `WAVE_WAIT_S` 6 (at `rust/guard/shared/src/checks/rounds.rs:WAVE_WAIT_S#1`). No knob's value moved.
+## What an untyped stage may do (2026-11-24, 451 T217)
+
+- **Weighed**: a stage passed by `GP_OK` free to judge or build on the session's model, by the `SESSION_MODEL:` line, against one
+  that may only read, on a named reading model.
+- **Rejected**: free to judge: the `SESSION_MODEL:` line passes only on a type measured to inherit the session's model, and an
+  untyped call was not among those probed.
+- **Taken**: the escape in `untyped_call_refused` for a stage that only reads. One that judges names `agentType: "general-purpose"`.
+- **Reopens**: a probe showing that an untyped call runs on the session's model.
+
+## How long a wave's dispatch waits for its agent (2026-11-27, 451 T505)
+
+- **Weighed**: an age limit on the wait, against a save only where the booking changed a row (451 T505's line).
+- **Taken**: the limit, `WAVE_WAIT_S` at 6 hours, a GUESS (`wave_dispatch_waits`; `docs/process/audits/check-wave-wait.md`).
+- **Rejected**: a save only where the booking changed a row: it must parse the whole state to compare, the 55 ms clone and compare
+  that 451 T387 had replaced, where the age lets a stop that concerns nothing parse no row (451 T505's plan section).
+- **Reopens**: a wave's agent that returns more than 6 hours after its dispatch, its reply or edits lost.
+- **Measurements**: `measurements.jsonl` lines 1 and 2.
+
+## A script's own `builder` (2026-12-04, 470 T116)
+
+- **Weighed**: `builder` refused in a script as every defined agent was, against `builder` alone let through, or other defined types
+  too (`docs/process/AGENT_MODEL_BY_WORK_KIND/history.md`, its 470 T116 entry).
+- **Rejected**: `builder` refused: no script could send a builder the right way, since a marked one passed only on an ad-hoc type,
+  which loads the root `CLAUDE.md` (470 T116's line). Other defined types let through: a script would skip their check guards.
+- **Taken**: the `builder` exception in `defined_type_outside_refused` (commit `4ef30d6c92`'s Decisions); the reason stands under
+  that rule in `why.md`.
+- **Reopens**: another defined type that pins no model and is to be sent from a script.
+
+## The saved close-out's own agents (2026-12-16, 485 T133, T156, T157)
+
+- **Weighed**: the close-out run through `check-wave`, against a saved workflow allowed its own list of types
+  (`docs/process/audits/close-out.md`).
+- **Rejected**: `check-wave`: its units are known before the run, and a close-out's prompts are printed during it.
+- **Taken**: the exception in `defined_type_outside_refused`, for that file alone, with `spec-fidelity` on its list (485 T156) and
+  an exact copy let through (485 T157); the reasons stand under that rule in `why.md`.
+- **Reopens**: a check the close-out dispatched that a guard of a hand launch would have refused.
+
+## What the conversion found (2026-12-24, 519 T85)
+
+- **Weighed**: the Workflow guard's rules left without an owner, against taken here, where this decision's old history recorded them
+  and `docs/process/AGENT_MODEL_BY_WORK_KIND/why.md` points for them.
+- **Taken**: taken here. The repeated-block rule, which the old text also held, stays with `docs/process/AGENT_SHARED_PROMPT_IN_FILE/`
+  alone, and the model a script's call names with `docs/process/AGENT_MODEL_BY_WORK_KIND/`. The text stands where the code passes a `WAVE_OK` with no reason of its own (`wave_ok_with_reason`). That
+  fault is not filed again: the same one in `AGENT_PREFIX_OK`'s pattern was withdrawn on the GM's word (502 T60).
+- **Reopens**: a wave seen to pass on a bare `WAVE_OK`.
+
+## Where the code and the text disagreed at the close-out (519 T85, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `WAVE_ESCAPE` in `agent_prefix_hooks.rs` (522 T55): `wave_ok_with_reason`. `waved` in `agent_prefix_hooks.rs` (522 T55): `fourth_launch_refused`.
+- **Taken**: the text of `wave_ok_with_reason` and `fourth_launch_refused` stands, and the code is to follow (522 T55).
+- **Rejected**: the text brought to the code: it would accept what the faults do: a fourth hand launch that states no reason goes through; within ten seconds of a check-wave run of three or more units, or of one refused after three units were recorded, the first hand launch of that type is refused as a 4th.
+- **Reopens**: hand waves let through on a bare `WAVE_OK` prove as well justified on review as those whose prompt states a reason (522 T55); hand launches sent within ten seconds of a check-wave run of their type are found to be that wave's overflow, waking the session as a hand wave does (522 T55).

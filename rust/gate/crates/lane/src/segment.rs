@@ -55,13 +55,13 @@
 
 use std::collections::BTreeSet;
 use std::path::Path;
-use std::process::Command;
 
 use l7r_gate_core::Reply;
 use l7r_gate_reviews::reviews::tier_review;
 use l7r_queue::builder_queue;
 use serde_json::Value;
 
+use crate::asks::{Asks, Programs};
 use crate::lines::gate_runs;
 use crate::{hold, log};
 use format::{Fields, Value as Field};
@@ -71,9 +71,9 @@ pub const SEP: &str = " · ";
 
 // `l7r-gate lane segment` from `cwd`: the line, or nothing where `cwd` is in no repository git answers for.
 #[must_use]
-pub fn cli(cwd: &Path) -> Reply {
-    let stdout = match crate::git::common_dir(cwd) {
-        Ok(Some(common)) => format!("{}\n", line(&common, cwd)),
+pub(crate) fn cli(cwd: &Path, asks: &dyn Asks) -> Reply {
+    let stdout = match asks.clone_dir() {
+        Ok(Some(common)) => format!("{}\n", line(&common, cwd, asks)),
         _ => String::new(),
     };
     Reply {
@@ -131,16 +131,16 @@ fn held_fields(f: &mut Fields, names: [&'static str; 3], h: stuck::Held) {
 }
 
 // A rebuild begun at `at` (a log line's `utc`, where it had one) into `f` under `names` ([`PROMOTION_REBUILD`], [`VALIDATION_REBUILD`]).
-fn rebuild_fields(f: &mut Fields, names: [&'static str; 3], at: Option<&str>) {
+fn rebuild_fields(f: &mut Fields, names: [&'static str; 3], at: Option<&str>, asks: &dyn Asks) {
     f.set(names[0], true);
-    times(f, [names[1], names[2]], at);
+    times(asks, f, [names[1], names[2]], at);
 }
 
 // A time `utc` into `f` under `names`: its H:MM ([`clock`]) and the whole minutes since it, each left empty where there is none or it
 // does not read.
-fn times(f: &mut Fields, names: [&'static str; 2], utc: Option<&str>) {
+fn times(asks: &dyn Asks, f: &mut Fields, names: [&'static str; 2], utc: Option<&str>) {
     let Some(utc) = utc else { return };
-    if let Some(at) = clock(utc, None) {
+    if let Some(at) = clock(asks, utc) {
         f.set(names[0], at);
     }
     // [`tree_hold`] gives its time as `@<seconds>`
@@ -161,11 +161,11 @@ fn minutes(at: f64, now: f64) -> i64 {
     ((now - at) / 60.0).max(0.0).floor() as i64
 }
 
-// The line under `common`, its refs read from `cwd`: the [`fields`] put into the template ([`format::line`]), and after it the
+// The line under `common`, read from `cwd` with what `asks` says of its refs: the [`fields`] put into the template ([`format::line`]), and after it the
 // note that says the template's file does not read.
 #[must_use]
-pub fn line(common: &Path, cwd: &Path) -> String {
-    let fields = fields(common, cwd);
+pub(crate) fn line(common: &Path, cwd: &Path, asks: &dyn Asks) -> String {
+    let fields = fields(common, cwd, asks);
     let (line, note) = format::line(&l7r_lane::tiers::clone_of(common), common, &fields);
     match note {
         Some(n) => format!("{line}{SEP}{n}"),
@@ -177,7 +177,8 @@ pub fn line(common: &Path, cwd: &Path) -> String {
 // `lane_watch`'s `watchdog/line.rs`): the line's own fields, read from the coordinator's tree.
 #[must_use]
 pub fn shown(common: &Path) -> crate::watchdog::line::Shown {
-    shown_of(&fields(common, &crate::git::pool_tree(common)))
+    let tree = crate::git::pool_tree(common);
+    shown_of(&fields(common, &tree, &Programs(&tree)))
 }
 
 // [`shown`]'s reading of the fields `f`.
@@ -201,16 +202,16 @@ fn shown_of(f: &Fields) -> crate::watchdog::line::Shown {
     }
 }
 
-// The line's fields under `common`, its refs read from `cwd` ([`format::NAMES`]).
-fn fields(common: &Path, cwd: &Path) -> Fields {
+// The line's fields under `common`, read from `cwd` with what `asks` says of its refs ([`format::NAMES`]).
+fn fields(common: &Path, cwd: &Path, asks: &dyn Asks) -> Fields {
     let text = std::fs::read_to_string(log::path(common)).unwrap_or_default();
     let lines: Vec<&str> = text.lines().rev().collect();
     let replies = std::fs::read_to_string(tier_review::path(common)).unwrap_or_default();
-    let stages = crate::lane::stage_queues(cwd, common);
+    let stages = crate::lane::stage_queues(common, asks);
     let queued = stages.validation;
     let mut said = Said::default();
     let mut f = Fields::default();
-    promotion(&lines, (common, cwd), &stages.promotion, &mut said, &mut f);
+    promotion(&lines, (common, asks), &stages.promotion, &mut said, &mut f);
     // switched off, an open batch is parked and not validating, and the queue does not wait for the lane's runner
     if l7r_lane::validation::off(common) {
         f.set("validation_off", true);
@@ -219,7 +220,7 @@ fn fields(common: &Path, cwd: &Path) -> Fields {
             queued + parked(last_batch(&lines, &replies).as_ref()),
         );
     } else {
-        let tree = tree_hold::since(common, Path::new("/proc"), std::time::SystemTime::now())
+        let tree = tree_hold::since(common, &asks.proc(), std::time::SystemTime::now())
             .filter(|_| said.rebuilding.is_none() || said.rebuilding != tree_hold::pid(common));
         let held = hold::standing(common).map(|h| h.utc);
         validation(
@@ -227,6 +228,7 @@ fn fields(common: &Path, cwd: &Path) -> Fields {
             &replies,
             (queued, held.as_deref()),
             tree.as_deref(),
+            asks,
             &mut said,
             &mut f,
         );
@@ -244,12 +246,12 @@ fn fields(common: &Path, cwd: &Path) -> Fields {
         let (name, t) = d.stop.map_or(("watchdog_down", d.since), |(_, at)| {
             ("watchdog_stopped", at)
         });
-        if let Some(at) = clock(&crate::watchdog::stamp(t), None) {
+        if let Some(at) = clock(asks, &crate::watchdog::stamp(t)) {
             f.set(name, at);
         }
     }
     // the head comes last, because it leaves out the builders that the phrases name
-    head(common, cwd, &said, &mut f);
+    head((common, asks), cwd, &said, &mut f);
     f
 }
 
@@ -267,37 +269,9 @@ fn hand_ins(changes: &Value, queue: &[String]) -> (usize, usize) {
     (promoting, queue.len() - promoting)
 }
 
-// Staging's changes after `from`, as the correctness runner counts them: its first-parent chain; none where either is missing.
-fn staged_after(cwd: &Path, from: &str) -> usize {
-    crate::git::git(
-        cwd,
-        &[
-            "rev-list",
-            "--first-parent",
-            "--count",
-            &format!("{from}..staging"),
-        ],
-    )
-    .and_then(|n| n.trim().parse().ok())
-    .unwrap_or(0)
-}
-
-// `utc` as a 12-hour H:MM without am or pm, in the machine's local time, or in `zone` where one is given, as a test does; none
-// where `date` does not read it. `date` is asked because the standard library knows no time zones.
-fn clock(utc: &str, zone: Option<&str>) -> Option<String> {
-    date(utc, "+%-I:%M", zone)
-}
-
-// `utc` as `date` prints it in `format`, in `zone` where one is given ([`clock`]).
-fn date(utc: &str, format: &str, zone: Option<&str>) -> Option<String> {
-    let mut c = Command::new("date");
-    c.args(["-d", utc, format]);
-    if let Some(z) = zone {
-        c.env("TZ", z);
-    }
-    let done = l7r_base::spawn::output(&mut c).ok()?;
-    let said = String::from_utf8_lossy(&done.stdout).trim().to_owned();
-    (done.status.success() && !said.is_empty()).then_some(said)
+// `utc` as a 12-hour H:MM without am or pm, in the machine's local time; none where `date` does not read it.
+fn clock(asks: &dyn Asks, utc: &str) -> Option<String> {
+    asks.date(utc, "+%-I:%M")
 }
 
 // The fields of the line's head, of which the built-in template makes `6 + 2doc + 1fix / 6 builders, 17 queued`: `n` the builders
@@ -319,16 +293,16 @@ fn slots(f: &mut Fields, active: &active::Active, n: usize, queued: usize) {
 
 // The head of the line under `common`, how many builders are allowed read from `cwd`. The queued tasks are read in the
 // coordinator's tree, as the handout reads them. The builders that the phrases in `said` name are not counted again.
-fn head(common: &Path, cwd: &Path, said: &Said, f: &mut Fields) {
+fn head((common, asks): (&Path, &dyn Asks), cwd: &Path, said: &Said, f: &mut Fields) {
     let logs = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
     let active = active::count(
         &logs,
-        Path::new("/proc"),
+        &asks.proc(),
         std::time::SystemTime::now(),
         &said.running,
     );
-    let queued = builder_queue::policy::queued::queued(&crate::git::pool_tree(common), &logs);
-    slots(f, &active, builder_queue::builders(Some(cwd)), queued.len());
+    let queued = asks.queued(common, &logs);
+    slots(f, &active, builder_queue::builders(Some(cwd)), queued);
 }
 
 // Which run of promotion the snapshot `from[0]` is, `from` being the tier's lines from it back, newest first: the first, plus one
@@ -370,20 +344,20 @@ fn tier_eject(v: &Value) -> bool {
 // read as running and the runner whose rebuild is said here.
 fn promotion(
     lines: &[&str],
-    (common, cwd): (&Path, &Path),
+    (common, asks): (&Path, &dyn Asks),
     queue: &[String],
     told: &mut Said,
     f: &mut Fields,
 ) {
     let mut repairs = stuck::Repairs::new(common);
-    match repairs.conflict(lines, cwd) {
+    match repairs.conflict(lines, asks) {
         Some(stuck::Conflict::HoldsValidation(c)) => {
             told.holds_validation = Some(c);
         }
         Some(stuck::Conflict::MainWaits(c)) => told.main_waits = Some(MainWaits(c)),
         None => {}
     }
-    promotion_phrase(lines, (cwd, queue), &mut repairs, &mut told.rebuilding, f);
+    promotion_phrase(lines, (asks, queue), &mut repairs, &mut told.rebuilding, f);
     told.running.append(&mut repairs.running);
 }
 
@@ -391,7 +365,7 @@ fn promotion(
 // where it is said, `rebuild` is set to that runner's pid.
 fn promotion_phrase(
     lines: &[&str],
-    (cwd, queue): (&Path, &[String]),
+    (asks, queue): (&dyn Asks, &[String]),
     repairs: &mut stuck::Repairs<'_>,
     rebuild: &mut Option<u64>,
     f: &mut Fields,
@@ -407,7 +381,7 @@ fn promotion_phrase(
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .collect();
     // while promotion waits for an ejected change's repair no snapshot runs, so the last one's state is over
-    let wait = waits::held(ours.iter(), cwd).map(|v| repairs.waited(v));
+    let wait = waits::held(ours.iter(), asks).map(|v| repairs.waited(v));
     let snapshot = ours.iter().position(|v| v["event"] == "snapshot");
     if let Some(at) = snapshot.filter(|_| wait.is_none()) {
         let v = &ours[at];
@@ -436,7 +410,7 @@ fn promotion_phrase(
                 }
                 Promoting::Is(s) => {
                     if let Some(at) = rebuilding() {
-                        rebuild_fields(f, PROMOTION_REBUILD, at.as_deref());
+                        rebuild_fields(f, PROMOTION_REBUILD, at.as_deref(), asks);
                     }
                     s
                 }
@@ -446,11 +420,11 @@ fn promotion_phrase(
             let (n, m) = hand_ins(&v["changes"], queue);
             f.count("promoting", n);
             let since = entered::since(&ours, v, |x| x["event"] == "snapshot", tier_eject);
-            times(f, ["promoting_since", "promoting_minutes"], since);
+            times(asks, f, ["promoting_since", "promoting_minutes"], since);
             // a prefix that moved `develop` is a landing too, of the changes it held
             let landed = ours.iter().find(|x| x["event"] == "moved");
             let landed = landed.and_then(|x| x["utc"].as_str());
-            times(f, ["landed_at", "landed_minutes"], landed);
+            times(asks, f, ["landed_at", "landed_minutes"], landed);
             f.set("promoting_state", said);
             f.count("promotion_queued", m);
             return;
@@ -461,7 +435,7 @@ fn promotion_phrase(
         Some(h) => held_fields(f, PROMOTION_HELD, h),
         None => {
             if let Some(at) = rebuilding() {
-                rebuild_fields(f, PROMOTION_REBUILD, at.as_deref());
+                rebuild_fields(f, PROMOTION_REBUILD, at.as_deref(), asks);
             }
         }
     }
@@ -532,6 +506,7 @@ fn validation(
     replies: &str,
     (queued, held): (usize, Option<&str>),
     tree: Option<&str>,
+    asks: &dyn Asks,
     told: &mut Said,
     f: &mut Fields,
 ) {
@@ -551,11 +526,12 @@ fn validation(
             held_fields(f, VALIDATION_HELD, h);
         }
         if let Some(at) = rebuilding {
-            rebuild_fields(f, VALIDATION_REBUILD, at.as_deref());
+            rebuild_fields(f, VALIDATION_REBUILD, at.as_deref(), asks);
         }
         f.count("validating", changes.len());
         let since = validating_since(lines, &b.line);
         times(
+            asks,
             f,
             ["validating_since", "validating_minutes"],
             since.as_deref(),
@@ -567,7 +543,7 @@ fn validation(
     f.count("validation_queued", queued + parked);
     if let Some(at) = held {
         f.set("validation_held", true);
-        if let Some(at) = date(at, "+%a %-I:%M %p", None) {
+        if let Some(at) = asks.date(at, "+%a %-I:%M %p") {
             f.set("validation_held_since", at);
         }
     }
@@ -576,7 +552,7 @@ fn validation(
     let rebuilding = rebuilding.or_else(|| tree.map(|t| Some(t.to_owned())));
     match (told.holds_validation.take(), rebuilding) {
         (Some(h), _) => held_fields(f, VALIDATION_HELD, h),
-        (None, Some(at)) => rebuild_fields(f, VALIDATION_REBUILD, at.as_deref()),
+        (None, Some(at)) => rebuild_fields(f, VALIDATION_REBUILD, at.as_deref(), asks),
         (None, None) => {}
     }
 }

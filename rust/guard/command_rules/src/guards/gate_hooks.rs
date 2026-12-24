@@ -19,6 +19,7 @@ pub const GUARD: Guard = Guard {
 };
 
 // What the session is told of a combined command.
+// PROCESS: GATE_RUNS_WHOLE_SUITE.quick_folded
 const COMBINED: &str =
     "`make quick` was dropped from this command and `make done` runs alone: done is a superset \
 (the same lint, format and typecheck, and a strict superset of the tests), so nothing you \
@@ -39,6 +40,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         fire("gate", kind, detail, rule, &event.input, session);
     };
     let shown: String = cmd.chars().take(200).collect();
+    // PROCESS: GATE_RUNS_WHOLE_SUITE.reasoned_escape
     match escape_or_refuse(cmd, "GATE_OK") {
         Escape::Escaped(why) => {
             log("escaped", &why, "gate-ok");
@@ -50,6 +52,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         }
         Escape::None => {}
     }
+    // PROCESS: GATE_RUNS_WHOLE_SUITE.quick_folded
+    // PROCESS: GATE_RUNS_WHOLE_SUITE.unsure_left_alone
     if let Some(combined) = combine(cmd) {
         log("rewrote", &shown, "");
         let mut rewritten = ti.clone();

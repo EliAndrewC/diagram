@@ -1,0 +1,267 @@
+48 commits since 2026-12-16 at HEAD
+task_time: lib 9172 test 7952 commits 21 -> ['events', 'feature_report', 'figures', 'regressions', 'spent', 'where_time']
+sampler: lib 3057 test 3506 commits 18 -> ['usage_log']
+where_time: lib 3195 test 3058 commits 11 -> ['events', 'feature_report', 'lean', 'spent', 'task_phases', 'task_time']
+usage_log: lib 2957 test 2040 commits 12 -> ['events', 'feature_report', 'sampler', 'spent', 'task_time', 'where_time']
+feature_report: lib 1314 test 934 commits 11 -> ['events', 'regressions', 'task_phases', 'where_time']
+events: lib 730 test 470 commits 5 -> ['lean']
+task_phases: lib 490 test 226 commits 3 -> ['events']
+lean: lib 460 test 175 commits 2 -> []
+regressions: lib 393 test 145 commits 10 -> ['events', 'feature_report', 'task_time']
+figures: lib 343 test 177 commits 7 -> []
+prompt_head: lib 62 test 74 commits 4 -> []
+spent: lib 47 test 56 commits 2 -> []
+
+events -> lean events/window.rs:14 use super::super::lean::{
+events -> lean events/window.rs:71 for v in lean::raw::values(line, &T) {
+events -> lean events/window.rs:82 _ => lean::top_text(line, "t").is_some_and(|t| drops(&t)),
+feature_report -> events feature_report.rs:165 let spec_text = super::events::text_if_file(&d.join("spec.md"))?;
+feature_report -> events feature_report.rs:264 types.sort_by(|a, b| super::events::cmp_f(b.1, a.1).then(a.0.cmp(&b.0)));
+feature_report -> events feature_report.rs:287 rs.sort_by(|a, b| super::events::cmp_f(b.1, a.1).then(a.0.cmp(&b.0)));
+feature_report -> events feature_report.rs:36 use super::events::{
+feature_report -> events feature_report.rs:404 Some(e) => super::events::ts(t_text(e))?,
+feature_report -> events feature_report.rs:441 super::events::text_if_file(&d.join("plan.md"))?;
+feature_report -> events feature_report/sources.rs:12 use super::super::events::{git, head, iso_utc, py_int, re, read_text, s, ts, Raised, Tally};
+feature_report -> events feature_report/sources.rs:137 let utc = super::super::events::or_s(d, "utc");
+feature_report -> events feature_report/sources.rs:141 let commit = super::super::events::or_text(d.get("commit").unwrap_or(&Value::Null), "-");
+feature_report -> events feature_report/sources.rs:179 let res = super::super::events::or_text(&r, "");
+feature_report -> events feature_report/sources.rs:218 let files: Vec<String> = super::super::events::homes(root, name)
+feature_report -> events feature_report/sources.rs:246 super::super::events::text_if_file(&d.join("tasks.md"))?;
+feature_report -> events feature_report/sources.rs:276 l7r_records::features::marks::live_starts(&super::super::events::text_if_file(&path)?);
+feature_report -> events feature_report/sources.rs:285 && super::super::events::on(row, "task")
+feature_report -> events feature_report/sources.rs:289 super::super::events::need(row, "utc")?,
+feature_report -> events feature_report/sources.rs:309 for home in super::super::events::homes(root, name) {
+feature_report -> events feature_report/sources.rs:98 for name in super::super::events::names(dir) {
+feature_report -> events feature_report/tables.rs:13 use super::super::events::{
+feature_report -> events feature_report/tables.rs:148 let p = super::super::events::py_path_parts(manifest);
+feature_report -> events feature_report/tables.rs:284 Some(e) => ts(&super::super::events::py_str(need(e, "t")?))?,
+feature_report -> events feature_report/tables.rs:298 let t = ts(&super::super::events::py_str(need(e, "t")?))?;
+feature_report -> events feature_report/tables.rs:336 super::super::events::py_float_text(text)
+feature_report -> events feature_report/tables.rs:369 .map_or_else(String::new, super::super::events::py_str)
+feature_report -> events feature_report/tables.rs:416 super::super::events::py_path_parts(text)
+feature_report -> events feature_report/tables.rs:53 && nxt.get("gm").is_none_or(super::super::events::truthy)
+feature_report -> events feature_report/tables/tests.rs:191 let t = |h: &str| super::super::super::events::ts(&at(h)).unwrap();
+feature_report -> regressions feature_report.rs:340 super::regressions::feature(root, &d, done)?,
+feature_report -> task_phases feature_report.rs:40 use super::task_phases::{
+feature_report -> task_phases feature_report/tables.rs:17 use super::super::task_phases::{by_sid, foreground_spans, in_span};
+feature_report -> where_time feature_report.rs:221 super::where_time::columns_text(
+feature_report -> where_time feature_report/tests.rs:384 let where_time = super::super::where_time::cli(&args(&["901", "--root", &root]), &projects);
+regressions -> events regressions.rs:23 use super::events::{git, Raised};
+regressions -> events regressions.rs:366 super::events::text_if_file(&d.join("tasks.md"))?;
+regressions -> events regressions/tests.rs:3 use super::super::events::ts;
+regressions -> feature_report regressions/tests.rs:4 use super::super::feature_report::tests::{git, put};
+regressions -> task_time regressions.rs:283 format!("--since={}", super::task_time::iso_of(lo)),
+regressions -> task_time regressions.rs:284 format!("--until={}", super::task_time::iso_of(hi)),
+sampler -> usage_log sampler.rs:114 pub usage: super::usage_log::Homes,
+sampler -> usage_log sampler.rs:151 usage: super::usage_log::Homes::of(&var),
+sampler -> usage_log sampler.rs:42 use super::usage_log::after;
+sampler -> usage_log sampler.rs:622 super::usage_log::moved(&env.common, &env.usage, at);
+sampler -> usage_log sampler/tests.rs:767 use crate::measure::usage_log::tests::{homes, logged, login, reading, NOW};
+sampler -> usage_log sampler/tests.rs:800 use crate::measure::usage_log::after::EVERY_S;
+sampler -> usage_log sampler/tests.rs:801 use crate::measure::usage_log::tests::{brief_at, homes, logged, put, tasks, turn_at, NOW};
+sampler -> usage_log sampler/tests.rs:816 let usage_log = crate::measure::usage_log::finished;
+sampler -> usage_log sampler/tests.rs:95 usage: crate::measure::usage_log::Homes::default(),
+task_phases -> events task_phases.rs:23 use super::events::{
+task_phases -> events task_phases.rs:64 for project in super::events::names(projects) {
+task_phases -> events task_phases.rs:66 for name in super::events::names(&dir) {
+task_phases -> events task_phases/tests.rs:20 super::super::events::ts(&at(hms)).unwrap()
+task_time -> events task_time.rs:27 use super::events::{fixed, get, hhmm, is, load_cut, names, or_s, s, t_of, ts, Event, Raised};
+task_time -> events task_time/beside.rs:153 super::super::events::fixed(x / 1000.0, 1),
+task_time -> events task_time/beside.rs:159 format!("{}k", super::super::events::fixed(x / 1000.0, 1))
+task_time -> events task_time/beside.rs:199 format!("{n} ({} s)", super::super::events::fixed(secs, 1))
+task_time -> events task_time/beside.rs:533 super::super::events::fixed(n.heal.1, 1),
+task_time -> events task_time/book.rs:32 use super::super::events::{get, is, or_s, Event, Raised, IDLE_CAP_S};
+task_time -> events task_time/book/capped.rs:11 use super::super::super::events::{get, is, or_s, t_of, Event, Raised};
+task_time -> events task_time/book/capped_tests.rs:16 ) -> super::super::super::super::events::Event {
+task_time -> events task_time/book/capped_tests.rs:5 use super::super::super::super::events::ts;
+task_time -> events task_time/book/check_tier_tests.rs:5 use super::super::super::events::{ts, Event};
+task_time -> events task_time/book/gates_tests.rs:9 use super::super::super::events::{ts, Event};
+task_time -> events task_time/book/lane.rs:20 use super::super::super::events::{get, is, or_s, ts, Event};
+task_time -> events task_time/book/lane_tests.rs:5 use super::super::super::events::{ts, Event};
+task_time -> events task_time/book/loops.rs:12 use super::super::super::events::{fixed, hhmm};
+task_time -> events task_time/book/loops_tests.rs:8 use super::super::super::events::{fixed, ts, Event};
+task_time -> events task_time/book/memheld.rs:20 use super::super::super::events::ts;
+task_time -> events task_time/book/memheld_tests.rs:6 use super::super::super::events::ts;
+task_time -> events task_time/book/resumed_tests.rs:9 use super::super::super::events::Event;
+task_time -> events task_time/book/segments.rs:6 use super::super::super::events::{is, or_s, t_of, Event, Raised, IDLE_CAP_S};
+task_time -> events task_time/book/tests.rs:9 use super::super::super::events::{ts, Event};
+task_time -> events task_time/book/tier.rs:171 use super::super::super::events::is;
+task_time -> events task_time/compare.rs:18 use super::super::events::fixed;
+task_time -> events task_time/compare_tests.rs:3 use super::super::events::ts;
+task_time -> events task_time/cross.rs:47 use super::super::events::{is, or_s, re, ts, Event};
+task_time -> events task_time/cross_tests.rs:13 use super::super::events::ts;
+task_time -> events task_time/gathered.rs:8 use super::super::events::{is, or_s, s, ts, Event, Raised};
+task_time -> events task_time/handed.rs:13 use super::super::events::{fixed, is, or_s, t_of, ts, Event, Raised};
+task_time -> events task_time/handed_tests.rs:5 use super::super::super::events::{ts, Event};
+task_time -> events task_time/headless.rs:17 use super::super::events::{names, or_s, s, Event};
+task_time -> events task_time/headless_tests.rs:10 use super::super::events::ts;
+task_time -> events task_time/held.rs:26 use super::super::events::{is, or_s, ts, Event};
+task_time -> events task_time/held_tests.rs:6 use crate::measure::events::{or_s, ts, Event};
+task_time -> events task_time/lints.rs:25 use super::super::events::{fixed, get, is, or_s, ts, Event, Raised};
+task_time -> events task_time/lints_tests.rs:6 use super::super::super::events::Event;
+task_time -> events task_time/lints_tests.rs:83 super::super::super::events::ts(&at("01:00:00")).unwrap(),
+task_time -> events task_time/lints_tests.rs:84 super::super::super::events::ts(&at("01:10:00")).unwrap(),
+task_time -> events task_time/listed.rs:6 use super::super::events::fixed;
+task_time -> events task_time/models.rs:11 use super::super::events::fixed;
+task_time -> events task_time/models_tests.rs:8 use super::super::events::{ts, Event};
+task_time -> events task_time/own_tests.rs:9 use super::super::events::{ts, Event};
+task_time -> events task_time/pool_tests.rs:11 use super::super::events::ts;
+task_time -> events task_time/program.rs:7 use super::super::events::re;
+task_time -> events task_time/progress.rs:40 use super::super::events::{is, names, or_s, t_of, ts, Event, Raised};
+task_time -> events task_time/progress/paged.rs:11 use super::super::super::events::{is, names, or_s, Event, Raised};
+task_time -> events task_time/progress/render.rs:8 use super::super::super::events::fixed;
+task_time -> events task_time/progress/scene.rs:8 use super::super::super::events::{get, is, or_s, t_of, Event, Raised};
+task_time -> events task_time/reuse.rs:21 use super::super::events::{fixed, ts};
+task_time -> events task_time/sized.rs:25 use super::super::events::git;
+task_time -> events task_time/sized_tests.rs:9 use super::super::events::ts;
+task_time -> events task_time/slots.rs:7 use super::super::events::fixed;
+task_time -> events task_time/tests.rs:9 use super::super::events::{ts, Event};
+task_time -> events task_time/ticked.rs:24 use super::super::events::{git, Raised};
+task_time -> events task_time/ticked_tests.rs:6 use super::super::events::ts;
+task_time -> events task_time/tier_tests.rs:12 use super::super::events::ts;
+task_time -> events task_time/tiers.rs:25 use super::super::events::{get, is, or_s, re, t_of, ts, Event, Raised};
+task_time -> events task_time/top.rs:8 use super::super::events::hhmm;
+task_time -> events task_time/top_tests.rs:4 use super::super::super::events::ts;
+task_time -> events task_time/turns.rs:21 use super::super::events::{get, is, or_s, Event};
+task_time -> events task_time/turns_tests.rs:9 use super::super::events::Event;
+task_time -> events task_time/wakes.rs:11 use super::super::events::{fixed, get, is, or_s, ts, Event, Raised};
+task_time -> events task_time/wakes_tests.rs:5 use super::super::super::events::{ts, Event};
+task_time -> events task_time/warm.rs:25 use super::super::events::ts;
+task_time -> events task_time/warm_tests.rs:11 use crate::measure::events::{ts, Event};
+task_time -> feature_report task_time/sized_tests.rs:10 use super::super::feature_report::tests::{git, put};
+task_time -> feature_report task_time/ticked_tests.rs:7 use super::super::feature_report::tests::{git, put};
+task_time -> figures task_time/compare.rs:333 super::figures(
+task_time -> regressions task_time.rs:833 text.push_str(&super::regressions::window(root, window, only, &keys)?);
+task_time -> spent task_time/beside.rs:12 use super::super::where_time::columns::spent::Tok;
+task_time -> spent task_time/gathered.rs:158 spent::clip(&mut flight.agents, got.window);
+task_time -> spent task_time/gathered.rs:159 spent::clip(&mut inside, window);
+task_time -> spent task_time/models.rs:12 use super::super::where_time::columns::spent::{add_models, Models, Tok, NO_MODEL};
+task_time -> spent task_time/models_tests.rs:9 use super::super::where_time::columns::spent::Tok;
+task_time -> spent task_time/models_tests.rs:94 use super::super::where_time::columns::spent::{add_call, Call, Models};
+task_time -> spent task_time/progress.rs:174 spent::clip(&mut agents, self.span);
+task_time -> spent task_time/reuse.rs:22 use super::super::where_time::columns::spent::Tok;
+task_time -> spent task_time/reuse_tests.rs:9 use crate::measure::where_time::columns::spent::Tok;
+task_time -> spent task_time/sized_tests.rs:122 let tok = |out: f64, cached: f64| spent::Tok {
+task_time -> spent task_time/sized_tests.rs:125 ..spent::Tok::default()
+task_time -> spent task_time/sized_tests.rs:140 let call = |tok| spent::Call {
+task_time -> spent task_time/sized_tests.rs:164 let mut t = spent::Tokens::default();
+task_time -> spent task_time/turns.rs:22 use super::super::where_time::columns::spent::{add_call, add_models, Call, Models, Tok};
+task_time -> spent task_time/turns_tests.rs:10 use super::super::where_time::columns::spent::{Call, Tok};
+task_time -> spent task_time/warm.rs:26 use super::super::where_time::columns::spent::Tok;
+task_time -> spent task_time/warm_tests.rs:12 use crate::measure::where_time::columns::spent::Tok;
+task_time -> where_time task_time.rs:29 use super::where_time::columns;
+task_time -> where_time task_time/beside.rs:11 use super::super::where_time::columns::ran::{self, Counts};
+task_time -> where_time task_time/beside.rs:12 use super::super::where_time::columns::spent::Tok;
+task_time -> where_time task_time/beside.rs:13 use super::super::where_time::columns::SLOT_WAIT;
+task_time -> where_time task_time/book.rs:34 use super::super::where_time::columns::{Agent, Ran, Runs, SLOT_WAIT};
+task_time -> where_time task_time/book/blocking_tests.rs:7 use super::super::super::where_time::columns;
+task_time -> where_time task_time/book/cats.rs:8 use super::super::super::where_time::columns::{Run, PRECEDENCE};
+task_time -> where_time task_time/book/check_tier_tests.rs:58 use super::super::super::where_time::columns::SLOT_WAIT;
+task_time -> where_time task_time/book/gates.rs:22 use super::super::super::where_time::columns::{overlap, Run, SLOT_WAIT};
+task_time -> where_time task_time/book/gates_tests.rs:10 use super::super::super::where_time::columns::{self, Window};
+task_time -> where_time task_time/book/lane.rs:21 use super::super::super::where_time::columns::SLOT_WAIT;
+task_time -> where_time task_time/book/lane_tests.rs:258 use super::super::super::where_time::columns::SLOT_WAIT;
+task_time -> where_time task_time/book/tests.rs:10 use super::super::super::where_time::columns::{self, Run, Window};
+task_time -> where_time task_time/book/window.rs:6 use super::super::super::where_time::columns::SLOT_WAIT;
+task_time -> where_time task_time/cross.rs:48 use super::super::where_time::columns::Runs;
+task_time -> where_time task_time/cross_unit_tests.rs:7 use super::super::super::where_time::columns::{Run, Runs, Split};
+task_time -> where_time task_time/gathered.rs:9 use super::super::where_time::columns::{self, spent};
+task_time -> where_time task_time/listed.rs:7 use super::super::where_time::columns::ran::{Kind, Ran, NOOP_BELOW_S};
+task_time -> where_time task_time/listed_tests.rs:5 use super::super::super::where_time::columns::ran::{Kind, Ran};
+task_time -> where_time task_time/listed_tests.rs:6 use super::super::super::where_time::columns::Runs;
+task_time -> where_time task_time/models.rs:12 use super::super::where_time::columns::spent::{add_models, Models, Tok, NO_MODEL};
+task_time -> where_time task_time/models_tests.rs:9 use super::super::where_time::columns::spent::Tok;
+task_time -> where_time task_time/models_tests.rs:94 use super::super::where_time::columns::spent::{add_call, Call, Models};
+task_time -> where_time task_time/models_tests.rs:95 use super::super::where_time::columns::Agent;
+task_time -> where_time task_time/progress.rs:42 use super::super::where_time::columns::{self, spent, Run, Runs, Subagents};
+task_time -> where_time task_time/reuse.rs:22 use super::super::where_time::columns::spent::Tok;
+task_time -> where_time task_time/reuse_tests.rs:9 use crate::measure::where_time::columns::spent::Tok;
+task_time -> where_time task_time/sized_tests.rs:121 use super::super::where_time::columns::{spent, Agent};
+task_time -> where_time task_time/slots.rs:8 use super::super::where_time::columns::{Runs, SLOT_WAIT};
+task_time -> where_time task_time/slots_tests.rs:3 use super::super::where_time::columns::Runs;
+task_time -> where_time task_time/tier_tests.rs:501 use super::super::where_time::columns::{Run, Runs, Split};
+task_time -> where_time task_time/tier_tests.rs:556 use super::super::where_time::columns::{Run, Runs, Split};
+task_time -> where_time task_time/tiers.rs:26 use super::super::where_time::columns::Runs;
+task_time -> where_time task_time/turns.rs:22 use super::super::where_time::columns::spent::{add_call, add_models, Call, Models, Tok};
+task_time -> where_time task_time/turns.rs:23 use super::super::where_time::columns::Agent;
+task_time -> where_time task_time/turns_tests.rs:10 use super::super::where_time::columns::spent::{Call, Tok};
+task_time -> where_time task_time/turns_tests.rs:106 use super::super::where_time::columns::ran::{Kind, Ran};
+task_time -> where_time task_time/warm.rs:26 use super::super::where_time::columns::spent::Tok;
+task_time -> where_time task_time/warm.rs:27 use super::super::where_time::columns::Agent;
+task_time -> where_time task_time/warm_tests.rs:12 use crate::measure::where_time::columns::spent::Tok;
+task_time -> where_time task_time/warm_tests.rs:13 use crate::measure::where_time::columns::Agent;
+usage_log -> events usage_log/after.rs:19 use super::super::events::{git, ts};
+usage_log -> events usage_log/phases.rs:9 use super::super::events::{or_s, ts, Event};
+usage_log -> events usage_log/read.rs:16 use super::super::events::ts;
+usage_log -> events usage_log/report.rs:30 use super::super::events::{fixed, ts};
+usage_log -> events usage_log/report/memory.rs:13 use super::super::super::events::fixed;
+usage_log -> events usage_log/sources.rs:20 use super::super::events::ts;
+usage_log -> feature_report usage_log/report/tests.rs:7 use super::super::super::feature_report::tests::{git, put as put_in};
+usage_log -> sampler usage_log/report/memory.rs:14 use super::super::super::sampler;
+usage_log -> sampler usage_log/report/memory.rs:26 let dir = common.join(sampler::DIR);
+usage_log -> sampler usage_log/report/memory.rs:27 let texts = sampler::files(&dir).into_iter();
+usage_log -> sampler usage_log/report/memory/tests.rs:58 let samples = dir.join(crate::measure::sampler::DIR);
+usage_log -> sampler usage_log/report/tests.rs:11 use crate::measure::sampler;
+usage_log -> sampler usage_log/report/tests.rs:395 let samples = root.join(".git").join(sampler::DIR).join(sampler::FILE);
+usage_log -> spent usage_log/parts.rs:19 use super::super::where_time::columns::spent::NO_MODEL;
+usage_log -> task_time usage_log/activity.rs:7 use super::super::task_time::book::FIRST_TIER;
+usage_log -> task_time usage_log/activity.rs:8 use super::super::task_time::program;
+usage_log -> task_time usage_log/parts.rs:18 use super::super::task_time::book::{is_wait, phase_cat, review_cat, run_cat, tool_cat};
+usage_log -> task_time usage_log/report.rs:32 use super::super::task_time::{asked, iso_of, since_of, ticked};
+usage_log -> where_time usage_log/parts.rs:19 use super::super::where_time::columns::spent::NO_MODEL;
+usage_log -> where_time usage_log/parts.rs:20 use super::super::where_time::columns::{minus, overlap, union, Run, Split};
+usage_log -> where_time usage_log/phases.rs:10 use super::super::where_time::columns::{category, scratch_wait};
+where_time -> events where_time.rs:150 if !e.get("gm").is_none_or(super::events::truthy) {
+where_time -> events where_time.rs:173 super::events::re(&format!(
+where_time -> events where_time.rs:206 for project in super::events::names(projects) {
+where_time -> events where_time.rs:225 let content = if super::events::truthy(msg) {
+where_time -> events where_time.rs:237 Value::Number(_) if super::events::truthy(content) => {
+where_time -> events where_time.rs:27 use super::events::{
+where_time -> events where_time.rs:463 if is(e, "tool", "Bash") && super::events::on(e, "make") {
+where_time -> events where_time.rs:541 std::sync::LazyLock::new(|| super::events::re(r"^\+- \[x\] (T\d+[a-z]?)\b"));
+where_time -> events where_time.rs:592 let text = l7r_records::features::marks::live_starts(&super::events::text_if_file(&path)?);
+where_time -> events where_time.rs:778 for home in super::events::homes(&root, &name) {
+where_time -> events where_time/columns.rs:38 use super::super::events::{
+where_time -> events where_time/columns/flight.rs:17 use super::super::super::events::{get, is, or_s, t_of, Event, Raised};
+where_time -> events where_time/columns/flight/tests.rs:5 use super::super::super::super::events::{ts, Event};
+where_time -> events where_time/columns/ran.rs:25 use super::super::super::events::{cmp_f, get, is, or_s, ts, Event, Raised};
+where_time -> events where_time/columns/spent.rs:38 use super::super::super::events::{fixed, get, hhmm, is, or_s, t_of, ts, Event, Raised};
+where_time -> events where_time/columns/spent.rs:548 let mut kinds = super::super::super::events::Tally::default();
+where_time -> events where_time/columns/spent_tests.rs:631 super::super::super::events::ts(&at("08:00:00")).unwrap(),
+where_time -> events where_time/columns/spent_tests.rs:632 super::super::super::events::ts(&at("09:00:00")).unwrap(),
+where_time -> events where_time/tests.rs:311 let events = super::super::events::load_events(&[log], &[], "2026-11-19", "").unwrap();
+where_time -> feature_report where_time.rs:31 use super::feature_report::tables::tool_cat;
+where_time -> feature_report where_time/columns.rs:41 use super::super::feature_report::tables::OLD_FEATURE_STEP;
+where_time -> feature_report where_time/columns/spent.rs:39 use super::super::super::feature_report::tables::round_key;
+where_time -> feature_report where_time/columns/spent_tests.rs:10 use super::super::super::feature_report::tests::put;
+where_time -> feature_report where_time/columns/spent_tests.rs:416 let (_, rounds) = super::super::super::feature_report::tables::dispatches(&events).unwrap();
+where_time -> feature_report where_time/columns/waits_tests.rs:6 use super::super::super::feature_report::tests::put;
+where_time -> feature_report where_time/tests.rs:426 let e = super::super::feature_report::tests::env(&d);
+where_time -> feature_report where_time/tests.rs:429 let report = super::super::feature_report::cli(&args(&["--root", &root, "901"]), &e);
+where_time -> feature_report where_time/tests.rs:8 use super::super::feature_report::tests::{put, tree};
+where_time -> lean where_time/columns.rs:279 let Some(row) = lean::tool_row(line) else {
+where_time -> lean where_time/columns.rs:42 use super::super::lean;
+where_time -> lean where_time/columns/spent.rs:227 marked::of(lines, marked::USAGE).filter(|l| !lean::raw::every(l, &TIMESTAMP, outside))
+where_time -> lean where_time/columns/spent.rs:229 let Some(row) = lean::usage_row(line, content) else {
+where_time -> lean where_time/columns/spent.rs:40 use super::super::super::lean::{
+where_time -> spent where_time.rs:261 pub spent: Vec<columns::spent::Row>,
+where_time -> spent where_time.rs:311 spent: columns::spent::rows(
+where_time -> spent where_time.rs:318 rerounds: columns::spent::booked(&booking.rerounds, starts, inputs.is_some()),
+where_time -> spent where_time.rs:454 pub tokens: HashMap<String, columns::spent::Tok>,
+where_time -> spent where_time.rs:523 lines.push(columns::spent::render(
+where_time -> spent where_time.rs:727 columns::spent::clip(&mut flight.agents, (lo, end));
+where_time -> spent where_time.rs:741 refused: columns::spent::refused(&loaded.aside, until),
+where_time -> spent where_time.rs:742 rerounds: columns::spent::rerounds(rounds_log, (since, until))?,
+where_time -> spent where_time/columns.rs:231 pub tokens: HashMap<String, spent::Tok>,
+where_time -> spent where_time/columns.rs:235 pub session: HashMap<String, Vec<spent::Call>>,
+where_time -> spent where_time/columns.rs:237 pub models: HashMap<String, spent::Models>,
+where_time -> spent where_time/columns.rs:239 pub timed: HashMap<String, Vec<(f64, spent::Tok, String)>>,
+where_time -> spent where_time/columns.rs:255 let mut tokens = spent::Tokens::default();
+where_time -> spent where_time/columns/flight.rs:120 let mut toks: HashMap<String, super::spent::Tok> = HashMap::new();
+where_time -> spent where_time/columns/flight.rs:133 .then(|| super::spent::Tok::of(get(e, "tok"), get(e, "adv")))
+where_time -> spent where_time/columns/flight.rs:64 pub tok: Option<super::spent::Tok>,
+where_time -> spent where_time/columns/spent_tests.rs:271 super::spent::refused(&aside, &at("08:30:00")),
+where_time -> spent where_time/columns/spent_tests.rs:274 let mut tokens = super::spent::Tokens::default();
+where_time -> spent where_time/columns/spent_tests.rs:634 let mut tokens = super::spent::Tokens::default();
+where_time -> task_phases where_time.rs:33 use super::task_phases::{foreground_spans, in_span};
+where_time -> task_time where_time.rs:34 use super::task_time::held;

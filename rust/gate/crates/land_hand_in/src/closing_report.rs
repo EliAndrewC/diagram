@@ -14,20 +14,20 @@ use std::path::Path;
 use l7r_gate_task_add::task_withdraw::last_boxes;
 use l7r_gate_task_tick::tick;
 
-// What writes a feature's report into a tree: `(tree, feature)`, its refusal said ([`write`] in production, a test's stand-in).
+// What writes a feature's report into a tree: `(tree, feature)`, its refusal said ([`write`] in production, its `home` given; a test's stand-in).
 pub type Writer<'a> = &'a dyn Fn(&Path, &str) -> Result<(), String>;
 
-// `make feature-report F=<feature> WRITE=1` run in process over `tree`.
+// `make feature-report F=<feature> WRITE=1` run in process over `tree`, its review passes priced from the transcripts under `home`.
 //
 // # Errors
 // The report's refusal, as it said it.
-pub fn write(tree: &Path, feature: &str) -> Result<(), String> {
-    use l7r_gate_measure_time::measure::feature_report;
+pub fn write(tree: &Path, feature: &str, home: &str) -> Result<(), String> {
+    use l7r_gate_measure_where::measure::feature_report;
     let args: Vec<String> = [feature, "--write", "--root", &tree.to_string_lossy()]
         .iter()
         .map(|a| (*a).to_owned())
         .collect();
-    let env = l7r_gate_reviews::reviews::ledger_passes::Env::of_process();
+    let env = l7r_gate_reviews::reviews::ledger_passes::Env::in_tree(tree, home);
     let r = feature_report::cli(&args, &env);
     (r.code == 0).then_some(()).ok_or(r.stderr)
 }

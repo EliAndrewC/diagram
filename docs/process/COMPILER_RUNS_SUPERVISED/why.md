@@ -40,7 +40,7 @@ limit is a GUESS, as `ident.json` says.
 - **`heal_lock_bounded`: the heal waits for a build it must not cut, but not for ever.** A rustc killed mid-write leaves a
   crate's incremental session mixed and every later link fails, so the heal drops the named crates' incremental directories
   and builds once more, never a third time, under cargo's own lock of each build directory. `LOCK_S`, 120 s, sits past the
-  longest single crate's build measured, 82.7 s, the time a pre-warm finishing its crate can hold the lock. Only crates the
+  longest single crate's build measured, 82.7 s, the time another cargo of the tree can hold the lock. Only crates the
   linker names in this tree's target directory, each with an incremental session, are dropped. Any other failed link, and
   one whose lock is not had within `LOCK_S`, comes back with nothing dropped and the repair by hand (remove the crate's
   `<target>/debug/incremental/<crate>-*` and run again), since dropping a directory another cargo is building in would break

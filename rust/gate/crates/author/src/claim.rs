@@ -360,8 +360,9 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
     // said at the claim, before the spec is written, because the commit guard takes no feature without the GM's approval
     let _ = writeln!(
         err,
-        "claim-feature: its spec.md needs the GM's approval, verbatim, on a line of its own - **Approved**: the GM, {}, \"<their words>\" - or no commit will take it (feature-approval-hooks.sh); a successor of a feature at its task cap carries {} instead. Not approved yet? Propose it in your final message instead.",
+        "claim-feature: its spec.md needs the GM's approval, verbatim, on a line of its own - **Approved**: the GM, {}, \"<their words>\" - or no commit will take it (the hook {}); a successor of a feature at its task cap carries {} instead. Not approved yet? Propose it in your final message instead.",
         l7r_gate_core::record::bundle::today(),
+        l7r_hooks::guards::feature_approval_hooks::GUARD.name,
         l7r_hooks::guards::feature_approval_hooks::overflow::FORM
     );
     let _ = writeln!(err, "export SPECIFY_FEATURE={name}");

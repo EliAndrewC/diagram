@@ -12,7 +12,7 @@ use super::{
     subject_of_path, subject_of_unit, subjects_of_manifest, wave_key, window, Dispatch,
 };
 use crate::checks::{load, save, state_path};
-use l7r_base::testkit::{clone_at, dir};
+use l7r_base::testkit::{dir, memory_clone_at as clone_at};
 use l7r_base::tool::ask;
 
 fn git(root: &Path, args: &[&str]) {
@@ -389,8 +389,7 @@ fn a_later_batch_starts_its_own_count() {
         ],
     );
     let earlier = git_out(&root, &["rev-parse", "HEAD"]);
-    // A later batch that the reflog does not reach back to (`update-ref` logs no move from `earlier`): any change of the subject between
-    // the two batches restarts the count, whoever made it.
+    // The reflog does not reach back to `earlier` (`update-ref` logs no move): any change of the subject since restarts the count.
     std::fs::create_dir_all(root.join("research/questions")).unwrap();
     std::fs::write(root.join("research/questions/0105-x.html"), "<p>A.</p>").unwrap();
     commit_all(&root);
@@ -423,6 +422,7 @@ fn a_later_batch_starts_its_own_count() {
     );
 }
 
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits and CHECKS_DECIDE_THEN_FREEZE.round_not_resent.
 #[test]
 fn a_round_running_refuses_the_same_check_and_a_batch_is_one_round() {
     let mut running_state = json!({"dispatches": {"a": {"check": "quote-check", "subjects": ["q:0105"], "state": "running", "t": 1000.0, "manifest": "/m/MANIFEST.md"}}});
@@ -560,6 +560,7 @@ fn first_looks_and_fresh_readings_are_no_repeat() {
 // The harness's frame line, which a workflow agent's task follows with every line indented (`l7r_base::harness`).
 const FRAME: &str = "[Workflow harness \u{2014} computed task] The task text below was computed at runtime by a workflow script. The computed task text follows:";
 
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits.
 #[test]
 fn a_wave_agent_is_paired_by_its_prompt() {
     let d = dir("wave");
@@ -626,9 +627,8 @@ fn wave_agent(d: &Path, name: &str, prompt: &str) -> (String, Value) {
     (transcript.to_string_lossy().into_owned(), row)
 }
 
-// A wave's reading marks are applied as a single dispatch's launch applies them: its seen sentences and notes read written, its fresh
-// round's edits reset. They are applied for the whole run at its first return, so a later return of the run never wipes an earlier one's
-// edits; another run's marks are left.
+// A wave's reading marks (seen sentences and notes read written, a fresh round's edits reset) are applied as a single dispatch's launch
+// does, for the whole run at its first return, so its later returns never wipe an earlier one's edits; another run's marks are left.
 #[test]
 fn a_wave_applies_its_reading_marks_once_for_its_run() {
     let tmp = dir("wave-marks");
@@ -682,6 +682,7 @@ fn a_wave_applies_its_reading_marks_once_for_its_run() {
     assert_eq!(state["notes_read"][unit], json!(["n1", "n2", "n3"]));
 }
 
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.units_guarded.
 #[test]
 fn drop_run_and_record_answer_rewrite_the_state_under_its_lock() {
     let root = clone_at("drop");
@@ -722,6 +723,7 @@ fn drop_run_and_record_answer_rewrite_the_state_under_its_lock() {
     assert_eq!(answered_count(&mut json!({}), "x", &[]), 0);
 }
 
+// Asserts CHECKS_DECIDE_THEN_FREEZE.page_frozen and CHECKS_DECIDE_THEN_FREEZE.round_edits_alone.
 #[test]
 fn an_edit_is_frozen_while_its_checks_run() {
     let path = "research/questions/0105-x.html";
@@ -749,6 +751,7 @@ fn an_edit_is_frozen_while_its_checks_run() {
     assert!(edit_refusal(&state, path, "absent", "x", 1000.0).contains("none of the"));
 }
 
+// Asserts CHECKS_DECIDE_THEN_FREEZE.page_frozen and CHECKS_DECIDE_THEN_FREEZE.round_edits_alone.
 #[test]
 fn make_apply_edits_is_read_from_its_reply() {
     let d = dir("apply");
@@ -818,18 +821,13 @@ fn the_cascade_counts_dispatches_and_changed_lines() {
     std::fs::write(root.join("b.json"), "1\n").unwrap();
     git(&root, &["add", "-A"]);
     assert_eq!(changed_lines(&root, &window(&root).0), 2);
-    // A stale entry: the count leaves the clone's index as it was.
-    l7r_base::tool::stale(&root.join("c.txt"));
-    let index = || std::fs::read(root.join(".git/index")).unwrap();
-    let before = index();
-    assert_eq!(changed_lines(&root, &window(&root).0), 2);
-    assert!(index() == before, "the count rewrote the index");
     let state = json!({"dispatches": {"a": {"t": 10.0}, "b": {"t": 1.0}, "c": {"t": 10.0, "prewrite": true}}});
     assert_eq!(dispatches_since(&dispatch_times(&state), 5.0), 1);
     root = clone_at("no-commit");
     assert_eq!(changed_lines(&root, &window(&root).0), 0);
 }
 
+// Asserts CHECKS_DECIDE_THEN_FREEZE.silent_check_closed.
 #[test]
 fn a_silent_check_is_closed_by_name_or_silence() {
     let mut state = json!({"dispatches": {
@@ -846,32 +844,21 @@ fn a_silent_check_is_closed_by_name_or_silence() {
     assert_eq!((empty.closed, empty.still_running), (0, 0));
 }
 
-// `f`'s answer, or a failure once it runs past 20 s: a quadratic search must fail the test rather than hang it.
-fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
-    let (tx, rx) = std::sync::mpsc::channel();
-    let _run = std::thread::spawn(move || tx.send(f()));
-    rx.recv_timeout(std::time::Duration::from_secs(20))
-        .expect("the search ran past its bound")
-}
-
-// An `apply-edits` is read past a million steps, `fancy_regex`'s default limit, and after many `make` words: `APPLY` starts at its
-// segment's first `make`, since trying each one to its segment's end would take the square of their count.
+// An `apply-edits` after many `make` words is read in steps that grow with the text: `APPLY` starts at its segment's first `make`, since
+// trying each one to its segment's end takes the square of their count. The steps are the measure, so a slow machine changes nothing.
 #[test]
-fn an_apply_edits_past_a_million_steps_or_many_makes_is_read() {
-    for lead in [
-        "plain words of a long text ".repeat(50_000),
-        "make x ".repeat(40_000),
-    ] {
-        let command = format!("{lead}; make apply-edits FROM=r.md");
-        let from = within(move || {
-            super::APPLY
-                .captures(&command)
-                .ok()
-                .flatten()
-                .map(|c| c[1].to_owned())
-        });
-        assert_eq!(from.as_deref(), Some("r.md"));
-    }
+fn an_apply_edits_after_many_makes_is_read_without_trying_each() {
+    let command = format!("{}; make apply-edits FROM=r.md", "make x ".repeat(1_000));
+    let within = |pattern: &str| {
+        let mut built = l7r_base::regex::builder(pattern);
+        let bounded = built.backtrack_limit(100_000).build().unwrap();
+        let found = bounded.captures(&command);
+        found.map(|c| c.map(|c| c[1].to_owned())).ok()
+    };
+    let found = Some(Some("r.md".to_owned()));
+    assert_eq!(within(super::APPLY.as_str()), found);
+    let each = r"\bmake\b[^;&|]*?\bapply-edits\b[^;&|]*\bFROM=(\S+)";
+    assert_eq!(within(each), None);
 }
 
 #[test]
@@ -988,4 +975,5 @@ fn a_session_s_own_fixes_between_rounds_count_the_next_round() {
 
 mod apply;
 mod continued;
+mod e2e;
 mod rounded;

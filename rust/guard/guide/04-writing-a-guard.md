@@ -28,6 +28,7 @@ message whenever you touch its guard. Finding what misfires: `make audit` and `m
 firings; hook timeouts and crashes are not in the guard log, so `grep -rhoE` the transcripts under
 `~/.claude/projects/*/*.jsonl` (a Python read of the ~12 GB times out).
 
+<!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->
 **A hook entry's command is short too** (feature 451 T169, the GM 2026-11-23: *"could we accomplish the same thing with no loss
 of fidelity and fewer tokens?"*): the harness prints an entry's command with every block or notice it emits, and the old
 239-330 character commands were 1.66M characters of one session's transcript (6,665 stored occurrences, measured 2026-11-23). Each
@@ -55,8 +56,8 @@ which also read `git -C <dir> commit` as no commit, 456 real calls in the week, 
 **A GUARD'S TEST STARTS NO PROCESS** (491 T58): a fixture that wants a repository calls `l7r_base::testkit::git::run(<dir>, &["init"])`
 and the rest with git's own words, and every `git` the guard then asks through `l7r_base::tool` is answered from memory; a gate
 launcher is stood in for by `testkit::launcher(<script>, |words| testkit::says(<exit>, <out>))`. A command or option the in-memory
-git does not know stops the test: add it in `rust/guard/shared/base/src/testkit/git/` with its line in `git/tests/e2e.rs`, which
-holds both gits to one answer. A test of the real git stands in its module's `tests/e2e.rs`.
+git does not know stops the test: add it in `rust/guard/shared/held_git/` with its line in its `src/tests/e2e.rs` or `e2e/picks.rs`,
+which hold both gits to one answer. A test of the real git stands in its module's `tests/e2e.rs`.
 
 <!-- PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind -->
 <!-- PROCESS: GUARD_MESSAGE_TERSE.list_capped -->

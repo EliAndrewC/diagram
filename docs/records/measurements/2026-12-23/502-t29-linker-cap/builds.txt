@@ -1,0 +1,18 @@
+0-cold-0 cap=0 rc=0 wall=180.2
+  0-cold-0 links=12 link_span=169.3 link_s=58.5 waited_s=0.0 wanted_max=1 iofull_s=40.7 load=105.95
+4-warm-0 cap=4 rc=0 wall=63.4
+  4-warm-0 links=12 link_span=59.5 link_s=11.1 waited_s=0.0 wanted_max=1 iofull_s=6.7 load=60.04
+4-cold-0 cap=4 rc=0 wall=53.5
+  4-cold-0 links=12 link_span=47.4 link_s=13.9 waited_s=0.0 wanted_max=1 iofull_s=2.0 load=42.23
+3-cold-0 cap=3 rc=0 wall=72.0
+  3-cold-0 links=12 link_span=57.5 link_s=14.5 waited_s=0.0 wanted_max=1 iofull_s=11.9 load=34.90
+2-warm-0 cap=2 rc=0 wall=55.2
+  2-warm-0 links=12 link_span=51.4 link_s=11.1 waited_s=0.0 wanted_max=1 iofull_s=5.9 load=28.91
+3-warm-0 cap=3 rc=0 wall=53.4
+  3-warm-0 links=12 link_span=49.9 link_s=8.3 waited_s=0.0 wanted_max=1 iofull_s=7.9 load=23.85
+2-cold-0 cap=2 rc=0 wall=74.6
+  2-cold-0 links=12 link_span=70.3 link_s=16.9 waited_s=0.0 wanted_max=1 iofull_s=9.2 load=42.79
+0-warm-0 cap=0 rc=0 wall=71.9
+  0-warm-0 links=12 link_span=66.4 link_s=16.8 waited_s=0.0 wanted_max=1 iofull_s=14.6 load=29.53
+0-warm-1 cap=0 rc=0 wall=51.3
+  0-warm-1 links=12 link_span=47.9 link_s=11.5 waited_s=0.0 wanted_max=1 iofull_s=5.4 load=24.08

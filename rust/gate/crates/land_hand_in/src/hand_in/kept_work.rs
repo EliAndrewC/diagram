@@ -10,6 +10,7 @@
 // Nothing is kept where the tree has no change, nor over paths still unmerged: those hold a conflict's markers, and the commit kept
 // before them, the work whole, stands.
 
+use std::fs::File;
 use std::path::Path;
 use std::process::Command;
 
@@ -50,18 +51,26 @@ pub(super) fn keep(f: &Found) -> Result<Option<String>, String> {
 
 // The git tree of all `tree` holds now, new files too, its own index untouched.
 pub(super) fn snapshot(tree: &Path) -> Result<String, String> {
-    let dir = git_dir(tree)?;
-    let index = dir.join(INDEX);
-    // the tree's own index as the start, so only what changed is read
-    std::fs::copy(dir.join("index"), &index).map_err(|e| format!("{}: {e}", index.display()))?;
-    let written = by_index(tree, &index, &["add", "-A"])
-        .and_then(|_| by_index(tree, &index, &["write-tree"]));
-    let _ = std::fs::remove_file(&index);
+    snapshot_by(tree, &git_dir(tree)?.join(INDEX))
+}
+
+// [`snapshot`], written through an index at `index`, removed after.
+pub(super) fn snapshot_by(tree: &Path, index: &Path) -> Result<String, String> {
+    // the tree's own index as the start, so only what changed is read; its mtime kept, since git reads a file again where the index is
+    // no newer than it, and a newer copy would hide an edit of the same size made in the clock tick the index was written in
+    let own = git_dir(tree)?.join("index");
+    std::fs::copy(&own, index)
+        .and_then(|_| std::fs::metadata(&own)?.modified())
+        .and_then(|at| File::options().write(true).open(index)?.set_modified(at))
+        .map_err(|e| format!("{}: {e}", index.display()))?;
+    let written =
+        by_index(tree, index, &["add", "-A"]).and_then(|_| by_index(tree, index, &["write-tree"]));
+    let _ = std::fs::remove_file(index);
     written
 }
 
 // `git args` in `tree` on the index at `index`, its output.
-fn by_index(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
+pub(super) fn by_index(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
     let mut cmd = Command::new("git");
     cmd.arg("-C")
         .arg(tree)

@@ -54,7 +54,7 @@ static TASK: LazyLock<Regex> = LazyLock::new(|| re(r#"\sT=["']?([^\s"',]+)"#));
 
 // The builder places when the clone records none: the pool's own constant. A copy of the number
 // here would go wrong when the pool's changes.
-pub const CAP: usize = l7r_queue::builder_queue::BUILDERS;
+pub const CAP: usize = l7r_lane::builder_auto::BUILDERS;
 
 // The figure and its sources, in seconds.
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -359,7 +359,7 @@ pub fn measure_at(
 // builders-set`), else [`CAP`].
 #[must_use]
 pub fn cap_of(at: Option<&std::path::Path>) -> usize {
-    l7r_queue::builder_queue::recorded(at, CAP)
+    l7r_lane::builder_auto::recorded(at, CAP)
 }
 
 // The report's paragraph under the tasks' side.

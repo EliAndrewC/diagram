@@ -54,7 +54,7 @@
 use std::path::Path;
 use std::sync::LazyLock;
 
-use fancy_regex::Regex;
+use fancy_regex::{Captures, Regex};
 use serde_json::Value;
 
 use l7r_base::builder_pool::{self, Tree};
@@ -110,25 +110,46 @@ static BUILD_ON: LazyLock<Regex> = LazyLock::new(|| {
 // An object that points back (`build on it`, `the base this builds on.`), so that what is built on is the commit the line names.
 static BACK: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)^[ \t]*(?:(?:it|them|that|those|these|their|its)\b|[,)]|$)"));
-// A check-out, switch, reset, merge, cherry-pick or rebase of a named commit or task branch: a `git` command anywhere in the line, or an
-// order placed as `BUILD_ON`'s first form is. `HEAD`, below, is a tree's HEAD moved or reset. It is read in capitals only, because a plan
-// too has a "head".
+// Where a `git` command, or a tree's HEAD moved, stands as an order to the builder: at the head of a line or a clause, after a joining
+// word, after an imperative (`run`, whose match is kept, or `bring it in with`), or said of `you`, `your tree` or `the builder`. The words
+// are a GUESS. A command told of someone else (`T63 ran git merge ...`) or forbidden (`never git merge ...`) stands in none of these.
+const ORDER: &str = r#"(?:(?:^|[:.;!(,]|&&|\b(?:and|then|first|please|now|next|also|just|so|instead)\b)[ \t]*(?:[-*][ \t]+|\d+[.)][ \t]+)?(?P<run>(?:(?:run|do|use|try)|(?:start|begin|bring|take|get|fetch|pull|carry)\b[^.;:\n]{0,40}?\b(?:with|by|via|using))[ \t]+(?:a[ \t]+)?)?|\b(?:you|your[ \t]+tree|the[ \t]+builder)[ \t]+(?:(?:should|must|will|can|may|need[ \t]+to|has[ \t]+to|have[ \t]+to|are[ \t]+to|is[ \t]+to)[ \t]+)?(?:run[ \t]+)?)[`"']*"#;
+// A check-out, switch, reset, merge, cherry-pick or rebase of a named commit or task branch: a `git` command where `ORDER` stands, or the
+// bare verb placed as `BUILD_ON`'s first form is.
 static PULLED: LazyLock<Regex> = LazyLock::new(|| {
+    re(&[
+        r"(?i)(?:",
+        ORDER,
+        r"git[ \t]+(?:-C[ \t]+[^ \t]+[ \t]+)?(?:checkout|switch|reset|merge|cherry-pick|rebase)|(?:^|[:.;!(]|\b(?:and|then|first|please))[ \t]*(?:-[ \t]+)?(?:check[ \t]*out|merge|cherry-pick|rebase[ \t]+onto|switch[ \t]+to))\b(?P<obj>[^.;\n]{0,60})",
+    ]
+    .concat())
+});
+// A tree's HEAD moved or reset, where `ORDER` stands. `HEAD` is read in capitals only, because a plan too has a "head".
+static HEAD: LazyLock<Regex> = LazyLock::new(|| {
+    re(&[
+        "(?i:",
+        ORDER,
+        r"(?:move|reset)[ \t]+(?:your[ \t]+|the[ \t]+|its[ \t]+)?(?:tree'?s[ \t]+)?)HEAD\b",
+    ]
+    .concat())
+});
+// What follows a command that a line reports, though it stands as an order does: `of`, which makes a noun of it (`git merge of <sha>`),
+// or its outcome (`git merge <sha> into staging was aborted`).
+static TOLD: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"(?i)(?:\bgit[ \t]+(?:checkout|switch|reset|merge|cherry-pick|rebase)\b|(?:^|[:.;!(]|\b(?:and|then|first|please))[ \t]*(?:-[ \t]+)?(?:check[ \t]*out|merge|cherry-pick|rebase[ \t]+onto|switch[ \t]+to))(?P<obj>[^.;\n]{0,60})",
+        r"(?i)^[ \t]+(?:of\b|(?:(?!(?:which|that|it|as)\b)[^ \t,]+[ \t]+){1,2}(?:(?:in|into|onto)[ \t]+(?:the[ \t]+)?[^ \t,]+[ \t]+)?(?:stopped|aborted|failed|refused|conflicted|succeeded|ended|left|was|were|had|did|made|gave|moved|took)\b)",
     )
 });
-static HEAD: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"(?i:\b(?:move|reset)[ \t]+(?:your[ \t]+|the[ \t]+|its[ \t]+)?(?:tree'?s[ \t]+)?)HEAD\b")
-});
+// The words before a command that is one of several a clause says were run: `T63 ran git fetch and git merge <sha>`.
+static RAN: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\b(?:ran|tried)\b[^.;:,\n]*$"));
 // The line `make builder-brief` writes for an integrate repair (`builder_brief/repair_lines.rs` of the crate `task_brief`).
 static INTEGRATE: LazyLock<Regex> =
     LazyLock::new(|| re(r"^REPAIR r\d+ \(batch [^,\s]+, integrate: "));
 
 // The first brief line that asks its builder to build on another task's commit, which would move its tree's HEAD. It is a `BUILD_ON`
-// whose object names a commit, or points back to one the line names; a `PULLED` whose object names one; or a `HEAD`. The tooling's own
-// lines ask for no such move, though they may name commits, so they are passed over: `builder-tree:`, `builder-brief:` and an integrate
-// repair's (`INTEGRATE`).
+// whose object names a commit, or points back to one the line names; a `PULLED` whose object names one; or a `HEAD`. The last two are
+// passed over where the line only reports them (`TOLD`, `RAN`). The tooling's own lines ask for no such move, though they may name
+// commits, so they are passed over: `builder-tree:`, `builder-brief:` and an integrate repair's (`INTEGRATE`).
 fn build_on(text: &str) -> Option<&str> {
     let named = |s: &str| NAMED.is_match(s).unwrap_or(false);
     let asks = |line: &str| {
@@ -136,11 +157,17 @@ fn build_on(text: &str) -> Option<&str> {
             let obj = c.name("obj").map_or("", |m| m.as_str());
             named(obj) || (BACK.is_match(obj).unwrap_or(false) && named(line))
         });
-        on || PULLED
-            .captures_iter(line)
-            .map_while(Result::ok)
-            .any(|c| named(c.name("obj").map_or("", |m| m.as_str())))
-            || HEAD.is_match(line).unwrap_or(false)
+        let ran = |c: &Captures| {
+            let before = c.get(0).map_or("", |m| &line[..m.start()]);
+            RAN.is_match(before).unwrap_or(false)
+        };
+        let pulled = PULLED.captures_iter(line).map_while(Result::ok).any(|c| {
+            let obj = c.name("obj").map_or("", |m| m.as_str());
+            let told = c.name("run").is_none() && TOLD.is_match(obj).unwrap_or(false);
+            named(obj) && !told && !ran(&c)
+        });
+        let mut heads = HEAD.captures_iter(line).map_while(Result::ok);
+        on || pulled || heads.any(|c| !ran(&c))
     };
     text.lines().find(|line| {
         let head = line.trim_start();
@@ -322,18 +349,19 @@ fn judge(m: Marker, text: &str, pool: &[Tree]) -> Said {
     if let Some(line) = build_on(text) {
         return Said::BuildOn(m, line.trim().chars().take(120).collect());
     }
-    match coverage::asked(text) {
-        coverage::Asked::No => {}
-        coverage::Asked::Escaped(why) => return Said::CoverageOk(why),
+    // the coverage note's escape opens the coverage rule alone, so the rule below is still asked
+    let passed = match coverage::asked(text) {
+        coverage::Asked::No => Said::Pass,
+        coverage::Asked::Escaped(why) => Said::CoverageOk(why),
         coverage::Asked::Line(line) => return Said::CoverageAsk(m, line),
-    }
+    };
     // PROCESS: BUILDER_BRIEF_FROM_TOOLING.measurement_edits_nothing
     let edit = EDITS.find(text).ok().flatten();
     match edit {
         Some(line) if m.kind == "measurement" => {
             Said::Edits(m, line.as_str().trim().chars().take(120).collect())
         }
-        _ => Said::Pass,
+        _ => passed,
     }
 }
 
@@ -405,10 +433,7 @@ pub(crate) fn refusal(said: &Said) -> Option<(String, &'static str)> {
             format!("BLOCKED (builder-brief): {} {}'s builder is sent {}, so it loads the root CLAUDE.md\n(only the `builder` agent omits it).\n\nSend the same prompt with subagent_type \"builder\" and no model.\n{OUT}", m.feature, m.task, if kind.is_empty() { "with no subagent_type".to_owned() } else { format!("as subagent_type \"{kind}\"") }),
             "not-builder-agent",
         ),
-        Said::CoverageAsk(m, line) => (
-            format!("BLOCKED (builder-brief): a note under {} {}'s block asks its builder for a coverage run:\n  {line}\nA builder runs no coverage (the GM: \"Our goal is to maximize task throughput.\");\nthe landing tier measures it and its failures go to the batch's fix-up.\n\nDrop the line from the notes. Batch-gate coverage repair: {} REPAIR=<r<n>> (as make builder-next prints it).\nAsked all the same? A notes line: COVERAGE_ASK_OK: <reason, two words or more>", m.feature, m.task, made(&m.task, &m.feature, "fix")),
-            "coverage-ask",
-        ),
+        Said::CoverageAsk(m, line) => (coverage::told(m, line), "coverage-ask"),
     })
 }
 

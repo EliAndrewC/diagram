@@ -144,6 +144,7 @@ fn every_refusal_of_the_tick_and_what_it_prints() {
     assert_eq!(tick(&a("T01", "n"), false, false).code, 1);
 }
 
+// Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
 #[test]
 fn the_last_tick_closes_only_past_the_closing_check_and_the_archive_is_recorded() {
     let dir = repo("close");
@@ -216,12 +217,6 @@ fn a_finished_section_is_archived_at_the_tick() {
     let verdict = serde_json::json!({"plan_sha256": l7r_base::sha256::hex(text.as_bytes()), "decisions": [], "verdict": "CLEAR"});
     let file = dir.join("verdict.json");
     std::fs::write(&file, verdict.to_string()).unwrap();
-    let no_claims = |_: &[String]| crate::Reply {
-        stdout: String::new(),
-        stderr: String::new(),
-        code: 0,
-    };
-    assert_eq!(no_claims(&[]).code, 0);
     let recorded = l7r_gate_plan::plan::cli(
         &words(&[
             "record",
@@ -231,7 +226,6 @@ fn a_finished_section_is_archived_at_the_tick() {
             "spec-fidelity",
         ]),
         &root,
-        &no_claims,
     );
     assert_eq!(recorded.code, 0, "{}", recorded.stderr);
     git(&root, &["add", "-A"]);

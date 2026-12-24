@@ -16,19 +16,21 @@ pub mod work_budget_review;
 // The reports of the lane and the pool, and those of the sessions and their reviews, are crates of their own, named here so that
 // every report is `measure::<name>`.
 pub use l7r_gate_measure_lane::measure::{
-    census, check_changes, cover_builds, crate_split, fixup_builders, fixup_prewarm, fixup_reruns,
-    holders, pool_count, slot_tell, tier_counts, tool_builds, tree_idle,
+    census, check_changes, cover_builds, crate_split, fixup_builders, fixup_reruns, holders,
+    pool_count, slot_tell, tier_counts, tool_builds, tree_idle,
 };
 pub use l7r_gate_measure_session::measure::{
     event_log, fix_yield, fresh_tally, guard_log, handover, hook_output, pre_review, reads,
     review_yield, stepback_bundle, tool_yield, turn_time, wave_report,
 };
-// The reports of task and gate time, and the sampler, are a crate of their own too, so that no one crate's test build passes 1 GB
-// of compiler memory.
+// The reports of task and gate time are four crates, cut by who else reads them: the sessions' reports read `measure_where` alone, and the
+// hand-in that and `measure_usage`.
 use l7r_gate_core::measure::time_kind;
-pub use l7r_gate_measure_time::measure::{
-    events, feature_report, figures, lean, prompt_head, regressions, sampler, spent, task_phases,
-    task_time, usage_log, where_time,
+pub use l7r_gate_measure_sampler::measure::sampler;
+pub use l7r_gate_measure_time::measure::{figures, prompt_head, spent, task_time};
+pub use l7r_gate_measure_usage::measure::usage_log;
+pub use l7r_gate_measure_where::measure::{
+    events, feature_report, lean, regressions, task_phases, where_time,
 };
 pub use l7r_gate_tree::measure::*;
 pub use l7r_gate_trials::measure::popup_rounds;
@@ -126,8 +128,6 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         Some("fixup-reruns") => fixup_reruns::cli(rest, root, tool_yield::now()),
         // a fix-up builder's minutes by make target, its steps, rest, kills and repeats
         Some("fixup-builders") => fixup_builders::cli(rest, root, &home(), tool_yield::now()),
-        // a fix-up's pre-warm against its builder's coverage runs
-        Some("fixup-prewarm") => fixup_prewarm::cli(rest, tool_yield::now()),
         // the past features' measurements that still run: some read the tree's top, some the working directory
         Some("spec") => spec::cli(rest, root, &std::env::current_dir().unwrap_or_default()),
         // three of `make audit`'s sections, from the recipe's own working directory
@@ -138,7 +138,7 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         ),
         _ => reply(
             String::new(),
-            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | work-budget-review | push-check-times | model-trial | depiction-replay | feature-report | task-time | task-time-turns-and-tokens | compare | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | docs-audit | reads | pool-count | check-changes | crate-split | holders | tree-idle | tool-builds | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | fixup-prewarm | audit | spec\n"
+            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | work-budget-review | push-check-times | model-trial | depiction-replay | feature-report | task-time | task-time-turns-and-tokens | compare | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | docs-audit | reads | pool-count | check-changes | crate-split | holders | tree-idle | tool-builds | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | audit | spec\n"
                 .to_owned(),
             2,
         ),
@@ -231,7 +231,6 @@ mod tests {
         std::fs::write(dir.join("lane.jsonl"), "").unwrap();
         assert_eq!(ask(&["fixup-reruns", "--lane", &there]), 0);
         assert_eq!(ask(&["fixup-builders", "--common", &there]), 2);
-        assert_eq!(ask(&["fixup-prewarm", "--common", &there]), 2);
     }
 
     #[test]

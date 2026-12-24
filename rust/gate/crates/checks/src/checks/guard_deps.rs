@@ -197,7 +197,7 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     for (path, line, shared) in &bad {
         let _ = writeln!(err, "guard-deps: {path}:{line}: names {GUARD} as a dependency - take the shared crate that holds the piece, as `l7r_base = {{ path = \"{shared}/base\" }}`, instead");
     }
-    let _ = writeln!(err, "guard-deps: what a crate reads of the guard is in l7r_base, l7r_records, l7r_tree_walk, l7r_check_rounds, l7r_hooks, l7r_lane, l7r_event_log, l7r_queue or l7r_set_down (rust/guard/shared/<piece>), so a hook edit rebuilds the guard alone, 1 crate where a dependent put back 32 (feature 451 T58); a piece only the guard holds moves into one of them, as T58 moved the five guards the gate calls");
+    let _ = writeln!(err, "guard-deps: what a crate reads of the guard is in l7r_base, l7r_records, l7r_tree_walk, l7r_check_rounds, l7r_hooks, l7r_lane, l7r_paths, l7r_event_log, l7r_queue or l7r_set_down (rust/guard/shared/<piece>), so a hook edit rebuilds the guard alone, 1 crate where a dependent put back 32 (feature 451 T58); a piece only the guard holds moves into one of them, as T58 moved the five guards the gate calls");
     Outcome::refuse(err)
 }
 

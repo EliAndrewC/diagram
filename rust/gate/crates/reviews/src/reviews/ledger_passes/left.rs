@@ -3,7 +3,8 @@
 // A landing cannot write a row for work it has not seen: an open task's plan review has its verdict in that task's own tree, and
 // its record checks belong to the session or builder that ran them. A landing refused on them could not get past its first pass at
 // all, and could pass the push only by the escape. So a pass that serves an open task is left to that task's own landing or
-// session, unless the landing asking is that task's.
+// session, unless the landing asking is that task's. A push that names no landing and is not the lane's lets none by
+// ([`push_note`]).
 //
 // - A plan review (MODE 4) names its feature and task in its subject.
 // - Any other pass is read by `whose.rs`: its own words, the pool tree it was dispatched from (`pool.rs`), its builder, its page
@@ -49,7 +50,8 @@ fn group(pattern: &Regex, text: &str) -> Option<String> {
         .map(|m| m.as_str().to_owned())
 }
 
-// The landing asking: its feature's directory name and the tasks it lands, both empty for a refusal no landing asks (the push).
+// The landing asking: its feature's directory name and the tasks it lands, both empty for a refusal no landing asks (the push, the
+// session's filing).
 pub struct Landing<'a> {
     pub feature: &'a str,
     pub tasks: Vec<&'a str>,
@@ -173,6 +175,17 @@ pub fn note(left: &[String]) -> String {
         return String::new();
     }
     format!("ledger-owed: the passes of {} open task(s) left to their own landings and sessions (451 T147, T157), which write their rows: {}\n", left.len(), left.join(", "))
+}
+
+// The line a push says beside its refusal: which open tasks' hand-ins write some of the rows it asks for, since `make ledger-owed
+// WRITE=` leaves those; "" where none does.
+// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only
+#[must_use]
+pub fn push_note(whose: &[String]) -> String {
+    if whose.is_empty() {
+        return String::new();
+    }
+    format!("ledger-owed: some of these passes are of {} open task(s), whose own hand-ins write their rows (WRITE= leaves them): {} - push after those, or LEDGER_ROWS_OK=\"<reason>\"\n", whose.len(), whose.join(", "))
 }
 
 #[cfg(test)]

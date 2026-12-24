@@ -5,24 +5,21 @@
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
-use l7r_gate_core::ci::fixtures::{put, repo};
+use crate::asks::tests::repo;
+use l7r_gate_core::ci::fixtures::put;
 use l7r_queue::handout::idle::at_work::LIVE_S;
 use serde_json::json;
 
 use super::super::active::{count, Active};
 
-// `secs` before now as the event log stamps it (`2026-12-12T20:11:03.516Z`), asked of `date`.
+// `secs` before now as the event log stamps it (`2026-12-12T20:11:03.516Z`).
 fn stamp(secs: u64) -> String {
     let at = SystemTime::now()
         .duration_since(SystemTime::UNIX_EPOCH)
         .unwrap()
         .as_secs()
         - secs;
-    let done = std::process::Command::new("date")
-        .args(["-u", "-d", &format!("@{at}"), "+%Y-%m-%dT%H:%M:%S.000Z"])
-        .output()
-        .unwrap();
-    String::from_utf8_lossy(&done.stdout).trim().to_owned()
+    super::slots::stamp(at)
 }
 
 // A tool call's line `secs` ago of the in-process builder of the tree `name` under `root`, filed under its session's own task.

@@ -113,15 +113,21 @@
   "named_by": [
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_PRE_REVIEW/refs.json",
+    "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/why.md",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/why.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+    "docs/process/audits/citation-trials/502-T66.md",
     "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
+    "docs/records/measurements/2026-12-24/citation-trials/BUILDER_STOPS_READY_TO_LAND.md",
+    "docs/records/measurements/2026-12-24/citation-trials/CHECKS_DECIDE_THEN_FREEZE.md",
+    "docs/records/review-ledger/2026-12-98.md",
     "rust/gate/crates/plan/src/plan/task.rs",
     "rust/guard/builders/src/guards/builder_stop_hooks.rs",
     "rust/guard/builders/src/guards/builder_stop_hooks/background.rs",
@@ -189,11 +195,23 @@
     },
     {
       "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+      "name": "502 T66"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
       "name": "511 T16"
     },
     {
       "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
       "name": "511 T20"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+      "name": "519 T44"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+      "name": "519 T45"
     },
     {
       "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/ident.json",
@@ -229,6 +247,38 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.background_held"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.builder_tier_only"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.cap_passes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.escapes_apart"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.gate_unanswered"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.not_ready_held"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.review_awaited"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.review_replaced"
+    },
     {
       "file": "rust/gate/crates/plan/src/plan/task.rs",
       "rule": "BUILDER_STOPS_READY_TO_LAND.not_ready_held"

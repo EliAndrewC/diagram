@@ -15,6 +15,7 @@
     {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs::check_9_a_task_s_plan_section_standing_twice", "why": "the check it asserts is one no decision owns yet, left unnamed on the card"},
     {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs::check_9_a_repair_section_in_another_part_is_no_second_section", "why": "the check it asserts is one no decision owns yet, left unnamed on the card"},
     {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs::check_10_an_open_line_s_waits_clause_no_tool_can_read", "why": "the check it asserts is one no decision owns yet, left unnamed on the card"},
+    {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs::check_12_a_plan_stub_s_heading_with_nothing_under_it", "why": "the check it asserts is one no decision owns yet, left unnamed on the card"},
     {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs::the_correct_form_is_quiet", "why": "the command line, the self-test or the file reads of the lint, no rule of the card"},
     {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs::a_self_test_row_with_the_wrong_verdict_is_named", "why": "the command line, the self-test or the file reads of the lint, no rule of the card"},
     {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs::the_command_line_names_directories_a_self_test_and_the_one_figure", "why": "the command line, the self-test or the file reads of the lint, no rule of the card"},

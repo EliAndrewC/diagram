@@ -5,13 +5,13 @@
 use std::cell::{Cell, RefCell};
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, repo};
 use l7r_gate_core::Reply;
 use l7r_gate_land_run::HandHold as _;
 use l7r_lane::lane_hold::{self, Hold};
 
 use super::super::{standing, Hand};
-use super::{hand_in, placed};
+use super::{placed, waiting};
+use crate::asks::tests::repo;
 use crate::log;
 
 // A hand hold over `common` serving hand-ins where `serve`, its lines into `said`, its starts counted in `calls`.
@@ -70,13 +70,8 @@ fn a_hand_landing_places_the_hold_where_none_stands_and_lifts_it_starting_the_ru
         "{}",
         said.borrow()
     );
-    // a hand-in made while it lands is queued under the hold; the lift releases it and starts the runner for it
-    git(
-        root,
-        &["commit", "-q", "--allow-empty", "-m", "461 T12: one"],
-    );
-    let sha = git(root, &["rev-parse", "HEAD"]).trim().to_owned();
-    hand_in(root, &sha);
+    // work queued while it lands waits under the hold; the lift releases it and starts the runner for it
+    waiting(&common);
     h.lift();
     assert_eq!(standing(&common), None);
     assert_eq!(calls.get(), 1);
@@ -84,7 +79,7 @@ fn a_hand_landing_places_the_hold_where_none_stands_and_lifts_it_starting_the_ru
     assert!(said
         .borrow()
         .ends_with("lane: the runner started (pid 7)\n"));
-    assert_eq!(events(&common), ["hold", "release"]);
+    assert_eq!(events(&common), ["hold", "batch", "release"]);
     // lifted once: a second lift does nothing
     h.lift();
     assert_eq!(calls.get(), 1);
@@ -191,12 +186,7 @@ fn a_stopped_hand_landing_s_hold_is_lifted_and_no_other() {
     };
     // the landing that placed it is gone: a fresh hand, as land-stop's own process makes, lifts it
     hand(Some(&common), root, true, &start, &say).place("the hand landing of 461 T12");
-    git(
-        root,
-        &["commit", "-q", "--allow-empty", "-m", "461 T12: one"],
-    );
-    let sha = git(root, &["rev-parse", "HEAD"]).trim().to_owned();
-    hand_in(root, &sha);
+    waiting(&common);
     let h = hand(Some(&common), root, true, &start, &say);
     said.borrow_mut().clear();
     h.lift_stopped();

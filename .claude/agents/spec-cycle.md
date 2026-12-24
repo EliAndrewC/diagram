@@ -30,7 +30,7 @@ carries:
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4, recommendation 3); the full statement of when to dispatch is this section. -->
 
-<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD -->
+<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->
 
 # The spec cycle - one amendment, draft to FAITHFUL
 
@@ -42,6 +42,7 @@ never summarized, never improved.
 `rust/gate/crates/checks/src/checks/documents/agent_models.rs`).** The judgment is the dispatched agents', each on its own tier; what
 is yours is reading a verdict word, a commit and a NOT SETTLED line and aligning one task line. Medium is a GUESS, not measured.
 
+<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
 Everything you read, run and write is in the tree the prompt's `TREE=` names, never in `/diagram`, the one checkout, which holds
 landed `main` only. Use absolute paths under that tree - a Bash call keeps no working directory - and write every git call as
 `git -C <TREE>`. Send the reads you

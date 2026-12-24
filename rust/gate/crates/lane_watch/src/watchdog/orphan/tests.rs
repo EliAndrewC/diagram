@@ -7,7 +7,7 @@ use l7r_base::builder_pool::Tree;
 use l7r_base::tempdir::TempDir;
 use serde_json::json;
 
-use super::{builders, named, orphaned, said};
+use super::{named, orphaned, said, standing};
 
 fn held(tree: &str, since: &str) -> Tree {
     Tree {
@@ -51,18 +51,15 @@ fn a_process_whose_cwd_is_in_the_tree_is_a_live_builder() {
     std::fs::create_dir_all(tree.join("rust")).unwrap();
     std::fs::create_dir_all(proc.join("self")).unwrap();
     std::fs::create_dir_all(proc.join("12")).unwrap();
-    assert!(builders(&proc, &tree).is_empty());
+    assert!(standing(&proc, &tree).is_empty());
     std::os::unix::fs::symlink(t.path(), proc.join("12/cwd")).unwrap();
-    assert!(builders(&proc, &tree).is_empty());
+    assert!(standing(&proc, &tree).is_empty());
     std::fs::create_dir_all(proc.join("13")).unwrap();
     std::os::unix::fs::symlink(tree.join("rust"), proc.join("13/cwd")).unwrap();
-    assert!(!builders(&proc, &tree).is_empty());
-    // the tree's own pre-warm is no builder
-    std::fs::write(proc.join("13/cmdline"), "l7r-rust\0prewarm\0--since\0abc\0").unwrap();
-    assert!(builders(&proc, &tree).is_empty());
+    assert!(!standing(&proc, &tree).is_empty());
     // b10 is not b1
-    assert!(builders(&proc, &t.path().join("b")).is_empty());
-    assert!(builders(&t.path().join("none"), &tree).is_empty());
+    assert!(standing(&proc, &t.path().join("b")).is_empty());
+    assert!(standing(&t.path().join("none"), &tree).is_empty());
 }
 
 #[test]

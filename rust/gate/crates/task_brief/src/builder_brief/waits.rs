@@ -2,7 +2,7 @@
 // line ([`unlined`]) and one whose tree would start at a `develop` that lacks its line ([`unpromoted_wait`]); and where the builder
 // reads a line its tree lacks ([`unpromoted`]).
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use l7r_records::features::tasks;
 
@@ -48,15 +48,65 @@ pub(super) fn unlanded(all: &str, lines: &[(&String, String)]) -> Option<String>
     })
 }
 
-// Why `task` has no line to brief from: at `staged`, a task the clone's own tasks.md holds is not yet filed onto `staging`; else it is
-// not filed at all.
-pub(super) fn unlined(clone: &Path, name: &str, key: &str, task: &str, staged: bool) -> String {
+// The refusal of a task whose time has not come: the first task of `lines` whose line's `(waits: <UTC time>)` clause
+// (`until_waits`, the ranking's own reading) names a time still ahead; none where every one has come. Asked as [`unlanded`] is.
+pub(super) fn untimely(lines: &[(&String, String)]) -> Option<String> {
+    lines.iter().find_map(|(t, line)| {
+        let rest = line.trim_start().strip_prefix("- [ ] ")?;
+        let title = rest.strip_prefix(t.as_str())?.trim_start();
+        let at = l7r_queue::builder_queue::readings::until_waits(title)?;
+        Some(format!("builder-brief: refused - {t} waits until {at}, which its line's (waits: ...) names (501 T51). Brief it from then; a wait that no longer holds is reworded out of its line first\n"))
+    })
+}
+
+// Where the brief was asked, `cwd`'s tree, when it is not the clone and its own tasks.md holds `task` of feature `key`: the tree, that
+// file's path in it, and whether its HEAD holds the line. A filing made there that never reached `staging` is seen by no other reading.
+pub(super) fn own_line(
+    cwd: &Path,
+    clone: &Path,
+    key: &str,
+    task: &str,
+) -> Option<(PathBuf, String, bool)> {
+    let (_, top) = crate::git(cwd, &["rev-parse", "--show-toplevel"]);
+    let tree = PathBuf::from(String::from_utf8_lossy(&top).trim());
+    let canon = |p: &Path| std::fs::canonicalize(p).ok();
+    if canon(&tree)? == canon(clone)? {
+        return None;
+    }
+    let dir = feature_dir(&tree, key)?;
+    task_line(&tasks::all_text(&dir).ok()?, task)?;
+    let home = dir
+        .strip_prefix(&tree)
+        .unwrap_or(&dir)
+        .display()
+        .to_string();
+    let committed = task_line(&tasks::all_text_at(&tree, "HEAD", key), task).is_some();
+    Some((tree, home, committed))
+}
+
+// Why `task` has no line to brief from: at `staged`, a task that the clone's own tasks.md holds, or that of the tree the brief was asked
+// in (`cwd`), is not yet filed onto `staging`; else it is not filed at all.
+pub(super) fn unlined(
+    (cwd, clone): (&Path, &Path),
+    name: &str,
+    key: &str,
+    task: &str,
+    staged: bool,
+) -> String {
     let here = feature_dir(clone, key)
         .and_then(|d| tasks::all_text(&d).ok())
         .and_then(|all| task_line(&all, task));
     let home = super::home_in(clone, name);
     if staged && here.is_some() {
         return format!("builder-brief: refused - {task} is in the clone's {home}/tasks.md but not on {STAGING}: at hand-in-base staged a task is briefed once it is filed - make file-staged MSG=\"<subject>\", then brief it again\n");
+    }
+    if let Some((tree, home, committed)) = own_line(cwd, clone, key, task).filter(|_| staged) {
+        let first = if committed {
+            ""
+        } else {
+            "It is not committed there: commit it first. "
+        };
+        return format!("builder-brief: refused - {task} is in {}'s {home}/tasks.md but not on {STAGING}, where a brief reads it. {first}Run there: scripts/gates/l7r-gate.sh land --file-onto-staging HEAD, then brief it again\n", tree.display());
     }
     format!("builder-brief: refused - {home}/tasks.md has no task {task} (make task-add F={key} TITLE=\"...\" files one)\n")
 }

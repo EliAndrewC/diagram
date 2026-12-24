@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T16:40:33+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2553378/R0000004/full/2400,/0/default.jpg",
+ "first": "6e/6ecc1757c4ea/20261223T164025Z",
+ "gm_copies": [],
+ "keys": [
+  "toko-kibun-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "6e/6ecc1757c4ea/20261223T164025Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "7c9d9fc481ee2ee7372506bb822d7a83bf3c7879ca9204dd63f0ed48bae623b3",
+ "url": "https://dl.ndl.go.jp/api/iiif/2553378/R0000004/full/2400,/0/default.jpg"
+}

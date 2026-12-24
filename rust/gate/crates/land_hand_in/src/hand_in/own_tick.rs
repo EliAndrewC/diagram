@@ -60,14 +60,14 @@ pub(super) fn in_commit(
     let ticks = if staged::build_half(hand.f) {
         Ok(String::new())
     } else {
-        let pairs = tasks_of(hand.f.feature(), hand.f.tasks(), message);
+        let pairs = closed(hand.f, message);
         let repair = hand.f.repair();
         ticked(
             &hand.tree,
             &pairs,
             staged,
             repair.as_deref(),
-            &closing_report::write,
+            &|t, f| closing_report::write(t, f, hand.named.home),
             &|name, at| hand.f.part(name, at),
         )
         .map(|said| said + &waiting_said(hand.f.feature(), hand.f.tasks(), message))
@@ -90,6 +90,24 @@ pub(super) fn in_commit(
     )?);
     let tick_only = now.into_iter().filter(|p| !staged.contains(p)).collect();
     Ok(Ok((said_ticks, tick_only)))
+}
+
+// The tasks the hand-in `f` of commit message `message` ticks ([`tasks_of`]), none for a build half.
+pub(super) fn closed(f: &super::Found, message: &str) -> Vec<(String, String)> {
+    if staged::build_half(f) {
+        return Vec::new();
+    }
+    tasks_of(f.feature(), f.tasks(), message)
+}
+
+// The tasks `done` taken off the priority under `common` ([`l7r_lane::pool_hold::first::landed`]); a line where it cannot be written,
+// which costs a place among the first and no hand-in.
+pub(super) fn off_the_list(common: &Path, done: &[(String, String)]) -> String {
+    l7r_lane::pool_hold::first::landed(common, done, &l7r_gate_core::record::repo::utc_now())
+        .err()
+        .map_or_else(String::new, |why| {
+            format!("hand-in: its tasks still stand on the priority's list, which could not be written: {why}\n")
+        })
 }
 
 // The tasks a hand-in of `tasks` under `feature` with commit message `message` ticks, as `(feature, task)` in the hand-in's order

@@ -26,8 +26,10 @@ sent. Its prompt opens `CLOSE-OUT <FEATURE> <TASK> <IDENT> <step>` and carries `
 as `process-measurer`'s does; medium is a GUESS, not measured.
 
 - Run each command your prompt names, in its order, exactly as written: every one opens `cd <TREE> &&`, every git call is
-  `git -C <TREE>`. Never in `/diagram`, the one checkout. A command that fails stops the step: return `ok: false` and its
-  first error line, verbatim, in `line`. Add no command, retry none, and answer no refusal - the script decides what follows.
+  `git -C <TREE>`. Never in `/diagram`, the one checkout. A command that fails stops the step: return `ok: false`, its
+  first error line, verbatim, in `line`, and every line it printed after that one, verbatim, in `text`, asked or not: a refusal's
+  first line is often a heading, its reasons below it (511 T13). Add no command, retry none, and answer no refusal - the script
+  decides what follows.
 - A command the harness moved to the background is waited on by ITS OWN pid, read from the output file the harness names:
   `timeout 170 tail --pid=$(fuser <output file> 2>/dev/null | awk '{print $1}') -f /dev/null`, repeated until `fuser <output file>`
   finds none, then the output file read. Never by a `pgrep` or `pidof` of a check's name, which finds every other tree's: 500 T59's
@@ -36,7 +38,7 @@ as `process-measurer`'s does; medium is a GUESS, not measured.
   line added, cut, reworded or reformatted, since the record commands parse it line by line.
 - Return what the prompt asks in its fields: `ok`, `line` (the one line it names - a command's printed line verbatim), `prompt`
   (a dispatch line or block the command printed, whole and verbatim), `path` (the file or directory it names), `text` (where
-  asked) and `count` (where asked, else 0). Leave a field you were not asked for empty.
+  asked) and `count` (where asked, else 0). Leave a field you were not asked for empty, but for a failure's `text`.
 - A sort of format findings (the third run's or the closing run's, `third_run_classed`): read "The diff since the previous run" in
   the bundle your prompt names. A finding is OLD where its `WORDS:` stand in the previous run's text of its `AT:` file - the
   diff's ` ` and `-` lines of that file joined to one line, whitespace collapsed, or the file whole under its `### ` heading,

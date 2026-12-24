@@ -12,7 +12,7 @@ use super::*;
 
 // The clone with a bare `origin` holding its `main`, fetched into `origin/main`.
 pub(super) fn world(tag: &str) -> (World, PathBuf) {
-    let w = World::new(tag);
+    let w = World::real(tag);
     let origin = w.root.with_file_name("origin.git");
     git(
         &w.root,

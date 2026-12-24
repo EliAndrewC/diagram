@@ -47,6 +47,7 @@ const CAP: usize = 65536;
 const KEEP: usize = 30;
 // CONVENTION: at most `WAVE_N` launches of one type inside `WAVE_S` seconds go by hand. Both are design numbers with no measurement
 // behind them.
+// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused
 const WAVE_N: usize = 3;
 const WAVE_S: f64 = 10.0;
 
@@ -54,6 +55,7 @@ fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
+// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason
 static WAVE_ESCAPE: LazyLock<Regex> = LazyLock::new(|| re(r#"WAVE_OK\s*[=:]\s*["']?\S+\s+\S+"#));
 // PROCESS: AGENT_SHARED_PROMPT_IN_FILE.escape_with_reason
 static ESCAPE: LazyLock<Regex> = LazyLock::new(|| re(r#"AGENT_PREFIX_OK\s*[=:]\s*["']?\S+\s+\S+"#));
@@ -134,6 +136,7 @@ fn all_rows(git_dir: &Path, session: &str) -> Vec<Value> {
 }
 
 // Whether a launch of `kind` at `now` would be one more than may go by hand.
+// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused
 fn waved(rows: &[Value], kind: &str, now: f64) -> bool {
     let near = |r: &&Value| {
         let age = now - r.get("t").and_then(Value::as_f64).unwrap_or(0.0);
@@ -181,6 +184,8 @@ pub(crate) fn verdict(event: &Event, git_dir: &Path, now: f64, wave_unit: bool) 
         .unwrap_or("general-purpose");
     let key = format!("{kind}|{}", field(ti, "model"));
     let rows = all_rows(git_dir, session);
+    // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused
+    // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason
     if !wave_unit && !matches(&WAVE_ESCAPE, prompt) && waved(&rows, kind, now) {
         return Said::Wave(kind.to_owned());
     }
@@ -217,6 +222,8 @@ fn bold(line: &str) -> String {
 
 const TRAILER: &str = "(rust/guard/session/src/guards/agent_prefix_hooks.rs; feature 383 amendment 6; `make subagent-cache` measures it)";
 
+// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave
+// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused
 fn wave_text(kind: &str) -> String {
     let way = if WAVE_JOBS.contains(&kind) {
         format!("  Workflow({{name: \"check-wave\", args: {{agentType: \"{kind}\", units: [{{label: \"<unit>\", prompt: \"<its prompt>\"}}, ...]}}}})\nTwo or three of a type stay plain Agent calls. If this batch must stay hand-launched: WAVE_OK: <reason> in the prompt.\n")
@@ -261,6 +268,7 @@ pub(crate) fn judge(
         }
         // A headless session has no Workflow tool, so launching by hand is its only route. Its agents return inside its own turn, so
         // none of them wakes it again.
+        // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.headless_wave_passes
         Said::Wave(kind) if headless => {
             fire(
                 "escaped",

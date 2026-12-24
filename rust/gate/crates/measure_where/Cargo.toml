@@ -1,0 +1,30 @@
+# Where a feature's time went, the event lines every report of time reads, and what the task times share with the reports beside them
+# (501 T56, split from `l7r_gate_measure_time` by who uses each part).
+[package]
+name = "l7r_gate_measure_where"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+fancy-regex = { workspace = true }
+l7r_gate_core = { path = "../core" }
+l7r_gate_reviews = { path = "../reviews" }
+l7r_gate_tree = { path = "../tree" }
+l7r_base = { path = "../../../guard/shared/base" }
+l7r_records = { path = "../../../guard/shared/records" }
+l7r_lane = { path = "../../../guard/shared/lane" }
+l7r_event_log = { path = "../../../guard/shared/event_log" }
+memchr = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+l7r_gate_core = { path = "../core", features = ["testkit"] }
+# one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
+l7r_gate_owed = { path = "../owed", features = ["testkit"] }
+l7r_gate_registry = { path = "../registry", features = ["testkit"] }
+l7r_gate_research = { path = "../research", features = ["testkit"] }
+
+[lints]
+workspace = true

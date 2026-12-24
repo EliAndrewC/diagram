@@ -39,6 +39,7 @@ fn decide(event: &Event, _session: &Session) -> Vec<Answer> {
         if !state_holds_snaps(&event.input) {
             return Vec::new();
         }
+        // PROCESS: CHECKS_DECIDE_THEN_FREEZE.held_text_restored
         let msg = handle::handle("after", &event.input, None);
         return if msg.is_empty() {
             Vec::new()

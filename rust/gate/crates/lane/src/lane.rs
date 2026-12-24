@@ -16,9 +16,10 @@ use l7r_gate_task_base::held::REFS;
 use l7r_lane::task_refs::TASK_BRANCHES;
 use l7r_queue::builder_queue::repairs::{Repair, FIXUP};
 
+use crate::asks::{Asks, Programs};
 use crate::dispatch::run::restart::over;
 use crate::dispatch::run::stop as run_stop;
-use crate::git::{common_dir, git};
+use crate::git::common_dir;
 use crate::hold;
 use crate::log::{self, HandInState, World};
 use crate::runner;
@@ -31,36 +32,52 @@ const USAGE: &str = "usage: l7r-gate lane status|start [--tier lane|check]|stop 
 // the process's environment (the runner's knobs).
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
+    cli_in(args, cwd, exe, env, &Programs(cwd))
+}
+
+// [`cli`] with the clone it is asked in, and what `git` and `date` say there, given by `asks`.
+pub(crate) fn cli_in(
+    args: &[String],
+    cwd: &Path,
+    exe: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    asks: &dyn Asks,
+) -> Reply {
     let in_clone = |verb: &dyn Fn(&Path) -> Reply| {
-        clone_or(common_dir(cwd), cwd).map_or_else(|refused| refused, |common| verb(&common))
+        clone_or(asks.clone_dir(), cwd).map_or_else(|refused| refused, |common| verb(&common))
     };
+    // how long a runner is waited for, to start and to end
+    let start_s = asks.wait_s(crate::locks::START_WAIT_S);
+    let stop_s = asks.wait_s(crate::locks::STOP_WAIT_S);
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
+    // where every build reads the compiler places
+    let slots = || l7r_lane::compiler_places::dir(Path::new(&env("HOME").unwrap_or_default()));
     match words.as_slice() {
-        ["status", ..] => status(cwd),
+        ["status", ..] => status(cwd, asks),
         // the status line's one line, nothing outside a repository
-        ["segment"] => crate::segment::cli(cwd),
+        ["segment"] => crate::segment::cli(cwd, asks),
         // the status line's redraw: the line kept, a refresh started beside it (`segment/kept.rs`)
         ["segment", "--cached"] => {
             crate::segment::kept::cached(cwd, exe, std::time::Instant::now())
         }
-        ["segment", "--refresh"] => crate::segment::kept::refresh(cwd),
+        ["segment", "--refresh"] => crate::segment::kept::refresh(cwd, asks),
         // the line a draft of the format would give now, its errors named; the tracked file's where no draft is given
-        ["segment", "--draft"] => crate::segment::draft::cli(cwd, None),
-        ["segment", "--draft", file] => crate::segment::draft::cli(cwd, Some(file)),
+        ["segment", "--draft"] => crate::segment::draft::cli(cwd, None, asks),
+        ["segment", "--draft", file] => crate::segment::draft::cli(cwd, Some(file), asks),
         // Both tiers' runners, or the one `--tier` names. The lane's is first, since its start builds the program the correctness tier's
         // runs. Under a standing hold only the correctness tier's starts: the hold does not hold it.
         ["start", rest @ ..] => match tier_named(rest) {
-            Ok(one) => in_clone(&|c| start(c, exe, one)),
+            Ok(one) => in_clone(&|c| start(c, (exe, start_s), one)),
             Err(refused) => refused,
         },
         // Both runners, the lane's first, then a closing line naming what became of each (`stop.rs`); or the one `--tier` names, the other
         // left running. `--now` with none named is refused, saying what each would lose.
         ["stop", "--now", rest @ ..] => match tier_named(rest) {
-            Ok(one) => in_clone(&|c| stop::now(c, one, crate::locks::STOP_WAIT_S, hold::now())),
+            Ok(one) => in_clone(&|c| stop::now(c, one, stop_s, hold::now())),
             Err(refused) => refused,
         },
         ["stop", rest @ ..] => match tier_named(rest) {
-            Ok(one) => in_clone(&|c| stop::stop(c, false, one, crate::locks::STOP_WAIT_S)),
+            Ok(one) => in_clone(&|c| stop::stop(c, false, one, stop_s)),
             Err(refused) => refused,
         },
         ["wait"] => in_clone(&|c| wake::wait_cli(c, env)),
@@ -79,18 +96,13 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
                 cwd,
                 (reason.as_deref(), who.as_deref()),
                 wind_down,
-                crate::locks::STOP_WAIT_S,
+                stop_s,
             )
         }),
         ["release"] => in_clone(&|c| {
             let origin = l7r_lane::lane_wake::serves_hand_ins(&l7r_lane::tiers::hand_in_base(c));
             hold::release(c, origin, &|| {
-                runner::start(
-                    c,
-                    &runner::runner_exe(c, exe),
-                    "setsid",
-                    crate::locks::START_WAIT_S,
-                )
+                runner::start(c, &runner::runner_exe(c, exe), "setsid", start_s)
             })
         }),
         // an open batch ended on the round arbiter's ruling, `make lane-end BATCH= REASON=` exporting both
@@ -119,7 +131,7 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
         }),
         // a repair whose change is already on origin/main answered moot, `make repair-moot R= REASON=` exporting both
         ["moot"] => in_clone(&|c| moot_freeing(c, cwd, env)),
-        ["tiers"] => in_clone(&crate::tiers::show),
+        ["tiers"] => in_clone(&|c| crate::tiers::show_here(c, &slots())),
         // the switch, both bases at once: `make tiers-staged`, `make tiers-origin`
         ["tiers", "staged", "--why", why] => in_clone(&|c| {
             crate::tiers::switch::staged(c, cwd, why, &l7r_gate_core::record::repo::utc_now())
@@ -128,7 +140,8 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
             crate::tiers::switch::origin(c, cwd, why, &l7r_gate_core::record::repo::utc_now())
         }),
         ["tiers", "set", pair, "--why", why] => in_clone(&|c| {
-            crate::tiers::set(c, cwd, pair, why, &l7r_gate_core::record::repo::utc_now())
+            let now = l7r_gate_core::record::repo::utc_now();
+            crate::tiers::set_here(c, cwd, pair, why, &now, &slots())
         }),
         // the tier review of a batch, `make tier-review`
         ["review", rest @ ..] => {
@@ -162,15 +175,15 @@ fn tier_named(rest: &[&str]) -> Result<Option<Which>, Reply> {
 // `make lane-start [TIER=]`: the runner `one` names started, else both, the lane's first. A standing hold keeps the lane's from starting,
 // never the correctness tier's. Where both are asked the hold is said and the lane's passed over; where the lane's alone is asked, the
 // runner's own refusal answers.
-fn start(c: &Path, exe: &Path, one: Option<Which>) -> Reply {
+fn start(c: &Path, (exe, wait_s): (&Path, f64), one: Option<Which>) -> Reply {
     let exe = runner::runner_exe(c, exe);
-    let check = || runner::check::start(c, &exe, "setsid", crate::locks::START_WAIT_S);
+    let check = || runner::check::start(c, &exe, "setsid", wait_s);
     if one == Some(Which::Check) {
         return check();
     }
     let lane = match hold::standing(c).filter(|_| one.is_none()) {
         Some(h) => reply(hold::alone(&h, hold::now()), String::new(), 0),
-        None => runner::start(c, &exe, "setsid", crate::locks::START_WAIT_S),
+        None => runner::start(c, &exe, "setsid", wait_s),
     };
     if one.is_some() {
         return lane;
@@ -210,7 +223,13 @@ fn moot_freeing(c: &Path, cwd: &Path, env: &dyn Fn(&str) -> Option<String>) -> R
 // `make lane-release` does.
 #[must_use]
 pub fn held(args: &[String], cwd: &Path, exe: &Path, land: &HeldLanding<'_>) -> Reply {
-    held_by(args, cwd, exe, common_dir(cwd), land)
+    held_by(
+        args,
+        cwd,
+        (exe, crate::locks::START_WAIT_S),
+        common_dir(cwd),
+        land,
+    )
 }
 
 // A landing run under a hand hold: `l7r_gate_land::cli_held`'s shape.
@@ -222,7 +241,7 @@ type HeldLanding<'a> = dyn Fn(&[String], &Path, &dyn l7r_gate_land_run::HandHold
 fn held_by(
     args: &[String],
     cwd: &Path,
-    exe: &Path,
+    exe: (&Path, f64),
     found: Result<Option<PathBuf>, String>,
     land: &HeldLanding<'_>,
 ) -> Reply {
@@ -246,17 +265,10 @@ fn held_by(
 }
 
 // The lane's runner started in the clone of `common` (else `cwd` is in none), as `make lane-release` starts it.
-fn in_lane(common: Option<&Path>, cwd: &Path, exe: &Path) -> Reply {
+fn in_lane(common: Option<&Path>, cwd: &Path, (exe, wait_s): (&Path, f64)) -> Reply {
     common.map_or_else(
         || nowhere(cwd),
-        |c| {
-            runner::start(
-                c,
-                &runner::runner_exe(c, exe),
-                "setsid",
-                crate::locks::START_WAIT_S,
-            )
-        },
+        |c| runner::start(c, &runner::runner_exe(c, exe), "setsid", wait_s),
     )
 }
 
@@ -312,37 +324,43 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
 }
 
 // `make lane`: the lane as it stands, read from the clone `cwd` belongs to.
-fn status(cwd: &Path) -> Reply {
-    let common = match clone_or(common_dir(cwd), cwd) {
+fn status(cwd: &Path, asks: &dyn Asks) -> Reply {
+    let common = match clone_or(asks.clone_dir(), cwd) {
         Ok(common) => common,
         Err(refused) => return refused,
     };
-    let mut r = Reading::read(cwd, &common);
-    let repairs = l7r_queue::builder_queue::repairs::open_with(&common, &mut r.texts);
+    said(&common, cwd, asks)
+}
+
+// [`status`] of the clone `common`, its refs and tasks as `asks` gives them.
+fn said(common: &Path, cwd: &Path, asks: &dyn Asks) -> Reply {
+    let mut r = Reading::read(common, asks);
+    let repairs = l7r_queue::builder_queue::repairs::open_with(common, &mut r.texts);
     // a standing hold first, with its age and reason
-    let held = hold::status_line(&common, hold::now());
+    let held = hold::status_line(common, hold::now());
     // the validation switch off, said beside the hold: main not moving is then deliberate, no stall
-    let held = held + &crate::validation::status_line(&common, hold::now());
-    let built = crate::built::built_line(&common, &r.lane, r.name, r.tips.at(&r.tools));
+    let held = held + &crate::validation::status_line(common, hold::now());
+    let built = crate::built::built_line(common, &r.lane, r.name, r.tips.at(&r.tools));
     // the correctness tier's lines, after the lane's
-    let check = runner::check::status(&common, &|b| {
+    let check = asks.check(common, &|b| {
         r.tips.at(&format!("refs/heads/{b}")).map(str::to_owned)
     });
     // promotion held for an ejected change's repair, the repair and its builder named
-    let check = check + &crate::segment::waits::status_line(&common, cwd);
+    let check = check + &crate::segment::waits::status_line(common, asks);
     // the lane's tree's lock held by another: why a hand-in shows waiting with no batch formed
-    let tree = crate::tree_lock::status_line(&common);
+    let tree = crate::tree_lock::status_line(common);
     // a runner's step waiting long on a lock, and who holds it
-    let tree = tree + &crate::lock_wait::status_line(&r.lane, Path::new("/proc"));
+    let tree = tree + &crate::lock_wait::status_line(&r.lane, &asks.proc());
     // the state the runner's step declines a batch in, where one stands
     let tree = tree + &crate::run::declines::status_line(&r.lane);
     // a task ticked over its ejected work while its repair reads open, by the queue's reading rather than by done or moot lines alone
     let open: BTreeSet<String> = repairs.iter().map(|x| x.id.clone()).collect();
     let ticked = ticked_ejected::line(&r.all, &r.lane, &open, &mut r.texts);
     // the open detection tasks with their age, after the hold
-    let detection = crate::detection::status_line(&common, cwd, hold::now());
+    let detection = crate::detection::status_line(common, cwd, hold::now());
     // origin/main unmoved behind develop, a plain report line: no stall, no wake
-    let main = l7r_lane::lane_wake::heartbeat::main_report(&common, hold::now())
+    let main = asks
+        .main_report(common, hold::now())
         .map(|l| l + "\n")
         .unwrap_or_default();
     reply(
@@ -353,19 +371,19 @@ fn status(cwd: &Path) -> Reply {
                 &r.world(),
                 &r.subjects,
                 &repairs,
-                r.queued(cwd, &common).promoted,
+                r.queued(common, asks).promoted,
             )
             + &ticked
             + &built
             + &check
             + &main
-            + &runner::supervise::status_line(&common),
+            + &runner::supervise::status_line(common),
         String::new(),
         0,
     )
 }
 
-// WHAT `make lane` READS OF THE HAND-INS, from the clone `common` and its refs from `cwd`: the hand-ins on the lane, what `origin/main`
+// WHAT `make lane` READS OF THE HAND-INS, from the clone `common` and what git says of its refs: the hand-ins on the lane, what `origin/main`
 // holds of them, the batches and every hand-in's subject. `make lane` and the status segment's queues ([`stage_queues`]) share this one
 // reading, so the segment's `<m> queued` is always `make lane`'s `<m> for validation`.
 struct Reading {
@@ -384,7 +402,7 @@ struct Reading {
 }
 
 impl Reading {
-    fn read(cwd: &Path, common: &Path) -> Self {
+    fn read(common: &Path, asks: &dyn Asks) -> Self {
         let pool = crate::log::pool(common);
         let lane = log::read(common);
         // Git was most of this command's time, so every ref `make lane` reads comes from one `for-each-ref`: the hand-in refs (the done
@@ -395,16 +413,13 @@ impl Reading {
         } else {
             format!("refs/remotes/{rev}")
         };
-        let tips = Tips::read(
-            cwd,
-            &[
-                REFS,
-                TASK_BRANCHES,
-                &tools,
-                "refs/heads/develop",
-                "refs/heads/staging",
-            ],
-        );
+        let tips = Tips(asks.refs(&[
+            REFS,
+            TASK_BRANCHES,
+            &tools,
+            "refs/heads/develop",
+            "refs/heads/staging",
+        ]));
         let refs: BTreeSet<String> = tips.hand_ins();
         let all = log::hand_ins(&pool);
         let hand_ins = log::on_lane(all.clone(), &refs, &lane);
@@ -413,8 +428,7 @@ impl Reading {
         let repairs_of = log::Repaired::of(&hand_ins, &lane, &pool);
         let mut asked: Vec<String> = hand_ins.iter().map(|h| h.commit.clone()).collect();
         asked.extend(repairs_of.commits());
-        let (held, subjects) =
-            l7r_gate_task_base::held::held_and_subjects(cwd, "origin/main", &asked);
+        let (held, subjects) = asks.held("origin/main", &asked);
         // An ejected hand-in whose repair landed is history. `state` reads a hand-in as ejected before it reads it as landed, so one left
         // in the list would be shown as `ejected -> repair <r>` forever.
         let repaired = repairs_of.on(&held);
@@ -422,7 +436,7 @@ impl Reading {
             .into_iter()
             .filter(|h| !repaired.contains_key(&h.commit))
             .collect();
-        let mut texts = l7r_records::features::tasks::TextsAt::new(cwd, "origin/main");
+        let mut texts = asks.tasks();
         let on_main = log::landed_given(&held, &mut texts, &hand_ins, &lane);
         let batches = log::batches(&lane);
         Self {
@@ -450,7 +464,7 @@ impl Reading {
     }
 
     // The hand-ins waiting, told apart by the stage each is queued for ([`Queued`]).
-    fn queued(&self, cwd: &Path, common: &Path) -> Queued {
+    fn queued(&self, common: &Path, asks: &dyn Asks) -> Queued {
         let states = log::states(&self.world());
         let commits: Vec<String> = self
             .hand_ins
@@ -463,8 +477,7 @@ impl Reading {
             l7r_lane::tiers::hand_in_base(common),
             Ok(l7r_base::builder_pool::Base::Staged)
         );
-        let held =
-            staged.then(|| l7r_gate_task_base::held::held_by(cwd, "refs/heads/develop", &commits));
+        let held = staged.then(|| asks.held("refs/heads/develop", &commits).0);
         let promoted = held
             .as_ref()
             .map(|h| commits.iter().filter(|c| h.contains(*c)).count());
@@ -504,10 +517,10 @@ pub(crate) struct Stages {
     pub(crate) promotion: Vec<String>,
 }
 
-// The status segment's [`Stages`] under `common`, its refs from `cwd`.
+// The status segment's [`Stages`] under `common`, its refs as `asks` gives them.
 #[must_use]
-pub(crate) fn stage_queues(cwd: &Path, common: &Path) -> Stages {
-    let q = Reading::read(cwd, common).queued(cwd, common);
+pub(crate) fn stage_queues(common: &Path, asks: &dyn Asks) -> Stages {
+    let q = Reading::read(common, asks).queued(common, asks);
     Stages {
         validation: q.promoted.unwrap_or(q.waiting),
         promotion: q.on_staging,
@@ -543,20 +556,6 @@ fn waiting(states: &[HandInState]) -> usize {
 struct Tips(Vec<(String, String)>);
 
 impl Tips {
-    // `patterns`' refs under `cwd` (a `for-each-ref` pattern: a full name, or a prefix ending `/`); none where git fails.
-    fn read(cwd: &Path, patterns: &[&str]) -> Self {
-        let mut args = vec!["for-each-ref", "--format=%(refname) %(objectname)"];
-        args.extend(patterns);
-        Self(
-            git(cwd, &args)
-                .unwrap_or_default()
-                .lines()
-                .filter_map(|l| l.split_once(' '))
-                .map(|(r, o)| (r.to_owned(), o.to_owned()))
-                .collect(),
-        )
-    }
-
     // The commits the hand-in refs keep: a done ref or a task branch, told by `task_refs::names`, the reader of both.
     fn hand_ins(&self) -> BTreeSet<String> {
         self.0

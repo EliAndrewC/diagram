@@ -1,0 +1,7 @@
+# at 1f6130bd89
+git grep -l CONCERN_FITS_EXISTING_IDENT -- 'specs/*/archive/plan-done/*.md'    # 5 files
+#   481 .../020-T18-T18.md: D11, the guard table's rows (T02): "no procedure yet", each judgment the builder's
+#   490 .../035-T25-T25.md: T25, a filing's hold-back, placed under LANDING_TAKES_FINISHED_WORK
+#   490 .../036-T49-T49.md and 043-T49-T66.md: T49, the pre-warm, given an ident of its own; "hold no procedure", the task's judgment
+#   496 .../013-T11-T33.md: T33, the GM's passage pointed to; no concern placed
+git grep -h -E '^- \[[ x]\] .*(name its (owning )?ident|owning ident|rule it another|no ident owns|a process ident for|has no process ident|no process ident owns|no process decision records)' -- 'specs/*.md' | grep -v '(moved from' | wc -l    # 14

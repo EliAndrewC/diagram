@@ -1,5 +1,5 @@
-// 498 T05: the queue's readers find a feature wherever it stands. Every answer is asked of one clone three times - each feature in
-// today's layout, moved on `staging` alone (the clone's tree not there yet), moved in both - and is the same each time.
+// The queue's readers find a feature wherever it stands. Every answer is asked of one clone three times - each feature in today's layout,
+// moved on `staging` alone (the clone's tree not there yet), moved in both - and is the same each time.
 
 use super::*;
 use crate::builder_queue::{facts, gm, readings, unlisted};

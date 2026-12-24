@@ -4,6 +4,9 @@ Part 3 of [research-doctrine.md](../research-doctrine.md), which lists every par
 
 <!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->
 <!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.held_fetch_told -->
+<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->
+<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes -->
+<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.marks_ingested_first -->
 ## What enforces each citation rule (feature 312, FR-005) (continued)
 
 | # | rule | stated in | enforced by | mechanical |

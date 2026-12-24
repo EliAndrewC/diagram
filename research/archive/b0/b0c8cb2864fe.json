@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T07:41:56+00:00",
+ "captured": "2026-12-23T15:18:51+00:00",
  "final_url": "https://www.shidianguji.com/zh/book/CADAL02037874/chapter/1ljynp9ad2yhu",
- "first": "b0/b0c8cb2864fe/20261224T074148Z",
+ "first": "b0/b0c8cb2864fe/20261223T151849Z",
  "gm_copies": [],
  "keys": [
-  "gongbu-changku-xuzhi-4"
+  "gongbu-changku-xuzhi-6"
  ],
- "notes": [],
+ "notes": [
+  "0494-what-did-locks-keys-and-hinges-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "b0/b0c8cb2864fe/20261224T074148Z",
+ "path": "b0/b0c8cb2864fe/20261223T151849Z",
  "reason": "",
  "revision": "",
- "sha256": "fda8380799145d1078904b2ca30d48a73b803a423b1cc3343e0af50c92fb4f04",
+ "sha256": "003c4a6ef2478629e1a0285f7f1900e6424cf9759878070b06cf52e9a5a384c2",
  "url": "https://www.shidianguji.com/zh/book/CADAL02037874/chapter/1ljynp9ad2yhu"
 }

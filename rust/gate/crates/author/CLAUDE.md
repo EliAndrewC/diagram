@@ -6,5 +6,4 @@ Paths are under `src/`.
 | file | look here when |
 |---|---|
 | `claim.rs` | `claim` (`make claim SLUG=`): the next feature number, under a host-wide lock |
-| `trial.rs` | `trial-start` and `trial-review` (`make trial`, `make trial-review`) |
 | `patch.rs` | `patch <file>`: anchored edits read from stdin, each its own write |

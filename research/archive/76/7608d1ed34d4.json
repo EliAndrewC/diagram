@@ -1,14 +1,18 @@
 {
- "captured": "2026-12-24T08:02:19+00:00",
+ "captured": "2026-12-23T17:45:31+00:00",
  "final_url": "https://dl.ndl.go.jp/pid/969719/1/34",
- "first": "76/7608d1ed34d4/20261224T080216Z",
+ "first": "76/7608d1ed34d4/20261223T174527Z",
  "gm_copies": [],
- "keys": [],
+ "keys": [
+  "yamagata-keizai-shiryo-ndl-969719"
+ ],
  "notes": [
-  "0564-what-did-polishing-and-remounting-a-sword-cost.notes.html"
+  "0517-what-did-a-tatami-mat-cost-new-and-re-covered.notes.html",
+  "0522-what-did-chests-and-umbrellas-cost.notes.html",
+  "0523-what-did-sandals-and-clogs-cost-and-how-long-did-straw-sandals-last.notes.html"
  ],
  "outcome": "archived",
- "path": "76/7608d1ed34d4/20261224T080216Z",
+ "path": "76/7608d1ed34d4/20261223T174527Z",
  "reason": "",
  "revision": "",
  "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",

@@ -261,8 +261,8 @@ fn toplevel(root: &str) -> PathBuf {
 // command reached them, they took 15 ms of its first run, and a test of a command took over the tenth of a second a test may
 // take.
 //
-// `owed` and `triage-owed` warm the walk's patterns alone. `triage-owed`, which the hints of `make plan-delta` and `make decide`
-// ask, reads no others, and compiling the rest was about 4% of its instructions, for nothing. A pattern a command reads that its
+// `owed` and `triage-owed` warm the walk's patterns alone. `triage-owed`, a count asked by hand (`make plan-delta` and
+// `make decide` asked it until 516 T19), reads no others, and compiling the rest was about 4% of its instructions, for nothing. A pattern a command reads that its
 // sets leave out, as `owed` reads those of the labels and the stale figures, is compiled where it is first read.
 static WALK: [&[&LazyLock<Regex>]; 4] =
     [&context::WARM, &grammar::WARM, &index::WARM, &units::WARM];

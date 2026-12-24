@@ -3,8 +3,8 @@
 //
 // THE PRIORITIES JUDGED: every task `make prioritize NAMED=` marked with the GM's words, wherever it stands; and of the priority list
 // (a run list's prioritized head, else `make prioritize`'s own) the first names still open, as many as the recorded builder count,
-// since those past the places cannot start (the list held about 100 names on 2026-12-23), with each one handed in and not yet on
-// `develop`. One without a mark that `make pool-hold` holds is stopped on record: it is left out and takes no place.
+// since those past the places cannot start and the list can hold a hundred names, with each one handed in and not yet on `develop`.
+// One without a mark that `make pool-hold` holds is stopped on record: it is left out and takes no place.
 //
 // A MOVE of a task is a line of the pool's log that takes, briefs or hands it in, or a line of the lane's log naming its commit. A
 // builder at work in its tree is moving it now, so its clock starts when that builder stops. It has LANDED once its box is ticked and
@@ -26,7 +26,7 @@ use crate::watchdog::orphan;
 const PROMOTION: &str = "promotion";
 const VALIDATION: &str = "validation";
 
-// The pool log's events that move a task. A handout refused or a pre-warm moves none.
+// The pool log's events that move a task. A handout refused moves none.
 const MOVES: [&str; 4] = ["take", "brief", "done", "hand-in-conflict"];
 
 // What `shown` is compared with, read under `common` with the processes under `proc` (`/proc`); `briefs` the running agents' of the
@@ -91,7 +91,7 @@ fn off(common: &Path) -> Option<String> {
 // Whether a process stands in the tree of `role`, where that stage's commands run.
 fn stands(common: &Path, proc: &Path, role: &str) -> bool {
     let tree = l7r_base::layout::Layout::from_common(common).role_tree(role);
-    !orphan::builders(proc, &tree).is_empty()
+    !orphan::standing(proc, &tree).is_empty()
 }
 
 // Whether anything of the lane's open batch lives: a process in the lane's tree, an agent the lane's log records as dispatched for
@@ -114,7 +114,7 @@ fn validates(common: &Path, proc: &Path, held: &[Held], briefs: &[String]) -> bo
         };
         let built = |t: &Held| {
             t.tasks.iter().any(|x| repairs.contains(&x.as_str()))
-                && !orphan::builders(proc, &t.tree).is_empty()
+                && !orphan::standing(proc, &t.tree).is_empty()
         };
         b.lines.iter().any(dispatched)
             || held.iter().any(built)

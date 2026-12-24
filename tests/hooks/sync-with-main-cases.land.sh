@@ -3,6 +3,7 @@
 
 case_05() {  # 4 s measured 2026-10-11
 echo "4. DIRECT route: a docs-only delta pushes straight to GitHub main, no build, mirror follows"
+# Asserts GLYPH_CHECK_HOURLY.landing_due.
 D=$(topology d)
 ( cd "$D/main/.worktrees/c" && echo docs > note.md && git add -A && git commit -qm docs )
 # GUARD_EDIT_OK: feature 375 amendment 9, D55 - a clean push ends the landing: review-gate.sh's glyph-landing mark is removed

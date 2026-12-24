@@ -17,7 +17,6 @@
 - `plan/14-t68-to-t76.md`
 - `plan/15-t77-to-t79.md`
 - `plan/16-t80-to-t82.md`
-- `plan/17-t82-to-t83.md`
 - `plan/18-t69-to-t75.md`
 - `plan/19-t70-to-t74.md`
 - `plan/20-t84-to-t86.md`

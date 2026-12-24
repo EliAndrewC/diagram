@@ -1,40 +1,52 @@
-// THE RECORD'S HEAVY COMMANDS TAKE TURNS ON THE MACHINE (511 T04): at 2026-12-23 01:41Z seven `record check-bundle` runs of 208 to
-// 228 MB each started within a minute for two research sessions, the container stood at 11.1 of its 12 GB, and memguard killed the
-// promotion's runner and two builders' rustc. Each verb of [`HEAVY`] holds one of the machine's places before it reads anything, so a
-// call that waits holds neither the record nor any lock of the check state or the tree.
+// THE RECORD'S HEAVY COMMANDS TAKE TURNS ON THE MACHINE. Each takes hundreds of MB, and research sessions start several within a minute:
+// together they fill the container's memory, and memguard then kills other work, a builder's compiler or the lane's runner. Each command
+// of [`HEAVY`] holds one of the machine's places before it reads anything, so a call that waits holds neither the record nor any lock
+// of the check state or the tree.
 //
 // A place is the `flock(2)` of `place-<i>` in the directory `L7R_RECORD_PLACES_DIR` names, which `scripts/gates/l7r-gate.sh` sets
 // from the account's own home, so every tree's calls meet the same ones and one is freed however its process ends; as many as the knob
 // `record-places` says (`make tiers`). Where nothing names the directory (a verb run in process, a test) no place is held. The
 // archive searches' places (`rust/embed/src/places.rs`) are the same means, kept apart: that crate builds on none of the gate's.
 //
-// A WAIT HAS NO END but the record gate's: calls started together would run out of patience together, and start together, the burst the
-// places are there to stop. `scripts/gates/entry-gate.sh` alone names a longest wait ([`MOST_VAR`], seconds), since a landing waits
-// there with the lane held; past it that one call runs with no place, saying so. A directory that cannot be used holds no place either.
+// The push checks build the record in their own process and no `record` command, so their row asks [`held_in_push`].
+//
+// A WAIT HAS NO END but a landing's: calls started together would run out of patience together, and start together, the burst the
+// places are there to stop. A longest wait ([`MOST_VAR`], seconds) is named by `scripts/gates/entry-gate.sh`, by the gate's preflight
+// (`rust/gate/crates/measure/src/preflight.rs`) and by [`held_in_push`] alone, since a landing waits there with the lane held; past it that one call runs with
+// no place, saying so. A directory that cannot be used holds no place either.
 
 use std::fs::File;
 use std::io::{Read as _, Seek as _, Write as _};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-// The verbs that read the record whole, or a good part of it. The last four were outside it until 511 T93: two `record site` of 354 MB
-// stood beside a check-bundle on 2026-12-23, at 8.4 of the container's 10 GB, and a builder's test run was killed; the peaks measured
-// that day: open-questions 266 MB, translation-owed 238. glossary, footnote-census, record-prepass, style-prepass and canon stayed under
-// 70 and take none.
-const HEAVY: [&str; 8] = [
-    "check-bundle",
-    "record-owed",
-    "apply-edits",
-    "modal-bundle",
-    "site",
-    "translation-owed",
-    "open-questions",
-    "modal-triage",
+// The commands that hold a place, each as `l7r-gate` is given it: every one measured past about 150 MB, the bar of 511 T93 (a GUESS).
+// `record check` runs any command it is handed under its stamp, which may be a heavy one itself: only its own site build,
+// `record check record`, holds one, or that command would wait on the place its own caller holds. The arbiter's bundle asks the
+// record's checks what is owed, as a check bundle does. A record verb in neither this list nor the tests' `LIGHT`, which gives each
+// one's peak, fails `places/tests.rs`: until T93 a heavy verb left out was found by memguard killing a process.
+const HEAVY: [&str; 12] = [
+    "record check-bundle",
+    "record record-owed",
+    "record apply-edits",
+    "record modal-bundle",
+    "record site",
+    "record site-stale",
+    "record check record",
+    "record translation-owed",
+    "record open-questions",
+    "record modal-triage",
+    "record agent-census",
+    "arbiter bundle",
 ];
 
 pub const DIR_VAR: &str = "L7R_RECORD_PLACES_DIR";
-// The longest wait in seconds, set by the record gate's own call; unset or no number, the wait has no end.
+// The longest wait in seconds, set by a landing's own calls; unset or no number, the wait has no end.
 pub const MOST_VAR: &str = "L7R_RECORD_PLACES_MOST";
+
+// The longest wait of a landing's push checks, in seconds: 15 minutes, as `scripts/gates/entry-gate.sh`'s.
+// PROCESS: GUESS
+const PUSH_MOST: &str = "900";
 
 // How a call waits: its looks, its notices, its longest wait (None: no end), and where it says so.
 pub struct Wait<'a> {
@@ -100,17 +112,33 @@ pub fn take(dir: &Path, count: usize, who: &str, wait: &Wait) -> Option<File> {
     }
 }
 
-// The place a `record <verb>` holds while it runs; None for a verb that needs none.
+// The command of [`HEAVY`] that `l7r-gate <area> <args>` is; None for one that needs no place.
+fn heavy(area: &str, args: &[String]) -> Option<&'static str> {
+    HEAVY.into_iter().find(|command| {
+        let mut words = command.split(' ');
+        words.next() == Some(area)
+            && words
+                .enumerate()
+                .all(|(i, word)| args.get(i).is_some_and(|a| a == word))
+    })
+}
+
+// The place `l7r-gate <area> <args>` holds while it runs; None for a command that needs none.
 #[must_use]
 pub fn held(
+    area: &str,
     args: &[String],
     var: &dyn Fn(&str) -> String,
     cwd: &Path,
     say: &dyn Fn(&str),
 ) -> Option<File> {
-    let verb = args.first().filter(|v| HEAVY.contains(&v.as_str()))?;
+    let command = heavy(area, args)?;
     let dir = Some(PathBuf::from(var(DIR_VAR))).filter(|d| !d.as_os_str().is_empty())?;
-    let who = format!("pid {} ({verb} in {})", std::process::id(), cwd.display());
+    let who = format!(
+        "pid {} ({command} in {})",
+        std::process::id(),
+        cwd.display()
+    );
     let wait = Wait {
         poll: POLL,
         notice: NOTICE,
@@ -118,6 +146,39 @@ pub fn held(
         say,
     };
     take(&dir, l7r_lane::tiers::record_places_at(cwd), &who, &wait)
+}
+
+fn env(key: &str) -> String {
+    std::env::var(key).unwrap_or_default()
+}
+
+// [`held`] for this process: its own environment and directory, its waits said on stderr.
+#[must_use]
+pub fn held_here(area: &str, args: &[String]) -> Option<File> {
+    let cwd = std::env::current_dir().unwrap_or_default();
+    held(area, args, &env, &cwd, &|line| eprintln!("{line}"))
+}
+
+// [`held_here`] for a row the push checks run in their own process, `words` its command form. A hand-in names its base in
+// `L7R_DELTA_BASE` and waits with no end; without one the call is a landing's, the lane held, and waits [`PUSH_MOST`].
+#[must_use]
+pub fn held_in_push(words: &[&str]) -> Option<File> {
+    let (area, args) = words.split_first()?;
+    let args: Vec<String> = args.iter().map(|&a| a.to_owned()).collect();
+    let cwd = std::env::current_dir().unwrap_or_default();
+    held(area, &args, &|k| push_var(&env, k), &cwd, &|line| {
+        eprintln!("{line}");
+    })
+}
+
+// `key` as the push checks read it from `var`: a landing's longest wait where the call names none.
+fn push_var(var: &dyn Fn(&str) -> String, key: &str) -> String {
+    let said = var(key);
+    if key == MOST_VAR && said.is_empty() && var(l7r_gate_core::delta_base::VAR).is_empty() {
+        PUSH_MOST.to_owned()
+    } else {
+        said
+    }
 }
 
 #[cfg(test)]

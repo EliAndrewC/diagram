@@ -17,12 +17,13 @@ use std::time::Duration;
 
 use fancy_regex::Regex;
 
-use crate::guards::conflict_marker_hooks::staged_by;
+use crate::guards::conflict_marker_hooks::{copies_by, each_command, LEADING};
 use crate::protocol::{Answer, Event, Guard};
 use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_tree_walk::tree::realpath;
 // the status line, the closing words and the task box are the ones `make open-features` reads
+use l7r_base::spelled::{names, script_at};
 use l7r_base::state::field;
 use l7r_base::tool::{ask, ask_gate_within, Said};
 use l7r_base::transcript::norm;
@@ -58,22 +59,11 @@ static SPEC: LazyLock<Regex> = LazyLock::new(|| {
     let name = r"(\d{3,})-([a-z0-9][a-z0-9-]*)/spec\.md$";
     re(&[r"(?:^|/)", l7r_records::features::spec_dir::PATTERN, name].concat())
 });
+// The request's opening line: the heading quoted or appended further down is no filing.
 static FILED_FOR_GM: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?m)^# Request: EliAndrewC/diagram#\d+"));
-static GIT_ADD: LazyLock<Regex> = LazyLock::new(|| re(r"\bgit(?:\s+-[Cc]\s+\S+)*\s+add\b"));
-static GIT_COMMIT_ALL: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"\bgit(?:\s+-[Cc]\s+\S+)*\s+commit\b[^;&|]*\s(?:-[a-zA-Z]*a[a-zA-Z]*|--all)(?=\s|$)")
-});
-// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.landed_open
-static PUSH: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(?m)(?:^|[;&|(]\s*)(?:[A-Za-z_]\w*=\S*\s+)*(?:bash\s+)?[\w./$-]*sync-with-main\.sh\s+(?:done|push)\b",
-    )
-});
+    LazyLock::new(|| re(r"\A\s*# Request: EliAndrewC/diagram#\d+"));
 static OPEN_BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\s*- \[ \] (.*)$"));
 static TASK_ID: LazyLock<Regex> = LazyLock::new(|| re(r"^(T\d+[a-z]?)\b"));
-static CD: LazyLock<Regex> =
-    LazyLock::new(|| re(r#"(?:^|[;&|]\s*|\s)cd\s+(['"]?)([^\s;&|'"]+)\1"#));
 
 fn git(repo: &str, args: &[&str]) -> Said {
     let all: Vec<&str> = ["-C", repo]
@@ -163,7 +153,8 @@ pub(crate) fn is_new(top: &str, rel: &str, slug: &str) -> bool {
     })
 }
 
-// The file as the command would commit it: the one on disk for `add` and `commit -a`, else the index's.
+// The file as the command would commit it: the one on disk for `add`, `commit -a` and a commit naming it, else the
+// index's.
 fn text_of(top: &str, rel: &str, worktree: bool) -> String {
     let on_disk = worktree
         .then(|| std::fs::read(Path::new(top).join(rel)).ok())
@@ -192,10 +183,8 @@ pub(crate) fn judge_staging<'m>(
     base: &str,
     messages: impl Fn() -> &'m [String],
 ) -> Vec<(String, String)> {
-    let worktree =
-        GIT_ADD.is_match(cmd).unwrap_or(false) || GIT_COMMIT_ALL.is_match(cmd).unwrap_or(false);
     let mut out = Vec::new();
-    for path in staged_by(cmd, base) {
+    for (path, worktree) in copies_by(cmd, base) {
         let Ok(Some(found)) = SPEC.captures(&path) else {
             continue;
         };
@@ -235,18 +224,27 @@ pub(crate) fn judge_staging<'m>(
     out
 }
 
-// The repository a `sync-with-main.sh done|push` runs in: the last `cd` before it, else the cwd.
-fn push_repo(cmd: &str, at: usize, base: &str) -> String {
-    let last = CD
-        .captures_iter(&cmd[..at])
-        .map_while(Result::ok)
-        .last()
-        .map(|c| c[2].to_owned());
-    let dest = last.map_or_else(
-        || base.to_owned(),
-        |w| Path::new(base).join(w).to_string_lossy().into_owned(),
-    );
-    git(&dest, &["rev-parse", "--show-toplevel"]).out
+// The repositories in which the command runs `sync-with-main.sh done` or `push`, which lands the tree it is run from. A command
+// that only mentions the script (`echo`, a quoted string, a comment) runs none.
+// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.landed_open
+fn push_repos(cmd: &str, base: &str) -> BTreeSet<String> {
+    let mut places = BTreeSet::new();
+    each_command(cmd, base, |words, here| {
+        let keyword = |w: &&String| LEADING.contains(&w.as_str());
+        let words = &words[words.iter().take_while(keyword).count()..];
+        let run: Vec<&str> = words[script_at(words)..]
+            .iter()
+            .map(String::as_str)
+            .collect();
+        if matches!(run[..], [script, "done" | "push", ..] if names(script, "sync-with-main.sh")) {
+            places.insert(here.to_owned());
+        }
+    });
+    places
+        .iter()
+        .map(|p| git(p, &["rev-parse", "--show-toplevel"]).out)
+        .filter(|top| !top.is_empty())
+        .collect()
 }
 
 // A feature's state at a revision, by the reading `make open-features` gives its status line and tasks, with what the guard
@@ -386,12 +384,11 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
         .lines()
         .filter(|l| !l.trim().is_empty() && !l.contains("\"reviewed\""))
         .count();
-    // the rule of `make open-features`: a feature whose one open box is the GM's, with no row waiting for his review, is closed
-    // too where its close check passes or could not be asked
-    let last = total > 0 && ticked + 1 == total;
+    // the rule of `make open-features`: a feature whose one open box is the GM's waits for his review while a row does, and with
+    // none is closed where its close check passes or could not be asked. One whose one open box is a work task is open
+    let last = total > 0 && ticked + 1 == total && gm_box_open(&tasks);
     let done = status_closed || (total > 0 && ticked == total);
-    let close =
-        (!done && last && gm_box_open(&tasks) && open_rows == 0).then(|| close_owed(top, dir));
+    let close = (!done && last && open_rows == 0).then(|| close_owed(top, dir));
     let unasked = close == Some(Close::Unasked);
     let state = if done || close.is_some_and(|c| c != Close::Owes) {
         "closed"
@@ -400,7 +397,7 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
     } else {
         "open"
     };
-    let gm_box = state != "open" && !done && last && gm_box_open(&tasks);
+    let gm_box = state != "open" && !done;
     let open = OPEN_BOX
         .captures_iter(&tasks)
         .map_while(Result::ok)
@@ -587,9 +584,8 @@ pub(crate) fn judge(event: &Event, session: &Session, base: &str) -> Vec<Answer>
         return Vec::new();
     }
     let mut bad = judge_staging(cmd, base, || session.gm_messages());
-    if let Ok(Some(push)) = PUSH.find(cmd) {
-        let top = push_repo(cmd, push.start(), base);
-        if !top.is_empty() {
+    if cmd.contains("sync-with-main.sh") {
+        for top in push_repos(cmd, base) {
             bad.extend(reopened(&top, || session.gm_messages()));
         }
     }

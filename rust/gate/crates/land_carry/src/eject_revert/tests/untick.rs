@@ -231,12 +231,7 @@ fn two_tasks_of_the_change_ticked_by_one_commit_are_both_unticked() {
 
 // The revert commit's message.
 fn git_message(w: &World, rev: &str) -> String {
-    let out = std::process::Command::new("git")
-        .arg("-C")
-        .arg(&w.root)
-        .args(["log", "-1", "--format=%B", rev])
-        .output()
-        .unwrap();
+    let out = crate::held::asked(&w.root, &["log", "-1", "--format=%B", rev]);
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
@@ -339,12 +334,7 @@ fn an_untick_that_cannot_write_stops_the_eject_and_moves_nothing() {
 
 // The tree's `git status --porcelain`.
 fn git_status(w: &World) -> String {
-    let out = std::process::Command::new("git")
-        .arg("-C")
-        .arg(&w.tree)
-        .args(["status", "--porcelain"])
-        .output()
-        .unwrap();
+    let out = crate::held::asked(&w.tree, &["status", "--porcelain"]);
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 

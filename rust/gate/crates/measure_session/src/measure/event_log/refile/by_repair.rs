@@ -22,7 +22,7 @@ use fancy_regex::Regex;
 use serde_json::{Map, Value};
 
 use super::{first, text_m, Facts};
-use crate::measure::task_time::held;
+use crate::measure::shared::held;
 
 // One repair entry: its feature's spec directory name (empty where it names none), its tasks as filed and its `why`.
 pub(super) type Entry = (String, Vec<String>, String);
@@ -37,7 +37,7 @@ pub(super) fn entries(root: &Path) -> HashMap<String, Entry> {
     let common = l7r_base::layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
     let file = common
         .join(l7r_base::names::LANE_DIR)
-        .join(l7r_queue::builder_queue::repairs::FILE);
+        .join(l7r_lane::repair_type::FILE);
     l7r_lane::lane_log::lines_of(&file)
         .into_iter()
         .map(|e| {

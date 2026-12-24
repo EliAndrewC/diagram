@@ -44,6 +44,11 @@ fn arm(args: &[String]) -> Option<Arm> {
         Some("--merge-union") => |a, _, _| carry::ledger::driver(&a[1..]),
         // git's tasks driver for the pulls of main: a tasks.md by the carry's rules
         Some("--merge-tasks") => |a, _, _| carry::pull_tasks::driver(&a[1..]),
+        // git's plan driver for every `git merge`: a plan.md by the carry's section rule
+        Some("--merge-plan") => |a, cwd, _| {
+            let mut env = std::env::vars_os().filter_map(|(name, _)| name.into_string().ok());
+            carry::pull_plan::driver(&a[1..], &root(cwd), &mut env)
+        },
         // after a pull of main merged: in each plan.md, the stub of a task that a side closed is dropped, and the drop committed
         Some("--pull-stubs") if n == 2 => |a, cwd, _| carry::pull_stubs::cli(&root(cwd), &a[1]),
         // a merge of main that git stopped on a feature's archive, finished by the archive's rule

@@ -123,18 +123,8 @@ pub(super) fn run_deferred(root: &Path, words: &[&str], why: &str) -> crate::Rep
         root,
         &root.join("bundles"),
         &mut "".as_bytes(),
-        &no_claims,
         &move |k| (k == "DEFER_FORM_OK").then(|| why.clone()),
     )
-}
-
-// The claims tools, as a plan test sees them: nothing owed a triage.
-pub(super) fn no_claims(_: &[String]) -> crate::Reply {
-    crate::Reply {
-        stdout: String::new(),
-        stderr: String::new(),
-        code: 0,
-    }
 }
 
 fn run_with(root: &Path, words: &[&str], stdin: &str) -> crate::Reply {
@@ -145,7 +135,6 @@ fn run_with(root: &Path, words: &[&str], stdin: &str) -> crate::Reply {
         root,
         &root.join("bundles"),
         &mut stdin.as_bytes(),
-        &no_claims,
         &|_| None,
     )
 }
@@ -790,19 +779,10 @@ fn the_records_are_written_with_one_space_and_a_newline() {
 }
 
 #[test]
-fn a_tree_with_no_dev_directory_records_no_bypass_and_triage_is_named_when_owed() {
+fn a_tree_with_no_dev_directory_records_no_bypass() {
     let root = scratch("nodev");
     super::bypass_record(&root, "push", "a reason given", None, None);
     assert!(!root.join("dev").exists() && !root.join(".git").exists());
-    assert!(super::hint_of("x\n3\n").contains("claims owed a triage: 3"));
-    assert_eq!(super::hint_of("0\n"), "");
-    assert_eq!(super::triage_hint(&root, &no_claims), "");
-    assert!(super::triage_hint(&root, &|_| crate::Reply {
-        stdout: "2\n".to_owned(),
-        stderr: String::new(),
-        code: 0
-    })
-    .contains("triage: 2"));
 }
 
 #[test]
@@ -874,10 +854,7 @@ fn the_verbs_report_what_is_owed_after_and_read_the_active_feature() {
     assert!(run(&root, &["approach", "ruled", "hour:1"])
         .stdout
         .contains("approach owed: hour:1"));
-    assert_eq!(
-        super::cli(&["no-such-verb".to_owned()], &root, &no_claims).code,
-        2
-    );
+    assert_eq!(super::cli(&["no-such-verb".to_owned()], &root).code, 2);
 }
 
 #[test]

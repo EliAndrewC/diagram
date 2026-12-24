@@ -116,7 +116,7 @@ fn expand(token: &str, vars: &Vars) -> String {
 }
 
 // The words that may stand before a simple command's assignments.
-const LEADING: [&str; 15] = [
+pub const LEADING: [&str; 15] = [
     "if", "then", "elif", "else", "while", "until", "do", "{", "!", "time", "export", "declare",
     "local", "readonly", "typeset",
 ];
@@ -254,36 +254,51 @@ fn dry_add(args: &[String]) -> bool {
 }
 
 // A commit carries what is already staged, and `-a` adds tracked changes; one naming paths takes those alone, or beside what is
-// staged under `-i`.
-fn committed(repo: &str, args: &[String]) -> Vec<String> {
+// staged under `-i`. Returned as the files committed as they are staged, then those taken from the disk.
+fn committed(repo: &str, args: &[String]) -> (Vec<String>, Vec<String>) {
     let (top, asked) = (top(repo), asked(args));
     let listed = |args: &[&str]| git_lines(repo, args).into_iter();
-    let mut out: Vec<String> = Vec::new();
+    let (mut staged, mut disk) = (Vec::new(), Vec::new());
     if asked.paths.is_empty() || asked.include {
-        out.extend(listed(&["diff", "--cached", "--name-only"]).map(|p| joined(&top, &p)));
+        staged.extend(listed(&["diff", "--cached", "--name-only"]).map(|p| joined(&top, &p)));
     }
     if asked.all {
-        out.extend(listed(&["diff", "--name-only"]).map(|p| joined(&top, &p)));
+        disk.extend(listed(&["diff", "--name-only"]).map(|p| joined(&top, &p)));
     }
     if !asked.paths.is_empty() {
         let mut query = vec!["status", "--porcelain", "--"];
         query.extend(asked.paths);
-        out.extend(listed(&query).map(|l| joined(&top, l.get(3..).unwrap_or(""))));
+        disk.extend(listed(&query).map(|l| joined(&top, l.get(3..).unwrap_or(""))));
     }
-    out
+    (staged, disk)
 }
 
 // The files a `git add` or `git commit` in this command would stage, asked of git.
 // PROCESS: CONFLICT_MARKERS_NEVER_STAGED.asked_of_git
 #[must_use]
 pub fn staged_by(cmd: &str, base: &str) -> BTreeSet<String> {
-    let mut paths = BTreeSet::new();
+    copies_by(cmd, base).into_iter().map(|(p, _)| p).collect()
+}
+
+// Each file of [`staged_by`] with whether the command takes its copy on disk (an add, `commit -a`, a commit naming it) or the one
+// staged already. A file that an earlier add of the command stages again is the disk's; one that the command commits as it is
+// staged and takes from the disk after that is given both ways.
+pub(crate) fn copies_by(cmd: &str, base: &str) -> BTreeSet<(String, bool)> {
+    let mut copies = BTreeSet::new();
     each_git(cmd, base, |repo, sub, args| match sub {
-        "add" => paths.extend(added(repo, args)),
-        "commit" => paths.extend(committed(repo, args)),
+        "add" => copies.extend(added(repo, args).into_iter().map(|p| (p, true))),
+        "commit" => {
+            let (staged, disk) = committed(repo, args);
+            copies.extend(disk.into_iter().map(|p| (p, true)));
+            for p in staged {
+                if !copies.contains(&(p.clone(), true)) {
+                    copies.insert((p, false));
+                }
+            }
+        }
         _ => {}
     });
-    paths
+    copies
 }
 
 // The files that a `git commit` in this command would commit and whose staged copy carries a conflict. A commit takes the index,
@@ -423,19 +438,37 @@ const VALUED: [&str; 8] = [
 
 const SHELLS: [&str; 5] = ["bash", "sh", "dash", "zsh", "ksh"];
 
-// What is called with each git call found: the repository, the verb and the words after it.
-type Found<'a> = dyn FnMut(&str, &str, &[String]) + 'a;
+// What is called with each simple command found: its words and the directory it runs in.
+type Simple<'a> = dyn FnMut(&[String], &str) + 'a;
 
-// Calls `found` with each `git <sub> <args>` of a command and the repository it runs in. `cd`, `-C` and the command's own
-// assignments are followed, on every line, in a subshell, and in a string or heredoc that a shell runs. `git stage` is passed on
+// Calls `found` with each `git <sub> <args>` of a command and the repository it runs in, a `-C` followed. `git stage` is passed on
 // as the `add` it is.
 // PROCESS: CONFLICT_MARKERS_NEVER_STAGED.asked_of_git
 fn each_git(cmd: &str, base: &str, mut found: impl FnMut(&str, &str, &[String])) {
+    each_command(cmd, base, |words, here| {
+        if let Some(at) = words.iter().position(|t| names(t, "git")) {
+            let Some(call) = git_call(&words[at + 1..], here) else {
+                return;
+            };
+            let sub = if call.sub == "stage" { "add" } else { call.sub };
+            // a dry run stages and commits nothing
+            let dry =
+                (sub == "add" && dry_add(call.args)) || (sub == "commit" && asked(call.args).dry);
+            if !dry {
+                found(&call.repo, sub, call.args);
+            }
+        }
+    });
+}
+
+// Calls `found` with each simple command of `cmd`, its words unquoted and without redirects, and the directory it runs in. `cd`
+// and the command's own assignments are followed, on every line, in a subshell, and in a string or heredoc that a shell runs.
+pub fn each_command(cmd: &str, base: &str, mut found: impl FnMut(&[String], &str)) {
     let mut shell = Shell {
         here: base.to_owned(),
         vars: Vars::new(),
     };
-    each_git_in(cmd, &mut shell, NESTED, &mut found);
+    each_command_in(cmd, &mut shell, NESTED, &mut found);
 }
 
 // Where a shell stands as its text is read: its directory, and the variables the command has set.
@@ -445,8 +478,8 @@ struct Shell {
     vars: Vars,
 }
 
-// `each_git` over the text of one shell, leaving `shell` as the text leaves it.
-fn each_git_in(cmd: &str, shell: &mut Shell, deep: usize, found: &mut Found) {
+// `each_command` over the text of one shell, leaving `shell` as the text leaves it.
+fn each_command_in(cmd: &str, shell: &mut Shell, deep: usize, found: &mut Simple) {
     let Some(deeper) = deep.checked_sub(1) else {
         return;
     };
@@ -482,7 +515,7 @@ fn each_git_in(cmd: &str, shell: &mut Shell, deep: usize, found: &mut Found) {
         let ahead = |at: &usize| git.is_none_or(|g| *at < g);
         let run = first(&|t| SHELLS.iter().any(|s| names(t, s))).filter(ahead);
         if let Some(at) = first(&|t| t == "eval").filter(ahead) {
-            each_git_in(&toks[at + 1..].join(" "), shell, deeper, found);
+            each_command_in(&toks[at + 1..].join(" "), shell, deeper, found);
         } else if let Some((at, script)) = run.zip(run.and_then(|at| script(&toks[at + 1..], fed)))
         {
             // the inner shell gets what is set for it alone, by `D=x bash -c` and `env D=x bash -c` alike
@@ -490,9 +523,9 @@ fn each_git_in(cmd: &str, shell: &mut Shell, deep: usize, found: &mut Found) {
             inner
                 .vars
                 .extend(toks[..at].iter().filter_map(|t| assignment(t)));
-            each_git_in(&script, &mut inner, deeper, found);
-        } else if let Some(at) = git {
-            git_call(&toks[at + 1..], &shell.here, found);
+            each_command_in(&script, &mut inner, deeper, found);
+        } else {
+            found(&toks, &shell.here);
         }
     }
 }
@@ -536,25 +569,37 @@ fn unredirected(words: Vec<String>) -> Vec<String> {
     out
 }
 
-// One git call's words past `git`: its own options are skipped and each `-C` is followed.
-fn git_call(words: &[String], here: &str, found: &mut Found) {
-    let (mut rest, mut repo) = (words, here.to_owned());
+// One git call, its own options read past: where it runs, the options that name its git directory and work tree as they were
+// given, and its subcommand with the words after it.
+pub struct GitCall<'a> {
+    pub repo: String,
+    pub places: Vec<&'a str>,
+    pub sub: &'a str,
+    pub args: &'a [String],
+}
+
+// The git call of these words, those past `git`, made in `here`: every option of git's own is skipped, and each `-C` is followed.
+// None where no subcommand follows.
+#[must_use]
+pub fn git_call<'a>(words: &'a [String], here: &str) -> Option<GitCall<'a>> {
+    let (mut rest, mut repo, mut places) = (words, here.to_owned(), Vec::new());
     while let Some(w) = rest.first().filter(|w| w.starts_with('-')) {
         let takes = usize::from(VALUED.contains(&w.as_str()));
         if let Some(to) = rest.get(1).filter(|_| w == "-C") {
             repo = joined(&repo, to);
         }
+        if ["--git-dir", "--work-tree"].contains(&w.split('=').next().unwrap_or(w)) {
+            places.extend(rest.iter().take(1 + takes).map(String::as_str));
+        }
         rest = rest.get(1 + takes..).unwrap_or_default();
     }
-    let Some((sub, tail)) = rest.split_first() else {
-        return;
-    };
-    let sub = if sub == "stage" { "add" } else { sub };
-    // a dry run stages and commits nothing
-    let dry = (sub == "add" && dry_add(tail)) || (sub == "commit" && asked(tail).dry);
-    if !dry {
-        found(&repo, sub, tail);
-    }
+    let (sub, args) = rest.split_first()?;
+    Some(GitCall {
+        repo,
+        places,
+        sub,
+        args,
+    })
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {

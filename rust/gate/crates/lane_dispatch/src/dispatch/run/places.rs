@@ -12,8 +12,8 @@ use l7r_queue::handout::idle::stopped::Stopped;
 
 use super::stopped;
 
-// The builders' trees of `trees` taken at the builder count `builders`, the stopped ones the runner is to brief again among them; 0
-// where the count is not reached, as `held_at` reads it.
+// The builders' trees of `trees` that are taken where they reach the builder count `builders`, else 0, as `held_at` reads it. The stopped
+// ones the runner is to brief again are added only where the others alone do not reach it.
 #[must_use]
 pub fn taken(read: &Reading, trees: &[Tree], builders: usize) -> usize {
     let held = trees.iter().filter(|t| !t.free() && !t.light()).count();

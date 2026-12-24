@@ -30,10 +30,10 @@
     "utc": "2026-11-29T08:46:52Z"
   },
   "builders": {
-    "state": "6",
-    "why": "Eli, 2026-12-22 11:40 PM ET: nine was too many for the container's memory, so fewer builders",
+    "state": "7",
+    "why": "the memory cap is 12 GB from 1 to 6 AM ET; no memory kill since 11:35 PM",
     "who": "Eli Courtwright",
-    "utc": "2026-12-23T04:38:58Z"
+    "utc": "2026-12-24T06:01:58Z"
   },
   "builders-light": {
     "state": "9",
@@ -106,5 +106,11 @@
     "why": "the GM, 2026-12-20, knowing a restart closes an attached terminal: 'I want to use this as an opportunity to test the process'",
     "who": "Eli Courtwright",
     "utc": "2026-12-20T20:37:30Z"
+  },
+  "compiler-places": {
+    "state": "8",
+    "why": "the memory cap is 12 GB from 1 to 6 AM ET; no memory kill since 11:35 PM",
+    "who": "Eli Courtwright",
+    "utc": "2026-12-24T06:01:57Z"
   }
 }

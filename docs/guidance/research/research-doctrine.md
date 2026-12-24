@@ -69,6 +69,7 @@ counts as a readable source, when a guess may be recorded, how a two-form findin
   as a label whose tooltip is the category's standard strengths and limits, so a write-up states only the limits
   specific to its work (feature 305, GM 2026-10-02, `specs/305-source-tags/request.md`, "Message 1 (2026-10-02)") - and a source is judged by the `source-applicability` agent when its write-ups
   land and BEFORE a session integrates its numbers into a map (GM 2026-09-07, `specs/211-citations-pages/request.md`, "The GM's request, verbatim").
+<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->
 - **A source only the GM can fetch goes on the download list, in THEIR format, appended at the
   end** (GM 2026-09-14, `specs/242-cite-the-unfootnoted-assertions/request.md`, "The GM's addition on the download list's FORMAT (2026-09-14)"):
   the canonical list `research/to-download/` through `make download-add` (feature 313; the GM's

@@ -11,8 +11,8 @@ use serde_json::{json, Value};
 use super::super::tests::{git, tick, HOLD_S};
 use super::super::{wait, Wait, FIXUP_STALL_S, SETTLE_S, STALL_S};
 use super::{
-    ahead, frozen, tier_alive_of, unheld, unheld_of, Change, Watch, FROZEN, FROZEN_S, UNHELD,
-    UNHELD_S,
+    ahead, frozen, last_sign, tier_alive_of, unheld, unheld_of, Change, Open, Watch, FROZEN,
+    FROZEN_S, UNHELD, UNHELD_S,
 };
 use crate::log;
 use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
@@ -144,7 +144,7 @@ fn a_tier_that_takes_no_snapshot_while_staging_is_ahead_wakes_the_wait_once_a_ce
 }
 
 // An open repair no builder holds, filed past its bound, wakes the wait with one line that names it and why it is passed over. It
-// is said once a repair, so a wait started again waits for what comes next, and the repairs are asked at most once each `ASK_S`.
+// is said once a stall, so a wait started again waits for what comes next, and the repairs are asked at most once each `ASK_S`.
 #[test]
 fn a_repair_no_builder_holds_past_its_bound_wakes_the_wait_once() {
     let t = TempDir::new("lane-wake-unheld");
@@ -173,9 +173,10 @@ fn a_repair_no_builder_holds_past_its_bound_wakes_the_wait_once() {
     let asks = Cell::new(0);
     let open = || {
         asks.set(asks.get() + 1);
-        vec![(
-            "r329".to_owned(),
-            "no route briefs a feature-less repair".to_owned(),
+        vec![stands(
+            "r329",
+            "no route briefs a feature-less repair",
+            None,
         )]
     };
     let w = Wait {
@@ -204,7 +205,7 @@ fn a_repair_no_builder_holds_past_its_bound_wakes_the_wait_once() {
     let first = wait(&w).unwrap();
     assert_eq!(
         first,
-        ["lane: 1 repair(s) owed with no builder holding them past 30 minutes: r329 (filed 30 minutes ago; no route briefs a feature-less repair) - make builder-next names what can be handed out, make lane lists the lane's repairs (477 T104)"]
+        ["lane: 1 repair(s) owed with no builder at work on them past 15 minutes: r329 (15 minutes; no route briefs a feature-less repair) - make builder-next names what can be handed out, make lane lists the lane's repairs (477 T104)"]
     );
     assert_eq!(sleeps.get(), 0);
     // said once: the re-armed wait asks again, finds it said, and wakes on the next line
@@ -279,6 +280,15 @@ fn the_freeze_names_why_the_tier_stands() {
     assert!(frozen(&[said], &dev, &c, true, 4000.0, 1800.0).is_none());
 }
 
+// An open repair, as the wait's reader gives it.
+fn stands(id: &str, why: &str, since: Option<f64>) -> Open {
+    Open {
+        id: id.to_owned(),
+        why: why.to_owned(),
+        since,
+    }
+}
+
 // A repair filed within its bound, one whose filing time does not read, one with no entry and one already said are not said.
 #[test]
 fn an_unheld_repair_is_said_past_its_bound_and_once() {
@@ -288,18 +298,123 @@ fn an_unheld_repair_is_said_past_its_bound_and_once() {
         json!({"repair": "r3", "utc": "no time"}),
         json!({"repair": "r5", "utc": "1970-01-01T00:00:00Z"}),
     ];
-    let open: Vec<(String, String)> = ["r1", "r2", "r3", "r4", "r5"]
-        .iter()
-        .map(|r| ((*r).to_owned(), "ready".to_owned()))
-        .collect();
+    let open = ["r1", "r2", "r3", "r4", "r5"].map(|r| stands(r, "ready", None));
     let lane = [json!({"event": "owed", "why": UNHELD, "repairs": ["r5"]})];
     let f = unheld(&entries, &open, &lane, 3600.0, 1800.0).unwrap();
     assert_eq!(f["repairs"], json!(["r1"]));
     assert!(f["line"]
         .as_str()
         .unwrap()
-        .contains(": r1 (filed 60 minutes ago; ready) - "));
+        .contains(": r1 (60 minutes; ready) - "));
     assert!(unheld(&entries, &open[1..4], &lane, 3600.0, 1800.0).is_none());
+}
+
+// Catches a repair said once and then left for hours after a later builder of it stopped, and one named the moment its builder ends,
+// its filing hours old.
+#[test]
+fn a_repair_left_again_is_said_again_and_its_clock_is_the_stall_s() {
+    let entries = [json!({"repair": "r1", "utc": "1970-01-01T00:00:00Z"})];
+    let lane =
+        [json!({"utc": "1970-01-01T01:00:00Z", "event": "owed", "why": UNHELD, "repairs": ["r1"]})];
+    let said = |since: f64, now: f64| {
+        let open = [stands("r1", "ready", Some(since))];
+        unheld(&entries, &open, &lane, now, 900.0).map(|f| f["line"].to_string())
+    };
+    // the stall that line named, two hours on
+    assert!(said(1800.0, 10_800.0).is_none());
+    // a builder ended after it: its own fifteen minutes, then one line more
+    assert!(said(7200.0, 8099.0).is_none());
+    assert!(said(7200.0, 8100.0).unwrap().contains("r1 (15 minutes; "));
+    // a sign from before the filing does not start the clock early
+    let early = [stands("r1", "ready", Some(-900.0))];
+    assert!(unheld(&entries, &early, &[], 899.0, 900.0).is_none());
+}
+
+// Catches a clock held back by the refused briefs of a repair no builder starts on, and one started early by an end that is not read.
+#[test]
+fn the_last_sign_of_a_builder_is_its_brief_end_release_or_move() {
+    let line = |s: u32, event: &str, tree: &str, repair: &str| json!({"utc": format!("1970-01-01T00:00:{s:02}Z"), "event": event, "tree": tree, "repair": repair});
+    let mut pool = vec![
+        line(1, "release", "b1", ""),
+        line(2, "brief", "b1", "r1"),
+        line(3, "sampler", "b1", ""),
+        line(4, "release", "b2", ""),
+    ];
+    assert_eq!(last_sign(&[], &[], "r1"), None);
+    assert_eq!(last_sign(&pool, &[], "r1"), Some(2.0));
+    pool.push(line(5, "builder-ended", "b1", ""));
+    assert_eq!(last_sign(&pool, &[], "r1"), Some(5.0));
+    pool.push(line(6, "release", "b1", ""));
+    // the tree is another task's from here on
+    pool.push(line(7, "brief", "b1", "r2"));
+    pool.push(line(8, "release", "b1", ""));
+    assert_eq!(last_sign(&pool, &[], "r1"), Some(6.0));
+    let moved = |s: u32, m: &str, k: &str, v: &str| json!({"utc": format!("1970-01-01T00:00:{s:02}Z"), "event": "move", "move": m, k: v});
+    let mut lane = vec![moved(9, "run-ended", "task", "477 T1 (repair r1)")];
+    lane.push(moved(20, "run-refused", "task", "477 T1 (repair r1)"));
+    lane.push(moved(21, "run-ended", "task", "477 T1 (repair r11)"));
+    assert_eq!(last_sign(&pool, &lane, "r1"), Some(9.0));
+    lane.push(moved(10, "woke", "repair", "r1"));
+    assert_eq!(last_sign(&pool, &lane, "r1"), Some(10.0));
+}
+
+// Catches a repair whose tree is held with no builder in it passed over as in flight: its runner killed before the builder's start, or
+// its builder ended, whether or not the runner lived to read that end. A tree held for a task is no repair.
+#[test]
+fn a_repair_whose_held_tree_has_no_builder_is_open() {
+    let t = TempDir::new("lane-wake-empty");
+    git(t.path(), &["init", "-q"]);
+    let common = t.path().join(".git");
+    let dir = common.join(log::DIR);
+    std::fs::create_dir_all(&dir).unwrap();
+    let entry = json!({"utc": "2026-12-22T00:46:02Z", "repair": "r690", "feature": "", "tasks": [], "kind": "integrate", "ejected": [], "batch": "main-abc", "why": "main", "units": ["rust-changed"]});
+    std::fs::write(dir.join(crate::repairs::FILE), format!("{entry}\n")).unwrap();
+    let since = "2026-12-22T00:46:40Z";
+    let (b1, b9) = (t.path().join("b1"), t.path().join("b9"));
+    let pool = json!({"trees": [
+        {"tree": b9, "feature": "main", "tasks": ["r690"], "since": since},
+        {"tree": b1, "feature": "477", "tasks": ["T1"], "since": since},
+    ]});
+    std::fs::write(common.join(l7r_base::builder_pool::FILE), pool.to_string()).unwrap();
+    let briefed = "2026-12-22T00:46:42Z";
+    let mut lines = vec![
+        json!({"utc": briefed, "event": "brief", "tree": b9, "detail": "main r690", "kind": "fix", "repair": "r690", "runner": true}),
+        json!({"utc": briefed, "event": "brief", "tree": b1, "detail": "477 T1", "kind": "fix", "hand": true}),
+    ];
+    let write = |lines: &[Value]| {
+        let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
+        std::fs::write(common.join(l7r_base::names::POOL_LOG), text).unwrap();
+    };
+    write(&lines);
+    let why = format!("{} holds it with no builder in it - ", b9.display());
+    let died = stands(
+        "r690",
+        &format!("{why}it died or never started"),
+        l7r_base::iso::parse(briefed),
+    );
+    assert_eq!(unheld_of(&common)(), [died]);
+    let end = "2026-12-22T00:56:00Z";
+    lines.push(json!({"utc": end, "event": "builder-ended", "tree": b9, "started": "2026-12-22T00:46:50Z", "transcript": t.path().join("gone.jsonl")}));
+    write(&lines);
+    let ended = stands(
+        "r690",
+        &format!("{why}it ended {end}"),
+        l7r_base::iso::parse(end),
+    );
+    assert_eq!(unheld_of(&common)(), [ended]);
+    // the run list's builder of it ended after its runner was killed: no one reads the end, its output's last write is the clock's
+    let out = t.path().join("a.log");
+    std::fs::write(&out, "done").unwrap();
+    let wrote = crate::dispatch::reap::written(&out.to_string_lossy());
+    assert!(wrote.is_some());
+    at(
+        &common,
+        briefed,
+        "move",
+        &json!({"move": "run-dispatch", "task": "main r690 (repair r690)", "agent_log": out}),
+    );
+    let unread = stands("r690", &format!("{why}it ended {end}"), wrote);
+    assert_eq!(unheld_of(&common)(), [unread]);
 }
 
 // The production readers on a clone with no tiers' branches and no repairs: nothing ahead, nothing unheld.
@@ -328,7 +443,7 @@ fn the_readers_on_a_bare_clone_find_nothing() {
     let pool = json!({"trees": [{"tree": "/x/b1", "feature": "477", "tasks": ["T1"], "since": ""}, {"tree": "/x/b2", "feature": "", "tasks": [], "since": ""}]});
     std::fs::write(common.join(l7r_base::builder_pool::FILE), pool.to_string()).unwrap();
     let found = unheld_of(&common)();
-    let ids: Vec<&str> = found.iter().map(|(r, _)| r.as_str()).collect();
+    let ids: Vec<&str> = found.iter().map(|o| o.id.as_str()).collect();
     assert_eq!(ids, ["r9"], "{found:?}");
 }
 

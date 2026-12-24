@@ -37,6 +37,9 @@
 // correctness run after the filing is of a snapshot that holds the red one, which its batch's `run` line names: another hand-in cured
 // it. Its evidence is `on` `staging`, where the tier cuts its snapshots.
 //
+// A `develop` or `hand-ins` ENTRY is moot too where the correctness tier ran its red tests afresh on `staging`'s tip since the filing and
+// they passed ([`recheck_evidence`]).
+//
 // REFUSED, with nothing written:
 // - no id, or a reason of under two words (exit 2);
 // - an id no entry has, or an entry not open (answered, superseded, landed or not yet ejected) (exit 1, as the rest);
@@ -56,7 +59,7 @@
 use std::collections::BTreeSet;
 use std::io::Write as _;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Command;
 
 use l7r_gate_core::Reply;
 use l7r_gate_land_base::ended_fixup;
@@ -90,21 +93,9 @@ fn refuse(stderr: String, code: i32) -> Reply {
 
 // `git -C dir args`, its stdout where it succeeded, `input` on its standard input.
 fn git_in(dir: &Path, args: &[&str], input: Option<&str>) -> Option<String> {
-    let mut child = l7r_gate_core::spawn::spawn(
-        Command::new("git")
-            .arg("-C")
-            .arg(dir)
-            .args(args)
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null()),
-    )
-    .ok()?;
-    let mut stdin = child.stdin.take()?;
-    let text = input.unwrap_or_default().to_owned();
-    let feed = std::thread::spawn(move || stdin.write_all(text.as_bytes()));
-    let out = child.wait_with_output().ok()?;
-    let _ = feed.join();
+    let mut cmd = Command::new("git");
+    cmd.arg("-C").arg(dir).args(args);
+    let out = l7r_gate_core::spawn::fed(&mut cmd, input.unwrap_or_default().to_owned()).ok()?;
     out.status
         .success()
         .then(|| String::from_utf8_lossy(&out.stdout).into_owned())
@@ -470,9 +461,31 @@ fn develop_evidence(dir: &Path, r: &Repair, filed: &str) -> Result<Value, String
         .ok_or_else(|| format!("{}: no green correctness run holds it since its filing at {filed} - its hand-in answers it, or such a run", short(red)))
 }
 
+// The lane log's event of a red run again on `staging`'s tip. The landing tier writes it for a batch's red (`lane_snapshot`'s
+// `recheck.rs`), the correctness tier for a repair's (`lane_tier`'s `red/tip.rs`), which names its `repair`.
+pub const RECHECK: &str = "recheck";
+
+// The evidence that an entry `r` naming no change, filed at `filed`, is answered: the last run of its red tests on `staging`'s tip
+// since the filing ([`RECHECK`]) was green. None where there is no such run or it was red.
+fn recheck_evidence(dir: &Path, r: &Repair, filed: &str) -> Option<Value> {
+    let last = crate::log::read(dir)
+        .iter()
+        .rfind(|l| l["event"] == RECHECK && l["repair"] == r.id.as_str())
+        .cloned()?;
+    let after = last["utc"].as_str().is_some_and(|u| u >= filed);
+    (after && last["code"] == 0).then(|| {
+        json!({"change": last["snapshot"], "copy": last["staging"], "green": last["attempt"], "on": ON_STAGING})
+    })
+}
+
 // The evidence for every change of `r`, filed at `filed`, or each one missing.
 fn evidence(dir: &Path, r: &Repair, filed: &str) -> Result<Vec<Value>, Vec<String>> {
     let (mut found, mut missing) = (Vec::new(), Vec::new());
+    if r.changes.is_empty() {
+        if let Some(v) = recheck_evidence(dir, r, filed) {
+            return Ok(vec![v]);
+        }
+    }
     if r.why == "main" {
         main_evidence(dir, r, filed, &mut found, &mut missing);
     } else if r.why == crate::tier::DEVELOP_RED {
@@ -541,7 +554,7 @@ fn where_found(found: &[Value]) -> String {
 }
 
 // One line appended to the pool's log under `common`: the error's words where it cannot be written.
-fn append(common: &Path, line: &Value) -> Result<std::path::PathBuf, String> {
+pub(crate) fn append(common: &Path, line: &Value) -> Result<std::path::PathBuf, String> {
     let file = common.join(l7r_base::names::POOL_LOG);
     std::fs::OpenOptions::new()
         .create(true)

@@ -8,7 +8,7 @@ use super::{
 };
 use l7r_base::iso::now;
 use l7r_base::pyjson::falsy;
-use l7r_base::testkit::{clone_at, dir};
+use l7r_base::testkit::{dir, memory_clone_at as clone_at};
 
 #[test]
 fn the_state_file_is_found_from_a_clone_a_worktree_or_a_bad_git_file() {

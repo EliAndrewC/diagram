@@ -1,6 +1,6 @@
 # `rust/gate/crates/measure/` - `l7r-gate measure <name>`
 
-`measure.rs`'s `cli` is the dispatch of every report, and re-exports the modules of three crates split from it: `measure_time` (tasks and time), `measure_session` (sessions, hooks, reviews) and `measure_lane` (the lane, the pool, builds). `trials` holds the trials of the review agents, what subagents cost and the work budget; `ratchet` is `tree`'s. Look there for a report not in this table.
+`measure.rs`'s `cli` is the dispatch of every report, and re-exports the modules of six crates split from it: `measure_where` (a feature's time, the event lines), `measure_time` (tasks' time), `measure_usage` (tokens), `measure_sampler` (memory and load), `measure_session` (sessions, hooks, reviews) and `measure_lane` (the lane, the pool, builds). `trials` holds the trials of the review agents, what subagents cost and the work budget; `ratchet` is `tree`'s. Look there for a report not in this table.
 Paths are under `src/`.
 
 | file | look here when |

@@ -1,4 +1,4 @@
-// A change under `specs/` alone, judged with no grep of the tree (511 T26), and each change that still asks the whole check.
+// A change under `specs/` alone, judged with no grep of the tree, and each change that still asks the whole check.
 
 use l7r_gate_core::ci::fixtures::git;
 use l7r_gate_core::delta_base;

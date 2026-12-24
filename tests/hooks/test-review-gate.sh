@@ -117,6 +117,7 @@ REDRAW='cp ../../.git/next-census pool/hamlets/m/m.driver.json && python3 ../../
 NEW='{"v":2,"ink_classes":{"farmhouse":1,"well":1}}'  # a constant the cases share, defined before them (383 amendment 4)
 case_1() {
 echo "1. IT FIRES on work that skipped a mandated review"
+# Asserts SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused.
 # GUARD_EDIT_OK: feature 165 - these three fixtures now ship the spec ALONGSIDE another file, which is
 # what shipping a spec means. Before the GM ruling they committed the spec ALONE, and that shape is
 # now the NUMBER CLAIM and is exempt - so as written they would have been testing the exemption while
@@ -132,6 +133,7 @@ check "a map gaining an element with no review recorded" b blocked
 has "...and the refusal offers the escape for another task's declared change, not for a mechanical sweep" b 'o=$(said b); grep -q "a drawing change another task declared" <<<"$o" && ! grep -q "mechanical sweep" <<<"$o"'
 # GUARD_EDIT_OK: feature 375 amendment 9, D55 - the push asks every owed unit (--landing), the glyph units' hour aside, and a glyph
 # unit with no answer marks the work LANDING, so the dispatch the refusal asks for is due and passes the pair guard
+# Asserts GLYPH_CHECK_HOURLY.landing_due.
 if [ -f "$T/b/.git/glyph-landing" ]; then echo "  ok      ...and marks the work landing, so its glyph dispatch is due (375 amendment 9)"; PASS=$((PASS+1))
 else echo "  FAIL    the refused push did not mark the work landing"; FAIL=$((FAIL+1)); fi
 
@@ -222,22 +224,17 @@ mkrepo f4; printf '# Feature Specification: x\n\n**Status**: Superseded by 901\n
 printf -- '- [ ] T01 build it\n' > specs/900-x/tasks.md; echo work >> seed.txt; git add -A; git commit -qm superseded-with-tasks
 check "...a superseded spec that HAD tasks: the verdict is owed" f4 blocked
 
-# feature 438: a TRIAL (**Form**: trial) pushes its evidence with no verdict while it is not Done and changes no engine code on net
-TRIAL='# Trial: x\n\n**Form**: trial\n\n**Status**: Running\n'
-mkrepo t1; printf "$TRIAL" > specs/900-x/spec.md; echo evidence > specs/900-x/notes.md; git add -A; git commit -qm trial
-check "a running trial with no verdict, its evidence pushed: no verdict owed yet" t1 ok
-mkrepo t2; printf "$TRIAL" > specs/900-x/spec.md; mkdir -p l7r; echo spike > l7r/x.py; git add -A; git commit -qm spike; git rm -q l7r/x.py; git commit -qm revert
-check "...a spike committed and reverted in the same push: still none" t2 ok
-mkrepo t3; printf "$TRIAL" > specs/900-x/spec.md; mkdir -p l7r; echo spike > l7r/x.py; git add -A; git commit -qm spike
-check "...a push that changes the engine on net: the verdict is owed" t3 blocked
-mkrepo t4; printf '# Trial: x\n\n**Form**: trial\n\n**Status**: Done - set down\n' > specs/900-x/spec.md; echo work >> seed.txt; git add -A; git commit -qm done
-check "...a trial Done: the verdict is owed" t4 blocked
+# the trial form was dropped (502 T20), its exemption with it: a brief that still says it runs owes the verdict as any spec does
+mkrepo t1; printf '# Trial: x\n\n**Form**: trial\n\n**Status**: Running\n' > specs/900-x/spec.md; echo work >> seed.txt; git add -A; git commit -qm trial
+check "a running brief of the dropped trial form, no verdict: owed" t1 blocked
 
 echo
 }
 
 case_1b() {
 echo "1b. THE NUMBER CLAIM passes, and only the number claim (feature 165, the GM ruling)"
+# Asserts SPEC_REVIEWED_BEFORE_BUILD.number_claim_passes.
+# Asserts SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused.
 # CLAUDE.md requires the number to be claimed by pushing the new specs/NNN-slug/ the moment spec.md
 # exists, because several sessions allocate numbers at once - and this gate refused exactly that push
 # for lacking a verdict a one-minute-old spec cannot carry. Measured cost on 2026-08-30: one session
@@ -289,6 +286,7 @@ has "a gate that cannot name the changed features: refused, saying so" nl \
 
 case_2() {
 echo "2. IT STAYS QUIET on work that did the reviews"
+# Asserts SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused.
 mkrepo c; printf '# spec\n\n## Review history\nRound 1 - FAITHFUL\n' > specs/900-x/spec.md
 git add -A; git commit -qm s
 check "a spec carrying a FAITHFUL verdict" c ok

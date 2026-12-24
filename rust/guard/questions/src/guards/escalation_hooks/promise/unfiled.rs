@@ -1,5 +1,5 @@
 // A TURN ENDED ON FILINGS NOT FILED: the coordinating session's Stop is held while its tree holds commits `staging` lacks, or tracked
-// edits of the files it keeps (`l7r_lane::coordinator`), and no filing runs. A filing waits on nothing, yet a session tends to put it
+// edits of the files it keeps (`l7r_paths::coordinator`), and no filing runs. A filing waits on nothing, yet a session tends to put it
 // off, so the block names the `make file-staged` to run; a line of the final message that STARTS `UNFILED_OK: <reason>`, two words or
 // more, recorded, is the escape.
 //
@@ -7,7 +7,7 @@
 // `staging` beside other boxes is filed), merges aside; and a changed tracked file `make file-staged` would commit as the
 // coordinator's. Another file's edit is an agent's draft, which the filing leaves where it stands. A TREE LEFT BEHIND: with none of
 // those, a tree whose own commits `staging` holds but whose HEAD lacks `staging`'s tip - a filing that could not move it - is held
-// too where uncommitted files stop its checkout (`l7r_lane::behind`), naming them and the `make file-staged FILES=` that files them.
+// too where uncommitted files stop its checkout (`l7r_paths::behind`), naming them and the `make file-staged FILES=` that files them.
 // WHAT PASSES:
 // - a commit a filing HELD BACK, whose directory owes its FAITHFUL or its closing: the filing keeps the tree's place in [`KEPT`]
 //   (`rust/gate/crates/land_filing/src/file_staged/kept_ref.rs`), so what that ref holds has been through a filing;
@@ -34,10 +34,10 @@ use l7r_base::state::field;
 use l7r_base::tool;
 use l7r_check_rounds::checks::git_stdout;
 use l7r_hooks::protocol::Event;
-use l7r_lane::behind;
 use l7r_lane::builder_brief::live::prompt;
-use l7r_lane::coordinator;
 use l7r_lane::tiers;
+use l7r_paths::behind;
+use l7r_paths::coordinator;
 
 // The make targets that file the tree onto `staging`.
 const FILERS: [&str; 4] = ["file-staged", "task-add", "task-withdraw", "tick"];

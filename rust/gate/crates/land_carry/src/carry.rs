@@ -37,7 +37,7 @@
 //   the merge base ([`words`]): both sides' changes made where they do not overlap, stopped where they do.
 // - a hunk with no base lines, both sides having added whole lines at one place ([`added`]): two Makefile target blocks or two
 //   Markdown bullets, both kept, the clone's first. Where one side's added lines hold the other's whole, the fuller side is taken,
-//   also in a file no other rule names.
+//   also in a file no other rule names. Comment lines that each only name a process rule are kept from both sides, each once.
 // - a `.jsonl`, by record ([`records`]): each side's appended records kept, what either pruned dropped.
 // - a file `.gitattributes` gives git's `union` merge ([`ledger`]): the pick runs with that driver failing too, so the file stops where
 //   both sides changed it. A month file of the review ledger (`docs/records/review-ledger/`) is merged by its rows, a row the clone
@@ -45,6 +45,9 @@
 // - a part of the process reviewer's notes, by item ([`notes`]).
 // - `docs/process/<IDENT>/ident.json` ([`ident_json`]): its `untested_by_design` list by whole entry, as a set, the rest as text. The
 //   ident's `refs.json` is regenerated after it, conflicted or not.
+// - the process claims' index and the decision blocks beside it, `docs/process/claims-index.json` and `claims-blocks.json`
+//   ([`claims_rows`]): the index key by key, the blocks then those its rows cite. A row both sides changed stops where neither side
+//   leaves its claim owed a check.
 //
 // During a merge of two merge bases, a file's rule is asked of each real base first, and of git's virtual one only where those do not agree
 // and it holds no conflict of its own ([`crossed`]).
@@ -76,8 +79,10 @@ use super::unfinished::{git, git_dir, lines, refusals};
 mod added;
 pub mod apply;
 mod boxes;
+mod claims_rows;
 mod crossed;
 mod deleted;
+pub mod foresee;
 mod generated;
 pub mod ledger;
 pub mod once;
@@ -88,9 +93,11 @@ pub use paths::{feature_dir, plan_file, spec_file};
 mod notes;
 pub use notes::{holds_itself as notes_hold_themselves, is_part as is_notes_part};
 pub mod pick;
+pub mod pull_plan;
 pub mod pull_stubs;
 pub mod pull_tasks;
 mod records;
+pub mod relaid;
 mod resolve;
 mod reviewed;
 pub mod rolled;
@@ -384,6 +391,7 @@ fn resolved(
         .any(|name| spec(name))
         || tasks_md(path)
         || plan_file(path)
+        || path == claims_rows::INDEX
         || ident_json(path).is_some();
     let prose = words::kind(path);
     let records = Path::new(path)
@@ -489,6 +497,10 @@ fn ruled(
             notes::BY_ITEM,
         ));
     }
+    if path == claims_rows::INDEX {
+        let text = l7r_gate_claims::claims::process::merge::index(&sides[0], &sides[1], &sides[2])?;
+        return Ok((text, claims_rows::BY_KEY));
+    }
     if ident_json(path).is_some() {
         let rest = |texts: &[String; 3]| {
             for (file, text) in files.iter().zip(texts) {
@@ -528,6 +540,8 @@ pub fn missing(
     kept: &[String],
     form: Form,
 ) -> Result<(usize, Vec<String>), String> {
+    // a commit cut before the features moved is asked as it was picked
+    let sha = &*relaid::onto(root, sha, before)?;
     let names = lines(
         &git(
             root,

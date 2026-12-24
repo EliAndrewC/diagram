@@ -11,6 +11,7 @@ use crate::tempdir::{Held, TempDir};
 use crate::tool::{ask, Said};
 
 pub mod git;
+pub use l7r_held_git::worktree;
 
 // What a stand-in launcher answers the words it is run with.
 type Says = dyn Fn(&[&str]) -> Said;
@@ -54,9 +55,24 @@ pub fn dir(name: &str) -> TempDir {
 //
 // Where `git init` or a write fails: a test's setup, which stops the test that asked.
 pub fn clone_at(name: &str) -> Held<PathBuf> {
+    clone_by(name, |root| ask(root, "git", &["init", "-q"], ""))
+}
+
+// [`clone_at`], its repository held in memory ([`git`]).
+//
+// # Panics
+//
+// Where a write fails: a test's setup.
+pub fn memory_clone_at(name: &str) -> Held<PathBuf> {
+    clone_by(name, |root| {
+        git::run(&root.to_string_lossy(), &["init", "-q"])
+    })
+}
+
+fn clone_by(name: &str, init: impl Fn(&Path) -> Said) -> Held<PathBuf> {
     let d = dir(name);
     let root = std::fs::canonicalize(&d).unwrap();
-    let said = ask(&root, "git", &["init", "-q"], "");
+    let said = init(&root);
     assert!(said.ok(), "{}", said.err);
     std::fs::create_dir_all(root.join(".tooling")).unwrap();
     std::fs::write(
@@ -66,20 +82,6 @@ pub fn clone_at(name: &str) -> Held<PathBuf> {
     .unwrap();
     std::fs::create_dir_all(root.join("specs/999-x")).unwrap();
     d.hold(root)
-}
-
-// A worktree at `tree` of the repository whose common directory is `common`, made from files alone (no git): its `.git` file names
-// `common/worktrees/<id>`, whose `commondir` is `../..`, as git writes them.
-//
-// # Panics
-//
-// Where a write fails: a test's setup.
-pub fn worktree(common: &Path, tree: &Path, id: &str) {
-    let gd = common.join("worktrees").join(id);
-    std::fs::create_dir_all(&gd).unwrap();
-    std::fs::create_dir_all(tree).unwrap();
-    std::fs::write(gd.join("commondir"), "../..\n").unwrap();
-    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
 }
 
 // The develop branch layout under a fresh directory, made from files alone: the checkout `<dir>/diagram` holding the common directory,

@@ -1,0 +1,14 @@
+A feature's time is booked to its tasks by piece, and a check's compile time to what it compiled
+
+- `time_by_piece`: `make where-time F=<feature>` books each gap between a session's events to one task and one piece of the work
+  (model, tests, compile, gate, land, review and the rest). The task is the one the gap's call names, else the last named, else
+  the one `make task-start` marked, else `-`. A tuning of the gate or the process reads this record first.
+- `between_turns_apart`: from a session's `Stop` to its next prompt all time is a wait, never thinking: on work where a
+  notification ends it or nothing has yet, on the GM where his prompt does within an hour, the GM away past an hour. A wait on work is booked, each second once, to the run in flight that held it.
+- `compile_by_crate`: the build phases a run holds are its compile time, whatever the run, and the rest stays the run's own piece.
+  `make task-time` lists each of a landed task's compiles with its crates and seconds.
+- `noop_told`: a compile that built nothing is counted a no-op check, by cargo's own count of the crates it built, else, where the
+  line has no count, by a span under `NOOP_BELOW_S` (1.0 s, a GUESS).
+
+These are reports: they refuse nothing and have no escape. A figure that looks wrong is checked against the lines `make task-time`
+lists, and a misbooking is filed as a bug.

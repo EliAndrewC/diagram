@@ -55,6 +55,8 @@ auto-loads when a session edits the record; the archive and the download list ar
   unlabeled guess is the one failure.
 - Record the why of every research-driven rule and magic number beside the rule. Record a decision to
   ACCEPT a limitation with what it costs, the alternatives that were priced, and who chose.
+<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->
+<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes -->
 - A citation is a footnote at the assertion quoting the passage verbatim from a public page the
   reader can open, in English translation marked as one. A source that cannot be read is not cited;
   the claim may stand with an absence note saying what was searched. The GM's own campaign notes are

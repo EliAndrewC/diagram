@@ -1,6 +1,7 @@
 // What a filing holds back: a feature directory the landing's first pass would refuse once it stood on `staging`, such as a new
 // feature's request.md with no spec.md yet, or an unreviewed spec. Filed, it would stop every lane batch on a check that no builder
-// could answer. A closing that owes what closing owes is held the same way ([`closing`]).
+// could answer. A closing that owes what closing owes is held the same way ([`closing`]), and so is every
+// other row of that pass a filing of spec files can trip ([`rows`]); what a filing lays onto `develop` is asked the same ([`newly`]).
 //
 // The judgment is the landing's own, asked of the one reading each check uses, never a copy: the review gate's
 // [`l7r_gate_arbiter::arbiter::spec_owes`] (the gate asks it as `l7r-gate arbiter spec-owes`) and the Affects check's
@@ -62,16 +63,51 @@ fn dir_of(path: &str) -> Option<String> {
     (feature && !r.file.is_empty()).then(|| r.home.to_owned())
 }
 
-// Each path `at` holds under `dirs`, and the vocabulary, written under `into` as `at` has them.
-fn written(tree: &Path, at: &str, dirs: &[String], into: &Path) -> Result<(), String> {
-    let vocabulary = format!("{HOME}/{AFFECTS}");
-    let mut args = vec!["ls-tree", "-r", "-z", "--name-only", at, "--", &vocabulary];
-    args.extend(dirs.iter().map(String::as_str));
-    for rel in must(tree, &args)?.split('\0').filter(|p| !p.is_empty()) {
-        let text = must_raw(tree, &["show", &format!("{at}:{rel}")])?;
-        write_at(&into.join(rel), &text)?;
+// Each path `at` holds under `dirs` and among `files`, written under `into` as `at` has them, by a scratch index: one file read a
+// process would take a feature of hundreds of files past the seconds a filing has.
+fn written(
+    tree: &Path,
+    at: &str,
+    dirs: &[String],
+    files: &[&str],
+    into: &Path,
+) -> Result<(), String> {
+    let scratch = TempDir::new("file-staged-read");
+    let index = scratch.path().join("index");
+    let with_index = |args: &[&str]| with_index(tree, &index, args);
+    with_index(&["read-tree", "--empty"])?;
+    for dir in dirs {
+        let named = format!("{at}:{dir}");
+        if git(tree, &["cat-file", "-e", &named])?.0 == 0 {
+            with_index(&["read-tree", &format!("--prefix={dir}/"), &named])?;
+        }
+    }
+    with_index(&[
+        "checkout-index",
+        "-a",
+        "-q",
+        &format!("--prefix={}/", into.display()),
+    ])?;
+    for rel in files {
+        if let Ok(text) = must_raw(tree, &["show", &format!("{at}:{rel}")]) {
+            write_at(&into.join(rel), &text)?;
+        }
     }
     Ok(())
+}
+
+// Git run in `tree` with `args` on the index file `index`, its stdout trimmed.
+fn with_index(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
+    checked(
+        args,
+        l7r_gate_core::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(tree)
+                .args(args)
+                .env("GIT_INDEX_FILE", index),
+        ),
+    )
 }
 
 // `text` written at `path`, its directories made first.
@@ -84,48 +120,88 @@ fn write_at(path: &Path, text: &str) -> Result<(), String> {
 
 // The feature directories `tip..to` touches that the landing's first pass or the push would refuse on `staging`, each with why.
 pub fn held(tree: &Path, tip: &str, to: &str) -> Result<Vec<Held>, String> {
+    let (mut out, brought) = refused(tree, tip, to)?;
+    out.extend(brought);
+    Ok(out)
+}
+
+// [`held`] of a move of `develop` from `from` to `to`, less what `from` refuses already of a directory's own files: the batch is refused
+// there whatever this move does, and the move may be part of the cure. A reason `from` does not give is the move's own, and holds.
+pub fn newly(tree: &Path, from: &str, to: &str) -> Result<Vec<Held>, String> {
+    let (mut out, brought) = refused(tree, from, to)?;
+    if !out.is_empty() {
+        let scratch = TempDir::new("file-staged-held-was");
+        let root = scratch.path();
+        let dirs: Vec<String> = out.iter().map(|h| h.dir.clone()).collect();
+        written(tree, from, &dirs, &[&vocabulary_path()], root)?;
+        let was = standing(tree, from, root, &dirs)?;
+        out.retain(|h| {
+            let mut stood = was.iter().filter(|w| w.dir == h.dir);
+            !stood.any(|w| h.why.split("; ").all(|reason| w.why.contains(reason)))
+        });
+    }
+    out.extend(brought);
+    Ok(out)
+}
+
+// The Affects tags' vocabulary, its path from the root.
+fn vocabulary_path() -> String {
+    format!("{HOME}/{AFFECTS}")
+}
+
+// The directories `from..to` touches whose own files at `to` the first pass refuses ([`standing`]), and of the others those the move
+// brings one of the push's rows to refuse ([`rows`]).
+fn refused(tree: &Path, from: &str, to: &str) -> Result<(Vec<Held>, Vec<Held>), String> {
+    let dirs = touched(tree, from, to)?;
+    if dirs.is_empty() {
+        return Ok((Vec::new(), Vec::new()));
+    }
+    let scratch = TempDir::new("file-staged-held");
+    let root = scratch.path();
+    written(tree, to, &dirs, &[&vocabulary_path()], root)?;
+    let own = standing(tree, to, root, &dirs)?;
+    let rest: Vec<String> = dirs
+        .into_iter()
+        .filter(|d| root.join(d).is_dir() && !own.iter().any(|h| h.dir == *d))
+        .collect();
+    let brought = rows::held(tree, [from, to], root, &rest)?;
+    Ok((own, brought))
+}
+
+// The feature directories `tip..to` touches.
+fn touched(tree: &Path, tip: &str, to: &str) -> Result<Vec<String>, String> {
     let names = must_raw(
         tree,
         &["diff", "--no-renames", "--name-only", "-z", tip, to],
     )?;
     let paths: Vec<&str> = names.split('\0').filter(|p| !p.is_empty()).collect();
-    let engine_changed = paths.iter().any(|p| p.starts_with("l7r/"));
-    let dirs: Vec<String> = paths
-        .iter()
-        .filter_map(|p| dir_of(p))
-        .collect::<BTreeSet<_>>()
-        .into_iter()
-        .collect();
-    if dirs.is_empty() {
-        return Ok(Vec::new());
-    }
-    let scratch = TempDir::new("file-staged-held");
-    let root = scratch.path();
-    written(tree, to, &dirs, root)?;
+    let dirs: BTreeSet<String> = paths.iter().filter_map(|p| dir_of(p)).collect();
+    Ok(dirs.into_iter().collect())
+}
+
+// Each of `dirs`, as commit `at` has them under `root`, whose own files the first pass refuses: its spec, its Affects line, or a
+// closing that owes.
+fn standing(tree: &Path, at: &str, root: &Path, dirs: &[String]) -> Result<Vec<Held>, String> {
     let vocab = vocabulary(root)?;
     let mut out = Vec::new();
     let mut rest = Vec::new();
     for dir in dirs {
-        let d = root.join(&dir);
+        let d = root.join(dir);
         if !d.is_dir() {
-            continue; // the delta removes it: nothing is filed there to refuse
+            continue; // `at` has none: nothing is filed there to refuse
         }
-        let number = l7r_gate_core::spec_dir::feature_of(&dir)
-            .map_or(dir.as_str(), |(f, _)| f)
-            .split('-')
-            .next()
-            .unwrap_or_default()
-            .to_owned();
+        let number = number_of(dir);
         let f = feature(&d, &vocab)?;
         let why = if f.no_spec {
             Some(format!("no spec.md yet - feature {number}'s spec-cycle owes its first spec and its FAITHFUL verdict"))
-        } else if spec_owes(&d, engine_changed) {
+        } else if spec_owes(&d) {
             Some(format!("its spec.md's Review history records no FAITHFUL - feature {number}'s spec-cycle owes the spec-fidelity verdict (the review gate refuses it)"))
         } else {
             affects_problem(root, &f).map(|p| {
                 format!("the Affects check: {p} - feature {number}'s spec-cycle owes the line")
             })
         };
+        let dir = dir.clone();
         if let Some(why) = why {
             out.push(Held { dir, why });
         } else {
@@ -133,8 +209,17 @@ pub fn held(tree: &Path, tip: &str, to: &str) -> Result<Vec<Held>, String> {
         }
     }
     // a closing that owes what closing owes, which the push's closing row would refuse
-    out.extend(closing::held(tree, to, root, &rest)?);
+    out.extend(closing::held(tree, at, root, &rest)?);
     Ok(out)
+}
+
+// The number of the feature at `dir`, `477` of `specs/477-x`.
+fn number_of(dir: &str) -> &str {
+    l7r_gate_core::spec_dir::feature_of(dir)
+        .map_or(dir, |(f, _)| f)
+        .split('-')
+        .next()
+        .unwrap_or_default()
 }
 
 // The commit `staging` takes in place of `to` where `held` is not empty: `to`'s tree with each held directory as `tip` has it
@@ -148,18 +233,7 @@ pub(super) fn without(
 ) -> Result<Option<String>, String> {
     let scratch = TempDir::new("file-staged-index");
     let index = scratch.path().join("index");
-    let with_index = |args: &[&str]| -> Result<String, String> {
-        checked(
-            args,
-            l7r_gate_core::spawn::output(
-                std::process::Command::new("git")
-                    .arg("-C")
-                    .arg(tree)
-                    .args(args)
-                    .env("GIT_INDEX_FILE", &index),
-            ),
-        )
-    };
+    let with_index = |args: &[&str]| with_index(tree, &index, args);
     with_index(&["read-tree", to])?;
     for h in held {
         // forced: git refuses to unstage a file whose staged content neither the working file nor HEAD has, to protect staged work;
@@ -293,6 +367,7 @@ fn checked(args: &[&str], out: std::io::Result<std::process::Output>) -> Result<
 }
 
 mod closing;
+mod rows;
 
 #[cfg(test)]
 mod tests;

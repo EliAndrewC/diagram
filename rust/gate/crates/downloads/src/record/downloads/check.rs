@@ -13,6 +13,7 @@ fn number(id: &str) -> u64 {
     id.parse().unwrap_or(0)
 }
 
+// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended
 // What the push refuses in `new_text`; without an `old_text`, main's list, only what the new one shows by itself.
 pub(super) fn problems(old_text: Option<&str>, new_text: &str) -> Vec<String> {
     let new_blocks = parse(new_text);

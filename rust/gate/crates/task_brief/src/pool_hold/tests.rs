@@ -94,8 +94,7 @@ fn a_hold_is_set_listed_and_lifted() {
 fn a_tree_taken_for_a_held_task_lifts_it() {
     let (dir, root) = layout_world("pool-hold-go");
     let common = common_of(&root);
-    let mut e = env(&dir);
-    e.prewarm = false;
+    let e = env(&dir);
     let names = pool_hold::parse("9001 T01 T02 T03").unwrap();
     pool_hold::set(&common, &names, "the GM's go", "t").unwrap();
     // cold: a new tree
@@ -353,7 +352,7 @@ fn a_hold_set_during_a_brief_of_its_task_is_written_after_it() {
             asked.set(true);
             turn(at, std::path::Path::new("/proc"), of, (by.0, 0.0))
         };
-        let set = super::run_turned(&root, name, "waits its turn", (false, utc), &waited);
+        let set = super::run_turned(&root, name, "waits its turn", (false, utc, None), &waited);
         assert_eq!((set.code, asked.get()), (0, true), "{}", set.stderr);
         assert_eq!(pool_hold::clear(&common, &[]), [name.to_owned()]);
     }
@@ -412,4 +411,58 @@ fn a_hold_of_a_task_with_a_tree_names_the_command_that_stops_its_builder() {
     // its end read: no builder of the runner's to stop
     line(&lane, &mv("run-ended", "9001 T01"));
     assert!(hold("r5").contains("make builder-tree-release T=T01 F=9001"));
+}
+
+// `UNTIL=` holds the tasks until a UTC time, said and listed with it; a time no tool reads, one past, and one with no task to
+// hold or beside `CLEAR=1` are refused, nothing held.
+#[test]
+fn a_hold_until_a_time_is_set_listed_and_refused_where_it_holds_nothing() {
+    let (_dir, root) = layout_world("pool-hold-until");
+    let ask = |tasks: &str, until: &str, clear: &str| {
+        let given = |k: &str| {
+            let word = match k {
+                "TASKS" => tasks,
+                "UNTIL" => until,
+                "CLEAR" => clear,
+                "REASON" => "a few days of samples",
+                _ => "",
+            };
+            word.to_owned()
+        };
+        super::cli_with(&root, &given)
+    };
+    let far = "2999-01-01T00:00Z";
+    for (tasks, until, clear, why) in [
+        (
+            "9001 T01",
+            "2999-01-01",
+            "",
+            "UNTIL=2999-01-01 is no UTC time",
+        ),
+        ("9001 T01", "2026-01-01T00:00Z", "", "is past"),
+        ("", far, "", "goes with the tasks it holds"),
+        ("9001 T01", far, "1", "goes with the tasks it holds"),
+    ] {
+        let no = ask(tasks, until, clear);
+        assert!(no.code == 2 && no.stderr.contains(why), "{}", no.stderr);
+    }
+    assert!(pool_hold::read(&common_of(&root)).is_empty());
+    let held = ask("9001 T01", far, "");
+    let said = held.stdout + &held.stderr;
+    let until = "until 2999-01-01T00:00:00Z, when it lifts itself, or before then make pool-hold";
+    assert!(said.contains(until), "{said}");
+    let listed = ask("", "", "").stdout;
+    let until = " until 2999-01-01T00:00:00Z - a few days of samples";
+    assert!(listed.contains(until), "{listed}");
+    // a dated hold takes a new time; one held with none, waiting on the GM's go, takes none and stands as it was
+    let common = common_of(&root);
+    assert_eq!(ask("9001 T01", "2999-01-02T00:00Z", "").code, 0);
+    pool_hold::set(&common, &["9001 T02".to_owned()], "the GM's go", "t").unwrap();
+    let no = ask("9001 T01 T02", far, "");
+    let why =
+        "9001 T02 is already held with no time (the GM's go), and UNTIL= would lift that hold";
+    assert!(no.code == 2 && no.stderr.contains(why), "{}", no.stderr);
+    let held = pool_hold::read(&common);
+    let undated = pool_hold::holding(&held, "9001 T02").map(|h| h.until);
+    assert_eq!((held.len(), undated), (2, Some(None)));
 }

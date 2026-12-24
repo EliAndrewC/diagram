@@ -460,6 +460,7 @@ fn reviewed(ctx: &Ctx, d: &Path, overturn: Option<(i128, &Path)>) -> R<Vec<Strin
 }
 
 // Why `d` may not close, from the closing check ([`super::closing`]).
+// PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks
 fn close_reasons(ctx: &Ctx, d: &Path) -> R<Vec<String>> {
     let tools = super::closing::Tools {
         tree: ctx.tree,
@@ -558,10 +559,13 @@ fn settled(later: Option<&Value>, owed: &Value) -> bool {
 // changed is `specs/<f>/gm-review.jsonl` in the delta against `origin/main`, committed or not, or at a hand-in against the base it names
 // (`l7r_gate_core::delta_base`). A question since judged on develop or staging is not owed ([`SETTLED_ON`]).
 fn owed_in_delta(root: &Path) -> R<Vec<String>> {
-    owed_in(root, &delta(root), &|reff, f| {
-        let at = spec_dir::rel_at(root, reff, f);
-        git_out(root, &["show", &format!("{reff}:{at}/{ROWS}")])
-    })
+    owed_in(root, &delta(root), &|reff, f| queue_on(root, reff, f))
+}
+
+// Feature `f`'s queue as the ref `reff` holds it, None where it holds none.
+fn queue_on(root: &Path, reff: &str, f: &str) -> Option<String> {
+    let at = spec_dir::rel_at(root, reff, f);
+    git_out(root, &["show", &format!("{reff}:{at}/{ROWS}")])
 }
 
 // `git <args>`'s whole output in `root`, or None where it failed.
@@ -611,27 +615,42 @@ fn owed_in(
     feats.dedup();
     let mut out = Vec::new();
     for f in feats {
-        let d = spec_dir::dir(root, &f);
-        let later: Vec<Vec<Value>> = SETTLED_ON
-            .iter()
-            .filter_map(|reff| on_ref(reff, &f))
-            .map(|t| {
-                t.lines()
-                    .filter_map(|l| serde_json::from_str(l).ok())
-                    .collect()
-            })
-            .collect();
-        for (i, r) in rows(&d)?.iter().enumerate() {
-            if get(r, "kind")?.and_then(Value::as_str) == Some(QUESTION)
-                && get(r, "status")?.and_then(Value::as_str) == Some("owed")
-                && !has(r, "reviewed")?
-                && !later.iter().any(|rs| settled(rs.get(i), r))
-            {
-                out.push(format!("{}#{i}: {}", num(&d)?, text(r, "question")?));
-            }
+        out.extend(owed_of(&f, &spec_dir::dir(root, &f), on_ref)?);
+    }
+    Ok(out)
+}
+
+// The questions of feature `f` still owed escalation-check in its rows at `d`, those a ref of [`SETTLED_ON`] judges left out.
+fn owed_of(f: &str, d: &Path, on_ref: &dyn Fn(&str, &str) -> Option<String>) -> R<Vec<String>> {
+    let later: Vec<Vec<Value>> = SETTLED_ON
+        .iter()
+        .filter_map(|reff| on_ref(reff, f))
+        .map(|t| {
+            t.lines()
+                .filter_map(|l| serde_json::from_str(l).ok())
+                .collect()
+        })
+        .collect();
+    let mut out = Vec::new();
+    for (i, r) in rows(d)?.iter().enumerate() {
+        if get(r, "kind")?.and_then(Value::as_str) == Some(QUESTION)
+            && get(r, "status")?.and_then(Value::as_str) == Some("owed")
+            && !has(r, "reviewed")?
+            && !later.iter().any(|rs| settled(rs.get(i), r))
+        {
+            out.push(format!("{}#{i}: {}", num(d)?, text(r, "question")?));
         }
     }
     Ok(out)
+}
+
+// [`owed_of`] for the filing, which reads a copy of the feature directory at `d` in the clone at `root`: the push's own
+// reading of a question owed, so a filing holds back what the push's `gm-questions` row would refuse.
+//
+// # Errors
+// A row that does not read.
+pub fn questions_owed(root: &Path, d: &Path) -> Result<Vec<String>, String> {
+    owed_of(&name(d), d, &|reff, f| queue_on(root, reff, f)).map_err(|e| e.to_string())
 }
 
 // Each of `items` on its own line after `prefix`.

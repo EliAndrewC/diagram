@@ -37,8 +37,25 @@ pub(super) struct Unreverted {
     pub fixed: Option<(usize, String)>,
 }
 
-// The unreverted red changes of `chain`, from the repair entries under `common` and both logs.
+// The unreverted red changes of `chain` that stand, from the repair entries under `common` and both logs.
 pub(super) fn standing(
+    common: &Path,
+    chain: &[String],
+    pool: &[Value],
+    lane: &[Value],
+) -> Vec<Unreverted> {
+    let mut all = entries(common, chain, pool, lane);
+    all.retain(|u| !answered(pool, u));
+    all
+}
+
+// Whether `u`'s repair, or `u` itself, was answered moot.
+pub(super) fn answered(pool: &[Value], u: &Unreverted) -> bool {
+    mooted(pool, &u.repair).is_some() || crate::moot::change_mooted(pool, &u.change)
+}
+
+// Those changes, the ones answered moot with them.
+pub(super) fn entries(
     common: &Path,
     chain: &[String],
     pool: &[Value],
@@ -57,9 +74,6 @@ pub(super) fn standing(
             let named = entry["ejected"][0].as_str()?;
             let at = chain.iter().position(|c| names(c, named))?;
             let change = chain[at].clone();
-            if mooted(pool, &repair).is_some() || crate::moot::change_mooted(pool, &change) {
-                return None;
-            }
             let fixed = answer(chain, pool, lane, &repair, at);
             Some(Unreverted {
                 at,

@@ -244,7 +244,7 @@ pub fn write(
     stated(std::fs::create_dir_all(root.join("docs/settings")), FILE)?;
     // the tiers' knobs (`l7r_lane::tiers`) are axes of this file with a reader and a setter of their own, so a throw here has to write
     // each back as it stands, or it would reset every knob to its default
-    let mut all = knobs(&path);
+    let mut all = knobs(root);
     all.insert("claims".to_owned(), out.claims.json());
     all.insert("port".to_owned(), out.port.json());
     all.insert("research".to_owned(), out.research.json());
@@ -256,11 +256,13 @@ pub fn write(
     Ok(out)
 }
 
-// The tiers' knobs the file at `path` holds, each entry as it stands; none where the file does not parse.
-fn knobs(path: &Path) -> serde_json::Map<String, Value> {
-    let data: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap_or_default())
-        .unwrap_or_default();
-    let named = |k: &String| l7r_lane::tiers::KNOBS.iter().any(|knob| knob.name == k);
+// The tiers' knobs that `root`'s record holds, each entry as it stands; none where the record does not parse. The knobs are those the
+// same tree lists, and every entry is kept where that list does not read, since one dropped would reset its knob.
+fn knobs(root: &Path) -> serde_json::Map<String, Value> {
+    let text = std::fs::read_to_string(root.join(FILE)).unwrap_or_default();
+    let data: Value = serde_json::from_str(&text).unwrap_or_default();
+    let list = l7r_lane::tiers::Knobs::of(root);
+    let named = |k: &String| list.as_ref().map_or(true, |l| l.has(k));
     let held = data.as_object().cloned().unwrap_or_default();
     held.into_iter().filter(|(k, _)| named(k)).collect()
 }
@@ -405,6 +407,7 @@ fn utc_of(secs: u64) -> String {
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
+// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make
 // `l7r-gate switches ...`, refused outside this project's make.
 pub fn guarded(args: &[String], root: &Path, procs: &dyn super::via_make::Procs) -> crate::Reply {
     let tree = crate::codeid::gate_tree(root);
