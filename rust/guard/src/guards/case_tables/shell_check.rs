@@ -57,7 +57,7 @@ pub(super) fn cases() -> Vec<Case> {
         ("an address that may be empty", cmd("n=$(grep -n x f | cut -d: -f1); sed -i \"${n}s/$/ y/\" f"), "blocked"),
         ("...but `${n:?}` stops on an empty one", cmd("n=$(grep -n x f | cut -d: -f1); sed -i \"${n:?}s/$/ y/\" f"), "ok"),
         // (8) A SEARCH OF THE WHOLE CONTAINER, which pushes the sessions' programs out of memory
-        // Asserts SHELL_COMMAND_CHECKED_FIRST: its eighth rule, `whole-disk`.
+        // Asserts SHELL_COMMAND_CHECKED_FIRST.whole_disk.
         ("a find from the root", cmd("cd /tmp && timeout 60 find / -name 'l7r_gate_reviews-*' 2>/dev/null"), "blocked"),
         ("...of plain words alone", cmd("find / -name x"), "blocked"),
         ("a recursive grep of the root", cmd("grep -rn pat / | head"), "blocked"),
@@ -67,7 +67,7 @@ pub(super) fn cases() -> Vec<Case> {
         ("a mention in a message", cmd("git commit -m \"no find / walks\""), "ok"),
         ("the escape on it", cmd("find / -name x  # SHELL_CHECK_OK: the file may be anywhere"), "ok"),
         // (9) A SEARCH OF THE WHOLE HISTORY, minutes of reading from disk that every session waits for
-        // Asserts SHELL_COMMAND_CHECKED_FIRST: its ninth rule, `whole-history`.
+        // Asserts SHELL_COMMAND_CHECKED_FIRST.whole_history.
         ("a word's origin over no path", cmd("git log --oneline -Sword"), "blocked"),
         ("...with a pattern", cmd("git log -G'wo.d' | tail -1"), "blocked"),
         ("a message's words over no path", cmd("git log --grep=word"), "ok"),

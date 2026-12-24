@@ -1,5 +1,4 @@
 // `make word-origin` on a scratch repository: the commit that brought a word in, followed past a moved file, and the bounds of a search.
-// Asserts SHELL_COMMAND_CHECKED_FIRST: the command its ninth rule, `whole-history`, names.
 
 use std::path::Path;
 use std::time::Duration;
@@ -33,6 +32,7 @@ fn ask(root: &Path, args: &[&str]) -> (i32, String) {
     (r.code, r.stdout + &r.stderr)
 }
 
+// Asserts SHELL_COMMAND_CHECKED_FIRST.whole_history.
 #[test]
 fn a_word_is_followed_to_the_commit_that_brought_it_in() {
     let dir = world("word-origin");
@@ -52,6 +52,7 @@ fn a_word_is_followed_to_the_commit_that_brought_it_in() {
     assert!(said.ends_with(" alpha said again\n"), "{said}");
 }
 
+// Asserts SHELL_COMMAND_CHECKED_FIRST.whole_history.
 #[test]
 fn a_word_gone_from_head_is_found_by_the_path_it_stood_in() {
     let dir = world("word-origin-gone");
@@ -64,6 +65,7 @@ fn a_word_gone_from_head_is_found_by_the_path_it_stood_in() {
     assert_eq!(ask(&dir, &["delta", "gone.txt"]).0, 1);
 }
 
+// Asserts SHELL_COMMAND_CHECKED_FIRST.whole_history.
 #[test]
 fn the_commits_whose_message_holds_a_word_are_listed() {
     let dir = world("word-origin-message");
@@ -75,6 +77,7 @@ fn the_commits_whose_message_holds_a_word_are_listed() {
     assert_eq!(ask(&dir, &["--message", "delta"]), (1, none));
 }
 
+// Asserts SHELL_COMMAND_CHECKED_FIRST.whole_history.
 #[test]
 fn a_command_it_cannot_answer_says_why() {
     let dir = world("word-origin-refused");
@@ -97,6 +100,7 @@ fn a_command_it_cannot_answer_says_why() {
     assert!(code == 3 && said.contains("could not be taken"), "{said}");
 }
 
+// Asserts SHELL_COMMAND_CHECKED_FIRST.whole_history.
 #[test]
 fn a_search_runs_alone_and_ends_at_its_limit() {
     let dir = world("word-origin-bounds");

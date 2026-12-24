@@ -1,4 +1,4 @@
-// PROCESS: SHELL_COMMAND_CHECKED_FIRST
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_history
 //
 // `l7r-gate word-origin [--message] <word> [<path>...]` (`make word-origin`): the commit that brought a word in, its date and subject.
 //

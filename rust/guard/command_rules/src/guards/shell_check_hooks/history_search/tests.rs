@@ -1,5 +1,4 @@
 // The whole-history rule's readings: the searches it refuses, each with the command filled in, and what it must pass.
-// Asserts SHELL_COMMAND_CHECKED_FIRST: its ninth rule, `whole-history`.
 
 use l7r_base::tempdir::TempDir;
 
@@ -26,6 +25,7 @@ fn said(d: &TempDir, cmd: &str) -> String {
         .replace(&*at, "<T>")
 }
 
+// Asserts SHELL_COMMAND_CHECKED_FIRST.whole_history.
 #[test]
 fn a_search_of_the_whole_history_is_refused_with_its_own_word() {
     let d = world();
@@ -84,6 +84,7 @@ fn a_search_of_the_whole_history_is_refused_with_its_own_word() {
     }
 }
 
+// Asserts SHELL_COMMAND_CHECKED_FIRST.whole_history.
 #[test]
 fn a_search_of_a_path_another_repository_and_a_mention_pass() {
     let d = world();

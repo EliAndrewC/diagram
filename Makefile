@@ -1595,7 +1595,7 @@ canon: ## [project] search the GM's setting canon for EVERY term of a claim in o
 	@if [ -z "$$TERMS" ]; then printf 'make canon: TERMS="<a>|<b>|<c>" is required - every term of the claim at once\n' >&2; exit 2; fi
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record canon "$$TERMS"
 
-# PROCESS: SHELL_COMMAND_CHECKED_FIRST
+# PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_history
 word-origin: ## [project] the commit that brought a word in, its date and subject, in place of `git log -S`, which reads the whole history from disk: the files that hold it at HEAD searched alone, a moved word followed back, one search at a time over the machine, ended at 60 seconds; a word since taken out needs IN=, the paths it stood in; MESSAGE=1 lists the commits whose message holds it, newest first   WORD="<text, no pattern>" [IN="<paths>"] [MESSAGE=1]
 	@test -n "$$WORD" || { echo 'usage: make word-origin WORD="<text>" [IN="<paths>"] [MESSAGE=1]' >&2; exit 2; }
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" word-origin $(if $(MESSAGE),--message) "$$WORD" $(IN)

@@ -1,4 +1,4 @@
-// PROCESS: SHELL_COMMAND_CHECKED_FIRST
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_history
 //
 // A `git log` that searches the whole history's files is refused: `-S` or `-G` over no path, or over the whole tree. It compares
 // every file of every commit, minutes of reading that every session on the machine waits for. The refusal gives `make word-origin`

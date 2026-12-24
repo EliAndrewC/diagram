@@ -13,3 +13,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T06 [kind: docs/tooling] [procedure: close-out] the close-out of 524 T56, the conversion of `SESSION_WRITES_IN_OWN_TREE`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T05 [bugfix] [kind: local/tooling] Three faults of the shell-check guard read in the code by 524 T58 and not run (516 T45 holds its plain-words, --file= and --config-env ones): in rust/guard/command_rules/src/guards/shell_check_hooks.rs and sed_address.rs beside it, commit_dash_m, coauthor_address and sed_address miss a command behind then, do, else, { or (, and conflict.rs's cut_conflict one behind the script words; sed_address misses a sed behind any wrapper but env, xargs and sudo; coauthor_address looks for a relative -F message file in the call's directory, not where git -C or an earlier cd puts it. Show each on a test, then fix; docs/process/SHELL_COMMAND_CHECKED_FIRST/why.md lists them at its end and loses each line fixed
+      research: rendering
+- [ ] T07 [kind: docs/tooling] [procedure: close-out] the close-out of 524 T58, the conversion of `SHELL_COMMAND_CHECKED_FIRST`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

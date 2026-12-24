@@ -1,4 +1,4 @@
-// PROCESS: `SHELL_COMMAND_CHECKED_FIRST`
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST
 //
 // `shell-check-hooks`: what a Bash command would do wrong, decided before it runs. Its rules:
 //
@@ -42,9 +42,12 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.coauthor_address
 const CO_AUTHOR_ADDRESS: &str = "noreply@anthropic.com";
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.parse
 // How long a parse may take, a guess; one that hangs refuses nothing.
 const PARSE_LIMIT: Duration = Duration::from_secs(10);
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.coauthor_address
 // The largest `-F <file>` message read, a guess; a larger file is not judged.
 const MESSAGE_FILE_BYTES: u64 = 200_000;
 
@@ -154,6 +157,7 @@ fn take_piece(chars: &[char], i: usize, word: &mut Word) -> usize {
     i + 1
 }
 
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.parse
 // The parser's own message when bash cannot parse `cmd`. `-O extglob` because a command may turn it on itself and use it on a later
 // line, which the Bash tool runs and a plain `bash -n` refuses.
 fn parse_error(cmd: &str) -> Option<String> {
@@ -166,6 +170,7 @@ fn parse_error(cmd: &str) -> Option<String> {
     parse_refusal(said.code, said.err.trim())
 }
 
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.parse
 // A parse that failed is refused with bash's own words; a parse that could not run refuses nothing.
 fn parse_refusal(code: i32, err: &str) -> Option<String> {
     (code > 0).then(|| {
@@ -177,6 +182,7 @@ fn parse_refusal(code: i32, err: &str) -> Option<String> {
     })
 }
 
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.executing_backtick
 fn backtick_problem(cmd: &str) -> Option<String> {
     let spans = executing_backticks(cmd, false);
     if spans.is_empty() {
@@ -254,6 +260,7 @@ fn dash_m_words(seg: &[Word]) -> Vec<Word> {
     out
 }
 
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.commit_dash_m
 fn commit_dash_m_problem(cmd: &str) -> Option<String> {
     for seg in segments(&strip_heredocs(cmd))
         .iter()
@@ -314,6 +321,7 @@ fn message_pairs(seg: &[Word]) -> Option<Vec<(String, Word)>> {
     (!pairs.is_empty() && take.is_none() && pairs.iter().all(|(_, w)| literal(w))).then_some(pairs)
 }
 
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.message_moved
 // The command with its `-m` messages moved into a quoted `-F -` heredoc, or None when that cannot be done exactly.
 fn commit_dash_m_rewrite(cmd: &str) -> Option<String> {
     if cmd.contains("<<") {
@@ -434,6 +442,7 @@ fn messages(cmd: &str, base: &Path) -> Vec<String> {
     texts
 }
 
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.coauthor_address
 fn coauthor_problem(cmd: &str, base: &Path) -> Option<String> {
     for text in messages(cmd, base) {
         for m in CO_AUTHOR.captures_iter(&text).map_while(Result::ok) {
@@ -473,6 +482,8 @@ pub(crate) fn verdict(cmd: &str, base: &Path) -> Option<(&'static str, String)> 
         .or_else(|| whole(cmd, base))
 }
 
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_disk
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_history
 // (rule, message) for a search of the whole container or of the whole history, the two rules a command of plain words can break.
 fn whole(cmd: &str, base: &Path) -> Option<(&'static str, String)> {
     disk_walk::whole_disk(cmd, base)
@@ -480,12 +491,17 @@ fn whole(cmd: &str, base: &Path) -> Option<(&'static str, String)> {
         .or_else(|| history_search::whole_history(cmd, base).map(|bad| ("whole-history", bad)))
 }
 
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.parse
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.executing_backtick
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.commit_dash_m
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.coauthor_address
 fn refusal(rule: &str, message: &str) -> String {
     format!(
         "BLOCKED: {message}\n\nThis is caught here because it is cheap here: the same mistake found by running the\ncommand costs a failed command, a model turn reading the failure, and a second attempt.\n(rust/guard/command_rules/src/guards/shell_check_hooks.rs, rule \"{rule}\"; feature 236, the GM: \"reject it early\")\n\nIf this fired on correct work, that is a defect in the guard worth fixing rather than\nworking around - the escape is SHELL_CHECK_OK with a reason, and it is recorded:\n\n    <your command>  # SHELL_CHECK_OK: <why this case is legitimate>"
     )
 }
 
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.parse
 // A command of plain words alone: no quote, separator, bracket, redirect or newline, and no reserved word first. No rule but `whole-disk`
 // and `whole-history` can fire on it and `bash -n` has nothing to find, so bash is not started, which would cost 3 ms on every plain Bash call.
 fn plain_words(cmd: &str) -> bool {
@@ -501,6 +517,7 @@ fn plain_words(cmd: &str) -> bool {
             .is_some_and(|w| RESERVED.contains(&w))
 }
 
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.escape
 pub(crate) fn judge(event: &Event, session: &Session, here: PathBuf) -> Vec<Answer> {
     let null = Value::Null;
     let input = event.input.get("tool_input").unwrap_or(&null);

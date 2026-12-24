@@ -1,7 +1,28 @@
 {
   "label": "RULED",
-  "values": [],
+  "summary": "A Bash command that cannot work, or that parses into something its writer did not mean, is refused before it runs",
+  "values": [
+    {"name": "PARSE_LIMIT", "value": 10, "date": "2026-11-08", "measurement": null, "at": "rust/guard/command_rules/src/guards/shell_check_hooks.rs:PARSE_LIMIT"},
+    {"name": "MESSAGE_FILE_BYTES", "value": 200000, "date": "2026-11-08", "measurement": null, "at": "rust/guard/command_rules/src/guards/shell_check_hooks.rs:MESSAGE_FILE_BYTES"},
+    {"name": "SHALLOW", "value": 2, "date": "2026-12-24", "measurement": null, "at": "rust/guard/command_rules/src/guards/shell_check_hooks/disk_walk.rs:SHALLOW"},
+    {"name": "LIMIT_S", "value": 60, "date": "2026-12-24", "measurement": null, "at": "rust/gate/crates/core/src/word_origin.rs:LIMIT_S"},
+    {"name": "WAIT_S", "value": 50, "date": "2026-12-24", "measurement": null, "at": "rust/gate/crates/core/src/word_origin.rs:WAIT_S"}
+  ],
   "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/guard/command_rules/src/guards/shell_check_hooks.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "enforcement": [{"kind": "tool", "what": "rust/guard/command_rules/src/guards/shell_check_hooks.rs and the files of its directory refuse or rewrite the command"}],
+  "self_assessment": [{"kind": "tool", "what": "the guard log's shell-check entries counted by event and rule, and each escape read, recorded under measurements/results/"}],
+  "untested_by_design": [
+    {"tests": "rust/guard/command_rules/src/guards/shell_check_hooks/tests.rs::words_are_kept_as_written", "why": "how the command is split into words, the parsing its rules stand on; no rule of this card"},
+    {"tests": "rust/guard/shared/base/src/shape.rs::a_command_is_split_as_shlex_splits_it", "why": "the word splitter many guards share; no rule of this card"},
+    {"tests": "rust/guard/shared/base/src/shape.rs::a_heredoc_body_and_a_quoted_string_are_blanked_but_a_dash_c_string_is_kept", "why": "the blanking of quoted text many guards share; no rule of this card"},
+    {"tests": "rust/guard/shared/base/src/shape.rs::a_heredoc_with_words_after_it_and_a_dash_c_no_interpreter_runs", "why": "the blanking of quoted text many guards share; no rule of this card"},
+    {"tests": "rust/guard/shared/base/src/shape/tests/", "why": "when the shared patterns are built and how the shared quote scans read and how fast; no rule of this card"},
+    {"tests": "rust/guard/src/guards/case_tables.rs::repo_safety_cases", "why": "a case of another guard's table, which this file holds beside this guard's; no rule of this card"},
+    {"tests": "rust/guard/src/guards/case_tables.rs::house_style_cases_hold", "why": "a case of another guard's table, which this file holds beside this guard's; no rule of this card"},
+    {"tests": "rust/guard/src/guards/case_tables.rs::source_block_cases", "why": "a case of another guard's table, which this file holds beside this guard's; no rule of this card"},
+    {"tests": "rust/guard/src/guards/case_tables.rs::source_block_cases_of_the_two_open_routes", "why": "a case of another guard's table, which this file holds beside this guard's; no rule of this card"},
+    {"tests": "rust/guard/src/guards/case_tables.rs::a_rewrite_row_holds_on_its_rewritten_command_alone", "why": "a case of another guard's table, which this file holds beside this guard's; no rule of this card"},
+    {"tests": "rust/guard/src/guards/case_tables.rs::the_make_only_rows_of_the_refusal_corpus_keep_their_verdicts", "why": "a case of another guard's table, which this file holds beside this guard's; no rule of this card"},
+    {"tests": "rust/guard/src/guards/case_tables.rs::a_suites_corpus_keeps_what_a_table_renders", "why": "the replay's own keeping of what it rendered; no rule of this card"}
+  ]
 }

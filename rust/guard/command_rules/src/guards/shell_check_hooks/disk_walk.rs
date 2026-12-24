@@ -1,4 +1,4 @@
-// PROCESS: SHELL_COMMAND_CHECKED_FIRST
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_disk
 //
 // A search over the whole container is refused: `find` or `bfs` from `/`, `du` of it, a recursive `grep` or an `rg` over it, and the
 // same from `.` after a `cd /`. It reads the metadata of every file on the disk, so the kernel drops the programs the sessions run from
