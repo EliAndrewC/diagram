@@ -117,11 +117,23 @@ fn write_state(common: &Path, state: &Map<String, Value>) -> Result<(), String> 
         .map_err(|e| format!("backup-push: {}: {e}", file.display()))
 }
 
+// The lock while it is held. It is let go by an unlock, never by the closing alone: a child another thread is starting holds a copy
+// of the open file until its exec, and on a busy machine that copy outlasted [`LOCK_WAIT_S`], so the next child read `Busy` on a
+// lock no one held (check-3812, 2026-12-24).
+struct Held(std::fs::File);
+
+impl Drop for Held {
+    fn drop(&mut self) {
+        l7r_base::tool::flock_released(&self.0);
+    }
+}
+
 // The lock held within `wait` seconds; none where another holds it that long. A lock that could not be taken (its file unopenable, its
 // `flock` child never started) is an error, never read as another child's.
-fn lock_within(common: &Path, wait: f64) -> Result<Option<std::fs::File>, String> {
+fn lock_within(common: &Path, wait: f64) -> Result<Option<Held>, String> {
     let file = common.join(LANE_DIR).join(LOCK);
     l7r_base::tool::flock_within(&file, wait)
+        .map(|lock| lock.map(Held))
         .map_err(|e| format!("backup-push: {}: {e}", file.display()))
 }
 
