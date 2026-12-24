@@ -417,6 +417,7 @@ fn a_failing_quick_stops_the_phase_and_says_so() {
 }
 
 // Asserts GATE_PREFLIGHT_FIRST.cheap_first.
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main.
 #[test]
 fn an_unresolved_pointer_or_no_make_stops_the_phase() {
     let root = repo("pf-fail-pointers");

@@ -1,4 +1,4 @@
-// PROCESS: `RESEARCH_POINTER_NAMES_FRAGMENT`
+// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.source_named
 //
 // Pointers to the research resolve, and none is of a retired form. A pointer names a question's file or a section of
 // `research/contents.json`, never a built page. Only a line that can hold a pointer is asked. A run is recorded by `usage_log` under
@@ -19,6 +19,7 @@ use super::{git_text, py_lines, Outcome};
 pub(super) const USAGE_LOG_TOOL: &str = "check-research-pointers";
 const RECORD: &str = "research";
 const MAPPING: &str = "moved-303.json";
+// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused
 // `to-download` is the download list's parts folder, never a retired page directory
 const CURRENT_DIRS: [&str; 6] = [
     "questions",
@@ -28,7 +29,9 @@ const CURRENT_DIRS: [&str; 6] = [
     "archive",
     "to-download",
 ];
+// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked
 const VERBATIM: [&str; 2] = ["tests/hooks/fixtures/", "research/source-attempts.jsonl"];
+// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart
 const REFUSAL_DATA: [&str; 8] = [
     "tests/tooling/test_attempts.py",
     "rust/gate/crates/owed/src/record/leaves/tests.rs",
@@ -118,6 +121,7 @@ fn wordish(c: char) -> bool {
     c.is_alphanumeric() || c == '_' || c == '.' || c == '-'
 }
 
+// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.root_read
 // Whether a `research/` that follows `before` is the record's: the path it opens names it from the repository's root.
 // A bare `research/` is; one below another directory only where what precedes it is a root - `.` and `..` alone, a shell variable,
 // or a path ending in the repository (`.../diagram/`, a worktree's `.../diagram/.worktrees/<name>/`, its GitHub
@@ -338,6 +342,8 @@ fn refs(forms: &Forms, text: &str) -> (Vec<String>, Vec<String>) {
     (of(&forms.question), of(&forms.section))
 }
 
+// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves
+// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart
 fn resolved(
     questions: &[String],
     sections: &[String],
@@ -393,6 +399,7 @@ fn head(path: &str) -> &str {
     path.split('/').next().unwrap_or_default()
 }
 
+// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused
 // The retired forms in one line, read from the migration's mapping alone.
 fn retired(
     forms: &Forms,
@@ -461,6 +468,7 @@ fn retired(
     out
 }
 
+// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked
 fn exempt(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path);
     VERBATIM.iter().any(|v| path.starts_with(v))

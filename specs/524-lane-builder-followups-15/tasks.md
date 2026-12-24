@@ -50,3 +50,9 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T75 [kind: docs/tooling] [procedure: close-out] the close-out of 524 T45, the conversion of `RESEARCH_CLAIMS_CHECKED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T71 [detection] [blocking] [bugfix] [kind: local/tooling] l7r-gate check research-pointers is red on develop d0bcd717ff (a row of the push and of the preflight): rust/gate/crates/registry/src/scan/tests.rs:57 (491 T30, b85462f60b) names the made-up question file 0300-other of its scratch record, and rust/gate/crates/registry/src/ is not in FIXTURES of rust/gate/crates/checks/src/checks/research_pointers.rs; list it there, and ask why the hand-in of 491 T30 passed with it: the test that read the real tree went to the preflight and the push in the same commit
+      research: rendering
+- [ ] T72 [bugfix] [kind: local/tooling] l7r-gate check research-pointers passes a pointer to a page of the built site (research/site/q/<id>.html, all.html): RESEARCH_POINTER_NAMES_FRAGMENT.source_named refuses every built page, but CURRENT_DIRS of rust/gate/crates/checks/src/checks/research_pointers.rs holds "site" and its self-test first row expects one passed; refuse it outside the build own code, its tests and the docs that say where the site is built, and resolve research/sources/<file>.html too (301 FR-014 counts a registry entry as a fragment; today none is resolved)
+      research: rendering
+- [ ] T76 [kind: docs/tooling] [procedure: close-out] the close-out of 524 T46, the conversion of `RESEARCH_POINTER_NAMES_FRAGMENT`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

@@ -64,6 +64,9 @@ auto-loads when a session edits the record; the archive and the download list ar
   canon, not evidence, and need no citation. A source only the GM can fetch is appended to the canonical
   download list `research/to-download/` with `make download-add FILE=<draft>` (feature 313); the GM's
   `academic-sources/TO-DOWNLOAD.md` is their marked copy, written only by `make downloads-sync`.
+<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.source_named -->
+<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves -->
+<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable -->
 - The record is HTML under `research/`, each heading the question a reader would ask from the map,
   each entry written for a casual reader: glossary tooltips for terms, session notes in HTML
   comments, nothing about what the entry used to say. A modal's explanation is written from a research
