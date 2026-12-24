@@ -91,3 +91,13 @@ The last window overlaps the day above it. Of the 89 tips compiled on 12-23, 29 
 Price: `develop`'s refresh after a promotion takes a median of about 3.5 minutes with no build made ahead, and it compiles `l7r-gate` and
 `l7r-guard` itself, since the check tree makes `l7r-rust` alone. No promotion waits for it: the check runner's own wait for it is a median of 0.2 s.
 What would reopen it: that refresh shown to hold work up.
+
+## One copy for every tree
+
+Adopted 2026-12-24, by hand on the GM's expedited route. Every tree that is neither a builder's nor the check tree runs `develop`'s kept tools
+and compiles none, whatever code it stands at: the coordinator's (46 builds, 246 minutes, in 36 hours), the lane's, reviews', page sessions' and
+the main checkout. That takes the place of "What runs now" and "The coordinator's tree" above. With no kept build a call waits for the
+refresh, and with none after it is refused. The refresh runs `develop`'s kept scripts, whichever tree's call starts it.
+
+Price: until `develop` takes a move, its older reader runs over newer records; one line says so where git can tell. Falsifier: a record misread
+that way and acted on, or `make tool-builds` still naming builds in those trees.

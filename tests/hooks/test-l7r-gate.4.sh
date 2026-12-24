@@ -80,25 +80,25 @@ calls() { wc -l < "$CALLS" 2>/dev/null | tr -d ' ' || echo 0; }
 is "origin: the tree's own gate" "own x" "$(gate x)"
 [ -e "$TOOLS/on" ]; is "origin: no tools on" 1 $?
 
-# 2. staged: the first call starts the refresh and does not wait for it - its own build answers; the next, after it, develop's
+# 2. staged: the first call, with nothing kept yet, waits for develop's refresh and builds none; every later one runs what is kept
 record staged; develop v1
 dev1=$(git -C "$C" rev-parse develop)
 out=$(gate x); settle "$dev1"
-is "staged, none built yet: the call runs its own build, never waiting" "own x" "$out"
+is "staged, none kept yet: the call waits for develop's and builds none of its own" "develop v1 l7r-gate x" "$out"
 is "staged: the refresh built develop's tip" "develop v1 l7r-gate x" "$(gate x)"
 is "staged: the rust verb is develop's l7r-rust" "develop v1 l7r-rust y" "$(gate rust y)"
 is "staged: built once" 1 "$(calls)"
 is "staged: the good build's id names develop's tip" "{\"commit\": \"$dev1\", \"dirty\": {}}" "$(cat "$TOOLS/good/l7r-gate.build.json")"
 
-# 3. what asks for THIS tree's build is not redirected: a print-fresh (hooks-test), a fresh-binary call, a lane's tree's own make; a
-# builder's runs a kept one (test-l7r-gate.6.sh)
-is "print-fresh: the tree's own binary" "$TMP/own-target/tool/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 gate)"
+# 3. every call of a tree that is no builder's runs develop's: a print-fresh (hooks-test) names it by its commit's folder, a fresh-binary
+# call runs it, and so does a lane's tree with an edit; a builder's runs a kept one (test-l7r-gate.6.sh)
+is "print-fresh: develop's, by its commit" "$TOOLS/good.$dev1/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 gate)"
 L="$M/.worktrees/b1"
 echo edit >> "$L/rust/gate/lib.rs"  # a tree whose tool sources match a good build shares it (461 T213, test-l7r-gate.6.sh)
 is "a builder's tree that edits a tool source: a kept build" "develop v1 l7r-gate x" "$(L7R_GATE_TARGET="$TMP/linked-target" "$L/scripts/gates/l7r-gate.sh" x 2>/dev/null)"
 git -C "$M" worktree add -q --detach "$M/.worktrees/land" "$(git -C "$L" rev-parse HEAD)" 2>/dev/null; echo edit >> "$M/.worktrees/land/rust/gate/lib.rs"
-is "a lane's tree that edits a tool source: its own build" "own x" "$(L7R_GATE_TARGET="$TMP/land-target" "$M/.worktrees/land/scripts/gates/l7r-gate.sh" x 2>/dev/null)"
-is "fresh-binary call naming this tree's build (hooks-test): its own" "own x" "$(L7R_GATE_FRESH="$TMP/own-target/tool/l7r-gate" gate x)"
+is "a lane's tree that edits a tool source: develop's" "develop v1 l7r-gate x" "$(L7R_GATE_TARGET="$TMP/land-target" "$M/.worktrees/land/scripts/gates/l7r-gate.sh" x 2>/dev/null)"
+is "fresh-binary call naming this tree's build: develop's still" "develop v1 l7r-gate x" "$(L7R_GATE_FRESH="$TMP/own-target/tool/l7r-gate" gate x)"
 is "fresh-binary call naming the tools' build (a gate process's later call): develop's" "develop v1 l7r-gate x" "$(L7R_GATE_FRESH="$TOOLS/good/l7r-gate" gate x)"
 # a second staged checkout's coordinator does not take the tools while the first's stands
 M2="$TMP/main2"; checkout "$M2"; C2="$M2/.worktrees/coordinator"; cp "$C/docs/settings/switches.json" "$C2/dev/"
