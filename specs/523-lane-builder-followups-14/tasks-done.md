@@ -31,6 +31,9 @@
 - [x] T70 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T70, the conversion of `IDENT_SPLIT_WHEN_OVERGROWN`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T62 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T66, the conversion of `HOOK_SUITES_RUN_BY_CHANGE`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T64 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T67, the conversion of `HOST_REPO_NO_GIT_WRITES`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

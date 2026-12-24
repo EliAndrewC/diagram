@@ -3676,6 +3676,45 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "Makefile::HOOKS_JOBS ?= $(shell [ \"$(CPU_COUNT)\" -lt 8 ] && echo \"$(CPU_COUNT)\" || echo 8)#HOOK_SUITES_RUN_BY_CHANGE": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel",
+  "code": "3c60360b2773b08f",
+  "note": "8, or the processor count where fewer",
+  "pages": {
+   "HOOK_SUITES_RUN_BY_CHANGE": {
+    "blocks": [
+     "71e6487c0bf08dcd",
+     "815f50003de5cc54",
+     "4d2de43bed0f9145",
+     "a57f18a4661beaa2",
+     "eb045ace46d338fc",
+     "6d624d9e4080fc2c",
+     "830a3aea3df460c7",
+     "79f29de7d69d5116",
+     "05fcf4d35fb013a9",
+     "7e93efa663e26657",
+     "9b75b59161f85b0b",
+     "9b98a318d2aaee7a",
+     "c7abbbfe65dc664c",
+     "fd11fb3969af4cde",
+     "5e27ec77778ff3de",
+     "e58e26918e8ffecf",
+     "3b9560e5b3c1bd8c",
+     "deebef91d4511470",
+     "669a0fbc2132a2df",
+     "4d601fc764c469d6",
+     "d6d129a96c7b44af",
+     "d84c0c44912435af",
+     "658be4da7accebeb"
+    ],
+    "ident": "3535eadfaaab612e"
+   }
+  },
+  "research": "7d5d4e1bbcbe0cd8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "Makefile::LOGESCAPE = @root=$$(git rev-parse --show-toplevel) && bash -c '. \"$$0/scripts/hooks/lib/guardlog.sh\"; \\#GUARD_ESCAPE_STATES_REASON": {
   "checked": "2026-12-24",
   "claim": "# PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor",
@@ -4985,6 +5024,45 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
+ "Makefile::hooks-changed#HOOK_SUITES_RUN_BY_CHANGE": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier",
+  "code": "ad07ab6bc39af16b",
+  "note": "runs hooks-test with HOOKS_OWN = develop",
+  "pages": {
+   "HOOK_SUITES_RUN_BY_CHANGE": {
+    "blocks": [
+     "71e6487c0bf08dcd",
+     "815f50003de5cc54",
+     "4d2de43bed0f9145",
+     "a57f18a4661beaa2",
+     "eb045ace46d338fc",
+     "6d624d9e4080fc2c",
+     "830a3aea3df460c7",
+     "79f29de7d69d5116",
+     "05fcf4d35fb013a9",
+     "7e93efa663e26657",
+     "9b75b59161f85b0b",
+     "9b98a318d2aaee7a",
+     "c7abbbfe65dc664c",
+     "fd11fb3969af4cde",
+     "5e27ec77778ff3de",
+     "e58e26918e8ffecf",
+     "3b9560e5b3c1bd8c",
+     "deebef91d4511470",
+     "669a0fbc2132a2df",
+     "4d601fc764c469d6",
+     "d6d129a96c7b44af",
+     "d84c0c44912435af",
+     "658be4da7accebeb"
+    ],
+    "ident": "3535eadfaaab612e"
+   }
+  },
+  "research": "7d5d4e1bbcbe0cd8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "Makefile::hooks-test#CONTAINER_MISSING_PROGRAM_SUDO": {
   "checked": "2026-12-24",
   "claim": "# PROCESS: CONTAINER_MISSING_PROGRAM_SUDO.self_test",
@@ -5039,6 +5117,122 @@
    }
   },
   "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::hooks-test#HOOK_SUITES_RUN_BY_CHANGE": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.affected_alone",
+  "code": "ac92ff48ca8efd84",
+  "note": "skips at a kept content key; HOOKS_ALL, SUITE and the fix-up keep (lint/format, scope reach) as stated",
+  "pages": {
+   "HOOK_SUITES_RUN_BY_CHANGE": {
+    "blocks": [
+     "71e6487c0bf08dcd",
+     "815f50003de5cc54",
+     "4d2de43bed0f9145",
+     "a57f18a4661beaa2",
+     "eb045ace46d338fc",
+     "6d624d9e4080fc2c",
+     "830a3aea3df460c7",
+     "79f29de7d69d5116",
+     "05fcf4d35fb013a9",
+     "7e93efa663e26657",
+     "9b75b59161f85b0b",
+     "9b98a318d2aaee7a",
+     "c7abbbfe65dc664c",
+     "fd11fb3969af4cde",
+     "5e27ec77778ff3de",
+     "e58e26918e8ffecf",
+     "3b9560e5b3c1bd8c",
+     "deebef91d4511470",
+     "669a0fbc2132a2df",
+     "4d601fc764c469d6",
+     "d6d129a96c7b44af",
+     "d84c0c44912435af",
+     "658be4da7accebeb"
+    ],
+    "ident": "3535eadfaaab612e"
+   }
+  },
+  "research": "7d5d4e1bbcbe0cd8",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::hooks-test#HOOK_SUITES_RUN_BY_CHANGE@2": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.read_when_green",
+  "code": "ac92ff48ca8efd84",
+  "note": "a fresh trace skips the suite before its derived key is asked",
+  "pages": {
+   "HOOK_SUITES_RUN_BY_CHANGE": {
+    "blocks": [
+     "71e6487c0bf08dcd",
+     "815f50003de5cc54",
+     "4d2de43bed0f9145",
+     "a57f18a4661beaa2",
+     "eb045ace46d338fc",
+     "6d624d9e4080fc2c",
+     "830a3aea3df460c7",
+     "79f29de7d69d5116",
+     "05fcf4d35fb013a9",
+     "7e93efa663e26657",
+     "9b75b59161f85b0b",
+     "9b98a318d2aaee7a",
+     "c7abbbfe65dc664c",
+     "fd11fb3969af4cde",
+     "5e27ec77778ff3de",
+     "e58e26918e8ffecf",
+     "3b9560e5b3c1bd8c",
+     "deebef91d4511470",
+     "669a0fbc2132a2df",
+     "4d601fc764c469d6",
+     "d6d129a96c7b44af",
+     "d84c0c44912435af",
+     "658be4da7accebeb"
+    ],
+    "ident": "3535eadfaaab612e"
+   }
+  },
+  "research": "7d5d4e1bbcbe0cd8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::hooks-test#HOOK_SUITES_RUN_BY_CHANGE@3": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel",
+  "code": "ac92ff48ca8efd84",
+  "note": "one xargs -P $(HOOKS_JOBS) fan-out, no retry",
+  "pages": {
+   "HOOK_SUITES_RUN_BY_CHANGE": {
+    "blocks": [
+     "71e6487c0bf08dcd",
+     "815f50003de5cc54",
+     "4d2de43bed0f9145",
+     "a57f18a4661beaa2",
+     "eb045ace46d338fc",
+     "6d624d9e4080fc2c",
+     "830a3aea3df460c7",
+     "79f29de7d69d5116",
+     "05fcf4d35fb013a9",
+     "7e93efa663e26657",
+     "9b75b59161f85b0b",
+     "9b98a318d2aaee7a",
+     "c7abbbfe65dc664c",
+     "fd11fb3969af4cde",
+     "5e27ec77778ff3de",
+     "e58e26918e8ffecf",
+     "3b9560e5b3c1bd8c",
+     "deebef91d4511470",
+     "669a0fbc2132a2df",
+     "4d601fc764c469d6",
+     "d6d129a96c7b44af",
+     "d84c0c44912435af",
+     "658be4da7accebeb"
+    ],
+    "ident": "3535eadfaaab612e"
+   }
+  },
+  "research": "7d5d4e1bbcbe0cd8",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "Makefile::lane-wait#COORDINATOR_KEPT_AWAKE": {
@@ -6093,6 +6287,45 @@
    }
   },
   "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "docs/guidance/engine/test-cost.md::A test earns its time#HOOK_SUITES_RUN_BY_CHANGE": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: HOOK_SUITES_RUN_BY_CHANGE.affected_alone -->",
+  "code": "a89dbb07b51dd2eb",
+  "note": "a tooling test runs only when its tooling changed",
+  "pages": {
+   "HOOK_SUITES_RUN_BY_CHANGE": {
+    "blocks": [
+     "71e6487c0bf08dcd",
+     "815f50003de5cc54",
+     "4d2de43bed0f9145",
+     "a57f18a4661beaa2",
+     "eb045ace46d338fc",
+     "6d624d9e4080fc2c",
+     "830a3aea3df460c7",
+     "79f29de7d69d5116",
+     "05fcf4d35fb013a9",
+     "7e93efa663e26657",
+     "9b75b59161f85b0b",
+     "9b98a318d2aaee7a",
+     "c7abbbfe65dc664c",
+     "fd11fb3969af4cde",
+     "5e27ec77778ff3de",
+     "e58e26918e8ffecf",
+     "3b9560e5b3c1bd8c",
+     "deebef91d4511470",
+     "669a0fbc2132a2df",
+     "4d601fc764c469d6",
+     "d6d129a96c7b44af",
+     "d84c0c44912435af",
+     "658be4da7accebeb"
+    ],
+    "ident": "3535eadfaaab612e"
+   }
+  },
+  "research": "7d5d4e1bbcbe0cd8",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -50262,6 +50495,199 @@
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
+ "rust/guard/src/suite_tools/deps.rs::(file)#HOOK_SUITES_RUN_BY_CHANGE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.affected_alone",
+  "code": "51112ee9f185492f",
+  "note": "the key is the digest of the suite's derived inputs",
+  "pages": {
+   "HOOK_SUITES_RUN_BY_CHANGE": {
+    "blocks": [
+     "71e6487c0bf08dcd",
+     "815f50003de5cc54",
+     "4d2de43bed0f9145",
+     "a57f18a4661beaa2",
+     "eb045ace46d338fc",
+     "6d624d9e4080fc2c",
+     "830a3aea3df460c7",
+     "79f29de7d69d5116",
+     "05fcf4d35fb013a9",
+     "7e93efa663e26657",
+     "9b75b59161f85b0b",
+     "9b98a318d2aaee7a",
+     "c7abbbfe65dc664c",
+     "fd11fb3969af4cde",
+     "5e27ec77778ff3de",
+     "e58e26918e8ffecf",
+     "3b9560e5b3c1bd8c",
+     "deebef91d4511470",
+     "669a0fbc2132a2df",
+     "4d601fc764c469d6",
+     "d6d129a96c7b44af",
+     "d84c0c44912435af",
+     "658be4da7accebeb"
+    ],
+    "ident": "3535eadfaaab612e"
+   }
+  },
+  "research": "7d5d4e1bbcbe0cd8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/suite_tools/deps.rs::(file)#HOOK_SUITES_RUN_BY_CHANGE@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derived_from_code",
+  "code": "51112ee9f185492f",
+  "note": "known (523 T76): decided: \"DERIVED, transitively and from CODE rather than prose\"; `drives_rust` searches the raw `self.text` of the hook and its suite for \"l7r-guard\"/\"l7r-gate\", so a comment counts and a binary driven only through a helper is missed; `Tree::at`'s `helper` filter drops, with no reason stated, files directly in scripts/ or scripts/hooks/ and every `*-gate.sh`, though a suite's code names them; fix: code; effect: a suite that reaches the binary only through a helper, or drives such a script of another guard, keeps its key when that source changes and is skipped as green, and a suite naming the binary only in a comment reruns on every Rust edit; reopens: an edit of the guard's Rust turns red a suite that names l7r-guard or l7r-gate only in a comment, so the comment was the one sign of a real dependency",
+  "pages": {
+   "HOOK_SUITES_RUN_BY_CHANGE": {
+    "blocks": [
+     "71e6487c0bf08dcd",
+     "815f50003de5cc54",
+     "4d2de43bed0f9145",
+     "a57f18a4661beaa2",
+     "eb045ace46d338fc",
+     "6d624d9e4080fc2c",
+     "830a3aea3df460c7",
+     "79f29de7d69d5116",
+     "05fcf4d35fb013a9",
+     "7e93efa663e26657",
+     "9b75b59161f85b0b",
+     "9b98a318d2aaee7a",
+     "c7abbbfe65dc664c",
+     "fd11fb3969af4cde",
+     "5e27ec77778ff3de",
+     "e58e26918e8ffecf",
+     "3b9560e5b3c1bd8c",
+     "deebef91d4511470",
+     "669a0fbc2132a2df",
+     "4d601fc764c469d6",
+     "d6d129a96c7b44af",
+     "d84c0c44912435af",
+     "658be4da7accebeb"
+    ],
+    "ident": "3535eadfaaab612e"
+   }
+  },
+  "research": "7d5d4e1bbcbe0cd8",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/src/suite_tools/deps.rs::HELD_WHOLE_TREE#HOOK_SUITES_RUN_BY_CHANGE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.doubt_runs_it",
+  "code": "58de8e01e9fdcadf",
+  "note": "sync-with-main.sh is held to all of scripts/ and the Makefile",
+  "pages": {
+   "HOOK_SUITES_RUN_BY_CHANGE": {
+    "blocks": [
+     "71e6487c0bf08dcd",
+     "815f50003de5cc54",
+     "4d2de43bed0f9145",
+     "a57f18a4661beaa2",
+     "eb045ace46d338fc",
+     "6d624d9e4080fc2c",
+     "830a3aea3df460c7",
+     "79f29de7d69d5116",
+     "05fcf4d35fb013a9",
+     "7e93efa663e26657",
+     "9b75b59161f85b0b",
+     "9b98a318d2aaee7a",
+     "c7abbbfe65dc664c",
+     "fd11fb3969af4cde",
+     "5e27ec77778ff3de",
+     "e58e26918e8ffecf",
+     "3b9560e5b3c1bd8c",
+     "deebef91d4511470",
+     "669a0fbc2132a2df",
+     "4d601fc764c469d6",
+     "d6d129a96c7b44af",
+     "d84c0c44912435af",
+     "658be4da7accebeb"
+    ],
+    "ident": "3535eadfaaab612e"
+   }
+  },
+  "research": "7d5d4e1bbcbe0cd8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/suite_tools/deps/own.rs::(file)#HOOK_SUITES_RUN_BY_CHANGE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier",
+  "code": "36215e895de4651e",
+  "note": "selects by the hook's own sources, directly read shared modules, its key's shell files and the harness",
+  "pages": {
+   "HOOK_SUITES_RUN_BY_CHANGE": {
+    "blocks": [
+     "71e6487c0bf08dcd",
+     "815f50003de5cc54",
+     "4d2de43bed0f9145",
+     "a57f18a4661beaa2",
+     "eb045ace46d338fc",
+     "6d624d9e4080fc2c",
+     "830a3aea3df460c7",
+     "79f29de7d69d5116",
+     "05fcf4d35fb013a9",
+     "7e93efa663e26657",
+     "9b75b59161f85b0b",
+     "9b98a318d2aaee7a",
+     "c7abbbfe65dc664c",
+     "fd11fb3969af4cde",
+     "5e27ec77778ff3de",
+     "e58e26918e8ffecf",
+     "3b9560e5b3c1bd8c",
+     "deebef91d4511470",
+     "669a0fbc2132a2df",
+     "4d601fc764c469d6",
+     "d6d129a96c7b44af",
+     "d84c0c44912435af",
+     "658be4da7accebeb"
+    ],
+    "ident": "3535eadfaaab612e"
+   }
+  },
+  "research": "7d5d4e1bbcbe0cd8",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/suite_tools/deps/own/readers.rs::(file)#HOOK_SUITES_RUN_BY_CHANGE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier",
+  "code": "0e41e22b47877ce7",
+  "note": "direct readers of a shared module only, as why.md says",
+  "pages": {
+   "HOOK_SUITES_RUN_BY_CHANGE": {
+    "blocks": [
+     "71e6487c0bf08dcd",
+     "815f50003de5cc54",
+     "4d2de43bed0f9145",
+     "a57f18a4661beaa2",
+     "eb045ace46d338fc",
+     "6d624d9e4080fc2c",
+     "830a3aea3df460c7",
+     "79f29de7d69d5116",
+     "05fcf4d35fb013a9",
+     "7e93efa663e26657",
+     "9b75b59161f85b0b",
+     "9b98a318d2aaee7a",
+     "c7abbbfe65dc664c",
+     "fd11fb3969af4cde",
+     "5e27ec77778ff3de",
+     "e58e26918e8ffecf",
+     "3b9560e5b3c1bd8c",
+     "deebef91d4511470",
+     "669a0fbc2132a2df",
+     "4d601fc764c469d6",
+     "d6d129a96c7b44af",
+     "d84c0c44912435af",
+     "658be4da7accebeb"
+    ],
+    "ident": "3535eadfaaab612e"
+   }
+  },
+  "research": "7d5d4e1bbcbe0cd8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/src/suite_tools/messages.rs::NOTICE_BUDGET#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind",
@@ -50460,6 +50886,45 @@
    }
   },
   "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/suite_tools/trace.rs::(file)#HOOK_SUITES_RUN_BY_CHANGE": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.read_when_green",
+  "code": "848653e69e58f64d",
+  "note": "skipped while every recorded read is unchanged; git and ignored reads keep the derived key",
+  "pages": {
+   "HOOK_SUITES_RUN_BY_CHANGE": {
+    "blocks": [
+     "71e6487c0bf08dcd",
+     "815f50003de5cc54",
+     "4d2de43bed0f9145",
+     "a57f18a4661beaa2",
+     "eb045ace46d338fc",
+     "6d624d9e4080fc2c",
+     "830a3aea3df460c7",
+     "79f29de7d69d5116",
+     "05fcf4d35fb013a9",
+     "7e93efa663e26657",
+     "9b75b59161f85b0b",
+     "9b98a318d2aaee7a",
+     "c7abbbfe65dc664c",
+     "fd11fb3969af4cde",
+     "5e27ec77778ff3de",
+     "e58e26918e8ffecf",
+     "3b9560e5b3c1bd8c",
+     "deebef91d4511470",
+     "669a0fbc2132a2df",
+     "4d601fc764c469d6",
+     "d6d129a96c7b44af",
+     "d84c0c44912435af",
+     "658be4da7accebeb"
+    ],
+    "ident": "3535eadfaaab612e"
+   }
+  },
+  "research": "7d5d4e1bbcbe0cd8",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/tree_rules/src/guards/archive_first_hooks.rs::(file)#ARCHIVE_READ_BEFORE_WEB": {

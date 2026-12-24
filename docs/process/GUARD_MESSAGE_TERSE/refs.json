@@ -139,6 +139,8 @@
     "docs/process/FINISHED_RUN_REPORTED/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
+    "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
+    "docs/process/HOOK_SUITES_RUN_BY_CHANGE/why.md",
     "docs/process/LIVE_RUN_NOT_ABANDONED/history.md",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/PAGE_FETCH_CHECKED_FIRST/refs.json",
@@ -531,12 +533,20 @@
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/why.md",
+      "rule": "GUARD_MESSAGE_TERSE.budget_by_kind"
+    },
+    {
       "file": "docs/process/LIVE_RUN_NOT_ABANDONED/history.md",
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
     },
     {
       "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/why.md",
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "GUARD_MESSAGE_TERSE.budget_by_kind"
     },
     {
       "file": "docs/process/claims-blocks.json",
