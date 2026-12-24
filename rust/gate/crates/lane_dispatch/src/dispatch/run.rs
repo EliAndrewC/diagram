@@ -927,9 +927,8 @@ pub fn unread(common: &Path) -> Vec<String> {
 // A pick of the run list given the names held back: its name and its brief command ([`pick`]'s).
 pub type Picker<'a> = &'a dyn Fn(&[String]) -> Option<(String, String)>;
 
-// Briefs every free tree: [`next`] of `pick`'s pick (given the tasks [`held_back`] at `now` with `retry_s`) again and again while
-// it dispatches and there is [`room`], at most `most` times (the pool's trees). A refusal, or no pick, ends it, and the next sweep
-// goes on.
+// Briefs every free tree: [`next`] of `pick`'s pick (given the tasks [`held_back`] at `now` with `retry_s`) while it dispatches and
+// there is [`room`], at most `most` times (the pool's trees). A refusal, or no pick, ends it until the next sweep.
 #[must_use]
 pub fn dispatch_all(
     common: &Path,
