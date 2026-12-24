@@ -65,3 +65,37 @@ The GM, about 10:33 AM ET, on the limits lowered after the lane's runner was end
 And a few minutes later:
 
 > This is probably another good thing to pass along to our process reviewer notes. Like, when we find that we are having problems like this when we are under load, where the load exposes bugs, then backing off so that the bugs don't trigger, thus making us unable to find them, is almost never the right move. That would only be the correct move if, for example, there was other really urgent work that needed to happen where we needed to, for example, not let this interfere with it. But under most circumstances, it's better to just find the bugs and then permanently fix things.
+
+## 2026-12-24: the open feature on faster promotions, 525, waits on the GM
+
+The number 525 (`faster-promotions`) is claimed for it. The filing takes no feature without a spec, and he wants none written before he has
+signed off on the strategy, so its request stands here until then and moves to 525 with its spec. Its first task is the rerun rule below.
+
+STATE: OPEN, WAITING ON THE GM. No spec, no plan and no review of either before he has seen the measurements and signed off on the
+general strategy. Its tasks are held until then.
+
+### 2026-12-24, about 11:15 AM ET: promotion is to be made fast
+
+The GM, dictated, while the morning's batches went red one after another:
+
+> Wow, so you're saying it might take more than another half hour on top of the hour it's already taken? That seems crazy, right?  I mean, to be clear, I knew that our promotion process was horribly broken, but I didn't realize it was quite that broken. And I don't even just mean this morning. I mean we need to spend a considerable amount of time today making it fast. But yikes. Is there nothing we can do to speed that up, like temporarily as a one-off?
+
+### 2026-12-24, about 11:35 AM ET: working parts held back by a couple of failing tests
+
+> Okay. And if this is just a couple of failing tests and we otherwise know that everything is good, then you're really telling me that we can't just put things on develop now, like the parts that work? We are really, truly blocked on this? I mean, I keep asking, "Can we just expedite this?" And you keep telling me no, and I really just don't understand why not.
+
+The session then moved develop by hand to check-3873's snapshot, at 11:40 AM, and proposed the rule: when a batch fails on a test or two,
+rerun those at once; if they pass, promote the batch and report the unreliable test as a fault to fix.
+
+### 2026-12-24, about 11:45 AM ET: this feature, and what comes before its strategy
+
+> That does seem like a good fix to make, but why don't we, instead of making that right away, why don't we file a new feature for speeding up promotions, and then we can make that one of the tasks in it? But this is not a... This is, I guess, like an open feature where I want to wait and see how our promotions have done, and I want to do a more thorough analysis, and then I want to kind of sign off on our general strategy before I have you review the feature plan and such. So go ahead and add that so that it's captured, but then I wanna talk more about it. However, first I want to wait until I have those overnight measurements of the 1:00 a.m. to 7:00 a.m. work that we did. And then I suppose we can also put something similar together for promotions, like how did the overnight promotions go between 1:00 a.m. and 7:00 a.m.? I would really like to know that. And can you give me breakdowns of kind of not just how long they took and what the range was, but also where that time went? How much of it was compiling? How much of it was tool compiling? How much of it was retesting? Et cetera, et cetera. And I'd like to see those numbers on average and on the 10th, 50th, and 90th percentile examples. Thank you.
+
+### What the session saw this morning, for that talk (its observations, not the GM's words, and no strategy)
+
+- check-3872 ran 25.3 minutes and named its five red crates only at its end.
+- check-3873 (13 minutes) was red on one test of rustc's that passed on its rerun; check-3874 (7 minutes) on one test of land_filing's,
+  its cause not known when this was written.
+- After check-3873 no batch ran for about 6 minutes, while develop was probed and the red crate run again.
+- A red batch is followed by a new snapshot that runs its checks from the start.
+- Hand-fix sessions carrying the critical mark took the compile slot kept for promotion.
