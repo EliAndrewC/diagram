@@ -19,7 +19,7 @@ pub fn home_of(dir: &TempDir, agent: &str) -> String {
 fn a_recorded_plan_review_of_no_open_task_is_written_into_the_clone_s_ledger() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
     let dir = TempDir::new("file-staged-plan-rows");
-    git(&dir, &["init", "-q"]);
+    crate::held::init(&dir);
     // T01 ticked, so no hand-in is left to write its plan review's row: the filing writes it
     put(
         &dir,
@@ -47,7 +47,7 @@ fn a_recorded_plan_review_of_no_open_task_is_written_into_the_clone_s_ledger() {
 #[test]
 fn a_write_that_cannot_run_is_said() {
     let dir = TempDir::new("file-staged-plan-rows-unread");
-    git(&dir, &["init", "-q"]);
+    crate::held::init(&dir);
     std::fs::create_dir_all(dir.join("docs/records")).unwrap();
     std::fs::write(dir.join(l7r_records::ledger::folder::DIR), [0xff, 0xfe]).unwrap();
     let said = written(&dir, &home_of(&dir, "flow-t01"));

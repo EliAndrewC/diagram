@@ -357,12 +357,13 @@ fn pieces_of(split: &fancy_regex::Regex, sec: &str) -> Vec<String> {
 }
 
 fn show(root: &Path, reference: &str, path: &str) -> Option<Vec<u8>> {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["show", &format!("{reference}:{path}")])
-        .output()
-        .ok()?;
+    let done = l7r_base::spawn::output(
+        Command::new("git")
+            .arg("-C")
+            .arg(root)
+            .args(["show", &format!("{reference}:{path}")]),
+    )
+    .ok()?;
     done.status.success().then_some(done.stdout)
 }
 

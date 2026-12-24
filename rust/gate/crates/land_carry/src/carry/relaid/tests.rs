@@ -5,7 +5,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::pick::{pick, Lines, Picked};
 use super::{onto, store};
-use crate::held::begun;
+use crate::held::bare;
 
 const TASKS: &str = "# Tasks\n\n- [ ] T01 one\n- [ ] T02 [kind: docs/tooling] two\n      research: rendering\n- [ ] T03 three\n";
 const PLAN: &str = "# Plan\n\nhead\n\n### T01 (one)\n\nfirst\n\n### T02 (two)\n\nstub\n";
@@ -30,7 +30,7 @@ fn task(id: &str, fields: &str, text: &str) -> String {
 
 // A repository whose base has feature 498, open, and 312, closed, in the old layout.
 fn world(tag: &str) -> (TempDir, PathBuf, String) {
-    let dir = begun(tag);
+    let dir = bare(tag);
     let root = dir.path().to_path_buf();
     let base = commit(
         &root,

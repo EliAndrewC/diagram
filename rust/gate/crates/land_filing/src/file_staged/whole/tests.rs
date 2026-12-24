@@ -4,7 +4,9 @@
 use std::path::Path;
 
 use l7r_base::tempdir::TempDir;
-use l7r_gate_core::ci::fixtures::{git, put, repo};
+use l7r_gate_core::ci::fixtures::{git, put};
+
+use crate::held::bare as repo;
 use l7r_gate_core::write_executable;
 
 use super::super::refused_on_develop;

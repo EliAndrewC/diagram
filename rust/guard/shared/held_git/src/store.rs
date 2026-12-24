@@ -8,35 +8,27 @@ use std::sync::Arc;
 
 use super::read::{below, blob_id, dir_id, id_of, tree_id};
 use super::state::{Commit, Repo, Tree};
-use super::{fails, innermost, outside, placed, placed_in, refused, said};
+use super::{fails, innermost, placed, placed_in, refused, said};
 use crate::Said;
 
-// What `then` answers of `git <words>` in `dir` with the index at `index` in place of the repository's: `read-tree <tree>` fills it, and
-// any other command finds it as it was left. One no `read-tree` filled is a copy of the repository's own, which stands for it.
+// What `then` answers of `git <words>` in `dir` with the index at `index` in place of the repository's: a `read-tree` begins it, and any
+// other command finds it as it was left. One no `read-tree` began is a copy of the repository's own, which stands for it.
 pub(super) fn on_index(
     dir: &Path,
     words: &[&str],
     index: &str,
     then: impl FnOnce() -> Option<Output>,
 ) -> Option<Output> {
-    if let ["read-tree", of] = placed(dir, words).1 {
-        let said = placed_in(dir, words, |repos, at, _| {
-            let Some(repo) = innermost(repos, at) else {
-                return outside();
-            };
-            let Some(tree) = repo.files_of(of).map(std::borrow::Cow::into_owned) else {
-                return refused(128, format!("fatal: Not a valid object name {of}"));
-            };
-            repo.aside.insert(index.to_owned(), tree);
-            fails(0)
-        });
-        return said.map(|said| super::printed(said, true));
-    }
+    let begins = placed(dir, words).1.first() == Some(&"read-tree");
     let swap = || {
         placed_in(dir, words, |repos, at, _| {
             if let Some(repo) = innermost(repos, at) {
-                if let Some(own) = repo.aside.get_mut(index) {
+                if begins {
+                    repo.aside.entry(index.to_owned()).or_default();
+                }
+                if let Some((own, stages)) = repo.aside.get_mut(index) {
                     std::mem::swap(own, &mut repo.index);
+                    std::mem::swap(stages, &mut repo.stages);
                 }
             }
             fails(0)

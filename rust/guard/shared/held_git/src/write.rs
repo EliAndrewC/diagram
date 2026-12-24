@@ -48,14 +48,20 @@ impl Repo {
         if specs.is_empty() && (all || update) {
             specs.push(String::new());
         }
-        let work = if update { self.tracked() } else { self.work() };
+        let work = match (update, set('f', "--force")) {
+            (true, _) => self.tracked(),
+            (_, true) => self.on_disk(),
+            _ => self.work(),
+        };
         let known = |s: &String| {
             let one = std::slice::from_ref(s);
             let staged = self.index.keys().chain(self.stages.keys());
             s.is_empty() || work.keys().chain(staged).any(|p| under(one, p))
         };
-        if !w.has("--ignore-missing") && !specs.iter().all(known) {
-            return fails(128);
+        let unknown = specs.iter().find(|s| !known(s));
+        if let Some(spec) = unknown.filter(|_| !w.has("--ignore-missing")) {
+            let why = format!("fatal: pathspec '{spec}' did not match any files");
+            return refused(128, why);
         }
         let mut next = self.index.clone();
         next.retain(|p, _| !under(&specs, p));
@@ -107,6 +113,13 @@ impl Repo {
         if !self.stages.is_empty() {
             return fails(128);
         }
+        // another git's lock on HEAD, which a commit is to move
+        let lock = self.own.join("HEAD.lock");
+        if lock.exists() {
+            let why = format!("'{}': File exists.", lock.display());
+            let why = format!("fatal: cannot lock ref 'HEAD': Unable to create {why}");
+            return refused(128, why);
+        }
         let (merging, words_of) = (self.own.join("MERGE_HEAD"), self.own.join("MERGE_MSG"));
         let read = |f| std::fs::read_to_string(f).unwrap().trim_end().to_owned();
         let given = message.map(|m| args[m + 1].to_owned());
@@ -127,6 +140,7 @@ impl Repo {
         let sides = ["HEAD", "MERGE_HEAD"]
             .iter()
             .filter_map(|r| self.commit_of(r));
+        let amends = amended.is_some();
         let parents: Vec<String> = match amended {
             Some(c) => c.parents,
             None => sides.map(|c| c.id.clone()).collect(),
@@ -142,7 +156,15 @@ impl Repo {
             return fails(1);
         }
         self.quit();
-        self.committed(parents, tree, said.unwrap_or_default());
+        let words = said.unwrap_or_default();
+        let how = match parents.len() {
+            _ if amends => "commit (amend)",
+            0 => "commit (initial)",
+            1 => "commit",
+            _ => "commit (merge)",
+        };
+        self.log_move(how, &words);
+        self.committed(parents, tree, words);
         if let Some(authored) = dated.or(kept.map(|(_, authored)| authored)) {
             let made = self.commits.last_mut().unwrap();
             Arc::make_mut(made).authored = authored;
@@ -208,6 +230,12 @@ impl Repo {
         self.kept(self.index.clone())
     }
 
+    // A commit HEAD is to move to, in the reflog's words: `how` it is made and its subject.
+    pub fn log_move(&mut self, how: &str, message: &str) {
+        let subject = message.lines().next().unwrap_or_default();
+        self.logged.push(format!("{how}: {subject}"));
+    }
+
     pub fn move_head(&mut self, id: String) {
         if self.head.starts_with("refs/") {
             self.refs.insert(self.head.clone(), id);
@@ -223,7 +251,8 @@ impl Repo {
             return fails(0);
         }
         if self.head.starts_with("refs/") {
-            return said(&self.head);
+            let short = self.head.strip_prefix("refs/heads/");
+            return said(short.filter(|_| w.has("--short")).unwrap_or(&self.head));
         }
         if w.has("-q") {
             return fails(1);
@@ -233,6 +262,11 @@ impl Repo {
 
     pub fn update_ref(&mut self, w: &Words) -> Said {
         if w.has("-d") {
+            // the second word is what the ref must hold now
+            let old = w.free.get(1);
+            if old.is_some_and(|old| self.refs.get(w.free[0]).is_none_or(|now| now != old)) {
+                return fails(1);
+            }
             self.refs.remove(w.free[0]);
             return fails(0);
         }
@@ -320,8 +354,6 @@ impl Repo {
 
     // `reset [--soft | --hard] [<rev>]`: HEAD moved, and but for `--soft` the index made that commit's; the files too with `--hard`.
     pub fn reset(&mut self, w: &Words) -> Said {
-        let whole = w.paths.is_empty();
-        assert!(whole, "the test's git in memory resets no path");
         let rev = w.free.first().unwrap_or(&"HEAD");
         if w.has("--hard") {
             return self.reset_to(rev);
@@ -329,6 +361,7 @@ impl Repo {
         let Some(id) = self.commit_of(rev).map(|c| c.id.clone()) else {
             return fails(128);
         };
+        self.logged.push(format!("reset: moving to {rev}"));
         self.move_head(id);
         if !w.has("--soft") {
             self.quit();
@@ -344,6 +377,7 @@ impl Repo {
             return fails(128);
         };
         self.quit();
+        self.logged.push(format!("reset: moving to {rev}"));
         self.move_head(id);
         self.fill();
         fails(0)
@@ -381,11 +415,12 @@ impl Repo {
             return self.from_rev(from, w);
         }
         if w.has("--detach") {
-            let Some(c) = self.commit_of(w.free.first().unwrap_or(&"HEAD")) else {
+            let to = w.free.first().unwrap_or(&"HEAD");
+            let Some(c) = self.commit_of(to) else {
                 return fails(128);
             };
             let (id, next) = (c.id.clone(), c.tree.clone());
-            return self.moved(id, next, w.has("-f") || w.has("--force"));
+            return self.moved(id, next, w.has("-f") || w.has("--force"), to);
         }
         if let Some(branch) = w.free.first() {
             if w.has("-b") && self.refs.contains_key(&format!("refs/heads/{branch}")) {

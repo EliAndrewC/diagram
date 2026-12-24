@@ -21,6 +21,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 mod dates;
 mod extended;
+mod filing;
 mod lines;
 mod list;
 mod merge;
@@ -104,11 +105,6 @@ pub struct Said {
 }
 
 impl Said {
-    // The same exit with `out` printed.
-    fn saying(self, out: String) -> Self {
-        Self { out, ..self }
-    }
-
     // Its exit was 0.
     #[must_use]
     pub fn ok(&self) -> bool {
@@ -253,13 +249,14 @@ fn told(repos: &mut Vec<Repo>, at: &Path, options: &[&str], words: &[&str]) -> S
         return repo.git(&from, words);
     }
     let (refs, head) = (repo.refs.clone(), repo.head.clone());
-    let held = (repo.commits.len(), repo.written.len());
+    let count = |r: &Repo| (r.commits.len(), r.written.len(), r.files.len());
+    let held = count(repo);
     let said = repo.git(&from, words);
     repo.moves(&refs);
     if repo.mirrored {
         repo.mirror(&refs, &head);
     }
-    let same = held == (repo.commits.len(), repo.written.len()) && refs == repo.refs;
+    let same = held == count(repo) && refs == repo.refs;
     if !same || sub == "config" {
         shared(repos, at);
     }
@@ -280,10 +277,15 @@ fn shared(repos: &mut [Repo], at: &Path) {
     let (written, config) = (from.written.clone(), from.config.clone());
     let files = from.files.clone();
     let moved = from.moved.clone();
+    // but for the refs each tree has of its own
+    let own_ref = |name: &str| name.starts_with(state::OF_ONE_TREE);
     let others = repos.iter_mut();
     for tree in others.filter(|r| r.common == common && r.own != own) {
         tree.commits.clone_from(&commits);
-        tree.refs.clone_from(&refs);
+        let mut kept = refs.clone();
+        kept.retain(|name, _| !own_ref(name));
+        tree.refs.retain(|name, _| own_ref(name));
+        tree.refs.append(&mut kept);
         tree.moved.clone_from(&moved);
         tree.written.clone_from(&written);
         tree.files.clone_from(&files);
@@ -336,6 +338,7 @@ pub fn given(dir: &Path, words: &[&str], input: &str) -> Option<Output> {
             placed_in(dir, words, remote::remote)?
         }
         ["cat-file", "--batch" | "--batch-check=%(objectname) %(objecttype)"]
+        | ["diff-tree", "--stdin", ..]
         | ["hash-object", "--stdin-paths"]
         | ["update-index", "--add", "--index-info"] => fed(dir, words, input)?,
         ["cat-file", "commit", _]
@@ -391,6 +394,7 @@ fn fed(dir: &Path, words: &[&str], input: &str) -> Option<Said> {
         match words[0] {
             "cat-file" if words[1] == "--batch" => said(repo.batch(input)),
             "cat-file" => said(repo.batch_check(input)),
+            "diff-tree" => said(repo.changed_by_each(words, input)),
             "hash-object" => repo.hash_each(&from, input),
             _ => repo.index_info(input),
         }

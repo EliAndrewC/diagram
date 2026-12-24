@@ -50,12 +50,7 @@ pub fn reply(stdout: String, stderr: String, code: i32) -> Reply {
 // What `git -C root args...` prints, trimmed, or None where git cannot start or refuses.
 #[must_use]
 pub fn git(root: &Path, args: &[&str]) -> Option<String> {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .output()
-        .ok()?;
+    let done = l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args)).ok()?;
     done.status.success().then(|| {
         universal(&String::from_utf8_lossy(&done.stdout))
             .trim()

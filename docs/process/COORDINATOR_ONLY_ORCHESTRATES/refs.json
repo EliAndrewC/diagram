@@ -338,8 +338,10 @@
     "rust/gate/crates/land_filing/src/file_staged/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/committed.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/paperwork.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/replay/e2e.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/tick.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/uncommitted.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/verified/e2e.rs",
     "rust/gate/crates/process_checks/src/checks/decision_quiz.rs",
     "rust/guard/guide/03-guards.md",
     "rust/guard/guide/06-guards-more.md",
@@ -1796,11 +1798,19 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/replay/e2e.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
+    },
+    {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/tick.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/uncommitted.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/verified/e2e.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },
     {

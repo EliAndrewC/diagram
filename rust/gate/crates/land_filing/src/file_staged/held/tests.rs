@@ -1,6 +1,8 @@
 // The held-back reading's own failure paths and a delta that removes a feature directory.
 
-use l7r_gate_core::ci::fixtures::{commit, git, put, repo, scratch};
+use l7r_gate_core::ci::fixtures::{commit, git, put, scratch};
+
+use crate::held::bare as repo;
 
 use l7r_records::features::archive::size_row::BASELINE;
 

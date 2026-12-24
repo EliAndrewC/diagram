@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use super::state::{Repo, Tree, Words};
+use super::state::{Repo, Tree, Words, OF_ONE_TREE};
 use super::write::valued;
 use super::{fails, innermost, outside, refused, said, shared};
 use crate::Said;
@@ -38,7 +38,11 @@ pub(super) fn worktree(repos: &mut Vec<Repo>, at: &Path, words: &[&str]) -> Said
         },
         "list" => {
             let ours = repos.iter().filter(|r| r.common == common);
-            said(ours.map(Repo::listed_tree).collect::<String>())
+            let row = match w.has("--porcelain") {
+                true => Repo::listed_tree,
+                false => Repo::tree_row,
+            };
+            said(ours.map(row).collect::<String>())
         }
         "lock" => match place(repos) {
             Ok(i) => {
@@ -132,6 +136,8 @@ fn added(repos: &mut Vec<Repo>, at: &Path, made_on: Option<&str>, w: &Words) -> 
     }
     tree.index = Tree::new();
     tree.stages = BTreeMap::new();
+    tree.logged = Vec::new();
+    tree.refs.retain(|name, _| !name.starts_with(OF_ONE_TREE));
     tree.fill();
     tree.moves(&base.refs);
     if tree.mirrored {
@@ -141,6 +147,16 @@ fn added(repos: &mut Vec<Repo>, at: &Path, made_on: Option<&str>, w: &Words) -> 
 }
 
 impl Repo {
+    // Its row in the plain `worktree list`.
+    fn tree_row(&self) -> String {
+        let head = self.commit_of("HEAD").map_or("", |c| &c.id[..7]);
+        let on = match self.head.strip_prefix("refs/heads/") {
+            Some(branch) => format!("[{branch}]"),
+            None => "(detached HEAD)".to_owned(),
+        };
+        format!("{} {head} {on}\n", self.top.display())
+    }
+
     // Whether it is a linked tree, not the checkout.
     fn linked(&self) -> bool {
         self.own != self.common

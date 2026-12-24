@@ -431,7 +431,7 @@ fn a_line_is_blamed_on_the_commit_it_came_with() {
     assert_eq!(text.stdout, b"a\nb\n");
 }
 
-// A merge listed by its place and a path reset stop the test.
+// A merge listed by its place stops the test.
 #[test]
 fn a_history_it_does_not_work_out_stops_the_test() {
     let held = top("crossed");
@@ -453,5 +453,4 @@ fn a_history_it_does_not_work_out_stops_the_test() {
     }
     ask("merge -q -s ours --no-edit left");
     stops("rev-list --topo-order HEAD");
-    stops("reset -q -- f.md");
 }
