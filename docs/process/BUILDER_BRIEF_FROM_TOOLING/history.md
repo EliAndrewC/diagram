@@ -152,17 +152,6 @@
   `rust/gate/crates/task_brief/src/builder_brief.rs`; T68's plan section says only that the brief is not sized again).
 - **Reopens**: a task briefed again that stops at the cap a second time.
 
-## 2026-12-23: a repair's block fitted to the cap (491 T75)
-
-- **Weighed**: shorter standing words in a repair's block; its reading cut to the room left; the marker naming the lane's entry in
-  place of its tasks; a second line of its own where the task list alone passes the cap.
-- **Taken**: the first, the second and the last, in `block_short`.
-- **Rejected**: the entry in the marker, since the tree's check, the confinement and the lane's runner each read the tasks from it.
-- **Reopens**: a repair briefed again that the prefix guard refuses as a repeat.
-- **Measurements**:
-  - 2026-12-23, the 702 entries of the lane's `repairs.jsonl`, each block built and counted: 273 at 2,000 characters or more before; after,
-    37, each by its task list, and none with 2,000 after its first line.
-
 ## Where the code and the text disagreed at the close-out (502 T63, drift run 1)
 
 - **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `judge` in `builder_brief_hooks.rs` (502 T99): the coverage note's escape, `COVERAGE_ASK_OK`, ends the reading before `measurement_edits_nothing` is asked. `PULLED` in `builder_brief_hooks.rs` (502 T99): a line that only reports a `git` merge or checkout of a named commit is refused under `no_build_on`.

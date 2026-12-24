@@ -125,7 +125,7 @@ pub(super) fn line_over(r: &Repair, rest: &dyn Fn() -> Option<PathBuf>) -> Strin
         };
         let then = if let Some(rest) = rest() {
             format!(
-                ", then run each line of {} in order, each the same way",
+                ", then run each line of {} in the tree in order, each the same way",
                 rest.display()
             )
         } else {
@@ -174,7 +174,7 @@ pub(super) fn line_over(r: &Repair, rest: &dyn Fn() -> Option<PathBuf>) -> Strin
 // and filed by no builder: the check leaves it `OPEN` with that reason and `make tier-review DO=fixed` files it (a builder's own
 // `make task-add` would file it twice). A function too long is split by its steps, not trimmed under the bar (`fixup.md` says the
 // rest). The words are few because the block is near the prefix guard's 2,000 characters.
-pub(super) const FIXUP_STOP: &str = "STOP POINT (fix-up): fix EVERY red REPAIR and the gate's output name - lint first by `make lint-fix CRATE=`; long functions split by step; each review finding, a small behavior fix too, with its test. Its task line may be restated to match the code. No plan section, decide, review, claims, task-start. One pass cannot: say why in Decisions, file nothing.";
+pub(super) const FIXUP_STOP: &str = "STOP POINT (fix-up): fix EVERY red REPAIR and the gate's output name - lint first by `make lint-fix CRATE=`; long functions split by step; a test per unreached line; each review finding, a small behavior fix too, with its test. Its task line may be restated to match the code. No plan section, decide, review, claims, task-start. One pass cannot: say why in Decisions, file nothing.";
 
 // The reds a fix-up's line names before "(+k more, in the gate's output)": the block stays under the prefix guard's 2,000
 // characters however many files a batch left unreached (a GUESS knob, a reading aid; the gate's output names every one).
@@ -188,24 +188,6 @@ pub(super) fn shown_reds(units: &[String]) -> Vec<String> {
     first.into_iter().chain(rest).take(REDS).cloned().collect()
 }
 
-// The parts of [`repair_line`] that grow with the entry, in the order they are cut where the block is too long: a fix-up's refused
-// rows, then its reds; any other's reading.
-pub(super) fn grown(r: &Repair) -> Vec<String> {
-    if r.kind == repairs::FIXUP {
-        return vec![refused_rows(r), shown_reds(&r.units).join("; ")];
-    }
-    vec![r.read()]
-}
-
-// The rows of the first-pass refusal a fix-up answers, each on a line of its own and whole: its unit is cut, and a cut row can lose the
-// path it names.
-fn refused_rows(r: &Repair) -> String {
-    r.refused.lines().fold(String::new(), |mut out, row| {
-        let _ = write!(out, "\nREFUSED by make land's first pass, whole: {row}");
-        out
-    })
-}
-
 // The block's line for a batch's fix-up: where the tree stands, what is red, and what is read first.
 fn fixup_line(r: &Repair) -> String {
     let shown = shown_reds(&r.units);
@@ -215,7 +197,11 @@ fn fixup_line(r: &Repair) -> String {
     } else {
         format!(" (+{more} more, in the gate's output)")
     };
-    let refused = refused_rows(r);
+    // a first-pass refusal it answers, whole: its unit is cut, and a cut row can lose the path it names
+    let refused = r.refused.lines().fold(String::new(), |mut out, row| {
+        let _ = write!(out, "\nREFUSED by make land's first pass, whole: {row}");
+        out
+    });
     // The lane's lint head start - clippy's machine fixes and the format of the red crates - is taken before any folded commit. A
     // superseded fix-up the lane folded into this one is a head start too, its parked commit named so that nobody has to relay it
     // by hand.
