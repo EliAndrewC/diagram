@@ -5,3 +5,4 @@
 # <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,<feature>:T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]
 T45 fix crates=- files=docs/process/RESEARCH_CLAIMS_CHECKED procedure=process-decision-conversion
 T46 fix crates=- files=docs/process/RESEARCH_POINTER_NAMES_FRAGMENT procedure=process-decision-conversion
+T48 fix crates=- files=docs/process/RESEARCH_WAITS_ON_SWITCH procedure=process-decision-conversion
