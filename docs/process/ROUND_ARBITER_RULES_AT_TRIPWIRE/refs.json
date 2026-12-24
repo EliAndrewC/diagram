@@ -304,6 +304,7 @@
     "rust/guard/shared/check_rounds/src/checks/handle.rs",
     "rust/guard/shared/check_rounds/src/checks/rounds.rs",
     "rust/guard/shared/check_rounds/src/checks/rounds/cap.rs",
+    "rust/guard/shared/check_rounds/src/checks/rounds/tests/develop.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks/reversal.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks/reversal/index.rs",
@@ -951,6 +952,10 @@
     },
     {
       "file": "rust/guard/shared/check_rounds/src/checks/rounds/cap.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds/tests/develop.rs",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {
