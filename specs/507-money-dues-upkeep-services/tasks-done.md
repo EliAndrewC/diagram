@@ -4,6 +4,9 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. 0403 to 0406, 0415, 0421 to 0423 and 0430 to 0432 on staging, their last checks at 928f219c1c; make record-owed names none of them and make record CHECK=1 passes, 2026-12-24
+- [x] T02 [kind: docs/map] The reply on diagram#36, after queue A lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict, the periods and classes found and empty, and what is still open, the canon beside (D2, D7; FR-001, FR-002, FR-006, FR-009 to FR-011)
+      research: rendering
+      verify: DONE. the reply posted on diagram#36 on 2026-12-23 (issuecomment-7994531228), taken in by gm-assistant
 - [x] T08 [kind: docs/map] The standing silences of 0256, 0261, 0264, 0268 and 0307, once all three queues have landed and outside them: read the source behind each figure first; where it bears it and a new question now gives the figure one of them says was not found, its sentence points to that question's file; nothing else in the five moves (D8; FR-007, FR-009)
       research: physical
       - [x] research pass  - [x] source passages read on the page images by the session (no source-reader unit was owed)  - [x] quote-check confirmed  - [x] source-applicability: no write-up changed, none owed  - [x] recorded and cited
