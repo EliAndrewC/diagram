@@ -177,19 +177,11 @@
   "rules": [
     {
       "file": "docs/process/claims-index.json",
-      "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.any_spelling_read"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused"
     },
     {
       "file": "docs/process/claims-index.json",
       "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes"
     },
     {
       "file": "docs/process/claims-index.json",

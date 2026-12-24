@@ -37,6 +37,15 @@
     "ruled": "ask:AGENT_WAVE_THROUGH_WORKFLOW-format-close",
     "waived": []
    }
+  },
+  "T51": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T07:43:41Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T95-format3.md",
+    "triage": "/diagram/.git/l7r-close-out/519-T95-triage1/reply.md"
+   }
   }
  }
 }

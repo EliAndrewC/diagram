@@ -14,3 +14,6 @@
 - [x] T26 [kind: docs/tooling] [procedure: close-out] the close-out of 519 T88, the conversion of `CONCERN_NEEDS_OWN_IDENT`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T51 [kind: docs/tooling] [procedure: close-out] the close-out of 519 T95, the conversion of `FEATURE_CLOSES_WITH_REPORT`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
