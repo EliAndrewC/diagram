@@ -122,6 +122,8 @@ pub fn no_words_of(c: &mut Command, names: impl Iterator<Item = std::ffi::OsStri
 // pool's default tokens. Asked at the runner's start and its own replacement, so nothing it runs inherits them.
 pub fn no_builder_settings(c: &mut Command) {
     c.env_remove(l7r_gate_rustc_base::BUILD_TOKENS);
+    // a base handed to the check or the landing that started this is not its work's
+    c.env_remove(l7r_gate_core::delta_base::VAR);
 }
 
 // The attempts' directory, in the lane's directory.
@@ -141,6 +143,8 @@ pub fn program_in(tree: &Path, program: &Path, args: &[&str], env: &[(&str, &str
     no_caller_words(&mut c);
     // `make static` then lints only the crates changed since main, not the whole workspace
     c.env("LINT_OWN", branches::MAIN);
+    // ...and every check reads its delta from main, as an empty base says: what the lane tests lands there
+    c.env(l7r_gate_core::delta_base::VAR, "");
     // the lane waits on these builds, so they take the build slot and the job tokens kept for the critical path
     c.env(l7r_gate_rustc_base::BUILD_CRITICAL, "1");
     c.envs(env.iter().copied());
