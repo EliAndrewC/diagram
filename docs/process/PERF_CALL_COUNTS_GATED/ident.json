@@ -1,8 +1,9 @@
 {
+  "summary": "Retired: a feature's call counts refused the push when they rose, and its timings were only printed.",
   "label": "RULED",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": {"none": "retired: its guard was deleted with no successor (481 plan D12, class (a))"},
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"},
-  "retired": {"date": "2026-11-07", "replaced_by": null, "why": "perf_review.py and the Python engine it counted were deleted (feature 444 T39, ea5638968e); the hollow push call was removed by 449 T223 (0559cff934); the work budget, which no ident yet names, holds the Rust stages' counted work"}
+  "triggers": [{"kind": "event", "case": "a gate on call counts is proposed again"}],
+  "enforcement": {"none": "retired: its check was deleted with the Python engine it counted (444 T39), and the push's call to it removed (449 T223)"},
+  "self_assessment": [{"kind": "tool", "what": "the recorded -start/-end pairs of its life judged by its lines again, and the asks on its refusal's subject counted in specs/*/arbiter.jsonl, each run under measurements/results/"}],
+  "retired": {"date": "2026-11-07", "replaced_by": "TIME_THE_GOAL_COUNT_THE_GATE", "why": "perf_review.py and the Python engine it counted were deleted (444 T39, ea5638968e), and the push's call, which then ran nothing, was removed (449 T223, 0559cff934); the Rust stages' counted work is held to its budget by make work-budget-review"}
 }

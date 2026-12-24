@@ -38,3 +38,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T22 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T15, the conversion of `PERF_AB_QUICK_FIRST`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T23 [kind: docs/tooling] docs/process/performance-checklist.md lines 17-18 say the call-count tripwire (feature 427) catches work creeping back, with make perf-fanout and make phase-calls: all three went with the Python engine (444 T39, 449 T223). Name make work-budget-review, which refuses a push past a stage's accepted count, in their place, and cite TIME_THE_GOAL_COUNT_THE_GATE's rules at that section (lines 12-18) and at l7r/diagram/CLAUDE.md lines 103-112, which state them uncited (found by 523 T18)
+      research: rendering
+- [ ] T24 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T18, the conversion of `PERF_CALL_COUNTS_GATED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
