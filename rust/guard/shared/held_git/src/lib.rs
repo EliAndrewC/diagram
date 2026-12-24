@@ -22,6 +22,7 @@ mod list;
 mod merge;
 mod pick;
 mod read;
+mod runs;
 #[path = "../../base/src/sha1.rs"]
 mod sha1;
 mod state;
@@ -44,6 +45,11 @@ pub struct Said {
 }
 
 impl Said {
+    // The same exit with `out` printed.
+    fn saying(self, out: String) -> Self {
+        Self { out, ..self }
+    }
+
     // Its exit was 0.
     #[must_use]
     pub fn ok(&self) -> bool {

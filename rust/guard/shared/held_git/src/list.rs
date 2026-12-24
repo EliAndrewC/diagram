@@ -89,7 +89,9 @@ impl Repo {
             let bare = parents.is_empty() && !specs.is_empty();
             let shows = same.is_none() && !(bare && self.between(None, c, &specs).is_empty());
             let joins = c.parents.len() > 1;
-            if shows && !(w.has("--no-merges") && joins) && !(w.has("--merges") && !joins) {
+            let first = parents.is_empty() || !w.has("--max-parents=0");
+            if first && shows && !(w.has("--no-merges") && joins) && !(w.has("--merges") && !joins)
+            {
                 out.push(c);
             }
             // where a parent holds the paths as they are, git follows that one alone
@@ -137,12 +139,15 @@ impl Repo {
         }
         let mut out = String::new();
         for c in each {
-            let _ = writeln!(out, "{}", formatted(option("--format=").unwrap(), c));
+            let words = formatted(option("--format=").unwrap(), c);
+            // an empty format says nothing, not an empty line
+            let gap = if words.is_empty() { "" } else { "\n" };
+            out += &format!("{words}{gap}");
             let was = c.parents.first().and_then(|p| self.commit_of(p));
             let names = self.between(was, c, &[]);
             // git names no file of a merge
             if w.has("--name-only") && c.parents.len() < 2 && !names.is_empty() {
-                let _ = writeln!(out, "\n{}", names.join("\n"));
+                let _ = writeln!(out, "{gap}{}", names.join("\n"));
             }
         }
         said(out)
@@ -221,6 +226,10 @@ impl Repo {
             patterns.push(words[0]);
             words = &words[1..];
         }
+        if w.has("-w") {
+            return self.named_in(patterns[0], &w);
+        }
+        assert!(!w.has("-n"), "no numbered lines known: {args:?}");
         let Some(specs) = self.specs(from, paths) else {
             return fails(128);
         };
@@ -256,6 +265,28 @@ impl Repo {
         listed(&w, &out)
     }
 
+    // `grep -n -z -w -E --untracked -e (<name>|<name>) -- . :(exclude)<dir>/`: each line of the files on disk that holds one of the names as
+    // a whole word, as `<path> NUL <line's number> NUL <line>`.
+    fn named_in(&self, pattern: &str, w: &Words) -> Said {
+        let names = pattern.strip_prefix('(').and_then(|p| p.strip_suffix(')'));
+        let but = w.paths.get(1).and_then(|p| p.strip_prefix(":(exclude)"));
+        let known = names
+            .zip(but)
+            .filter(|_| w.paths[0] == "." && w.free.is_empty());
+        let (names, but) = known.expect("the test's git in memory greps no other whole words");
+        let names: Vec<&str> = names.split('|').collect();
+        let part = |c: char| !(c.is_ascii_alphanumeric() || c == '_');
+        let mut out = String::new();
+        for (path, text) in self.work().iter().filter(|(p, _)| !p.starts_with(but)) {
+            for (line, n) in text.lines().zip(1..) {
+                if line.split(part).any(|word| names.contains(&word)) {
+                    let _ = writeln!(out, "{path}\0{n}\0{line}");
+                }
+            }
+        }
+        fails(i32::from(out.is_empty())).saying(out)
+    }
+
     // `diff-tree`: the files a commit changed on its one parent, nothing of a merge or a first commit, or what changed between two.
     pub fn diff_tree(&self, w: &Words) -> Said {
         let sides = match w.free[..] {
@@ -274,9 +305,15 @@ impl Repo {
             return fails(128);
         };
         let mut found = changes(&a.tree, &b.tree, w.has("-M"));
-        if w.has("--diff-filter=R") {
-            found.retain(|c| c.how == 'R');
+        for (flag, how) in [("--diff-filter=A", 'A'), ("--diff-filter=R", 'R')] {
+            found.retain(|c| !w.has(flag) || c.how == how);
         }
+        let specs: Vec<String> = w
+            .paths
+            .iter()
+            .map(|p| p.trim_end_matches('/').to_owned())
+            .collect();
+        found.retain(|c| specs.is_empty() || under(&specs, &c.path));
         let id = |text: Option<&String>| text.map_or_else(|| "0".repeat(40), |t| blob_id(t));
         let mode = |text: Option<&String>| if text.is_some() { "100644" } else { "000000" };
         let gap = if w.has("-z") { '\0' } else { '\t' };

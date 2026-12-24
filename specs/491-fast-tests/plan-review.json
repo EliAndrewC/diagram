@@ -654,6 +654,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T40 (land_carry's carry)": {
+   "sha256": "3bd6b946761684962a25d4d479b5040fa31e0545ef8bc93ff38efddfd3508f74",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T40 Approach (checklist part A)": {
+   "sha256": "5c58fd177015c789c30e923a2d7aee26f9d751a98be8cb8bcb5553896446a353",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T40 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "24c9a8f263c4d288e7e3b1f66921d3b524172fc599d1f8db96a75982527d7300",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4697,6 +4715,142 @@
      "why": "FR-001, FR-003 and D4 speak of git and make subprocesses and real-git tests, and SC-001's run lacks those two alone, so these are not asked to move; the task line names four tests and all four move. Whether they start git or make is tested by the SC-001 run this task makes. Nothing about their speed is settled or excused here."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T40 (land_carry's carry)",
+    "### T40 Approach (checklist part A)",
+    "### T40 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T40-1 fixture",
+     "summary": "The carry tests take their repository from a git held in memory (held_git) in place of a clone on disk; the tests are not redesigned one by one.",
+     "class": "within",
+     "why": "The GM asked for tests over 100 ms to be rewritten so that they are fast; the task's line asks for git output as values. The held git answers from values and starts no process, which is FR-001's effect on the tests and the purpose of the request."
+    },
+    {
+     "id": "T40-2 held_git extended",
+     "summary": "held_git learns the committing cherry-pick, reset --merge, merges over two bases, histogram diff and the rest the carry asks for.",
+     "class": "within",
+     "why": "It is what the moved tests need to keep checking what they check; the alternative is leaving them slow."
+    },
+    {
+     "id": "T40-3 held to real git",
+     "summary": "A script of commands runs on a real repository and on the one in memory, every answer compared; an unknown command or option stops the test.",
+     "class": "within",
+     "why": "Guards the fixture's truth in held_git's own e2e tests; it takes nothing from what was asked."
+    },
+    {
+     "id": "T40-4 six kept on real git",
+     "summary": "Six tests stay on real git in e2e modules: four of carry::tests, two of carry::pull_plan, each with a reason.",
+     "class": "within",
+     "why": "FR-003 and D4 allow kept tests named with a reason, at most five a module. FR-005 counts Rust test modules and D4 places the cap at <module>::tests::e2e, so carry::tests (4) and carry::pull_plan::tests (2) are counted apart and each is under five. The GM's own words leave room for special circumstances, and each reason is about what git itself does."
+    },
+    {
+     "id": "T40-5 none removed",
+     "summary": "No test is removed; names and assertions stand.",
+     "class": "within",
+     "why": "FR-004 asks that a removed test's decision be named against what now checks it; with none removed nothing is lost."
+    },
+    {
+     "id": "T40-6 between 10 and 100 ms",
+     "summary": "Past 100 ms only the tests on real git remain; each test left between 10 and 100 ms gets a row and a reason in kept-slow/T40.tsv.",
+     "class": "within",
+     "why": "The GM: definitely anything over 100 ms, and probably anything over 10 ms if that seems doable. The task's line says the same, a kept one named with its reason."
+    },
+    {
+     "id": "T40-7 refs.rs and T94",
+     "summary": "process_idents/refs.rs starts its git grep through l7r_base::spawn, a passing start failure now retried; T94 is built here.",
+     "class": "within",
+     "why": "Same command and same answer, needed so a test can answer it; it adds work toward the request and drops none."
+    },
+    {
+     "id": "T40-8 carry::relaid left",
+     "summary": "carry::relaid's tests, added after the census, are left on real git and filed as T96, to land before T73.",
+     "class": "within",
+     "why": "The task's tests are those the census names with its id, and these are not among them. The work is filed with a landing order, so the request still reaches them; slow tests that check rightly are not a defect left in this step."
+    },
+    {
+     "id": "T40-9 measurement",
+     "summary": "The tests' serial seconds before and after, three passes, one test at a time, by the census's scripts, with the host's load.",
+     "class": "within",
+     "why": "The serial-seconds half of FR-006, done the way the census was. The section does not say the tier's split is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T40 (land_carry's carry)",
+    "### T40 Approach (checklist part A)",
+    "### T40 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-held-repository",
+     "summary": "The carry tests take their repository from held.rs, a git held in memory, in place of clones on disk",
+     "class": "within",
+     "why": "It rewrites the slow tests to work on values, which is what the GM asked of tests over 100 ms and what FR-001 and the task's line say."
+    },
+    {
+     "id": "D2-held-git-learns",
+     "summary": "held_git learns cherry-pick and its continue/skip/abort, reset --merge, criss-cross merges, histogram diff and run placement, and the smaller options",
+     "class": "within",
+     "why": "These are what the moved tests ask of git; modeling them keeps the same decisions checked. No request is reduced."
+    },
+    {
+     "id": "D3-held-to-real-git",
+     "summary": "Each modeled command is compared with real git by a script in held_git's tests/e2e; an unknown command stops the test",
+     "class": "within",
+     "why": "It guards the model's truth, so the faster tests still accomplish the same thing, the GM's own condition."
+    },
+    {
+     "id": "D4-six-kept-e2e",
+     "summary": "No test removed; six stay on real git in e2e modules (four of carry::tests, two of carry::pull_plan), each with its reason",
+     "class": "within",
+     "why": "Plan D4 and FR-003 allow five a module with a named reason; four and two are under it, and each reason is something git itself does."
+    },
+    {
+     "id": "D5-product-spawns",
+     "summary": "refs.rs's git grep and untracked.rs's ls-files and status start through l7r_base::spawn; a start that fails for a passing reason is tried again",
+     "class": "within",
+     "why": "Same commands, needed so a test can answer them. The retry is a stated by-product that changes no answer, so FR-004's unchanged behavior holds in substance."
+    },
+    {
+     "id": "D6-T94-built-here",
+     "summary": "T94 is built in this task, with take_main's refs.json test taken off real git",
+     "class": "within",
+     "why": "It takes one more test off real git, which is the work asked for."
+    },
+    {
+     "id": "D7-relaid-to-T96",
+     "summary": "carry::relaid's tests, which came after the census, are left to T96, landing before T73",
+     "class": "within",
+     "why": "They are not among the tests the census named for this task, and the work stays owed inside the feature by a named task with an order."
+    },
+    {
+     "id": "D8-three-over-bar-to-T99",
+     "summary": "Three tests that run builder-done or task-add whole, moved to memory, still take 109 to 120 ms on a loaded host and are left to T99, landing before T73",
+     "class": "within",
+     "why": "The GM said 'definitely fixing anything over 100ms'. The section does not call these done or exempt: it says they are over the bar and files the rest of the work inside the same feature with an order. He set no order among tasks, so this is sequencing, not a carve-out. It rests on T99 being filed as the section says."
+    },
+    {
+     "id": "D9-between-the-bars",
+     "summary": "Each test left between 10 and 100 ms has a row and a reason in kept-slow/T40.tsv",
+     "class": "within",
+     "why": "The GM asked for those over 10 ms 'if that seems doable'; a named reason a test answers that."
+    },
+    {
+     "id": "D10-measured-how",
+     "summary": "Before and after by the census's script, three passes, one test at a time, load beside them, against the binary built before the first edit",
+     "class": "within",
+     "why": "It is FR-006's before-and-after record; no target is set and none is dropped."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -6093,6 +6247,74 @@
      "summary": "The under_load tests and a few of drain's and orphan's that start real processes, but neither git nor make, stay where they are.",
      "class": "within",
      "why": "FR-001, FR-003 and D4 speak of git and make subprocesses and real-git tests, and SC-001's run lacks those two alone, so these are not asked to move; the task line names four tests and all four move. Whether they start git or make is tested by the SC-001 run this task makes. Nothing about their speed is settled or excused here."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T40": {
+   "section_sha256": "ac48c0a71bb8615f251cce6420661dbdf002c8024b0d51eb26d1694830e28bbb",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-held-repository",
+     "summary": "The carry tests take their repository from held.rs, a git held in memory, in place of clones on disk",
+     "class": "within",
+     "why": "It rewrites the slow tests to work on values, which is what the GM asked of tests over 100 ms and what FR-001 and the task's line say."
+    },
+    {
+     "id": "D2-held-git-learns",
+     "summary": "held_git learns cherry-pick and its continue/skip/abort, reset --merge, criss-cross merges, histogram diff and run placement, and the smaller options",
+     "class": "within",
+     "why": "These are what the moved tests ask of git; modeling them keeps the same decisions checked. No request is reduced."
+    },
+    {
+     "id": "D3-held-to-real-git",
+     "summary": "Each modeled command is compared with real git by a script in held_git's tests/e2e; an unknown command stops the test",
+     "class": "within",
+     "why": "It guards the model's truth, so the faster tests still accomplish the same thing, the GM's own condition."
+    },
+    {
+     "id": "D4-six-kept-e2e",
+     "summary": "No test removed; six stay on real git in e2e modules (four of carry::tests, two of carry::pull_plan), each with its reason",
+     "class": "within",
+     "why": "Plan D4 and FR-003 allow five a module with a named reason; four and two are under it, and each reason is something git itself does."
+    },
+    {
+     "id": "D5-product-spawns",
+     "summary": "refs.rs's git grep and untracked.rs's ls-files and status start through l7r_base::spawn; a start that fails for a passing reason is tried again",
+     "class": "within",
+     "why": "Same commands, needed so a test can answer them. The retry is a stated by-product that changes no answer, so FR-004's unchanged behavior holds in substance."
+    },
+    {
+     "id": "D6-T94-built-here",
+     "summary": "T94 is built in this task, with take_main's refs.json test taken off real git",
+     "class": "within",
+     "why": "It takes one more test off real git, which is the work asked for."
+    },
+    {
+     "id": "D7-relaid-to-T96",
+     "summary": "carry::relaid's tests, which came after the census, are left to T96, landing before T73",
+     "class": "within",
+     "why": "They are not among the tests the census named for this task, and the work stays owed inside the feature by a named task with an order."
+    },
+    {
+     "id": "D8-three-over-bar-to-T99",
+     "summary": "Three tests that run builder-done or task-add whole, moved to memory, still take 109 to 120 ms on a loaded host and are left to T99, landing before T73",
+     "class": "within",
+     "why": "The GM said 'definitely fixing anything over 100ms'. The section does not call these done or exempt: it says they are over the bar and files the rest of the work inside the same feature with an order. He set no order among tasks, so this is sequencing, not a carve-out. It rests on T99 being filed as the section says."
+    },
+    {
+     "id": "D9-between-the-bars",
+     "summary": "Each test left between 10 and 100 ms has a row and a reason in kept-slow/T40.tsv",
+     "class": "within",
+     "why": "The GM asked for those over 10 ms 'if that seems doable'; a named reason a test answers that."
+    },
+    {
+     "id": "D10-measured-how",
+     "summary": "Before and after by the census's script, three passes, one test at a time, load beside them, against the binary built before the first edit",
+     "class": "within",
+     "why": "It is FR-006's before-and-after record; no target is set and none is dropped."
     }
    ],
    "verdict": "CLEAR"

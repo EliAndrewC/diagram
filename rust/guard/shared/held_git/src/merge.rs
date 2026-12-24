@@ -4,6 +4,7 @@
 use std::path::Path;
 use std::rc::Rc;
 
+use super::lines::BASES;
 use super::read::tree_id;
 use super::state::{under, Commit, Repo, Tree, Words};
 use super::write::valued;
@@ -79,7 +80,7 @@ impl Repo {
             return fails(1);
         }
         self.stand_at(next);
-        self.head = head;
+        self.last = std::mem::replace(&mut self.head, head);
         fails(0)
     }
 
@@ -92,8 +93,16 @@ impl Repo {
         }
     }
 
-    // `checkout <branch>`.
+    // `checkout <branch>`, or with `-` what HEAD stood on before.
     pub fn switch(&mut self, branch: &str) -> Said {
+        if branch == "-" {
+            let last = self.last.clone();
+            let Some(name) = last.strip_prefix("refs/heads/") else {
+                let next = self.commit_of(&last).unwrap().tree.clone();
+                return self.moved(last, next, false);
+            };
+            return self.switch(name);
+        }
         let name = format!("refs/heads/{branch}");
         let Some(next) = self.commit_of(&name).map(|c| c.tree.clone()) else {
             return fails(1);
@@ -107,7 +116,7 @@ impl Repo {
         let Some((a, b)) = self.commit_of(ours).zip(self.commit_of(theirs)) else {
             return fails(128);
         };
-        let base = self.shared(a, b).map_or_else(Tree::new, |c| c.tree.clone());
+        let base = self.base_tree(a, b);
         let union = self.union([&base, &a.tree, &b.tree], [ours, theirs]);
         if !union.stopped.is_empty() {
             let each = union.stopped.keys();
@@ -156,9 +165,7 @@ impl Repo {
         if w.has("--ff-only") || self.index != ours.tree || self.own.join("MERGE_HEAD").exists() {
             return fails(128);
         }
-        let base = self
-            .shared(ours, theirs)
-            .map_or_else(Tree::new, |c| c.tree.clone());
+        let base = self.base_tree(ours, theirs);
         let theirs = if strategy == ["ours"] {
             &base
         } else {
@@ -186,10 +193,31 @@ impl Repo {
         fails(i32::from(!stopped.is_empty()))
     }
 
+    // What a merge of the two is made over: the files of the one commit both descend from, or where a criss-cross left two, those two
+    // joined, a stop between them written into its file.
+    fn base_tree(&self, ours: &Commit, theirs: &Commit) -> Tree {
+        match self.bases(ours, theirs)[..] {
+            [] => Tree::new(),
+            [one] => one.tree.clone(),
+            [a, b] => {
+                // git joins the older to the newer
+                let below = self.base_tree(a, b);
+                let mut union = self.union([&below, &a.tree, &b.tree], BASES);
+                let stopped = std::mem::take(&mut union.stopped).into_iter();
+                union
+                    .tree
+                    .extend(stopped.map(|(path, (_, text))| (path, text)));
+                union.tree
+            }
+            _ => panic!("the test's git in memory joins no three merge bases"),
+        }
+    }
+
     pub fn merge_abort(&mut self) -> Said {
-        if std::fs::remove_file(self.own.join("MERGE_HEAD")).is_err() {
+        if !self.own.join("MERGE_HEAD").exists() {
             return fails(128);
         }
+        self.quit();
         self.stand_at(self.head_tree());
         fails(0)
     }
@@ -233,16 +261,22 @@ impl Repo {
         fails(0)
     }
 
-    // `mv <file> <file>`. As git does, it refuses a file not tracked or unmerged, or a name already taken.
+    // `mv <file> <file>`, or a directory whole. As git does, it refuses what is not tracked or is unmerged, or a name already taken.
     pub fn rename(&mut self, from: &str, was: &str, now: &str) -> Said {
         let named = self.specs(from, &[was, now]).unwrap();
         let [was, now] = [&named[0], &named[1]];
-        if self.top.join(now).exists() || !self.index.contains_key(was) {
+        let files = self.index.keys();
+        let files: Vec<String> = files.filter(|p| under(&named[..1], p)).cloned().collect();
+        if self.top.join(now).exists() || files.is_empty() {
             return fails(128);
         }
-        let text = self.index.remove(was).unwrap();
-        self.index.insert(now.clone(), text);
-        std::fs::rename(self.top.join(was), self.top.join(now)).unwrap();
+        if std::fs::rename(self.top.join(was), self.top.join(now)).is_err() {
+            return fails(128);
+        }
+        for path in files {
+            let text = self.index.remove(&path).unwrap();
+            self.index.insert(path.replacen(was, now, 1), text);
+        }
         fails(0)
     }
 }

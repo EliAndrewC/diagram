@@ -7,6 +7,7 @@ use l7r_base::tool::ask;
 use super::top;
 use crate::{output, run, Said};
 
+mod carries;
 mod picks;
 
 // One step of the script: a file written or removed under both repositories, or a git command run in both.

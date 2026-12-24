@@ -219,7 +219,6 @@ fn resumed(tag: &str, tree: &dyn Fn(&str) -> String) -> Value {
         ],
     );
     let sha = git(&builder, &["rev-parse", "HEAD"]);
-    git(&root, &["fetch", "-q", &builder.to_string_lossy(), "HEAD"]);
     let stopped = apply(&root, &sha, false).unwrap();
     assert!(matches!(stopped, Applied::Conflict(_)), "{stopped:?}");
     let shown = std::fs::read_to_string(root.join(REVIEW)).unwrap();

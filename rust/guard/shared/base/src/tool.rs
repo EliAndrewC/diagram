@@ -59,7 +59,7 @@ fn hook_query(bash: &mut Command) {
 // whatever the variable says, where a file's stat data is stale and its content unchanged; and `git add --dry-run`, which takes the lock
 // on every call and dies where it is held. The guards' direct `Command::new("git")` calls refresh no index (`rev-parse`, `for-each-ref`,
 // a tree-to-tree diff).
-fn command(program: &str) -> Command {
+pub(crate) fn command(program: &str) -> Command {
     let mut asked = Command::new(program);
     asked.env("GIT_OPTIONAL_LOCKS", "0");
     asked

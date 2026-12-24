@@ -24,6 +24,18 @@ pub(super) fn valued<'a>(args: &[&'a str], flag: &str) -> (Vec<&'a str>, Vec<&'a
     (values, rest)
 }
 
+// What git says of a commit whose signing program fails.
+pub(super) const UNSIGNED: &str =
+    "error: gpg failed to sign the data:\nfatal: failed to write commit object";
+
+// A refusal of exit `code` in git's words.
+pub(super) fn refused(code: i32, why: &str) -> Said {
+    Said {
+        err: why.to_owned(),
+        ..fails(code)
+    }
+}
+
 impl Repo {
     // `add`, and its `--dry-run`, which names what it would stage and stages nothing.
     pub fn add(&mut self, from: &str, w: &Words) -> Said {
@@ -69,6 +81,9 @@ impl Repo {
     pub fn commit(&mut self, from: &str, args: &[&str]) -> Said {
         // `-C <commit>`: its message and its author's time, kept; `--amend`: HEAD's, and HEAD's parents in place of HEAD
         let (kept, args) = valued(args, "-C");
+        let (file, args) = valued(&args, "-F");
+        let file = file.first();
+        let written = file.map(|f| std::fs::read_to_string(self.top.join(f)).unwrap());
         let amended = args
             .contains(&"--amend")
             .then(|| self.commit_of("HEAD").unwrap().clone());
@@ -88,23 +103,23 @@ impl Repo {
             .map(|(_, a)| *a)
             .collect();
         let w = Words::of(&rest);
+        let all = |f: &&str| !f.starts_with("--") && f.contains('a');
+        if w.flags.iter().any(all) {
+            self.index = self.tracked();
+            self.stages.clear();
+        }
         if !self.stages.is_empty() {
             return fails(128);
         }
         let (merging, words_of) = (self.own.join("MERGE_HEAD"), self.own.join("MERGE_MSG"));
         let given = message.map(|m| args[m + 1].to_owned());
+        let given = given.or(written.map(|w| w.trim_end().to_owned()));
         let given = given.or_else(|| kept.as_ref().map(|(words, _)| words.clone()));
         let said = given.or_else(|| std::fs::read_to_string(&words_of).ok());
         let words: Vec<&str> = w.free.iter().chain(&w.paths).copied().collect();
         let specs = self.specs(from, &words).unwrap();
         let mut tree = self.index.clone();
-        if w.flags
-            .iter()
-            .any(|f| !f.starts_with("--") && f.contains('a'))
-        {
-            tree = self.tracked();
-            self.index.clone_from(&tree);
-        } else if !specs.is_empty() {
+        if !specs.is_empty() {
             let named = |t: Tree| t.into_iter().filter(|(p, _)| under(&specs, p));
             tree = self.head_tree();
             tree.retain(|p, _| !under(&specs, p));
@@ -123,6 +138,9 @@ impl Repo {
         let onto = parents.first().and_then(|p| self.commit_of(p));
         let onto = onto.map_or_else(Tree::new, |c| c.tree.clone());
         let joins = merging.exists() || parents.len() > 1;
+        if self.unsigned() {
+            return refused(128, UNSIGNED);
+        }
         if !w.has("--allow-empty") && !joins && changes(&onto, &tree, false).is_empty() {
             return fails(1);
         }
@@ -196,8 +214,12 @@ impl Repo {
             self.refs.remove(w.free[0]);
             return fails(0);
         }
-        // git's rule for a ref's name, the part a fixture breaks
-        if w.free[0].contains("..") {
+        // git's rules for a ref's name, those a fixture breaks
+        let within = |a: &str, b: &str| a.strip_prefix(b).is_some_and(|r| r.starts_with('/'));
+        let mut held = self.refs.keys();
+        // one ref cannot stand below another
+        let meets = held.any(|r| within(r, w.free[0]) || within(w.free[0], r));
+        if meets || w.free[0].contains("..") {
             return fails(128);
         }
         let Some(id) = self.commit_of(w.free[1]).map(|c| c.id.clone()) else {
@@ -213,6 +235,19 @@ impl Repo {
             return fails(128);
         }
         self.refs.insert(w.free[0].to_owned(), id);
+        fails(0)
+    }
+
+    // `gc --prune=now`: a commit no ref and no tree's HEAD reaches is gone.
+    pub fn pruned(&mut self) -> Said {
+        let heads = self.trees.iter().map(|(_, head)| head);
+        let tips = self.refs.values().chain(heads);
+        let tips = tips.filter_map(|tip| self.commit_of(tip));
+        let kept: Vec<String> = tips
+            .flat_map(|tip| self.history(tip))
+            .map(|c| c.id.clone())
+            .collect();
+        self.commits.retain(|c| kept.contains(&c.id));
         fails(0)
     }
 
@@ -247,6 +282,11 @@ impl Repo {
             return fails(0);
         }
         self.config.get(name).map_or_else(|| fails(1), said)
+    }
+
+    // Whether a commit is to be signed by a program that fails.
+    pub fn unsigned(&self) -> bool {
+        self.config.get("gpg.program").is_some_and(|p| p == "false")
     }
 
     // `update-index --add --index-info`, fed `<mode> <id>\t<path>` a line: each path in the index. Of an id only the empty file's is known.
@@ -293,7 +333,7 @@ impl Repo {
             return self.from_rev(from, w);
         }
         if w.has("--detach") {
-            let Some(c) = self.commit_of(w.free[0]) else {
+            let Some(c) = self.commit_of(w.free.first().unwrap_or(&"HEAD")) else {
                 return fails(128);
             };
             let (id, next) = (c.id.clone(), c.tree.clone());
@@ -332,8 +372,9 @@ impl Repo {
     }
 
     // `worktree add <path>`: the new tree, a repository of its own here that stands where this one's HEAD does, on a branch of the
-    // directory's name unless `--detach` is given.
+    // directory's name, or the one `-b` gives, unless `--detach` is given.
     pub fn linked(&self, at: &Path, words: &[&str]) -> Self {
+        let (named, words) = valued(words, "-b");
         let free = Words::of(&words[2..]).free;
         let path = at.join(free[0]);
         let commit = free.get(1).unwrap_or(&"HEAD");
@@ -344,7 +385,7 @@ impl Repo {
         crate::worktree(&self.common, &tree.top, &id);
         tree.head = self.commit_of(commit).unwrap().id.clone();
         if !words.contains(&"--detach") {
-            let branch = format!("refs/heads/{id}");
+            let branch = format!("refs/heads/{}", named.first().unwrap_or(&id.as_str()));
             let at = std::mem::replace(&mut tree.head, branch.clone());
             tree.refs.insert(branch, at);
         }
