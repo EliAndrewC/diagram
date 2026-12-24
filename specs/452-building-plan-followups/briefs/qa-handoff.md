@@ -83,3 +83,22 @@ FOR THE CASCADE:
 IMPLEMENTATION-CHECK LINES: no new question.
 FOR A CORRECTION TASK: none. FOR THE MERGE: none. WAITS ON: none.
 **`make quote-verbatim`** on 0108, 0093, 0038 and 0090: every quotation this session added or lengthened is VERBATIM; what is left NOT-CHECKED stands in notes this session did not touch.
+## Session R3 (2026-12-24): T017 (0097, 0334), T29 (0097), T22 (0107)
+- SECTION=0097/staff-rowhouses-and-barracks-nagaya (one footnote added, note `rope-men`; no visible word changed)
+- SECTION=0334/how-a-rowhouses-dwellings-were-entered (its notes file only: `hoppou-shibata-ashigaru` ends with a remark that no page read says what the rope office did)
+- SECTION=0097/how-our-maps-draw-staff-rowhouses-and-barracks-nagaya (block and item `row-of-48-ft`: names no plan, 4 ken given as ~24 ft)
+- SECTION=0107/how-our-maps-draw-the-kitchen (the `data-guess` of `kitchen-has-door-outside-2`)
+**Verdicts.** T017: what 御綱方 did at Shibata, at any other domain, and how it was read: SILENT. The term is not glossed. A travel page (niitabi.com, recorded rejected) prints it 御網方, "net office", and gives 御年寄組 where the museum has 御旗指組; it says nothing of the work. So the character itself is in some doubt, and the note says so. The two files still translate the museum's sentence differently ("rope men", "men of the rope office"); 0097's page has 5 bytes left under its cap, so it was left.
+T017, the tooltip: YES, `banner` landed inside "banner-bearer" in 0334's note. Cause: the variant line `banner<TAB>banner` of glossary-variants.txt, since record.js treats a hyphen as a word's end. Mended by a new term, `banner-bearer` (variants banner-bearers, flag-bearer, flag-bearers), which wins as the longer match; it also covers 0097's "flag-bearer". Read from the matching code and the built glossary.js, not looked at in a browser.
+T22: the pop-up's first guess is `{0107#kitchen-has-door-outside-2}`, and the docs row opens with its words, so they were mended there. "Often" is KEPT, because a source says it: `jaanus-katteguchi`, "often tucked away at the rear", of late Edo houses of middle-ranking warriors. The guess now names those houses; before, it said "the house" of any house.
+**New keys:** none. New glossary term: `banner-bearer` (40290).
+**Searches run:** `make archive-find TERMS=` and `make research-search KEY=452a-t017`; the National Diet Library's full-text search; ten web searches. No archive search is owed.
+**Checks run:** none by an agent. `make quote-verbatim` on 0097 and 0334: no quotation was added or altered; what it leaves NOT-CHECKED stands in notes on `hatchobori-jawiki`, `sakai-bugyosho-kachu-nagaya-takaya` and `kochi-hantei-jstage`, untouched here. The live museum page answers it 403; the archive holds it (f2/f2ed65b5e148).
+**Checks owed (C1):** quote-check and record-format on what `make record-owed` names of 0097 (both pages), 0334 and 0107.drawing; `make page-check` for the term `banner-bearer`.
+**The claims sheet.** The `coordinator | 449` row of 2026-12-02 holds 0107 too, as it holds 0099 and 0331; not released. No other page tree has touched these three questions.
+FOR THE CASCADE:
+- T29: pop-up `sheet/barracks`: put `{0097#row-of-48-ft}` back on its Guesses tab; the item now names no plan.
+- T22: `make building-programs` is owed (the `kitchen` row of `docs/guidance/maps/building-programs/part-4.md` still has the old words), and the look of pop-up `sheet/kitchen` with it.
+IMPLEMENTATION-CHECK LINES: no new question.
+HELD, FOR THE DRAWING: none. FOR A CORRECTION TASK: none. FOR THE MERGE: none.
+WAITS ON: 新発田藩史料, vol. 2 (藩臣篇, 1988), the domain's printed rolls, the likeliest place for the post; not read, and not put on the download list.

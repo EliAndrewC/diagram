@@ -280,6 +280,8 @@ bangumi	bangumi
 banner	banner
 banner garrison	banner
 banner garrisons	banner
+banner-bearer	banner-bearer
+banner-bearers	banner-bearer
 bannerman	hatamoto
 bannerman's	hatamoto
 bannermen	hatamoto
@@ -1845,6 +1847,8 @@ fixed courier house	fixed courier house
 fixed courier houses	fixed courier house
 fixed rate	fixed-rate
 fixed-rate	fixed-rate
+flag-bearer	banner-bearer
+flag-bearers	banner-bearer
 flat grain	flat grain
 flat-grained	flat grain
 fletched	fletcher
