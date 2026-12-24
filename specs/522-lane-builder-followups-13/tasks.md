@@ -35,3 +35,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T24 [bugfix] [kind: local/tooling] agent-prefix-hooks passes a wave on WAVE_OK without logging it (verdict, rust/guard/session/src/guards/agent_prefix_hooks.rs), so AGENT_WAVE_THROUGH_WORKFLOW's measurement cannot count the escape; log it as AGENT_PREFIX_OK's use is (519 T85's report, 2026-12-24)
       research: rendering
+- [ ] T30 [bugfix] [kind: local/tooling] a conversion whose feature is at its task cap cannot file what it finds: make task-add sends it to the successor, and the hand-in's scope (rust/gate/crates/plan_procedure/src/procedure/close/scope.rs) refuses the successor's plan.md and queue.txt, taking its tasks.md alone; met by 519 T85, T87 and T88 (2026-12-24), whose findings the session filed by hand
+      research: rendering
