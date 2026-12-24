@@ -216,5 +216,19 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     Outcome::refuse(err)
 }
 
+// A file of the tree that is known to read Rust's sources, by which the scan proves that the detector still sees one.
+const KNOWN_READER: &str = "tests/hooks/test-make-only-hooks.sh";
+
+// The detector over the tree's tracked files (`tree_scans.rs`): `make rust-tooling` asks that each reader it finds has its row, and this
+// that it finds them at all.
+pub(super) fn scan(root: &Path) -> Vec<String> {
+    let listed = super::git_text(root, &["ls-files"]);
+    let files: Vec<&str> = listed.split_whitespace().collect();
+    if readers(root, &files).iter().any(|f| f == KNOWN_READER) {
+        return Vec::new();
+    }
+    vec![format!("the detector of rust_tooling.rs does not find {KNOWN_READER}, a file known to read the sources - mend the detector, or name another known reader where that file reads them no more")]
+}
+
 #[cfg(test)]
 mod tests;

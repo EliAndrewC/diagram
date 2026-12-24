@@ -8,18 +8,35 @@ use l7r_records::features::task_file;
 
 use super::super::own_file::form;
 use super::super::wrote::Wrote;
-use super::{common_of, landed, quick_repo, tree, words};
+use super::{landed, quick_repo, words};
+use crate::held::{cites, one_check};
 use crate::tests::env_of;
 
-const STANDALONE: &str = "specs/open/standalone-tasks";
+pub(super) const STANDALONE: &str = "specs/open/standalone-tasks";
 
-// `make quick` over the specs alone: red where a file cites `FR-4..`, as [`super::QUICK_MAKEFILE`]'s lint is over tasks.md.
-const OVER_SPECS: &str = "quick:\n\t@! grep -rn 'FR-4[0-9][0-9]' specs\n";
+// A `make quick` over the specs alone: red where a file cites `FR-4..`, as [`crate::held::lint`] is over tasks.md.
+fn over_specs(at: &Path) -> (i32, String) {
+    let mut said = String::new();
+    let mut dirs = vec![at.join("specs")];
+    while let Some(dir) = dirs.pop() {
+        for path in std::fs::read_dir(dir).unwrap().map(|e| e.unwrap().path()) {
+            if path.is_dir() {
+                dirs.push(path);
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).unwrap();
+            for line in text.lines().filter(|l| cites(l).is_some()) {
+                said += &format!("{}:{line}\n", path.display());
+            }
+        }
+    }
+    (i32::from(!said.is_empty()), said)
+}
 
 // [`quick_repo`] with feature 9001's list, landed.
-fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
+fn world(tag: &str) -> (l7r_gate_task_tree::told::Told, PathBuf) {
     let (dir, root) = quick_repo(tag);
-    put(&root, "Makefile", OVER_SPECS);
+    one_check("specs", over_specs);
     put(&root, "specs/9001-x/spec.md", "# X\n\n**Status**: Open\n");
     put(&root, "specs/9001-x/tasks.md", "- [ ] T01 one\n");
     landed(&root);
@@ -28,7 +45,12 @@ fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
 
 // The filing of `title` with `args` after `--form file` and the environment `env`, its kind asked as `make task-add`'s own is
 // and `PRIORITY=no` given.
-fn file(root: &Path, args: &[&str], title: &str, env: &[(&str, &str)]) -> (crate::Reply, Wrote) {
+pub(super) fn file(
+    root: &Path,
+    args: &[&str],
+    title: &str,
+    env: &[(&str, &str)],
+) -> (crate::Reply, Wrote) {
     let mut wrote = Wrote::default();
     let args = words(&[&["--form", "file"], args].concat());
     let env = [&[("TASK_PRIORITY", "no")], env].concat();
@@ -257,66 +279,18 @@ fn a_filing_with_no_feature_for_it_or_red_in_quick_leaves_nothing() {
 fn a_file_another_writer_edited_while_quick_ran_is_left() {
     let (_dir, root) = world("own-file-edited");
     let kind = [("TASK_KIND", "mechanism/tooling")];
-    for (recipe, why) in [
-        (
-            "echo more >> specs/open/standalone-tasks/S1.md; false",
-            "S1.md: something else edited S1 while",
-        ),
-        (
-            "rm specs/open/standalone-tasks/S2.md; false",
-            "S2.md: No such file",
-        ),
+    let edited: fn(&Path) = |at| std::fs::write(at.join("S1.md"), "more\n").unwrap();
+    let removed: fn(&Path) = |at| std::fs::remove_file(at.join("S2.md")).unwrap();
+    for (meanwhile, why) in [
+        (edited, "S1.md: something else edited S1 while"),
+        (removed, "S2.md: No such file"),
     ] {
-        put(&root, "Makefile", &format!("quick:\n\t@{recipe}\n"));
+        one_check("edit", move |at| {
+            meanwhile(&at.join(STANDALONE));
+            (1, String::new())
+        });
         let (said, _) = file(&root, &[], "t", &kind);
         assert_ne!(said.code, 0);
         assert!(said.stderr.contains(why), "{}", said.stderr);
     }
-}
-
-// Two trees filing at once, tasks of each kind, and an id that stands only on `staging`.
-#[test]
-fn two_trees_filing_at_once_never_get_one_id() {
-    let (_dir, root) = world("own-file-two");
-    let other = tree(&root, "b1");
-    for args in [&[][..], &["9001"]] {
-        let kind = [("TASK_KIND", "mechanism/tooling")];
-        let ids: Vec<String> = std::thread::scope(|s| {
-            let filings = [&root, &other].map(|at| s.spawn(move || file(at, args, "t", &kind).0));
-            let said = filings.map(|f| f.join().unwrap());
-            said.map(|r| r.stdout.split(' ').nth(1).unwrap_or(&r.stderr).to_owned())
-                .to_vec()
-        });
-        assert_ne!(ids[0], ids[1]);
-        let mut ids = ids;
-        ids.sort();
-        let want = if args.is_empty() {
-            ["S1", "S2"]
-        } else {
-            ["F9001.T10", "F9001.T11"]
-        };
-        assert_eq!(ids, want);
-    }
-    // on a branch alone: another tree's landed file, its reservation gone
-    put(&other, &format!("{STANDALONE}/S8.md"), "x");
-    put(&other, "specs/9001-x/tasks/closed/F9001.T18.md", "x");
-    crate::git(&other, &["add", "-A"]);
-    crate::git(&other, &["commit", "-qm", "filed"]);
-    crate::git(&other, &["branch", "-f", "staging", "HEAD"]);
-    let _ = std::fs::remove_file(common_of(&root).join("task-ids.txt"));
-    let kind = [("TASK_KIND", "mechanism/tooling")];
-    assert!(file(&root, &[], "t", &kind).0.stdout.contains("S9 filed"));
-    assert!(file(&root, &["9001"], "t", &kind)
-        .0
-        .stdout
-        .contains("F9001.T19 filed"));
-    // ...and an id that stands is refused wherever it does
-    let free = |id: &str| super::super::id::free(&root, id);
-    assert_eq!(free("S10"), Ok(()));
-    assert_eq!(free("S8").unwrap_err(), format!("S8 is taken at refs/heads/staging ({STANDALONE}/S8.md): an id is never given twice (498 D2)"));
-    assert!(free("F9001.T01")
-        .unwrap_err()
-        .contains("is taken in this tree (specs/9001-x/tasks.md)"));
-    put(&root, "specs/closed/standalone-tasks/S9.md", "x");
-    assert!(free("S9").unwrap_err().contains("found twice"));
 }

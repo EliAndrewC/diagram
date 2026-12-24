@@ -32,7 +32,7 @@
 # the kept logs, the oldest removed once a run before the fan-out; no reader but a person and the stream opens them.
 #
 # Seams for the suite (tests/hooks/test-static-run.sh): STATIC_GATE (the gate launcher), STATIC_LAYOUT (layout_carry.sh),
-# STATIC_ROOT (the tree). LINT_OWN=<rev> reaches `rust lint --own` (462 T581).
+# STATIC_GUARD (the guard launcher), STATIC_ROOT (the tree). LINT_OWN=<rev> reaches `rust lint --own` (462 T581).
 # THE LINT IN ONE WIDE SLOT (468 T225): the lint step asks `--wide`, every owed crate's passes side by side under one wide build slot
 # (`rust/gate/crates/rustc/src/rustc/lint/wide.rs`), where a builder's lint takes the small lane one pass at a time.
 set -uo pipefail
@@ -40,6 +40,7 @@ ROOT=${STATIC_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null)}
 [ -n "$ROOT" ] || { echo "static-run.sh: not in a git tree - run it as make static from the clone or a pool tree" >&2; exit 2; }
 G=${STATIC_GATE:-$ROOT/scripts/gates/l7r-gate.sh}
 LAYOUT=${STATIC_LAYOUT:-$ROOT/scripts/reviews/layout_carry.sh}
+GUARD=${STATIC_GUARD:-$ROOT/scripts/hooks/l7r-guard.sh}
 # each run is recorded in the usage log as the check `static-run`, passed or refused, as closing-checks.sh records its own
 record() { "$G" log usage --tool static-run --kind check --outcome "$1" >/dev/null 2>&1 || true; }
 
@@ -75,6 +76,10 @@ step "check conflict --tracked"       "$G" check conflict --tracked .
 step "check guard-deps"               "$G" check guard-deps --root "$ROOT"
 # PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out
 step "check coverage-marks"           "$G" check coverage-marks --root "$ROOT"
+# the rules that only a read of the whole tree can ask, once unit tests of the crates that hold them (491 T30)
+step "check tree-scans"               "$G" check tree-scans --root "$ROOT"
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derivation_tested
+step "guard deps --check"             env L7R_GUARD_BUILD_SECS=600 "$GUARD" deps --check
 step "make-docs --check"              "$G" make-docs . --check
 step "layout_carry --selftest"        bash "$LAYOUT" --selftest
 

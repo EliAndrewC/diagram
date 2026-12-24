@@ -1,0 +1,7 @@
+J=docs/records/deferred-reviews.jsonl    # at 8a36afc145
+jq -r 'select(.unit)|.check' $J | sort | uniq -c
+jq -r 'select(.reviewed)|.reviewed' $J | wc -l
+jq -r 'select(.hamlet)|.hamlet' $J | wc -l
+for h in $(ls pool/hamlets); do jq -r --arg h "$h" 'select(.unit=="settlement-review--"+$h)|.unit' $J; done | wc -l
+jq -r '.on // .name // empty' $J | sort -u | while read -r h; do [ -d "pool/hamlets/$h" ] || echo "$h"; done | wc -l
+{ for f in ~/.claude/guard-log/archive/*.tar.gz; do tar -xzOf "$f"; done; cat ~/.claude/guard-log/2026*.json; } | jq -c 'select(.guard=="review-gate" and (.rule|tostring|test("deferred-not-recorded")))' | wc -l    # the archives of 2026-11-24 to 2026-12-23 and the live day

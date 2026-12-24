@@ -3,7 +3,7 @@
 use serde_json::{json, Value};
 
 use super::super::readings::tests::{stub, HAMLET};
-use super::super::tests::{bare, commit, events, feature, put, repo};
+use super::super::tests::{bare, commit, events, feature, put, real_repo};
 use super::*;
 use std::path::Path;
 
@@ -299,7 +299,7 @@ mod e2e {
     // Asserts GLYPH_CHECK_HOURLY.hour_from_reopening.
     #[test]
     fn a_reopening_is_read_from_the_history_once_and_kept_by_its_newest_commit() {
-        let r = repo("reopen");
+        let r = real_repo("reopen");
         assert_eq!(last_reopening(&r, "900-x", 0.0), None, "no commit to it");
         put(&r, "specs/900-x/tasks.md", "- [x] T1\n");
         commit(&r, "closed");

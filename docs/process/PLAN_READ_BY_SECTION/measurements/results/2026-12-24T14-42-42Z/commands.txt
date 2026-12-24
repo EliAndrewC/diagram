@@ -1,0 +1,13 @@
+# at 8343fb7121, 2026-12-24
+find specs \( -path '*/archive/plan-done/*.md' -o -path '*/archive/tasks-done/*.md' \) | wc -l
+#   3254
+find specs \( -path '*/archive/plan-done/*.md' -o -path '*/archive/tasks-done/*.md' \) -size +20000c | wc -l
+#   144: 451 77, 449 38, 461 19, 464 7, 481 2, 502 1; the largest 65,966 bytes
+find specs -path '*/archive/plan-review/*.json' | wc -l
+#   111
+find specs -path '*/archive/plan-review/*.json' -size +65536c
+#   specs/451-time-retro-and-efficiency/archive/plan-review/046-T243-T243.json
+find specs -maxdepth 2 \( -name plan-done.md -o -name tasks-done.md \) -size +20000c | wc -l
+#   29
+find specs -path '*/archive/INDEX.md' -printf '%s %p\n' | sort -n | tail -1
+#   12,714 bytes

@@ -292,12 +292,14 @@ impl Land {
 
     // A command from the clone: its exit code and its output, stdout then stderr. Output that is not UTF-8 is an error.
     pub fn run(&self, cmd: &[&str], env: &[(&str, &str)]) -> Result<(i32, String), String> {
-        let out = self
-            .command(cmd)
-            .envs(env.iter().copied())
-            .stdin(Stdio::inherit())
-            .output()
-            .map_err(|e| spawn_error(cmd[0], &e))?;
+        let mut c = self.command(cmd);
+        c.envs(env.iter().copied());
+        // git reads nothing here from the caller's stdin, which a command of another program may
+        let out = match cmd[0] {
+            "git" => l7r_base::spawn::output(&mut c),
+            _ => c.stdin(Stdio::inherit()).output(),
+        };
+        let out = out.map_err(|e| spawn_error(cmd[0], &e))?;
         Ok((
             code_of(out.status),
             decode(&out.stdout)? + &decode(&out.stderr)?,

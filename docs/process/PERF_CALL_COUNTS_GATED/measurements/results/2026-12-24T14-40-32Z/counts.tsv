@@ -1,0 +1,4 @@
+pair	stage rolls	calls at -start	calls at -end	total	stages over 5%	owed an accept
+427	356	177280428	81477975	-54.0%	2	yes
+435	92	9262491	11142211	+20.3%	34	yes
+443	92	11188501	11142211	-0.4%	0	no

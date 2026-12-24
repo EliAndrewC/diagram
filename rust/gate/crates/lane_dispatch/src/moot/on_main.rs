@@ -29,7 +29,7 @@ pub fn held_by_main(common: &Path, reason: &str, now: &str) -> Vec<Closed> {
     if open.is_empty() {
         return Vec::new();
     }
-    let lane = l7r_lane::lane_log::lines_of(&common.join("l7r-lane/lane.jsonl"));
+    let lane = l7r_lane::lane_log::tail::rows(&common.join("l7r-lane/lane.jsonl"));
     let held = l7r_base::builder_pool::read(common);
     let mut out = Vec::new();
     for r in open {

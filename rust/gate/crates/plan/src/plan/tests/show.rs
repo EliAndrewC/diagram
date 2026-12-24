@@ -129,6 +129,7 @@ fn another_feature_s_number_carries_across_a_list_of_its_ids() {
 
 // After `plan split`, an archived task's sections print as they did from the flat plan-done.md, read from its part alone; a second split
 // folds a tail in; a split that cannot write names the file.
+// Asserts PLAN_READ_BY_SECTION.part_by_index.
 #[test]
 fn a_split_archive_prints_an_archived_task_as_the_flat_file_did() {
     let root = repo();

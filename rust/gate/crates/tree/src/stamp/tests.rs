@@ -63,6 +63,7 @@ fn a_star_crosses_a_slash_and_the_rest_is_literal() {
     assert!(matches("a-b-c", "a*b*c") && !matches("a-c", "a*b*c"));
 }
 
+// Asserts PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing.
 #[test]
 fn the_exclusions_are_derived_from_the_coverage_config_and_fail_closed() {
     let dir = repo("config");
@@ -89,6 +90,7 @@ fn the_exclusions_are_derived_from_the_coverage_config_and_fail_closed() {
     assert_eq!(coverage_sources(&dir), ["l7r/"]);
 }
 
+// Asserts PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing.
 #[test]
 fn an_area_holds_tracked_and_new_files_and_not_its_exclusions_or_what_is_ignored() {
     let dir = repo("area");
@@ -112,6 +114,7 @@ fn an_area_holds_tracked_and_new_files_and_not_its_exclusions_or_what_is_ignored
 // Every engine path (`delta::is_engine`, the one list) is in the diagram area, so a change the push routes GATED owes the `make done`
 // that stamps it, and `make land` runs it. A change to a path left out would pass the stamp, so that the landing skipped `make done`
 // and the push then refused it.
+// Asserts PUSH_NEEDS_GREEN_GATE.unstamped_refused.
 #[test]
 fn every_engine_path_is_in_the_diagram_area() {
     let dir = repo("engine-parity");
@@ -133,6 +136,7 @@ fn every_engine_path_is_in_the_diagram_area() {
     assert_eq!(outside, Vec::<String>::new());
 }
 
+// Asserts PUSH_NEEDS_GREEN_GATE.unstamped_refused.
 #[test]
 fn a_pool_only_change_owes_make_done_at_the_push() {
     let dir = repo("pool-only");
@@ -164,6 +168,7 @@ fn a_pool_only_change_owes_make_done_at_the_push() {
     );
 }
 
+// Asserts PUSH_NEEDS_GREEN_GATE.hooks_test_skipped.
 #[test]
 fn the_hooks_area_holds_the_makefile_the_suites_drive() {
     let dir = repo("hooks-make");
@@ -175,6 +180,7 @@ fn the_hooks_area_holds_the_makefile_the_suites_drive() {
     assert_eq!(listing(&files, &dir), "Makefile\nscripts/a.sh\n");
 }
 
+// Asserts PUSH_NEEDS_GREEN_GATE.hooks_test_skipped.
 #[test]
 fn the_hooks_area_holds_the_guard_and_gate_rust_the_suites_run() {
     // the hooks and the suites run the `l7r-guard` and `l7r-gate` binaries, so a guard or gate module edited alone owes them; an engine
@@ -215,6 +221,7 @@ fn the_hooks_area_holds_the_guard_and_gate_rust_the_suites_run() {
     assert_ne!(key(&dir), before, "a guard's code edit moves it");
 }
 
+// Asserts PUSH_NEEDS_GREEN_GATE.hooks_test_skipped.
 #[test]
 fn a_batch_touching_only_rust_gate_runs_hooks_test() {
     // most of the hook suites run l7r-gate or make targets, so a change to the gate alone can break one, and the push owes the hooks
@@ -243,6 +250,7 @@ fn a_batch_touching_only_rust_gate_runs_hooks_test() {
     );
 }
 
+// Asserts PUSH_NEEDS_GREEN_GATE.hooks_test_skipped.
 #[test]
 fn validation_skips_hooks_test_when_no_hook_path_changed() {
     // once the hook suites are green at one hook content, a change outside the hook paths alone leaves `--fresh hooks` true, so `make
@@ -302,6 +310,7 @@ fn validation_skips_hooks_test_when_no_hook_path_changed() {
     }
 }
 
+// Asserts PUSH_NEEDS_GREEN_GATE.one_hooks_stamp.
 #[test]
 fn the_hooks_key_is_one_for_every_tree_at_that_content() {
     // the correctness tier stamps hooks in its own tree and the lane's batch gate reads the stamp in another, so a key that named each
@@ -377,6 +386,8 @@ fn only_the_browser_area_has_a_salt() {
     assert_eq!(salt(area_named("browser").unwrap(), &dir), "absent");
 }
 
+// Asserts PUSH_NEEDS_GREEN_GATE.stamped_on_green.
+// Asserts PUSH_NEEDS_GREEN_GATE.unstamped_refused.
 #[test]
 fn a_stamp_is_fresh_until_its_code_changes_and_says_so_at_the_push() {
     let dir = repo("flow");
@@ -413,6 +424,8 @@ fn a_stamp_is_fresh_until_its_code_changes_and_says_so_at_the_push() {
     assert_eq!(usage.lines().count(), 7,);
 }
 
+// Asserts PUSH_NEEDS_GREEN_GATE.unstamped_refused.
+// Asserts PUSH_NEEDS_GREEN_GATE.skip_key_never_owed.
 #[test]
 fn each_area_names_its_own_gate_and_a_skip_key_owes_none() {
     let dir = repo("areas");
@@ -435,6 +448,7 @@ fn each_area_names_its_own_gate_and_a_skip_key_owes_none() {
     );
 }
 
+// Asserts PUSH_NEEDS_GREEN_GATE.unstamped_refused.
 #[test]
 fn what_git_cannot_answer_refuses_rather_than_passes() {
     let dir = repo("broken");
@@ -453,6 +467,7 @@ fn what_git_cannot_answer_refuses_rather_than_passes() {
     record(&not_a_repo, "passed");
 }
 
+// Asserts PUSH_NEEDS_GREEN_GATE.comments_move_nothing.
 #[test]
 fn a_byte_hashed_area_is_a_pattern_and_keeps_the_old_answer_on_the_shared_root() {
     let dir = repo("raw");
@@ -478,6 +493,7 @@ fn a_byte_hashed_area_is_a_pattern_and_keeps_the_old_answer_on_the_shared_root()
 }
 
 // A file that is not Rust is keyed by its bytes, so an edit of what might be a comment in it moves the key.
+// Asserts PUSH_NEEDS_GREEN_GATE.comments_move_nothing.
 #[test]
 fn a_file_not_rust_is_keyed_by_its_bytes() {
     let dir = repo("py");
@@ -490,6 +506,7 @@ fn a_file_not_rust_is_keyed_by_its_bytes() {
 
 // Trees of different content that gate in turn keep each other's green keys; a stamp of one key would make each run its next gate again.
 // Content whose key was pushed out gates again, and a stamp of one key with no newline is read as one.
+// Asserts PUSH_NEEDS_GREEN_GATE.green_keys_kept.
 #[test]
 fn trees_of_different_content_keep_each_others_green_keys() {
     let dir = repo("two-trees");
@@ -538,6 +555,7 @@ fn a_stamp_that_cannot_be_written_is_a_failure() {
         .contains("gate-green-hooks"));
 }
 
+// Asserts PUSH_NEEDS_GREEN_GATE.unstamped_refused.
 #[test]
 fn outside_a_repository_it_stands_aside_and_nothing_is_fresh() {
     let owned = |a: &[&str]| a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
@@ -568,6 +586,7 @@ fn outside_a_repository_it_stands_aside_and_nothing_is_fresh() {
 
 // FR-008's one end-to-end test (ask:449-T167-realtree): the stamp's self-test over the real id, passing on it and failing on a row
 // the id cannot satisfy (a code change said to keep the hash).
+// Asserts PUSH_NEEDS_GREEN_GATE.hash_tested_first.
 #[test]
 fn the_self_test_passes_on_the_real_id_and_fails_on_a_wrong_row() {
     let dir = repo("self-real");

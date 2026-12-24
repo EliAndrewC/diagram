@@ -13,7 +13,7 @@ fn hash_objects(root: &Path, names: &[&String]) -> Option<Vec<String>> {
         .arg(root)
         .args(["hash-object", "--stdin-paths"]);
     let input: String = names.iter().flat_map(|n| [n.as_str(), "\n"]).collect();
-    let out = l7r_base::spawn::fed(&mut cmd, input).ok()?.stdout;
+    let out = crate::spawn::fed(&mut cmd, input).ok()?.stdout;
     let ids = String::from_utf8_lossy(&out)
         .split_whitespace()
         .map(str::to_owned)

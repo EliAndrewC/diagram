@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use l7r_base::py_text::strip;
 use l7r_records::features::splitlines;
 
-use super::{files_in, files_under, re, read, rel, root};
+use super::{files_in, files_under, re, read, rel};
 
 // The files a session reads before it acts. A document not listed here is free to be a historical record; these are the ones that instruct.
 const OPERATIVE: [&str; 8] = [
@@ -161,92 +161,81 @@ fn deferred(root: &Path) -> Vec<String> {
     bad
 }
 
-// Asserts COVERAGE_FLOOR_FULL.documents_tell_floor.
-#[test]
-fn every_operative_document_exists() {
-    assert_eq!(missing(&root()), Vec::<String>::new());
+// The scan: the operative documents stand, none tells the coverage floor wrong, and no engine module exempts itself.
+pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
+    [missing, prescribed, exempt_claims, deferred]
+        .iter()
+        .flat_map(|ask| ask(root))
+        .collect()
 }
 
-// Asserts COVERAGE_FLOOR_FULL.documents_tell_floor.
-#[test]
-fn no_operative_document_names_a_coverage_key_the_config_does_not_set() {
-    assert_eq!(prescribed(&root()), Vec::<String>::new());
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-// Asserts COVERAGE_FLOOR_FULL.every_crate_owes.
-#[test]
-fn no_engine_module_claims_exemption_from_the_coverage_rule() {
-    assert_eq!(exempt_claims(&root()), Vec::<String>::new());
-}
-
-// Asserts COVERAGE_FLOOR_FULL.documents_tell_floor.
-#[test]
-fn no_operative_document_says_the_coverage_floors_are_deferred() {
-    assert_eq!(deferred(&root()), Vec::<String>::new());
-}
-
-// Asserts COVERAGE_FLOOR_FULL.documents_tell_floor.
-#[test]
-fn the_config_scan_reads_each_form_of_the_key() {
-    assert!(sets_fail_under(
-        "[tool.coverage.report]\nfail_under = 100\n"
-    ));
-    assert!(sets_fail_under(
-        "[tool.coverage]\nreport.fail_under = 100\n"
-    ));
-    assert!(sets_fail_under(
-        "[ \"tool\".coverage ]\nreport = { fail_under = 100 }\n"
-    ));
-    assert!(sets_fail_under("tool.coverage.report.fail_under = 100\n"));
-    assert!(!sets_fail_under("[tool.coverage.report]\n# fail_under = 100\nshow_missing = true\n[tool.coverage.run]\nfail_under = 1\n"));
-    assert!(!sets_fail_under(
-        "[tool.coverage]\nreport = { show_missing = true }\n"
-    ));
-}
-
-// Asserts COVERAGE_FLOOR_FULL.documents_tell_floor.
-#[test]
-fn a_split_operative_documents_parts_are_read_and_a_non_md_file_beside_them_is_not() {
-    let dir = crate::checks::scratch("docs-mechanism-parts");
-    crate::checks::tests::put(&dir, "docs/process/efficiency-tooling.md", "# Head\n");
-    crate::checks::tests::put(
-        &dir,
-        "docs/process/efficiency-tooling/part-1.md",
-        "Put `fail_under = 100` in the config.\n",
-    );
-    crate::checks::tests::put(
-        &dir,
-        "docs/process/efficiency-tooling/part-2.md",
-        "The floors are deferred to the full run.\n",
-    );
-    crate::checks::tests::put(
-        &dir,
-        "docs/process/efficiency-tooling/notes.txt",
-        "The floors are deferred to the full run.\n",
-    );
-    assert_eq!(prescribed(&dir), ["docs/process/efficiency-tooling/part-1.md:1: Put `fail_under = 100` in the config. - this PRESCRIBES a coverage config key that is not set; the floor is `coverage report --fail-under=100` in the Makefile: describe that"]);
-    assert_eq!(deferred(&dir), ["docs/process/efficiency-tooling/part-2.md:1: The floors are deferred to the full run. - this describes the retired deferral as current; a plain `make done` enforces the floors"]);
-}
-
-// Asserts COVERAGE_FLOOR_FULL.every_crate_owes.
-// Asserts COVERAGE_FLOOR_FULL.documents_tell_floor.
-#[test]
-fn a_seeded_document_and_module_are_caught() {
-    let dir = crate::checks::scratch("docs-mechanism");
-    assert_eq!(missing(&dir).len(), OPERATIVE.len());
-    for p in OPERATIVE {
-        crate::checks::tests::put(&dir, p, "");
+    // Asserts COVERAGE_FLOOR_FULL.documents_tell_floor.
+    #[test]
+    fn the_config_scan_reads_each_form_of_the_key() {
+        assert!(sets_fail_under(
+            "[tool.coverage.report]\nfail_under = 100\n"
+        ));
+        assert!(sets_fail_under(
+            "[tool.coverage]\nreport.fail_under = 100\n"
+        ));
+        assert!(sets_fail_under(
+            "[ \"tool\".coverage ]\nreport = { fail_under = 100 }\n"
+        ));
+        assert!(sets_fail_under("tool.coverage.report.fail_under = 100\n"));
+        assert!(!sets_fail_under("[tool.coverage.report]\n# fail_under = 100\nshow_missing = true\n[tool.coverage.run]\nfail_under = 1\n"));
+        assert!(!sets_fail_under(
+            "[tool.coverage]\nreport = { show_missing = true }\n"
+        ));
     }
-    assert_eq!(missing(&dir), Vec::<String>::new());
-    crate::checks::tests::put(&dir, "CLAUDE.md", "a\nPut `fail_under = 100` in the config.\nb\n\nc\nd\nThe config deliberately omits\n`fail_under = 100` in the config.\nThe floors are deferred to the full run.\nThe floors were retired; deferred to `make done FULL=1` printed.\n");
-    crate::checks::tests::put(&dir, "l7r/diagram/x.py", "\"\"\"This module is NOT UNDER THE COVERAGE GATE.\n\n\n\nIt used to say: owes no tests.\"\"\"\n");
-    assert_eq!(prescribed(&dir), ["CLAUDE.md:2: Put `fail_under = 100` in the config. - this PRESCRIBES a coverage config key that is not set; the floor is `coverage report --fail-under=100` in the Makefile: describe that"]);
-    assert_eq!(exempt_claims(&dir), ["l7r/diagram/x.py:1: \"\"\"This module is NOT UNDER THE COVERAGE GATE. - an engine module claiming it owes no coverage, the opt-in the GM abolished; remove the claim"]);
-    assert_eq!(deferred(&dir), ["CLAUDE.md:9: The floors are deferred to the full run. - this describes the retired deferral as current; a plain `make done` enforces the floors"]);
-    crate::checks::tests::put(
-        &dir,
-        "pyproject.toml",
-        "[tool.coverage.report]\nfail_under = 100\n",
-    );
-    assert!(prescribed(&dir)[0].starts_with("pyproject.toml sets `fail_under`"));
+
+    // Asserts COVERAGE_FLOOR_FULL.documents_tell_floor.
+    #[test]
+    fn a_split_operative_documents_parts_are_read_and_a_non_md_file_beside_them_is_not() {
+        let dir = crate::checks::scratch("docs-mechanism-parts");
+        crate::checks::tests::put(&dir, "docs/process/efficiency-tooling.md", "# Head\n");
+        crate::checks::tests::put(
+            &dir,
+            "docs/process/efficiency-tooling/part-1.md",
+            "Put `fail_under = 100` in the config.\n",
+        );
+        crate::checks::tests::put(
+            &dir,
+            "docs/process/efficiency-tooling/part-2.md",
+            "The floors are deferred to the full run.\n",
+        );
+        crate::checks::tests::put(
+            &dir,
+            "docs/process/efficiency-tooling/notes.txt",
+            "The floors are deferred to the full run.\n",
+        );
+        assert_eq!(prescribed(&dir), ["docs/process/efficiency-tooling/part-1.md:1: Put `fail_under = 100` in the config. - this PRESCRIBES a coverage config key that is not set; the floor is `coverage report --fail-under=100` in the Makefile: describe that"]);
+        assert_eq!(deferred(&dir), ["docs/process/efficiency-tooling/part-2.md:1: The floors are deferred to the full run. - this describes the retired deferral as current; a plain `make done` enforces the floors"]);
+    }
+
+    // Asserts COVERAGE_FLOOR_FULL.every_crate_owes.
+    // Asserts COVERAGE_FLOOR_FULL.documents_tell_floor.
+    #[test]
+    fn a_seeded_document_and_module_are_caught() {
+        let dir = crate::checks::scratch("docs-mechanism");
+        assert_eq!(missing(&dir).len(), OPERATIVE.len());
+        for p in OPERATIVE {
+            crate::checks::tests::put(&dir, p, "");
+        }
+        assert_eq!(missing(&dir), Vec::<String>::new());
+        crate::checks::tests::put(&dir, "CLAUDE.md", "a\nPut `fail_under = 100` in the config.\nb\n\nc\nd\nThe config deliberately omits\n`fail_under = 100` in the config.\nThe floors are deferred to the full run.\nThe floors were retired; deferred to `make done FULL=1` printed.\n");
+        crate::checks::tests::put(&dir, "l7r/diagram/x.py", "\"\"\"This module is NOT UNDER THE COVERAGE GATE.\n\n\n\nIt used to say: owes no tests.\"\"\"\n");
+        assert_eq!(prescribed(&dir), ["CLAUDE.md:2: Put `fail_under = 100` in the config. - this PRESCRIBES a coverage config key that is not set; the floor is `coverage report --fail-under=100` in the Makefile: describe that"]);
+        assert_eq!(exempt_claims(&dir), ["l7r/diagram/x.py:1: \"\"\"This module is NOT UNDER THE COVERAGE GATE. - an engine module claiming it owes no coverage, the opt-in the GM abolished; remove the claim"]);
+        assert_eq!(deferred(&dir), ["CLAUDE.md:9: The floors are deferred to the full run. - this describes the retired deferral as current; a plain `make done` enforces the floors"]);
+        crate::checks::tests::put(
+            &dir,
+            "pyproject.toml",
+            "[tool.coverage.report]\nfail_under = 100\n",
+        );
+        assert!(prescribed(&dir)[0].starts_with("pyproject.toml sets `fail_under`"));
+    }
 }

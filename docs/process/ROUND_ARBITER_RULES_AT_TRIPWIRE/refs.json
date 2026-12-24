@@ -226,6 +226,8 @@
     "docs/process/LATER_ROUND_READS_DIFF/refs.json",
     "docs/process/LATER_ROUND_READS_DIFF/why.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+    "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/history.md",
+    "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/refs.json",
     "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/decision.md",
     "docs/process/REVIEWER_CALIBRATION/ident.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",

@@ -80,6 +80,8 @@ STATE = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" state writ
 # PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held
 # PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence
 # PROCESS: EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free
+# PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green
+# PROCESS: PUSH_NEEDS_GREEN_GATE.hooks_test_skipped
 done:          ## [tests] tier 3, the whole gate: lint, the static checks, the reference map, every test and the 100% floors; run once at the end, backgrounded   FULL=1 INCREMENTAL=0
 	$(DISK_FLOOR)
 	$(if $(ARBITER_OK),$(LOGESCAPE) ARBITER_OK "$$ARBITER_OK",@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" arbiter gate-held || exit 1)
@@ -178,6 +180,7 @@ tiers-staged:   ## [project] THE SWITCH TO THE TIERS - hand-in-base staged, then
 tiers-origin:   ## [project] THE SWITCH BACK - start-base origin, then hand-in-base origin, one commit of the switch record; refuses nothing of the branches or the runners: the lane at origin batches every hand-in still waiting, a staged one among them, the correctness tier takes main into staging and moves develop until all three hold the same, and new handouts start at origin/main (feature 464 T05, 461 plan D24)   REASON="<why>"
 ##  REASON=<text>  why the switch back - recorded with who and when on each knob it sets
 	@$(MAKE) --no-print-directory _tiers-switch WAY=origin
+# PROCESS: MEASURED_MAX_BUILDERS.count_recorded
 builders-set:   ## [project] THE BUILDER COUNT, one recorded setting (feature 461 T161): the builders at once - the count make builder-next and the pool-idle Stop guard keep filled and, plus the tiers' knob tree-spare (default 3, 499 T89), the pool's cap and the trees the cache sweep keeps warm - set as the tiers' knob builders (default 4) in the coordinator's tree's docs/settings/switches.json and committed there, as make tiers SET= sets any knob; every tree of the repository and every hook read it at once, no restart; no environment variable is over it (511 T23); the repository's sampler steps the count kept filled below it while another container is busy (461 T231, make sampler shows it)   N=<count> REASON="<why>"
 ##  N=<count>      the builders at once, a whole number, at least 1
 ##  REASON=<text>  why - recorded with who and when
@@ -371,6 +374,7 @@ hooks-changed: hooks-test
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel
 # PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
 # PROCESS: CONTAINER_MISSING_PROGRAM_SUDO.self_test
+# PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green
 hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each guard still has a companion; HOOKS_OWN=<rev> runs only the suites whose hook's own sources changed since its merge base with HEAD (l7r-guard deps --own, 461 T182), and each suite HOOKS_NAMED names besides (499 T04), writing the hooks stamp only where every suite is green or unchanged at its key and the messages check green (464 T65); SUITE=<guard> runs that one guard's suite, every shard, stamped at its key, and nothing else (477 T182)   [HOOKS_ALL=1] [HOOKS_OWN=<rev> [HOOKS_NAMED=<guard>,...]] [SUITE=<guard>]
 	@root=$$(git rev-parse --show-toplevel); gitdir=$$(git rev-parse --path-format=absolute --git-common-dir); fail=""; n=0; skipped=0; unpicked=0; across=0; \
 	: "SUITE=<guard> RUNS THAT ONE GUARD'S SUITE (477 T182): hooks-test took no SUITE=, so 484 T28's builder, briefed to run one suite with it, got '0 guard suites green, 74 unchanged' and nothing run; it runs as make guard-messages SUITE= runs it (hookrun.sh --suite: every shard, even at a stamped key, stamped green), its wordings left to that target"; \
@@ -663,6 +667,7 @@ HOOKS_JOBS ?= $(shell [ "$(CPU_COUNT)" -lt 8 ] && echo "$(CPU_COUNT)" || echo 8)
 
 QUICK_BUDGET = 60
 
+# PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green
 page-check:     ## [tests] write the `page` and `browser` stamps - what an asset edit owes at push (its Python tests were deleted, feature 449 FR-001b)
 	@root=$$(git rev-parse --show-toplevel) && "$$root/scripts/gates/l7r-gate.sh" stamp --write page && "$$root/scripts/gates/l7r-gate.sh" stamp --write browser
 
@@ -1772,7 +1777,7 @@ quick:           ## [tests] tier 2: the fast tree checks (no Python test remains
 
 # make quick's checks, timed whole by `quick` into its Phase line (feature 451 T153)
 # THE DERIVED FILES (451 T198): each file `make done`'s preflight regenerates is checked here too, so a stale one fails a builder's
-# closing checks naming its regenerate command instead of costing a red `make done` (0.4-0.7 s each warm, 2026-12-12; pinned by `derived_quick.rs`).
+# closing checks naming its regenerate command instead of costing a red `make done` (0.4-0.7 s each warm, 2026-12-12; pinned by `derived_quick.rs`, a scan of `check tree-scans`).
 # PROCESS: GATE_PREFLIGHT_FIRST.derived_in_quick
 # PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last
 # PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round

@@ -43,7 +43,7 @@ pub const RECORDS: [&str; 2] = [PLAN_DONE, TASKS_DONE];
 pub const REVIEW: &str = "plan-review.json";
 // A plan review JSON part's most bytes ([`REVIEW`], cut by the plan crate's split), except that a single group larger than it
 // stands in a part alone. 64 KiB is a guess: about 16,000 tokens at 4 bytes a token, under the Read tool's cap for one call.
-// PROCESS: `PLAN_READ_BY_SECTION`
+// PROCESS: PLAN_READ_BY_SECTION.review_cut
 pub const BOUND: usize = 65_536;
 
 // A Markdown part's most bytes, its header line counted: the md-size bar (`l7r-gate check md-size`'s `CAP`), which
@@ -139,6 +139,7 @@ pub fn plan_done(d: &Path) -> String {
 }
 
 // The text of the parts holding `task`'s own headings or block, then the flat file: what a reader of one task opens.
+// PROCESS: PLAN_READ_BY_SECTION.part_by_index
 #[must_use]
 pub fn task_text(read: Read, record: &str, task: &str) -> String {
     joined(read, &strings(&index(read)["tasks"][record][task]), record)
@@ -148,6 +149,7 @@ pub fn task_text(read: Read, record: &str, task: &str) -> String {
 // record, a later text's entry over an earlier's and the rounds in that order. It is for a reader of a closed task's verdict,
 // such as that of an archived task with a `Built here:` line, or a late ledger row; the gate and the writers read the flat
 // record alone.
+// PROCESS: PLAN_READ_BY_SECTION.part_by_index
 #[must_use]
 pub fn review(read: Read, task: &str) -> Value {
     let mut out = json!({"blocks": {}, "tasks": {}, "block_reviews": []});
@@ -268,6 +270,7 @@ pub type Part = (String, String, Vec<String>, String);
 // The order is the record's and not the ids' because a task's section is its headings joined in the order they stand
 // (`plan_text::task_sections`), and a bundle's member has headings in its bundle's run and in a run of its own: sorted by id,
 // they would be read back in another order.
+// PROCESS: PLAN_READ_BY_SECTION.records_cut
 fn cut(record: &str, text: &str) -> Vec<Part> {
     let (head, pieces) = pieces(record, text);
     let mut runs: Vec<(Vec<String>, String)> = Vec::new();
@@ -336,6 +339,7 @@ fn lines_within(body: &str, budget: usize) -> Vec<String> {
 //
 // # Errors
 // A file that cannot be written or removed.
+// PROCESS: PLAN_READ_BY_SECTION.cut_when
 pub fn fold(d: &Path, force: bool) -> Result<Vec<String>, String> {
     if !(force || d.join(DIR).is_dir() || over(d)) {
         return Ok(Vec::new());
@@ -367,6 +371,7 @@ fn over(d: &Path) -> bool {
 
 // Write `cut`'s parts of `record` after its existing ones, each named `<stem>/NNN-<lowest>-<highest>.<ext>`, then the index and the
 // note: the parts written, feature-relative. A Markdown part opens with one header line; a JSON part carries its own (`part`).
+// PROCESS: PLAN_READ_BY_SECTION.part_numbers
 fn place(
     d: &Path,
     index: &mut Value,
@@ -557,6 +562,7 @@ fn note_text(d: &Path, feature: &str, index: &Value) -> String {
 // The reader's note: what is where, how to find one task, and what not to do. Each part's bytes are given by `size` (from its
 // name in the index, `tasks-done/001-T2-T2.md`), so that a merge with no working tree (`land`'s fast track) can write the note
 // from a tree's blobs.
+// PROCESS: PLAN_READ_BY_SECTION.note_for_reader
 #[must_use]
 pub fn note_with(size: &dyn Fn(&str) -> u64, feature: &str, index: &Value) -> String {
     let number = feature.split('-').next().unwrap_or(feature);

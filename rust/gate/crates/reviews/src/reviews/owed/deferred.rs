@@ -78,6 +78,8 @@ fn occasion(row: &Value, why: &str) -> String {
 // check, the element still on it (a legend not known keeps it owed); a hamlet row's elements its drawing now holds that it did not
 // when it was set aside (a drawing not known names none - its problem line says how to draw it).
 // A row whose hamlet the delta renamed is carried to the new name (`carried`) and owed there.
+// PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed
+// PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.gone_owes_nothing
 #[must_use]
 pub fn standing(tree: &Tree, rows: &[Value]) -> Vec<Unit> {
     let done = reviewed(rows);
@@ -142,6 +144,7 @@ pub fn standing(tree: &Tree, rows: &[Value]) -> Vec<Unit> {
 // moved with it (`super::renamed`); each unit row open under the old name, and each hamlet row, is copied to the new name with its time
 // and commit, and says which name it came from. `standing` owes the copies while the rename is in the delta; `set-aside` writes them, so
 // they stand once it has landed. Where every row's folder is in the pool, git is asked nothing.
+// PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.rename_carries_rows
 fn carried(root: &Path, folders: &[super::Folder], rows: &[Value]) -> Vec<Value> {
     let names: BTreeSet<&str> = folders.iter().map(|d| d.name.as_str()).collect();
     let gone = |n: &str| !n.is_empty() && !names.contains(n);
@@ -219,6 +222,7 @@ fn append(root: &Path, lines: &[Value]) -> Result<(), String> {
 // `set-aside`: a row for each named unit owed now that the record does not hold open already, and a row for each named hamlet holding
 // its elements at the base, unless the record's last row for it holds the same; with `moved`, a settlement-review row for each live
 // pool hamlet the record holds none open for.
+// PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.units_recorded
 fn set_aside(root: &Path, utc: &str, unknown: &[&str], moved: bool, slugs: &[String]) -> Reply {
     let commit = git(root, &["rev-parse", "HEAD"]).unwrap_or_default();
     let had = rows(root);
@@ -270,6 +274,7 @@ fn set_aside(root: &Path, utc: &str, unknown: &[&str], moved: bool, slugs: &[Str
     // The hamlets the port moved: the delta detects a settlement-review only for a map new to the pool, so a Rust stage that moved a
     // hamlet already in it would set nothing aside. Every live hamlet is drawn by the Rust stages alone, so each is one the port moved,
     // and a row is kept open for each until its review is recorded (a renamed hamlet's row is carried above).
+    // PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.moved_hamlets_recorded
     if moved {
         for d in &folders {
             if d.kind == Kind::Hamlet && !d.exempt() {
@@ -278,6 +283,7 @@ fn set_aside(root: &Path, utc: &str, unknown: &[&str], moved: bool, slugs: &[Str
             }
         }
     }
+    // PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.failed_draw_recorded
     let (base, _) = base_of(root);
     let mut at = AtBase::new(root, &base);
     for d in folders {
@@ -312,6 +318,7 @@ fn slug_named(slugs: &[String], slug: &str) -> bool {
 }
 
 // `reviewed`: a row for each named unit the record holds open, its review found by the gate.
+// PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed
 fn mark_reviewed(root: &Path, utc: &str, slugs: &[String]) -> Reply {
     let commit = git(root, &["rev-parse", "HEAD"]).unwrap_or_default();
     let tree = Tree::read(root);

@@ -111,47 +111,6 @@ fn an_about_that_states_a_tagged_guess_as_a_fact_is_named() {
     assert!(restated(&root, &tree, &mut Pages::default()).is_empty());
 }
 
-// The label check over the real tree: every modal's Guesses reference names a tagged item, every tagged page's tags are sound, and no About
-// states a tagged guess as a fact. Each failure carries its fix.
-#[test]
-fn the_record_s_tags_and_every_pop_up_agree() {
-    let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let mut faults = Vec::new();
-    for entry in std::fs::read_dir(tree.join(super::QUESTIONS))
-        .unwrap()
-        .map(Result::unwrap)
-    {
-        let name = entry.file_name().to_string_lossy().into_owned();
-        let text = std::fs::read_to_string(entry.path()).unwrap();
-        faults.extend(l7r_gate_research::record::items::faults(&name, &text));
-    }
-    let mut pages = Pages::default();
-    let mut files: Vec<_> = walk(&tree.join(crate::about::MODALS));
-    files.sort();
-    let read = |f: &std::path::PathBuf| {
-        (
-            std::fs::read_to_string(f).unwrap(),
-            f.file_name().unwrap().to_string_lossy().into_owned(),
-        )
-    };
-    let parse = |(text, name): (String, String)| {
-        parse_explanation(Some(&text), &name).and_then(|p| about_feature(&name, &name, &p))
-    };
-    for fc in files.iter().map(read).filter_map(|t| parse(t).ok()) {
-        faults.extend(restated(&tree, &fc, &mut pages));
-        resolve(&tree, fc).unwrap();
-    }
-    let faults = faults.join("\n");
-    assert!(faults.is_empty(), "the item labels disagree:\n{faults}");
-}
-
-fn walk(dir: &Path) -> Vec<std::path::PathBuf> {
-    let paths = std::fs::read_dir(dir).unwrap().map(|e| e.unwrap().path());
-    paths
-        .flat_map(|p| if p.is_dir() { walk(&p) } else { vec![p] })
-        .collect()
-}
-
 // An item moved to another question's page is found there while exactly one other question tags its id; two make the reference ambiguous,
 // refused naming both.
 #[test]

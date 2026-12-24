@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use super::super::super::tests::{commit, drawn, hamlet, map, put, repo, sh};
+use super::super::super::tests::{commit, drawn, gits, hamlet, map, put, repo};
 use super::super::all_owed;
 use super::*;
 
@@ -36,7 +36,7 @@ fn gained(name: &str) -> l7r_base::tempdir::Held<std::path::PathBuf> {
     hamlet(&r, "m", &["farmhouse"]);
     port(&r, "rust-only");
     commit(&r, "base");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     hamlet(&r, "m", &["farmhouse", "well"]);
     commit(&r, "the well");
     r
@@ -45,9 +45,11 @@ fn gained(name: &str) -> l7r_base::tempdir::Held<std::path::PathBuf> {
 // The push lands: origin/main moves to HEAD, so the delta no longer holds what it pushed.
 fn landed(root: &Path) {
     commit(root, "the record");
-    sh(root, "git update-ref refs/remotes/origin/main HEAD");
+    gits(root, "git update-ref refs/remotes/origin/main HEAD");
 }
 
+// Asserts PORT_DEFERRED_REVIEWS_RECORDED.units_recorded.
+// Asserts PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed.
 #[test]
 fn a_unit_set_aside_and_landed_is_owed_at_the_throw_back_until_its_review_is_recorded() {
     let r = gained("landed");
@@ -137,6 +139,7 @@ fn a_unit_set_aside_and_landed_is_owed_at_the_throw_back_until_its_review_is_rec
     assert_eq!(owed_slugs(&r), ["glyph-check--well--m"]);
 }
 
+// Asserts PORT_DEFERRED_REVIEWS_RECORDED.gone_owes_nothing.
 #[test]
 fn a_unit_that_no_longer_stands_is_owed_no_more() {
     let r = repo("standing");
@@ -177,6 +180,7 @@ fn a_unit_that_no_longer_stands_is_owed_no_more() {
     );
 }
 
+// Asserts PORT_DEFERRED_REVIEWS_RECORDED.failed_draw_recorded.
 #[test]
 fn a_hamlet_whose_units_were_not_known_owes_what_it_draws_new_since() {
     let r = repo("unknown");
@@ -185,7 +189,7 @@ fn a_hamlet_whose_units_were_not_known_owes_what_it_draws_new_since() {
     put(&r, "pool/compounds/c/c.compound.json", "{}");
     port(&r, "rust-only");
     commit(&r, "base");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     let said = run(
         &r,
         "set-aside",
@@ -264,6 +268,9 @@ fn a_hamlet_whose_units_were_not_known_owes_what_it_draws_new_since() {
 
 // The settlement-review every pool hamlet the port moved owes: a hamlet already in the pool, moved by a Rust stage at rust-only, owes no
 // unit the delta detects (a settlement-review is detected only for a map new to the pool), so `--moved` records it.
+// Asserts PORT_DEFERRED_REVIEWS_RECORDED.moved_hamlets_recorded.
+// Asserts PORT_DEFERRED_REVIEWS_RECORDED.rename_carries_rows.
+// Asserts PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed.
 #[test]
 fn a_pool_hamlet_the_port_moved_owes_its_settlement_review_at_the_throw_back() {
     let r = repo("moved");
@@ -276,7 +283,7 @@ fn a_pool_hamlet_the_port_moved_owes_its_settlement_review_at_the_throw_back() {
     );
     port(&r, "rust-only");
     commit(&r, "base");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     // the port moves both hamlets: nothing the delta detects
     drawn(&r, "m", &["farmhouse"]);
     commit(&r, "a Rust stage moves the hamlets");
@@ -297,7 +304,7 @@ fn a_pool_hamlet_the_port_moved_owes_its_settlement_review_at_the_throw_back() {
         .is_empty());
     assert_eq!(rows(&r).len(), 2);
     // a hamlet renamed at rust-only: its row carried to the new name (`a_row_is_carried_across_its_hamlets_rename`)
-    sh(
+    gits(
         &r,
         "git mv pool/hamlets/n pool/hamlets/n2 && git mv pool/hamlets/n2/n.spec.json pool/hamlets/n2/n2.spec.json \
          && git mv pool/hamlets/n2/n.json pool/hamlets/n2/n2.json",
@@ -361,6 +368,7 @@ fn a_pool_hamlet_the_port_moved_owes_its_settlement_review_at_the_throw_back() {
 // hamlet whose units were not known. A rename is git's rename detection over the delta finding the folder's spec moved with it; each
 // open row is owed under the new name while the rename is in the delta, and set-aside writes it there, so it stands once the rename has
 // landed.
+// Asserts PORT_DEFERRED_REVIEWS_RECORDED.rename_carries_rows.
 #[test]
 fn a_row_is_carried_across_its_hamlets_rename() {
     let r = repo("rename");
@@ -385,8 +393,8 @@ fn a_row_is_carried_across_its_hamlets_rename() {
     });
     put(&r, RECORD, &rows_text);
     commit(&r, "base");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
-    sh(
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(
         &r,
         "git mv pool/hamlets/m pool/hamlets/m2 && git mv pool/hamlets/m2/m.spec.json pool/hamlets/m2/m2.spec.json \
          && git mv pool/hamlets/m2/m.json pool/hamlets/m2/m2.json",
@@ -435,6 +443,7 @@ fn a_row_is_carried_across_its_hamlets_rename() {
     );
 }
 
+// Asserts PORT_DEFERRED_REVIEWS_RECORDED.units_recorded.
 #[test]
 fn the_command_line_refuses_what_it_cannot_read_and_says_why_a_write_failed() {
     let r = repo("cli");
@@ -462,7 +471,7 @@ fn the_command_line_refuses_what_it_cannot_read_and_says_why_a_write_failed() {
     // `docs/records` a file: the record cannot be written, and both verbs say so
     hamlet(&r, "m", &["farmhouse"]);
     commit(&r, "base");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     hamlet(&r, "m", &["farmhouse", "well"]);
     put(&r, "docs/records", "a file");
     let said = run(&r, "set-aside", "t", &["glyph-check--well--m"]);

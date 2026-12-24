@@ -13,6 +13,7 @@ fn gate(rest: &str) -> String {
     format!("{} {rest}", tool("gates/l7r-gate.sh"))
 }
 
+// Asserts PUSH_NEEDS_GREEN_GATE.landing_runs_named.
 #[test]
 fn a_covered_delta_runs_nothing_long() {
     let fx = fx("long-none");
@@ -67,6 +68,7 @@ fn the_work_budget_review_s_refusal_stops_the_landing() {
         .contains("map-work off: the work-budget review skipped"));
 }
 
+// Asserts PUSH_NEEDS_GREEN_GATE.hooks_test_skipped.
 #[test]
 fn a_machinery_delta_whose_stamp_passes_runs_the_guard_suites() {
     let fx = fx("long-machinery");
@@ -97,6 +99,7 @@ fn named(tag: &str) -> super::super::tests::Fx {
     fx
 }
 
+// Asserts PUSH_NEEDS_GREEN_GATE.landing_runs_named.
 #[test]
 fn the_gates_the_stamp_names_run_and_the_cohort_beside_make_done() {
     let fx = named("long-named");
@@ -121,6 +124,7 @@ fn the_gates_the_stamp_names_run_and_the_cohort_beside_make_done() {
 
 // The cohort beside the gate refusing, and a red gate stopping it, apart from the passing run above because the three second
 // passes in one test run over the time a test may take.
+// Asserts PUSH_NEEDS_GREEN_GATE.landing_runs_named.
 #[test]
 fn a_refusing_cohort_or_a_red_gate_beside_it_stops_the_landing() {
     let fx = named("long-named-red");
@@ -314,6 +318,7 @@ fn a_member_that_ignores_term_is_killed_with_the_cohort() {
     assert!(gone);
 }
 
+// Asserts PUSH_NEEDS_GREEN_GATE.hooks_test_skipped.
 #[test]
 fn the_machinery_is_python_s() {
     let names = |n: &[&str]| n.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();

@@ -53,6 +53,7 @@ the time, and it costs readability. Combining functions to lower the count is po
 4. **How does the work grow with the settlement?** The fanout's growth exponent between sizes (20 -> 40 households now;
    hundreds and thousands of buildings in a walled city later). Work that grows faster than what is placed is what will hurt
    at city scale - say whether this change bends that curve.
+<!-- PROCESS: PERF_AB_QUICK_FIRST.quick_first -->
 5. **What did the before and after show, and under what conditions?** Calls (exact) and time (`make perf-ab`: alternated,
    best of N, the spread of each arm, wall and CPU, the host's load) - stated as evidence, not as a pass. QUICK FIRST
    (feature 436): iterate on the quick form - one seed at one size, `make perf-ab A=<parent>` (seed 25 at 40 households) -

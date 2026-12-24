@@ -285,11 +285,7 @@ pub fn git(root: &Path, args: &[&str]) -> Result<String, Raised> {
 
 // [`git`] with the program named, so that a test can name one that does not exist.
 fn git_with(program: &str, root: &Path, args: &[&str]) -> Result<String, Raised> {
-    let done = Command::new(program)
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .output()
+    let done = l7r_base::spawn::output(Command::new(program).arg("-C").arg(root).args(args))
         .map_err(|e| format!("FileNotFoundError: {program}: {e}"))?;
     text_of(done)
 }

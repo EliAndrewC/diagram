@@ -1040,6 +1040,7 @@ dependencies = [
  "l7r_gate_task_brief",
  "l7r_gate_task_tick",
  "l7r_gate_task_tree",
+ "l7r_held_git",
  "l7r_hooks",
  "l7r_lane",
  "l7r_queue",

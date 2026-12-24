@@ -32,6 +32,7 @@ use std::path::Path;
 
 use l7r_gate_land_base::branches::STAGING;
 use l7r_lane::lane_log::promotion::WAITS;
+use l7r_lane::lane_log::tail::Rows;
 use l7r_lane::lane_log::{mooted, names, HandIn, Mentions};
 use serde_json::{json, Value};
 
@@ -122,13 +123,13 @@ fn later<'a>(t: &'a Logs, x: &'a str, repair: &'a str) -> impl Iterator<Item = &
 // What one reading of a chain reads: every hand-in, the pool's log, the lane's and its index.
 struct Logs<'a> {
     all: Vec<HandIn>,
-    pool: &'a [Value],
+    pool: &'a Rows,
     lane: &'a [Value],
     index: Mentions,
 }
 
 impl<'a> Logs<'a> {
-    fn new(pool: &'a [Value], lane: &'a [Value]) -> Self {
+    fn new(pool: &'a Rows, lane: &'a [Value]) -> Self {
         Self {
             all: log::hand_ins(pool),
             pool,
@@ -177,7 +178,7 @@ pub(super) fn repaired(
     common: &Path,
     tree: &Path,
     chain: &[String],
-    pool: &[Value],
+    pool: &Rows,
     lane: &[Value],
 ) -> Vec<Repair> {
     let logs = Logs::new(pool, lane);
@@ -223,22 +224,14 @@ pub(super) fn repaired(
 
 // The commits the `done` line of the hand-in `change` names its base held (`built_on`).
 #[must_use]
-pub fn built_on<'a>(pool: &'a [Value], change: &str) -> Vec<&'a str> {
-    pool.iter()
-        .find(|l| {
-            l["event"] == "done"
-                && l["handed_in"] == true
-                && l["commit"].as_str().is_some_and(|c| names(change, c))
-        })
-        .map(|done| {
-            done["built_on"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .filter_map(Value::as_str)
-                .collect()
-        })
-        .unwrap_or_default()
+pub fn built_on<'a>(pool: &'a Rows, change: &str) -> Vec<&'a str> {
+    let hand_in = |l: &Value| {
+        l["event"] == "done"
+            && l["handed_in"] == true
+            && l["commit"].as_str().is_some_and(|c| names(change, c))
+    };
+    let row = pool.iter().position(hand_in);
+    row.map(|i| pool.built_on(i)).unwrap_or_default()
 }
 
 // The waits of the chain `develop`..`at`: each unreverted red change whose repair it lacks (`unreverted.rs`), waiting on itself,
@@ -248,7 +241,7 @@ pub(super) fn all(
     tree: &Path,
     at: &str,
     chain: &[String],
-    pool: &[Value],
+    pool: &Rows,
     lane: &[Value],
 ) -> Vec<Wait> {
     let logs = Logs::new(pool, lane);
@@ -304,7 +297,7 @@ pub(super) fn first(
     tree: &Path,
     at: &str,
     chain: &[String],
-    pool: &[Value],
+    pool: &Rows,
     lane: &[Value],
 ) -> Option<Wait> {
     let waits = all(common, tree, at, chain, pool, lane);

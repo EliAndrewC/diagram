@@ -471,6 +471,8 @@ else echo "  FAIL    another session's map change was charged to this tree"; FAI
 
 case_4() {
 echo "4. AT RUST-ONLY A HAMLET'S MAP REVIEW WAITS FOR THE THROW BACK (feature 444 FR-023)"
+# Asserts PORT_DEFERRED_REVIEWS_RECORDED.hamlet_waits.
+# Asserts PORT_DEFERRED_REVIEWS_RECORDED.failed_draw_recorded.
 V=review-verdicts/glyph-check--well--m.json
 mkrepo r4 withmap; echo "$NEW" > "$POOL/m.json"; drawn "$NEW"; git add -A; git commit -qm reroll; mkdir -p "$G/review-verdicts"
 echo '{"map":"glyph-check--well--m","engine_key":"stale","verdict":"PASS","findings":[]}' > "$G/$V"
@@ -493,6 +495,9 @@ landed() { git checkout -q main && git merge -q --ff-only "$1" && git update-ref
 thrown() { echo '{"port": {"state": "integrated"}}' > docs/settings/switches.json; git add -A; git commit -qm thrown; }
 case_5() {
 echo "5. A HAMLET REVIEW SET ASIDE AT RUST-ONLY IS OWED AT THE THROW BACK (449 T232)"
+# Asserts PORT_DEFERRED_REVIEWS_RECORDED.units_recorded.
+# Asserts PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed.
+# Asserts PORT_DEFERRED_REVIEWS_RECORDED.failed_draw_recorded.
 V=review-verdicts/glyph-check--well--m.json
 mkrepo d1 withmap; git checkout -q main; echo '{"port": {"state": "rust-only"}}' > docs/settings/switches.json; git add -A; git commit -qm rust-only
 git update-ref refs/remotes/origin/main main; git checkout -q -B work main
@@ -548,6 +553,9 @@ has "...the element new since the set-aside" d3 'grep -q "glyph-check--well--m i
 # the old gate shipped this case's thrown push.
 case_6() {
 echo "6. A POOL HAMLET THE PORT MOVED OWES ITS SETTLEMENT-REVIEW AT THE THROW BACK (444 FR-019, 449 T233)"
+# Asserts PORT_DEFERRED_REVIEWS_RECORDED.moved_hamlets_recorded.
+# Asserts PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed.
+# Asserts PORT_DEFERRED_REVIEWS_RECORDED.rename_carries_rows.
 mkrepo s1 withmap; git checkout -q main; echo '{"port": {"state": "rust-only"}}' > docs/settings/switches.json; git add -A; git commit -qm rust-only
 git update-ref refs/remotes/origin/main main; git checkout -q -B work main
 mkdir -p rust/phases/src; echo '// the port moves the hamlet' > rust/phases/src/stage.rs

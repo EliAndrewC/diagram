@@ -1,14 +1,17 @@
 {
- "captured": "2026-12-23T13:30:37+00:00",
+ "captured": "2026-12-24T08:02:59+00:00",
  "final_url": "https://dl.ndl.go.jp/pid/2571959/1/88",
  "first": "a6/a6107afbe58d/20261223T133034Z",
  "gm_copies": [],
  "keys": [
   "yojosho-ikken-3-ndl-2571959"
  ],
- "notes": [],
+ "notes": [
+  "0485-what-did-washing-and-re-dyeing-a-garment-cost.notes.html",
+  "0518-what-did-a-futon-cost-and-re-papering-a-shoji-screen.notes.html"
+ ],
  "outcome": "archived",
- "path": "a6/a6107afbe58d/20261223T133034Z",
+ "path": "a6/a6107afbe58d/20261224T080253Z",
  "reason": "",
  "revision": "",
  "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",

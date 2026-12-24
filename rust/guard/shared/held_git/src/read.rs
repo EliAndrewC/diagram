@@ -7,7 +7,6 @@ use std::fmt::Write as _;
 use std::hash::{DefaultHasher, Hash, Hasher as _};
 use std::path::Path;
 
-use super::filing::parted;
 use super::runs::{runs, Run};
 use super::state::{changes, limited, under, Change, Commit, Repo, Tree, Words};
 use super::{fails, refused, said};
@@ -119,7 +118,7 @@ fn about(w: &Words) -> usize {
 }
 
 // A change's row in `--numstat`. A rename's, which git words in a form of its own, is not known here.
-fn counted(c: &Change, a: &Tree, b: &Tree) -> String {
+pub(super) fn counted(c: &Change, a: &Tree, b: &Tree) -> String {
     assert!(c.how != 'R', "the test's git in memory counts no rename");
     let text = |t: Option<&String>| t.cloned().unwrap_or_default();
     let (was, now) = (text(a.get(&c.old)), text(b.get(&c.path)));
@@ -178,7 +177,10 @@ impl Repo {
                 | "--verify"
                 | "--abbrev-ref"
                 | "--short" => continue,
+                "--is-inside-work-tree" => "true".to_owned(),
                 "--show-toplevel" => shown(&self.top),
+                "--show-prefix" if from.is_empty() => String::new(),
+                "--show-prefix" => format!("{from}/"),
                 // `.git` where it is asked from the top, as git says it
                 "--git-dir" if from.is_empty() && self.own == self.common => ".git".to_owned(),
                 "--git-dir" | "--absolute-git-dir" => shown(&self.own),
@@ -259,9 +261,8 @@ impl Repo {
         if !revs && !(w.has("--cached") && named) {
             self.settled("diff");
         }
-        let (left, taken) = parted(&w.paths);
-        let specs = self.specs(from, &taken).zip(self.specs(from, &left));
-        let Some(((a, b), (specs, left))) = self.sides(w).zip(specs) else {
+        let sides = self.sides(w).zip(self.specs(from, &w.paths));
+        let Some(((a, b), specs)) = sides else {
             return refused(128, "fatal: bad revision");
         };
         let (mut a, b) = (limited(&a, &specs), limited(&b, &specs));
@@ -280,7 +281,6 @@ impl Repo {
                     path: p.clone(),
                 }),
         );
-        found.retain(|c| !under(&left, &c.path));
         found.sort_by(|x, y| x.path.cmp(&y.path));
         let mut flags = w.flags.iter();
         if let Some(letters) = flags.find_map(|f| f.strip_prefix("--diff-filter=")) {
@@ -345,7 +345,7 @@ impl Repo {
         if specs.is_empty() {
             specs.push(from.to_owned());
         }
-        if w.has("-u") {
+        if w.has("-u") || w.has("--unmerged") {
             let mut each = Vec::new();
             for (path, stages) in self.stages.iter().filter(|(p, _)| under(&specs, p)) {
                 let held = stages.iter().zip(1..);
@@ -471,8 +471,14 @@ impl Repo {
         listed(w, &each)
     }
 
-    pub fn show(&self, spec: &str) -> Said {
+    pub fn show(&self, from: &str, spec: &str) -> Said {
         let none = || refused(128, format!("fatal: path '{spec}' does not exist"));
+        // `<rev>:./<path>` is read from the directory git is asked in
+        let here = spec.split_once(":./").and_then(|(rev, path)| {
+            let path = self.spec(from, path)?;
+            Some(format!("{rev}:{path}"))
+        });
+        let spec = here.as_deref().unwrap_or(spec);
         self.blob(spec).map_or_else(none, said)
     }
 

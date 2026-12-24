@@ -111,24 +111,6 @@ fn the_report_is_largest_first_and_every_question_is_found() {
     );
 }
 
-fn real() -> std::path::PathBuf {
-    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..")
-}
-
-// FR-008's one end-to-end test (ask:449-T167-realtree): every question page of the live research record found, and the first split
-// page under the cap; its time grows with the record.
-// Asserts RESEARCH_QUESTION_SIZE_CAPPED.prose_capped.
-#[test]
-fn every_question_page_of_the_record_is_found_and_the_cap_admits_the_first_split_under_it() {
-    let found = every(&real());
-    assert!(found.len() > 400 && found.iter().all(|q| q.starts_with("research/questions/")));
-    let split = found
-        .iter()
-        .find(|q| q.contains("/0115-servants-in-a-samurai-household"))
-        .unwrap();
-    assert!(size(&real().join(split)) <= CAP);
-}
-
 // A page near the cap, its padding a block with no claim-bearing token, and a block that carries "mostly".
 fn near_cap(body: &str) -> String {
     let pad = format!("<p>{}</p>\n", "word ".repeat((CAP - 120) / 5));
@@ -348,4 +330,17 @@ fn an_html_comment_counts_and_the_refusal_says_why() {
     assert!(refused
         .stderr
         .contains("HTML comments count: a check's bundle copies the page whole"));
+}
+
+// Would catch a listing that lost the record's pages, which every other rule of this check would pass over in silence.
+#[test]
+fn a_record_whose_pages_are_not_found_is_named() {
+    let dir = repo("question-pages");
+    let first = format!("research/questions{}.html", super::FIRST_SPLIT);
+    put(&dir, &first, "<p>x</p>");
+    let said = super::scan(&dir);
+    assert_eq!(said.len(), 1, "{said:?}");
+    assert!(said[0].starts_with("only 1 question pages found"));
+    put(&dir, &first, &near_cap(&"word ".repeat(CAP)));
+    assert!(super::scan(&dir)[1].contains("is gone or over it"));
 }

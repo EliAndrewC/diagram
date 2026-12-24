@@ -1,0 +1,4 @@
+make -n perf-ab
+git grep -l -e perf_ab -e perf-ab -- rust scripts Makefile
+git grep -l -e perf_ab -e perf-ab -- .claude docs ':!docs/records' ':!docs/generated' ':!docs/process/PERF_AB_QUICK_FIRST'
+make guard-log GUARD=perf-ab-quick-first SINCE=2026-10-01

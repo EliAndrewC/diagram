@@ -1,14 +1,4 @@
-use super::{missing, read, root, D5, M14};
-
-#[test]
-fn every_modal_check_counts_a_split_s_moved_pointer_as_a_listing() {
-    let texts: Vec<(&str, String)> = M14
-        .iter()
-        .chain(&D5)
-        .map(|f| (*f, read(&root().join(f))))
-        .collect();
-    assert_eq!(missing(&texts), Vec::<String>::new());
-}
+use super::missing;
 
 #[test]
 fn an_m14_without_the_pointer_clause_is_named_with_its_fix() {

@@ -268,7 +268,7 @@ fn delta(root: &Path, shown: &dyn Fn(&str) -> String) -> Outcome {
 }
 
 // PROCESS: FILE_LINE_CAP.over_bar_refused
-fn check(root: &Path, label: &str, shown: &dyn Fn(&str) -> String) -> Outcome {
+fn check(root: &Path, label: &str, shown: &dyn Fn(&str) -> String, ceiling: usize) -> Outcome {
     let scan = run(root);
     if scan.scanned == 0 && listed(root, &["*"]).is_empty() {
         return Outcome::refuse(format!(
@@ -277,16 +277,16 @@ fn check(root: &Path, label: &str, shown: &dyn Fn(&str) -> String) -> Outcome {
     }
     let over = scan.over;
     let mut err = over_said(&over, shown);
-    let dirs = crowded(root, MAX_DIR_FILES);
+    let dirs = crowded(root, ceiling);
     if !dirs.is_empty() {
         let _ = writeln!(
             err,
             "\ncheck-file-scale: {} director(ies) past the {}-file ceiling\n",
             dirs.len(),
-            thousands(MAX_DIR_FILES)
+            thousands(ceiling)
         );
         for (d, n) in &dirs {
-            let _ = writeln!(err, "  {n:6} files ({})  {d}/", signed(*n, MAX_DIR_FILES));
+            let _ = writeln!(err, "  {n:6} files ({})  {d}/", signed(*n, ceiling));
         }
         err += DIR_GUIDANCE;
         err.push('\n');
@@ -370,7 +370,7 @@ pub(super) fn cli(args: &[String]) -> Outcome {
     } else if list {
         listing(root, label, &shown)
     } else {
-        check(root, label, &shown)
+        check(root, label, &shown, MAX_DIR_FILES)
     }
 }
 

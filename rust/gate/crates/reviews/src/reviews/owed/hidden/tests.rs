@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use super::super::super::tests::{commit, compound, hamlet, put, repo, sh};
+use super::super::super::tests::{commit, compound, gits, hamlet, put, repo};
 use super::super::all_owed;
 use super::*;
 
@@ -14,7 +14,7 @@ fn a_stale_engine_is_named_with_the_units_it_hides() {
     let r = repo("hidden-stale");
     compound(&r, "c", &["gate"]);
     commit(&r, "sheet");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     compound(&r, "c", &["gate", "genkan"]);
     put(&r, ".git/stale-mode-a", "");
     let (_, units, problems) = all_owed(&r);
@@ -41,7 +41,7 @@ fn a_hamlet_with_no_census_hides_what_it_cannot_show() {
     let r = repo("hidden-hamlet");
     hamlet(&r, "m", &["well"]);
     commit(&r, "map");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     hamlet(&r, "m", &["well", "-"]);
     put(&r, ".git/stale-hamlet", "");
     let line = &all_owed(&r).2[0];

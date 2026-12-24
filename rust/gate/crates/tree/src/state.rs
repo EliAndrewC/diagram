@@ -98,12 +98,11 @@ fn utc(secs: f64) -> String {
 }
 
 fn commit(root: &Path) -> String {
-    let done =
-        l7r_base::spawn::output(std::process::Command::new("git").arg("-C").arg(root).args([
-            "rev-parse",
-            "--short",
-            "HEAD",
-        ]));
+    let mut cmd = std::process::Command::new("git");
+    cmd.arg("-C")
+        .arg(root)
+        .args(["rev-parse", "--short", "HEAD"]);
+    let done = l7r_base::spawn::output(&mut cmd);
     let out = done.map(|o| o.stdout).unwrap_or_default();
     String::from_utf8_lossy(&out).trim().to_owned()
 }

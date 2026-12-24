@@ -307,7 +307,7 @@ pub(super) fn pick(tree: &Path, main: &str, picks: &[&log::HandIn]) -> Result<St
 //
 // A line that could not be written.
 pub(super) fn after(t: &Tier, tree: &Path, id: &str, from: &str, to: &str) -> Result<bool, String> {
-    let hand_ins = log::hand_ins(&log::lines_of(&t.common.join(l7r_base::names::POOL_LOG)));
+    let hand_ins = log::hand_ins(&log::pool(t.common));
     let found = blocking(tree, to, &chain(tree, from, to), &hand_ins);
     if found.is_empty() {
         return Ok(false);

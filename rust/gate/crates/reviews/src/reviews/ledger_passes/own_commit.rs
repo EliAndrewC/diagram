@@ -8,9 +8,10 @@
 // HEAD has not moved since it was read; a moved HEAD is read again. The shared index's ledger entry follows the commit where it
 // held HEAD's. The working tree keeps the other rows after the committed text, still uncommitted.
 
-use std::io::Write as _;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Command;
+
+use crate::reviews::clone_lock;
 
 // How many times a HEAD moved under the commit is read again before the commit is given up.
 const TRIES: usize = 5;
@@ -27,16 +28,7 @@ fn git(dir: &Path, args: &[&str], stdin: &str, env: &[(&str, &Path)]) -> Result<
     for (k, v) in env {
         cmd.env(k, v);
     }
-    cmd.stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
-    let mut child = io(args, cmd.spawn())?;
-    let fed = child
-        .stdin
-        .take()
-        .map_or(Ok(()), |mut input| input.write_all(stdin.as_bytes()));
-    io(args, fed)?;
-    let done = io(args, child.wait_with_output())?;
+    let done = io(args, l7r_base::spawn::fed_bytes(&mut cmd, stdin.into()))?;
     if done.status.success() {
         Ok(String::from_utf8_lossy(&done.stdout).into_owned())
     } else {
@@ -189,6 +181,18 @@ fn attempt(
 //
 // Where the ledger is in no repository, git refuses a step, or HEAD kept moving through every try.
 pub(super) fn commit(ledger: &Path, rows: &[String], message: &str) -> Result<String, String> {
+    commit_under(ledger, rows, message, |top| {
+        clone_lock::held(top, "make ledger-owed COMMIT=", clone_lock::WAIT)
+    })
+}
+
+// [`commit`] with the tree's commit lock taken by `take`, given the tree's top.
+fn commit_under<L>(
+    ledger: &Path,
+    rows: &[String],
+    message: &str,
+    take: impl FnOnce(&Path) -> Result<L, String>,
+) -> Result<String, String> {
     let dir = ledger.parent().unwrap_or(Path::new("."));
     let name = ledger
         .file_name()
@@ -218,11 +222,7 @@ pub(super) fn commit(ledger: &Path, rows: &[String], message: &str) -> Result<St
     };
     // the tree's commit lock, held until the rows are committed: a filing may be merging in this tree, and a commit made on its
     // merge could end on no ref
-    let lock = crate::reviews::clone_lock::held(
-        &at.top,
-        "make ledger-owed COMMIT=",
-        crate::reviews::clone_lock::WAIT,
-    )?;
+    let lock = take(&at.top)?;
     let made = tries(|| {
         let head = git(&at.top, &["rev-parse", "--verify", "HEAD"], "", &[])?;
         attempt(&at, head.trim(), rows, message)

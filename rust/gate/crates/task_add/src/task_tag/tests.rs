@@ -4,7 +4,8 @@
 use l7r_gate_core::ci::fixtures::put;
 
 use super::{cli_with, with_tag};
-use crate::tests::{env_of, repo, root_of};
+use crate::held::repo;
+use crate::tests::{env_of, root_of};
 
 fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
@@ -151,7 +152,7 @@ fn a_held_lock_refuses_and_an_unreadable_file_raises() {
     let root = root_of(&dir);
     let path = root.join("specs/9001-x/tasks.md");
     let was = std::fs::read_to_string(&path).unwrap();
-    let held = l7r_base::tool::flock_within(&root.join(".git/task-add-9001-x.lock"), 1.0).unwrap();
+    dir.held_lock(0, usize::MAX, || {});
     let said = cli_with(
         &words(&["9001", "T02", "blocking"]),
         &root,
@@ -160,7 +161,7 @@ fn a_held_lock_refuses_and_an_unreadable_file_raises() {
     assert_eq!(said.code, 2, "{}", said.stderr);
     assert!(said.stderr.contains("still holds"), "{}", said.stderr);
     assert_eq!(std::fs::read_to_string(&path).unwrap(), was);
-    drop(held);
+    dir.held_lock(0, 0, || {});
     std::fs::write(&path, b"- [ ] T02 \xff\n").unwrap();
     let said = ask(&root, &["9001", "T02", "blocking"]);
     assert_eq!(said.code, 1);

@@ -1,0 +1,4 @@
+git grep -l -i -E "L7R_PREWARM|rust prewarm|fixup-prewarm|prewarm\.rs" -- rust scripts tests Makefile .claude docs/settings
+git grep -l -i -E "L7R_PREWARM|rust prewarm|fixup-prewarm|prewarm\.rs" -- docs ':(exclude)docs/records' ':(exclude)docs/generated' ':(exclude)docs/settings' ':(exclude,glob)docs/process/*/measurements/**' ':(exclude)docs/process/POOL_TREE_PREWARMED'
+git grep -n "prewarm-base" -- rust scripts Makefile
+grep -ah '"step":"prewarm"' "$(git rev-parse --path-format=absolute --git-common-dir)"/l7r-events/*.jsonl | grep -oE '"t0":"[^"]+"' | sort | tail -1

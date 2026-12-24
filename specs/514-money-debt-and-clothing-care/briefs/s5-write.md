@@ -1,7 +1,7 @@
 <!-- page-load: kind=assertions -->
 # Brief - feature 514, queue D: what the debt pages waited for (diagram#50, task T04), and four corrections. Session S5: write
 
-You are a FRESH session for the record edits of one queue. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
+You are a FRESH session for the record edits of one queue. Work in this tree (`/diagram/.worktrees/pages9`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
 **FIRST, read `specs/514-money-debt-and-clothing-care/briefs/shared.md` whole.** It binds you, with these changes, since this queue mends standing pages and writes no new one:
 - Its section 1, rule 3 ("a standing page is never corrected by a queue") does not hold for the pages named under `## Your items`: those are yours. Every other page stays barred, and rule 1's check of the other trees comes before each first edit.

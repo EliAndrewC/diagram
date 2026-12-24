@@ -4856,7 +4856,7 @@
   ]
  },
  "parish": {
-  "def": "The households registered with one Buddhist temple, which buries their dead, conducts their memorials and is supported by their offerings; every household belonged to one. In England, the district served by one church and its priest.",
+  "def": "The households registered with one Buddhist temple, which buries their dead, conducts their memorials and is supported by their offerings; every household belonged to one. In a Christian church, as in England or a Catholic mission in China, the district served by one church and its priest.",
   "variants": [
    "parish",
    "parishioners",
@@ -26913,6 +26913,100 @@
    "hall scrolls"
   ]
  },
+ "Kogen Itto": {
+  "def": "A school, or handed-down tradition, of Japanese swordsmanship. At one of its village halls, in what is now Saitama, the harvest of the pupils' houses is said to have stood in for a monthly fee.",
+  "variants": [
+   "Kogen Itto",
+   "Kogen Itto school"
+  ]
+ },
+ "rear vassal": {
+  "def": "A retainer of a lord's retainer, who served the lord only at second hand. In the domain of Tsu's rule on thanks for martial-arts grades, rear vassals paid at the lowest of three rates, with the men on rice stipends.",
+  "variants": [
+   "rear vassal",
+   "rear vassals"
+  ]
+ },
+ "song list": {
+  "def": "The first of the four grades named in the accounts of the Kushibuchi sword hall in Edo, below the kirigami, the mokuroku and the menkyo. The pupil received a scroll and thanked the master with money.",
+  "variants": [
+   "song list",
+   "song lists",
+   "song-list"
+  ]
+ },
+ "kirigami": {
+  "def": "In a Japanese martial school, an early written grade, literally \"cut paper\". At the Kushibuchi sword hall in Edo it stood above the song list and below the mokuroku.",
+  "variants": [
+   "kirigami"
+  ]
+ },
+ "mokuroku": {
+  "def": "In a Japanese martial school, a written grade, literally \"catalog\". It stood below the menkyo, or license, and some schools divided it into first, middle and upper or great catalogs.",
+  "variants": [
+   "mokuroku"
+  ]
+ },
+ "menkyo": {
+  "def": "In a Japanese martial school, the grade of license, given in writing and standing above the mokuroku, or catalog. In some schools full transmission (kaiden) stood above it or was joined with it.",
+  "variants": [
+   "menkyo"
+  ]
+ },
+ "tachi": {
+  "def": "A long, curved Japanese sword worn slung from the belt with its edge down, where a katana is thrust through the belt with its edge up. A half-tachi mounting puts fittings in the tachi's style on a sword worn as a katana.",
+  "variants": [
+   "tachi",
+   "half-tachi"
+  ]
+ },
+ "rain dragon": {
+  "def": "A hornless dragon with a thin, curling tail, used as an ornament in Japanese metalwork and crests.",
+  "variants": [
+   "rain dragon",
+   "rain dragons"
+  ]
+ },
+ "scouring rush": {
+  "def": "A kind of horsetail, a plant with stiff, jointed green stems. The stems are gritty with silica, and were dried and used like sandpaper.",
+  "variants": [
+   "scouring rush",
+   "scouring rushes"
+  ]
+ },
+ "house elder": {
+  "def": "A senior retainer who ran a samurai house's affairs, called karo in Japanese. In a domain lord's house the elders were the lord's chief councillors.",
+  "variants": [
+   "house elder",
+   "house elders"
+  ]
+ },
+ "Uraga": {
+  "def": "A port at the mouth of Edo Bay, on the sea approach to Edo. Perry's American warships appeared off it in 1853.",
+  "variants": [
+   "Uraga"
+  ]
+ },
+ "Sekigahara": {
+  "def": "The battle of 1600, fought in central Japan, in which Tokugawa Ieyasu defeated his rivals. He became the first Tokugawa shogun in 1603.",
+  "variants": [
+   "Sekigahara",
+   "battle of Sekigahara"
+  ]
+ },
+ "inner sanctuary": {
+  "def": "The innermost precinct of a shrine or temple, set apart behind the main halls and with halls of its own. At Nikko it holds the tomb of the first Tokugawa shogun.",
+  "variants": [
+   "inner sanctuary"
+  ]
+ },
+ "three-shuttle cloth": {
+  "def": "A fine, closely woven Chinese cotton cloth, named for the three shuttles used in weaving it.",
+  "variants": [
+   "three-shuttle cloth",
+   "three-shuttle white cloth"
+  ]
+ },
  "fifth station": {
   "def": "One of the stages into which the path up a holy mountain such as Mount Fuji is divided, counted from the foot, with the summit as the tenth. Huts and small halls stood at them.",
   "variants": [
@@ -27270,6 +27364,95 @@
    "sutras"
   ]
  },
+ "saya silk": {
+  "def": "A figured silk: silk cloth with a pattern woven into it. In 1659 a prince's padded sleeping robe had an outside of white saya silk and a lining of habutae.",
+  "variants": [
+   "saya silk"
+  ]
+ },
+ "unfaced": {
+  "def": "Of a fur or sheepskin garment: made without a layer of cloth sewn over the outside of the skins.",
+  "variants": [
+   "unfaced"
+  ]
+ },
+ "three parts a month": {
+  "def": "Interest of 3 percent a month. A \"part\" here is a hundredth of the sum lent, so 30 taels lent at three parts brings in 0.9 tael each month.",
+  "variants": [
+   "three parts a month"
+  ]
+ },
+ "white warrant": {
+  "def": "In the Ming novel Jin Ping Mei, the order a judge's runners carry when they are sent to take a man home under guard and see that he pays what the court has told him to.",
+  "variants": [
+   "white warrant",
+   "white warrants"
+  ]
+ },
+ "Dan-Xin": {
+  "def": "A historian's short name for Danshui and Xinzhu in Taiwan, whose old court case files, from 1833 to 1894, are counted together.",
+  "variants": [
+   "Dan-Xin"
+  ]
+ },
+ "Jesuit": {
+  "def": "A member of the Society of Jesus, a Catholic religious order that sent missionaries to China and Japan from the 16th century. Some Chinese joined it and served as priests.",
+  "variants": [
+   "Jesuit",
+   "Jesuits"
+  ]
+ },
+ "Fukurokujin": {
+  "def": "The Fortune of Wisdom and Mercy in the setting. In Fox lands the temples of Fukurokujin and of Ebisu lend money.",
+  "variants": [
+   "Fukurokujin",
+   "Fukurokujin's"
+  ]
+ },
+ "main money changer": {
+  "def": "A class of money changer in Edo-period Osaka, counted apart from the changers who dealt in copper coin. There were 400 to 500 of them in the middle of the 1700s and about 150 when the shogunate fell.",
+  "variants": [
+   "main money changer",
+   "main money changers",
+   "main changer",
+   "main changers"
+  ]
+ },
+ "rice bill": {
+  "def": "A bill that a lord's warehouse in Osaka issued for rice. The Osaka court upheld such bills, though it gave no protection to money lent directly to a lord.",
+  "variants": [
+   "rice bill",
+   "rice bills"
+  ]
+ },
+ "bill of exchange": {
+  "def": "A written order for a sum to be paid in another place. In Edo-period Japan such bills moved money between Osaka and Edo.",
+  "variants": [
+   "bill of exchange",
+   "bills of exchange"
+  ]
+ },
+ "relief shed": {
+  "def": "A temporary shed put up for those in distress, as in Edo after the great fire of 1806, when the town office's account entered the straw mats, the rope for tying the sheds and the empty bales for their roofs.",
+  "variants": [
+   "relief shed",
+   "relief sheds",
+   "relief-shed"
+  ]
+ },
+ "beaten cotton": {
+  "def": "Ginned cotton that has been loosened and cleaned by striking it with the string of a large bow, ready for spinning or for padding bedding and clothes.",
+  "variants": [
+   "beaten cotton"
+  ]
+ },
+ "paper-mounter": {
+  "def": "A craftsman who pasted and mounted paper and cloth, making the covers and bindings of books and scrolls.",
+  "variants": [
+   "paper-mounter",
+   "paper-mounters"
+  ]
+ },
  "relief station": {
   "def": "A set of huts the government put up in a famine to house and feed the destitute, as Edo's town government did from the end of 1836.",
   "variants": [
@@ -27281,6 +27464,26 @@
   "def": "Silver itself, as against paper money that was only reckoned in silver. Paper could be worth less than the silver it named, so an estimate might say which was meant.",
   "variants": [
    "true silver"
+  ]
+ },
+ "vermilion-seal ship": {
+  "def": "A Japanese trading ship licensed for a voyage overseas by a pass bearing the ruler's vermilion seal, in the late 1500s and early 1600s.",
+  "variants": [
+   "vermilion-seal ship",
+   "vermilion-seal ships"
+  ]
+ },
+ "heavy board": {
+  "def": "The larger of the flat bamboo boards with which a Chinese court had a person beaten. In the Ming novel Jin Ping Mei a judge has a man given thirty strokes of it.",
+  "variants": [
+   "heavy board",
+   "heavy boards"
+  ]
+ },
+ "stipend rice": {
+  "def": "Rice paid as a regular stipend, the way a lord paid his retainers. A lending house could receive it too, and it was then counted with the house's income from its loans.",
+  "variants": [
+   "stipend rice"
   ]
  },
  "soft style": {

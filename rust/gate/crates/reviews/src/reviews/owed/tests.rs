@@ -6,8 +6,8 @@ use std::path::Path;
 use serde_json::json;
 
 use super::super::tests::{
-    commit, compound, drawn, drawn_as, events, feature, hamlet, map, put, repo, sh, sheet, started,
-    tools, unstarted,
+    cleared, commit, compound, drawn, drawn_as, events, feature, gits, hamlet, held, map, put,
+    repo, sheet, started, unstarted,
 };
 use super::*;
 use crate::Reply;
@@ -58,7 +58,7 @@ fn a_slug_is_file_safe_and_a_glyph_unit_names_its_map() {
 #[test]
 fn the_base_is_the_merge_base_else_head_else_nothing() {
     let empty = super::super::tests::dir("unborn");
-    sh(&empty, "git init -q");
+    held(&empty);
     assert_eq!(
         base_of(&empty),
         (String::new(), "no commits yet".to_owned())
@@ -75,12 +75,17 @@ fn the_base_is_the_merge_base_else_head_else_nothing() {
     let (b, desc) = base_of(&r);
     assert_eq!(b, head);
     assert!(desc.starts_with("origin/main (merge base "));
-    sh(&r, "git update-ref -d refs/remotes/origin/main");
+    gits(&r, "git update-ref -d refs/remotes/origin/main");
     let (b, desc) = base_of(&r);
     assert_eq!(b, head);
     assert_eq!(desc, format!("HEAD ({}; no origin/main)", &head[..8]));
     // an origin/main with no history in common: no merge base, so HEAD
-    sh(&r, "b=$(git symbolic-ref --short HEAD) && git checkout -q --orphan other && git commit -q --allow-empty -m other && git update-ref refs/remotes/origin/main HEAD && git checkout -q \"$b\"");
+    let tree = git(&r, &["rev-parse", "HEAD^{tree}"]).unwrap();
+    let other = git(&r, &["commit-tree", &tree, "-m", "other"]).unwrap();
+    gits(
+        &r,
+        &format!("git update-ref refs/remotes/origin/main {other}"),
+    );
     assert!(base_of(&r).1.contains("no origin/main"));
 }
 
@@ -108,7 +113,7 @@ fn new_maps_and_sheets_are_occasions_and_their_elements_too() {
     let r = repo("new");
     hamlet(&r, "old", &["well"]);
     commit(&r, "old map");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     hamlet(&r, "fresh", &["well", "kiln"]);
     sheet(&r, "pool", "hall", &["engawa", "well"]);
     // a generated compound with no svg drawn yet is a sheet by its program, by the pool walk's precedence
@@ -151,7 +156,7 @@ fn an_element_new_to_a_standing_map_is_owed_and_a_moved_folder_is_not_new() {
     sheet(&r, "pool", "s", &["gate"]);
     put(&r, "pool/hamlets/m/m.notes.md", "notes\n");
     commit(&r, "maps");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     hamlet(&r, "m", &["well", "shrine"]);
     sheet(&r, "pool", "s", &["gate", "bell"]);
     let units = all_owed(&r).1;
@@ -165,7 +170,7 @@ fn an_element_new_to_a_standing_map_is_owed_and_a_moved_folder_is_not_new() {
     );
     assert_eq!(units[1].occasion, "'shrine' is new to m");
     // renamed by the delta: no new map, its legend the one it had
-    sh(&r, "git checkout -q -- pool && git mv pool/hamlets/m pool/hamlets/moved && git mv pool/hamlets/moved/m.json pool/hamlets/moved/moved.json && git mv pool/hamlets/moved/m.spec.json pool/hamlets/moved/moved.spec.json");
+    gits(&r, "git checkout -q -- pool && git mv pool/hamlets/m pool/hamlets/moved && git mv pool/hamlets/moved/m.json pool/hamlets/moved/moved.json && git mv pool/hamlets/moved/m.spec.json pool/hamlets/moved/moved.spec.json");
     commit(&r, "rename");
     assert!(owed_slugs(&r).is_empty(), "{:?}", owed_slugs(&r));
 }
@@ -180,14 +185,17 @@ fn a_map_not_at_the_base_is_new_to_the_pool_whatever_its_files_hold() {
     hamlet(&r, "m", &["well"]);
     put(&r, "pool/hamlets/m/m.notes.md", "notes\n");
     commit(&r, "map");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     // a new hamlet whose spec, census and notes are byte for byte m's
     hamlet(&r, "n", &["well"]);
     put(&r, "pool/hamlets/n/n.notes.md", "notes\n");
     commit(&r, "a new hamlet");
     assert_eq!(owed_slugs(&r), ["settlement-review--n"]);
     // a copy beside its source is new too: rename detection pairs only a path the delta removed
-    sh(&r, "cp -r pool/hamlets/m pool/hamlets/c && cd pool/hamlets/c && mv m.spec.json c.spec.json && mv m.json c.json && mv m.notes.md c.notes.md");
+    for kind in ["spec.json", "json", "notes.md"] {
+        let text = std::fs::read_to_string(r.join(format!("pool/hamlets/m/m.{kind}"))).unwrap();
+        put(&r, &format!("pool/hamlets/c/c.{kind}"), &text);
+    }
     commit(&r, "a copy");
     assert_eq!(
         owed_slugs(&r),
@@ -226,7 +234,7 @@ fn an_element_the_driver_draws_new_to_a_hamlet_is_owed() {
     let r = repo("driver");
     hamlet(&r, "m", &["well"]);
     commit(&r, "map");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     // the driver draws a weir; the tracked manifest, never rewritten, still says the well alone
     drawn(&r, "m", &["well", "weir"]);
     let units = all_owed(&r).1;
@@ -241,7 +249,7 @@ fn a_hamlet_drawing_not_current_or_with_no_census_is_a_problem() {
     let r = repo("driver-stale");
     hamlet(&r, "m", &["well"]);
     commit(&r, "map");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     drawn(&r, "m", &["well", "weir"]);
     put(&r, "pool/hamlets/m/m.spec.json", "{\"seed\": 2}");
     let (_, units, problems) = all_owed(&r);
@@ -270,7 +278,7 @@ fn a_compound_drawing_not_current_is_a_problem_not_a_stale_legend() {
     let r = repo("compound-stale");
     compound(&r, "c", &["gate"]);
     commit(&r, "sheet");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     // drawn again with a bell, and current: owed
     compound(&r, "c", &["gate", "bell"]);
     assert_eq!(owed_slugs(&r), ["glyph-check--bell--c", "size-audit--bell"]);
@@ -305,10 +313,7 @@ fn a_compound_drawing_not_current_is_a_problem_not_a_stale_legend() {
 #[test]
 fn a_hamlets_base_census_is_the_mirrors_drawing_else_its_old_manifest() {
     let top = super::super::tests::dir("driver-mirror");
-    sh(
-        &top,
-        "git init -q && git config user.email t@t && git config user.name t",
-    );
+    held(&top);
     put(
         &top,
         ".gitignore",
@@ -316,14 +321,13 @@ fn a_hamlets_base_census_is_the_mirrors_drawing_else_its_old_manifest() {
     );
     commit(&top, "base");
     let r = crate::layout_world::coordinator_of(&top);
-    sh(
+    gits(
         &top,
         &format!("git worktree add -q --detach {}", r.display()),
     );
-    tools(&r);
     hamlet(&r, "m", &["well"]);
     commit(&r, "map");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     drawn(&r, "m", &["well", "weir", "kiln"]);
     // main's mirror drew the weir already: only the kiln is new
     put(
@@ -339,7 +343,7 @@ fn a_hamlets_base_census_is_the_mirrors_drawing_else_its_old_manifest() {
         ["glyph-check--kiln--m", "glyph-check--weir--m"]
     );
     // no tracked manifest at the base either: the mirror's copy of it
-    sh(&r, "git rm -q --cached pool/hamlets/m/m.json && git commit -qm untrack && git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git rm -q --cached pool/hamlets/m/m.json && git commit -qm untrack && git update-ref refs/remotes/origin/main HEAD");
     put(
         &top,
         "pool/hamlets/m/m.json",
@@ -353,15 +357,12 @@ fn a_hamlets_base_census_is_the_mirrors_drawing_else_its_old_manifest() {
 #[test]
 fn in_the_develop_branch_layout_an_untracked_render_is_read_from_the_main_checkout() {
     let top = super::super::tests::dir("mirror-layout");
-    sh(
-        &top,
-        "git init -q && git config user.email t@t && git config user.name t",
-    );
+    held(&top);
     put(&top, ".gitignore", "*.svg\n.worktrees/\n");
     put(&top, "pool/compounds/s/s.notes.md", "notes\n");
     sheet(&top, "pool", "s", &["gate"]);
     commit(&top, "sheet");
-    sh(&top, "git update-ref refs/remotes/origin/main HEAD && git worktree add -q --detach .worktrees/b1");
+    gits(&top, "git update-ref refs/remotes/origin/main HEAD && git worktree add -q --detach .worktrees/b1");
     crate::layout_world::coordinator_of(&top);
     let wt = top.join(".worktrees/b1");
     sheet(&wt, "pool", "s", &["gate", "bell"]);
@@ -389,7 +390,7 @@ fn a_feature_declares_its_occasions() {
     hamlet(&r, "m", &["well"]);
     sheet(&r, "pool", "s", &["gate"]);
     commit(&r, "maps");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     feature(&r, "900-x", OCCASIONS);
     let (_, units, problems) = all_owed(&r);
     assert_eq!(
@@ -433,7 +434,7 @@ fn a_feature_declares_its_occasions() {
     );
     // the lines the base already had were judged when they landed
     commit(&r, "declared");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     put(
         &r,
         "specs/900-x/tasks.md",
@@ -454,7 +455,7 @@ fn a_detected_unit_gathers_the_declared_waves_words() {
     let r = repo("merge");
     hamlet(&r, "m", &["well"]);
     commit(&r, "map");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     hamlet(&r, "m", &["well", "kiln"]);
     feature(&r, "900-x", "- [ ] T1\n\n## Occasions\n\n- placement-changed: kiln on m - wave one\n- glyph-redrawn: kiln on m - wave one\n");
     let units = all_owed(&r).1;
@@ -473,7 +474,7 @@ fn the_active_features_are_the_open_pointer_and_the_touched_unlanded_ones() {
     );
     put(&r, "specs/903-notasks/x.md", "x");
     commit(&r, "features");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     put(
         &r,
         "specs/902-open/tasks.md",
@@ -505,8 +506,8 @@ fn a_tweak_declares_in_its_commit_message() {
     let r = repo("tweak");
     hamlet(&r, "m", &["well"]);
     commit(&r, "map");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
-    sh(&r, "git commit -q --allow-empty -m 'tweak' -m 'Occasion: glyph-redrawn: well - its second crossbar' -m 'Occasion: nonsense'");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git commit -q --allow-empty -m 'tweak' -m 'Occasion: glyph-redrawn: well - its second crossbar' -m 'Occasion: nonsense'");
     let units = all_owed(&r).1;
     assert_eq!(
         units[0].occasion,
@@ -574,7 +575,7 @@ fn at_a_hand_in_the_pending_message_s_occasion_line_answers_drawing_code_moved()
     let r = repo("pending");
     let base = git(&r, &["rev-parse", "HEAD"]).unwrap();
     put(&r, "l7r/diagram/x.py", "x\n");
-    sh(&r, "git add -A");
+    gits(&r, "git add -A");
     let asked = |msg: &str| {
         l7r_gate_core::delta_base::with(&base, || {
             l7r_gate_core::pending_message::with(msg, || check_declared(&r))
@@ -594,7 +595,7 @@ fn drawing_code_only_moved_is_no_change() {
     let r3 = repo("code3");
     put(&r3, "l7r/diagram/a.py", "x = 1\n");
     commit(&r3, "a");
-    sh(
+    gits(
         &r3,
         "git update-ref refs/remotes/origin/main HEAD && git mv l7r/diagram/a.py l7r/diagram/b.py",
     );
@@ -743,7 +744,7 @@ fn a_folder_of_one_name_in_both_trees_keeps_its_first_place() {
 #[test]
 fn a_map_in_a_repository_with_no_commits_is_new_to_the_pool() {
     let root = super::super::tests::dir("unborn-map");
-    sh(&root, "git init -q");
+    held(&root);
     put(&root, "pool/hamlets/m/m.spec.json", "{}");
     put(&root, "pool/hamlets/m/m.json", "{}");
     let (_, units, _) = super::owed(&root, true);
@@ -780,7 +781,7 @@ fn at_a_hand_in_the_units_owed_are_the_work_s() {
     commit(&r, "another task's staged batch");
     let base = git(&r, &["rev-parse", "HEAD"]).unwrap();
     hamlet(&r, "n", &["well"]);
-    sh(&r, "git add -A");
+    gits(&r, "git add -A");
     assert_eq!(
         owed_slugs(&r),
         [
@@ -805,4 +806,35 @@ fn a_root_that_does_not_stand_reads_no_mirror_copy_the_checkout_lacks() {
         &d.path().join(".worktrees/coordinator"),
     );
     assert_eq!(mirror_copy(&d.path().join("gone"), "pool/x.svg"), None);
+}
+
+// The test kept on the real program.
+mod e2e {
+    use super::super::super::tests::real_repo;
+    use super::*;
+
+    // Kept on real `git`: whether a map is new to the pool is git's own rename detection over the delta, read from the merge base with
+    // `origin/main`; every other test here is answered by the repository in memory.
+    #[test]
+    fn a_renamed_map_and_a_new_one_are_told_apart_by_git_itself() {
+        let r = real_repo("owed-real");
+        hamlet(&r, "m", &["well"]);
+        let spec = r#"{"name": "a spec long enough for its rename to be told"}"#;
+        put(&r, "pool/hamlets/m/m.spec.json", spec);
+        commit(&r, "map");
+        let base = git(&r, &["rev-parse", "HEAD"]).unwrap();
+        put(&r, ".git/refs/remotes/origin/main", &base);
+        let moved = |from: &str, to: &str| std::fs::rename(r.join(from), r.join(to)).unwrap();
+        moved("pool/hamlets/m", "pool/hamlets/moved");
+        for kind in ["spec.json", "json"] {
+            moved(
+                &format!("pool/hamlets/moved/m.{kind}"),
+                &format!("pool/hamlets/moved/moved.{kind}"),
+            );
+        }
+        drawn(&r, "moved", &["well"]);
+        hamlet(&r, "n", &["well"]);
+        commit(&r, "one renamed, one new");
+        assert_eq!(owed_slugs(&r), ["settlement-review--n"]);
+    }
 }

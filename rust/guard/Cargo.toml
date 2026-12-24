@@ -18,7 +18,6 @@ reads = ["tests/hooks/", "Makefile", "scripts/", ".claude/settings.json", ".clau
 readers = [
   "guards::case_tables::the_make_only_rows_of_the_refusal_corpus_keep_their_verdicts",
   "guards::case_tables::the_r6_corpus_replayed",
-  "suite_tools::deps::tests::",
   "tests::every_guard_has_its_link_and_its_suite",
 ]
 

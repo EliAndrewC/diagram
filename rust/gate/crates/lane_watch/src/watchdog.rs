@@ -441,7 +441,7 @@ pub fn cli(
             every_s,
             idle_s,
             now: &now,
-            sleep: &|s| std::thread::sleep(std::time::Duration::from_secs_f64(s.max(0.0))),
+            sleep: &crate::wake::clock_sleep,
             find: &|| {
                 if unattended {
                     find::standing(&readers)

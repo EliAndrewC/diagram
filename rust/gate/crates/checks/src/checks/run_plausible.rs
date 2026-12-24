@@ -63,5 +63,7 @@ pub(super) fn cli(args: &[String], root: &Path, flags: &str) -> Outcome {
     }
 }
 
+pub(super) mod history;
+
 #[cfg(test)]
 mod tests;

@@ -396,12 +396,14 @@ fn names(word: &str, ident: &str) -> bool {
 // - that file lists a claim of the ident under `checked`: it was owed nothing when the triage ran;
 // - it lists one under `cited`, every claim the triage read, and none under `units`, the claims it was owed: a claim never judged
 //   is owed the process-drift agent instead of a triage;
+// - `cited` lists claims and none of the ident, whose `ident.json` stands under `root`: nothing cites the decision, as a retired one,
+//   so it has no claim to triage;
 // - the reply has a `TOUCHES` line (`.claude/agents/claims-triage.md`) whose key names the ident;
 // - `units` shows a claim of the ident, and every `TOUCHES` line's key is one of `units`: the reply is that bundle's, and a claim it
 //   was shown and does not name is cleared, as `make claims-triaged` records it;
 // - the reply is the one line `NONE`, and `units` shows a claim of the ident. Without that last condition the `NONE` of another
 //   ident's triage would pass.
-fn triage_refusal(path: &Path, text: &str, ident: &str) -> Option<String> {
+fn triage_refusal(root: &Path, path: &Path, text: &str, ident: &str) -> Option<String> {
     let bundle = path.with_file_name("triage.json");
     let beside = std::fs::read_to_string(&bundle)
         .ok()
@@ -416,6 +418,16 @@ fn triage_refusal(path: &Path, text: &str, ident: &str) -> Option<String> {
         .as_object()
         .is_some_and(|u| u.keys().any(|k| names(k, ident)));
     if listed("checked") || (listed("cited") && !shown) {
+        return None;
+    }
+    let uncited = !shown
+        && beside["cited"].as_array().is_some_and(|c| !c.is_empty())
+        && root
+            .join("docs/process")
+            .join(ident)
+            .join("ident.json")
+            .is_file();
+    if uncited {
         return None;
     }
     if text.trim() != "NONE" {
@@ -457,7 +469,7 @@ pub(super) fn refusals(root: &Path, ident: &str, evidence: &Evidence) -> Vec<Str
             evidence.triage
         )),
         Some(t) => {
-            if let Some(w) = triage_refusal(&root.join(evidence.triage), &t, ident) {
+            if let Some(w) = triage_refusal(root, &root.join(evidence.triage), &t, ident) {
                 why.push(format!("TRIAGE={} {w}", evidence.triage));
             }
         }

@@ -7,6 +7,7 @@ use std::path::Path;
 use l7r_gate_core::ci::fixtures::put;
 
 use super::{common_of, landed, quick_repo, tree, words};
+use crate::held::{does, one_check};
 use crate::tests::env_of;
 
 // [`quick_repo`]'s develop branch layout with its pool tree `.worktrees/b1`, held by `tasks`, the coordinator's tree's switch record
@@ -16,7 +17,7 @@ fn pool(
     tasks: &[&str],
     base: &str,
     code: i32,
-) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
+) -> (l7r_gate_task_tree::told::Told, std::path::PathBuf) {
     let (dir, coordinator) = quick_repo(tag);
     put(
         &coordinator,
@@ -42,14 +43,18 @@ fn pool(
         &b1,
         &[serde_json::json!({"tree": b1, "feature": "9001", "tasks": tasks, "since": "t"})],
     );
-    l7r_gate_core::write_executable(
-        &dir.join("gate"),
-        &format!(
-            "#!/bin/sh\necho \"$PWD $*\" >> {}\necho 'file-staged: the stand-in filed it'\nexit {code}\n",
-            dir.join("gate.log").display()
-        ),
-    );
+    door(&dir, &dir.join("gate"), code);
     (dir, b1)
+}
+
+// The gate program at `gate`, described: it notes in `gate.log` where it ran and its words, says so and exits `code`.
+fn door(dir: &Path, gate: &Path, code: i32) {
+    let log = dir.join("gate.log");
+    does(&gate.to_string_lossy(), move |at, args| {
+        let at = at.canonicalize().unwrap();
+        std::fs::write(&log, format!("{} {args}\n", at.display())).unwrap();
+        (code, "file-staged: the stand-in filed it\n".to_owned())
+    });
 }
 
 // The coordinator's tree beside the pool tree `b1`.
@@ -209,9 +214,9 @@ fn a_filing_the_door_cannot_file_says_the_command_that_does() {
 #[test]
 fn a_filing_its_commit_refuses_is_written_and_said() {
     let (dir, root) = pool("released-commit-red", &[], "staged", 0);
-    let hooks = common_of(&root).join("hooks");
-    std::fs::create_dir_all(&hooks).unwrap();
-    l7r_gate_core::write_executable(&hooks.join("pre-commit"), "#!/bin/sh\nexit 1\n");
+    // the commit is to be signed, by a program that fails
+    crate::git(&root, &["config", "commit.gpgsign", "true"]);
+    crate::git(&root, &["config", "gpg.program", "false"]);
     let said = filed(&dir, &root);
     assert_eq!(said.code, 1);
     assert!(
@@ -362,10 +367,7 @@ fn a_build_half_off_staged_and_a_fix_file_for_their_hand_in() {
 fn a_filing_by_the_task_program_goes_through_the_launcher() {
     let (dir, root) = pool("released-task-program", &[], "staged", 0);
     let tree = dir.join("gate-tree");
-    std::fs::create_dir_all(tree.join("scripts/gates")).unwrap();
-    // written by a child: copied here, a fork of another test could hold it open and its run be refused, `Text file busy`
-    let gate = std::fs::read_to_string(dir.join("gate")).unwrap();
-    l7r_gate_core::write_executable(&tree.join("scripts/gates/l7r-gate.sh"), &gate);
+    door(&dir, &tree.join("scripts/gates/l7r-gate.sh"), 0);
     let env = env_of(&[
         ("L7R_GATE_BIN", "/x/l7r-gate-task"),
         ("L7R_GATE_TREE", &tree.to_string_lossy()),
@@ -446,11 +448,10 @@ fn freed_while_quick_runs(root: &Path) {
     let free = serde_json::json!({"tree": root, "feature": "9001", "tasks": [], "since": "t"});
     let freed = pool_json(root, &[free]);
     let at = common_of(root).join("builder-pool.json");
-    put(
-        root,
-        "early.sh",
-        &format!("printf '%s' '{freed}' > '{}'\nexit 0\n", at.display()),
-    );
+    one_check("freed", move |_| {
+        std::fs::write(&at, &freed).unwrap();
+        (0, String::new())
+    });
 }
 
 // A note folded into a task that another pool tree holds, or whose hand-in waits on its landing, is marked late and says so: told,
@@ -486,7 +487,7 @@ fn a_note_folded_into_a_task_in_flight_is_marked_late_and_said() {
     let want = "- [ ] T03 open\n      folded in: a late find [late: b1 held T03]\n      folded in: another [late: T03's hand-in ";
     assert!(tasks.starts_with(want), "{tasks}");
     // its hand-in landed (the branch gone): a plain note
-    crate::git(&root, &["branch", "-D", "task/9001-T03"]);
+    crate::git(&root, &["update-ref", "-d", "refs/heads/task/9001-T03"]);
     let said = fold("a third");
     assert!(!said.stdout.contains("in flight"), "{}", said.stdout);
     // a holding tree whose directory is gone (no canonical path) is still read as holding it, by its path as written

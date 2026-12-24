@@ -1,4 +1,4 @@
-// PROCESS: `PUSH_NEEDS_GREEN_GATE`
+// PROCESS: PUSH_NEEDS_GREEN_GATE
 // The green-gate stamps: each area's key is a hash of what its gate ran over, kept under the git directory when the gate goes green,
 // and the push refuses an area whose code changed with no matching stamp.
 
@@ -20,10 +20,13 @@ struct Area {
     name: &'static str,
     root: &'static str,
     patterns: &'static [&'static str],
+    // PROCESS: PUSH_NEEDS_GREEN_GATE.comments_move_nothing
     // every file hashed by its bytes, so that a change to a comment counts too
     raw: bool,
+    // PROCESS: PUSH_NEEDS_GREEN_GATE.skip_key_never_owed
     // a skip key for a gate, never a push obligation
     skip_only: bool,
+    // PROCESS: PUSH_NEEDS_GREEN_GATE.one_hooks_stamp
     // each file is named in the key by its path in the tree, so that every tree at that content has the same key: the correctness tier
     // stamps hooks in its own tree, and the lane's batch gate reads the stamp in another. The other areas name the absolute path, so
     // a key of theirs holds in one tree alone
@@ -66,6 +69,7 @@ const AREAS: [Area; 4] = [
     Area {
         name: "hooks",
         root: "",
+        // PROCESS: PUSH_NEEDS_GREEN_GATE.hooks_test_skipped
         // The hook paths, the one place they are named. A green `make hooks-test` keeps this key, so `make done` skips hooks-test and
         // the landing's stamp check asks for none while no path here has changed since a green run. Any change runs it whole again.
         //
@@ -113,6 +117,7 @@ const AREAS: [Area; 4] = [
     },
 ];
 
+// PROCESS: PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing
 // What `diagram` leaves out as declared. A subtree here that the coverage floor measures is hashed all the same ([`exclusions`]).
 const DIAGRAM_EXCLUDED: [&str; 8] = [
     "tests/",
@@ -331,7 +336,7 @@ fn stamp_path(root: &Path, area: &Area) -> Option<PathBuf> {
 // tree's green gate would replace the key that another tree's content had gone green at, and that tree would gate again for nothing.
 // Six is one for each tree that gates at once: the session's, its landing and review trees, and three of the pool's. Content whose key
 // was pushed out gates again. How often one tree's gate cost another a run is measured in `docs/process/audits/stamp-key-sets.md`.
-// PROCESS: `PUSH_NEEDS_GREEN_GATE`
+// PROCESS: PUSH_NEEDS_GREEN_GATE.green_keys_kept
 const STAMP_KEEP: usize = 6;
 
 // The keys an area's stamp keeps, newest first, one a line.
@@ -346,6 +351,7 @@ fn kept_keys(root: &Path, area: &Area) -> Option<Vec<String>> {
     )
 }
 
+// PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green
 fn write_stamp(root: &Path, area: &Area) -> Result<(), String> {
     let key = area_key(root, area)?;
     let path = stamp_path(root, area).ok_or("no git directory to record into")?;
@@ -365,6 +371,7 @@ fn write_stamp(root: &Path, area: &Area) -> Result<(), String> {
     })
 }
 
+// PROCESS: PUSH_NEEDS_GREEN_GATE.unstamped_refused
 // Refuse an area whose gated code changed since `base` with no matching stamp; the lines to print.
 fn refusals(root: &Path, base: &str) -> Result<Vec<String>, String> {
     let diff = git(root, &["diff", "--name-only", &format!("{base}...HEAD")])?;
@@ -414,6 +421,7 @@ fn record(root: &Path, outcome: &str) {
     record_for(root, USAGE_LOG_TOOL, outcome);
 }
 
+// PROCESS: PUSH_NEEDS_GREEN_GATE.hash_tested_first
 // Prove the hash still bites, since a checker never seen failing is not a checker; the failure, if it does not.
 fn selftest(root: &Path) -> Result<(), String> {
     let dir = l7r_base::tempdir::TempDir::new("gate-selftest");

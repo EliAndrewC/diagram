@@ -1,4 +1,4 @@
-// The taking of main on the real git, where a hook of the clone's acts: the repository in memory runs none.
+// The taking of main on the real git: where a hook of the clone's acts, since the repository in memory runs none.
 
 use l7r_gate_core::ci::fixtures::git;
 use l7r_gate_land_base::testkit::{hook, repo};

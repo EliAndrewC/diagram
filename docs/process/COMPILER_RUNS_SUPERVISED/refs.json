@@ -78,8 +78,9 @@
     "Makefile",
     "docs/process/COVERAGE_FLOOR_FULL/ident.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
-    "docs/process/POOL_TREE_PREWARMED/decision.md",
     "docs/process/POOL_TREE_PREWARMED/history.md",
+    "docs/process/POOL_TREE_PREWARMED/refs.json",
+    "docs/process/POOL_TREE_PREWARMED/why.md",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-index.json",
     "docs/process/process-decisions/part-7.md",
@@ -599,7 +600,7 @@
       "rule": "COMPILER_RUNS_SUPERVISED.load_bounded"
     },
     {
-      "file": "docs/process/POOL_TREE_PREWARMED/decision.md",
+      "file": "docs/process/POOL_TREE_PREWARMED/why.md",
       "rule": "COMPILER_RUNS_SUPERVISED.heal_lock_bounded"
     },
     {

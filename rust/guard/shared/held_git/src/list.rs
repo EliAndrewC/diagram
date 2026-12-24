@@ -6,9 +6,8 @@ use std::fmt::Write as _;
 
 use fancy_regex::Regex;
 
-use super::filing::parted;
-use super::read::{blob_id, listed};
-use super::state::{changes, limited, under, Change, Commit, Repo, Tree, Words};
+use super::read::{blob_id, counted, listed};
+use super::state::{changes, limited, Change, Commit, Repo, Tree, Words};
 use super::write::valued;
 use super::{dates, extended, fails, refused, said};
 use crate::Said;
@@ -20,14 +19,18 @@ fn formatted(format: &str, c: &Commit, who: &str) -> String {
     while let Some((before, after)) = rest.split_once('%') {
         out += before;
         let known = [
+            ("n", "\n".to_owned()),
             ("x00", "\0".to_owned()),
+            ("x01", "\x01".to_owned()),
             ("x09", "\t".to_owned()),
             ("x1e", "\x1e".to_owned()),
             ("H", c.id.clone()),
+            ("P", c.parents.join(" ")),
             ("h", c.id[..7].to_owned()),
             ("aI", dates::shown(c.authored)),
             ("ct", c.when.to_string()),
             ("at", c.authored.to_string()),
+            ("ae", "t@t".to_owned()),
             ("an", who.to_owned()),
             ("B", format!("{}\n", c.message.trim_end())),
             ("s", c.message.lines().next().unwrap_or_default().to_owned()),
@@ -50,6 +53,7 @@ fn row(c: &Change, w: &Words, a: &Tree, b: &Tree) -> String {
     let gap = if w.has("-z") { '\0' } else { '\t' };
     match c.how {
         _ if w.has("--name-only") => c.path.clone(),
+        _ if w.has("--numstat") => counted(c, a, b),
         'R' if w.has("--name-status") => format!("R100{gap}{}{gap}{}", c.old, c.path),
         how if w.has("--name-status") => format!("{how}{gap}{}", c.path),
         how => {
@@ -81,7 +85,8 @@ impl Sought<'_> {
     }
 }
 
-// Whether the message of `c` holds what each `--grep=` of `w` asks: one of them or with `--all-match` all, in any case with `-i`.
+// Whether the message of `c` holds what each `--grep=` of `w` asks: one of them or with `--all-match` all, in any case with `-i`,
+// each a pattern but with `-F`.
 fn says(c: &Commit, w: &Words) -> bool {
     let read = |t: &str| {
         if w.has("-i") {
@@ -93,11 +98,74 @@ fn says(c: &Commit, w: &Words) -> bool {
     let asked = w.flags.iter().filter_map(|f| f.strip_prefix("--grep="));
     let asked: Vec<String> = asked.map(read).collect();
     let message = read(&c.message);
-    let mut found = asked.iter().map(|words| message.contains(&**words));
+    let mut found = asked.iter().map(|words| {
+        if w.has("-F") {
+            return message.contains(&**words);
+        }
+        // a basic pattern reads these as themselves
+        let plain = |c: char| !w.has("-E") && "(){}|+?".contains(c);
+        let mut rule = "(?m)".to_owned();
+        for c in words.chars() {
+            rule += if plain(c) { "\\" } else { "" };
+            rule.push(c);
+        }
+        extended::built(&rule).is_match(&message).unwrap()
+    });
     if w.has("--all-match") {
         return found.all(|f| f);
     }
     asked.is_empty() || found.any(|f| f)
+}
+
+// What tells whether a line holds one of a `grep`'s `patterns`, each a whole word with `-w`: plain words where it goes `by` them.
+fn holding<'a>(w: &Words, by: bool, patterns: &'a [&str]) -> impl Fn(&str) -> bool + 'a {
+    let whole = w.has("-w");
+    // the names of a pattern that is `(<name>|<name>...)` are looked for as they stand, since a pattern is slow to build
+    let word = |c: char| c.is_ascii_alphanumeric() || c == '_';
+    let names_in = move |p: &'a str| {
+        let one = p.strip_prefix('(')?.strip_suffix(')')?;
+        let plain = whole && one.chars().all(|c| word(c) || c == '|');
+        plain.then(|| one.split('|').collect::<Vec<&str>>())
+    };
+    let mut names: Vec<&str> = patterns
+        .iter()
+        .filter_map(|p| names_in(p))
+        .flatten()
+        .collect();
+    // a plain pattern asked for whole is one word, found as the names are
+    let known = !(by && whole) || patterns.iter().all(|p| p.chars().all(word));
+    assert!(known, "only single words are found: {patterns:?}");
+    if by && whole {
+        names.extend(patterns);
+    }
+    let rules = patterns
+        .iter()
+        .filter(move |p| !by && names_in(p).is_none());
+    let rules = rules.map(|p| match whole {
+        true => extended::built(&format!(r"(?<![A-Za-z0-9_])(?:{p})(?![A-Za-z0-9_])")),
+        false => extended::built(p),
+    });
+    let rules: Vec<Regex> = rules.collect();
+    move |line| {
+        let mut words = line.split(|c| !word(c));
+        rules.iter().any(|r| r.is_match(line).unwrap())
+            || (!names.is_empty() && words.any(|w| names.contains(&w)))
+            || (by && !whole && patterns.iter().any(|p| line.contains(p)))
+    }
+}
+
+// The lines of `text` that hold what is sought and the one after each, a `--` before each run that does not follow the last.
+fn with_next(text: &str, holds: &impl Fn(&str) -> bool, out: &mut Vec<String>) {
+    let lines: Vec<&str> = text.lines().collect();
+    let shows = |i: &usize| holds(lines[*i]) || (*i > 0 && holds(lines[i - 1]));
+    let mut next = None;
+    for i in (0..lines.len()).filter(shows) {
+        if !out.is_empty() && next != Some(i) {
+            out.push("--".to_owned());
+        }
+        out.push(lines[i].to_owned());
+        next = Some(i + 1);
+    }
 }
 
 impl Repo {
@@ -146,7 +214,7 @@ impl Repo {
     }
 
     // The files `c` changed on its parent under `specs`, a row each in the words of `w` where it lists them. None where a letter or what is
-    // `sought` is asked for and no file changed so. Git names no file of a merge.
+    // `sought` is asked for and no file changed so. Git names no file of a merge, but with `-m --first-parent` those that differ from its first parent.
     fn changed(
         &self,
         c: &Commit,
@@ -154,12 +222,13 @@ impl Repo {
         specs: &[String],
         sought: Option<&Sought>,
     ) -> Option<Vec<String>> {
-        let lists = ["--name-only", "--name-status", "--raw"];
+        let lists = ["--name-only", "--name-status", "--numstat", "--raw"];
         let lists = lists.iter().any(|l| w.has(l));
         let mut flags = w.flags.iter();
         let letter = flags.find_map(|f| f.strip_prefix("--diff-filter="));
         let picks = letter.is_some() || sought.is_some();
-        if c.parents.len() > 1 || !(lists || picks) {
+        let first = w.has("-m") && w.has("--first-parent");
+        if (c.parents.len() > 1 && !first) || !(lists || picks) {
             return (!picks).then(Vec::new);
         }
         let (none, was) = (Tree::new(), c.parents.first());
@@ -259,15 +328,15 @@ impl Repo {
         said(out.join("\n"))
     }
 
-    // `grep` for words (`-F`) or a pattern (`-E`), or for each one after an `-e`, in the files of a revision or, with none named, of the disk:
-    // the lines, each after its file's name but with `-h`, or with `-l` the files. Where a `--` stands before the pattern itself, the
-    // revision follows it.
+    // `grep` for words (`-F`, or a pattern with no letter of a pattern in it) or a pattern (`-E`), or for each one after an `-e`, in the files of a revision or, with none named, of the disk:
+    // the lines, with `-l` the files, or with `-q` nothing but the exit. A line stands after its file's name and with `-n` its number, a `:` past each or with `-z` a NUL;
+    // `-h` leaves the name out, and `-A1` shows the line after each too. Where a `--` stands before the pattern itself, the revision
+    // follows it.
     pub fn grep(&self, from: &str, args: &[&str]) -> Said {
         let (mut patterns, rest) = valued(args, "-e");
         let w = Words::of(&rest);
-        let (names, by) = (w.has("-l") || w.has("-lF"), w.has("-F") || w.has("-lF"));
-        let known = by != w.has("-E") && !(w.has("-h") && names);
-        assert!(known, "the test's git in memory greps so: {args:?}");
+        let names = w.has("-l") || w.has("-lF") || w.has("-q");
+        let (h, about) = (w.has("-h"), w.has("-A1"));
         let (mut words, mut paths) = (&w.free[..], &w.paths[..]);
         if patterns.is_empty() {
             if words.is_empty() {
@@ -276,59 +345,43 @@ impl Repo {
             patterns.push(words[0]);
             words = &words[1..];
         }
-        let (whole, numbered) = (w.has("-w"), w.has("-n"));
-        let known = (!numbered || w.has("-z")) && (!whole || !by);
-        assert!(known, "the test's git in memory greps so: {args:?}");
-        let (left, taken) = parted(paths);
-        let specs = self.specs(from, &taken).zip(self.specs(from, &left));
-        let Some((specs, left)) = specs else {
+        let Some(specs) = self.specs(from, paths) else {
             return refused(128, "fatal: a path is outside repository");
         };
         let (tree, before) = match words.first() {
             None if w.has("--untracked") => (Cow::Owned(self.work()), String::new()),
             None => (Cow::Owned(self.tracked()), String::new()),
-            Some(rev) => match self.commit_of(rev) {
-                Some(c) => (Cow::Borrowed(&c.tree), format!("{rev}:")),
+            Some(rev) => match self.files_of(rev) {
+                Some(tree) => (tree, format!("{rev}:")),
                 None => return refused(128, format!("fatal: unable to resolve revision: {rev}")),
             },
         };
-        // the names of a pattern that is `(<name>|<name>...)` are looked for as they stand, since a pattern is slow to build
-        let word = |c: char| c.is_ascii_alphanumeric() || c == '_';
-        let names_in = |p: &str| {
-            let one = p.strip_prefix('(')?.strip_suffix(')')?;
-            let plain = whole && one.chars().all(|c| word(c) || c == '|');
-            plain.then(|| one.split('|').map(str::to_owned).collect::<Vec<_>>())
-        };
-        let sought: Vec<String> = patterns
-            .iter()
-            .filter_map(|p| names_in(p))
-            .flatten()
-            .collect();
-        let extended = patterns.iter().filter(|p| !by && names_in(p).is_none());
-        let extended = extended.map(|p| match whole {
-            true => extended::built(&format!(r"(?<!\w)(?:{p})(?!\w)")),
-            false => extended::built(p),
-        });
-        let extended: Vec<Regex> = extended.collect();
-        let holds = |line: &str| {
-            let mut words = line.split(|c| !word(c));
-            extended.iter().any(|re| re.is_match(line).unwrap())
-                || (!sought.is_empty() && words.any(|w| sought.iter().any(|s| s == w)))
-                || (by && patterns.iter().any(|p| line.contains(p)))
-        };
+        let plain = |p: &&str| !p.contains(['.', '*', '[', ']', '^', '$', '\\']);
+        let by = w.has("-F") || w.has("-lF") || (!w.has("-E") && patterns.iter().all(plain));
+        let known = by != w.has("-E") && !(h && names) && (h || !about);
+        assert!(known, "the test's git in memory greps so: {args:?}");
+        let holds = holding(&w, by, &patterns);
         let gap = if w.has("-z") { '\0' } else { ':' };
         let mut out = Vec::new();
-        let tree = limited(&tree, &specs);
-        for (path, text) in tree.iter().filter(|(p, _)| !under(&left, p)) {
+        for (path, text) in &*limited(&tree, &specs) {
+            if about {
+                with_next(text, &holds, &mut out);
+                continue;
+            }
             let mut lines = text.lines().zip(1..).filter(|(l, _)| holds(l));
-            if w.has("-h") {
-                out.extend(lines.map(|(l, _)| l.to_owned()));
-            } else if numbered {
-                out.extend(lines.map(|(l, n)| format!("{before}{path}\0{n}\0{l}")));
-            } else if names || w.has("-q") {
+            if names {
                 out.extend(lines.next().map(|_| format!("{before}{path}")));
-            } else {
-                out.extend(lines.map(|(l, _)| format!("{before}{path}{gap}{l}")));
+                continue;
+            }
+            for (line, n) in lines {
+                let mut row = String::new();
+                if !h {
+                    let _ = write!(row, "{before}{path}{gap}");
+                }
+                if w.has("-n") {
+                    let _ = write!(row, "{n}{gap}");
+                }
+                out.push(row + line);
             }
         }
         if out.is_empty() {

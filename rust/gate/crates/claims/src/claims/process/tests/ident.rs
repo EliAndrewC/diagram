@@ -77,6 +77,27 @@ fn an_ident_owing_nothing_says_so_and_one_cited_nowhere_is_refused() {
     has(&said, "2 claim(s) citing SLOW_RULE owe only a triage first");
 }
 
+// A retired decision no code cites: the close-out reads these words as none owed. A path to it, or a directory that is no decision's, is
+// refused as a misspelled name is.
+#[test]
+fn a_decision_nothing_cites_owes_nothing() {
+    let root = world("process-ident-uncited");
+    put(
+        &root,
+        "docs/process/RETIRED_RULE/ident.json",
+        "{\"label\": \"RULED\"}\n",
+    );
+    put(&root, "docs/process/procedures/a.md", "# A\n");
+    let (code, said) = run(&root, &["bundle", "--ident", "RETIRED_RULE"]);
+    assert_eq!(code, 0, "{said}");
+    has(&said, "no claim citing RETIRED_RULE owes process-drift");
+    for ident in ["RETIRED_RULES", "RETIRED_RULE/", "procedures"] {
+        let (code, said) = run(&root, &["bundle", "--ident", ident]);
+        assert_eq!(code, 1, "{said}");
+        has(&said, &format!("no process claim cites {ident}, and no"));
+    }
+}
+
 #[test]
 fn an_ident_with_another_selection_is_refused() {
     let root = world("process-ident-both");

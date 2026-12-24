@@ -1,9 +1,9 @@
 // Every engine claim on a tagged item holds its tag's class (`l7r_gate_claims::claims::item_labels`), over the real tree: a relabel on a
 // page names here each claim to flip, with the backing to write.
 
-#[test]
-fn every_claim_on_a_tagged_item_holds_its_tag() {
-    let said = l7r_gate_claims::claims::item_labels::check(&super::root()).unwrap();
-    // each line names the claim and the backing to write
-    assert_eq!(said.join("\n"), "");
+use std::path::Path;
+
+pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
+    l7r_gate_claims::claims::item_labels::check(root)
+        .unwrap_or_else(|e| vec![format!("the engine's claims cannot be read: {e:?}")])
 }

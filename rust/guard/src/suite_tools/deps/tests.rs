@@ -1,4 +1,4 @@
-// The derivation over fixture trees, and the rules that matter over the real one. The failure that matters is UNDER-running, so every assertion is written in that direction.
+// The derivation over fixture trees; what it must say of the real one is `check.rs`'s to ask. The failure that matters is UNDER-running, so every assertion is written in that direction.
 
 use std::path::Path;
 
@@ -194,54 +194,6 @@ fn the_command_line() {
     assert_eq!(cli(&strings(&["--bogus"])).code, 2);
 }
 
-// Asserts HOOK_SUITES_RUN_BY_CHANGE.derivation_tested.
-#[test]
-fn the_limits_on_how_far_a_helper_reaches_hold_over_the_real_tree() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let t = Tree::at(&root);
-    let mut guards: Vec<String> = vec!["record-edit-hooks.sh".to_owned()];
-    guards.sort();
-    guards.dedup();
-    let reach = |helper: &str| {
-        guards
-            .iter()
-            .filter(|g| names(&t.deps_for(g), helper))
-            .count()
-    };
-    for guard in &guards {
-        assert!(
-            names(&t.deps_for(guard), guard) && names(&t.deps_for(guard), &format!("test-{guard}"))
-        );
-    }
-    // a floor: a derivation that stopped following the graph would make these small, which is the failure that passes a broken suite
-    assert!(reach("guardlog.sh") + 3 >= guards.len());
-    let deps = t.deps_for("sync-with-main.sh");
-    // the suite held to all of scripts/ holds the gate's launcher and the guards' log library
-    assert!(names(&deps, "l7r-gate.sh") && names(&deps, "guardlog.sh"));
-}
-
-// Asserts HOOK_SUITES_RUN_BY_CHANGE.derivation_tested.
-#[test]
-fn over_the_real_tree_the_rules_hold() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let t = Tree::at(&root);
-    assert!(t.deps_for("sync-with-main.sh").len() > 20);
-    let helpers = |g: &str| t.deps_for(g).len();
-    assert!(helpers("claims-gate.sh") < t.index.len());
-    let deps = t.deps_for("claims-gate.sh");
-    assert!(names(&deps, "guardlog.sh"));
-    let on_disk = std::fs::read_dir(root.join("scripts/hooks/lib"))
-        .unwrap()
-        .flatten();
-    for file in on_disk
-        .map(|e| e.file_name().to_string_lossy().into_owned())
-        .filter(|n| matches!(super::suffix(n), "py" | "sh"))
-    {
-        assert!(names(&t.shared, &file),);
-    }
-    assert!(t.key_for("l7r-guard.sh").len() == 16 && !t.rust_inputs("l7r-guard.sh").is_empty());
-}
-
 #[test]
 fn a_tree_that_is_not_there_indexes_nothing() {
     let t = Tree::at(Path::new("/no/such/tree/at/all"));
@@ -279,19 +231,6 @@ fn the_held_suite_is_held_to_the_scripts_and_the_makefile_not_to_other_suites() 
     assert_eq!(Tree::at(&root).key_for("sync-with-main.sh"), before);
     put(&root, "scripts/notes.txt", "a scripts file\n");
     assert_ne!(Tree::at(&root).key_for("sync-with-main.sh"), before);
-}
-
-// Asserts HOOK_SUITES_RUN_BY_CHANGE.derivation_tested.
-#[test]
-fn over_the_real_tree_no_l7r_gate_shard_is_held_to_the_whole_tree() {
-    // the shards read the launcher, its libraries and their own fixtures; `scripts/*.py` written in one, even in a check's label, would
-    // read as a glob of the whole directory (`globs_tree`), and every shell edit would move the suite's key
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let t = Tree::at(&root);
-    for k in 1..=6 {
-        let shard = format!("test-l7r-gate.{k}.sh");
-        assert!(t.deps_for(&shard).len() < t.index.len() / 2);
-    }
 }
 
 // Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.
@@ -385,17 +324,49 @@ fn the_held_suite_holds_every_file_of_the_scripts_it_copies() {
     assert_ne!(Tree::at(&root).key_for("sync-with-main.sh"), before);
 }
 
+// Would catch a check that stayed green over a derivation that lost a suite's reads, or held a small suite to the whole tree.
 // Asserts HOOK_SUITES_RUN_BY_CHANGE.derivation_tested.
 #[test]
-fn over_the_real_tree_the_held_suite_holds_what_it_copies_from_outside_the_index() {
-    // the real suite's reads of the tree outside the index: .tooling/affects.json, and scripts/' other files
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let held = Tree::at(&root).deps_for("sync-with-main.sh");
-    for p in [
-        ".tooling/affects.json",
-        "scripts/tool-registry.json",
-        "Makefile",
+fn the_check_is_green_on_a_tree_followed_as_it_is_read_and_names_each_rule_that_fails() {
+    let check = |root: &Path| answer(&Tree::at(root), &strings(&["--check"]));
+    let bare = l7r_base::tempdir::TempDir::new("guard-deps-check-bare");
+    let said = check(&bare);
+    assert_eq!((said.code, said.stdout.as_str()), (1, ""));
+    for part in [
+        "sync-with-main.sh: its dependencies do not hold .tooling/affects.json",
+        "sync-with-main.sh: it is held to 2 files",
+        "claims-gate.sh: its dependencies do not hold guardlog.sh",
+        "claims-gate.sh: it is held to 2 of the 0 files indexed",
+        "test-l7r-gate.6.sh: it is held to",
+        "l7r-guard.sh: its suite drives the guard and is keyed by none",
     ] {
-        assert!(names(&held, p), "{p}");
+        assert!(said.stderr.contains(part), "{part}: {}", said.stderr);
     }
+    let root = tree("check");
+    for n in 0..20 {
+        put(&root, &format!("scripts/pages/p{n}.sh"), "echo\n");
+    }
+    for (file, text) in [
+        ("scripts/gates/l7r-gate.sh", "echo\n"),
+        ("scripts/tool-registry.json", "{}\n"),
+        (".tooling/affects.json", "{}\n"),
+        (
+            "tests/hooks/test-sync-with-main.sh",
+            "cp \"$HERE/../../.tooling/affects.json\" x/\n",
+        ),
+        ("scripts/gates/claims-gate.sh", ". \"$X/lib/guardlog.sh\"\n"),
+        ("scripts/hooks/record-edit-hooks.sh", "echo\n"),
+        ("tests/hooks/test-record-edit-hooks.sh", "echo\n"),
+        ("scripts/hooks/l7r-guard.sh", "exec l7r-guard \"$@\"\n"),
+    ] {
+        put(&root, file, text);
+    }
+    let said = check(&root);
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    assert!(said.stdout.starts_with("deps --check: the "));
+    // a file that no index names is a helper no suite is followed through
+    let mut lost = Tree::at(&root);
+    lost.shared.retain(|s| s != "guardlog.sh");
+    let named = super::check::problems(&lost).join("\n");
+    assert!(named.contains("scripts/hooks/lib/guardlog.sh: no helper"));
 }

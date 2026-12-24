@@ -30,10 +30,10 @@
     "utc": "2026-11-29T08:46:52Z"
   },
   "builders": {
-    "state": "4",
-    "why": "the containers re-read programs that do not fit in memory (381 MB/s, Host 8:12 AM ET); up again once the file cache holds",
+    "state": "8",
+    "why": "the GM, 10 AM 2026-12-24: raise it quickly and back off if it hurts",
     "who": "Eli Courtwright",
-    "utc": "2026-12-24T13:13:19Z"
+    "utc": "2026-12-24T14:58:26Z"
   },
   "builders-light": {
     "state": "9",
@@ -108,9 +108,9 @@
     "utc": "2026-12-20T20:37:30Z"
   },
   "compiler-places": {
-    "state": "4",
-    "why": "the hand-in's own fix waited on a token at 2, critical or not; back to 2 or 3 once it is filed if the disk still stands",
+    "state": "5",
+    "why": "8 at 10 AM: file cache 0.85 GB, 24% full memory stall, 2 cores busy at 10:04 AM; back off (RN-254)",
     "who": "Eli Courtwright",
-    "utc": "2026-12-24T13:43:51Z"
+    "utc": "2026-12-24T15:05:11Z"
   }
 }

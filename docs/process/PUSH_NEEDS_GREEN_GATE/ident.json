@@ -1,27 +1,97 @@
 {
   "label": "CONVENTION",
+  "summary": "A push to main carries only code that a green gate has seen",
   "values": [
     {
       "name": "STAMP_KEEP",
       "value": 6,
       "date": "2026-12-07",
-      "measurement": null,
+      "measurement": 1,
       "at": "rust/gate/crates/tree/src/stamp.rs:STAMP_KEEP"
     }
   ],
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "code that no green gate saw reaches main with no GATE_STAMP_OK in the guard log"
+    },
+    {
+      "kind": "event",
+      "case": "GATE_STAMP_OK used on more than 1% of the last 1,000 landed tasks (each use counted as a task, an upper bound), or once with no green gate and no expedite behind it"
+    },
+    {
+      "kind": "event",
+      "case": "a hook suite is red for a change outside the hook paths"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/gate/crates/tree/src/stamp.rs stamps each green gate's inputs, which the push checks"
+      "what": "rust/gate/crates/tree/src/stamp.rs keeps and compares the stamps"
+    },
+    {
+      "kind": "tool",
+      "what": "the Makefile's done, hooks-test and page-check write them"
+    },
+    {
+      "kind": "tool",
+      "what": "the push's table (rust/gate/crates/cohort/src/push.rs), run by scripts/sync-with-main.sh, refuses; make land (rust/gate/crates/land_run/src/long_runs.rs) runs the gates named"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the uses of GATE_STAMP_OK in the guard log against the tasks landed, and the gates the stamp named in the lane's last 200 landing logs, by the commands in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/cohort/src/push/tests.rs",
+      "why": "how the push runs its table of checks, keeps its passes and words a refusal; the stamp's two rows only call the command tested in the tree crate"
+    },
+    {
+      "tests": "rust/gate/crates/tree/src/stamp/tests.rs::a_star_crosses_a_slash_and_the_rest_is_literal",
+      "why": "how a path pattern is read"
+    },
+    {
+      "tests": "rust/gate/crates/tree/src/stamp/tests.rs::the_hash_is_salted_with_the_gate_s_standard_and_keeps_a_gone_file",
+      "why": "the gate's standard in the hash, `COVERAGE_FLOOR_FULL`'s rule"
+    },
+    {
+      "tests": "rust/gate/crates/tree/src/stamp/tests.rs::only_the_browser_area_has_a_salt",
+      "why": "what the browser stamp's hash takes in beside its files, which no push reads"
+    },
+    {
+      "tests": "rust/gate/crates/tree/src/stamp/tests.rs::a_stamp_that_cannot_be_written_is_a_failure",
+      "why": "a failed write of the stamp's file"
+    },
+    {
+      "tests": "rust/gate/crates/tree/src/stamp/tests.rs::in_the_new_layout_every_tree_keeps_its_stamps_in_the_checkout_s_common_directory",
+      "why": "where the stamp's file is kept"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/long_runs/tests.rs::the_work_budget_review_s_refusal_stops_the_landing",
+      "why": "the work-budget review, another check of the landing"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/long_runs/tests.rs::a_green_gate_s_regenerated_maps_are_filed_onto_staging_and_its_records_stay_in_the_store",
+      "why": "what a landing does with the files its gate wrote"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/long_runs/tests.rs::an_engine_delta_with_no_cohort_owes_make_cohort_landing",
+      "why": "the landing cohort, which no stamp covers"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/long_runs/tests.rs::a_gate_or_cohort_that_cannot_start_is_a_raise",
+      "why": "a command that cannot start"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/long_runs/tests.rs::a_member_the_first_term_missed_is_ended_with_the_cohort",
+      "why": "ending the landing cohort's processes"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/long_runs/tests.rs::a_member_that_ignores_term_is_killed_with_the_cohort",
+      "why": "ending the landing cohort's processes"
+    }
+  ]
 }

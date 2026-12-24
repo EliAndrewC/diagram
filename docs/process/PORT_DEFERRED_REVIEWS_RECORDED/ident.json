@@ -1,7 +1,41 @@
 {
   "label": "CONVENTION",
+  "summary": "A hamlet review set aside while the port switch is at rust-only is recorded, and owed until the gate finds it",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/guard/run_state/src/guards/pair_hooks.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the port switch is thrown back to integrated and every row of docs/records/deferred-reviews.jsonl is reviewed"
+    },
+    {
+      "kind": "event",
+      "case": "a hamlet's review is found set aside with no row, or the push refuses for a row it could not write (make guard-log GUARD=review-gate)"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "scripts/gates/review-gate.sh sets a hamlet's reviews aside at rust-only, commits their rows with the push and records them reviewed at integrated"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/reviews/src/reviews/owed/deferred.rs writes the rows and names those still owed; owed.rs owes them at integrated"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the record's rows counted by check, open and reviewed, each live hamlet against its settlement-review row, and the guard log's deferred-not-recorded refusals, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/reviews/src/reviews/owed/tests.rs",
+      "why": "which reviews a delta owes and how its occasions are read (REVIEW_OWED_ON_OCCASION's), not what becomes of one set aside"
+    },
+    {
+      "tests": "rust/gate/crates/reviews/src/reviews/owed/tests/",
+      "why": "which reviews a delta owes and how its occasions are read (REVIEW_OWED_ON_OCCASION's), not what becomes of one set aside"
+    }
+  ]
 }

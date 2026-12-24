@@ -214,11 +214,11 @@ fn what_it_does_not_work_out_stops_the_test() {
         std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| ask(last))).is_err()
     };
     assert!(stops("apart", "merge -q --no-edit side"));
-    assert!(stops("log-atom", "log --format=%ae"));
+    assert!(stops("log-atom", "log --format=%GK"));
     assert!(stops("ref-atom", "for-each-ref --format=%(authorname)"));
     assert!(stops("date", "commit -q --allow-empty -m x --date today"));
     assert!(stops("abort", "revert --abort"));
-    assert!(stops("pattern", "grep f HEAD"));
+    assert!(stops("pattern", "grep f.* HEAD"));
     assert!(stops("size", "cat-file -s HEAD"));
     assert!(stops("patch", "show --format=%s -p HEAD"));
     assert!(!stops("known", "log --format=%s"));

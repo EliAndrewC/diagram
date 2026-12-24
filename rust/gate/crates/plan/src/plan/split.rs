@@ -132,6 +132,7 @@ pub(super) fn cut_review(
 
 // The closed groups packed, in id order, into parts of at most [`BOUND`] bytes (a group larger than it alone in its part): each part
 // (its lowest task, its highest, every task it holds - its groups' and its rounds' - and its JSON text).
+// PROCESS: PLAN_READ_BY_SECTION.review_cut
 pub(super) fn pack(feature: &str, groups: BTreeMap<String, Value>) -> Vec<Part> {
     let mut ordered: Vec<(String, Value)> = groups.into_iter().collect();
     ordered.sort_by_key(|(id, _)| order(id));

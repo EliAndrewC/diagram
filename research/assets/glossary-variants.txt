@@ -342,6 +342,7 @@ batten ceilings	batten ceiling
 battens	batten
 batter	batter
 battered	batter
+battle of sekigahara	Sekigahara
 baulk	baulk
 baulks	baulk
 bay	bay
@@ -357,6 +358,7 @@ beam-end noses	beam-end nose
 bean cake	bean cake
 bean cakes	bean cake
 beancake	bean cake
+beaten cotton	beaten cotton
 bed load	bedload
 bed shear stress	bed shear stress
 bedload	bedload
@@ -405,7 +407,9 @@ big door	ōdo
 bijapur	Bijapur
 bilberries	bilberry
 bilberry	bilberry
+bill of exchange	bill of exchange
 bill of lading	bill of lading
+bills of exchange	bill of exchange
 bills of lading	bill of lading
 bincho	bincho
 bincho charcoal	bincho
@@ -1198,6 +1202,7 @@ damask roses	damask rose
 damson	damson
 damson cheese	damson cheese
 damsons	damson
+dan-xin	Dan-Xin
 dango	dango
 danjo-no-daihitsu	Danjo-no-daihitsu
 danka	danna-dera
@@ -1996,6 +2001,8 @@ fukien	Fujian
 fukienese	Fujian
 fukugi	fukugi
 fukuro-zeki	fukuro-zeki
+fukurokujin	Fukurokujin
+fukurokujin's	Fukurokujin
 full cash	full cash
 full count	full count
 full tile	hongawara
@@ -2379,6 +2386,7 @@ half-river closure	half-river closure
 half-river closures	half-river closure
 half-stories	half-story
 half-story	half-story
+half-tachi	tachi
 hall of the heavenly kings	hall of the Heavenly Kings
 hall scroll	hall scroll
 hall scrolls	hall scroll
@@ -2484,6 +2492,8 @@ headsmen	headman
 headworks	headworks
 heavenly kings	hall of the Heavenly Kings
 heavenly learning	Heavenly Learning
+heavy board	heavy board
+heavy boards	heavy board
 heavy rod	heavy rod
 heavy stroke	heavy strokes
 heavy strokes	heavy strokes
@@ -2716,6 +2726,8 @@ hour of xu	hour of xu
 hour of yin	hour of yin
 hour of you	hour of you
 house chancellery	House Chancellery
+house elder	house elder
+house elders	house elder
 house lamb	house lamb
 house manager	yamori
 house manager's	yamori
@@ -2904,6 +2916,7 @@ inner city	Inner City
 inner medicine	inner medicine
 inner moat	uchibori
 inner moats	uchibori
+inner sanctuary	inner sanctuary
 insect wax	insect wax
 inshu	Inshu
 intake	intake
@@ -3021,6 +3034,8 @@ jar burials	jar burial
 jarijiki	jarijiki
 jehol	Jehol
 jehol diary	Jehol
+jesuit	Jesuit
+jesuits	Jesuit
 jetties	jetty
 jetty	jetty
 ji sect	Ji sect
@@ -3387,6 +3402,7 @@ kinryuzan	Kinryuzan
 kinsei fuzokushi	Morisada manko
 kiogan	kiogan
 kiridashi	kiridashi
+kirigami	kirigami
 kirimai	kirimai
 kirime-en	kirime-en
 kirisute-gomen	kirisute-gomen
@@ -3430,6 +3446,8 @@ kofu basin	Kofu
 kofun	Kofun period
 kofun period	Kofun period
 kogein	kogein
+kogen itto	Kogen Itto
+kogen itto school	Kogen Itto
 kogin	kogin
 koguchi	koguchi
 kohai	worship porch
@@ -3904,7 +3922,11 @@ mahavira hall	Mahavira hall
 mahavira halls	Mahavira hall
 maid of all work	servant of all work
 maids of all work	servant of all work
+main changer	main money changer
+main changers	main money changer
 main channel	main stem
+main money changer	main money changer
+main money changers	main money changer
 main range	main range
 main stem	main stem
 major axis	major axis
@@ -4026,6 +4048,7 @@ men-hai	taiping-gang
 menbansho	menbansho
 mencius	Mencius
 mengxi bitan	Mengxi Bitan
+menkyo	menkyo
 mere	mere
 meres	mere
 meshimori	meshimori
@@ -4170,6 +4193,7 @@ mogao	Mogao caves
 mogao caves	Mogao caves
 moist sugar	soft sugar
 mokoshi	mokoshi
+mokuroku	mokuroku
 mokutachibana	mokutachibana
 momi	momi
 momiage	momiage
@@ -4706,6 +4730,8 @@ paper ingots	paper ingot
 paper silver	paper silver
 paper wand	paper wand
 paper wands	paper wand
+paper-mounter	paper-mounter
+paper-mounters	paper-mounter
 parapet	parapet
 parish	parish
 parish ground	parish
@@ -5004,6 +5030,8 @@ racked off	racking
 racking	racking
 raft-mat	raft-mat
 raft-mats	raft-mat
+rain dragon	rain dragon
+rain dragons	rain dragon
 raised character	raised characters
 raised characters	raised characters
 raised-bed river	raised-bed river
@@ -5056,6 +5084,8 @@ readjustment	kochi seiri
 real earnings	real earnings
 real wage	real wage
 real wages	real wage
+rear vassal	rear vassal
+rear vassals	rear vassal
 receive a discharge	discharge from bankruptcy
 recension	recension
 recensions	recension
@@ -5117,10 +5147,13 @@ relay stations	relay station
 relay town	relay town
 relay towns	relay town
 relief	relief
+relief shed	relief shed
+relief sheds	relief shed
 relief station	relief station
 relief stations	relief station
 relief work	relief works
 relief works	relief works
+relief-shed	relief shed
 reliquaries	reliquary
 reliquary	reliquary
 remand	remand
@@ -5177,6 +5210,8 @@ ri	ri
 ribbon valley	ribbon-valley
 ribbon-valley	ribbon-valley
 ribbon-valley paddy	ribbon-valley
+rice bill	rice bill
+rice bills	rice bill
 rice boiler	boiler
 rice courier	rice courier
 rice couriers	rice courier
@@ -5435,6 +5470,7 @@ sawyer's	sawyer
 sawyers	sawyer
 sawyers'	sawyer
 saya	saya
+saya silk	saya silk
 scaffold man	scaffold man
 scaffold man's	scaffold man
 scaffold men	scaffold man
@@ -5456,6 +5492,8 @@ schima superba	Schima
 scotch pint	Scotch pint
 scotch pints	Scotch pint
 scour	scour
+scouring rush	scouring rush
+scouring rushes	scouring rush
 screen gate	screen gate
 screen gates	screen gate
 screen hill	screen hill
@@ -5535,6 +5573,7 @@ seji kenbunroku	Seji kenbunroku
 sekai daihyakka jiten	Sekai Daihyakka Jiten
 seki	Seki
 seki-juku	Seki
+sekigahara	Sekigahara
 sekisho	sekisho
 sekku-sen	sekku-sen
 self-watch house	jishinban
@@ -5943,10 +5982,13 @@ somokuka shasei zukan	Somokuka shasei zukan
 son of heaven	Son of Heaven
 song	Song dynasty
 song dynasty	Song dynasty
+song list	song list
+song lists	song list
 song style	Song style
 song type	Song style
 song yingxing	Song Yingxing
 song-dynasty	Song dynasty
+song-list	song list
 songjiang	Songjiang
 songluo	Songluo
 songluo tea	Songluo
@@ -6085,6 +6127,7 @@ still-room	still-room
 still-room maid	still-room
 still-room maids	still-room
 stilling pool	stilling pool
+stipend rice	stipend rice
 stipple	stipple
 stippled	stipple
 stippling	stipple
@@ -6287,6 +6330,7 @@ tabu	tabu
 tabune	field boat
 tabunoki	tabu
 tac	TAC
+tachi	tachi
 tachimuba	tachimuba
 tadaaki	Matsudaira Tadaaki
 tael	tael
@@ -6534,10 +6578,13 @@ three institutes	Three Institutes
 three kingdoms	Three Kingdoms
 three kingdoms period	Three Kingdoms
 three mountains of dewa	Three Mountains of Dewa
+three parts a month	three parts a month
 three rations	men's rations
 three treasures	Three Treasures
 three-bay two-corridor house	three-bay two-corridor house
 three-bay two-corridor houses	three-bay two-corridor house
+three-shuttle cloth	three-shuttle cloth
+three-shuttle white cloth	three-shuttle cloth
 three-squads	three-squads courtyard
 three-squads courtyard	three-squads courtyard
 three-worlds-myriad-spirits	three-worlds-myriad-spirits
@@ -6868,6 +6915,7 @@ understory	understory
 undress	undress
 undress suit	undress
 undress suits	undress
+unfaced	unfaced
 unhair	unhair
 unhaired	unhair
 unhairing	unhair
@@ -6904,6 +6952,7 @@ upright book	upright book
 ura side	ura side
 ura-nagaya	ura-nagaya
 uradana	back tenement
+uraga	Uraga
 urajiro	urajiro
 urajiro door	urajiro
 urajirodo	urajiro
@@ -6941,6 +6990,8 @@ vermilion seals	vermilion seal
 vermilion-seal	shuinchi
 vermilion-seal land	shuinchi
 vermilion-seal lands	shuinchi
+vermilion-seal ship	vermilion-seal ship
+vermilion-seal ships	vermilion-seal ship
 vestimentary	vestimentary
 vff	VFF
 vicar	vicar
@@ -7139,6 +7190,8 @@ white charcoal	white charcoal
 white oak	shirakashi
 white oil	white oil
 white tartar	white tartar
+white warrant	white warrant
+white warrants	white warrant
 white-charcoal	white charcoal
 white-pressed oil	white-pressed oil
 white-sand court	oshirasu

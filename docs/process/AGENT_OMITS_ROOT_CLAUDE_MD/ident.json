@@ -10,7 +10,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "the Rust tests of rust/gate/crates/checks/src/checks/documents/agent_models.rs, at the gate"
+      "what": "the scan in rust/gate/crates/checks/src/checks/documents/agent_models.rs, run by `l7r-gate check tree-scans`, a step of make static"
     }
   ],
   "self_assessment": [

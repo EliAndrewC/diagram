@@ -5,9 +5,9 @@ use std::process::Command;
 use super::super::tests::{commit, put, repo};
 use super::{cli, scan};
 
-// The forced interleaving: the matching line, then more text than a pipe holds, so the writer is always still writing when grep exits at
-// its match.
-const PRELUDE: &str = "set -uo pipefail\nseen() { local __seen_var=$1; shift; grep \"$@\" <<< \"${!__seen_var}\"; }\nLONG=$(printf 'MATCH\\n'; seq 200000)\nbig() { printf 'MATCH\\n'; seq 200000; }\nset -- MATCH $(seq 50000)\n";
+// The forced interleaving: the matching line, then more text than a pipe and grep's own buffer hold together, so the writer is always
+// still writing when grep exits at its match. The text is one long line, which bash builds and splits in no time.
+const PRELUDE: &str = "set -uo pipefail\nseen() { local __seen_var=$1; shift; grep \"$@\" <<< \"${!__seen_var}\"; }\nprintf -v PAD '%262144s' x\nbig() { printf 'MATCH\\n%s\\n' \"$PAD\"; }\nLONG=$(big)\nset -- MATCH \"$PAD\"\n";
 
 // Each form's check line, as a suite or a script writes it, and whether it is the pipe form.
 const FORMS: [(&str, bool); 8] = [
@@ -21,22 +21,32 @@ const FORMS: [(&str, bool); 8] = [
     ("grep -qx MATCH <<< \"$(printf '%s\\n' \"$@\")\"", false),
 ];
 
-// Does the line, run under the forced race, find the line that is there?
-fn finds(line: &str) -> bool {
-    let script = format!("{PRELUDE}{line} && echo FOUND\n");
+// Which of the lines, run one after another under the forced race by one `bash`, find the line that is there.
+fn found(lines: &[&str]) -> Vec<usize> {
+    let mut script = PRELUDE.to_owned();
+    for (i, line) in lines.iter().enumerate() {
+        script += &format!("{line} && echo FOUND {i}\n");
+    }
     let out = Command::new("bash").arg("-c").arg(script).output().unwrap();
-    String::from_utf8_lossy(&out.stdout).contains("FOUND")
+    let said = String::from_utf8_lossy(&out.stdout).into_owned();
+    said.lines()
+        .filter_map(|l| l.strip_prefix("FOUND ")?.parse().ok())
+        .collect()
 }
 
 #[test]
 fn each_pipe_form_reads_a_present_line_absent_and_is_refused_its_here_string_finds_it() {
+    // negated, the pipe form is a false pass on a line that is there
+    let negated = "! printf '%s' \"$LONG\" | grep -q MATCH";
+    let mut lines: Vec<&str> = FORMS.iter().map(|f| f.0).collect();
+    lines.push(negated);
+    let here = (0..FORMS.len()).filter(|i| !FORMS[*i].1);
+    let wanted: Vec<usize> = here.chain([FORMS.len()]).collect();
+    assert_eq!(found(&lines), wanted);
     for (line, pipe) in FORMS {
-        assert_eq!(finds(line), !pipe, "{line}");
         assert_eq!(scan(line).len(), usize::from(pipe), "{line}");
     }
-    // negated, the pipe form is a false pass on a line that is there
-    assert!(finds("! printf '%s' \"$LONG\" | grep -q MATCH"));
-    assert_eq!(scan("! printf '%s' \"$LONG\" | grep -q MATCH").len(), 1);
+    assert_eq!(scan(negated).len(), 1);
 }
 
 #[test]

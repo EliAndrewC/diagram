@@ -1,8 +1,9 @@
 // The reviews' shared fixtures - a scratch git repository with the tools the reviews ask by command stubbed (the gate wrapper, the
 // finished-run probe, the engine key) - and the module root's own tests.
 
+use std::os::unix::process::ExitStatusExt as _;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, ExitStatus, Output};
 
 use serde_json::json;
 
@@ -34,14 +35,10 @@ pub(super) fn put(root: &Path, rel: &str, text: &str) {
     std::fs::write(p, text).unwrap();
 }
 
-// `git <args>` in `root`, which must succeed: started directly, not through `sh`, since a shell's start is a third of a commit's cost
-// here and the crate's slowest tests are their git calls.
+// `git <args>` in `root`, which must succeed: answered from memory where the test holds a repository there ([`held`]), else started, directly
+// and not through `sh`, since a shell's start is a third of a commit's cost.
 fn git_ok(root: &Path, args: &[&str]) {
-    let o = Command::new("git")
-        .args(args)
-        .current_dir(root)
-        .output()
-        .unwrap();
+    let o = l7r_base::spawn::output(Command::new("git").args(args).current_dir(root)).unwrap();
     let said = String::from_utf8_lossy(&o.stderr);
     assert!(o.status.success(), "git {args:?}: {said}");
 }
@@ -51,6 +48,13 @@ pub(super) fn linked(root: &Path) -> PathBuf {
     let wt = root.join("linked");
     git_ok(root, &["worktree", "add", "-q", "--detach", "linked"]);
     wt
+}
+
+// The directories `rels` of `root`, gone.
+pub(super) fn cleared(root: &Path, rels: &[&str]) {
+    for rel in rels {
+        std::fs::remove_dir_all(root.join(rel)).unwrap();
+    }
 }
 
 // Commit everything in `root`.
@@ -82,10 +86,84 @@ pub(super) fn tools(root: &Path) {
     );
 }
 
-// A repository with one commit, `origin/main` at it, and the stubbed tools (untracked). It starts git as few times as it can, since every
-// test that asks for a repository pays for each: the identity is written into the repository's config, and `origin/main` as its ref file,
-// in process.
+// The repository `root`'s own steps, each `git ...` joined by ` && `, a word with a space in it in single quotes: a repository held in
+// memory (`l7r_base::testkit::git`), which the first `git init` of a thread makes.
+pub(super) fn gits(root: &Path, steps: &str) {
+    for step in steps.split(" && ") {
+        let parts = step.split('\'').enumerate();
+        let words = parts.flat_map(|(i, part)| match i % 2 {
+            0 => part.split_whitespace().collect(),
+            _ => vec![part],
+        });
+        let words: Vec<&str> = words.collect();
+        assert_eq!(words[0], "git", "{step}");
+        let said = l7r_base::testkit::git::run(&root.to_string_lossy(), &words[1..]);
+        assert_eq!(said.code, 0, "{step}: {}", said.err);
+    }
+}
+
+// A repository at `root` held in memory, no process started for it nor for what is asked of it: `git`'s questions are answered from its
+// values, a commit lock is free, and the gate's launcher, which stands in no such tree, names the engines' binaries as [`tools`]' stub
+// does.
+pub(super) fn held(root: &Path) {
+    let top = root.to_path_buf();
+    let answers = move |cmd: &Command, _: &str| {
+        // gone with its test, so that a later test of the same thread meets nothing of it
+        if !top.exists() {
+            return None;
+        }
+        let program = Path::new(cmd.get_program());
+        if program == Path::new("flock") {
+            return Some(answer(0, String::new()));
+        }
+        if !program.ends_with("scripts/gates/l7r-gate.sh") || program.exists() {
+            return None;
+        }
+        let engine = cmd.get_args().next()?.to_string_lossy().into_owned();
+        let own = l7r_base::layout::own_git_dir(program.ancestors().nth(3)?);
+        Some(if own.join(format!("stale-{engine}")).exists() {
+            answer(1, String::new())
+        } else {
+            answer(0, format!("{}\n", own.join("engine.bin").display()))
+        })
+    };
+    l7r_base::spawn::answering(Some(std::rc::Rc::new(answers)));
+    gits(
+        root,
+        "git init -q && git config user.email t@t && git config user.name 'T Tester'",
+    );
+}
+
+// A program's answer: its exit and what it printed.
+fn answer(code: i32, out: String) -> Output {
+    Output {
+        status: ExitStatus::from_raw(code << 8),
+        stdout: out.into(),
+        stderr: Vec::new(),
+    }
+}
+
+// What the git of a scratch repository does not track: the stubbed tools and what a map's drawing leaves.
+const UNTRACKED: &str = "scripts/\nMakefile\n.gencache/\n*.driver.json\n";
+
+// A repository held in memory ([`held`]) with one commit, `origin/main` at it.
 pub(super) fn repo(name: &str) -> l7r_base::tempdir::Held<PathBuf> {
+    let d = dir(name);
+    held(&d);
+    put(&d, ".git/info/exclude", UNTRACKED);
+    gits(
+        &d,
+        "git commit -q --allow-empty -m base && git update-ref refs/remotes/origin/main HEAD",
+    );
+    // the main checkout of the develop branch layout: the registry names the coordinator's tree, so the resolver gives the checkout as
+    // its own main, with no mirror
+    crate::layout_world::coordinator_of(&d);
+    d
+}
+
+// [`repo`] on the real `git`, with the stubbed tools (untracked), for a module's `e2e` tests. It starts git as few times as it can: the
+// identity is written into the repository's config, and `origin/main` as its ref file, in process.
+pub(super) fn real_repo(name: &str) -> l7r_base::tempdir::Held<PathBuf> {
     let d = dir(name);
     git_ok(&d, &["init", "-q"]);
     let config = d.join(".git/config");
@@ -97,14 +175,8 @@ pub(super) fn repo(name: &str) -> l7r_base::tempdir::Held<PathBuf> {
     let branch = head.trim().strip_prefix("ref: ").unwrap().to_owned();
     let id = std::fs::read_to_string(d.join(".git").join(branch)).unwrap();
     put(&d, ".git/refs/remotes/origin/main", &id);
-    put(
-        &d,
-        ".git/info/exclude",
-        "scripts/\nMakefile\n.gencache/\n*.driver.json\n",
-    );
+    put(&d, ".git/info/exclude", UNTRACKED);
     tools(&d);
-    // the main checkout of the develop branch layout: the registry names the coordinator's tree, so the resolver gives the checkout as
-    // its own main, with no mirror
     crate::layout_world::coordinator_of(&d);
     d
 }
@@ -353,6 +425,7 @@ fn the_helpers_read_as_python_did() {
         std::fs::read_to_string(d.join("w.json")).unwrap(),
         "{\n \"k\": [\n  1,\n  2.0\n ]\n}\n"
     );
+    let _in_memory = l7r_base::testkit::git::elsewhere();
     assert!(git(&d, &["rev-parse", "HEAD"]).is_none());
     assert!(gitdir(&d).is_none());
     assert!(top_of(&d).is_none() && top_of(&d.join("o.json")).is_none());

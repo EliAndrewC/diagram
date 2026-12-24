@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use super::super::super::tests::{
-    commit, compound, drawn, feature, hamlet, put, redraw, repo, sh, started,
+    cleared, commit, compound, drawn, feature, gits, hamlet, held, put, redraw, repo, started,
 };
 use super::super::{all_owed, check_declared, Unit};
 use super::*;
@@ -235,7 +235,7 @@ fn world(name: &str) -> l7r_base::tempdir::Held<std::path::PathBuf> {
     put(&r, "rust/mode_a/src/compound.rs", COMPOUND);
     put(&r, "rust/mode_a/src/compound/emit.rs", EMIT);
     commit(&r, "the engines");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     r
 }
 
@@ -256,7 +256,7 @@ fn owed(root: &Path) -> Vec<String> {
 
 // The undo of every edit: the engines as at the base.
 fn reset(root: &Path) {
-    sh(root, "git checkout -q -- rust && git clean -qfd rust");
+    gits(root, "git checkout -q -- rust && git clean -fdq rust");
 }
 
 // A change to the sluice's span, read only by the helper that frames it, which only the sluice's drawing calls, owes the sluice gate's
@@ -696,7 +696,7 @@ fn the_item_reader_reads_to_the_end_of_what_is_left_open() {
 #[test]
 fn with_no_base_nothing_is_owed_from_the_code() {
     let empty = super::super::super::tests::dir("redrawn-unborn");
-    sh(&empty, "git init -q");
+    held(&empty);
     put(&empty, &format!("{DRIVER}/polder.rs"), POLDER);
     assert!(owed(&empty).is_empty());
 }
@@ -720,7 +720,7 @@ fn a_change_to_the_drivers_placement_is_refused_until_an_occasion_is_declared() 
         "- [ ] T1\n\n## Occasions\n\n- none: T1 - the stage's own roll\n",
     );
     assert!(check_declared(&r).is_none());
-    sh(&r, "rm -rf specs .tooling");
+    cleared(&r, &["specs", ".tooling"]);
     reset(&r);
     polder(
         &r,
@@ -760,7 +760,7 @@ fn where_the_code_cannot_tell_the_kinds_whose_marks_differ_are_owed() {
     let r = world("marks");
     compound(&r, "d", &["hall", "kiln", "-"]);
     commit(&r, "a second compound");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     edit(&r, "rust/mode_a/src/compound/emit.rs", "#E8D2A8", "#E8D2A9");
     // nothing drawn differs: nothing owed
     assert!(owed(&r).is_empty());
@@ -812,11 +812,11 @@ fn where_the_code_cannot_tell_the_kinds_whose_marks_differ_are_owed() {
 #[test]
 fn a_drawing_the_base_does_not_hold_owes_its_whole_legend() {
     let r = world("unheld");
-    sh(
+    gits(
         &r,
         "git rm -q --cached pool/compounds/c/c.svg && git commit -qm untracked",
     );
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     edit(&r, "rust/mode_a/src/compound/emit.rs", "#E8D2A8", "#E8D2A9");
     // read alone: in the whole lookup each is owed first as new to c, its legend at the base read empty
     let (tree, base) = (super::super::Tree::read(&r), super::super::base_of(&r).0);

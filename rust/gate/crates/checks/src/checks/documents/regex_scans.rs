@@ -7,7 +7,7 @@
 
 use std::path::Path;
 
-use super::{files_under, read, rel, root};
+use super::{files_under, read, rel};
 
 // The files the rules do not read, each with its reason.
 const EXEMPT: [(&str, &str); 3] = [
@@ -118,7 +118,7 @@ fn of_source(name: &str, src: &str) -> Vec<String> {
 }
 
 // Every refused site under `rust/` of the tree at `top`.
-fn problems(top: &Path) -> Vec<String> {
+pub(in crate::checks) fn scan(top: &Path) -> Vec<String> {
     files_under(&top.join("rust"), ".rs")
         .iter()
         .map(|p| (rel(p, top), p))
@@ -127,14 +127,13 @@ fn problems(top: &Path) -> Vec<String> {
         .collect()
 }
 
-#[test]
-fn every_regex_is_built_unlimited_and_every_scan_ends_on_its_error() {
-    assert_eq!(problems(&root()), Vec::<String>::new());
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-#[test]
-fn each_refused_form_is_caught_with_its_fix() {
-    let seeded = concat!(
+    #[test]
+    fn each_refused_form_is_caught_with_its_fix() {
+        let seeded = concat!(
         "static A: LazyLock<Regex> = LazyLock::new(|| Regex::new(r\"\\bx\").unwrap());\n",
         "let b = fancy_regex::RegexBuilder::new(p).build();\n",
         "let c = MyRegex::new(p); let d = LazyLock::new(f);\n",
@@ -147,16 +146,18 @@ fn each_refused_form_is_caught_with_its_fix() {
         "let words = text.split(' ').filter(|w| !w.is_empty()); let q = A.split(t).map_while(Result::ok);\n",
         "let c = ')'; let open = A.find_iter(t",
     );
-    let got = of_source("x.rs", seeded);
-    assert_eq!(got.len(), 6, "{got:#?}");
-    assert!(got[0].starts_with("x.rs:1: `Regex::new` keeps fancy_regex's 1,000,000-step limit"));
-    assert!(got[0].ends_with("or `regex::builder(pattern)` to set another option first"));
-    assert!(got[1].starts_with("x.rs:2: `RegexBuilder::new` keeps"));
-    assert!(got[2].starts_with("x.rs:4: `find_iter(..)` followed by `.flatten() {}`: an error"));
-    assert!(got[2].ends_with("`.map_while(std::result::Result::ok)` where the crate's own `Result` shadows the standard one)"));
-    assert!(got[3]
-        .starts_with("x.rs:5: `captures_iter(..)` followed by `.filter_map(Result::ok).count();`"));
-    assert!(got[4].starts_with("x.rs:7: `find_iter(..)` followed by `.count();`"));
-    assert!(got[5].starts_with("x.rs:8: `split(..)` followed by `.flatten() {}`"));
-    assert_eq!(closing(b"(\"a\\\"b\"", 0), None);
+        let got = of_source("x.rs", seeded);
+        assert_eq!(got.len(), 6, "{got:#?}");
+        assert!(got[0].starts_with("x.rs:1: `Regex::new` keeps fancy_regex's 1,000,000-step limit"));
+        assert!(got[0].ends_with("or `regex::builder(pattern)` to set another option first"));
+        assert!(got[1].starts_with("x.rs:2: `RegexBuilder::new` keeps"));
+        assert!(got[2].starts_with("x.rs:4: `find_iter(..)` followed by `.flatten() {}`: an error"));
+        assert!(got[2].ends_with("`.map_while(std::result::Result::ok)` where the crate's own `Result` shadows the standard one)"));
+        assert!(got[3].starts_with(
+            "x.rs:5: `captures_iter(..)` followed by `.filter_map(Result::ok).count();`"
+        ));
+        assert!(got[4].starts_with("x.rs:7: `find_iter(..)` followed by `.count();`"));
+        assert!(got[5].starts_with("x.rs:8: `split(..)` followed by `.flatten() {}`"));
+        assert_eq!(closing(b"(\"a\\\"b\"", 0), None);
+    }
 }

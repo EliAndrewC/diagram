@@ -92,12 +92,3 @@ fn the_check_names_the_file_and_line_and_reads_a_tree_with_none_as_green() {
     assert!(lines[2].starts_with("coverage-marks: 2 place(s) keep shipped code out"));
     assert!(lines[2].contains("#[cfg(all(test, not(coverage)))]"));
 }
-
-// The tree's own two uses are on tests.
-// Asserts COVERAGE_FLOOR_FULL.nothing_marked_out.
-#[test]
-fn no_shipped_code_of_the_repository_is_left_out() {
-    let real = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let done = cli(&[], &real);
-    assert_eq!((done.code, done.stderr.as_str()), (0, ""));
-}

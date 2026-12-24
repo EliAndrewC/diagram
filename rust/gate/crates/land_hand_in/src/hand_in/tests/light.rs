@@ -7,6 +7,7 @@ use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::tests::has;
+use super::on_git;
 use super::{
     clear, commit, files, handed, handed_out, holds, landed, nothing_done, pool, register, DONE,
     SCRATCH,
@@ -54,6 +55,7 @@ fn free(root: &Path) -> bool {
 
 #[test]
 fn documents_and_comments_are_handed_in_from_a_light_tree() {
+    on_git();
     let (_dir, root, tree) = light("light-hand-in", "[kind: docs/tooling] a guide");
     put(&tree, "docs/guide.md", "a guide\n");
     put(&tree, "rust/a.rs", "// two\nfn a() {}\n");
@@ -120,6 +122,7 @@ fn a_conversion_with_code_is_refused_and_keeps_its_tree() {
 // A hand-in stopped on a conflict whose resolving brought code in: judged on the base it stopped on, once nothing is unmerged.
 #[test]
 fn a_resumed_hand_in_is_judged_once_its_conflict_is_resolved() {
+    on_git();
     let (_dir, root, tree) = light("light-resume", "[kind: docs/tooling] a guide");
     commit(&root, "later", &[("rust/a.rs", "// base\nfn a() {}\n")]);
     put(&tree, "rust/a.rs", "// mine\nfn a() {}\n");

@@ -1,7 +1,7 @@
 <!-- page-load: kind=assertions -->
 # Brief - feature 514's queue E: what the pages on mats, bedding, chests, umbrellas and footwear waited for (diagram#54, task 517 T04, as far as it has landed). Session S8: write
 
-You are a FRESH session for the record edits of one queue. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
+You are a FRESH session for the record edits of one queue. Work in this tree (`/diagram/.worktrees/pages7`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
 **FIRST, read `specs/514-money-debt-and-clothing-care/briefs/shared.md` whole.** It binds you, though these are feature 517's pages, with these changes, since this queue mends standing pages and writes no new one:
 - Its section 1, rule 3 ("a standing page is never corrected by a queue") does not hold for 0517, 0518, 0522 and 0523: those are yours. Every other page stays barred, and rule 1's check of the other trees comes before each first edit.

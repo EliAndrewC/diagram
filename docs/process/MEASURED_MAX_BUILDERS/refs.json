@@ -1,0 +1,643 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: MEASURED_MAX_BUILDERS.count_recorded"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/count.rs",
+      "citation": "// PROCESS: MEASURED_MAX_BUILDERS.light_counted_apart"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/count.rs",
+      "citation": "// PROCESS: MEASURED_MAX_BUILDERS.light_counted_apart"
+    },
+    {
+      "file": "rust/guard/shared/base/src/builder_pool.rs",
+      "citation": "// PROCESS: MEASURED_MAX_BUILDERS.cap_follows_count"
+    },
+    {
+      "file": "rust/guard/shared/base/src/builder_pool.rs",
+      "citation": "// PROCESS: MEASURED_MAX_BUILDERS.cap_follows_count"
+    },
+    {
+      "file": "rust/guard/shared/base/src/builder_pool.rs",
+      "citation": "// PROCESS: MEASURED_MAX_BUILDERS.light_counted_apart"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/builder_auto.rs",
+      "citation": "// PROCESS: MEASURED_MAX_BUILDERS.count_recorded"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/builder_auto.rs",
+      "citation": "// PROCESS: MEASURED_MAX_BUILDERS.count_recorded"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/builder_auto.rs",
+      "citation": "// PROCESS: MEASURED_MAX_BUILDERS.filled_to_count"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "citation": "// PROCESS: MEASURED_MAX_BUILDERS.count_recorded"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "citation": "// PROCESS: MEASURED_MAX_BUILDERS.light_counted_apart"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue.rs",
+      "citation": "// PROCESS: MEASURED_MAX_BUILDERS.count_recorded"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue.rs",
+      "citation": "// PROCESS: MEASURED_MAX_BUILDERS.filled_to_count"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/gm-rulings/part-12.md",
+    "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+    "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
+    "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/process/BUILDER_TREES_FROM_POOL/why.md",
+    "docs/process/CONCERN_NEEDS_OWN_IDENT/refs.json",
+    "docs/process/CONCERN_NEEDS_OWN_IDENT/why.md",
+    "docs/process/LANE_HOLD_RELEASED/history.md",
+    "docs/process/LANE_HOLD_RELEASED/refs.json",
+    "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
+    "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+    "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/POOL_TREES_KEPT_BUSY/why.md",
+    "docs/process/audits/builder-count-auto/part-1.md",
+    "docs/process/audits/builder-count.md",
+    "docs/process/audits/citation-trials/523-T08.md",
+    "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
+    "docs/process/process-idents/part-1.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
+    "docs/records/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+    "docs/records/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
+    "docs/records/measurements/2026-12-24/citation-trials/MEASURED_MAX_BUILDERS.md",
+    "docs/records/review-ledger/2026-12-118.md",
+    "rust/gate/crates/process_checks/src/checks/process_coverage/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/coverage/tests.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/count.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/tests/count.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/tests/light.rs",
+    "rust/guard/shared/base/src/builder_pool.rs",
+    "rust/guard/shared/base/src/pids.rs",
+    "rust/guard/shared/lane/src/builder_auto.rs",
+    "rust/guard/shared/lane/src/tiers.rs",
+    "rust/guard/shared/lane/src/tiers/tests.rs",
+    "rust/guard/shared/queue/src/builder_queue.rs",
+    "rust/guard/shared/queue/src/builder_queue/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "docs/process/POOL_TREES_KEPT_BUSY/history.md"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "specs/497-lane-builder-followups-6/request.md"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "specs/501-lane-builder-followups-8/request/01-2026-12-19-a-feature-at-its-task-cap-is.md"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "461 T35"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "461 T161"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "461 T231"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "477 T633"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "497 T07"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "497 T09"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "499 T89"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "501 T23"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "501 T65"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "511 T23"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "523 T08"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "523 T94"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/ident.json",
+      "name": "rust/gate/crates/task_tree/src/builder_tree/count.rs"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/ident.json",
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/count.rs"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/ident.json",
+      "name": "rust/guard/shared/base/src/builder_pool.rs"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/ident.json",
+      "name": "rust/guard/shared/lane/src/builder_auto.rs"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/ident.json",
+      "name": "rust/guard/shared/lane/src/tiers.rs"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/ident.json",
+      "name": "rust/guard/shared/lane/src/tiers/tests.rs"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue.rs"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/tests"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/tests.rs"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/ident.json",
+      "name": "523 T94"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/results.md",
+      "name": "451 T532"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/results.md",
+      "name": "461 T35"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/results.md",
+      "name": "461 T101"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/results.md",
+      "name": "484 T05"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/results/part-1.md",
+      "name": "451 T532"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/results/part-1.md",
+      "name": "461 T35"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/results/part-1.md",
+      "name": "484 T05"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/results/part-2.md",
+      "name": "rust/gate/crates/rustc/src/rustc/slot.rs"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/results/part-2.md",
+      "name": "scripts/container/builder-brief.md"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/results/part-2.md",
+      "name": "451 T520"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/results/part-2.md",
+      "name": "461 T35"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/results/part-2.md",
+      "name": "461 T120"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/results/part-2.md",
+      "name": "461 T157"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/results/part-2.md",
+      "name": "461 T159"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/results/part-2.md",
+      "name": "461 T161"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/results/part-2.md",
+      "name": "461 T162"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/results/part-2.md",
+      "name": "461 T163"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/results/part-2.md",
+      "name": "462 T562"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/results/part-2.md",
+      "name": "484 T05"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/t35-analyze.py",
+      "name": "461 T35"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/t35-analyze.py",
+      "name": "461 T101"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/t35-episodes.py",
+      "name": "461 T35"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/t35-lane.py",
+      "name": "461 T35"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/t35-size.py",
+      "name": "461 T35"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/t35-window-size.py",
+      "name": "451 T512"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/t35-window-size.py",
+      "name": "461 T35"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables-boundary-15z.txt",
+      "name": "461 T25"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables-boundary-15z.txt",
+      "name": "461 T35"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables-boundary-15z.txt",
+      "name": "461 T77"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables-boundary-15z.txt",
+      "name": "461 T81"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables-boundary-15z.txt",
+      "name": "461 T82"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables-boundary-15z.txt",
+      "name": "461 T84"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables-boundary-15z.txt",
+      "name": "461 T101"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables-boundary-15z.txt",
+      "name": "461 T104"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables-boundary-15z.txt",
+      "name": "461 T107"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables-boundary-15z.txt",
+      "name": "461 T113"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables-boundary-15z.txt",
+      "name": "461 T120"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables-boundary-15z.txt",
+      "name": "461 T126"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables-boundary-15z.txt",
+      "name": "461 T129"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables-boundary-15z.txt",
+      "name": "461 T130"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables-boundary-15z.txt",
+      "name": "461 T152"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables-boundary-15z.txt",
+      "name": "461 T153"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables-boundary-15z.txt",
+      "name": "462 T107"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables-boundary-15z.txt",
+      "name": "462 T146"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables-boundary-15z.txt",
+      "name": "462 T544"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables-boundary-15z.txt",
+      "name": "462 T559"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables-boundary-15z.txt",
+      "name": "462 T565"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables-boundary-15z.txt",
+      "name": "462 T567"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables-boundary-15z.txt",
+      "name": "462 T572"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables.txt",
+      "name": "461 T25"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables.txt",
+      "name": "461 T35"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables.txt",
+      "name": "461 T77"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables.txt",
+      "name": "461 T81"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables.txt",
+      "name": "461 T82"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables.txt",
+      "name": "461 T84"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables.txt",
+      "name": "461 T101"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables.txt",
+      "name": "461 T104"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables.txt",
+      "name": "461 T107"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables.txt",
+      "name": "461 T113"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables.txt",
+      "name": "461 T120"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables.txt",
+      "name": "461 T126"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables.txt",
+      "name": "461 T129"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables.txt",
+      "name": "461 T130"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables.txt",
+      "name": "461 T152"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables.txt",
+      "name": "461 T153"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables.txt",
+      "name": "462 T107"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables.txt",
+      "name": "462 T146"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables.txt",
+      "name": "462 T544"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables.txt",
+      "name": "462 T559"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables.txt",
+      "name": "462 T565"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables.txt",
+      "name": "462 T567"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/tables.txt",
+      "name": "462 T572"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/task-time-c.txt",
+      "name": "451 T510"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/task-time-c.txt",
+      "name": "451 T532"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/task-time-four.txt",
+      "name": "451 T510"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/task-time-four.txt",
+      "name": "451 T532"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/task-time-three.txt",
+      "name": "451 T510"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/task-time-three.txt",
+      "name": "451 T532"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-20/499-t09-pids-line/results.md",
+      "name": "docs/process/audits/builder-count-auto.md"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-20/499-t09-pids-line/results.md",
+      "name": "rust/guard/shared/base/src/pids.rs"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-20/499-t09-pids-line/results.md",
+      "name": "499 T09"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/results/2026-12-24T12-41-55Z/sampler-report.txt",
+      "name": "461 T163"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/results/2026-12-24T12-41-55Z/sampler-report.txt",
+      "name": "461 T209"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/results/2026-12-24T12-41-55Z/sampler-report.txt",
+      "name": "461 T230"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/results/2026-12-24T12-41-55Z/sampler-report.txt",
+      "name": "461 T231"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/results/2026-12-24T12-41-55Z/sampler-report.txt",
+      "name": "461 T256"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/results/2026-12-24T12-41-55Z/tiers.txt",
+      "name": "511 T23"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "MEASURED_MAX_BUILDERS.count_recorded"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MEASURED_MAX_BUILDERS.cap_follows_count"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MEASURED_MAX_BUILDERS.count_recorded"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MEASURED_MAX_BUILDERS.filled_to_count"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "MEASURED_MAX_BUILDERS.light_counted_apart"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/count.rs",
+      "rule": "MEASURED_MAX_BUILDERS.light_counted_apart"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/count.rs",
+      "rule": "MEASURED_MAX_BUILDERS.light_counted_apart"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/light.rs",
+      "rule": "MEASURED_MAX_BUILDERS.light_counted_apart"
+    },
+    {
+      "file": "rust/guard/shared/base/src/builder_pool.rs",
+      "rule": "MEASURED_MAX_BUILDERS.cap_follows_count"
+    },
+    {
+      "file": "rust/guard/shared/base/src/builder_pool.rs",
+      "rule": "MEASURED_MAX_BUILDERS.light_counted_apart"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/builder_auto.rs",
+      "rule": "MEASURED_MAX_BUILDERS.cap_follows_count"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/builder_auto.rs",
+      "rule": "MEASURED_MAX_BUILDERS.count_recorded"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/builder_auto.rs",
+      "rule": "MEASURED_MAX_BUILDERS.filled_to_count"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "rule": "MEASURED_MAX_BUILDERS.count_recorded"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "rule": "MEASURED_MAX_BUILDERS.light_counted_apart"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers/tests.rs",
+      "rule": "MEASURED_MAX_BUILDERS.count_recorded"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers/tests.rs",
+      "rule": "MEASURED_MAX_BUILDERS.light_counted_apart"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue.rs",
+      "rule": "MEASURED_MAX_BUILDERS.count_recorded"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue.rs",
+      "rule": "MEASURED_MAX_BUILDERS.filled_to_count"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/tests.rs",
+      "rule": "MEASURED_MAX_BUILDERS.cap_follows_count"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/tests.rs",
+      "rule": "MEASURED_MAX_BUILDERS.count_recorded"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/tests.rs",
+      "rule": "MEASURED_MAX_BUILDERS.filled_to_count"
+    }
+  ]
+}

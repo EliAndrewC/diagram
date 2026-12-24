@@ -2,8 +2,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_task_tree::told::Told;
 use l7r_lane::pool_hold::{self, run};
 
 use super::super::cli_kind_with;
@@ -13,7 +13,7 @@ use crate::Reply;
 
 // The filing world: feature 9001 with one open box, and the names its list holds.
 struct World {
-    _dir: TempDir,
+    _dir: Told,
     root: PathBuf,
 }
 

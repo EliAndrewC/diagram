@@ -1,5 +1,5 @@
 {
- "captured": "2026-12-23T17:45:00+00:00",
+ "captured": "2026-12-24T09:28:58+00:00",
  "final_url": "https://dl.ndl.go.jp/pid/2548339/1/46",
  "first": "46/464f607e9e16/20261223T174426Z",
  "gm_copies": [],
@@ -8,10 +8,11 @@
  ],
  "notes": [
   "0519-what-did-a-lantern-cost.notes.html",
-  "0520-what-did-a-brazier-cost-and-the-means-of-making-fire.notes.html"
+  "0520-what-did-a-brazier-cost-and-the-means-of-making-fire.notes.html",
+  "0522-what-did-chests-and-umbrellas-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "46/464f607e9e16/20261223T174454Z",
+ "path": "46/464f607e9e16/20261224T092853Z",
  "reason": "",
  "revision": "",
  "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",

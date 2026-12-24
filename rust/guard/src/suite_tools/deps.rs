@@ -479,7 +479,7 @@ pub fn tool_root() -> PathBuf {
     )
 }
 
-// `l7r-guard deps`: `--all`, `--keys <guard>...`, `--own <changed-paths file> <guard>...` ([`own`]), `--deps <guard>`, or `<guard>`'s
+// `l7r-guard deps`: `--all`, `--check` ([`check`]), `--keys <guard>...`, `--own <changed-paths file> <guard>...` ([`own`]), `--deps <guard>`, or `<guard>`'s
 // key.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
@@ -495,6 +495,15 @@ pub(crate) fn answer(tree: &Tree, args: &[String]) -> Reply {
     let flag = args.first().map_or("", String::as_str);
     match (flag, args.len()) {
         ("--all", _) => say(tree.keys(&tree.roster())),
+        ("--check", 1) => {
+            let bad = check::problems(tree);
+            let n = bad.len();
+            let stderr: String = bad.iter().map(|b| format!("deps --check: {b}\n")).collect();
+            if n > 0 {
+                return Reply { stdout: String::new(), stderr, code: 1 };
+            }
+            say(format!("deps --check: the {} files indexed are followed as the suites read them\n", tree.index.len()))
+        }
         ("--keys", 2..) => say(tree.keys(&args[1..])),
         ("--own", 2..) => own::cli(tree, &args[1], &args[2..]),
         ("--deps", 2..) => {
@@ -510,13 +519,14 @@ pub(crate) fn answer(tree: &Tree, args: &[String]) -> Reply {
         (guard, 1..) if !guard.starts_with('-') => say(tree.key_for(guard) + "\n"),
         _ => Reply {
             stdout: String::new(),
-            stderr: "usage: l7r-guard deps --all | --keys <guard>... | --own <changed-paths file> <guard>... | --deps <guard> | <guard>\n"
+            stderr: "usage: l7r-guard deps --all | --check | --keys <guard>... | --own <changed-paths file> <guard>... | --deps <guard> | <guard>\n"
                 .to_owned(),
             code: 2,
         },
     }
 }
 
+mod check;
 mod own;
 
 #[cfg(test)]

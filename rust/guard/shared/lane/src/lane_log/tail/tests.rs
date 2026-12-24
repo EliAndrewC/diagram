@@ -290,3 +290,56 @@ fn a_short_log_s_rows_are_kept_for_the_text_they_came_from() {
     std::fs::write(&other, "{\"n\":7}\n").unwrap();
     assert!(of(&other) == [7] && !same(&other));
 }
+
+// While on, a hand-in's `built_on` is kept beside its row, each commit once, and every reader is given what the whole-file parse gives:
+// `lines_of` the line whole, `built_on` its commits; the token readers' line lacks it, its other keys kept. Catches a list lost, given
+// for another row or not followed through an append, and one of anything but commits, or of another event's line, taken.
+#[test]
+fn a_hand_in_s_built_on_is_kept_beside_its_row() {
+    let t = TempDir::new("tail-built");
+    let file = t.path().join(l7r_base::names::POOL_LOG);
+    let done = |c: &str, on: &str| {
+        format!(
+            "{{\"event\":\"done\",\"commit\":\"{c}\",\"built_on\": [{on}],\"base\":\"staged\"}}\n"
+        )
+    };
+    let text = done("c1", "\"a1\", \"b2\"")
+        + "{\"event\":\"brief\"}\n"
+        + &done("c2", "\"b2\",\"c1\"")
+        + &done("c3", "\"no commit\"")
+        + &done("c4", "7")
+        + "{\"event\":\"held-out\",\"built_on\":[\"a1\"]}\n";
+    std::fs::write(&file, &text).unwrap();
+    let lists = |rows: &super::Rows| -> Vec<String> {
+        (0..rows.len())
+            .map(|i| rows.built_on(i).join(" "))
+            .collect()
+    };
+    let (off, off_lists) = (crate::lane_log::lines_of(&file), lists(&super::rows(&file)));
+    assert_eq!(off_lists, ["a1 b2", "", "b2 c1", "no commit", "", "a1"]);
+    enable();
+    assert_eq!(crate::lane_log::lines_of(&file), off);
+    let held = super::rows(&file);
+    assert_eq!(lists(&held), off_lists);
+    let within: Vec<bool> = held.iter().map(|v| v.get("built_on").is_some()).collect();
+    assert_eq!(within, [false, false, false, true, true, true]);
+    assert_eq!(held.built.names.len(), 3);
+    assert!(!held.texts[0].contains("a1") && held.texts[0].contains("\"base\":\"staged\""));
+    let lean = crate::lane_log::lines_with(&file, &["\"base\""]);
+    assert_eq!(
+        (lean.len(), &lean[0]),
+        (
+            4,
+            &serde_json::json!({"event": "done", "commit": "c1", "base": "staged"})
+        )
+    );
+    // a line with no `\n` yet, beside the kept rows, and then ended
+    append(&file, done("c5", "\"c2\"").trim_end());
+    for _ in 0..2 {
+        let rows = super::rows(&file);
+        assert_eq!((rows.len(), rows.built_on(6)), (7, vec!["c2"]));
+        assert_eq!(crate::lane_log::lines_of(&file)[6]["built_on"][0], "c2");
+        append(&file, "\n");
+    }
+    assert_eq!(lists(&held), off_lists);
+}

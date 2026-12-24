@@ -1,0 +1,87 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/performance-checklist.md",
+      "citation": "<!-- PROCESS: PERF_AB_QUICK_FIRST.quick_first -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/PERF_CALL_COUNTS_GATED/refs.json",
+    "docs/process/audits/citation-trials/523-T15.md",
+    "docs/process/claims-index.json",
+    "docs/process/performance-checklist.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/PERF_AB_QUICK_FIRST.md",
+    "docs/records/review-ledger/2026-12-117.md",
+    "docs/records/review-ledger/2026-12-118.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/PERF_AB_QUICK_FIRST/history.md",
+      "name": "436 T01"
+    },
+    {
+      "file": "docs/process/PERF_AB_QUICK_FIRST/history.md",
+      "name": "444 T39"
+    },
+    {
+      "file": "docs/process/PERF_AB_QUICK_FIRST/history.md",
+      "name": "449 T223"
+    },
+    {
+      "file": "docs/process/PERF_AB_QUICK_FIRST/history.md",
+      "name": "523 T15"
+    },
+    {
+      "file": "docs/process/PERF_AB_QUICK_FIRST/history.md",
+      "name": "524 T20"
+    },
+    {
+      "file": "docs/process/PERF_AB_QUICK_FIRST/ident.json",
+      "name": "444 T39"
+    },
+    {
+      "file": "docs/process/PERF_AB_QUICK_FIRST/ident.json",
+      "name": "449 T223"
+    },
+    {
+      "file": "docs/process/PERF_AB_QUICK_FIRST/measurements/results/2026-12-24T14-35-43Z/commands.txt",
+      "name": "docs/generated"
+    },
+    {
+      "file": "docs/process/PERF_AB_QUICK_FIRST/measurements/results/2026-12-24T14-35-43Z/commands.txt",
+      "name": "docs/records"
+    },
+    {
+      "file": "docs/process/PERF_AB_QUICK_FIRST/measurements/results/2026-12-24T14-35-43Z/found.txt",
+      "name": ".claude/agents/perf-audit.md"
+    },
+    {
+      "file": "docs/process/PERF_AB_QUICK_FIRST/measurements/results/2026-12-24T14-35-43Z/found.txt",
+      "name": "docs/process/performance-checklist.md"
+    },
+    {
+      "file": "docs/process/PERF_AB_QUICK_FIRST/why.md",
+      "name": "docs/process/GUARD_ESCAPE_STATES_REASON"
+    },
+    {
+      "file": "docs/process/PERF_AB_QUICK_FIRST/why.md",
+      "name": "docs/process/performance-checklist.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PERF_AB_QUICK_FIRST.quick_first"
+    },
+    {
+      "file": "docs/process/performance-checklist.md",
+      "rule": "PERF_AB_QUICK_FIRST.quick_first"
+    }
+  ]
+}

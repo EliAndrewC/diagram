@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_base::py_text::strip;
 
-use super::{dirs_under, re, read, root};
+use super::{dirs_under, re, read};
 
 const DOC: &str = "docs/guidance/research/research-doctrine.md";
 // The doctrine's parts, `part-1.md`, `part-2.md` and on, read after the head up to the first number absent.
@@ -137,83 +137,86 @@ fn problems(repo: &Path) -> (Vec<String>, Vec<String>) {
     )
 }
 
-#[test]
-fn every_file_the_inventory_names_exists() {
-    assert_eq!(problems(&root()).0, Vec::<String>::new());
+// The scan: every file the inventory names exists, and every rule names a tool or says why not.
+pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
+    let (mut gone, bare) = problems(root);
+    gone.extend(bare);
+    gone.dedup();
+    gone
 }
 
-#[test]
-fn every_rule_has_a_tool_or_says_why_not() {
-    assert_eq!(problems(&root()).1, Vec::<String>::new());
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-#[test]
-fn a_seeded_inventory_is_caught() {
-    let dir = crate::checks::scratch("citation-inventory");
-    crate::checks::tests::put(&dir, "scripts/gates/held.sh", "");
-    crate::checks::tests::put(&dir, "scripts/__pycache__/x.pyc", "");
-    let mut doc = format!("# x\n\n{HEADING}\n\n| # | rule | in | by | m |\n");
-    doc.push_str("| 1 | a | b | `held.sh`, `tests/test_x.py`, `test_y.py` | yes |\n");
-    doc.push_str("| 2 | a\\|b | b | `gone.py::f` | yes |\n");
-    doc.push_str("| 3 | a | b | nothing | no |\n| 4 | a | b | out of FR-005's scope | no |\n| 5 | a | b | private | no |\n");
-    crate::checks::tests::put(&dir, DOC, &doc);
-    let (gone, no_tool) = problems(&dir);
-    assert_eq!(
-        gone,
-        [format!(
-            "rule 2: `gone.py` does not exist - name the tool that holds the rule now in {DOC}"
-        )]
-    );
-    assert!(no_tool[0].contains("has 5 numbered rows, fewer than 60"));
-    assert_eq!(no_tool[1..], ["rule 3 names no tool - name the file that enforces it, or say it is out of FR-005's scope"]);
-    assert_eq!(cells("| 7 | a\\|b |"), ["7", "a\\|b"]);
-    crate::checks::tests::put(&dir, DOC, "# no inventory\n");
-    let (gone, no_tool) = problems(&dir);
-    assert!(gone[0].contains("heading - restore it"));
-    assert_eq!(gone, no_tool);
-    assert_eq!(tool_cell(&["1".to_owned()]), "");
-}
+    #[test]
+    fn a_seeded_inventory_is_caught() {
+        let dir = crate::checks::scratch("citation-inventory");
+        crate::checks::tests::put(&dir, "scripts/gates/held.sh", "");
+        crate::checks::tests::put(&dir, "scripts/__pycache__/x.pyc", "");
+        let mut doc = format!("# x\n\n{HEADING}\n\n| # | rule | in | by | m |\n");
+        doc.push_str("| 1 | a | b | `held.sh`, `tests/test_x.py`, `test_y.py` | yes |\n");
+        doc.push_str("| 2 | a\\|b | b | `gone.py::f` | yes |\n");
+        doc.push_str("| 3 | a | b | nothing | no |\n| 4 | a | b | out of FR-005's scope | no |\n| 5 | a | b | private | no |\n");
+        crate::checks::tests::put(&dir, DOC, &doc);
+        let (gone, no_tool) = problems(&dir);
+        assert_eq!(
+            gone,
+            [format!(
+                "rule 2: `gone.py` does not exist - name the tool that holds the rule now in {DOC}"
+            )]
+        );
+        assert!(no_tool[0].contains("has 5 numbered rows, fewer than 60"));
+        assert_eq!(no_tool[1..], ["rule 3 names no tool - name the file that enforces it, or say it is out of FR-005's scope"]);
+        assert_eq!(cells("| 7 | a\\|b |"), ["7", "a\\|b"]);
+        crate::checks::tests::put(&dir, DOC, "# no inventory\n");
+        let (gone, no_tool) = problems(&dir);
+        assert!(gone[0].contains("heading - restore it"));
+        assert_eq!(gone, no_tool);
+        assert_eq!(tool_cell(&["1".to_owned()]), "");
+    }
 
-#[test]
-fn a_split_inventorys_parts_are_read_in_number_order_to_the_first_absent() {
-    let dir = crate::checks::scratch("citation-inventory-parts");
-    crate::checks::tests::put(&dir, "scripts/gates/held.sh", "");
-    crate::checks::tests::put(&dir, DOC, "# x\n\n## Parts\n");
-    let header = "| # | rule | in | by | m |\n|---|---|---|---|---|\n";
-    crate::checks::tests::put(
-        &dir,
-        &format!("{PARTS}/part-1.md"),
-        &format!("# x - part 1\n\n{HEADING}\n\n{header}| 1 | a | b | `held.sh` | yes |\n"),
-    );
-    let more = (3..=11).fold(String::new(), |mut s, n| {
-        use std::fmt::Write as _;
-        _ = writeln!(s, "| {n} | a | b | `held.sh` | yes |");
-        s
-    });
-    crate::checks::tests::put(
-        &dir,
-        &format!("{PARTS}/part-2.md"),
-        &format!(
+    #[test]
+    fn a_split_inventorys_parts_are_read_in_number_order_to_the_first_absent() {
+        let dir = crate::checks::scratch("citation-inventory-parts");
+        crate::checks::tests::put(&dir, "scripts/gates/held.sh", "");
+        crate::checks::tests::put(&dir, DOC, "# x\n\n## Parts\n");
+        let header = "| # | rule | in | by | m |\n|---|---|---|---|---|\n";
+        crate::checks::tests::put(
+            &dir,
+            &format!("{PARTS}/part-1.md"),
+            &format!("# x - part 1\n\n{HEADING}\n\n{header}| 1 | a | b | `held.sh` | yes |\n"),
+        );
+        let more = (3..=11).fold(String::new(), |mut s, n| {
+            use std::fmt::Write as _;
+            _ = writeln!(s, "| {n} | a | b | `held.sh` | yes |");
+            s
+        });
+        crate::checks::tests::put(
+            &dir,
+            &format!("{PARTS}/part-2.md"),
+            &format!(
             "# x - part 2\n\n{HEADING} (continued)\n\n{header}| 2 | a | b | `gone.sh` | yes |\n"
         ),
-    );
-    crate::checks::tests::put(
-        &dir,
-        &format!("{PARTS}/part-10.md"),
-        &format!("# x - part 10\n\n{header}{more}| 12 | a | b | nothing | no |\n"),
-    );
-    crate::checks::tests::put(
-        &dir,
-        &format!("{PARTS}/part-3.md"),
-        "# x - part 3\n\n| 13 | a | b | nothing | no |\n",
-    );
-    let (gone, no_tool) = problems(&dir);
-    assert_eq!(
-        gone,
-        [format!(
-            "rule 2: `gone.sh` does not exist - name the tool that holds the rule now in {DOC}"
-        )]
-    );
-    assert!(no_tool[0].contains("has 3 numbered rows, fewer than 60"));
-    assert_eq!(no_tool[1..], ["rule 13 names no tool - name the file that enforces it, or say it is out of FR-005's scope"]);
+        );
+        crate::checks::tests::put(
+            &dir,
+            &format!("{PARTS}/part-10.md"),
+            &format!("# x - part 10\n\n{header}{more}| 12 | a | b | nothing | no |\n"),
+        );
+        crate::checks::tests::put(
+            &dir,
+            &format!("{PARTS}/part-3.md"),
+            "# x - part 3\n\n| 13 | a | b | nothing | no |\n",
+        );
+        let (gone, no_tool) = problems(&dir);
+        assert_eq!(
+            gone,
+            [format!(
+                "rule 2: `gone.sh` does not exist - name the tool that holds the rule now in {DOC}"
+            )]
+        );
+        assert!(no_tool[0].contains("has 3 numbered rows, fewer than 60"));
+        assert_eq!(no_tool[1..], ["rule 13 names no tool - name the file that enforces it, or say it is out of FR-005's scope"]);
+    }
 }

@@ -1,17 +1,49 @@
 const fs = require('fs')
 const body = fs.readFileSync(process.argv[1], 'utf8').replace('export const meta', 'const meta')
 const AsyncFunction = (async () => {}).constructor
-const script = new AsyncFunction('args', 'agent', 'phase', 'log', body)
+const script = new AsyncFunction('args', 'agent', 'phase', 'log', 'parallel', body)
 const next = (list, or) => (list && list.length ? list.shift() : or)
 const dry = async ({ args, failType, scene }) => {
   const calls = []
   let formats = 0
+  // the calls in flight; `beside` names those a call was started beside
+  const live = new Set()
+  // as the Workflow tool's: every thunk started at once, one that throws null
+  const parallel = thunks => Promise.all(thunks.map(t => t().catch(() => null)))
   const agent = async (prompt, opts) => {
+    const beside = [...live]
+    const id = opts.label || opts.agentType
+    live.add(id)
+    try {
+      await new Promise(setImmediate)
+      return await reply(prompt, opts, beside)
+    } finally {
+      live.delete(id)
+    }
+  }
+  const reply = async (prompt, opts, beside) => {
     const lines = prompt.split('\n')
-    calls.push({ type: opts.agentType, model: opts.model || '', label: opts.label || '', first: lines[0], second: lines[1] || '', prompt })
+    const call = { type: opts.agentType, model: opts.model || '', label: opts.label || '', first: lines[0], second: lines[1] || '', beside, whole: prompt, prompt }
+    const several = opts.schema && opts.schema.properties.parts
+    if (!several || opts.agentType === failType) calls.push(call)
     if (opts.agentType === failType) throw new Error(`Agent type '${failType}' not found`)
     const as = opts.agentType === 'general-purpose' ? (lines[0].match(/^Read \.claude\/agents\/([\w-]+)\.md /) || [])[1] : opts.agentType
     if (as === 'close-out-runner') {
+      // a call of several steps is recorded as a call a step, its label and its prompt that step's own
+      if (several) {
+        const parts = []
+        for (const [, n, step, body] of prompt.matchAll(/^STEP (\d+): (.*)\n([^]*?)(?=\n\nSTEP \d+: |$(?![^]))/gm)) {
+          const before = parts.length ? parts[parts.length - 1].line : ''
+          if (/^Only where the step before returned "NONE"/.test(body) && before !== 'NONE' && !/TRIAGE=/.test(before + parts[parts.length - 1].text)) {
+            parts.push({ step: Number(n), label: step, ok: true, line: 'SKIPPED', prompt: '', path: '', text: '', count: 0 })
+            continue
+          }
+          calls.push({ ...call, label: `runner ${step}`, prompt: `${prompt.match(/^TREE=.*$/m)[0]}\n${body}` })
+          parts.push({ step: Number(n), label: step, ok: true, line: 'NONE', prompt: 'p', path: '/t', text: 'sha', count: 0, ...next((scene.runner || {})[step], {}) })
+          if (!parts[parts.length - 1].ok) break
+        }
+        return { parts }
+      }
       const step = (opts.label || '').replace(/^runner /, '').replace(/ \(general-purpose\)$/, '')
       const over = next((scene.runner || {})[step], {})
       return { label: opts.label, ok: true, line: 'NONE', prompt: 'p', path: '/t', text: 'sha', count: 0, ...over }
@@ -26,7 +58,7 @@ const dry = async ({ args, failType, scene }) => {
     if (as === 'spec-fidelity') return next(scene.review, 'CLEAR - 1 decision')
     return { label: opts.label, verdict: 'v', count: 0, text: 't' }
   }
-  const result = await script(args, agent, () => {}, () => {}).catch(e => 'THREW ' + e)
+  const result = await script(args, agent, () => {}, () => {}, parallel).catch(e => 'THREW ' + e)
   return { result, calls }
 }
 require('readline').createInterface({ input: process.stdin })

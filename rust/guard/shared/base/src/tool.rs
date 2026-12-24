@@ -262,14 +262,15 @@ fn asked(mut program: Command, dir: &Path, args: &[&str], stdin: &str) -> std::i
         return Ok(said);
     }
     let text = |b: &[u8]| String::from_utf8_lossy(b).trim_end_matches('\n').to_owned();
-    let said = |done: std::process::Output| Said {
+    let read = |done: std::process::Output| Said {
         code: done.status.code().unwrap_or(-1),
         out: text(&done.stdout),
         err: text(&done.stderr),
     };
     program.args(args).current_dir(dir);
+    // a gate crate's test, built without `in_memory`, gives its answers here
     if let Some(given) = crate::spawn::answered(&program, stdin) {
-        return Ok(said(given));
+        return Ok(read(given));
     }
     let mut child = crate::spawn::spawn(
         program
@@ -285,7 +286,7 @@ fn asked(mut program: Command, dir: &Path, args: &[&str], stdin: &str) -> std::i
             code: -1,
             ..Said::default()
         },
-        said,
+        read,
     ))
 }
 

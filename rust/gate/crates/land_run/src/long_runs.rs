@@ -34,6 +34,7 @@ fn gate_machinery(names: &[String]) -> Vec<String> {
 }
 
 impl Land {
+    // PROCESS: PUSH_NEEDS_GREEN_GATE.landing_runs_named
     // Pass 2's runs, each only where its record does not cover this content; 0 when the push may go. The green-gate stamp names
     // the gate each stale area owes (make done, make hooks-test, make page-check), and each named one runs: a delta can owe `make
     // hooks-test` or `make page-check` alone, with no whole gate.
@@ -206,6 +207,7 @@ impl Land {
         Ok((child, log))
     }
 
+    // PROCESS: PUSH_NEEDS_GREEN_GATE.hooks_test_skipped
     // A gate-machinery delta whose stamp passes ([`GATE_MACHINERY`]): `make hooks-test` where the hooks stamp is stale; why
     // nothing lands, or ''.
     fn machinery_tests(&self, machinery: &[String]) -> Result<String, String> {

@@ -90,7 +90,12 @@
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
     "docs/process/LANE_STOPPED_BY_COMMAND/history.md",
     "docs/process/LANE_STOPPED_BY_COMMAND/refs.json",
+    "docs/process/MEASURED_MAX_BUILDERS/CLAUDE.md",
+    "docs/process/MEASURED_MAX_BUILDERS/history.md",
+    "docs/process/MEASURED_MAX_BUILDERS/refs.json",
+    "docs/process/MEASURED_MAX_BUILDERS/why.md",
     "docs/process/POOL_TREE_PREWARMED/history.md",
+    "docs/process/POOL_TREE_PREWARMED/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
     "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
@@ -107,6 +112,7 @@
     "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
     "docs/records/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
     "docs/records/measurements/2026-12-22/citation-trials/DISK_SWEPT_BY_AGE.md",
+    "docs/records/measurements/2026-12-24/citation-trials/MEASURED_MAX_BUILDERS.md",
     "docs/records/review-ledger/2026-12-105.md",
     "docs/records/review-ledger/2026-12-41.md",
     "docs/records/review-ledger/2026-12-45.md",
@@ -483,6 +489,10 @@
     },
     {
       "file": "docs/records/measurements/2026-12-22/citation-trials/DISK_SWEPT_BY_AGE.md",
+      "rule": "BUILDER_TREES_FROM_POOL.shed_past_count"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-24/citation-trials/MEASURED_MAX_BUILDERS.md",
       "rule": "BUILDER_TREES_FROM_POOL.shed_past_count"
     },
     {
