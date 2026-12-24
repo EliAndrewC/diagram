@@ -10,7 +10,7 @@ use l7r_base::tempdir::TempDir;
 use l7r_base::tool::ask;
 
 fn git(at: &Path, args: &[&str]) {
-    let said = ask(at, "git", args, "");
+    let said = l7r_base::testkit::git::run(&at.to_string_lossy(), args);
     assert!(said.ok(), "git {args:?}: {}", said.err);
 }
 

@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 use super::handle;
 use crate::checks::store::holds_path;
 use crate::checks::{load, locked, save};
-use l7r_base::testkit::clone_at;
+use l7r_base::testkit::memory_clone_at as clone_at;
 
 const PLAN: &str = "# p\n\n## T01 x\n\nbody long enough to hold\n\n## T02 y\n\nother\n";
 

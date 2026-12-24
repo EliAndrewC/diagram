@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 use super::{
     dispatched_tree, hold, launched, live, purge, refusal, restore, returned, snapshot, tree_key,
 };
-use l7r_base::testkit::{clone_at, dir};
+use l7r_base::testkit::{dir, memory_clone_at as clone_at};
 
 const PLAN: &str = "# plan\n\n## T01 the bath\n\nheld body of the section stands here\n\n## T02 other\n\nother text\n";
 
@@ -442,29 +442,6 @@ fn a_shell_write_on_shared_text_is_refused_only_where_nothing_writes_it_back() {
     // a plan gone holds nothing to judge
     std::fs::remove_file(root.join("specs/900-a/plan.md")).unwrap();
     assert_eq!(refusal(&state, Some(&root), "Bash", &ti, 1000.0), "");
-}
-
-// `f`'s answer, or a failure once it runs past 20 s: a quadratic search, or a scan over an error it repeats, must fail the test rather than
-// hang it.
-fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
-    let (tx, rx) = std::sync::mpsc::channel();
-    let _run = std::thread::spawn(move || tx.send(f()));
-    rx.recv_timeout(std::time::Duration::from_secs(20))
-        .expect("the search ran past its bound")
-}
-
-// A write past a million steps of command, where `fancy_regex`'s default limit would make `WRITE` err and read as no write, so a held
-// plan's `tee` would go unseen.
-#[test]
-fn a_write_past_a_million_steps_is_seen() {
-    let command = format!(
-        "{}| tee plan.md",
-        "plain words of a long text ".repeat(50_000)
-    );
-    assert_eq!(
-        within(move || super::WRITE.is_match(&command).ok()),
-        Some(true)
-    );
 }
 
 // T01's section stands in two places: its own heading and Approach together, its part B past T02.

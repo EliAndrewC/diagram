@@ -54,9 +54,24 @@ pub fn dir(name: &str) -> TempDir {
 //
 // Where `git init` or a write fails: a test's setup, which stops the test that asked.
 pub fn clone_at(name: &str) -> Held<PathBuf> {
+    clone_by(name, |root| ask(root, "git", &["init", "-q"], ""))
+}
+
+// [`clone_at`], its repository held in memory ([`git`]).
+//
+// # Panics
+//
+// Where a write fails: a test's setup.
+pub fn memory_clone_at(name: &str) -> Held<PathBuf> {
+    clone_by(name, |root| {
+        git::run(&root.to_string_lossy(), &["init", "-q"])
+    })
+}
+
+fn clone_by(name: &str, init: impl Fn(&Path) -> Said) -> Held<PathBuf> {
     let d = dir(name);
     let root = std::fs::canonicalize(&d).unwrap();
-    let said = ask(&root, "git", &["init", "-q"], "");
+    let said = init(&root);
     assert!(said.ok(), "{}", said.err);
     std::fs::create_dir_all(root.join(".tooling")).unwrap();
     std::fs::write(

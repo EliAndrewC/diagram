@@ -3,7 +3,8 @@
 
 use super::*;
 use l7r_base::tempdir::TempDir;
-use l7r_base::tool::ask;
+
+mod e2e;
 
 const OPEN_SPEC: &str = "# A\n\n**Status**: Open\n";
 const DONE_SPEC: &str = "# A\n\n**Status**: Withdrawn\n";
@@ -33,7 +34,7 @@ fn repo(tag: &str, files: &[(&str, &str)]) -> TempDir {
             "x",
         ],
     ] {
-        assert!(ask(&d, "git", words, "").ok());
+        assert!(l7r_base::testkit::git::run(&d.to_string_lossy(), words).ok());
     }
     d
 }
@@ -486,28 +487,6 @@ fn a_path_is_read_by_its_own_words() {
     );
     assert_eq!(inside("/c/specs/scratch/a.md"), Some(("scratch", "a.md")));
     assert_eq!(inside("/c/myspecs/498-x/a.md"), None);
-}
-
-#[test]
-fn the_pathspecs_take_a_file_of_every_feature_and_none_deeper() {
-    let d = repo(
-        "pathspecs",
-        &[
-            ("specs/1-a/tasks.md", "x"),
-            ("specs/1-a/fixture/tasks.md", "x"),
-            ("specs/open/features/2-b/tasks.md", "x"),
-            ("specs/closed/features/3-c/tasks.md", "x"),
-        ],
-    );
-    let specs = pathspecs("tasks.md");
-    let words: Vec<&str> = std::iter::once("ls-files")
-        .chain(specs.iter().map(String::as_str))
-        .collect();
-    let found = ask(&d, "git", &words, "").out;
-    let want =
-        "specs/1-a/tasks.md\nspecs/closed/features/3-c/tasks.md\nspecs/open/features/2-b/tasks.md";
-    assert_eq!(found, want);
-    assert_eq!(old_path("1-a", "tasks.md"), "specs/1-a/tasks.md");
 }
 
 #[test]

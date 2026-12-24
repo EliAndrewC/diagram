@@ -29,6 +29,7 @@ const SCRIPT: &[Step] = &[
     Git("diff --cached --name-status"),
     Git("commit -q -m one"),
     Git("commit -q -m nothing-new"),
+    Git("show :0:a.md"),
     Git("cat-file -e HEAD:a.md"),
     Git("cat-file -e HEAD:none.md"),
     Git("cat-file -e MERGE_HEAD:a.md"),
@@ -118,6 +119,104 @@ const SCRIPT: &[Step] = &[
     Git("ls-tree -r --name-only origin/main -- sub"),
     Git("ls-tree -r --name-only HEAD -- none"),
     Git("ls-tree -r --name-only nowhere -- sub"),
+    // what each commit changed, and when
+    Git("log -1 --format=%ct"),
+    Git("log --format=@%ct --name-only --since=7.days"),
+    Git("log --format=@%ct --name-only origin/main..HEAD"),
+    Git("log --format=@%ct nowhere"),
+    Git("show -s --format=%ct HEAD"),
+    Git("diff --numstat origin/main -- a.md"),
+    // a merge both sides stop, on a file each changed, one each added and one each side alone removed
+    Write("both.md", "base\n"),
+    Write("gone-there.md", "base\n"),
+    Write("gone-here.md", "base\n"),
+    Write("low/left.md", "left\n"),
+    Git("add -A"),
+    Git("commit -q -m base"),
+    Git("checkout -q -b side"),
+    Git("checkout -q nowhere"),
+    Write("both.md", "theirs\n"),
+    Write("added.md", "theirs too\n"),
+    Write("gone-here.md", "theirs\n"),
+    Write("new-there.md", "new\n"),
+    Git("rm -q -- gone-there.md low/left.md"),
+    Git("rm -q none.md"),
+    Git("add -A"),
+    Git("commit -q -m theirs"),
+    Git("checkout -q main"),
+    Git("ls-files"),
+    Write("both.md", "ours\n"),
+    Git("rm -q both.md"),
+    Write("added.md", "ours too\n"),
+    Write("gone-there.md", "ours\n"),
+    Git("rm -q gone-here.md"),
+    Git("add -A"),
+    Git("commit -q -m ours"),
+    Git("diff --name-only main...side"),
+    Git("diff --name-only nowhere...side"),
+    Git("merge -q --no-edit nowhere"),
+    Git("merge -q --abort"),
+    Git("merge -q --no-edit side"),
+    Git("diff --name-only --diff-filter=U"),
+    Git("ls-files -u"),
+    Git("ls-files -u -- both.md"),
+    Git("rev-parse -q --verify :1:both.md"),
+    Git("show :2:both.md"),
+    Git("show :3:both.md"),
+    Git("show :3:gone-there.md"),
+    Git("show :1:added.md"),
+    Git("hash-object -- both.md"),
+    Git("hash-object -- gone-there.md"),
+    Git("hash-object -- gone-here.md"),
+    Git("cat-file -e MERGE_HEAD:both.md"),
+    Git("commit -q --no-edit"),
+    Git("mv -- both.md moved.md"),
+    Git("merge --abort"),
+    Git("status --porcelain"),
+    Git("merge -q --no-edit side"),
+    Git("checkout --theirs -- gone-there.md"),
+    Git("checkout --ours -- both.md"),
+    Git("hash-object -- both.md"),
+    Git("checkout --theirs -- added.md"),
+    Git("add -- both.md added.md"),
+    Git("checkout --ours -- a.md"),
+    Git("rm -q gone-there.md"),
+    Git("add -A"),
+    Git("diff --name-only --diff-filter=U"),
+    Git("status --porcelain"),
+    Git("commit -q --no-edit"),
+    Git("log -1 --format=@%ct --name-only"),
+    Git("log --no-walk=unsorted --format=%H%x00%B%x1e"),
+    Git("log --no-walk=unsorted --ignore-missing --format=%H%x00%B%x1e HEAD origin/main"),
+    Git("merge-base --is-ancestor side HEAD"),
+    // a merge with nothing to do, one that only moves the branch, and one that joins two sides by itself
+    Git("merge -q --no-edit side"),
+    Git("checkout -q side"),
+    Git("merge -q --no-edit main"),
+    Git("diff --name-only main side"),
+    Git("branch other"),
+    Git("branch more nowhere"),
+    Write("side.md", "side\n"),
+    Git("add side.md"),
+    Git("commit -q -m side"),
+    Git("checkout -q other"),
+    Write("other.md", "other\n"),
+    Git("add other.md"),
+    Git("commit -q -m other"),
+    Git("merge -q --no-edit side"),
+    Git("ls-files"),
+    Git("log --no-walk=unsorted --format=%H%x00%B%x1e"),
+    // moves, and what git will not move or remove
+    Git("mv -- other.md sub/other.md"),
+    Git("mv -- none.md x.md"),
+    Git("mv -- a.md side.md"),
+    Git("status --porcelain"),
+    Git("rm -q sub/other.md"),
+    Write("side.md", "changed\n"),
+    Git("rm -q side.md"),
+    Git("reset -q --hard"),
+    Git("checkout -q main"),
+    Git("config user.name t"),
     // what is thrown away
     Write("a.md", "lost\n"),
     Git("checkout -- a.md"),
@@ -144,7 +243,10 @@ const SCRIPT: &[Step] = &[
 // What a git said, comparable between the two: its own directory taken out, and of a patch the lines a guard reads.
 fn plain(said: &Said, top: &str) -> (bool, Vec<String>) {
     let text = said.out.replace(top, "<top>");
-    if text.contains('\0') && text.contains('\t') {
+    if text
+        .split_once('\0')
+        .is_some_and(|(first, _)| first.contains('\t'))
+    {
         // a listing in full: a directory's id is masked, which the repository in memory does not work out
         let of = |entry: &str| match entry.split_once('\t') {
             Some((what, path)) if what.contains(" tree ") => format!("tree {path}"),
@@ -156,7 +258,15 @@ fn plain(said: &Said, top: &str) -> (bool, Vec<String>) {
     let kept = text
         .lines()
         .filter(|l| !patch || l.starts_with(['+', '-', '@']) || l.starts_with("diff --git"));
+    // a commit's time, which the two were not given in one second
+    let timed = |l: &str| {
+        let at = l.trim_start_matches('@');
+        at.len() == 10 && at.bytes().all(|b| b.is_ascii_digit())
+    };
     let line = |l: &str| match l.match_indices("@@").nth(1) {
+        _ if timed(l) => "<time>".to_owned(),
+        // a commit's id before its message
+        None if l.contains('\0') => l.split_once('\0').unwrap().1.to_owned(),
         Some((at, _)) if l.starts_with("@@") => l[..at].to_owned(),
         _ => l.to_owned(),
     };
@@ -171,7 +281,7 @@ fn is_commit(id: &str) -> bool {
     id.len() == 40 && id.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
-// The one test here that starts git: nothing else can say what git answers.
+// The tests here start git, since nothing else can say what git answers.
 #[test]
 fn it_answers_as_the_real_git_does() {
     let (real, held) = (top("real"), top("held"));
@@ -220,8 +330,8 @@ fn it_answers_as_the_real_git_does() {
             Git(words) => {
                 let mut ours = run(&held, &words.split(' ').collect::<Vec<_>>());
                 let theirs = asked.next().unwrap();
-                // why a commit was refused is prose no guard reads
-                if words.starts_with("commit") {
+                // why a commit was refused, or where a merge stopped, is prose no guard reads
+                if words.starts_with("commit") || words.starts_with("merge ") {
                     ours.out.clone_from(&theirs.out);
                 }
                 let same = plain(&ours, &held) == plain(theirs, &real);
@@ -232,4 +342,54 @@ fn it_answers_as_the_real_git_does() {
         }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+// What the readers that start git by hand are given, byte for byte: a list with its last newline, a file's text as it stands, and the
+// answers of `cat-file --batch`.
+#[test]
+fn a_git_started_by_hand_prints_what_the_real_one_prints() {
+    use std::process::Command;
+    let (real, held) = (top("hand-real"), top("hand-held"));
+    let given = |at: &str, words: &[&str], asks: Option<&str>| {
+        let mut cmd = Command::new("git");
+        cmd.arg("-C").arg(at).args(words);
+        let done = match asks {
+            Some(asks) => crate::spawn::fed(&mut cmd, asks.to_owned()),
+            None => crate::spawn::output(&mut cmd),
+        };
+        let done = done.unwrap();
+        let text = String::from_utf8(done.stdout).unwrap();
+        (done.status.code(), text.replace(at, "<top>"))
+    };
+    let asks = "HEAD:a.md\nHEAD:none.md\nnowhere:a.md\nHEAD:whole.md\n";
+    let questions = |at: &str| {
+        [
+            given(at, &["show", "HEAD:a.md"], None),
+            given(at, &["show", "HEAD:whole.md"], None),
+            given(at, &["show", "HEAD:none.md"], None),
+            given(at, &["ls-files"], None),
+            given(at, &["ls-files", "-z"], None),
+            given(at, &["ls-files", "--", "none"], None),
+            given(at, &["rev-parse", "--show-toplevel"], None),
+            given(at, &["cat-file", "--batch"], Some(asks)),
+        ]
+    };
+    let mut said = Vec::new();
+    for (at, git) in [
+        (
+            &real,
+            &(|a: &str, w: &[&str]| ask(Path::new(a), "git", w, ""))
+                as &dyn Fn(&str, &[&str]) -> Said,
+        ),
+        (&held, &run),
+    ] {
+        assert!(git(at, &["init", "-q", "-b", "main"]).ok());
+        std::fs::write(Path::new(at.as_str()).join("a.md"), "no last newline").unwrap();
+        std::fs::write(Path::new(at.as_str()).join("whole.md"), "one\n\n").unwrap();
+        assert!(git(at, &["add", "-A"]).ok());
+        let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+        assert!(git(at, &[&who[..], &["commit", "-qm", "x"]].concat()).ok());
+        said.push(questions(at));
+    }
+    assert_eq!(said[0], said[1]);
 }

@@ -121,7 +121,7 @@ fn a_list_holds_every_task_file_the_malformed_ones_with_their_faults() {
     let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
     let commit = [&who[..], &["commit", "-qm", "x"]].concat();
     for words in [&["init", "-q"][..], &["add", "-A"], &commit] {
-        assert!(ask(&d, "git", words, "").ok());
+        assert!(l7r_base::testkit::git::run(&d.to_string_lossy(), words).ok());
     }
     let shown = |listed: Vec<Listed>| -> Vec<String> {
         let each = listed.iter().map(|l| {

@@ -432,6 +432,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T63 (the shared records, check_rounds and set_down crates)": {
+   "sha256": "dec04d72c13c0e27d5db9ddac5a60d0cf94df35cdecc14facc3313ad41f8abad",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T63 Approach (checklist part A)": {
+   "sha256": "b715be37cf1d3255a0f763a7b2c8d6c68a8bcc33a4144fbf59426bd852ab06d3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T63 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "81308008df527a1a76f39ad9d9902cdb56ae1b107add71bea492d226fea22d84",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3156,6 +3174,65 @@
      "why": "SC-003 sets no target and asks for before and after with the load; item 9 gives both."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T63 (the shared records, check_rounds and set_down crates)",
+    "### T63 Approach (checklist part A)",
+    "### T63 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "The tests run against T58's in-memory repository, extended with these crates' git commands and answering through spawn::output, spawn::fed and tool; product code is unchanged",
+     "class": "within",
+     "why": "The GM asked for fast tests that accomplish the same thing and named no design. The repository's state is held as values and the unit tests start no git, which is what FR-001 and SC-001 ask of them. The e2e script compares every added command with real git."
+    },
+    {
+     "id": "A1-merge",
+     "summary": "The in-memory merge always stops when both sides changed a file; git's merge of separate lines is left out and a fixture that needs it stays on real git",
+     "class": "within",
+     "why": "A limit of the test tool, not of the work: such a fixture is a kept e2e test under FR-003 and D4's cap, with its reason."
+    },
+    {
+     "id": "A2",
+     "summary": "Fixtures move to the in-memory repository; each test keeps its asserts and only its setup changes form",
+     "class": "within",
+     "why": "FR-004: behavior and what is checked are kept."
+    },
+    {
+     "id": "A3",
+     "summary": "checks::handle tests write the clone's commits and origin/main reflog as values; one real push and one real fetch stay in e2e and hold the reflog's wording",
+     "class": "within",
+     "why": "FR-001 for the unit tests; the kept real-git test is what FR-003 allows, with its reason given."
+    },
+    {
+     "id": "A4",
+     "summary": "The regex step-limit tests use the shortest text that still exceeds the default limit, asserted in the test; a copy of a question l7r_base::regex already tests is removed and mapped",
+     "class": "within",
+     "why": "Each question is still asked, and a removed copy is named against the test that stays (FR-004, SC-002)."
+    },
+    {
+     "id": "K1",
+     "summary": "A test still over the GM's 10 ms bar gets a row with its milliseconds and reason; real-git tests stand in e2e, at most KEPT_E2E a module",
+     "class": "within",
+     "why": "The GM said over 100 ms definitely and over 10 ms if doable, and allowed for special circumstances; the row makes each leftover visible with its reason. The cap is D4's."
+    },
+    {
+     "id": "K2",
+     "summary": "Removed-test rows and the after figures are kept in kept-slow/T63.tsv rather than a plan/map-<module>.tsv",
+     "class": "within",
+     "why": "Only the file differs from D4; the content FR-004 and SC-002 ask for, each removed test against the test that now checks its decision, is the same."
+    },
+    {
+     "id": "S1",
+     "summary": "Other crates whose tests make real repositories are left to the census's other tasks",
+     "class": "within",
+     "why": "T63 is these three crates; the others have their own tasks."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3688,6 +3765,62 @@
      "summary": "No saving was set as a target before building; the result is reported as before and after, with the load.",
      "class": "within",
      "why": "SC-003 sets no target and asks for before and after with the load; item 9 gives both."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T63": {
+   "section_sha256": "e9d532785011e49bffd8cae9b0964090760e4c615132fe058435426f6d8b377f",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "The tests run against T58's in-memory repository, extended with these crates' git commands and answering through spawn::output, spawn::fed and tool; product code is unchanged",
+     "class": "within",
+     "why": "The GM asked for fast tests that accomplish the same thing and named no design. The repository's state is held as values and the unit tests start no git, which is what FR-001 and SC-001 ask of them. The e2e script compares every added command with real git."
+    },
+    {
+     "id": "A1-merge",
+     "summary": "The in-memory merge always stops when both sides changed a file; git's merge of separate lines is left out and a fixture that needs it stays on real git",
+     "class": "within",
+     "why": "A limit of the test tool, not of the work: such a fixture is a kept e2e test under FR-003 and D4's cap, with its reason."
+    },
+    {
+     "id": "A2",
+     "summary": "Fixtures move to the in-memory repository; each test keeps its asserts and only its setup changes form",
+     "class": "within",
+     "why": "FR-004: behavior and what is checked are kept."
+    },
+    {
+     "id": "A3",
+     "summary": "checks::handle tests write the clone's commits and origin/main reflog as values; one real push and one real fetch stay in e2e and hold the reflog's wording",
+     "class": "within",
+     "why": "FR-001 for the unit tests; the kept real-git test is what FR-003 allows, with its reason given."
+    },
+    {
+     "id": "A4",
+     "summary": "The regex step-limit tests use the shortest text that still exceeds the default limit, asserted in the test; a copy of a question l7r_base::regex already tests is removed and mapped",
+     "class": "within",
+     "why": "Each question is still asked, and a removed copy is named against the test that stays (FR-004, SC-002)."
+    },
+    {
+     "id": "K1",
+     "summary": "A test still over the GM's 10 ms bar gets a row with its milliseconds and reason; real-git tests stand in e2e, at most KEPT_E2E a module",
+     "class": "within",
+     "why": "The GM said over 100 ms definitely and over 10 ms if doable, and allowed for special circumstances; the row makes each leftover visible with its reason. The cap is D4's."
+    },
+    {
+     "id": "K2",
+     "summary": "Removed-test rows and the after figures are kept in kept-slow/T63.tsv rather than a plan/map-<module>.tsv",
+     "class": "within",
+     "why": "Only the file differs from D4; the content FR-004 and SC-002 ask for, each removed test against the test that now checks its decision, is the same."
+    },
+    {
+     "id": "S1",
+     "summary": "Other crates whose tests make real repositories are left to the census's other tasks",
+     "class": "within",
+     "why": "T63 is these three crates; the others have their own tasks."
     }
    ],
    "verdict": "CLEAR"

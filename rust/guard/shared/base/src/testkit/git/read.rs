@@ -1,8 +1,9 @@
-// The questions a repository in memory answers: `rev-parse`, `diff`, `status`, `show`, `cat-file`, `ls-tree`, `merge-base`,
+// The questions a repository in memory answers: `rev-parse`, `diff`, `status`, `show`, `log`, `cat-file`, `ls-tree`, `merge-base`,
 // `ls-files`, `hash-object`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
+use std::ops::Range;
 use std::path::Path;
 
 use super::state::{changes, under, Change, Commit, Repo, Tree, Words};
@@ -31,9 +32,8 @@ fn listed(w: &Words, each: &[String]) -> Said {
     said(each.join("\n"))
 }
 
-// The hunks of a `-U0` diff of two texts: each run of lines that left and came, by the longest lines in common.
-fn hunks(a: &str, b: &str) -> String {
-    let (a, b): (Vec<&str>, Vec<&str>) = (a.lines().collect(), b.lines().collect());
+// The runs of lines that left `a` and came in `b`, by the longest lines in common: each as its lines in the one and in the other.
+pub(super) fn runs(a: &[&str], b: &[&str]) -> Vec<(Range<usize>, Range<usize>)> {
     let mut common = vec![vec![0; b.len() + 1]; a.len() + 1];
     for i in (0..a.len()).rev() {
         for j in (0..b.len()).rev() {
@@ -44,7 +44,7 @@ fn hunks(a: &str, b: &str) -> String {
             };
         }
     }
-    let (mut out, mut i, mut j) = (String::new(), 0, 0);
+    let (mut out, mut i, mut j) = (Vec::new(), 0, 0);
     while i < a.len() || j < b.len() {
         let (from, to) = (i, j);
         while (i < a.len() || j < b.len()) && !(i < a.len() && j < b.len() && a[i] == b[j]) {
@@ -58,15 +58,38 @@ fn hunks(a: &str, b: &str) -> String {
             (i, j) = (i + 1, j + 1);
             continue;
         }
-        let _ = writeln!(out, "@@ -{} +{} @@", side(from, i - from), side(to, j - to));
-        a[from..i].iter().for_each(|l| {
-            let _ = writeln!(out, "-{l}");
-        });
-        b[to..j].iter().for_each(|l| {
-            let _ = writeln!(out, "+{l}");
-        });
+        out.push((from..i, to..j));
     }
     out
+}
+
+// The hunks of a `-U0` diff of two texts.
+fn hunks(a: &str, b: &str) -> String {
+    let (a, b): (Vec<&str>, Vec<&str>) = (a.lines().collect(), b.lines().collect());
+    let mut out = String::new();
+    for (left, came) in runs(&a, &b) {
+        let (was, now) = (side(left.start, left.len()), side(came.start, came.len()));
+        let _ = writeln!(out, "@@ -{was} +{now} @@");
+        for l in &a[left] {
+            let _ = writeln!(out, "-{l}");
+        }
+        for l in &b[came] {
+            let _ = writeln!(out, "+{l}");
+        }
+    }
+    out
+}
+
+// A change's row in `--numstat`. A rename's, which git words in a form of its own, is not known here.
+fn counted(c: &Change, a: &Tree, b: &Tree) -> String {
+    assert!(c.how != 'R', "the test's git in memory counts no rename");
+    let text = |t: Option<&String>| t.cloned().unwrap_or_default();
+    let (was, now) = (text(a.get(&c.old)), text(b.get(&c.path)));
+    let (was, now): (Vec<&str>, Vec<&str>) = (was.lines().collect(), now.lines().collect());
+    let runs = runs(&was, &now);
+    let left: usize = runs.iter().map(|(left, _)| left.len()).sum();
+    let came: usize = runs.iter().map(|(_, came)| came.len()).sum();
+    format!("{came}\t{left}\t{}", c.path)
 }
 
 // One file's part of a patch.
@@ -106,7 +129,7 @@ impl Repo {
         let (mut out, mut args) = (Vec::new(), args.iter());
         while let Some(a) = args.next() {
             out.push(match *a {
-                "--path-format=absolute" | "-q" | "--verify" => continue,
+                "--path-format=absolute" | "--quiet" | "-q" | "--verify" => continue,
                 "--show-toplevel" => shown(&self.top),
                 // `.git` where it is asked from the top, as git says it
                 "--git-dir" if from.is_empty() && self.own == self.common => ".git".to_owned(),
@@ -132,12 +155,21 @@ impl Repo {
         Some(match w.free[..] {
             [] if w.has("--cached") => (self.head_tree(), self.index.clone()),
             [] => (self.index.clone(), self.tracked()),
+            [range] if range.contains("...") => {
+                let (a, b) = range.split_once("...")?;
+                let (a, b) = (self.commit_of(a)?, self.commit_of(b)?);
+                (self.shared(a, b)?.tree.clone(), b.tree.clone())
+            }
             [rev] => (tree(rev)?, self.tracked()),
             [a, b, ..] => (tree(a)?, tree(b)?),
         })
     }
 
     pub fn diff(&self, from: &str, w: &Words) -> Said {
+        if w.has("--diff-filter=U") {
+            return listed(w, &self.stages.keys().cloned().collect::<Vec<_>>());
+        }
+        self.settled("diff");
         let sides = self.sides(w).zip(self.specs(from, &w.paths));
         let Some(((mut a, mut b), specs)) = sides else {
             return fails(128);
@@ -152,6 +184,7 @@ impl Repo {
             .iter()
             .map(|c| match c.how {
                 _ if w.has("--name-only") => c.path.clone(),
+                _ if w.has("--numstat") => counted(c, &a, &b),
                 'R' if w.has("--name-status") => format!("R100\t{}\t{}", c.old, c.path),
                 how if w.has("--name-status") => format!("{how}\t{}", c.path),
                 _ => patch(c, &a, &b),
@@ -170,6 +203,17 @@ impl Repo {
         if specs.is_empty() {
             specs.push(from.to_owned());
         }
+        if w.has("-u") {
+            let mut each = Vec::new();
+            for (path, stages) in self.stages.iter().filter(|(p, _)| under(&specs, p)) {
+                let held = stages.iter().zip(1..);
+                each.extend(held.filter_map(|(text, n)| {
+                    Some(format!("100644 {} {n}\t{path}", blob_id(text.as_ref()?)))
+                }));
+            }
+            return listed(w, &each);
+        }
+        self.settled("ls-files");
         let mut each: Vec<String> = if w.has("--others") {
             self.untracked(&self.work(), &[], true)
                 .into_iter()
@@ -204,7 +248,14 @@ impl Repo {
         .collect()
     }
 
+    // Stops the test where a path is unmerged, which `what` would word in a way not known here.
+    fn settled(&self, what: &str) {
+        let left: Vec<&String> = self.stages.keys().collect();
+        assert!(left.is_empty(), "{what}: unmerged {left:?}");
+    }
+
     pub fn status(&self, from: &str, w: &Words) -> Said {
+        self.settled("status");
         let Some(specs) = self.specs(from, &w.paths) else {
             return fails(128);
         };
@@ -252,6 +303,71 @@ impl Repo {
 
     pub fn show(&self, spec: &str) -> Said {
         self.blob(spec).map_or_else(|| fails(128), said)
+    }
+
+    // `cat-file --batch`'s answer to `asks`, a `<rev>:<path>` a line. Of a directory only that it is one is told, not its listing.
+    pub fn batch(&self, asks: &str) -> String {
+        let mut out = String::new();
+        for ask in asks.lines() {
+            let (rev, path) = ask.split_once(':').unwrap();
+            let below = format!("{path}/");
+            let dir = |c: &Commit| c.tree.keys().any(|p| p.starts_with(&below));
+            let _ = match self.blob(ask) {
+                Some(text) => writeln!(out, "{} blob {}\n{text}", blob_id(&text), text.len()),
+                None if self.commit_of(rev).is_some_and(dir) => {
+                    writeln!(out, "{} tree 0\n", blob_id(""))
+                }
+                None => writeln!(out, "{ask} missing"),
+            };
+        }
+        out
+    }
+
+    // `log --no-walk` in a hand-in's reader's words: each commit named, HEAD where none is, with its message; one not there passed over.
+    pub fn messages(&self, w: &Words) -> Said {
+        let named = if w.free.is_empty() {
+            &["HEAD"][..]
+        } else {
+            &w.free
+        };
+        let held: Vec<&Commit> = named.iter().filter_map(|r| self.commit_of(r)).collect();
+        if held.is_empty() && w.free.is_empty() {
+            return fails(128);
+        }
+        let each = held
+            .iter()
+            .map(|c| format!("{}\0{}\n\x1e\n", c.id, c.message));
+        said(each.collect::<String>())
+    }
+
+    // `log`, and `show -s` of one commit: each commit's time in the format's words, and with `--name-only` the files it changed from its
+    // parent.
+    pub fn log(&self, w: &Words) -> Said {
+        let asked = w.free.first().unwrap_or(&"HEAD");
+        let (past, tip) = asked.split_once("..").unwrap_or(("", asked));
+        let Some(tip) = self.commit_of(tip) else {
+            return fails(128);
+        };
+        let past = self.commit_of(past).map(|c| self.history(c));
+        let mut seen: BTreeSet<&str> = past.iter().flatten().map(|c| c.id.as_str()).collect();
+        let mut each = self.history(tip);
+        each.retain(|c| seen.insert(c.id.as_str()));
+        if w.has("-1") || w.has("-s") {
+            each.truncate(1);
+        }
+        let mark = if w.has("--format=@%ct") { "@" } else { "" };
+        let mut out = String::new();
+        for c in each {
+            let _ = writeln!(out, "{mark}{}", c.when);
+            let was = c.parents.first().and_then(|p| self.commit_of(p));
+            let came = changes(&was.map_or_else(Tree::new, |p| p.tree.clone()), &c.tree);
+            // git names no file of a merge
+            if w.has("--name-only") && c.parents.len() < 2 && !came.is_empty() {
+                let names: Vec<&str> = came.iter().map(|c| c.path.as_str()).collect();
+                let _ = writeln!(out, "\n{}", names.join("\n"));
+            }
+        }
+        said(out)
     }
 
     pub fn cat_file(&self, w: &Words) -> Said {
@@ -311,13 +427,20 @@ impl Repo {
         let Some((a, b)) = self.commit_of(w.free[0]).zip(self.commit_of(w.free[1])) else {
             return fails(128);
         };
-        let of_b = self.history(b);
-        let within = |c: &&Commit| of_b.iter().any(|o| o.id == c.id);
         if w.has("--is-ancestor") {
-            return fails(i32::from(!within(&a)));
+            return fails(i32::from(!self.within(a, b)));
         }
-        let shared = self.history(a).into_iter().find(within);
-        shared.map_or_else(|| fails(1), |c| said(&c.id))
+        self.shared(a, b).map_or_else(|| fails(1), |c| said(&c.id))
+    }
+
+    // Whether `b` is `a` or descends from it.
+    pub fn within(&self, a: &Commit, b: &Commit) -> bool {
+        self.history(b).iter().any(|c| c.id == a.id)
+    }
+
+    // The nearest commit both descend from.
+    pub fn shared<'a>(&'a self, a: &'a Commit, b: &Commit) -> Option<&'a Commit> {
+        self.history(a).into_iter().find(|c| self.within(c, b))
     }
 
     pub fn hash_object(&self, from: &str, path: &str) -> Said {

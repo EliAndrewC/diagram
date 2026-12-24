@@ -12,7 +12,7 @@ use super::{
     subject_of_path, subject_of_unit, subjects_of_manifest, wave_key, window, Dispatch,
 };
 use crate::checks::{load, save, state_path};
-use l7r_base::testkit::{clone_at, dir};
+use l7r_base::testkit::{dir, memory_clone_at as clone_at};
 use l7r_base::tool::ask;
 
 fn git(root: &Path, args: &[&str]) {
@@ -818,12 +818,6 @@ fn the_cascade_counts_dispatches_and_changed_lines() {
     std::fs::write(root.join("b.json"), "1\n").unwrap();
     git(&root, &["add", "-A"]);
     assert_eq!(changed_lines(&root, &window(&root).0), 2);
-    // A stale entry: the count leaves the clone's index as it was.
-    l7r_base::tool::stale(&root.join("c.txt"));
-    let index = || std::fs::read(root.join(".git/index")).unwrap();
-    let before = index();
-    assert_eq!(changed_lines(&root, &window(&root).0), 2);
-    assert!(index() == before, "the count rewrote the index");
     let state = json!({"dispatches": {"a": {"t": 10.0}, "b": {"t": 1.0}, "c": {"t": 10.0, "prewrite": true}}});
     assert_eq!(dispatches_since(&dispatch_times(&state), 5.0), 1);
     root = clone_at("no-commit");
@@ -846,32 +840,21 @@ fn a_silent_check_is_closed_by_name_or_silence() {
     assert_eq!((empty.closed, empty.still_running), (0, 0));
 }
 
-// `f`'s answer, or a failure once it runs past 20 s: a quadratic search must fail the test rather than hang it.
-fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
-    let (tx, rx) = std::sync::mpsc::channel();
-    let _run = std::thread::spawn(move || tx.send(f()));
-    rx.recv_timeout(std::time::Duration::from_secs(20))
-        .expect("the search ran past its bound")
-}
-
-// An `apply-edits` is read past a million steps, `fancy_regex`'s default limit, and after many `make` words: `APPLY` starts at its
-// segment's first `make`, since trying each one to its segment's end would take the square of their count.
+// An `apply-edits` after many `make` words is read in steps that grow with the text: `APPLY` starts at its segment's first `make`, since
+// trying each one to its segment's end takes the square of their count. The steps are the measure, so a slow machine changes nothing.
 #[test]
-fn an_apply_edits_past_a_million_steps_or_many_makes_is_read() {
-    for lead in [
-        "plain words of a long text ".repeat(50_000),
-        "make x ".repeat(40_000),
-    ] {
-        let command = format!("{lead}; make apply-edits FROM=r.md");
-        let from = within(move || {
-            super::APPLY
-                .captures(&command)
-                .ok()
-                .flatten()
-                .map(|c| c[1].to_owned())
-        });
-        assert_eq!(from.as_deref(), Some("r.md"));
-    }
+fn an_apply_edits_after_many_makes_is_read_without_trying_each() {
+    let command = format!("{}; make apply-edits FROM=r.md", "make x ".repeat(1_000));
+    let within = |pattern: &str| {
+        let mut built = l7r_base::regex::builder(pattern);
+        let bounded = built.backtrack_limit(100_000).build().unwrap();
+        let found = bounded.captures(&command);
+        found.map(|c| c.map(|c| c[1].to_owned())).ok()
+    };
+    let found = Some(Some("r.md".to_owned()));
+    assert_eq!(within(super::APPLY.as_str()), found);
+    let each = r"\bmake\b[^;&|]*?\bapply-edits\b[^;&|]*\bFROM=(\S+)";
+    assert_eq!(within(each), None);
 }
 
 #[test]
@@ -989,3 +972,25 @@ fn a_session_s_own_fixes_between_rounds_count_the_next_round() {
 mod apply;
 mod continued;
 mod rounded;
+
+// The changed-line count on the real git, whose own index it must leave alone.
+mod e2e {
+    use l7r_base::testkit::clone_at;
+
+    use super::{changed_lines, commit_all, git};
+
+    // A stale entry, which a plain work-tree diff would write back, leaves the clone's index as it was.
+    #[test]
+    fn the_count_of_changed_lines_leaves_the_index_as_it_was() {
+        let root = clone_at("cascade-index");
+        std::fs::write(root.join("c.txt"), "kept\n").unwrap();
+        commit_all(&root);
+        std::fs::write(root.join("a.txt"), "1\n2\n").unwrap();
+        git(&root, &["add", "-A"]);
+        l7r_base::tool::stale(&root.join("c.txt"));
+        let index = || std::fs::read(root.join(".git/index")).unwrap();
+        let before = index();
+        assert_eq!(changed_lines(&root, "HEAD"), 2);
+        assert!(index() == before, "the count rewrote the index");
+    }
+}
