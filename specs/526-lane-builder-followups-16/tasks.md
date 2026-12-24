@@ -52,3 +52,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T96 [bugfix] [kind: local/tooling] a test of the compile places can fail by chance: rustc::tests::pool::the_broker_feeds_a_reader_token_by_token_and_frees_each_it_returns read no byte where one was due (pool.rs line 173) once in 40 runs beside the target_lock and ticket tests at load 37, and not in 800 later runs; an untested guess is that a child another test forks keeps a copy of a token's lock, so a token counted is never offered; show the cause, 519 T13's change among the suspects (found by 519 T13, 2026-12-24)
       research: rendering
+- [ ] T97 [bugfix] [kind: local/tooling] xargs -n 1 rustfmt passes the make-only guard where xargs -r rustfmt is refused: RUSTFMT in rust/guard/command_rules/src/guards/make_only_hooks.rs reads past the options of xargs but not past an option's separate value; read past the value too, by a pattern without lookaround (found by 491 T86, 2026-12-24)
+      research: rendering
