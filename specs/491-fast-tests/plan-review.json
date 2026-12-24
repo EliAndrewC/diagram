@@ -468,6 +468,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T88 (the knobs' list and the switch record are parsed once for each text they hold)": {
+   "sha256": "72aa0e3d5f21db4625d99b904960a662c17f83e48825bc6d8e97ce59c2fb2d9d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T88 Approach (checklist part A)": {
+   "sha256": "e35de69f204c6e80de25f096364204e7a84bf706a2bb2b604eabcc7f54a82975",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T88 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "ea4071fdf15ba5a64e337d0c3ff42cdea6e67d762222626f2e10e97b064caaaf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3393,6 +3411,59 @@
      "why": "FR-006 asks for the measurement of each landing before and after; the after side exists only once the landing has run. The whole record is still owed, by a filed task with an order; serial seconds before and after stay in this task."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T88 (the knobs' list and the switch record are parsed once for each text they hold)",
+    "### T88 Approach (checklist part A)",
+    "### T88 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The compiled-in rows are parsed once a process; a tree with no list takes them as they stand",
+     "class": "within",
+     "why": "It is what the task line asks, and it removes repeated work from slow tests, which is the GM's request."
+    },
+    {
+     "id": "D2",
+     "summary": "The last text read of a tree's list is kept with its parsed rows, one a thread, keyed on the whole text",
+     "class": "within",
+     "why": "It removes the repeated parse with every value and refusal unchanged; one entry a thread is a design choice, not a limit on what was asked."
+    },
+    {
+     "id": "D3",
+     "summary": "The files are still read at every call, and no list is handed down through a step",
+     "class": "within",
+     "why": "The task line asks to see whether one step can read the list once; the plan answers with a reason (a knob set mid-process must be seen) and still removes the repeated parse, the cost that was measured."
+    },
+    {
+     "id": "D4",
+     "summary": "The switch record (switches.json) is kept the same way",
+     "class": "within",
+     "why": "The same cause in the same module, read by the same asking of a setting; it serves the request to make the tests faster."
+    },
+    {
+     "id": "D5",
+     "summary": "The lane's log and the pool's, also parsed again within a step, are left to other work",
+     "class": "within",
+     "why": "The task is the knobs' parse. Nothing the GM said requires one task to take every repeated parse, the plan names the sites openly and closes off no later work, and a slower read there is not a wrong outcome."
+    },
+    {
+     "id": "D6",
+     "summary": "Done is shown by the line's own test's instruction count before and after, by callgrind, not by seconds",
+     "class": "within",
+     "why": "FR-006's serial seconds and tier minutes are owed for a refactored module's landing; this is a shared-code speed fix. The plan says the tools' gain is not measured, so it claims no time saving it has not shown."
+    },
+    {
+     "id": "D7",
+     "summary": "Tests: same text gives the same kept rows, changed text gives new rows, broken then mended is refused then read",
+     "class": "within",
+     "why": "They check that the kept rows are used and never stale; they narrow nothing."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4055,6 +4126,56 @@
      "summary": "The tier's test minutes and their split by step (FR-006) for these modules are recorded by T82, before T73, not in this section",
      "class": "within",
      "why": "FR-006 asks for the measurement of each landing before and after; the after side exists only once the landing has run. The whole record is still owed, by a filed task with an order; serial seconds before and after stay in this task."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T88": {
+   "section_sha256": "1b7d7a9953612d5b238c52e3a3d4592cf660e02fcb12fcf5d3fe02b95e4b5b81",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The compiled-in rows are parsed once a process; a tree with no list takes them as they stand",
+     "class": "within",
+     "why": "It is what the task line asks, and it removes repeated work from slow tests, which is the GM's request."
+    },
+    {
+     "id": "D2",
+     "summary": "The last text read of a tree's list is kept with its parsed rows, one a thread, keyed on the whole text",
+     "class": "within",
+     "why": "It removes the repeated parse with every value and refusal unchanged; one entry a thread is a design choice, not a limit on what was asked."
+    },
+    {
+     "id": "D3",
+     "summary": "The files are still read at every call, and no list is handed down through a step",
+     "class": "within",
+     "why": "The task line asks to see whether one step can read the list once; the plan answers with a reason (a knob set mid-process must be seen) and still removes the repeated parse, the cost that was measured."
+    },
+    {
+     "id": "D4",
+     "summary": "The switch record (switches.json) is kept the same way",
+     "class": "within",
+     "why": "The same cause in the same module, read by the same asking of a setting; it serves the request to make the tests faster."
+    },
+    {
+     "id": "D5",
+     "summary": "The lane's log and the pool's, also parsed again within a step, are left to other work",
+     "class": "within",
+     "why": "The task is the knobs' parse. Nothing the GM said requires one task to take every repeated parse, the plan names the sites openly and closes off no later work, and a slower read there is not a wrong outcome."
+    },
+    {
+     "id": "D6",
+     "summary": "Done is shown by the line's own test's instruction count before and after, by callgrind, not by seconds",
+     "class": "within",
+     "why": "FR-006's serial seconds and tier minutes are owed for a refactored module's landing; this is a shared-code speed fix. The plan says the tools' gain is not measured, so it claims no time saving it has not shown."
+    },
+    {
+     "id": "D7",
+     "summary": "Tests: same text gives the same kept rows, changed text gives new rows, broken then mended is refused then read",
+     "class": "within",
+     "why": "They check that the kept rows are used and never stale; they narrow nothing."
     }
    ],
    "verdict": "CLEAR"

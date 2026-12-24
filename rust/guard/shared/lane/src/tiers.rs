@@ -17,7 +17,9 @@
 // Two values are refused together: `start-base` `develop` with `hand-in-base` `origin` ([`set`]). Knobs have audit entries under
 // `docs/process/audits/`.
 
+use std::cell::RefCell;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use serde_json::{json, Map, Value};
 
@@ -269,23 +271,28 @@ pub fn clone_of(common: &Path) -> PathBuf {
     l7r_base::layout::Layout::from_common(common).switch_home()
 }
 
+thread_local! {
+    // The record's last text and its entries ([`knobs::kept`]).
+    static RECORD: knobs::Last = const { RefCell::new(None) };
+}
+
 // The record's file parsed: an empty object where there is none, but refused where `clone` is a tree of this project, which
 // tracks the record ([`l7r_base::settings::missing`]): a record that was moved would otherwise be read as one never set.
-fn record(clone: &Path) -> Result<Map<String, Value>, String> {
+fn record(clone: &Path) -> Result<Arc<Map<String, Value>>, String> {
     if let Some(why) = l7r_base::settings::missing(clone, FILE) {
         return Err(why);
     }
     let path = clone.join(FILE);
     let Ok(body) = std::fs::read_to_string(&path) else {
-        return Ok(Map::new());
+        return Ok(Arc::default());
     };
-    match serde_json::from_str::<Value>(&body) {
-        Ok(Value::Object(map)) => Ok(map),
-        _ => Err(format!(
+    let entries = RECORD.with(|last| knobs::kept(last, body, knobs::rows));
+    entries.ok_or_else(|| {
+        format!(
             "{} is MALFORMED (no JSON object): mend it, or set a switch again (make switches)",
             path.display()
-        )),
-    }
+        )
+    })
 }
 
 // How a knob is set, the fix every refusal of a value ends on.
@@ -300,7 +307,8 @@ fn setting(name: &str) -> String {
 // A name that is no knob; a file or an entry that does not parse; a value the knob does not take - each with the values.
 pub fn value(clone: &Path, name: &str) -> Result<String, String> {
     let knob = knob(clone, name)?;
-    let Some(entry) = record(clone)?.remove(name) else {
+    let all = record(clone)?;
+    let Some(entry) = all.get(name) else {
         return Ok(knob.default);
     };
     let file = clone.join(FILE);
@@ -584,7 +592,7 @@ pub fn set(clone: &Path, name: &str, to: &str, by: By) -> Result<Change, String>
     if let Some(why) = clash(clone, name, to) {
         return Err(why);
     }
-    let mut all = record(clone)?;
+    let mut all = Arc::unwrap_or_clone(record(clone)?);
     let from = match all.get(name).and_then(|e| e["state"].as_str()) {
         Some(state) => state.to_owned(),
         None => knob.default,
@@ -614,7 +622,7 @@ pub fn set(clone: &Path, name: &str, to: &str, by: By) -> Result<Change, String>
 // names a setting's reason and age. None where the record does not read or holds no entry.
 #[must_use]
 pub fn entry(clone: &Path, name: &str) -> Option<Value> {
-    record(clone).ok()?.remove(name)
+    record(clone).ok()?.get(name).cloned()
 }
 
 // One knob's line of [`describe`]: its value, its reason where it was set, what it takes and what it sets.
