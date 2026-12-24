@@ -39,3 +39,36 @@
 3. **What it must run before.** nothing waits for it
 4. **What is left and where filed.** `Nothing left.`
 
+<!-- plan-archive: archived 2026-12-24 -->
+### T19 (523 T10 found modal-triage.md stating a filter 451 T209 and T212 replaced)
+
+- **Approach**: `.claude/agents/modal-triage.md`, "What this check is for", is brought to what the tool does: a pop-up goes on where
+  it repeats words a removed or rewritten sentence changed, where a sentence new on the page repeats three words in a row naming its
+  own subject (`addition`, `SUBJECT_WORDS` 3), where a note key its Sources names left the page, or where its `modal-form` is owed
+  for a new labeled item (the `held` pages of `rust/gate/crates/owed/src/record/triage.rs`, 451 T226), which the old sentence's
+  "only" also left out. Text alone; the agent's rules (A)-(D) and its reply form do not move.
+- **Cause and class**: 451 T209 and T212 changed the tool's filter and not the agent's account of it. One search (`git grep` for the
+  old rule's words over docs, scripts, .claude, rust and the Makefile, 2026-12-24) found no second site stating it as current: the
+  decision's `why.md` holds the addition rule, and its `history.md` names the old rule as replaced.
+
+### T19 Approach (checklist part A)
+
+1. **The goal, in the world.** The triage agent reads, in its contract, the filter the tool applies, so it knows why each pop-up reached it.
+2. **The constraints.** `MODAL_ENTRY_DRIFT_CHECKED.tool_clears_first` and `new_label_owes_form`; the agent's rules (A)-(D) unmoved.
+3. **Where each comes from.** O: `fires`, `echo` and `addition` in `rust/gate/crates/owed/src/record/triage/change.rs`, `Unit.held` in `triage.rs`, read 2026-12-24; the decision's `why.md` and `history.md`.
+4. **Do they describe the world here?** Yes: the code and `why.md` agree, and the agent file alone differed.
+5. **The order.** After 451 T209, T212 and T226, all landed; before nothing.
+6. **The exits.** Green: `make builder-checks` clean and the sentence naming the code's four reasons. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The search for the old rule's words finds it nowhere stated as current.
+10. **Before moving a constant.** n/a: no constant moves.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** It breaks 523 T10's finding: a contract telling its agent a rule the tool dropped.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+

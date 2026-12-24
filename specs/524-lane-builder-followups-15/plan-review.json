@@ -165,6 +165,100 @@
     "ruled": "ask:PUSH_NEEDS_GREEN_GATE-format-close",
     "waived": []
    }
+  },
+  "T19": {
+   "section_sha256": "82cf461af138c53e3d144f175237c6d5611b4c887d8a0fd78b55520c682d85a2",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T19-1",
+     "summary": "Rewrite 'What this check is for' in modal-triage.md to state the filter the tool applies, including the addition rule",
+     "class": "within",
+     "why": "This is what the task line asks for: the stale account replaced by the rule 451 T209 and T212 brought in."
+    },
+    {
+     "id": "T19-2",
+     "summary": "State all four reasons a pop-up is sent on (changed words, addition, a departed note key, an owed modal-form), not the addition rule alone",
+     "class": "within",
+     "why": "The finding is that the agent's account does not match the tool; naming every current reason completes that correction and leaves nothing asked for out."
+    },
+    {
+     "id": "T19-3",
+     "summary": "Text alone: the agent's rules (A)-(D), its reply form and the tool's code do not move",
+     "class": "within",
+     "why": "The task line reports only a stale description of the filter; it asks for no change to the rules, the reply or the code."
+    },
+    {
+     "id": "T19-4",
+     "summary": "No other site is changed, on one dated search that found no second place stating the old rule as current; history.md keeps it as replaced",
+     "class": "within",
+     "why": "The task line names one file; the search widens the check beyond it, and a history naming a replaced rule as replaced is correct."
+    },
+    {
+     "id": "T19-5",
+     "summary": "Done when builder-checks is clean, the text names the four reasons and the old rule is nowhere stated as current; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "The exit measures the finding itself and gives no way to finish with the stale account left in place."
+    }
+   ],
+   "verdict": "CLEAR"
   }
- }
+ },
+ "blocks": {
+  "### T19 (523 T10 found modal-triage.md stating a filter 451 T209 and T212 replaced)": {
+   "sha256": "03ab18159840db6f6dea1820683107ecd96cf0e319b0a764c9b154172009bdf6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T19 Approach (checklist part A)": {
+   "sha256": "d720b3a15dc58256b5283bb1582b444fd3c5da44e9c9fde39a60d2803334776a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T19 (523 T10 found modal-triage.md stating a filter 451 T209 and T212 replaced)",
+    "### T19 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T19-1",
+     "summary": "Rewrite 'What this check is for' in modal-triage.md to state the filter the tool applies, including the addition rule",
+     "class": "within",
+     "why": "This is what the task line asks for: the stale account replaced by the rule 451 T209 and T212 brought in."
+    },
+    {
+     "id": "T19-2",
+     "summary": "State all four reasons a pop-up is sent on (changed words, addition, a departed note key, an owed modal-form), not the addition rule alone",
+     "class": "within",
+     "why": "The finding is that the agent's account does not match the tool; naming every current reason completes that correction and leaves nothing asked for out."
+    },
+    {
+     "id": "T19-3",
+     "summary": "Text alone: the agent's rules (A)-(D), its reply form and the tool's code do not move",
+     "class": "within",
+     "why": "The task line reports only a stale description of the filter; it asks for no change to the rules, the reply or the code."
+    },
+    {
+     "id": "T19-4",
+     "summary": "No other site is changed, on one dated search that found no second place stating the old rule as current; history.md keeps it as replaced",
+     "class": "within",
+     "why": "The task line names one file; the search widens the check beyond it, and a history naming a replaced rule as replaced is correct."
+    },
+    {
+     "id": "T19-5",
+     "summary": "Done when builder-checks is clean, the text names the four reasons and the old rule is nowhere stated as current; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "The exit measures the finding itself and gives no way to finish with the stale account left in place."
+    }
+   ]
+  }
+ ]
 }
