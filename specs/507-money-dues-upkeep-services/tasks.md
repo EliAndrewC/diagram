@@ -10,10 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [x] T01 [kind: docs/map] S1+C1, queue A: passes and tolls, going to law, licenses and shares and dues, fines and service and levies, diagram#36 Q1-Q4 (D1, D2, D5-D7; FR-001 to FR-013) - briefs/s1-write.md, then briefs/c1-check.md, in a free page tree (a continuation and its checks where the key cap or a split sends them)
-      research: physical
-      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
-      verify: DONE. 0403 to 0406, 0415, 0421 to 0423 and 0430 to 0432 on staging, their last checks at 928f219c1c; make record-owed names none of them and make record CHECK=1 passes, 2026-12-24
 - [ ] T02 [kind: docs/map] The reply on diagram#36, after queue A lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict, the periods and classes found and empty, and what is still open, the canon beside (D2, D7; FR-001, FR-002, FR-006, FR-009 to FR-011)
       research: rendering
       verify: the reply is on diagram#36

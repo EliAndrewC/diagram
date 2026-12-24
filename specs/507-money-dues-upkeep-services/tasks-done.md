@@ -1,5 +1,9 @@
 # 507-money-dues-upkeep-services - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
 
+- [x] T01 [kind: docs/map] S1+C1, queue A: passes and tolls, going to law, licenses and shares and dues, fines and service and levies, diagram#36 Q1-Q4 (D1, D2, D5-D7; FR-001 to FR-013) - briefs/s1-write.md, then briefs/c1-check.md, in a free page tree (a continuation and its checks where the key cap or a split sends them)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0403 to 0406, 0415, 0421 to 0423 and 0430 to 0432 on staging, their last checks at 928f219c1c; make record-owed names none of them and make record CHECK=1 passes, 2026-12-24
 - [x] T08 [kind: docs/map] The standing silences of 0256, 0261, 0264, 0268 and 0307, once all three queues have landed and outside them: read the source behind each figure first; where it bears it and a new question now gives the figure one of them says was not found, its sentence points to that question's file; nothing else in the five moves (D8; FR-007, FR-009)
       research: physical
       - [x] research pass  - [x] source passages read on the page images by the session (no source-reader unit was owed)  - [x] quote-check confirmed  - [x] source-applicability: no write-up changed, none owed  - [x] recorded and cited
