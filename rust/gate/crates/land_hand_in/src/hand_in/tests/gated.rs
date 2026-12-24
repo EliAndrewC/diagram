@@ -122,7 +122,7 @@ fn a_first_pass_that_cannot_be_asked_refuses_never_clears() {
         staged: false,
     };
     let why = super::super::first_pass(None, ("", ""), &asked).join("\n");
-    has(&why, "no single specs/9001* directory with a tasks.md in ");
+    has(&why, "no single feature 9001 with a tasks.md in ");
     has(&why, "make builder-done T=T01 F=<feature>");
     // through the hand-in, nothing committed
     put(&tree, "rust/held.rs", "fn held() {}\n");
@@ -135,7 +135,7 @@ fn a_first_pass_that_cannot_be_asked_refuses_never_clears() {
         &CLONE,
         &asking,
     );
-    nothing_done(&root, &said, 2, "no single specs/9001* directory");
+    nothing_done(&root, &said, 2, "no single feature 9001");
     // a pass that raises: its tasks.md unreadable as text
     let (fx, tree) = at_hand_in("hand-in-raise");
     std::fs::write(tree.join("specs/449-x/tasks.md"), b"\xff\xfe\n").unwrap();

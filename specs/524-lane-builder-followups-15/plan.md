@@ -10,7 +10,6 @@
 - `plan/09-t36-to-t33.md`
 - `plan/10-t41-to-t46.md`
 - `plan/11-t40-to-t48.md`
-- `plan/12-t49-to-t51.md`
 - `plan/13-t53-to-t56.md`
 - `plan/14-t44-to-t59.md`
 - `plan/15-t60-to-t52.md`

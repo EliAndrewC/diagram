@@ -180,6 +180,30 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T18 (messages that still named a feature by a path under `specs/`, left by T03 to reword in one pass after T04)": {
+   "sha256": "0b21fab2baa345617040bd7ca993e6e63597882c0d52a0db1e69d83c258e448b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T18 Approach (checklist part A)": {
+   "sha256": "508c96f23f1e1b7f572352c59cd0d602c2bc6793725f5e0470a9807f9262abaf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T24 (a standalone task worked as a feature's task is)": {
+   "sha256": "2fa33031ea830322eb24808e8da48bfe0cc5b8364aab3651e7191159b19bd7d9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T24 Approach (checklist part A)": {
+   "sha256": "98786c2f07b0538e723a18141b40485406876a4b72f8066dabdc20093a0929f9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1881,6 +1905,194 @@
      "why": "The task line puts it before the move; the tests cover both readers and both layouts."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T18 (messages that still named a feature by a path under `specs/`, left by T03 to reword in one pass after T04)",
+    "### T18 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T18-1",
+     "summary": "The replacement wordings: 'no single feature <n>', 'no feature <n>', 'feature <n>: task id ...' and '<n> T<n>'",
+     "class": "within",
+     "why": "FR-006 asks for features and tasks by number, never by path; '<n> T<n>' is the prose form FR-006 goes on reading ('495 T45')."
+    },
+    {
+     "id": "T18-2",
+     "summary": "13 messages left of the task line's 27 sites, the rest reworded with T04",
+     "class": "within",
+     "why": "The task line lists T04's crates among the 27; work done with T04 is not work dropped, and the count carries its date and method."
+    },
+    {
+     "id": "T18-3",
+     "summary": "gm_review.rs and declared.rs, not in the task line, are reworded too",
+     "class": "within",
+     "why": "It widens the task to the same fault, which FR-006 covers."
+    },
+    {
+     "id": "T18-4",
+     "summary": "Words alone change; no lookup, exit code or condition moves",
+     "class": "within",
+     "why": "The task line asks for what the messages print and their tests' words; the lookup is other tasks' work."
+    },
+    {
+     "id": "T18-5",
+     "summary": "A message that names a file to open keeps its path (the arbiter's specs/<name>/arbiter.jsonl)",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-006 settles this very case the other way: 'a file inside a feature by the feature's number and the file's name in it'. The GM's concern names it too: 'if we are referring to tasks and feature files by file path, then that would cause a problem when they move from open to closed ... we probably shouldn't be doing that'. Nothing makes the rule impossible here ('feature <n>'s arbiter.jsonl' says it), and the exception defeats the task's stated purpose: by the block's own item 12 a refusal must not send its reader to a path that T12 moves, and specs/<name>/arbiter.jsonl is such a path."
+    },
+    {
+     "id": "T18-6",
+     "summary": "A pattern over all of specs/ (research_boxes.rs's 'no specs/*/tasks.md found') is left as it is",
+     "class": "within",
+     "why": "Judged apart from T18-5: it refers to no feature, task or file inside a named feature, so FR-006 and the task line (print the feature's number) have no number to put there."
+    },
+    {
+     "id": "T18-7",
+     "summary": "One small function in taken_ids.rs cuts the number from the directory's name; record.rs uses it",
+     "class": "within",
+     "why": "How the number is got for printing; it narrows nothing asked."
+    },
+    {
+     "id": "T18-8",
+     "summary": "Order and done test: after T03 and T04, before T12; new words asserted by tests and the same search finds none left",
+     "class": "within",
+     "why": "It matches the task line's order. The search is the one that found the 13; what it leaves out is ruled on in T18-5."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T18 (messages that still named a feature by a path under `specs/`, left by T03 to reword in one pass after T04)",
+    "### T18 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T18-1",
+     "summary": "The refusals and task-id messages print the feature's number ('no single feature <n>', 'no feature <n>', '<n> T<n>')",
+     "class": "within",
+     "why": "FR-006: by number, never by path; '<n> T<n>' is the prose form FR-006 goes on reading."
+    },
+    {
+     "id": "T18-2",
+     "summary": "gm_review.rs, declared.rs, the arbiter's two, restart.rs and show.rs, absent from the task line, are mended with the rest",
+     "class": "within",
+     "why": "The same fault under FR-006; it widens the task line toward the requirement and drops nothing."
+    },
+    {
+     "id": "T18-3",
+     "summary": "The arbiter's two messages now say \"feature <n>'s arbiter.jsonl\", and restart.rs \"feature <n>'s tasks files in the tree\"",
+     "class": "within",
+     "why": "FR-006's form for a file inside a feature: the number and the file's name. This removes the carve-out ruled NOT LEGITIMATE in round 1 (T18-5)."
+    },
+    {
+     "id": "T18-4",
+     "summary": "show.rs alone goes on printing a path, the one the lookup gives when it prints",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "An exception to FR-006's 'never by path'. The GM's stated reason is that a stored path breaks when a file moves from open to closed; this one is worked out by the one lookup at each printing, so it is right in either layout and nothing keeps it. The message tells its reader to open and edit the file, and Read and Edit take a path and cannot take a number, so the number alone would not do the message's job. It covers one message, unlike round 1's carve-out, which kept a hard-built specs/<name> path that the move would make wrong."
+    },
+    {
+     "id": "T18-5",
+     "summary": "arbiter/filed.rs finds a ruling's row and the tree through the lookup, not by a built specs/<name> path",
+     "class": "within",
+     "why": "FR-006: every tool finds features through one lookup that reads both layouts; a defect the move would expose is fixed as found."
+    },
+    {
+     "id": "T18-6",
+     "summary": "Elsewhere words alone change; no lookup, exit code or condition moves",
+     "class": "within",
+     "why": "The task is the messages' words; nothing asked for more in those places."
+    },
+    {
+     "id": "T18-7",
+     "summary": "research_boxes.rs's 'no specs/*/tasks.md found' stays",
+     "class": "within",
+     "why": "It names no feature or task, so FR-006 has no number to put there; the pattern form is FR-009's and SC-004's, owed with the move."
+    },
+    {
+     "id": "T18-8",
+     "summary": "One small function in taken_ids.rs cuts the number from the directory's name, and record.rs uses it",
+     "class": "within",
+     "why": "How it is built; no asked behavior is affected."
+    },
+    {
+     "id": "T18-9",
+     "summary": "Done is each changed message asserted in its new words, and the search finding no other message; the lookup's own and land_carry's built paths remain",
+     "class": "within",
+     "why": "T18 is about messages, and those that remain are said to build a path to use, not to print. The block claims no exception for land_carry from FR-006's one lookup or SC-003, which still bind it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T24 (a standalone task worked as a feature's task is)",
+    "### T24 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "answers-as-feature",
+     "summary": "The standalone-tasks folder answers as a feature (key `standalone`, tasks S<n>) to every tool that takes a feature and a task",
+     "class": "within",
+     "why": "It is how FR-005's 'the same tools work both' is met, with the folder the GM drew and all twelve tools of the task's line named."
+    },
+    {
+     "id": "no-feature-otherwise",
+     "summary": "No listing of features holds it; no spec, task cap, archive, close, closing check or report",
+     "class": "within",
+     "why": "FR-005: a standalone task has no spec and no task cap; a standing backlog never closes. The run list still offers its tasks (checklist items 9 and 12)."
+    },
+    {
+     "id": "s-id-alone",
+     "summary": "An S id alone names its task, over any F= or SPECIFY_FEATURE; commit subjects may open `S2:` or `standalone S2:`",
+     "class": "within",
+     "why": "The GM's 'S118' names a standalone task by itself; SC-001 has it worked by its id. The pair is internal to the tools."
+    },
+    {
+     "id": "finish-moves-file",
+     "summary": "Finish, built-inside or withdrawal moves the file to specs/closed/standalone-tasks/ in the recording change; an eject moves it back",
+     "class": "within",
+     "why": "FR-012, in the folders the GM drew."
+    },
+    {
+     "id": "shared-review-record",
+     "summary": "One plan-review.json beside the open files holds the standalone tasks' review verdicts",
+     "class": "within",
+     "why": "FR-005 puts the line, plan section and queue entry in the task's one file, and all three stay there; the verdict record is not among them. Filing still makes one file (SC-001), and the GM's concern with a shared file, conflicts, is met by the merge driver keeping both sides."
+    },
+    {
+     "id": "waits-overlap",
+     "summary": "Waits from the header's waits-on, overlap from touches alone, never the prose",
+     "class": "within",
+     "why": "The machine-readable header the GM asked for, and plan D1's table."
+    },
+    {
+     "id": "prioritize-across",
+     "summary": "make prioritize also pulls forward what a task's file waits on outside its own feature",
+     "class": "within",
+     "why": "waits-on may name S118, F123.T118 or F123, so a wait outside the feature is part of the asked format; it widens nothing else and narrows nothing."
+    },
+    {
+     "id": "left-T23",
+     "summary": "Folded notes and class tag of a task that is a file are left to T23, before T12",
+     "class": "within",
+     "why": "Not among the tools the task's line names, missing for both kinds alike, and filed with a place in the order; sequenced, not dropped."
+    },
+    {
+     "id": "left-T28",
+     "summary": "Measurements, process checks' history readers and the claims carry still count T<n> alone; left to T28, before T12",
+     "class": "within",
+     "why": "Not among the tools the task's line names; by the section they work no task and refuse none; filed with a place in the order, so sequenced, not dropped."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2148,6 +2360,68 @@
      "summary": "Done after T09 and before T13, with the rest of the guidance left to T15",
      "class": "within",
      "why": "The task line itself brings one line of T15 forward, before the move; the rest keeps its own task."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T24": {
+   "section_sha256": "78fc194e23aaebfb79c4485300b6de152a3ea68eca5d6752e2db6386f8c7ac47",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "answers-as-feature",
+     "summary": "The standalone-tasks folder answers as a feature (key `standalone`, tasks S<n>) to every tool that takes a feature and a task",
+     "class": "within",
+     "why": "It is how FR-005's 'the same tools work both' is met, with the folder the GM drew and all twelve tools of the task's line named."
+    },
+    {
+     "id": "no-feature-otherwise",
+     "summary": "No listing of features holds it; no spec, task cap, archive, close, closing check or report",
+     "class": "within",
+     "why": "FR-005: a standalone task has no spec and no task cap; a standing backlog never closes. The run list still offers its tasks (checklist items 9 and 12)."
+    },
+    {
+     "id": "s-id-alone",
+     "summary": "An S id alone names its task, over any F= or SPECIFY_FEATURE; commit subjects may open `S2:` or `standalone S2:`",
+     "class": "within",
+     "why": "The GM's 'S118' names a standalone task by itself; SC-001 has it worked by its id. The pair is internal to the tools."
+    },
+    {
+     "id": "finish-moves-file",
+     "summary": "Finish, built-inside or withdrawal moves the file to specs/closed/standalone-tasks/ in the recording change; an eject moves it back",
+     "class": "within",
+     "why": "FR-012, in the folders the GM drew."
+    },
+    {
+     "id": "shared-review-record",
+     "summary": "One plan-review.json beside the open files holds the standalone tasks' review verdicts",
+     "class": "within",
+     "why": "FR-005 puts the line, plan section and queue entry in the task's one file, and all three stay there; the verdict record is not among them. Filing still makes one file (SC-001), and the GM's concern with a shared file, conflicts, is met by the merge driver keeping both sides."
+    },
+    {
+     "id": "waits-overlap",
+     "summary": "Waits from the header's waits-on, overlap from touches alone, never the prose",
+     "class": "within",
+     "why": "The machine-readable header the GM asked for, and plan D1's table."
+    },
+    {
+     "id": "prioritize-across",
+     "summary": "make prioritize also pulls forward what a task's file waits on outside its own feature",
+     "class": "within",
+     "why": "waits-on may name S118, F123.T118 or F123, so a wait outside the feature is part of the asked format; it widens nothing else and narrows nothing."
+    },
+    {
+     "id": "left-T23",
+     "summary": "Folded notes and class tag of a task that is a file are left to T23, before T12",
+     "class": "within",
+     "why": "Not among the tools the task's line names, missing for both kinds alike, and filed with a place in the order; sequenced, not dropped."
+    },
+    {
+     "id": "left-T28",
+     "summary": "Measurements, process checks' history readers and the claims carry still count T<n> alone; left to T28, before T12",
+     "class": "within",
+     "why": "Not among the tools the task's line names; by the section they work no task and refuse none; filed with a place in the order, so sequenced, not dropped."
     }
    ],
    "verdict": "CLEAR"

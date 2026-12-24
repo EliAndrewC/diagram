@@ -1,6 +1,8 @@
 // The wake-up's stalls and holds: a live runner's batch silent past the stall bound, a batch awaiting its fix-up, a parked batch,
 // and a hold over waiting work.
 
+use l7r_gate_task_tree::told;
+
 use super::*;
 
 // A wait with a live runner on a clock that starts at `start` (epoch seconds) and each sleep moves on, `at_sleep` run at each sleep.
@@ -45,7 +47,7 @@ pub(super) fn run_live_at(
 // the bound is quiet.
 #[test]
 fn a_batch_gating_past_the_stall_bound_with_no_line_is_said_once() {
-    let t = TempDir::new("lane-wake-stall");
+    let t = told::dir("lane-wake-stall");
     let c = t.path();
     line(c, "start", &json!({"pid": 7, "why": "make lane-start"}));
     line(
@@ -189,7 +191,7 @@ fn a_batch_awaiting_its_fix_up_is_neither_dead_nor_stalled_and_is_said_once_past
 // line, with a live runner or none.
 #[test]
 fn the_wait_is_quiet_over_a_batch_awaiting_its_fix_up_and_says_it_once_past_the_bound() {
-    let t = TempDir::new("lane-wake-fixup");
+    let t = told::dir("lane-wake-fixup");
     let c = t.path();
     line(
         c,
@@ -229,7 +231,7 @@ fn the_wait_is_quiet_over_a_batch_awaiting_its_fix_up_and_says_it_once_past_the_
 // unserved is said.
 #[test]
 fn under_a_hold_no_runner_is_no_fault_and_the_grace_runs_from_the_release() {
-    let t = TempDir::new("lane-wake-held");
+    let t = told::dir("lane-wake-held");
     let c = t.path();
     let one = hand_in("T12", "a1b2c3d4e5f6", "2026-11-28T04:00:00Z");
     let waiting = || vec![one.clone()];
@@ -269,7 +271,7 @@ fn under_a_hold_no_runner_is_no_fault_and_the_grace_runs_from_the_release() {
     assert!(got.unwrap()[0].starts_with("lane: the runner is not running and batch 461-1 is open"));
     assert_eq!(sleeps, 16);
     // the same with no batch formed: the hand-ins queued under the hold are said unserved one grace after its release
-    let t = TempDir::new("lane-wake-held-queued");
+    let t = told::dir("lane-wake-held-queued");
     let c = t.path();
     l7r_lane::lane_hold::write(c, &hold).unwrap();
     let (got, sleeps) = run_on(c, false, Some(&waiting), &|n| {
@@ -287,7 +289,7 @@ fn under_a_hold_no_runner_is_no_fault_and_the_grace_runs_from_the_release() {
 // a stale one that nothing waits under, wake no one.
 #[test]
 fn a_hold_gone_stale_over_waiting_work_wakes_the_wait_once() {
-    let t = TempDir::new("lane-wake-stale-hold");
+    let t = told::dir("lane-wake-stale-hold");
     let c = t.path();
     let one = hand_in("T12", "a1b2c3d4e5f6", "2026-11-28T04:00:00Z");
     let ins = RefCell::new(Vec::new());
@@ -357,7 +359,7 @@ fn a_hold_gone_stale_over_waiting_work_wakes_the_wait_once() {
 // builder. The wait reads a parked batch as no stall, silent or awaiting its fix-up, and says each again once the switch is on.
 #[test]
 fn validation_off_reads_a_parked_batch_as_no_stall() {
-    let t = TempDir::new("lane-wake-validation");
+    let t = told::dir("lane-wake-validation");
     let c = &t.path().join(".git");
     std::fs::create_dir_all(c).unwrap();
     let switch = |to: &str| {
@@ -427,7 +429,7 @@ fn a_batch_awaiting_its_tier_review_is_neither_dead_nor_stalled() {
 // `start`. Would catch a parked batch said again as a stall, or a batch just taken up said to be stalled at once.
 #[test]
 fn a_batch_the_live_runner_parked_is_no_stall_and_its_silence_counts_from_its_unpark() {
-    let t = TempDir::new("lane-wake-runner-park");
+    let t = told::dir("lane-wake-runner-park");
     let c = &t.path().join(".git");
     std::fs::create_dir_all(c).unwrap();
     let sentinel = |n: usize| {

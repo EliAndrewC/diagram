@@ -979,3 +979,25 @@ fn the_brief_names_the_feature_directory_where_it_stands() {
     std::fs::create_dir_all(dir.join("specs/open/features/9001-x")).unwrap();
     assert_eq!(super::home_in(&dir, "9001-x"), "specs/open/features/9001-x");
 }
+
+// A standalone task is briefed by its id: its tree held for it, its home the feature the builder's commands name, its own file its line.
+#[test]
+fn a_standalone_task_is_briefed_from_its_file() {
+    let (dir, root) = world("brief-standalone");
+    let own = "---\nid: S2\ntitle: a bath\nkind: local/tooling\n---\n\nWhy.\n";
+    put(&root, "specs/open/standalone-tasks/S2.md", own);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "S2: filed"]);
+    let r = run(&words(&["S2", "standalone", "fix"]), &root, &env(&dir), "");
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    for said in [
+        "BUILDER-BRIEF standalone S2 KIND=fix",
+        "Tree (held for S2)",
+        "SPECIFY_FEATURE_DIRECTORY=specs/open/standalone-tasks`",
+        "make plan-section T=S2",
+        "make builder-done T=S2 F=standalone",
+    ] {
+        assert!(r.stdout.contains(said), "{said}: {}", r.stdout);
+    }
+    assert_eq!(pool_of(&root)[0].holder(), "standalone S2");
+}

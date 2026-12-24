@@ -5,7 +5,8 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put, repo};
+use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_task_tree::told::repo;
 use serde_json::json;
 
 use super::{bundle_path, cli, decisions, text, Shown, DIFF_CAP};
@@ -341,8 +342,11 @@ fn a_batch_after_an_ended_one_carries_its_reviewed_changes_by_reference_and_bund
 // fix-up, checked under its short name and carried as a new commit, is carried by reference too.
 #[test]
 fn a_change_carried_onto_a_new_base_as_a_new_commit_is_found_by_its_patch_id() {
-    let dir = repo("lane-review-patch-id");
-    let tree = dir.path();
+    carried_onto_a_new_base(repo("lane-review-patch-id").path());
+}
+
+// That case, in the repository `tree`.
+fn carried_onto_a_new_base(tree: &Path) {
     let common = tree.join(".git");
     l7r_gate_core::ci::layout_world::coordinator_of(tree);
     let old: Vec<String> = (0..4)
@@ -984,5 +988,6 @@ fn a_fold_the_log_cannot_take_is_said() {
 }
 
 mod criteria;
+mod e2e;
 mod named;
 mod record_carry;

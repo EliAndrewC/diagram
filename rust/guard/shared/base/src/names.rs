@@ -42,15 +42,47 @@ pub fn lane_dir(common: &Path) -> PathBuf {
     common.join(LANE_DIR)
 }
 
+// The key of the standalone tasks (`S123`, 498 T24), where a feature's is its number: the tools that work a task take it by its feature
+// and its id, and a standalone task has no feature.
+pub const STANDALONE: &str = "standalone";
+
+// Whether `word` is a feature's key: its number, or [`STANDALONE`].
+#[must_use]
+pub fn is_key(word: &str) -> bool {
+    word == STANDALONE || (!word.is_empty() && word.bytes().all(|b| b.is_ascii_digit()))
+}
+
+// The key of the feature whose directory is named `name`: the number the name opens with, or [`STANDALONE`] of the standalone tasks'
+// `standalone-tasks`; empty for any other name.
+#[must_use]
+pub fn key_of(name: &str) -> String {
+    let key = name.split('-').next().unwrap_or_default();
+    if key == STANDALONE {
+        return key.to_owned();
+    }
+    name.chars().take_while(char::is_ascii_digit).collect()
+}
+
+// The key the task `id` is worked under, where its caller gave `feature`: a standalone task's is [`STANDALONE`] whatever was given, so
+// `S123` alone names it.
+#[must_use]
+pub fn key_for<'a>(feature: &'a str, id: &str) -> &'a str {
+    if crate::py_text::is_standalone(id) {
+        STANDALONE
+    } else {
+        feature
+    }
+}
+
 // The feature and the bare id of `task`, one of `feature`'s hand-in. A hand-in may name another feature's task, `<feature>:<task>`,
-// as a repair that spans features does; a bare id is `feature`'s own. A reader that matches a task to a `tasks.md` or a done ref
+// as a repair that spans features does; a bare id is `feature`'s own, but a standalone task's ([`key_for`]). A reader that matches a task to a `tasks.md` or a done ref
 // should ask this: with the prefix left on, the task is looked for in the wrong feature's file, and the colon makes the ref's name
 // invalid.
 #[must_use]
 pub fn own<'a>(feature: &'a str, task: &'a str) -> (&'a str, &'a str) {
     task.split_once(':')
         .filter(|(f, t)| !f.is_empty() && !t.is_empty())
-        .unwrap_or((feature, task))
+        .unwrap_or((key_for(feature, task), task))
 }
 
 // The branch that a handout of `feature`'s `tasks` makes, `task/<feature>-<T1>[+<T2>...]` (`l7r_lane::task_refs` says why). Each

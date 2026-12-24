@@ -41,6 +41,12 @@ pub fn features(tree: &Path, from: &str, to: &str) -> Result<BTreeSet<String>, S
         .collect())
 }
 
+// The number of the feature whose directory is named `dir`, as a message says it: `498` of `498-x`.
+#[must_use]
+pub fn number(dir: &str) -> &str {
+    dir.split_once('-').map_or(dir, |(n, _)| n)
+}
+
 // Each task id `to` holds on two task lines of a feature where `from` held it on fewer, said with its fix; none where `to` adds no
 // such id.
 //
@@ -59,7 +65,8 @@ pub fn introduced(tree: &Path, from: &str, to: &str) -> Result<Vec<String>, Stri
         for id in taken(&all_text_at(tree, to, &dir)) {
             if !before.contains(&id_key(&id)) {
                 out.push(format!(
-                    "specs/{dir}: task id {id} is on two task lines at {} (tasks.md and its archive read as one) where {} had it on one - keep one line with its indented lines and remove the other (a different task takes the next free id by make task-add)",
+                    "feature {}: task id {id} is on two task lines at {} (tasks.md and its archive read as one) where {} had it on one - keep one line with its indented lines and remove the other (a different task takes the next free id by make task-add)",
+                    number(&dir),
                     short(to),
                     short(from)
                 ));
@@ -88,7 +95,7 @@ pub fn lost(tree: &Path, from: &str, held: &str, to: &str) -> Result<Vec<String>
         let after = ids(&all_text_at(tree, to, &dir));
         for id in ids(&all_text_at(tree, from, &dir)) {
             if kept.contains(&id) && !after.contains(&id) {
-                out.push(format!("specs/{dir} {id}"));
+                out.push(format!("{} {id}", number(&dir)));
             }
         }
     }

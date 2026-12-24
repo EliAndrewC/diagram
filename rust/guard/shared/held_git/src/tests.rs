@@ -251,7 +251,7 @@ fn what_it_does_not_work_out_stops_the_test() {
     assert!(stops("abort", "revert --abort"));
     assert!(stops("pattern", "grep f.* HEAD"));
     assert!(stops("size", "cat-file -s HEAD"));
-    assert!(stops("patch", "show --format=%s -p HEAD"));
+    assert!(stops("patch", "show -p HEAD"));
     assert!(!stops("known", "log --format=%s"));
 }
 

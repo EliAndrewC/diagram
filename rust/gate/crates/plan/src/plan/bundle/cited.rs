@@ -44,14 +44,14 @@ const OWN_NAMES: [&str; 19] = [
 // `- **T306-D2, ...**`): what a block defines, and what another task's section is read for.
 pub(super) static SECTION_DECISION: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"(?m)^[ \t]*(?:#{2,4} |- \*\*|\*\*|- (?=D\d+[a-z]? - ))(?:T\d+[a-z]?-)?(D\d+[a-z]?)(?: - |\*\*|\.|,| |$)",
+        r"(?m)^[ \t]*(?:#{2,4} |- \*\*|\*\*|- (?=D\d+[a-z]? - ))(?:[ST]\d+[a-z]?-)?(D\d+[a-z]?)(?: - |\*\*|\.|,| |$)",
     )
 });
 // A task's labeled decision, `T259-D1` or `451 T259-D1`: the feature group 1, the task group 2, the decision group 3.
 static LABEL: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?<![-\w])(?:(\d{3})\s+)?(T\d+[a-z]?)-(D\d+[a-z]?)\b"));
+    LazyLock::new(|| re(r"(?<![-\w])(?:(\d{3})\s+)?([ST]\d+[a-z]?)-(D\d+[a-z]?)\b"));
 // The task a qualified run names before it, `451 T274's D3`.
-static RUN_TASK: LazyLock<Regex> = LazyLock::new(|| re(r"\b(T\d+[a-z]?)'s\s"));
+static RUN_TASK: LazyLock<Regex> = LazyLock::new(|| re(r"\b([ST]\d+[a-z]?)'s\s"));
 
 // The line a cited id stands on when it is not found where it is named.
 fn not_found(rid: &str, why: &str) -> String {

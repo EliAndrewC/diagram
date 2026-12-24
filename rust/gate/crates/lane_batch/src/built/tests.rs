@@ -112,6 +112,61 @@ fn a_build_of_another_commit_whose_program_is_the_running_one_is_taken_as_the_ru
     assert_eq!(own_id(own), next);
 }
 
+// Catches validation taken along when promotion stopped waiting: its query, its log lines and its start's build carry no word that they
+// go on without the refresh, and promotion's do. Promotion's answer says what is owed, and writes no line until that is settled.
+#[test]
+fn validation_s_query_still_waits_for_the_refresh_and_promotion_s_goes_on_with_what_it_owes() {
+    let dir = scratch("lane-built-ahead");
+    let tree = dir.path();
+    let common = tree.join(".git");
+    let launcher = tree.join("scripts/gates").join(LAUNCHER);
+    let script = format!(
+        "#!/bin/sh\necho \"${{L7R_GATE_TOOLS_AHEAD:-waits}}\" >> '{0}/asked'\necho '{0}/tool'\n[ -z \"$L7R_GATE_TOOLS_AHEAD\" ] || [ ! -e '{0}/owed' ] || echo owed\n",
+        tree.display()
+    );
+    put(tree, "scripts/gates/l7r-gate.sh", "");
+    l7r_gate_core::write_executable(&launcher, &script);
+    put(tree, "tool.build.json", OWN);
+    put(tree, "owed", "");
+    assert_eq!(tool_moved_said(&common, tree, Some(OWN), None), Ok(None));
+    assert_eq!(prebuild(&launcher), Ok(()));
+    assert_eq!(prebuild_ahead(&launcher), Ok(()));
+    let events = || -> Vec<String> {
+        let said = log::read(&common);
+        said.iter()
+            .map(|l| l["event"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    assert_eq!(events(), ["rebuild", "rebuilt"]);
+    let ahead = || tool_moved_ahead(&common, tree, Some(OWN), "check");
+    assert_eq!(ahead(), Ok((None, true)));
+    assert_eq!(events().len(), 2);
+    let asked = std::fs::read_to_string(tree.join("asked")).unwrap();
+    assert_eq!(asked, "waits\nwaits\n1\n1\n");
+    // a newer kept build, the tip's own still owed
+    put(tree, "tool.build.json", THEIRS);
+    let (moved, owed) = ahead().unwrap();
+    assert_eq!((moved.is_some(), owed), (true, true));
+    std::fs::remove_file(tree.join("owed")).unwrap();
+    put(tree, "tool.build.json", OWN);
+    assert_eq!(ahead(), Ok((None, false)));
+    let last = log::read(&common).last().unwrap().clone();
+    assert_eq!(
+        (&last["event"], &last["tier"]),
+        (&json!("rebuilt"), &json!("check"))
+    );
+    assert_eq!(events().len(), 4);
+    // no id handed down: nothing asked, nothing owed, no line
+    assert_eq!(
+        tool_moved_ahead(&common, tree, None, "check"),
+        Ok((None, false))
+    );
+    l7r_gate_core::write_executable(&launcher, "#!/bin/sh\nexit 3\n");
+    assert!(ahead().unwrap_err().contains("did not build (exit 3)"));
+    assert_eq!(log::read(&common).last().unwrap()["ok"], false);
+    assert_eq!(events().len(), 5);
+}
+
 #[test]
 fn two_files_are_one_program_by_inode_else_by_size_and_bytes() {
     let dir = scratch("lane-built-bytes");

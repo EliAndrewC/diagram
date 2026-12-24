@@ -517,6 +517,8 @@ fn a_git_started_by_hand_prints_what_the_real_one_prints() {
     let kinds = "--batch-check=%(objectname) %(objecttype)";
     let asks = "HEAD:a.md\nHEAD:none.md\nnowhere:a.md\nHEAD:whole.md\n";
     let questions = |at: &str| {
+        let [ours, base] = ["whole.md", "a.md"].map(|f| format!("{at}/{f}"));
+        let joins = ["merge-file", "-p", &ours, &base, &base];
         [
             given(at, &["show", "HEAD:a.md"], None),
             given(at, &["show", "HEAD:whole.md"], None),
@@ -527,6 +529,8 @@ fn a_git_started_by_hand_prints_what_the_real_one_prints() {
             given(at, &["rev-parse", "--show-toplevel"], None),
             given(at, &["cat-file", "--batch"], Some(asks)),
             given(at, &["cat-file", kinds], Some(asks)),
+            // three files joined, asked where no repository is
+            given("/", &joins, None),
         ]
     };
     let mut said = Vec::new();
@@ -576,6 +580,21 @@ fn a_history_s_refs_and_reach_are_told_as_the_real_git_tells_them() {
         git(5000, &["update-ref", "refs/heads/develop", &ids[1]]);
         git(6000, &["update-ref", "refs/l7r/done/1-T1", &ids[2]]);
         git(7000, &["update-ref", "refs/remotes/origin/main", &ids[0]]);
+        // a window's seconds are read as seconds by git only past 100,000,000
+        git(9000, &["checkout", "-q", "-b", "late", &ids[1]]);
+        for date in [1_600_000_000, 1_600_000_500, 1_600_001_000] {
+            git(date, &["commit", "-q", "--allow-empty", "-m", "late"]);
+            ids.push(git(date, &["rev-parse", "HEAD"]));
+        }
+        let made = ["update-ref", "--create-reflog", "refs/remotes/origin/new"];
+        git(8000, &[&made[..], &[&ids[1]]].concat());
+        let entry = |name| ["log", "-g", "-1", "--format=%ct", name];
+        let dated = ["rev-list", "--first-parent", "--timestamp"];
+        for (name, to) in [("trunk", "trunk"), ("bare", "HEAD")] {
+            let dir = format!("{at}/{name}");
+            let kind = if to == "HEAD" { "--bare" } else { "-q" };
+            assert!(given(at, 1, &["init", "-q", kind, "-b", "trunk", &dir], "").0);
+        }
         let moved = |name| ["log", "-g", "-1", "--date=unix", "--format=%gd", name, "--"];
         let format = "--format=%(refname)%09%(objectname)%09%(worktreepath)";
         let on_stdin = format!("{}\n{}\n", ids[1], ids[2]);
@@ -597,11 +616,45 @@ fn a_history_s_refs_and_reach_are_told_as_the_real_git_tells_them() {
             ),
             given(at, 1, &moved("refs/heads/develop"), ""),
             given(at, 1, &moved("refs/remotes/origin/main"), ""),
+            given(at, 1, &moved("refs/remotes/origin/new"), ""),
+            given(at, 1, &entry("refs/remotes/origin/new"), ""),
+            given(at, 1, &entry("refs/heads/none"), ""),
+            given(at, 1, &[&dated[..], &["develop", "--"]].concat(), ""),
+            given(at, 1, &[&dated[..], &["develop..side", "--"]].concat(), ""),
+            given(
+                at,
+                1,
+                &[
+                    "log",
+                    "--format=at %ct",
+                    "--since=@1600000100",
+                    "--until=@1600000500",
+                    "--ignore-missing",
+                    "late",
+                    "develop",
+                    "none",
+                ],
+                "",
+            ),
+            given(at, 1, &["-C", "trunk", "symbolic-ref", "HEAD"], ""),
+            given(at, 1, &["-C", "bare", "symbolic-ref", "HEAD"], ""),
             given(at, 1, &moved("refs/heads/none"), ""),
             given(at, 1, &["rev-list", "--count", "main..side", "--"], ""),
             given(at, 1, &["rev-list", "--count", "side..none", "--"], ""),
             given(at, 1, &["rev-list", "--stdin", "^main"], &on_stdin),
             given(at, 1, &kinds, &format!("{}\ndevelop\nnone\n", ids[2])),
+            given(
+                at,
+                1,
+                &["cat-file", "--batch-check=%(objectname)"],
+                &format!("{}^{{commit}}\nnone\n", ids[2]),
+            ),
+            given(
+                at,
+                1,
+                &["log", "-1", "--format=%H%x1f%B%x1e", "develop"],
+                "",
+            ),
             given(
                 at,
                 1,
@@ -614,7 +667,7 @@ fn a_history_s_refs_and_reach_are_told_as_the_real_git_tells_them() {
         ];
         // the ids differ between the two gits: each is named by its commit
         said.map(|(ok, mut text)| {
-            for (id, name) in ids.iter().zip(["<a>", "<b>", "<c>"]) {
+            for (id, name) in ids.iter().zip(["<a>", "<b>", "<c>", "<d>", "<e>", "<f>"]) {
                 text = text.replace(id, name);
             }
             (ok, text.replace(at, "<top>"))
@@ -629,6 +682,68 @@ fn a_history_s_refs_and_reach_are_told_as_the_real_git_tells_them() {
     );
     assert!(made.ok());
     let theirs = told(&real);
+    assert!(run(&held, &["init", "-q", "-b", "main"]).ok());
+    assert_eq!(told(&held), theirs);
+}
+
+// A commit's patch after its own line, for a reader that looks for the same change under another commit: one commit and several, one
+// that changes nothing, and which of them `patch-id` finds alike. An id is git's own, so the two gits are held to which commits share one.
+#[test]
+fn a_change_made_again_is_found_by_its_patch_as_the_real_git_finds_it() {
+    use std::process::Command;
+    let told = |at: &str| {
+        let given = |words: &[&str], input: &str| {
+            let mut cmd = Command::new("git");
+            cmd.args(["-C", at, "-c", "user.name=t", "-c", "user.email=t@t"])
+                .args(words);
+            let done = output(&cmd, input)
+                .unwrap_or_else(|| l7r_base::spawn::fed(&mut cmd, input.to_owned()).unwrap());
+            assert!(done.status.success(), "{words:?}");
+            String::from_utf8(done.stdout).unwrap()
+        };
+        let mut ids: Vec<String> = Vec::new();
+        let mut commit = |text: &str| {
+            std::fs::write(Path::new(at).join("a.md"), text).unwrap();
+            given(&["add", "-A"], "");
+            given(&["commit", "-q", "--allow-empty", "-m", "c"], "");
+            ids.push(given(&["rev-parse", "HEAD"], "").trim().to_owned());
+        };
+        // no line begins with a letter, which git would name after a hunk's place
+        let body = "1\n2\n3\n4\n5\n6\n";
+        commit(body);
+        commit(&format!("{body}7\n"));
+        commit(body);
+        commit(&format!("8\n9\n{body}"));
+        commit(&format!("8\n9\n{body}7\n"));
+        commit(&format!("8\n9\n{body}7\n"));
+        let one = given(&["show", "--format=commit %H", &ids[1]], "");
+        let named: Vec<&str> = ids[1..].iter().map(String::as_str).collect();
+        let several = ["show", "--first-parent", "-p", "--format=commit %H"];
+        let several = given(&[&several[..], &named].concat(), "");
+        let rows = given(&["patch-id", "--stable"], &several);
+        let rows: Vec<(&str, &str)> = rows.lines().map(|l| l.split_once(' ').unwrap()).collect();
+        let first = |id: &str| rows.iter().position(|(i, _)| *i == id).unwrap();
+        let alike: Vec<usize> = rows.iter().map(|(id, _)| first(id)).collect();
+        let of: Vec<&str> = rows.iter().map(|(_, c)| *c).collect();
+        let mut text = one + &several + &of.join("\n");
+        for (n, id) in ids.iter().enumerate() {
+            text = text.replace(id, &format!("<{n}>"));
+        }
+        // the blobs' own names, which the git in memory leaves out of a patch
+        let kept = text.lines().filter(|l| !l.starts_with("index "));
+        (kept.map(str::to_owned).collect::<Vec<_>>(), alike)
+    };
+    let (real, held) = (top("patch-real"), top("patch-held"));
+    let made = ask(
+        Path::new(real.as_str()),
+        "git",
+        &["init", "-q", "-b", "main"],
+        "",
+    );
+    assert!(made.ok());
+    let theirs = told(&real);
+    // the line added twice, the second time two lines further down, and no row for the commit that changes nothing
+    assert_eq!(theirs.1, [0, 1, 2, 0]);
     assert!(run(&held, &["init", "-q", "-b", "main"]).ok());
     assert_eq!(told(&held), theirs);
 }

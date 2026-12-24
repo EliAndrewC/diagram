@@ -82,9 +82,11 @@ pub fn parse(text: &str) -> Option<Result<Cond, String>> {
     let tasks = |words: &[&str]| -> Option<(String, Vec<String>)> {
         let (feature, ids) = words.split_first()?;
         let digits = |w: &str| !w.is_empty() && w.bytes().all(|b| b.is_ascii_digit());
-        let ok = digits(feature)
+        let ok = l7r_base::names::is_key(feature)
             && !ids.is_empty()
-            && ids.iter().all(|t| t.strip_prefix('T').is_some_and(digits));
+            && ids
+                .iter()
+                .all(|t| t.strip_prefix(['T', 'S']).is_some_and(digits));
         ok.then(|| {
             (
                 (*feature).to_owned(),

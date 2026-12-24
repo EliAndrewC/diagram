@@ -15,7 +15,7 @@ use super::{named, read, ID, NAMED, QUALIFIED, RUN_ON};
 static BLOCK_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{2,4}\s+(.*)$"));
 // A decision a block defines with its task's label, `- **T306-D2. ...**` or `### T306-D2 - ...`, the task group 1.
 static LABEL_DEFINED: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?m)^[ \t]*(?:#{2,4} |- \*\*|\*\*)(T\d+[a-z]?)-D\d+[a-z]?\b"));
+    LazyLock::new(|| re(r"(?m)^[ \t]*(?:#{2,4} |- \*\*|\*\*)([ST]\d+[a-z]?)-D\d+[a-z]?\b"));
 // A bare decision id, which `section_ids_out` takes out of a labeled task section's text.
 static BARE_DECISION: LazyLock<Regex> = LazyLock::new(|| re(r"\bD\d+[a-z]?\b"));
 // A run of decisions named as the spec's in so many words, `spec D5`, `plan D5, D6`, `plan.md D7`: kept in a labeled task section, where a
@@ -122,7 +122,7 @@ pub(super) fn ours(
 // Whether `word` is a task's name, `t295` or `t12a`, lowercased (`named`'s possessive rule reads it too). Its possessive decision in a
 // labeled section is that task's own, `T295's D3` its `T295-D3`, never the spec's.
 pub(super) fn is_task(word: &str) -> bool {
-    let digits = word.strip_prefix('t').unwrap_or("");
+    let digits = word.strip_prefix(['t', 's']).unwrap_or("");
     let digits = digits
         .strip_suffix(|c: char| c.is_ascii_lowercase())
         .unwrap_or(digits);

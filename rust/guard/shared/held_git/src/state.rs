@@ -335,7 +335,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "-qam",
             "-qm",
         ],
-        "update-ref" => &["--no-deref", "-d", "-m"],
+        "update-ref" => &["--create-reflog", "--no-deref", "-d", "-m"],
         "rm" => &[
             "--cached",
             "--ignore-unmatch",
@@ -402,6 +402,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "--not",
             "--parents",
             "--reverse",
+            "--timestamp",
             "--topo-order",
             "-n",
             "-n1",
@@ -541,7 +542,7 @@ impl Repo {
         };
         // every commit here is made as the test runs, so `log`'s window in days, unlike its day or its second, holds them all
         let worded = |f: &str| match *sub {
-            "log" => ["--since=", "--format=", "--grep=", "-G", "-S"]
+            "log" => ["--since=", "--until=@", "--format=", "--grep=", "-G", "-S"]
                 .iter()
                 .any(|o| f.starts_with(o)),
             "rev-list" => f
@@ -596,19 +597,19 @@ impl Repo {
             "diff" => self.diff(from, &w),
             "status" => self.status(from, &w),
             "show" if w.free.first().is_some_and(|r| r.contains(':')) => self.show(from, w.free[0]),
-            "show" if w.has("-p") || w.has("-U0") => self.show_change(from, &w),
             "show" if w.has("--name-only") && w.has("--format=") && !w.has("-m") => {
                 self.names_of(w.free[0])
             }
             "log" if w.has("--no-walk=unsorted") => self.messages(&w),
             "log" if w.has("-g") && w.free[0] == super::stash::REF => self.stash_listed(w),
-            "log" if w.has("-g") => self.last_move(w.free[0]),
+            "log" if w.has("-g") => self.last_move(&w),
             "stash" => self.stash(args),
             "tag" => self.tag(args),
             "log" => self.log(from, args),
             "show" if w.has("-s") || w.has("--name-only") || w.has("--numstat") => {
                 self.log(from, &[&["-1"], args].concat())
             }
+            "show" => self.show_change(from, &w),
             "rev-list" => self.rev_list(from, args),
             "gc" => self.pruned(),
             // no commit is reached here by a reflog entry alone, so there is none to let go
@@ -630,7 +631,7 @@ impl Repo {
             "diff-tree" => self.diff_tree(from, &w),
             "check-attr" => self.attribute(&w),
             "check-ignore" => fails(i32::from(!self.ignores(from, w.paths[0]))),
-            "merge-file" => self.merge_file(from, args),
+            "merge-file" => super::pick::merge_file(&self.top.join(from), args),
             "commit-tree" => self.commit_tree(args),
             "revert" if w.has("--quit") => self.quit(),
             "revert" if w.has("--abort") => self.revert_abort(),

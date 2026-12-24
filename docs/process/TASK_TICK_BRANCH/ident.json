@@ -81,6 +81,7 @@
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/first.rs", "why": "the promotion's snapshot mechanics (freeze, bisect, eject, the review hold); promotion_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/hand_ins.rs", "why": "the promotion's snapshot mechanics (freeze, bisect, eject, the review hold); promotion_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/joined.rs", "why": "the promotion's snapshot mechanics (freeze, bisect, eject, the review hold); promotion_ticks_nothing is cited where a test asserts it"},
+    {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/later.rs", "why": "which later hand-ins may repair an ejected change, read from the logs (526 T27); no tick is written"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/mended.rs", "why": "the promotion's snapshot mechanics (freeze, bisect, eject, the review hold); promotion_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/on_top.rs", "why": "the promotion's snapshot mechanics (freeze, bisect, eject, the review hold); promotion_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/pin.rs", "why": "the promotion's snapshot mechanics (freeze, bisect, eject, the review hold); promotion_ticks_nothing is cited where a test asserts it"},

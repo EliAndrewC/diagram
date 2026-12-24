@@ -249,6 +249,8 @@ fn a_task_is_ejected_only_by_an_eject_word_before_its_feature_and_task_in_one_cl
         "T15"
     ));
     assert!(!super::ejects("Eject 454 T170", "454", "T17"));
+    assert!(super::ejects("Eject S2", "standalone", "S2"));
+    assert!(!super::ejects("Keep S2", "standalone", "S2"));
 }
 
 #[test]

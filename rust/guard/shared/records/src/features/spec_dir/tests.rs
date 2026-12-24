@@ -197,3 +197,41 @@ fn the_pattern_the_folders_and_a_path_read_agree() {
     }
     assert!(!re.is_match("specs/open/498-x/tasks.md").unwrap());
 }
+
+// The standalone tasks' home is asked for as a feature by its key or its name, in the tree and at a revision, and is in no listing of the
+// features. Its files stand under `open/` and `closed/` themselves, and it needs no tasks.md and no plan.md.
+#[test]
+fn the_standalone_tasks_home_is_found_as_a_feature_and_listed_as_none() {
+    const HOME: &str = "specs/open/standalone-tasks";
+    let t = TempDir::new("spec-dir-standalone");
+    let root = t.path();
+    git(root, &["init", "-q"]);
+    mk(root, "specs/451-x");
+    std::fs::create_dir_all(root.join(HOME)).unwrap();
+    std::fs::write(root.join(HOME).join("S2.md"), "a task\n").unwrap();
+    git(root, &["add", "-A"]);
+    let as_t = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    git(root, &[&as_t[..], &["commit", "-qm", "a"]].concat());
+    for asked in ["standalone", "standalone-tasks"] {
+        assert_eq!(one(root, asked), Some(root.join(HOME)));
+        assert_eq!(dir(root, asked), root.join(HOME));
+        assert_eq!(rel(root, asked), HOME);
+        assert_eq!(rel_at(root, "HEAD", asked), HOME);
+        assert_eq!(matching(root, asked), [root.join(HOME)]);
+    }
+    assert_eq!(all(root), [root.join("specs/451-x")]);
+    assert_eq!(all_at(root, "HEAD"), ["specs/451-x"]);
+    let home = root.join(HOME);
+    assert!(has_tasks(&home) && has_plan(&home));
+    let bare = root.join("specs/451-none");
+    assert!(!has_tasks(&bare) && !has_plan(&bare));
+    assert_eq!(
+        lookup::place_of(&home),
+        (root.to_path_buf(), HOME.to_owned())
+    );
+    assert!(places("standalone-tasks", "S2.md").contains(&format!("{HOME}/S2.md")));
+    let asked = ["standalone-tasks/S2.md", "standalone-tasks/S9.md"];
+    let held = blobs(root, "HEAD", &asked);
+    assert_eq!(held[asked[0]].as_deref(), Some("a task\n"));
+    assert_eq!(held[asked[1]], None);
+}

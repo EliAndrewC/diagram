@@ -40,7 +40,6 @@
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::Path;
-use std::time::{Duration, SystemTime};
 
 use l7r_gate_core::Reply;
 use l7r_lane::lane_hold::Hold;
@@ -53,7 +52,7 @@ use crate::locks::DEAD_GRACE_S;
 use crate::log::{self, Batch, HandIn};
 use crate::tier::lane_only;
 use crate::waiting::waiting_on;
-use crate::{ask, batch_ref, locks, offer, supervised};
+use crate::{ask, batch_ref, locks, offer, real, supervised};
 
 pub mod drained;
 mod owed_now;
@@ -575,22 +574,6 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     }
 }
 
-// The real clock's seconds since the epoch, the live wait's `now`. A function and not a closure, because a closure is
-// compiled again in each instance of the generic [`live`], and line coverage would ask for a test that calls each copy.
-fn clock_now() -> f64 {
-    SystemTime::now()
-        .duration_since(SystemTime::UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_secs_f64()
-}
-
-// The real clock's sleep of `s` seconds, none below zero; a function for the same reason as [`clock_now`]. The memory a poll freed is
-// given back first: glibc keeps it otherwise, and the watchdog slept on over 400 MB of it.
-pub(crate) fn clock_sleep(s: f64) {
-    l7r_base::arena::settle();
-    std::thread::sleep(Duration::from_secs_f64(s.max(0.0)));
-}
-
 // Calls `f` with the [`Wait`] that `make lane-wait` runs on, over the live clone: its knobs read from `env`, its other readings taken
 // from `common`. The watchdog calls it too, so that both step the same wait ([`step::Waiter`]).
 //
@@ -638,7 +621,7 @@ pub fn live<R>(
     let tier_alive = promotion::tier_alive_of(common);
     let unheld = promotion::unheld_of(common);
     let origin = l7r_lane::lane_wake::serves_hand_ins(&l7r_lane::tiers::hand_in_base(common));
-    let working = || quiet::alive(common, Path::new("/proc"));
+    let working = || quiet::alive(common, &real::proc());
     let w = Wait {
         common,
         poll_s,
@@ -648,8 +631,8 @@ pub fn live<R>(
         hold_s,
         heartbeat_s,
         settle_s,
-        now: &clock_now,
-        sleep: &clock_sleep,
+        now: &real::now,
+        sleep: &real::sleep,
         alive: &alive,
         waiting: origin.then_some(&waiting as &dyn Fn() -> Vec<HandIn>),
         offer: Some(offer::Offer {

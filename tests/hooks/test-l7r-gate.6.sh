@@ -575,6 +575,18 @@ is "a tree no kept build matches: no git diff but the good build's and HEAD's" "
   "$([ "$(ls -d "$TOOLS"/good.*/ | wc -l)" -gt 2 ] && echo several) $([ "$(sort -u "$TMP/diffs" 2>/dev/null | wc -l)" -le 2 ] && echo yes || sort "$TMP/diffs" | uniq -c | tr '\n' ' ')"
 btree; printf '%s\n// a word\n' "$(cat "$L/rust/gate/crates/plan/lib.rs")" > "$L/rust/gate/crates/plan/lib.rs"
 is "a tree that edited comments alone: the kept build, none its own" "0" "$(lgate plan decide > /dev/null; owns)"
+# a tree that edited a tracked file no tool is compiled from, by the kept build's own list (526 T12); one on the list, and it builds or says so
+develop v39 rust/gate/crates/plan/tests.rs v39; refresh; good39=$(readlink -f "$TOOLS/good")
+quiet39() { bash -c '. "$1"; tools_quiet "$2" "$3/compiled" "$(cat "$3/commit")" "" "$2/rust/gate" && echo same || echo moved' _ "$C/scripts/hooks/lib/tool-source.sh" "$L" "$good39"; }
+btree; echo edit > "$L/rust/gate/crates/plan/tests.rs"; rm -f "$good39/compiled"
+is "a test file edited, no list kept: the sources moved" "moved" "$(quiet39)"
+echo rust/gate/crates/plan/lib.rs > "$good39/compiled"
+is "a test file edited, not on the list: the same program" "same" "$(quiet39)"
+is "and the tree runs the kept build, none its own" "0" "$(lgate plan decide > /dev/null; owns)"
+printf '%s\n#[cfg(test)]\nmod tests {\n    fn t() {}\n}\n' "$(cat "$L/rust/gate/crates/plan/lib.rs")" > "$L/rust/gate/crates/plan/lib.rs"
+is "a closing test module added to a file on the list: the same program" "same" "$(quiet39)"
+echo more >> "$L/rust/gate/crates/plan/lib.rs"
+is "a file on the list edited beside it: moved" "moved" "$(quiet39)"
 
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.6.sh: all passed"
 exit "$FAILED"

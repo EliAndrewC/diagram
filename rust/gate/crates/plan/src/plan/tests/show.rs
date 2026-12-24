@@ -353,6 +353,16 @@ fn a_task_with_only_its_unfilled_stub_has_no_plan_section() {
         "{rolled}"
     );
     assert!(rolled.ends_with(&numbered(3)), "{rolled}");
+    // the file to Read is named where it stands, in the new layout too
+    let moved = root.join("specs/open/features/451-x");
+    std::fs::create_dir_all(moved.parent().unwrap()).unwrap();
+    std::fs::rename(&dir, &moved).unwrap();
+    let there = run(&root, &["section", "451", "T12"]).stdout;
+    assert!(
+        there.contains("==> its stub, specs/open/features/451-x/plan/01-t12.md:3 ("),
+        "{there}"
+    );
+    std::fs::rename(&moved, &dir).unwrap();
     // a stub with one block filled is a section
     plan = plan.replacen(
         "<what changes, where, and how it was measured",
@@ -379,4 +389,22 @@ fn a_task_s_folded_findings_print_with_its_section() {
     let line = "T02: folded in under its box, build it with the task: a quote drops its mark\n";
     assert!(out.contains(line), "{out}");
     assert_eq!(out.matches("folded in under").count(), 1, "{out}");
+}
+
+// A standalone task's section is read from its own file, though its home holds no plan.md; an id with no file has none.
+#[test]
+fn a_standalone_task_s_section_is_its_file_s() {
+    let root = repo();
+    let home = root.join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&home).unwrap();
+    let own = "---\nid: S2\ntitle: the bath\n---\n\nWhy.\n\n### S2 Approach (checklist part A)\n\n1. **The goal.** a bath\n";
+    std::fs::write(home.join("S2.md"), own).unwrap();
+    std::fs::write(home.join("S3.md"), own.replace("S2", "S3")).unwrap();
+    let got = run(&root, &["section", "standalone", "S2"]);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    assert!(got.stdout.contains("### S2 (the bath)"), "{}", got.stdout);
+    assert!(got.stdout.contains("### S2 Approach"), "{}", got.stdout);
+    assert!(!got.stdout.contains("S3"), "{}", got.stdout);
+    let none = run(&root, &["section", "standalone", "S9"]);
+    assert!(!none.stdout.contains("### S"), "{}", none.stdout);
 }

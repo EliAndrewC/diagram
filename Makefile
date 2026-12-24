@@ -27,6 +27,12 @@ $(foreach v,$(FREE_TEXT),$(if $(filter command line environment,$(origin $(v))),
 	 notes-census glossary page-lit picture-diff \
 	 ci-status gated-check
 
+# A STANDALONE TASK NAMES ITS OWN HOME (498 T24): `T=S123` needs no F=, and an exported SPECIFY_FEATURE, or an F= given, is another
+# feature's. The recipes take the key `standalone` where a feature's number stands.
+ifneq ($(filter S0% S1% S2% S3% S4% S5% S6% S7% S8% S9%,$(firstword $(T))),)
+override F := standalone
+endif
+
 # ---- performance: a bookend pair over band 1 is a flag mentioned at landing, never a refusal ----
 
 work-budget:    ## [performance] the counted work of the reference hamlet per stage, from the Rust driver built with its counters, against its budget at 10/20/40/80 households (features 443, 444)   [WRITE=1: replace the standing record docs/generated/work-budget.md]

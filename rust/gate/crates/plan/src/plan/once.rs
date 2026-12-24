@@ -47,7 +47,7 @@ pub(super) fn held<T>(f: impl FnOnce() -> T) -> T {
 // it is rolled over into `tasks/` parts, its open tasks as they stood unsplit.
 pub(super) fn read(path: &Path) -> Option<String> {
     use l7r_records::features::archive::{plan_parts, series::Series, tasks_parts};
-    use l7r_records::features::{task_view, tasks::joined};
+    use l7r_records::features::{lookup::is_home_dir, task_view, tasks::joined};
     let series: Option<&Series> = match path.file_name().and_then(|n| n.to_str()) {
         Some(plan_parts::PLAN) => Some(&plan_parts::SERIES),
         Some(n) if n == tasks_parts::SERIES.file => Some(&tasks_parts::SERIES),
@@ -55,7 +55,12 @@ pub(super) fn read(path: &Path) -> Option<String> {
     };
     match (series, path.parent()) {
         (Some(series), Some(dir)) => {
-            let head = l7r_base::held::read(path)?;
+            let head = match l7r_base::held::read(path) {
+                Some(head) => head,
+                // the standalone tasks' home has no plan and no list: every one of its tasks is a file
+                None if is_home_dir(dir) => String::new(),
+                None => return None,
+            };
             let whole = series.full_with(&|rel| {
                 if rel == series.file {
                     Some(head.clone())

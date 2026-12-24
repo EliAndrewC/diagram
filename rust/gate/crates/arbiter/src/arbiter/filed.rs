@@ -27,8 +27,9 @@ fn at_staged(tree: &Path) -> bool {
 // The line said of the ruling on `trigger` recorded in the feature directory `d`: its row filed through the gate's launcher
 // under its tree, or none where `d`'s tree is no coordinator's at `staged` or the row stands committed.
 pub(super) fn row_filed(d: &Path, trigger: &str) -> String {
-    let tree = &place_of(d).0;
-    filed_by(d, tree, trigger, &tree.join("scripts/gates/l7r-gate.sh"))
+    // in either layout of `specs/`
+    let tree = place_of(d).0;
+    filed_by(d, &tree, trigger, &tree.join("scripts/gates/l7r-gate.sh"))
 }
 
 // [`row_filed`] with the gate's launcher `gate`.

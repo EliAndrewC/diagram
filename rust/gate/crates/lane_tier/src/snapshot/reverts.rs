@@ -99,14 +99,17 @@ fn undone(tree: &Path, sha: &str, s: &str, path: &str) -> bool {
 fn ids(tasks: &str) -> Vec<&str> {
     tasks
         .split([',', ' '])
-        .filter(|t| t.starts_with('T'))
+        .filter(|t| t.starts_with(['T', 'S']))
         .collect()
 }
 
 // Whether `subject` is a repair's hand-in of a task of `tasks` in feature `key` (`486 T12 repair r526: ...`, `483 T59 (fix round
 // 1, repair r488): ...`): its leading task list sharing one, the words `repair r` and a digit after it.
 fn repairs(subject: &str, key: &str, tasks: &[&str]) -> bool {
-    let Some(rest) = subject.strip_prefix(key).and_then(|r| r.strip_prefix(' ')) else {
+    let keyed = subject.strip_prefix(key).and_then(|r| r.strip_prefix(' '));
+    // a standalone task's hand-in may name its id alone
+    let bare = (key == l7r_base::names::STANDALONE).then_some(subject);
+    let Some(rest) = keyed.or(bare) else {
         return false;
     };
     let head = rest.split([' ', ':', '(']).next().unwrap_or_default();

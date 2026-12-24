@@ -9,6 +9,8 @@
 
 use std::path::Path;
 
+use l7r_base::names::STANDALONE;
+use l7r_base::py_text::is_standalone;
 use l7r_queue::builder_queue::repairs::Repair;
 use serde_json::Value;
 
@@ -67,14 +69,19 @@ fn reviewed(common: &Path, batch: &str) -> Vec<String> {
 
 // The feature key and first task a hand-in's subject names, `477 T389: ...` or `477 T389,T390: ...`; none for any other form.
 fn of_subject(subject: &str) -> Option<(String, String)> {
-    let (key, rest) = subject.trim().split_once(' ')?;
+    let subject = subject.trim();
+    let (key, rest) = match subject.split_once(' ')? {
+        // a standalone task's id names it alone
+        (id, _) if is_standalone(id.trim_end_matches([':', ','])) => (STANDALONE, subject),
+        keyed => keyed,
+    };
     let task: String = rest
         .chars()
         .take_while(char::is_ascii_alphanumeric)
         .collect();
-    let digits = task.strip_prefix('T')?;
+    let digits = task.strip_prefix(['T', 'S'])?;
     let next = rest[task.len()..].chars().next();
-    let is_key = !key.is_empty() && key.bytes().all(|b| b.is_ascii_digit());
+    let is_key = l7r_base::names::is_key(key);
     let is_task = digits.starts_with(|c: char| c.is_ascii_digit());
     (is_key && is_task && matches!(next, Some(':' | ','))).then(|| (key.to_owned(), task))
 }
@@ -88,6 +95,8 @@ mod tests {
         let kt = |k: &str, t: &str| Some((k.to_owned(), t.to_owned()));
         assert_eq!(of_subject("477 T389: the ask frozen"), kt("477", "T389"));
         assert_eq!(of_subject("468 T07a,T08: two"), kt("468", "T07a"));
+        assert_eq!(of_subject("S12: alone"), kt("standalone", "S12"));
+        assert_eq!(of_subject("standalone S12: keyed"), kt("standalone", "S12"));
         for none in [
             "477: the GM on the status line",
             "477 the words",

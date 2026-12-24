@@ -156,7 +156,7 @@ fi
 gate_like() { [ "$SHARED" = l7r-gate ]; }
 # run_shared <word>...: TOOLS_BIN run for this tree, or named for a print-fresh call
 run_shared() {
-  [ -n "${L7R_GATE_PRINT_FRESH:-}" ] && { printf '%s\n' "$TOOLS_BIN"; exit 0; }
+  [ -n "${L7R_GATE_PRINT_FRESH:-}" ] && { printf '%s\n' "$TOOLS_BIN" ${TOOLS_OWED:+owed}; exit 0; }
   L7R_GATE_BUILD=; [ -r "$TOOLS_BIN.build.json" ] && L7R_GATE_BUILD=$(< "$TOOLS_BIN.build.json")
   export L7R_GATE_BUILD L7R_GATE_TREE="$TREE" L7R_GATE_STARTED="$TOOLS_BIN"
   exec "$TOOLS_BIN" "$@"
@@ -211,7 +211,7 @@ own_detached() {
 # wait. The variants (browser, embed, mode-a, hamlet) are engines and stay their tree's, but a light tree's, which is refused (497 T09,
 # 501 T23). A call with the target or cargo seam and no `L7R_TOOLS_DIR` is a test's fixture.
 # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
-SEAM=; [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ] || SEAM=1
+SEAM= TOOLS_OWED=; [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ] || SEAM=1
 TOOLS_WHICH=own
 if [ -z "$SEAM" ]; then
   declare -F tools_which > /dev/null || { [ -r "$HERE/../hooks/lib/tool-source.sh" ] && . "$HERE/../hooks/lib/tool-source.sh"; }
@@ -219,6 +219,7 @@ if [ -z "$SEAM" ]; then
     l7r-gate|l7r-rust)
       ask=${L7R_GATE_OWN_BUILD:+own}; [ -z "${L7R_GATE_TOOLS:-}" ] || ask=tools; [ -z "$HOOK" ] || ask=hook
       wait=; [ -z "${L7R_GATE_PRINT_FRESH:-}" ] || [ "$ask" != tools ] || wait=wait
+      [ -z "${L7R_GATE_TOOLS_AHEAD:-}" ] || [ -z "$wait" ] || wait=ahead  # promotion's query waits for no build
       tools_at "$real"; tools_which "$TREE" "$SHARED" "$ask" $wait ;;
     *) ! tools_light "$TREE" || { echo "l7r-gate: refused - $SHARED is built in the tree that runs it, and ${TREE##*/} is a light tree, where nothing compiles; a Rust builder runs it - a measurement that needs it hands in as it stands (make builder-done) and goes to one (497 T09, 501 T23)" >&2; exit 1; } ;;
   esac
@@ -231,7 +232,7 @@ if [ "$TOOLS_WHICH" = kept ]; then
   elif tools_light "$TREE"; then match="$TARGET/tool/.tools-same.$SHARED$TAG"; fi
   use_kept() {
     [ -n "$match" ] && tools_same "$TREE" "$SHARED" "$match" "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml" \
-      || tools_use "$TOOLS_CLONE" "$SHARED"
+      || { [ -z "$match" ] && [ -n "$TOOLS_BIN" ]; } || tools_use "$TOOLS_CLONE" "$SHARED"
     [ -n "$TOOLS_BIN" ]
   }
   if ! use_kept; then

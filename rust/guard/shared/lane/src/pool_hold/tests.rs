@@ -12,6 +12,12 @@ fn the_tasks_are_read_with_their_feature() {
         parse("468 T108 T109, 451-x T3a").unwrap(),
         vec!["468 T108", "468 T109", "451 T3a"]
     );
+    // a standalone task's id names it alone, with a feature before it or none
+    assert_eq!(
+        parse("S2 468 T108 S3 T109").unwrap(),
+        vec!["standalone S2", "468 T108", "standalone S3", "468 T109"]
+    );
+    assert_eq!(parse("standalone S2").unwrap(), vec!["standalone S2"]);
     assert!(parse("T108").unwrap_err().contains("TASKS=\"468 T108\""));
     assert!(parse("468 bogus").unwrap_err().contains("bogus is neither"));
     assert!(parse("468 T").unwrap_err().contains("T is neither"));

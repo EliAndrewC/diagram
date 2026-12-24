@@ -649,6 +649,7 @@ fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
         |id: &str| format!("make promise-ruled RULING=FILE PROMISE=\"{promise}\" NAMED=\"{id}\"");
     let (f, id) = match words[..] {
         [f, id] if is_id(id) && digits(f) => (f, id),
+        [id] if l7r_base::py_text::is_standalone(id) => (l7r_base::names::STANDALONE, id),
         [id] if is_id(id) => {
             return Err(format!("make promise-ruled: RULING=FILE names its task with its feature, so the box can be ranked: {}", rerun(&format!("{feature} {id}"))));
         }
@@ -660,7 +661,10 @@ fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
         format!("make promise-ruled: RULING=FILE NAMED=\"{f} {id}\" names no open task (no open box in feature {f}): file one in the bugfix class, then record the ruling on its id:\n  make task-add F={f} BUGFIX=1 TITLE=\"<what enforces: {promise}>\"\n  {}", rerun(&format!("{f} T<n>")))
     };
     let found = l7r_records::features::spec_dir::matching(clone, f);
-    let Some(dir) = found.iter().find(|p| p.join("tasks.md").is_file()) else {
+    let Some(dir) = found
+        .iter()
+        .find(|p| l7r_records::features::spec_dir::has_tasks(p))
+    else {
         return Err(filing());
     };
     // the box is tagged in the file it stands in, a rolled-over tasks.md's part where one holds it

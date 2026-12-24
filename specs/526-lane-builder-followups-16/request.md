@@ -37,3 +37,9 @@ The GM, about 1:15 PM ET, naming the notice of a background command's end as the
 And a few minutes later:
 
 > A thing that the process reviewer should probably do is periodically look at just all of the messages that are in the main orchestrator session over the last hour. I mean, I'm not saying it needs to do this literally every hour. That seems like it's probably wasteful. But from time to time I don't know, once a day or something, look at an hour worth of messages or a random sampling or whatever, and then say like, "Hey, are there a bunch of messages here that should not be in the main session because it wastes turns and tokens?"
+
+## 2026-12-24: a problem the session names comes with its fix (RN-262)
+
+The GM, 2:29 PM ET, after the session wrote of a held tree "That was too slow on my part" and proposed nothing:
+
+> Also, if something has to wait 20 minutes for its ruling and it was too slow on your part, then what is the tooling fix that we are going to make in order to have that not happen in the future? And do we need to expand our checks of your messages? 'Cause we have stop hooks that I think run our messages through a separate LLM checker to specifically ask whether you have promised to do something without filing a task for it. And so, does that need to be widened? Because I'm surprised and considered a problem that you clearly identified a problem, and then there was no proposed fix for it or anything. You know?

@@ -217,6 +217,10 @@
       "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit"
     },
     {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each"
     },

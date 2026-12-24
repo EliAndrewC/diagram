@@ -13,7 +13,7 @@ use super::{dates, extended, fails, refused, said};
 use crate::Said;
 
 // `format` with each `%` placeholder of `git log` answered of `c`, written by `who`. One not known here stops the test.
-fn formatted(format: &str, c: &Commit, who: &str) -> String {
+pub(super) fn formatted(format: &str, c: &Commit, who: &str) -> String {
     let mut out = String::new();
     let mut rest = format;
     while let Some((before, after)) = rest.split_once('%') {
@@ -24,6 +24,7 @@ fn formatted(format: &str, c: &Commit, who: &str) -> String {
             ("x01", "\x01".to_owned()),
             ("x09", "\t".to_owned()),
             ("x1e", "\x1e".to_owned()),
+            ("x1f", "\x1f".to_owned()),
             ("H", c.id.clone()),
             ("P", c.parents.join(" ")),
             ("h", c.id[..7].to_owned()),
@@ -183,13 +184,17 @@ fn with_next(text: &str, holds: &impl Fn(&str) -> bool, out: &mut Vec<String>) {
     }
 }
 
-// `each` left with the commits of `--since=` on, where `w` gives one: a second, `@<seconds>`, or a day, `<YYYY-MM-DD>T<HH:MM:SS>`, here one
+// `each` left with the commits up to the second of `--until=@`, and of `--since=` on, where `w` gives them: a second, `@<seconds>`, or a day, `<YYYY-MM-DD>T<HH:MM:SS>`, here one
 // of UTC.
 fn within(each: &mut Vec<&Commit>, w: &Words) {
     let option = |name: &str| w.flags.iter().find_map(|f| f.strip_prefix(name));
     if let Some(from) = option("--since=@") {
         let from: u64 = from.parse().unwrap();
         each.retain(|c| c.when >= from);
+    }
+    if let Some(to) = option("--until=@") {
+        let to: u64 = to.parse().unwrap();
+        each.retain(|c| c.when <= to);
     }
     if let Some(from) = option("--since=").filter(|d| of_a_day(d)) {
         each.retain(|c| *dates::shown(c.when) >= *from);
@@ -284,10 +289,21 @@ impl Repo {
         Some(rows.map(|c| row(c, w, &a, &b)).collect())
     }
 
-    // `log -g -1 --date=unix --format=%gd <ref> --`: when the ref last moved, as its newest reflog entry names it.
-    pub fn last_move(&self, name: &str) -> Said {
-        if self.commit_of(name).is_none() {
+    // `log -g -1 --format=<form> <ref>`: the ref's newest reflog entry. With `%gd`, asked with `--date=unix`, it is when the ref last moved;
+    // any other form tells the commit it moved to.
+    pub fn last_move(&self, w: &Words) -> Said {
+        let name = w.free[0];
+        let Some(c) = self.commit_of(name) else {
             return fails(128);
+        };
+        let form = w.flags.iter().find_map(|f| f.strip_prefix("--format="));
+        if let Some(form) = form.filter(|f| *f != "%gd") {
+            let stands = self.moved.contains_key(name);
+            return said(if stands {
+                formatted(form, c, "t")
+            } else {
+                String::new()
+            });
         }
         let short = ["refs/heads/", "refs/remotes/"]
             .iter()
@@ -316,9 +332,11 @@ impl Repo {
         if w.has("--reverse") {
             each.reverse();
         }
-        let row = |c: &&Commit| match w.has("--parents") {
-            true => [&[c.id.clone()], &c.parents[..]].concat().join(" "),
-            false => c.id.clone(),
+        let row = |c: &&Commit| {
+            let when = w.has("--timestamp").then(|| c.when.to_string());
+            let parents = c.parents.iter().filter(|_| w.has("--parents")).cloned();
+            let words = when.into_iter().chain([c.id.clone()]).chain(parents);
+            words.collect::<Vec<_>>().join(" ")
         };
         said(each.iter().map(row).collect::<Vec<_>>().join("\n"))
     }

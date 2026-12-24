@@ -449,6 +449,13 @@
    "download": "H6",
    "archived": "gm-copies/sokahogaku28_1_2.pdf"
   },
+  "suga-omiya-daimyogashi.pdf": {
+   "evidence": "matched by the session at the inbox (feature 309 FR-012)",
+   "keys": [
+    "suga-omiya-daimyogashi"
+   ],
+   "archived": "gm-copies/suga-omiya-daimyogashi.pdf"
+  },
   "suitou-2.pdf": {
    "keys": [
     "maff-suitou-mizu"
@@ -476,6 +483,13 @@
    ],
    "evidence": "Sustainability 12(3):1180 Kunisaki matches entry URL",
    "archived": "gm-copies/sustainability-12-01180-v2.pdf"
+  },
+  "takashio-2015-kuji-sosho.pdf": {
+   "evidence": "matched by the session at the inbox (feature 309 FR-012)",
+   "keys": [
+    "takashio-2015-kuji-sosho"
+   ],
+   "archived": "gm-copies/takashio-2015-kuji-sosho.pdf"
   },
   "中山市风水林的药用植物资源.pdf": {
    "keys": [

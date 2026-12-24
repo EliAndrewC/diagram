@@ -254,3 +254,82 @@ fn a_repair_whose_red_staging_already_mended_is_closed_with_no_builder() {
     assert_eq!(repairs[0]["why"], "develop");
     assert!(l7r_queue::builder_queue::repairs::open(&w.common).is_empty());
 }
+
+// `line` appended to the pool's log.
+fn pool_line(w: &World, line: &serde_json::Value) {
+    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let text = std::fs::read_to_string(&log).unwrap();
+    std::fs::write(&log, format!("{text}{line}\n")).unwrap();
+}
+
+// The correctness tier's ejection of `change`, red in snapshot `batch`.
+fn red(change: &str, batch: &str) -> Ejection {
+    Ejection {
+        branch: STAGING.to_owned(),
+        change: change.to_owned(),
+        feature: "900-flow".to_owned(),
+        tasks: vec!["T01".to_owned()],
+        snapshot: change.to_owned(),
+        batch: batch.to_owned(),
+        why: "red".to_owned(),
+        units: vec!["notes/flow.txt".to_owned()],
+        ..Ejection::default()
+    }
+}
+
+// A DEPENDENT WHOSE DEPENDENCY'S REPAIR WAS EJECTED ONCE `develop` HELD IT is promoted: that ejection reverts nothing (it files a repair
+// on top), so the work the dependent was built on is there. Read as gone, it held promotion until a moot by hand (2026-12-24).
+#[test]
+fn a_dependent_is_promoted_past_a_repair_ejected_once_develop_holds_it() {
+    let w = World::new("flow-repair-stands");
+    let r = ejected(&w);
+    let change = l7r_lane::lane_log::write::repairs(&w.common)[0]["ejected"][0].clone();
+    held_as_task(&w, Some(&r));
+    handed(&hand_in_as(&w, "T01", FEATURE));
+    let repair = w.tip(STAGING);
+    assert!(w.promote());
+    assert_eq!(w.tip(DEVELOP), repair);
+    let out = eject(&w.lane(), "2026-12-24T16:43:49Z", &red(&repair, "check-2")).unwrap();
+    assert!(!matches!(out, Ejected::Reverted { .. }), "{out:?}");
+    onto_staging(&w, "notes/dependent.txt");
+    let dependent = w.tip(STAGING);
+    let done = json!({"utc": "2026-12-24T16:50:00Z", "event": "done", "handed_in": true, "base": "staged",
+        "detail": "900 T02", "commit": dependent, "built_on": [change]});
+    pool_line(&w, &done);
+    assert!(w.promote());
+    assert_eq!(w.tip(DEVELOP), dependent);
+}
+
+// A DEPENDENT WHOSE DEPENDENCY'S REPAIR WAS EJECTED AND REVERTED waits for the repair of that repair and is promoted with it. Both are
+// handed in under their repair's id (`main r<n>`), so neither names a task of the dependency.
+#[test]
+fn a_dependent_is_promoted_once_the_repair_of_an_ejected_repair_is_on_staging() {
+    let w = World::new("flow-repair-of-repair");
+    let r = ejected(&w);
+    let change = l7r_lane::lane_log::write::repairs(&w.common)[0]["ejected"][0].clone();
+    let answers = |file: &str, repair: &str| {
+        onto_staging(&w, file);
+        let done = json!({"utc": "2026-12-24T16:40:00Z", "event": "done", "base": "staged",
+            "detail": format!("main {repair}"), "repair_of": repair, "commit": w.tip(STAGING)});
+        pool_line(&w, &done);
+        w.tip(STAGING)
+    };
+    let first = answers("notes/first.txt", &r);
+    git(&w.lane(), &["checkout", "-q", "--detach", &first]);
+    let out = eject(&w.lane(), "2026-12-24T16:43:49Z", &red(&first, "check-2")).unwrap();
+    assert!(matches!(out, Ejected::Reverted { .. }), "{out:?}");
+    let entries = l7r_lane::lane_log::write::repairs(&w.common);
+    let next = entries.last().unwrap()["repair"].as_str().unwrap();
+    assert_ne!(next, r);
+    onto_staging(&w, "notes/dependent.txt");
+    let dependent = w.tip(STAGING);
+    let done = json!({"utc": "2026-12-24T16:50:00Z", "event": "done", "handed_in": true, "base": "staged",
+        "detail": "900 T02", "commit": dependent, "built_on": [change]});
+    pool_line(&w, &done);
+    w.promote();
+    assert_ne!(w.tip(DEVELOP), dependent);
+    assert!(!w.promote(), "nothing more to promote while it waits");
+    let mend = answers("notes/mend.txt", next);
+    assert!(w.promote());
+    assert_eq!(w.tip(DEVELOP), mend);
+}

@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 
 use l7r_base::builder_pool::Tree;
-use l7r_base::tempdir::TempDir;
+use l7r_gate_task_tree::told;
 use serde_json::{json, Value};
 
 use super::{clean, ended_in, free_closed, heal, repair_closed, repair_of, Heal};
@@ -131,18 +131,17 @@ fn a_clean_tree_with_its_report_written_is_freed_a_working_one_left_to_its_end()
 
 #[test]
 fn a_tree_is_clean_where_git_lists_nothing_untracked_files_included() {
-    let t = TempDir::new("lane-watchdog-heal-clean");
+    let t = told::dir("lane-watchdog-heal-clean");
     let tree = t.path().join("b1");
     std::fs::create_dir_all(&tree).unwrap();
     assert!(!clean(&tree), "not a repository: work it cannot read");
     let git = |args: &[&str]| {
-        let out = std::process::Command::new("git")
-            .arg("-C")
+        let mut git = std::process::Command::new("git");
+        git.arg("-C")
             .arg(&tree)
             .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(args)
-            .output()
-            .unwrap();
+            .args(args);
+        let out = l7r_gate_core::spawn::output(&mut git).unwrap();
         assert!(out.status.success(), "{args:?}");
     };
     git(&["init", "-q"]);
@@ -257,7 +256,7 @@ fn a_hold_whose_repair_closed_is_freed_clean_whatever_its_end() {
 
 #[test]
 fn the_close_frees_its_repair_s_clean_tree_and_keeps_one_carrying_work() {
-    let t = TempDir::new("lane-watchdog-heal-free-closed");
+    let t = told::dir("lane-watchdog-heal-free-closed");
     let common = t.path();
     let tree = |n: &str, feature: &str, task: &str| Tree {
         tree: PathBuf::from(format!("/w/{n}")),
@@ -322,9 +321,9 @@ fn the_close_frees_its_repair_s_clean_tree_and_keeps_one_carrying_work() {
 // work.
 #[test]
 fn a_tree_stopped_in_a_fix_up_s_merge_is_clean_and_an_unmarked_merge_is_not() {
-    use l7r_gate_core::ci::fixtures::{commit, git, repo};
+    use l7r_gate_core::ci::fixtures::{commit, git};
     use l7r_gate_task_tree::builder_tree::stopped_merge::{mark, Owed};
-    let dir = repo("lane-watchdog-heal-merge");
+    let dir = told::repo("lane-watchdog-heal-merge");
     let p = dir.path();
     commit(p, "a.rs", "one\n");
     git(p, &["branch", "side"]);
@@ -332,12 +331,9 @@ fn a_tree_stopped_in_a_fix_up_s_merge_is_clean_and_an_unmarked_merge_is_not() {
     let main = git(p, &["rev-parse", "HEAD"]);
     git(p, &["checkout", "-q", "side"]);
     commit(p, "a.rs", "three\n");
-    let out = std::process::Command::new("git")
-        .arg("-C")
-        .arg(p)
-        .args(["merge", "-q", &main])
-        .output()
-        .unwrap();
+    let mut git = std::process::Command::new("git");
+    git.arg("-C").arg(p).args(["merge", "-q", &main]);
+    let out = l7r_gate_core::spawn::output(&mut git).unwrap();
     assert!(!out.status.success());
     assert!(!clean(p), "a merge no fix-up's hand-in left is work");
     let owed = Owed {

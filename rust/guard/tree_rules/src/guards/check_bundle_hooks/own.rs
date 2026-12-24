@@ -32,8 +32,10 @@ fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-// A task id, and the feature number before it where one stands there.
-static NAMED: LazyLock<Regex> = LazyLock::new(|| re(r"(?:\b(\d{3})\s+)?\b(T\d+[a-z]?)\b"));
+// A task id, and the feature number before it where one stands there; or a standalone task's id, with the word `standalone` or `task`
+// before it, since a page session's own steps are named `S1` too.
+static NAMED: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?:\b(\d{3})\s+)?\b(T\d+[a-z]?)\b|\b(?:standalone|task)\s+(S\d+)\b"));
 
 // The task the dispatch in `input` serves, in the clone at `root`; None where nothing names one.
 pub(super) fn own_task(input: &Value, root: &Path) -> Option<Own> {
@@ -49,6 +51,12 @@ pub(super) fn own_task(input: &Value, root: &Path) -> Option<Own> {
 // The first task `text` names, its feature the number before it or the one that started it.
 fn named(text: &str, root: &Path) -> Option<Own> {
     let c = NAMED.captures(text).ok().flatten()?;
+    if let Some(own) = c.get(3) {
+        return Some(Own {
+            feature: l7r_base::names::STANDALONE.to_owned(),
+            tasks: vec![own.as_str().to_owned()],
+        });
+    }
     let task = c[2].to_owned();
     let feature = c
         .get(1)

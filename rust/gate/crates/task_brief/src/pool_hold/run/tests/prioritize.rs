@@ -428,3 +428,23 @@ fn a_task_named_by_the_gm_is_marked_with_their_words_and_its_place_kept() {
         0
     );
 }
+
+// A standalone task is put first by its id, what its file waits on pulled ahead of it: another standalone task, and a feature's.
+#[test]
+fn a_standalone_task_goes_first_with_what_its_file_waits_on() {
+    let (_dir, root) = world("prioritize-standalone");
+    let own = |id: &str, waits: &str| format!("---\nid: {id}\ntitle: own\n{waits}---\n");
+    let at = |id: &str| format!("specs/open/standalone-tasks/{id}.md");
+    put(&root, &at("S2"), &own("S2", "waits-on: S3, F9001.T01\n"));
+    put(&root, &at("S3"), &own("S3", ""));
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "S2, S3"]);
+    assert_eq!(run(&root, &words("9001 T02 S3"), "u").code, 0);
+    let got = prioritize(&root, "S2", "standalone");
+    assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
+    let r = pool_hold::run::read(&common_of(&root)).unwrap();
+    assert_eq!(
+        r.tasks,
+        ["standalone S3", "9001 T01", "standalone S2", "9001 T02"]
+    );
+}

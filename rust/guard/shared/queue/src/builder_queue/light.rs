@@ -86,7 +86,7 @@ impl Lights {
             && !tasks.is_empty()
             && tasks.iter().all(|t| {
                 // a repair spanning features names another's task `<feature>:<task>`
-                let (key, t) = t.split_once(':').unwrap_or((key, t));
+                let (key, t) = l7r_base::names::own(key, t);
                 self.tagged(key, t) && !self.back(key, t)
             })
     }
@@ -102,7 +102,7 @@ impl Lights {
     #[must_use]
     pub fn converts(&self, key: &str, tasks: &[String]) -> bool {
         tasks.iter().any(|t| {
-            let (key, t) = t.split_once(':').unwrap_or((key, t));
+            let (key, t) = l7r_base::names::own(key, t);
             self.line_of(key, t)
                 .and_then(|l| l7r_records::procedure::of(&l))
                 .is_some_and(|p| p.is_ok_and(|n| n == CONVERSION || n == CLOSE_OUT))

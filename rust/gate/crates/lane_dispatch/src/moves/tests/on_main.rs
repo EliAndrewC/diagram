@@ -4,7 +4,8 @@
 use std::path::{Path, PathBuf};
 
 use l7r_base::tempdir::TempDir;
-use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
+use l7r_gate_core::ci::fixtures::{commit, git, put};
+use l7r_gate_task_tree::told::{repo, Told};
 use l7r_lane::lane_log::{lines_of, mooted};
 use l7r_queue::builder_queue::repairs::open;
 use serde_json::{json, Value};
@@ -17,7 +18,7 @@ const BARE: &str = "const KEEP: usize = 8;\n";
 const GUESS: &str = "// PROCESS: GUESS\nconst KEEP: usize = 8;\n";
 
 struct World {
-    dir: TempDir,
+    dir: Told,
     common: PathBuf,
     change: String,
 }

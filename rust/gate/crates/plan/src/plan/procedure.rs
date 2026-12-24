@@ -20,7 +20,7 @@ pub const HAND_IN_MARK: &str = "Ledger-rows: written by the hand-in (486 T09)";
 
 // A task line's box and id, ticked or open, at any indent.
 static BOX: std::sync::LazyLock<fancy_regex::Regex> =
-    std::sync::LazyLock::new(|| super::sections::re(r"^\s*- \[[ xX]\] (T\d+[a-z]?)\b"));
+    std::sync::LazyLock::new(|| super::sections::re(r"^\s*- \[[ xX]\] ([ST]\d+[a-z]?)\b"));
 
 // The value of a close-out row's `as`, beside the reviewers' names a verdict row carries.
 pub const AS: &str = "procedure";

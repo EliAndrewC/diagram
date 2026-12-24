@@ -29,7 +29,7 @@ fn a_tick_whose_record_waits_on_staging_waits_with_it() {
     git(&root, &["update-ref", STAGING, &to]);
     let said = filed(&root, &tip, &to).unwrap().said();
     assert!(
-        said.contains("it would tick on develop specs/451-x T9, whose plan-review.json row"),
+        said.contains("it would tick on develop 451 T9, whose plan-review.json row"),
         "{said}"
     );
     assert_eq!(git(&root, &["rev-parse", DEVELOP]), start);
@@ -85,9 +85,7 @@ fn a_tick_a_filing_s_rollover_carries_waits_while_develop_s_plan_section_is_not_
     git(&root, &["update-ref", STAGING, &to]);
     let said = filed(&root, &tip, &to).unwrap().said();
     assert!(
-        said.contains(
-            "it would tick on develop specs/451-x T9, whose plan section there is not staging's"
-        ),
+        said.contains("it would tick on develop 451 T9, whose plan section there is not staging's"),
         "{said}"
     );
     assert_eq!(git(&root, &["rev-parse", DEVELOP]), start);

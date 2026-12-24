@@ -1,6 +1,7 @@
 // Two sides' trees joined over their base, and what stands on it: `merge`, `revert`, `cherry-pick` and `merge-file`.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
 use std::sync::Arc;
 
 use super::lines::{joined, written, Style};
@@ -338,35 +339,33 @@ impl Repo {
         }
         fails(0)
     }
+}
 
-    // `merge-file -p <ours> <base> <theirs>`: the text, and as its exit how many stops it holds.
-    pub fn merge_file(&self, from: &str, args: &[&str]) -> Said {
-        let (by, args) = valued(args, "--diff-algorithm");
-        let told = if by == ["histogram"] {
-            merged_runs
-        } else {
-            runs
-        };
-        let style = if args.contains(&"--diff3") {
-            Style::Base
-        } else if args.contains(&"--union") {
-            Style::Union
-        } else {
-            Style::Marks
-        };
-        let files: Vec<&str> = args
-            .iter()
-            .filter(|a| !a.starts_with('-'))
-            .copied()
-            .collect();
-        let texts = files
-            .iter()
-            .map(|f| std::fs::read_to_string(self.top.join(from).join(f)));
-        let Ok(texts) = texts.collect::<Result<Vec<_>, _>>() else {
-            return fails(255);
-        };
-        let parts = joined([&texts[1], &texts[0], &texts[2]], style, told);
-        let (out, code) = written(&parts, style, [files[0], files[1], files[2]]);
-        Said { out, ..fails(code) }
-    }
+// `merge-file -p <ours> <base> <theirs>` asked in `at`: the text, and as its exit how many stops it holds.
+pub fn merge_file(at: &Path, args: &[&str]) -> Said {
+    let (by, args) = valued(args, "--diff-algorithm");
+    let told = if by == ["histogram"] {
+        merged_runs
+    } else {
+        runs
+    };
+    let style = if args.contains(&"--diff3") {
+        Style::Base
+    } else if args.contains(&"--union") {
+        Style::Union
+    } else {
+        Style::Marks
+    };
+    let files: Vec<&str> = args
+        .iter()
+        .filter(|a| !a.starts_with('-'))
+        .copied()
+        .collect();
+    let texts = files.iter().map(|f| std::fs::read_to_string(at.join(f)));
+    let Ok(texts) = texts.collect::<Result<Vec<_>, _>>() else {
+        return fails(255);
+    };
+    let parts = joined([&texts[1], &texts[0], &texts[2]], style, told);
+    let (out, code) = written(&parts, style, [files[0], files[1], files[2]]);
+    Said { out, ..fails(code) }
 }

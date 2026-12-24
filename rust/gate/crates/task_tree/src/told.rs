@@ -258,6 +258,12 @@ impl Told {
         held(&self.asides).holder = Some(Holder { before, asks, end });
     }
 
+    // The refs and HEADs of the repository a test made at `root` are written on disk too, for code that reads those files itself: call it
+    // before the first commit or tree is made there.
+    pub fn mirrored(&self, root: &Path) {
+        l7r_held_git::mirrored(root);
+    }
+
     // The same repository given to a thread the test starts, for that thread to call.
     pub fn sharing(&self) -> impl FnOnce() + Send {
         let asides = Arc::clone(&self.asides);
@@ -277,6 +283,16 @@ pub fn empty(dir: TempDir, root: &Path) -> Told {
     let asides = Arc::default();
     let was = answering(Some(answers(&asides)));
     Told { dir, asides, was }
+}
+
+// A scratch directory whose thread's git is described: `git init` in it, or anywhere else, makes a repository there and starts nothing.
+// It is no repository itself until then.
+#[must_use]
+pub fn dir(tag: &str) -> Told {
+    let dir = TempDir::new(tag);
+    let aside = dir.path().join("held-git");
+    std::fs::create_dir_all(&aside).unwrap();
+    empty(dir, &aside)
 }
 
 // `ci::fixtures::repo` described: one engine file committed, `origin/main` at it.
