@@ -194,6 +194,28 @@
     "format": "/diagram/.git/l7r-close-out/522-T62-format-close.md",
     "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light3/reply.md"
    }
+  },
+  "T07": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:47:36Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T07-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T07-triage3/reply.md",
+    "ruled": "ask:GM_ESCALATIONS_FILTERED-drift",
+    "waived": []
+   }
+  },
+  "T98": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:47:36Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T07-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T07-triage3/reply.md",
+    "ruled": "ask:GM_ESCALATIONS_FILTERED-drift",
+    "waived": []
+   }
   }
  }
 }

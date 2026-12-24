@@ -1,0 +1,1 @@
+{"date": "2026-11-28", "command": "each escalation-check agent transcript's first to last record, under the session's subagents/ (461 T143's plan section, D9, which names no command)", "value": 110, "result": "76 escalation-check runs: median 32 s, 90th percentile 65 s, longest 110 s; WAIT_MINUTES set at 10 minutes, about five times the longest, a GUESS"}

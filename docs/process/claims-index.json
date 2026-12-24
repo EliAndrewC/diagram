@@ -327,6 +327,40 @@
   "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/escalation-check.md::An OFFER is not a decision item - judge it by significance#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.offer_significant -->",
+  "code": "6e0fb4e4aca6b9bc",
+  "note": "kept only where it might have been floated as a question; no count cap",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/escalation-check.md::Escalation check - is this actually worth the GM's attention?#TOOL_CALLS_BATCHED": {
   "checked": "2026-12-23",
   "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
@@ -358,6 +392,142 @@
   },
   "research": "705fa0a2e8df61d4",
   "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/escalation-check.md::MODE: PROMISE - a standing change in how the session works#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled -->",
+  "code": "4e1b8ed2f3825e56",
+  "note": "sends the check to the mode's four rulings",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/escalation-check.md::The five tests a DECISION item must pass#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.required_fix_cut -->",
+  "code": "c80a840edb29e154",
+  "note": "cuts the required fix; cost shapes how, never whether",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/escalation-check.md::When to dispatch this agent#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.review_filtered -->",
+  "code": "139367775b8ca0a6",
+  "note": "after a review returns, before the GM",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/escalation-check.md::When to dispatch this agent#GM_ESCALATIONS_FILTERED@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.question_filtered -->",
+  "code": "139367775b8ca0a6",
+  "note": "before any question or decision put to him",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  ".claude/agents/fix-check.md::When you are dispatched#REVIEW_OWED_ON_OCCASION": {
@@ -4559,6 +4729,74 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
+ "Makefile::owe#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed",
+  "code": "622377443843c607",
+  "note": "writes the one-off to the owed list",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::owe#GM_ESCALATIONS_FILTERED@2": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled",
+  "code": "622377443843c607",
+  "note": "records the check's ruling",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "Makefile::plan-verdict#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
   "claim": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewer_records",
@@ -7884,6 +8122,40 @@
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
+ "docs/process/feature-work/part-4.md::The development workflow of the root CLAUDE.md, in full (continued)#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.review_filtered -->",
+  "code": "bd48448e3d6ff549",
+  "note": "findings go through escalation-check first",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "docs/process/feature-work/part-4.md::The development workflow of the root CLAUDE.md, in full (continued)#SPEC_REVIEWED_BEFORE_BUILD": {
   "checked": "2026-12-23",
   "claim": "<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->",
@@ -8357,6 +8629,40 @@
    }
   },
   "research": "5d64309514c038b9",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/reviews/escalation-check-promise.md::escalation-check's MODE: PROMISE, the ruling on a promise made to the GM#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled -->",
+  "code": "4cc9d4c24a74bdee",
+  "note": "the four rulings, the plain words and the escape agree",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/process/reviews/part-1.md::Invoking a review agent: launch it EARLY, in the background, and never wait on it#AGENT_WAVE_THROUGH_WORKFLOW": {
@@ -30044,6 +30350,580 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ "rust/guard/questions/src/guards/escalation_hooks.rs::(file)#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `GM_ESCALATIONS_FILTERED`",
+  "code": "ce1ac8ff60679e1a",
+  "note": "known (522 T93): `stop` calls `ask_unfiltered` only where `armed.is_empty()`, so with a review armed, out, already refused for or just found disposed no question or offer is read; decided: \"A QUESTION TO THE GM IS FILTERED, REVIEW OR NO REVIEW\"; fix: code; effect: a question in the final message reaches the GM unfiltered while a review is pending or just disposed of; reopens: the GM rules that a question sent while a review is armed or just disposed of needs no filter of its own",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/questions/src/guards/escalation_hooks.rs::ASK#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ESCALATIONS_FILTERED.question_filtered",
+  "code": "b80d7ee003581616",
+  "note": "an ask's own words",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/questions/src/guards/escalation_hooks.rs::OFFER#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ESCALATIONS_FILTERED.offer_significant",
+  "code": "367d0e373596996b",
+  "note": "offers read apart from asks",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/questions/src/guards/escalation_hooks.rs::REVIEW_AGENTS#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ESCALATIONS_FILTERED.review_filtered",
+  "code": "1dfb0e3c033782fb",
+  "note": "the three decided agents",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/questions/src/guards/escalation_hooks.rs::all_disposed#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ESCALATIONS_FILTERED.disposed_review_passes",
+  "code": "35bfe2caaa4d7d24",
+  "note": "the review's own rows since its dispatch",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/questions/src/guards/escalation_hooks.rs::ask_unfiltered#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ESCALATIONS_FILTERED.question_filtered",
+  "code": "5f1c00ef417624ea",
+  "note": "refused once a message",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/questions/src/guards/escalation_hooks.rs::ask_unfiltered#GM_ESCALATIONS_FILTERED@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ESCALATIONS_FILTERED.offer_significant",
+  "code": "5f1c00ef417624ea",
+  "note": "known (523 T44): the OFFER UNFILTERED refusal says only to dispatch the filter and names no significance test; decided: \"a message carrying only offers is refused once with the SIGNIFICANCE instruction\"; fix: code; effect: the session is not told that a minor offer should be dropped, so it spends a filter pass on one it could have cut; reopens: sessions refused over an offer drop the minor ones as often without the significance words in the refusal as with them",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/questions/src/guards/escalation_hooks.rs::judge#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ESCALATIONS_FILTERED.review_filtered",
+  "code": "03aa094f54a44158",
+  "note": "the coordinating session alone, as why.md says",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/questions/src/guards/escalation_hooks.rs::judge_ask#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ESCALATIONS_FILTERED.question_filtered",
+  "code": "5998b9d4cab02352",
+  "note": "the kept-id pass is stated in why.md, its want of a ruling with it",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/questions/src/guards/escalation_hooks.rs::judge_ask#GM_ESCALATIONS_FILTERED@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ESCALATIONS_FILTERED.offer_significant",
+  "code": "5998b9d4cab02352",
+  "note": "an ask wins over an offer; the kept-id pass is stated in why.md as past the card, with no ruling found",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/questions/src/guards/escalation_hooks.rs::pretool#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ESCALATIONS_FILTERED.review_filtered",
+  "code": "3ec77c5d9ea04db5",
+  "note": "known (523 T44): `prompt.contains(\"ESCALATION_OK\")` disarms on the bare token with no reason, and on a prompt that only mentions it; decided: \"escape `ESCALATION_OK` with a reason\"; fix: code; effect: a review's findings can reach the GM unfiltered with no reason given; reopens: a review dispatch carrying a true ESCALATION_OK reason is refused because the reason's form could not be read, and the bare token would have let it run",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/questions/src/guards/escalation_hooks.rs::returned#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ESCALATIONS_FILTERED.review_filtered",
+  "code": "18e8ce18bfa9dd62",
+  "note": "the review's return ends its wait",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/questions/src/guards/escalation_hooks.rs::stop#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ESCALATIONS_FILTERED.review_filtered",
+  "code": "cbecf9f27de57e82",
+  "note": "known (523 T44): the state holds one armed review, so of two dispatched the first is never held for, and the second's disposed rows disarm both; decided: \"dispatch ARMS a requirement and an `escalation-check` dispatch DISARMS it; the turn may not close in between\"; fix: code; effect: the first review's open findings reach the GM unfiltered; reopens: two reviews dispatched together are each refused for, and the second refusal only repeats a filter pass that had already read both reviews' findings in one draft",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/questions/src/guards/escalation_hooks.rs::stop#GM_ESCALATIONS_FILTERED@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ESCALATIONS_FILTERED.disposed_review_passes",
+  "code": "cbecf9f27de57e82",
+  "note": "disposed rows disarm the review; the question left unread there is under the (file) key",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/questions/src/guards/escalation_hooks/owed.rs::HOLD_MINUTES#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed",
+  "code": "b1f5c9b02bfe1cc3",
+  "note": "60, a GUESS",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/questions/src/guards/escalation_hooks/owed.rs::SHARED#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed",
+  "code": "5173cd00ecf36f2a",
+  "note": "3, a GUESS",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/questions/src/guards/escalation_hooks/owed.rs::WAIT_MINUTES#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled",
+  "code": "6b7e12cd0c5e7fa5",
+  "note": "10, a GUESS",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/questions/src/guards/escalation_hooks/owed.rs::owe#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it",
@@ -30079,6 +30959,108 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
+ "rust/guard/questions/src/guards/escalation_hooks/owed.rs::remind#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed",
+  "code": "f28a0f05b3187322",
+  "note": "`named_under(row, capped.as_deref())` skips a due item already named under the current cap, however long ago, where CLAUDE.md says \"it is named again an hour on\" and why.md names no such exception; the old history says only \"holding a Stop once an hour\"; fix: claim (one_off_owed's \"it is named again an hour on\" should add, there or in why.md, that while a cap stands an item is named once under it, from the code's `CAP_NAMED` line, the reason not recorded in this bundle); effect: while a cap stands, a due item left open is not named a second time",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/questions/src/guards/escalation_hooks/owed.rs::ruled#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled",
+  "code": "892ce24407d58678",
+  "note": "records the ruling, ranks a FILE, asks the plain words",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/questions/src/guards/escalation_hooks/owed.rs::unheld#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed",
+  "code": "d1fbb2c335e1a5c0",
+  "note": "an item a line, by id or shared words",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/questions/src/guards/escalation_hooks/owed.rs::waited#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it",
@@ -30112,6 +31094,74 @@
    }
   },
   "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/questions/src/guards/escalation_hooks/promise.rs::owed_rule#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed",
+  "code": "e7282d434a970d1e",
+  "note": "OWED_OK opens the one-off hold alone; due items still hold",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/questions/src/guards/escalation_hooks/promise.rs::promise_rule#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled",
+  "code": "84244e932c177b84",
+  "note": "one recorded ruling ends the hold for all open, as the card now says",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/run_state/src/guards/agent_stall_hooks.rs::Limits#AGENT_STALL_REPORTED": {
@@ -43630,6 +44680,108 @@
   },
   "research": "4eb15d29fc637d6b",
   "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/records/src/ledger.rs::RULE_FROM#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ESCALATIONS_FILTERED.disposed_review_passes",
+  "code": "9b8fa3fbf671bb4d",
+  "note": "2026-10-11",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/records/src/ledger.rs::disposed#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ESCALATIONS_FILTERED.disposed_review_passes",
+  "code": "a24adc96a40cfb19",
+  "note": "no finding named or a clean verdict, as the card now says",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/records/src/ledger.rs::disposed_since#GM_ESCALATIONS_FILTERED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GM_ESCALATIONS_FILTERED.disposed_review_passes",
+  "code": "12614b6b3d97d9ff",
+  "note": "at least one row, every one disposed",
+  "pages": {
+   "GM_ESCALATIONS_FILTERED": {
+    "blocks": [
+     "c553ecb8788338fc",
+     "424799985e9e869e",
+     "e64cd3d9beeb25c4",
+     "8d177f2264e82833",
+     "494bd4ca169ddb8d",
+     "8ac6b0533e8df61c",
+     "5ea2a6019f649c2a",
+     "2050c6392366f945",
+     "e21e0dda40e84dff",
+     "7064bb0a181d7c0f",
+     "95519c09b9d6b4ca",
+     "86698dfbb2b3b31c",
+     "dad15af2b746d1f8",
+     "6968dad0106098fb",
+     "d17684d5906657e0",
+     "1c293a3eb948c621",
+     "e42c4217e8406215",
+     "8fa9d0bb98f0d36b"
+    ],
+    "ident": "bea31028dbd68f72"
+   }
+  },
+  "research": "238d09e641ab878e",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/shared/records/src/procedure.rs::RECORDER#PLAN_REVIEWED_BEFORE_TICK": {

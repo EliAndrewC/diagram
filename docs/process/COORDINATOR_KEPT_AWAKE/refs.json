@@ -1127,6 +1127,10 @@
     },
     {
       "file": "docs/process/claims-blocks.json",
+      "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {

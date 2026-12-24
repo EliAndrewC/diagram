@@ -126,18 +126,6 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled"
     },
     {
-      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/defer.rs",
-      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED"
-    },
-    {
-      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/estimate.rs",
-      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED"
-    },
-    {
-      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/underway.rs",
-      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED"
-    },
-    {
       "file": "rust/guard/shared/records/src/ledger.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.disposed_review_passes"
     },
@@ -160,7 +148,9 @@
     "docs/process/GM_REVIEW_AFTER_LANDING/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/audits/citation-trials/522-T07.md",
     "docs/process/audits/declined-escalation-sonnet.md",
+    "docs/process/claims-index.json",
     "docs/process/feature-work/part-2.md",
     "docs/process/feature-work/part-4.md",
     "docs/process/process-decisions/part-1.md",
@@ -170,14 +160,14 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-24/citation-trials/GM_ESCALATIONS_FILTERED.md",
+    "docs/records/review-ledger/2026-12-107.md",
+    "docs/records/review-ledger/2026-12-108.md",
     "rust/guard/questions/src/guards/escalation_hooks.rs",
     "rust/guard/questions/src/guards/escalation_hooks/owed.rs",
     "rust/guard/questions/src/guards/escalation_hooks/owed/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks/promise.rs",
-    "rust/guard/questions/src/guards/escalation_hooks/promise/defer.rs",
-    "rust/guard/questions/src/guards/escalation_hooks/promise/estimate.rs",
     "rust/guard/questions/src/guards/escalation_hooks/promise/tests.rs",
-    "rust/guard/questions/src/guards/escalation_hooks/promise/underway.rs",
     "rust/guard/questions/src/guards/escalation_hooks/tests.rs",
     "rust/guard/shared/records/src/ledger.rs",
     "rust/guard/shared/records/src/ledger/tests.rs",
@@ -191,6 +181,22 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "docs/process/reviews/escalation-check-promise.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "specs/429-memory-rules-as-guards/plan-done.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "specs/429-memory-rules-as-guards/research.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "specs/461-landing-lane/archive/plan-done/012-T35-T153.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/396-T559-T559.md"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -242,6 +248,14 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "500 T29"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "502 T36"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "522 T07"
     },
     {
@@ -251,6 +265,14 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "522 T94"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "523 T39"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "523 T44"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
@@ -274,19 +296,7 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
-      "name": "rust/guard/questions/src/guards/escalation_hooks/promise/defer/tests.rs"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
-      "name": "rust/guard/questions/src/guards/escalation_hooks/promise/estimate/tests.rs"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "rust/guard/questions/src/guards/escalation_hooks/promise/tests.rs"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
-      "name": "rust/guard/questions/src/guards/escalation_hooks/promise/underway/tests.rs"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
@@ -303,6 +313,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "tests/hooks/test-escalation-hooks.sh"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements.jsonl",
+      "name": "461 T143"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2026-11-26/escalation-levers/m14-results.md",
@@ -323,6 +337,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/CLAUDE.md",
       "name": "specs/429-memory-rules-as-guards/research.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/results/2026-12-24T10-09-00Z/commands.txt",
+      "name": "522 T98"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/why.md",
@@ -356,6 +374,34 @@
     },
     {
       "file": "Makefile",
+      "rule": "GM_ESCALATIONS_FILTERED.standing_change_ruled"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GM_ESCALATIONS_FILTERED.disposed_review_passes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GM_ESCALATIONS_FILTERED.offer_significant"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GM_ESCALATIONS_FILTERED.one_off_owed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GM_ESCALATIONS_FILTERED.question_filtered"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GM_ESCALATIONS_FILTERED.required_fix_cut"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GM_ESCALATIONS_FILTERED.review_filtered"
+    },
+    {
+      "file": "docs/process/claims-index.json",
       "rule": "GM_ESCALATIONS_FILTERED.standing_change_ruled"
     },
     {
