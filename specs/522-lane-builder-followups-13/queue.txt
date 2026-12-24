@@ -15,3 +15,4 @@ T09 fix crates=- files=docs/process/GM_SOURCE_BLOCKS_UNEDITABLE procedure=proces
 T10 fix crates=- files=docs/process/GUARD_CRATE_NOT_DEPENDED_ON procedure=process-decision-conversion
 T58 fix crates=- files=docs/process/GUARD_ESCAPE_STATES_REASON procedure=process-decision-conversion
 T60 fix crates=- files=docs/process/GUARD_FIRINGS_LOGGED procedure=process-decision-conversion
+T61 fix crates=- files=docs/process/HEADLESS_SESSION_RESUMED procedure=process-decision-conversion
