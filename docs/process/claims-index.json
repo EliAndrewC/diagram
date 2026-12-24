@@ -2053,6 +2053,40 @@
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/verdict-apply.md::The steps#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->",
+  "code": "240e50e050d92b52",
+  "note": "the permit with its reason, then the Edit",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/verdict-apply.md::The verdict apply - one format verdict into one ident's text#TOOL_CALLS_BATCHED": {
   "checked": "2026-12-23",
   "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
@@ -3461,6 +3495,40 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
+ "Makefile::guard-edit#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour",
+  "code": "dca3886f2d873d00",
+  "note": "grants the hour's permit with its reason",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "Makefile::guard-messages#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "# PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind",
@@ -3861,7 +3929,7 @@
    }
   },
   "research": "4697da6b35a15bf1",
-  "triaged": "2026-12-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "Makefile::step-back-off#DISK_SWEPT_BY_AGE": {
@@ -4316,7 +4384,7 @@
    }
   },
   "research": "ab7a877aa6046a56",
-  "triaged": "2026-12-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/engine/rust-code.md::How the Rust code is written#COVERAGE_FLOOR_FULL": {
@@ -4693,6 +4761,40 @@
   "research": "2005be263f7de767",
   "triaged": "2026-12-20",
   "verdict": "IN-STEP"
+ },
+ "docs/process/conversion-sites.md::The conversion's rule sites: found, cited, noted#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->",
+  "code": "59b7f4f35e9b61df",
+  "note": "the pitfall's list of guard files (lines 30-32) reads as whole but names only the root Makefile and leaves out scripts/hooks/l7r-guard.sh, scripts/hooks/l7r-hook, switches.json, work-budget.json and the other crates under rust/guard/ (command_rules/src/, where this guard stands); decided: \"any `Makefile`, `scripts/**/*-hooks.sh`, `.claude/settings.json`, `tests/rolls.py`, `docs/settings/switches.json`, `docs/settings/work-budget.json`\"; fix: code (the page's list); effect: a converter citing a site in an unlisted guard file makes a plain write and is refused once; reopens: a file in the old list, such as `scripts/hooks/l7r-hook` or a Makefile below the root, is found to take a citation line by a plain write with no refusal",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
  },
  "docs/process/diff-run.md::The keys#PLAN_LINTED_BEFORE_REVIEW": {
   "checked": "2026-12-19",
@@ -22416,6 +22518,511 @@
   "research": "e2b57a2040377a48",
   "verdict": "IN-STEP"
  },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::(file)#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON",
+  "code": "db57dfe7f57accfd",
+  "note": "the header states the decision and the permit constant is the decided hour",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::MAKEFILE_MARKER#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only",
+  "code": "45fa062032b94f10",
+  "note": "refuses the marker and names the permit",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::PERMIT_SECONDS#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour",
+  "code": "a4e77d120675b4a7",
+  "note": "3600 s, as ident.json and the old \"a permit for an hour\"",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::adds_marker#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only",
+  "code": "ede421bd6c6f6704",
+  "note": "finds an edit that adds a marker",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::budget#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.budget_by_its_targets",
+  "code": "578d968ff3f61c76",
+  "note": "names the one guard file the permit refuses",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::budget_text#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.budget_by_its_targets",
+  "code": "5c9695db9f2d8054",
+  "note": "known (519 T64): the refusal says the file is written \"only by the budget targets - not by an edit\", but `judge` passes an edit of it carrying the marker and a reason, and why.md says the refusal is wrong here; decided: \"or the `GUARD_EDIT_OK` marker with a reason, the root Makefile taking only the permit\"; fix: code; effect: a session with a table edit no budget target makes is told that no edit passes, though the marker would; reopens: a budget figure is found changed by a marker edit without the GM's words, after the refusal had told the session of the marker",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::cli#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour",
+  "code": "ce26d57bf5ee560c",
+  "note": "for work-budget.json `!grantable` prints \"is not a guard file, so its edits need no permit\", but the file is on the guard list and a plain edit of it is refused; the refusal names no budget target either; decided: \"The guard files (`held`, read by `make_only_hooks.rs` for the shell route too): any `Makefile`, ... `docs/settings/work-budget.json`\"; fix: code; effect: a session that asks for a permit is told to edit freely, then is refused at the edit; reopens: work-budget.json leaves the guard list, so that a plain edit of it with no reason is meant to pass",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::grantable#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour",
+  "code": "b5a9d06befd755ca",
+  "note": "it also grants `<clone>/context-cap:<agent id>`, which is no guard file, a choice its comment states (\"`make context-ok`'s permit for one agent past the context cap\"), where the card says a permit \"covers the one file it names\" and is refused for what is no guard file; fix: claim (why.md `permit_an_hour`: add that the same store and hour also carry `make context-ok`'s permit for one agent past the context cap, which names an agent and no file, from the code's lines 73-79); effect: none",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::held#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.files_held",
+  "code": "e8deb7eac89ffea1",
+  "note": "by name, less scratch, shared with the shell route",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::judge#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.reason_stated",
+  "code": "7b03cba44ed3effe",
+  "note": "`body.contains(TOKEN)` takes any marker in the new text, so one that already stood in the replaced text (or in a file written whole) passes as this edit's reason, as why.md admits; on the root Makefile a kept marker passes with no permit; decided: \"An edit of a guard file states its reason first\"; fix: code; effect: a wrong write passes: an edit around an old marker weakens a guard with no reason of its own, and the log records the old one; reopens: edits that kept an old marker are read back from the guard log and the old marker's reason is found to be the true reason for each new edit",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::judge#GUARD_EDIT_STATES_REASON@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.reason_stated",
+  "code": "7b03cba44ed3effe",
+  "note": "no marker and no permit is refused",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::permit_reason#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour",
+  "code": "1a9947349bc9c391",
+  "note": "one file, one hour, its own tree's git directory",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::project_worktree#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.scratch_free",
+  "code": "2e5e17d0837b051c",
+  "note": "a scratch worktree of a project stays held",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::read_context#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.told_on_read",
+  "code": "ca6e1d0ea002b401",
+  "note": "`budget(path) || makefile_below` (line 199) returns None, so a Read of `work-budget.json` or of a `Makefile` below the root is told nothing, where `told_on_read` covers every guard file and why.md says \"The code falls short for two guard files\"; decided: \"a Read of a guard file says so before an edit is written\"; fix: code; effect: an edit of either file is refused once with no warning before it; reopens: Reads of nested Makefiles and of the budget table, once told, are found to be followed by an edit so rarely that the notices cost more than the refusals they save",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::scratch#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.scratch_free",
+  "code": "8b1a1ea13d1c666d",
+  "note": "real path under /tmp or $TMPDIR and in no project tree or worktree of one; the $TMPDIR exceptions are in why.md",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/command_rules/src/guards/make_only_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.make_only",
@@ -22447,6 +23054,73 @@
   },
   "research": "7d0b2fa8889a2a3e",
   "triaged": "2026-12-18",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/make_only_hooks.rs::judge#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route",
+  "code": "93886715c12633d0",
+  "note": "the `guard-edit-ok` branch passes any command with a reasoned trailing comment, the root Makefile's among them, and the `guard-write` refusal offers that comment with no exception for it (it also says work-budget.json takes no marker, which the branch does not enforce); decided: \"the ROOT MAKEFILE takes only that\"; fix: code; effect: a wrong write passes: a shell write of the root Makefile goes through on `# GUARD_EDIT_OK: <reason>` with no permit, and can put markers in the file that no check finds; reopens: a needed root Makefile change is found that only a shell command can make, so that the permit followed by the Edit tool cannot carry it",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/command_rules/src/guards/make_only_hooks.rs::walked_write#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route",
+  "code": "08eae440164bfce4",
+  "note": "judges shell writes by the same list; the `CDPATH` and `worktree add` case is as the card states",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
   "verdict": "IN-STEP"
  },
  "rust/guard/command_rules/src/guards/no_poll_hooks.rs::(file)#WAIT_BOUNDED_BY_PRODUCER": {
@@ -22934,6 +23608,40 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "DRIFTED"
  },
+ "rust/guard/guide/04-writing-a-guard.md::`rust/guard/` - writing a guard#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->",
+  "code": "15335323bcbf216d",
+  "note": "a settings edit takes the permit with its reason",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/questions/src/guards/escalation_hooks/owed.rs::owe#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it",
@@ -23322,6 +24030,7 @@
    }
   },
   "research": "08e0ff54b5a427f5",
+  "triage": "touched",
   "verdict": "IN-STEP"
  },
  "rust/guard/run_state/src/guards/blocked_fetch_hooks.rs::attempts_said#GUARD_MESSAGE_TERSE": {
@@ -33175,6 +33884,74 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/paths/src/guard_files.rs::named#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.files_held",
+  "code": "035c71cf3042c5c5",
+  "note": "the decided list, suites free",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/paths/src/guard_files.rs::source#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.files_held",
+  "code": "86b958d6a7a3b606",
+  "note": "guard crates' sources, manifests and launchers, tests free",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/shared/queue/src/builder_queue.rs::(file)#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
@@ -36500,7 +37277,7 @@
    }
   },
   "research": "4697da6b35a15bf1",
-  "triaged": "2026-12-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs::aged#DISK_SWEPT_BY_AGE": {
@@ -37078,7 +37855,7 @@
    }
   },
   "research": "4697da6b35a15bf1",
-  "triaged": "2026-12-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo.rs::gone#DISK_SWEPT_BY_AGE": {
@@ -37160,7 +37937,7 @@
    }
   },
   "research": "4697da6b35a15bf1",
-  "triaged": "2026-12-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo.rs::loose#DISK_SWEPT_BY_AGE": {
@@ -37778,7 +38555,7 @@
    }
   },
   "research": "4697da6b35a15bf1",
-  "triaged": "2026-12-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers.rs::event_copies#DISK_SWEPT_BY_AGE": {
@@ -38066,7 +38843,7 @@
    }
   },
   "research": "4697da6b35a15bf1",
-  "triaged": "2026-12-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/prune.rs::still_stale#DISK_SWEPT_BY_AGE": {
@@ -38107,7 +38884,7 @@
    }
   },
   "research": "4697da6b35a15bf1",
-  "triaged": "2026-12-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp.rs::READ_LATER#DISK_SWEPT_BY_AGE": {
@@ -38559,7 +39336,7 @@
    }
   },
   "research": "4697da6b35a15bf1",
-  "triaged": "2026-12-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "scripts/container/builder-brief.md::The rules behind a code builder's brief#AGENT_SHARED_PROMPT_IN_FILE": {
@@ -41175,27 +41952,29 @@
    "AGENT_STALL_REPORTED": {
     "blocks": [
      "89786a2023d5b95a",
-     "a83b623509a4393b",
-     "e4ff542c993149e6",
+     "12dee9f5ab14e66f",
+     "3369465608272531",
      "c1409613d3fbee34",
      "6f0436c3fdb00fef",
-     "945694cf8aa99e84",
+     "d246f69afb8c2c07",
      "3c0ff1eca6d447e6",
      "62675a1cc899650c",
-     "b389e5e22fe87501",
+     "fa017c62e365591c",
+     "0ec1d4b03921c65b",
+     "f9757996d24817da",
      "2954a7c60e904739",
      "029fb7ad039163dc",
-     "978dbaa106456eb4",
-     "bd06893d7cb7645d",
+     "7287494f6319972c",
      "d84f19db1cf33e06",
-     "48b514e5189a02ca",
+     "2d4a2a54542c646a",
      "b6486b2fde9050ca",
      "2301df7f0399b05b"
     ],
     "ident": "9a02cb16b8af5ba5"
    }
   },
-  "research": "08e0ff54b5a427f5",
+  "research": "c48a6b22b94690c8",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "scripts/hooks/agent-stall-hooks.sh::case \"${1:-}\" in#AGENT_STALL_REPORTED@2": {
@@ -41207,27 +41986,29 @@
    "AGENT_STALL_REPORTED": {
     "blocks": [
      "89786a2023d5b95a",
-     "a83b623509a4393b",
-     "e4ff542c993149e6",
+     "12dee9f5ab14e66f",
+     "3369465608272531",
      "c1409613d3fbee34",
      "6f0436c3fdb00fef",
-     "945694cf8aa99e84",
+     "d246f69afb8c2c07",
      "3c0ff1eca6d447e6",
      "62675a1cc899650c",
-     "b389e5e22fe87501",
+     "fa017c62e365591c",
+     "0ec1d4b03921c65b",
+     "f9757996d24817da",
      "2954a7c60e904739",
      "029fb7ad039163dc",
-     "978dbaa106456eb4",
-     "bd06893d7cb7645d",
+     "7287494f6319972c",
      "d84f19db1cf33e06",
-     "48b514e5189a02ca",
+     "2d4a2a54542c646a",
      "b6486b2fde9050ca",
      "2301df7f0399b05b"
     ],
     "ident": "9a02cb16b8af5ba5"
    }
   },
-  "research": "08e0ff54b5a427f5",
+  "research": "c48a6b22b94690c8",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "scripts/hooks/agent-stall-hooks.sh::case \"${1:-}\" in#AGENT_STALL_REPORTED@3": {
@@ -41239,27 +42020,29 @@
    "AGENT_STALL_REPORTED": {
     "blocks": [
      "89786a2023d5b95a",
-     "a83b623509a4393b",
-     "e4ff542c993149e6",
+     "12dee9f5ab14e66f",
+     "3369465608272531",
      "c1409613d3fbee34",
      "6f0436c3fdb00fef",
-     "945694cf8aa99e84",
+     "d246f69afb8c2c07",
      "3c0ff1eca6d447e6",
      "62675a1cc899650c",
-     "b389e5e22fe87501",
+     "fa017c62e365591c",
+     "0ec1d4b03921c65b",
+     "f9757996d24817da",
      "2954a7c60e904739",
      "029fb7ad039163dc",
-     "978dbaa106456eb4",
-     "bd06893d7cb7645d",
+     "7287494f6319972c",
      "d84f19db1cf33e06",
-     "48b514e5189a02ca",
+     "2d4a2a54542c646a",
      "b6486b2fde9050ca",
      "2301df7f0399b05b"
     ],
     "ident": "9a02cb16b8af5ba5"
    }
   },
-  "research": "08e0ff54b5a427f5",
+  "research": "c48a6b22b94690c8",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "scripts/hooks/finished-run-hooks.sh::case \"${1:-}\" in#FINISHED_RUN_REPORTED+LIVE_RUN_NOT_ABANDONED": {

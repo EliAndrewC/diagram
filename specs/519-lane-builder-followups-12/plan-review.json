@@ -1184,6 +1184,24 @@
     "format": "/diagram/.git/l7r-close-out/519-T54-UNCOMMITTED_WORK_NOT_DISCARDED-format-close-ruling.md",
     "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md"
    }
+  },
+  "T55": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T05:48:25Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T55-GUARD_EDIT_STATES_REASON-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light3/reply.md"
+   }
+  },
+  "T72": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T05:48:25Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/519-T55-GUARD_EDIT_STATES_REASON-format-close-ruling.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light3/reply.md"
+   }
   }
  }
 }
