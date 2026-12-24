@@ -3,9 +3,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::TempDir;
-use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
+use l7r_gate_core::ci::fixtures::{commit, git, put};
 use l7r_gate_core::Reply;
+use l7r_gate_task_tree::told::{repo, Told};
 use l7r_lane::lane_log::{lines_of, mooted};
 use l7r_queue::builder_queue::repairs::open;
 use serde_json::{json, Value};
@@ -16,7 +16,7 @@ const UNIT: &str =
     "continue: Put T01's change back onto develop, and in the same change register its constant.";
 
 struct World {
-    dir: TempDir,
+    dir: Told,
     common: PathBuf,
     coordinator: PathBuf,
 }

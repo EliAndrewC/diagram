@@ -4,8 +4,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::TempDir;
-use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
+use l7r_gate_core::ci::fixtures::{commit, git, put};
+use l7r_gate_task_tree::told::{repo, Told};
 use l7r_lane::lane_log::{lines_of, mooted};
 use serde_json::{json, Value};
 
@@ -16,7 +16,7 @@ const NOW: &str = "2026-12-02T12:00:00Z";
 const REFS: [&str; 2] = ["refs/l7r/done/463-T115", "refs/l7r/done/468-T55"];
 
 struct World {
-    dir: TempDir,
+    dir: Told,
     common: PathBuf,
     fix: String,
 }

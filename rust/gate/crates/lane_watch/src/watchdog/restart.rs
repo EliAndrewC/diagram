@@ -91,7 +91,7 @@ pub fn again(
 // restart or none came.
 #[must_use]
 pub fn cli(common: &Path) -> Reply {
-    cli_by(common, &crate::hold::now, &crate::wake::clock_sleep)
+    cli_by(common, &crate::real::now, &crate::real::sleep)
 }
 
 // [`cli`] by the clock `now` and `sleep`.

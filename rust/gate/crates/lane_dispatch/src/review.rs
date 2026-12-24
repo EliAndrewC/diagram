@@ -40,9 +40,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
-use std::io::Write as _;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Command;
 
 use l7r_gate_core::Reply;
 use l7r_gate_process_checks::checks::process_idents::criteria;
@@ -514,45 +513,24 @@ fn patch_ids(tree: &Path, names: &BTreeSet<String>) -> BTreeMap<String, String> 
 
 // `git -C tree args` with `input` on its standard input: its stdout where it succeeded.
 fn piped(tree: &Path, args: &[&str], input: &str) -> Option<String> {
-    let mut child = l7r_gate_core::spawn::spawn(
-        Command::new("git")
-            .arg("-C")
-            .arg(tree)
-            .args(args)
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null()),
-    )
-    .ok()?;
-    let mut stdin = child.stdin.take()?;
-    let text = input.to_owned();
-    // Written from a thread of its own, so a large list never fills the pipe while its output waits to be read.
-    let writer = std::thread::spawn(move || stdin.write_all(text.as_bytes()));
-    let done = child.wait_with_output().ok()?;
-    let _ = writer.join();
+    let mut git = Command::new("git");
+    git.arg("-C").arg(tree).args(args);
+    let done = l7r_gate_core::spawn::fed(&mut git, input.to_owned()).ok()?;
     done.status
         .success()
         .then(|| String::from_utf8_lossy(&done.stdout).into_owned())
 }
 
-// `git show <args>` piped into `git patch-id --stable` in `tree`: its `<patch-id> <commit>` lines.
+// What `git show <args>` prints, given to `git patch-id --stable` in `tree`: its `<patch-id> <commit>` lines.
 fn shown_ids(tree: &Path, args: &[&str]) -> Option<String> {
-    let git = || {
+    let git = |args: &[&str]| {
         let mut c = Command::new("git");
-        c.arg("-C").arg(tree).stderr(Stdio::null());
+        c.arg("-C").arg(tree).args(args);
         c
     };
-    let mut show = l7r_gate_core::spawn::spawn(git().args(args).stdout(Stdio::piped())).ok()?;
-    let out = show.stdout.take()?;
-    let ids = l7r_gate_core::spawn::spawn(
-        git()
-            .args(["patch-id", "--stable"])
-            .stdin(out)
-            .stdout(Stdio::piped()),
-    )
-    .and_then(std::process::Child::wait_with_output);
-    let _ = show.wait();
-    Some(String::from_utf8_lossy(&ids.ok()?.stdout).into_owned())
+    let shown = l7r_gate_core::spawn::output(&mut git(args)).ok()?.stdout;
+    let ids = l7r_gate_core::spawn::fed_bytes(&mut git(&["patch-id", "--stable"]), shown).ok()?;
+    Some(String::from_utf8_lossy(&ids.stdout).into_owned())
 }
 
 fn bundle(

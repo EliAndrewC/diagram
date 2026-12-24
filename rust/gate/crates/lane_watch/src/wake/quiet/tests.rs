@@ -4,7 +4,8 @@
 use std::cell::Cell;
 use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
+use crate::real::described;
+use l7r_gate_task_tree::told;
 use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
 use l7r_lane::tiers::{set, By, RUN_DISPATCH};
 use serde_json::{json, Value};
@@ -83,7 +84,7 @@ fn run(
 // wait, the held lines printed ahead of it in the log's order.
 #[test]
 fn a_quiet_wait_holds_the_lane_s_reds_and_a_worked_stall_and_wakes_on_the_run_list_landed() {
-    let t = TempDir::new("lane-wake-quiet");
+    let t = told::dir("lane-wake-quiet");
     let c = t.path();
     owed(
         c,
@@ -114,7 +115,7 @@ fn a_quiet_wait_holds_the_lane_s_reds_and_a_worked_stall_and_wakes_on_the_run_li
 // A stall line held while the lane works wakes at the first poll that finds nothing alive working it.
 #[test]
 fn a_held_stall_wakes_the_quiet_wait_once_nothing_alive_works_the_lane() {
-    let t = TempDir::new("lane-wake-quiet-still");
+    let t = told::dir("lane-wake-quiet-still");
     let c = t.path();
     owed(c, &json!({"why": "heartbeat", "line": BEAT}));
     let (lines, sleeps) = run(c, &|n| n < 4, None, &nothing);
@@ -125,7 +126,7 @@ fn a_held_stall_wakes_the_quiet_wait_once_nothing_alive_works_the_lane() {
 // A line owed the session wakes at once, though the lane is at work: a tick the lane could not make is the session's to settle.
 #[test]
 fn a_tick_the_lane_could_not_make_wakes_the_quiet_wait_at_once() {
-    let t = TempDir::new("lane-wake-quiet-tick");
+    let t = told::dir("lane-wake-quiet-tick");
     let c = t.path();
     let said = "lane: 477 T402 is owed its tick, but the lane could not make it";
     owed(
@@ -140,7 +141,7 @@ fn a_tick_the_lane_could_not_make_wakes_the_quiet_wait_at_once() {
 // A line the runner wrote as it stopped with its batch open wakes at once, the lane alive or not.
 #[test]
 fn the_runner_s_stopped_line_wakes_the_quiet_wait_at_once() {
-    let t = TempDir::new("lane-wake-quiet-stopped");
+    let t = told::dir("lane-wake-quiet-stopped");
     let c = t.path();
     let said = "lane: batch lane-9 stopped: make land's first pass refused";
     owed(c, &json!({"batch": "lane-9", STOPPED: true, "line": said}));
@@ -152,7 +153,7 @@ fn the_runner_s_stopped_line_wakes_the_quiet_wait_at_once() {
 // The lane drained wakes no quiet wait: the run list's landing says it.
 #[test]
 fn the_lane_drained_wakes_no_quiet_wait() {
-    let t = TempDir::new("lane-wake-quiet-drained");
+    let t = told::dir("lane-wake-quiet-drained");
     let c = t.path();
     let polls = Cell::new(0);
     let drained = || {
@@ -226,7 +227,7 @@ fn each_why_is_read_as_the_quiet_wait_reads_it() {
 
 #[test]
 fn the_wait_is_quiet_at_run_dispatch_runner_with_a_run_list_or_none() {
-    let t = TempDir::new("lane-wake-quiet-on");
+    let t = told::dir("lane-wake-quiet-on");
     let common = t.path().join(".git");
     std::fs::create_dir_all(&common).unwrap();
     assert!(!on(&common));
@@ -253,15 +254,14 @@ fn the_wait_is_quiet_at_run_dispatch_runner_with_a_run_list_or_none() {
     set(t.path(), RUN_DISPATCH, "runner", by).unwrap();
     // `make lane-wait` itself quiet: a held stall asks the lane's real liveness (`/proc`), and with nothing alive it wakes
     owed(&common, &json!({"why": "heartbeat", "line": BEAT}));
-    let got = super::super::wait_cli(&common, &|k| {
-        (k == "LANE_WAIT_POLL_S").then(|| "0.01".to_owned())
-    });
+    let _host = described::host(nothing);
+    let got = super::super::wait_cli(&common, &|_| None);
     assert_eq!((got.code, got.stdout.lines().last()), (0, Some(BEAT)));
 }
 
 #[test]
 fn the_lane_is_alive_while_a_run_list_builder_is_in_flight() {
-    let t = TempDir::new("lane-wake-quiet-alive");
+    let t = told::dir("lane-wake-quiet-alive");
     let common = t.path().join(".git");
     let proc = t.path().join("proc");
     std::fs::create_dir_all(&common).unwrap();
@@ -279,7 +279,7 @@ fn the_lane_is_alive_while_a_run_list_builder_is_in_flight() {
 // while its process lives (its pid and marker under `proc`), so a stall line is held; once it is gone, not.
 #[test]
 fn a_repair_builder_the_runner_started_is_the_lane_at_work_while_it_lives() {
-    let t = TempDir::new("lane-wake-quiet-repair");
+    let t = told::dir("lane-wake-quiet-repair");
     let common = t.path().join(".git");
     let proc = t.path().join("proc");
     std::fs::create_dir_all(&common).unwrap();

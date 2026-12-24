@@ -1,13 +1,13 @@
-// Old code still run, and tools built for nobody. The first test is the case the finding was written for, with real scripts, real
-// processes and a real repository: `develop` has taken a tool builder out, and an old script in a parked tree still starts it. The
+// Old code still run, and tools built for nobody. The first test is the case the finding was written for, with real scripts and
+// real processes: `develop` has taken a tool builder out, and an old script in a parked tree still starts it. The
 // rest are on a stand-in `/proc`.
 
 use std::io::BufRead as _;
 use std::process::{Child, Command, Stdio};
 
 use l7r_base::builder_pool::{self, Tree};
-use l7r_base::tempdir::TempDir;
-use l7r_gate_core::ci::fixtures::{git, git_at, put, scratch};
+use l7r_gate_core::ci::fixtures::{git, git_at, put};
+use l7r_gate_task_tree::told::{self, Told};
 
 use super::super::stamp;
 use super::*;
@@ -32,7 +32,7 @@ const OLD_BUILDER: &str = "#!/bin/bash\n\
     echo \"$$ $PPID\"\nread -r _\n";
 
 struct World {
-    dir: TempDir,
+    dir: Told,
     common: PathBuf,
     land: PathBuf,
     now: f64,
@@ -41,15 +41,16 @@ struct World {
 // A checkout whose `develop` moved on a day ago from the commit that its lane's tree stands at, taking the builder out. The
 // coordinator's tree holds the switches, and the shared tools' folder has the removed builder's beside its own.
 fn world(tag: &str) -> World {
-    let dir = scratch(tag);
+    let dir = told::dir(tag);
     let now = crate::hold::now();
     let repo = dir.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "main"]);
+    dir.mirrored(&repo);
     put(&repo, "scripts/gates/l7r-gate.sh", OLD_LAUNCHER);
     put(&repo, "scripts/hooks/lib/tool-source.sh", OLD_BUILDER);
     git(&repo, &["add", "-A"]);
-    let days = |n: f64| stamp(now - n * 24.0 * HOUR);
+    let days = |n: f64| format!("@{:.0} +0000", now - n * 24.0 * HOUR);
     git_at(&repo, &days(3.0), &["commit", "-qm", "the builder"]);
     let trees = repo.join(".worktrees");
     let land = trees.join("land");

@@ -1,7 +1,7 @@
 // What the watchdog looks for: each condition its reader names, open owed items only with nothing running, and the live readers
 // over a clone's files.
 
-use l7r_base::tempdir::TempDir;
+use l7r_gate_task_tree::told;
 use serde_json::json;
 
 use super::{find, last_write, transcript, Live, Readers};
@@ -143,7 +143,7 @@ fn an_orphan_is_named_with_its_report_s_state() {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_session_s_transcript_is_found_by_its_id_and_its_last_write_is_its_activity() {
-    let t = TempDir::new("lane-watchdog-transcript");
+    let t = told::dir("lane-watchdog-transcript");
     let home = t.path().display().to_string();
     let dir = t.path().join(".claude/projects/-diagram");
     std::fs::create_dir_all(&dir).unwrap();
@@ -163,7 +163,7 @@ fn the_session_s_transcript_is_found_by_its_id_and_its_last_write_is_its_activit
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_live_readers_read_the_clone_s_files() {
-    let t = TempDir::new("lane-watchdog-live");
+    let t = told::dir("lane-watchdog-live");
     let common = t.path().join("repo/.git");
     let lane = l7r_base::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
@@ -230,7 +230,7 @@ fn held_b4() -> l7r_base::builder_pool::Tree {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_live_orphan_reader_reads_the_pool_the_proc_and_the_session_s_briefs() {
-    let t = TempDir::new("lane-watchdog-orphans");
+    let t = told::dir("lane-watchdog-orphans");
     let common = t.path().join("repo/.git");
     std::fs::create_dir_all(l7r_base::names::lane_dir(&common)).unwrap();
     let proc = t.path().join("proc");
@@ -283,7 +283,7 @@ fn the_live_orphan_reader_reads_the_pool_the_proc_and_the_session_s_briefs() {
 // end's `owed` line has named the tree and woken the session.
 #[test]
 fn a_tree_whose_run_builder_ended_owing_since_its_hold_is_said_by_its_end_not_again() {
-    let t = TempDir::new("lane-watchdog-orphan-ended");
+    let t = told::dir("lane-watchdog-orphan-ended");
     let common = t.path().join("repo/.git");
     std::fs::create_dir_all(l7r_base::names::lane_dir(&common)).unwrap();
     let proc = t.path().join("proc");
@@ -323,7 +323,7 @@ fn a_tree_whose_run_builder_ended_owing_since_its_hold_is_said_by_its_end_not_ag
 // failed stays an orphan finding.
 #[test]
 fn the_live_mend_frees_a_clean_tree_its_run_builder_ended_in() {
-    let t = TempDir::new("lane-watchdog-heal-live");
+    let t = told::dir("lane-watchdog-heal-live");
     let common = t.path().join("repo/.git");
     std::fs::create_dir_all(l7r_base::names::lane_dir(&common)).unwrap();
     let proc = t.path().join("proc");
@@ -386,12 +386,7 @@ fn the_live_mend_frees_a_clean_tree_its_run_builder_ended_in() {
     // b4 no git tree: work it cannot read, so its owing end said it - no finding
     assert!(live.orphans(late, 600.0, &proc).is_empty());
     // b4 a clean repository the stub did not free: a release that failed is the finding
-    let init = std::process::Command::new("git")
-        .args(["init", "-q"])
-        .arg(&tree)
-        .status()
-        .unwrap();
-    assert!(init.success());
+    l7r_gate_core::ci::fixtures::git(&tree, &["init", "-q"]);
     assert_eq!(live.orphans(late, 600.0, &proc).len(), 1);
 }
 
@@ -400,7 +395,7 @@ fn the_live_mend_frees_a_clean_tree_its_run_builder_ended_in() {
 // the pool's log), whether or not a run-list builder ended in it.
 #[test]
 fn the_live_mend_frees_a_closed_or_ended_repair_s_clean_tree() {
-    let t = TempDir::new("lane-watchdog-heal-repair");
+    let t = told::dir("lane-watchdog-heal-repair");
     let common = t.path().join("repo/.git");
     std::fs::create_dir_all(l7r_base::names::lane_dir(&common)).unwrap();
     let proc = t.path().join("proc");
@@ -465,7 +460,7 @@ fn the_live_mend_frees_a_closed_or_ended_repair_s_clean_tree() {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn an_owed_item_waiting_on_a_landing_is_due_once_its_task_landed() {
-    let t = TempDir::new("lane-watchdog-landing");
+    let t = told::dir("lane-watchdog-landing");
     let common = t.path().join(".git");
     let lane = l7r_base::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();

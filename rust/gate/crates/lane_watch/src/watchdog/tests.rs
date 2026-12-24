@@ -5,7 +5,8 @@
 use std::cell::Cell;
 use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
+use crate::real::described;
+use l7r_gate_task_tree::told;
 use serde_json::{json, Value};
 
 use super::{lines, report_cli, state, stop, take, watch, Finding, Watch, RESTART};
@@ -33,7 +34,7 @@ fn lane(common: &Path) {
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn it_wakes_only_where_a_condition_holds_and_the_session_is_inactive() {
-    let t = TempDir::new("lane-watchdog-wake");
+    let t = told::dir("lane-watchdog-wake");
     let common = t.path();
     lane(common);
     let clock = Cell::new(1_000.0);
@@ -91,7 +92,7 @@ fn it_wakes_only_where_a_condition_holds_and_the_session_is_inactive() {
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn a_stop_recorded_since_its_start_ends_it_and_a_stop_needs_a_reason() {
-    let t = TempDir::new("lane-watchdog-stop");
+    let t = told::dir("lane-watchdog-stop");
     let common = t.path();
     lane(common);
     // an earlier stop does not end a later watch
@@ -174,7 +175,8 @@ fn a_stop_recorded_since_its_start_ends_it_and_a_stop_needs_a_reason() {
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn the_command_refuses_a_second_and_wakes_over_a_due_owed_item() {
-    let t = TempDir::new("lane-watchdog-cli");
+    let t = told::dir("lane-watchdog-cli");
+    t.real_locks();
     let common = t.path().join("repo/.git");
     std::fs::create_dir_all(&common).unwrap();
     let bad = |n: &str| (n == "LANE_WATCHDOG_S").then(|| "soon".to_owned());
@@ -206,6 +208,7 @@ fn the_command_refuses_a_second_and_wakes_over_a_due_owed_item() {
     // the descriptor, and the zero-wait take below would read the lock as held
     assert!(l7r_base::tool::flock(&held, "-u"));
     drop(held);
+    let _host = described::host(|_| {});
     let woke = cli(&common, &env);
     assert_eq!(woke.code, 0, "{}", woke.stderr);
     assert!(
@@ -225,7 +228,7 @@ fn the_command_refuses_a_second_and_wakes_over_a_due_owed_item() {
         report.stdout
     );
     // the lane's directory a file: no lock can be made
-    let t2 = TempDir::new("lane-watchdog-cli-nolock");
+    let t2 = told::dir("lane-watchdog-cli-nolock");
     std::fs::write(t2.path().join(l7r_base::names::LANE_DIR), "").unwrap();
     assert_eq!(cli(t2.path(), &|_| None).code, 1);
 }
@@ -250,16 +253,12 @@ fn tasks_commit(repo: &Path, at: f64, text: &str) {
         ],
         &["update-ref", "refs/heads/develop", "HEAD"],
     ] {
-        let ok = std::process::Command::new("git")
-            .arg("-C")
-            .arg(repo)
-            .args(args)
-            .env("GIT_COMMITTER_DATE", &date)
-            .env("GIT_AUTHOR_DATE", &date)
-            .status()
-            .unwrap()
-            .success();
-        assert!(ok, "git {args:?}");
+        let mut git = std::process::Command::new("git");
+        git.arg("-C").arg(repo).args(args);
+        git.env("GIT_COMMITTER_DATE", &date)
+            .env("GIT_AUTHOR_DATE", &date);
+        let done = l7r_gate_core::spawn::output(&mut git).unwrap();
+        assert!(done.status.success(), "git {args:?}");
     }
 }
 
@@ -270,14 +269,9 @@ fn tasks_commit(repo: &Path, at: f64, text: &str) {
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
-    let t = TempDir::new("lane-watchdog-judge");
+    let t = told::dir("lane-watchdog-judge");
     let repo = t.path();
-    assert!(std::process::Command::new("git")
-        .args(["init", "-q"])
-        .arg(repo)
-        .status()
-        .unwrap()
-        .success());
+    l7r_gate_core::ci::fixtures::git(repo, &["init", "-q"]);
     let common = &repo.join(".git");
     lane(common);
     let events = t.path().join("events");
@@ -323,7 +317,7 @@ fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
     let all = [pick, dispatch, stall].iter().all(|k| said.contains(k));
     assert!(all, "{said:?}");
     // no wakes: none judged
-    let empty = TempDir::new("lane-watchdog-judge-none");
+    let empty = told::dir("lane-watchdog-judge-none");
     let none = super::judge::report(empty.path(), &events, 600.0, base);
     let zero = none[0].starts_with("watchdog: 0 wake(s) judged, 0 correct (0%)");
     assert!(zero, "{none:?}");
@@ -336,7 +330,7 @@ fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn the_report_names_the_runner_restarts_since_the_watch_s_start() {
-    let t = TempDir::new("lane-watchdog-restarts");
+    let t = told::dir("lane-watchdog-restarts");
     let common = t.path();
     lane(common);
     let at = |s: &str| {
@@ -401,7 +395,7 @@ fn the_report_names_the_runner_restarts_since_the_watch_s_start() {
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn the_wait_s_step_wakes_it_at_once_between_its_checks() {
-    let t = TempDir::new("lane-watchdog-lane");
+    let t = told::dir("lane-watchdog-lane");
     let common = t.path();
     lane(common);
     let clock = Cell::new(1_000.0);
@@ -468,7 +462,7 @@ fn the_wait_s_step_wakes_it_at_once_between_its_checks() {
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn the_command_wakes_over_a_stall_the_lane_owes_with_nothing_alive() {
-    let t = l7r_gate_core::ci::fixtures::repo("lane-watchdog-stall");
+    let t = l7r_gate_task_tree::told::repo("lane-watchdog-stall");
     let common = t.path().join(".git");
     let by = l7r_lane::tiers::By {
         why: "the watchdog's stall case",
@@ -486,6 +480,7 @@ fn the_command_wakes_over_a_stall_the_lane_owes_with_nothing_alive() {
         "HOME" => Some(t.path().display().to_string()),
         _ => None,
     };
+    let _host = described::host(|_| {});
     let woke = cli(&common, &env);
     assert_eq!(woke.code, 0, "{}", woke.stderr);
     assert!(
@@ -500,7 +495,7 @@ fn the_command_wakes_over_a_stall_the_lane_owes_with_nothing_alive() {
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn a_tree_freed_by_the_watch_is_recorded_and_the_watch_goes_on() {
-    let t = TempDir::new("lane-watchdog-heal");
+    let t = told::dir("lane-watchdog-heal");
     let common = t.path();
     lane(common);
     let clock = Cell::new(1_000.0);
@@ -553,7 +548,7 @@ fn a_tree_freed_by_the_watch_is_recorded_and_the_watch_goes_on() {
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn the_release_is_builder_tree_release_s_own_call() {
-    let t = TempDir::new("lane-watchdog-release");
+    let t = told::dir("lane-watchdog-release");
     let held = l7r_base::builder_pool::Tree {
         tree: t.path().join("b1"),
         feature: "477".to_owned(),
@@ -571,7 +566,7 @@ fn the_release_is_builder_tree_release_s_own_call() {
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn the_command_says_what_the_wait_would_a_dead_runner_over_an_open_batch() {
-    let t = TempDir::new("lane-watchdog-dead");
+    let t = told::dir("lane-watchdog-dead");
     let common = t.path().join("repo/.git");
     std::fs::create_dir_all(&common).unwrap();
     let at = "2026-11-28T03:00:00Z";
@@ -592,6 +587,7 @@ fn the_command_says_what_the_wait_would_a_dead_runner_over_an_open_batch() {
         "HOME" => Some(t.path().display().to_string()),
         _ => None,
     };
+    let _host = described::host(|_| {});
     let woke = cli(&common, &env);
     assert_eq!(woke.code, 0, "{}", woke.stderr);
     assert!(
@@ -609,7 +605,7 @@ fn the_command_says_what_the_wait_would_a_dead_runner_over_an_open_batch() {
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn the_command_refuses_a_wait_knob_that_is_no_number() {
-    let t = TempDir::new("lane-watchdog-wait-knob");
+    let t = told::dir("lane-watchdog-wait-knob");
     let common = t.path().join("repo/.git");
     std::fs::create_dir_all(&common).unwrap();
     let env = |n: &str| match n {
@@ -633,7 +629,7 @@ fn the_command_refuses_a_wait_knob_that_is_no_number() {
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn a_runner_stop_restating_a_line_a_wake_said_wakes_no_one() {
-    let t = TempDir::new("lane-watchdog-restated");
+    let t = told::dir("lane-watchdog-restated");
     let common = t.path();
     lane(common);
     let owed = "lane: batch lane-508 (develop's snapshot 787220af12): make land's first pass refused at attempt 1 - the runner stopped";
@@ -684,7 +680,7 @@ fn a_runner_stop_restating_a_line_a_wake_said_wakes_no_one() {
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn lines_owing_nothing_alone_wake_no_one_and_ride_the_next_wake() {
-    let t = TempDir::new("lane-watchdog-info");
+    let t = told::dir("lane-watchdog-info");
     let common = t.path();
     lane(common);
     let info = |what: &str| l7r_lane::lane_wake::wake_lines(vec![(format!("lane: {what}"), true)]);
@@ -746,7 +742,7 @@ fn lines_owing_nothing_alone_wake_no_one_and_ride_the_next_wake() {
 #[test]
 fn the_command_wakes_over_a_command_that_stands_still_in_the_clone() {
     use std::os::unix::process::CommandExt as _;
-    let t = l7r_gate_core::ci::fixtures::repo("lane-watchdog-still-live");
+    let t = l7r_gate_task_tree::told::repo("lane-watchdog-still-live");
     let common = t.path().join(".git");
     lane(&common);
     let env = |n: &str| match n {
@@ -774,7 +770,7 @@ fn the_command_wakes_over_a_command_that_stands_still_in_the_clone() {
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn the_command_names_an_orphan_s_state_and_a_slow_run_s_log() {
-    let t = l7r_gate_core::ci::fixtures::repo("lane-watchdog-live-readers");
+    let t = l7r_gate_task_tree::told::repo("lane-watchdog-live-readers");
     let common = t.path().join(".git");
     let held = l7r_base::builder_pool::Tree {
         tree: t.path().join("b1"),
@@ -818,6 +814,7 @@ fn the_command_names_an_orphan_s_state_and_a_slow_run_s_log() {
         "CLAUDE_CODE_SESSION_ID" => Some(sid.to_owned()),
         _ => None,
     };
+    let _host = described::host(|_| {});
     let woke = cli(&common, &env);
     assert_eq!(woke.code, 0, "{}", woke.stderr);
     for want in [
@@ -834,7 +831,7 @@ fn the_command_names_an_orphan_s_state_and_a_slow_run_s_log() {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_stand_in_writes_what_it_finds_and_ends_when_a_session_s_own_asks() {
-    let t = TempDir::new("lane-watchdog-stand-in");
+    let t = told::dir("lane-watchdog-stand-in");
     let common = t.path();
     lane(common);
     let clock = Cell::new(1_000.0);
@@ -895,7 +892,8 @@ fn a_stand_in_writes_what_it_finds_and_ends_when_a_session_s_own_asks() {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_session_s_own_takes_a_stand_in_s_lock_over() {
-    let t = TempDir::new("lane-watchdog-take");
+    let t = told::dir("lane-watchdog-take");
+    t.real_locks();
     let common = t.path();
     lane(common);
     let start = json!({"t": 1.0, "event": "start", (state::UNATTENDED): true});
@@ -903,11 +901,14 @@ fn a_session_s_own_takes_a_stand_in_s_lock_over() {
     let held = take(common, true, 0.0).unwrap();
     assert_eq!(take(common, true, 5.0).unwrap_err().code, 2);
     assert!(lines(common).iter().all(|l| l["event"] != state::ATTEND));
-    assert_eq!(take(common, false, 0.2).unwrap_err().code, 2);
+    assert_eq!(take(common, false, 0.01).unwrap_err().code, 2);
     assert_eq!(lines(common)[1]["event"], state::ATTEND);
     let own = std::thread::scope(|s| {
         let own = s.spawn(|| take(common, false, 10.0));
-        std::thread::sleep(std::time::Duration::from_millis(200));
+        // let go once it has asked
+        while lines(common).len() < 3 {
+            std::thread::yield_now();
+        }
         assert!(l7r_base::tool::flock(&held, "-u"));
         own.join().unwrap()
     });
@@ -920,7 +921,7 @@ fn a_session_s_own_takes_a_stand_in_s_lock_over() {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_command_runs_a_stand_in_by_its_variable() {
-    let t = TempDir::new("lane-watchdog-cli-stand-in");
+    let t = told::dir("lane-watchdog-cli-stand-in");
     let common = t.path().join("repo/.git");
     std::fs::create_dir_all(&common).unwrap();
     let row = json!({"utc": "2026-12-01T00:00:00Z", "note": "brief T5", "when": "2026-12-01", "state": "open"});
@@ -931,15 +932,14 @@ fn the_command_runs_a_stand_in_by_its_variable() {
         state::UNATTENDED_VAR => Some("1".to_owned()),
         _ => None,
     };
-    let done = std::thread::scope(|s| {
-        let run = s.spawn(|| cli(&common, &env));
-        while !state::unattended(&common) {
-            std::thread::sleep(std::time::Duration::from_millis(20));
+    let at = common.clone();
+    let _host = described::host(move |n| {
+        assert!(state::unattended(&at));
+        if n == 5 {
+            assert_eq!(stop(&at, Some("the test is over"), None, 1e12).code, 0);
         }
-        std::thread::sleep(std::time::Duration::from_millis(500));
-        assert_eq!(stop(&common, Some("the test is over"), None, 1e12).code, 0);
-        run.join().unwrap()
     });
+    let done = cli(&common, &env);
     assert_eq!(
         (done.code, done.stdout.as_str()),
         (0, "watchdog: stopped (the test is over)\n")

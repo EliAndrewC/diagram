@@ -1098,6 +1098,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T64 (lane_dispatch's moot, moves, offer and review, with lane_watch)": {
+   "sha256": "d5f5896a115c704078782758b8790b69bad3c64ab4c063cac5a268e7af3d4054",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T64 Approach (checklist part A)": {
+   "sha256": "630cdc25c7f3cdbae0b04a3be6e1fcc6aadc5042becd57a748759ad8197dfb18",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T64 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "2c7af6e71e7a81706c02fc80c5a6f342e9a2b5c5032ad3a98ba0defb7ed29101",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7789,6 +7807,77 @@
      "why": "Meets FR-004 and SC-002; which file holds the rows does not narrow the request."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T64 (lane_dispatch's moot, moves, offer and review, with lane_watch)",
+    "### T64 Approach (checklist part A)",
+    "### T64 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "Fixtures make their repositories from described git answers (told, dispatch::stand, the described lock); each test keeps its asserts",
+     "class": "within",
+     "why": "FR-001's description of the repository's state and the task line's 'git output as values'; the asserts stay, so the tests still accomplish the same thing, as the GM asked."
+    },
+    {
+     "id": "A2",
+     "summary": "held_git learns the new git questions, each compared with the real git by its script; patch-ids are compared for equality between commits, not to git's own hash, with a kept e2e test on the real git",
+     "class": "within",
+     "why": "The code only asks whether two commits share a patch-id; an exact-hash match would be a standard the GM struck, and the real behavior is still held by the e2e test."
+    },
+    {
+     "id": "A3a",
+     "summary": "review, review::own and review::at_once start their programs through l7r_gate_core::spawn: a start refused for a passing reason is retried, git show's text is held in memory",
+     "class": "within",
+     "why": "The seam is what lets the tests run no git (FR-001). A retry of a passing refusal and a buffered pipe change no answer the lane gives."
+    },
+    {
+     "id": "A3b",
+     "summary": "A git that exits 0 without reading its whole input is no longer an error; its one test case (rev-parse fed a megabyte) goes, replaced by a git that fails",
+     "class": "within",
+     "why": "It departs from FR-004's 'behavior is unchanged' in words only: the lost refusal cannot be reached by a command the plan names as fed here. Run in a scratch repository: hash-object --stdin, commit-tree without -m, patch-id --stable and cat-file --batch-check read all of a 5 MB input before exiting 0; of those tried only rev-parse and commit-tree -m stop early, and the plan says every commit-tree here reads its input to the end. No wrong outcome is left, so it is a difference and not a defect, and the plan states it openly."
+    },
+    {
+     "id": "A4a",
+     "summary": "lane_watch reads clock, sleep and /proc in one module, described per thread under cfg(test), real in every normal build",
+     "class": "within",
+     "why": "The task line asks for the clock as a value; normal builds keep the real ones."
+    },
+    {
+     "id": "A4b",
+     "summary": "The tests' ceiling of polls that ends a hung wait comes down to just past the most any test takes",
+     "class": "within",
+     "why": "A test-only bound; no knob of the lane moves."
+    },
+    {
+     "id": "K1",
+     "summary": "Kept real tests: one in review and one in review::own on the real git, three in lane_watch on real processes, the lock and the sleep",
+     "class": "within",
+     "why": "FR-003 and D4 allow up to KEPT_E2E (5) a module, each named with its reason; each named here checks something a description cannot show."
+    },
+    {
+     "id": "K2",
+     "summary": "Other tests left over the GM's lower bar (10 ms) are kept, each in kept-slow/T64.tsv with its milliseconds and reason",
+     "class": "within",
+     "why": "The GM: 'definitely fixing anything over 100ms and probably anything over 10ms if that seems doable'; the task line allows a kept one named with its reason. It covers the lower bar only and gives no leave for an unlisted test at 100 ms or more."
+    },
+    {
+     "id": "K3",
+     "summary": "Each test removed, moved, split or merged is a row of kept-slow/T64.tsv naming the test that checks its decision now",
+     "class": "within",
+     "why": "FR-004 and D4's map; only the file's place differs."
+    },
+    {
+     "id": "P1",
+     "summary": "The before and after are timed one test at a time by the census's scripts, with load; no test moves to a later tier",
+     "class": "within",
+     "why": "FR-006's serial seconds before and after; the work is removed and not moved, as the GM asked of slow tests."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -10940,6 +11029,74 @@
      "summary": "The map of removed tests and the kept-slow reasons are written in kept-slow/T60.tsv",
      "class": "within",
      "why": "Meets FR-004 and SC-002; which file holds the rows does not narrow the request."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T64": {
+   "section_sha256": "1cbafcca8d5cec596c7ecef9f4732c9dd89b3e4a89993348d43bd2f7497401fd",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "Fixtures make their repositories from described git answers (told, dispatch::stand, the described lock); each test keeps its asserts",
+     "class": "within",
+     "why": "FR-001's description of the repository's state and the task line's 'git output as values'; the asserts stay, so the tests still accomplish the same thing, as the GM asked."
+    },
+    {
+     "id": "A2",
+     "summary": "held_git learns the new git questions, each compared with the real git by its script; patch-ids are compared for equality between commits, not to git's own hash, with a kept e2e test on the real git",
+     "class": "within",
+     "why": "The code only asks whether two commits share a patch-id; an exact-hash match would be a standard the GM struck, and the real behavior is still held by the e2e test."
+    },
+    {
+     "id": "A3a",
+     "summary": "review, review::own and review::at_once start their programs through l7r_gate_core::spawn: a start refused for a passing reason is retried, git show's text is held in memory",
+     "class": "within",
+     "why": "The seam is what lets the tests run no git (FR-001). A retry of a passing refusal and a buffered pipe change no answer the lane gives."
+    },
+    {
+     "id": "A3b",
+     "summary": "A git that exits 0 without reading its whole input is no longer an error; its one test case (rev-parse fed a megabyte) goes, replaced by a git that fails",
+     "class": "within",
+     "why": "It departs from FR-004's 'behavior is unchanged' in words only: the lost refusal cannot be reached by a command the plan names as fed here. Run in a scratch repository: hash-object --stdin, commit-tree without -m, patch-id --stable and cat-file --batch-check read all of a 5 MB input before exiting 0; of those tried only rev-parse and commit-tree -m stop early, and the plan says every commit-tree here reads its input to the end. No wrong outcome is left, so it is a difference and not a defect, and the plan states it openly."
+    },
+    {
+     "id": "A4a",
+     "summary": "lane_watch reads clock, sleep and /proc in one module, described per thread under cfg(test), real in every normal build",
+     "class": "within",
+     "why": "The task line asks for the clock as a value; normal builds keep the real ones."
+    },
+    {
+     "id": "A4b",
+     "summary": "The tests' ceiling of polls that ends a hung wait comes down to just past the most any test takes",
+     "class": "within",
+     "why": "A test-only bound; no knob of the lane moves."
+    },
+    {
+     "id": "K1",
+     "summary": "Kept real tests: one in review and one in review::own on the real git, three in lane_watch on real processes, the lock and the sleep",
+     "class": "within",
+     "why": "FR-003 and D4 allow up to KEPT_E2E (5) a module, each named with its reason; each named here checks something a description cannot show."
+    },
+    {
+     "id": "K2",
+     "summary": "Other tests left over the GM's lower bar (10 ms) are kept, each in kept-slow/T64.tsv with its milliseconds and reason",
+     "class": "within",
+     "why": "The GM: 'definitely fixing anything over 100ms and probably anything over 10ms if that seems doable'; the task line allows a kept one named with its reason. It covers the lower bar only and gives no leave for an unlisted test at 100 ms or more."
+    },
+    {
+     "id": "K3",
+     "summary": "Each test removed, moved, split or merged is a row of kept-slow/T64.tsv naming the test that checks its decision now",
+     "class": "within",
+     "why": "FR-004 and D4's map; only the file's place differs."
+    },
+    {
+     "id": "P1",
+     "summary": "The before and after are timed one test at a time by the census's scripts, with load; no test moves to a later tier",
+     "class": "within",
+     "why": "FR-006's serial seconds before and after; the work is removed and not moved, as the GM asked of slow tests."
     }
    ],
    "verdict": "CLEAR"

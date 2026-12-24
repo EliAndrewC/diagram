@@ -41,6 +41,8 @@ fn told(at: &str, git: &dyn Fn(&str, &[&str]) -> Said) -> Vec<String> {
     assert!(git(at, &[&who[..], &["commit", "-qm", "one\n\nmore"]].concat()).ok());
 
     let new = ask(&["hash-object", "-w", "--stdin"], "new, no last newline");
+    let unkept = ask(&["hash-object", "--stdin"], "new, no last newline");
+    assert_eq!(unkept, new);
     ask(&["cat-file", "blob", &new], "");
     ask(&["hash-object", "--stdin"], "a text no file holds\n");
     ask(&["cat-file", "blob", "HEAD:d/x.md"], "");

@@ -1,6 +1,7 @@
 // One failing test filed twice as a red merge, by the correctness tier and by the lane's batch, beside an entry that is no red merge.
 
-use l7r_gate_core::ci::fixtures::{put, repo};
+use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_task_tree::told::repo;
 use l7r_lane::lane_log::{lines_of, mooted};
 use l7r_queue::builder_queue::repairs::open;
 

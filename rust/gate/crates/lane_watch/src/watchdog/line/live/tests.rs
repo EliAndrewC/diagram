@@ -4,7 +4,8 @@
 use std::path::{Path, PathBuf};
 
 use l7r_base::builder_pool::Tree as Held;
-use l7r_gate_core::ci::fixtures::{git, put, repo};
+use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_task_tree::told::{repo, Told};
 use l7r_lane::pool_hold;
 use serde_json::{json, Value};
 
@@ -19,7 +20,7 @@ fn at(utc: &str) -> Option<f64> {
 
 // A clone with an empty lane's directory and no process, its git common directory and its `/proc`.
 struct World {
-    dir: l7r_base::tempdir::TempDir,
+    dir: Told,
     common: PathBuf,
     proc: PathBuf,
 }

@@ -111,6 +111,30 @@ pub(super) fn changes_id(a: &Tree, b: &Tree) -> String {
     kept.flat_map(|l| [l, "\n"]).collect()
 }
 
+// `patch-id --stable` of the patches in `text`, each after its `commit <id>` line: a row a patch, its id and its commit. A patch's id is
+// made of its lines without their spaces, and not of where its hunks stand or its files' own ids, so two commits share one where git's would; it is not the id
+// git prints. A commit with no patch has no row.
+pub fn patch_ids(text: &str) -> String {
+    let mut out = String::new();
+    let mut each: Vec<(&str, Vec<String>)> = Vec::new();
+    for line in text.lines() {
+        if let Some(id) = line.strip_prefix("commit ") {
+            each.push((id, Vec::new()));
+        } else if let Some((_, lines)) = each.last_mut() {
+            let placed = line.starts_with("@@ ") || line.starts_with("index ");
+            if !placed && (!lines.is_empty() || line.starts_with("diff ")) {
+                lines.push(line.split_whitespace().collect());
+            }
+        }
+    }
+    for (id, lines) in each.iter().filter(|(_, lines)| !lines.is_empty()) {
+        // the blank line `log` puts between two commits is in no patch
+        let lines: Vec<&String> = lines.iter().filter(|l| !l.is_empty()).collect();
+        out += &format!("{} {id}\n", id_of(&lines));
+    }
+    out
+}
+
 // How many lines `w` asks a diff to show around a change.
 pub(super) fn about(w: &Words) -> usize {
     let asked = w.flags.iter().find_map(|f| f.strip_prefix("-U"));
@@ -362,20 +386,36 @@ impl Repo {
         listed(w, &each)
     }
 
-    // `show --format= --first-parent -p <rev>`, or with `-U0` and no merge named: the commit's change of its first parent, as `diff`
-    // prints it, under the paths named.
+    // `show --format=<form> <rev>..`, with `--first-parent` where a merge is named: each commit in that form, then its change of its first
+    // parent, as `diff` prints it, under the paths named.
     pub fn show_change(&self, from: &str, w: &Words) -> Said {
-        let Some(c) = self.commit_of(w.free[0]) else {
-            return refused(128, format!("fatal: bad object {}", w.free[0]));
-        };
-        let known = w.has("--format=") && (w.has("--first-parent") || c.parents.len() < 2);
-        assert!(known, "the test's git in memory shows no such patch");
+        let mut out = String::new();
+        for rev in &w.free {
+            let Some(c) = self.commit_of(rev) else {
+                return refused(128, format!("fatal: bad object {rev}"));
+            };
+            out += &self.shown_change(from, w, c);
+        }
+        said(out)
+    }
+
+    // One commit's part of [`Repo::show_change`].
+    fn shown_change(&self, from: &str, w: &Words, c: &Commit) -> String {
+        let format = w.flags.iter().find_map(|f| f.strip_prefix("--format="));
+        let known = w.has("--first-parent") || c.parents.len() < 2;
+        let format = format.filter(|_| known);
+        let format = format.expect("the test's git in memory shows no such patch");
         let was = self.before(c);
         let specs = self.specs(from, &w.paths).unwrap();
         let mut found = changes(&was, &c.tree, !w.has("--no-renames"));
         found.retain(|f| specs.is_empty() || under(&specs, &f.path));
         let each = found.iter().map(|f| patch(f, &was, &c.tree, about(w)));
-        said(each.collect::<String>())
+        let head = match format {
+            "" => String::new(),
+            f if found.is_empty() => super::list::formatted(f, c, "t") + "\n",
+            f => super::list::formatted(f, c, "t") + "\n\n",
+        };
+        head + &each.collect::<String>()
     }
 
     // The files of `c`'s first parent; none where it has no parent.
@@ -576,11 +616,15 @@ impl Repo {
         out
     }
 
-    // `cat-file --batch-check=%(objectname) %(objecttype)`'s answer to `asks`, each a commit or a file at one.
-    pub fn batch_check(&self, asks: &str) -> String {
+    // `cat-file --batch-check=%(objectname) %(objecttype)`'s answer to `asks`, each a commit or a file at one; the name alone where the
+    // kind is not asked for (`kinds`).
+    pub fn batch_check(&self, asks: &str, kinds: bool) -> String {
+        let kind = |k: &'static str| if kinds { k } else { "" };
         let told = |ask: &str| {
-            let file = self.blob(ask).map(|t| format!("{} blob\n", blob_id(&t)));
-            let commit = || Some(format!("{} commit\n", self.commit_of(ask)?.id));
+            let file = self
+                .blob(ask)
+                .map(|t| format!("{}{}\n", blob_id(&t), kind(" blob")));
+            let commit = || Some(format!("{}{}\n", self.commit_of(ask)?.id, kind(" commit")));
             let found = file.or_else(commit);
             found.unwrap_or_else(|| format!("{ask} missing\n"))
         };
