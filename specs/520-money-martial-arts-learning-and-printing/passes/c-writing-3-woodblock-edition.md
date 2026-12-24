@@ -10,6 +10,8 @@ The pass agent's report, saved 2026-12-23; the session's own reading of the page
 - **1, pid 2572794 frame 51, on the image: the head of the 1736 estimate holds** (finest Yoshino cherry, one sun thick, about 2,800 characters, 18 sheets carved on both faces, ten days). Frame 52, on the image: 250 monme (4 ryo 10 monme) holds, for work done at the bookseller Izumoji Izumi's own house, and 450 monme (7 ryo 2 bu) if the cutters are called to the office. Frame 53: 600 copies, 1,894 monme, 3.156 a copy, holds; its parts are 1,620 + 250 + 54. The page does write 250 for covers and spare paper, but its own rate beside it (2,200 sheets at 1 fun) makes 220, and only 220 makes the total: a slip on the page. Seven days for the printing and stitching.
 - **13, the Nanjing canon rules, in the saved text: the copyist's 0.02 and the carver's 0.30 tael a block hold.**
 
+- **The archive search 520c-3, run 2026-12-23** (331 of 331 sources printed, priced lines sifted): no new source. It returned Chow, Sato, Shen Bang and the memorial of 1773 (source 19), whose worked example is worth taking: the *Shiji* (史記) in 2,675 blocks at 0.1 tael, 267.5 taels, and 1,189,000 characters written and carved at 0.1 a hundred, "over 1,180", in all "over 1,450 taels" (「已費工料銀一千四百五十餘兩」; read by the session in a transcription of 清稗類鈔, archive hash `34/34849a42e1c1`). Writing-out and carving are ONE rate there. No verdict of this file is provisional now.
+
 # The pass agent's report
 
 **ATTESTED** for Japan in the 1700s and 1800-1868, and for China under the Ming and Qing. **ATTESTED ONLY FOR** printing and paper in Japan before 1603 and in Song China. **SILENT** for Japan in the 1600s.
