@@ -51,6 +51,8 @@ pub struct Says {
     pub owed: bool,
     pub moved_on: Option<String>,
     pub back: Option<String>,
+    // The builder is one the lane's runner started.
+    pub lane_agent: bool,
 }
 
 pub struct World {
@@ -204,7 +206,7 @@ impl World {
             }
         };
         let (release, merge) = (freed(acts(), "release"), freed(acts(), "release-merge"));
-        let (w, wa) = (says(), acts());
+        let (w, wa, e) = (says(), acts(), says());
         let (g, ga, gd, d, u, un, b, o, m, t, da) = (
             says(),
             acts(),
@@ -219,7 +221,11 @@ impl World {
             acts(),
         );
         Doors {
-            env: Box::new(move || at.clone()),
+            env: Box::new(move || {
+                let mut at = at.clone();
+                at.lane_agent = e.borrow().lane_agent;
+                at
+            }),
             git: Box::new(move |_, args| answer(&g.borrow(), &ga, args)),
             pool: Box::new(move |_| {
                 Ok(Pool {
