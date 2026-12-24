@@ -401,7 +401,6 @@
 {"file":"rust/guard/src/guards/pair_hooks/state.rs","name":"PARALLEL_SPAN_S","kind":"rust","init":"60"}
 {"file":"rust/guard/src/guards/pool_idle_hooks/launched.rs","name":"NEWEST","kind":"rust","init":"3"}
 {"file":"rust/guard/src/guards/readme_hooks.rs","name":"SEGMENT_KEPT","kind":"rust","init":"120"}
-{"file":"rust/guard/src/guards/review_round_hooks.rs","name":"SNAP_MAX_BYTES","kind":"rust","init":"2_000_000"}
 {"file":"rust/guard/src/guards/review_round_hooks/count.rs","name":"READS","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
 {"file":"rust/guard/src/guards/scratch_sweep_hooks.rs","name":"DAY","kind":"rust","init":"86_400.0"}
 {"file":"rust/guard/src/guards/scratch_sweep_hooks/disk.rs","name":"FLOOR_GB","kind":"rust","init":"15.0"}

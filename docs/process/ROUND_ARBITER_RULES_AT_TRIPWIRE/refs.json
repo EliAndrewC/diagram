@@ -102,6 +102,10 @@
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
       "file": "rust/guard/shared/check_rounds/src/checks/arbiter.rs",
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped"
     },
@@ -217,6 +221,10 @@
     "docs/process/HOOK_EVENTS_LOGGED/ident.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
+    "docs/process/LATER_ROUND_READS_DIFF/history.md",
+    "docs/process/LATER_ROUND_READS_DIFF/ident.json",
+    "docs/process/LATER_ROUND_READS_DIFF/refs.json",
+    "docs/process/LATER_ROUND_READS_DIFF/why.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/decision.md",
     "docs/process/REVIEWER_CALIBRATION/ident.json",

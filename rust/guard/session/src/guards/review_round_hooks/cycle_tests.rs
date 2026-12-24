@@ -71,6 +71,7 @@ fn round_two() -> String {
 
 #[test]
 fn a_cycles_own_transcript_is_no_previous_verdict() {
+    // Asserts LATER_ROUND_READS_DIFF.verdict_recovered.
     let prompt = round_two();
     assert!(prompt.starts_with("MODE 3 (VERIFY) - round 2 of feature 301-x"));
     assert!(prompt.contains("D1 narrows FR-001") && !prompt.contains("spec-cycle 301: FAITHFUL"));

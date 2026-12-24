@@ -9,6 +9,7 @@ use super::verdict;
 // A dispatch that another guard refuses spends no round: its next try is the same round, not one later.
 #[test]
 fn a_refused_dispatch_spends_no_round() {
+    // Asserts LATER_ROUND_READS_DIFF.spent_when_sent.
     let d = world("refused");
     let c = plain(&d);
     spec("MODE 2 of specs/301-x", &d, &c);

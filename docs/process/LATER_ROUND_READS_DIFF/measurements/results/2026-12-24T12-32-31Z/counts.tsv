@@ -1,0 +1,17 @@
+kind	what	count
+rule	other-mode (passed)	2567
+rule	mode-3-preamble (rewritten)	96
+rule	mode-3-preamble-stale-ok (rewritten)	87
+rule	plan-round-cap (another decision)	65
+rule	stale-terms (another decision)	62
+rule	first-round	49
+rule	no-feature	30
+rule	review-round-ok (escaped)	21
+rule	history-without-snapshot	5
+rule	spec-round-cap (another decision)	4
+rule	first-reading-after-not-reviewable	3
+escape	a document no round had read: a plan, a task list, briefs	11
+escape	a later round of a plan or task list the twin declined or was misled on	4
+escape	a new amendment taken for a later round	3
+escape	an exception ruling	2
+escape	the rewritten prompt was too long	1

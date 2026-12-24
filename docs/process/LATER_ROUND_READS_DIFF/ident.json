@@ -1,7 +1,49 @@
 {
   "label": "RULED",
-  "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/guard/session/src/guards/review_round_hooks.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "summary": "A spec review's later round reads the diff since the last",
+  "values": [
+    {
+      "name": "SNAP_MAX_BYTES",
+      "value": 2000000,
+      "date": "2026-09-14",
+      "measurement": null,
+      "at": "rust/guard/session/src/guards/review_round_hooks.rs:SNAP_MAX_BYTES"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "in the span of the last 50 landed tasks more than 2 (a GUESS) dispatches passed on REVIEW_ROUND_OK, each taken as a task of its own, a bound from above; or a later round is handed a wrong verdict, diff or round number"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/session/src/guards/review_round_hooks.rs rewrites and routes a later round, keeps its snapshot and counts its rounds"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "make guard-log GUARD=review-round: the rounds rewritten, first readings, and the REVIEW_ROUND_OK escapes sorted by their reasons, over the log and in the span of the last 50 landed tasks, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/guard/session/src/guards/review_round_hooks/tests.rs",
+      "why": "the plan rounds' count and the round caps are ROUND_ARBITER_RULES_AT_TRIPWIRE's, the search for old values STALE_TERMS_SEARCHED's; the tests of modes, verdicts, snapshots and passes assert rules the suite's sections name, their own lines waiting on the file's split, since it stands at its line bar"
+    },
+    {
+      "tests": "rust/guard/session/src/guards/review_round_hooks/tree_tests.rs",
+      "why": "which tree a plan review's rounds are counted in, ROUND_ARBITER_RULES_AT_TRIPWIRE's"
+    },
+    {
+      "tests": "rust/guard/session/src/guards/review_round_hooks/closed_tests.rs::a_spec_path_with_no_parent_has_no_last_entry",
+      "why": "a path's corner no card rule states"
+    },
+    {
+      "tests": "tests/hooks/test-review-round-hooks.sh",
+      "why": "sections 11 and 12, a plan review's round cap, ROUND_ARBITER_RULES_AT_TRIPWIRE's"
+    }
+  ]
 }
