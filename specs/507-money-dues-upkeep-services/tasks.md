@@ -10,9 +10,9 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T04 [kind: docs/map] The reply on diagram#37, after queue B lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict, the periods and classes found and empty, and what is still open, the canon beside; a verdict each for the three jobs of the GM's example (D3, D7; FR-001, FR-002, FR-006, FR-009 to FR-011, FR-012)
+- [x] T04 [kind: docs/map] The reply on diagram#37, after queue B lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict, the periods and classes found and empty, and what is still open, the canon beside; a verdict each for the three jobs of the GM's example (D3, D7; FR-001, FR-002, FR-006, FR-009 to FR-011, FR-012)
       research: rendering
-      verify: the reply is on diagram#37
+      verify: DONE. the reply posted on diagram#37 on 2026-12-23 (issuecomment-7993272306), taken in by gm-assistant
 - [ ] T05 [kind: docs/map] S3+C3, queue C: physicians, barbers and baths, small trades, borrowing, diagram#38 Q1-Q4 (D1, D4, D5-D7; FR-001 to FR-013) - briefs/s3-write.md, then briefs/c3-check.md, in a free page tree (a continuation and its checks where the key cap or a split sends them); it starts once briefs/launch.md says READY, its second search pass and its briefs in
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
