@@ -4856,7 +4856,7 @@
   ]
  },
  "parish": {
-  "def": "The households registered with one Buddhist temple, which buries their dead, conducts their memorials and is supported by their offerings; every household belonged to one. In England, the district served by one church and its priest.",
+  "def": "The households registered with one Buddhist temple, which buries their dead, conducts their memorials and is supported by their offerings; every household belonged to one. In a Christian church, as in England or a Catholic mission in China, the district served by one church and its priest.",
   "variants": [
    "parish",
    "parishioners",
@@ -27051,6 +27051,74 @@
    "standing flower"
   ]
  },
+ "saya silk": {
+  "def": "A figured silk: silk cloth with a pattern woven into it. In 1659 a prince's padded sleeping robe had an outside of white saya silk and a lining of habutae.",
+  "variants": [
+   "saya silk"
+  ]
+ },
+ "unfaced": {
+  "def": "Of a fur or sheepskin garment: made without a layer of cloth sewn over the outside of the skins.",
+  "variants": [
+   "unfaced"
+  ]
+ },
+ "three parts a month": {
+  "def": "Interest of 3 percent a month. A \"part\" here is a hundredth of the sum lent, so 30 taels lent at three parts brings in 0.9 tael each month.",
+  "variants": [
+   "three parts a month"
+  ]
+ },
+ "white warrant": {
+  "def": "In the Ming novel Jin Ping Mei, the order a judge's runners carry when they are sent to take a man home under guard and see that he pays what the court has told him to.",
+  "variants": [
+   "white warrant",
+   "white warrants"
+  ]
+ },
+ "Dan-Xin": {
+  "def": "A historian's short name for Danshui and Xinzhu in Taiwan, whose old court case files, from 1833 to 1894, are counted together.",
+  "variants": [
+   "Dan-Xin"
+  ]
+ },
+ "Jesuit": {
+  "def": "A member of the Society of Jesus, a Catholic religious order that sent missionaries to China and Japan from the 16th century. Some Chinese joined it and served as priests.",
+  "variants": [
+   "Jesuit",
+   "Jesuits"
+  ]
+ },
+ "Fukurokujin": {
+  "def": "The Fortune of Wisdom and Mercy in the setting. In Fox lands the temples of Fukurokujin and of Ebisu lend money.",
+  "variants": [
+   "Fukurokujin",
+   "Fukurokujin's"
+  ]
+ },
+ "main money changer": {
+  "def": "A class of money changer in Edo-period Osaka, counted apart from the changers who dealt in copper coin. There were 400 to 500 of them in the middle of the 1700s and about 150 when the shogunate fell.",
+  "variants": [
+   "main money changer",
+   "main money changers",
+   "main changer",
+   "main changers"
+  ]
+ },
+ "rice bill": {
+  "def": "A bill that a lord's warehouse in Osaka issued for rice. The Osaka court upheld such bills, though it gave no protection to money lent directly to a lord.",
+  "variants": [
+   "rice bill",
+   "rice bills"
+  ]
+ },
+ "bill of exchange": {
+  "def": "A written order for a sum to be paid in another place. In Edo-period Japan such bills moved money between Osaka and Edo.",
+  "variants": [
+   "bill of exchange",
+   "bills of exchange"
+  ]
+ },
  "relief shed": {
   "def": "A temporary shed put up for those in distress, as in Edo after the great fire of 1806, when the town office's account entered the straw mats, the rope for tying the sheds and the empty bales for their roofs.",
   "variants": [
@@ -27070,6 +27138,26 @@
   "variants": [
    "paper-mounter",
    "paper-mounters"
+  ]
+ },
+ "vermilion-seal ship": {
+  "def": "A Japanese trading ship licensed for a voyage overseas by a pass bearing the ruler's vermilion seal, in the late 1500s and early 1600s.",
+  "variants": [
+   "vermilion-seal ship",
+   "vermilion-seal ships"
+  ]
+ },
+ "heavy board": {
+  "def": "The larger of the flat bamboo boards with which a Chinese court had a person beaten. In the Ming novel Jin Ping Mei a judge has a man given thirty strokes of it.",
+  "variants": [
+   "heavy board",
+   "heavy boards"
+  ]
+ },
+ "stipend rice": {
+  "def": "Rice paid as a regular stipend, the way a lord paid his retainers. A lending house could receive it too, and it was then counted with the house's income from its loans.",
+  "variants": [
+   "stipend rice"
   ]
  }
 }

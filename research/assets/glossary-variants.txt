@@ -405,7 +405,9 @@ big door	ōdo
 bijapur	Bijapur
 bilberries	bilberry
 bilberry	bilberry
+bill of exchange	bill of exchange
 bill of lading	bill of lading
+bills of exchange	bill of exchange
 bills of lading	bill of lading
 bincho	bincho
 bincho charcoal	bincho
@@ -1196,6 +1198,7 @@ damask roses	damask rose
 damson	damson
 damson cheese	damson cheese
 damsons	damson
+dan-xin	Dan-Xin
 dango	dango
 danjo-no-daihitsu	Danjo-no-daihitsu
 danka	danna-dera
@@ -1987,6 +1990,8 @@ fukien	Fujian
 fukienese	Fujian
 fukugi	fukugi
 fukuro-zeki	fukuro-zeki
+fukurokujin	Fukurokujin
+fukurokujin's	Fukurokujin
 full cash	full cash
 full count	full count
 full tile	hongawara
@@ -2474,6 +2479,8 @@ headsmen	headman
 headworks	headworks
 heavenly kings	hall of the Heavenly Kings
 heavenly learning	Heavenly Learning
+heavy board	heavy board
+heavy boards	heavy board
 heavy rod	heavy rod
 heavy stroke	heavy strokes
 heavy strokes	heavy strokes
@@ -3000,6 +3007,8 @@ jar burials	jar burial
 jarijiki	jarijiki
 jehol	Jehol
 jehol diary	Jehol
+jesuit	Jesuit
+jesuits	Jesuit
 jetties	jetty
 jetty	jetty
 ji sect	Ji sect
@@ -3883,7 +3892,11 @@ mahavira hall	Mahavira hall
 mahavira halls	Mahavira hall
 maid of all work	servant of all work
 maids of all work	servant of all work
+main changer	main money changer
+main changers	main money changer
 main channel	main stem
+main money changer	main money changer
+main money changers	main money changer
 main range	main range
 main stem	main stem
 major axis	major axis
@@ -5146,6 +5159,8 @@ ri	ri
 ribbon valley	ribbon-valley
 ribbon-valley	ribbon-valley
 ribbon-valley paddy	ribbon-valley
+rice bill	rice bill
+rice bills	rice bill
 rice boiler	boiler
 rice courier	rice courier
 rice couriers	rice courier
@@ -5404,6 +5419,7 @@ sawyer's	sawyer
 sawyers	sawyer
 sawyers'	sawyer
 saya	saya
+saya silk	saya silk
 scaffold man	scaffold man
 scaffold man's	scaffold man
 scaffold men	scaffold man
@@ -6044,6 +6060,7 @@ still-room	still-room
 still-room maid	still-room
 still-room maids	still-room
 stilling pool	stilling pool
+stipend rice	stipend rice
 stipple	stipple
 stippled	stipple
 stippling	stipple
@@ -6487,6 +6504,7 @@ three great cities	three great cities
 three kingdoms	Three Kingdoms
 three kingdoms period	Three Kingdoms
 three mountains of dewa	Three Mountains of Dewa
+three parts a month	three parts a month
 three rations	men's rations
 three treasures	Three Treasures
 three-bay two-corridor house	three-bay two-corridor house
@@ -6822,6 +6840,7 @@ understory	understory
 undress	undress
 undress suit	undress
 undress suits	undress
+unfaced	unfaced
 unhair	unhair
 unhaired	unhair
 unhairing	unhair
@@ -6894,6 +6913,8 @@ vermilion line	shubiki
 vermilion-seal	shuinchi
 vermilion-seal land	shuinchi
 vermilion-seal lands	shuinchi
+vermilion-seal ship	vermilion-seal ship
+vermilion-seal ships	vermilion-seal ship
 vestimentary	vestimentary
 vff	VFF
 vicar	vicar
@@ -7092,6 +7113,8 @@ white charcoal	white charcoal
 white oak	shirakashi
 white oil	white oil
 white tartar	white tartar
+white warrant	white warrant
+white warrants	white warrant
 white-charcoal	white charcoal
 white-pressed oil	white-pressed oil
 white-sand court	oshirasu
