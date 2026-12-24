@@ -3,3 +3,5 @@
 - [x] T18 [kind: docs/tooling] [procedure: close-out] the close-out of 519 T87, the conversion of `CONCERN_FITS_EXISTING_IDENT`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T23 [kind: local/tooling] rust/guard/shared/check_rounds/src/checks/rounds/tests.rs stands at exactly 1,000 lines, the file-scale bar (rounds.rs beside it 976, handle/tests.rs 980): move its page-freeze tests (an_edit_is_frozen_while_its_checks_run, make_apply_edits_is_read_from_its_reply) into rounds/tests/apply.rs; and weigh asking file-scale in make builder-checks, which passed 519 T86 with the file at 1,002 lines, red only in the correctness tier (check-3802, repair r705) Withdrawn 2026-12-24: done by hand on the GM's expedited route, on develop as 767920c95b (rounds/tests/e2e.rs, the file at 979 lines); asking file-scale in make builder-checks is a builder step, the GM's to approve
+      research: rendering
