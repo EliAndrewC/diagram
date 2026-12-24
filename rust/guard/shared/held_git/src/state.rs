@@ -534,7 +534,7 @@ impl Repo {
             "rev-parse" => self.rev_parse(from, args),
             "diff" => self.diff(from, &w),
             "status" => self.status(from, &w),
-            "show" if w.free.first().is_some_and(|r| r.contains(':')) => self.show(w.free[0]),
+            "show" if w.free.first().is_some_and(|r| r.contains(':')) => self.show(from, w.free[0]),
             "show" if w.has("-p") || w.has("-U0") => self.show_change(from, &w),
             "show" if w.has("--name-only") && w.has("--format=") => self.names_of(w.free[0]),
             "log" if w.has("--no-walk=unsorted") => self.messages(&w),

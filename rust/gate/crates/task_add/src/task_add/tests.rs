@@ -3,11 +3,12 @@
 
 use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_plan::plan::template::TEMPLATE;
+use l7r_gate_task_tree::told::Told;
 
 use super::{lacks_red_exit, next_id};
+use crate::held::{described, layout_world, published};
 use crate::tests::env_of;
 pub(super) use crate::world::common_of;
-use crate::world::layout_world;
 
 // [`super::cli`] with an environment that names nothing, so that a variable the session exports, such as `QUICK_OK`, changes no
 // test. A test that wants a variable names it to `cli_with`.
@@ -26,12 +27,12 @@ fn cli_no_priority(
     super::cli_kind_with(words, cwd, title, &said)
 }
 
-// The test's files committed and pushed, so that `main` and `origin/main`, which the next id is read from too, hold the ids its
+// The test's files committed and `origin/main` moved to them, so that `main` and `origin/main`, which the next id is read from too, hold the ids its
 // tree does.
 pub(super) fn landed(root: &std::path::Path) {
     crate::git(root, &["add", "-A"]);
     crate::git(root, &["commit", "-qm", "the test's files"]);
-    crate::git(root, &["push", "-q", "origin", "main"]);
+    published(root);
 }
 
 pub(super) fn words(a: &[&str]) -> Vec<String> {
@@ -258,28 +259,18 @@ fn each_refusal_and_raise() {
         .unwrap()
         .contains("T02 t"));
     // a tasks.md that cannot be written
-    let ro = |m: &str| {
-        std::process::Command::new("chmod")
-            .arg(m)
-            .arg(d.join("tasks.md"))
-            .status()
-            .unwrap()
+    let mode = |file: &str, m: u32| {
+        let to = std::os::unix::fs::PermissionsExt::from_mode(m);
+        std::fs::set_permissions(d.join(file), to).unwrap();
     };
-    ro("444");
+    mode("tasks.md", 0o444);
     let blocked = cli(&words(&["9001"]), &root, "t");
-    ro("644");
+    mode("tasks.md", 0o644);
     assert_eq!(blocked.code, 1);
     std::fs::write(d.join("plan.md"), "").unwrap();
-    let plan_ro = |m: &str| {
-        std::process::Command::new("chmod")
-            .arg(m)
-            .arg(d.join("plan.md"))
-            .status()
-            .unwrap()
-    };
-    plan_ro("444");
+    mode("plan.md", 0o444);
     let blocked = cli(&words(&["9001"]), &root, "t");
-    plan_ro("644");
+    mode("plan.md", 0o644);
     assert_eq!(blocked.code, 1);
     std::fs::write(d.join("tasks.md"), [0xff]).unwrap();
     assert_eq!(cli(&words(&["9001"]), &root, "t").code, 1);
@@ -291,8 +282,7 @@ fn each_refusal_and_raise() {
 // box after the GM's and the section after the close. The id is read to the end, bounded here so that the test cannot spin.
 #[test]
 fn the_next_id_and_the_anchors_are_read_past_a_megabyte() {
-    let dir = l7r_base::tempdir::TempDir::new("task-add-past-limit");
-    let d = dir.path().to_path_buf();
+    let (dir, d) = crate::held::inited("task-add-past-limit");
     std::fs::write(d.join("tasks.md"), "- [ ] T01 a\n").unwrap();
     let filler = "plain words of a finished section\n".repeat(40_000);
     std::fs::write(
@@ -301,7 +291,11 @@ fn the_next_id_and_the_anchors_are_read_past_a_megabyte() {
     )
     .unwrap();
     let (tx, rx) = std::sync::mpsc::channel();
-    let _scan = std::thread::spawn(move || tx.send(next_id(&d)));
+    let repository = dir.sharing();
+    let _scan = std::thread::spawn(move || {
+        repository();
+        tx.send(next_id(&d))
+    });
     let id = rx
         .recv_timeout(std::time::Duration::from_secs(20))
         .expect("the id's scan spun past its bound");
@@ -436,22 +430,12 @@ fn blocking_1_tags_the_box_the_policy_ranks_above_every_class() {
     assert!(usage.contains("[BLOCKING=1]"));
 }
 
-// A fixture's `make quick`: an EARLY check, red where `early-red` exists, as a linter's failure reads; a LINT, its recipe line
-// continued, red on each `FR-4nn` of the feature's tasks.md, as spec-lint reads a bare id that another feature defines; a check
-// that reads no specs/ file and leaves a file when it runs, since such a check is run all the same; the closing `printf` and the
-// stamp, each leaving a file if it runs.
-pub(super) const QUICK_MAKEFILE: &str = "quick:\n\t@sh early.sh\n\t@sh lint.sh \\\n\t  specs/9001-x/tasks.md\n\t@touch ruffed # python3 -m ruff check l7r/\n\t@printf 'clean\\n' > printed\n\t@touch stamped # state write green-local quick\n";
-const EARLY: &str = "[ -f early-red ] || exit 0\necho 'l7r/a.py:3:1: F401 unused import'\nexit 1\n";
-const LINT: &str = "grep -n 'FR-4[0-9][0-9]' \"$1\" | sed 's/^\\([0-9]*\\):.*\\(FR-4[0-9][0-9]\\).*/specs\\/9001-x\\/tasks.md:\\1: cites \\2, which spec.md does not define/' | grep . && exit 1\nexit 0\n";
-
 // A repository in the develop branch layout ([`layout_world`]: the coordinator's tree `<checkout>/.worktrees/coordinator`, named in
-// the registry) with the quick of [`QUICK_MAKEFILE`]. It answers the coordinator's tree, where a filing is made; a pool tree is
+// the registry) and its quick, held in memory (`held.rs`). It answers the coordinator's tree, where a filing is made; a pool tree is
 // `.worktrees/<role>` beside it ([`tree`]).
-pub(super) fn quick_repo(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
+pub(super) fn quick_repo(tag: &str) -> (Told, std::path::PathBuf) {
     let (dir, root) = layout_world(tag);
-    put(&root, "Makefile", QUICK_MAKEFILE);
-    put(&root, "early.sh", EARLY);
-    put(&root, "lint.sh", LINT);
+    described();
     (dir, root)
 }
 
@@ -481,50 +465,6 @@ fn archived_first(root: &std::path::Path) -> (Vec<u8>, Option<Vec<u8>>) {
     assert_eq!(l7r_gate_plan::plan::archive_finished(&d), ["T09"]);
     assert_eq!(l7r_records::features::tasks::archive(&d).unwrap(), ["T09"]);
     bytes(root)
-}
-
-// A task line citing a bare requirement id that another feature defines would fail `make quick` at the landing, so it is withdrawn
-// and refused at its filing, both files as they were (a plan.md that did not exist does not exist after). A clean line stays. The
-// stamp and the closing line never run, and every other line does, the one that reads no specs/ file too: a list of lines to skip
-// would go stale (the one exception, the building programs check, is in `tests/programs.rs`).
-#[test]
-fn a_line_quick_refuses_is_withdrawn_and_a_clean_line_stays() {
-    let (_dir, root) = quick_repo("task-add-quick");
-    let before = archived_first(&root);
-    let refused = cli(&words(&["9001"]), &root, "cite FR-404 bare");
-    assert_eq!(refused.code, 2, "{}", refused.stderr);
-    assert!(
-        refused.stderr.contains("T10 withdrawn"),
-        "{}",
-        refused.stderr
-    );
-    assert!(
-        refused
-            .stderr
-            .contains("sh lint.sh specs/9001-x/tasks.md: specs/9001-x/tasks.md:"),
-        "{}",
-        refused.stderr
-    );
-    assert!(refused
-        .stderr
-        .contains("cites FR-404, which spec.md does not define"));
-    assert!(refused.stderr.contains("QUICK_OK=\"<reason>\""));
-    assert_eq!(bytes(&root), before);
-    let kept = cli(&words(&["9001"]), &root, "a clean line");
-    assert_eq!(kept.code, 0, "{}", kept.stderr);
-    assert!(kept.stdout.contains("make quick's checks over it: clean"));
-    assert!(std::fs::read_to_string(root.join("specs/9001-x/tasks.md"))
-        .unwrap()
-        .contains("- [ ] T10 a clean line\n"));
-    for never in ["printed", "stamped"] {
-        assert!(!root.join(never).exists(), "{never} ran");
-    }
-    assert!(root.join("ruffed").exists(), "the ruff line did not run");
-    std::fs::remove_file(root.join("specs/9001-x/plan.md")).unwrap();
-    let before = bytes(&root);
-    assert_eq!(cli(&words(&["9001"]), &root, "FR-405 too").code, 2);
-    assert_eq!(bytes(&root), before);
-    assert!(before.1.is_none());
 }
 
 // A sequential `make quick` stops at its first red, so a check already red EARLIER (the fixture's `early.sh`) would hide the line's
@@ -593,6 +533,8 @@ mod closed;
 mod concurrent;
 // DETECTION=1: held by no filing hold
 mod detection;
+// the filings kept on real programs
+mod e2e;
 mod follow;
 mod in_flight;
 mod kind;

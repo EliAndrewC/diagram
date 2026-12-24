@@ -11,10 +11,11 @@
 
 use std::collections::BTreeMap;
 use std::path::Path;
-use std::process::{Command, Output, Stdio};
+use std::process::{Command, Output};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::spawn;
 use l7r_gate_core::delta_base;
 
 use crate::re;
@@ -84,7 +85,7 @@ pub(super) fn lines(root: &Path) -> Result<Vec<String>, String> {
         .env_remove("MAKEFLAGS")
         .env_remove("MFLAGS")
         .env_remove("MAKELEVEL");
-    let out = l7r_base::spawn::output(&mut listing).map_err(|e| format!("make -n quick: {e}"))?;
+    let out = spawn::output(&mut listing).map_err(|e| format!("make -n quick: {e}"))?;
     if !out.status.success() {
         return Err(format!(
             "make -n quick: {}",
@@ -116,20 +117,17 @@ pub fn run(root: &Path, lines: &[String]) -> Vec<Failure> {
     let started: Vec<_> = lines
         .iter()
         .map(|line| {
-            let child = Command::new("sh")
+            let mut check = Command::new("sh");
+            check
                 .args(["-c", line])
                 .envs(base.clone())
-                .current_dir(root)
-                .stdin(Stdio::null())
-                .stdout(Stdio::piped())
-                .stderr(Stdio::piped())
-                .spawn();
-            (shown(line), child)
+                .current_dir(root);
+            (shown(line), spawn::started(&mut check))
         })
         .collect();
     let mut failures = Vec::new();
     for (check, child) in started {
-        let out = child.and_then(std::process::Child::wait_with_output);
+        let out = child.and_then(spawn::Started::ended);
         failures.extend(failed(&check, out));
     }
     failures

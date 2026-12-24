@@ -21,6 +21,7 @@ fn formatted(format: &str, c: &Commit, who: &str) -> String {
         out += before;
         let known = [
             ("x00", "\0".to_owned()),
+            ("x01", "\x01".to_owned()),
             ("x09", "\t".to_owned()),
             ("x1e", "\x1e".to_owned()),
             ("H", c.id.clone()),
@@ -81,7 +82,8 @@ impl Sought<'_> {
     }
 }
 
-// Whether the message of `c` holds what each `--grep=` of `w` asks: one of them or with `--all-match` all, in any case with `-i`.
+// Whether the message of `c` holds what each `--grep=` of `w` asks: one of them or with `--all-match` all, in any case with `-i`. What is
+// asked is plain text, or from `^` a pattern that a line opens with, of the letters that mean one thing in every kind of git's patterns.
 fn says(c: &Commit, w: &Words) -> bool {
     let read = |t: &str| {
         if w.has("-i") {
@@ -93,7 +95,16 @@ fn says(c: &Commit, w: &Words) -> bool {
     let asked = w.flags.iter().filter_map(|f| f.strip_prefix("--grep="));
     let asked: Vec<String> = asked.map(read).collect();
     let message = read(&c.message);
-    let mut found = asked.iter().map(|words| message.contains(&**words));
+    let holds = |words: &String| {
+        if !words.starts_with('^') {
+            return message.contains(&**words);
+        }
+        let known = !words.contains(['|', '(', ')', '{', '}', '+', '?', '\\']);
+        assert!(known, "no such --grep in memory: {words}");
+        let line = extended::built(&format!("(?m){words}"));
+        line.is_match(&message).unwrap()
+    };
+    let mut found = asked.iter().map(holds);
     if w.has("--all-match") {
         return found.all(|f| f);
     }
@@ -277,7 +288,7 @@ impl Repo {
             words = &words[1..];
         }
         let (whole, numbered) = (w.has("-w"), w.has("-n"));
-        let known = (!numbered || w.has("-z")) && (!whole || !by);
+        let known = !numbered || w.has("-z") || by && !names;
         assert!(known, "the test's git in memory greps so: {args:?}");
         let (left, taken) = parted(paths);
         let specs = self.specs(from, &taken).zip(self.specs(from, &left));
@@ -299,22 +310,28 @@ impl Repo {
             let plain = whole && one.chars().all(|c| word(c) || c == '|');
             plain.then(|| one.split('|').map(str::to_owned).collect::<Vec<_>>())
         };
-        let sought: Vec<String> = patterns
-            .iter()
-            .filter_map(|p| names_in(p))
-            .flatten()
-            .collect();
+        let sought: Vec<String> = match by && whole {
+            true => patterns.iter().map(|p| (*p).to_owned()).collect(),
+            false => patterns
+                .iter()
+                .filter_map(|p| names_in(p))
+                .flatten()
+                .collect(),
+        };
         let extended = patterns.iter().filter(|p| !by && names_in(p).is_none());
         let extended = extended.map(|p| match whole {
             true => extended::built(&format!(r"(?<!\w)(?:{p})(?!\w)")),
             false => extended::built(p),
         });
         let extended: Vec<Regex> = extended.collect();
+        // a plain pattern asked for whole is one word, found as the names are
+        let plain = !(by && whole) || patterns.iter().all(|p| p.chars().all(word));
+        assert!(plain, "only single words are found: {args:?}");
         let holds = |line: &str| {
             let mut words = line.split(|c| !word(c));
             extended.iter().any(|re| re.is_match(line).unwrap())
                 || (!sought.is_empty() && words.any(|w| sought.iter().any(|s| s == w)))
-                || (by && patterns.iter().any(|p| line.contains(p)))
+                || (by && !whole && patterns.iter().any(|p| line.contains(p)))
         };
         let gap = if w.has("-z") { '\0' } else { ':' };
         let mut out = Vec::new();
@@ -323,10 +340,10 @@ impl Repo {
             let mut lines = text.lines().zip(1..).filter(|(l, _)| holds(l));
             if w.has("-h") {
                 out.extend(lines.map(|(l, _)| l.to_owned()));
-            } else if numbered {
-                out.extend(lines.map(|(l, n)| format!("{before}{path}\0{n}\0{l}")));
             } else if names || w.has("-q") {
                 out.extend(lines.next().map(|_| format!("{before}{path}")));
+            } else if numbered {
+                out.extend(lines.map(|(l, n)| format!("{before}{path}{gap}{n}{gap}{l}")));
             } else {
                 out.extend(lines.map(|(l, _)| format!("{before}{path}{gap}{l}")));
             }

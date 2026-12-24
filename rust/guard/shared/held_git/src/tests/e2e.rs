@@ -103,7 +103,14 @@ const SCRIPT: &[Step] = &[
     Git("cat-file -t HEAD:a.md"),
     Git("cat-file -s HEAD:a.md"),
     Git("cat-file -t HEAD:none.md"),
-    // a search of the disk and of a commit
+    // a file named from the directory git is asked in
+    Git("-C sub show HEAD:./ok.md"),
+    Git("-C sub show HEAD:./a.md"),
+    Git("show HEAD:./sub/ok.md"),
+    // a search of the disk and of a commit, one for whole words, its lines numbered
+    Git("grep -n -w -F -e 2 --untracked -- *.md"),
+    Git("grep -n -w -F -e three -e tw HEAD -- *.md"),
+    Git("grep -n -w -F -e thre --untracked -- *.md"),
     Git("grep -I --no-color -E ^(t|n)[a-z]+$ -- a.md sub"),
     Git("grep -I --no-color --untracked -E ^(t|n)[a-z]+$ -- a.md sub"),
     Git("grep -I --no-color -E ^(t|n)[a-z]+$ HEAD -- a.md"),
@@ -163,6 +170,9 @@ const SCRIPT: &[Step] = &[
     Git("rev-parse --verify -q HEAD~99^{commit}"),
     Git("rev-parse --verify --quiet --all^{commit}"),
     Git("rev-parse --short nowhere"),
+    // the commits whose message has a line that opens so
+    Git("log --format=%x01%s --name-only --grep=^t[^h]"),
+    Git("log --format=%x01%s --grep=^wo"),
     // what each commit changed, and when
     Git("log -1 --format=%ct"),
     Git("log --format=@%ct --name-only --since=7.days"),

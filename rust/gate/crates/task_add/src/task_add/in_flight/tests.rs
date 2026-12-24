@@ -2,9 +2,10 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put, scratch};
+use l7r_gate_core::ci::fixtures::{put, scratch};
 
 use super::{hold, left_out, mark, DIR, LOCK};
+use crate::held::inited;
 
 fn read(tree: &Path, path: &str) -> String {
     std::fs::read_to_string(tree.join(path)).unwrap_or_default()
@@ -15,9 +16,7 @@ fn read(tree: &Path, path: &str) -> String {
 // removed; a mark whose text is nowhere left alone.
 #[test]
 fn a_live_filing_s_text_is_set_aside_named_and_put_back() {
-    let dir = scratch("task-in-flight");
-    let tree = dir.path().to_path_buf();
-    git(&tree, &["init", "-q"]);
+    let (_dir, tree) = inited("task-in-flight");
     let (one, two) = (tree.join("specs/999-x"), tree.join("specs/998-y"));
     put(
         &tree,
@@ -100,9 +99,7 @@ fn a_live_filing_s_text_is_set_aside_named_and_put_back() {
 // A lock that cannot be opened and a mark that cannot be written are errors naming their file.
 #[test]
 fn an_unopenable_lock_and_an_unwritable_mark_are_errors() {
-    let dir = scratch("task-in-flight-errors");
-    let tree = dir.path().to_path_buf();
-    git(&tree, &["init", "-q"]);
+    let (_dir, tree) = inited("task-in-flight-errors");
     std::fs::create_dir_all(tree.join(".git").join(LOCK)).unwrap();
     let held = hold(&tree).expect_err("refused");
     assert!(held.contains(LOCK), "{held}");

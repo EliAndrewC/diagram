@@ -2,9 +2,12 @@
 // without a reason, taken and recorded with one.
 
 use super::{failed, introduced, mask, Failure};
+use crate::held::one_check;
 use crate::task_add::cli_with;
 use crate::task_add::tests::quick_repo;
 use crate::tests::{env_of, quiet_census};
+
+mod e2e;
 
 fn failure(check: &str, finding: &str) -> Failure {
     Failure {
@@ -102,18 +105,18 @@ fn make_that_cannot_start_lists_nothing() {
 #[test]
 fn a_file_that_cannot_be_put_back_raises() {
     let (_dir, root) = quick_repo("task-add-quick-raise");
-    l7r_gate_core::ci::fixtures::put(
-        &root,
-        "Makefile",
-        "quick:\n\t@chmod 555 specs/9001-x; false\n",
-    );
     let d = root.join("specs/9001-x");
+    let mode = |d: &std::path::Path, m: u32| {
+        let to = std::os::unix::fs::PermissionsExt::from_mode(m);
+        std::fs::set_permissions(d, to).unwrap();
+    };
+    one_check("read-only", move |at| {
+        mode(&at.join("specs/9001-x"), 0o555);
+        (1, String::new())
+    });
     std::fs::remove_file(d.join("plan.md")).unwrap();
     let raised = cli_with(&["9001".to_owned()], &root, "a line", &env_of(&[]));
-    std::process::Command::new("chmod")
-        .args(["755", d.to_str().unwrap()])
-        .status()
-        .unwrap();
+    mode(&d, 0o755);
     assert_eq!(raised.code, 1, "{}", raised.stderr);
     assert!(raised.stderr.contains("plan.md"), "{}", raised.stderr);
 }
@@ -143,58 +146,4 @@ fn an_escape_taken_by_a_test_lands_in_the_scratch_log_and_not_the_real_one() {
                 .contains(why)
         });
     assert!(logged, "not in the scratch log");
-}
-
-// `make quick` is one wrapper line, `$(MAKE) _quick` between two clock reads, and `make -n quick` lists that line before the sub-make's
-// own. Taken for a check it would run every check again, write the stamp and run the check set aside; and as `make -n` runs that line for
-// real, the listing would log a Phase line. The checks alone are listed and run.
-#[test]
-fn a_timed_quick_lists_its_checks_and_not_the_make_that_runs_them() {
-    let (_dir, root) = quick_repo("task-add-quick-timed");
-    let checks = "\t@sh early.sh\n\t@touch ruffed # python3 -m ruff check l7r/\n\t@touch unread # mode-a building-programs --check\n";
-    l7r_gate_core::ci::fixtures::put(
-        &root,
-        "Makefile",
-        &format!("TIMED = t0=0; $(3); rc=$$?; touch phased; exit $$rc\nquick:\n\t@$(call TIMED,quick,quick,$(MAKE) --no-print-directory _quick)\n_quick:\n{checks}\t@printf 'clean\\n' > printed\n\t@touch stamped # state write green-local quick\n"),
-    );
-    let lines = super::lines(&root).unwrap();
-    assert_eq!(
-        lines,
-        ["sh early.sh", "touch ruffed # python3 -m ruff check l7r/"]
-    );
-    assert!(super::run(&root, &lines).is_empty());
-    let ran: Vec<_> = ["ruffed", "phased", "stamped", "unread", "printed"]
-        .into_iter()
-        .filter(|f| root.join(f).exists())
-        .collect();
-    assert_eq!(ran, ["ruffed"]);
-}
-
-// A filing's checks read what `staging` lacks, and the run without the filing asks the red ones alone: each check notes the base it was
-// handed, none where there is no `staging`, and the green one runs once where the red one runs twice.
-#[test]
-fn a_filing_s_checks_are_handed_staging_s_base_and_its_second_run_is_the_red_ones() {
-    let (_dir, root) = quick_repo("task-add-quick-base");
-    let git = |args: &[&str]| l7r_gate_core::record::repo::git(&root, args);
-    let note = |to: &str| format!("\t@echo \"$${{L7R_DELTA_BASE-unset}}\" >> {to}");
-    let make = format!("quick:\n{}\n{}; false\n", note("green"), note("red"));
-    l7r_gate_core::ci::fixtures::put(&root, "Makefile", &make);
-    let lines = super::lines(&root).unwrap();
-    let ran = || {
-        let with = super::run(&root, &lines);
-        assert_eq!(super::again(&root, &lines, &with), with);
-        ["green", "red"].map(|f| {
-            let said = std::fs::read_to_string(root.join(f)).unwrap();
-            std::fs::remove_file(root.join(f)).unwrap();
-            said
-        })
-    };
-    git(&["update-ref", "-d", "refs/heads/staging"]);
-    let unset = l7r_gate_core::delta_base::VAR;
-    assert!(std::env::var(unset).is_err(), "{unset} stands in the run");
-    assert_eq!(ran(), ["unset\n", "unset\nunset\n"]);
-    git(&["update-ref", "refs/heads/staging", "HEAD"]);
-    let base = git(&["rev-parse", "HEAD"]);
-    let base = base.trim();
-    assert_eq!(ran(), [format!("{base}\n"), format!("{base}\n{base}\n")]);
 }

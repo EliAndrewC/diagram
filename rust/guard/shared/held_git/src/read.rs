@@ -471,8 +471,14 @@ impl Repo {
         listed(w, &each)
     }
 
-    pub fn show(&self, spec: &str) -> Said {
+    pub fn show(&self, from: &str, spec: &str) -> Said {
         let none = || refused(128, format!("fatal: path '{spec}' does not exist"));
+        // `<rev>:./<path>` is read from the directory git is asked in
+        let here = spec.split_once(":./").and_then(|(rev, path)| {
+            let path = self.spec(from, path)?;
+            Some(format!("{rev}:{path}"))
+        });
+        let spec = here.as_deref().unwrap_or(spec);
         self.blob(spec).map_or_else(none, said)
     }
 

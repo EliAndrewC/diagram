@@ -5,7 +5,8 @@ use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_reviews::reviews::tier_review::{self, Change};
 
 use super::{has_word, line, named, refusal};
-use crate::tests::{env_of, repo, root_of};
+use crate::held::repo;
+use crate::tests::{env_of, root_of};
 
 const T114: &str = "- [ ] T114 the tier review of batch lane-125: finding f180 (scope, left open by the fix-up 48c4a2da2d) - no after figure\n";
 

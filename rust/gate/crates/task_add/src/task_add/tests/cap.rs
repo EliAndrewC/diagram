@@ -9,7 +9,11 @@ use super::{landed, quick_repo, words};
 use crate::tests::env_of;
 
 // A feature 9001 whose tasks.md holds `n` boxes T01.. (every other one ticked) and whose spec reads `spec`, committed.
-fn feature_of(tag: &str, n: usize, spec: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
+fn feature_of(
+    tag: &str,
+    n: usize,
+    spec: &str,
+) -> (l7r_gate_task_tree::told::Told, std::path::PathBuf) {
     let (dir, root) = quick_repo(tag);
     let mut boxes = String::new();
     for i in 1..=n {

@@ -4,6 +4,7 @@
 use l7r_gate_core::ci::fixtures::put;
 
 use super::{common_of, quick_repo, words};
+use crate::held::one_check;
 use crate::tests::env_of;
 
 fn cli(root: &std::path::Path, title: &str) -> crate::Reply {
@@ -13,11 +14,13 @@ fn cli(root: &std::path::Path, title: &str) -> crate::Reply {
 #[test]
 fn a_filing_s_mark_names_its_text_while_it_runs_and_is_gone_at_its_end() {
     let (_dir, root) = quick_repo("in-flight-mark");
-    put(
-        &root,
-        "early.sh",
-        "cat \"$(git rev-parse --absolute-git-dir)\"/l7r-filing/*.json > seen 2>&1\nexit 0\n",
-    );
+    let marks = common_of(&root).join("worktrees/coordinator/l7r-filing");
+    let at = marks.clone();
+    one_check("seen", move |root| {
+        let mark = std::fs::read_dir(&at).unwrap().next().unwrap().unwrap();
+        std::fs::copy(mark.path(), root.join("seen")).unwrap();
+        (0, String::new())
+    });
     let said = cli(&root, "a find");
     assert_eq!(said.code, 0, "{}", said.stderr);
     let seen: serde_json::Value =
@@ -33,9 +36,7 @@ fn a_filing_s_mark_names_its_text_while_it_runs_and_is_gone_at_its_end() {
         .as_str()
         .unwrap()
         .starts_with(&format!("### {tid} ")));
-    let left = std::fs::read_dir(common_of(&root).join("worktrees/coordinator/l7r-filing"))
-        .unwrap()
-        .count();
+    let left = std::fs::read_dir(marks).unwrap().count();
     assert_eq!(left, 0, "the mark outlived its filing");
 }
 
