@@ -21,6 +21,9 @@
       ],
       "T74": [
         "plan-done/002-T74-T74.md"
+      ],
+      "T68": [
+        "plan-done/003-T68-T68.md"
       ]
     },
     "tasks-done.md": {
@@ -107,16 +110,21 @@
       ],
       "T84": [
         "tasks-done/001-T02-T84.md"
+      ],
+      "T68": [
+        "tasks-done/002-T68-T68.md"
       ]
     }
   },
   "parts": {
     "plan-done.md": [
       "plan-done/001-T05-T63.md",
-      "plan-done/002-T74-T74.md"
+      "plan-done/002-T74-T74.md",
+      "plan-done/003-T68-T68.md"
     ],
     "tasks-done.md": [
-      "tasks-done/001-T02-T84.md"
+      "tasks-done/001-T02-T84.md",
+      "tasks-done/002-T68-T68.md"
     ]
   },
   "bound": 20000
