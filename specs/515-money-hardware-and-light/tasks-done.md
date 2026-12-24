@@ -8,6 +8,9 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. 0490, 0491, 0501, 0506, 0519, 0520, 0524, 0525 and 0528 are on staging, their checks in briefs/c2-checks.md (1a41751cab), the last rounds closed on ask:515-c2-third-round
+- [x] T04 [kind: docs/map] The reply on diagram#52, after T01 and T03: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, sizes, kinds and grades found and empty, and what is still open, the canon beside (D1, D2, D4, D6; FR-001, FR-002, FR-006 to FR-011)
+      research: rendering
+      verify: DONE. the reply posted on diagram#52 on 2026-12-23 (issuecomment-8009234063), taken in by gm-assistant; more findings on 2026-12-24 (issuecomment-8045333848)
 - [x] T05 [kind: docs/map] What of diagram#53 waited, after T02: each `WAITS ON:` line of queue B's handoff (feature 507's question on small trades, diagram#38 Q3; a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D4, D6; FR-006, FR-009)
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited

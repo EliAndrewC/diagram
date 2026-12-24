@@ -14,9 +14,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
       verify: no `WAITS ON:` line of the handoff is left open; `make record-owed` names no unit of the changed questions
-- [x] T04 [kind: docs/map] The reply on diagram#52, after T01 and T03: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, sizes, kinds and grades found and empty, and what is still open, the canon beside (D1, D2, D4, D6; FR-001, FR-002, FR-006 to FR-011)
-      research: rendering
-      verify: DONE. the reply posted on diagram#52 on 2026-12-23 (issuecomment-8009234063), taken in by gm-assistant; more findings on 2026-12-24 (issuecomment-8045333848)
 - [ ] T06 [kind: docs/map] The reply on diagram#53, after T02 and T05: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, sizes, kinds and grades found and empty, the hours of light and what they rest on, and what is still open, the canon beside (D1, D3, D4, D6; FR-001, FR-002, FR-006 to FR-012)
       research: rendering
       verify: the reply is on diagram#53
