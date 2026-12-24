@@ -396,6 +396,12 @@ fn an_entry_naming_its_feature_is_taken_by_that_feature_s_landing_alone() {
     assert_eq!(feature_named("473-t"), None);
     assert_eq!(feature_named("t05"), None);
     assert_eq!(feature_named("-t05"), None);
+    assert_eq!(
+        feature_named("standalone-s2-x.log"),
+        Some(("standalone", 2))
+    );
+    assert_eq!(feature_named("standalone-t2"), None);
+    assert_eq!(feature_named("473-s2"), None);
 }
 
 // Asserts DISK_SWEPT_BY_AGE.landed_scratch.

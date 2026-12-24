@@ -23,6 +23,7 @@ use std::path::Path;
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use l7r_base::names::STANDALONE;
 use serde_json::json;
 
 use super::sweep::{self, Item};
@@ -233,17 +234,20 @@ pub(super) fn landed(c: &Config, args: &[String], now: SystemTime) -> Reply {
             code: 2,
         };
     };
+    // a standalone task's id is `S<n>` where a feature's is `T<n>`, and only a name saying `standalone` is its scratch
+    let alone = feature == STANDALONE;
+    let letter = if alone { 'S' } else { 'T' };
     let numbers: Vec<u64> = args[2..]
         .iter()
         .flat_map(|a| a.split([',', ' ']))
-        .filter_map(|t| t.trim().trim_start_matches('T').parse().ok())
+        .filter_map(|t| t.trim().trim_start_matches(letter).parse().ok())
         .collect();
     let (gone, shared) = sweep::landed_plan(c, feature, &numbers, Path::new(starts), now);
     // ...and their scratch in the clone's git directory, the one `task-starts.jsonl` is in (`sweep/leftovers.rs`)
     let ours: Vec<u64> = numbers
         .iter()
         .copied()
-        .filter(|n| !shared.contains(n))
+        .filter(|n| !alone && !shared.contains(n))
         .collect();
     let git = Path::new(starts).parent().unwrap_or(Path::new(""));
     // ...and their started-task marks, beside it: a landed task is no longer being worked in any tree
@@ -251,7 +255,7 @@ pub(super) fn landed(c: &Config, args: &[String], now: SystemTime) -> Reply {
         .iter()
         .flat_map(|a| a.split([',', ' ']))
         .map(str::trim)
-        .filter(|t| t.starts_with('T'))
+        .filter(|t| t.starts_with(letter))
         .map(str::to_owned)
         .collect();
     l7r_records::features::marks::remove(git, feature, &ids);

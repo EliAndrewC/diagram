@@ -46,18 +46,28 @@ fn strays(paths: &[(&str, &str)]) -> Vec<String> {
 
 #[test]
 fn a_scratch_file_at_the_repository_s_root_is_refused() {
-    // the first three are names of scratch files once committed at the root; the last has a builder's `<feature>-t<n>-` prefix
+    // the first three are names of scratch files once committed at the root; the last two have a builder's `<feature>-t<n>-` and
+    // `standalone-s<n>-` prefix
     for stray in [
         "468-t147-done.log",
         ".git-468-t133-done.log",
         "l7r-guard-permits.jsonl",
         "470-t5-notes.md",
+        "standalone-s2-notes.md",
     ] {
         assert_eq!(strays(&[(" M", "scripts/a.py"), ("??", stray)]), [stray]);
     }
     // a root file of no scratch shape, and a measurement's own prefixed file below the root, are work
     let run = "docs/records/measurements/2026-12-04/468-t151-x/468-t151-run.log";
     assert!(strays(&[("??", "NOTICE.md"), ("??", run)]).is_empty());
+    for work in [
+        "standalone-s-x.md",
+        "standalone-s2.md",
+        "x-s2-y.md",
+        "standalone-t2-y.md",
+    ] {
+        assert!(strays(&[("??", work)]).is_empty(), "{work}");
+    }
 }
 
 #[test]
