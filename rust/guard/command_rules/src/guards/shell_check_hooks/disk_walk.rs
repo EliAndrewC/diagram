@@ -168,6 +168,15 @@ fn unredirected(words: &[String]) -> Vec<String> {
     out
 }
 
+// The words of the command `text` from the program it runs: its redirects, a script's own words before it and its wrappers left out.
+pub(super) fn command_words(text: &str) -> Vec<String> {
+    let mut words = unredirected(&shlex(text).unwrap_or_default());
+    let grammar = |w: &&String| KEYWORDS.contains(&w.as_str());
+    words.drain(..words.iter().take_while(grammar).count());
+    words.drain(..spelled::command_at(&words));
+    words
+}
+
 // The refusal the program `name` with words `rest` earns.
 fn judged(name: &str, rest: &[String], at_root: bool) -> Option<String> {
     let walks = match name {
@@ -205,10 +214,7 @@ pub(super) fn whole_disk(cmd: &str, base: &Path) -> Option<String> {
             Step::Open => outer.push(at_root),
             Step::Close => at_root = outer.pop().unwrap_or(at_root),
             Step::Run { text, .. } => {
-                let words = unredirected(&shlex(&text).unwrap_or_default());
-                let grammar = |w: &&String| KEYWORDS.contains(&w.as_str());
-                let words = &words[words.iter().take_while(grammar).count()..];
-                let command = &words[spelled::command_at(words)..];
+                let command = command_words(&text);
                 let name = command.first().map_or("", |w| spelled::name_of(w));
                 let rest = command.get(1..).unwrap_or_default();
                 if name == "cd" {

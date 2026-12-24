@@ -9,12 +9,14 @@
 // - it pipes a `git merge`, `cherry-pick` or `revert` into `head`, `tail` or `grep`, which can hide the CONFLICT lines (`conflict.rs`);
 // - a quoted heredoc's body in it holds `$$(`, for which Claude Code asks a permission no one answers (`prompt.rs`);
 // - it is a `sed -i` whose script opens on a variable that may be empty, which would edit every line (`sed_address.rs`);
-// - it searches the whole container, as `find /` does, or stops such a search by a name it does not run under (`disk_walk.rs`).
+// - it searches the whole container, as `find /` does, or stops such a search by a name it does not run under (`disk_walk.rs`);
+// - it searches the whole history, as `git log -S<word>` over no path does (`history_search.rs`).
 //
 // `SHELL_CHECK_OK` with a reason is the escape.
 
 mod conflict;
 mod disk_walk;
+mod history_search;
 mod prompt;
 mod sed_address;
 
@@ -468,7 +470,14 @@ pub(crate) fn verdict(cmd: &str, base: &Path) -> Option<(&'static str, String)> 
         .map(|bad| ("cut-conflict", bad))
         .or_else(|| prompt::harness_prompt(cmd).map(|bad| ("heredoc-prompt", bad)))
         .or_else(|| sed_address::empty_address(cmd).map(|bad| ("sed-address", bad)))
-        .or_else(|| disk_walk::whole_disk(cmd, base).map(|bad| ("whole-disk", bad)))
+        .or_else(|| whole(cmd, base))
+}
+
+// (rule, message) for a search of the whole container or of the whole history, the two rules a command of plain words can break.
+fn whole(cmd: &str, base: &Path) -> Option<(&'static str, String)> {
+    disk_walk::whole_disk(cmd, base)
+        .map(|bad| ("whole-disk", bad))
+        .or_else(|| history_search::whole_history(cmd, base).map(|bad| ("whole-history", bad)))
 }
 
 fn refusal(rule: &str, message: &str) -> String {
@@ -478,7 +487,7 @@ fn refusal(rule: &str, message: &str) -> String {
 }
 
 // A command of plain words alone: no quote, separator, bracket, redirect or newline, and no reserved word first. No rule but `whole-disk`
-// can fire on it and `bash -n` has nothing to find, so bash is not started, which would cost 3 ms on every plain Bash call.
+// and `whole-history` can fire on it and `bash -n` has nothing to find, so bash is not started, which would cost 3 ms on every plain Bash call.
 fn plain_words(cmd: &str) -> bool {
     const RESERVED: [&str; 16] = [
         "if", "then", "elif", "else", "fi", "for", "while", "until", "do", "done", "case", "esac",
@@ -521,7 +530,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: PathBuf) -> Vec<Answ
         PathBuf::from(given)
     };
     let found = if plain_words(cmd) {
-        disk_walk::whole_disk(cmd, &base).map(|bad| ("whole-disk", bad))
+        whole(cmd, &base)
     } else {
         verdict(cmd, &base)
     };
@@ -546,7 +555,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: PathBuf) -> Vec<Answ
     // a heredoc-prompt its escape would be wrong too: a comment or a variable in the command is itself what raises the prompt.
     if matches!(
         rule,
-        "cut-conflict" | "heredoc-prompt" | "sed-address" | "whole-disk"
+        "cut-conflict" | "heredoc-prompt" | "sed-address" | "whole-disk" | "whole-history"
     ) {
         return vec![Answer::Refuse(message)];
     }

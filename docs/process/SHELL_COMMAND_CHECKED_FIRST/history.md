@@ -21,3 +21,7 @@ The decision said "Four rules" while the guard held seven: `cut-conflict` (477 T
 ## 2026-12-24: an eighth rule, `whole-disk` (519 T94)
 
 On 2026-12-24 at 04:29Z and 04:31Z two builders looked for a test binary with `find /`; the two walks held 773 and 389 MB for over 4 minutes, and the builders' `pkill -f "find / -name ..."` matched nothing, the process being named `bfs`. At 12:51Z a third ran `find / -name "l7r_gate_reviews-*"` for 121 seconds. The guard now refuses both commands.
+
+## 2026-12-24: a ninth rule, `whole-history`
+
+On 2026-12-24 at 15:29Z and 15:46Z two builders asked which commit brought a word in with `git log -S<word>`, the second over `.`: the first ran 244 seconds and held 280 MB, the second had run 212 seconds and read 2.0 GB from disk when it was measured, a second search queued behind it. Up to nine builders ask such questions at once. `make word-origin` answers them in seconds (`docs/records/measurements/2026-12-24/word-origin/results.md`), and the guard refuses the search and gives that command. The GM's expedited route, no task number.
