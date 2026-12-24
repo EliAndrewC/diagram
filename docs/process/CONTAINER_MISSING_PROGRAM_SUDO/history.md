@@ -1,15 +1,38 @@
-# CONTAINER_MISSING_PROGRAM_SUDO: history
+## 2026-10-01: a reminder of sudo at each missing program (301 T14)
 
-Append-only: one dated entry a change.
+- **Weighed**: which results the hook hears, how often it speaks, whether it names the package to install, whether it speaks on the
+  host, and whether it lives in this repository's settings or the user's (301 D6; the GM's words in 301's request).
+- **Taken**: `sudo_reminder` on successes and failures alike, every time; `forms_read` as the spec lists them; `found_silent`;
+  `container_only`; `user_level`, all four containers then running found to mount `~/.claude` (301 research R9); `self_test`.
+- **Rejected**: hearing successes alone, since a missing command and an empty `which` arrive as failures; once a session at most, which
+  narrows what the GM asked; naming the package that likely provides the program, which nobody asked for (the first review round
+  of 301's spec, its Review history).
+- **Reopens**: a container that does not mount `~/.claude`, or one without sudo.
 
-## 2026-12-07
+## 2026-10-13: text that only looks like a missing program
 
-Made by feature 481 T14 (spec FR-001 to FR-003; plan D13, D14), label `RULED`. Moved verbatim from `docs/process/guards/08-guard-table.md` at adfdd4f185, its relative links rewritten for this directory: the row opening "**IN A CONTAINER, A MISSING PROGRAM IS A REMINDER OF SUDO** " (line 4). Cited by no file (plan D12's exception, class (b): its hook is user-level, `~/.claude/hooks/missing-program-hook.sh`, outside this repository).
+- **Weighed**: four false notes, each dated in the comments of `~/.claude/hooks/missing-program-hook.sh`, the one record of them: a
+  heredoc's prose line opening "which" (2026-10-02); a redirect into a missing folder, and an error message quoted in a file being
+  printed (2026-10-03); a quoted argument split at its pipes (2026-10-13).
+- **Taken**: `found_silent` covers all four, for the reason `why.md` gives there.
+- **Reopens**: a missing program that goes unreported because its message was taken for text.
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## 2026-12-22: a program installed off the PATH
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 2 of `docs/process/guards/12-old-claude-md.md`. How each came here (part-line: why): 12-2: sorted: a user-level hook outside the repository; its decision.md names missing-program-hook.sh.
+- **Weighed**: whether a program that the shell cannot find, but that sits in a per-user folder, is missing. No feature, task or ruling
+  records this change: its source is the header of `~/.claude/hooks/missing-program-hook.sh`, dated that day.
+- **Taken**: `off_path_named`. The same day commit 7b2fb13162 linked `cargo` and `rustc` into `/usr/local/bin`, which mends those two
+  programs in this project's container; the rule covers the others.
+- **Rejected**: the plain reminder for such a program, since following it installs a second version.
+- **Reopens**: a ruling that the reminder is owed for these programs too.
 
-| guard | what it does | escape |
-|---|---|---|
-| `~/.claude/hooks/missing-program-hook.sh` (USER-LEVEL, every project) | in a container, a Bash command that finds a program missing - `command not found`, an empty `which` / `command -v` / `type` / `hash` / `whereis`, a `dpkg` / `apt` / `pip` miss, a missing module - adds a note that the container has passwordless sudo to install it; silent on the host. Self-test beside it, run by `make hooks-test` | - |
+## 2026-12-24: the rules kept where the hook falls short (519 T90)
+
+- **Weighed**: whether the card states what the hook does or what was decided, where a check's answer is redirected or a missing file
+  has no slash in its name.
+- **Taken**: the decision, in `sudo_reminder` and `found_silent`; the hook's three faults are filed as 522 T29.
+- **Rejected**: writing the faults in as limits, since no ruling narrowed either rule.
+- **Reopens**: 522 T29 finding that a hidden answer cannot be told from an empty one.
+- **Measurements**:
+  - `measurements/results/2026-12-24T06-05-00Z`: 244 notes in this project's transcripts from 2026-12-17 to 2026-12-23, 46 of them
+    naming a redirect, a text file, a number or a glob; the self-test passed whole.

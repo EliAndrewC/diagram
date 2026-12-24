@@ -57,3 +57,9 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T37 [kind: docs/tooling] [procedure: close-out] the close-out of 519 T92, the conversion of `DOWNLOAD_COPY_MARKED_BY_GM`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T29 [bugfix] [kind: local/tooling] the user-level missing-program hook (~/.claude/hooks/missing-program-hook.sh, outside this repository, its self-test test-missing-program-hook.sh beside it) breaks CONTAINER_MISSING_PROGRAM_SUDO.found_silent and .sudo_reminder three ways, seen by hand on 2026-12-24: a found program checked with its answer redirected (`command -v git >/dev/null && echo yes`) is reported missing, the redirect word named as a program too; a missing FILE with no slash (`wc -c <t.txt`) is reported as a program; a missing program whose check discards its answer (`dpkg -s x 2>/dev/null`, `type`, `hash`, `ls`) gets no note. 46 of 244 notes from 2026-12-17 to 2026-12-23 named a redirect, a text file or another word that is no program
+      research: rendering
+- [ ] T35 [bugfix] [kind: local/tooling] a conversion whose feature is at its task cap cannot hand in a fault it filed in the successor: `make task-add` writes the task line and a blank section in the plan.md of the successor, and the scope check (rust/gate/crates/plan_procedure/src/procedure/close/scope.rs, `successors`) takes the tasks.md alone and refuses the plan.md (519 T90, 2026-12-24: specs/522-lane-builder-followups-13/plan.md refused; the blank sections were taken out by hand)
+      research: rendering
+- [ ] T40 [kind: docs/tooling] [procedure: close-out] the close-out of 519 T90, the conversion of `CONTAINER_MISSING_PROGRAM_SUDO`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
