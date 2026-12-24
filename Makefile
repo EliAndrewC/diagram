@@ -80,6 +80,8 @@ STATE = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" state writ
 # PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held
 # PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence
 # PROCESS: EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free
+# PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green
+# PROCESS: PUSH_NEEDS_GREEN_GATE.hooks_test_skipped
 done:          ## [tests] tier 3, the whole gate: lint, the static checks, the reference map, every test and the 100% floors; run once at the end, backgrounded   FULL=1 INCREMENTAL=0
 	$(DISK_FLOOR)
 	$(if $(ARBITER_OK),$(LOGESCAPE) ARBITER_OK "$$ARBITER_OK",@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" arbiter gate-held || exit 1)
@@ -372,6 +374,7 @@ hooks-changed: hooks-test
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel
 # PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
 # PROCESS: CONTAINER_MISSING_PROGRAM_SUDO.self_test
+# PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green
 hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each guard still has a companion; HOOKS_OWN=<rev> runs only the suites whose hook's own sources changed since its merge base with HEAD (l7r-guard deps --own, 461 T182), and each suite HOOKS_NAMED names besides (499 T04), writing the hooks stamp only where every suite is green or unchanged at its key and the messages check green (464 T65); SUITE=<guard> runs that one guard's suite, every shard, stamped at its key, and nothing else (477 T182)   [HOOKS_ALL=1] [HOOKS_OWN=<rev> [HOOKS_NAMED=<guard>,...]] [SUITE=<guard>]
 	@root=$$(git rev-parse --show-toplevel); gitdir=$$(git rev-parse --path-format=absolute --git-common-dir); fail=""; n=0; skipped=0; unpicked=0; across=0; \
 	: "SUITE=<guard> RUNS THAT ONE GUARD'S SUITE (477 T182): hooks-test took no SUITE=, so 484 T28's builder, briefed to run one suite with it, got '0 guard suites green, 74 unchanged' and nothing run; it runs as make guard-messages SUITE= runs it (hookrun.sh --suite: every shard, even at a stamped key, stamped green), its wordings left to that target"; \
@@ -664,6 +667,7 @@ HOOKS_JOBS ?= $(shell [ "$(CPU_COUNT)" -lt 8 ] && echo "$(CPU_COUNT)" || echo 8)
 
 QUICK_BUDGET = 60
 
+# PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green
 page-check:     ## [tests] write the `page` and `browser` stamps - what an asset edit owes at push (its Python tests were deleted, feature 449 FR-001b)
 	@root=$$(git rev-parse --show-toplevel) && "$$root/scripts/gates/l7r-gate.sh" stamp --write page && "$$root/scripts/gates/l7r-gate.sh" stamp --write browser
 

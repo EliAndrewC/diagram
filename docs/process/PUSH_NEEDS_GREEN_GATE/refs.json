@@ -1,0 +1,337 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: PUSH_NEEDS_GREEN_GATE.hooks_test_skipped"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green"
+    },
+    {
+      "file": "docs/process/iteration-loop.md",
+      "citation": "<!-- PROCESS: PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing -->"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/push.rs",
+      "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.hash_tested_first"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/push.rs",
+      "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.unstamped_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/long_runs.rs",
+      "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.hooks_test_skipped"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/long_runs.rs",
+      "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.landing_runs_named"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp.rs",
+      "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp.rs",
+      "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.comments_move_nothing"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp.rs",
+      "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.green_keys_kept"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp.rs",
+      "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.hash_tested_first"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp.rs",
+      "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.hooks_test_skipped"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp.rs",
+      "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.one_hooks_stamp"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp.rs",
+      "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.skip_key_never_owed"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp.rs",
+      "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp.rs",
+      "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp.rs",
+      "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.unstamped_refused"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: PUSH_NEEDS_GREEN_GATE.stamp_escape"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+    "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "docs/process/COVERAGE_FLOOR_FULL/why.md",
+    "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
+    "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
+    "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
+    "docs/process/NO_KNOWN_REGRESSION_LANDS/CLAUDE.md",
+    "docs/process/NO_KNOWN_REGRESSION_LANDS/refs.json",
+    "docs/process/claims-blocks.json",
+    "docs/process/iteration-loop.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
+    "docs/records/measurements/2026-12-22/citation-trials/EXPENSIVE_RUN_NOT_REPEATED.md",
+    "l7r/diagram/interactive/CLAUDE.md",
+    "rust/gate/crates/cohort/src/push.rs",
+    "rust/gate/crates/land_run/src/long_runs.rs",
+    "rust/gate/crates/land_run/src/long_runs/tests.rs",
+    "rust/gate/crates/lane_batch/src/run/attempt/tests.rs",
+    "rust/gate/crates/tree/src/stamp.rs",
+    "rust/gate/crates/tree/src/stamp/tests.rs",
+    "scripts/sync-with-main.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/CLAUDE.md",
+      "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "docs/gm-rulings.md"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "405 T33"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "444 T19"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "449 T78"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "449 T224"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "451 T304"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "464 T65"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "464 T75"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "468 T208"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "468 T210"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "477 T697"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "524 T32"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "524 T33"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
+      "name": "rust/gate/crates/cohort/src/push.rs"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
+      "name": "rust/gate/crates/cohort/src/push/tests.rs"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
+      "name": "rust/gate/crates/land_run/src/long_runs.rs"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
+      "name": "rust/gate/crates/land_run/src/long_runs/tests.rs"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
+      "name": "rust/gate/crates/tree/src/stamp.rs"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
+      "name": "rust/gate/crates/tree/src/stamp/tests.rs"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
+      "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements.jsonl",
+      "name": "451 T304"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
+      "name": "docs/process/EXPEDITE_BYPASSES_FULL_GATE"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
+      "name": "docs/process/HOOK_SUITES_RUN_BY_CHANGE"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
+      "name": "rust/gate/crates/tree/src/stamp.rs"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
+      "name": "tests/hooks"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "PUSH_NEEDS_GREEN_GATE.hooks_test_skipped"
+    },
+    {
+      "file": "Makefile",
+      "rule": "PUSH_NEEDS_GREEN_GATE.stamped_on_green"
+    },
+    {
+      "file": "docs/process/iteration-loop.md",
+      "rule": "PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing"
+    },
+    {
+      "file": "l7r/diagram/interactive/CLAUDE.md",
+      "rule": "PUSH_NEEDS_GREEN_GATE.unstamped_refused"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/push.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.hash_tested_first"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/push.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.unstamped_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/long_runs.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.hooks_test_skipped"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/long_runs.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.landing_runs_named"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/long_runs/tests.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.hooks_test_skipped"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/long_runs/tests.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.landing_runs_named"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.comments_move_nothing"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.green_keys_kept"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.hash_tested_first"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.hooks_test_skipped"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.one_hooks_stamp"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.skip_key_never_owed"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.stamped_on_green"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.unstamped_refused"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp/tests.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.comments_move_nothing"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp/tests.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.green_keys_kept"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp/tests.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.hash_tested_first"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp/tests.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.hooks_test_skipped"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp/tests.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.one_hooks_stamp"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp/tests.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.skip_key_never_owed"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp/tests.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.stamped_on_green"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp/tests.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp/tests.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.unstamped_refused"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "PUSH_NEEDS_GREEN_GATE.stamp_escape"
+    }
+  ]
+}

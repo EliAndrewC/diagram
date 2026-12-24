@@ -472,6 +472,7 @@ push_cmd() {
     echo "sync-with-main: ledger-row guard BYPASSED - $LEDGER_ROWS_OK" >&2
     skip+=(--skip ledger-owed)
   fi
+  # PROCESS: PUSH_NEEDS_GREEN_GATE.stamp_escape
   # GUARD_EDIT_OK: feature 170 - the green-gate guard's escape records its firing and needs a reason (an environment
   # variable's VALUE is its reason, GM 2026-08-30); an escape nobody can audit is indistinguishable from the rule not existing.
   if [ -n "${GATE_STAMP_OK:-}" ]; then

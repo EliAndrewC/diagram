@@ -64,3 +64,9 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T38 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T85, the conversion of `PYTHON_TYPECHECK_ONE_SHOT`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T32 [bugfix] [kind: local/tooling] make page-check stamps the page area and runs nothing: an asset edit under l7r/diagram/interactive/assets/ passes the push on it although no test has read the asset (Makefile page-check; 449 T78 deleted its Python tests under 449 FR-001b, the recipe kept its two stamp writes); decide between running the page's Rust tests (rust/mode_a/src/page/, the kinds and about tests) before the stamp, and dropping the area; the page area's classes/*.py pattern in rust/gate/crates/tree/src/stamp.rs matches no tracked file
+      research: rendering
+- [ ] T33 [bugfix] [kind: local/tooling] the browser stamp area has no reader: make done and make page-check write gate-green-browser and no command asks stamp --fresh browser (its reader, make test's skip of the browser tests, went with the Python tests, 449 T78), so the area, its Chromium salt and the undefined BROWSER_SKIP in the Makefile's done recipe do nothing (rust/gate/crates/tree/src/stamp.rs); delete them or give the skip its reader back
+      research: rendering
+- [ ] T39 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T83, the conversion of `PUSH_NEEDS_GREEN_GATE`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

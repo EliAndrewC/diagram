@@ -68,6 +68,8 @@
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
+    "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
+    "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
     "docs/process/audits/citation-trials/522-T66.md",
     "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
