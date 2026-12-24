@@ -144,6 +144,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T27 (498 T11's report, 2026-12-24: the lane's copy of a commit cut before the move has never been run)": {
+   "sha256": "b438bb446d75b5a8114a4e6c070e6b5be43a9f98b87c09e1d39f382d4c68bf7c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Approach (checklist part A)": {
+   "sha256": "d776864720c6c8407ea63b5f83348bc4d4b02fee899374db221c5211dd96ce30",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1705,6 +1717,40 @@
      "summary": "Exits: builder-checks and guard-messages green, the new wording reviewed by message-check; a claim that it cannot be done goes to the arbiter.",
      "class": "within",
      "why": "It carries the task line's 'its wordings reviewed again' and drops nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T27 (498 T11's report, 2026-12-24: the lane's copy of a commit cut before the move has never been run)",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T27-tests-alone",
+     "summary": "Tests alone; code changes only if a test finds a fault, which is then recorded and mended here or the task set down",
+     "class": "within",
+     "why": "The task line asks for the lane's copy to be tested on a moved tip. A fault found is not left behind: it is mended here, or the task stays open, and the task line puts it before T13."
+    },
+    {
+     "id": "T27-tests-at-pick_copy",
+     "summary": "The tests stand at pick_copy, beside relaid's tests; none in the lane crates",
+     "class": "within",
+     "why": "The task line names pick_copy as what has never been run on a moved tip. The lane's callers only hand it a tree and a commit and read whether a copy was made; the author, time and subject they read a copy by are asserted on each clean copy. FR-010 and SC-006 name no crate for the test."
+    },
+    {
+     "id": "T27-cases",
+     "summary": "Cases: a chain editing, filing and ticking tasks; a merge; a task already on the tip; a conflict answered as none; a file added in a directory a held-out change made",
+     "class": "within",
+     "why": "They cover what pick_copy does beyond the already tested pick (-m 1, the followed directory, boxes filed again, the commit's message). SC-006's other edits go through the shared relaid::onto, and nothing here drops them from SC-006. A conflict answered as none with the tip unmoved loses nothing, as FR-010 asks."
+    },
+    {
+     "id": "T27-order",
+     "summary": "After T11, before T13",
+     "class": "within",
+     "why": "As the task line says; the path is tested before the real move relies on it."
     }
    ]
   }
