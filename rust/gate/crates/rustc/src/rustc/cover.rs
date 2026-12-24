@@ -102,31 +102,6 @@ fn cover_env(world: &World, manifest: &Path, work: &Path) -> BTreeMap<String, St
     env
 }
 
-// The coverage build that a fix-up's pre-warm asks (`prewarm.rs`): one crate's instrumented test build, asked in [`build`]'s words, so
-// that the coverage run after it finds the build fresh (`--quiet`, `-j` and the JSON move no fingerprint). Where [`JOBS`] asks a `-j`
-// it is given that whatever the number of crates, since a pre-warm compiles a crate's whole family from cold, as a workspace build
-// does; else it runs at the slot's.
-pub(super) fn warm_words(world: &World, manifest: &Path) -> Vec<String> {
-    let mut args = own(&["test", "--no-run", "--lib", "--quiet"]);
-    let jobs = knob(world, JOBS, JOBS_DEFAULT);
-    if jobs > 0 {
-        args.extend(["-j".to_owned(), jobs.to_string()]);
-    }
-    args.extend(
-        package_name(manifest)
-            .into_iter()
-            .flat_map(|n| ["-p".to_owned(), n]),
-    );
-    args
-}
-
-// The environment of [`warm_words`]' build: its family's coverage build's ([`cover_env`]), in its cover directory, made first.
-pub(super) fn warm_env(world: &World, manifest: &Path) -> BTreeMap<String, String> {
-    let work = cover_dir(world, manifest);
-    let _ = std::fs::create_dir_all(&work);
-    cover_env(world, manifest, &work)
-}
-
 // The joined families: a TRIAL, on a knob (`L7R_COVER_JOINED`, family names apart by spaces). In a directory of its own, each family
 // compiles the shared crates again for itself. The families named here share one coverage directory (`cover-joined`), so `covered_each`
 // builds their owed crates in one cargo call under one slot, and each shared crate is compiled once. The guard stays apart: its

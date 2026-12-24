@@ -117,7 +117,7 @@ expect_allow '' "Summarize docs/guidance/maps/usage.md"
 expect_allow '' "Read $K and report: a builder's STOP POINT is its plan review."
 expect_allow impl-drift "Fix it in $K."$'\n'"STOP POINT (fix): red-first."
 expect_allow '' "Fix it in $K."$'\n'"STOP POINT (fix): red-first."$'\n'"BUILDER_BRIEF_OK: a repair staged in the coordinator's tree"
-expect_allow '' "Read the pre-warm log under $T and report its last line."$'\n'"BUILDER_BRIEF_OK: a reader of one log"
+expect_allow '' "Read the build log under $T and report its last line."$'\n'"BUILDER_BRIEF_OK: a reader of one log"
 # --- 470 T15: a brief sent by SendMessage to a builder that has reported - refused while builder-reuse is fresh (the default, no
 # record), held to its marker when warm; a message with no marker passes either way
 # Asserts BUILDER_BRIEF_FROM_TOOLING.reuse_by_knob.

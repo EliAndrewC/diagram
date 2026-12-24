@@ -580,7 +580,7 @@ fn waiting(root: &Path) -> String {
 // The sequence that `make builder-done` exists for. It commits a pool tree's work and releases the tree; the tree is handed out again,
 // detached at a HEAD of the coordinator's tree that has moved on; and only then comes the carry, which finds the commit by nothing but
 // the ref that kept it, every reflog being expired and every unreachable object pruned. The handout is played by the git step it takes
-// (`bring` of `builder_tree`), because `make builder-tree` would start the pre-warm and the sampler from its own program, which here
+// (`bring` of `builder_tree`), because `make builder-tree` would start the sampler from its own program, which here
 // is the test's. A second done commit is then carried with no tree named. Each carry that ends verified, whether it carried, picked
 // nothing or found the commit in HEAD's history, deletes the ref that said the commit waits.
 #[test]

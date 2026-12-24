@@ -1,4 +1,4 @@
-// Whether a compile compiled: each `build`, `cover-build`, `lint` and `prewarm` line carries `compiled`, the crates cargo's JSON
+// Whether a compile compiled: each `build`, `cover-build` and `lint` line carries `compiled`, the crates cargo's JSON
 // names built afresh, so `make task-time` tells a no-op check from real work by cargo's word and not by its span (`NOOP_BELOW_S`, a
 // GUESS knob). A cargo that names no artifact, or exits non-zero, leaves the field out.
 

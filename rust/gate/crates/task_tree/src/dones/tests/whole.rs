@@ -14,8 +14,7 @@ use crate::world::{common_of, env, layout_world, words};
 pub(super) fn held(tag: &str, tasks: &str) -> (l7r_base::tempdir::TempDir, PathBuf, Env, PathBuf) {
     let (dir, root) = layout_world(tag);
     commit(&root, ".gitignore", "*.profraw\n");
-    let mut e = env(&dir);
-    e.prewarm = false;
+    let e = env(&dir);
     let took = builder_tree::run(&words(&["take", tasks, "9001"]), &root, &e);
     let tree = PathBuf::from(took.stdout.trim());
     assert!(tree.is_dir());

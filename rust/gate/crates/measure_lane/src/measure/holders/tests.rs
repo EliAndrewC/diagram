@@ -9,8 +9,8 @@
 //   (A's 4.00 the base too).
 // - D: a test run of 10 s and a coverage run of 5 s, left out of the readings; E: a tier's lint 10:30:00-10:31:00, with no wait and so
 //   wide, 8.20 at 10:30:30: 6.20, the highest sample with no coverage build live; a hooks suite 10:40:00-10:41:00, none, 0.00.
-// - Skipped: a scratch run, a step ending past the window, a line not JSON, a wait no step holds, a sample with no `shared`. A pre-warm
-//   falls between two samples, so its group's coefficient is 0.
+// - Skipped: a scratch run, a step ending past the window, a line not JSON, a wait no step holds, a sample with no `shared`. A guard-cases
+//   run falls between two samples, so its group's coefficient is 0.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -25,7 +25,7 @@ const LOG: &str = r#"{"ev":"Phase","step":"cover-build","t0":"2026-12-01T10:00:0
 {"ev":"Phase","step":"tool-build","t0":"2026-12-01T10:03:00.000Z","t1":"2026-12-01T10:04:00.000Z","clone":"/c/x","name":"l7r-gate"}
 {"ev":"Phase","step":"test","t0":"2026-12-01T10:20:00.000Z","t1":"2026-12-01T10:20:10.000Z","make":"quick","clone":"/c/x","crates":["rust/gate/crates/lane"]}
 {"ev":"Phase","step":"cover-run","t0":"2026-12-01T10:20:00.000Z","t1":"2026-12-01T10:20:05.000Z","make":"quick","clone":"/c/x"}
-{"ev":"Phase","step":"prewarm","t0":"2026-12-01T10:41:31.000Z","t1":"2026-12-01T10:41:35.000Z","clone":""}
+{"ev":"Phase","step":"guard-cases","t0":"2026-12-01T10:41:31.000Z","t1":"2026-12-01T10:41:35.000Z","clone":""}
 {"ev":"Phase","step":"lint","t0":"2026-12-01T10:30:00.000Z","t1":"2026-12-01T10:31:00.000Z","make":"check-tier","clone":"/c/diagram-backlog-check","crates":["rust/gate/crates/checks"]}
 {"ev":"Phase","step":"suite","t0":"2026-12-01T10:40:00.000Z","t1":"2026-12-01T10:41:00.000Z","make":"check-tier","clone":"/c/diagram-backlog-check","name":"l7r-guard.sh"}
 {"ev":"Phase","step":"build","t0":"2026-12-01T10:12:00.000Z","t1":"2026-12-01T10:13:00.000Z","clone":"/c/x","scratch":true}
@@ -183,7 +183,7 @@ fn the_regression_reads_a_floor_and_each_group_by_its_live_spans() {
     );
     has(
         reg,
-        "\n  pre-warm           0.00   (live on the mean 0.00, at most 0)\n",
+        "\n  guard cases        0.00   (live on the mean 0.00, at most 0)\n",
     );
     // no sample in the window: said, no solve
     let none = run(

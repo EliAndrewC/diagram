@@ -132,7 +132,6 @@ kind that changes source stops at the FIRST TIER's checks.
   unit by `STEP=<n>`, any other heading by `HEADING="<its opening text>"`, 474 T22), never by grep, sed or a Read over plan.md or
   plan-done.md: those carried 3.68 MB of builders' tool results in two days. `CITED=1` (every section named) printed 4.6 to 18
   times the plain bytes, so take it only when most of them are needed (451 T499, T501).
-- A first run can wait for the rest of one crate the tree's pre-warm is building (451 T336; at most 82.7 s measured), and a link
-  failure after a killed build (`undefined hidden symbol`) is healed once by `make rust-test` itself.
+- A link failure after a killed build (`undefined hidden symbol`) is healed once by `make rust-test` itself.
 - Scratch files go at `/tmp/<feature>-t<n>-*`, as the brief says, or carry that prefix in a scratchpad. Builders share both; the
   confinement refuses another task's in `/tmp`, and a landing's sweep takes its own tasks' alone (451 T271, 473 T05, 497 T81).

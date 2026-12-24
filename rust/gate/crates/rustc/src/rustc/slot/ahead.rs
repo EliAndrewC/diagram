@@ -1,10 +1,10 @@
 // THE COORDINATOR'S BUILD WAITS AHEAD. The coordinating session's own tool build (`l7r-gate.sh`'s and `l7r-guard.sh`'s, in the tree
 // the registry holds under `coordinator`) holds up more than itself: a message the GM types meanwhile is read only once that call
-// ends. At the policy `places`, in an ordinary place among the waiters, it can stand for minutes while the pre-warms of builder
+// ends. At the policy `places`, in an ordinary place among the waiters, it can stand for minutes while the builds of builder
 // trees take slot after slot.
 //
 // So a build that waits ahead holds the `ahead` file beside the slots (`scripts/hooks/lib/build-slot.sh` takes it), and while it is
-// held no other taker of one slot takes a COUNTED wide slot (`take_every` alone does not ask): `first_free` and `spare` read none
+// held no other taker of one slot takes a COUNTED wide slot (`take_every` alone does not ask): `first_free` reads none
 // of them free, so the next counted slot freed is the waiter's, which then lets `ahead` go. It adds no build to the machine - one
 // reordering of who takes the next slot - so the slots' memory budget is as it was. NOT ahead of the small lane, which a wide build
 // never takes, nor of a room slot (`room.rs`), which any build may take meanwhile, the waiter too, whichever frees first. A waiter

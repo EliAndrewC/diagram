@@ -312,7 +312,7 @@ impl Hold {
     }
 
     // The start mark's `slot` for this hold: `room` (`room-2` past the first) for a room slot's, whichever path took it (the
-    // checks' wide take, the lane's overflow, the pre-warm), so that every room take can be counted; else `plain`, the taker's own
+    // checks' wide take, the lane's overflow), so that every room take can be counted; else `plain`, the taker's own
     // name.
     pub(super) fn mark_as<'a>(&self, plain: &'a str) -> &'a str {
         self.room.unwrap_or(plain)
@@ -361,7 +361,7 @@ fn slot_file(slots: &Slots, i: usize) -> PathBuf {
 
 // The first free slot, taken and signed with `who` - a room slot past the count only where every counted one is held; none where
 // every one is held; an error where there are no slots to ask. No counted wide slot while a build waits ahead (`ahead.rs`).
-fn first_free(slots: &Slots, who: &str) -> Result<Option<Hold>, String> {
+pub(super) fn first_free(slots: &Slots, who: &str) -> Result<Option<Hold>, String> {
     let counted = if ahead::waiting(slots) {
         0
     } else {
@@ -421,44 +421,14 @@ fn holders(slots: &Slots) -> String {
         .join("; ")
 }
 
-// A holder's class by its signature, as `build-slot.sh`'s `_build_slot_class` reads it: `pre-warm` (`prewarm.rs` signs
-// `, pre-warm)`), `tool build` (the launchers' `cargo build --profile tool`, or `dev`), else `check` - a run of the checks, a builder's, the
+// A holder's class by its signature, as `build-slot.sh`'s `_build_slot_class` reads it: `tool build` (the launchers' `cargo build --profile tool`, or `dev`), else `check` - a run of the checks, a builder's, the
 // tier's or the gate's, its tree the signature's first word.
 fn class(signature: &str) -> &'static str {
-    if signature.contains(", pre-warm)") {
-        "pre-warm"
-    } else if signature.contains("cargo build --profile ") {
+    if signature.contains("cargo build --profile ") {
         "tool build"
     } else {
         "check"
     }
-}
-
-// Is a slot free at this instant? Looked at, never held and never signed: what the pre-warm asks before it starts a crate, and
-// while it holds a slot itself (`prewarm.rs`) - with none spare it starts no further crate. Every tree's holders are seen, whatever
-// slot code they run: the lock is the file's. The look holds the slot for the length of one `flock` start, so a call looking at
-// that instant may wait a poll more. No counted wide slot is spare while a build waits ahead (`ahead.rs`).
-pub(super) fn spare(slots: &Slots) -> bool {
-    let from = if ahead::waiting(slots) {
-        slots.count
-    } else {
-        0
-    };
-    (from..slots.open()).any(|i| {
-        std::fs::OpenOptions::new()
-            .read(true)
-            .write(true)
-            .create(true)
-            .truncate(false)
-            .open(slot_file(slots, i))
-            .is_ok_and(|file| matches!(try_lock(&slots.flock, &file), Try::Got))
-    })
-}
-
-// A slot where one is free at this instant, never a wait (the pre-warm's take): none where every one is held or there is none to
-// ask.
-pub(super) fn free_now(slots: &Slots, who: &str) -> Option<Hold> {
-    first_free(slots, who).ok().flatten()
 }
 
 // Take a slot for `who`, waiting while every one is held (said through `say` each `notice`); without one where there are none to
@@ -481,7 +451,7 @@ pub(super) fn take_or(
     say: &mut dyn FnMut(&str),
 ) -> (Taken, bool) {
     let mut waited = None;
-    // a critical build's wait mark, held while it waits (`critical.rs`): a pre-warm yields to it
+    // a critical build's wait mark, held while it waits (`critical.rs`): a kept place yields to it
     let mut waiter: Option<File> = None;
     if first.count == 0 {
         return (Taken { hold: None, waited }, false);

@@ -337,7 +337,7 @@ fn the_last_sign_of_a_builder_is_its_brief_end_release_or_move() {
     let mut pool = vec![
         line(1, "release", "b1", ""),
         line(2, "brief", "b1", "r1"),
-        line(3, "prewarm", "b1", ""),
+        line(3, "sampler", "b1", ""),
         line(4, "release", "b2", ""),
     ];
     assert_eq!(last_sign(&[], &[], "r1"), None);

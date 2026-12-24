@@ -112,8 +112,8 @@ pub(super) fn cargo(world: &World, args: &[&str], manifest: &Path, after: &[&str
 }
 
 // A cargo call's words and its environment, as every cargo call of the checks has them: the manifest named, the tree's own target
-// directory, its tests' `TMPDIR` set to `tmp` where one is given. One function makes both, so that the pre-warm's test build
-// (`prewarm.rs`) is the build a real run then finds fresh: with a word or a variable apart cargo would build the crate twice.
+// directory, its tests' `TMPDIR` set to `tmp` where one is given. One function makes both, so that each call finds the
+// last one's build fresh: with a word or a variable apart cargo would build the crate twice.
 pub(super) fn cargo_call(
     world: &World,
     args: &[&str],

@@ -30,8 +30,8 @@ const USAGE: &str =
     "usage: l7r-gate measure slot-tell --common <git common dir> [--from ISO] [--to ISO] [--replay]\n";
 // The window when no `--from` is given: the day before `--to`. A log last written more than a day before the window is not read.
 const DAY: f64 = 86_400.0;
-// The steps read: the telling, the builds and checks it told, their waits, and the pre-warm's builds (which only the replay uses).
-const STEPS: [&str; 5] = ["slot-tell", "build", "check", "slot-wait", "prewarm"];
+// The steps read: the telling, the builds and checks it told, and their waits.
+const STEPS: [&str; 4] = ["slot-tell", "build", "check", "slot-wait"];
 
 // One `Phase` line of a pool tree: its step, `t0` as written, its span in epoch seconds, its exit code, the crates it compiled, the
 // crates it was for, its `wide` field (why it was told wide) and the make that asked it.

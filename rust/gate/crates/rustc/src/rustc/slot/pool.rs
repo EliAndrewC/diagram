@@ -56,7 +56,7 @@
 // times the length it has alone. So that build (`build-slot.sh`'s `_build_slot_gate`, the shell's alone; a hand-in's tool builds in
 // a builder's tree count as one) marks its wait for a first token on [`GATE`], which a long build's first gives way to as to a
 // short one's, and while it is short of a further token it holds [`GATE_MORE`], which every build's growth here gives way to - a
-// critical build's alone excepted, which still grows first. A pre-warm reads both as asked ([`Pool::asked`]). The count stands; a
+// critical build's alone excepted, which still grows first. The count stands; a
 // token given there is one another compile waits for. Its back-out: `echo off > ~/.cache/l7r-build-slots/gate-first`.
 //
 // SO DOES A PRIORITIZED TASK'S (`first.rs`): a long build of its tree marks [`GATE`] for its wait too and does not give way to that mark
@@ -370,12 +370,6 @@ impl Pool {
         (self.lent.is_some() && self.rank() == CRITICAL)
             .then(|| self.open(MORE).filter(|f| locked(f, LOCK_SH)))
             .flatten()
-    }
-
-    // Whether a build anyone waits for asks for a token: a call for its first, or a critical one or a builder's gate build that is
-    // building for a further one.
-    pub(in crate::rustc) fn asked(&self) -> bool {
-        self.wanted() || self.waited_on(MORE) || self.waited_on(GATE_MORE)
     }
 
     // Whether a critical build waits for its first token.

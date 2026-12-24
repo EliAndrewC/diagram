@@ -26,8 +26,7 @@ fn queued(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, Env, PathBuf) {
         "specs/9001-x/tasks.md",
         &format!("{tasks}- [ ] T05 open\n- [x] T08 landed\n"),
     );
-    let mut e = env(&dir);
-    e.prewarm = false;
+    let e = env(&dir);
     let took = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
     let tree = PathBuf::from(took.stdout.trim());
     assert!(tree.is_dir());
