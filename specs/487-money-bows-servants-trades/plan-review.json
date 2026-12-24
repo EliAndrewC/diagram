@@ -144,6 +144,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-14",
    "declared": "spec-fidelity"
+  },
+  "### T10 (the round arbiter's 0364 ruling of 2026-12-14, briefs/c2-checks.md: queue 2's leftovers, filed as rows)": {
+   "sha256": "b25537586b2cd3ab5d2a4817cbf0bd7eed2fa429dba515c58c46a1f878a5872c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T10 Approach (checklist part A)": {
+   "sha256": "5263a75a9a68946ae6ca3af5079a00fb246448e3b030f841648ebccb0b5b26d0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -437,6 +449,40 @@
      "summary": "One queue for each issue, run one after another, each later brief naming the keys earlier handoffs wrote.",
      "class": "within",
      "why": "Unchanged; FR-004 leaves the grouping to the plan, and FR-002's choice answers each issue on its own."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T10 (the round arbiter's 0364 ruling of 2026-12-14, briefs/c2-checks.md: queue 2's leftovers, filed as rows)",
+    "### T10 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T10-a",
+     "summary": "0364's note quotes the diary's entries for the other four boys in place of a comment",
+     "class": "within",
+     "why": "#27 Q4 asks what servants got beyond the wage; FR-003 has findings rest on cited passages, and this puts the passage in the note."
+    },
+    {
+     "id": "T10-b",
+     "summary": "the Fukui write-up drops 'August 2021' and 'one retired lord', which the sheet does not print",
+     "class": "within",
+     "why": "Removes unsupported registry wording under FR-003; no asked figure or finding is dropped."
+    },
+    {
+     "id": "T10-c",
+     "summary": "Morisada book 4, koma 41, is re-read on its image and the quotation stands",
+     "class": "within",
+     "why": "The task's own line asks for the re-read; checking a quotation against its source narrows nothing."
+    },
+    {
+     "id": "T10-d",
+     "summary": "isoda's wording is left out of this task as already mended with 504 T08",
+     "class": "within",
+     "why": "The task line records it done there 2026-12-24; the item is completed elsewhere, not dropped."
     }
    ]
   }
