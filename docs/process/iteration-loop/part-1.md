@@ -106,6 +106,7 @@ hazard", ~3 s per parameter because each runs a targeted gate on a whole fixture
 would save ~3 s of wall. Not taken: a 23 s quick is at the point where a model turn costs more than
 the test run, so the next gain is fewer turns, not a faster gate.
 
+<!-- PROCESS: GATE_RUNS_WHOLE_SUITE.quick_folded -->
 Also enforced from the same day: `make quick` and `make done` never share a command
 (`gate-hooks`) - `quick` is a subset of the 70 s locked `done`, and chaining them was 1.5 min of
 duplicated tests in one 11-minute task.
