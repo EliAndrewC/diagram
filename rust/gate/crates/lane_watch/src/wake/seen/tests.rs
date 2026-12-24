@@ -137,11 +137,8 @@ fn the_lines_kept_answer_as_the_whole_log_does() {
         kept = needed([kept, vec![l.clone()]].concat());
         for later in [0.0, 150.0, 7200.0] {
             let now = at(i) + later;
-            assert_eq!(
-                answers(t.path(), &kept, now),
-                answers(t.path(), &all[..=i], now),
-                "at line {i}, {l}"
-            );
+            let [some, whole] = [&kept, &all[..=i]].map(|l| answers(t.path(), l, now));
+            assert_eq!(some, whole, "{i}: {l}");
         }
     }
     assert!(kept.len() < all.len() * 2 / 3, "{} kept", kept.len());
@@ -153,7 +150,10 @@ fn write(common: &Path, text: &str) {
 }
 
 fn text(lines: &[Value]) -> String {
-    lines.iter().map(|l| format!("{l}\n")).collect()
+    lines
+        .iter()
+        .flat_map(|l| [l.to_string(), "\n".to_owned()])
+        .collect()
 }
 
 // Catches an unended line lost or kept twice, and rows kept of a log rewritten or gone.
@@ -205,7 +205,7 @@ fn a_poll_on_a_long_log_reads_what_was_added_and_keeps_little() {
         heartbeat_s: 1e9,
         settle_s: 0.0,
         now: &now,
-        sleep: &|_| {},
+        sleep: &drop,
         alive: &|| true,
         waiting: None,
         offer: None,

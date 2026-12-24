@@ -178,6 +178,10 @@ fn the_pool_s_lean_reading_leaves_out_built_on_alone() {
     assert_eq!(pool_lean(common), whole);
     // only a line holding a token is read, the unended last one too
     assert_eq!(pool_holding(common, &["461 T02", "461 T03"]), whole[1..]);
+    let file = common.join(l7r_base::names::POOL_LOG);
+    let full = super::holding(&file, &["461 T02", "461 T03"]);
+    assert_eq!(full.len(), whole.len() - 1);
+    assert!(full[0]["built_on"].is_array(), "the lists too");
     let log = common.join(l7r_base::names::POOL_LOG);
     std::fs::write(log, format!("{long}\n{plain}")).unwrap();
     assert_eq!(pool_holding(common, &["461 T01"]), [plain]);

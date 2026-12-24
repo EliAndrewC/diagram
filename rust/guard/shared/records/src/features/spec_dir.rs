@@ -224,8 +224,8 @@ pub fn blobs(dir: &Path, rev: &str, rels: &[impl AsRef<str>]) -> HashMap<String,
 
 // The texts of `read` that `names` name, in order, each handed on at the last asking of its name and copied at an earlier one: a ranking
 // asks every feature's files, 67 MB (2026-12-24), and each reader's copy stood beside the one it was made from.
-pub fn handed(
-    read: &mut HashMap<String, Option<String>>,
+pub fn handed<S: std::hash::BuildHasher>(
+    read: &mut HashMap<String, Option<String>, S>,
     names: &[impl AsRef<str>],
 ) -> Vec<Option<String>> {
     let last: HashMap<&str, usize> = names.iter().map(AsRef::as_ref).zip(0..).collect();

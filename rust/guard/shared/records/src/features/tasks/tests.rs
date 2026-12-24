@@ -285,6 +285,24 @@ fn a_long_batch_is_asked_a_part_at_a_time_and_reads_every_name() {
         .all(|r| out[r].as_deref() == Some(&*format!("r:{r}"))));
 }
 
+// Would catch: a part git failed on read as files that stand empty.
+#[test]
+fn a_part_git_fails_on_reads_as_files_that_are_not_there() {
+    use std::os::unix::process::ExitStatusExt as _;
+    let was = l7r_base::spawn::answering(Some(std::rc::Rc::new(
+        |_: &std::process::Command, _: &str| {
+            Some(std::process::Output {
+                status: std::process::ExitStatus::from_raw(128 << 8),
+                stdout: Vec::new(),
+                stderr: Vec::new(),
+            })
+        },
+    )));
+    let got = blobs(Path::new("/"), "main", "elsewhere", &["a.md"]);
+    l7r_base::spawn::answering(was);
+    assert_eq!(got["a.md"], None);
+}
+
 #[test]
 fn parse_batch_keeps_blobs_skips_missing_and_stops_where_the_reply_is_cut_short() {
     let rels = ["a.md", "gone.md", "tree", "b.md", "c.md"];

@@ -290,6 +290,7 @@ fn a_short_log_s_rows_are_kept_for_the_text_they_came_from() {
     let rows = super::rows(&lane);
     assert_eq!((rows.len(), rows.built_on(10_000)), (10_001, vec!["a1"]));
     assert!(rows[10_000].get("built_on").is_none());
+    assert_eq!(format!("{:?}", super::Rows::default()), "[]");
     let other = t.path().join("other.jsonl");
     std::fs::write(&other, "{\"n\":7}\n").unwrap();
     assert!(of(&other) == [7] && !same(&other));
