@@ -1,6 +1,7 @@
 // What the status line is compared with, read from a clone's files: the counts, the empty trees' holds, the stages' processes
 // and the priorities with their moves.
 
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_base::builder_pool::Tree as Held;
@@ -10,7 +11,7 @@ use l7r_lane::pool_hold;
 use serde_json::{json, Value};
 
 use super::super::{Shown, Tree, Waiting};
-use super::asked;
+use super::{asked, left_out, moving, policy};
 
 const SINCE: &str = "2026-12-22T20:00:00Z";
 
@@ -84,12 +85,18 @@ impl World {
     }
 
     fn lane(&self, rows: &[Value]) {
-        let text: String = rows.iter().map(|l| format!("{l}\n")).collect();
+        let text: String = rows.iter().fold(String::new(), |mut folded, l| {
+            let _ = writeln!(folded, "{l}");
+            folded
+        });
         std::fs::write(crate::log::path(&self.common), text).unwrap();
     }
 
     fn pool(&self, rows: &[Value]) {
-        let text: String = rows.iter().map(|l| format!("{l}\n")).collect();
+        let text: String = rows.iter().fold(String::new(), |mut folded, l| {
+            let _ = writeln!(folded, "{l}");
+            folded
+        });
         std::fs::write(self.common.join(l7r_base::names::POOL_LOG), text).unwrap();
     }
 
@@ -221,10 +228,10 @@ fn the_priorities_judged_are_the_marked_ones_and_the_first_open_ones_as_many_as_
         (8, 'x'),
         (9, ' '),
     ];
-    let tasks: String = boxes
-        .iter()
-        .map(|(n, b)| format!("- [{b}] T0{n} a task\n"))
-        .collect();
+    let tasks: String = boxes.iter().fold(String::new(), |mut folded, (n, b)| {
+        let _ = writeln!(folded, "- [{b}] T0{n} a task");
+        folded
+    });
     put(
         root,
         "specs/9001-x/tasks.md",
@@ -322,4 +329,48 @@ fn a_run_list_s_head_is_the_priority_and_an_open_task_handed_in_past_the_places_
     let names: Vec<&str> = got.iter().map(|p| p.name.as_str()).collect();
     assert_eq!(names, ["r9"]);
     assert_eq!(got[0].moved, at(SINCE));
+}
+
+// A priority's wait is explained by its own hand-in on the way, until that is ejected, and by a task its line waits on while a builder
+// works at that one; a tree that stands empty, or a task the ranking offers, explains nothing.
+#[test]
+fn a_priority_s_wait_is_explained_only_by_something_in_motion() {
+    let w = World::new("line-live-moving");
+    let root = w.dir.path();
+    put(
+        root,
+        "specs/9001-x/tasks.md",
+        "# Tasks\n\n- [x] T01 a\n- [ ] T02 b\n- [ ] T03 (waits: T02 lands) c\n- [ ] T04 d\n",
+    );
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", "the tasks"]);
+    let on = git(root, &["rev-parse", "HEAD"]);
+    git(root, &["update-ref", "refs/heads/develop", &on]);
+    git(root, &["commit", "-q", "--allow-empty", "-m", "a hand-in"]);
+    let past = git(root, &["rev-parse", "HEAD"]);
+    git(root, &["update-ref", "refs/heads/staging", &past]);
+    w.pool(&[
+        json!({"utc": SINCE, "event": "done", "detail": "9001 T01", "commit": past, "handed_in": true}),
+        json!({"utc": SINCE, "event": "take", "detail": "9001 T04"}),
+    ]);
+    w.held(&[("b1", "9001", "T02")]);
+    // a run list puts its tasks forward, whatever their feature's place in the ranking
+    let list = json!({"run": {"tasks": ["9001 T02", "9001 T03", "9001 T04"], "reason": "w", "utc": SINCE, "priority": ["9001 T03"]}});
+    std::fs::write(w.common.join(pool_hold::FILE), list.to_string()).unwrap();
+    let ask = |shown: &Shown, task: &str| moving(&w.common, shown, &format!("9001 {task}"));
+    let working = Shown::default();
+    assert!(ask(&working, "T01"));
+    assert!(ask(&working, "T02"));
+    let ranking = policy::ranked(&crate::git::pool_tree(&w.common), "");
+    let why = left_out(&ranking, "9001 T03");
+    assert!(ask(&working, "T03"), "{why:?}");
+    // offered, and nobody has taken it up
+    assert!(!ask(&working, "T04"));
+    let empty = Shown {
+        empty: vec!["b1".to_owned()],
+        ..Shown::default()
+    };
+    assert!(!ask(&empty, "T03"));
+    w.lane(&[json!({"utc": SINCE, "event": "eject", "change": past, "repair": "r1"})]);
+    assert!(!ask(&working, "T01"));
 }

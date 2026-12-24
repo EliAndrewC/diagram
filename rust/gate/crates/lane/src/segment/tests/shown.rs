@@ -12,6 +12,8 @@ fn the_fields_are_read_as_the_line_holds_them() {
     f.count("queued", 142);
     f.set("waiting", vec!["b9".to_owned()]);
     f.set("empty", vec!["light4".to_owned(), "light6".to_owned()]);
+    f.set("asking", vec!["light3".to_owned()]);
+    f.set("asked", vec!["b2".to_owned()]);
     f.set("promoting_state", "checking");
     f.count("validating", 118);
     f.set("validating_state", "gate");
@@ -20,6 +22,7 @@ fn the_fields_are_read_as_the_line_holds_them() {
         builders: 14,
         light: 3,
         waiting: vec!["b9".to_owned()],
+        asking: vec!["light3".to_owned(), "b2".to_owned()],
         empty: vec!["light4".to_owned(), "light6".to_owned()],
         queued: 142,
         promoting: Some("checking".to_owned()),

@@ -349,7 +349,15 @@ fn line_faults(
     let log = lines(common);
     let asked = line::live::asked(common, &real::proc(), shown, briefs, &log);
     let mut record = line::Record::read(common);
-    let found = line::found((shown, &asked), &mut record, &log, at, bounds);
+    let mut found = line::found((shown, &asked), &mut record, &log, at, bounds);
+    found.retain(|f| {
+        let task = f.evidence["task"].as_str().unwrap_or_default();
+        let explained = f.kind == line::PRIORITY && line::live::moving(common, shown, task);
+        if explained {
+            record.explained(task, at);
+        }
+        !explained
+    });
     record.write(common);
     found
 }

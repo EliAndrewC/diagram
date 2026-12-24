@@ -310,24 +310,29 @@ fn why_of(r: &super::Ranking, name: &str) -> String {
 // out of it is seen nowhere else while there is a pick. A ticked one is no longer the priority's ([`unticked`]).
 #[must_use]
 pub fn priority_over(r: &super::Ranking) -> Vec<(usize, Passed)> {
-    let offered = |t: &str| r.work.iter().any(|w| has(&w.work.key, &w.work.tasks, t));
-    let why = |t: &str| {
-        let tree = r.held.iter().find(|h| has(&h.feature, &h.tasks, t));
-        let owed = r.owed.iter().find(|o| o.name() == t);
-        match (tree, owed) {
-            (Some(h), _) => format!("in flight ({})", h.tree.display()),
-            (None, Some(o)) => format!("handed in: {}", o.why()),
-            (None, None) => why_of(r, t),
-        }
-    };
     r.priority
         .iter()
-        .filter(|(_, t)| !offered(t))
-        .map(|(n, t)| {
-            let (name, why) = (t.clone(), why(t));
-            (*n, Passed { name, why })
+        .filter_map(|(n, t)| {
+            let (name, why) = (t.clone(), left_out(r, t)?);
+            Some((*n, Passed { name, why }))
         })
         .collect()
+}
+
+// Why the ranking `r` offers no work of the task `name`; none where it offers it.
+#[must_use]
+pub fn left_out(r: &super::Ranking, name: &str) -> Option<String> {
+    let offered = |w: &Ranked| has(&w.work.key, &w.work.tasks, name);
+    if r.work.iter().any(offered) {
+        return None;
+    }
+    let tree = r.held.iter().find(|h| has(&h.feature, &h.tasks, name));
+    let owed = r.owed.iter().find(|o| o.name() == name);
+    Some(match (tree, owed) {
+        (Some(h), _) => format!("in flight ({})", h.tree.display()),
+        (None, Some(o)) => format!("handed in: {}", o.why()),
+        (None, None) => why_of(r, name),
+    })
 }
 
 // The names of the priority `first` whose box is not ticked, each with its place in it (from 1); one whose hand-in waits on the

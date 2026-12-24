@@ -92,11 +92,9 @@ pub fn said(lines: &[serde_json::Value], after: f64) -> Vec<(String, String)> {
         .collect()
 }
 
-// The STATE line of the report that the hold `t` left under `common` (`<common>/l7r-reports/<feature number>-<task>.md`, its
-// tasks tried in order), which tells the session what is left to do. A report older than the hold's `since` is an earlier run's
-// and is not read.
-#[must_use]
-pub fn state(common: &Path, t: &Tree) -> Option<String> {
+// The report that the hold `t` left under `common` (`<common>/l7r-reports/<feature number>-<task>.md`, its tasks tried in order), with
+// the time it was written. One older than the hold's `since` is an earlier run's and is not read.
+fn report(common: &Path, t: &Tree) -> Option<(f64, String)> {
     let since = l7r_base::iso::parse(&t.since)?;
     let number = t.feature.split('-').next().unwrap_or(&t.feature);
     let dir = common.join("l7r-reports");
@@ -107,13 +105,34 @@ pub fn state(common: &Path, t: &Tree) -> Option<String> {
         if !crate::dispatch::reap::not_before(at, since) {
             return None;
         }
-        std::fs::read_to_string(&path)
-            .ok()?
-            .lines()
-            .map(str::trim)
-            .find(|l| l.starts_with("STATE"))
-            .map(|l| l.chars().take(240).collect())
+        Some((at, std::fs::read_to_string(&path).ok()?))
     })
+}
+
+// The STATE line of the hold's report ([`report`]), which tells the session what is left to do.
+#[must_use]
+pub fn state(common: &Path, t: &Tree) -> Option<String> {
+    report(common, t)?
+        .1
+        .lines()
+        .map(str::trim)
+        .find(|l| l.starts_with("STATE"))
+        .map(|l| l.chars().take(240).collect())
+}
+
+// When the builder of the hold `t` ended with a question for the session, by its report ([`report`],
+// `crate::dispatch::run::asks`): the report's time in seconds since the epoch. None where it asked nothing, or where a brief of the
+// tree in the pool's log `pool` is later than the report, since that brief is the answer.
+#[must_use]
+pub fn asked(common: &Path, pool: &[serde_json::Value], t: &Tree) -> Option<f64> {
+    let (at, text) = report(common, t)?;
+    let tree = t.tree.display().to_string();
+    let answered = pool
+        .iter()
+        .filter(|l| l["event"] == "brief" && l["tree"] == tree.as_str())
+        .filter_map(|l| l["utc"].as_str().and_then(l7r_base::iso::parse))
+        .any(|b| b > at);
+    (crate::dispatch::run::asks(&text) && !answered).then_some(at)
 }
 
 #[cfg(test)]

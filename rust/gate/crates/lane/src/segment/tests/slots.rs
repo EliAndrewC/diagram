@@ -201,4 +201,15 @@ fn the_head_reads_the_builders_active_over_the_slots_in_the_gm_s_form() {
     held.filing = vec!["light4".to_owned()];
     let all = "0 / 8 builders (filing: light4; waiting: b9; empty: b1)";
     assert_eq!(slots(&held, 8, 0), all);
+    // a question to the session, said once it has stood
+    held.asking = vec!["light3".to_owned()];
+    held.asked = vec!["b2".to_owned()];
+    let asking = all.replace("b1)", "b1; waiting for an answer: light3)");
+    assert_eq!(slots(&held, 8, 0), asking);
+    let alone = Active {
+        asking: vec!["light3".to_owned()],
+        ..Active::default()
+    };
+    let want = "0 / 8 builders (waiting for an answer: light3)";
+    assert_eq!(slots(&alone, 8, 0), want);
 }

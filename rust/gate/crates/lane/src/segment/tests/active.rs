@@ -186,6 +186,45 @@ fn a_held_tree_whose_every_task_is_on_hold_is_waiting_not_empty() {
     assert!(a.empty.is_empty());
 }
 
+// A held tree whose builder ended with a question for the session is not empty: left out of the line while the question is young, named as
+// waiting for an answer once it has stood, and empty again where the report asks nothing or a later brief answered it.
+// Asserts STATUS_SEGMENT_KEPT.asking_not_empty.
+#[test]
+fn a_held_tree_whose_builder_asked_the_session_is_not_empty() {
+    let dir = repo("lane-segment-active-asking");
+    let root = dir.path();
+    let tree = |name: &str| format!("{}/{name}", root.display());
+    let held = |name: &str, task: &str| json!({"tree": tree(name), "feature": "524-x", "tasks": [task], "since": stamp(9000)});
+    let registry = json!({"trees": [held("light3", "T90"), held("b1", "T91"), held("b2", "T92"), held("b3", "T93")]});
+    put(root, ".git/builder-pool.json", &format!("{registry:#}"));
+    let report = |task: &str, field: &str, secs: u64| {
+        let rel = format!(".git/l7r-reports/524-{task}.md");
+        put(
+            root,
+            &rel,
+            &format!("STATE: stopped\nFOR THE SESSION: {field}\n"),
+        );
+        let f = std::fs::File::options()
+            .write(true)
+            .open(root.join(rel))
+            .unwrap();
+        f.set_modified(SystemTime::now() - Duration::from_secs(secs))
+            .unwrap();
+    };
+    report("T90", "which of the two?", 1000);
+    report("T91", "which of the two?", 60);
+    report("T92", "nothing owed", 1000);
+    report("T93", "which of the two?", 8000);
+    let brief = json!({"utc": stamp(7000), "event": "brief", "tree": tree("b3")});
+    put(root, ".git/builder-pool.log", &format!("{brief}\n"));
+    let a = read(root);
+    assert_eq!(
+        (a.asking, a.asked),
+        (vec!["light3".to_owned()], vec!["b1".to_owned()])
+    );
+    assert_eq!(a.empty, ["b2", "b3"]);
+}
+
 // A tree whose restart is under review, or whose review ruled STOP, has no builder in it, so it is named and not counted; else
 // more builders would be shown than are at work.
 #[test]

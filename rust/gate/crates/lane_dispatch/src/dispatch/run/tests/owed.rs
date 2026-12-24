@@ -55,3 +55,13 @@ fn a_refused_run_list_brief_is_written_info_and_wakes_no_one() {
     assert!(read[0].0.contains("477 T450 has started no builder"));
     assert!(read[0].1, "a refused brief owes nothing: {read:?}");
 }
+
+// A report asks the session something where its field holds more than `nothing owed` or `none`, in its heading or under it.
+#[test]
+fn a_report_asks_where_its_field_says_something() {
+    let of =
+        |field: &str| super::super::asks(&format!("STATE: stopped\nFOR THE SESSION:{field}\n"));
+    assert!(of(" which of the two?") && of("\n- which of the two?"));
+    assert!(!of(" nothing owed") && !of(" none.") && !of(""));
+    assert!(!super::super::asks("STATE: stopped\n"));
+}

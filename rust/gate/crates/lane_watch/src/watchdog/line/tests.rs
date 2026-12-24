@@ -81,6 +81,7 @@ fn the_evening_of_2026_12_22_is_said_fault_by_fault_and_once() {
         builders: 14,
         light: 3,
         waiting: vec!["b9".to_owned()],
+        asking: Vec::new(),
         empty: vec!["light4".to_owned(), "light6".to_owned()],
         queued: 50,
         promoting: Some("checking".to_owned()),
@@ -357,4 +358,33 @@ fn a_research_place_empty_with_work_waiting_is_said_once_with_the_command_that_f
     assert_eq!(said.len(), 1);
     let end = "507 T09, an open research task, can start - start it: make page-session BRIEF=/w/coordinator/scripts/container/research-any.md";
     assert!(said[0].line.ends_with(end), "{}", said[0].line);
+}
+
+// A wait that something explained is asked again after another whole bound, counted from the explanation.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn an_explained_priority_s_clock_starts_again() {
+    let shown = Shown::default();
+    let asked = Asked {
+        priorities: vec![Waiting {
+            name: "498 T23".to_owned(),
+            moved: Some(0.0),
+            words: None,
+            held: None,
+        }],
+        ..Asked::default()
+    };
+    let mut record = Record::default();
+    let said = |now: f64, record: &mut Record| {
+        found((&shown, &asked), record, &[], now, &B)
+            .iter()
+            .filter(|f| f.kind == PRIORITY)
+            .count()
+    };
+    assert_eq!(said(0.0, &mut record), 0);
+    assert_eq!(said(PRIORITY_S, &mut record), 1);
+    record.explained("498 T23", PRIORITY_S);
+    record.explained("no such task", PRIORITY_S);
+    assert_eq!(said(2.0 * PRIORITY_S - 1.0, &mut record), 0);
+    assert_eq!(said(2.0 * PRIORITY_S, &mut record), 1);
 }

@@ -9,6 +9,8 @@
 // A MOVE of a task is a line of the pool's log that takes, briefs or hands it in, or a line of the lane's log naming its commit. A
 // builder at work in its tree is moving it now, so its clock starts when that builder stops. It has LANDED once its box is ticked and
 // its commit, where the pool's log holds one, is on `develop`.
+//
+// A WAIT EXPLAINED ([`moving`]) is not said: its clock starts again, so it is asked again after another whole bound.
 
 use std::collections::HashSet;
 use std::path::Path;
@@ -17,7 +19,11 @@ use l7r_base::builder_pool::Tree as Held;
 use l7r_lane::lane_wake::ancestry;
 use l7r_lane::pool_hold;
 use l7r_lane_facts::agent;
-use l7r_queue::builder_queue::policy::run::{mark, Mark};
+use l7r_queue::builder_queue::policy::{
+    self,
+    awaits::{awaits, Awaits},
+    run::{left_out, mark, Mark},
+};
 use serde_json::Value;
 
 use super::{Asked, Shown, Tree, Waiting};
@@ -134,11 +140,16 @@ fn details(detail: &str, name: &str) -> bool {
     key == k && ids.split(',').any(|x| x.trim() == id)
 }
 
-// Whether a builder works in a tree of `held` that holds the task `task`: held, and not one `shown` calls empty or waiting.
+// Whether a builder works in a tree of `held` that holds the task `task`: held, and not one `shown` names as standing with
+// no builder.
 fn worked(held: &[Held], shown: &Shown, task: &str) -> bool {
     held.iter().any(|t| {
         let key = t.feature.split('-').next().unwrap_or_default();
-        let mut idle = shown.empty.iter().chain(&shown.waiting);
+        let mut idle = shown
+            .empty
+            .iter()
+            .chain(&shown.waiting)
+            .chain(&shown.asking);
         details(&format!("{key} {}", t.tasks.join(",")), task) && !idle.any(|n| *n == name(t))
     })
 }
@@ -210,6 +221,44 @@ fn priorities(
         });
     }
     out
+}
+
+// Whether something in motion explains why the priority `name` has not moved, so that nobody owes it an act:
+// - it is handed in and its hand-in was not ejected: promotion carries it, whose own stalls the watchdog says (`super::super::stall`);
+// - the ranking leaves it out because it is in work, waits for a time its line gives, or waits for a task a builder is at work on
+//   now ([`worked`]) - the one that holds its files, or any its line waits on. A tree that stands empty explains nothing.
+//
+// It ranks the whole pool, so it is asked only of a priority about to be said.
+#[must_use]
+pub fn moving(common: &Path, shown: &Shown, name: &str) -> bool {
+    let pool = crate::log::pool_lean(common);
+    let done = pool
+        .iter()
+        .rev()
+        .filter(|l| MOVES.iter().any(|m| l["event"] == *m))
+        .find(|l| details(l["detail"].as_str().unwrap_or_default(), name))
+        .filter(|l| l["event"] == "done")
+        .and_then(|l| l["commit"].as_str());
+    if let Some(commit) = done {
+        let landed = ancestry::contained(common, [commit], "refs/heads/develop");
+        let out = |l: &Value| l["event"] == "eject" && l["change"] == commit;
+        if !landed.contains(commit) {
+            return !crate::log::read(common).iter().any(out);
+        }
+    }
+    let ranking = policy::ranked(&crate::git::pool_tree(common), "");
+    let key = name.split(' ').next().unwrap_or_default();
+    match left_out(&ranking, name).map(|why| awaits(key, &why)) {
+        Some(Awaits::Itself) => true,
+        Some(Awaits::Tasks(on)) => {
+            let held: Vec<Held> = l7r_base::builder_pool::read(common)
+                .into_iter()
+                .filter(|t| !t.free())
+                .collect();
+            on.iter().any(|t| worked(&held, shown, t))
+        }
+        Some(Awaits::Other) | None => false,
+    }
 }
 
 // The time of the task `name`'s last move: its newest line of the pool's log `pool`, or of the lane's log naming its commit.

@@ -7,11 +7,12 @@
 {% endmacro %}
 
 {{ builders }}{% if doc %} + {{ doc }}doc{% endif %}{% if fix %} + {{ fix }}fix{% endif %} / {{ max }} builders
-{% if handing_in or filing or waiting or empty %}
+{% if handing_in or filing or waiting or empty or asking %}
   ({% if handing_in %}handing in: {{ handing_in | join(", ") }}{% endif %}
   {% if filing %}{% if handing_in %};{% endif %} filing: {{ filing | join(", ") }}{% endif %}
   {% if waiting %}{% if handing_in or filing %};{% endif %} waiting: {{ waiting | join(", ") }}{% endif %}
-  {% if empty %}{% if handing_in or filing or waiting %};{% endif %} empty: {{ empty | join(", ") }}{% endif %})
+  {% if empty %}{% if handing_in or filing or waiting %};{% endif %} empty: {{ empty | join(", ") }}{% endif %}
+  {% if asking %}{% if handing_in or filing or waiting or empty %};{% endif %} waiting for an answer: {{ asking | join(", ") }}{% endif %})
 {% endif %}
 {% if queued %}, {{ queued }} queued{% endif %}
 ·

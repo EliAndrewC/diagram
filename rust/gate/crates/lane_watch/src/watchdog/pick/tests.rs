@@ -4,7 +4,7 @@
 use l7r_gate_task_tree::told;
 use serde_json::json;
 
-use super::{finding, Runner, Standing, Stood};
+use super::{finding, Light, Runner, Standing, Stood, LIGHT_S};
 use crate::watchdog::find::Live;
 
 const FREED: f64 = 1_797_709_560.0;
@@ -29,6 +29,7 @@ fn a_tree_the_runner_fills_is_a_finding_only_past_its_bound_with_no_brief_under_
         } else {
             FREED - 900.0
         })),
+        light: None,
     };
     let briefing = std::cell::Cell::new(false);
     let at = |now: f64, log: &[serde_json::Value]| {
@@ -89,6 +90,47 @@ fn the_session_s_own_pick_is_a_finding_at_once_and_no_pick_is_none() {
         "{}",
         f.line
     );
+}
+
+// A light task is said only while the light count is not reached and nothing has filled the light trees for an hour, whatever tree of
+// theirs has been free longest; then once an hour.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_light_task_is_a_finding_only_where_nothing_fills_the_light_trees() {
+    let picks = ["497 T97".to_owned()];
+    let at = |at_work: usize, now: f64, log: &[serde_json::Value]| {
+        let stood = |_: &str| Stood {
+            light: Some(Light {
+                at_work,
+                count: 9,
+                changed: FREED,
+            }),
+            ..Stood::default()
+        };
+        let r = Runner {
+            stood: &stood,
+            briefing: &|| false,
+            now,
+            bound: 600.0,
+            log,
+        };
+        finding(&picks, Some(&r))
+    };
+    assert_eq!(at(8, FREED + LIGHT_S - 1.0, &[]), None);
+    assert_eq!(at(9, FREED + 9.0 * LIGHT_S, &[]), None);
+    let f = at(8, FREED + LIGHT_S, &[]).unwrap();
+    assert!(
+        f.line
+            .contains("8 of 9 light builders work and no light tree has been taken since")
+            && f.line.contains("497 T97 is ready"),
+        "{}",
+        f.line
+    );
+    let log = [
+        json!({"event": "wake", "t": FREED + LIGHT_S, "found": [{"kind": f.kind, "evidence": f.evidence}]}),
+    ];
+    assert_eq!(at(8, FREED + LIGHT_S + 60.0, &log), None);
+    assert!(at(8, FREED + 2.0 * LIGHT_S + 1.0, &log).is_some());
 }
 
 // The live reading over a clone: the tree and the refusal read from the pool and the lane's log, as the runner lives and once it has
@@ -156,6 +198,26 @@ fn the_live_reading_asks_the_runner_s_process_the_pool_and_the_lane_s_log() {
         "{}",
         f.line
     );
+    // a light task: the clock is the light trees' last change, not the one longest free
+    std::fs::create_dir_all(repo.join("specs/497-x")).unwrap();
+    std::fs::write(
+        repo.join("specs/497-x/tasks.md"),
+        "# Tasks\n\n- [ ] T41 [kind: docs/tooling] a page\n",
+    )
+    .unwrap();
+    let docs = ["497 T41".to_owned()];
+    let light = |utc: &str| live.pick(&docs, l7r_base::iso::parse(utc).unwrap(), 600.0);
+    let said = light("2026-12-19T11:00:00Z").unwrap();
+    assert!(
+        said.line
+            .contains("no light tree has been taken since 2026-12-19T10:00:00Z"),
+        "{}",
+        said.line
+    );
+    let mut more = pool.to_vec();
+    more.push(tree("light2", "", "2026-12-19T10:40:00Z"));
+    write(&common, &more).unwrap();
+    assert_eq!(light("2026-12-19T11:00:00Z"), None);
     // the runner stopped: the session's pick, at once
     assert!(l7r_base::tool::flock(&held, "-u"));
     assert!(at("2026-12-19T19:47:30Z")
