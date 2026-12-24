@@ -25,6 +25,7 @@ expect_allow() {
 }
 
 # --- blocked: every spelling of "make a branch"
+# Asserts NO_LOCAL_BRANCHES.hand_branch_refused.
 expect_block 'git checkout -b 017-new-feature'
 expect_block 'git checkout -B 017-new-feature'
 expect_block 'git switch -c 017-new-feature'
@@ -33,6 +34,7 @@ expect_block 'git switch --create 017-new-feature'
 expect_block 'cd /gm-assistant/.worktrees/x && git checkout -b foo && echo done'
 
 # --- allowed: everything that is not branch CREATION
+# Asserts NO_LOCAL_BRANCHES.creation_alone.
 expect_allow 'git checkout main'
 expect_allow 'git switch main'
 expect_allow 'git branch -d 016-old-feature'
@@ -41,6 +43,7 @@ expect_allow 'git checkout -- somefile.py'
 expect_allow 'git log --oneline -5'
 
 # --- allowed: the remote-only backup branch sync-with-main.sh pushes and deletes (feature 321) - no local branch
+# Asserts NO_LOCAL_BRANCHES.creation_alone.
 # GUARD_EDIT_OK: feature 321 FR-005 - test cases only, the guard is unchanged
 expect_allow 'git -C /diagram/.worktrees/x push origin HEAD:refs/heads/backup/x'
 expect_allow 'git -C /diagram/.worktrees/x push origin --delete backup/x'
@@ -84,13 +87,17 @@ expect_block "NO_BRANCH_OK=\"a hand repair\" git -C $LANE switch -C staging $c"
 expect_block "NO_BRANCH_OK=\"a hand repair\" git -C $LANE push . +$c:staging"
 expect_block "NO_BRANCH_OK=\"a hand repair\" git -C $LANE push . :staging"
 expect_allow "NO_BRANCH_OK=\"a hand repair\" git -C $LANE push . $d:staging"
-# 464 T125: a mover named in another command's quoted argument is a mention (464 T123's make task-add TITLE)
+# --- 464 T125: a mover named in another command's quoted argument is a mention (464 T123's make task-add TITLE)
+# Asserts NO_LOCAL_BRANCHES.mention_passes.
 expect_allow 'make task-add F=464 TITLE="the descent check misses git checkout -B and git switch -C"'
 expect_allow "echo 'git switch -c x'"
-# 464 T54: ~ and $HOME read as the home
+# --- 464 T54: ~ and $HOME read as the home
 expect_block "cd ~ && git -C $(realpath --relative-to="$HOME" "$LANE") update-ref refs/heads/staging $c  # NO_BRANCH_OK: a hand repair"
 
 # --- 463 T157: a task/ branch is a handout's, made by make builder-tree alone: a hand-made one refused, the tools and a mention not
+# Asserts NO_LOCAL_BRANCHES.task_branch_by_handout.
+# Asserts NO_LOCAL_BRANCHES.creation_alone.
+# Asserts NO_LOCAL_BRANCHES.mention_passes.
 expect_block 'git checkout -b task/463-T157'
 expect_block 'git switch -c task/463-T157+T158'
 expect_block 'git branch task/463-T157'
@@ -107,6 +114,8 @@ expect_allow 'git branch -D task/463-T157'
 expect_allow 'git branch task/463-T157 HEAD  # NO_BRANCH_OK: a hand repair of a handout'
 
 # --- allowed: the visible escape hatch, and other repos
+# Asserts NO_LOCAL_BRANCHES.escape_with_reason.
+# Asserts NO_LOCAL_BRANCHES.other_repository_passes.
 expect_allow 'git checkout -b bisect-tmp   # NO_BRANCH_OK throwaway bisect'
 expect_allow 'git -C /host-l7r-repo checkout -b whatever'
 

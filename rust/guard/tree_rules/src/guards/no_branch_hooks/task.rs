@@ -15,6 +15,7 @@ pub const REFUSAL: &str = "BLOCKED (no-branch): a task/ branch is made by `make 
 by hand; for a tree of your own, ask the session for a handout.
 Escape: put NO_BRANCH_OK=\"<why, two words or more>\" in the command.";
 
+// PROCESS: NO_LOCAL_BRANCHES.task_branch_by_handout
 // Does a simple command of `cmd` make a `task/` branch?
 #[must_use]
 pub fn made(cmd: &str) -> bool {
@@ -86,6 +87,7 @@ fn unchanging(opt: &str) -> bool {
 mod tests {
     use super::named;
 
+    // Asserts NO_LOCAL_BRANCHES.task_branch_by_handout.
     #[test]
     fn the_branch_made_is_read_bare() {
         for (cmd, name) in [

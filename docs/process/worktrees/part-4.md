@@ -15,6 +15,9 @@ Note what this is and is not for: actually WRITING in `/diagram` is already caug
 
 ### No feature branches
 
+<!-- PROCESS: NO_LOCAL_BRANCHES.hand_branch_refused -->
+<!-- PROCESS: NO_LOCAL_BRANCHES.escape_with_reason -->
+<!-- PROCESS: NO_LOCAL_BRANCHES.task_branch_by_handout -->
 **NO FEATURE BRANCHES** (GM 2026-07-27). Isolation already comes from the session's own tree; a branch on top of it is a second axis that buys nothing and broke the stop-work procedure for a whole session. [`rust/guard/tree_rules/src/guards/no_branch_hooks.rs`](../../../rust/guard/tree_rules/src/guards/no_branch_hooks.rs) blocks a hand-rolled `git checkout -b` (escape hatch: `NO_BRANCH_OK` in the command, with a reason). The tools' own branches are not a session's: `staging` and `develop` (below) and a builder's `task/<feature>-<tasks>`, which only the handout's own command makes (463 D5). The tools still need to know which feature is active: **`export SPECIFY_FEATURE=NNN-slug`**, which the gate reads ahead of `.tooling/feature.json` (`rust/gate/crates/ci/src/ci/features.rs`, `active_feature`). **Export `SPECIFY_FEATURE_DIRECTORY` alongside it** - `export SPECIFY_FEATURE_DIRECTORY=specs/NNN-slug`. The exports alone are NOT enough and the difference is silent: the arbiter's and the plan's tools read `.tooling/feature.json` and no export, so with a stale pointer present they work on a PEER's feature while every log line looks right. `make claim` prints both exports and writes the pointer; `make use-feature F=<number>` points it at a feature already claimed.
 
 ### The three branches and the switch
