@@ -900,6 +900,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T50 (rustc's reach, kept-result and side-by-side tests)": {
+   "sha256": "f9ce2cdf3c9585eb5d0185afc10b1b0f374568a789eb7f231900f559e8c65814",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T50 Approach (checklist part A)": {
+   "sha256": "0f4c3b0b6bb87d53a912bdb9e5a81c700a6c59e52cba750395bc5e613e5c3f05",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T50 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "7c4344e2a385eecb5875aa602c49abf9728c724181412d38aba9f5faa8822a5c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6172,6 +6190,142 @@
      "why": "They are outside this task's half and are assigned to a named task, so this is order of work, not a reduction of it."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T50 (rustc's reach, kept-result and side-by-side tests)",
+    "### T50 Approach (checklist part A)",
+    "### T50 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T50-1 scope",
+     "summary": "The reach, kept-result and side-by-side modules of the rustc crate, fifteen named; modules of T45 and T59 that share the fixtures gain but are not rewritten here",
+     "class": "within",
+     "why": "The modules the task line names; the rest of the crate belongs to other tasks, so no slow test is dropped from the work."
+    },
+    {
+     "id": "T50-2 git at one place",
+     "summary": "The git calls of kept.rs and across.rs go through l7r_base::spawn and the tests answer them from l7r_held_git in memory; an unknown question panics",
+     "class": "within",
+     "why": "FR-001: the unit tests run no git subprocess. It removes the process starts the GM's words on slow tests aim at."
+    },
+    {
+     "id": "T50-3 files stay on disk",
+     "summary": "The work tree's files stay on disk in the fixtures, though the task line says files are taken as values",
+     "class": "within",
+     "why": "The GM asked for time (100 ms definitely, 10 ms if doable) and FR-001 bars git and make subprocesses, not files. The words 'files as values' are the session's task line. Every test left at 10 ms or over still owes a row with its reason, so slow file work cannot hide."
+    },
+    {
+     "id": "T50-4 fake program is a function",
+     "summary": "run_seen, in a test build alone, takes a test's function for a program's path in place of starting it; a real run is unchanged",
+     "class": "within",
+     "why": "Removes the starts themselves and moves no test to another tier; module behavior unchanged as FR-004 requires."
+    },
+    {
+     "id": "T50-5 whole runs kept as the question",
+     "summary": "The tests go on asking a whole run, with the program starts answered in process, rather than being split into tests of smaller functions",
+     "class": "within",
+     "why": "The request sets how long a test may take, not its shape; the decisions stay checked."
+    },
+    {
+     "id": "T50-6 borrow",
+     "summary": "borrow's fixed wait and real pauses are replaced by asking the pool's look at chosen times",
+     "class": "within",
+     "why": "The clock taken as a value, as the task line asks."
+    },
+    {
+     "id": "T50-7 kept end to end",
+     "summary": "Real-git and real-script tests kept in each module's e2e, within D4's cap, to hold the stand-ins to the real thing",
+     "class": "within",
+     "why": "FR-003 and D4 allow up to KEPT_E2E a module, each with its reason."
+    },
+    {
+     "id": "T50-8 bar and list",
+     "summary": "Every test at 10 ms or over is a row with its reason in kept-slow/T50.tsv, with each removed or folded test and where its decision is checked now",
+     "class": "within",
+     "why": "Applies the GM's lower bar to all of them, not only those over 100 ms; the list carries what FR-004 and D4's map ask, only the file's place differs."
+    },
+    {
+     "id": "T50-9 measure",
+     "summary": "The task's measure is each test's own time one at a time, old and new binaries in turn",
+     "class": "within",
+     "why": "The serial seconds before and after of FR-006. The section does not say the landing's tier record or FR-002's branch coverage is dropped; both stay owed by the spec."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T50 (rustc's reach, kept-result and side-by-side tests)",
+    "### T50 Approach (checklist part A)",
+    "### T50 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "git-one-place",
+     "summary": "git_z, blob_ids and diff-tree go through l7r_base::spawn; fixtures answer from l7r_held_git, an unknown question panics",
+     "class": "within",
+     "why": "FR-001: unit tests run no git subprocess; the GM asked for tests over 100 ms, and 10 ms where doable, to be rewritten. The held git is itself held to real git's answers."
+    },
+    {
+     "id": "fake-program-function",
+     "summary": "run_seen asks, in a test build alone, for a function given for the program's path instead of starting it",
+     "class": "within",
+     "why": "Removes the starts that make the tests slow; the tests still ask the same whole run and a real run is unchanged (FR-004)."
+    },
+    {
+     "id": "files-on-disk",
+     "summary": "The work tree's files stay on disk in the fixtures",
+     "class": "within",
+     "why": "The named cause is program starts; any test still past the lower bar is listed with its reason, so no slow test is excused by this."
+    },
+    {
+     "id": "shared-fixtures-scope",
+     "summary": "The seams stand in the crate's shared fixtures; modules of T45 and T59 gain but are not rewritten here",
+     "class": "within",
+     "why": "Those modules are other tasks' work; nothing of T50's own modules is left out."
+    },
+    {
+     "id": "borrow-times",
+     "summary": "borrow's fixed wait and real pauses become times the test asks the pool's look at",
+     "class": "within",
+     "why": "The clock taken as a value, as the task line says; the decision is still checked."
+    },
+    {
+     "id": "code-repeated-work",
+     "summary": "NEW: patterns compiled once in metadata_list, manifests.rs and cover.rs, the named list picked from all the section's lists; left.rs's marked reads the state only of a process carrying the run's TMPDIR",
+     "class": "within",
+     "why": "It removes remaining cost from the tests asked to be fast, and makes a real run faster too. The plan states both give the answers they gave, so FR-004's unchanged behavior holds as planned; no test, check or case is dropped."
+    },
+    {
+     "id": "kept-e2e",
+     "summary": "One real-git test and one real cargo-script-and-binary run kept in the e2e modules, within the cap",
+     "class": "within",
+     "why": "FR-003 and D4 allow up to 5 a module, each named with its reason; these hold the stand-ins to the real thing."
+    },
+    {
+     "id": "list-file",
+     "summary": "Slow kept tests with reasons, and removed or folded tests with where each decision is now checked, are in kept-slow/T50.tsv",
+     "class": "within",
+     "why": "Meets FR-004 and SC-002's substance; only the file's place differs from D4's."
+    },
+    {
+     "id": "done-and-exits",
+     "summary": "Done when all pass, only kept tests start a program and each test at the lower bar or over has a row with its reason; a claim it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "Applies both of the GM's bars, 100 ms and 10 ms, and exempts none silently."
+    },
+    {
+     "id": "dependents-gone",
+     "summary": "The dependents module and the workspace-reading tests are recorded as already gone",
+     "class": "within",
+     "why": "A statement of the present state, not work declined."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -8467,6 +8621,74 @@
      "summary": "The second half's 33 tests open with on_git() and T46 takes them.",
      "class": "within",
      "why": "They are outside this task's half and are assigned to a named task, so this is order of work, not a reduction of it."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T50": {
+   "section_sha256": "6e7d4a0e6d71e54be8678aeb73364b019232873892427b6825bae9ae917f1999",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "git-one-place",
+     "summary": "git_z, blob_ids and diff-tree go through l7r_base::spawn; fixtures answer from l7r_held_git, an unknown question panics",
+     "class": "within",
+     "why": "FR-001: unit tests run no git subprocess; the GM asked for tests over 100 ms, and 10 ms where doable, to be rewritten. The held git is itself held to real git's answers."
+    },
+    {
+     "id": "fake-program-function",
+     "summary": "run_seen asks, in a test build alone, for a function given for the program's path instead of starting it",
+     "class": "within",
+     "why": "Removes the starts that make the tests slow; the tests still ask the same whole run and a real run is unchanged (FR-004)."
+    },
+    {
+     "id": "files-on-disk",
+     "summary": "The work tree's files stay on disk in the fixtures",
+     "class": "within",
+     "why": "The named cause is program starts; any test still past the lower bar is listed with its reason, so no slow test is excused by this."
+    },
+    {
+     "id": "shared-fixtures-scope",
+     "summary": "The seams stand in the crate's shared fixtures; modules of T45 and T59 gain but are not rewritten here",
+     "class": "within",
+     "why": "Those modules are other tasks' work; nothing of T50's own modules is left out."
+    },
+    {
+     "id": "borrow-times",
+     "summary": "borrow's fixed wait and real pauses become times the test asks the pool's look at",
+     "class": "within",
+     "why": "The clock taken as a value, as the task line says; the decision is still checked."
+    },
+    {
+     "id": "code-repeated-work",
+     "summary": "NEW: patterns compiled once in metadata_list, manifests.rs and cover.rs, the named list picked from all the section's lists; left.rs's marked reads the state only of a process carrying the run's TMPDIR",
+     "class": "within",
+     "why": "It removes remaining cost from the tests asked to be fast, and makes a real run faster too. The plan states both give the answers they gave, so FR-004's unchanged behavior holds as planned; no test, check or case is dropped."
+    },
+    {
+     "id": "kept-e2e",
+     "summary": "One real-git test and one real cargo-script-and-binary run kept in the e2e modules, within the cap",
+     "class": "within",
+     "why": "FR-003 and D4 allow up to 5 a module, each named with its reason; these hold the stand-ins to the real thing."
+    },
+    {
+     "id": "list-file",
+     "summary": "Slow kept tests with reasons, and removed or folded tests with where each decision is now checked, are in kept-slow/T50.tsv",
+     "class": "within",
+     "why": "Meets FR-004 and SC-002's substance; only the file's place differs from D4's."
+    },
+    {
+     "id": "done-and-exits",
+     "summary": "Done when all pass, only kept tests start a program and each test at the lower bar or over has a row with its reason; a claim it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "Applies both of the GM's bars, 100 ms and 10 ms, and exempts none silently."
+    },
+    {
+     "id": "dependents-gone",
+     "summary": "The dependents module and the workspace-reading tests are recorded as already gone",
+     "class": "within",
+     "why": "A statement of the present state, not work declined."
     }
    ],
    "verdict": "CLEAR"

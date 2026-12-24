@@ -489,7 +489,7 @@ impl Repo {
                 );
             }
             if w.has("-b") || w.has("-B") {
-                let new = self.branch(branch, w.free.get(1).unwrap_or(&"HEAD"));
+                let new = self.branch((branch, w.has("-B")), w.free.get(1).unwrap_or(&"HEAD"));
                 if !new.ok() {
                     return new;
                 }

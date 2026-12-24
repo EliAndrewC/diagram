@@ -82,25 +82,25 @@ fn a_kept_time_s_age_reads_in_its_largest_whole_unit() {
     }
 }
 
-// A cargo as `BINARY_CARGO`, its test run red while the file `host` lies beside it: a state of the machine no key of a crate reads.
-const HOST_CARGO: &str = r#"d=$(dirname "$0")
-[ "$1" = clippy ] && exit 101
-case "$1 $2" in
-  "test --no-run") echo '{"executable":"'"$d"'/exe","target":{"kind":["lib"],"name":"a"}}';;
-  "test --tests") [ -f "$d/host" ] && exit 101; echo 'test result: ok. 1 passed';;
-esac
-exit 0"#;
+// A cargo as `binary_cargo`, its test run red while the file `host` lies beside it: a state of the machine no key of a crate reads.
+fn host_cargo(c: &fakes::Call) -> Ran {
+    let red = c.opens("clippy") || (c.opens("test --tests") && c.told("host"));
+    if red {
+        return fakes::says(101, "");
+    }
+    binary_cargo(c)
+}
 
 // What a test depends on outside the tree changes under an unchanged crate. A kept green cannot see it and stands; a fresh run is red,
 // and drops that green, by its key and by its binary, so that the next run that is not fresh runs the tests again.
 #[test]
 fn a_fresh_red_over_a_standing_green_drops_it() {
     let (root, _, _) = kept_crates();
-    let world = world_with(&root, HOST_CARGO);
+    let world = fakes::world_of(&root, host_cargo);
     test_binary(&world.target.join("exe"), "one");
     let a = ["rust/a".to_owned()];
     assert_eq!(answer(&world, "test", &a, false).code, 0);
-    let fresh = world_with(&root, HOST_CARGO).map(|w| World {
+    let fresh = fakes::world_of(&root, host_cargo).map(|w| World {
         no_reuse: true,
         ..w
     });

@@ -13,7 +13,11 @@ use super::{fails, refused};
 use crate::Said;
 
 impl Repo {
-    pub fn branch(&mut self, name: &str, at: &str) -> Said {
+    // a branch made at a commit; one that stands is moved by force alone
+    pub fn branch(&mut self, (name, force): (&str, bool), at: &str) -> Said {
+        if !force && self.refs.contains_key(&format!("refs/heads/{name}")) {
+            return fails(128);
+        }
         let Some(id) = self.commit_of(at).map(|c| c.id.clone()) else {
             return fails(128);
         };

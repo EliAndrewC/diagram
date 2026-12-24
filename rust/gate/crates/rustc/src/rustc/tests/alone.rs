@@ -3,29 +3,42 @@
 // wide slot.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::sync::mpsc::channel;
 use std::time::{Duration, SystemTime};
 
 use serde_json::Value;
 
+use super::fakes::{errs, git, passes, says, world_of, Call};
 use super::phases::phases;
 use super::runlock::Stepped;
 use super::slot::{quick, quiet, telling};
 use super::stale::{cache, link_error};
-use super::{answer, kept_crates, test_binary, world_with, Reads, World, BINARY_CARGO};
+use super::{answer, binary_cargo, kept_crates, test_binary, world_with, Reads, World};
 use crate::checks::scratch;
 use crate::rustc::kept::alone::{DIR, STEP};
+use crate::rustc::run::Ran;
 use crate::rustc::slot::{around_small, take, Slots, COUNT, MARK, SMALL, USE};
 use crate::rustc::{Kept, Told};
 use l7r_base::tempdir::{Held, TempDir};
 
 const ARGS: [&str; 2] = ["test", "--no-run"];
-// A fake cargo whose test builds fail while a file `fail` lies beside it.
-const FAILS: &str = "[ \"$1\" = test ] && [ -f \"$(dirname \"$0\")/fail\" ] && exit 101\nexit 0";
 pub(super) const A_BUILDS_FROM_B: &str = "[package]\n[dependencies]\nb = { path = \"../b\" }\n";
-// A fake cargo whose first test build after a file `link-error` lies beside it fails as the linker does, in that file's words.
-const LINKS_ONCE: &str = "d=$(dirname \"$0\")\nif [ \"$1\" = test ] && [ -f \"$d/link-error\" ] && [ ! -f \"$d/failed\" ]; then touch \"$d/failed\"; cat \"$d/link-error\" >&2; exit 101; fi\nexit 0";
+
+// A cargo whose test build fails while `fail` lies beside it.
+fn fails(c: &Call) -> Ran {
+    let red = c.words[0] == "test" && c.told("fail");
+    says(if red { 101 } else { 0 }, "")
+}
+
+// A cargo whose first test build fails with the link error written in `link-error`, where that lies beside it.
+fn links_once(c: &Call) -> Ran {
+    let (error, failed) = (c.beside.join("link-error"), c.beside.join("failed"));
+    if c.words[0] == "test" && error.exists() && !failed.exists() {
+        std::fs::write(failed, "").unwrap();
+        return errs(101, &std::fs::read_to_string(error).unwrap());
+    }
+    says(0, "")
+}
 const B_COMPILES_IN: &str = "const T: &str = include_str!(\"../../../data/table.tsv\");\n";
 
 fn at(path: &Path, when: SystemTime) {
@@ -73,7 +86,20 @@ pub(super) fn lane(dir: &Path, count: usize) -> Slots {
 // A world with two wide slots, which a call that finds both held runs without at once (its wait a `slot-wait` line, code 1), and
 // a lane one wide.
 pub(super) fn lane_world(root: &Path, body: &str, dir: &Path) -> Held<World> {
-    world_with(root, body).map(|w| World {
+    in_lane(world_with(root, body), dir)
+}
+
+// `lane_world`, its cargo a function.
+pub(super) fn lane_of(
+    root: &Path,
+    cargo: impl Fn(&Call) -> Ran + Send + Sync + 'static,
+    dir: &Path,
+) -> Held<World> {
+    in_lane(world_of(root, cargo), dir)
+}
+
+fn in_lane(world: Held<World>, dir: &Path) -> Held<World> {
+    world.map(|w| World {
         slots: Slots {
             ceiling: Duration::ZERO,
             ..quick(dir, 2)
@@ -105,7 +131,7 @@ pub(super) fn since(root: &Path, before: usize) -> Vec<String> {
 fn a_build_is_told_alone_only_while_its_key_stands_and_no_input_is_newer() {
     let (root, a) = fixture();
     let dir = scratch("alone-key");
-    let world = lane_world(&root, FAILS, &dir);
+    let world = lane_of(&root, fails, &dir);
     let key = world.target.join(DIR).join("rust_a-test");
     // a target directory with no key is not told alone; its build, in a wide slot, keeps its key where it passes
     let first = Told::of(&world, "test", &a, &kept(&world, &a), &ARGS);
@@ -176,7 +202,7 @@ fn a_build_is_told_alone_only_while_its_key_stands_and_no_input_is_newer() {
 fn a_red_build_told_alone_keeps_its_key_and_a_red_wide_build_keeps_none_of_its_own() {
     let (root, a) = fixture();
     let dir = scratch("alone-red");
-    let world = lane_world(&root, FAILS, &dir);
+    let world = lane_of(&root, fails, &dir);
     let build = |w: &World| Told::of(w, "test", &a, &kept(w, &a), &ARGS).cargo(w, &ARGS, &a);
     let key = world.target.join(DIR).join("rust_a-test");
     assert_eq!(build(&world).code, 0);
@@ -197,12 +223,7 @@ fn a_red_build_told_alone_keeps_its_key_and_a_red_wide_build_keeps_none_of_its_o
     assert!(alone(&world, &a));
     // a file a dependency had and has no more is in the key as gone, and has no time to ask
     put(&root, "rust/b/src/gone.rs", "//! x\n");
-    let git = Command::new("git")
-        .arg("-C")
-        .arg(&*root)
-        .args(["add", "rust/b/src/gone.rs"])
-        .status();
-    assert!(git.unwrap().success());
+    git(&root, &["add", "rust/b/src/gone.rs"]);
     std::fs::remove_file(root.join("rust/b/src/gone.rs")).unwrap();
     assert!(!alone(&world, &a));
     assert_eq!(build(&world).code, 0);
@@ -231,7 +252,7 @@ fn a_red_build_told_alone_keeps_its_key_and_a_red_wide_build_keeps_none_of_its_o
 fn a_build_told_alone_takes_the_lane_while_both_wide_slots_are_held_and_a_second_waits_behind_it() {
     let (root, a) = fixture();
     let dir = scratch("alone-lane");
-    let world = lane_world(&root, "exit 0", &dir);
+    let world = lane_of(&root, passes, &dir);
     let first = Told::of(&world, "test", &a, &kept(&world, &a), &ARGS);
     assert_eq!(first.cargo(&world, &ARGS, &a).code, 0);
     assert_eq!(since(&root, 0), [format!("{STEP} 1")]);
@@ -290,7 +311,7 @@ fn a_build_told_alone_takes_the_lane_while_both_wide_slots_are_held_and_a_second
 fn both_builds_of_a_test_run_take_the_lane_they_were_told() {
     let (root, _) = fixture();
     let dir = scratch("alone-run");
-    let world = lane_world(&root, BINARY_CARGO, &dir);
+    let world = lane_of(&root, binary_cargo, &dir);
     test_binary(&world.target.join("exe"), "binary one");
     let one = take(&quick(&dir, 2), "one\n", &mut quiet);
     let two = take(&quick(&dir, 2), "two\n", &mut quiet);
@@ -401,7 +422,7 @@ fn a_file_is_its_nearest_crate_s_so_a_crate_inside_a_dependency_is_told_apart_fr
     put(&root, "rust/b/inner/Cargo.toml", "[package]\n");
     put(&root, "rust/b/inner/src/lib.rs", "//! x\n");
     let dir = scratch("alone-nearest");
-    let world = lane_world(&root, "exit 0", &dir);
+    let world = lane_of(&root, passes, &dir);
     let build = |w: &World| Told::of(w, "test", &a, &kept(w, &a), &ARGS).cargo(w, &ARGS, &a);
     // `a` builds from `b` and not from the crate inside it: that crate's file is no input, `b`'s own is
     assert_eq!(build(&world).code, 0);
@@ -426,7 +447,7 @@ fn a_keyed_file_that_cannot_be_asked_its_time_is_not_alone() {
     let (root, a) = fixture();
     put(&root, "rust/b/src/extra.rs", "//! x\n");
     let dir = scratch("alone-unasked");
-    let world = lane_world(&root, "exit 0", &dir);
+    let world = lane_of(&root, passes, &dir);
     let read = kept(&world, &a);
     assert_eq!(
         Told::of(&world, "test", &a, &read, &ARGS)
@@ -444,7 +465,7 @@ fn a_keyed_file_that_cannot_be_asked_its_time_is_not_alone() {
 fn a_healed_link_s_first_build_takes_the_lane_it_was_told_and_its_second_a_wide_slot() {
     let (root, a) = fixture();
     let dir = scratch("alone-heal");
-    let world = lane_world(&root, LINKS_ONCE, &dir);
+    let world = lane_of(&root, links_once, &dir);
     let first = Told::of(&world, "test", &a, &kept(&world, &a), &ARGS);
     assert_eq!(first.cargo(&world, &ARGS, &a).code, 0);
     let one = take(&quick(&dir, 2), "one\n", &mut quiet);

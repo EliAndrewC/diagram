@@ -24,6 +24,8 @@ serde_json = { workspace = true }
 
 [dev-dependencies]
 l7r_gate_core = { path = "../core", features = ["testkit"] }
+# the repository in memory the tests ask (491 T50)
+l7r_held_git = { path = "../../../guard/shared/held_git" }
 
 [[bin]]
 name = "l7r-rust"

@@ -2,37 +2,66 @@
 
 use super::*;
 
+mod e2e;
+
 // A fake cargo whose `--no-run` build names two binaries a crate, its integration test first and its library's second, as cargo's JSON
 // may.
-pub(super) const TWO_BINARIES: &str = r#"d="$(dirname "$0")"; for m in "$@"; do :; done; c="$(basename "$(dirname "$m")")"
-case "$1 $2" in
-  "test --no-run") echo '{"reason":"build-finished"}'
-    echo '{"executable":"'"$d/$c"'-it","target":{"kind":["test"],"name":"it"}}'
-    echo '{"executable":"'"$d/$c"'-lib","target":{"kind":["lib"],"name":"x"}}';;
-esac
-exit 0"#;
+pub(super) fn two_binaries(c: &fakes::Call) -> Ran {
+    if !c.opens("test --no-run") {
+        return fakes::says(0, "");
+    }
+    let of = |t: &str, kind: &str| fakes::names(c, &format!("{}-{t}", c.krate()), kind);
+    let named = of("it", "test") + &of("lib", "lib");
+    fakes::says(0, &format!("{{\"reason\":\"build-finished\"}}\n{named}"))
+}
 
 // Two crates in a repository, `a` named `pkg-a`, with the fake build's four binaries in the world's target.
 pub(super) fn built(tag: &str) -> (TempDir, Held<World>) {
-    let (root, a, _) = kept_crates();
-    std::fs::write(&a, "[package]\nname = \"pkg-a\"\n").unwrap();
-    let world = world_with(&root, TWO_BINARIES);
+    let (root, ..) = kept_crates();
+    let world = built_in(&root, tag);
+    (root, world)
+}
+
+// The same in the repository `root`, `two_crates` of one kind or the other.
+pub(super) fn built_in(root: &Path, tag: &str) -> Held<World> {
+    std::fs::write(
+        root.join("rust/a/Cargo.toml"),
+        "[package]\nname = \"pkg-a\"\n",
+    )
+    .unwrap();
+    let world = fakes::world_of(root, two_binaries);
     for c in ["a", "b"] {
         for t in ["lib", "it"] {
             test_binary(&world.target.join(format!("{c}-{t}")), tag);
         }
     }
-    (root, world)
+    world
 }
 
 #[test]
 fn the_binaries_run_in_cargo_s_order_from_the_crate_with_cargo_s_variables() {
     let (root, world) = built("one");
     let probe = world.target.join("a-lib");
-    crate::write_executable(
-        &probe,
-        "#!/bin/sh\necho \"exe a-lib $*\" >> \"$(dirname \"$0\")/calls\"\necho \"$PWD|$CARGO_MANIFEST_DIR|$CARGO_PKG_NAME|$CARGO|$CARGO_TARGET_DIR\" > \"$(dirname \"$0\")/env-a\"\ncase \"$TMPDIR\" in */l7r-rust-tests-a-p*) echo own-tmp >> \"$(dirname \"$0\")/env-a\";; esac\necho \"$(git config core.fsync)\" >> \"$(dirname \"$0\")/env-a\"\necho 'test result: ok. 7 passed'\n",
-    );
+    fakes::binary(&probe, "probe", |c| {
+        let cargo = [
+            "CARGO_MANIFEST_DIR",
+            "CARGO_PKG_NAME",
+            "CARGO",
+            "CARGO_TARGET_DIR",
+        ];
+        let mut env = format!(
+            "{}|{}\n",
+            c.dir.display(),
+            cargo.map(|k| c.var(k)).join("|")
+        );
+        if c.var("TMPDIR").contains("/l7r-rust-tests-a-p") {
+            env.push_str("own-tmp\n");
+        }
+        let git = ["GIT_CONFIG_COUNT", "GIT_CONFIG_KEY_0", "GIT_CONFIG_VALUE_0"];
+        env.push_str(&(git.map(|k| c.var(k)).join(" ") + "\n"));
+        std::fs::write(c.beside.join("env-a"), env).unwrap();
+        fakes::says(0, "test result: ok. 7 passed\n")
+    });
     let done = answer(&world, "test", &[], false);
     assert_eq!(done.code, 0, "{}", done.stderr);
     let ran: Vec<String> = calls(&world)
@@ -63,7 +92,7 @@ fn the_binaries_run_in_cargo_s_order_from_the_crate_with_cargo_s_variables() {
     assert_eq!(
         env,
         format!(
-            "{dir}|{dir}|pkg-a|{}|{}\nown-tmp\nnone\n",
+            "{dir}|{dir}|pkg-a|{}|{}\nown-tmp\n1 core.fsync none\n",
             world.cargo,
             world.target.display()
         )
@@ -83,14 +112,15 @@ fn the_binaries_run_in_cargo_s_order_from_the_crate_with_cargo_s_variables() {
 #[test]
 fn a_failing_binary_stops_its_crate_and_a_leak_fails_it() {
     let (root, world) = built("one");
-    crate::write_executable(
-        &world.target.join("b-lib"),
-        "#!/bin/sh\necho \"exe b-lib $*\" >> \"$(dirname \"$0\")/calls\"\necho boom; exit 101\n",
-    );
-    crate::write_executable(
-        &world.target.join("a-it"),
-        "#!/bin/sh\ntouch \"$TMPDIR/l7r-leak-t160\"\nmkdir -p \"$TMPDIR/l7r-tmp/l7r-leak-t62\"\necho 'test result: ok. 1 passed'\n",
-    );
+    fakes::binary(&world.target.join("b-lib"), "red", |_| {
+        fakes::says(101, "boom\n")
+    });
+    fakes::binary(&world.target.join("a-it"), "leaves two", |c| {
+        let tmp = Path::new(c.var("TMPDIR"));
+        std::fs::write(tmp.join("l7r-leak-t160"), "").unwrap();
+        std::fs::create_dir_all(tmp.join("l7r-tmp/l7r-leak-t62")).unwrap();
+        fakes::says(0, "test result: ok. 1 passed\n")
+    });
     let done = answer(&world, "test", &[], false);
     assert_eq!(done.code, 1);
     assert!(

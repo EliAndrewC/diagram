@@ -298,6 +298,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
         "ls-files" => &[
             "--cached",
             "--exclude-standard",
+            "--modified",
             "--others",
             "--unmerged",
             "-co",
@@ -452,6 +453,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "-p",
             "-s",
         ],
+        "branch" => &["-f"],
         "gc" => &["--prune=now", "-q"],
         "reflog" => &["--all", "--expire=now", "--format=%gs"],
         "read-tree" => &["--empty", "--reset"],
@@ -460,7 +462,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
         "hash-object" => &["-w"],
         "config" => &["--get", "--get-all", "--local", "--unset"],
         "symbolic-ref" => &["--short", "-q"],
-        "branch" | "check-attr" | "mv" | "write-tree" => &[],
+        "check-attr" | "mv" | "write-tree" => &[],
         _ => return None,
     })
 }
@@ -610,7 +612,11 @@ impl Repo {
             "rm" if w.has("--cached") => self.drop_staged(from, w),
             "rm" => self.remove(from, &w),
             "mv" => self.rename(from, w),
-            "branch" => self.branch(w.free[0], w.free.get(1).unwrap_or(&"HEAD")),
+            "branch" => {
+                // the branch checked out is not moved by force either
+                let force = w.has("-f") && self.head != format!("refs/heads/{}", w.free[0]);
+                self.branch((w.free[0], force), w.free.get(1).unwrap_or(&"HEAD"))
+            }
             "merge" if w.has("--abort") => self.merge_abort(),
             "merge" if w.has("--quit") => self.quit(),
             "merge" => self.merge(args),

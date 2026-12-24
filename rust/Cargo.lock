@@ -1754,6 +1754,7 @@ dependencies = [
  "l7r_gate_core",
  "l7r_gate_rustc_base",
  "l7r_gate_tree",
+ "l7r_held_git",
  "l7r_lane",
  "serde_json",
 ]

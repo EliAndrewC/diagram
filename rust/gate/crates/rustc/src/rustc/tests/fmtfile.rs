@@ -4,6 +4,7 @@
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
+use super::fakes::{commit, held};
 use super::{dispatch, two_crates, world_with};
 use crate::rustc::World;
 
@@ -264,17 +265,6 @@ fn the_toolchains_rustfmt_is_the_one_run_and_the_paths_where_there_is_none() {
     );
 }
 
-fn git(root: &Path, args: &[&str]) {
-    let done = std::process::Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-        .args(args)
-        .output()
-        .unwrap();
-    assert!(done.status.success(), "{args:?}");
-}
-
 // The builder tier's format rewrites the changed files of the crates named - edited and untracked - and no other,
 // and says so in one line.
 #[test]
@@ -283,9 +273,8 @@ fn a_changed_run_formats_the_tree_s_changed_files_of_the_crates_named_and_names_
     unformatted(&root);
     std::fs::write(root.join("rust/a/src/gone.rs"), "fn  gone( ) {}\n").unwrap();
     std::fs::write(root.join("rust/a/notes.md"), "a  note\n").unwrap();
-    git(&root, &["init", "-q"]);
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-q", "-m", "base"]);
+    held(&root);
+    commit(&root, "base");
     // the delta: `a`'s lib edited, a new file untracked, one deleted, a file that is no Rust, and `b`'s lib edited too
     std::fs::write(root.join("rust/a/src/lib.rs"), "mod k;\nfn  f2( ) {}\n").unwrap();
     std::fs::write(root.join("rust/a/src/new.rs"), "fn  n( ) {}\n").unwrap();
@@ -334,9 +323,8 @@ fn a_changed_run_formats_the_tree_s_changed_files_of_the_crates_named_and_names_
 fn a_changed_run_is_red_on_a_file_rustfmt_cannot_read_and_refuses_other_words() {
     let (root, ..) = two_crates();
     unformatted(&root);
-    git(&root, &["init", "-q"]);
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-q", "-m", "base"]);
+    held(&root);
+    commit(&root, "base");
     std::fs::write(root.join("rust/a/src/lib.rs"), "fn  BROKEN( {\n").unwrap();
     std::fs::write(root.join("rust/a/src/bin.rs"), [0xff, 0xfe]).unwrap();
     std::fs::write(root.join("rust/a/src/new.rs"), "fn  n( ) {}\n").unwrap();
@@ -378,9 +366,8 @@ fn a_changed_run_names_an_assert_message_written_on_a_line_of_its_own_though_alr
     let old = "#[test]\nfn old() {\nassert_eq!(\ngot,\nwant,\n\"old message\"\n);\n}\n";
     std::fs::write(root.join("rust/a/src/k.rs"), old).unwrap();
     std::fs::create_dir_all(root.join("rust/a/tests")).unwrap();
-    git(&root, &["init", "-q"]);
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-q", "-m", "base"]);
+    held(&root);
+    commit(&root, "base");
     let new = format!("{old}#[test]\nfn new() {{\nassert_eq!(\ngot,\nwant,\n\"new message {{got}}\"\n);\nassert_eq!(got, want, \"one line\");\n}}\n");
     std::fs::write(root.join("rust/a/src/k.rs"), &new).unwrap();
     std::fs::write(root.join("rust/a/tests/it.rs"), &new).unwrap();

@@ -33,23 +33,14 @@ fn shape() -> TempDir {
     );
     make("gate/crates/core", "", "//! x\n");
     std::fs::write(root.join("rust/Cargo.toml"), "[workspace]\n").unwrap();
-    git(&root, &["init", "-q"]);
+    fakes::held(&root);
     commit(&root);
     root
 }
 
-fn git(root: &Path, args: &[&str]) {
-    let mut git = Command::new("git");
-    git.arg("-C").arg(root);
-    git.args(["-c", "user.name=t", "-c", "user.email=t@t"]);
-    git.args(["-c", "core.hooksPath=/dev/null"]).args(args);
-    assert!(git.status().unwrap().success(), "git {args:?}");
-}
-
 // The work tree committed, so that what a test edits after it is the whole change.
 fn commit(root: &Path) {
-    git(root, &["add", "-A"]);
-    git(root, &["commit", "-qm", "shape"]);
+    fakes::commit(root, "shape");
 }
 
 // `plan`'s lib.rs with `from` replaced by `to`, in the work tree.

@@ -334,9 +334,9 @@ impl Repo {
         parent.map_or_else(Tree::new, |p| p.tree.clone())
     }
 
-    // `ls-files`, each tracked file - with `-s`, its blob too - or `ls-files --others`, each untracked one, but with `--exclude-standard` none
-    // git ignores, or with `-co` those and then the tracked; the ones under the paths named, or the directory asked from, each as it is
-    // named there.
+    // `ls-files`, each tracked file - with `-s`, its blob too; with `--modified`, those edited or gone from the disk - or
+    // `ls-files --others`, each untracked one, but with `--exclude-standard` none git ignores, or with `-co` those and then the tracked;
+    // the ones under the paths named, or the directory asked from, each as it is named there.
     pub fn ls_files(&self, from: &str, w: &Words) -> Said {
         let words: Vec<&str> = w.free.iter().chain(&w.paths).copied().collect();
         let Some(mut specs) = self.specs(from, &words) else {
@@ -378,6 +378,11 @@ impl Repo {
             let mut held: Vec<&String> = self.index.keys().chain(sides).collect();
             held.sort();
             each.extend(held.into_iter().cloned());
+        }
+        if w.has("--modified") {
+            self.settled("ls-files --modified");
+            let work = self.tracked();
+            each.retain(|p| work.get(p) != self.index.get(p));
         }
         each.retain(|p| under(&specs, p));
         let named = |p: &String| {
