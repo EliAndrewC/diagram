@@ -35,6 +35,13 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
                 evidence: json!({}),
             }]
         },
+        stray: &|| {
+            vec![super::Finding {
+                kind: "stray-builds",
+                line: "watchdog: stray".to_owned(),
+                evidence: json!({}),
+            }]
+        },
         line: &Vec::new,
         held: &|| held.get(),
     };
@@ -42,13 +49,22 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
     let kinds: Vec<&str> = all.iter().map(|f| f.kind).collect();
     assert_eq!(
         kinds,
-        ["owed-due", "pick", "dispatch", "orphan", "still", "tier-red", "unwoken"]
+        [
+            "owed-due",
+            "pick",
+            "dispatch",
+            "orphan",
+            "still",
+            "stray-builds",
+            "tier-red",
+            "unwoken"
+        ]
     );
     assert!(all[1].line.contains("offers 477 T5"), "{}", all[1].line);
     assert_eq!(all[1].evidence, json!({"picks": ["477 T5", "477 T6"]}));
     assert_eq!(all[2].evidence, json!({"bundle": "/b/9.md"}));
     // the lane's owed lines and the heartbeat's stall come from the wait's own step, so they are no finding here
-    assert!(all[6].line.contains("#3, #4"), "{}", all[6].line);
+    assert!(all[7].line.contains("#3, #4"), "{}", all[7].line);
     let (gone, b4) = (
         &all[3].line,
         "/w/b4 (held by 477 T440 since 2026-12-13T13:57:00Z)",
@@ -59,7 +75,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         json!({"trees": [{"tree": "/w/b4", "since": "2026-12-13T13:57:00Z", "holder": "477 T440"}]})
     );
     busy.set(true);
-    assert_eq!(find(&r).len(), 6);
+    assert_eq!(find(&r).len(), 7);
     // under a recorded lane hold the lane's stall is no finding, and what the hold did not stop is still said: the owed dispatch,
     // and the open items with nothing running
     busy.set(false);
@@ -67,7 +83,15 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
     let kinds: Vec<&str> = find(&r).iter().map(|f| f.kind).collect();
     assert_eq!(
         kinds,
-        ["owed-due", "pick", "dispatch", "orphan", "still", "unwoken"]
+        [
+            "owed-due",
+            "pick",
+            "dispatch",
+            "orphan",
+            "still",
+            "stray-builds",
+            "unwoken"
+        ]
     );
     let none = Readers {
         due: &Vec::new,
@@ -79,6 +103,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         state: &|_| None,
         still: &Vec::new,
         stalls: &Vec::new,
+        stray: &Vec::new,
         line: &Vec::new,
         held: &bool::default,
     };
@@ -100,6 +125,7 @@ fn an_orphan_is_named_with_its_report_s_state() {
         state: &|_| Some("STATE: 477 T440; handed in".to_owned()),
         still: &Vec::new,
         stalls: &Vec::new,
+        stray: &Vec::new,
         line: &Vec::new,
         held: &bool::default,
     };
@@ -483,6 +509,7 @@ fn the_line_s_faults_are_said_under_a_hold_and_an_orphan_s_tree_once() {
         state: &|_| None,
         still: &Vec::new,
         stalls: &Vec::new,
+        stray: &Vec::new,
         line: &|| {
             let empty = super::super::line::EMPTY;
             vec![

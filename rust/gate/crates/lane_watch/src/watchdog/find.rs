@@ -9,6 +9,7 @@
 // - a builder tree held past a limit with no live builder ([`super::orphan`]);
 // - a session's command that stands still ([`super::still`]), asked whether or not a lane hold stands;
 // - the stalls that the lane's records show ([`super::stall`]) and its lack of progress ([`super::progress`]);
+// - old code still run and tools built for nobody ([`super::stray`]), asked whether or not a lane hold stands;
 // - open owed items with no builder, agent or background task running, so that nothing would wake the session for them.
 //
 // What `make lane-wait` writes and wakes on is no finding here: the watch steps that wait itself, and its lines are a wake of
@@ -51,6 +52,8 @@ pub struct Readers<'a> {
     pub stalls: &'a dyn Fn() -> Vec<Finding>,
     // The status line's faults against what was asked for, not said before ([`super::line`]).
     pub line: &'a dyn Fn() -> Vec<Finding>,
+    // The launchers behind `develop` and the build folders nobody owns, not said this hour ([`super::stray`]).
+    pub stray: &'a dyn Fn() -> Vec<Finding>,
     // Whether a deliberate stop stands: a recorded lane hold (`l7r_lane::deliberate::held`).
     // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
     // Under a hold the lane rests by choice, so no stall is a finding. What the hold did not stop still is: an owed dispatch,
@@ -141,13 +144,14 @@ pub fn find(r: &Readers) -> Vec<Finding> {
     out
 }
 
-// What stands past its bound. A command that stands still and, where no lane hold stands, the lane's stalls and its lack of progress
+// What stands past its bound. A command that stands still, old code still run and, where no lane hold stands, the lane's stalls and its lack of progress
 // are each said once and then hourly; the status line's faults are each said once, whether a hold stands or not. The stand-in for a
 // watchdog that is down asks these alone, because the other findings repeat at each check until the session acts, and the
 // session's own prompts and Stops say them.
 #[must_use]
 pub fn standing(r: &Readers) -> Vec<Finding> {
     let mut out = (r.still)();
+    out.extend((r.stray)());
     if !(r.held)() {
         out.extend((r.stalls)());
     }

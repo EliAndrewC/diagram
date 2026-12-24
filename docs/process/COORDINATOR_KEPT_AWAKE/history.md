@@ -1,3 +1,13 @@
+## Old code still run: found by the GM, or said by the watchdog (2026-12-24)
+
+- **Weighed**: the findings as they stood, against one that asks what code the live processes were started from.
+- **Rejected**: as they stood: `develop` took staging's tool builder out on 2026-12-23, and the promotion runner's launcher, in a
+  lane's tree still at 2026-12-21, started it for 11 hours more, 160 binaries. Every process lived and every branch moved.
+- **Taken**: `stray_code_said`; and at the `staged` base the runners' launcher is the coordinator's tree's, never the lane's.
+- **Weighed**: the lane's tree said whenever validation is off, against only once its launching scripts differ from `develop`'s.
+- **Rejected**: whenever off: a tree just brought up to date would be said each hour, with nothing left to do about it.
+- **Reopens**: old code found running before the watchdog says it, or a finding over a tree its owner was at work in.
+
 ## The status line's faults: left to the GM's eye, or judged by the watchdog (2026-12-23, 511 T21)
 
 - **Weighed**: the watchdog's findings as they stood, against the line's own fields judged beside them.
@@ -78,68 +88,6 @@
 - **Taken**: both in the watchdog's idle finding; the lane-wait's own step keeps the date alone, since the wait `make owe`
   starts wakes the session at the event and a second line there would wake it twice.
 - **Reopens**: a landing the session slept past with its step in its last message, or `LANDING_OK` past half the holds.
-
-## The owed list's wake: any open item or a due one; which wake sources count (2026-12-12, 477 T385)
-
-- **Weighed**: the Stop held over a due owed item only, against over every open item.
-- **Rejected**: due only: owed #234, over which the session sat idle from about 12:50Z on 2026-12-11 to about 04:40Z the next
-  day (RN-188; about 15 hours by 477 T385's brief), waited on 477 T384's line reaching `develop`, an event the guard's due
-  reading never calls due (477 T385's plan).
-- **Taken**: every open item, `unwoken_stop` (why.md); the live list held 25 open items of 235 lines that day (477 T385's plan).
-- **Weighed**: any agent or background task of the session as a wake source for every lane rule, against for this rule alone.
-- **Rejected**: every lane rule: loosening the older rules was no part of 477 T385 (477 T385's plan).
-- **Taken**: for `unwoken_stop` alone (why.md).
-- **Weighed**: a scheduled wakeup or a cron read as a wake source, against not.
-- **Rejected**: reading them: a `ScheduleWakeup` is refused outside a live `/loop`, a cron is rare, and reading the transcript's
-  cron calls would cost a reading of its own (477 T385's plan, its Decision, departing from 477 T385's line, which
-  counted a scheduled wakeup; no ruling records the change).
-- **Taken**: not read; `LANE_WAIT_OK` passes such a Stop, recorded. The rule stood down under the pool's pause, as the lane rule
-  did (468 T140's about 10 forced turns), until 477 T400.
-- **Reopens**: a stop with work owed and nothing running that this rule passed outside a pause, or `LANE_WAIT_OK` past
-  `ident.json`'s bound.
-- **Measurements**:
-  - `measurements/results/2026-12-12T14-52-43Z/` - the pool-idle guard's firings by event and case (477 T399): no
-    `LANE_WAIT_OK` in the last 50 landed tasks, under this entry's Reopens.
-
-## The wake layers' record: rules of POOL_TREES_KEPT_BUSY, or a decision of their own (2026-12-12, 477 T399)
-
-- **Weighed**: the layers in `POOL_TREES_KEPT_BUSY`, where 477 T385 put `unwoken_stop`, against a decision of their own; the GM
-  left the choice open (RN-188, 477 T399).
-- **Rejected**: `POOL_TREES_KEPT_BUSY`: it rules on a free pool tree and a READY task, and the wake layers hold where no tree or
-  queue figures - a quiet lane, an owed item, a promise in words; no decision had recorded the lane rule (477 T385's plan).
-- **Taken**: `COORDINATOR_KEPT_AWAKE`, its rules the four layers 477 T399 names, plus the owed review dispatch's hold, a Stop
-  rule of its own because it holds whatever wait runs (464 T66).
-- **Reopens**: a rule here that cannot be changed without changing `POOL_TREES_KEPT_BUSY` too.
-
-## A promise kept by a waiter, and a watchdog that wakes only an idle session (2026-12-12, 477 T397, T398)
-
-- **Weighed**: a `WHEN=` condition named by the Stop or `make owe` once it holds (477 T397's first design), against a
-  background waiter exiting when it holds, at once if it does.
-- **Rejected**: the naming: on 2026-12-12 the session owed a brief of 483 T38 and T39 once
-  their lines reached `develop`, which already held them, and the GM found no queue and no builders (477 T397); a reading at
-  the next Stop wakes nothing while the session sits stopped. The GM's redesign, RN-188.
-- **Taken**: the waiter, `wait_for_conditions` (477 T397): four forms, a poll of 15 s and a ceiling of 90 minutes, both GUESS,
-  the ceiling the no-poll guard's on a file wait.
-- **Weighed**: a watchdog waking the session every few minutes, against one checking each minute and waking on a condition
-  held once the session is idle.
-- **Rejected**: a wake every check: the GM ruled it out (477 T398's line, from 477's
-  `request/01-2026-12-08-a-task-s-box-ticks-when-it.md`).
-- **Taken**: `watchdog_idle_wake` (477 T398): a check each 60 s and an idle of 60 s, GUESS, the idle within the 30 s to two
-  minutes the GM gave in that request file; each wake recorded and judged correct where the session acted within 10 minutes
-  (GUESS), `make watchdog-report` printing the share.
-- **Reopens**: incorrect wakes past `ident.json`'s bound, or a stop with work owed that neither caught.
-
-## The pool's pause: silences the wake layers, or stops handouts alone (2026-12-12, 477 T400)
-
-- **Weighed**: the pause (468 T140) silencing the pool, lane and hold rules, against the pool and hold rules alone, the wake
-  layers asked under it.
-- **Rejected**: silencing the wake layers: the soft cap's pause (2026-12-10T00:18Z) stood while the session still worked the
-  GM's asks, and all 78 coordinator Stops from 2026-12-12T05:13Z to 14:46Z passed as pool-paused before `unwoken_stop` was
-  asked, the 14:31:23Z Stop over 477 T397's unwatched owe among them (477 T399's measurements/). 468 T140's cost was the pool
-  rule's, a Stop for each task filed while the run stood stopped.
-- **Taken**: `pause_holds_wake`: the pause stops handouts and holds filings; the wake
-  layers hold under it (why.md); the watchdog reads no pause, as 477 T400's line asks of 477 T398's watchdog.
-- **Reopens**: `LANE_WAIT_OK` under a pause past `ident.json`'s bound, or a GM stop the wake layers woke.
 
 ## A recorded hold: a stall, or a deliberate stop (2026-12-17, 477 T750)
 

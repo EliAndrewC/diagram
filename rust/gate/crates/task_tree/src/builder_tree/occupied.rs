@@ -68,7 +68,8 @@ fn comm(proc: &Path, pid: u32) -> String {
 
 // Process `pid`'s parent under `proc` (the field after the name's closing parenthesis and the state in its `stat`), none where
 // it cannot be read.
-fn parent(proc: &Path, pid: u32) -> Option<u32> {
+#[must_use]
+pub fn parent(proc: &Path, pid: u32) -> Option<u32> {
     let stat = std::fs::read_to_string(proc.join(pid.to_string()).join("stat")).ok()?;
     let (_, rest) = stat.rsplit_once(')')?;
     rest.split_whitespace().nth(1)?.parse().ok()

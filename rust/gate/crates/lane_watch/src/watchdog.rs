@@ -46,6 +46,7 @@ pub mod pick;
 pub mod progress;
 pub mod stall;
 pub mod still;
+pub mod stray;
 
 pub use find::Finding;
 // The log and its lines, which the guards read too.
@@ -359,6 +360,36 @@ fn take(common: &Path, unattended: bool, wait: f64) -> Result<std::fs::File, Rep
     }
 }
 
+// The sessions' commands that have stood still past `bound` at `at` ([`still`]).
+fn stood_still(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    at: f64,
+    bound: f64,
+) -> Vec<Finding> {
+    let home = env("HOME");
+    still::still(
+        common,
+        Path::new("/proc"),
+        (at, bound),
+        &lines(common),
+        &|sid| find::transcript(home.as_deref(), Some(sid)),
+    )
+}
+
+type AllBounds = (stall::Bounds, progress::Bounds, line::Bounds, stray::Bounds);
+
+// The bounds of the findings that have several, from `env`; the stalls' period is the progress's and the strays' too.
+fn all_bounds(env: &dyn Fn(&str) -> Option<String>) -> Result<AllBounds, String> {
+    let stalled = stall::Bounds::of(env)?;
+    Ok((
+        stalled,
+        progress::Bounds::of(env, stalled.again_s)?,
+        line::Bounds::of(env)?,
+        stray::Bounds::of(env, stalled.again_s)?,
+    ))
+}
+
 // `l7r-gate lane watchdog` (`make watchdog`): the watch over `common` with the live readers, under its lock - a second refused
 // (exit 2), a knob that is no number refused (exit 2), a line it could not write an error (exit 1); its lines printed, exit 0.
 // `shown` reads the status line's fields, from the `lane` crate, which is built on this one.
@@ -368,28 +399,24 @@ pub fn cli(
     env: &dyn Fn(&str) -> Option<String>,
     shown: &dyn Fn(&Path) -> line::Shown,
 ) -> Reply {
-    let (every_s, idle_s, orphan_s, still_s, free_s, bounds) =
-        match knobs(env).and_then(|(e, i, _)| {
-            Ok((
-                e,
-                i,
-                locks::knob(env, orphan::ORPHAN_KNOB, orphan::ORPHAN_S)?,
-                locks::knob(env, still::STILL_KNOB, still::STILL_S)?,
-                locks::knob(env, refused::FREE_KNOB, refused::FREE_S)?,
-                stall::Bounds::of(env)?,
-            ))
-        }) {
-            Ok(k) => k,
-            Err(e) => return reply(String::new(), e, 2),
-        };
-    let progressed = match progress::Bounds::of(env, bounds.again_s) {
+    let (every_s, idle_s, orphan_s, still_s, free_s) = match knobs(env).and_then(|(e, i, _)| {
+        Ok((
+            e,
+            i,
+            locks::knob(env, orphan::ORPHAN_KNOB, orphan::ORPHAN_S)?,
+            locks::knob(env, still::STILL_KNOB, still::STILL_S)?,
+            locks::knob(env, refused::FREE_KNOB, refused::FREE_S)?,
+        ))
+    }) {
+        Ok(k) => k,
+        Err(e) => return reply(String::new(), e, 2),
+    };
+    let (bounds, progressed, compared, strayed) = match all_bounds(env) {
         Ok(b) => b,
         Err(e) => return reply(String::new(), e, 2),
     };
-    let compared = match line::Bounds::of(env) {
-        Ok(b) => b,
-        Err(e) => return reply(String::new(), e, 2),
-    };
+    let tools = stray::tools(env);
+    let seen = std::cell::RefCell::new(stray::Seen::default());
     let unattended = env(state::UNATTENDED_VAR).is_some_and(|v| !v.trim().is_empty());
     let _held = match take(common, unattended, HANDOVER_S) {
         Ok(f) => f,
@@ -414,19 +441,14 @@ pub fn cli(
         busy: &|| live.busy(),
         orphans: &|| live.orphans(now(), orphan_s, Path::new("/proc")),
         state: &|t| orphan::state(common, t),
-        still: &|| {
-            let home = env("HOME");
-            still::still(
-                common,
-                Path::new("/proc"),
-                (now(), still_s),
-                &lines(common),
-                &|sid| find::transcript(home.as_deref(), Some(sid)),
-            )
-        },
+        still: &|| stood_still(common, env, now(), still_s),
         line: &|| {
             let briefs = find::briefs(transcript.as_deref());
             line_faults(common, &shown(common), &briefs, now(), &compared)
+        },
+        stray: &|| {
+            let at = (common, Path::new("/proc"), tools.as_path());
+            stray::found(at, &mut seen.borrow_mut(), &lines, now(), &strayed)
         },
         // a recorded lane hold is a deliberate stop
         held: &|| l7r_lane::deliberate::held(common),

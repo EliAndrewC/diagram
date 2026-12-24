@@ -165,6 +165,8 @@ fn the_command_refuses_a_second_and_wakes_over_a_due_owed_item() {
     assert_eq!(cli(&common, &bad_line).code, 2);
     let bad_priority = |n: &str| (n == super::line::PRIORITY_KNOB).then(|| "long".to_owned());
     assert_eq!(cli(&common, &bad_priority).code, 2);
+    let bad_behind = |n: &str| (n == super::stray::BEHIND_KNOB).then(|| "far".to_owned());
+    assert_eq!(cli(&common, &bad_behind).code, 2);
     let row = json!({"utc": "2026-12-01T00:00:00Z", "note": "brief T5", "when": "2026-12-01", "state": "open"});
     std::fs::write(common.join(l7r_lane::owed_due::FILE), format!("{row}\n")).unwrap();
     let env = |n: &str| match n {
