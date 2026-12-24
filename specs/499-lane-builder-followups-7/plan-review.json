@@ -732,6 +732,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T87 (the suite's fake cargo locks a token to look at it, and the broker under test passes that token over)": {
+   "sha256": "1e94a1da3c1d8b0f85c38370c72b3b598edcd53135004a56c622abccca9c02b0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T87 Approach (checklist part A)": {
+   "sha256": "9c799f3445bf062309abc56d2cd4d57851416959276ae54ddff97ac367217413",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5195,6 +5207,52 @@
      "summary": "The repair goes ahead on an inferred cause for check-3527, stated as inferred",
      "class": "within",
      "why": "The race is measured on this machine and reproduced in the test; the block says plainly that the run itself kept no times. Nothing asked is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T87 (the suite's fake cargo locks a token to look at it, and the broker under test passes that token over)",
+    "### T87 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T87-suite-only",
+     "summary": "Fix the suite's fake cargo; no launcher, broker or setting changes",
+     "class": "within",
+     "why": "The task line asks that the flaking case stop. The plan places the cause in the suite's own look, reproduced in the logs' words, and says the broker is right to pass a locked token over. The lending order the GM's words stand behind is untouched."
+    },
+    {
+     "id": "T87-skip-look",
+     "summary": "Skip the look at token-0 and token-2 where a case sets PROBE_GROW",
+     "class": "within",
+     "why": "It removes the cause rather than adding a retry or a longer wait. The plan states no such case reads the look's result, so no assertion is given up; each case still asks for its token by name."
+    },
+    {
+     "id": "T87-new-case",
+     "summary": "Add a section 22 case that a build that grows has looked at no token before; red on the old suite",
+     "class": "within",
+     "why": "It guards the fix and narrows nothing."
+    },
+    {
+     "id": "T87-other-sites",
+     "summary": "Leave the other token looks as they are, each with its reason",
+     "class": "within",
+     "why": "The plan gives for each site why it cannot make a broker choose another token, so by its account no instance of this cause is left."
+    },
+    {
+     "id": "T87-green-exit",
+     "summary": "The green exit allows only the timed-release reds that open task 502 T77 holds",
+     "class": "within",
+     "why": "T87's line names the lent-token case only; the other reds are named and held by an open task, not excused."
+    },
+    {
+     "id": "T87-orphan-filed",
+     "summary": "The orphan case's one timeout is not fixed here; filed as 519 T58, to land before 519 T57",
+     "class": "within",
+     "why": "It is a different case with a different cause, outside T87's line. Under FR-001 a task is worked as its own line says. It is recorded with its effect, filed and ordered, not dropped."
     }
    ]
   }

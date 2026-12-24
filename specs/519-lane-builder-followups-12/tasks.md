@@ -54,3 +54,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T52 [kind: local/tooling] COVERAGE_FLOOR_FULL.nothing_marked_out: #[cfg(not(test))] leaves shipped code out of the coverage build too, since rust cover runs a crate's test build: 43 uses in 26 files under rust/ (git grep, 2026-12-23; most in rust/embed/src/model.rs, rust/gate/crates/archive/src/cli.rs, rust/gate/crates/bundle/src/record/bundle/depiction.rs), and 500 T69's check coverage-marks reads only a cfg naming coverage - rule on each use (a real outside boundary stated where it is made, or its lines tested), then have the check refuse the form
       research: rendering
+- [ ] T58 [kind: local/tooling] tests/hooks/test-l7r-gate.5.sh 'orphans: the waiter took the token and built' ran out of its 50 s once (exit 124; .git/l7r-hooks-failed/20261222T051342.014568262Z-l7r-gate.sh.5-p1672550.log): notices at 0 s and 7 s only at a 0.2 s notice, no holder ended; find why the second look (_build_slot_orphans, scripts/hooks/lib/build-slot.sh) neither ended the holder nor returned in time
+      research: rendering
