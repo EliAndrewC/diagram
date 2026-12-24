@@ -80,6 +80,8 @@
     "docs/process/SPEC_VERDICT_READ_ONCE/history.md",
     "docs/process/SPEC_VERDICT_READ_ONCE/refs.json",
     "docs/process/SYNC_IN_LOCK_BOUNDED/refs.json",
+    "docs/process/TARGET_TIME_RATCHETED/history.md",
+    "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",

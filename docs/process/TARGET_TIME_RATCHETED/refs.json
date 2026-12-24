@@ -1,0 +1,262 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: TARGET_TIME_RATCHETED.done_on_the_median"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: TARGET_TIME_RATCHETED.full_runs_only"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/gatecost.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.done_on_the_median"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/gatecost.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.full_runs_only"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/gatecost.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.warm_and_cold_apart"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.baseline_pinned"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.ceiling_derived"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.class_median_warns"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.done_on_the_median"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.quick_net_of_load"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.quick_net_of_load"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.slower_fails"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.target_is_a_row"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.warm_and_cold_apart"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.warm_and_cold_apart"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/guidance/engine/test-cost.md",
+    "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+    "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/refs.json",
+    "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
+    "docs/process/MEMORY_BOUGHT_WITH_TIME/refs.json",
+    "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/measurements/results/2026-12-24T15-04-19Z/found.txt",
+    "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/refs.json",
+    "docs/process/STALE_TERMS_SEARCHED/history.md",
+    "docs/process/STALE_TERMS_SEARCHED/refs.json",
+    "docs/process/performance-checklist.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "rust/gate/crates/measure/src/measure/gatecost.rs",
+    "rust/gate/crates/measure/src/measure/gatecost/tests.rs",
+    "rust/gate/crates/tree/src/measure/ratchet.rs",
+    "rust/gate/crates/tree/src/measure/ratchet/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/CLAUDE.md",
+      "name": "docs/settings/ratchets.json"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "docs/process/STALE_TERMS_SEARCHED"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "docs/process/performance-checklist.md"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "449 T70"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "449 T75"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "449 T78"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "481 T12"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "526 T51"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "526 T68"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "526 T71"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "docs/settings/ratchets.json"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "rust/gate/crates/measure/src/measure/gatecost.rs"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "rust/gate/crates/measure/src/measure/gatecost/tests.rs"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "rust/gate/crates/tree/src/measure/ratchet.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "TARGET_TIME_RATCHETED.done_on_the_median"
+    },
+    {
+      "file": "Makefile",
+      "rule": "TARGET_TIME_RATCHETED.full_runs_only"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/gatecost.rs",
+      "rule": "TARGET_TIME_RATCHETED.done_on_the_median"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/gatecost.rs",
+      "rule": "TARGET_TIME_RATCHETED.full_runs_only"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/gatecost.rs",
+      "rule": "TARGET_TIME_RATCHETED.warm_and_cold_apart"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/gatecost/tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.done_on_the_median"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/gatecost/tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.full_runs_only"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/gatecost/tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.warm_and_cold_apart"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
+      "rule": "TARGET_TIME_RATCHETED.baseline_pinned"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
+      "rule": "TARGET_TIME_RATCHETED.ceiling_derived"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
+      "rule": "TARGET_TIME_RATCHETED.class_median_warns"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
+      "rule": "TARGET_TIME_RATCHETED.done_on_the_median"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
+      "rule": "TARGET_TIME_RATCHETED.quick_net_of_load"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
+      "rule": "TARGET_TIME_RATCHETED.quick_on_the_run"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
+      "rule": "TARGET_TIME_RATCHETED.slower_fails"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
+      "rule": "TARGET_TIME_RATCHETED.target_is_a_row"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
+      "rule": "TARGET_TIME_RATCHETED.warm_and_cold_apart"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.baseline_pinned"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.ceiling_derived"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.class_median_warns"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.done_on_the_median"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.quick_net_of_load"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.quick_on_the_run"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.slower_fails"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.target_is_a_row"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.warm_and_cold_apart"
+    }
+  ]
+}

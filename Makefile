@@ -89,6 +89,8 @@ STATE = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" state writ
 # PROCESS: EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free
 # PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green
 # PROCESS: PUSH_NEEDS_GREEN_GATE.hooks_test_skipped
+# PROCESS: TARGET_TIME_RATCHETED.done_on_the_median
+# PROCESS: TARGET_TIME_RATCHETED.full_runs_only
 done:          ## [tests] tier 3, the whole gate: lint, the static checks, the reference map, every test and the 100% floors; run once at the end, backgrounded   FULL=1 INCREMENTAL=0
 	$(DISK_FLOOR)
 	$(if $(ARBITER_OK),$(LOGESCAPE) ARBITER_OK "$$ARBITER_OK",@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" arbiter gate-held || exit 1)

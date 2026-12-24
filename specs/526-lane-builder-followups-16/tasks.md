@@ -54,3 +54,9 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T76 [kind: docs/tooling] [procedure: close-out] the close-out of 526 T48, the conversion of `STALE_TERMS_SEARCHED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T68 [bugfix] [kind: local/tooling] TARGET_TIME_RATCHETED: the Makefile judges neither target against its ceiling. make quick's measure ratchet call went with its Python tests (ad8097a50b, 449 T78), and make done's is passed over on every run, its mode fixed to incremental since 919438218b (449 T70), so the last verdict was recorded 2026-11-10T05:25Z; since that day 822 of 5,959 green quick runs took 15 s or more raw and all green done runs were incremental. The decided rules are quick_on_the_run and done_on_the_median; quick's 11 s baseline and done's 400 s were pinned on the Python gate, so new ones need a measurement and a written reason first
+      research: rendering
+- [ ] T71 [bugfix] [kind: local/tooling] TARGET_TIME_RATCHETED.ceiling_derived: ceiling_for in rust/gate/crates/tree/src/measure/ratchet.rs derives with no cap once a baseline passes hard_at_or_below, so quick's baseline moved from 11 s to 12 s would give a 16 s ceiling, over the GM's 15 s; the spec of feature 171 fixes quick's ceiling at 15 s and caps the derivation at his number (done's 45 s alone waits for its 35 s baseline). Read in the code, never observed
+      research: rendering
+- [ ] T79 [kind: docs/tooling] [procedure: close-out] the close-out of 526 T51, the conversion of `TARGET_TIME_RATCHETED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
