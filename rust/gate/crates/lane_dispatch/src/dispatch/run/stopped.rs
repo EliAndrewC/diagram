@@ -22,12 +22,13 @@ use crate::log;
 // The field of a dispatch's move: how many builders its hold had before it.
 pub const BEFORE: &str = "before";
 
-// Briefs each stopped task under `common` again at `now`, passing over those refused under `retry_s` ago; the lines written.
+// Briefs each stopped task under `common` again at `now`, until `stopping`, passing over those refused under `retry_s` ago; the lines written.
 pub(super) fn again(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,
     (now, retry_s): (&str, f64),
     keyed: bool,
+    stopping: &dyn Fn() -> bool,
 ) -> Vec<Value> {
     if crate::offer::runner_pause(common, keyed).is_some() {
         return Vec::new();
@@ -35,7 +36,7 @@ pub(super) fn again(
     let due = due_at(common, l7r_base::iso::parse(now).unwrap_or(0.0), retry_s);
     let mut made = Vec::new();
     for (i, s) in due.iter().enumerate() {
-        if !room(common, env) {
+        if stopping() || !room(common, env) {
             break;
         }
         if places::has(common, &due[i..]) {

@@ -5,12 +5,13 @@ use std::path::Path;
 
 use serde_json::json;
 
-use super::{ends, handouts, WHY};
+use super::{ends, handouts_until, WHY};
 use crate::supervised::Which;
 use crate::{log, moves};
 
 // `work` (the loop of the runner `which`) run with the threads of [`with_beside_as`] beside it, all stopped and joined before `work`'s
-// end is returned and acted on: the runner's `exec` onto a moved tool would drop a brief half made.
+// end is returned and acted on: the runner's `exec` onto a moved tool would drop a brief half made. A brief under way is waited for and no
+// other begun: one sweep filled four trees over 9 minutes while promotion waited (2026-12-24T02:37Z).
 pub fn with_beside<T>(common: &Path, which: Which, poll_s: f64, work: impl FnOnce() -> T) -> T {
     with_beside_as(
         common,
@@ -56,7 +57,8 @@ pub fn with_beside_as<T>(
         s.spawn(|| {
             beside((common, "handouts"), poll_s, &stop, &|now| {
                 if starts() {
-                    let _ = handouts(common, env, now);
+                    let stopping = || stop.load(std::sync::atomic::Ordering::Relaxed);
+                    let _ = handouts_until(common, env, now, &stopping);
                 }
             });
         });

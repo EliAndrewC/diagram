@@ -819,6 +819,17 @@ pub fn ends(
 // may brief it again.
 #[must_use]
 pub fn handouts(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Vec<Value> {
+    handouts_until(common, env, now, &|| false)
+}
+
+// [`handouts`] until `stopping`, asked before each brief: the runner goes on as a moved tool only once its sweeps end ([`beside`]).
+#[must_use]
+pub fn handouts_until(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    now: &str,
+    stopping: &dyn Fn() -> bool,
+) -> Vec<Value> {
     // develop's shared tools that do not build open one repair, ahead of the picks below; a look that fails is made again next time
     let _ = tools_red::look(common, env, now);
     let mut made = super::builder::tier::unheld(common, env);
@@ -837,16 +848,19 @@ pub fn handouts(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) 
     }
     made.extend(room_said(common, env, now));
     // a stopped builder's task is briefed again before any new pick
-    made.extend(stopped::again(common, env, (now, retry_s), keyed));
+    made.extend(stopped::again(common, env, (now, retry_s), keyed, stopping));
     // the light builders' places too, whose trees are made as they are first taken
     let most = l7r_base::builder_pool::read(common).len() + l7r_lane::tiers::lights(common);
     made.extend(dispatch_all(
         common,
         env,
         (now, retry_s),
-        &|back| pick(common, &[back, &unread(common)].concat(), keyed),
+        &|back| (!stopping()).then(|| pick(common, &[back, &unread(common)].concat(), keyed))?,
         most,
     ));
+    if stopping() {
+        return made;
+    }
     // a listed task the brief refuses as built, passed over by the walk, is said once
     made.extend(built::said(common, now));
     // what is left to start is read once the free trees are filled
