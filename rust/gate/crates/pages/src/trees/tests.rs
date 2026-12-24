@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use l7r_base::builder_pool::{write, Tree, COORDINATOR};
 use l7r_gate_core::ci::fixtures::{git, put, scratch};
 
-use super::{idle_cli, take_cli, World};
+use super::{idle_cli, next, take_cli, World};
 
 struct Site {
     dir: l7r_base::tempdir::TempDir,
@@ -120,6 +120,23 @@ fn each_queue_at_once_takes_a_tree_of_its_own_up_to_the_count() {
     assert_eq!(idle.stderr.lines().count(), 2, "{}", idle.stderr);
     s.runs("pages2", 2);
     assert_eq!(idle_cli(&s.world()).code, 2);
+}
+
+// The tree the lane's runner names for a task: an idle one whose work is filed, else one not made yet within the count, else none.
+#[test]
+fn the_next_tree_is_an_idle_filed_one_then_one_not_made_yet() {
+    let s = Site::new("trees-next");
+    let layout = l7r_base::layout::Layout::of(&s.main).unwrap();
+    let named = || next(&layout, 2, &s.dir);
+    assert_eq!(named(), Some(s.tree("pages")));
+    s.take(&[]);
+    assert_eq!(named(), Some(s.tree("pages")));
+    commit(&s.tree("pages"), "a session's\n");
+    assert_eq!(named(), Some(s.tree("pages2")));
+    s.record("2");
+    s.take(&[]);
+    s.runs("pages2", 1);
+    assert_eq!(named(), None);
 }
 
 #[test]

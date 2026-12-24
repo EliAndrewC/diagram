@@ -1,6 +1,6 @@
 // THE RESEARCH THAT COULD RUN AND DOES NOT. The research sessions' places are the setting `research-trees`, counted beside the builders'.
 // Research was once started by hand alone, so a place stood empty until the GM saw it (2026-12-24). [`look`] is the one reading of what
-// a free place would take: the watchdog's alarm (`lane_watch`'s `watchdog/research.rs`) asks it.
+// a free place would take: the runner's hand-out ([`start`]) and the watchdog's alarm (`lane_watch`'s `watchdog/research.rs`) ask it.
 //
 // What a place takes, in this order:
 //
@@ -221,6 +221,8 @@ fn waits((id, title): (&str, &str), boxes: &[(String, String)]) -> bool {
         })
     })
 }
+
+pub mod start;
 
 #[cfg(test)]
 mod tests;

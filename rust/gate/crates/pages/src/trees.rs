@@ -179,6 +179,20 @@ fn take(w: &World, briefs: &[String]) -> Result<(PathBuf, String), String> {
     Ok(((*tree).clone(), format!("{} still holds work its last queue left unfiled (make file-pages files its commits); this queue's end files those too", tree.display())))
 }
 
+// The tree a queue of no work named would run in, by its place among the `count`: one idle and filed, else the first not made; none
+// where each is at work or holds unfiled work.
+#[must_use]
+pub fn next(layout: &Layout, count: usize, proc: &Path) -> Option<PathBuf> {
+    let made = made(layout);
+    let free = made.iter().find(|t| at_work(t, proc).is_none() && filed(t));
+    let unmade = || {
+        (1..=count)
+            .map(|n| layout.role_tree(&pages_nth(n)))
+            .find(|t| !t.join(".git").exists())
+    };
+    free.cloned().or_else(unmade)
+}
+
 // `l7r-gate page-session --take <brief>...`: the tree on stdout, a note of it on stderr; exit 2 where none can be taken.
 pub fn take_cli(w: &World, briefs: &[String]) -> Reply {
     match take(w, briefs) {
