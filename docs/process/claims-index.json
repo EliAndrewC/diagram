@@ -6294,6 +6294,33 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "Makefile::record-checked#QUOTE_CHECK_SETTLED_BY_OTHER_FIX": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared",
+  "code": "cdf795e73f846388",
+  "note": "the help and the call match the declared hand fix",
+  "pages": {
+   "QUOTE_CHECK_SETTLED_BY_OTHER_FIX": {
+    "blocks": [
+     "3802e8730be46a10",
+     "3fcc6212c8ca25ec",
+     "a260b9eebb1bff7c",
+     "d34936131e574f7b",
+     "5271ca51753be2d8",
+     "1936b42712057774",
+     "087c17fb41c48124",
+     "887693457b8afebf",
+     "9c3019b671b3388d",
+     "1e9f34abf869d32a",
+     "75e82be984dbdfed"
+    ],
+    "ident": "529bbd817607c1c5"
+   }
+  },
+  "research": "92ef77328e6aad32",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "Makefile::research-claim#LARGE_FILE_EDITED_BY_TOOL": {
   "checked": "2026-12-24",
   "claim": "# PROCESS: LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock",
@@ -16708,6 +16735,33 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/core/src/record/units.rs::quotation_key#QUOTE_CHECK_SETTLED_BY_OTHER_FIX": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim",
+  "code": "891b1af41702dc30",
+  "note": "the key takes the source keys the note cites (`rec.cites`), its quoted passages and its claims, never the address it links to; decided: \"leaves a footnote's link, quoted passages and claim sentences unchanged\"; fix: code; effect: a wrong write passes, a footnote's link moved to another page under the same source key settles as unchanged and quote-check never opens the new page; reopens: a footnote's address is found to be derived from its source key alone, so that no edit can move the link while the key stands",
+  "pages": {
+   "QUOTE_CHECK_SETTLED_BY_OTHER_FIX": {
+    "blocks": [
+     "3802e8730be46a10",
+     "3fcc6212c8ca25ec",
+     "a260b9eebb1bff7c",
+     "d34936131e574f7b",
+     "5271ca51753be2d8",
+     "1936b42712057774",
+     "087c17fb41c48124",
+     "887693457b8afebf",
+     "9c3019b671b3388d",
+     "1e9f34abf869d32a",
+     "75e82be984dbdfed"
+    ],
+    "ident": "529bbd817607c1c5"
+   }
+  },
+  "research": "92ef77328e6aad32",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
  "rust/gate/crates/downloads/src/record/downloads/add.rs::append#DOWNLOAD_COPY_MARKED_BY_GM": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended",
@@ -21092,6 +21146,60 @@
   },
   "research": "011bac68ac0da54d",
   "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/owed/src/record/owed/answers.rs::fixed_answer#QUOTE_CHECK_SETTLED_BY_OTHER_FIX": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared",
+  "code": "7fc53da72c493e2f",
+  "note": "`fixed_by` is only written into the answer (`format!(\"{FIXED}: {fixed_by}\")`), never read for which check it names; decided: \"A fix another check made\"; fix: code; effect: a wrong write passes, FIXED_BY=\"quote-check: ...\" settles a fix of quote-check's own finding wherever the quotation and claim stand, with no confirming pass; reopens: the GM rules that a hand fix of quote-check's own finding, made outside the quotation and claim, owes no confirming pass",
+  "pages": {
+   "QUOTE_CHECK_SETTLED_BY_OTHER_FIX": {
+    "blocks": [
+     "3802e8730be46a10",
+     "3fcc6212c8ca25ec",
+     "a260b9eebb1bff7c",
+     "d34936131e574f7b",
+     "5271ca51753be2d8",
+     "1936b42712057774",
+     "087c17fb41c48124",
+     "887693457b8afebf",
+     "9c3019b671b3388d",
+     "1e9f34abf869d32a",
+     "75e82be984dbdfed"
+    ],
+    "ident": "529bbd817607c1c5"
+   }
+  },
+  "research": "92ef77328e6aad32",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/owed/src/record/owed/answers/cli.rs::run_fixed#QUOTE_CHECK_SETTLED_BY_OTHER_FIX": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared",
+  "code": "67ec780039ede7f9",
+  "note": "the same fault as `fixed_answer`, one fix serves both: it validates --answer, --q and --notes but passes --fixed-by on unread, though its own usage line says \"another check's finding\"; decided: \"A fix another check made\"; fix: code; effect: a wrong write passes, a declaration naming quote-check itself is accepted and recorded \"as another check's fix\"; reopens: a declaration that names quote-check is shown to be always another check's finding misnamed by the session, so that refusing it only stops good fixes",
+  "pages": {
+   "QUOTE_CHECK_SETTLED_BY_OTHER_FIX": {
+    "blocks": [
+     "3802e8730be46a10",
+     "3fcc6212c8ca25ec",
+     "a260b9eebb1bff7c",
+     "d34936131e574f7b",
+     "5271ca51753be2d8",
+     "1936b42712057774",
+     "087c17fb41c48124",
+     "887693457b8afebf",
+     "9c3019b671b3388d",
+     "1e9f34abf869d32a",
+     "75e82be984dbdfed"
+    ],
+    "ident": "529bbd817607c1c5"
+   }
+  },
+  "research": "92ef77328e6aad32",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
  },
  "rust/gate/crates/owed/src/record/triage.rs::refusal_in#MODAL_ENTRY_DRIFT_CHECKED": {
   "checked": "2026-12-24",
@@ -25888,6 +25996,138 @@
   "research": "58f13ed0b0c84489",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/record/src/record/apply_edits.rs::(file)#QUOTE_CHECK_SETTLED_BY_OTHER_FIX": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles",
+  "code": "3a70a3ec0288b7a6",
+  "note": "applies the reply's blocks and hands them to the round that settles, nothing to declare",
+  "pages": {
+   "QUOTE_CHECK_SETTLED_BY_OTHER_FIX": {
+    "blocks": [
+     "3802e8730be46a10",
+     "3fcc6212c8ca25ec",
+     "a260b9eebb1bff7c",
+     "d34936131e574f7b",
+     "5271ca51753be2d8",
+     "1936b42712057774",
+     "087c17fb41c48124",
+     "887693457b8afebf",
+     "9c3019b671b3388d",
+     "1e9f34abf869d32a",
+     "75e82be984dbdfed"
+    ],
+    "ident": "529bbd817607c1c5"
+   }
+  },
+  "research": "92ef77328e6aad32",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/record/src/record/apply_edits/round.rs::Round.settle_quotes#QUOTE_CHECK_SETTLED_BY_OTHER_FIX": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles",
+  "code": "8b2cdf11a4768663",
+  "note": "settles moved notes answered or not owed before the blocks, prints each settled or still owed with its reason",
+  "pages": {
+   "QUOTE_CHECK_SETTLED_BY_OTHER_FIX": {
+    "blocks": [
+     "3802e8730be46a10",
+     "3fcc6212c8ca25ec",
+     "a260b9eebb1bff7c",
+     "d34936131e574f7b",
+     "5271ca51753be2d8",
+     "1936b42712057774",
+     "087c17fb41c48124",
+     "887693457b8afebf",
+     "9c3019b671b3388d",
+     "1e9f34abf869d32a",
+     "75e82be984dbdfed"
+    ],
+    "ident": "529bbd817607c1c5"
+   }
+  },
+  "research": "92ef77328e6aad32",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/record/src/record/apply_edits/round.rs::Round.settle_quotes#QUOTE_CHECK_SETTLED_BY_OTHER_FIX@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim",
+  "code": "8b2cdf11a4768663",
+  "note": "a changed key stays owed; the link gap is filed at quotation_key",
+  "pages": {
+   "QUOTE_CHECK_SETTLED_BY_OTHER_FIX": {
+    "blocks": [
+     "3802e8730be46a10",
+     "3fcc6212c8ca25ec",
+     "a260b9eebb1bff7c",
+     "d34936131e574f7b",
+     "5271ca51753be2d8",
+     "1936b42712057774",
+     "087c17fb41c48124",
+     "887693457b8afebf",
+     "9c3019b671b3388d",
+     "1e9f34abf869d32a",
+     "75e82be984dbdfed"
+    ],
+    "ident": "529bbd817607c1c5"
+   }
+  },
+  "research": "92ef77328e6aad32",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/record/src/record/apply_edits/round.rs::Round.settle_quotes#QUOTE_CHECK_SETTLED_BY_OTHER_FIX@3": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.variant_settles",
+  "code": "8b2cdf11a4768663",
+  "note": "a variants-only round settles though the quotation key moved",
+  "pages": {
+   "QUOTE_CHECK_SETTLED_BY_OTHER_FIX": {
+    "blocks": [
+     "3802e8730be46a10",
+     "3fcc6212c8ca25ec",
+     "a260b9eebb1bff7c",
+     "d34936131e574f7b",
+     "5271ca51753be2d8",
+     "1936b42712057774",
+     "087c17fb41c48124",
+     "887693457b8afebf",
+     "9c3019b671b3388d",
+     "1e9f34abf869d32a",
+     "75e82be984dbdfed"
+    ],
+    "ident": "529bbd817607c1c5"
+   }
+  },
+  "research": "92ef77328e6aad32",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/record/src/record/apply_edits/round.rs::punctuation_variant#QUOTE_CHECK_SETTLED_BY_OTHER_FIX": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.variant_settles",
+  "code": "23fec50ab925325d",
+  "note": "the code also takes a space swapped for a space of another width as a variant (`|| m == ' '`), where the new text allows only \"a punctuation mark for its own variant\"; the old decision is silent on variants; fix: claim, in CLAUDE.md `variant_settles` write \"swaps a punctuation mark or a space for its own variant\", and in why.md \"a mark or a space replaced in place by the same one in another width or script\", from that line of the code; effect: none",
+  "pages": {
+   "QUOTE_CHECK_SETTLED_BY_OTHER_FIX": {
+    "blocks": [
+     "3802e8730be46a10",
+     "3fcc6212c8ca25ec",
+     "a260b9eebb1bff7c",
+     "d34936131e574f7b",
+     "5271ca51753be2d8",
+     "1936b42712057774",
+     "087c17fb41c48124",
+     "887693457b8afebf",
+     "9c3019b671b3388d",
+     "1e9f34abf869d32a",
+     "75e82be984dbdfed"
+    ],
+    "ident": "529bbd817607c1c5"
+   }
+  },
+  "research": "92ef77328e6aad32",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
  },
  "rust/gate/crates/record/src/record/stale_terms.rs::render#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
@@ -64879,6 +65119,59 @@
    }
   },
   "research": "60241cf49c905314",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/page-session-rules.md::Agents#QUOTE_CHECK_SETTLED_BY_OTHER_FIX": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared -->",
+  "code": "b63d1d07a4b9a97a",
+  "note": "states the declaration, its command and its refusal as decided",
+  "pages": {
+   "QUOTE_CHECK_SETTLED_BY_OTHER_FIX": {
+    "blocks": [
+     "3802e8730be46a10",
+     "3fcc6212c8ca25ec",
+     "a260b9eebb1bff7c",
+     "d34936131e574f7b",
+     "5271ca51753be2d8",
+     "1936b42712057774",
+     "087c17fb41c48124",
+     "887693457b8afebf",
+     "9c3019b671b3388d",
+     "1e9f34abf869d32a",
+     "75e82be984dbdfed"
+    ],
+    "ident": "529bbd817607c1c5"
+   }
+  },
+  "research": "92ef77328e6aad32",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/page-session-rules.md::Agents#QUOTE_CHECK_SETTLED_BY_OTHER_FIX@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles -->",
+  "code": "b63d1d07a4b9a97a",
+  "note": "another check's EDIT blocks settle at make apply-edits, undeclared",
+  "pages": {
+   "QUOTE_CHECK_SETTLED_BY_OTHER_FIX": {
+    "blocks": [
+     "3802e8730be46a10",
+     "3fcc6212c8ca25ec",
+     "a260b9eebb1bff7c",
+     "d34936131e574f7b",
+     "5271ca51753be2d8",
+     "1936b42712057774",
+     "087c17fb41c48124",
+     "887693457b8afebf",
+     "9c3019b671b3388d",
+     "1e9f34abf869d32a",
+     "75e82be984dbdfed"
+    ],
+    "ident": "529bbd817607c1c5"
+   }
+  },
+  "research": "92ef77328e6aad32",
   "verdict": "IN-STEP"
  },
  "scripts/container/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#ARCHIVE_READ_BEFORE_WEB": {
