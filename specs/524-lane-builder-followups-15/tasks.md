@@ -42,3 +42,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T24 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T18, the conversion of `PERF_CALL_COUNTS_GATED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T21 [kind: local/tooling] The deleted perf bookends are still said to be taken: the Makefile's line 134 ends make done with 'FULL - plus the perf bookends' and 'FULL=1 adds only the perf bookends', its comment at line 29 calls the pair a flag at landing, and docs/process/efficiency-tooling/part-3.md line 17 and part-4.md line 46 say the same, though make perf-gate went with the Python engine (444 T39, 449 T218); each says what FULL=1 does now, or is cut (found by 523 T16, converting PERF_BOOKENDS_REQUIRED)
+      research: rendering
+- [ ] T25 [kind: docs/tooling] [procedure: close-out] the close-out of 523 T16, the conversion of `PERF_BOOKENDS_REQUIRED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering
