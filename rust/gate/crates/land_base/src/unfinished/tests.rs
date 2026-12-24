@@ -73,6 +73,7 @@ fn a_linked_worktrees_own_git_directory_is_read() {
 
 #[test]
 fn a_merge_a_revert_and_a_rebase_are_each_named_with_their_command() {
+    // Asserts HISTORY_NEVER_REWRITTEN.rebase_abort_passes.
     // a merge that stands with nothing unmerged, its tree clean but for what it staged
     let (_dir, root) = repo("unfinished-merge");
     git(&root, &["checkout", "-q", "-b", "side"]);

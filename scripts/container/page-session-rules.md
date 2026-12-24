@@ -70,6 +70,7 @@ on. The research record's own `CLAUDE.md` still loads when you touch `research/`
 
 ## Working in the tree
 
+<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->
 - Work only in the tree you were started in (your queue's own pages worktree: `pages`, `pages2` or `pages3` under `/diagram/.worktrees/`). Commit there as you finish
   each part; never push, never run `scripts/sync-with-main.sh`, never rewrite history (no rebase, amend, squash or force), no
   branches.

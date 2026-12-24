@@ -56,6 +56,7 @@ const SEQUENCER: &str = "sequencer/todo";
 // A rebase's two directories; the second is also a mailbox apply's (`git am`), which its `applying` file tells apart.
 const REBASE: [&str; 2] = ["rebase-merge", "rebase-apply"];
 
+// PROCESS: HISTORY_NEVER_REWRITTEN.rebase_abort_passes
 // The operations standing in the git directory `dir`: each one's marker, its name, the git arguments that finish it (a continue) or, for
 // a rebase or an apply, take it back, and whether they continue it. A rebase is never continued: this project rewrites no history, and
 // `--abort` is the one form of `git rebase` the history guard lets through

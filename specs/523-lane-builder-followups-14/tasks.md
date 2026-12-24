@@ -53,3 +53,9 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T32 [bugfix] [kind: local/tooling] the lane's runner starts a new task in a freed tree while a builder that stopped at its context cap waits to be briefed again in its own, so eight ran where make tiers says seven from 4:16 to 4:40 AM ET on 2026-12-24 (491 T92 stopped, T48 started, T92 resumed): a stopped builder the runner will resume counts as one
       research: rendering
+- [ ] T20 [detection] [kind: local/tooling] the history guard passes spellings of what HISTORY_NEVER_REWRITTEN forbids: rust/guard/tree_rules/src/guards/repo_safety_hooks.rs, its six patterns replayed 2026-12-24 by 522 T62's builder, let through git push origin +main, git push -fu and -uf, git pull -r, git -c <key>=<value> rebase, git --git-dir <dir> rebase and git -c pull.rebase=true pull; and refuse two that rewrite nothing, git pull --rebase=false and git worktree remove --force on a path holding the word push
+      research: rendering
+- [ ] T26 [bugfix] [kind: local/tooling] make doc-checks is red on develop 0796aea8b1: check process-idents refuses the setting CONFLICT (3) at rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs line 27, which cites no process decision; staging's copy lacks the citation too (found 2026-12-24 by 522 T62's builder, whose own files are clean)
+      research: rendering
+- [ ] T33 [kind: docs/tooling] [procedure: close-out] the close-out of 522 T62, the conversion of `HISTORY_NEVER_REWRITTEN`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

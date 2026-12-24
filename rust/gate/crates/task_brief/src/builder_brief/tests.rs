@@ -228,6 +228,7 @@ const HAND_IN: &str = "HAND IN last, review CLEAR, your one commit: `make builde
 // Asserts BUILDER_BRIEF_FROM_TOOLING.block_short.
 #[test]
 fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
+    // Asserts HISTORY_NEVER_REWRITTEN.rewrite_refused.
     let (dir, root) = world("brief-block");
     let e = env(&dir);
     let tree = root.with_file_name("b1");

@@ -329,6 +329,7 @@ def take(root, tip):
         if r.returncode:
             new = archive_merge(root, old, tip, msg, [p for p in r.stdout.decode().split('\n\n')[0].split('\n')[1:] if p])
             if new is None:
+                # PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused
                 sys.exit(f"take-tip: the tree's commits conflict with {tip[:10]} - nothing moved; commit or set aside the uncommitted work, then git -C {root} pull --no-rebase origin main")
         else:
             tree = r.stdout.decode().split('\n')[0]
