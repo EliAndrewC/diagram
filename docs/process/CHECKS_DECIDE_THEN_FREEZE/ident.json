@@ -4,7 +4,7 @@
   "values": [
     {"name": "STALE_S", "value": 90, "date": "2026-10-10", "measurement": null, "at": "rust/guard/shared/check_rounds/src/checks/rounds.rs:STALE_S#1"},
     {"name": "PENDING_S", "value": 120, "date": "2026-10-10", "measurement": null, "at": "rust/guard/shared/check_rounds/src/checks/rounds.rs:PENDING_S"},
-    {"name": "WAVE_PENDING_S", "value": 30, "date": "2026-11-10", "measurement": null, "at": "rust/guard/shared/check_rounds/src/checks/rounds.rs:WAVE_PENDING_S#1"},
+    {"name": "WAVE_PENDING_S", "value": 30, "date": "2026-10-17", "measurement": null, "at": "rust/guard/shared/check_rounds/src/checks/rounds.rs:WAVE_PENDING_S#1"},
     {"name": "HOLD_MAX_S", "value": 1800, "date": "2026-10-19", "measurement": null, "at": "rust/guard/shared/check_rounds/src/checks/planhold.rs:HOLD_MAX_S"},
     {"name": "PLAN_PENDING_S", "value": 60, "date": "2026-10-19", "measurement": null, "at": "rust/guard/shared/check_rounds/src/checks/planhold.rs:PENDING_S"}
   ],

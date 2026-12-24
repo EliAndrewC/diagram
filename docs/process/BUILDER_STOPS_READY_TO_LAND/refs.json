@@ -113,6 +113,7 @@
   "named_by": [
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_PRE_REVIEW/refs.json",
+    "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/why.md",
@@ -125,6 +126,7 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
     "docs/records/measurements/2026-12-24/citation-trials/BUILDER_STOPS_READY_TO_LAND.md",
+    "docs/records/measurements/2026-12-24/citation-trials/CHECKS_DECIDE_THEN_FREEZE.md",
     "docs/records/review-ledger/2026-12-98.md",
     "rust/gate/crates/plan/src/plan/task.rs",
     "rust/guard/builders/src/guards/builder_stop_hooks.rs",

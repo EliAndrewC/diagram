@@ -147,12 +147,15 @@
     ".claude/agents/record-style.md",
     ".claude/agents/translation-check.md",
     "Makefile",
+    "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/GLYPH_CHECK_HOURLY/history.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/history.md",
     "docs/process/REVIEW_ON_GREEN_GATE/history.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/audits/citation-trials/519-T86.md",
+    "docs/process/claims-index.json",
     "docs/process/feature-work/part-3.md",
     "docs/process/feature-work/part-4.md",
     "docs/process/process-decisions/part-7.md",
@@ -160,6 +163,9 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/CHECKS_DECIDE_THEN_FREEZE.md",
+    "docs/records/review-ledger/2026-12-101.md",
+    "docs/records/review-ledger/2026-12-102.md",
     "research/editing-the-record.md",
     "rust/gate/crates/arbiter/src/checks_door.rs",
     "rust/gate/crates/arbiter/src/checks_door/tests.rs",
@@ -201,7 +207,31 @@
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "name": "specs/385-approach-checklist/plan.md"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "name": "specs/449-rust-codebase/archive/plan-done/022-T250-T271.md"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/plan-done/011-T48-T77.md"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/plan-done/037-T289-T309.md"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "name": "specs/494-lane-builder-followups-5/archive/plan-done/003-T43-T43.md"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
       "name": "375 T13"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "name": "383 T54"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
@@ -226,6 +256,14 @@
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
       "name": "451 T257"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "name": "451 T295"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "name": "451 T306"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
@@ -258,6 +296,14 @@
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
       "name": "519 T99"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "name": "522 T45"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "name": "522 T46"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
@@ -367,6 +413,38 @@
     },
     {
       "file": "Makefile",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.silent_check_closed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.dead_hold_dropped"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.decided_first"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.held_text_restored"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.page_frozen"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.plan_text_held"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.round_edits_alone"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.round_not_resent"
+    },
+    {
+      "file": "docs/process/claims-index.json",
       "rule": "CHECKS_DECIDE_THEN_FREEZE.silent_check_closed"
     },
     {
