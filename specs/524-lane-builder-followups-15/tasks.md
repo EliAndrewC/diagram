@@ -80,3 +80,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T90 [kind: docs/tooling] [procedure: close-out] the close-out of 524 T51, the conversion of `REVIEW_ON_GREEN_GATE`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
+- [ ] T89 [kind: docs/tooling] a close-out resumed after ONTO_STAGING=1 starts the old script: Workflow({name: "close-out"}) takes the copy the session read at its start, not the one the tree now holds (524 T25, 2026-12-24: the persisted script matched the pre-staging .claude/workflows/close-out.js byte for byte, 451 changed lines behind; stopped by hand and started again by scriptPath) - docs/process/procedures/close-out.md's Working checklist gains the pitfall: after ONTO_STAGING=1, launch Workflow({scriptPath: <TREE>/.claude/workflows/close-out.js, args})
+      research: rendering

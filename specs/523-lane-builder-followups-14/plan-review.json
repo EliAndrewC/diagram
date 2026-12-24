@@ -358,6 +358,15 @@
     "format": "/diagram/.git/l7r-close-out/523-T09-format-close.md",
     "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light8/reply.md"
    }
+  },
+  "T16": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T16:59:32Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/523-T16-format2.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light1/reply.md"
+   }
   }
  },
  "blocks": {
