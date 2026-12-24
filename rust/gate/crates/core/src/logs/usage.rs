@@ -144,6 +144,7 @@ fn surrogate_escaped(raw: &[u8]) -> String {
     text
 }
 
+// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor
 // `l7r-gate escape reason-ok`: exit 0 when stdin, stripped as Python strips, clears the reason floor, else 1; a stdin that
 // cannot be read is 1 too.
 pub fn escape_cli(args: &[String], stdin: &mut dyn Read) -> Reply {

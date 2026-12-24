@@ -23,6 +23,8 @@ use std::path::{Path, PathBuf};
 // The store's directory under the clone's git common directory.
 pub const STORE: &str = "l7r-records";
 
+// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded
+// PROCESS: GUARD_ESCAPE_STATES_REASON.record_read_at_close
 // The bypass records: every escape a gate or a `make` recipe honored, refused or saw cancelled (`make audit` lists them), with its
 // target, the reason written and the commit. The outcomes: `permitted`, the expensive path ran; `refused`, it was not let; `cancelled`,
 // the session read the warning and backed out, which without its own word would look like never having tried. A rising count of

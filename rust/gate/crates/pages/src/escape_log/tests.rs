@@ -18,6 +18,8 @@ fn entries(dir: &Path) -> Vec<Value> {
         .collect()
 }
 
+// Asserts GUARD_ESCAPE_STATES_REASON.reason_floor.
+// Asserts GUARD_ESCAPE_STATES_REASON.escape_recorded.
 #[test]
 fn an_escape_is_taken_refused_or_not_set_and_logged() {
     let d = l7r_gate_core::ci::fixtures::scratch("escape-log");

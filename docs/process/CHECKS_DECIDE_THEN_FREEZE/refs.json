@@ -153,6 +153,7 @@
     "docs/process/GLYPH_CHECK_HOURLY/history.md",
     "docs/process/GLYPH_CHECK_HOURLY/ident.json",
     "docs/process/GLYPH_CHECK_HOURLY/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/history.md",
     "docs/process/REVIEW_ON_GREEN_GATE/history.md",

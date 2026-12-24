@@ -407,6 +407,7 @@ fn undispatched(root: &Path, units: &[String], since: f64, by: &Readings) -> Vec
 }
 
 // The refusal `make tick` prints while the checkpoint holds it, or "".
+// PROCESS: GLYPH_CHECK_HOURLY.checkpoint_holds_tick
 #[must_use]
 pub fn hold(root: &Path, at: Option<f64>) -> String {
     hold_in(&Rooted::process(root), at)

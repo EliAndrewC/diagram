@@ -5,7 +5,9 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{commit, git, scratch};
+use l7r_gate_task_tree::told::Told;
 use serde_json::json;
 
 use super::outrun;
@@ -27,7 +29,8 @@ const STAMPED: &str = "#!/bin/sh\n\
 const OWN: &str = r#"{"commit": "aaaaaaaaaaaa1111", "dirty": {}}"#;
 
 pub(super) struct World {
-    _dir: l7r_base::tempdir::TempDir,
+    // The clone's repository, described and not made (`task_tree`'s `told`), or the directory of a real one.
+    _repo: Result<Told, TempDir>,
     pub(super) common: PathBuf,
     pub(super) land: PathBuf,
 }
@@ -37,24 +40,38 @@ pub(super) struct World {
 pub(super) fn world(tag: &str) -> World {
     let dir = scratch(tag);
     let clone = dir.path().join("repo");
+    let told = l7r_gate_task_tree::told::empty(dir, &clone);
+    // The locks are part of what these tests read.
+    told.real_locks();
+    made(Ok(told), &clone)
+}
+
+// [`world`] on a real repository, for a runner in a process of its own.
+fn real_world(tag: &str) -> World {
+    let dir = scratch(tag);
+    let clone = dir.path().join("repo");
     std::fs::create_dir_all(&clone).unwrap();
     git(&clone, &["init", "-q", "-b", "main"]);
-    git(&clone, &["config", "user.email", "t@t"]);
-    git(&clone, &["config", "user.name", "t"]);
+    made(Err(dir), &clone)
+}
+
+fn made(repo: Result<Told, TempDir>, clone: &Path) -> World {
+    git(clone, &["config", "user.email", "t@t"]);
+    git(clone, &["config", "user.name", "t"]);
     let script = clone.join("scripts/gates/l7r-gate.sh");
     std::fs::create_dir_all(script.parent().unwrap()).unwrap();
     l7r_gate_core::write_executable(&script, STAMPED);
-    commit(&clone, "a.txt", "a\n");
+    commit(clone, "a.txt", "a\n");
     for r in [
         "refs/heads/staging",
         "refs/heads/develop",
         "refs/remotes/origin/main",
     ] {
-        git(&clone, &["update-ref", r, "HEAD"]);
+        git(clone, &["update-ref", r, "HEAD"]);
     }
-    let land = dir.path().join("repo-land");
+    let land = clone.with_file_name("repo-land");
     git(
-        &clone,
+        clone,
         &[
             "worktree",
             "add",
@@ -64,6 +81,8 @@ pub(super) fn world(tag: &str) -> World {
             "HEAD",
         ],
     );
+    // The described tree writes its files with no executable bit, which git's checkout would keep.
+    l7r_gate_core::write_executable(&land.join("scripts/gates/l7r-gate.sh"), STAMPED);
     let common = clone.join(".git");
     let entry = l7r_base::builder_pool::Tree {
         tree: land.clone(),
@@ -79,7 +98,7 @@ pub(super) fn world(tag: &str) -> World {
     )
     .unwrap();
     World {
-        _dir: dir,
+        _repo: repo,
         common,
         land,
     }
@@ -113,7 +132,7 @@ fn the_tier_s_runner_of_the_test_below() {
 // after.
 #[test]
 fn a_tier_runner_whose_lane_tree_s_tool_moved_goes_on_as_that_build_same_pid_lock_kept() {
-    let w = world("check-work-moved");
+    let w = real_world("check-work-moved");
     let mut child = std::process::Command::new("setsid")
         .arg(std::env::current_exe().unwrap())
         .args([
@@ -314,7 +333,9 @@ fn refused(_: &Path, _: &Path, _: i32) -> std::io::Error {
 fn an_exec_that_fails_ends_the_tier_s_runner_with_a_second_stop_line_its_lock_let_go() {
     let w = world("check-exec-fails");
     let env = |k: &str| (k == "L7R_GATE_BUILD").then(|| OWN.to_owned());
-    let done = crate::runner::check::work_cli_with(&w.common, &env, refused);
+    let done = crate::runner::stand_in::on_clock(&|_| (), |clock| {
+        crate::runner::check::work_cli_with(&w.common, &env, refused, clock)
+    });
     let said = format!(
         "lane: {}: no such launcher",
         w.land.join("scripts/gates/l7r-gate.sh").display()

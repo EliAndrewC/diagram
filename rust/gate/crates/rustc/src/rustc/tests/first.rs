@@ -25,10 +25,20 @@ fn prioritized(dir: &Path) -> Pool {
     }
 }
 
-// Whether `p` takes a first token, waiting a moment for it.
+// Whether `p` takes a first token. It waits up to 10 s, ended by the take: a mark just let go can stand on in the copy another test's
+// child has until its exec, past 50 ms on a busy host (check-3815).
 fn starts(p: &Pool) -> bool {
+    within(p, 10_000)
+}
+
+// Whether `p` is kept waiting: no first token within a moment.
+fn kept_waiting(p: &Pool) -> bool {
+    !within(p, 50)
+}
+
+fn within(p: &Pool, ms: u64) -> bool {
     let wait = Wait {
-        ceiling: std::time::Duration::from_millis(50),
+        ceiling: std::time::Duration::from_millis(ms),
         notice: std::time::Duration::from_secs(60),
         poll: std::time::Duration::from_millis(5),
         say: &quiet,
@@ -42,7 +52,7 @@ fn a_prioritized_tree_s_build_takes_the_next_token_before_another_long_one() {
     let dir = scratch("first-next");
     let (p, other) = (prioritized(&dir), wide(&dir));
     let waits = p.want();
-    assert!(!starts(&other), "it overtook the prioritized build");
+    assert!(kept_waiting(&other), "it overtook the prioritized build");
     assert!(starts(&p));
     drop(waits);
     assert!(starts(&other));
@@ -54,11 +64,11 @@ fn it_stands_behind_no_longer_waiter_off_the_list() {
     let dir = scratch("first-ticket");
     let (p, other) = (prioritized(&dir), wide(&dir));
     let _longer = Ticket::new(&dir, &other.kind()).unwrap();
-    assert!(!starts(&other));
+    assert!(kept_waiting(&other));
     assert!(starts(&p));
     // but behind an older one that goes first too
     let _older = Ticket::new(&dir, &p.kind()).unwrap();
-    assert!(!starts(&p));
+    assert!(kept_waiting(&p));
 }
 
 // Asserts BUILDER_SCHEDULING_POLICY.first_at_every_wait.
@@ -68,7 +78,7 @@ fn it_still_gives_way_to_a_critical_build() {
     let critical = Pool::of(&none, &dir, true).unwrap();
     let p = prioritized(&dir);
     let waits = critical.want();
-    assert!(!starts(&p) && starts(&critical));
+    assert!(kept_waiting(&p) && starts(&critical));
     drop(waits);
     assert!(starts(&p));
     // a critical or a short build in the tree is as it was, and so is every build at `places`

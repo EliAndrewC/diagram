@@ -176,10 +176,9 @@ fn a_wait_on_both_names_every_holder_of_each_and_the_lane_s_knob() {
         "rust-checks: waited 90 s on a build slot, the ceiling (L7R_BUILD_SLOT_CEILING seconds) - this cargo call runs without one; held by: [check] lane; [check] wide; [check] wide\n",
     ]);
     // a wide set that cannot be asked is no slot of its own, never a run without: the wait goes on to the lane's ceiling
-    let broken = Slots {
-        flock: "/nonexistent/flock".to_owned(),
-        ..quick(&dir, 2)
-    };
+    let file = dir.join("a-file");
+    std::fs::write(&file, "").unwrap();
+    let broken = quick(&file.join("under"), 2);
     let slow = Slots {
         poll: Duration::from_secs(30),
         clock: Box::new(Stepped::default()),

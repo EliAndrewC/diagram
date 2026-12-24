@@ -39,10 +39,14 @@
     }
   ],
   "named_by": [
+    "docs/process/audits/citation-trials/522-T04.md",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/GATE_TIME_ATTRIBUTED.md",
+    "docs/records/review-ledger/2026-12-102.md",
     "rust/gate/crates/measure_time/src/measure/task_time/listed.rs",
     "rust/gate/crates/measure_time/src/measure/task_time/listed_tests.rs",
     "rust/gate/crates/measure_where/src/measure/where_time.rs",
@@ -92,11 +96,15 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "522 T04"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "522 T65"
     },
     {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
-      "name": "docs/process/audits/compile-noop-threshold.md"
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "523 T04"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
@@ -148,6 +156,22 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GATE_TIME_ATTRIBUTED.between_turns_apart"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GATE_TIME_ATTRIBUTED.compile_by_crate"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GATE_TIME_ATTRIBUTED.noop_told"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GATE_TIME_ATTRIBUTED.time_by_piece"
+    },
     {
       "file": "rust/gate/crates/measure_time/src/measure/task_time/listed.rs",
       "rule": "GATE_TIME_ATTRIBUTED.compile_by_crate"

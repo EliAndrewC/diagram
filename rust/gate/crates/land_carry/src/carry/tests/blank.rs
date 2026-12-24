@@ -4,7 +4,7 @@
 
 use super::super::sections;
 use super::{at_builder, commit, filed, git, layout};
-use l7r_gate_land_base::testkit::repo;
+use crate::held::{asked, repo, QUICK};
 
 const PLAN: &str = "specs/451-x/plan.md";
 
@@ -18,7 +18,7 @@ fn a_filed_section_merged_by_section_then_merged_back_is_clean() {
     commit(
         &root,
         "a plan and a quick",
-        &[("Makefile", "quick:\n\t@true\n"), (PLAN, base)],
+        &[("Makefile", QUICK), (PLAN, base)],
     );
     layout(&root);
     at_builder(&root);
@@ -53,12 +53,7 @@ fn a_filed_section_merged_by_section_then_merged_back_is_clean() {
 
 // Runs `git` in `tree` and returns its exit and its output. A failure is returned too, where the fixtures' `git` asserts success.
 fn git_kept(tree: &std::path::Path, args: &[&str]) -> (i32, String) {
-    let out = std::process::Command::new("git")
-        .args(["-c", "user.email=t@t", "-c", "user.name=t"])
-        .args(args)
-        .current_dir(tree)
-        .output()
-        .unwrap();
+    let out = asked(tree, args);
     let text = format!(
         "{}{}",
         String::from_utf8_lossy(&out.stdout),

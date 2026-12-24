@@ -10,7 +10,7 @@
 // `spawn` ([`output`]). A command or option not known here panics, so a new question is never answered wrongly. `tests/e2e.rs` runs two
 // scripts of these commands on both and compares each answer.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::ffi::OsStr;
 use std::os::unix::process::ExitStatusExt as _;
 use std::path::{Path, PathBuf};
@@ -22,6 +22,7 @@ mod list;
 mod merge;
 mod pick;
 mod read;
+mod runs;
 #[path = "../../base/src/sha1.rs"]
 mod sha1;
 mod state;
@@ -33,6 +34,26 @@ use state::Repo;
 thread_local! {
     // The repositories this test thread made.
     static REPOS: RefCell<Vec<Repo>> = const { RefCell::new(Vec::new()) };
+    // The time a command's `GIT_COMMITTER_DATE` gives, while that command is answered.
+    static GIVEN: Cell<Option<u64>> = const { Cell::new(None) };
+}
+
+// The time a commit or a ref's move is made at, in seconds: the one its command gives, else the clock's.
+fn now() -> u64 {
+    let clock = || {
+        std::time::SystemTime::UNIX_EPOCH
+            .elapsed()
+            .unwrap()
+            .as_secs()
+    };
+    GIVEN.get().unwrap_or_else(clock)
+}
+
+// The seconds of `cmd`'s `GIT_COMMITTER_DATE`, set as `@<seconds> <zone>`; None where it sets none.
+fn dated(cmd: &Command) -> Option<u64> {
+    let mut set = cmd.get_envs().filter(|(k, _)| *k == "GIT_COMMITTER_DATE");
+    let date = set.next()?.1?.to_str()?;
+    date.strip_prefix('@')?.split(' ').next()?.parse().ok()
 }
 
 // What git answered.
@@ -44,6 +65,11 @@ pub struct Said {
 }
 
 impl Said {
+    // The same exit with `out` printed.
+    fn saying(self, out: String) -> Self {
+        Self { out, ..self }
+    }
+
     // Its exit was 0.
     #[must_use]
     pub fn ok(&self) -> bool {
@@ -81,12 +107,12 @@ fn fails(code: i32) -> Said {
     }
 }
 
-// Git's own options read past: the directory its `-C`s end at, and the words from its subcommand on.
+// Git's own options read past: the directory its `-C`s, or its `--git-dir`, end at, and the words from its subcommand on.
 fn placed<'a>(dir: &Path, args: &'a [&'a str]) -> (PathBuf, &'a [&'a str]) {
     let (mut at, mut rest) = (dir.to_path_buf(), args);
     loop {
         rest = match rest {
-            ["-C", value, more @ ..] => {
+            ["-C" | "--git-dir", value, more @ ..] => {
                 at.push(value);
                 more
             }
@@ -169,6 +195,7 @@ fn shared(repos: &mut [Repo], at: &Path) {
         for tree in repos.iter_mut().filter(|r| r.common == from.common) {
             tree.commits.clone_from(&from.commits);
             tree.refs.clone_from(&from.refs);
+            tree.moved.clone_from(&from.moved);
         }
     }
 }
@@ -188,23 +215,11 @@ pub fn output(cmd: &Command, input: &str) -> Option<Output> {
     let words: Vec<_> = cmd.get_args().map(OsStr::to_string_lossy).collect();
     let words: Vec<&str> = words.iter().map(AsRef::as_ref).collect();
     let dir = cmd.get_current_dir().unwrap_or(Path::new("."));
+    GIVEN.set(dated(cmd));
+    let given = by_hand(dir, &words, input);
+    GIVEN.set(None);
+    let said = given?;
     let rest = placed(dir, &words).1;
-    let said = match rest {
-        // a thread that holds a repository makes each other one in memory too
-        ["init", ..] => {
-            REPOS.with_borrow(|r| (!r.is_empty()).then_some(()))?;
-            run(&dir.to_string_lossy(), &words)
-        }
-        // a repository in memory has no remote
-        ["fetch", "-q", "origin"] => asked(dir, &["rev-parse", "--git-dir"]).map(|_| fails(128))?,
-        ["cat-file", "--batch"]
-        | ["hash-object", "--stdin-paths"]
-        | ["update-index", "--add", "--index-info"] => fed(dir, &words, input)?,
-        _ => {
-            state::known(rest.first()?)?;
-            asked(dir, &words)?
-        }
-    };
     let mut out = said.out;
     // a file's text stands as it is; the rest is lines
     let text =
@@ -217,6 +232,32 @@ pub fn output(cmd: &Command, input: &str) -> Option<Output> {
         stdout: out.into_bytes(),
         stderr: said.err.into_bytes(),
     })
+}
+
+// What [`output`] tells of `words`, asked in `dir` with `input` on its stdin; None where the real git is asked.
+fn by_hand(dir: &Path, words: &[&str], input: &str) -> Option<Said> {
+    let rest = placed(dir, words).1;
+    match rest {
+        // a thread that holds a repository makes each other one in memory too
+        ["init", ..] => {
+            REPOS.with_borrow(|r| (!r.is_empty()).then_some(()))?;
+            Some(run(&dir.to_string_lossy(), words))
+        }
+        // a repository in memory has no remote
+        ["fetch", "-q", "origin"] => asked(dir, &["rev-parse", "--git-dir"]).map(|_| fails(128)),
+        ["cat-file", "--batch" | "--batch-check=%(objectname) %(objecttype)"]
+        | ["hash-object", "--stdin-paths"]
+        | ["update-index", "--add", "--index-info"] => fed(dir, words, input),
+        // the revisions on its stdin are read as those it names
+        ["rev-list", "--stdin", ..] => {
+            let named = words.iter().copied().filter(|w| *w != "--stdin");
+            asked(dir, &named.chain(input.lines()).collect::<Vec<_>>())
+        }
+        _ => {
+            state::known(rest.first()?)?;
+            asked(dir, words)
+        }
+    }
 }
 
 // The answer of a command that reads `input` on its stdin, as [`asked`] gives another command's.
@@ -235,7 +276,8 @@ fn fed(dir: &Path, words: &[&str], input: &str) -> Option<Said> {
         let from = at.strip_prefix(&repo.top).unwrap();
         let from = from.to_string_lossy().into_owned();
         Some(match words[0] {
-            "cat-file" => said(repo.batch(input)),
+            "cat-file" if words[1] == "--batch" => said(repo.batch(input)),
+            "cat-file" => said(repo.batch_check(input)),
             "hash-object" => repo.hash_each(&from, input),
             _ => repo.index_info(input),
         })

@@ -25,6 +25,16 @@ pub fn with_beside<T>(common: &Path, which: Which, poll_s: f64, work: impl FnOnc
 // The runner's environment as its sweeps' threads read it.
 pub type Env<'a> = &'a (dyn Fn(&str) -> Option<String> + Sync);
 
+// The sweeps' stop, set as `work` ends or unwinds. A panic in `work` that left it unset kept the scope waiting on its threads for good,
+// the runner alive with its lock held and no other started in its place.
+struct Stops<'a>(&'a std::sync::atomic::AtomicBool);
+
+impl Drop for Stops<'_> {
+    fn drop(&mut self) {
+        self.0.store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+}
+
 // [`with_beside`] with its environment `env` given (a test's knobs and stand-in programs). The ends have a thread of their own
 // because a brief takes most of a minute or more, and an end read on the same thread would wait for it and every brief after it.
 //
@@ -75,9 +85,8 @@ pub fn with_beside_as<T>(
                 );
             });
         }
-        let done = work();
-        stop.store(true, std::sync::atomic::Ordering::Relaxed);
-        done
+        let _stops = Stops(&stop);
+        work()
     })
 }
 

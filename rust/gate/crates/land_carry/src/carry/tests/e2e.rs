@@ -1,0 +1,144 @@
+// The carry on the real git: where a commit is fetched from another clone, where a hook of the clone's acts, and where an apply's stops
+// are foreseen, since for that git writes a merged tree that a scratch index then reads (`foresee`). The repository in memory does none.
+
+use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_land_base::testkit::repo;
+
+use super::super::apply::{apply, resolve_kept, Applied};
+use super::super::foresee::stops;
+use super::claims_rows::{block, met_in, read, row, unmerged, BLOCKS, INDEX};
+use super::{carried, cli, commit, has, trees_in, with_line, TASKS_MD};
+
+// 519 T68's hand-in against `staging` at 727bfc8146 (2026-12-24): the row both changed, some that one side alone added, changed or
+// dropped, and the blocks they cite, each block's text cut short. `resolved` is what the hand merge left.
+macro_rules! side {
+    ($file:literal, $side:literal) => {
+        include_str!(concat!("../fixtures/519-t68/", $file, ".json.", $side))
+    };
+}
+
+#[test]
+fn two_close_outs_rows_are_merged_as_the_hand_merge_of_them_was() {
+    let (_dir, root, sha) = met_in(
+        trees_in(repo("claims-rows")),
+        [
+            (side!("index", "base"), side!("blocks", "base")),
+            (side!("index", "ours"), side!("blocks", "ours")),
+            (side!("index", "theirs"), side!("blocks", "theirs")),
+        ],
+    );
+    // a builder asks it before the hand-in, and is told of no stop
+    assert_eq!(
+        stops(&root, &sha, &git(&root, &["rev-parse", "HEAD"])),
+        Ok(Vec::new())
+    );
+    assert_eq!(
+        apply(&root, &sha, false),
+        Ok(Applied::Verified {
+            files: 2,
+            resolved: vec![
+                format!("{INDEX} (each claim's row by key)"),
+                format!("{BLOCKS} (the blocks the merged index cites)"),
+            ],
+        })
+    );
+    assert_eq!(read(&root, INDEX), side!("index", "resolved"));
+    assert_eq!(read(&root, BLOCKS), side!("blocks", "resolved"));
+    assert_eq!(git(&root, &["diff", "--name-only"]), "");
+}
+
+#[test]
+fn a_row_neither_side_leaves_owed_stops_both_files_and_is_named() {
+    let (_dir, root, sha) = met_in(
+        trees_in(repo("claims-rows-stop")),
+        [
+            (&row("a", ""), &block("a")),
+            (&row("b", ""), &block("b")),
+            (&row("c", ""), &block("c")),
+        ],
+    );
+    let why = "both sides changed a claim's row, and neither leaves it owed a check: k";
+    assert_eq!(
+        stops(&root, &sha, &git(&root, &["rev-parse", "HEAD"])),
+        Ok(vec![format!("{INDEX} ({why})")])
+    );
+    assert_eq!(
+        apply(&root, &sha, false),
+        Ok(Applied::Conflict(vec![
+            format!("{BLOCKS} (its rule would resolve it; left with the rest)"),
+            format!("{INDEX} ({why})"),
+        ]))
+    );
+    // resolved as far as the rules go, the blocks wait for the index they are read from
+    let both = vec![BLOCKS.to_owned(), INDEX.to_owned()];
+    assert_eq!(resolve_kept(&root, &sha), Ok((Vec::new(), both)));
+    // the index merged by hand, the blocks are then written for it
+    std::fs::write(root.join(INDEX), row("c", "")).unwrap();
+    git(&root, &["add", "--", INDEX]);
+    let done = format!("{BLOCKS} (the blocks the merged index cites)");
+    assert_eq!(resolve_kept(&root, &sha), Ok((vec![done], Vec::new())));
+    assert_eq!(read(&root, BLOCKS), block("c"));
+    assert_eq!(unmerged(&root), "");
+}
+
+#[test]
+fn another_clones_commit_is_fetched_and_one_out_of_reach_is_refused() {
+    let (dir, root, _builder) = trees_in(repo("carry-fetch"));
+    let other = dir.join("other");
+    git(
+        &dir,
+        &[
+            "clone",
+            "-q",
+            &root.to_string_lossy(),
+            &other.to_string_lossy(),
+        ],
+    );
+    git(&other, &["config", "user.email", "t@t"]);
+    git(&other, &["config", "user.name", "t"]);
+    commit(
+        &other,
+        "another clone's",
+        &[("rust/other.rs", "fn other() {}\n")],
+    );
+    let (code, out, err) = carried(&root, &other);
+    assert_eq!((code, err.as_str()), (0, ""), "{out}");
+    assert!(root.join("rust/other.rs").exists());
+    // a commit on no branch that HEAD reaches cannot be fetched, and the refusal names it
+    git(&other, &["checkout", "-q", "-b", "aside", "HEAD~1"]);
+    commit(&other, "aside", &[("rust/aside.rs", "fn aside() {}\n")]);
+    let aside = git(&other, &["rev-parse", "HEAD"]);
+    git(&other, &["checkout", "-q", "main"]);
+    let said = cli(&[other.to_string_lossy().into_owned(), aside], &root);
+    assert_eq!(said.code, 2);
+    has(&said.stderr, "so it cannot be fetched from there\n");
+}
+
+#[test]
+fn a_pick_that_cannot_start_or_continue_is_stopped_with_gits_words() {
+    // an uncommitted edit of the clone's stands in the pick's way: git refuses to start, and nothing is in progress
+    let (_dir, root, builder) = trees_in(repo("carry-in-the-way"));
+    commit(&builder, "b", &[("rust/lib.rs", "fn builder() {}\n")]);
+    put(&root, "rust/lib.rs", "fn half_done() {}\n");
+    let (code, _, err) = carried(&root, &builder);
+    assert_eq!(code, 2);
+    has(&err, "carry: STOPPED - ");
+    has(&err, "git cherry-pick said: error: ");
+    assert!(!root.join(".git/CHERRY_PICK_HEAD").exists());
+    // the tree's commit hook refuses the continue: the conflicts are resolved and staged, and the pick stands
+    let (_dir, root, builder) = trees_in(repo("carry-hook"));
+    commit(&builder, "b", &[(TASKS_MD, &with_line("T269"))]);
+    commit(&root, "c", &[(TASKS_MD, &with_line("T270"))]);
+    std::fs::create_dir_all(root.join(".git/hooks")).unwrap();
+    l7r_gate_core::write_executable(
+        &root.join(".git/hooks/pre-commit"),
+        "#!/bin/sh\necho the hook says no >&2\nexit 1\n",
+    );
+    let (code, _, err) = carried(&root, &builder);
+    assert_eq!(code, 2);
+    has(&err, "its continue failed: the hook says no");
+    has(
+        &err,
+        "(CHERRY_PICK_HEAD, 1 staged path(s) uncommitted) - finish it: `git -C ",
+    );
+}

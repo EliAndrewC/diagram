@@ -293,7 +293,7 @@ pub(super) fn leak_checked(tmpfs: &Tmpfs, manifest: &Path, go: impl FnOnce(&Path
     let mut done = go(&tests);
     let left: Vec<String> = tmpfs::left(&tests).into_iter().filter(leaked).collect();
     // a process the tests left running, found by this run's TMPDIR in its environment, named and ended (`left.rs`)
-    let procs = left::ended(&tests);
+    let procs = left::ended(&tests, tmpfs.grace);
     drop(tmp);
     if !procs.is_empty() {
         done.code = 1;

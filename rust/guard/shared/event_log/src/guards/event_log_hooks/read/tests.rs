@@ -30,6 +30,7 @@ fn a_log_reads_as_python_text_mode_reads_it() {
     assert_eq!(universal("a\r\nb\rc"), "a\nb\nc");
 }
 
+// Asserts HOOK_EVENTS_LOGGED.report_reads_log.
 #[test]
 fn a_transcript_becomes_the_hooks_events() {
     let rows = [

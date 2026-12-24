@@ -27,6 +27,7 @@ pub struct Entry<'a> {
     pub session_name: &'a str,
 }
 
+// PROCESS: GUARD_FIRINGS_LOGGED.log_on_host
 // The log's directory: `GUARD_LOG_DIR`, else `~/.claude/guard-log`. A test build reads the test thread's own variable first
 // (`env::opt`), so that a test that reads back its records has a log to itself, and then the process's, the crate's shared log
 // (`quiet`).
@@ -72,6 +73,8 @@ pub fn write_at(dir: &Path, e: &Entry, now: SystemTime) -> Option<PathBuf> {
     write_entry(dir, e, "", now)
 }
 
+// PROCESS: GUARD_FIRINGS_LOGGED.audit_fields
+// PROCESS: GUARD_FIRINGS_LOGGED.rule_named
 // Write `e` into `dir` at `now`. `sid` is the session that the caller's environment names, used where the input names none
 // (`unknown` and `nosession` name none either; "" for a guard). The hook input is not trusted to have its shape: it is read as an
 // object only when it is one, `tool_input` likewise, an empty or missing field is "", and a value that is not text is written as
@@ -170,6 +173,7 @@ fn python_surrogates(text: &str) -> String {
 // writers meet in one microsecond by the handful, never the thousand.
 const PLACE_TRIES: u32 = 1000;
 
+// PROCESS: GUARD_FIRINGS_LOGGED.one_file_each
 // One entry's text put into `dir` at `now`, as `<UTC to the microsecond>-<pid>.json`; the path, or None where a step failed. This
 // is the one Rust writer of the file's name and its placing, which the gate's `escape take` shares.
 //
@@ -207,6 +211,8 @@ pub fn write(e: &Entry) -> Option<PathBuf> {
     write_at(&dir(), e, SystemTime::now())
 }
 
+// PROCESS: GUARD_FIRINGS_LOGGED.act_logged
+// PROCESS: GUARD_FIRINGS_LOGGED.failure_swallowed
 // Record a firing of `guard` on this hook input, with the session's name ([`crate::session::Session::name`]).
 pub fn fire(
     guard: &str,
@@ -227,6 +233,7 @@ pub fn fire(
     });
 }
 
+// PROCESS: GUARD_FIRINGS_LOGGED.suites_log_apart
 // The tests' guard log: one directory for the whole crate, set once before any test logs. Were each module to set its own, it
 // would race another's read of the variable.
 #[cfg(any(test, feature = "test-env"))]

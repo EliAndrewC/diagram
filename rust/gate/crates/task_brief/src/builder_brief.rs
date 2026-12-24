@@ -485,6 +485,7 @@ fn block(
     if a.kind != repairs::FIXUP {
         let _ = writeln!(out, "FILE what you find and leave: `make task-add F={key} TITLE=\"<title, paths, figures>\"`.");
     }
+    // PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused
     // the full report goes to a file beside the handoffs and the final message is a three-line headline, so that the coordinating
     // session, which is for orchestration, is not filled with reports
     let _ = writeln!(out, "REPORT to <git common dir>/l7r-reports/{}.md as scripts/container/builder-report-format.md says; final message its 3-line headline. Never land or push; never rewrite history.", report_name(key, first, a.repair));

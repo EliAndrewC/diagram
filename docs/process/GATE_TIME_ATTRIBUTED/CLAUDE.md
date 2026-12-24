@@ -7,8 +7,7 @@ A feature's time is booked to its tasks by piece, and a check's compile time to 
   notification ends it or nothing has yet, on the GM where his prompt does within an hour, the GM away past an hour. A wait on work is booked, each second once, to the run in flight that held it.
 - `compile_by_crate`: the build phases a run holds are its compile time, whatever the run, and the rest stays the run's own piece.
   `make task-time` lists each of a landed task's compiles with its crates and seconds.
-- `noop_told`: a compile that built nothing is counted a no-op check, by cargo's own count of the crates it built, else, where the
-  line has no count, by a span under `NOOP_BELOW_S` (1.0 s, a GUESS).
+- `noop_told`: a compile is told a no-op check, not a real build, by a span under `NOOP_BELOW_S` (1.0 s, a GUESS).
 
 These are reports: they refuse nothing and have no escape. A figure that looks wrong is checked against the lines `make task-time`
 lists, and a misbooking is filed as a bug.

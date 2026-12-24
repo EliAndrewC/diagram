@@ -123,11 +123,7 @@ impl<'a> Scan<'a> {
         let mut args = vec!["grep", "-n", "-z", "-w", "-E", "--untracked", "-e", &any];
         let but = format!(":(exclude){SPECS}");
         args.extend(["--", ".", &but]);
-        let out = Command::new("git")
-            .arg("-C")
-            .arg(root)
-            .args(&args)
-            .output()
+        let out = l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(&args))
             .map(|o| o.stdout)
             .unwrap_or_default();
         for record in String::from_utf8_lossy(&out).lines() {

@@ -3,7 +3,7 @@
 // - the last turn, an agent's last word - stands near the end.
 
 use std::fs::File;
-use std::io::{self, Read as _, Seek as _, SeekFrom};
+use std::io::{self, Read, Seek, SeekFrom};
 use std::path::Path;
 
 // The bytes read a step. Any size reads the same lines, and this one is unmeasured.
@@ -16,34 +16,53 @@ const CHUNK: u64 = 1 << 20;
 // # Errors
 // The file cannot be opened, or a read of it fails.
 pub fn lines(path: &Path, visit: &mut dyn FnMut(&[u8]) -> bool) -> io::Result<u64> {
-    let mut file = File::open(path)?;
-    let size = file.seek(SeekFrom::End(0))?;
+    lines_of(File::open(path)?, CHUNK, u64::MAX, visit)
+}
+
+// [`lines`] of an open source read `chunk` bytes a step, no step begun once `most` bytes are read: a line whose start lies further back
+// is not handed over. A long line's pieces are held apart and joined once, so its time grows with its length and not with the square
+// of it: each byte is searched for a newline once and copied at most twice.
+//
+// # Errors
+// A read or a seek of the source fails.
+pub fn lines_of(
+    mut from: impl Read + Seek,
+    chunk: u64,
+    most: u64,
+    visit: &mut dyn FnMut(&[u8]) -> bool,
+) -> io::Result<u64> {
+    let size = from.seek(SeekFrom::End(0))?;
     let mut pos = size;
-    let mut tail: Vec<u8> = Vec::new();
-    while pos > 0 {
-        let step = CHUNK.min(pos);
+    // the line whose start is not read yet, its last piece first
+    let mut held: Vec<Vec<u8>> = Vec::new();
+    while pos > 0 && size - pos < most {
+        let step = chunk.min(pos);
         pos -= step;
-        file.seek(SeekFrom::Start(pos))?;
+        from.seek(SeekFrom::Start(pos))?;
         let mut piece = vec![0; usize::try_from(step).unwrap_or(0)];
-        file.read_exact(&mut piece)?;
-        piece.append(&mut tail);
-        // the piece's first part may be a line's end, its start in the step before: kept for it, unless the file starts here
-        let first = (pos > 0).then(|| {
-            piece
-                .iter()
-                .position(|b| *b == b'\n')
-                .unwrap_or(piece.len())
-        });
-        let start = first.map_or(0, |i| (i + 1).min(piece.len()));
-        for raw in piece[start..].split(|b| *b == b'\n').rev() {
-            if !raw.is_empty() && visit(raw) {
+        from.read_exact(&mut piece)?;
+        while let Some(i) = memchr::memrchr(b'\n', &piece) {
+            held.push(piece[i + 1..].to_vec());
+            piece.truncate(i);
+            if given(&mut held, visit) {
                 return Ok(size - pos);
             }
         }
-        piece.truncate(first.unwrap_or(0));
-        tail = piece;
+        held.push(piece);
     }
-    Ok(size)
+    if pos == 0 {
+        given(&mut held, visit);
+    }
+    Ok(size - pos)
+}
+
+// The line `held` holds in pieces, joined, taken out of it and handed to `visit`: whether the reader has what it asks. An empty line is
+// not handed over.
+fn given(held: &mut Vec<Vec<u8>>, visit: &mut dyn FnMut(&[u8]) -> bool) -> bool {
+    held.reverse();
+    let line = held.concat();
+    held.clear();
+    !line.is_empty() && visit(&line)
 }
 
 // Whether `line` is an assistant's record stamped before `since` (`YYYY-MM-DDTHH:MM:SS`, a trailing `Z` or fraction past it ignored):

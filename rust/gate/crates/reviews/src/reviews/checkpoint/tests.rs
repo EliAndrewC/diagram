@@ -238,6 +238,7 @@ fn events_log(root: &Path, feature: &str) -> Vec<(f64, Value)> {
     super::events(root, feature)
 }
 
+// Asserts GLYPH_CHECK_HOURLY.checkpoint_holds_tick.
 #[test]
 fn the_hold_names_what_the_checkpoint_owes() {
     let r = bare("hold");
@@ -259,6 +260,7 @@ fn the_hold_names_what_the_checkpoint_owes() {
 }
 
 // The units the last checkpoint owed hold until each is answered or dispatched. A test of its own because its holds together are slow.
+// Asserts GLYPH_CHECK_HOURLY.checkpoint_holds_tick.
 #[test]
 fn the_hold_names_the_units_the_last_checkpoint_owed_until_each_is_answered_or_dispatched() {
     let r = bare("hold-units");
@@ -296,6 +298,7 @@ fn the_hold_names_the_units_the_last_checkpoint_owed_until_each_is_answered_or_d
 // A verdict is written at the engine key, which covers every pool sheet, so any one sheet's edit moves it. A PASS or NEEDS-WORK at an
 // older key still answers while its own sheet's drawing and notes hash as the review read them (`content_key`); with a moved sheet, or
 // no hash recorded, it does not.
+// Asserts GLYPH_CHECK_HOURLY.checkpoint_holds_tick.
 #[test]
 fn a_verdict_at_an_older_key_answers_while_its_sheet_hashes_as_reviewed() {
     let r = bare("hold-carried");
@@ -376,6 +379,7 @@ fn an_off_switch_answers_not_due_without_reading_the_start() {
 
 // An off switch holds nothing before the feature's start is read: every hand-in's tick asks the hold, and the walk of the feature's
 // commits that finds the start has taken over five minutes. The stub counts the asks for the reopening, which only the start makes.
+// Asserts GLYPH_CHECK_HOURLY.checkpoint_holds_tick.
 #[test]
 fn an_off_switch_holds_nothing_without_reading_the_start() {
     let r = bare("hold-off");

@@ -10,6 +10,7 @@ use std::cell::RefCell;
 use std::path::Path;
 use std::sync::{Arc, LazyLock};
 
+use l7r_base::kept_text;
 use serde_json::{Map, Value};
 
 // The list, under the tree that holds the record.
@@ -22,27 +23,11 @@ pub(super) const BUILT_IN: &str = include_str!("built_in.json");
 static BUILT_IN_ROWS: LazyLock<Arc<Map<String, Value>>> =
     LazyLock::new(|| Arc::new(rows(BUILT_IN).unwrap_or_default()));
 
-// The last text read of a settings file and the rows it gave, one a thread. A knob is asked many times in one step of a tool, and the
-// file seldom changes between two of them. The whole text is the key, and the file is read at every call, so a change is seen at once.
-pub(super) type Last = RefCell<Option<(String, Arc<Map<String, Value>>)>>;
+// The last text read of a settings file and the rows it gave ([`kept_text`]): a knob is asked many times in one step of a tool.
+pub(super) type Last = kept_text::Last<Map<String, Value>>;
 
 thread_local! {
     static LAST: Last = const { RefCell::new(None) };
-}
-
-// The rows of `text`: the ones `last` keeps where it is the same text, else what `parse` gives, kept in their place. None, and
-// nothing new kept, where it does not parse.
-pub(super) fn kept(
-    last: &Last,
-    text: String,
-    parse: impl FnOnce(&str) -> Option<Map<String, Value>>,
-) -> Option<Arc<Map<String, Value>>> {
-    if let Some((_, rows)) = last.borrow().as_ref().filter(|(was, _)| *was == text) {
-        return Some(Arc::clone(rows));
-    }
-    let rows = Arc::new(parse(&text)?);
-    *last.borrow_mut() = Some((text, Arc::clone(&rows)));
-    Some(rows)
 }
 
 // What a knob takes: a row's `takes`, a list of words or the name of a kind.
@@ -159,7 +144,7 @@ impl Knobs {
         let Ok(text) = std::fs::read_to_string(&path) else {
             return Ok(Self(Arc::clone(&BUILT_IN_ROWS)));
         };
-        let all = LAST.with(|last| kept(last, text, with_built_in));
+        let all = LAST.with(|last| kept_text::kept(last, text, with_built_in));
         all.map(Self).ok_or_else(|| {
             format!(
                 "{} is MALFORMED (no JSON object), so no knob reads: mend it",

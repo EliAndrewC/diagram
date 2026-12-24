@@ -7,6 +7,7 @@ use l7r_base::tool::ask;
 use super::top;
 use crate::{output, run, Said};
 
+mod carries;
 mod picks;
 
 // One step of the script: a file written or removed under both repositories, or a git command run in both.
@@ -460,4 +461,86 @@ fn a_git_started_by_hand_prints_what_the_real_one_prints() {
         said.push(questions(at));
     }
     assert_eq!(said[0], said[1]);
+}
+
+// The lane's questions: what one branch holds that another lacks, which commits a ref holds, the refs under a prefix, and when a ref
+// last moved, each commit and move at the time its command gives. Asked of both gits on one history of two sides.
+#[test]
+fn a_history_s_refs_and_reach_are_told_as_the_real_git_tells_them() {
+    use std::process::Command;
+    let given = |at: &str, date: u64, words: &[&str], asks: &str| {
+        let mut cmd = Command::new("git");
+        cmd.args(["-C", at, "-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(words)
+            .env("GIT_COMMITTER_DATE", format!("@{date} +0000"));
+        let done = match output(&cmd, asks) {
+            Some(done) => done,
+            None => l7r_base::spawn::fed(&mut cmd, asks.to_owned()).unwrap(),
+        };
+        let text = String::from_utf8(done.stdout).unwrap();
+        (done.status.success(), text)
+    };
+    let told = |at: &str| {
+        let git = |date: u64, words: &[&str]| given(at, date, words, "").1.trim().to_owned();
+        let mut ids: Vec<String> = Vec::new();
+        for (date, name) in [(1000, "a"), (2000, "b"), (3000, "c")] {
+            if name == "c" {
+                git(date, &["checkout", "-q", "-b", "side", &ids[0]]);
+            }
+            git(date, &["commit", "-q", "--allow-empty", "-m", name]);
+            ids.push(git(date, &["rev-parse", "HEAD"]));
+        }
+        git(4000, &["update-ref", "refs/heads/develop", &ids[1]]);
+        git(5000, &["update-ref", "refs/heads/develop", &ids[1]]);
+        git(6000, &["update-ref", "refs/l7r/done/1-T1", &ids[2]]);
+        git(7000, &["update-ref", "refs/remotes/origin/main", &ids[0]]);
+        let moved = |name| ["log", "-g", "-1", "--date=unix", "--format=%gd", name, "--"];
+        let format = "--format=%(refname)%09%(objectname)%09%(worktreepath)";
+        let on_stdin = format!("{}\n{}\n", ids[1], ids[2]);
+        let kinds = ["cat-file", "--batch-check=%(objectname) %(objecttype)"];
+        let common = format!("{at}/.git");
+        let said = [
+            given(
+                at,
+                1,
+                &["log", "-1", "--format=%H %ct", "develop", "--"],
+                "",
+            ),
+            given(at, 1, &["log", "--format=%ct", "side..develop", "--"], ""),
+            given(at, 1, &moved("refs/heads/develop"), ""),
+            given(at, 1, &moved("refs/remotes/origin/main"), ""),
+            given(at, 1, &moved("refs/heads/none"), ""),
+            given(at, 1, &["rev-list", "--count", "main..side", "--"], ""),
+            given(at, 1, &["rev-list", "--count", "side..none", "--"], ""),
+            given(at, 1, &["rev-list", "--stdin", "^main"], &on_stdin),
+            given(at, 1, &kinds, &format!("{}\ndevelop\nnone\n", ids[2])),
+            given(
+                at,
+                1,
+                &["for-each-ref", format, "refs/l7r/done/", "refs/heads"],
+                "",
+            ),
+            given(at, 1, &["for-each-ref", format, "refs/heads/dev"], ""),
+            given(at, 1, &["for-each-ref"], ""),
+            given("/", 1, &["--git-dir", &common, "rev-parse", "develop"], ""),
+        ];
+        // the ids differ between the two gits: each is named by its commit
+        said.map(|(ok, mut text)| {
+            for (id, name) in ids.iter().zip(["<a>", "<b>", "<c>"]) {
+                text = text.replace(id, name);
+            }
+            (ok, text.replace(at, "<top>"))
+        })
+    };
+    let (real, held) = (top("reach-real"), top("reach-held"));
+    let made = ask(
+        Path::new(real.as_str()),
+        "git",
+        &["init", "-q", "-b", "main"],
+        "",
+    );
+    assert!(made.ok());
+    let theirs = told(&real);
+    assert!(run(&held, &["init", "-q", "-b", "main"]).ok());
+    assert_eq!(told(&held), theirs);
 }

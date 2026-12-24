@@ -93,6 +93,160 @@
     "ruled": "ask:EVERYTHING_RUNS_THROUGH_MAKE-format-close",
     "waived": []
    }
+  },
+  "T04": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T09:05:37Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T04-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light6/reply.md"
+   }
+  },
+  "T76": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T09:05:37Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T04-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light6/reply.md"
+   }
+  },
+  "T02": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T09:07:18Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T02-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light5/reply.md"
+   }
+  },
+  "T63": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T09:07:18Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T02-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light5/reply.md"
+   }
+  },
+  "T05": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T09:44:28Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T05-GLYPH_CHECK_HOURLY-format-close-ruling.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T05-triage2/reply.md"
+   }
+  },
+  "T77": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T09:44:28Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T05-GLYPH_CHECK_HOURLY-format-close-ruling.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T05-triage2/reply.md"
+   }
+  },
+  "T10": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T09:53:40Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T10-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T10-triage3/reply.md",
+    "ruled": "ask:GUARD_CRATE_NOT_DEPENDED_ON-format-close",
+    "waived": []
+   }
+  },
+  "T03": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:14:22Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T03-format3.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md"
+   }
+  },
+  "T73": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:14:22Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T03-format3.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md"
+   }
+  },
+  "T61": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:25:48Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T61-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light1/reply.md"
+   }
+  },
+  "T62": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:38:46Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T62-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light3/reply.md"
+   }
+  },
+  "T07": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:47:36Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T07-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T07-triage3/reply.md",
+    "ruled": "ask:GM_ESCALATIONS_FILTERED-drift",
+    "waived": []
+   }
+  },
+  "T98": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:47:36Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T07-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T07-triage3/reply.md",
+    "ruled": "ask:GM_ESCALATIONS_FILTERED-drift",
+    "waived": []
+   }
+  },
+  "T60": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:53:09Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T60-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light4/reply.md"
+   }
+  },
+  "T09": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:55:10Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T09-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light5/reply.md",
+    "ruled": "ask:GM_SOURCE_BLOCKS_UNEDITABLE-drift",
+    "waived": []
+   }
+  },
+  "T99": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T10:55:10Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T09-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light5/reply.md",
+    "ruled": "ask:GM_SOURCE_BLOCKS_UNEDITABLE-drift",
+    "waived": []
+   }
   }
  }
 }

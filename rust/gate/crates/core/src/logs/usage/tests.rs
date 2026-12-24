@@ -163,6 +163,7 @@ impl std::io::Read for Broken {
     }
 }
 
+// Asserts GUARD_ESCAPE_STATES_REASON.reason_floor.
 #[test]
 fn the_reason_floor_reads_stdin_as_python_stripped_it() {
     let ok = |text: &[u8]| escape_cli(&words(&["reason-ok"]), &mut &text[..]).code;

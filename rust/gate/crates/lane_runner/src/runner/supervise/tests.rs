@@ -7,13 +7,12 @@ use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 
-use l7r_gate_core::ci::fixtures::repo;
-
 use super::{
-    argv, check_work, end, holder, judge, lane_work, limits, recent, supervise, supervise_cli,
-    Limits, Sup, Verdict, BY_DESIGN,
+    argv, check_work, end, holder, judge, lane_work, limits, recent, supervise, supervise_by,
+    supervise_cli, Limits, Sup, Verdict, BY_DESIGN,
 };
 use crate::log;
+use crate::runner::stand_in::{on_clock, repo};
 use crate::supervised::{held, lock_path, Which, GAVE_UP, RESTART};
 
 fn line(event: &str, fields: &Value) -> Value {
@@ -342,7 +341,8 @@ fn which_names_its_runner_its_locks_and_its_words() {
 
 #[test]
 fn the_lane_s_work_is_an_open_batch_and_the_tier_s_none_without_its_branches() {
-    let dir = repo("supervise-work");
+    // Real git: `lane_work` counts `develop`'s commits by a `rev-list` that the described repository does not answer.
+    let dir = l7r_gate_core::ci::fixtures::repo("supervise-work");
     let common = dir.path().join(".git");
     assert_eq!(lane_work(&common), None);
     assert_eq!(check_work(&common), None);
@@ -658,7 +658,8 @@ fn a_restart_that_cannot_be_spawned_is_tried_again_and_counted_toward_the_cap() 
 #[test]
 fn the_lane_s_work_is_a_waiting_hand_in_or_develop_ahead_and_the_tier_s_staging_ahead() {
     use l7r_gate_core::ci::fixtures::git;
-    let dir = repo("supervise-work-ahead");
+    // Real git: `lane_work` counts `develop`'s commits by a `rev-list` that the described repository does not answer.
+    let dir = l7r_gate_core::ci::fixtures::repo("supervise-work-ahead");
     let common = dir.path().join(".git");
     git(
         dir.path(),
@@ -734,12 +735,10 @@ fn a_lock_held_as_it_starts_and_a_tier_supervisor_with_no_work_ends() {
     let lock = lock_path(&common, Which::Lane);
     let held = l7r_base::tool::flock_within(&lock, 1.0).unwrap().unwrap();
     let none = |_: &str| None;
-    let r = supervise_cli(
-        Which::Lane,
-        &dir.path().join("no-such-launcher"),
-        &common,
-        &none,
-    );
+    let gone = dir.path().join("no-such-launcher");
+    let r = on_clock(&|_| {}, |clock| {
+        supervise_by(Which::Lane, &gone, &common, &none, clock)
+    });
     assert_eq!(r.code, 1);
     // Let go by `flock -u` and not by the drop alone: a child that another test's thread forked may still hold a copy of the
     // descriptor.
@@ -747,8 +746,9 @@ fn a_lock_held_as_it_starts_and_a_tier_supervisor_with_no_work_ends() {
     drop(held);
     let exe = dir.path().join("gone.sh");
     l7r_gate_core::write_executable(&exe, "#!/bin/sh\nexit 0\n");
-    let quick = |k: &str| (k == "LANE_DEAD_GRACE_S").then(|| "0.1".to_owned());
-    let r = supervise_cli(Which::Check, &exe, &common, &quick);
+    let r = on_clock(&|_| {}, |clock| {
+        supervise_by(Which::Check, &exe, &common, &none, clock)
+    });
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(r.stdout.contains("with no work waiting"), "{}", r.stdout);
 }

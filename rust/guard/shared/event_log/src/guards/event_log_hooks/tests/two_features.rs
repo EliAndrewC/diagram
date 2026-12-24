@@ -81,6 +81,7 @@ pub(super) fn want(f: &str, t: &str, fb: bool) -> Filed {
 
 // Each line is filed under the feature of the task it carries: a command's `F=`, the dispatch's brief, the task-start in force for
 // its task.
+// Asserts HOOK_EVENTS_LOGGED.own_task_filed.
 #[test]
 fn two_features_builders_in_one_clone_each_line_in_its_own_log() {
     let b = Builders::new("two-builders");
@@ -143,6 +144,7 @@ fn two_features_builders_in_one_clone_each_line_in_its_own_log() {
 }
 
 // Where nothing on the line says: feature.json's feature, its task in force, the line marked `fallback`.
+// Asserts HOOK_EVENTS_LOGGED.own_task_filed.
 #[test]
 fn a_line_nothing_names_is_filed_by_feature_json_and_marked() {
     let b = Builders::new("two-builders-fallback");

@@ -21,7 +21,8 @@
   it.
 - **Taken**: the last, `block_bounds`, for an opening met by another (479 T16) and for the file's last one (479 T19).
 - **Rejected**: on to the next closing. Measured 2026-12-07, lines 893 to 919 of the reviewer notes read as one block, and an Edit
-  of the session's own text at line 896 was refused; that refusal was ruled a fault of the guard, not a case for the escape.
+  of the session's own text at line 896 was refused; that refusal was ruled a fault of the guard, not a case for the escape
+  (`specs/479-process-idents/plan.md`, D27).
 - **Rejected**: no block. The last opening of the notes had stood with no closing twice on 2026-12-02, and his words in it could
   have been edited with no escape.
 
@@ -31,14 +32,15 @@
   which shell writes are routine enough to let through.
 - **Taken**: the Edit judged by what it leaves, `blocks_kept`; the shell's writes refused but an append or a git discard,
   `shell_write_refused`; an opening asked at a line's start, `block_bounds`. Measured 2026-12-18 by replaying 59,988 Bash calls of
-  7 days: 46 writes reached a file read as holding a block, the routine ones appends and discards, and others met the marker only
-  in prose or a string.
+  7 days (`specs/496-retire-spec-kit/archive/plan-done/007-T27-T27.md`, the Approach's item 4): 46 writes reached a file read as
+  holding a block, the routine ones appends and discards, and others met the marker only in prose or a string.
 - **Rejected**: asking whether a block holds the whole anchor, which let the first route through.
 
 ## Where a session's own text stands (496 T11)
 
 - **Weighed**: a rule that stood in the constitution's Principle V alone, which feature 496 retired: dropped with it, or given a home.
-- **Taken**: kept here as `own_text_outside`; what the guard refuses is unchanged.
+- **Taken**: kept here as `own_text_outside`, for the reason `why.md` gives under that rule; what the guard refuses is
+  unchanged.
 - **Reopens**: a block found changed with no instruction of the GM's, or more than 10% of the last 50 landed tasks refused a write
   that changes no block (each refusal counted as a task of its own, so an upper bound; `make guard-log GUARD=source-block`). The
   share and the window are a GUESS.
@@ -48,3 +50,13 @@
     2026-11-23: 4 refusals of a write to a block's file, 5 of the token with no reason and 3 escapes. Of the 7 files those 8
     token firings name, the 6 but `specs/479-process-idents/plan.md`, read as they stand now, hold no block, so the token is
     read where it opens nothing (filed as 522 T95).
+
+## Where the code and the text disagreed at the close-out (522 T09, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `shell` in `source_block_hooks.rs` (523 T37): `text_of(p)` is None for a directory, so a git write that written.rs deliberately reports as a directory is dropped.
+- **Taken**: the text of `shell_write_refused` stands as decided before the conversion, and the code is to follow, filed as
+  523 T37; `why.md` says under that rule where the code falls short.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes: `git checkout <old rev> -- <dir>`, or a `git stash pop` reported as where git runs, rewrites a block in a file under that directory unrefused.
+- **Reopens**: more than 10% of the last 50 landed tasks refused a git write naming only a directory under which no block would
+  have changed (each refusal counted as a task of its own, so an upper bound; `make guard-log GUARD=source-block`). The share and
+  the window are a GUESS.

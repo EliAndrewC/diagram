@@ -1,7 +1,6 @@
-// The probe: a `flock` that gave no answer (not started, or ended with a code that is neither taken nor held) is no answer, asked
-// again and then none, never the lock held; a free lock is free, one that another open file holds is held.
+// The probe: a free lock is free, one that another open file holds is held, whether `flock(1)` or this process took it.
 
-use super::{answered, free};
+use super::{asked, free, TRY};
 
 fn lock_file(dir: &std::path::Path) -> std::fs::File {
     std::fs::OpenOptions::new()
@@ -13,28 +12,18 @@ fn lock_file(dir: &std::path::Path) -> std::fs::File {
         .unwrap()
 }
 
-#[test]
-fn a_flock_that_never_answers_is_none_and_one_that_answers_is_its_answer() {
-    let dir = l7r_gate_core::ci::fixtures::repo("lane-probe");
-    let f = lock_file(dir.path());
-    // not started (ENOENT, the command's own, so not started again by `spawn`) and asked again to the bound
-    assert_eq!(answered("/no/such/flock", &f, "-n"), None);
-    // started, and ended with a code that is neither 0 nor 1: `sh` cannot open the script `0` (127)
-    assert_eq!(answered("sh", &f, "-n"), None);
-    assert_eq!(answered("flock", &f, "-n"), Some(true));
-    assert_eq!(answered("flock", &f, "-u"), Some(true));
-    assert!(free(&f));
-}
-
+// Catches a probe that no longer meets the locks `flock(1)` takes, which the runners' own locks are.
 #[test]
 fn a_lock_another_open_file_holds_is_not_free() {
-    let dir = l7r_gate_core::ci::fixtures::repo("lane-probe-held");
+    let dir = l7r_gate_core::ci::fixtures::scratch("lane-probe-held");
     let holder = lock_file(dir.path());
-    assert_eq!(answered("flock", &holder, "-n"), Some(true));
+    assert!(l7r_base::tool::flock(&holder, "-n"));
     let other = lock_file(dir.path());
     assert!(!free(&other));
-    assert_eq!(answered("flock", &holder, "-u"), Some(true));
+    assert!(l7r_base::tool::flock(&holder, "-u"));
     assert!(free(&other));
+    // The probe left nothing held behind it.
+    assert!(free(&holder));
 }
 
 // Let go before the file closes, so a copy of the descriptor still open holds nothing.
@@ -42,7 +31,7 @@ fn a_lock_another_open_file_holds_is_not_free() {
 fn a_released_lock_is_free_though_a_copy_of_its_descriptor_stays_open() {
     let dir = l7r_gate_core::ci::fixtures::scratch("lane-probe-release");
     let held = lock_file(dir.path());
-    assert_eq!(answered("flock", &held, "-n"), Some(true));
+    assert!(asked(&held, TRY));
     let copy = held.try_clone().unwrap();
     super::release(held);
     assert!(free(&lock_file(dir.path())));

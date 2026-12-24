@@ -142,13 +142,13 @@ extern "C" {
     fn mkfifo(path: *const std::ffi::c_char, mode: u32) -> i32;
 }
 // PROCESS: NONE
-pub(super) const LOCK_SH: i32 = 1;
+pub(in crate::rustc) const LOCK_SH: i32 = 1;
 // PROCESS: NONE
-pub(super) const LOCK_EX: i32 = 2;
+pub(in crate::rustc) const LOCK_EX: i32 = 2;
 // PROCESS: NONE
-pub(super) const LOCK_NB: i32 = 4;
+pub(in crate::rustc) const LOCK_NB: i32 = 4;
 // PROCESS: NONE
-const LOCK_UN: i32 = 8;
+pub(in crate::rustc) const LOCK_UN: i32 = 8;
 // Linux's `O_NONBLOCK` (the same on x86_64 and aarch64).
 // PROCESS: NONE
 const O_NONBLOCK: i32 = 0o4000;
@@ -439,7 +439,7 @@ pub(in crate::rustc) struct Wait<'a> {
     pub(in crate::rustc) say: &'a dyn Fn(&str),
 }
 
-pub(super) fn locked(file: &File, op: i32) -> bool {
+pub(in crate::rustc) fn locked(file: &File, op: i32) -> bool {
     // SAFETY: flock(2) on a descriptor this process holds open touches no memory
     unsafe { flock(file.as_raw_fd(), op) == 0 }
 }
@@ -475,6 +475,7 @@ impl Drop for Joined {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::Relaxed);
         if let Some(b) = self.broker.take() {
+            b.thread().unpark();
             let _ = b.join();
         }
         if let Some(f) = &self.fifo {
@@ -518,8 +519,8 @@ pub(in crate::rustc) fn join(
     }
     env.remove(super::jobs::CARGO);
     let stop = Arc::new(AtomicBool::new(false));
-    let (p, s) = (pool.clone(), Arc::clone(&stop));
-    let broker = std::thread::spawn(move || broke(&p, end, &s, TICK, QUIET));
+    let (on, s) = (Broker::new(pool.clone(), end, QUIET), Arc::clone(&stop));
+    let broker = std::thread::spawn(move || broke(on, &s));
     Ok(Joined {
         first,
         fifo: Some(fifo),
@@ -541,37 +542,58 @@ fn drain(end: &mut File) -> usize {
     }
 }
 
-// THE BROKER: each `tick`, every byte in the fifo is read back and its token freed - a byte offered and left unread, or one cargo
-// returned; the bytes cargo holds are the tokens still held. A byte offered and gone is a reader's, so another is offered at the
-// next look; a byte back unread puts the next offer `quiet` away. An offer is a token free at that instant, taken only while no
+// THE BROKER: each look ([`Broker::look`]), every byte in the fifo is read back and its token freed - a byte offered and left unread,
+// or one cargo returned; the bytes cargo holds are the tokens still held. A byte offered and gone is a reader's, so another is offered
+// at the next look; a byte back unread puts the next offer `quiet` away. An offer is a token free at that instant, taken only while no
 // call that may take it waits for its first (`Pool::grown`); a critical build's broker that finds none says so (`Pool::short`) until a
-// byte comes back, which is its cargo wanting no more. Ends at `stop`, every token it holds freed.
-pub(in crate::rustc) fn broke(
-    pool: &Pool,
-    mut end: File,
-    stop: &AtomicBool,
-    tick: Duration,
+// byte comes back, which is its cargo wanting no more. Dropped, it frees every token it holds.
+pub(in crate::rustc) struct Broker {
+    pool: Pool,
+    end: File,
+    held: Vec<File>,
+    short: Option<File>,
     quiet: Duration,
-) {
-    let mut held: Vec<File> = Vec::new();
-    let mut short: Option<File> = None;
-    let mut next = Instant::now();
-    while !stop.load(Ordering::Relaxed) {
-        std::thread::sleep(tick);
-        let back = drain(&mut end);
-        held.truncate(held.len().saturating_sub(back));
-        if back > 0 {
-            next = Instant::now() + quiet;
-            short = None;
+    next: Duration,
+}
+
+impl Broker {
+    // `pool`'s broker on the fifo's `end`, no token held yet.
+    pub(in crate::rustc) const fn new(pool: Pool, end: File, quiet: Duration) -> Self {
+        Self {
+            pool,
+            end,
+            held: Vec::new(),
+            short: None,
+            quiet,
+            next: Duration::ZERO,
         }
-        if Instant::now() >= next {
-            if let Some(t) = pool.grown() {
-                if (&end).write_all(&[TOKEN]).is_ok() {
-                    held.push(t);
+    }
+
+    // One look, `now` since the broker began.
+    pub(in crate::rustc) fn look(&mut self, now: Duration) {
+        let back = drain(&mut self.end);
+        self.held.truncate(self.held.len().saturating_sub(back));
+        if back > 0 {
+            self.next = now + self.quiet;
+            self.short = None;
+        }
+        if now >= self.next {
+            if let Some(t) = self.pool.grown() {
+                if (&self.end).write_all(&[TOKEN]).is_ok() {
+                    self.held.push(t);
                 }
-            } else if short.is_none() {
-                short = pool.short();
+            } else if self.short.is_none() {
+                self.short = self.pool.short();
             }
         }
+    }
+}
+
+// A broker's looks, one a [`TICK`], until `stop`, which wakes it.
+fn broke(mut broker: Broker, stop: &AtomicBool) {
+    let began = Instant::now();
+    while !stop.load(Ordering::Relaxed) {
+        broker.look(began.elapsed());
+        std::thread::park_timeout(TICK);
     }
 }

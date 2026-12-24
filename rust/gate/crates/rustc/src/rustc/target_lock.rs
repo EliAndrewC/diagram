@@ -4,10 +4,10 @@
 // build, and other trees would wait for a slot nobody used.
 //
 // So a call waits for its build directory's lock to be free FIRST, holding nothing, and then takes its slot (`slot::around`,
-// `slot::around_small`). A look is `flock -n` on the lock file, opened read only and never made, dropped at once: it holds the lock
-// for the length of one `flock` start, so a cargo asking at that instant waits that long. The wait is the slot's own throughput
+// `slot::around_small`). A look asks the lock of the file, opened read only and never made, and drops it at once, so a cargo asking at that
+// very instant waits for no longer than that. The wait is the slot's own throughput
 // rule, never a refusal: its ceiling, notice and poll are the slot's knobs, past the ceiling the call goes on to its slot all the
-// same (said), and a lock file missing, a `flock` that cannot start, or no slots on the machine (a run under a holder,
+// same (said), and a lock file missing or one that cannot be locked, or no slots on the machine (a run under a holder,
 // `L7R_BUILD_SLOTS=0`) is no wait. The lock taken free is not kept: another cargo may take it between the look and this call's
 // cargo, which then waits holding its slot, a race of a poll. The wait writes no `Phase` line of its own: it falls in its step's span (`build`, `lint`); a
 // coverage build's falls in none, its clock starting after its slot is taken.
@@ -15,7 +15,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use super::slot::{try_lock, Slots, Try};
+use super::slot::{try_lock, Slots};
 
 // The lock file the cargo call `args` takes: `.cargo-lock` of its profile's build directory under the call's `CARGO_TARGET_DIR`
 // (else `tree`, the run's target directory). `dev` and `test` build in `debug`, `release` and `bench` in `release`, any other
@@ -46,9 +46,9 @@ pub(super) fn lock_of(args: &[String], env: &BTreeMap<String, String>, tree: &Pa
     target.join(dir).join(".cargo-lock")
 }
 
-// Is `lock` held by another process at this instant? Never where the file is missing or `flock` cannot start.
-fn held(flock: &str, lock: &Path) -> bool {
-    std::fs::File::open(lock).is_ok_and(|file| matches!(try_lock(flock, &file), Try::Busy))
+// Is `lock` held by another process at this instant? Never where the file is missing or cannot be locked.
+fn held(lock: &Path) -> bool {
+    std::fs::File::open(lock).is_ok_and(|file| try_lock(&file) == Ok(false))
 }
 
 // Wait, holding no slot, while `lock` is held - by `slots`' clock, poll, notice and ceiling, each notice and the ceiling said
@@ -59,7 +59,7 @@ pub(super) fn wait_free(slots: &Slots, lock: &Path, say: &mut dyn FnMut(&str)) {
     }
     let began = slots.clock.now();
     let mut next = slots.notice;
-    while held(&slots.flock, lock) {
+    while held(lock) {
         let so_far = slots.clock.now().saturating_sub(began);
         if so_far >= slots.ceiling {
             say(&format!(
