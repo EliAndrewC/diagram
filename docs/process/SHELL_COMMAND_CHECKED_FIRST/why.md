@@ -82,6 +82,5 @@ search that wants every commit that touched the word, or a pattern, which `word-
 - `cut_conflict` does not read past git's `--config-env <value>`, so it misses a merge behind it.
 - `whole_history` does not read past `--config-env <value>` either, so it misses a `git log -S` behind it.
 - `commit_dash_m` and `coauthor_address` miss a commit on the line after `&& \`.
-- `sed_address` misses a script on a line continued from `sed -i \`, and one glued to its option (`-e${n}d`,
-  `--expression=${n}d`).
+- `sed_address` misses a script on a line continued from `sed -i \`.
 - `message_moved` can put the body at a newline inside a later quoted string, which leaves the message empty.

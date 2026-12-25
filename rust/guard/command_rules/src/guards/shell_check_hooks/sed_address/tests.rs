@@ -1,6 +1,6 @@
 // The sed-address rule's readings: the commands it refuses, and what it must pass.
 
-use super::{empty_address, short_flags, Next};
+use super::{empty_address, past, short_flags, Next};
 
 // Asserts SHELL_COMMAND_CHECKED_FIRST.sed_address.
 #[test]
@@ -15,12 +15,23 @@ fn a_script_opening_on_a_variable_that_may_be_empty_is_refused() {
         "sed --in-place --expression=s/x/y/ -e \"${n}d\" f",
         "cd /t && env LC_ALL=C sed -n -i \"${line}p\" f",
         "/usr/bin/sed --in-place=.b \"${n}d\" f",
+        // the script glued to its option, whatever is quoted
+        "sed -i -e${n}d f",
+        "sed -i -e\"${n}d\" f",
+        "sed -i \"-e${n}d\" f",
+        "sed -i \"-e\"$n'd' f",
+        "sed -i -ne\"$(grep -n x f | head -1)p\" f",
+        "sed -i -es/a/b/ -e${n}d f",
+        "sed -i --expression=${n}d f",
+        "sed --expression=\"${n}d\" -i f",
     ] {
         let said = empty_address(cmd).unwrap_or_default();
         assert!(said.contains("`${n:?}`"), "{cmd}");
     }
     let said = empty_address("sed -i \"${n}s/a/b/\" f").unwrap_or_default();
     assert!(said.contains("the script `\"${n}s/a/b/\"`"), "{said}");
+    let said = empty_address("sed -i --expression=\"${n}d\" f").unwrap_or_default();
+    assert!(said.contains("the script `\"${n}d\"`"), "{said}");
 }
 
 // Asserts SHELL_COMMAND_CHECKED_FIRST.sed_address.
@@ -41,6 +52,15 @@ fn an_address_that_cannot_be_empty_or_no_edit_in_place_passes() {
         "sed -i -f s.sed \"$f\"",
         "sed -i --file=s.sed \"$f\"",
         "sed -i -es/a/b/ \"$f\"",
+        "sed -i -fs.sed \"$f\"",
+        "sed -i -f$f g",
+        // a glued script that cannot be empty, holds no shell variable, or edits nothing in place
+        "sed -i -e\"${n:?}d\" f",
+        "sed -i -e'$d' f",
+        "sed -i '-e$d' f",
+        "sed -i -e\\$d f",
+        "sed -i --expression='$d' f",
+        "sed -n -e${n}p f",
         "sed --in-place --file s.sed \"$f\"",
         "sed -i --line-length 3 's/a/b/' \"$f\"",
         "sed -i --posix 's/a/b/' \"$f\"",
@@ -61,9 +81,26 @@ fn a_short_option_word_reads_as_sed_reads_it() {
     assert_eq!(short_flags("i.bak"), (true, Next::Operand));
     assert_eq!(short_flags("nE"), (false, Next::Operand));
     assert_eq!(short_flags("ne"), (false, Next::Script));
-    assert_eq!(short_flags("es/a/b/"), (false, Next::Given));
-    assert_eq!(short_flags("fs.sed"), (false, Next::Given));
+    assert_eq!(short_flags("es/a/b/"), (false, Next::Glued(2)));
+    assert_eq!(short_flags("nes/a/b/"), (false, Next::Glued(3)));
+    assert_eq!(short_flags("fs.sed"), (false, Next::FileGiven));
     assert_eq!(short_flags("f"), (false, Next::File));
     assert_eq!(short_flags("l"), (false, Next::Skip));
     assert_eq!(short_flags("l80"), (false, Next::Operand));
+}
+
+// Asserts SHELL_COMMAND_CHECKED_FIRST.sed_address.
+#[test]
+fn a_glued_script_keeps_the_quote_it_stands_in() {
+    for (raw, script) in [
+        ("-e${n}d", "${n}d"),
+        ("-e\"${n}d\"", "\"${n}d\""),
+        ("\"-e${n}d\"", "\"${n}d\""),
+        ("'-e$d'", "'$d'"),
+        ("\\-e\\$d", "\\$d"),
+        ("-e\"it's\"", "\"it's\""),
+        ("-e''", ""),
+    ] {
+        assert_eq!(past(raw, 2), script, "{raw}");
+    }
 }

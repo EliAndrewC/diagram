@@ -122,3 +122,12 @@
 - **Taken**: the text stands, decided before the conversion ("by any route (`-m`, `-F -`, `-F <file>`, `--trailer`)"; "a co-author trailer addressed to anything but `noreply@anthropic.com`, by any route (`-m`, `-F -`, `-F <file>`, `--trailer`)"; "a `git commit -m` carrying a double quote, a newline or a second `-m`, because the broken form parses cleanly into the wrong message"; "Where the message is unambiguous and the result passes every rule, the command is rewritten into a quoted `-F -` heredoc"; "a `sed -i` whose script opens on a variable that may be empty, which would then edit every line of the file"), and the code is to follow, filed as 527 T29, 527 T30.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes, a foreign co-author address in a message under such a delimiter is committed; a wrong write passes, git writes the foreign address as an ordinary `Co-authored-by:` trailer; a wrong write passes, the cut message is committed where the stray word matches a path, and otherwise the command runs only to fail on the pathspec; a wrong write passes, the moved message loses its subject to the command or is left empty; a wrong write passes, with `n` empty every line of every file `xargs` hands over is edited.
 - **Reopens**: a foreign co-author trailer in a `-F -` body under `<<'END-MSG'` is shown to be refused under `coauthor_address` (527 T29); git is shown to write no co-author trailer for a `--trailer` value that joins `Co-authored-by` to its name with `=` (527 T29); a `-m` message whose inner double quotes enclose two or more words is shown to be refused under `commit_dash_m` (527 T29); bash is shown to start a pending heredoc's body at a backslash-continued newline or at one inside a later quoted string, so the moved message reaches git whole (527 T29); a `sed -i "${n}d"` run through `xargs -0` or `sudo -u <user>` is shown to be refused under `sed_address` (527 T30).
+
+## 2026-12-25: a `sed -i` script glued to its option is read (527 T27)
+
+- **Weighed**: `sed -i -e${n}d` and `sed -i --expression=${n}d` passed `sed_address`, since the code read a script glued to `-e` as it
+  read a file's name glued to `-f`.
+- **Taken**: `sed_address` holds a glued script as it holds one in the next word; the file's name after `-f`
+  is still not judged.
+- **Rejected**: no other option was weighed.
+- **Reopens**: a glued script refused though its variable could not be empty.

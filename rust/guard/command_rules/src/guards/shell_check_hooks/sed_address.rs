@@ -21,26 +21,28 @@ const MESSAGE: &str = "BLOCKED: `sed -i` with the script {} opens on a variable:
 edits EVERY line. Write `${n:?}` for `$n` or `${n}`, and assign a substitution's result first (`n=$(...)`) so an empty one stops \
 the command.";
 
-// What the word after an option is - an operand, a script (`-e`), a script's file (`-f`) or a value skipped (`-l`) - or whether
-// the option gave the script itself (`-es/a/b/`, `-fscript.sed`).
+// What the word after an option is - an operand, a script (`-e`), a script's file (`-f`) or a value skipped (`-l`) - or what the
+// option's own word holds: a script past its first characters, so many of them (`-es/a/b/`), or a script's file (`-fscript.sed`).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Next {
     Operand,
     Script,
     Skip,
     File,
-    Given,
+    Glued(usize),
+    FileGiven,
 }
 
 // What one short-option word (`-n`, `-Ei`, `-i.bak`, `-e`) says: whether it edits in place, and what the next word is - the first
 // `i`, `e`, `f` or `l` ends the word, as sed reads it.
 fn short_flags(flags: &str) -> (bool, Next) {
-    for (k, c) in flags.char_indices() {
+    for (nth, (k, c)) in flags.char_indices().enumerate() {
         let last = k + 1 == flags.len();
         match (c, last) {
             ('i', _) => return (true, Next::Operand),
             ('e', true) => return (false, Next::Script),
-            ('e' | 'f', false) => return (false, Next::Given),
+            ('e', false) => return (false, Next::Glued(nth + 2)), // the `-` and the letters up to the `e`
+            ('f', false) => return (false, Next::FileGiven),
             ('f', true) => return (false, Next::File),
             ('l', true) => return (false, Next::Skip),
             ('l', false) => return (false, Next::Operand),
@@ -58,15 +60,32 @@ fn option(v: &str) -> Option<(bool, Next)> {
         "--file" => (false, Next::File),
         "--line-length" => (false, Next::Skip),
         _ if v.starts_with("--in-place=") => (true, Next::Operand),
-        _ if v.starts_with("--expression=") || v.starts_with("--file=") => (false, Next::Given),
+        _ if v.starts_with("--expression=") => (false, Next::Glued("--expression=".len())),
+        _ if v.starts_with("--file=") => (false, Next::FileGiven),
         _ if v.starts_with("--") => (false, Next::Operand),
         _ => short_flags(v.strip_prefix('-').filter(|f| !f.is_empty())?),
     })
 }
 
-// The script words of the sed at `at` in `seg`, when it edits in place: each `-e`'s, else its first operand; none where `-f` or a
-// glued `-e` gives it.
-fn in_place_scripts(seg: &[Word], at: usize) -> Vec<&Word> {
+// `raw` past its first `skip` characters, quotes and backslashes not counted, a quote still open there put back before the rest: the
+// script of `-e"${n}d"` and of `"-e${n}d"` is `"${n}d"`.
+fn past(raw: &str, skip: usize) -> String {
+    let (mut left, mut open) = (skip, None);
+    for (at, c) in raw.char_indices() {
+        match c {
+            '"' | '\'' if open == Some(c) => open = None,
+            '"' | '\'' if open.is_none() => open = Some(c),
+            _ if left == 0 => return open.into_iter().chain(raw[at..].chars()).collect(),
+            '\\' => {}
+            _ => left -= 1,
+        }
+    }
+    String::new()
+}
+
+// The scripts, as written, of the sed at `at` in `seg`, when it edits in place: each `-e`'s, the next word or glued to it, else its
+// first operand; none where `-f` gives it.
+fn in_place_scripts(seg: &[Word], at: usize) -> Vec<String> {
     let (mut in_place, mut scripts, mut given, mut operand) = (false, Vec::new(), false, None);
     let mut words = seg[at + 1..].iter();
     while let Some(w) = words.next() {
@@ -75,27 +94,21 @@ fn in_place_scripts(seg: &[Word], at: usize) -> Vec<&Word> {
             continue;
         };
         in_place |= edits;
+        given |= !matches!(next, Next::Operand | Next::Skip);
         match next {
-            Next::Script => {
-                given = true;
-                scripts.extend(words.next());
-            }
-            Next::File => {
-                given = true;
+            Next::Script => scripts.extend(words.next().map(|s| s.raw.clone())),
+            Next::Glued(skip) => scripts.push(past(&w.raw, skip)),
+            Next::File | Next::Skip => {
                 words.next();
             }
-            Next::Skip => {
-                words.next();
-            }
-            Next::Given => given = true,
-            Next::Operand => {}
+            Next::Operand | Next::FileGiven => {}
         }
     }
     if !in_place {
         return Vec::new();
     }
     if !given {
-        scripts.extend(operand);
+        scripts.extend(operand.map(|w| w.raw.clone()));
     }
     scripts
 }
@@ -120,8 +133,8 @@ pub(super) fn empty_address(cmd: &str) -> Option<String> {
             let at = runs_sed(seg)?;
             in_place_scripts(seg, at)
                 .into_iter()
-                .find(|w| BARE_OPENING.is_match(&w.raw).unwrap_or(false))
-                .map(|w| MESSAGE.replacen("{}", &format!("`{}`", w.raw), 1))
+                .find(|w| BARE_OPENING.is_match(w).unwrap_or(false))
+                .map(|w| MESSAGE.replacen("{}", &format!("`{w}`"), 1))
         })
 }
 

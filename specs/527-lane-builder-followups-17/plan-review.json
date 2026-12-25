@@ -458,6 +458,51 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T27": {
+   "section_sha256": "ae9055a8bca84b9671560696a4a75761baba61fd73dd91b263a9f53b6c196e88",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-glued-script-judged",
+     "summary": "A script glued to -e, a bundle ending in e, or --expression= is judged like one in the next word; a script file's name glued to -f is not judged",
+     "class": "within",
+     "why": "It is the task line's second form, fixed in code with the decision's text standing. A -f file name is not a script, so the text does not reach it."
+    },
+    {
+     "id": "D2-raw-word-cut",
+     "summary": "The option's letters are counted off the raw word and an open quote is put back before the script",
+     "class": "within",
+     "why": "A means of telling whether the script opens on a variable, which is the decision's own condition."
+    },
+    {
+     "id": "D3-what-passes",
+     "summary": "A glued ${n:?}, a single-quoted script, an escaped $ and a sed with no -i pass",
+     "class": "within",
+     "why": "None is a sed -i whose script opens on a variable that may be empty: :? stops the shell on an empty value, the quoted and escaped forms hold no variable, and without -i no file is edited."
+    },
+    {
+     "id": "D4-continued-line-left-to-T26",
+     "summary": "The task line's first form, a script on the line after `sed -i \\`, is not fixed here; T26 fixes it in the word splitter",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line asks for both forms, so leaving one out narrows this task. The outcome is still owed in the same feature: the plan places the cause in take_piece, which T26's line names along with a sed -i written over continued lines, and FR-003 keeps 527 open until T26 is ticked or withdrawn. A second fix in sed_address.rs would be dead code once T26 lands. The ruling rests on the plan's quotation of T26, which is not in the bundle; if T26 is withdrawn or lands without that form, the form comes back to T27."
+    },
+    {
+     "id": "D5-other-readers",
+     "summary": "A glued -F<file> and -aF, unread by the guard's other readers, are left to T22; a wrapper's options to T30; other wrappers, then and do to 526 T05",
+     "class": "within",
+     "why": "The task line is about a sed -i script and is filed beside what 526 T05 files. None of these is in it, and each is named with the task that holds it."
+    },
+    {
+     "id": "D6-refusal-wording",
+     "summary": "The refusal's wording is unchanged and shows the script without its option",
+     "class": "within",
+     "why": "Nothing asked for a wording change, and the decision's text stands."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -673,6 +718,18 @@
   },
   "### T32 Approach (checklist part A)": {
    "sha256": "8fbc6f701fcec7a23a7866721e25f60d191029f32a7996c033df5ea3cc799254",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T27 (a `sed -i` script glued to its option is not read)": {
+   "sha256": "58e6d4e79409894da33ca8b1e270f4cf158cd4dad82ecd3fd12213e627a29cf7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Approach (checklist part A)": {
+   "sha256": "684e3658794cf8157cbe90a2cd5285c1edf3f9e71cb67bb1c67b2793be7b08a5",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -1780,6 +1837,53 @@
      "summary": "The other readers of the owed rows (aside, blocking_for, batch_triggers, bundle and ruling, fixloop) are left as they are",
      "class": "within",
      "why": "By the plan's account none tells anyone a ruling is owed, which is all the task line is about."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T27 (a `sed -i` script glued to its option is not read)",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-glued-script-judged",
+     "summary": "A script glued to -e, a bundle ending in e, or --expression= is judged like one in the next word; a script file's name glued to -f is not judged",
+     "class": "within",
+     "why": "It is the task line's second form, fixed in code with the decision's text standing. A -f file name is not a script, so the text does not reach it."
+    },
+    {
+     "id": "D2-raw-word-cut",
+     "summary": "The option's letters are counted off the raw word and an open quote is put back before the script",
+     "class": "within",
+     "why": "A means of telling whether the script opens on a variable, which is the decision's own condition."
+    },
+    {
+     "id": "D3-what-passes",
+     "summary": "A glued ${n:?}, a single-quoted script, an escaped $ and a sed with no -i pass",
+     "class": "within",
+     "why": "None is a sed -i whose script opens on a variable that may be empty: :? stops the shell on an empty value, the quoted and escaped forms hold no variable, and without -i no file is edited."
+    },
+    {
+     "id": "D4-continued-line-left-to-T26",
+     "summary": "The task line's first form, a script on the line after `sed -i \\`, is not fixed here; T26 fixes it in the word splitter",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line asks for both forms, so leaving one out narrows this task. The outcome is still owed in the same feature: the plan places the cause in take_piece, which T26's line names along with a sed -i written over continued lines, and FR-003 keeps 527 open until T26 is ticked or withdrawn. A second fix in sed_address.rs would be dead code once T26 lands. The ruling rests on the plan's quotation of T26, which is not in the bundle; if T26 is withdrawn or lands without that form, the form comes back to T27."
+    },
+    {
+     "id": "D5-other-readers",
+     "summary": "A glued -F<file> and -aF, unread by the guard's other readers, are left to T22; a wrapper's options to T30; other wrappers, then and do to 526 T05",
+     "class": "within",
+     "why": "The task line is about a sed -i script and is filed beside what 526 T05 files. None of these is in it, and each is named with the task that holds it."
+    },
+    {
+     "id": "D6-refusal-wording",
+     "summary": "The refusal's wording is unchanged and shows the script without its option",
+     "class": "within",
+     "why": "Nothing asked for a wording change, and the decision's text stands."
     }
    ]
   }
