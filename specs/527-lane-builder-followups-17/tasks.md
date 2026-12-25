@@ -69,3 +69,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T35 [bugfix] [kind: local/tooling] section 6d of tests/hooks/test-finished-run-hooks.sh (once per root run) can fail by chance: it settles until any make of the two-phase fixture is live and only then reads FIRST, so on a loaded machine the second phase may be live already and the wait for a changed live set never holds (30 s, 2 cases red). Seen once on 2026-12-25 at a load average of about 50 to 56, 99 passed and 2 failed, then green on the same code minutes later. The cause is read from the script, not reproduced
       research: rendering
+- [ ] T36 [detection] [bugfix] [kind: local/tooling] make guard-messages started in the background hangs on a cat until its stdin is /dev/null (522 T53's builder, 2026-12-24): a suite's program reads the caller's stdin where none is given it; the target runs its suites with stdin from /dev/null
+      research: rendering
