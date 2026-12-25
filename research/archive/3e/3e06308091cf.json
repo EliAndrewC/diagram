@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-24T17:30:36+00:00",
+ "final_url": "https://web.archive.org/web/20260315084347id_/https://m.mokecn.com/guoxue/info_16606.html",
+ "first": "3e/3e06308091cf/20261224T173032Z",
+ "gm_copies": [],
+ "keys": [
+  "qingdai-niuzu-1987"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "3e/3e06308091cf/20261224T173032Z",
+ "reason": "APIRequestContext.get: Timeout 60000ms exceeded.",
+ "revision": "",
+ "sha256": "341ad5cf10af8cb6b4e7ed3e4edca35d910eb199b5e4fd6a42b153aa20b498df",
+ "url": "https://m.mokecn.com/guoxue/info_16606.html"
+}

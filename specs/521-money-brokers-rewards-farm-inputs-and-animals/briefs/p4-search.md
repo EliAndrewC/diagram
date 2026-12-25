@@ -1,7 +1,7 @@
 <!-- page-load: kind=assertions -->
 # Brief - feature 521, hens and eggs, dogs, hawks (diagram#65 Q2, diagram#65 Q3 and diagram#65 Q4). Session P4: search
 
-You are a FRESH session for one queue's searches: queue C, second half. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
+You are a FRESH session for one queue's searches: queue C, second half. Work in this tree (`/diagram/.worktrees/pages8`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
 **FIRST, read `shared.md` beside this brief (`F521/briefs/shared.md`) whole**: its sections 1 and 2 bind you, and its section 5 is your procedure. Then `request.md` beside `briefs/`, section "diagram#65, verbatim". With those and this brief you need not read the spec or plan. Your queue's letter is `d`. The write sessions that follow you in this tree read only what you save.
 
