@@ -424,3 +424,35 @@ fn the_follow_ups_are_counted_by_the_kind_of_the_change_that_shook_them_out() {
     }
     assert!(!s.contains("speed/"), "{s}");
 }
+
+// Catches a standalone task's landed change read as naming no task, the standalone task its builder filed left out of the count, and
+// its keys written with a feature's letter.
+#[test]
+fn a_standalone_task_s_change_is_named_and_its_filing_counted() {
+    let dir = repo("pre-review-standalone");
+    let root = dir.path();
+    let file = |id: &str| format!("specs/open/standalone-tasks/{id}.md");
+    let text = |id: &str| format!("---\nid: {id}\ntitle: a\n---\n\nWhy.\n");
+    for (id, subject, named) in [
+        ("S3", "S2: a fix", Some("standalone S2")),
+        ("S4", "standalone S2,S5: a fix", Some("standalone S2,S5")),
+        ("S5", "a fix (standalone S2)", Some("standalone S2")),
+        ("S6", "S3 storage", None),
+    ] {
+        let sha = change(root, &file(id), &text(id), subject);
+        let got = super::subject_and_boxes(root, &sha);
+        assert_eq!(got, (named.map(str::to_owned), 1), "{subject}");
+    }
+    let keys = super::task_keys("standalone S2,S5");
+    assert_eq!(keys, ["standalone S2", "standalone S5"]);
+    let projects = scratch("pre-review-standalone-projects");
+    builder(
+        projects.path(),
+        "a",
+        "BUILDER-BRIEF standalone S2 KIND=fix",
+        1e9,
+        1.0,
+    );
+    let first = super::builders::first_briefs(projects.path());
+    assert!(first.contains_key("standalone S2"), "{first:?}");
+}

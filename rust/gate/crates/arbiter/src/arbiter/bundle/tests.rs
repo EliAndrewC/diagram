@@ -282,7 +282,7 @@ fn a_batch_and_the_command_line() {
     assert!(bundle_cli(&root, &["--batch", "--out", &o])
         .stderr
         .contains(
-            "nothing to batch; 1 owed by other features' pages - name one of them: TRIGGERS="
+            "nothing to batch; 1 owed by other features' pages or left to a running page queue - name one no queue is ruling: TRIGGERS="
         ));
     // the reply form asks `reviewer` of the batch and of each exception, as `make arbiter-ruled BATCH=1` refuses a round's accept
     // without it

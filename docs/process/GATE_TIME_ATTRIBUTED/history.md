@@ -1,3 +1,12 @@
+## 2026-08-27 - a task's time is computed, not typed
+
+- **Weighed**: a task's elapsed time typed at its close, against computed from its recorded start.
+- **Taken**: computed, `clock_read`, for why.md's reason (133 T32, which had recorded about 45 minutes where the transcript's clock
+  gave 12.5; 133 T11 had written 17 for 11). The GM's words on the wrong figure are in
+  `specs/503-top-level-tidy/rulings-2026-08-27.md`: they ask for a breakdown, and the rule is the session's. It stood in
+  `docs/process/iteration-loop/part-2.md` alone until 516 T76 made it a rule here.
+- **Reopens**: an estimated time found recorded as a clock's in more than 4 of the last 200 landed tasks (2%, a GUESS).
+
 ## 2026-10-18 - where a feature's time went is one command
 
 - **Weighed**: a step-back's hand-made script, against a make target that prints its tables; and the time between turns booked by

@@ -32,6 +32,7 @@ link or copy the archive anywhere public: much of it is copyrighted.
 
 ## A source only the GM can fetch
 
+<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.blocked_page_asked_for -->
 A page the container cannot fetch is not thereby unreadable - if the GM can open it, anyone can. The GM downloads it to
 `/host-l7r-repo/academic-sources/` and `make archive-inbox` moves it into the archive (`gm-copies/<file>`, found with
 `make archive-find`). The session reads the archived copy, the footnote links the PUBLIC page and says the copy was read,

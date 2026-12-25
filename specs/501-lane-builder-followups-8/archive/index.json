@@ -405,6 +405,9 @@
       ],
       "T25": [
         "tasks-done/062-T25-T25.md"
+      ],
+      "T69": [
+        "tasks-done/063-T69-T69.md"
       ]
     }
   },
@@ -531,7 +534,8 @@
       "tasks-done/059-T64-T64.md",
       "tasks-done/060-T43-T43.md",
       "tasks-done/061-T40-T40.md",
-      "tasks-done/062-T25-T25.md"
+      "tasks-done/062-T25-T25.md",
+      "tasks-done/063-T69-T69.md"
     ]
   },
   "bound": 20000

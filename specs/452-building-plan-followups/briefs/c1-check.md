@@ -1,7 +1,7 @@
 <!-- page-load: kind=check -->
 # Brief - feature 452, session C1: check and apply
 
-You are a FRESH session for one queue's record checks. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all.
+You are a FRESH session for one queue's record checks. Work in this tree (`/diagram/.worktrees/pages11`). The research record's `CLAUDE.md` applies to you above all.
 
 **FIRST, read `F521/briefs/shared.md`** (`scripts/gates/l7r-gate.sh find F521/briefs/shared.md` prints its path): its sections 1 and 4 bind you; section 2 is about prices and does not. Read `521` there as `452`: commits open `452: `, bundles are `OUT=/tmp/l7r-check/452a-<key or n>-<check>`.
 

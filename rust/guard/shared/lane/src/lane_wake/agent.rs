@@ -12,7 +12,7 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::owed;
-use crate::lane_log::{batches, lines_of, BatchState, REVIEW_FIELD};
+use crate::lane_log::{batches, tail::rows, BatchState, REVIEW_FIELD};
 use l7r_base::names::lane_dir;
 use l7r_base::names::LANE_LOG;
 use l7r_lane_facts::agent::lives;
@@ -29,7 +29,7 @@ pub const LOG: &str = "agent_log";
 // the lines the runner writes again unmoved, so the coordinator is woken for them.
 #[must_use]
 pub fn stranded(common: &Path, proc: &Path) -> Vec<Value> {
-    let lane = lines_of(&lane_dir(common).join(LANE_LOG));
+    let lane = rows(&lane_dir(common).join(LANE_LOG));
     batches(&lane)
         .into_iter()
         .filter(|b| b.open() && b.state == BatchState::Reviewing)

@@ -11,6 +11,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::names::key_for;
 
 use super::{capture, review};
 
@@ -35,7 +36,7 @@ static FORMS: LazyLock<Regex> = LazyLock::new(|| {
         r"(?:\b[Rr]esearch|\b\d{3}) (R\d+(?:(?:, and |, | and | to )R\d+)*)\b",
         r"|\b[Aa]mendments? (\d{1,2}\b(?:(?:, and |, | and | to )\d{1,2}\b)*)",
         r"|\b(D\d+[a-z]?)\b",
-        r"|\b(T\d+)'s (plan section|brief)\b",
+        r"|\b([ST]\d+)'s (plan section|brief)\b",
         r"|(\(its plan section)\b",
         r"|\b(RN-\d+)\b",
     ))
@@ -236,6 +237,7 @@ pub(super) fn sources(
         } else if let Some(id) = group(3) {
             vec![Kind::Decision(id.to_owned())]
         } else if let Some(task) = group(4) {
+            feature = Some(key_for(feature.unwrap_or_default(), task)).filter(|f| !f.is_empty());
             let task = task.to_owned();
             vec![if group(5) == Some("brief") {
                 Kind::Brief(task)

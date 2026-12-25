@@ -29,10 +29,10 @@ use crate::write_file;
 pub(crate) const FILES: [&str; 2] = ["arbiter.jsonl", "gm-review.jsonl"];
 
 // The moved tasks `text` names, each key (`T2`) to its id as written (`T02`): bare, qualified by the closing feature's number, or
-// after its directory name's `#`.
+// after its directory name's `#`, or in its whole id (`F477.T2`).
 fn named(text: &str, closing: &str, slug: &str, moved: &Moved) -> Vec<(String, String)> {
     let qualified = re(&format!(
-        r"(?:(?<!\w){}[ :-]|{}#)(T\d+[a-z]?)\b",
+        r"(?:(?<!\w){0}[ :-]|(?<!\w)F{0}\.|{1}#)(T\d+[a-z]?)\b",
         fancy_regex::escape(closing),
         fancy_regex::escape(slug)
     ));
@@ -66,7 +66,7 @@ fn strings<'a>(v: &'a Value, out: &mut Vec<&'a str>) {
 // `v` with the bare references of every string value qualified; its keys stay.
 fn qualified(v: &Value, closing: &str, moved: &Moved) -> Value {
     match v {
-        Value::String(s) => json!(qualify(s, closing, closing, moved)),
+        Value::String(s) => json!(qualify(s, closing, "", closing, moved)),
         Value::Array(a) => Value::Array(a.iter().map(|x| qualified(x, closing, moved)).collect()),
         Value::Object(o) => Value::Object(
             o.iter()

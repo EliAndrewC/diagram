@@ -28,7 +28,7 @@ use super::events::{
 static TOOL_ID: LazyLock<Regex> = LazyLock::new(|| re(r#""id":\s*"(toolu_[A-Za-z0-9_-]+)""#));
 static STAMP: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"(?m)^#{3,4}\s+(T\d+)\s+(part B|Approach \(re-answered)\s*\(?\s*(\d{4}-\d\d-\d\dT\d\d:\d\d)(?::\d\d)?Z",
+        r"(?m)^#{3,4}\s+([ST]\d+)\s+(part B|Approach \(re-answered)\s*\(?\s*(\d{4}-\d\d-\d\dT\d\d:\d\d)(?::\d\d)?Z",
     )
 });
 

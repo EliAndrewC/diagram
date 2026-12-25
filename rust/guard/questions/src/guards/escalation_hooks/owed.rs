@@ -450,11 +450,10 @@ fn age(seconds: u64) -> String {
 // hours while every prompt says `none due`. A builder's own reversal (its row's `by`) is left out: it holds only that builder's
 // dispatches (`checks::arbiter::blocking_for`), so it is not the session's to rule. So is a plan review's trigger while a
 // builder's tree holds its task (`checks::arbiter::plan_tree`): that builder asks for its ruling itself. So is a research page's
-// round while its page queue runs ([`queues`]), whose sessions rule their own; it is named again once that queue ends.
+// round while its page queue runs (`checks::arbiter::Queues`), whose sessions rule their own; it is named again once that queue ends.
 pub(crate) fn arbiter(clone: &Path) -> Option<String> {
     let now = now();
-    let proc = l7r_base::env::opt(l7r_lane_facts::agent::PROC_ENV);
-    let queues = queues::Queues::read(&dir(clone), Path::new(proc.as_deref().unwrap_or("/proc")));
+    let queues = l7r_check_rounds::checks::arbiter::Queues::of(clone, &l7r_base::env::opt);
     let mut rows: Vec<(f64, String)> = l7r_check_rounds::checks::arbiter::owed(clone)
         .into_iter()
         .filter(|(_, v)| field(v, "kind") != "reversal" || field(v, "by").is_empty())
@@ -851,7 +850,8 @@ fn cli_by(args: &[String], pace: Pace) -> Option<Reply> {
 
 mod built_inside;
 mod filing;
-mod queues;
+#[cfg(test)]
+mod queue_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

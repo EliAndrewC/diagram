@@ -58,6 +58,7 @@ pub mod drained;
 mod owed_now;
 pub mod promotion;
 pub mod quiet;
+pub mod seen;
 // One poll of the wait, a module of its own because the watchdog steps it too.
 pub mod step;
 

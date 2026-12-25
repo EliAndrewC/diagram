@@ -7,6 +7,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_gate_core::record::py_lines;
+use l7r_records::features::lookup::is_home;
 use serde_json::{Map, Value};
 
 use super::super::events::{git, head, iso_utc, py_int, re, read_text, s, ts, Raised, Tally};
@@ -18,7 +19,7 @@ static SPEC_ROUND_FIDELITY: LazyLock<Regex> = LazyLock::new(|| {
         r"^\s*-\s*spec-fidelity[\w-]*, (?:Mode \d,|amendment \d+) round \d+ \(.*?\):\s*([A-Z][A-Z ]+?)(?=[.:]|\s+-|$)",
     )
 });
-static TICKED: LazyLock<Regex> = LazyLock::new(|| re(r"^\+- \[[xX]\] (T\d+[a-z]?)\b"));
+static TICKED: LazyLock<Regex> = LazyLock::new(|| re(r"^\+- \[[xX]\] ([ST]\d+[a-z]?)\b"));
 static DONE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[[xX]\]"));
 static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[[ xX]\]"));
 // Files that no session writes by hand, and the specs' own bookkeeping. They are left out of the feature's diff because the report
@@ -40,7 +41,7 @@ fn inside(t: &str, since: &str, until: &str) -> bool {
 }
 
 // (sha, UTC time, subject) of every commit in [since, until] whose message names the feature (`Feature 375`, `375 T04`, `375:
-// ...`). The colon form is the research clone's: without it a feature worked there seems to have changed almost nothing.
+// ...`), or a standalone task where they are asked for (`S2: ...`, `standalone S2: ...`). The colon form is the research clone's: without it a feature worked there seems to have changed almost nothing.
 //
 // # Errors
 //
@@ -51,8 +52,12 @@ pub fn commits(
     since: &str,
     until: &str,
 ) -> Result<Vec<Commit>, Raised> {
-    let n = py_int(feature)?;
-    let grep = format!("--grep=(Feature|feature) {n}\\b|^{n}[ :]");
+    let grep = if is_home(feature) {
+        "--grep=^standalone S[0-9]|^S[0-9]+:".to_owned()
+    } else {
+        let n = py_int(feature)?;
+        format!("--grep=(Feature|feature) {n}\\b|^{n}[ :]")
+    };
     let mut out = Vec::new();
     for raw in py_lines(&git(
         root,
@@ -306,17 +311,7 @@ pub fn task_starts(root: &Path, name: &str) -> Result<Vec<(String, f64)>, Raised
 pub fn task_ticks(root: &Path, name: &str) -> Result<Vec<(String, f64)>, Raised> {
     // wherever it stood, in either layout; a split feature's tick archives the task into a new part in the same write
     let mut paths = vec!["--".to_owned()];
-    for home in super::super::events::homes(root, name) {
-        paths.extend(
-            [
-                "tasks.md",
-                "tasks-done.md",
-                "archive/tasks-done",
-                "tasks/closed",
-            ]
-            .map(|f| format!("{home}/{f}")),
-        );
-    }
+    paths.extend(super::super::events::ticked_in(root, name));
     let text = git(
         root,
         &["log", "--reverse", "--no-renames", "--format=@@%ct", "-p"]

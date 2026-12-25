@@ -1,6 +1,6 @@
 About: The barracks was the rowhouse (nagaya) where an office's junior staff lodged. A rural intendant's office kept the
 huts and rowhouses of its junior officials on its own grounds, and Takayama's rowhouse for its storehouse keepers
-survives, restored; who else of such an office's staff lived inside is not recorded, though at Omori a mid-ranking official lived in a house of their own in the town. Edo's great town
+survives, restored; how many of such an office's staff lived inside is not recorded, though at Omori a mid-ranking official lived in a house of their own in the town. Edo's great town
 magistracy housed its constables apart, in a district of their own, and the lower warriors who came to Edo with their
 lord lived in rowhouses inside his residence.
 
@@ -15,10 +15,11 @@ retainers on duty in Edo shared one dwelling of their domain's rowhouse; how man
 recorded.
 
 Guesses:
-- How many men the barracks lodges, about fifteen, within ten to twenty for a small office: an intendant governed with about ten retainers of the shogunate and a few local hires, but no page says how many of a
-  rural office's staff the rowhouse lodged, so the figure is this project's own.
+- How many men the barracks lodges, about fifteen, within ten to twenty for a small office: an intendant governed with about ten retainers of the shogunate and a few local hires, and one domain's branch office added a rowhouse for 13 men, but no page says how many of an
+  intendant's staff the rowhouse lodged, so the figure is this project's own.
 - {0097#many-men-share-dwelling}
 - {0097#barracks-length-ceiling}
+- {0097#row-of-48-ft}
 - {0116#stable-stands-smaller-than}
 
 Depiction: The plan lodges the office's staff on its grounds, in a barracks divided into dwellings; nothing in it is

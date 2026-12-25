@@ -22,6 +22,9 @@
 use std::collections::HashMap;
 use std::path::Path;
 
+use l7r_base::names::{is_key, own, STANDALONE};
+use l7r_base::py_text::{is_standalone, is_task};
+
 use super::super::events::git;
 use super::book::Key;
 
@@ -110,21 +113,24 @@ pub fn class_of(path: &str) -> Class {
     }
 }
 
-// A task id, `T` and digits.
+// A task id, a feature's `T7` or a standalone task's `S7`.
 fn tid(w: &str) -> Option<String> {
-    let digits = w.strip_prefix('T')?;
-    (!digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())).then(|| w.to_owned())
+    is_task(w).then(|| w.to_owned())
 }
 
-// A feature number, digits.
+// A feature's key: its number, or the standalone tasks' word.
 fn number(w: &str) -> Option<String> {
-    (!w.is_empty() && w.bytes().all(|b| b.is_ascii_digit())).then(|| w.to_owned())
+    is_key(w).then(|| w.to_owned())
 }
 
 // The feature number and tasks a commit's subject names (the module's doc), none for any other subject.
 #[must_use]
 pub fn named(subject: &str) -> Option<(String, Vec<String>)> {
-    let words: Vec<&str> = subject.split(' ').collect();
+    let mut words: Vec<&str> = subject.split(' ').collect();
+    // a standalone task's id names it alone: `S12: ...`
+    if is_standalone(words[0].trim_end_matches(':')) {
+        words.insert(0, STANDALONE);
+    }
     let first = words.first().copied().unwrap_or_default();
     let mut tasks = Vec::new();
     if let Some(num) = first.strip_suffix(':') {
@@ -176,9 +182,9 @@ pub fn handed_in(texts: &[String]) -> HashMap<String, Vec<(String, String)>> {
         let (feature, tasks) = super::held::holder(field("detail"));
         let pairs: Vec<(String, String)> = tasks
             .iter()
-            .filter_map(|t| match t.split_once(':') {
-                Some((n, id)) => Some((number(n)?, tid(id)?)),
-                None => Some((number(&feature)?, tid(t)?)),
+            .filter_map(|t| {
+                let (n, id) = own(&feature, t);
+                Some((number(n)?, tid(id)?))
             })
             .collect();
         if !pairs.is_empty() {

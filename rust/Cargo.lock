@@ -678,6 +678,7 @@ dependencies = [
  "fancy-regex",
  "l7r_base",
  "l7r_check_rounds",
+ "l7r_lane_facts",
  "l7r_records",
  "l7r_tree_walk",
  "memchr",

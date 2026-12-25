@@ -20,6 +20,7 @@
 80-mon coin	80-mon silver
 80-mon silver	80-mon silver
 8vo	8vo
+96 to the hundred	96 to the hundred
 abatis	abatis
 ablution well	ablution well
 ablution wells	ablution well
@@ -82,6 +83,8 @@ ako	Ako
 ako salt	Ako
 akusui	akusui
 akusuiro	akusui
+album leaf	album leaf
+album leaves	album leaf
 alexandrian laurel	Alexandrian laurel
 alley cropping	alley cropping
 alluvial	alluvial
@@ -282,6 +285,8 @@ bangumi	bangumi
 banner	banner
 banner garrison	banner
 banner garrisons	banner
+banner-bearer	banner-bearer
+banner-bearers	banner-bearer
 bannerman	hatamoto
 bannerman's	hatamoto
 bannermen	hatamoto
@@ -1203,8 +1208,10 @@ dajokan	Daijokan
 dake	dake
 dakyu	dakyu
 dali	Dali
+damask	damask
 damask rose	damask rose
 damask roses	damask rose
+damasks	damask
 damson	damson
 damson cheese	damson cheese
 damsons	damson
@@ -1853,6 +1860,8 @@ fixed courier house	fixed courier house
 fixed courier houses	fixed courier house
 fixed rate	fixed-rate
 fixed-rate	fixed-rate
+flag-bearer	banner-bearer
+flag-bearers	banner-bearer
 flat grain	flat grain
 flat-grained	flat grain
 fletched	fletcher
@@ -1908,6 +1917,8 @@ forelock	forelock
 forelocks	forelock
 foremast hand	foremast hand
 foremast hands	foremast hand
+foreshore	foreshore
+foreshores	foreshore
 forest litter	forest litter
 forest litters	forest litter
 forest stand	forest stand
@@ -2115,6 +2126,8 @@ gate-land lots	gate-land
 gate-mound	mitsuke
 gate-mounds	mitsuke
 gate-rowhouse	nagayamon
+gate-servant	gate-servant
+gate-servants	gate-servant
 gate-throat	gate throat
 gate-town	monzen
 gazetted	gazetted
@@ -2566,6 +2579,8 @@ hikawa	Hikawa
 hiki	hiki
 hikioi	hikioi
 hikiri-ichi	hikiri-ichi
+hikite-jaya	hikite-jaya
+hikitejaya	hikite-jaya
 hikone	Hikone
 hill spacing	hill spacing
 hill-and-plain castle	hill-and-plain castle
@@ -2730,7 +2745,9 @@ hotoke	hotoke
 hou ji	Hou Ji
 houlongshan	houlongshan
 hour of chen	hour of chen
+hour of the dragon	hour of the dragon
 hour of the sheep	hour of the sheep
+hour of the snake	hour of the snake
 hour of xu	hour of xu
 hour of yin	hour of yin
 hour of you	hour of you
@@ -3925,6 +3942,7 @@ machiwari	machiwari
 machiya	machiya
 madake	madake
 made ground	made ground
+maegashira	maegashira
 maff	MAFF
 magariya	magariya
 magistracies	magistracy
@@ -4772,6 +4790,7 @@ patrol strips	patrol strip
 paul pelliot	Pelliot
 paulownia	paulownia
 paulownias	paulownia
+pavilion of admonition	pavilion of admonition
 pawned service	pawned service
 pearl ash	pearl ash
 pearl delta	Pearl delta
@@ -5344,6 +5363,7 @@ ruiju sandai kyaku	Ruiju Sandai Kyaku
 runners	yayi
 running head	running head
 running heads	running head
+running script	running script
 rupee	rupee
 rupees	rupee
 rural town	zaigomachi
@@ -5741,6 +5761,8 @@ shen kuo	Shen Kuo
 shen shi nongshu	Shen shi nongshu
 shenbao	Shenbao
 sheng	sheng
+shenming pavilion	pavilion of admonition
+shenming pavilions	pavilion of admonition
 shi	shi
 shi of silver	shi of silver
 shiba shinmei	Shiba Shinmei
@@ -6579,6 +6601,7 @@ thatch fields	thatch field
 the pool	the pool
 the reform and opening-up	reform and opening-up
 the sparrow's	Sparrow Clan
+the three wu	Three Wu
 thief-taker	thief-taker
 thief-taker's	thief-taker
 thief-takers	thief-taker
@@ -6612,6 +6635,7 @@ three parts a month	three parts a month
 three patrols	three patrols
 three rations	men's rations
 three treasures	Three Treasures
+three wu	Three Wu
 three-bay two-corridor house	three-bay two-corridor house
 three-bay two-corridor houses	three-bay two-corridor house
 three-shuttle cloth	three-shuttle cloth

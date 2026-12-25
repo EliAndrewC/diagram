@@ -311,6 +311,11 @@ fn a_builder_in_the_window_is_counted() {
     std::fs::write(sub.join("agent-w.jsonl"), framed).unwrap();
     let w = builder(&sub.join("agent-w.jsonl"), &a, &known).unwrap();
     assert_eq!((w.task.as_str(), w.calls.len()), ("472 T05", 2));
+    // a standalone task's builder
+    let alone = transcript("standalone S2", "2026-12-01T10:00:00Z");
+    std::fs::write(sub.join("agent-s.jsonl"), alone).unwrap();
+    let s = builder(&sub.join("agent-s.jsonl"), &a, &known).unwrap();
+    assert_eq!(s.task, "standalone S2");
     // a first prompt that is no brief, and one with no timestamp before it
     std::fs::write(
         sub.join("agent-d.jsonl"),

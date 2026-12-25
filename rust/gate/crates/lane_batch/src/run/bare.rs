@@ -109,6 +109,7 @@ impl Bare {
     pub fn handed_in(&self, h: &HandIn, built_on: &[&str]) {
         let detail = format!("{} {}", h.feature, h.tasks.join(","));
         let line = json!({"utc": h.at, "event": "done", "handed_in": true, "detail": detail, "commit": h.commit, "built_on": built_on});
+        let line = l7r_lane::lane_log::built::set_apart(&self.common, line);
         let at = self.common.join(l7r_base::names::POOL_LOG);
         let mut text = std::fs::read_to_string(&at).unwrap_or_default();
         let _ = writeln!(text, "{line}");

@@ -11,6 +11,9 @@ use fancy_regex::Regex;
 use super::py_text::{is_space, strip};
 use super::shape::{strip_heredocs, strip_quotes};
 
+mod edit;
+pub use edit::{edit_reason, edit_texts};
+
 const SEARCHERS: [&str; 7] = ["grep", "egrep", "fgrep", "rg", "ack", "ag", "ripgrep"];
 const REASON_WORDS: usize = 2;
 const REASON_CHARS: usize = 8;

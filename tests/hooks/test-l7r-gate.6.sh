@@ -267,8 +267,8 @@ is "a hook's query at staging, ahead of develop in a tool: develop's, none built
 git -C "$C" update-ref refs/heads/develop "$(git -C "$C" rev-parse staging)"; refresh
 is "develop promoted to staging's tip: its tools built then, once" "develop s4 l7r-gate lane 1" "$(L7R_GATE_TOOLS=1 cgate lane) $(staged_build s4)"
 
-# 10. WITH NO BUILD KEPT AT ALL the check tree at develop waits for develop's (489 T67), where its first command built the same program beside
-# it (11 builds, 1,526 s, 2026-12-17 and 18); beside any kept build it waits for none and builds none
+# 10. PROMOTION'S CHECK TREE COMPILES NOTHING (the GM, 2026-12-24): with no build kept at all it waits for develop's (489 T67), beside any
+# kept build it waits for none, and with none to come it is refused
 hide() { mkdir "$TMP/hid"; mv "$TOOLS"/good* "$TMP/hid/"; }
 unhide() { rm -rf "$TOOLS"/good*; mv "$TMP/hid"/good* "$TOOLS/"; rmdir "$TMP/hid"; }
 roled check
@@ -280,6 +280,7 @@ is "...built once, none its own" "1 0" "$(staged_build v20) $(owns)"
 unhide; refresh; echo b > "$L/rust/gate/lib.rs"
 is "the check tree with a tool edited: the kept build, none its own" "develop v20 l7r-gate x 0" "$(lgate x) $(owns)"
 
+pooled  # a builder's tree is the one that waits for its own commit's build
 # the refresh goes on to a newer develop under the one lock: the tree runs its own commit's build once kept, not waiting for the next
 develop v22 rust/gate/lib.rs v22; dev22=$(git -C "$C" rev-parse develop); tree
 mkdir "$TMP/kept"; cp "$TOOLS/good/"l7r-* "$TMP/kept/"; echo "$dev22" > "$TMP/kept/commit"; echo "$C" > "$TMP/kept/clone"
@@ -294,9 +295,11 @@ is "its commit's build kept, the lock still held: run at once" "kept x" "$(cat "
 mv "$TOOLS/good.$dev22" "$TMP/hid/"; ln -sfn "good.$dev22" "$TMP/hid/good"; rm "$TOOLS/good"; unhide
 exec 7>&-; wait "$waiter"; refresh
 
-# develop's tools that do not build, with none kept: the check tree's own, tried once; beside a kept one, that one, a hook's query too (489 T01)
-develop v23 BREAK x; develop v24 rust/gate/lib.rs v24; tree; hide
-is "develop's tools do not build, none kept: the check tree's own" "own x" "$(lgate x)"
+# develop's tools that do not build, with none kept: the check tree refused, develop's build tried once; beside a kept one, that one, a
+# hook's query too (489 T01)
+roled check; develop v23 BREAK x; develop v24 rust/gate/lib.rs v24; tree; hide
+is "develop's tools do not build, none kept: the check tree refused, none its own" " rc 1 0" "$(lgate x; echo " rc $?") $(owns)"
+is "...in one line that names the copy it runs" 1 "$(L7R_GATE_TARGET="$TMP/b1-target" "$L/scripts/gates/l7r-gate.sh" x 2>&1 | grep -c "refused - check compiles no l7r-gate: it runs develop's kept copy")"
 tree; lgate x > /dev/null
 is "develop's tools do not build: tried once" 1 "$(staged_build v24)"
 unhide; tree
@@ -364,6 +367,16 @@ for k in land review; do
 done
 roled check; echo n > "$L/rust/gate/crates/core/new.rs"
 is "the check tree, l7r-rust's own crate changed: the kept build, none its own" "develop v30 l7r-rust y 0" "$(lgate rust y) $(owns)"
+is "...asked by the setting: the kept build still" "develop v30 l7r-rust y 0" "$(L7R_GATE_OWN_BUILD=1 lgate rust y) $(owns)"
+# a command or a flag that copy does not know: not run there, one line, no red, no build
+mkdir -p "$L/rust/gate/crates/rustc/src" "$L/rust/gate/crates/checks/src"; echo '"recount" "--fast"' > "$L/rust/gate/crates/rustc/src/words.rs"
+echo '"new-check"' > "$L/rust/gate/crates/checks/src/words.rs"
+left() { printf "l7r-gate.sh: not run in promotion: '%s' - develop's kept %s, %s, has no %s; left to validation" "$1" "$2" "${dev30:0:10}" "$3"; }
+is "a command only the snapshot has: left to validation" "$(left recount l7r-rust '"recount"') rc 0 0" "$(L7R_GATE_KEPT_SAID=1 said rust recount) rc $(lgate rust recount > /dev/null; echo $?) $(owns)"
+is "a flag only the snapshot has: the same" "$(left "y --fast=2" l7r-rust '"--fast"')" "$(L7R_GATE_KEPT_SAID=1 said rust y --fast=2)"
+is "a check only the snapshot has, by an unbuilt recipe" "$(left "check new-check" l7r-gate '"new-check"')" "$(L7R_GATE_TOOLS=1 L7R_GATE_STALE_OK=1 said check new-check)"
+is "nothing of it on stdout" "" "$(lgate rust recount)"
+is "a word no build knows: the kept build, which refuses it" "develop v30 l7r-rust y --typo 0" "$(lgate rust y --typo) $(owns)"
 pooled
 builder() { (. "$ROOT/scripts/hooks/lib/tool-source.sh"; tools_builder_tree "$1" && echo yes || echo no); }
 for k in b1 b12 tool-rule; do
@@ -398,10 +411,10 @@ btree; mkdir -p "$L/rust/gate/crates/rustc/src"; echo '"recount"' > "$L/rust/gat
 is "the Phase line: the kept build has not the command" 'the kept build has no "recount"' "$(why rust recount)"
 roled check; echo n > "$L/rust/gate/crates/core/new.rs"
 is "the check tree, its own paths edited: no build, so no Phase line" "" "$(why rust y)"
-rm -rf "$TMP/b1-target"; hide; git -C "$C" rev-parse develop > "$TOOLS/failed"
+pooled; tree; hide; git -C "$C" rev-parse develop > "$TOOLS/failed"
 is "none kept and none to come, the Phase line: a command with no kept-build rule" "no kept-build rule" "$(why x)"
 unhide; rm "$TOOLS/failed"
-pooled; btree; shared_edit
+btree; shared_edit
 is "the Phase line: the tree's own build asked" "own build asked" "$(L7R_GATE_OWN_BUILD=1 why rust y)"
 # 12. A COMMAND WHOSE CRATES THE BUILDER DID NOT EDIT (489 T64): a builder's tree that edited another crate runs a kept build that holds
 # the command's own crates and all they build on - 23 rebuilds, 1,857 s, 2026-12-17 and 18 - silently, being the same code. The crates

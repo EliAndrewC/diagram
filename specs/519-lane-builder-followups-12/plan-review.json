@@ -234,6 +234,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T63 (a guard's in-text escape read a marker that already stood: read in the code by 519 T55, 2026-12-24)": {
+   "sha256": "3fd4a5f3092c73998c2b445f938db165ca1a74e1fc662538693ec4747cd9c564",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T63 Approach (checklist part A)": {
+   "sha256": "4f7de775d2bf5bca9c719d53d70613ff38a65d253f795f505c1e64b85b49f8c1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1543,6 +1555,76 @@
      "summary": "One new test covers not UTF-8, refused by the system, and absent, run on the old code first",
      "class": "within",
      "why": "It covers both unreadable cases the task names and the exempt one, and shows the fault before the fix."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T63 (a guard's in-text escape read a marker that already stood: read in the code by 519 T55, 2026-12-24)",
+    "### T63 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T63-D1",
+     "summary": "Compare the new text's markers with those of the text it replaces (an Edit's old_string, a Write's file on disk); only a marker the edit adds is its reason",
+     "class": "within",
+     "why": "This is what the task line asks for, in both cases it names (Edit and whole-file Write)."
+    },
+    {
+     "id": "T63-D2",
+     "summary": "Match markers by their words, not by the bare count adds_marker uses",
+     "class": "within",
+     "why": "Departs from the task line's method, not its purpose, and that line is the session's build, not the GM's words. Passing over at most as many markers as stood before leaves at least the count's surplus, so every marker a count finds added is still found. The one case it adds is a marker whose reason this edit itself rewrote, which is a reason stated for this edit, as reason_stated asks. Nothing asked for is dropped."
+    },
+    {
+     "id": "T63-D3",
+     "summary": "Fix source_block_hooks.rs (SOURCE_EDIT_OK) with the same shared reader",
+     "class": "within",
+     "why": "Same cause at a second site; it widens the fix to the GM's blocks and narrows nothing."
+    },
+    {
+     "id": "T63-D4",
+     "summary": "Leave the other Edit/Write guards alone: their tokens come from a command, prompt or message",
+     "class": "within",
+     "why": "On the plan's dated reading of each site there is no replaced text for an old marker to stand in, so the fault cannot occur there. No faulty site is excepted."
+    },
+    {
+     "id": "T63-D5",
+     "summary": "No marker of its own: judged as an edit with none, a live permit still passing it; a marker without a reason: the no-reason refusal; otherwise the first sufficient reason is logged",
+     "class": "within",
+     "why": "Keeps the guard's existing outcomes and makes the logged reason the edit's own. The permit is a separate existing route, not a new exception."
+    },
+    {
+     "id": "T63-D6",
+     "summary": "A bare marker is read on its own line alone",
+     "class": "within",
+     "why": "Stops the next line of code standing as a reason; tightens in the asked direction."
+    },
+    {
+     "id": "T63-D7",
+     "summary": "adds_marker keeps its count for the root Makefile's rule",
+     "class": "within",
+     "why": "That rule is about markers added and the task does not ask to change it."
+    },
+    {
+     "id": "T63-D8",
+     "summary": "The refusal text and both process rules state that a marker already in the file does not count, with history entries",
+     "class": "within",
+     "why": "Makes the texts say what the code does; no rule is relaxed."
+    },
+    {
+     "id": "T63-D9",
+     "summary": "Tests: a table for edit_reason, a Write against the disk, and refused/passed pairs for both guards, shown red on the old code first",
+     "class": "within",
+     "why": "The task asks for a test; this covers both named cases and both guards."
+    },
+    {
+     "id": "T63-D10",
+     "summary": "source-block reading its token before it looks for a block is left to 522 T95, already filed",
+     "class": "within",
+     "why": "A different fault from the one T63 names, with its own filed task; T63's ask is met without it."
     }
    ]
   }

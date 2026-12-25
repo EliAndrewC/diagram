@@ -73,6 +73,45 @@ fn a_guard_is_refused_with_no_marker_and_passes_with_a_reason() {
     assert!(edit(&p(&d, "notes.md"), "GUARD_EDIT_OK").is_empty());
 }
 
+// Catches an edit around an old marker, or a Write of a file holding one, passing with no reason of its own.
+#[test]
+fn a_marker_that_already_stood_is_no_reason_for_a_new_edit() {
+    // Asserts GUARD_EDIT_STATES_REASON.reason_stated.
+    let d = world("old-marker");
+    let hook = p(&d, "scripts/hooks/a-hooks.sh");
+    let old = "# GUARD_EDIT_OK: an earlier edit's reason\n";
+    std::fs::write(&hook, format!("{old}a\n")).unwrap();
+    let ask = |tool: &str, input: Value| {
+        let e = Event {
+            name: "PreToolUse".to_owned(),
+            input: json!({"tool_name": tool, "tool_input": input}),
+        };
+        judge(&e, &Session::from_input(&e.input), 1000.0)
+    };
+    let swap = |new: &str| {
+        ask(
+            "Edit",
+            json!({"file_path": hook, "old_string": format!("{old}a"), "new_string": new}),
+        )
+    };
+    let write = |new: &str| ask("Write", json!({"file_path": hook, "content": new}));
+    assert!(refused(
+        &swap(&format!("{old}b")),
+        "put a new GUARD_EDIT_OK in the edit"
+    ));
+    assert!(refused(&write(&format!("{old}b\n")), "is a GUARD"));
+    let own = format!("{old}# GUARD_EDIT_OK: this edit's own reason\nb");
+    assert!(swap(&own).is_empty());
+    assert!(write(&own).is_empty());
+    assert!(refused(
+        &swap(&format!("{old}# GUARD_EDIT_OK\nb")),
+        "with no reason"
+    ));
+    let row = json!({"file": hook, "reason": "a live permit", "at": 900.0});
+    std::fs::write(d.join(".git/l7r-guard-permits.jsonl"), format!("{row}\n")).unwrap();
+    assert!(swap(&format!("{old}b")).is_empty());
+}
+
 #[test]
 fn the_root_makefile_takes_no_marker_and_a_permit_stands_an_hour() {
     // Asserts GUARD_EDIT_STATES_REASON.makefile_permit_only.
@@ -83,7 +122,10 @@ fn the_root_makefile_takes_no_marker_and_a_permit_stands_an_hour() {
         &edit(&root, "GUARD_EDIT_OK: a reason here"),
         "which takes none"
     ));
-    assert!(refused(&edit(&root, "x"), "is a GUARD"));
+    // Its refusal offers no marker, which it does not take.
+    let plain = edit(&root, "x");
+    assert!(refused(&plain, "make the same edit again. Put"));
+    assert!(!refused(&plain, "GUARD_EDIT_OK"));
     let rows = format!(
         "{}\n{}\n",
         json!({"file": root, "reason": "the older one", "at": 100.0}),

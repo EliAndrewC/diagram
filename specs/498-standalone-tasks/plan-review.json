@@ -252,6 +252,54 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T32 (make task-move left behind a closing feature's tasks that are files)": {
+   "sha256": "544c6ae463a172f6ac2df7bc186d3b20851deb25ddacf6e2c2de37aef09b720a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T32 Approach (checklist part A)": {
+   "sha256": "0b46593b11d44f7eddb46f2fbae051655e088dc4297affa37248e9866fa2d4da",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T34 (a feature task filed as a file had its headings in no task's section: found by 498 T32)": {
+   "sha256": "9be1e61fa17336d91e405b4bd57a13545e1726bd781c417d819e85f51b8b5379",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T34 Approach (checklist part A)": {
+   "sha256": "fb8ebc2b6c83ab1243fb15cf049ef99da3fbeba5fdfa8e08de2cc214f4229d44",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T31 (T10's finding: a plan's history is listed and read at the path it stands at now)": {
+   "sha256": "dee570b32c3b33968a75119779c710fdd457fc1d3c675539a5bb75454b2b4b73",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T31 Approach (checklist part A)": {
+   "sha256": "27f7559dd52058a57c6a22e419c2f321324cf283d3192506ffc8082777db0176",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T28 (the measurements and the history readers count a standalone task)": {
+   "sha256": "3f277849c5a52f9ebf0384dddde8261280115597f5283ca4de8d6c4d5cb5cef0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T28 Approach (checklist part A)": {
+   "sha256": "714a81e306b7b4a1cd718e127285dd508b99ef044c0d7a0c96b1b440e2831166",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2607,6 +2655,349 @@
      "why": "Round 1 refused this only while the default became a file here, which would have put every new task in the gap's way. The default now waits on the fix, so this is an order of landings and nothing asked for is dropped."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T32 (make task-move left behind a closing feature's tasks that are files)",
+    "### T32 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T32-a",
+     "summary": "The gather and every later step take tasks that are files as well as box lines; a file moves as a file under its new id, header waits renamed, touches kept, text references qualified, heading renumbered",
+     "class": "within",
+     "why": "FR-005 (the same tools work both forms), FR-002's ids, D1's file name; it is the task as filed."
+    },
+    {
+     "id": "T32-b1",
+     "summary": "The old name is kept in a header field of its own rather than in the title",
+     "class": "within",
+     "why": "FR-002 and FR-003 allow added fields; nothing is lost and the title stays the heading a review is found by."
+    },
+    {
+     "id": "T32-b2",
+     "summary": "That field's value is written `moved-from: 498 T06`, not `F498.T06`",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "It is a header field that names a task. The GM asked for S118 / F123.T118 'to disambiguate', the recorded reading applies that to 'every field that names one' and leaves '495 T45' to prose, and FR-002/FR-004 make any other form in such a field malformed. So every moved file would carry a header the spec calls malformed. The reason given argues for a field over the title, not for this spelling; `moved-from: F498.T06` serves it equally."
+    },
+    {
+     "id": "T32-c",
+     "summary": "Plan and block reviews, queue entry, place, holds, rulings, repairs and task-map row are carried by id in either form; a review stays current where the words are the same, both line-end forms of the digest tried",
+     "class": "within",
+     "why": "FR-005: what a line has, the file has."
+    },
+    {
+     "id": "T32-d",
+     "summary": "The old file goes to tasks/closed/ with a withdrawn field saying where it moved; new and closed files are staged, nothing committed",
+     "class": "within",
+     "why": "D1 and FR-012; the withdrawn value is a date and prose, not a field that names a task."
+    },
+    {
+     "id": "T32-e",
+     "summary": "Refused by name with nothing written: an unreadable file, a stray .md, one id in both forms, a file ticked or archived elsewhere",
+     "class": "within",
+     "why": "FR-004: a malformed file is reported and never dropped."
+    },
+    {
+     "id": "T32-f1",
+     "summary": "Waits of moved tasks stay readable by the queue: bare ids to the same successor, header waits by whole id, a waits clause to another successor as a waits-on tag, a finished one dropped",
+     "class": "within",
+     "why": "Keeps what the task has today (FR-005) and mends a loss found on the way."
+    },
+    {
+     "id": "T32-f2",
+     "summary": "The words `after T5` and `lands before T5` stay prose, so are no longer waits, where the other task went to ANOTHER successor",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The queue held the task on these words before the move and does not after it, and the plan neither carries, names nor files the loss. By its own item 12 that is the wrong outcome being fixed: a moved task that waited on another is started before it. Not impossible: the same bullet writes a waits clause to another successor as [waits-on: F500.T01], 'which the queue reads on any line'. That other lines naming another feature's task are prose is no reason, since this one was a working wait until this tool moved it."
+    },
+    {
+     "id": "T32-g",
+     "summary": "A bare id in a line this tool moved before is read as the closing feature's own; a line moved by hand is read in the feature it names",
+     "class": "within",
+     "why": "Follows from which ids the move leaves bare; no reference is lost."
+    },
+    {
+     "id": "T32-h",
+     "summary": "A whole id in prose is left for the task map to resolve",
+     "class": "within",
+     "why": "FR-006 and SC-005: an old reference reaches the moved task through the map."
+    },
+    {
+     "id": "T32-i",
+     "summary": "The filing's whole-id heading, which section readers do not take, is not mended here but filed as T34, before T33",
+     "class": "within",
+     "why": "A separate defect in the filing, filed and ordered before file tasks become the default; the move itself handles both headings."
+    },
+    {
+     "id": "T32-j",
+     "summary": "Order (after T23, before T33 and T12) and the done test: a mixed move, each refusal, each wait form read back, the flow test through the plan gate",
+     "class": "within",
+     "why": "Matches the task line and narrows nothing."
+    }
+   ],
+   "tasks": [
+    "T32"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T32 (make task-move left behind a closing feature's tasks that are files)",
+    "### T32 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T32-a",
+     "summary": "The gather and every later step of the move take a closing feature's open task files as well as its boxes",
+     "class": "within",
+     "why": "It is the task's own subject, and FR-005 has the same tools work both forms."
+    },
+    {
+     "id": "T32-b1",
+     "summary": "The file moves as a file under the successor's new id: waits-on renamed, one left behind kept by its whole id, touches kept, bare references qualified, heading renumbered",
+     "class": "within",
+     "why": "FR-001 and FR-002: one file, named by its id, waits-on in the forms that say what they name."
+    },
+    {
+     "id": "T32-b2",
+     "summary": "The old name is a field, moved-from: F498.T06, not words in the title",
+     "class": "within",
+     "why": "The value is now in FR-002's form for a feature's task, as the GM asked of fields that name a task; round 1's finding is met. An added field is what his format allows."
+    },
+    {
+     "id": "T32-c",
+     "summary": "A file task gets all a line gets: plan-review entry, block reviews, queue entry, run-list place, holds, rulings, repairs, task-map row",
+     "class": "within",
+     "why": "FR-005: the same tools work both; nothing a line keeps is dropped."
+    },
+    {
+     "id": "T32-c2",
+     "summary": "A review stays current where the section's words are the same, the digest asked of both line endings",
+     "class": "within",
+     "why": "Only a trailing line end is allowed for; changed words still owe a review."
+    },
+    {
+     "id": "T32-d",
+     "summary": "The old file goes to tasks/closed/ with withdrawn: <date>: moved to 499 T02; new and closed files are staged, nothing committed",
+     "class": "within",
+     "why": "FR-012 and D1 put a finished task there. withdrawn holds a date and a reason in prose, where the request says a '495 T45' form goes on being understood; the machine-read link is moved-from and the task map."
+    },
+    {
+     "id": "T32-e",
+     "summary": "Refused by name with nothing written: an unreadable open file, a stray .md in tasks/, a file and box of one id, a file ticked or archived elsewhere",
+     "class": "within",
+     "why": "FR-004: malformed is reported and never dropped; a refusal by name loses no task."
+    },
+    {
+     "id": "T32-f1",
+     "summary": "Waits between tasks that went to the same successor keep readable bare ids; a line's clause is rewritten at its end, one already done dropped",
+     "class": "within",
+     "why": "Keeps the waits the move was losing; a wait on a finished task is already met."
+    },
+    {
+     "id": "T32-f2",
+     "summary": "after T5 and lands before T5, where the other task went to another successor, are written as a wait on the task that waits: the tag on a line, waits-on in a file, on T5 itself for lands before",
+     "class": "within",
+     "why": "Round 1's finding is met: both wordings stay waits, on the right task, in FR-002's form, and item 9 tests one between two successors."
+    },
+    {
+     "id": "T32-f3",
+     "summary": "A tag an earlier move wrote is carried to where the next one's is read",
+     "class": "within",
+     "why": "Keeps a wait through a second move."
+    },
+    {
+     "id": "T32-g",
+     "summary": "A bare id in a line this tool moved before is read as the closing feature's own; only a line moved by hand is read in the feature it names",
+     "class": "within",
+     "why": "It follows from what the tool now leaves bare on purpose; no reference is given up."
+    },
+    {
+     "id": "T32-h",
+     "summary": "A whole id in prose is left as written for the task map to resolve",
+     "class": "within",
+     "why": "SC-005: an old reference to a moved task reaches it; the map is the means."
+    },
+    {
+     "id": "T32-i",
+     "summary": "task-add FORM=file's whole-id heading, which section readers miss, is not mended here but filed as T34, landing before T33",
+     "class": "within",
+     "why": "It is a defect of the filing and the plan readers, not of the move; it is filed and ordered before the file form becomes the default, and the move handles either heading, so it is neither left nor carried into the step it would harm."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T34 (a feature task filed as a file had its headings in no task's section: found by 498 T32)",
+    "### T34 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T34-D1",
+     "summary": "composed fills {T} with the bare id (T06, or S12 for a standalone task) in the text under the header",
+     "class": "within",
+     "why": "The request says nothing of how a heading in the text is written; the GM's 2026-12-19 disambiguation is of metadata fields such as waits-on, and prose ids go on being understood. The task's line offers this form by name. The file is still named and identified by its whole id."
+    },
+    {
+     "id": "T34-D2",
+     "summary": "{T} in a header a SECTION= draft opens with is filled with the whole id",
+     "class": "within",
+     "why": "It keeps the GM's rule that an id in a header says what it names (F123.T118, never a bare number)."
+    },
+    {
+     "id": "T34-D3",
+     "summary": "The readers are not taught the whole id; a file headed by hand with the whole id still reads as a title alone",
+     "class": "within",
+     "why": "The task's line offers heading with the bare id OR reading both, and nothing in the GM's words asks that a text heading be read by its whole id. No tool writes such a heading and none stands in specs/ (find, 2026-12-24), so the task's fault is cured for every file a tool files. The plan states the case openly, with a reason: a reader given no feature would take another feature's task for its own."
+    },
+    {
+     "id": "T34-D4",
+     "summary": "No existing file is mended and no other writer changed: add_section already gives the bare id, task-move keeps a heading's form",
+     "class": "within",
+     "why": "The plan's dated search finds no feature task's file in specs/ yet, so nothing asked for is left undone."
+    },
+    {
+     "id": "T34-D5",
+     "summary": "The old test's assertion of the whole-id heading is replaced by one that the feature's plan gives the task its stub, Approach and Performance checklist, with a second test for header against text",
+     "class": "within",
+     "why": "The old assertion held the fault itself; the new ones test the outcome the task asks for."
+    },
+    {
+     "id": "T34-D6",
+     "summary": "T34 lands before T33",
+     "class": "within",
+     "why": "It is the order the task's own line gives; no words of the GM's are against it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T31 (T10's finding: a plan's history is listed and read at the path it stands at now)",
+    "### T31 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T31-1",
+     "summary": "History lists and reads a plan (plan.md, plan/, the tasks' files) at all three places its feature may stand, not by git's --follow",
+     "class": "within",
+     "why": "What T31's line asks, by the lookup FR-006 and FR-008 rest on; a moved feature keeps its reviews."
+    },
+    {
+     "id": "T31-2",
+     "summary": "A commit holding the plan at two places is read at the first in spec_dir's order",
+     "class": "within",
+     "why": "A tie rule for a state FR-008's one move never leaves (each feature stands once); it leaves no requested case out."
+    },
+    {
+     "id": "T31-3",
+     "summary": "The digest index and the thread's store are keyed by the flat path wherever the feature stands",
+     "class": "within",
+     "why": "Internal cache naming outside git; no reference by path in a living document, and it keeps a history whole across a move."
+    },
+    {
+     "id": "T31-4",
+     "summary": "A plan outside the three places (a test's) is read at its own path, as now",
+     "class": "within",
+     "why": "FR-008 puts every feature in one of the places, so no real feature is left out."
+    },
+    {
+     "id": "T31-5",
+     "summary": "last_tick in approach.rs is fixed the same way, though the task's line does not name it",
+     "class": "within",
+     "why": "The same cause with a wrong outcome (ticked tasks charged as in flight) after the move; fixing known defects as found is the GM's standing rule."
+    },
+    {
+     "id": "T31-6",
+     "summary": "arbiter bundle/sections.rs is left as it is",
+     "class": "within",
+     "why": "By the plan's stated reason the move is itself the newest commit at the new path, so no wrong outcome is left; nothing asked is dropped."
+    },
+    {
+     "id": "T31-7",
+     "summary": "Tests move a feature twice (flat, open, closed) with sections in plan.md, a part and a task's file, plus a tick found after a move, red on the old code first",
+     "class": "within",
+     "why": "Covers both moves the GM's layout makes and every form a section takes."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T28 (the measurements and the history readers count a standalone task)",
+    "### T28 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T28-key",
+     "summary": "Each reader the task line names takes S<n> beside T<n>, keyed by 'standalone' where a feature's number stands",
+     "class": "within",
+     "why": "It carries the GM's S118 id into the readers, and covers every site the task line lists."
+    },
+    {
+     "id": "T28-history",
+     "summary": "Git's history is read through as_lines and list_of over the open and closed standalone folders; a withdrawn file is no landing",
+     "class": "within",
+     "why": "Follows the open/closed layout the GM drew and FR-012's move at closing; a withdrawn task did not land, so counting it would be wrong."
+    },
+    {
+     "id": "T28-is_task",
+     "summary": "Ids are judged by py_text::is_task, so a late note's own box (T07a) is counted too",
+     "class": "within",
+     "why": "D1 allows an id with a letter after its number; this adds tasks that were missed and drops none."
+    },
+    {
+     "id": "T28-text-forms",
+     "summary": "In briefs, hand-ins and subjects 'standalone S2' or a subject opening 'S2: ' is read; in a claim's account 'standalone S2' or 'task S2'; in a process decision's files 'S2' alone",
+     "class": "within",
+     "why": "Neither the request nor the spec fixes a prose form; the GM's S118 example is of a header field. Each kind of text keeps a form by which a standalone task is counted."
+    },
+    {
+     "id": "T28-code-cites",
+     "summary": "In code that cites a decision, S<n> alone is read only where such a task is filed",
+     "class": "within",
+     "why": "Every filed standalone task is still read; what is passed over is text that names no task."
+    },
+    {
+     "id": "T28-reports",
+     "summary": "make feature-report and make where-time take F=standalone",
+     "class": "within",
+     "why": "Gives standalone tasks the reports a feature has; takes nothing away."
+    },
+    {
+     "id": "T28-more-sites",
+     "summary": "Sites beyond the task line with the same cause are changed here too, the rolled-up where-time ticks among them",
+     "class": "within",
+     "why": "Same cause and same purpose, that a task in a file of its own is counted; it leaves nothing asked for undone."
+    },
+    {
+     "id": "T28-left",
+     "summary": "research/prepass.rs, record.rs, task-move and make tick's closing split are left as they are",
+     "class": "within",
+     "why": "As the plan states them, the first two read text no task is worked by and the last two act on a feature's tasks alone; none is a count or report of tasks, and the task line names none of them."
+    },
+    {
+     "id": "T28-carry-open",
+     "summary": "A task that a claims carry opens in the standalone home is still refused; left to T33, before T12",
+     "class": "within",
+     "why": "T28 is about readers that count a task; this is a writer, whose fault reaches a feature's task too. It is refused aloud, not lost, and stays in this feature under a filed task that lands before standalone tasks become many: an order of work, not something dropped."
+    },
+    {
+     "id": "T28-order-done",
+     "summary": "Runs after T23 and T24 and before T12; done when each reader has a test with a standalone task beside a feature's and make feature-report F=standalone runs",
+     "class": "within",
+     "why": "Order and proof only; every reader is covered by the test."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3131,6 +3522,142 @@
      "summary": "make task-move does not carry an open task file of a closing feature; left to T32, before T33 and T12",
      "class": "within",
      "why": "Round 1 refused this only while the default became a file here, which would have put every new task in the gap's way. The default now waits on the fix, so this is an order of landings and nothing asked for is dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T32": {
+   "section_sha256": "9406a7ca560adc7cba356617242a638074f9142c5bcc67a61185a2c098111a40",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T32-a",
+     "summary": "The gather and every later step of the move take a closing feature's open task files as well as its boxes",
+     "class": "within",
+     "why": "It is the task's own subject, and FR-005 has the same tools work both forms."
+    },
+    {
+     "id": "T32-b1",
+     "summary": "The file moves as a file under the successor's new id: waits-on renamed, one left behind kept by its whole id, touches kept, bare references qualified, heading renumbered",
+     "class": "within",
+     "why": "FR-001 and FR-002: one file, named by its id, waits-on in the forms that say what they name."
+    },
+    {
+     "id": "T32-b2",
+     "summary": "The old name is a field, moved-from: F498.T06, not words in the title",
+     "class": "within",
+     "why": "The value is now in FR-002's form for a feature's task, as the GM asked of fields that name a task; round 1's finding is met. An added field is what his format allows."
+    },
+    {
+     "id": "T32-c",
+     "summary": "A file task gets all a line gets: plan-review entry, block reviews, queue entry, run-list place, holds, rulings, repairs, task-map row",
+     "class": "within",
+     "why": "FR-005: the same tools work both; nothing a line keeps is dropped."
+    },
+    {
+     "id": "T32-c2",
+     "summary": "A review stays current where the section's words are the same, the digest asked of both line endings",
+     "class": "within",
+     "why": "Only a trailing line end is allowed for; changed words still owe a review."
+    },
+    {
+     "id": "T32-d",
+     "summary": "The old file goes to tasks/closed/ with withdrawn: <date>: moved to 499 T02; new and closed files are staged, nothing committed",
+     "class": "within",
+     "why": "FR-012 and D1 put a finished task there. withdrawn holds a date and a reason in prose, where the request says a '495 T45' form goes on being understood; the machine-read link is moved-from and the task map."
+    },
+    {
+     "id": "T32-e",
+     "summary": "Refused by name with nothing written: an unreadable open file, a stray .md in tasks/, a file and box of one id, a file ticked or archived elsewhere",
+     "class": "within",
+     "why": "FR-004: malformed is reported and never dropped; a refusal by name loses no task."
+    },
+    {
+     "id": "T32-f1",
+     "summary": "Waits between tasks that went to the same successor keep readable bare ids; a line's clause is rewritten at its end, one already done dropped",
+     "class": "within",
+     "why": "Keeps the waits the move was losing; a wait on a finished task is already met."
+    },
+    {
+     "id": "T32-f2",
+     "summary": "after T5 and lands before T5, where the other task went to another successor, are written as a wait on the task that waits: the tag on a line, waits-on in a file, on T5 itself for lands before",
+     "class": "within",
+     "why": "Round 1's finding is met: both wordings stay waits, on the right task, in FR-002's form, and item 9 tests one between two successors."
+    },
+    {
+     "id": "T32-f3",
+     "summary": "A tag an earlier move wrote is carried to where the next one's is read",
+     "class": "within",
+     "why": "Keeps a wait through a second move."
+    },
+    {
+     "id": "T32-g",
+     "summary": "A bare id in a line this tool moved before is read as the closing feature's own; only a line moved by hand is read in the feature it names",
+     "class": "within",
+     "why": "It follows from what the tool now leaves bare on purpose; no reference is given up."
+    },
+    {
+     "id": "T32-h",
+     "summary": "A whole id in prose is left as written for the task map to resolve",
+     "class": "within",
+     "why": "SC-005: an old reference to a moved task reaches it; the map is the means."
+    },
+    {
+     "id": "T32-i",
+     "summary": "task-add FORM=file's whole-id heading, which section readers miss, is not mended here but filed as T34, landing before T33",
+     "class": "within",
+     "why": "It is a defect of the filing and the plan readers, not of the move; it is filed and ordered before the file form becomes the default, and the move handles either heading, so it is neither left nor carried into the step it would harm."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T31": {
+   "section_sha256": "36e7990926649b171f4dd87508a3bc150d45c11dbb1c36cc46cbb0e1faa74e45",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T31-1",
+     "summary": "History lists and reads a plan (plan.md, plan/, the tasks' files) at all three places its feature may stand, not by git's --follow",
+     "class": "within",
+     "why": "What T31's line asks, by the lookup FR-006 and FR-008 rest on; a moved feature keeps its reviews."
+    },
+    {
+     "id": "T31-2",
+     "summary": "A commit holding the plan at two places is read at the first in spec_dir's order",
+     "class": "within",
+     "why": "A tie rule for a state FR-008's one move never leaves (each feature stands once); it leaves no requested case out."
+    },
+    {
+     "id": "T31-3",
+     "summary": "The digest index and the thread's store are keyed by the flat path wherever the feature stands",
+     "class": "within",
+     "why": "Internal cache naming outside git; no reference by path in a living document, and it keeps a history whole across a move."
+    },
+    {
+     "id": "T31-4",
+     "summary": "A plan outside the three places (a test's) is read at its own path, as now",
+     "class": "within",
+     "why": "FR-008 puts every feature in one of the places, so no real feature is left out."
+    },
+    {
+     "id": "T31-5",
+     "summary": "last_tick in approach.rs is fixed the same way, though the task's line does not name it",
+     "class": "within",
+     "why": "The same cause with a wrong outcome (ticked tasks charged as in flight) after the move; fixing known defects as found is the GM's standing rule."
+    },
+    {
+     "id": "T31-6",
+     "summary": "arbiter bundle/sections.rs is left as it is",
+     "class": "within",
+     "why": "By the plan's stated reason the move is itself the newest commit at the new path, so no wrong outcome is left; nothing asked is dropped."
+    },
+    {
+     "id": "T31-7",
+     "summary": "Tests move a feature twice (flat, open, closed) with sections in plan.md, a part and a task's file, plus a tick found after a move, red on the old code first",
+     "class": "within",
+     "why": "Covers both moves the GM's layout makes and every form a section takes."
     }
    ],
    "verdict": "CLEAR"

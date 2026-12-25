@@ -6353,7 +6353,7 @@
   ]
  },
  "saikyosho": {
-  "def": "In the Edo town magistracy, the room where the magistrate handed down the ruling in a suit.",
+  "def": "In the Edo town magistracy, the judgment room, one of the rooms used in hearing and examining cases.",
   "variants": [
    "saikyosho"
   ]
@@ -6365,7 +6365,7 @@
   ]
  },
  "sengisho": {
-  "def": "In the Edo town magistracy, a room where the parties to a suit or an accused person were examined; the inner sengisho was a second such room further inside the compound.",
+  "def": "In the Edo town magistracy, an examination room, one of the rooms used in hearing and examining cases; the inner sengisho was a second room of the name.",
   "variants": [
    "sengisho"
   ]
@@ -17172,7 +17172,7 @@
   ]
  },
  "ei-sen": {
-  "def": "A money of account in copper coin that the Fukui domain used to reckon its taxes on goods; the record does not give its rate against ordinary copper cash.",
+  "def": "A money of account, not a coin in use: 1 kan of it stood for 1 ryo of gold. It served to state dues and taxes, and the Fukui domain reckoned its taxes on goods in it; whether at that rate, the record does not say.",
   "variants": [
    "ei-sen"
   ]
@@ -27603,6 +27603,44 @@
    "trivets"
   ]
  },
+ "banner-bearer": {
+  "def": "A man who carried the banner of a lord or a company, in battle or in a procession.",
+  "variants": [
+   "banner-bearer",
+   "banner-bearers",
+   "flag-bearer",
+   "flag-bearers"
+  ]
+ },
+ "foreshore": {
+  "def": "The strip of ground between the foot of a dike and the open water. On a gently sloping foreshore planted with willows and reeds, the waves spend themselves before they reach the dike.",
+  "variants": [
+   "foreshore",
+   "foreshores"
+  ]
+ },
+ "Three Wu": {
+  "def": "An old Chinese name for the low country around Lake Tai, south of the lower Yangtze, where the waters of the region gather.",
+  "variants": [
+   "Three Wu",
+   "the Three Wu"
+  ]
+ },
+ "gate-servant": {
+  "def": "In a Qing county office, a personal servant of the magistrate who kept the gate, as distinct from the office's own runners; such servants lived in rooms and courts beside the halls.",
+  "variants": [
+   "gate-servant",
+   "gate-servants"
+  ]
+ },
+ "pavilion of admonition": {
+  "def": "A pavilion (shenming ting) that the Ming ordered every department and county to build, where the head of each li first mediated quarrels over marriage, fields, house plots and brawls; at Pingyao it stood outside the county office's main gate.",
+  "variants": [
+   "pavilion of admonition",
+   "Shenming pavilion",
+   "Shenming pavilions"
+  ]
+ },
  "Sunpu": {
   "def": "The castle town that is now the city of Shizuoka, southwest of Edo, where Tokugawa Ieyasu kept his residence after he had handed on the office of shogun.",
   "variants": [
@@ -27613,6 +27651,57 @@
   "def": "A long, open sand beach on the Pacific side of the Boso peninsula, east of Edo, in what is now Chiba prefecture.",
   "variants": [
    "Kujukuri"
+  ]
+ },
+ "maegashira": {
+  "def": "A rank of sumo wrestler, below the titled ranks. Printed rankings of other things, such as pleasure quarters, borrowed the wrestlers' ranks and their division into east and west.",
+  "variants": [
+   "maegashira"
+  ]
+ },
+ "hikite-jaya": {
+  "def": "A teahouse of a licensed quarter that brought guests to the courtesans' houses and took a commission from the house for each.",
+  "variants": [
+   "hikite-jaya",
+   "hikitejaya"
+  ]
+ },
+ "96 to the hundred": {
+  "def": "A custom of counting copper coins in which a string of 96 passed as a full 100 mon.",
+  "variants": [
+   "96 to the hundred"
+  ]
+ },
+ "album leaf": {
+  "def": "In China, a single small sheet of painting or calligraphy made to be kept with others in an album. Artists sold them by the piece or in sets, such as twenty-four leaves of flowers.",
+  "variants": [
+   "album leaf",
+   "album leaves"
+  ]
+ },
+ "running script": {
+  "def": "A flowing hand of Chinese writing, quicker than the formal regular script, in which strokes run into one another.",
+  "variants": [
+   "running script"
+  ]
+ },
+ "damask": {
+  "def": "A cloth, often of silk, with a pattern woven into it in the same color, so that the figures show by the way they catch the light.",
+  "variants": [
+   "damask",
+   "damasks"
+  ]
+ },
+ "hour of the snake": {
+  "def": "One of the twelve two-hour divisions of the old Japanese day, about 9 to 11 in the morning.",
+  "variants": [
+   "hour of the snake"
+  ]
+ },
+ "hour of the dragon": {
+  "def": "One of the twelve two-hour divisions of the old Japanese day, about 7 to 9 in the morning.",
+  "variants": [
+   "hour of the dragon"
   ]
  },
  "bailer": {

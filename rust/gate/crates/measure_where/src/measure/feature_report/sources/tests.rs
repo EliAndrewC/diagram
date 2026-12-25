@@ -65,6 +65,26 @@ fn the_commits_their_lines_and_their_gates_are_read() {
 }
 
 #[test]
+fn the_standalone_tasks_commits_and_ticks_are_read() {
+    let d = tree("measure-sources-standalone");
+    let text = "---\nid: S2\ntitle: two\n---\n\nWhy.\n";
+    let own = |f: &str| format!("specs/{f}/standalone-tasks/S2.md");
+    put(&d, &own("open"), text);
+    git(&d, "2026-11-01T12:00:00Z", &["add", "-A"]);
+    git(&d, "2026-11-01T12:00:00Z", &["commit", "-qm", "S2 filed"]);
+    std::fs::remove_file(d.join(own("open"))).unwrap();
+    put(&d, &own("closed"), text);
+    git(&d, "2026-11-01T13:00:00Z", &["add", "-A"]);
+    git(&d, "2026-11-01T13:00:00Z", &["commit", "-qm", "S2: done"]);
+    let ticks = task_ticks(&d, "standalone-tasks").unwrap();
+    assert_eq!(ticks.len(), 1);
+    assert_eq!(ticks[0].0, "S2");
+    let named = commits(&d, "standalone", "", "").unwrap();
+    let subjects: Vec<&str> = named.iter().map(|c| c.2.as_str()).collect();
+    assert_eq!(subjects, ["S2: done"]);
+}
+
+#[test]
 fn the_spec_tasks_and_starts_are_read() {
     let d = tree("measure-sources-tasks");
     let rounds = spec_rounds("- Round 1 (x): CHANGES REQUIRED - a\n- spec-fidelity-verify, amendment 3 round 2 (y): NOT FAITHFUL\n- other\n");
