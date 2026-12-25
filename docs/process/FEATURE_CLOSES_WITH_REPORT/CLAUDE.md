@@ -1,15 +1,15 @@
 No route closes a feature without its report and the measurements other specs carried to it
 
-- `every_route_asks`: the last `make tick` of a feature, `make gm-reviewed` where the GM's box is its one open box, and the push
-  of each touched feature that reads closed (every task ticked, or a status line opening `Done`, `Superseded by` or `Withdrawn`)
-  ask one check, `l7r-gate close-check`, and are refused with its reasons. Pay what each reason names, then run the route again.
+- `every_route_asks`: the last `make tick` of a feature, `make gm-reviewed` where the GM's box is its one open box, and a task's
+  hand-in (`make builder-done`) and the push, of each touched feature that reads closed (every task ticked, or a status line
+  opening `Done`, `Superseded by` or `Withdrawn`), ask one check, `l7r-gate close-check`, and are refused with its reasons. Pay what each reason names, then run the route again.
 - `report_stands`: a feature with no `report.md` in its directory may not close. `make feature-report F=<n> WRITE=1` writes it.
 - `carried_key_held`: a spec's `` `Carried: SC-<nnn> -> <feature> <key>` `` holds that feature open until its
   `measurements.json` has the key. Measure it and add the key, or amend the declaring spec, reviewed like any amendment.
 - `earlier_closed_exempt`: the features named in `scripts/gates/closed-before-375.txt` are not asked. No name is added.
 - `push_escape`: `CLOSE_OK="<reason>"` on the push or on `make land` skips the check there; the push records it. No known case
   qualifies, so a missing report is written and a missing key is measured or its spec amended, not escaped. The reason is
-  two words or more and eight characters. The tick and `make gm-reviewed` have no escape.
+  two words or more and eight characters. The tick, `make gm-reviewed` and the hand-in at `staged` have no escape.
 - `large_report_cut`: a report past 20,000 bytes is written as an index and parts under `report/`; a section past `INLINE`
   (16,384 bytes, a GUESS) moves to parts. Nothing is refused, so there is no escape.
 

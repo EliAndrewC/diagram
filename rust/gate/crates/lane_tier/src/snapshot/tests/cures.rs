@@ -148,7 +148,7 @@ pub(super) fn said_step(
     step(&tier, &mut None).unwrap();
 }
 
-fn panicked(test: &str) -> String {
+pub(super) fn panicked(test: &str) -> String {
     format!("thread '{test}' panicked at gate/crates/checks/src/x.rs:1:5:\n")
 }
 
