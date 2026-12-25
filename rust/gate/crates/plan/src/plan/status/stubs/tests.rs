@@ -40,7 +40,7 @@ fn owed(review: &Value, plan: &str, done: &str) -> Vec<String> {
 
 // The shapes a leftover stub stands in: the first heading's stub beside the written one, a second Approach heading, and the stub above its
 // written copy, whose key the copy takes.
-// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.stub_removal_owes_nothing.
 #[test]
 fn a_stub_removed_beside_its_task_s_written_section_owes_no_review() {
     let now = format!("# p\n\n{WRITTEN}");
@@ -63,7 +63,7 @@ fn a_stub_removed_beside_its_task_s_written_section_owes_no_review() {
     assert_eq!(archived, [none.clone(), none.clone(), none]);
 }
 
-// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.stub_removal_owes_nothing.
 #[test]
 fn a_removal_that_may_take_a_decision_is_owed_still() {
     let now = format!("# p\n\n{WRITTEN}");
@@ -101,7 +101,7 @@ fn a_removal_that_may_take_a_decision_is_owed_still() {
 
 // After a whole review's CLEAR and after `make decide`'s, `make plan-delta` and the task's own tick answer alike, the stub's text read from
 // the plan's history.
-// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.stub_removal_owes_nothing.
 #[test]
 fn plan_delta_and_the_tick_owe_nothing_for_a_removed_stub() {
     let was = format!("# p\n\n{WRITTEN}\n{}", stub_under(APPROACH));

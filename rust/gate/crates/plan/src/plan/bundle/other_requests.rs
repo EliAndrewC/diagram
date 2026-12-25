@@ -22,6 +22,7 @@ static CITED: LazyLock<Regex> = LazyLock::new(|| {
 
 // Each other feature `texts` cite, in order of first citing: (its number, Some((its `request-<n>.md` file name, the file's text)), or None
 // where no feature of that number in this tree holds a request.md).
+// PROCESS: PLAN_REVIEWED_BEFORE_TICK.cited_request_in_bundle
 pub(super) fn other_requests(
     spec_dir: &Path,
     texts: &[&str],

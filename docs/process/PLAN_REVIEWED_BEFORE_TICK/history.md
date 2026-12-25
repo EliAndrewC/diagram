@@ -68,7 +68,7 @@
   (`docs/records/measurements/2026-12-18/489-t90-reviews-after-clear/results.md`).
 - **Rejected**: clearing more by tool: 23 of the other 27 changed what a section says, where only a reader can tell a
   corrected figure from a changed decision; 3 were asked beside the first review and one mixed a stub with other text.
-- **Taken**: in `blocks_judged`, as why.md gives it: never a stub in a BLOCKED round, nor one whose reviewed text is not found.
+- **Taken**: `stub_removal_owes_nothing`, its limits in why.md.
 - **Reopens**: a decision removed with a stub ruled unfilled.
 
 ## A task that lands no code: reviewed, or a filing checklist in the review's place (2026-12-18, 489 T89)
@@ -147,3 +147,49 @@
   promotion, where the gate refused eight batches in a row for 501's withdrawn T10 (lane-635 to lane-642).
 - **Taken**: `push_scope` leaves a withdrawn task out; a written section removed beside one still asks its review.
 - **Reopens**: a built task ticked in the withdrawal's form to pass the gate.
+
+## A sibling's verdicts that stand on staging: judged again, or read there (2026-12-12, 477 T425)
+
+- **Weighed**: `make plan-delta` reading the tree's own record alone, against reading `staging`'s record of the feature beside it.
+- **Rejected**: the tree's record alone: 485 T02's first review judged 9 blocks where 2 were its own, and was BLOCKED on
+  blocks none of which was its own.
+- **Taken**: `staged_verdicts_read`, on `make plan-delta`'s read alone.
+- **Reopens**: a block passed on `staging`'s verdict that the tick or the push then holds.
+
+## A task filed from another feature's request: its own feature's request alone, or both (2026-12-12, 477 T414)
+
+- **Weighed**: a bundle holding its own feature's `request.md` alone, against one that adds each other request a block or a task
+  line cites.
+- **Rejected**: its own alone: 477 T407's review could not read the 483 request its section cites, as its reviewer said, and 13
+  such citations stood in the plans and tasks.
+- **Rejected**: the cited part alone: a citation names no part. Whole, 483's was 44,821 bytes, which the reviewer searches.
+- **Taken**: `cited_request_in_bundle`.
+- **Reopens**: a review that ran out of room on a request it was carried.
+
+## A close-out's evidence: the decision quiz kept, or dropped (2026-12-16, 485 T130)
+
+- **Weighed**: `make procedure-close` asking a passed quiz beside the format verdict, the triage and the scope, against asking none.
+- **Rejected**: the quiz: it was the trials' check, and took 8.7% of five close-outs' cost, its fix rounds not counted.
+- **Taken**: `reviewer_records` without it, the GM's word (485's `request.md`, "the close-out's decision quiz"); `make
+  decision-quiz` stays for a run by hand.
+- **Reopens**: a converted decision, its close-out clear, found to mislead a reader.
+
+## A builder's plan review: after the work, or beside it (2026-12-23, 516 T28)
+
+- **Weighed**: the section written and sent once the work and its checks are done, against written and sent first, the work going on
+  beside its review.
+- **Rejected**: after the work: of 67 reviews in 24 hours 61 were sent after the builder's checks had run, and in the 29 followed
+  whole the builder waited a median of 1.0 minute each.
+- **Taken**: `reviewed_beside_work`, the GM's word (516's `request.md`, "the plan review beside the work"). 516 T28 stays open for the
+  brief's STOP POINT line and for a comparison of the share BLOCKED and the rework after it.
+- **Reopens**: second reviews of a changed section that cost more than the early verdicts save.
+
+## Four rules the code carried and the card did not state (2026-12-25, 528 T58)
+
+- **Weighed**: this decision, `PLAN_LINTED_BEFORE_REVIEW`, `LATER_ROUND_READS_DIFF` and `BUILDER_STOPS_READY_TO_LAND`, as the owner of
+  `stub_removal_owes_nothing`, `staged_verdicts_read`, `cited_request_in_bundle` and `reviewed_beside_work`.
+- **Taken**: this decision: which blocks owe a verdict, what the reviewer is given and when it is asked are weighed together with
+  what the tick asks.
+- **Rejected**: `PLAN_LINTED_BEFORE_REVIEW`, what a script mends before a review; `LATER_ROUND_READS_DIFF`, a spec review's later round;
+  `BUILDER_STOPS_READY_TO_LAND`, where a builder ends. None is weighed again when one of the four changes.
+- **Reopens**: one of the four changed for a reason that is not the plan review's.

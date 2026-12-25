@@ -60,12 +60,20 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   answer is true. A
   `make task-add` stub not yet written decides nothing either: it is owed by its own tick alone. A removed block is owed, as
   any change, unless it was moved unchanged to `plan-done.md` or a `plan/` part, or it was the unfilled stub of a task closed
-  withdrawn (`make task-withdraw`'s dated box) or built inside another's, or it was an unfilled stub a CLEAR had read and a
-  block somebody wrote under its task's heading still stands: the template's words decide nothing, so a reviewer asked again
-  has nothing to rule on. A filled block removed is owed whatever its box says.
+  withdrawn (`make task-withdraw`'s dated box) or built inside another's, or `stub_removal_owes_nothing` passes it. A filled
+  block removed is owed whatever its box says.
   A section rewritten after its CLEAR and then archived reads as removed too, since the archive holds no reviewed text of it. It
   is owed where its own task is decided alone: that task's tick, the push that lands it, and `make plan-delta` in a tree held
   for it, for a repair, or by no builder. A sibling's reviewer handed it has nothing to judge it by, and one was BLOCKED so.
+- **`stub_removal_owes_nothing`: the template's words decide nothing**, so a reviewer asked again about their removal has nothing
+  to rule on. It stops where the removal may take a decision with it, and the block is then owed as any removed block is: no
+  block somebody wrote under the task's heading stands, the stub's round was BLOCKED (that round's to answer), its reviewed text
+  is not found and so not known to be a stub, or its heading is a bundle's.
+- **`staged_verdicts_read`: a builder's tree starts at `develop`, and a sibling task's review reaches `staging` first.** Read on
+  its own record alone, a tree would send its reviewer the sibling's blocks and the plan's shared decisions, and could be
+  BLOCKED on them. A matching digest is the same text another review ruled on; a block `staging` judged at another text stays
+  owed. It changes only what is bundled: the tick, the push and `make decide` read the tree's own record. Why they do not
+  read `staging`'s too is not recorded.
 - **`build_half_later`: a build half's section is its closing half's to write.** Its hand-in asks neither the plan gate nor
   the Approach block of the task, and puts off the feature-close check (`report.md`, the close's ledger rows) with them;
   every other ask stands, and the closing half's hand-in and the tick owe the section and the close. A
@@ -104,6 +112,11 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   names by path, for a close-out refused on files the arbiter has ruled on, recorded in the row; the format and triage stand,
   and nothing else waives the scope. Why the waiver takes an `accept` alone, where the format verdict takes any
   ruling, is unexplained.
+- **`cited_request_in_bundle`: the reviewer reads the bundle and nothing in the repository.** Its `request.md` is its own
+  feature's, so a task filed from another feature's request would be judged without the GM's words it rests on, a narrowing of
+  them ruled against the task line alone. The request comes whole, as `request-<n>.md`, since a citing block names a request and
+  not which of its parts; where none is cited no file is added, which keeps the bundle lean. A cited request that is not
+  found is said in the bundle's MANIFEST and stops nothing.
 - **`escape_when_held`: an escape is read by what it stood aside.** `PLAN_REVIEW_OK="<reason>"`, its reason two words and
   eight characters, the floor every escape shares (`GUARD_ESCAPE_STATES_REASON`'s floor, a ruling, not measured), is for a plan
   whose review stands where the record cannot show it, such as a review run at a tier the gate does not read; at the push it
@@ -119,3 +132,11 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
 - **`start_not_held`: what the review protects is the tick and the landing**, and neither depends on when the code was written. It
   stops at the spec's review: a plan sent back mostly asks for words or a measurement, while a wrong spec means the wrong thing built.
   No guard holds it either way.
+- **`reviewed_beside_work`: a wrong plan is found before it is built, and the builder does not sit waiting for the verdict.** The
+  reviewer reads the section and never the code, so code written meanwhile reopens nothing. A BLOCKED mostly names a part, a
+  place or a case left out, which is added to what is built; work is thrown away only where the finding makes it wrong, and
+  where it says the task should not be done the builder stops and reports that. The hand-in still asks a CLEAR. It covers
+  the two kinds that write a plan section and then change source, at review-tier `builder`, the one tier that asks a section.
+  `start_not_held` is the same reason for a new feature's first task, whoever builds it. No guard holds it, and one place
+  falls short: the STOP POINT line `make builder-brief` prints still puts the section after the work, and `fix.md` says its
+  own order holds over it.

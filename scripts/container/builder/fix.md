@@ -10,7 +10,8 @@ A bug's fix holds a test that reproduces the bug, written and run with the fix. 
 transcript or a run, show that test failing on the old code first (`common.md`, Code; 494 T94).
 Work that lands NO CODE (documents and records alone) takes a filing checklist in place of the plan review: `make task-add` asked its first three items of a docs task, and `make decide` prints it where the section has none (489 T89).
 
-THE PLAN IS REVIEWED WHILE YOU BUILD (the GM, 2026-12-23, RN-243; PROCESS: GUESS): as soon as you know the approach - for a bug, its
+<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work -->
+THE PLAN IS REVIEWED WHILE YOU BUILD (the GM, 2026-12-23, RN-243): as soon as you know the approach - for a bug, its
 cause - write the plan section, run `make decide`, dispatch the review and START THE WORK AT ONCE; do not wait for the reply. Read it
 at your next pause (`make wait-reply FORM=plan-review`, which answers at once where the verdict is in). BLOCKED mostly
 means MORE, not again: keep what you have built and add what the review found - a part of the line left out, a case or a place not

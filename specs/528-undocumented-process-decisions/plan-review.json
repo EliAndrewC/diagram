@@ -3053,6 +3053,68 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T58": {
+   "section_sha256": "1de30ff3b7e838cd272d2abcec1649cd36fd0f9dd090eafbbb3f68d4b91b52b2",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Four rules join the existing card (staged_verdicts_read, cited_request_in_bundle, stub_removal_owes_nothing, reviewed_beside_work) rather than a new ident",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules on existing ones, and for a check whether each already exists; FR-003 places by the checklist, and the idents weighed are recorded in the history entry."
+    },
+    {
+     "id": "D2",
+     "summary": "10.8 and 12.41 are documented as one rule",
+     "class": "within",
+     "why": "Both findings are carried by the one rule and each gets an outcome; merging the same choice is the duplicate check the GM asked for in his second message."
+    },
+    {
+     "id": "D3",
+     "summary": "05.28's words move from blocks_judged to a rule and paragraph of their own, and the 489 T90 history entry names it",
+     "class": "within",
+     "why": "Gives an already described choice its own ident and citation; the words move with their limits, nothing is dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "reviewed_beside_work stands beside start_not_held; fix.md cites it in place of PROCESS: GUESS and closing-half.md cites it",
+     "class": "within",
+     "why": "FR-005: the documents that carry the finding cite it."
+    },
+    {
+     "id": "D5",
+     "summary": "The STOP POINT line that still puts the section after the work is described in why.md and neither fixed nor filed anew",
+     "class": "within",
+     "why": "FR-006 bars a tool behavior change and turns a fault into a task; 516 T28 already is that open task, and the card states the shortfall as the current state."
+    },
+    {
+     "id": "D6",
+     "summary": "04.19 needs only its missing history entry, since 527 T64 mended why.md",
+     "class": "within",
+     "why": "The finding is completed: the current state is already right and the remaining entry is written here."
+    },
+    {
+     "id": "D7",
+     "summary": "09.32 gets the outcome that SPEC_WORKING_FILES_WHOLE.stub_keeps_its_body already documents it; nothing else changes",
+     "class": "within",
+     "why": "The GM's own check for a finding that already exists in another process decision; it has an outcome naming the rule."
+    },
+    {
+     "id": "D8",
+     "summary": "Reasons come from named task lines, plan sections and part-11.md; why the tick and push do not read staging's verdicts is said to be not recorded",
+     "class": "within",
+     "why": "FR-004 word for word."
+    },
+    {
+     "id": "D9",
+     "summary": "Comments and documents alone; nine named tests cite the new rules",
+     "class": "within",
+     "why": "FR-005 and FR-006: the annotation in the code the GM asked for, with no behavior change."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -6417,6 +6479,70 @@
      "summary": "The Reopens shares are guesses and are written as such",
      "class": "within",
      "why": "FR-004: what no source records is said not to be recorded."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T58 (the plan review's card brought up to date with four rules its code and the builders' files carry and it did not state)",
+    "### T58 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Four rules join the existing card (staged_verdicts_read, cited_request_in_bundle, stub_removal_owes_nothing, reviewed_beside_work) rather than a new ident",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules on existing ones, and for a check whether each already exists; FR-003 places by the checklist, and the idents weighed are recorded in the history entry."
+    },
+    {
+     "id": "D2",
+     "summary": "10.8 and 12.41 are documented as one rule",
+     "class": "within",
+     "why": "Both findings are carried by the one rule and each gets an outcome; merging the same choice is the duplicate check the GM asked for in his second message."
+    },
+    {
+     "id": "D3",
+     "summary": "05.28's words move from blocks_judged to a rule and paragraph of their own, and the 489 T90 history entry names it",
+     "class": "within",
+     "why": "Gives an already described choice its own ident and citation; the words move with their limits, nothing is dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "reviewed_beside_work stands beside start_not_held; fix.md cites it in place of PROCESS: GUESS and closing-half.md cites it",
+     "class": "within",
+     "why": "FR-005: the documents that carry the finding cite it."
+    },
+    {
+     "id": "D5",
+     "summary": "The STOP POINT line that still puts the section after the work is described in why.md and neither fixed nor filed anew",
+     "class": "within",
+     "why": "FR-006 bars a tool behavior change and turns a fault into a task; 516 T28 already is that open task, and the card states the shortfall as the current state."
+    },
+    {
+     "id": "D6",
+     "summary": "04.19 needs only its missing history entry, since 527 T64 mended why.md",
+     "class": "within",
+     "why": "The finding is completed: the current state is already right and the remaining entry is written here."
+    },
+    {
+     "id": "D7",
+     "summary": "09.32 gets the outcome that SPEC_WORKING_FILES_WHOLE.stub_keeps_its_body already documents it; nothing else changes",
+     "class": "within",
+     "why": "The GM's own check for a finding that already exists in another process decision; it has an outcome naming the rule."
+    },
+    {
+     "id": "D8",
+     "summary": "Reasons come from named task lines, plan sections and part-11.md; why the tick and push do not read staging's verdicts is said to be not recorded",
+     "class": "within",
+     "why": "FR-004 word for word."
+    },
+    {
+     "id": "D9",
+     "summary": "Comments and documents alone; nine named tests cite the new rules",
+     "class": "within",
+     "why": "FR-005 and FR-006: the annotation in the code the GM asked for, with no behavior change."
     }
    ]
   }
