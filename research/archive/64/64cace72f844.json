@@ -1,14 +1,19 @@
 {
- "captured": "2026-12-23T07:19:39+00:00",
+ "captured": "2026-12-25T00:20:43+00:00",
  "final_url": "https://web.archive.org/web/20260116041133id_/https://kotobank.jp/word/%E9%98%B2%E9%95%B7%E9%A2%A8%E5%9C%9F%E6%B3%A8%E9%80%B2%E6%A1%88-132308",
  "first": "64/64cace72f844/20261223T071934Z",
  "gm_copies": [],
  "keys": [
   "kotobank-fudo-chushinan"
  ],
- "notes": [],
+ "notes": [
+  "0437-what-did-a-fishing-household-make-in-a-year-and-how-did-that-compare-with-a-farm.notes.html",
+  "0486-what-did-used-clothes-cost-in-japan-and-who-bought-them.notes.html",
+  "0577-what-did-fertilizer-for-a-tan-of-rice-or-cotton-cost.notes.html",
+  "0582-what-did-an-ox-cost-to-buy-keep-or-hire.notes.html"
+ ],
  "outcome": "archived-earlier-snapshot",
- "path": "64/64cace72f844/20261223T071936Z",
+ "path": "64/64cace72f844/20261225T002040Z",
  "reason": "an empty response",
  "revision": "",
  "sha256": "9c352cfde9b54f1306cbabcfc4d4dca04f2d0b92e120805a1311a9176c5f778f",

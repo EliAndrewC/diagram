@@ -1,7 +1,7 @@
 <!-- page-load: kind=assertions -->
 # Brief - feature 521, hens and eggs, dogs, hawks (diagram#65 Q2, diagram#65 Q3 and diagram#65 Q4). Session S6: write
 
-You are a FRESH session for the record edits of one queue. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
+You are a FRESH session for the record edits of one queue. Work in this tree (`/diagram/.worktrees/pages8`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
 **FIRST, read `shared.md` beside this brief (`F521/briefs/shared.md`) whole**: the machine, the other queues, the rules of a figure and the procedure (its section 3) bind you and are not repeated here. Then `request.md` beside `briefs/`, the opening and the parts below of "diagram#65, verbatim". With those and this brief you need not read the spec or plan. Your queue's letter is `d`; your handoff is `F521/briefs/qd-handoff.md`.
 
