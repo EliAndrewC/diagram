@@ -155,12 +155,14 @@ fn what_is_made_of_a_root_is_made_once_while_it_stands() {
     assert_eq!(moves, "- [ ] T1 two\n", "read at the root it is kept under");
     let next = |text: &str| of_root(root, "main", "c", |_| text.to_owned());
     assert_eq!((next("four").as_str(), moving), ("four", 1));
-    let _ = read(root, "main", &many());
-    let cut = of_root(root, "main", "c", |_| {
+    // the moved branch is listed, so its text is kept
+    assert_eq!(next("five"), "four");
+    let cut = of_root(root, "main", "d", |_| {
         failed();
         String::new()
     });
-    assert_eq!((cut.as_str(), next("five").as_str()), ("", "five"));
+    let after = of_root(root, "main", "d", |_| "six".to_owned());
+    assert_eq!((cut.as_str(), after.as_str()), ("", "six"));
 }
 
 // Would catch: the standalone tasks' files listed or read again at each reading of one branch, a file read from the wrong one of their two
@@ -270,4 +272,46 @@ fn a_ranking_asks_where_a_branch_stands_once_and_reads_it_at_one_commit() {
     let moved = (one(&many()), made("c"));
     let second = "- [ ] T1 ranking two\n".to_owned();
     assert_eq!(moved, (second.clone(), second));
+}
+
+// Would catch: a branch that moved since it was listed read by git itself for each text made of it, the listing never brought up to it
+// (S1728), and one listed again for each text.
+#[test]
+fn a_moved_branch_is_listed_once_for_all_that_is_made_of_it() {
+    let t = TempDir::new("specs-listed-moved");
+    let root = t.path();
+    run(root, &["init", "-q", "-b", "main"]);
+    for n in 1..=6 {
+        let rel = format!("specs/{n}-x/tasks.md");
+        put(root, &rel, &format!("- [ ] T1 moved {n}\n"));
+    }
+    let rev = "refs/heads/main";
+    let _ = read(root, rev, &many());
+    put(root, "specs/1-x/tasks.md", "- [ ] T1 moved again\n");
+    let counted = std::rc::Rc::new(Cell::new((0, 0)));
+    let count = std::rc::Rc::clone(&counted);
+    let before = l7r_os::spawn::answering(Some(std::rc::Rc::new(move |cmd: &Command, _: &str| {
+        let has = |word: &str| usize::from(cmd.get_args().any(|a| a == word));
+        let (lists, reads) = count.get();
+        // the spec root's listing and a feature's own files, not the two asks that name the features
+        count.set((lists + has("-r"), reads + has("cat-file")));
+        None
+    })));
+    let reading = ref_tips::Reading::begin();
+    let made = |n: usize| {
+        let read = |at: &str| {
+            super::super::TextsAt::new(root, at)
+                .get(&n.to_string())
+                .to_owned()
+        };
+        of_root(root, rev, &format!("moved {n}"), read)
+    };
+    let texts: Vec<String> = (1..=6).chain(1..=6).map(made).collect();
+    drop(reading);
+    l7r_os::spawn::answering(before);
+    assert_eq!(texts[0], "- [ ] T1 moved again\n");
+    assert_eq!(texts[5], "- [ ] T1 moved 6\n");
+    assert_eq!(texts[..6], texts[6..]);
+    // one listing, and each feature's file read by its id once
+    assert_eq!(counted.get(), (1, 6));
 }

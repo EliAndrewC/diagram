@@ -110,7 +110,9 @@ fn root(dir: &Path, rev: &str) -> Option<String> {
 
 // What `read` makes of `rev`'s spec root alone, told from other readers' by `what`: kept while a listing of that root is, so that a text
 // one ranking asks for many times is put together once. With no listing kept it is read each time. `read` is given the revision to read:
-// the commit `rev` stands at where its text is kept, so that a branch that moves meanwhile gives no text of another root.
+// the commit `rev` stands at where its text is kept, so that a branch that moves meanwhile gives no text of another root. A branch's root
+// is listed first where the listing kept is of an older one: a commit's id asked for few names is not listed ([`files`]), so each text made
+// after a move was read by git itself, and none was kept.
 pub fn of_root(dir: &Path, rev: &str, what: &str, read: impl FnOnce(&str) -> String) -> String {
     let found = kept(|k| k.may_hold(dir, rev))
         .then(|| ref_tips::id(dir, rev))
@@ -124,6 +126,9 @@ pub fn of_root(dir: &Path, rev: &str, what: &str, read: impl FnOnce(&str) -> Str
         return text;
     }
     let before = FAILED.get();
+    if !is_id(rev) {
+        let _ = listing(dir, rev, &key.0, true);
+    }
     let text = read(&at);
     if FAILED.get() == before {
         kept(|k| {
@@ -141,18 +146,22 @@ fn files(dir: &Path, rev: &str, names: usize) -> Option<Arc<Files>> {
     if !many && !kept(|k| k.may_hold(dir, rev)) {
         return None;
     }
-    let root = root(dir, rev)?;
-    // the same tree under any name is the same listing
+    listing(dir, rev, &root(dir, rev)?, many || !is_id(rev))
+}
+
+// The files of the spec root whose id is `root`, kept as `rev`'s: by a listing kept of that tree under any name, else, where git is to be
+// asked (`ask`), by git's. None where neither gives one.
+fn listing(dir: &Path, rev: &str, root: &str, ask: bool) -> Option<Arc<Files>> {
     let same = kept(|k| k.all().find(|l| l.0 == root).cloned());
     if let Some(listing) = same {
         let files = Arc::clone(&listing.1);
         kept(|k| k.keep(dir, rev, listing));
         return Some(files);
     }
-    if !many && is_id(rev) {
+    if !ask {
         return None;
     }
-    let listed = git(dir, &["ls-tree", "-r", "-z", "--full-tree", &root])?;
+    let listed = git(dir, &["ls-tree", "-r", "-z", "--full-tree", root])?;
     // `<mode> <type> <oid>\t<path>`
     let blob = |line: &str| {
         let (head, path) = line.split_once('\t')?;
@@ -161,7 +170,7 @@ fn files(dir: &Path, rev: &str, names: usize) -> Option<Arc<Files>> {
     };
     let files: Arc<Files> = Arc::new(listed.split('\0').filter_map(blob).collect());
     kept(|k| {
-        k.keep(dir, rev, (root, Arc::clone(&files)));
+        k.keep(dir, rev, (root.to_owned(), Arc::clone(&files)));
         k.drop_unnamed();
     });
     Some(files)

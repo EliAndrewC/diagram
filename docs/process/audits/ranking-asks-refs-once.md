@@ -18,3 +18,13 @@ ranking, and the lane's list of open repairs, hold an answer for their own lengt
 
 Not taken: the answer kept for some seconds across rankings in the lane worker. It saves a few asks a ranking, and a pick could then rest on a
 branch that has moved.
+
+S1728, 2026-12-25: reading at the commit a branch stood at had a cost. After a branch moved, each text kept from one ranking to the next
+(`listed::of_root`) was read by git itself and not kept, until some other read listed the branch again. `of_root` now lists the moved
+branch's spec root once, as it did before S1603. `a_moved_branch_is_listed_once_for_all_that_is_made_of_it` counts it, for six features'
+texts asked twice after a move: 12 listings and 12 reads before, 1 and 6 after. The code from before S1603 passes that test too.
+
+Whether S1603 made one `make builder-next` read more was asked on one clone where no branch moves, by a counting `git` put before the real
+one, one run each, back to back: 67 `ls-tree` and 60 `cat-file` starts before S1603, 31 and 56 after it. It did not. One such run hardly
+meets a moved branch, so this fix changed its counts by no more than they vary by themselves. The lane's runner keeps its listings between
+rankings and can meet one at each; how often it does was not measured.
