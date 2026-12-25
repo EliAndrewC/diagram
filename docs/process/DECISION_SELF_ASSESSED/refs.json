@@ -107,6 +107,7 @@
     ".claude/agents/process-measurer.md",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/refs.json",
+    "docs/process/NO_POLLING/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/process-idents/part-1.md",
@@ -130,6 +131,10 @@
     {
       "file": "docs/process/DECISION_SELF_ASSESSED/history.md",
       "name": "docs/process/audits/process-self-assessment-agents.md"
+    },
+    {
+      "file": "docs/process/DECISION_SELF_ASSESSED/history.md",
+      "name": "S1646"
     },
     {
       "file": "docs/process/DECISION_SELF_ASSESSED/history.md",
@@ -186,6 +191,18 @@
     {
       "file": "docs/process/DECISION_SELF_ASSESSED/measurements/results/2026-12-25T08-06-43Z/commands.txt",
       "name": "docs/process"
+    },
+    {
+      "file": "docs/process/DECISION_SELF_ASSESSED/measurements/results/2026-12-25T21-33-05Z/commands.txt",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/DECISION_SELF_ASSESSED/measurements/results/2026-12-25T21-33-05Z/commands.txt",
+      "name": "docs/process/NO_POLLING/assessments/2026-12-25"
+    },
+    {
+      "file": "docs/process/DECISION_SELF_ASSESSED/measurements/results/2026-12-25T21-33-05Z/commands.txt",
+      "name": "docs/process/NO_POLLING/assessments/2026-12-25/assessor.md"
     }
   ],
   "rules": [

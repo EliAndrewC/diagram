@@ -1,0 +1,20 @@
+what	count
+no-poll firings in the 7 days to 2026-12-25	5891
+items ruled	7
+items MET by the assessor	2
+items NOT MET by the assessor	5
+items returned to the measurer once	1
+verdicts where author and assessor differ	2
+items proposed under the open question	9
+minutes from the checklist written to the close	23
+measurer, seconds	883
+measurer, output tokens	30283
+measurer, tokens written to the cache	96939
+measurer, tokens read from the cache	1408511
+assessor, seconds	97
+assessor, output tokens	9830
+assessor, tokens written to the cache	106525
+assessor, tokens read from the cache	220947
+live decisions	237
+of them with event triggers alone	233
+of those, whose trigger names an escape	36

@@ -65,3 +65,20 @@
     went on 2026-12-16, when their decisions took the new layout. No run by the checklist and no seeded run was ever committed, and
     neither agent is among 20,834 launches since 2026-12-12. So four of the five rules have been used on test fixtures alone.
 - **Reopens**: a decision that declares a checklist, the first case for those four rules.
+
+## The run by checklist: for every decision, for some, or for none (2026-12-25, S1646)
+
+- **Weighed**: after the first real run, on `NO_POLLING`, making one for each live decision, for those a cheap count points to, or
+  for no other.
+- **Rejected**: every decision: at this run's cost, 237 of them come to about 90 hours one after another; how many keep
+  a log that would give an item its figure was not counted.
+- **Rejected**: none: the run found the decision's own reopening case met and nobody told, and the two hands disagreed on it: the
+  author's count gave 8% and called it met, the measurer's gave 236%.
+- **Taken**: those a count finds past their trigger, one run each; the count comes first because it is what found the worst fault here,
+  and needs no agent.
+- **Measurements**: the cost of that run.
+  - `measurements/results/2026-12-25T21-33-05Z/` - 23 minutes from the written checklist to the close, 16 of them the two agents'; 40,113
+    output tokens and 1.63 million read from the cache between them, the author's own not counted. Seven items, two on which the
+    author and the assessor differed, nine more proposed. 233 of the 237 live decisions have event triggers alone, which are
+    never listed as due; 36 of those name an escape.
+- **Reopens**: a second run that finds nothing the count had not.

@@ -1,0 +1,6 @@
+# the first run by the checklist, docs/process/NO_POLLING/assessments/2026-12-25/, at 9ef2403ec2, 2026-12-25T21:10Z to 21:33Z
+make guard-log SINCE=2026-12-18 | awk '$3=="no-poll"' | wc -l    # the firings NO_POLLING was picked by
+grep -c 'verdict: MET' docs/process/NO_POLLING/assessments/2026-12-25/assessor.md    # so each verdict; `differs` and `proposed` in findings.jsonl
+# each agent's own transcript (~/.claude/projects/-diagram--worktrees-light3/*/subagents/agent-<id>.jsonl): the usage of each assistant message id counted
+# once and summed; its minutes the span of each of its two dispatches, 320 s and 563 s, 64 s and 33 s, as its hand-back gave them
+jq -r 'select(.retired|not)|[.triggers[].kind]|unique|join("+")' docs/process/*/ident.json | sort | uniq -c    # the live decisions by their triggers' kinds

@@ -16,7 +16,10 @@
     {"kind": "tool", "what": "rust/guard/command_rules/src/guards/no_poll_hooks/pace.rs cites it at its knob constant(s)"},
     {"kind": "tool", "what": "rust/guard/builders/src/guards/builder_confine_hooks/sleep.rs refuses a builder's sleep while its plan review is unanswered"}
   ],
-  "self_assessment": [{"kind": "tool", "what": "make guard-log GUARD=no-poll counts each event since 2026-11-28, recorded under measurements/results/"}],
+  "self_assessment": [
+    {"kind": "tool", "what": "make guard-log GUARD=no-poll counts each event since 2026-11-28, recorded under measurements/results/"},
+    {"kind": "checklist", "what": "self-assessment.md"}
+  ],
   "untested_by_design": [
     {"tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs", "why": "the same guard's other operations (the tree's confinement, the plan reads, the read bar, the light tree, the foreground runs), which no rule of this card holds; review_waited_by_reply is tests/sleep.rs's"},
     {"tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests/", "why": "the same guard's other operations (the tree's confinement, the plan reads, the read bar, the light tree, the foreground runs), which no rule of this card holds; review_waited_by_reply is tests/sleep.rs's"},

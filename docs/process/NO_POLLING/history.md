@@ -193,3 +193,19 @@
   woke it twice (the GM, RN-253, 2026-12-25).
 - **Taken**: `waiter_backgrounded` for `make wait-for` alone.
 - **Reopens**: an owed item whose condition held and that no watchdog said.
+
+## How this decision is judged: the guard's counts alone, or a checklist run beside them (2026-12-25, S1646)
+
+- **Weighed**: the count by event and case, as the first entry has it, against a checklist of seven items ruled by a second agent on
+  figures a first one took.
+- **Rejected**: the counts alone: they stood unread while the escapes passed the first entry's Reopens, and they say nothing of what
+  an escaped wait is on.
+- **Taken**: both, the checklist being `self-assessment.md`.
+- **Measurements**: the run is `assessments/2026-12-25/`: two items met and five not.
+  - Not met: 109 `poll-ok` and 9 `detach-ok` escapes in the span of the last 50 ticked feature tasks, or 10 over the last 50 standalone ones;
+    745 of 1,754 `poll-ok` escapes in seven days looped on a harness task's own output; 15 of 20 sampled busy-wait refusals were waits; `POLL_CHECK_S` is
+    still a GUESS; and the first entry's landed-task command counts main, five days behind develop.
+  - Met: 95 of 566 busy-wait refusals (17%) were followed by a `POLL_OK` within two minutes; none of 1,426 plan reviews was slept through since the
+    guard, against 48 of 151 outlasted before it.
+- **Reopens**: the first entry's case is met by this run and is S1675's to weigh; the checklist itself, when one of its items is found to ask
+  for the wrong figure, as `findings.jsonl` says of the first.

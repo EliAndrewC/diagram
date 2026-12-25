@@ -6,6 +6,18 @@
       "citation": "# PROCESS: NO_POLLING.waiter_backgrounded"
     },
     {
+      "file": "docs/process/NO_POLLING/assessments/2026-12-25/assessor.md",
+      "citation": "<!-- PROCESS: NO_POLLING -->"
+    },
+    {
+      "file": "docs/process/NO_POLLING/assessments/2026-12-25/author.md",
+      "citation": "<!-- PROCESS: NO_POLLING -->"
+    },
+    {
+      "file": "docs/process/NO_POLLING/self-assessment.md",
+      "citation": "<!-- PROCESS: NO_POLLING -->"
+    },
+    {
       "file": "docs/process/efficiency-tooling/part-4.md",
       "citation": "<!-- PROCESS: NO_POLLING.busy_waits -->"
     },
@@ -179,6 +191,10 @@
     "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-14-49Z/answers-reader.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-31-11Z/answers-reader.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
+    "docs/process/DECISION_SELF_ASSESSED/history.md",
+    "docs/process/DECISION_SELF_ASSESSED/measurements/results/2026-12-25T21-33-05Z/commands.txt",
+    "docs/process/DECISION_SELF_ASSESSED/refs.json",
     "docs/process/FINISHED_RUN_REPORTED/history.md",
     "docs/process/FINISHED_RUN_REPORTED/refs.json",
     "docs/process/FINISHED_RUN_REPORTED/why.md",
@@ -256,8 +272,64 @@
   ],
   "names": [
     {
+      "file": "docs/process/NO_POLLING/assessments/2026-12-25/assessor.md",
+      "name": "451 T16"
+    },
+    {
+      "file": "docs/process/NO_POLLING/assessments/2026-12-25/assessor.md",
+      "name": "477 T407"
+    },
+    {
+      "file": "docs/process/NO_POLLING/assessments/2026-12-25/author.md",
+      "name": "451 T16"
+    },
+    {
+      "file": "docs/process/NO_POLLING/assessments/2026-12-25/author.md",
+      "name": "477 T407"
+    },
+    {
+      "file": "docs/process/NO_POLLING/assessments/2026-12-25/figures.md",
+      "name": "docs/records/measurements"
+    },
+    {
+      "file": "docs/process/NO_POLLING/assessments/2026-12-25/figures.md",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/tests/sleep.rs"
+    },
+    {
+      "file": "docs/process/NO_POLLING/assessments/2026-12-25/figures.md",
+      "name": "rust/guard/command_rules/src/guards/no_poll_hooks/pace.rs"
+    },
+    {
+      "file": "docs/process/NO_POLLING/assessments/2026-12-25/figures.md",
+      "name": "specs/closed/features/451-time-retro-and-efficiency/research.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/assessments/2026-12-25/figures.md",
+      "name": "tests/hooks/test-builder-confine-hooks.sh"
+    },
+    {
+      "file": "docs/process/NO_POLLING/assessments/2026-12-25/figures.md",
+      "name": "452 T26"
+    },
+    {
+      "file": "docs/process/NO_POLLING/assessments/2026-12-25/figures.md",
+      "name": "486 T07"
+    },
+    {
+      "file": "docs/process/NO_POLLING/assessments/2026-12-25/figures.md",
+      "name": "498 T13"
+    },
+    {
       "file": "docs/process/NO_POLLING/history.md",
       "name": "docs/gm-rulings.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/history.md",
+      "name": "S1646"
+    },
+    {
+      "file": "docs/process/NO_POLLING/history.md",
+      "name": "S1675"
     },
     {
       "file": "docs/process/NO_POLLING/history.md",
@@ -378,6 +450,14 @@
     {
       "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
       "name": "451 T16"
+    },
+    {
+      "file": "docs/process/NO_POLLING/self-assessment.md",
+      "name": "451 T16"
+    },
+    {
+      "file": "docs/process/NO_POLLING/self-assessment.md",
+      "name": "477 T407"
     }
   ],
   "rules": [
