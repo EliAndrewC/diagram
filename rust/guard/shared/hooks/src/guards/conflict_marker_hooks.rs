@@ -20,11 +20,11 @@ use l7r_base::listed::capped;
 use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_base::shape::shlex;
-use l7r_base::spelled::names;
+use l7r_base::spelled::{command_at, names};
 use l7r_base::state::field;
 use l7r_base::tool::{ask, ask_git_private, Said};
 use l7r_tree_walk::tree::written::{acts, Act};
-use l7r_tree_walk::tree::{steps, Step};
+use l7r_tree_walk::tree::{normpath, printed, steps, Step};
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -462,20 +462,72 @@ fn each_git(cmd: &str, base: &str, mut found: impl FnMut(&str, &str, &[String]))
 }
 
 // Calls `found` with each simple command of `cmd`, its words unquoted and without redirects, and the directory it runs in. `cd`
-// and the command's own assignments are followed, on every line, in a subshell, and in a string or heredoc that a shell runs.
+// and the command's own assignments are followed, on every line, in a subshell, and in a text the command holds and a shell runs: a
+// string, what a heredoc, a `<<<`, an `echo` or a `printf` gives it, and a script file the command wrote before running it.
 pub fn each_command(cmd: &str, base: &str, mut found: impl FnMut(&[String], &str)) {
     let mut shell = Shell {
         here: base.to_owned(),
         vars: Vars::new(),
+        wrote: Vars::new(),
     };
     each_command_in(cmd, &mut shell, NESTED, &mut found);
 }
 
-// Where a shell stands as its text is read: its directory, and the variables the command has set.
+// Where a shell stands as its text is read: its directory, the variables the command has set, and the files it wrote whose text it
+// holds, by path.
 #[derive(Clone)]
 struct Shell {
     here: String,
     vars: Vars,
+    wrote: Vars,
+}
+
+impl Shell {
+    fn file(&self, path: &str) -> String {
+        normpath(&joined(&self.here, path))
+    }
+
+    // The text of the script file `path`, where the command wrote it and no other program is named to run it.
+    fn script(&self, path: &str) -> Option<String> {
+        let text = self.wrote.get(&self.file(path))?;
+        let first = text.lines().next().unwrap_or_default();
+        (!first.starts_with("#!") || first.contains("sh")).then(|| text.clone())
+    }
+
+    // Keeps the text a command of `words` (`text` as written, `fed` on its stdin) puts into a file: what an `echo` or a `printf`
+    // prints, or what a `cat` or a `tee` is given.
+    fn keep(&mut self, words: &[String], text: &str, fed: Option<&String>) {
+        let at = command_at(words);
+        let is = |p: &str| words.get(at).is_some_and(|w| names(w, p));
+        let passes = is("cat") || is("tee");
+        let Some(body) = printed(text).or_else(|| fed.filter(|_| passes).cloned()) else {
+            return;
+        };
+        let mut files: Vec<&str> = Vec::new();
+        for (i, w) in words.iter().enumerate() {
+            let to = w.strip_prefix('1').unwrap_or(w);
+            let named = to.trim_start_matches(['>', '|']);
+            if to.starts_with('>') && named.is_empty() {
+                files.extend(words.get(i + 1).map(String::as_str));
+            } else if to.starts_with('>') {
+                files.push(named);
+            } else if i > at && is("tee") && !w.starts_with(['-', '<']) {
+                files.push(w);
+            }
+        }
+        let adds = words
+            .iter()
+            .any(|w| w.starts_with(">>") || w.starts_with("1>>") || (is("tee") && w == "-a"));
+        let paths: Vec<String> = files.into_iter().map(|f| self.file(f)).collect();
+        for path in paths {
+            let held = self.wrote.entry(path).or_default();
+            if !adds {
+                held.clear();
+            }
+            held.push_str(&body);
+            held.push('\n');
+        }
+    }
 }
 
 // `each_command` over the text of one shell, leaving `shell` as the text leaves it.
@@ -492,7 +544,9 @@ fn each_command_in(cmd: &str, shell: &mut Shell, deep: usize, found: &mut Simple
             }
             Step::Close => {
                 if let Some(was) = stood.pop() {
-                    *shell = was;
+                    // a file a subshell wrote stands after it
+                    let wrote = std::mem::take(&mut shell.wrote);
+                    *shell = Shell { wrote, ..was };
                 }
                 continue;
             }
@@ -500,8 +554,9 @@ fn each_command_in(cmd: &str, shell: &mut Shell, deep: usize, found: &mut Simple
         };
         let raw =
             shlex(&text).unwrap_or_else(|| text.split_whitespace().map(str::to_owned).collect());
-        let words = unredirected(raw);
-        let toks: Vec<String> = words.iter().map(|t| expand(t, &shell.vars)).collect();
+        let whole: Vec<String> = raw.iter().map(|t| expand(t, &shell.vars)).collect();
+        shell.keep(&whole, &text, fed.as_ref());
+        let mut toks = unredirected(whole);
         if let Some(set) = assigns(&toks) {
             shell.vars.extend(set);
             continue;
@@ -510,13 +565,18 @@ fn each_command_in(cmd: &str, shell: &mut Shell, deep: usize, found: &mut Simple
             shell.here = joined(&shell.here, &toks[1]);
             continue;
         }
+        if toks.iter().any(|t| names(t, "xargs")) {
+            given(&mut toks, fed.as_deref().unwrap_or_default());
+        }
         let first = |is: &dyn Fn(&str) -> bool| toks.iter().position(|t| is(t));
         let git = first(&|t| names(t, "git"));
         let ahead = |at: &usize| git.is_none_or(|g| *at < g);
+        let head = toks.get(command_at(&toks)).map_or("", String::as_str);
         let run = first(&|t| SHELLS.iter().any(|s| names(t, s))).filter(ahead);
         if let Some(at) = first(&|t| t == "eval").filter(ahead) {
             each_command_in(&toks[at + 1..].join(" "), shell, deeper, found);
-        } else if let Some((at, script)) = run.zip(run.and_then(|at| script(&toks[at + 1..], fed)))
+        } else if let Some((at, script)) =
+            run.and_then(|at| script(&toks[at + 1..], fed, &|f| shell.script(f)).map(|s| (at, s)))
         {
             // the inner shell gets what is set for it alone, by `D=x bash -c` and `env D=x bash -c` alike
             let mut inner = shell.clone();
@@ -524,14 +584,39 @@ fn each_command_in(cmd: &str, shell: &mut Shell, deep: usize, found: &mut Simple
                 .vars
                 .extend(toks[..at].iter().filter_map(|t| assignment(t)));
             each_command_in(&script, &mut inner, deeper, found);
+            shell.wrote = inner.wrote;
+        } else if let Some(sourced) = [".", "source"]
+            .contains(&head)
+            .then(|| shell.script(toks.last()?))
+            .flatten()
+        {
+            each_command_in(&sourced, shell, deeper, found);
+        } else if let Some(script) = shell.script(head) {
+            each_command_in(&script, &mut shell.clone(), deeper, found);
         } else {
             found(&toks, &shell.here);
         }
     }
 }
 
-// The text that a shell given these words runs: its `-c` string, or what its stdin holds where it names no script file.
-fn script(words: &[String], fed: Option<String>) -> Option<String> {
+// Puts the words an `xargs` reads, `text`, where it puts them: in the place of each `{}`, or after its command's own.
+fn given(toks: &mut Vec<String>, text: &str) {
+    if toks.iter().any(|t| t.contains("{}")) {
+        for t in toks.iter_mut() {
+            *t = t.replace("{}", text.trim());
+        }
+    } else {
+        toks.extend(text.split_whitespace().map(str::to_owned));
+    }
+}
+
+// The text that a shell given these words runs: its `-c` string, what its stdin holds where it names no script file, or the text of
+// the one it names, where `file` holds it.
+fn script(
+    words: &[String],
+    fed: Option<String>,
+    file: &dyn Fn(&str) -> Option<String>,
+) -> Option<String> {
     let (mut string, mut stdin) = (false, false);
     let mut words = words.iter();
     while let Some(w) = words.next() {
@@ -549,7 +634,7 @@ fn script(words: &[String], fed: Option<String>) -> Option<String> {
         } else if string {
             return Some(w.clone());
         } else {
-            return fed.filter(|_| stdin);
+            return fed.filter(|_| stdin).or_else(|| file(w));
         }
     }
     fed.filter(|_| !string)

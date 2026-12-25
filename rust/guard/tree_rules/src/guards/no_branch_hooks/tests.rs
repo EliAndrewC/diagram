@@ -29,6 +29,9 @@ fn every_spelling_of_making_a_branch_is_refused() {
         "git switch -C x",
         "git switch --create x",
         "git checkout --branch x",
+        "git branch x",
+        "bash -c 'git worktree add -b x /tmp/w'",
+        "ls /host-l7r-repo; git branch x",
     ] {
         assert!(refused(&run(cmd), "does not use feature branches"), "{cmd}");
     }
@@ -713,6 +716,7 @@ fn a_hand_made_task_branch_is_refused_naming_make_builder_tree() {
         "git push . HEAD:refs/heads/task/463-T157",
         "git push -o ci.skip -f /diagram +HEAD:task/463-T157",
         "git branch -fq task/463-T157 HEAD",
+        "bash -c 'git branch task/463-T157'",
     ] {
         let got = run(cmd);
         assert!(refused(&got, whose) && refused(&got, maker), "{cmd}");

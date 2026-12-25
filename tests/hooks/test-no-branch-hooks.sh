@@ -32,6 +32,11 @@ expect_block 'git switch -c 017-new-feature'
 expect_block 'git switch -C 017-new-feature'
 expect_block 'git switch --create 017-new-feature'
 expect_block 'cd /gm-assistant/.worktrees/x && git checkout -b foo && echo done'
+# 524 T09: a form past checkout and switch, a text a shell runs, and a command that only names the other repository
+expect_block 'git branch 017-new-feature'
+expect_block 'git worktree add -b 017-new-feature /tmp/w'
+expect_block 'bash -c "git checkout -b 017-new-feature"'
+expect_block 'ls /host-l7r-repo && git checkout -b 017-new-feature'
 
 # --- allowed: everything that is not branch CREATION
 # Asserts NO_LOCAL_BRANCHES.creation_alone.

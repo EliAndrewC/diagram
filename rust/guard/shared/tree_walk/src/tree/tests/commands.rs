@@ -231,5 +231,39 @@ fn a_command_is_read_as_the_steps_a_shell_takes() {
         })
         .collect();
     let body = Some("git add -A\n".to_owned());
-    assert_eq!(fed, [body.clone(), body, None, None, None]);
+    assert_eq!(fed, [body.clone(), body, None, None, Some("x".to_owned())]);
+}
+
+// What the command's own text puts on a shell's stdin is held with that shell and with no other command.
+#[test]
+fn a_shell_is_given_what_the_command_prints_to_it() {
+    let given = |cmd: &str| {
+        let runs = steps(cmd).into_iter().filter_map(|s| match s {
+            Step::Run { text, fed } if text.starts_with("sh") => Some(fed),
+            _ => None,
+        });
+        runs.last().flatten().unwrap_or_default().trim().to_owned()
+    };
+    for (cmd, fed) in [
+        ("echo a b | sh", "a b"),
+        ("echo -e 'a\\nb' | sh", "a\nb"),
+        ("printf 'a %s\\n' b c | sh", "a b\na c"),
+        ("printf 'a\\n' b | sh", "a"),
+        ("echo a | cat | sh", "a"),
+        ("sh <<< 'a b'", "a b"),
+        ("sh <<<a", "a"),
+        (
+            "{ echo a; echo b; } | sh",
+            "a\n\nb".replace("\n\n", "\n").as_str(),
+        ),
+        ("(echo a && echo b) | sh", "a\nb"),
+        ("sh <(echo a)", "a"),
+        ("echo a | sh $(echo b)", "a"),
+        ("echo a; sh", ""),
+        ("echo a; (echo b) | sh", "b"),
+        ("ls | sh", ""),
+        ("printf | sh", ""),
+    ] {
+        assert_eq!(given(cmd), fed, "{cmd}");
+    }
 }

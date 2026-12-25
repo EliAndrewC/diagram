@@ -2,6 +2,7 @@
 // `no-branch-hooks`: THIS PROJECT DOES NOT USE FEATURE BRANCHES, not even for a feature's work. Isolation already comes from the session's
 // own tree, so a branch is a second axis that buys nothing. This is the backstop for a branch made by hand; `NO_BRANCH_OK` with a reason
 // is the escape (a throwaway bisect, another session's work), and another repository under `/host-l7r-repo` is not this guard's business.
+// What makes a branch is read in one place ([`made`]).
 // It also keeps the lane's two branches, `staging` and `develop`, the tools' alone ([`tiers`], [`descent`]), a handout's `task/` branch
 // `make builder-tree`'s alone ([`task`]) and, while `hand-in-base` is `staged`, main the lane's alone ([`main_push`]).
 
@@ -21,28 +22,6 @@ pub const GUARD: Guard = Guard {
 };
 
 // PROCESS: NO_LOCAL_BRANCHES.hand_branch_refused
-// PROCESS: NO_LOCAL_BRANCHES.creation_alone
-// PROCESS: UNLANDED_WORK_BACKED_UP.guards_pass_it
-// The options that make a branch, by subcommand: `checkout`'s, then `switch`'s.
-const CREATES: [(&str, &[&str]); 2] = [
-    ("checkout", &["-b", "-B", "--branch"]),
-    ("switch", &["-c", "-C", "--create", "--force-create"]),
-];
-
-// PROCESS: NO_LOCAL_BRANCHES.mention_passes
-// Does a simple command of `cmd` make a branch? Read per simple command (`l7r_tree_walk::tree::commands`), so a mover named
-// inside another command's quoted argument - a `make task-add` TITLE, a commit message - is a mention, never a move.
-fn creates(cmd: &str) -> bool {
-    tree::commands(cmd).into_iter().any(|seg| {
-        let words: Vec<&str> = seg.split_whitespace().collect();
-        tiers::git_sub(&words).is_some_and(|(at, _)| {
-            CREATES.iter().any(|(sub, opts)| {
-                words.get(at) == Some(sub) && words[at + 1..].iter().any(|w| opts.contains(w))
-            })
-        })
-    })
-}
-
 // The refusal. A feature needs no branch even for its name: the gate takes that from `SPECIFY_FEATURE`, else `.tooling/feature.json`, and
 // reads no branch (`rust/gate/crates/ci/src/ci/features.rs`, `active_feature`).
 const REFUSAL: &str =
@@ -115,42 +94,33 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     if let Some(refused) = rewound(cmd, &shown, event, session) {
         return vec![refused];
     }
-    // PROCESS: NO_LOCAL_BRANCHES.other_repository_passes
-    if cmd.contains("/host-l7r-repo") {
+    // PROCESS: NO_LOCAL_BRANCHES.creation_alone
+    // PROCESS: NO_LOCAL_BRANCHES.mention_passes
+    // PROCESS: UNLANDED_WORK_BACKED_UP.guards_pass_it
+    let Some(branch) = made::made(cmd, standing(event)) else {
         return Vec::new();
-    }
+    };
     // PROCESS: NO_LOCAL_BRANCHES.task_branch_by_handout
     // a task/ branch is a handout's, made by make builder-tree alone
-    if task::made(cmd) {
-        log::fire(
-            "no-branch",
-            "blocked",
-            &shown,
-            "task-branch-creation",
-            &event.input,
-            session,
-        );
-        return vec![Answer::Refuse(task::REFUSAL.to_owned())];
-    }
-    if !creates(cmd) {
-        return Vec::new();
-    }
-    log::fire(
-        "no-branch",
-        "blocked",
-        &shown,
-        "branch-creation",
-        &event.input,
-        session,
-    );
-    vec![Answer::Refuse(REFUSAL.to_owned())]
+    let (key, text) = if task::is_task(&branch) {
+        ("task-branch-creation", task::REFUSAL)
+    } else {
+        ("branch-creation", REFUSAL)
+    };
+    log::fire("no-branch", "blocked", &shown, key, &event.input, session);
+    vec![Answer::Refuse(text.to_owned())]
+}
+
+// Where the shell stands as the call begins.
+fn standing(event: &Event) -> &str {
+    let cwd = event.input.get("cwd").and_then(|c| c.as_str());
+    cwd.filter(|c| !c.is_empty()).unwrap_or(".")
 }
 
 // A command's hand move of `staging` or `develop` that drops the ref's tip, or may, refused unless `descent::TOKEN` escapes it:
 // `NO_BRANCH_OK` excuses a hand move, never one that loses a hand-in.
 fn rewound(cmd: &str, shown: &str, event: &Event, session: &Session) -> Option<Answer> {
-    let standing = field(&event.input, "cwd");
-    let hit = descent::rewind(cmd, if standing.is_empty() { "." } else { standing })?;
+    let hit = descent::rewind(cmd, standing(event))?;
     let (verdict, detail, key, answer) = match escape_or_refuse(cmd, descent::TOKEN) {
         Escape::Escaped(why) => ("escaped", why, "no-branch-rewind-ok", None),
         Escape::Refused(text) => (
@@ -193,6 +163,7 @@ fn to_main(cmd: &str, shown: &str, event: &Event, session: &Session) -> Option<A
 }
 
 pub mod descent;
+pub mod made;
 pub mod main_push;
 pub mod task;
 pub mod tiers;

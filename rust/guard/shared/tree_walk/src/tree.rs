@@ -48,7 +48,7 @@ use quoted::{assigned_word, blanked, quotes_to_paths, strip_quote_chars, unheld}
 use redirect::{no_file_out, redirects};
 use split::{segments, Piece};
 use step::{cd_step, run_program};
-pub use steps::{steps, Step};
+pub use steps::{printed, steps, Step};
 pub use verdict::{context_line, explain, judge, Verdict};
 #[cfg(test)]
 use {

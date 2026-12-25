@@ -108,7 +108,7 @@ pub fn rewind(cmd: &str, standing: &str) -> Option<Rewind> {
 // Does the command write the input of the update-ref `--stdin` whose words are `words`? A heredoc or here-string is the command's own
 // text, and so is the output of a `printf` or `echo` piped straight into it (`feeder`; one elsewhere in the command, `&& echo done`,
 // writes no input); a file redirected in (`<`, `<(...)`) or any other command's output is not.
-pub(super) fn written(words: &[&str], feeder: Option<&str>) -> bool {
+fn written(words: &[&str], feeder: Option<&str>) -> bool {
     if words.iter().any(|w| w.starts_with("<<")) {
         return true;
     }

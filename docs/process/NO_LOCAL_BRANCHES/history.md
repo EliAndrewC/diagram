@@ -71,3 +71,13 @@
 - **Rejected**: `update-ref` alone: in a scratch repository `symbolic-ref` and a fetch made the branch as well.
 - **Reopens**: a builder's lost `task/` ref has to be put back by hand in a case where `make builder-tree` cannot remake it and
   `NO_BRANCH_OK` cannot be given.
+
+## The code brought to the text (2026-12-25, 524 T09)
+
+- **Weighed**: how far the reading goes: the git forms the drift run named, or every form and every text a shell runs.
+- **Taken**: one reader for `hand_branch_refused` and `task_branch_by_handout`, over the walk the other git guards use. It covers the
+  forms git documents, text the command holds and a shell runs (`mention_passes`), and the repository git acts in
+  (`other_repository_passes`). T10's reader of `task/` names went into it, so its local push and `symbolic-ref` are read for every name.
+- **Rejected**: opening a script file an earlier call wrote: the command does not hold its text. Refusing a `fetch` or an `update-ref`
+  that moves a branch already there: it makes none.
+- **Reopens**: a branch found made by a script written in one call and run in another.

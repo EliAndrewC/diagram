@@ -35,10 +35,6 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
-      "citation": "// PROCESS: NO_LOCAL_BRANCHES.other_repository_passes"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
       "citation": "// PROCESS: NO_LOCAL_BRANCHES.task_branch_by_handout"
     },
     {
@@ -46,8 +42,8 @@
       "citation": "// PROCESS: `NO_LOCAL_BRANCHES`"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks/task.rs",
-      "citation": "// PROCESS: NO_LOCAL_BRANCHES.task_branch_by_handout"
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks/made.rs",
+      "citation": "// PROCESS: NO_LOCAL_BRANCHES.other_repository_passes"
     }
   ],
   "named_by": [
@@ -76,7 +72,8 @@
     "docs/records/review-ledger/2026-12-112.md",
     "docs/records/review-ledger/2026-12-114.md",
     "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
-    "rust/guard/tree_rules/src/guards/no_branch_hooks/task.rs",
+    "rust/guard/tree_rules/src/guards/no_branch_hooks/made.rs",
+    "rust/guard/tree_rules/src/guards/no_branch_hooks/made/tests.rs",
     "rust/guard/tree_rules/src/guards/no_branch_hooks/tests.rs",
     "tests/hooks/test-no-branch-hooks.sh"
   ],
@@ -205,14 +202,30 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
-      "rule": "NO_LOCAL_BRANCHES.other_repository_passes"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
       "rule": "NO_LOCAL_BRANCHES.task_branch_by_handout"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks/task.rs",
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks/made.rs",
+      "rule": "NO_LOCAL_BRANCHES.other_repository_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks/made/tests.rs",
+      "rule": "NO_LOCAL_BRANCHES.creation_alone"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks/made/tests.rs",
+      "rule": "NO_LOCAL_BRANCHES.hand_branch_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks/made/tests.rs",
+      "rule": "NO_LOCAL_BRANCHES.mention_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks/made/tests.rs",
+      "rule": "NO_LOCAL_BRANCHES.other_repository_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/no_branch_hooks/made/tests.rs",
       "rule": "NO_LOCAL_BRANCHES.task_branch_by_handout"
     },
     {

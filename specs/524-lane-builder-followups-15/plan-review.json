@@ -610,6 +610,110 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T09": {
+   "section_sha256": "73bae620ad0abd230341bd6e2648c3236a73bf75485e33c60783520d955da9c5",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:524-lane-builder-followups-15#T09@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T09's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR",
+   "accepted_over": {
+    "section_sha256": "b35d61ab750afa3b57e3da4ab0ad52aecd0496836f60d7c15aea69568d88f307",
+    "reviewed": "2026-12-25",
+    "declared": "spec-fidelity",
+    "decisions": [
+     {
+      "id": "D1-one-reader",
+      "summary": "one reader, made.rs over each_command, replaces creates and task::made; no message or escape changes",
+      "class": "within",
+      "why": "the task line asks for a code fix; how the command is walked is the plan's to choose, and nothing passes for it"
+     },
+     {
+      "id": "D2-forms-listed",
+      "summary": "the forms the task line names are read, with branch copy, stash branch, pull and worktree add's own branch beside them",
+      "class": "within",
+      "why": "covers every form of item (1) and more; branch -f and -B refused without asking narrows nothing"
+     },
+     {
+      "id": "D3-implicit-creation",
+      "summary": "forms that make a local branch without a creating option are left out unsaid: switch/checkout <name> where only a remote's branch has it (passed as 'a switch to a branch'), worktree add <path> <name> the same way",
+      "class": "narrowing",
+      "ruling": "NOT LEGITIMATE",
+      "why": "git switch other, with only origin/other standing, answers 'Switched to a new branch' and makes refs/heads/other (run 2026-12-24, git 2.53.0); worktree add <path> other does too. The rule is that a local branch made by hand is refused, and the section's own goal is 'whatever git form'. Not impossible: the guard already asks git whether a ref stands for fetch, pull and update-ref. A switch to a branch that stands still passes"
+     },
+     {
+      "id": "D4-worktree-options",
+      "summary": "worktree add's own branch is read only 'with no option', and --orphan is listed for checkout and switch alone",
+      "class": "narrowing",
+      "ruling": "NOT LEGITIMATE",
+      "why": "as written, worktree add -f <path> and worktree add --orphan <path> pass, and both make a new branch named after the directory (run 2026-12-24, git 2.53.0). Nothing makes them unreadable; if 'no option' meant no branch-naming or --detach option, the text should say so"
+     },
+     {
+      "id": "D5-existing-ref",
+      "summary": "fetch, pull and update-ref of a ref that stands pass; a repository that cannot be read counts as new",
+      "class": "within",
+      "why": "moving a branch that stands makes none, and the doubt goes to refusal"
+     },
+     {
+      "id": "D6-shell-text",
+      "summary": "bash -c, eval and a heredoc fed to a shell are read as commands; other quoted text stays a mention",
+      "class": "within",
+      "why": "item (2)'s three forms, and mention_passes for the rest; the pipe and the script file are D7 and D8"
+     },
+     {
+      "id": "D7-echo-pipe",
+      "summary": "text piped to a shell from echo or printf is not read",
+      "class": "narrowing",
+      "ruling": "NOT LEGITIMATE",
+      "why": "it is item (2)'s own fault: a quoted argument taken as a mention though a shell runs it. The words stand whole in the command, and the plan reads lines written the same way for update-ref --stdin, so it is not impossible. Only text the command does not hold (a substitution, a program's output) is beyond the reader"
+     },
+     {
+      "id": "D8-script-file",
+      "summary": "a script file the command itself writes and then runs is not read",
+      "class": "narrowing",
+      "ruling": "NOT LEGITIMATE",
+      "why": "the text stands in the same command, in the heredoc or quoted string that writes the file, so it is harder to read, not impossible; a branch made by hand passes with no refusal and no logged reason, the effect the task line names. A script written by an earlier call is not in the command and is another case"
+     },
+     {
+      "id": "D9-stdin-elsewhere",
+      "summary": "update-ref --stdin whose lines come from elsewhere is not read",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "the lines are not in the command and, where a program produces them, do not exist until it runs: the guard, which judges the command before it runs, cannot know them; the limit is said in why.md"
+     },
+     {
+      "id": "D10-repository",
+      "summary": "passes only a git call acting in /host-l7r-repo or under it, by cwd, cd, -C, --git-dir or GIT_DIR=",
+      "class": "within",
+      "why": "exactly item (3)"
+     },
+     {
+      "id": "D11-still-passing",
+      "summary": "a rename to an ordinary name, a delete, a listing and a push pass, by the card",
+      "class": "within",
+      "why": "none adds a local branch, and the task line says the decision's text stands"
+     },
+     {
+      "id": "D12-t10-and-docs",
+      "summary": "update-ref of a new task/ ref takes the task/ refusal here; whichever of T09 and T10 lands second keeps one reader; why.md and history.md updated",
+      "class": "within",
+      "why": "refuses more, not less; order and records only"
+     },
+     {
+      "id": "D13-other-readers-filed",
+      "summary": "tiers::hit, descent::rewind and main_push::hit over the same blanked commands are filed as 527 T42, not fixed here",
+      "class": "within",
+      "why": "the task line names only the no-branch readers; the finding is filed with its order, not dropped"
+     }
+    ],
+    "verdict": "BLOCKED"
+   }
   }
  },
  "blocks": {
@@ -696,6 +800,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T09 (process-drift in 523 T11's close-out: where the no-branch guard passes a local branch made by hand)": {
+   "sha256": "a6df443649be8c46d64d7fc0ce1af5ab3744635dc2d2117abe466c5a19ee0c66",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter"
+  },
+  "### T09 Approach (checklist part A)": {
+   "sha256": "79fa749f8bc276ee26fd951282528fba3acd96f8165455a868ee283bcecd96e9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -1165,6 +1281,217 @@
      "class": "within",
      "why": "Order only; nothing asked for is removed."
     }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T09 (process-drift in 523 T11's close-out: where the no-branch guard passes a local branch made by hand)",
+    "### T09 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1-one-reader",
+     "summary": "one reader, made.rs over each_command, replaces creates and task::made; no message or escape changes",
+     "class": "within",
+     "why": "the task line asks for a code fix; how the command is walked is the plan's to choose, and nothing passes for it"
+    },
+    {
+     "id": "D2-forms-listed",
+     "summary": "the forms the task line names are read, with branch copy, stash branch, pull and worktree add's own branch beside them",
+     "class": "within",
+     "why": "covers every form of item (1) and more; branch -f and -B refused without asking narrows nothing"
+    },
+    {
+     "id": "D3-implicit-creation",
+     "summary": "forms that make a local branch without a creating option are left out unsaid: switch/checkout <name> where only a remote's branch has it (passed as 'a switch to a branch'), worktree add <path> <name> the same way",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "git switch other, with only origin/other standing, answers 'Switched to a new branch' and makes refs/heads/other (run 2026-12-24, git 2.53.0); worktree add <path> other does too. The rule is that a local branch made by hand is refused, and the section's own goal is 'whatever git form'. Not impossible: the guard already asks git whether a ref stands for fetch, pull and update-ref. A switch to a branch that stands still passes"
+    },
+    {
+     "id": "D4-worktree-options",
+     "summary": "worktree add's own branch is read only 'with no option', and --orphan is listed for checkout and switch alone",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "as written, worktree add -f <path> and worktree add --orphan <path> pass, and both make a new branch named after the directory (run 2026-12-24, git 2.53.0). Nothing makes them unreadable; if 'no option' meant no branch-naming or --detach option, the text should say so"
+    },
+    {
+     "id": "D5-existing-ref",
+     "summary": "fetch, pull and update-ref of a ref that stands pass; a repository that cannot be read counts as new",
+     "class": "within",
+     "why": "moving a branch that stands makes none, and the doubt goes to refusal"
+    },
+    {
+     "id": "D6-shell-text",
+     "summary": "bash -c, eval and a heredoc fed to a shell are read as commands; other quoted text stays a mention",
+     "class": "within",
+     "why": "item (2)'s three forms, and mention_passes for the rest; the pipe and the script file are D7 and D8"
+    },
+    {
+     "id": "D7-echo-pipe",
+     "summary": "text piped to a shell from echo or printf is not read",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "it is item (2)'s own fault: a quoted argument taken as a mention though a shell runs it. The words stand whole in the command, and the plan reads lines written the same way for update-ref --stdin, so it is not impossible. Only text the command does not hold (a substitution, a program's output) is beyond the reader"
+    },
+    {
+     "id": "D8-script-file",
+     "summary": "a script file the command itself writes and then runs is not read",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "the text stands in the same command, in the heredoc or quoted string that writes the file, so it is harder to read, not impossible; a branch made by hand passes with no refusal and no logged reason, the effect the task line names. A script written by an earlier call is not in the command and is another case"
+    },
+    {
+     "id": "D9-stdin-elsewhere",
+     "summary": "update-ref --stdin whose lines come from elsewhere is not read",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "the lines are not in the command and, where a program produces them, do not exist until it runs: the guard, which judges the command before it runs, cannot know them; the limit is said in why.md"
+    },
+    {
+     "id": "D10-repository",
+     "summary": "passes only a git call acting in /host-l7r-repo or under it, by cwd, cd, -C, --git-dir or GIT_DIR=",
+     "class": "within",
+     "why": "exactly item (3)"
+    },
+    {
+     "id": "D11-still-passing",
+     "summary": "a rename to an ordinary name, a delete, a listing and a push pass, by the card",
+     "class": "within",
+     "why": "none adds a local branch, and the task line says the decision's text stands"
+    },
+    {
+     "id": "D12-t10-and-docs",
+     "summary": "update-ref of a new task/ ref takes the task/ refusal here; whichever of T09 and T10 lands second keeps one reader; why.md and history.md updated",
+     "class": "within",
+     "why": "refuses more, not less; order and records only"
+    },
+    {
+     "id": "D13-other-readers-filed",
+     "summary": "tiers::hit, descent::rewind and main_push::hit over the same blanked commands are filed as 527 T42, not fixed here",
+     "class": "within",
+     "why": "the task line names only the no-branch readers; the finding is filed with its order, not dropped"
+    }
+   ],
+   "tasks": [
+    "T09"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T09 (process-drift in 523 T11's close-out: where the no-branch guard passes a local branch made by hand)",
+    "### T09 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-one-reader",
+     "summary": "one reader, made.rs, replaces creates and task::made; the shared walk learns the shell texts it lacks, so four other guards see them; no message or escape changes",
+     "class": "within",
+     "why": "how the task line's three items are built; nothing asked for is dropped"
+    },
+    {
+     "id": "D2-forms-read",
+     "summary": "checkout/switch creating options in every spelling, --orphan, --track, git branch and copies, stash branch, fetch/pull into a local branch, update-ref of a new head",
+     "class": "within",
+     "why": "holds every form item (1) names and adds more"
+    },
+    {
+     "id": "D3-implicit-creation",
+     "summary": "a checkout, switch or worktree add of a name that is no commit here and that a remote's branch bears is now read as making the local branch",
+     "class": "within",
+     "why": "round 1's finding answered; --detach and --no-guess make no branch, so passing them leaves nothing out"
+    },
+    {
+     "id": "D4-worktree-options",
+     "summary": "worktree add with none of -b, -B, --detach and no commit named is read whatever else it carries (-f, --orphan)",
+     "class": "within",
+     "why": "round 1's finding answered"
+    },
+    {
+     "id": "D5-existing-ref",
+     "summary": "fetch, pull, update-ref and a worktree add by directory name are refused only where the ref is new; an unreadable repository counts as new",
+     "class": "within",
+     "why": "the task line asks for a fetch into a local branch and an update-ref of a new one as creations; moving a branch that stands makes none, and doubt falls to refusal"
+    },
+    {
+     "id": "D6-force-refused",
+     "summary": "git branch -f and -B refused without asking whether the branch stands",
+     "class": "within",
+     "why": "refuses more, not less, as checkout -B already is; the escape stands"
+    },
+    {
+     "id": "D7-text-a-shell-runs",
+     "summary": "bash -c, eval, heredoc, <<<, echo/printf or a group piped or by <( ), echo to xargs, read wherever the command holds the text",
+     "class": "within",
+     "why": "covers item (2) and answers round 1's echo/printf finding. The rule stated is 'wherever the command holds it' and the limits name only what the command does not hold, so the list is instances of it: words given xargs by printf or <<< are owed too"
+    },
+    {
+     "id": "D8-script-file",
+     "summary": "a script file the same command writes and then runs or sources is read; one written and not run stays a mention",
+     "class": "within",
+     "why": "round 1's finding answered; a file not run makes no branch, which is mention_passes"
+    },
+    {
+     "id": "D9a-earlier-script",
+     "summary": "a script file an earlier call wrote is not read, said in why.md",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "item (2) is bounded by its own words to text the command carries (a quoted argument or heredoc a shell runs), and FR-001 holds the task to its line. Not ruled on impossibility: the guard could open the file. The gap is stated in why.md, not hidden"
+    },
+    {
+     "id": "D9b-program-output",
+     "summary": "a program's output fed to a shell, and update-ref --stdin lines from it or from an earlier file, are not read",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "a program's output does not exist when the guard decides, so it cannot be read; the --stdin case was ruled LEGITIMATE in round 1, and lines from an earlier file stand as D9a"
+    },
+    {
+     "id": "D10-repository",
+     "summary": "passes only a git call acting in or under /host-l7r-repo, by cwd, cd, -C, --git-dir or GIT_DIR",
+     "class": "within",
+     "why": "item (3) as written"
+    },
+    {
+     "id": "D11-still-passing",
+     "summary": "a rename to an ordinary name, a delete, a listing, a push and a switch to a standing branch still pass",
+     "class": "within",
+     "why": "the plan keeps the decision's text, which the task line says stands, and none of these is among the forms the line reports"
+    },
+    {
+     "id": "D12-T10-overlap",
+     "summary": "update-ref of a new task/ ref takes the task/ refusal here; whichever of T09 and T10 hands in second keeps one reader",
+     "class": "within",
+     "why": "ordering between two tasks; the refusal is made either way"
+    },
+    {
+     "id": "D13-other-readers-filed",
+     "summary": "tiers::hit, descent::rewind and main_push::hit still miss bash -c texts; filed as 527 T42",
+     "class": "within",
+     "why": "they refuse moves and pushes, not the making of a local branch, so the task line does not reach them; the defect is filed with a place in the order, not dropped"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T09 (process-drift in 523 T11's close-out: where the no-branch guard passes a local branch made by hand)",
+    "### T09 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:524-lane-builder-followups-15#T09@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T09's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T09"
    ]
   }
  ]
