@@ -45,3 +45,8 @@ certificate wrote no further record, and its session took it to be running for t
   `WAIT_SECS` is the 1,800 s after which the harness ends a `Monitor` and the 600 s of silence after it. The end of a background
   shell reaches only the builder that started it, so the check has to look. A background shell can outlast any wait, and the check
   can wake the session only by its own exit; hence the wake that hands the work on. A turn of the session's own ends the check.
+- `status_on_ask`: a builder's last message says what it meant to do, not whether it still runs. The probe reads the list of running
+  work that the session's last Stop gave, again at the moment it is asked, so it cannot disagree with the idle check; before a first
+  Stop there is no list, and it says so. It marks nothing as said.
+  - A builder whose task is ticked already, as a repair's is, has no task in progress. Left out, it would look gone, and a second
+    builder could be sent into its tree.

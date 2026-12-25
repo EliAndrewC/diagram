@@ -110,3 +110,13 @@
 - **Rejected**: `WAIT_BOUNDED_BY_PRODUCER`: it is about a wait whose producer died; here the watch itself ended.
 - **Rejected**: `BUILDER_CONTEXT_CAP`: it only chooses how a named builder is resumed.
 - **Reopens**: the idle check goes away, or the naming changes for a reason that leaves the prompt's report as it was.
+
+## 2026-12-25: where `make builder-status` belongs (S1410)
+
+- **Weighed**: this decision, `SESSION_SET_DOWN_CHECKED`, `BUILDER_BRIEF_FROM_TOOLING` and `WAIT_BOUNDED_BY_PRODUCER`.
+- **Taken**: this one, as `status_on_ask`. It is the same rule, an agent's state read and never assumed, asked by hand; and a change to
+  what counts as stalled changes both.
+- **Rejected**: `SESSION_SET_DOWN_CHECKED`: it tells an idle session to go on or set down, and the probe tells it neither.
+- **Rejected**: `BUILDER_BRIEF_FROM_TOOLING`: it refuses a second builder a tree, for which a live one is only a fact it reads.
+- **Rejected**: `WAIT_BOUNDED_BY_PRODUCER`: it says when a waiter's producer is dead, and the probe only prints that.
+- **Reopens**: the probe reads a builder's state otherwise than the idle check does.

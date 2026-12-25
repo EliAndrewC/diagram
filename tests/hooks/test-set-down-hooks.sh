@@ -139,6 +139,8 @@ rm -f "$T/cap/latest-s-1.json"
 ( cd "$C" && SET_DOWN_WHY="no reading here" "$SETDOWN" set-down 385 >/dev/null 2>&1 ) && ok "no reading: set down" || no "no reading"
 
 echo "9. only parked stages left (449 T244): the stop names the GM's ruling, never a stage to start, and make set-down takes it under the cap"
+# Asserts SESSION_SET_DOWN_CHECKED.parked_unnamed.
+# Asserts FEATURE_RUN_UNATTENDED.set_down_held.
 P="$T/parked"; mkdir -p "$P/specs/444-x" "$P/rust/parked/src"; git -C "$P" init -q; : > "$P/rust/parked/src/homesteads.rs"
 printf -- '- [x] T29 phase: seat - done\n- [ ] T30 phase: homesteads - every household\n- [ ] GM review (make gm-reviewed F=444)\n' > "$P/specs/444-x/tasks.md"
 printf '{"feature": "444-x", "task": "T29", "utc": "2026-11-21T10:00:00Z"}\n' > "$P/.git/task-starts.jsonl"

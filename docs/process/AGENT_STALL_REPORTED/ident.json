@@ -24,6 +24,6 @@
   "untested_by_design": [
     {"tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/idle.rs", "why": "the idle check's block over open tasks and when it is silent, which are SESSION_SET_DOWN_CHECKED's"},
     {"tests": "tests/hooks/test-set-down-hooks.sh", "why": "the set-down guard's suite, SESSION_SET_DOWN_CHECKED's behavior; a stalled builder is tested in Rust, in tests/stalls.rs"},
-    {"tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/stalls.rs::the_status_probe_says_each_builder_working_or_stalled", "why": "make builder-status's own reading, which no rule of the card holds yet; a filed task places it"}
+    {"tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/live.rs::a_builder_the_lane_s_runner_started_counts_as_running_while_it_lives", "why": "the runner's builders counted as running, SESSION_SET_DOWN_CHECKED's"}
   ]
 }

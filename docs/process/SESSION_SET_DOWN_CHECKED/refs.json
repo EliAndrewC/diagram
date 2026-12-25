@@ -7,6 +7,10 @@
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/readings.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.parked_unnamed"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/readings.rs",
       "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.waiting_unnamed"
     },
     {
@@ -24,6 +28,14 @@
     {
       "file": "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
       "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.open_work_told"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.parked_unnamed"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
+      "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.parked_unnamed"
     },
     {
       "file": "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
@@ -153,6 +165,14 @@
     },
     {
       "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+      "name": "rust/parked/src"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+      "name": "S1410"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
       "name": "385 T70"
     },
     {
@@ -261,6 +281,10 @@
     },
     {
       "file": "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
+      "name": "docs/gm-rulings.md"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
       "name": "docs/process/AGENT_STALL_REPORTED"
     },
     {
@@ -274,6 +298,10 @@
     {
       "file": "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
       "name": "docs/process/WAIT_BOUNDED_BY_PRODUCER"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
+      "name": "rust/parked/src"
     }
   ],
   "rules": [
@@ -331,6 +359,10 @@
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/readings.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.parked_unnamed"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/readings.rs",
       "rule": "SESSION_SET_DOWN_CHECKED.waiting_unnamed"
     },
     {
@@ -352,6 +384,10 @@
     {
       "file": "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
       "rule": "SESSION_SET_DOWN_CHECKED.open_work_told"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.parked_unnamed"
     },
     {
       "file": "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
@@ -396,6 +432,10 @@
     {
       "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests.rs",
       "rule": "SESSION_SET_DOWN_CHECKED.open_work_told"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.parked_unnamed"
     },
     {
       "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests.rs",
@@ -456,6 +496,10 @@
     {
       "file": "tests/hooks/test-set-down-hooks.sh",
       "rule": "SESSION_SET_DOWN_CHECKED.open_work_told"
+    },
+    {
+      "file": "tests/hooks/test-set-down-hooks.sh",
+      "rule": "SESSION_SET_DOWN_CHECKED.parked_unnamed"
     },
     {
       "file": "tests/hooks/test-set-down-hooks.sh",

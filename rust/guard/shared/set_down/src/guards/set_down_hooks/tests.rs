@@ -666,6 +666,7 @@ fn nothing_running_names_the_first_task_that_can_start() {
 
 // A parked stage's task is never named as the next. With only those open, the refusal names the GM's ruling and the set-down that
 // takes it, until a row resumes the stage.
+// Asserts SESSION_SET_DOWN_CHECKED.parked_unnamed.
 #[test]
 fn a_parked_stage_s_task_is_never_the_next_and_only_those_left_name_the_ruling() {
     let (_dir, c, tr) = world("parked", "no");

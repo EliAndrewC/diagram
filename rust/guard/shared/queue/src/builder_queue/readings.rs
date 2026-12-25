@@ -488,6 +488,7 @@ fn open_where(
                     || crate::builder_queue::policy::detection(&title)
                     || crate::builder_queue::policy::measurement(&title)
             };
+            // PROCESS: SESSION_SET_DOWN_CHECKED.parked_unnamed
             if class && l7r_tree_walk::parked::held_task(root, git_dir, &title).is_none() {
                 out.push(OpenTask {
                     feature: feature.clone(),

@@ -39,7 +39,7 @@
     },
     {
       "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/live.rs::a_live_builder_of_no_task_in_progress_is_named_with_its_tree",
-      "why": "make builder-status's list of live builders, which no rule of the card holds yet; a filed task places it"
+      "why": "make builder-status's list of live builders, AGENT_STALL_REPORTED.status_on_ask's"
     },
     {
       "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/idle.rs::only_the_session_s_own_dispatch_is_session_dispatched",
@@ -77,10 +77,6 @@
     {
       "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests.rs::the_stop_names_the_scheduling_policy_s_class_pick_a_bugfix_too",
       "why": "the scheduling policy's pick, BUILDER_SCHEDULING_POLICY's"
-    },
-    {
-      "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests.rs::a_parked_stage_s_task_is_never_the_next_and_only_those_left_name_the_ruling",
-      "why": "the block and the set-down for parked stages, which no rule of the card holds yet; a filed task places it"
     },
     {
       "tests": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests.rs::the_root_is_the_seam_else_the_work_tree",
@@ -121,7 +117,7 @@
     },
     {
       "tests": "rust/gate/crates/task_tick/src/set_down/tests.rs::only_parked_stages_left_the_stop_is_taken_under_the_cap_naming_the_ruling",
-      "why": "the block and the set-down for parked stages, which no rule of the card holds yet; a filed task places it"
+      "why": "the set-down parked stages let through, FEATURE_RUN_UNATTENDED.set_down_held's"
     },
     {
       "tests": "tests/hooks/test-set-down-hooks.sh::refused, naming the arbiter ask",
@@ -182,14 +178,6 @@
     {
       "tests": "tests/hooks/test-set-down-hooks.sh::no reading: set down",
       "why": "what refuses a set-down, FEATURE_RUN_UNATTENDED's or an owed part B's, and the reading of its files; no rule of this card"
-    },
-    {
-      "tests": "tests/hooks/test-set-down-hooks.sh::the ruling named, no stage task to start",
-      "why": "the block and the set-down for parked stages, which no rule of the card holds yet; a filed task places it"
-    },
-    {
-      "tests": "tests/hooks/test-set-down-hooks.sh::set down under the cap, naming the ruling",
-      "why": "the block and the set-down for parked stages, which no rule of the card holds yet; a filed task places it"
     }
   ]
 }

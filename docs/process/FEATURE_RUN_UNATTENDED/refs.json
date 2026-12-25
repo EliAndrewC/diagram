@@ -27,6 +27,7 @@
     "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
     "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",
     "docs/process/SESSION_SET_DOWN_CHECKED/refs.json",
     "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
@@ -38,7 +39,8 @@
     "docs/process/feature-work/part-1.md",
     "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/task_tick/src/set_down.rs",
-    "rust/gate/crates/task_tick/src/set_down/tests.rs"
+    "rust/gate/crates/task_tick/src/set_down/tests.rs",
+    "tests/hooks/test-set-down-hooks.sh"
   ],
   "names": [
     {
@@ -72,6 +74,10 @@
   ],
   "rules": [
     {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",
+      "rule": "FEATURE_RUN_UNATTENDED.set_down_held"
+    },
+    {
       "file": "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
       "rule": "FEATURE_RUN_UNATTENDED.set_down_held"
     },
@@ -101,6 +107,10 @@
     },
     {
       "file": "rust/gate/crates/task_tick/src/set_down/tests.rs",
+      "rule": "FEATURE_RUN_UNATTENDED.set_down_held"
+    },
+    {
+      "file": "tests/hooks/test-set-down-hooks.sh",
       "rule": "FEATURE_RUN_UNATTENDED.set_down_held"
     }
   ]

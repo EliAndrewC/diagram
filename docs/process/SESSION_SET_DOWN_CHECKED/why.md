@@ -52,6 +52,11 @@ check speaks once the session is idle, so a session that is rightly waiting spen
   one until that time, a fault that is filed.
   - The clause has two forms. `T88 lands` is met when no task it names is open. `a full day after T02-T21 land` is met 24 hours past the
     latest of those landings, the 24 hours being the full day its words ask for.
+- **`parked_unnamed`: the GM asked for a talk before a parked stage starts** (`docs/gm-rulings.md`, "Stop before homesteads, and talk
+  first"), so the block must not send the session into one. It prints the ruling because the stop looks like work left undone.
+  - A parked stage is one under `rust/parked/src/`, and a task is of one where its line opens `phase: <stage>`. It is named again once
+    a `make task-start` with the GM's words in `GM_RESUMED` has recorded the stage as resumed.
+  - The set-down it asks for passes under the usage cap, by `FEATURE_RUN_UNATTENDED.set_down_held`.
 - **`said_once`: a repeat would only wake a session that heard the block and chose to wait.** A compaction, a clear or a resume may drop
   the block from what the session holds, so it is said in full again after one. A session with no id has no record and is told each time.
 - **`coordinator_only`: the others have nobody to wake.** A subagent or a started session is not the one that decides what is worked next,

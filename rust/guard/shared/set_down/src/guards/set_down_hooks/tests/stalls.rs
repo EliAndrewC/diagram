@@ -632,6 +632,7 @@ fn the_hook_timeout_holds_both_waits() {
 
 // The status probe reads the list that the session's last Stop gave, kept by the idle check, again now: it says each builder of
 // an open task working or stalled, and names each waiter on a dead producer. With no list kept yet, or no clone, it says so.
+// Asserts AGENT_STALL_REPORTED.status_on_ask.
 #[test]
 fn the_status_probe_says_each_builder_working_or_stalled() {
     let (dir, c, tr) = world("stall-status", "no");

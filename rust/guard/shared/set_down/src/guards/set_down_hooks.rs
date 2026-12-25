@@ -302,6 +302,7 @@ pub(crate) fn verdict(
         return Ok(None);
     }
     let number = |f: &str| f.split('-').next().unwrap_or(f).to_owned();
+    // PROCESS: SESSION_SET_DOWN_CHECKED.parked_unnamed
     // only parked stages are left: stopping before them is what their ruling asks, `make set-down` takes it, and none of them is
     // named as the next
     if free
@@ -340,6 +341,7 @@ pub(crate) fn verdict(
                 "{tasks} {short}{of}: make task-start F={key} T={tasks}"
             ))
         }
+        // PROCESS: SESSION_SET_DOWN_CHECKED.parked_unnamed
         // the first task that can start. A read error of its wait counts as no wait, and a parked stage's task is never named
         None => free
             .iter()

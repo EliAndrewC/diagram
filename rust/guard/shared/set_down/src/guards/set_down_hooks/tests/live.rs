@@ -34,6 +34,7 @@ fn briefed(tr: &std::path::Path, id: &str, marker: &str) {
 
 // A builder whose task the probe reads as no open task in progress, its transcript moving 30 s ago, is named live, with its tree,
 // and the probe does not say that nothing runs. One silent past the bound, and an agent with no marker, are not named so.
+// Asserts AGENT_STALL_REPORTED.status_on_ask.
 #[test]
 fn a_live_builder_of_no_task_in_progress_is_named_with_its_tree() {
     let (_dir, c, tr) = world("live-status", "no");

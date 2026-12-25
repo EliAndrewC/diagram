@@ -101,7 +101,8 @@
 - **Weighed**: a rule here for all that the idle check does, against the rules this decision recorded.
 - **Taken**: the recorded rules alone. The naming of a stalled builder, the block for parked stages, the repeated looks while
   work runs and the wake that ends them were never placed in a decision, and 524 T96 is filed to place them.
-- **Reopens**: 524 T96 placing them here. 528 T67 placed all but the block for parked stages in `docs/process/AGENT_STALL_REPORTED/`.
+- **Reopens**: 524 T96 placing them here. 528 T67 placed all but the block for parked stages in `docs/process/AGENT_STALL_REPORTED/`,
+  and S1410 placed that block here (the entry of 2026-12-25).
 - **Measurements**: how often the check spoke
   - `2026-12-24T17-22-54Z`: the firings since 2026-11-23, by kind
 
@@ -111,3 +112,15 @@
 - **Taken**: the text stands, as the 451 T102 entry decided, and the code is to follow, filed as 527 T14.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a task whose line only gives a time is passed over by the idle check and the policy's pick until then, with no landing or reason behind the wait.
 - **Reopens**: a task held only by an outside clock time, such as a quota's reset, is named as the next and its start fails because that hour has not come (527 T14).
+
+## 2026-12-25: where the block for parked stages belongs (S1410)
+
+- **Weighed**: this decision, `FEATURE_RUN_UNATTENDED`, `BUILDER_SCHEDULING_POLICY` and an ident of its own.
+- **Taken**: this one, as `parked_unnamed`. It is the same rule as `waiting_unnamed`: a task the session may not start is not named as
+  the next, and where none is left the block asks for the set-down.
+- **Rejected**: `FEATURE_RUN_UNATTENDED`: it rules on whether a set-down passes, and holds the parked stages' pass already, while this
+  is what an idle session is told.
+- **Rejected**: `BUILDER_SCHEDULING_POLICY`: it ranks the work that can start, and a parked stage's cannot.
+- **Rejected**: an ident of its own, since a decision here fits. The refusal to start a parked stage's task is another concern, and
+  no part of this check.
+- **Reopens**: the GM resumes the parked stages, or `rust/parked/src/` is emptied.

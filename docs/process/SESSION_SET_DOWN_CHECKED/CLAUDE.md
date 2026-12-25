@@ -17,6 +17,8 @@ A stopped session with work open is checked again after an idle wait
   nothing else is open, nothing is said.
 - `waiting_unnamed`: a task that waits on a landing, another task or an open question to the GM is not named as the next, unless that
   wait cannot be read. Where none can start, the block asks for the set-down alone.
+- `parked_unnamed`: a task of a parked hamlet stage is not named as the next. Where every task that could be named is one, the
+  block says to start none and to set the feature down, and prints the GM's ruling.
 - `said_once`: a block whose text is unchanged is not said again, until a check passes without it or the session is compacted, cleared
   or resumed.
 - `coordinator_only`: for a subagent, a session the lane's runner or another session started, and a headless `claude -p`.

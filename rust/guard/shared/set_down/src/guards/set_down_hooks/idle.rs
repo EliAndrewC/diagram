@@ -243,6 +243,7 @@ fn keep_list(root: &Path, session: &str, listed: &[Value]) {
 // bound, and names each waiter on a dead producer. It reads as the idle check does, from the list of the session's last Stop
 // (kept by [`idle_check_with`]), read again now ([`reread`]). Nothing is marked as said. `input` names the transcript, the
 // session and the clone.
+// PROCESS: AGENT_STALL_REPORTED.status_on_ask
 #[must_use]
 pub fn status(input: &Value, procs: &dyn Procs) -> String {
     let event = Event {
