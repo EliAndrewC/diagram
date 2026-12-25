@@ -1,6 +1,6 @@
 {
   "label": "CONVENTION",
-  "summary": "No secret's value is ever committed, and the GitHub token reaches git through the environment alone",
+  "summary": "No secret's value is ever committed, and a tool never puts the GitHub token on a command line, in git's config or a log",
   "values": [],
   "triggers": [
     {

@@ -7,7 +7,8 @@
 ## The token handed through the environment (2026-08-25, feature 130, commit ed13cd6176)
 
 - **Weighed**: how a push over HTTPS presents the token, the container having no SSH key.
-- **Rejected**: the token on the command line, or written into `.git/config`.
+- **Rejected**: the token on the command line, or written into `.git/config`, each for the
+  reason `why.md` gives under `token_through_environment`.
 - **Taken**: `token_through_environment`, by git's askpass helper. The source archive (feature 309) hands it as a header in the environment, and the
   backup push took the helper in 464 T136.
 - **Reopens**: a tool that needs the token and cannot read its environment. Set here, no source giving a trigger.
