@@ -681,7 +681,7 @@ fn chosen(tree: &Path, home: &str, msg: &str, files: &[String], committed: &str)
     }
 }
 
-pub use from_held::file_from;
+pub use from_held::{file_beside, file_from};
 
 mod archive_stop;
 mod carried;

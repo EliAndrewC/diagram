@@ -53,7 +53,7 @@ pub(super) fn keep_in(
     else {
         return Err(format!("builder-tree: refused - no tree handed out: keep={asked} is no form: keep=merge:<sha>, keep=revert:<sha> or keep=pick:<sha>[,<sha>...]\n"));
     };
-    let (code, out, err) = door(env, tree, &["--keep", form, sha]);
+    let (code, out, err) = door(&env.land, tree, &["--keep", form, sha]);
     let mut said = String::new();
     match code {
         0 => {
@@ -138,7 +138,7 @@ pub(super) fn conflict_kept(tree: &Path, sha: &str, env: &Env) -> Result<Vec<Str
     if unmerged()?.is_empty() {
         return Err(String::new());
     }
-    let (code, _, err) = door(env, tree, &["--keep", RESOLVE, sha]);
+    let (code, _, err) = door(&env.land, tree, &["--keep", RESOLVE, sha]);
     kept_of(code, &err, unmerged())
 }
 

@@ -11,7 +11,7 @@ The next builder task is the scheduling policy's pick, and a brief or a start th
 - `perf_by_benefit`: in class perf the larger `[benefit: ...]` first, an unestimated task last, one under 5 min/day after
   class bugfix; `make task-add` tags a speed filing `[perf]` and asks it `[blocking]` or not, and a fix `[blocking]`, `[perf]` or neither.
 - `stopped_bugfix_blocking`: a `[bugfix]` line naming a stopped lane, runner or landing ranks `[blocking]`.
-- `departure_refused`: `make builder-brief` refuses work below the pick, `make task-start` below the class pick, light
+- `departure_refused`: `make builder-brief` by hand refuses work below the pick, `make task-start` below the class pick, light
   work held to the first light work and Rust work to the first Rust work; a start of the task its own pool tree is held for passes. Each
   refusal names the pick's command and `make prioritize`, the one way to put a task first.
 - `wait_never_passed`: `make builder-brief` refuses, before a tree is taken, a task whose line's `(waits: ...)` names a task of its

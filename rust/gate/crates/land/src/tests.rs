@@ -28,6 +28,7 @@ fn each_verb_is_dispatched_to_its_own_piece() {
         (vec!["--take-main"], "take-main"),
         (vec!["--file-staged"], "file-staged"),
         (vec!["--file-onto-staging", &head], "file-staged"),
+        (vec!["--file-beside", &head], "file-staged"),
         (vec!["--tick", "451"], "usage: tick-task.py"),
         (vec!["--keep", "merge", "nothing"], "keep: "),
     ] {

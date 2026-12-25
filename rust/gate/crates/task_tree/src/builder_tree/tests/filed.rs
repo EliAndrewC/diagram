@@ -57,29 +57,106 @@ fn a_develop_start_off_staged_files_nothing_onto_staging() {
     assert_eq!(git(&root, &["rev-parse", STAGING]), main);
 }
 
-// At `staged`, a clone's HEAD that the door refuses to file stops the handout, naming `make file-staged`, with `staging` unmoved. The
-// HEAD here is a spec commit of the clone's own: the door is asked for it as for a sync's merge, and answers for both alike.
-#[test]
-fn at_staged_a_head_the_door_refuses_to_file_stops_the_handout() {
-    let (dir, root) = layout_world("pool-sync-refused");
+// The world of a filing: `develop`, `staging` and main at one commit, the clone's HEAD a spec commit past them, `land` answering as `doors`.
+fn ahead(tag: &str, doors: Vec<String>) -> (Told, std::path::PathBuf, crate::builder_tree::Env) {
+    let (dir, root) = layout_world(tag);
     let e = crate::builder_tree::Env {
         origin: true,
         staged: true,
-        land: doors(REFUSING),
+        land: doors,
         ..at_develop(&dir)
     };
     for r in ["refs/heads/develop", STAGING, "refs/remotes/origin/main"] {
         git(&root, &["update-ref", r, "HEAD"]);
     }
-    let handed = git(&root, &["rev-parse", "HEAD"]);
     commit(&root, "specs/463-y/plan.md", "# 463\n");
+    (dir, root, e)
+}
+
+// The lines the filing wrote on the lane's log: each its HEAD, its words and whether it wakes no one.
+fn logged(root: &std::path::Path) -> Vec<(String, String, bool)> {
+    let log = l7r_lane::lane_log::write::path(&crate::world::common_of(root));
+    let text = |v: &serde_json::Value| v.as_str().unwrap().to_owned();
+    l7r_lane::lane_log::lines_with(&log, &["file-head"])
+        .iter()
+        .map(|l| (text(&l["head"]), text(&l["line"]), l["info"] == true))
+        .collect()
+}
+
+// Catches a filing that stops on the coordinator's own conflict refusing a builder's tree, as it refused S1390's after 279 s: the tree is
+// handed out, `staging` unmoved, and the stop said on the lane's log, a wake, once however many handouts meet it.
+// Asserts POOL_TREES_KEPT_BUSY.unfiled_commits_hold_no_tree.
+#[test]
+fn at_staged_a_head_the_door_refuses_to_file_refuses_no_handout_and_is_said_once() {
+    let (_dir, root, e) = ahead("pool-sync-refused", doors(REFUSING));
+    let (head, before) = (
+        git(&root, &["rev-parse", "HEAD"]),
+        git(&root, &["rev-parse", STAGING]),
+    );
+    for task in ["T01", "T02"] {
+        let said = run(&words(&["take", task, "9001"]), &root, &e);
+        assert_eq!(said.code, 0, "{}", said.stderr);
+        assert!(said.stderr.contains("could not be filed onto staging"));
+    }
+    assert_eq!(git(&root, &["rev-parse", STAGING]), before);
+    let lines = logged(&root);
+    assert_eq!(lines.len(), 1, "{lines:?}");
+    let (at, line, quiet) = &lines[0];
+    assert_eq!((at, *quiet), (&head, false));
+    assert!(line.contains("file-staged: STOPPED") && line.contains("make file-staged in "));
+}
+
+// Catches a handout that waits for the filing: with the program known the filing is started apart, in the clone, and the handout says so and
+// files nothing itself; a program that cannot be started is said and refuses nothing. With nothing to file no program is started.
+// Asserts POOL_TREES_KEPT_BUSY.unfiled_commits_hold_no_tree.
+#[test]
+fn the_filing_is_started_beside_the_handout_which_goes_on() {
+    let (dir, root, mut e) = ahead("pool-file-beside", doors(REFUSING));
+    let mark = dir.join("started");
+    let script = format!(
+        "until [ -e {0}.go ]; do sleep 0.05; done; pwd > {0}.part; mv {0}.part {0}",
+        mark.display()
+    );
+    e.beside = words(&["sh", "-c", &script]);
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
-    assert_eq!(said.code, 2);
+    assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said
         .stderr
-        .contains("the clone's sync merge could not be filed onto staging"));
-    assert!(said.stderr.contains("file-staged: STOPPED"));
-    assert_eq!(git(&root, &["rev-parse", STAGING]), handed);
+        .contains("being filed onto staging, beside this handout"));
+    // handed out while the filing still stands at its start
+    assert!(!mark.exists());
+    std::fs::write(mark.with_extension("go"), "").unwrap();
+    let end = std::time::Instant::now() + std::time::Duration::from_secs(60);
+    while !mark.exists() && std::time::Instant::now() < end {
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    let at = std::fs::read_to_string(&mark).unwrap();
+    assert_eq!(
+        std::path::Path::new(at.trim()),
+        root.canonicalize().unwrap()
+    );
+    assert!(logged(&root).is_empty());
+    e.beside = words(&["/no/such/gate"]);
+    let said = run(&words(&["take", "T02", "9001"]), &root, &e);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(said
+        .stderr
+        .contains("is not filed onto staging (/no/such/gate: "));
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    let said = run(&words(&["take", "T03", "9001"]), &root, &e);
+    assert!(!said.stderr.contains("/no/such/gate"), "{}", said.stderr);
+}
+
+// A filing past its limit is ended and said, a wake. Catches one that hangs holding its lock, no HEAD filed again and no one told.
+// Asserts POOL_TREES_KEPT_BUSY.unfiled_commits_hold_no_tree.
+#[test]
+fn a_filing_past_its_limit_is_ended_and_said() {
+    let (_dir, root, mut e) = ahead("pool-file-limit", words(&["sleep", "60"]));
+    e.limit = words(&["sh", "-c", "exit 124"]);
+    let said = run(&words(&["file-head"]), &root, &e);
+    assert_eq!(said.code, 1);
+    assert!(said.stderr.contains("(exit 124)"), "{}", said.stderr);
+    assert!(!logged(&root)[0].2);
 }
 
 // At a `develop` start, the clone's own commits that change only spec and coordinator files (file-staged's path set), such as a
@@ -135,6 +212,10 @@ fn at_staged_the_clone_s_spec_cycle_commits_are_filed_by_the_handout_not_refused
         said.stderr
     );
     assert_eq!(git(&root, &["rev-parse", STAGING]), head);
+    // no one reads the filing's own output, so what it left is on the lane's log, waking no one
+    let lines = logged(&root);
+    assert_eq!(lines.len(), 1, "{lines:?}");
+    assert!(lines[0].1.contains("rust/own.rs") && lines[0].2);
 }
 
 // While a spec draft is held back, a filing gives `staging` a commit of its own (its tree the filing's, less the held directory)

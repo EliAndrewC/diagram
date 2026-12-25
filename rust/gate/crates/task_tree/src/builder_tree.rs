@@ -34,6 +34,8 @@
 //   whatever it holds, since nobody's work lives there. With none adopted that is refused, the adoption named: a tree made there would
 //   be cold.
 // - `check [<commit>]`: the correctness tier's tree (`check.rs`).
+// - `file-head`: the clone's HEAD filed onto `staging`, which a `develop` handout starts beside itself and waits for in nothing
+//   (`filing.rs`).
 //
 // The pool's log is `<git common dir>/builder-pool.log`, a JSON line an event. Two commands at once take turns on the registry
 // (`turn.rs`), and a turn is held only while the registry is read and written, never over the guard's build.
@@ -54,7 +56,7 @@ pub use l7r_gate_task_base::place::feature_key;
 
 use crate::{git, reply};
 
-const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref> [keep=merge|revert:<sha> | keep=pick:<sha>[,<sha>...]]] | release <tasks> [feature] | landed <feature> <tasks...> | close-out <feature> <task> | close-out-free <feature> <task> | list | pushed | drop <tree> | adopt <tree> [<tasks> <feature>] | lane | check [<commit>] | layout check [trees|cutover|park] | pause | unpause\n";
+const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref> [keep=merge|revert:<sha> | keep=pick:<sha>[,<sha>...]]] | release <tasks> [feature] | landed <feature> <tasks...> | close-out <feature> <task> | close-out-free <feature> <task> | list | pushed | drop <tree> | adopt <tree> [<tasks> <feature>] | lane | check [<commit>] | file-head | layout check [trees|cutover|park] | pause | unpause\n";
 const RESERVED: &str = "builder-tree: refused - `lane`, `check` and `coordinator` are the landing lane's, the correctness tier's and the coordinator's reserved holders (feature 461 D1, D20; 463 D3): no task takes, frees or adopts a tree by them; the lane's tree joins by make builder-tree-adopt TREE=<its path> with no T=, the correctness tier's is made by its runner (builder-tree check)\n";
 const NO_FEATURE: &str = "builder-tree: refused - a hold names its feature (F=<feature>, or SPECIFY_FEATURE): a tree is freed when that feature's tasks.md shows its tasks ticked, and a hold naming none would never be\n";
 const LOG: &str = l7r_base::names::POOL_LOG;
@@ -820,6 +822,7 @@ pub fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
         ("lane", _) => lane_start(&p, env),
         ("check", c) => check::check(&p, c, env),
         ("layout", _) => layout::run(&p, &args[1..], env),
+        (filing::VERB, _) => filing::file_head(&p, env),
         ("pause", _) => pause::pause(&p, env),
         ("unpause", _) => pause::unpause(&p, env),
         _ => refused(USAGE.to_owned()),
@@ -835,6 +838,7 @@ mod cold;
 pub mod count;
 pub(crate) mod credentials;
 mod env;
+pub(crate) mod filing;
 mod grow;
 mod held;
 mod hooks_path;

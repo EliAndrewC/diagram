@@ -46,8 +46,8 @@ remember them. So the order is written down, every handout reads it, and a depar
 - **`departure_refused`: a departure is the GM's order broken, so it is refused unless it says why.** Its escape is for a pick that cannot
   be worked yet for a reason the tool cannot see - it waits on another task's landing, a tree its files hold, the GM's word - and the
   ground is logged on the brief's line of the pool's log. The text names the start, the pick and the reason, and serves one brief by hand,
-  because a standing text once passed every later start. The reason holds to `GUARD_ESCAPE_STATES_REASON`'s floor. The runner's own text
-  is asked no earlier use, since its walk makes one for each pick. Each kind of tree has its own pick because a light tree cannot take
+  because a standing text once passed every later start. The reason holds to `GUARD_ESCAPE_STATES_REASON`'s floor. The runner's own brief
+  is not asked: the walk that made it seconds before is this test (`history.md`, 2026-12-25). Each kind of tree has its own pick because a light tree cannot take
   Rust work: held to one pick, it stood idle while the Rust trees were full. A re-brief of tasks a tree already holds spends no free
   builder. A close-out's fix round, briefed by the close-out with `make builder-brief CLOSE_OUT=<the procedure task>` (one `KIND=fix` task
   whose line names a round of that task), is no departure either: the close-out waits on its builder inside one turn, so a round queued

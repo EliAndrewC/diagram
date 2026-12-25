@@ -30,12 +30,14 @@ impl Promoting {
         let w = World::new(tag);
         let second = w.root.parent().unwrap().join("t02");
         std::fs::create_dir_all(&second).unwrap();
-        // T01 and T02 are briefed; `refuse` in the root names a task whose brief is refused
+        // T01 and T02 are briefed; `refuse-<task>` in the root names one whose brief is refused, `held-<task>` is the registry its brief
+        // puts in place, its tree taken, and `after-<task>` holds the file its block waits for, within 20 s
         let script = format!(
-            "#!/bin/sh\nfor t in T01 T02; do\ncase \"$2\" in *\"T=$t \"*)\n[ -e '{0}/refuse-'$t ] && {{ echo 'builder-brief: refused - its opening check'; exit 2; }}\n[ $t = T01 ] && d='{1}' || d='{2}'\necho \"BUILDER-BRIEF 900 $t KIND=fix JOBS=1 TREE=$d\"; exit 0;;\nesac; done\nexit 1\n",
+            "#!/bin/sh\nfor t in T01 T02; do\ncase \"$2\" in *\"T=$t \"*)\n[ -e '{0}/refuse-'$t ] && {{ echo 'builder-brief: refused - its opening check'; exit 2; }}\n: > '{0}/begun-'$t\n[ -e '{0}/held-'$t ] && mv '{0}/held-'$t '{3}'\nif [ -e '{0}/after-'$t ]; then i=0; while [ ! -e \"{0}/$(cat '{0}/after-'$t)\" ]; do i=$((i+1)); [ $i -gt 1000 ] && exit 2; sleep 0.02; done; fi\n[ $t = T01 ] && d='{1}' || d='{2}'\necho \"BUILDER-BRIEF 900 $t KIND=fix JOBS=1 TREE=$d\"; exit 0;;\nesac; done\nexit 1\n",
             w.root.display(),
             w.tree.display(),
-            second.display()
+            second.display(),
+            w.common.join(builder_pool::FILE).display()
         );
         l7r_gate_core::write_executable(&w.root.join("shell"), &script);
         l7r_gate_core::write_executable(&w.root.join("claude"), "#!/bin/sh\nsleep 30\n");
@@ -175,6 +177,27 @@ fn with_no_run_list_the_ranking_s_first_pick_is_briefed() {
     assert_eq!(first().as_deref(), Some("900 T02"));
     p.handouts();
     assert_eq!(p.moved(DISPATCHED)[0], "900 T02");
+}
+
+// Catches a slow brief holding the start behind it: T01's block waits for T02's brief to begin, which it does once T01 holds its tree.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_brief_under_way_holds_no_other_start() {
+    let p = Promoting::new("flow-promo-several");
+    p.knob(BUILDER_COUNT, "2");
+    let since = "2026-12-25T05:00:00Z";
+    let registry = p.w.common.join(builder_pool::FILE);
+    p.trees(&[("T01", since), ("T02", since)]);
+    std::fs::copy(&registry, p.w.root.join("held-T02")).unwrap();
+    p.trees(&[("T01", since), ("", "")]);
+    std::fs::copy(&registry, p.w.root.join("held-T01")).unwrap();
+    p.trees(&[("", ""), ("", "")]);
+    std::fs::write(p.w.root.join("after-T01"), "begun-T02").unwrap();
+    p.handouts();
+    let mut started = p.moved(DISPATCHED);
+    started.sort_unstable();
+    assert_eq!(started, ["900 T01", "900 T02"]);
+    assert!(p.moved(REFUSED).is_empty());
 }
 
 // Catches a runner that fills every free tree before it can go on as its new build, promotion waiting the while.

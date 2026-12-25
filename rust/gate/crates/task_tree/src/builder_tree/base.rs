@@ -65,9 +65,9 @@ pub(super) fn tip_of(
     }
 }
 
-// One door of the gate binary's `land`, run in `tree`: its exit code, stdout and stderr.
-pub(super) fn door(env: &Env, tree: &Path, args: &[&str]) -> (i32, String, String) {
-    let Some((exe, first)) = env.land.split_first() else {
+// One door of the gate binary's `land` (`Env::land`'s words), run in `tree`: its exit code, stdout and stderr.
+pub(super) fn door(land: &[String], tree: &Path, args: &[&str]) -> (i32, String, String) {
+    let Some((exe, first)) = land.split_first() else {
         return (
             2,
             String::new(),
@@ -86,8 +86,8 @@ pub(super) fn door(env: &Env, tree: &Path, args: &[&str]) -> (i32, String, Strin
     }
 }
 
-// The held tree `tree` brought to its own base, `develop`'s tip - or, where `staging` gives why, `staging`'s - once the clone's HEAD is
-// filed: what was said and the base's sha, or why the handout is refused.
+// The held tree `tree` brought to its own base, `develop`'s tip - or, where `staging` gives why, `staging`'s: what was said and
+// the base's sha, or why the handout is refused. The clone's HEAD is filed beside it (`filing.rs`).
 pub fn develop(
     p: &Pool,
     tree: &Path,
@@ -99,35 +99,8 @@ pub fn develop(
     let refused = |what: &str, said: &str| {
         format!("builder-tree: refused - no tree handed out: at start-base develop, {what} in {}: {said}", tree.display())
     };
-    let mut said = String::new();
-    // the clone's HEAD filed onto staging from this tree, where staging lacks it: the merges of main and the filings `settled.rs`
-    // let through. Only at a `staged` hand-in base: at `clone` the HEAD is routinely past staging and the door refuses, which would
-    // refuse every handout. A clone commit that changes anything else is left unfiled and said (`settled.rs`'s `filing`), and the
-    // tree is handed out all the same
-    let filed = env.staged.then(|| unfiled_head(p)).flatten();
-    let filed = filed.and_then(|head| match super::settled::filing(p) {
-        Ok(carried) => Some((head, carried)),
-        Err(left) => {
-            said.push_str(&left);
-            None
-        }
-    });
-    if let Some((head, carried)) = filed {
-        // the clone's own commits it carries, counted before staging holds them: said in the filing's one line
-        let (code, out, err) = door(env, tree, &["--file-onto-staging", &head]);
-        if code != 0 {
-            return Err(refused(
-                "the clone's sync merge could not be filed onto staging",
-                &format!("{out}{err}file it from the clone: make file-staged in {}, then make builder-tree again\n", p.clone.display()),
-            ));
-        }
-        if carried > 0 {
-            let _ = write!(said, "builder-tree: {carried} commit(s) of the clone's own filed onto staging with its HEAD (spec and coordinator files only, 468 T10): {out}{err}");
-        } else {
-            let _ = write!(said, "builder-tree: {out}{err}");
-        }
-    }
-    // the tip as it stands once the HEAD is filed, which moved `staging`
+    // the coordinator's HEAD filed apart, which no builder's tree waits for
+    let mut said = super::filing::beside(p, env);
     let base = if staging.is_some() {
         staging_tip(p)?
     } else {
@@ -153,16 +126,6 @@ pub fn develop(
         "builder-tree: the tree's own base {short} kept at {at} until its release (develop is not moved)"
     );
     Ok((said, base))
-}
-
-// The clone's HEAD where `refs/heads/staging` lacks it, none where staging holds it or either cannot be read.
-fn unfiled_head(p: &Pool) -> Option<String> {
-    let (code, out) = git(&p.clone, &["rev-parse", "-q", "--verify", "HEAD^{commit}"]);
-    // one expression, since the clone's HEAD always resolves where a tree is handed out: a branch for a HEAD that does not would be one no
-    // test could reach
-    let head = Some(text(&out)).filter(|h| code == Some(0) && !h.is_empty())?;
-    let (code, _) = git(&p.clone, &["merge-base", "--is-ancestor", &head, STAGING]);
-    (code == Some(1)).then_some(head)
 }
 
 // The start recorded on the held tree's registry entry, in the registry's turn: what went wrong as a line, empty when nothing did.

@@ -3,7 +3,7 @@
 // - the hand-in, before its first pass reads the tree ([`written`], from `rust/gate/crates/land_hand_in/src/hand_in/generated.rs`);
 // - `make file-staged` in both its forms and `make tick`, against `staging` ([`filed`]): a commit on the clone's HEAD before the filing
 //   takes that HEAD by ref;
-// - the `develop` handout's `land --file-onto-staging`, in its held tree ([`handed`]).
+// - the filing beside a `develop` handout (`land --file-beside`), in its scratch tree ([`handed`]).
 //
 // A landing writes none. Which idents a change touches is told by
 // `rust/gate/crates/process_checks/src/checks/process_idents/refs/refresh.rs`. A conflict in one (two hand-ins, or a hand-in and a filing,
@@ -91,11 +91,11 @@ pub fn filed(tree: &Path, steps: impl FnOnce() -> Result<Reply, String>) -> Resu
     Ok(reply)
 }
 
-// The `develop` handout's door: `filing`, the commit it files (the clone's HEAD, merged with its kept ref), checked out in the clean held
-// `tree` and [`refreshed`] there against `staging`, never in the clone, which that door leaves untouched. Without it a commit of the clone
+// The door of the filing beside a `develop` handout: `filing`, the commit it files (the clone's HEAD, merged with its kept ref), checked
+// out in the clean scratch `tree` and [`refreshed`] there against `staging`, never in the clone, which that door leaves untouched. Without it a commit of the clone
 // that moved an ident's references would reach `staging` with its `refs.json` stale. Returns the commit to file, which is the refs' commit
-// atop `filing` where one was made, and the line to say. The tree is left at that commit: the handout checks it out at `staging`'s tip
-// next, and a released pool tree filing its own HEAD stands on what it filed.
+// atop `filing` where one was made, and the line to say. The tree is left at that commit: a scratch tree is brought to
+// `staging`'s tip at its next use, and a released pool tree filing its own HEAD stands on what it filed.
 pub fn handed(tree: &Path, filing: &str) -> Result<(String, Option<String>), String> {
     must(tree, &["checkout", "-q", "--detach", filing])?;
     let Some(subject) = refreshed(

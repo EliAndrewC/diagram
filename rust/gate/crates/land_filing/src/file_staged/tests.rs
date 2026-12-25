@@ -493,6 +493,32 @@ fn the_tick_s_own_paths_are_a_feature_directory_s_archive_and_done_records_alone
     }
 }
 
+// The filing a handout starts beside itself (`land --file-beside`): the clone's own commit on `staging`, the clone untouched, no tree of
+// a builder's taken. Catches one that works in the clone, or that stands no scratch tree and says nothing.
+#[test]
+fn the_clone_s_head_is_filed_from_a_scratch_tree_beside() {
+    let w = World::on_git("file-staged-beside", STAGED);
+    w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
+    put(&w.root, "docs/own.md", "own\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "the session's own"]);
+    put(&w.root, "docs/own.md", "uncommitted\n");
+    let head = w.rev("HEAD");
+    let said = super::file_beside(&w.root, &head);
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    assert_eq!(at_tip(&w, "docs/own.md"), "own");
+    assert_eq!(at_tip(&w, "rust/handed.rs"), "fn h() {}");
+    let left = std::fs::read_to_string(w.root.join("docs/own.md")).unwrap();
+    assert_eq!(
+        (w.rev("HEAD"), left.as_str()),
+        (head.clone(), "uncommitted\n")
+    );
+    git(&w.root, &["update-ref", "-d", STAGING]);
+    let said = super::file_beside(&w.root, &head);
+    assert_eq!(said.code, 1);
+    assert!(said.stderr.starts_with("file-staged: "), "{}", said.stderr);
+}
+
 // The session's own commit, made on the sync's merge of `origin/main`, filed onto `staging` from a held tool tree, the clone's HEAD and its
 // uncommitted work untouched; the merge and main's commits are left to the taking of main. Refused in a tree not clean, on a sha naming
 // nothing and where `hand-in-base` is not `staged`; once filed, nothing to file.

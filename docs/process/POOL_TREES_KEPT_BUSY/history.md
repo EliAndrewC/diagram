@@ -206,3 +206,15 @@
 - **Rejected**: the close-out's task ticked as the end of its fix round's hold: it may be ticked before the round is filed.
 - **Taken**: `decision_clears`, with the conditions `run`, `pause` and `filings`, for `pause_silences` and `run_list` too.
 - **Reopens**: a hold on `session` found standing after its reason is over, or a fix round briefed by the runner before its close-out.
+
+## A start behind the last start and behind the coordinator's filing, or beside both (2026-12-25, S1550)
+
+- **Weighed**: the coordinator's `HEAD` filed inside the handout, from the builder's tree, against apart from it in a scratch tree.
+- **Rejected**: inside: S1390's brief held a tree for 279 s, was refused on the coordinator's own conflict, and no builder started for six
+  minutes (S1550's plan section).
+- **Weighed**: a sweep's starts one after another, against several at once, each pick made once the last start holds its tree.
+- **Rejected**: one after another: 226 pairs of launches in one sweep stood a median 79 s apart (the same section, from the logs).
+- **Rejected**: the picks made at once too: two could take overlapping tasks, or pass the count.
+- **Taken**: `unfiled_commits_hold_no_tree`; `runner_dispatches`, at most `LANE_RUN_STARTS` (4, a GUESS), room asked for all under way.
+- **Reopens**: over the next 50 landed tasks, a median past 45 s (a GUESS) between two launches of a sweep, or a builder started past the
+  count.

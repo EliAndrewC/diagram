@@ -8,7 +8,7 @@ use crate::builder_tree::run;
 use crate::builder_tree::tests::develop::at_develop;
 use crate::world::{common_of, env, layout_world, pool_of, words};
 
-// The stand-in for the gate binary's `land` doors on a real clone: `--file-onto-staging <sha>` moves `staging` to that sha.
+// The stand-in for the gate binary's `land` doors on a real clone: `--file-beside <sha>` moves `staging` to that sha.
 fn filing_door(dir: &std::path::Path) -> Vec<String> {
     let script = dir.join("land-doors");
     l7r_gate_core::write_executable(
@@ -65,7 +65,7 @@ fn at_staged_a_handout_waits_on_staging_not_on_origin_main() {
 
 // A `sync-in` merges `origin/main` into the clone as a commit `staging` lacks. At a `develop` start such a merge is no refusal, or
 // every brief would wait on a `make file-staged` run by hand: the tree is handed out and the clone's HEAD filed onto `staging` from
-// it (`land --file-onto-staging`, the stand-in here). A commit of the clone's own leaves the HEAD unfiled, named with `make
+// it (`land --file-beside`, the stand-in here). A commit of the clone's own leaves the HEAD unfiled, named with `make
 // file-staged`, and the tree is handed out all the same.
 // Stands on real `git`: the clone's HEAD is a merge.
 #[test]
@@ -147,6 +147,55 @@ fn at_staged_from_origin_a_held_spec_draft_refuses_no_handout() {
     assert!(
         said.stderr
             .contains("the clone's HEAD holds 1 commit(s) refs/heads/staging lacks"),
+        "{}",
+        said.stderr
+    );
+}
+
+// `builder-tree file-head`: files the HEAD once, then has nothing to file; a second one beside a first at work does nothing; a lock that
+// cannot be opened is said. Catches two filings of one HEAD racing for `staging`.
+// Stands on real `git`: its lock is the kernel's.
+#[test]
+fn the_filing_s_command_files_once_and_one_at_a_time() {
+    let (dir, root) = layout_world("pool-file-head");
+    let e = crate::builder_tree::Env {
+        origin: true,
+        staged: true,
+        land: filing_door(&dir),
+        ..at_develop(&dir)
+    };
+    for r in ["refs/heads/develop", STAGING, "refs/remotes/origin/main"] {
+        git(&root, &["update-ref", r, "HEAD"]);
+    }
+    commit(&root, "specs/463-y/plan.md", "# 463\n");
+    let head = git(&root, &["rev-parse", "HEAD"]);
+    let before = git(&root, &["rev-parse", STAGING]);
+    let ask = || run(&words(&["file-head"]), &root, &e);
+    let lock = common_of(&root).join(crate::builder_tree::filing::LOCK);
+    let held = l7r_base::tool::flock_within(&lock, 5.0).unwrap().unwrap();
+    let said = ask();
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    assert!(said
+        .stdout
+        .contains("another filing of the clone's HEAD is under way"));
+    assert_eq!(git(&root, &["rev-parse", STAGING]), before);
+    l7r_base::tool::flock_released(&held);
+    let said = ask();
+    assert!(
+        said.stdout.contains(&format!("file-staged: filed {head}")),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(git(&root, &["rev-parse", STAGING]), head);
+    assert!(ask()
+        .stdout
+        .contains("staging holds the clone's HEAD already"));
+    std::fs::remove_file(&lock).unwrap();
+    std::fs::create_dir(&lock).unwrap();
+    let said = ask();
+    assert_eq!(said.code, 1);
+    assert!(
+        said.stderr.contains("l7r-file-head.lock: "),
         "{}",
         said.stderr
     );

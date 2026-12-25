@@ -34,8 +34,8 @@ fn waits_line(pick: &policy::Work) -> Option<String> {
 
 // THE DEPARTURE REFUSAL: `tasks` of the feature keyed `key`, in the clone at `clone` whose git common directory is `common`,
 // against the policy's pick: the pick's name where it departs and its ground (`SCHED_OK`) passes it, none where it is no departure,
-// and the refusal where it departs on no ground (`l7r_queue::sched_escape`): one that names this start and the pick, and, on a brief
-// by hand, that no earlier brief passed on (`own` is the runner's brief, whose text its walk makes for each pick afresh). The refusal
+// and the refusal where it departs on no ground (`l7r_queue::sched_escape`): one that names this start and the pick, and that no
+// earlier brief passed on. It is asked of a brief by hand alone (`own` is the runner's). The refusal
 // ends on `make prioritize`, the one way to put a task first.
 //
 // EACH SET OF BUILDERS RANKS ITS OWN WORK: the pick a light task is held to is the first LIGHT work of the ranking, a Rust task's
@@ -53,6 +53,12 @@ pub(super) fn departure(
         !t.free() && t.feature == key && tasks.iter().all(|x| t.tasks.contains(x))
     };
     if builder_pool::read(common).iter().any(holds) {
+        return Ok(None);
+    }
+    // THE RUNNER'S OWN BRIEF IS NOT RANKED AGAIN: the walk that made its command, seconds before, is this very test, and it named every
+    // task it passed over. Ranked again here, a start read each closed feature's archived tasks once more, most of the time before its
+    // tree was taken: 19 of 30 s waiting for the disk in one brief (measured 2026-12-25, `/proc` read every 0.1 s).
+    if own {
         return Ok(None);
     }
     let r = policy::ranked(clone, "");
@@ -75,8 +81,7 @@ pub(super) fn departure(
         tasks.join(",")
     );
     if sched_escape::check(ground, &name, Some(&picked)) {
-        let spent = (!own).then(|| sched_escape::used(common, ground));
-        let Some(at) = spent.flatten() else {
+        let Some(at) = sched_escape::used(common, ground) else {
             return Ok(Some(picked));
         };
         return Err(format!(

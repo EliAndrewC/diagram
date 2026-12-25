@@ -230,3 +230,11 @@
 - **Taken**: the exception (`one_ranking`): the runner takes the closing half as it takes any pick.
 - **Rejected**: the runner starting the closing half itself as the build half ends, a second order beside the ranking.
 - **Reopens**: a closing half briefed while another builder still works its build half.
+
+## The runner's own brief ranked again, or not (2026-12-25, S1550)
+
+- **Weighed**: the departure test asked of every brief, against of one by hand alone.
+- **Rejected**: of every one: the runner's walk had just made the pick, and the second walk took 19 of the 30 s before S1013's tree was
+  taken (S1550's plan section).
+- **Taken**: `departure_refused`, of a brief by hand; a rank that moves between the two starts one task a place early at worst.
+- **Reopens**: the runner found starting a task below one ranked first before its walk.

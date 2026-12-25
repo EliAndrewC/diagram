@@ -10,8 +10,8 @@ use crate::supervised::Which;
 use crate::{log, moves};
 
 // `work` (the loop of the runner `which`) run with the threads of [`with_beside_as`] beside it, all stopped and joined before `work`'s
-// end is returned and acted on: the runner's `exec` onto a moved tool would drop a brief half made. A brief under way is waited for and no
-// other begun: one sweep filled four trees over 9 minutes while promotion waited (2026-12-24T02:37Z).
+// end is returned and acted on: the runner's `exec` onto a moved tool would drop a brief half made. The briefs under way ([`super::several`]) are waited
+// for and no other begun: one sweep filled four trees over 9 minutes while promotion waited (2026-12-24T02:37Z).
 pub fn with_beside<T>(common: &Path, which: Which, poll_s: f64, work: impl FnOnce() -> T) -> T {
     with_beside_as(
         common,
@@ -42,7 +42,7 @@ impl Drop for Stops<'_> {
 const POLL_MIN_S: f64 = 0.1;
 
 // [`with_beside`] with its environment `env` given (a test's knobs and stand-in programs). The ends have a thread of their own
-// because a brief takes most of a minute or more, and an end read on the same thread would wait for it and every brief after it.
+// because a sweep's briefs take a minute or more, and an end read on the same thread would wait for them all.
 //
 // The ends and the handouts are made by the one runner that starts the pool's builders, read at each sweep, since the hand-in base
 // can be set while a runner lives. The lane's runner makes beside them, at every base, what follows its batch's fix-up builder

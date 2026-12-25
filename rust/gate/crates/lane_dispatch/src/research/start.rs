@@ -92,8 +92,7 @@ fn of<'a>(lines: &'a [Value], kind: &'a str) -> impl DoubleEndedIterator<Item = 
 
 // `event` with `fields` written at `now`; the line.
 fn write(common: &Path, now: &str, event: &str, fields: &Value) -> Option<Value> {
-    log::append(common, now, event, fields).ok()?;
-    log::read(common).last().cloned()
+    log::written(common, now, event, fields)
 }
 
 // The session for the first work that has tries left.

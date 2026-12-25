@@ -286,10 +286,6 @@
       "why": "a handout off hand-in-base staged, where nothing is filed for the coordinator; no rule of this card"
     },
     {
-      "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/filed.rs::at_staged_a_head_the_door_refuses_to_file_stops_the_handout",
-      "why": "the filing itself failing at its own checks, said with the command; the rule is of commits no filing was asked for"
-    },
-    {
       "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/sized.rs::the_brief_s_sizing_of_its_own_words_is_one_rule",
       "why": "which words of a brief the sizing refuses, BUILDER_BRIEF_FROM_TOOLING.sized_first's; what the ranking then does is oversized_set_aside's, its neighbors'"
     },

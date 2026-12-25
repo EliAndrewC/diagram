@@ -23,6 +23,7 @@ fn a_verb_is_told_from_a_landing() {
         &["--file-pages"],
         &["--tick"],
         &["--file-onto-staging", "x"],
+        &["--file-beside", "x"],
         &["--take-main"],
         &["--keep", "a", "b"],
     ] {

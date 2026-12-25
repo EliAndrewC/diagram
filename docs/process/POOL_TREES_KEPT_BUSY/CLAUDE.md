@@ -16,7 +16,8 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   pool-hold` and `make run-stop` refuse none, a filing is held on what holds it, a close-out's fix round for a day (a GUESS). `make
   builder-next` says once each hold lifted so.
 - `no_handout_passes`: where `make builder-tree` would refuse every pick, no pick is offered.
-- `unfiled_commits_hold_no_tree`: a handout that starts from `develop` is not refused for the coordinator's commits `staging` lacks.
+- `unfiled_commits_hold_no_tree`: a handout that starts from `develop` is not refused for the coordinator's commits `staging` lacks,
+  nor waits while those it may file are filed.
 - `pause_silences`: under `make pool-pause` no pick is offered and each filing is held until its end.
 - `soft_cap_starts_nothing`: at the login's weekly soft cap the runner writes the pool's pause itself and briefs no new task; builders at
   work, their resumes, repairs, fix-ups and batches go on.
@@ -35,7 +36,7 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 - `repair_one_dispatcher`: one lane repair is briefed by one path, the one that filed it or the runner's sweep, each holding the
   repair's lock from before its brief to after its log line.
 - `runner_dispatches`: at `run-dispatch` = `runner` promotion's runner (validation's where hand-ins skip `staging`) briefs, while memory
-  has room, promotion's red repairs, stopped tasks, then the run list, else the ranking, and starts a session in each free research place.
+  has room and several at once, promotion's red repairs, stopped tasks, then the run list, else the ranking, and starts a session in each free research place.
 - `research_claimed`: every `make page-session` names its tasks in `TASKS=`, claimed for its tree, or `none: <reason>`; one a tree at work
   or with unfiled work has is refused. A `resume:` alone may name none and stands by its tree's claims.
 - `wake_elsewhere`: a free tree's pick wakes the session by the watchdog alone, `COORDINATOR_KEPT_AWAKE`'s.

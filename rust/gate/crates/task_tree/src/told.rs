@@ -184,11 +184,13 @@ fn answered(said: Option<Output>, words: &[&str]) -> Output {
 // [`doors`]' answer to the words `form` after the `under` it was made with, asking `git` in the door's tree.
 fn door(git: &dyn Fn(&[&str]) -> Output, under: &str, form: &[&str]) -> Output {
     match form {
-        ["--file-onto-staging", _] if under == HOLDING => {
+        ["--file-beside" | "--file-onto-staging", _] if under == HOLDING => {
             said("file-staged: nothing new: every change it holds is held back\n")
         }
-        ["--file-onto-staging", _] if under == REFUSING => ended(1, "", "file-staged: STOPPED"),
-        ["--file-onto-staging", rev] => {
+        ["--file-beside" | "--file-onto-staging", _] if under == REFUSING => {
+            ended(1, "", "file-staged: STOPPED")
+        }
+        ["--file-beside" | "--file-onto-staging", rev] => {
             let moved = git(&["update-ref", "refs/heads/staging", rev]);
             assert!(moved.status.success(), "{moved:?}");
             said(format!("file-staged: filed {rev}\n"))
@@ -380,14 +382,14 @@ pub fn staged(dir: &Path) -> crate::builder_tree::Env {
 }
 
 // The land doors described: the `resolve` form of the land program's `--keep` takes the change's side of each unmerged path that
-// starts with `under`, standing in for the carry's rules, and names the rest, with exit 3 while any stands. The `--file-onto-staging`
+// starts with `under`, standing in for the carry's rules, and names the rest, with exit 3 while any stands. The `--file-beside`
 // form moves `staging` to the commit it is given, or none under [`HOLDING`] and [`REFUSING`].
 #[must_use]
 pub fn doors(under: &str) -> Vec<String> {
     ["git", "land-doors", under].map(str::to_owned).to_vec()
 }
 
-// The [`doors`] whose `--file-onto-staging` moves nothing: every change held back, exit 0, or the filing refused, exit 1.
+// The [`doors`] whose `--file-beside` moves nothing: every change held back, exit 0, or the filing refused, exit 1.
 pub const HOLDING: &str = "holding";
 pub const REFUSING: &str = "refusing";
 

@@ -24,6 +24,17 @@ pub const DIR: &str = l7r_base::names::LANE_DIR;
 pub const FILE: &str = l7r_base::names::LANE_LOG;
 pub use l7r_lane::lane_log::write::{append, path, EVENTS};
 
+// [`append`], and the line it wrote: never read back as the log's last, which another thread or program may have written since.
+#[must_use]
+pub fn written(common: &Path, now: &str, event: &str, fields: &Value) -> Option<Value> {
+    append(common, now, event, fields).ok()?;
+    let mut line = serde_json::json!({"utc": now, "event": event});
+    for (k, v) in fields.as_object().into_iter().flatten() {
+        line[k] = v.clone();
+    }
+    Some(line)
+}
+
 // The lane's log under `common`, read, and seen as a slice of its lines. In the runner, which reads it at every poll, its rows
 // are kept and shared, not parsed again (`l7r_lane::lane_log::tail`).
 #[must_use]

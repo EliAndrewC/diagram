@@ -461,6 +461,9 @@ fn a_handout_asks_for_the_clone_s_sampler_and_never_fails_on_it() {
     // the land doors' words
     assert_eq!(super::land_words(gate()), words(&["/x/l7r-gate", "land"]));
     assert!(super::land_words(None).is_empty());
+    let apart = ["setsid", "/x/l7r-gate", "builder-tree", "file-head"];
+    assert_eq!(super::env::beside_words(gate()), words(&apart));
+    assert!(super::env::beside_words(None).is_empty());
     // the task program, which every handout runs as, has neither verb: each goes through the launcher
     let task = || Some(std::path::PathBuf::from("/x/l7r-gate-task"));
     for asked in [

@@ -108,13 +108,13 @@ fn unfiled(p: &Pool, env: &Env) -> Option<String> {
     (n != "0").then(|| format!("builder-tree: refused - no tree handed out: the clone's HEAD holds {n} commit(s) refs/heads/staging lacks, and at hand-in-base staged the coordinator's commits reach a builder only through staging and develop - file them: make file-staged MSG=\"<subject>\" in {}, then make builder-tree again\n", p.clone.display()))
 }
 
-// What a `develop` handout's filing of the clone's HEAD onto `staging` (`base.rs`) may carry: Ok with the count of the clone's
+// What a `develop` handout's filing of the clone's HEAD onto `staging` (`filing.rs`) may carry: Ok with the count of the clone's
 // own commits it carries, or Err with the line saying that it files nothing.
 //
 // It may carry merges of main, and the clone's own commits whose every path is a spec or coordinator file ([`fileable`]), such as
 // a spec cycle's. A commit of the clone's own ([`own`]) that changes anything else is the session's to file under its own
 // subject: a HEAD that carries one is not filed, and it is named with its paths beside the one command. Neither is a HEAD whose
-// commits cannot be read. The filing runs in the held tree and takes committed work alone, so the clone's uncommitted files -
+// commits cannot be read. The filing runs in a scratch tree and takes committed work alone, so the clone's uncommitted files -
 // another agent's draft - are never read or touched.
 // PROCESS: `POOL_TREES_KEPT_BUSY.unfiled_commits_hold_no_tree`
 pub(super) fn filing(p: &Pool) -> Result<usize, String> {

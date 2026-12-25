@@ -10,8 +10,8 @@ use super::super::common_dir;
 use super::super::unfinished::{git, lines, refusals_sparing};
 use super::{filed, kept_ref, must, refused, said};
 
-// The commit `sha` filed from the tree `tree`, which must be clean. Its callers: a `develop` handout, in the tree it holds, for the
-// clone's HEAD where the clone's own commits change only spec and coordinator files (`builder_tree/base.rs`, `settled.rs`'s `filing`);
+// The commit `sha` filed from the tree `tree`, which must be clean. Its callers: the filing beside a `develop` handout ([`file_beside`]),
+// for the clone's HEAD where the clone's own commits change only spec and coordinator files (`settled.rs`'s `filing`);
 // a close-out's brief, for its tree's own commits (`builder_brief/close_out.rs`); and `make task-add` in a released pool tree, for that
 // tree's own commit (`task_add/released.rs`).
 //
@@ -27,6 +27,16 @@ use super::{filed, kept_ref, must, refused, said};
 pub fn file_from(tree: &Path, sha: &str) -> Reply {
     match from(tree, sha) {
         Ok(reply) => reply,
+        Err(why) => said(String::new(), format!("file-staged: {why}\n"), 1),
+    }
+}
+
+// [`file_from`] of the clone's HEAD `sha`, from a standing scratch tree at `staging`'s tip: the filing a handout starts beside itself
+// (`builder_tree/filing.rs`), which takes neither the builder's tree nor the clone's (`l7r-gate land --file-beside <sha>`).
+#[must_use]
+pub fn file_beside(clone: &Path, sha: &str) -> Reply {
+    match l7r_gate_land_base::scratch_tree::standing(clone, STAGING) {
+        Ok(tree) => file_from(tree.at(), sha),
         Err(why) => said(String::new(), format!("file-staged: {why}\n"), 1),
     }
 }

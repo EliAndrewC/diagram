@@ -92,23 +92,30 @@ fn a_run_list_pick_the_runner_takes_is_no_pick_a_session_s_brief_departs_from() 
         Some("make builder-brief T=T06 F=9002 KIND=fix"),
         "{next}"
     );
-    // the runner's own brief ranks its pick still: T06 departs from T05
-    let mut e = env(&dir);
-    e.lane_agent = true;
-    let runner = run(&words(&["T06", "9002", "fix"]), &root, &e, "");
-    assert_eq!(runner.code, 2, "{}", runner.stderr);
-    assert!(
-        runner.stderr.contains("its pick is 9002 T05"),
-        "{}",
-        runner.stderr
-    );
     // the session's brief of the offered pick departs from nothing
-    e.lane_agent = false;
+    let e = env(&dir);
     let taken = run(&words(&["T06", "9002", "fix"]), &root, &e, "");
     assert_eq!(taken.code, 0, "{}", taken.stderr);
     assert!(l7r_base::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
     drop(held);
     drop(dir);
+}
+
+// Catches the runner's own brief ranked a second time, which read every closed feature's tasks again before its tree was taken.
+// Asserts BUILDER_SCHEDULING_POLICY.departure_refused.
+#[test]
+fn a_brief_by_hand_past_the_pick_is_refused_and_the_runner_s_own_is_not_ranked_again() {
+    let (dir, root) = given("offered-own");
+    let names = l7r_lane::pool_hold::run::parse("9002 T05 9002 T06").unwrap();
+    l7r_lane::pool_hold::run::set(&common_of(&root), &names, ("a set", "t"), (false, 2, 10))
+        .unwrap();
+    let mut e = env(&dir);
+    let by_hand = run(&words(&["T06", "9002", "fix"]), &root, &e, "");
+    assert_eq!(by_hand.code, 2, "{}", by_hand.stderr);
+    assert!(by_hand.stderr.contains("its pick is 9002 T05"));
+    e.lane_agent = true;
+    let runner = run(&words(&["T06", "9002", "fix"]), &root, &e, "");
+    assert_eq!(runner.code, 0, "{}", runner.stderr);
 }
 
 // Catches a built run-list pick said to be the lane runner's to take, when the runner passes it over as built and nobody works it.

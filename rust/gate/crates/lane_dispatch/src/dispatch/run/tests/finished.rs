@@ -51,7 +51,8 @@ impl Clone {
     }
 
     pub fn swept(&self, now: &str) -> Vec<Value> {
-        let env = |k: &str| (k == "HOME").then(|| self.home.to_string_lossy().into_owned());
+        let home = self.home.to_string_lossy().into_owned();
+        let env = |k: &str| (k == "HOME").then(|| home.clone());
         sweep(&self.common, &env, now, &crate::dispatch::proc())
     }
 }

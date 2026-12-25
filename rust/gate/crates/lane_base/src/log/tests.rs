@@ -4,7 +4,7 @@
 use l7r_gate_core::ci::fixtures::{commit, git, repo};
 use serde_json::{json, Value};
 
-use super::{append, path, pool, pool_holding, pool_lean, read, repairs_open};
+use super::{append, path, pool, pool_holding, pool_lean, read, repairs_open, written};
 
 const A: &str = "aaaaaaaaaa1111111111111111111111111111111";
 const B: &str = "bbbbbbbbbb2222222222222222222222222222222";
@@ -12,6 +12,34 @@ const C: &str = "cccccccccc3333333333333333333333333333333";
 
 fn done(utc: &str, detail: &str, commit: &str) -> Value {
     json!({"utc": utc, "event": "done", "tree": "/t", "detail": detail, "commit": commit, "handed_in": true})
+}
+
+// Catches a writer handed another's line: it was read back as the log's last, which a second thread may have written since.
+#[test]
+fn a_line_written_is_returned_as_it_was_written() {
+    let dir = l7r_gate_core::ci::fixtures::scratch("lane-log-written");
+    let common = dir.path();
+    let first = written(
+        common,
+        "2026-12-25T01:00:00Z",
+        "move",
+        &json!({"move": "a"}),
+    )
+    .unwrap();
+    append(
+        common,
+        "2026-12-25T01:00:01Z",
+        "move",
+        &json!({"move": "b"}),
+    )
+    .unwrap();
+    assert_eq!(first, read(common)[0]);
+    let bare = written(common, "2026-12-25T01:00:02Z", "start", &Value::Null).unwrap();
+    assert_eq!(bare, read(common)[2]);
+    // nothing written: nothing returned
+    std::fs::remove_file(path(common)).unwrap();
+    std::fs::create_dir(path(common)).unwrap();
+    assert!(written(common, "2026-12-25T01:00:03Z", "start", &Value::Null).is_none());
 }
 
 #[test]

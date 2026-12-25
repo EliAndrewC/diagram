@@ -124,9 +124,9 @@ fn a_develop_handout_is_refused_where_develop_is_missing_or_its_checkout_fails()
     assert!(crate::git(&root, &["rev-parse", "-q", "--verify", BASE]).0 != Some(0));
 }
 
-// The filing door with no binary known, or one that cannot be started: the handout refused, naming it.
+// The filing door with no binary known, or one that cannot be started: the tree handed out all the same, the door's words said.
 #[test]
-fn a_handout_whose_filing_door_cannot_run_is_refused_naming_it() {
+fn a_handout_whose_filing_door_cannot_run_stands_naming_it() {
     let (dir, root) = layout_world("pool-develop-door");
     for r in [MAIN, STAGING, DEVELOP] {
         git(&root, &["update-ref", r, "HEAD"]);
@@ -145,9 +145,10 @@ fn a_handout_whose_filing_door_cannot_run_is_refused_naming_it() {
             ..at_develop(&dir)
         };
         let said = run(&words(&["take", "T01", "9001"]), &root, &e);
-        assert_eq!(said.code, 2, "{}", said.stderr);
+        assert_eq!(said.code, 0, "{}", said.stderr);
         assert!(said.stderr.contains(want), "{}", said.stderr);
-        assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
+        assert!(!pool_of(&root)[0].free());
+        assert_eq!(run(&words(&["release", "T01", "9001"]), &root, &e).code, 0);
     }
 }
 

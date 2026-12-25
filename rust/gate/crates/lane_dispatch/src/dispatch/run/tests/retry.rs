@@ -71,7 +71,12 @@ fn a_sweep_briefs_listed_tasks_until_a_refusal_no_pick_or_its_bound() {
     let stub = t.path().join("stub");
     stand::script(&stub, "#!/bin/sh\nexit 0\n");
     let program = stub.to_string_lossy().into_owned();
-    let env = |k: &str| (k == PROGRAM).then(|| program.clone());
+    // one start at a time: the stand-in process table is this thread's own
+    let env = |k: &str| match k {
+        PROGRAM => Some(program.clone()),
+        "LANE_RUN_STARTS" => Some("1".to_owned()),
+        _ => None,
+    };
     let now = ("2026-12-13T05:00:00Z", 60.0);
     let brief = |task: &str| {
         let tree = t.path().join(task.replace(' ', "-"));

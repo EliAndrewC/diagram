@@ -64,10 +64,12 @@ fn arm(args: &[String]) -> Option<Arm> {
         // PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging
         // `make tick`: at `staged` in the coordinator's tree, the tick is committed and filed onto `staging`
         Some("--tick") => |a, cwd, _| file_staged::tick::cli(&a[1..], cwd),
-        // the clone's sync merge filed onto `staging` from a handout's held tree
+        // a tree's own commits filed onto `staging` from that tree
         Some("--file-onto-staging") if n == 2 => {
             |a, cwd, _| file_staged::file_from(&root(cwd), &a[1])
         }
+        // the clone's HEAD filed onto `staging` beside a handout, from a scratch tree of its own
+        Some("--file-beside") if n == 2 => |a, cwd, _| file_staged::file_beside(&root(cwd), &a[1]),
         Some("--take-main") if n == 1 => {
             |_, cwd, _| take_main::cli(&root(cwd), &l7r_gate_core::record::repo::utc_now())
         }

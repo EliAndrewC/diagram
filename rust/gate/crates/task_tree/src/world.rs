@@ -34,6 +34,8 @@ pub fn env(dir: &Path) -> Env {
         staged: false,
         develop: false,
         land: Vec::new(),
+        beside: Vec::new(),
+        limit: Vec::new(),
         knobs: String::new(),
         sched: String::new(),
         built: String::new(),

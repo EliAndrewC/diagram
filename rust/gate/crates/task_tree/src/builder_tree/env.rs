@@ -52,6 +52,11 @@ pub struct Env {
     pub develop: bool,
     // The gate binary's `land`, whose doors a handout runs (`base.rs`, `keep.rs`); empty where the binary is not known.
     pub land: Vec<String>,
+    // The program and arguments that file the clone's HEAD onto `staging` apart from a handout (`filing.rs`); empty for filing it in this
+    // process.
+    pub beside: Vec<String>,
+    // The words put before `land`'s to end a filing that hangs; empty for none.
+    pub limit: Vec<String>,
     // Why the clone's knobs hand no tree out ([`knobs`]), a line; empty where they hand one out.
     pub knobs: String,
     // The shared tools' directory (`L7R_TOOLS_DIR`, else `~/.cache/l7r-tools`; `scripts/hooks/lib/tool-source.sh`): a freed tree is
@@ -137,6 +142,8 @@ impl Env {
             lane_tree: var("L7R_LANE_TREE"),
             apply: apply_words(std::env::current_exe().ok()),
             land: land_words(std::env::current_exe().ok()),
+            beside: beside_words(std::env::current_exe().ok()),
+            limit: vec!["timeout".to_owned(), FILING_S.to_string()],
             origin,
             staged,
             develop,
@@ -206,6 +213,26 @@ pub(super) fn land_words(exe: Option<PathBuf>) -> Vec<String> {
         [&answering(&exe, LAND).to_string_lossy(), "land"]
             .map(str::to_owned)
             .to_vec()
+    })
+    .unwrap_or_default()
+}
+
+// GUESS knob: the seconds a filing of the clone's HEAD may run before it is ended. The slowest one seen took 279.
+// PROCESS: GUESS
+pub(super) const FILING_S: u32 = 1800;
+
+// The words that file the clone's HEAD apart from the handout by the gate binary `exe`, in a session of its own, so that neither the end
+// of the brief nor a signal to its group ends it; none where the binary is not known.
+pub(super) fn beside_words(exe: Option<PathBuf>) -> Vec<String> {
+    exe.map(|exe| {
+        [
+            "setsid",
+            &exe.to_string_lossy(),
+            "builder-tree",
+            super::filing::VERB,
+        ]
+        .map(str::to_owned)
+        .to_vec()
     })
     .unwrap_or_default()
 }

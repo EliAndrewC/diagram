@@ -11,7 +11,8 @@
 // WHICH RUNNER: promotion's at the `staged` base, validation's elsewhere ([`with_beside_as`], `l7r_lane::lane_wake::in_promotion`).
 // Validation can be held or switched off for days, and starting builders is no part of putting work on main.
 //
-// NONE WITHOUT ROOM IN MEMORY ([`room`]): asked before each start. An end whose task would be briefed again is left unread until
+// NONE WITHOUT ROOM IN MEMORY ([`room`]): asked before each start, for it and every start under way beside it, whose builders the
+// figures do not show yet ([`several`]). An end whose task would be briefed again is left unread until
 // there is room, since an end is read once, and refused for want of memory its task would then be no one's to brief.
 //
 // - The pick is `make builder-next`'s as a free tree would be offered it ([`pick`]). It is the walk the pool-idle Stop and the
@@ -40,8 +41,8 @@
 // A refused task is held back ([`held_back`]), the walk going on to the next listed one, for [`RETRY_S`], or until `staging` or
 // the coordinator's `HEAD` moves ([`heads`]), which may have cleared the cause. Without the hold one refused brief would stay the
 // walk's pick and leave every free tree idle. Its refusals write their move alone until it has been refused past
-// [`refused::FREE_S`]. Each sweep briefs listed tasks until a brief is refused or no free tree, count or pick is left
-// ([`dispatch_all`]).
+// [`refused::FREE_S`]. Each sweep briefs listed tasks, several at once ([`several`]), until a brief is refused or no free tree, count or
+// pick is left.
 //
 // The sweeps run beside the batch step, every poll, its ends and its handouts each on a thread of their own ([`with_beside`]).
 // Run after the step, they would wait out a gate's minutes, for which the step holds the runner's loop.
@@ -297,14 +298,11 @@ pub fn report_of(common: &Path, block: &str) -> Option<PathBuf> {
 
 // The `owed` line of the module, waking (`info` false) or not, and its `move` line, at `now`; the lines written.
 fn said(common: &Path, now: &str, owed: &Value, mv: &Value) -> Vec<Value> {
-    let written = log::append(common, now, "owed", owed)
-        .and_then(|()| log::append(common, now, moves::MOVE, mv));
-    written
-        .map(|()| {
-            let lines = log::read(common);
-            lines[lines.len().saturating_sub(2)..].to_vec()
-        })
-        .unwrap_or_default()
+    let first = log::written(common, now, "owed", owed);
+    let then = first
+        .is_some()
+        .then(|| log::written(common, now, moves::MOVE, mv));
+    first.into_iter().chain(then.flatten()).collect()
 }
 
 // The dispatch (see the module's comment) of `pick` ([`pick`]'s) at `now`, where the run list stands: its brief is run and its
@@ -367,9 +365,7 @@ fn next_as(
         let stood = if u.step == launch::BRIEF {
             let Some(minutes) = refused::minutes_owed(common, env, now, (&run.utc, &name), stands)
             else {
-                return log::append(common, now, moves::MOVE, &mv)
-                    .map(|()| log::read(common).last().cloned().into_iter().collect())
-                    .unwrap_or_default();
+                return Vec::from_iter(log::written(common, now, moves::MOVE, &mv));
             };
             mv[refused::TOLD] = json!(true);
             format!("has started no builder in {minutes:.0} minutes")
@@ -450,9 +446,7 @@ fn started(
 // The [`DISPATCHED`] move `mv` under the run list set at `run` written at `now`; the line written.
 fn dispatched(common: &Path, now: &str, mut mv: Value, run: &str) -> Vec<Value> {
     mv["run"] = json!(run);
-    log::append(common, now, moves::MOVE, &mv)
-        .map(|()| log::read(common).last().cloned().into_iter().collect())
-        .unwrap_or_default()
+    Vec::from_iter(log::written(common, now, moves::MOVE, &mv))
 }
 
 // The [`DISPATCHED`] moves of `lines` no [`ENDED`] move answers (by its output file).
@@ -726,12 +720,7 @@ fn withdrawn_at(pool: &[Value], d: &Value) -> Option<f64> {
 
 // The run list's sweep at `now`: its [`ends`], then its [`handouts`], as a test asks them one after the other; the lines written.
 #[must_use]
-pub fn sweep(
-    common: &Path,
-    env: &dyn Fn(&str) -> Option<String>,
-    now: &str,
-    proc: &Path,
-) -> Vec<Value> {
+pub fn sweep(common: &Path, env: Env<'_>, now: &str, proc: &Path) -> Vec<Value> {
     let mut made = ends(common, env, now, proc);
     made.extend(handouts(common, env, now));
     made
@@ -771,7 +760,7 @@ pub fn ends(
 // said and the listed tasks dispatched ([`dispatch_all`]). One whose builder's end is not read yet ([`open`]) is left to the [`ends`], which
 // may brief it again.
 #[must_use]
-pub fn handouts(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Vec<Value> {
+pub fn handouts(common: &Path, env: Env<'_>, now: &str) -> Vec<Value> {
     handouts_until(common, env, now, &|| false)
 }
 
@@ -779,7 +768,7 @@ pub fn handouts(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) 
 #[must_use]
 pub fn handouts_until(
     common: &Path,
-    env: &dyn Fn(&str) -> Option<String>,
+    env: Env<'_>,
     now: &str,
     stopping: &dyn Fn() -> bool,
 ) -> Vec<Value> {
@@ -834,11 +823,17 @@ pub const CGROUP: &str = "LANE_RUN_CGROUP";
 // `common` records (`l7r_lane::tiers::start_room`), read at each ask. Its cgroup is read in the gate's own program alone, or a test
 // would pass or fail by what else the machine does.
 pub(crate) fn room(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
+    room_for(common, env, 1)
+}
+
+// [`room`] for `builders` more: the one about to start and those under way beside it, whose memory the figures do not show yet.
+fn room_for(common: &Path, env: &dyn Fn(&str) -> Option<String>, builders: usize) -> bool {
     let own = || crate::gate::exe().map(|_| "/sys/fs/cgroup".to_owned());
     let cgroup = env(CGROUP).or_else(own);
     cgroup.is_none_or(|c| {
-        let asks = l7r_lane::tiers::start_room(common);
-        l7r_gate_memory::mem_limit::start_room(Path::new(&c), asks)
+        let (mib, stall_pct) = l7r_lane::tiers::start_room(common);
+        let asks = mib.saturating_mul(builders as u64);
+        l7r_gate_memory::mem_limit::start_room(Path::new(&c), (asks, stall_pct))
     })
 }
 
@@ -860,10 +855,7 @@ fn room_said(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> 
         (true, true) => json!({"move": ROOM}),
         _ => return Vec::new(),
     };
-    let written = log::append(common, now, moves::MOVE, &mv);
-    written
-        .map(|()| log::read(common).last().cloned().into_iter().collect())
-        .unwrap_or_default()
+    Vec::from_iter(log::written(common, now, moves::MOVE, &mv))
 }
 
 // The names of the run-list builders whose end no [`ENDED`] move has said ([`open`]), at work or just gone.
@@ -875,39 +867,9 @@ pub fn unread(common: &Path) -> Vec<String> {
         .collect()
 }
 
-// A pick of the run list given the names held back: its name and its brief command ([`pick`]'s).
-pub type Picker<'a> = &'a dyn Fn(&[String]) -> Option<(String, String)>;
-
-// Briefs every free tree: [`next`] of `pick`'s pick (given the tasks [`held_back`] at `now` with `retry_s`) while it dispatches and
-// there is [`room`], at most `most` times (the pool's trees). A refusal, or no pick, ends it until the next sweep.
-#[must_use]
-pub fn dispatch_all(
-    common: &Path,
-    env: &dyn Fn(&str) -> Option<String>,
-    (now, retry_s): (&str, f64),
-    pick: Picker<'_>,
-    most: usize,
-) -> Vec<Value> {
-    let Some(run) = l7r_lane::pool_hold::run::dispatching(common) else {
-        return Vec::new();
-    };
-    let at = l7r_base::iso::parse(now).unwrap_or(0.0);
-    let mut made = Vec::new();
-    for _ in 0..most {
-        if !room(common, env) {
-            break;
-        }
-        let back = held_back(&log::read(common), &run.utc, at, retry_s, &heads(common));
-        let got = next(common, env, now, pick(&back));
-        let dispatched = got.last().is_some_and(|l| l["move"] == DISPATCHED);
-        made.extend(got);
-        if !dispatched {
-            break;
-        }
-    }
-    made
-}
-
+// several starts of one sweep under way at once
+pub mod several;
+pub use several::{dispatch_all, Picker};
 // the sweeps' threads beside a runner's loop
 pub mod beside;
 #[cfg(test)]

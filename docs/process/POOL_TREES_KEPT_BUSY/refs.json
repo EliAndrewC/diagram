@@ -86,6 +86,10 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.repair_one_dispatcher`"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/several.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/sized.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.oversized_set_aside`"
     },
@@ -156,6 +160,10 @@
     {
       "file": "rust/gate/crates/task_brief/src/pool_hold/run/carried.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.refused_task_carried`"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/filing.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.unfiled_commits_hold_no_tree`"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/settled.rs",
@@ -390,6 +398,8 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run/one_path.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/one_path/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/refused/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/several.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/several/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/sized.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap/tests.rs",
@@ -449,6 +459,7 @@
     "rust/gate/crates/task_brief/src/pool_hold/run/carried.rs",
     "rust/gate/crates/task_brief/src/pool_hold/run/tests/carried.rs",
     "rust/gate/crates/task_brief/src/pool_hold/tests.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/filing.rs",
     "rust/gate/crates/task_tree/src/builder_tree/settled.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/filed.rs",
     "rust/guard/builders/src/guards/pool_idle_hooks.rs",
@@ -517,6 +528,14 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S1390"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S1550"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -2073,6 +2092,14 @@
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/several.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/several/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/sized.rs",
       "rule": "POOL_TREES_KEPT_BUSY.oversized_set_aside"
     },
@@ -2367,6 +2394,10 @@
     {
       "file": "rust/gate/crates/task_brief/src/pool_hold/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/filing.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.unfiled_commits_hold_no_tree"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/settled.rs",

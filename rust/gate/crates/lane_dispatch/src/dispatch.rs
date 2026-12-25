@@ -383,10 +383,8 @@ pub fn wake(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
         let batch = m.get("batch").cloned().unwrap_or_default();
         let fields = Value::Object(m);
         let mv = json!({"move": WOKE, "batch": batch, "agent_log": out});
-        let written = log::append(common, now, "owed", &fields)
-            .and_then(|()| log::append(common, now, moves::MOVE, &mv));
-        if written.is_ok() {
-            made.extend(log::read(common).last().cloned());
+        if log::append(common, now, "owed", &fields).is_ok() {
+            made.extend(log::written(common, now, moves::MOVE, &mv));
         }
     }
     made

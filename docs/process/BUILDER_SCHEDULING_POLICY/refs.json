@@ -268,6 +268,7 @@
     "rust/gate/crates/task_brief/src/builder_brief/close_out.rs",
     "rust/gate/crates/task_brief/src/builder_brief/departure.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/offered.rs",
     "rust/gate/crates/task_brief/src/builder_brief/waits.rs",
     "rust/gate/crates/task_brief/src/builder_queue.rs",
     "rust/gate/crates/task_brief/src/feature_rank.rs",
@@ -326,6 +327,14 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "rust/guard/shared/queue/src/sched_escape.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "S1013"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "S1550"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -3196,6 +3205,10 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.wait_never_passed"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/offered.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/waits.rs",
