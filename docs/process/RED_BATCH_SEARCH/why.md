@@ -3,7 +3,7 @@ cause, or read on the wrong one, it spends those runs and throws out sound work 
 
 - `unnamed_red_not_split`: a fault no change holds alone is in every part or in none, so no split can end on its cause.
   - The two ends differ because of where the repair lands. A snapshot is `develop`'s, so a repair of `develop` answers it and its changes
-    stay. A batch carried straight to `main` has no such repair, and its changes left in would form the next batch, red again.
+    stay. A batch carried straight to `main` has no such repair, so its changes are ejected.
   - The next snapshot waits because it would hold the same fault.
   - Inside a split it holds too, or each half would be red in no unit again, down to one change.
   - A red on content no change of the batch wrote ends the batch first, where `develop` is past the snapshot
@@ -11,7 +11,7 @@ cause, or read on the wrong one, it spends those runs and throws out sound work 
   - Promotion is outside it: it wakes the session as it starts on such a red, and searches. Why it was left out is not recorded.
 - `cut_at_chain_ends`: a part that ends inside a chain is a state no change handed in, a repair without the commit that mends it, and a check
   refuses it for a fault of the cut.
-  - Only a repair has a chain. The same link taken over every change of a large batch left no part but the whole.
+  - Only a repair has a chain, so that a large batch still has places to be cut.
   - A commit that mends a mender is not followed: that was the easier route, and a part can still end between those two.
   - A merge is no mender: what it brings is `develop`'s content and not a mend of the repair.
   - Because a part ends at a state some change handed in, a refusal on its files is read as its red

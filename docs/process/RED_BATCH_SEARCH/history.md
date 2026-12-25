@@ -11,7 +11,7 @@
 - **Weighed**: a cut at any commit; none inside the chain of any change; none inside a repair's chain.
 - **Rejected**: any commit: lane-628's first half ended between a repair and the commit that mended it, and spec-lint refused a state no
   change had handed in.
-- **Rejected**: every change's chain, for the reason `cut_at_chain_ends` has in `why.md`; on lane-628's candidate 236 links covered every cut
+- **Rejected**: every change's chain: over a large batch it left no part but the whole; on lane-628's candidate 236 links covered every cut
   but the whole.
 - **Taken**: `cut_at_chain_ends`.
 - **Reopens**: a part refused for a fault of its cut, as between a mender and the commit that mends it.
@@ -29,13 +29,14 @@
 - **Weighed**: charging the change the record names, or running the suite by name before it.
 - **Rejected**: the record alone: check-3378 ejected 496 T20 for touching a script whose suite a stale list had broken, a list 495 T77's
   close-out wrote.
-- **Taken**: `red_suite_run_on_prefix`; just before the change only the hook checks are run, not the snapshot's whole set.
+- **Taken**: `red_suite_run_on_prefix`.
 - **Reopens**: a change ejected for a suite that was red before it.
 
 ## The carried batch too (2026-12-21, 499 T48)
 
 - **Weighed**: the snapshot batch's end, one repair of `develop` with nothing ejected, or every change ejected into one repair a feature.
-- **Rejected**: the snapshot's end, for the reason `unnamed_red_not_split` has in `why.md`.
+- **Rejected**: the snapshot's end: no repair of `develop` answers a carried batch, so its changes left in would form the next batch, red
+  again.
 - **Taken**: `unnamed_red_not_split` for a carried batch, inside a split as well.
 - **Reopens**: a batch carried to `main` split over a red in no unit.
 
