@@ -33,6 +33,8 @@
   "named_by": [
     "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
     "docs/process/DEFECT_IS_WRONG_OUTCOME/refs.json",
+    "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
+    "docs/process/DISAGREEING_DOCUMENTS_SETTLED/refs.json",
     "docs/process/EDGE_FINDING_CARRIED_AS_TASK/refs.json",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/refs.json",

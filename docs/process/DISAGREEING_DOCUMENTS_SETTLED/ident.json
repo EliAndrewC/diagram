@@ -1,0 +1,15 @@
+{
+  "label": "CONVENTION",
+  "summary": "Where two live documents disagree, the GM's latest words win, then the decision that owns the rule",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the GM's word; or two decisions found to disagree that this order cannot settle"
+    }
+  ],
+  "enforcement": {"none": "no tool compares two documents; whoever meets a disagreement settles it by the order"},
+  "self_assessment": [
+    {"kind": "tool", "what": "the pages that state the order, and the pairs of decisions the survey of 2026-12-24 found at odds or stating one rule twice, with those still unsettled, by a run's commands.txt"}
+  ]
+}

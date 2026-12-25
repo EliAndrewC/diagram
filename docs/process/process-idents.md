@@ -14,6 +14,7 @@ says when a citation is dangling, a directory incomplete, or a decision due to b
 without the field is about the tooling. When the tooling moves to a repository of its own, the marked ones stay behind with the maps.
 
 <!-- PROCESS: RULES_KEPT_WITHOUT_CONSTITUTION.no_constitution_file -->
+<!-- PROCESS: DISAGREEING_DOCUMENTS_SETTLED.gm_words_first, DISAGREEING_DOCUMENTS_SETTLED.owning_decision_next, DISAGREEING_DOCUMENTS_SETTLED.wrong_one_corrected -->
 **Which document wins.** Where two live documents disagree, the GM's latest words win, then the process decision that owns the rule:
 the decisions are, in the GM's words (2026-12-18, `specs/496-retire-spec-kit/request.md`), "the canonical place for all of that".
 The document found wrong is corrected.
