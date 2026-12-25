@@ -115,6 +115,7 @@
     "docs/process/audits/check-tier-checks.md",
     "docs/process/claims-blocks.json",
     "docs/process/process-decisions/part-2.md",
+    "docs/process/question-lists/checks.md",
     "docs/records/measurements/2026-12-24/citation-trials/HOOK_SUITES_RUN_BY_CHANGE.md",
     "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/checks/Cargo.toml",

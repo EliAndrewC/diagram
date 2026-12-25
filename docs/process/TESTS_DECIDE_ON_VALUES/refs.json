@@ -64,6 +64,7 @@
     "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
     "docs/process/process-decisions/part-10.md",
+    "docs/process/question-lists/checks.md",
     "rust/guard/guide/04-writing-a-guard.md",
     "rust/guard/shared/base/src/spawn.rs",
     "rust/guard/shared/base/src/spawn/tests.rs",

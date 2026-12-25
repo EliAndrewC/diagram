@@ -11,6 +11,7 @@ call them drafts that are not in force: that was true before the sign-off, not n
   written after the sign-off (S1095), so the GM has not read it yet.
 - `lane.md` - the ten questions for the lane, and which of them a new, a changed, a mended or a standing part of it answers. Written on
   2026-12-25 (S1094), after the sign-off: the GM has not gone through it.
+- `checks.md` - the ten questions for a new, changed or standing check and for a test, and which a small change answers (not yet seen by the GM).
 - `types.md` (as signed) - the eleven types of work and the signs that suggest them: when a task's types are settled.
 - `shapes.md` (as signed) - the four shapes of a feature, and how a task gets its feature's shape.
 - `overhaul.md`, `changeover.md` (as signed) - the ten questions of each of those two shapes, answered once for the feature.

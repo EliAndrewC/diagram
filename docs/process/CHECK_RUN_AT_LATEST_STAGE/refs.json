@@ -87,6 +87,7 @@
     "docs/process/audits/check-tier-checks.md",
     "docs/process/audits/hand-in-tries.md",
     "docs/process/audits/land-tier-checks.md",
+    "docs/process/question-lists/checks.md",
     "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests.rs",
