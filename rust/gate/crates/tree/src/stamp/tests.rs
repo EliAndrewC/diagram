@@ -420,6 +420,28 @@ fn a_stamp_is_fresh_until_its_code_changes_and_says_so_at_the_push() {
     assert_eq!(usage.lines().count(), 7,);
 }
 
+// Asserts PUSH_NEEDS_GREEN_GATE.stamped_on_green.
+// 524 T92: `make hooks-test` keyed its suites as it started and hashed the tree as it ended, so a guard edited in between was stamped
+// green with no suite run on it.
+#[test]
+fn a_gate_whose_files_changed_while_it_ran_stamps_neither_content() {
+    let dir = repo("moved");
+    put(&dir, "scripts/hooks/a-hooks.sh", "exit 0\n");
+    commit(&dir);
+    let start = call(&dir, &["--key", "hooks"]).stdout.trim().to_owned();
+    put(&dir, "scripts/hooks/a-hooks.sh", "exit 1\n");
+    let moved = call(&dir, &["--write", "hooks", &start]);
+    assert_eq!(moved.code, 1);
+    assert!(moved.stderr.contains("no hooks stamp written"));
+    assert_eq!(call(&dir, &["--fresh", "hooks"]).code, 1);
+    put(&dir, "scripts/hooks/a-hooks.sh", "exit 0\n");
+    assert_eq!(call(&dir, &["--fresh", "hooks"]).code, 1);
+    // a start key that could not be read vouches for nothing
+    assert_eq!(call(&dir, &["--write", "hooks", ""]).code, 1);
+    assert_eq!(call(&dir, &["--write", "hooks", &start]).code, 0);
+    assert_eq!(call(&dir, &["--fresh", "hooks"]).code, 0);
+}
+
 // Asserts PUSH_NEEDS_GREEN_GATE.unstamped_refused.
 // Asserts PUSH_NEEDS_GREEN_GATE.skip_key_never_owed.
 #[test]

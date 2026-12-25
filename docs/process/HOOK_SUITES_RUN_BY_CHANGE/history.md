@@ -152,3 +152,13 @@
 - **Rejected**: `TESTS_WRITTEN_WITH_CODE`: it says when a new test is written and first run.
 - **Rejected**: `GATE_RUNS_WHOLE_SUITE`: it refuses a picked subset in place of the gate, not a suite the gate does not know.
 - **Reopens**: a suite found that `make hooks-test` neither ran nor refused.
+
+## A suite whose files moved keeps no green (2026-12-25, 524 T92)
+
+- **Weighed**: a suite's green was kept at the key taken as the whole run started, so an edit made before the suite ran, then put back,
+  left content green that no suite had run on.
+- **Taken**: in `green_kept_by_content`, the key taken again once the suite is green. It costs one more derivation a job, 0.27 s
+  (measured 2026-12-25, `time` of one call in a pool tree).
+- **Rejected**: one check at the end of the run that takes back the greens it kept: a run killed before it would leave them standing, and
+  taking one back could drop another tree's honest green of the same content.
+- **Reopens**: the second derivation makes a full `make hooks-test` longer by more than 10% (a GUESS).

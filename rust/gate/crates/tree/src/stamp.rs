@@ -351,9 +351,14 @@ fn kept_keys(root: &Path, area: &Area) -> Option<Vec<String>> {
     )
 }
 
+// `ran` is the key the gate took as it started, for a gate whose run is long enough for a file to change under it: where the content
+// now is another, the stamp would name what no run saw, so none is written.
 // PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green
-fn write_stamp(root: &Path, area: &Area) -> Result<(), String> {
+fn write_stamp(root: &Path, area: &Area, ran: Option<&str>) -> Result<(), String> {
     let key = area_key(root, area)?;
+    if ran.is_some_and(|k| k != key) {
+        return Err(format!("no {} stamp written - a file it covers changed while the gate ran, so the run vouches for neither content\n  fix: run the gate again and leave its files alone till it ends", area.name));
+    }
     let path = stamp_path(root, area).ok_or("no git directory to record into")?;
     let mut keys = vec![key.clone()];
     keys.extend(
@@ -523,7 +528,7 @@ pub fn raw_matches(root: &Path, paths: &mut dyn Read) -> Result<String, String> 
         .collect())
 }
 
-// `l7r-gate stamp --write <area> | --fresh <area> | --check <base> | --selftest | --key <area> | --list <area> | --raw-match` (the
+// `l7r-gate stamp --write <area> [<key at the gate's start>] | --fresh <area> | --check <base> | --selftest | --key <area> | --list <area> | --raw-match` (the
 // paths on stdin). Each run of the first four leaves its outcome in the usage log; the other three only answer a question.
 pub fn cli(args: &[String], top: Option<&Path>, stdin: &mut dyn Read) -> crate::Reply {
     let reply = answer(args, top, stdin);
@@ -551,7 +556,7 @@ fn answer(args: &[String], top: Option<&Path>, stdin: &mut dyn Read) -> crate::R
     };
     let area = args.get(1).and_then(|n| area_named(n));
     match (args.first().map(String::as_str), area) {
-        (Some("--write"), Some(area)) => match write_stamp(root, area) {
+        (Some("--write"), Some(area)) => match write_stamp(root, area, args.get(2).map(String::as_str)) {
             Ok(()) => say(String::new(), String::new(), 0),
             Err(why) => say(String::new(), format!("gate-stamp: {why}\n"), 1),
         },
@@ -581,7 +586,7 @@ fn answer(args: &[String], top: Option<&Path>, stdin: &mut dyn Read) -> crate::R
                 say(String::new(), format!("gate-stamp: refusing to push code that no green gate has seen (docs/process/PUSH_NEEDS_GREEN_GATE/):\n{}gate-stamp: run the named gate at the repository root and push again - it stamps on success.\ngate-stamp: a cohort/sweep regression is NOT covered here; check it separately.\ngate-stamp: escape hatch, with a reason: GATE_STAMP_OK='<why this push is safe>'\n", lines.concat()), 1)
             }
         },
-        _ => say(String::new(), "usage: l7r-gate stamp --write <area> | --fresh <area> | --check <base> | --selftest | --key <area> | --list <area> | --raw-match\n".to_owned(), 2),
+        _ => say(String::new(), "usage: l7r-gate stamp --write <area> [<key at the gate's start>] | --fresh <area> | --check <base> | --selftest | --key <area> | --list <area> | --raw-match\n".to_owned(), 2),
     }
 }
 

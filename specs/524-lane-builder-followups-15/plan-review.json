@@ -825,6 +825,63 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T92": {
+   "section_sha256": "ce8bd7e84409e45038f66d1bafbe9c262ad4eccb728492435b03972a60da1881",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-area-key",
+     "summary": "The hooks area is stamped only where its key at the end is the key taken before any suite was keyed, for both writers; an unread key stamps nothing",
+     "class": "within",
+     "why": "This is the fix the task line asks for: the stamp names only content that held still while the suites ran."
+    },
+    {
+     "id": "D2-suites-too",
+     "summary": "Each suite's own green is likewise kept only where its key has not moved once it is green, on the full run, HOOKS_OWN and SUITE= runs, at one more deps --keys a job",
+     "class": "within",
+     "why": "Same cause and same effect as the line's: a suite marked green on content it did not run on is skipped later and the area stamped over it. It widens the fix and narrows nothing."
+    },
+    {
+     "id": "D3-green-without-stamp",
+     "summary": "A run whose files moved exits green, writes no stamp and says so",
+     "class": "within",
+     "why": "The decided text governs what is stamped, and nothing is; by the plan the push refuses the unstamped area, so the named effect (pushed untested) cannot follow."
+    },
+    {
+     "id": "D4-bound",
+     "summary": "An edit made and put back within one suite's run is not seen",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The spec (FR-001) has the task worked as its line says, and the line asks for a check that the tree held still, naming make done's tree check as the one that comes too late; a start-against-end comparison is that check and has this limit. The line's effect, an edit still in the tree when the stamp is written, is wholly closed. No instance of the residue is shown. The same reasoning covers an edit made while the suite was queued and put back during its run, which the bound's wording leaves out."
+    },
+    {
+     "id": "D5-other-gates-left",
+     "summary": "make done's engine, page and browser stamps and make page-check are left as they are",
+     "class": "within",
+     "why": "The line names hooks-test alone. By the plan make done hashes directly after its tree check, and page-check is held by 524 T32."
+    },
+    {
+     "id": "D6-r259-left",
+     "summary": "A suite kept across a fix-up (repair r259) goes on being stamped over, with no code change",
+     "class": "within",
+     "why": "The line gives this as something the text leaves out, not as the code fault to fix; its fix and effect are the moved tree only. The plan says why.md already tells it."
+    },
+    {
+     "id": "D7-record",
+     "summary": "The card says a moved run keeps no stamp; why.md loses the line saying the code falls short; history entries; the suites' half recorded under green_kept_by_content",
+     "class": "within",
+     "why": "The decided text stands and is made more explicit in the same direction; the line dropped is untrue once the code is fixed."
+    },
+    {
+     "id": "D8-tests",
+     "summary": "Rust unit cases and fixture-tree cases of the real recipe, the latter run red on the old code first",
+     "class": "within",
+     "why": "They exercise the line's effect and the suites' half, and show the check catches what it is for."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -992,6 +1049,18 @@
   },
   "### T91 Approach (checklist part A)": {
    "sha256": "70a5f58190a051cdc795c49df9df7a76cd890cc52533bd43c0ab39f185ba5d5c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T92 (process-drift in 523 T83's close-out: a hook edited while `make hooks-test` runs is stamped green unrun)": {
+   "sha256": "7ec1c07e84399c556c66f2c27f47ac79eeb5115142aa5ebf584d14fe0433e4df",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T92 Approach (checklist part A)": {
+   "sha256": "623392a7cbe00b316930879e8566f282f8996cfa3413fb4b45afd7a98793845b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -2145,6 +2214,65 @@
      "summary": "Tests: each place fires, shown failing on the old pattern first; safe forms pass; the guard refuses one; the scan reads the tree.",
      "class": "within",
      "why": "Shows the check catches what it is meant to catch and still passes good work."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T92 (process-drift in 523 T83's close-out: a hook edited while `make hooks-test` runs is stamped green unrun)",
+    "### T92 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-area-key",
+     "summary": "The hooks area is stamped only where its key at the end is the key taken before any suite was keyed, for both writers; an unread key stamps nothing",
+     "class": "within",
+     "why": "This is the fix the task line asks for: the stamp names only content that held still while the suites ran."
+    },
+    {
+     "id": "D2-suites-too",
+     "summary": "Each suite's own green is likewise kept only where its key has not moved once it is green, on the full run, HOOKS_OWN and SUITE= runs, at one more deps --keys a job",
+     "class": "within",
+     "why": "Same cause and same effect as the line's: a suite marked green on content it did not run on is skipped later and the area stamped over it. It widens the fix and narrows nothing."
+    },
+    {
+     "id": "D3-green-without-stamp",
+     "summary": "A run whose files moved exits green, writes no stamp and says so",
+     "class": "within",
+     "why": "The decided text governs what is stamped, and nothing is; by the plan the push refuses the unstamped area, so the named effect (pushed untested) cannot follow."
+    },
+    {
+     "id": "D4-bound",
+     "summary": "An edit made and put back within one suite's run is not seen",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The spec (FR-001) has the task worked as its line says, and the line asks for a check that the tree held still, naming make done's tree check as the one that comes too late; a start-against-end comparison is that check and has this limit. The line's effect, an edit still in the tree when the stamp is written, is wholly closed. No instance of the residue is shown. The same reasoning covers an edit made while the suite was queued and put back during its run, which the bound's wording leaves out."
+    },
+    {
+     "id": "D5-other-gates-left",
+     "summary": "make done's engine, page and browser stamps and make page-check are left as they are",
+     "class": "within",
+     "why": "The line names hooks-test alone. By the plan make done hashes directly after its tree check, and page-check is held by 524 T32."
+    },
+    {
+     "id": "D6-r259-left",
+     "summary": "A suite kept across a fix-up (repair r259) goes on being stamped over, with no code change",
+     "class": "within",
+     "why": "The line gives this as something the text leaves out, not as the code fault to fix; its fix and effect are the moved tree only. The plan says why.md already tells it."
+    },
+    {
+     "id": "D7-record",
+     "summary": "The card says a moved run keeps no stamp; why.md loses the line saying the code falls short; history entries; the suites' half recorded under green_kept_by_content",
+     "class": "within",
+     "why": "The decided text stands and is made more explicit in the same direction; the line dropped is untrue once the code is fixed."
+    },
+    {
+     "id": "D8-tests",
+     "summary": "Rust unit cases and fixture-tree cases of the real recipe, the latter run red on the old code first",
+     "class": "within",
+     "why": "They exercise the line's effect and the suites' half, and show the check catches what it is for."
     }
    ]
   }

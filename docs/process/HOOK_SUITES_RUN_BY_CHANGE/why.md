@@ -59,6 +59,8 @@ lowering the check.
 trees of different content would otherwise replace each other's green: one for each tree thought to run suites at once (a GUESS; nothing
 measured set it). Past 6 the oldest goes, and its content runs once more.
 `HOOKS_STAMP_KEEP=<n>` changes the number.
+A suite may wait minutes for its turn, so its content is taken again as it goes green, and no green is kept where that moved: the one it
+was keyed at was never run. An edit put back before the suite ends, made during its run or while it was queued, is not seen.
 
 **The correctness tier.** By their full inputs nearly every suite runs at each promotion, since nearly every promotion changes some
 guard's Rust. `own_hook_at_tier` asks the narrower question of whether the hook itself changed: its script, its suite and fixtures, its

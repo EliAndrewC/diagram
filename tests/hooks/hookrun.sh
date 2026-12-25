@@ -97,6 +97,17 @@ stamp_key() { # <gitdir> <guard> <key> [<shard>...]: the key first with its shar
 # kept there; every other run still counts any stamp. Read once and taken out of the environment, so no suite's own fixture run of
 # this script, nor --suite (a builder's `make guard-messages SUITE=`), stamps for the tier.
 TIER=${HOOKS_TIER:-}; unset HOOKS_TIER
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content
+# A SUITE IS STAMPED ONLY AT WHAT IT RAN ON (524 T92): its key is taken as the run starts, minutes before the suite may, so a file it
+# depends on edited in between left the starting content green with no suite run on it, and put back it was skipped. Where the run says
+# HOOKS_HELD=1, the key is taken again once the suite is green: another key, and nothing is stamped, marked or shared, the guard named
+# in <work-dir>/moved. A suite with no key has nothing to compare and no later run stands on it. Unset for the suites, whose fixtures run this file with keys of their own.
+HELD=${HOOKS_HELD:-}; unset HOOKS_HELD
+held_still() { # <work-dir> <guard> <key> <its jobs>
+  [ -n "$HELD" ] || return 0; case $3 in unkeyed-*) return 0 ;; esac
+  [ "$(suite_key "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/scripts/hooks/l7r-guard.sh" "$2" "$4" 2>/dev/null)" != "$3" ] || return 0
+  printf '%s\n' "$2" >> "$1/moved"; return 1
+}
 stamp_tier() { [ -z "$TIER" ] || stamp_key "$@"; }   # <gitdir> <guard>.tier <key> [<shard>...]
 # A SUITE PASSED STAYS PASSED ACROSS A LINT OR FORMAT FIX-UP (feature 468 T24, after 468 T19 did it for the crate checks; the GM
 # 2026-12-01: "if all of our unit tests have passed, but there were linting errors, and then we fix the linting errors, then I don't
@@ -222,6 +233,7 @@ case ${1:-} in
   [ "$#" -gt 0 ] || exit 1
   for s in "$@"; do shard_k "$s" && [ "$(cat "$WORK/$GUARD.$SK.rc" 2>/dev/null)" = ok ] || exit 1; done
   [ ! -e "$WORK/other-build" ] || exit 0  # a kept build of other code ran (516): its green stands for no other run
+  held_still "$WORK" "$GUARD" "$SHA" "$*" || exit 0
   stamp_key "$GITDIR" "$GUARD" "$SHA" "$@" || exit 1
   stamp_tier "$GITDIR" "$GUARD.tier" "$SHA" "$@"
   mark_attempt "$GITDIR" "$GUARD" "$SHA"
@@ -258,8 +270,9 @@ case ${1:-} in
   gfresh=$(L7R_GUARD_BUILD_SECS=600 L7R_GUARD_PRINT_FRESH=1 "$G" --only "${B%.sh}" 2> "$W/guard-fresh" < /dev/null) || { printf '%s: the guard does not build - %s\n' "$say" "$(head -1 "$W/guard-fresh")" >&2; exit 1; }
   export L7R_GUARD_FRESH=$gfresh
   sha=$(suite_key "$G" "$B" "$jobs")
-  for j in $jobs; do "$0" "$W" "$GITDIR" "$B" "$j" "$sha"; done
-  [ "$jobs" = "$T" ] || "$0" --close "$W" "$GITDIR" "$B" "$sha" $jobs
+  for j in $jobs; do HOOKS_HELD=1 "$0" "$W" "$GITDIR" "$B" "$j" "$sha"; done
+  [ "$jobs" = "$T" ] || HOOKS_HELD=1 "$0" --close "$W" "$GITDIR" "$B" "$sha" $jobs
+  [ ! -e "$W/moved" ] || printf '%s: a file the suite depends on changed while it ran, so nothing is stamped\n  fix: run it again and edit none till it ends\n' "$say"
   [ ! -e "$W/other-build" ] || printf '%s: run on a kept build of older code than this tree, so nothing is stamped, and none is owed: a hand-in asks for no suite'"'"'s green, promotion runs it (516)\n' "$say"
   red=""
   for rc in "$W"/*.rc; do
@@ -482,6 +495,8 @@ if [ "$rc" -eq 0 ]; then
   M=${HOOKS_MESSAGES:-$GITDIR/hooks-test/messages}; R=$GITDIR/hooks-test/rendered
   mkdir -p "$M" "$R" && cat "$WORK/$ID.messages/messages.jsonl" > "$M/$ID.jsonl" 2>/dev/null || : > "$M/$ID.jsonl"
   [ ! -e "$WORK/other-build" ] || { printf 'ok' > "$WORK/$ID.rc"; exit 0; }  # nor is a whole suite's stamped or shared (516)
+  J=$SUITE; [ -z "$K" ] || { shards_of "$HERE" "test-$GUARD"; J=$SH; }
+  held_still "$WORK" "$GUARD" "$SHA" "$J" || { printf 'ok' > "$WORK/$ID.rc"; exit 0; }
   cp "$M/$ID.jsonl" "$R/.$ID.$$.part" && mv -f "$R/.$ID.$$.part" "$R/$ID@$SHA.jsonl"
   # a rendering a kept key (451 T304), the oldest past the bound removed
   ls -t -- "$R/$ID@"*.jsonl | awk -v n="$(stamp_keep)" 'NR > n' | while IFS= read -r f; do rm -f "$f"; done

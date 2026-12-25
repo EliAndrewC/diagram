@@ -109,3 +109,12 @@
 - **Taken**: the text stands, decided before the conversion ("each gate stamps what it ran over on success"), and the code is to follow, filed as 524 T32, 524 T92.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes, a broken page asset lands once someone types make page-check, which cannot go red; a wrong write passes, a hook script edited after its suite ran and before the stamp is written is stamped green and pushed untested.
 - **Reopens**: a page asset edit is shown to have no failure any test could catch, so that typing make page-check is all the gate such an edit can have (524 T32); a hooks-test run whose hook paths moved between its first suite and its stamp is shown to have run every affected suite on the final content (524 T92).
+
+## A run whose files moved stamps nothing (2026-12-25, 524 T92)
+
+- **Weighed**: how `make hooks-test` should treat a hook edited while its suites run, which it stamped green unrun.
+- **Taken**: in `stamped_on_green`, the key taken as the run starts and asked again at the stamp, for the full run and the correctness
+  tier's alike. The suites' own greens are `HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content`'s.
+- **Rejected**: a red run, since no suite failed and the push refuses the unstamped area by itself; the starting key stamped whatever the
+  tree holds at the end, since a suite that started after the edit ran on other content.
+- **Reopens**: a hook reaches main with no suite run on it, through an edit put back before the suites ended.

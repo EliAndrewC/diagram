@@ -116,7 +116,8 @@
     "rust/gate/crates/lane_batch/src/run/attempt/tests.rs",
     "rust/gate/crates/tree/src/stamp.rs",
     "rust/gate/crates/tree/src/stamp/tests.rs",
-    "scripts/sync-with-main.sh"
+    "scripts/sync-with-main.sh",
+    "tests/hooks/test-parts.3.sh"
   ],
   "names": [
     {
@@ -432,6 +433,10 @@
     {
       "file": "scripts/sync-with-main.sh",
       "rule": "PUSH_NEEDS_GREEN_GATE.stamp_escape"
+    },
+    {
+      "file": "tests/hooks/test-parts.3.sh",
+      "rule": "PUSH_NEEDS_GREEN_GATE.stamped_on_green"
     }
   ]
 }
