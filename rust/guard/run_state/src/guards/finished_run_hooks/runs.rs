@@ -310,8 +310,21 @@ impl Procs {
             .collect()
     }
 
+    // The first process outside this hook's own tree that waits on the process `pid` by a `tail --pid`, the wait the refusal gives.
+    // PROCESS: `LIVE_RUN_NOT_ABANDONED.watched_passes`
+    fn pid_waiter(&self, pid: u32) -> Option<u32> {
+        let mut tree = self.ancestors(self.mine);
+        tree.push(self.mine);
+        let flag = format!("--pid={pid}");
+        self.pids().into_iter().find(|p| {
+            let cmd = self.cmdline(*p);
+            let mut words = cmd.split(|c: char| c.is_whitespace() || "'\";()".contains(c));
+            !tree.contains(p) && cmd.contains("tail") && words.any(|w| w == flag)
+        })
+    }
+
     // One [`Root`] per root live make, answered from the kernel by pid. A run with the harness among its ancestors wakes the
-    // session at its exit; a loop naming the file the make writes is a waiter; a run with neither can go unread. Here every run the
+    // session at its exit; a loop naming the file the make writes, or a `tail --pid` on the make, is a waiter; a run with neither can go unread. Here every run the
     // harness holds counts as its own, since the command line's `judge` has no transcript to read a builder in.
     pub(crate) fn judge_runs(&self, clone: &Path) -> Vec<Root> {
         self.judge_runs_by(clone, &|_| Starter::Harness)
@@ -408,6 +421,9 @@ impl Procs {
             if let Some(hit) = files.intersection(named).next() {
                 return Status::Watched(*waiter, hit.to_string_lossy().into_owned());
             }
+        }
+        if let Some(waiter) = self.pid_waiter(pid) {
+            return Status::Watched(waiter, format!("pid {pid}"));
         }
         Status::Unwatched(if log.is_empty() {
             "(no file)".to_owned()

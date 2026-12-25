@@ -719,6 +719,70 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T37": {
+   "section_sha256": "8eb35999d7a7020632456daa971aa841db56400e6ae556227dadc5861553863d",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The done and idle-tests waits become tail --pid=<pid> -f /dev/null; tail -20 <log>, and the wait on verdict words goes",
+     "class": "within",
+     "why": "The task line's own wording."
+    },
+    {
+     "id": "D2",
+     "summary": "A verify gate keeps make verify-wait instead of the tail --pid line",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task asks that each wait be on the process, so that it ends however the run ends. verify-wait ends when no process holds the gate's log open, so a killed gate ends it too; it never waits on words, and its exit code gives the verdict. The purpose is kept whole; only the literal command differs."
+    },
+    {
+     "id": "D3",
+     "summary": "The second tail is left out where the run has no output file",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Impossible otherwise: there is no log path to print. The wait on the process stays."
+    },
+    {
+     "id": "D4",
+     "summary": "'Wait on it in the background' is said once, in the header",
+     "class": "within",
+     "why": "The task line asks for it."
+    },
+    {
+     "id": "D5",
+     "summary": "The two sentences to go are in no code; the first's description is taken out of why.md",
+     "class": "within",
+     "why": "The task asks that they go; the remaining trace is removed."
+    },
+    {
+     "id": "D6",
+     "summary": "Procs::pid_waiter reads a live tail --pid on the run's own pid as a waiter",
+     "class": "within",
+     "why": "Needed for the new wait to work: without it the guard would name a run already waited on."
+    },
+    {
+     "id": "D7",
+     "summary": "No other site is changed, the search finding no other printed wait on the verdict words",
+     "class": "within",
+     "why": "The task covers this guard's waits; the search leaves no known defect behind."
+    },
+    {
+     "id": "D8",
+     "summary": "The line for a finished recorded run that is not green now gives the record's path, at a prompt and in the refusal",
+     "class": "within",
+     "why": "A second failed message of the same guard, fixed where found. It adds to the task and takes nothing from it, as the standing fix-as-we-go rule has it."
+    },
+    {
+     "id": "D9",
+     "summary": "Tests pin each kind of run's line, the header, no until, one 'in the background', and the exact-pid waiter match; the wait_named and watched_passes rules are restated",
+     "class": "within",
+     "why": "They hold the asked wording and behavior in place."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1042,6 +1106,18 @@
   },
   "### T50 Approach (checklist part A)": {
    "sha256": "5caf0f508b74de438535b2781c7ae7459a23bc9f637e009dfb568b5c98b2dba1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T37 (the message-check of 2026-12-24 failed five wordings of the finished-run guard)": {
+   "sha256": "99b016a680a6f202100e726152dca198a6afe58646c00c7decbc86657fef401e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T37 Approach (checklist part A)": {
+   "sha256": "5cf892d581954478786226d5048fc76db876bb966e87ed0458c6534851161e78",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -2854,6 +2930,132 @@
      "summary": "at_develop and the round cap ask the link too; modal, translation and triage callers are left alone",
      "class": "within",
      "why": "The callers left alone carry no note link, so nothing the task covers is left out."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T37 (the message-check of 2026-12-24 failed five wordings of the finished-run guard)",
+    "### T37 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "`run_said` prints `tail --pid=<pid> -f /dev/null; tail -20 <log>` for each run, replacing the verdict-word loop left on `done` and `idle-tests`",
+     "class": "within",
+     "why": "It is the command the task line gives, applied to the two targets still on the old loop."
+    },
+    {
+     "id": "D2",
+     "summary": "A verify gate keeps `make verify-wait` instead of the `tail --pid` line",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line reads 'each wait it prints is on the process' and names the tail command, so a different command for one kind of run departs from its letter. The purpose is a wait that ends however the run ends. As the plan states it, verify-wait ends when no process holds the gate's log open, so a killed gate ends it, and it matches no verdict word. The defect named is absent from it, and the session also gets the verdict by exit code. The request file holds no GM words that ask for one command for every run."
+    },
+    {
+     "id": "D3",
+     "summary": "The second `tail` is left out where the run has no output file",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rule is physically impossible there: there is no log to print. The wait on the process is still given."
+    },
+    {
+     "id": "D4",
+     "summary": "'Wait on it in the background' is said once, in the header, and not on each line",
+     "class": "within",
+     "why": "The task line asks for exactly this."
+    },
+    {
+     "id": "D5",
+     "summary": "The two sentences to go are found in no code; the description of the first in why.md is taken out",
+     "class": "within",
+     "why": "The task asks that they go; the plan searches for them and removes the one description left."
+    },
+    {
+     "id": "D6",
+     "summary": "`Procs::pid_waiter` counts a live `tail --pid` on the run's own pid as a waiter",
+     "class": "within",
+     "why": "A consequence of the new wait: without it the guard would name again a gate that is already waited on by the command it printed. It takes nothing from what was asked."
+    },
+    {
+     "id": "D7",
+     "summary": "No other site is changed, the search having found no other printed wait on the verdict words",
+     "class": "within",
+     "why": "The task is about the finished-run guard's waits; the wider search is reported and leaves no known instance."
+    },
+    {
+     "id": "D8",
+     "summary": "Tests pin each kind of run's line, the header, no `until`, one 'in the background', and the waiter by pid; the two rules' card, why.md and history.md are updated",
+     "class": "within",
+     "why": "Coverage and record of the asked change."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T37 (the message-check of 2026-12-24 failed five wordings of the finished-run guard)",
+    "### T37 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The done and idle-tests waits become tail --pid=<pid> -f /dev/null; tail -20 <log>, and the wait on verdict words goes",
+     "class": "within",
+     "why": "The task line's own wording."
+    },
+    {
+     "id": "D2",
+     "summary": "A verify gate keeps make verify-wait instead of the tail --pid line",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task asks that each wait be on the process, so that it ends however the run ends. verify-wait ends when no process holds the gate's log open, so a killed gate ends it too; it never waits on words, and its exit code gives the verdict. The purpose is kept whole; only the literal command differs."
+    },
+    {
+     "id": "D3",
+     "summary": "The second tail is left out where the run has no output file",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Impossible otherwise: there is no log path to print. The wait on the process stays."
+    },
+    {
+     "id": "D4",
+     "summary": "'Wait on it in the background' is said once, in the header",
+     "class": "within",
+     "why": "The task line asks for it."
+    },
+    {
+     "id": "D5",
+     "summary": "The two sentences to go are in no code; the first's description is taken out of why.md",
+     "class": "within",
+     "why": "The task asks that they go; the remaining trace is removed."
+    },
+    {
+     "id": "D6",
+     "summary": "Procs::pid_waiter reads a live tail --pid on the run's own pid as a waiter",
+     "class": "within",
+     "why": "Needed for the new wait to work: without it the guard would name a run already waited on."
+    },
+    {
+     "id": "D7",
+     "summary": "No other site is changed, the search finding no other printed wait on the verdict words",
+     "class": "within",
+     "why": "The task covers this guard's waits; the search leaves no known defect behind."
+    },
+    {
+     "id": "D8",
+     "summary": "The line for a finished recorded run that is not green now gives the record's path, at a prompt and in the refusal",
+     "class": "within",
+     "why": "A second failed message of the same guard, fixed where found. It adds to the task and takes nothing from it, as the standing fix-as-we-go rule has it."
+    },
+    {
+     "id": "D9",
+     "summary": "Tests pin each kind of run's line, the header, no until, one 'in the background', and the exact-pid waiter match; the wait_named and watched_passes rules are restated",
+     "class": "within",
+     "why": "They hold the asked wording and behavior in place."
     }
    ]
   }
