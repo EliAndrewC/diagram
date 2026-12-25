@@ -215,3 +215,4 @@ Of this spec, none of them the GM's words. The simpler route was taken in each.
 - 2026-12-25, amended on his third, period and settings words: the settings' framework, hand fixes' looks, a miss's priority, the reviewer's
   strictness, the lone period. The stories and the looks moved to parts.
 - 2026-12-25, amendment round 1: CHANGES REQUIRED, 1 item (two settings records left out), applied.
+- 2026-12-25, amendment round 2: FAITHFUL.
