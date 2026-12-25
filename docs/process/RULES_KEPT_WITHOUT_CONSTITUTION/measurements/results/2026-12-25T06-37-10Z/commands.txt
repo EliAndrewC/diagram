@@ -1,0 +1,6 @@
+# at 7102bfd944, 2026-12-25T06:37Z
+# run at the repository's root; records, quotations of the GM's kept in docs/gm-rulings, and captured fixtures left out
+printf 'files of Spec Kit or a constitution\t%s\n' "$(git ls-files | grep -v '^specs/' | grep -ciE '(^|/)\.specify/|speckit-|constitution\.md$')"
+git grep -niE 'constitution|spec.?kit' -- . ':!specs' ':!docs/records' ':!docs/gm-rulings' |
+  grep -vE '^(tests/hooks/|rust/[^:]*/fixtures/|docs/process/[A-Z][A-Z0-9_]*/(history\.md|refs\.json|measurements/)|docs/process/(claims-blocks\.json|audits/))' |
+  cut -d: -f1 | sort | uniq -c | awk '{print "a line that names either\t" $2 "\t" $1}'

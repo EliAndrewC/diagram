@@ -12,6 +12,7 @@ says when a citation is dangling, a directory incomplete, or a decision due to b
 **Decisions about maps.** A decision about how maps are drawn carries `"about": "maps"` in its `ident.json` (503 FR-019); one
 without the field is about the tooling. When the tooling moves to a repository of its own, the marked ones stay behind with the maps.
 
+<!-- PROCESS: RULES_KEPT_WITHOUT_CONSTITUTION.no_constitution_file -->
 **Which document wins.** Where two live documents disagree, the GM's latest words win, then the process decision that owns the rule:
 the decisions are, in the GM's words (2026-12-18, `specs/496-retire-spec-kit/request.md`), "the canonical place for all of that".
 The document found wrong is corrected.

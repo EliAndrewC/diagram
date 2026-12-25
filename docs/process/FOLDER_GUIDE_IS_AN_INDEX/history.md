@@ -1,0 +1,30 @@
+## What a guide is for (2026-12-22, 503 FR-014 and FR-015; carried out by 503 T04 to T08, T13, T14, T78 and T84)
+
+- **Weighed**: the guides left as they had grown, or each one read against what a new session needs; and which folders get one.
+- **Rejected**: leaving them: the root file's first sentence told of a package deleted since. The GM's words are in 503's request, under
+  2026-12-22, about 10:37.
+- **Rejected**: a short copy of a module's account kept in the guide beside its comment: the 148 rows of six such parts were
+  held against the modules' comments, none held anything its module lacked, and the parts were deleted (503 T84).
+- **Taken**: `what_and_when_to_open`, `kept_where_needed`, `given_where_names_do_not_tell` and `module_explains_itself`.
+- **Reopens**: a session misled by a guide, or one that opened the wrong files for want of one.
+
+## No standing reader yet (2026-12-22, 503 FR-016)
+
+- **Weighed**: a standing agent that judges the guides, or a reader for this one sweep whose brief stays in the feature's folder.
+- **Rejected**: a standing agent then: the standing process is the process reviewer's to weigh, in its note RN-234.
+- **Taken**: the one sweep, by readers who wrote none of the text: 34 findings in the first round and 3 in the second, one of those a
+  guide that still gave rules for the deleted Python engine (`specs/503-top-level-tidy/readings/sweep-2.md`).
+- **Reopens**: RN-234 weighed.
+
+## An ident of its own (2026-12-25, 528 T27)
+
+- **Weighed**: which decision owns what a guide says: `MARKDOWN_SIZE_CAPPED`, `CODE_COMMENT_SAYS_WHY`, `AGENT_OMITS_ROOT_CLAUDE_MD`, or
+  an ident of its own.
+- **Rejected**: `MARKDOWN_SIZE_CAPPED`: it limits a file's bytes, whatever they say, and a guide far within its bar can still be a manual.
+- **Rejected**: `CODE_COMMENT_SAYS_WHY`: it says what a comment may hold, and stands whether or not a folder has a guide.
+- **Rejected**: `AGENT_OMITS_ROOT_CLAUDE_MD`: it says who loads the root file, not what a guide holds.
+- **Taken**: this ident, each rule as 503's spec and the guides have it; no behavior changed.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T06-37-10Z/` - 88 guides of 190,112 bytes, the median 1,306; six over 5,000 bytes, the largest
+    `l7r/diagram/CLAUDE.md` at 15,907; each of the 57 gate crates has one.
+- **Reopens**: a rule on guides found in the tree that this card does not hold.

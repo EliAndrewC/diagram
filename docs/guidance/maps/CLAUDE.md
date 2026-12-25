@@ -1,5 +1,6 @@
 # `docs/guidance/maps/` - drawing maps and building plans
 
+<!-- PROCESS: MAP_KINDS_NAMED_IN_WORDS.no_mode_letters, MAP_KINDS_NAMED_IN_WORDS.quotation_keeps_letters -->
 Each file opens with what it is for; a folder named as an `.md` beside it holds that file's parts.
 
 - `usage.md` - start here for any map or plan: the shared principles, workflow and labels.

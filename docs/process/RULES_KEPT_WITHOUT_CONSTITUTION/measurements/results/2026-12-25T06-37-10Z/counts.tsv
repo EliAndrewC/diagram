@@ -1,0 +1,23 @@
+files of Spec Kit or a constitution	0
+a line that names either	.claude/agents/record-format.md	1
+a line that names either	docs/guidance/research/research-record-rules/part-3.md	1
+a line that names either	docs/process/HISTORY_NEVER_REWRITTEN/why.md	1
+a line that names either	docs/process/efficiency-tooling/part-4.md	1
+a line that names either	docs/process/process-idents.md	1
+a line that names either	docs/process/question-lists/changeover.md	4
+a line that names either	docs/process/question-lists/shapes.md	1
+a line that names either	docs/process/question-lists/types.md	2
+a line that names either	rust/gate/crates/ci/src/ci/features.rs	1
+a line that names either	rust/gate/crates/ci/src/ci/features/tests.rs	1
+a line that names either	rust/gate/crates/measure_where/src/measure/feature_report/tables.rs	1
+a line that names either	rust/gate/crates/measure_where/src/measure/feature_report/tables/tests.rs	1
+a line that names either	rust/gate/crates/measure_where/src/measure/where_time/columns/tests.rs	1
+a line that names either	rust/gate/crates/measure_where/src/measure/where_time/tests.rs	1
+a line that names either	rust/gate/crates/plan/src/plan/template.rs	1
+a line that names either	rust/guard/shared/event_log/src/guards/event_log_hooks/buckets.rs	1
+a line that names either	rust/guard/shared/event_log/src/guards/event_log_hooks/tests.rs	1
+a line that names either	rust/guard/shared/queue/src/builder_queue/policy/tests/on_main.rs	1
+a line that names either	rust/guard/shared/records/src/features/tasks/tests.rs	2
+a line that names either	rust/guard/tree_rules/src/guards/no_branch_hooks.rs	1
+a line that names either	rust/guard/upkeep/src/guards/clone_sync_hooks.rs	3
+a line that names either	rust/guard/upkeep/src/guards/clone_sync_hooks/tests.rs	2

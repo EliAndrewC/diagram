@@ -1,0 +1,174 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "citation": "<!-- PROCESS: RULES_KEPT_WITHOUT_CONSTITUTION.own_feature_route -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "citation": "<!-- PROCESS: RULES_KEPT_WITHOUT_CONSTITUTION.rule_in_its_owner -->"
+    },
+    {
+      "file": "docs/process/process-idents.md",
+      "citation": "<!-- PROCESS: RULES_KEPT_WITHOUT_CONSTITUTION.no_constitution_file -->"
+    }
+  ],
+  "named_by": [
+    "CLAUDE.md",
+    "docs/process/CONCERN_NEEDS_OWN_IDENT/refs.json",
+    "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
+    "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/refs.json",
+    "docs/process/HISTORY_NEVER_REWRITTEN/refs.json",
+    "docs/process/feature-work/part-1.md",
+    "docs/process/process-idents.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/CLAUDE.md",
+      "name": "docs/process/feature-work/part-1.md"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/history.md",
+      "name": "docs/process/process-idents.md"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/history.md",
+      "name": "specs/496-retire-spec-kit/inventory/list.md"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/history.md",
+      "name": "496 T01"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/history.md",
+      "name": "496 T29"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/history.md",
+      "name": "528 T27"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/commands.txt",
+      "name": "docs/gm-rulings"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/commands.txt",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/commands.txt",
+      "name": "docs/records"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/commands.txt",
+      "name": "tests/hooks"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": ".claude/agents/record-format.md"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "docs/guidance/research/research-record-rules/part-3.md"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "docs/process/HISTORY_NEVER_REWRITTEN/why.md"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "docs/process/efficiency-tooling/part-4.md"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "docs/process/process-idents.md"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "docs/process/question-lists/changeover.md"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "docs/process/question-lists/shapes.md"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "docs/process/question-lists/types.md"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "rust/gate/crates/ci/src/ci/features.rs"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "rust/gate/crates/ci/src/ci/features/tests.rs"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "rust/gate/crates/measure_where/src/measure/feature_report/tables.rs"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "rust/gate/crates/measure_where/src/measure/feature_report/tables/tests.rs"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "rust/gate/crates/measure_where/src/measure/where_time/columns/tests.rs"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "rust/gate/crates/measure_where/src/measure/where_time/tests.rs"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "rust/gate/crates/plan/src/plan/template.rs"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "rust/guard/shared/event_log/src/guards/event_log_hooks/buckets.rs"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/on_main.rs"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "rust/guard/shared/records/src/features/tasks/tests.rs"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "rust/guard/tree_rules/src/guards/no_branch_hooks.rs"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "rust/guard/upkeep/src/guards/clone_sync_hooks.rs"
+    },
+    {
+      "file": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "CLAUDE.md",
+      "rule": "RULES_KEPT_WITHOUT_CONSTITUTION.own_feature_route"
+    },
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "rule": "RULES_KEPT_WITHOUT_CONSTITUTION.own_feature_route"
+    },
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "rule": "RULES_KEPT_WITHOUT_CONSTITUTION.rule_in_its_owner"
+    },
+    {
+      "file": "docs/process/process-idents.md",
+      "rule": "RULES_KEPT_WITHOUT_CONSTITUTION.no_constitution_file"
+    }
+  ]
+}

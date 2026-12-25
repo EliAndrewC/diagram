@@ -12,6 +12,8 @@
   ],
   "named_by": [
     ".claude/agents/builder.md",
+    "docs/process/FOLDER_GUIDE_IS_AN_INDEX/history.md",
+    "docs/process/FOLDER_GUIDE_IS_AN_INDEX/refs.json",
     "rust/gate/crates/checks/src/checks/documents/agent_models.rs"
   ],
   "names": [

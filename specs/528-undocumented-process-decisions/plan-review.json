@@ -1754,6 +1754,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T27": {
+   "section_sha256": "e8433be565b99497a3c7f7ab35af939dca49f987d16e9169c73ca035c130c98d",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The three findings become three idents, not one ident with three rules",
+     "class": "within",
+     "why": "The request asks for each to become a new ident or a new rule, and FR-003 leaves the choice to the placement checklist. All three are still documented."
+    },
+    {
+     "id": "D2",
+     "summary": "FOLDER_GUIDE_IS_AN_INDEX: what a folder's CLAUDE.md says, which folder gets one, where a module's account stands instead; a folder whose names tell gets no guide",
+     "class": "within",
+     "why": "Follows his words of 2026-12-22, 10:37 (say what is there and when to open a file, keep it small, work out which directories need one). The no-guide part is attributed to the sessions, not to him."
+    },
+    {
+     "id": "D3",
+     "summary": "Rule kept_where_needed added beyond the findings: a guide that holds rules a session needs is no breach",
+     "class": "within",
+     "why": "Adds documentation and drops none; the request is to document the current state. His own words ask that a guide provide what a new session needs. The bundle could not find the cited 503 FR-014, so its text is unconfirmed here; the class rests on his words."
+    },
+    {
+     "id": "D4",
+     "summary": "MAP_KINDS_NAMED_IN_WORDS marked about maps, the exact phrase for Mode A credited to the sessions",
+     "class": "within",
+     "why": "He rejected the mode letters and left the building phrase open on 2026-12-22, 10:37; a map category of its own is his settled word of 10:42."
+    },
+    {
+     "id": "D5",
+     "summary": "RULES_KEPT_WITHOUT_CONSTITUTION: no constitution, each rule in the decision or guide that owns it, our own feature route; kept apart from DISAGREEING_DOCUMENTS_SETTLED",
+     "class": "within",
+     "why": "States what he approved on 2026-12-18 in 496's request. Weighing it against the neighboring decision is the duplicate check he asked for on 2026-12-24, 11:58 PM."
+    },
+    {
+     "id": "D6",
+     "summary": "Documents and comments alone; leftover mode letters and spec-kit messages are named in why.md and left to the tasks already filed (503 T62, T64 to T66, T74, T80; 496 T29)",
+     "class": "within",
+     "why": "The request is to document and annotate, and FR-006 allows only documentation and comments. The shortfalls are recorded, not hidden, and stay owed elsewhere."
+    },
+    {
+     "id": "D7",
+     "summary": "No standing reader of the guides is made here; left to RN-234",
+     "class": "within",
+     "why": "He said on 2026-12-22, 10:37 to hand that check to the process reviewer's notes and worry about it later."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is: each finding has its outcome, each rule on a card, each new ident cited, builder-checks green",
+     "class": "within",
+     "why": "Each finding is one ident here, so this meets FR-005. The section does not waive SC-002, which still asks that each rule the list names be cited where it is carried."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1861,6 +1917,12 @@
   },
   "### T78 Approach (checklist part A)": {
    "sha256": "d27c91e757302ddff66d67895cb131e6655d9deb3e28089412dbe2d04b2a8dc0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Approach (checklist part A)": {
+   "sha256": "d2829c0c88bdf4c00ff32f873ef6c9a0d9dabb5933516799f8dcd71ae3ce04bc",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -3579,6 +3641,64 @@
      "summary": "The quotations still in the documents are not replaced by pointers here; filed as 527 T79, landing before T93",
      "class": "within",
      "why": "The request is to document decisions and annotate where they are carried, not to bring every document into line with each; the gap is stated, counted and filed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T27 (the survey of 2026-12-24 found three rules no process decision held)",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The three findings become three idents, not one ident with three rules",
+     "class": "within",
+     "why": "The request asks for each to become a new ident or a new rule, and FR-003 leaves the choice to the placement checklist. All three are still documented."
+    },
+    {
+     "id": "D2",
+     "summary": "FOLDER_GUIDE_IS_AN_INDEX: what a folder's CLAUDE.md says, which folder gets one, where a module's account stands instead; a folder whose names tell gets no guide",
+     "class": "within",
+     "why": "Follows his words of 2026-12-22, 10:37 (say what is there and when to open a file, keep it small, work out which directories need one). The no-guide part is attributed to the sessions, not to him."
+    },
+    {
+     "id": "D3",
+     "summary": "Rule kept_where_needed added beyond the findings: a guide that holds rules a session needs is no breach",
+     "class": "within",
+     "why": "Adds documentation and drops none; the request is to document the current state. His own words ask that a guide provide what a new session needs. The bundle could not find the cited 503 FR-014, so its text is unconfirmed here; the class rests on his words."
+    },
+    {
+     "id": "D4",
+     "summary": "MAP_KINDS_NAMED_IN_WORDS marked about maps, the exact phrase for Mode A credited to the sessions",
+     "class": "within",
+     "why": "He rejected the mode letters and left the building phrase open on 2026-12-22, 10:37; a map category of its own is his settled word of 10:42."
+    },
+    {
+     "id": "D5",
+     "summary": "RULES_KEPT_WITHOUT_CONSTITUTION: no constitution, each rule in the decision or guide that owns it, our own feature route; kept apart from DISAGREEING_DOCUMENTS_SETTLED",
+     "class": "within",
+     "why": "States what he approved on 2026-12-18 in 496's request. Weighing it against the neighboring decision is the duplicate check he asked for on 2026-12-24, 11:58 PM."
+    },
+    {
+     "id": "D6",
+     "summary": "Documents and comments alone; leftover mode letters and spec-kit messages are named in why.md and left to the tasks already filed (503 T62, T64 to T66, T74, T80; 496 T29)",
+     "class": "within",
+     "why": "The request is to document and annotate, and FR-006 allows only documentation and comments. The shortfalls are recorded, not hidden, and stay owed elsewhere."
+    },
+    {
+     "id": "D7",
+     "summary": "No standing reader of the guides is made here; left to RN-234",
+     "class": "within",
+     "why": "He said on 2026-12-22, 10:37 to hand that check to the process reviewer's notes and worry about it later."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is: each finding has its outcome, each rule on a card, each new ident cited, builder-checks green",
+     "class": "within",
+     "why": "Each finding is one ident here, so this meets FR-005. The section does not waive SC-002, which still asks that each rule the list names be cited where it is carried."
     }
    ]
   }

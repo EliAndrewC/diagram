@@ -163,6 +163,8 @@
     ".claude/agents/spec-cycle.md",
     "docs/process/FEATURE_TASK_CAP/history.md",
     "docs/process/FEATURE_TASK_CAP/refs.json",
+    "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/history.md",
+    "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/refs.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/why.md",

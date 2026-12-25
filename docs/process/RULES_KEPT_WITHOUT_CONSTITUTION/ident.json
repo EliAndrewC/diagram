@@ -1,0 +1,15 @@
+{
+  "label": "RULED",
+  "summary": "There is no constitution and no Spec Kit: a rule stands with its subject, and features take our own route",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the GM's word; or a rule of the retired documents found in force that no decision or guide holds"
+    }
+  ],
+  "enforcement": {"none": "no check refuses such a file; the inventory of the retired rules was read once, before they went"},
+  "self_assessment": [
+    {"kind": "tool", "what": "the files of Spec Kit or a constitution, and the lines that still name either, listed by the commands in a run's commands.txt"}
+  ]
+}

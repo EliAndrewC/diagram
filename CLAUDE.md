@@ -63,6 +63,7 @@ reviewer note goes in `docs/process/reviewer-notes.md` alone - in full: `docs/pr
 The full text with the GM's rulings: `docs/process/feature-work.md`; how
 we work and why, each decision with its numbers: `docs/process/process-decisions.md`.
 
+<!-- PROCESS: RULES_KEPT_WITHOUT_CONSTITUTION.own_feature_route -->
 - Feature work is a feature under `specs/`: the claim (`make claim SLUG=<slug>`, export both lines it prints), the GM's words in
   `request.md`, the spec and its `spec-fidelity` review against those words, the plan sections, the tasks
   (`docs/process/feature-work/part-1.md`, "The route"); a tweak needs no feature.
@@ -124,6 +125,7 @@ rule and ruling: `docs/process/<IDENT>/`, for the idents it cites (index: `docs/
 
 ## Folders
 
+<!-- PROCESS: FOLDER_GUIDE_IS_AN_INDEX.what_and_when_to_open, MAP_KINDS_NAMED_IN_WORDS.no_mode_letters -->
 A folder's own `CLAUDE.md`, where it has one, says the rest. Adding a top-level folder: first search the code for lists of folder
 names, since no test sees a folder that such a list misses.
 

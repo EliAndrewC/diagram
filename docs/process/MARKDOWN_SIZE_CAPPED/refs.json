@@ -87,6 +87,9 @@
     "docs/process/FEATURE_TASK_CAP/history.md",
     "docs/process/FEATURE_TASK_CAP/refs.json",
     "docs/process/FILE_LINE_CAP/refs.json",
+    "docs/process/FOLDER_GUIDE_IS_AN_INDEX/history.md",
+    "docs/process/FOLDER_GUIDE_IS_AN_INDEX/refs.json",
+    "docs/process/FOLDER_GUIDE_IS_AN_INDEX/why.md",
     "docs/process/LARGE_FILE_EDITED_BY_TOOL/refs.json",
     "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/refs.json",
     "docs/process/PLAN_READ_BY_SECTION/refs.json",
@@ -252,6 +255,10 @@
   "rules": [
     {
       "file": "Makefile",
+      "rule": "MARKDOWN_SIZE_CAPPED.bar_refused"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/why.md",
       "rule": "MARKDOWN_SIZE_CAPPED.bar_refused"
     },
     {

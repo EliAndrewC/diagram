@@ -1,0 +1,111 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/CLAUDE.md",
+      "citation": "<!-- PROCESS: FOLDER_GUIDE_IS_AN_INDEX.given_where_names_do_not_tell -->"
+    },
+    {
+      "file": "docs/CLAUDE.md",
+      "citation": "<!-- PROCESS: FOLDER_GUIDE_IS_AN_INDEX.what_and_when_to_open, FOLDER_GUIDE_IS_AN_INDEX.kept_where_needed -->"
+    },
+    {
+      "file": "rust/gate/CLAUDE.md",
+      "citation": "<!-- PROCESS: FOLDER_GUIDE_IS_AN_INDEX.what_and_when_to_open, FOLDER_GUIDE_IS_AN_INDEX.module_explains_itself -->"
+    }
+  ],
+  "named_by": [
+    "CLAUDE.md",
+    "docs/CLAUDE.md",
+    "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/refs.json",
+    "docs/process/CODE_COMMENT_SAYS_WHY/refs.json",
+    "docs/process/MAP_KINDS_NAMED_IN_WORDS/history.md",
+    "docs/process/MAP_KINDS_NAMED_IN_WORDS/refs.json",
+    "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
+    "rust/gate/CLAUDE.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/CLAUDE.md",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/history.md",
+      "name": "l7r/diagram/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/history.md",
+      "name": "specs/503-top-level-tidy/readings/sweep-2.md"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/history.md",
+      "name": "503 T04"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/history.md",
+      "name": "503 T84"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/history.md",
+      "name": "528 T27"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/measurements/results/2026-12-25T06-37-10Z/commands.txt",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/measurements/results/2026-12-25T06-37-10Z/commands.txt",
+      "name": "rust/gate/crates"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "l7r/diagram/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "l7r/diagram/interactive/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "research/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "rust/gate/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "rust/parked/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/why.md",
+      "name": "l7r/diagram"
+    }
+  ],
+  "rules": [
+    {
+      "file": "CLAUDE.md",
+      "rule": "FOLDER_GUIDE_IS_AN_INDEX.what_and_when_to_open"
+    },
+    {
+      "file": "docs/CLAUDE.md",
+      "rule": "FOLDER_GUIDE_IS_AN_INDEX.given_where_names_do_not_tell"
+    },
+    {
+      "file": "docs/CLAUDE.md",
+      "rule": "FOLDER_GUIDE_IS_AN_INDEX.kept_where_needed"
+    },
+    {
+      "file": "docs/CLAUDE.md",
+      "rule": "FOLDER_GUIDE_IS_AN_INDEX.what_and_when_to_open"
+    },
+    {
+      "file": "rust/gate/CLAUDE.md",
+      "rule": "FOLDER_GUIDE_IS_AN_INDEX.module_explains_itself"
+    },
+    {
+      "file": "rust/gate/CLAUDE.md",
+      "rule": "FOLDER_GUIDE_IS_AN_INDEX.what_and_when_to_open"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "The two kinds of map are named in words, settlement maps and building and compound maps, never by a letter",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a third kind of map; or a run whose lines holding a letter have grown"
+    }
+  ],
+  "enforcement": {"none": "no check reads for the letters; the writer holds to the words"},
+  "self_assessment": [
+    {"kind": "tool", "what": "the lines that name a map's kind by its letter, counted by folder by the commands in a run's commands.txt"}
+  ]
+}
