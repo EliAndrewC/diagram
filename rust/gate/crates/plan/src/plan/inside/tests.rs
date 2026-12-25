@@ -172,7 +172,7 @@ fn make_decide_holds_a_built_here_line_to_an_open_task_with_an_unfilled_stub() {
     .unwrap();
     let plan = format!(
         "{section}\n{}\n### T12 (filled)\n\nthe wells drawn\n",
-        stubs("T11")[0]
+        stubs("T11")[2]
     );
     std::fs::write(d.join("plan.md"), plan).unwrap();
     let members = ["T10".to_owned()];
@@ -306,7 +306,7 @@ fn a_built_here_mid_line_is_flagged_with_the_own_line_form() {
     let dir = scratch("built-here-mid-line");
     let d = dir.path();
     std::fs::write(d.join("tasks.md"), "- [ ] T10 host\n- [ ] T11 open\n").unwrap();
-    std::fs::write(d.join("plan.md"), format!("{}\n", stubs("T11")[0])).unwrap();
+    std::fs::write(d.join("plan.md"), format!("{}\n", stubs("T11")[2])).unwrap();
     let section = "### T10 (host)\n\nthe count is asked of a name. Built here: T11 - the left count, filed by T10\n  Built here: T12 - indented\nwritten `Built here: T13 - quoted` in a span\nBuilt here: T11 - own line\n- **Built here**: T11 - bold field\n";
     let members = ["T10".to_owned()];
     let found = crate::plan::lint::decide_findings(d, section, &members);

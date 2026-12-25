@@ -74,6 +74,7 @@
     "docs/process/TASK_APPROACH_ANSWERED/refs.json",
     "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
     "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
+    "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/question-lists/answering.md",
     "docs/process/question-lists/changeover.md",
     "docs/process/question-lists/checks.md",
@@ -132,6 +133,10 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "name": "S1525"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S1528"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",

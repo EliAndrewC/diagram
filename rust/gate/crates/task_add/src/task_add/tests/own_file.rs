@@ -73,6 +73,7 @@ pub(super) fn changed(root: &Path) -> String {
 fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
     // Asserts TASK_IS_ITS_OWN_FILE.one_file_a_task and TASK_IS_ITS_OWN_FILE.standalone_task.
     let (_dir, root) = world("own-file");
+    put_lists(&root);
     let kind = ("TASK_KIND", "mechanism/tooling");
     let (said, wrote) = file(
         &root,
@@ -154,7 +155,7 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
     for part in [
         "(<why:",
         "Approach (checklist part A)",
-        "Performance checklist",
+        "Questions: Speed-up, other work (",
     ] {
         assert!(
             section.contains(&format!("### T10 {part}")),
@@ -392,13 +393,13 @@ fn a_file_gets_the_waits_the_hint_and_the_hold_a_line_gets() {
 // The sorts of a hook's work, as a refusal lists them.
 pub(super) const HOOK_SORTS: &str = "Hook: new | changed | standing | small change <the numbers of the questions it touches> (docs/process/question-lists/hooks.md)";
 
-// The two pages a filing attaches questions from, as this tree holds them.
+// The pages a filing attaches questions from, as this tree holds them.
 pub(super) fn put_lists(root: &Path) {
     let tree = Path::new(env!("CARGO_MANIFEST_DIR"))
         .ancestors()
         .nth(4)
         .unwrap();
-    for page in ["hooks", "measurements"] {
+    for page in ["hooks", "measurements", "speed-ups"] {
         let rel = format!("docs/process/question-lists/{page}.md");
         put(
             root,

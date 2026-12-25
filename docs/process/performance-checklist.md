@@ -1,11 +1,14 @@
-# Performance work - the checklist
-<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered -->
+# Performance work - how time and counted work are weighed
 
 Load this file when: you plan, build or review a change whose goal is speed - any performance task, at any tier.
 
-**The tools this checklist first named counted and timed the Python engine and are gone** (`make perf`, `perf-profile`,
-`perf-fanout`, `phase-calls`, `perf-ab`; feature 444 T39, the names left the Makefile with feature 449 T223). The questions
-stand; the measure for the Rust stages is their counted operations - `make work-budget` (a hamlet stage, 10/20/40/80
+**The questions a speed task answers are in [question-lists/speed-ups.md](question-lists/speed-ups.md)**, which `make task-add ... PERF=1`
+or `TYPE="Speed-up"` writes into the task (S1528). The seven that stood on this page are gone; it keeps what they rest on: how time and
+counted work are weighed, the shapes of slow code, and the commands.
+
+**The tools this page first named counted and timed the Python engine and are gone** (`make perf`, `perf-profile`,
+`perf-fanout`, `phase-calls`, `perf-ab`; feature 444 T39, the names left the Makefile with feature 449 T223). The
+measure for the Rust stages is their counted operations - `make work-budget` (a hamlet stage, 10/20/40/80
 households) and `make budget-sheets` (a stage of the building and compound maps, per pool sheet) against their budgets (feature 443) - and a timing is
 any before-and-after wall time, read with the host's load beside it. The Tools table below says what is live.
 
@@ -30,8 +33,8 @@ any before-and-after wall time, read with the host's load beside it. The Tools t
   2026-08-30 stands beside them: a make target's run past its ceiling fails (`TARGET_TIME_RATCHETED`).
 - **A feature that touches a generator records the counted work of each stage it changes twice**: before it changes anything, and again
   before it ships (the GM, 2026-08-23; `make work-budget`, `make budget-sheets`). The plan template's table asks it; no check does.
-- **This checklist keeps the steps; it is not the goal.** Each item is a question a good performance change answers. Answer
-  it honestly; never tick it to have ticked it, and never let an item make fewer calls a goal in itself.
+- **The questions keep the steps; they are not the goal.** Answer each honestly; never tick one to have ticked it, and never let one make
+  fewer calls a goal in itself.
 
 ## The trap this exists to avoid
 
@@ -39,43 +42,6 @@ Fewer calls is not less time. Feature 417's speed lane cut a 40-household roll's
 run spread of up to 1.2 s (an alternating best-of-3 A/B, measured 2026-10-27): much of it inlined helpers and replaced
 `min`, `max`, `abs`, `len`, `hypot` and `dict.get` with inline code. That lowers what a profiler counts and barely touches
 the time, and it costs readability. Combining functions to lower the count is pointless.
-
-## The questions (answer each in the task's plan, in a sentence or two)
-
-<!-- PROCESS: GATE_TIME_ATTRIBUTED.blocking_told_apart -->
-1. **Where does the time go, and does anything wait on it?** (the GM, 2026-12-23, RN-243) Say of each figure whether the work
-   waits on it, it runs beside the work, or that was not measured; rank by the first and never add the kinds. Minutes cut from what
-   runs beside the work save no time, though they may save memory, CPU or tokens. Then, not only the calls: the wall time of the
-   roll (`make hamlet`, `make cohort`) beside each hamlet stage's counted operations and their growth (`make work-budget`), or a map
-   sheet's counts, which you give, against its budget (`make budget-sheets`). Name the stage and the loop.
-2. **Does the change remove work, or only move it?**
-   - Removes work: fewer candidates tried, a cheap screen before an expensive test, a result kept instead of computed again, an
-     index asked instead of a scan, an early stop, a better algorithm.
-   - Only moves work: a helper inlined, functions merged, a builtin replaced by inline code, a `.get` replaced by a subscript.
-     Never the goal. Do it only where the time evidence shows a gain worth its cost in readability.
-3. **What do you expect it to save, and why?** In time, before building: a share of the stage's profiled time, not a count.
-4. **How does the work grow with the settlement?** The stage's exponent in `make work-budget` (10 to 80 households now;
-   hundreds and thousands of buildings in a walled city later). Work that grows faster than what is placed is what will hurt
-   at city scale - say whether this change bends that curve.
-5. **What did the before and after show, and under what conditions?** Counted operations (exact: `make work-budget` for a hamlet
-   stage, run on the code before and after; for a stage of the building and compound maps, each version's counts given to
-   `make budget-sheets`, which compares them with the budget and counts nothing itself) and wall time
-   (`make hamlet SPEC=<spec>` or `make cohort N=<n> SEED=<first>`, the same spec or seeds on both), stated as evidence, not as a
-   pass. No command compares two versions' times for you: alternate the two by hand, take the best of a few, and give the spread
-   of each and the host's load. Time the old code against itself once: a difference no larger than that spread shows nothing.
-   Iterate on one hamlet or a few seeds, and time the wider set once before landing.
-6. **Did any map move, and does it still keep the research?** Speed work may move maps (the GM, 2026-10-18); hold them to the
-   rules and the research claims, never to identical output.
-<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.declined_recorded -->
-<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.same_landing -->
-7. **What was decided, and where is it recorded?** (the GM, 2026-11-26, `F503/rulings-2026-11-26/part-2.md`, "A decision is recorded where it is made (2026-11-26)".) Whichever way it went - adopted, declined, or left for more data - the decision has its entry
-   in `docs/process/process-decisions.md` (the question, the GM's words if he decided it, the measurement with its date and command,
-   the alternatives weighed, and its falsifier: what would reopen it) or a `docs/process/audits/` entry (`kind: adopted` or
-   `declined`), written in the same landing as the measurement. An option DECLINED is recorded the same way as one adopted;
-   a measurement saved under `docs/records/measurements/` with no entry naming it is unfinished work, and the push refuses it
-   (451 T320: the `audit-register` row). The plan template asks it of every task (`**Decided by a measurement?**`), and of a
-   `[perf]` task as its checklist's question 7.
-   This holds for a tooling or process tweak as for engine speed work.
 
 ## Shapes to look for
 
@@ -110,6 +76,11 @@ Each cost a pass over a slow stage to learn. What a check or a placer owes its s
 | the counted operations, per pool sheet, of a stage of the building and compound maps, against its per-sheet budget | `make budget-sheets PHASE=<stage> COUNTS="<sheet>=<ops> ..."` |
 | one hamlet rolled, its wall time printed | `make hamlet SPEC=pool/hamlets/<name>/<name>.spec.json` |
 | N seeds through the Rust driver, the time taken | `make cohort N=<n> SEED=<first>` |
+
+**Two versions compared.** No command compares two versions' times for you: alternate the two by hand on the same spec or seeds, take the
+best of a few, and give the spread of each and the host's load. Time the old code against itself once: a difference no larger than that
+spread shows nothing. Run `make work-budget` on the code before and after; give each version's counts to `make budget-sheets`, which
+counts nothing itself. Iterate on one hamlet or a few seeds, and time the wider set once before landing.
 
 (Retired with the Python engine, feature 444 T39: `make phase-calls`, `perf-fanout`, `perf-profile`, `perf-ab` and the
 bookends `make perf LABEL=<NNN>-start` / `-end`.)

@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "make task-add (rust/gate/crates/task_add/src/task_add/questions.rs) attaches the Hook and Measurement lists and refuses a filing that names no sort of work; no tool checks the answers yet"
+      "what": "make task-add (rust/gate/crates/task_add/src/task_add/questions.rs) attaches the Hook, Measurement and Speed-up lists and refuses a filing that names no sort of work; no tool checks the answers yet"
     }
   ],
   "self_assessment": [

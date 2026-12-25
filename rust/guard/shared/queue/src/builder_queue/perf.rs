@@ -7,9 +7,9 @@ fn build(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-// Is a task performance work, which is offered ahead of the ordinary? Its line carries the `[perf]` tag after its id, or it was filed
-// with `make task-add ... PERF=1`, whose one mark is the checklist heading it writes into the task's plan section (`### T<n>
-// Performance checklist`, the plan crate's `template::PERFORMANCE`; the task crate's test pins the two together). `title` is the line
+// Is a task performance work, which is offered ahead of the ordinary? Its line carries the `[perf]` tag after its id, as
+// `make task-add ... PERF=1` writes it, or its plan section holds the heading that PERF=1 left as its one mark before it wrote the tag
+// (`### T<n> Performance checklist`, the plan crate's `template::PERFORMANCE_WAS`): tasks filed then are open still. `title` is the line
 // after the id, `plan` the feature's plan.md.
 #[must_use]
 pub fn performance(id: &str, title: &str, plan: &str) -> bool {

@@ -110,8 +110,8 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
   named by that entry in the landing that saves it: the push's `audit-register` row refuses one no entry names
   (`rust/gate/crates/checks/src/checks/audit_register/measured.rs`, escape `AUDIT_ENTRY_OK="<reason>"`, recorded). A decision
   made in conversation with no measurement is written the same way in the turn it is made - no check reads that one. Every plan
-  section asks it (`**Decided by a measurement?**`), and a `[perf]` task's checklist as its question 7
-  (`docs/process/performance-checklist.md`).
+  section asks it (`**Decided by a measurement?**`), and a speed task's question list as its question 9
+  (`docs/process/question-lists/speed-ups.md`).
 
 ### Added since 2026-10-17
 

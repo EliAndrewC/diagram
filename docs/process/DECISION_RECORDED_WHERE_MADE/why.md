@@ -7,7 +7,7 @@ what was already measured.
   conversation, never measured, is covered too: its record says so in place of the measurement.
 - **`same_landing`: the reasons are known at that moment and to that session.** A decision that comes with no work and
   no measurement is written in the turn it is made, in the same places. No source says why the line is the turn.
-  - What asks for this and the two rules above: question 7 of `docs/process/performance-checklist.md` and each plan section's `Decided by a measurement?`,
+  - What asks for this and the two rules above: question 9 of `docs/process/question-lists/speed-ups.md` and each plan section's `Decided by a measurement?`,
     for an option adopted or declined. Nothing asks for an accepted limit.
 - **`measurement_named`: a saved measurement is the one trace of a decision that a tool can see.** It reads only what the delta adds,
   so a measurement that already stands is not refused at a later push. A decision made with no measurement passes it unseen.

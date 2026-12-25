@@ -108,7 +108,7 @@ fn a_sort_not_said_or_not_known_is_refused_with_the_sorts() {
         &[],
         "t",
         &lane,
-        &format!("SORT=: `changed` {no_sort}: it attaches none\n"),
+        &format!("SORT=: `changed` {no_sort}: it attaches none that asks one\n"),
     );
     std::fs::remove_file(root.join("docs/process/question-lists/hooks.md")).unwrap();
     refused(
@@ -126,6 +126,47 @@ fn a_sort_not_said_or_not_known_is_refused_with_the_sorts() {
         "docs/process/question-lists/hooks.md: ",
     );
     assert_eq!(changed(&root), before);
+}
+
+// Would catch: a speed task asked the old checklist, or both it and the list; one of another type asked neither; the list written twice, or a
+// filer told to add the questions the filing has just written; and a PERF=1 task the scheduler does not know for performance work.
+#[test]
+fn a_speed_task_is_asked_the_speed_up_list_and_never_the_old_checklist() {
+    // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
+    let (_dir, root) = laid("questions-speed");
+    let gain = ("TASK_BENEFIT", "1 min/day, GUESS");
+    let perf = &["--performance"][..];
+    let told = "task-add: its words also show Speed-up: where its work is on that too, add it to its file's `type`\n";
+    for (n, (words, types, work, answers, warned)) in [
+        (perf, "Lane", "other work", 9, told),
+        (perf, "Speed-up", "other work", 9, ""),
+        (perf, "Map, Speed-up", "map work", 11, ""),
+        (&[][..], "Speed-up", "other work", 9, ""),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let env = [KIND, gain, ("TASK_TYPE", types)];
+        let (said, _) = file(&root, words, "t", &env);
+        assert_eq!((said.code, said.stderr.as_str()), (0, warned), "{types}");
+        let filed = text(&root, &format!("S{}", n + 1));
+        let heading = format!("Questions: Speed-up, {work} (");
+        assert_eq!(filed.matches(&heading).count(), 1, "{filed}");
+        assert_eq!(filed.matches(ANSWER).count(), answers, "{types}");
+        assert!(!filed.contains("Performance checklist"), "{filed}");
+        assert_eq!(
+            filed.contains("\nperf: yes\n"),
+            !words.is_empty(),
+            "{filed}"
+        );
+    }
+    // a sort is no word of this list's
+    let sort = [KIND, ("TASK_TYPE", "Speed-up"), ("TASK_SORT", "map work")];
+    let none = "SORT=: `map work` is no sort of work of a question list its type attaches: it attaches none that asks one\n";
+    refused(&root, &[], "t", &sort, none);
+    let both = [KIND, ("TASK_TYPE", "Hook, Speed-up")];
+    let ask = format!("give SORT=, one of {HOOK_SORTS}\n");
+    refused(&root, &[], "t", &both, &ask);
 }
 
 // Would catch: a tier review's find refused for a sort nobody is asked, and a list written twice.

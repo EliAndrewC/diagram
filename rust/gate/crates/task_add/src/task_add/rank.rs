@@ -8,6 +8,8 @@
 // - A fix, KIND=local/... or a `[bugfix]` box (BUGFIX=1), says whether it is `[blocking]` (BLOCKING=1), `[perf]` (PERF=1) or neither
 //   (BLOCKING=0).
 //
+// Any filing that gives PERF=1 is tagged `[perf]` too ([`tagged`]).
+//
 // Not asked: a filing that is not `make task-add`'s own (`need` false, as the tier review's carry is); a note under another box
 // (`FOLD_INTO=`); a close-out's fix round (`CLOSE_OUT=`); a box already marked `[blocking]` or `[detection]`; a fix that is `[perf]`.
 
@@ -39,9 +41,18 @@ pub(super) fn asked(title: &str, perf: bool, env: Env, need: bool) -> Result<Str
     if !answered && (speed || !perf) {
         return Err(reply(String::new(), "task-add: refused, nothing written - a speed or fix filing says where the scheduling policy ranks it (501 T23, the GM 2026-12-21): BLOCKING=1 where it stops or cripples the pipeline for all work (main or develop frozen, dispatch stopped, builders lost), ranked ahead of even the GM's named first; else BLOCKING=0, and a fix that lasts as throughput PERF=1 with BENEFIT=\"<n> min/day, <source>\" (a speed filing is [perf] by its kind)\n".to_owned(), 2));
     }
-    Ok(if speed && !perf {
-        format!("{PERF} {title}")
+    Ok(if speed {
+        tagged(title)
     } else {
         title.to_owned()
     })
+}
+
+// `title` with the tag that marks it performance work; one that has it stays as it is. The tag is the one mark that a filing leaves.
+pub(super) fn tagged(title: &str) -> String {
+    if performance("", title, "") {
+        title.to_owned()
+    } else {
+        format!("{PERF} {title}")
+    }
 }

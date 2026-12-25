@@ -12,8 +12,7 @@ situation the escape was meant for, and the refusal said only that a case may ne
 an engine too old to have the functions the quick run called. The escape's reason needed two words and eight
 characters, the floor `docs/process/GUARD_ESCAPE_STATES_REASON/` sets for every guard's escape, a ruling and not a measured value; one
 too short was refused.
-`docs/process/performance-checklist.md`, question 5, still tells its reader to run the deleted command, a fault of that page. Follow the
-page's opening, which names what measures the Rust stages now.
+`docs/process/performance-checklist.md` names what measures the Rust stages now, and how two versions are compared by hand.
 
 `same_two_engines` goes by the code because a commit that changes only documents or comments, or the same code committed again, is the same
 engine and owes no second quick run. Which engine was named first did not matter. The record stayed out of the commits: it says what

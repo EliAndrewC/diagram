@@ -20,6 +20,7 @@ fn a_performance_task_is_refused_without_its_benefit_and_filed_with_it() {
     let (_dir, root) = quick_repo("task-add-benefit");
     put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
     put(&root, "specs/9001-x/plan.md", "");
+    super::own_file::put_lists(&root);
     landed(&root);
     let add = |w: &[&str], title: &str, env: &[(&str, &str)]| {
         super::super::cli_with(&words(w), &root, title, &env_of(env))
@@ -83,7 +84,7 @@ fn a_performance_task_is_refused_without_its_benefit_and_filed_with_it() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert_eq!(
         title_of(&root, "T03"),
-        "[benefit: 4 turns/day, GUESS] a faster gate"
+        "[perf] [benefit: 4 turns/day, GUESS] a faster gate"
     );
     // an unknown: BENEFIT_OK with a reason files it marked unknown, GUESS; with no reason it is refused
     let r = add(&["9001"], "[perf] a measurement", &[("BENEFIT_OK", "x")]);

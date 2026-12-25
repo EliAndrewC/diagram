@@ -109,7 +109,7 @@ needed (a small change, a long test, again) - and, where the cause is the toolin
 <!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered -->
 <!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.timing_two_sided -->
 - **Time is the goal of performance work, calls the measure** (feature 435, the GM 2026-10-27: "timings are not a gate, but improving timings is the goal of any performance improvement ticket"): plan a speed change
-  with `docs/process/performance-checklist.md` (`make task-add ... PERF=1`) - where the time goes, whether it removes work or only
+  with `docs/process/question-lists/speed-ups.md` (`make task-add ... PERF=1`) - where the time goes, whether it removes work or only
   moves it (inlining, merging, writing a builtin out lowers the count, not the time), its growth with size - and read
   a before-and-after timing as evidence, never as a gate.
 <!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.count_refuses -->

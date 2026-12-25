@@ -13,5 +13,6 @@ A speed change aims at time, and the count of work is what refuses
   it saves. A lower count with the same time is no gain: it is a finding that changes what is tried next.
 - `timing_two_sided`: a time is taken as evidence from both versions, one after the other by turns, on the same machine. A time of one
   version alone shows nothing.
-- `checklist_answered`: whoever plans a task whose goal is speed answers `docs/process/performance-checklist.md` in the task's plan section,
-  where `make task-add ... PERF=1` writes its questions. No check stops a task without them.
+- `checklist_answered`: whoever plans a task whose goal is speed answers `docs/process/question-lists/speed-ups.md` in the task's plan
+  section, where `make task-add` writes its questions for `PERF=1` or `TYPE="Speed-up"`. A task filed with the older performance checklist
+  answers that one instead, never both. No check stops a task without them.

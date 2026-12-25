@@ -26,7 +26,6 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_base::py_text::strip;
-use l7r_gate_plan::plan::template::PERFORMANCE;
 use l7r_records::features::archive::tasks_parts;
 use l7r_records::features::lookup::{self, At, Kind};
 use l7r_records::features::task_turned::{known, tags};
@@ -360,8 +359,7 @@ pub(super) fn cli(
     // the root, not the folder, which may not stand yet: both answer for the clone's review tier
     let list = super::checklist::asked((&root, &root), &title, &section_path, env, need_kind)?;
     let quick = super::quick_of(&root, env)?;
-    let extra = format!("{}{list}", if performance { PERFORMANCE } else { "" });
-    let stubless = super::stubless(&root, &section, &extra);
+    let stubless = super::stubless(&root, &section, performance || !list.is_empty());
     let raise = |why: String| raised("task-add", String::new(), "", &why);
     let base = super::base_text(stubless, &title, &section, &section_path).map_err(raise)?;
     // the line it would have been, by which a hint and a list read it
@@ -369,13 +367,13 @@ pub(super) fn cli(
     let touches = super::procedure::touched(&line).unwrap_or_default();
     let (title, waits_on) = waiting(line.clone(), &home)?;
     let (tags, title, warned) = tags(&title);
-    let mut text = format!("{base}{extra}");
+    let mut text = format!("{base}{list}");
     let files = env("TASK_FILES").unwrap_or_default();
     let shows = format!("{line} {}", super::one_line(&files));
     let (work, types) = typed(&home, (&shows, &text), (env, need_kind))?;
-    let asked = super::questions::asked(&root, (&types, &text), env, need_kind);
+    let asked = super::questions::asked(&root, (&types, &text), (env, performance), need_kind);
     text += &asked.map_err(|why| refusal(&why))?;
-    let also = super::questions::also(&shows, &types);
+    let also = super::questions::also(&shows, &types, &text);
     let said = Said {
         title,
         tags,

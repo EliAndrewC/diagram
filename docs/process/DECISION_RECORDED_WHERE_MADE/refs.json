@@ -6,20 +6,20 @@
       "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.accepted_limit_recorded -->"
     },
     {
-      "file": "docs/process/performance-checklist.md",
-      "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.declined_recorded -->"
-    },
-    {
-      "file": "docs/process/performance-checklist.md",
-      "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.same_landing -->"
-    },
-    {
       "file": "docs/process/process-format.md",
       "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule, DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in -->"
     },
     {
       "file": "docs/process/process-idents/part-2.md",
       "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule -->"
+    },
+    {
+      "file": "docs/process/question-lists/speed-ups.md",
+      "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.declined_recorded, DECISION_RECORDED_WHERE_MADE.same_landing -->"
+    },
+    {
+      "file": "docs/process/question-lists/speed-ups.md",
+      "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.declined_recorded, DECISION_RECORDED_WHERE_MADE.same_landing -->"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/audit_register/measured.rs",
@@ -70,9 +70,9 @@
     "docs/process/SETTING_CITES_ITS_DECISION/CLAUDE.md",
     "docs/process/SETTING_CITES_ITS_DECISION/refs.json",
     "docs/process/claims-blocks.json",
-    "docs/process/performance-checklist.md",
     "docs/process/process-format.md",
     "docs/process/process-idents/part-2.md",
+    "docs/process/question-lists/speed-ups.md",
     "docs/records/measurements/2026-12-24/citation-trials/MECHANISM_ARRIVES_WITH_AUDIT.md",
     "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/checks/src/checks/audit_register/measured.rs",
@@ -112,7 +112,7 @@
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/ident.json",
-      "name": "docs/process/performance-checklist.md"
+      "name": "docs/process/question-lists/speed-ups.md"
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/ident.json",
@@ -144,11 +144,11 @@
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/why.md",
-      "name": "docs/process/performance-checklist.md"
+      "name": "docs/process/process-decisions.md"
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/why.md",
-      "name": "docs/process/process-decisions.md"
+      "name": "docs/process/question-lists/speed-ups.md"
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/why.md",
@@ -165,14 +165,6 @@
       "rule": "DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule"
     },
     {
-      "file": "docs/process/performance-checklist.md",
-      "rule": "DECISION_RECORDED_WHERE_MADE.declined_recorded"
-    },
-    {
-      "file": "docs/process/performance-checklist.md",
-      "rule": "DECISION_RECORDED_WHERE_MADE.same_landing"
-    },
-    {
       "file": "docs/process/process-format.md",
       "rule": "DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule"
     },
@@ -183,6 +175,14 @@
     {
       "file": "docs/process/process-idents/part-2.md",
       "rule": "DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule"
+    },
+    {
+      "file": "docs/process/question-lists/speed-ups.md",
+      "rule": "DECISION_RECORDED_WHERE_MADE.declined_recorded"
+    },
+    {
+      "file": "docs/process/question-lists/speed-ups.md",
+      "rule": "DECISION_RECORDED_WHERE_MADE.same_landing"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/audit_register/measured.rs",

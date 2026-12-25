@@ -35,7 +35,7 @@ const FILLED: &str = "<the place as it should be>";
 
 // A plan of T05's real section and T07's unfilled stub (its plain form, or the performance form with `perf`).
 fn with_stub(perf: bool) -> String {
-    let [with_perf, plain, ..] = stubs("T07");
+    let [_, plain, with_perf, ..] = stubs("T07");
     format!("{REAL}{}", if perf { with_perf } else { plain })
 }
 

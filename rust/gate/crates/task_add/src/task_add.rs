@@ -25,7 +25,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_plan::plan::template::{section_for, PERFORMANCE, RED_EXIT};
+use l7r_gate_plan::plan::template::{section_for, RED_EXIT};
 // `LANE_FEATURE`, below, is the feature named to someone who files under `F=main`, a lane repair's holder; the round arbiter uses the
 // same constant
 use l7r_base::escape::enough;
@@ -364,6 +364,7 @@ fn marked(
         .and_then(|(m, note)| rank::asked(&m, performance, env, need_kind).map(|m| (m, note)))
         // after the rank, whose [perf] tag makes a wait until a time no form
         .and_then(|(m, note)| waits::read(m, performance).map(|m| (m, note)))
+        .map(|(m, note)| (if performance { rank::tagged(&m) } else { m }, note))
         .and_then(|(m, note)| benefit(&m, performance, env).map(|t| (t, note)))
 }
 
@@ -470,6 +471,10 @@ fn cli_into(
         Ok(asked) => asked,
         Err(refused) => return refused,
     };
+    let speed = match speed(&root, performance, title, (&section, &section_path)) {
+        Ok(speed) => speed,
+        Err(refused) => return refused,
+    };
     let (quick_ok, lines) = match quick_of(&root, env) {
         Ok(read) => read,
         Err(refused) => return refused,
@@ -509,7 +514,7 @@ fn cli_into(
             &section,
             &section_path,
             physical,
-            &format!("{}{list}", if performance { PERFORMANCE } else { "" }),
+            &format!("{speed}{list}"),
         ) {
             Ok(filed) => {
                 let box_ = (title, &place);
@@ -776,10 +781,26 @@ impl Drop for Unmark<'_, '_> {
     }
 }
 
+// The Speed-up questions that a filing as a line with PERF=1 (`performance`) has after its section, which may carry them already.
+fn speed(
+    root: &Path,
+    performance: bool,
+    title: &str,
+    (section, path): (&str, &Path),
+) -> Result<String, Reply> {
+    let text = if section.is_empty() {
+        Ok(String::new())
+    } else {
+        read_strict(path)
+    };
+    text.and_then(|t| questions::speed((root, performance), title, &t))
+        .map_err(|why| raised("task-add", String::new(), "", &why))
+}
+
 // Whether a filing writes nothing into plan.md: it has no SECTION= file and nothing to add after one (`extra`, PERF=1's questions or the
 // filing checklist), and past review-tier `builder` a builder writes no plan section, so a template would never be filled.
-fn stubless(d: &Path, section: &str, extra: &str) -> bool {
-    section.is_empty() && extra.is_empty() && !l7r_lane_facts::knobs::review_tier_at(d).at_builder()
+fn stubless(d: &Path, section: &str, extra: bool) -> bool {
+    section.is_empty() && !extra && !l7r_lane_facts::knobs::review_tier_at(d).at_builder()
 }
 
 // What the section of a filing titled `title` opens with: the SECTION= file's text, or its kind's template where none is given.
@@ -809,7 +830,7 @@ fn file<'a>(
 ) -> Result<(String, String, Filing<'a>, Placed), (String, String)> {
     let mut err = String::new();
     let tier = l7r_lane_facts::knobs::review_tier_at(d);
-    let stubless = stubless(d, section, extra);
+    let stubless = stubless(d, section, !extra.is_empty());
     let base =
         base_text(stubless, title, section, section_path).map_err(|why| (String::new(), why))?;
     let text = format!("{base}{extra}");

@@ -700,6 +700,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S1528 (a speed task was asked the old checklist while the list written to replace it was attached by nothing)": {
+   "sha256": "e2c74efc4687f862229778fcee03dfdcf54ddbd52edba290cc350089c19f7478",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1528 Approach (checklist part A)": {
+   "sha256": "48c842ec92d9f5594f8b9a08a2edfbeebc4dd4381a4719025c7d461d17ac4ff6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4419,6 +4431,70 @@
      "why": "Measures the outcome the GM asked for."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1528 (a speed task was asked the old checklist while the list written to replace it was attached by nothing)",
+    "### S1528 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The Speed-up list is attached by TYPE= naming Speed-up or by PERF=1, once; the old questions leave the template and the checklist page",
+     "class": "within",
+     "why": "The filing asks for the list in place of the seven questions and that nobody is asked both; attaching on the type as well reaches more speed tasks, not fewer."
+    },
+    {
+     "id": "D1",
+     "summary": "Map work is read from the types, by Other work and Map work columns; the map questions are renumbered after the rest; SORT= is not asked",
+     "class": "within",
+     "why": "The list's map questions are already only for a task that is both Map and Speed-up; every speed task still gets the list and map work still gets the map questions."
+    },
+    {
+     "id": "D2",
+     "summary": "PERF=1 attaches the list whatever the type, and does not add Speed-up to the type but tells the filer",
+     "class": "within",
+     "why": "The filing names make task-add PERF=1 without limiting it by type; the type stays the filer's to settle."
+    },
+    {
+     "id": "D3",
+     "summary": "PERF=1 tags the task [perf], replacing the old heading as the queue's mark; readers of the old heading stay",
+     "class": "within",
+     "why": "Needed so that removing the old questions does not lose the queue's mark; nothing asked is reduced."
+    },
+    {
+     "id": "D4",
+     "summary": "The old questions' text and older prompt wordings stay in template.rs only to recognize an older unfilled stub",
+     "class": "within",
+     "why": "The text is asked of nobody, so the list still stands in place of the seven questions; it keeps older stubs from reading as written sections."
+    },
+    {
+     "id": "D5",
+     "summary": "The page keeps its account of time and counts, trap, shapes, commands and name; the timing method in question 5 moves to the commands, the citations of 1 and 7 to the list; the title changes",
+     "class": "within",
+     "why": "The filing says the seven leave and the account, shapes and commands stay; the method moved is part of that account, and no question stays on the page."
+    },
+    {
+     "id": "D6",
+     "summary": "A task already filed with the old questions keeps that set alone",
+     "class": "within",
+     "why": "The filing changes what make task-add and the template give, that is, filings from now on; adding the list to an older task would break 'nobody is asked both'."
+    },
+    {
+     "id": "D7",
+     "summary": "A filing in the older line form with PERF=1 gets the list too, map work read from its words",
+     "class": "within",
+     "why": "Closes the one route left to the old questions, as 'in place of' asks."
+    },
+    {
+     "id": "item 2",
+     "summary": "The list is asked at filing, never enforced by a refusal",
+     "class": "within",
+     "why": "The filing asks that speed tasks be pointed at the list and the rule name it; it asks for no refusal."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -6332,6 +6408,68 @@
      "summary": "Done is the count of crates compiled by one make rust-test after a comment in l7r_base, with and without the rule, plus a test for each case; one landing, after S167 and before S1516",
      "class": "within",
      "why": "Measures the outcome the GM asked for."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S1528": {
+   "section_sha256": "bf562c3ab599da1c77e17b98a8caae8b4ad0a60eae52fdfdc82e5408b5c90330",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The Speed-up list is attached by TYPE= naming Speed-up or by PERF=1, once; the old questions leave the template and the checklist page",
+     "class": "within",
+     "why": "The filing asks for the list in place of the seven questions and that nobody is asked both; attaching on the type as well reaches more speed tasks, not fewer."
+    },
+    {
+     "id": "D1",
+     "summary": "Map work is read from the types, by Other work and Map work columns; the map questions are renumbered after the rest; SORT= is not asked",
+     "class": "within",
+     "why": "The list's map questions are already only for a task that is both Map and Speed-up; every speed task still gets the list and map work still gets the map questions."
+    },
+    {
+     "id": "D2",
+     "summary": "PERF=1 attaches the list whatever the type, and does not add Speed-up to the type but tells the filer",
+     "class": "within",
+     "why": "The filing names make task-add PERF=1 without limiting it by type; the type stays the filer's to settle."
+    },
+    {
+     "id": "D3",
+     "summary": "PERF=1 tags the task [perf], replacing the old heading as the queue's mark; readers of the old heading stay",
+     "class": "within",
+     "why": "Needed so that removing the old questions does not lose the queue's mark; nothing asked is reduced."
+    },
+    {
+     "id": "D4",
+     "summary": "The old questions' text and older prompt wordings stay in template.rs only to recognize an older unfilled stub",
+     "class": "within",
+     "why": "The text is asked of nobody, so the list still stands in place of the seven questions; it keeps older stubs from reading as written sections."
+    },
+    {
+     "id": "D5",
+     "summary": "The page keeps its account of time and counts, trap, shapes, commands and name; the timing method in question 5 moves to the commands, the citations of 1 and 7 to the list; the title changes",
+     "class": "within",
+     "why": "The filing says the seven leave and the account, shapes and commands stay; the method moved is part of that account, and no question stays on the page."
+    },
+    {
+     "id": "D6",
+     "summary": "A task already filed with the old questions keeps that set alone",
+     "class": "within",
+     "why": "The filing changes what make task-add and the template give, that is, filings from now on; adding the list to an older task would break 'nobody is asked both'."
+    },
+    {
+     "id": "D7",
+     "summary": "A filing in the older line form with PERF=1 gets the list too, map work read from its words",
+     "class": "within",
+     "why": "Closes the one route left to the old questions, as 'in place of' asks."
+    },
+    {
+     "id": "item 2",
+     "summary": "The list is asked at filing, never enforced by a refusal",
+     "class": "within",
+     "why": "The filing asks that speed tasks be pointed at the list and the rule name it; it asks for no refusal."
     }
    ],
    "verdict": "CLEAR"

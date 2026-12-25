@@ -188,9 +188,11 @@ fn a_withdrawal_s_tick_archived_by_the_next_filing_reaches_develop_with_its_stub
     let [tasks_md, plan_md] = ["tasks.md", "plan.md"].map(|f| format!("{SPEC}/{f}"));
     let tasks = std::fs::read_to_string(c.join(&tasks_md)).unwrap();
     let plan = std::fs::read_to_string(c.join(&plan_md)).unwrap();
-    // a tooling task's stub, its own four questions (S1103)
-    let line = "T09 [kind: local/tooling] cite a rule";
-    let stub = l7r_gate_plan::plan::template::section_for(line).replace("{T}", "T09");
+    // a tooling task's stub, its own four questions (S1103), with the Speed-up list that PERF=1 writes after it (S1528)
+    let line = "T09 [perf] [kind: local/tooling] cite a rule";
+    let speed = "\n### {T} Questions: Speed-up, other work (its page)\n\n1. **Does anything wait?**\n   - **Answer**: <one or two sentences naming what you saw>\n";
+    let stub = l7r_gate_plan::plan::template::section_for(line) + speed;
+    let stub = stub.replace("{T}", "T09");
     let commit = |files: &[(&str, &str)], msg: &str| {
         for (path, text) in files {
             put(c, path, text);

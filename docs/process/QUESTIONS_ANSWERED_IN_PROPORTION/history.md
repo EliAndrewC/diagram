@@ -58,3 +58,10 @@
 - **Taken**: `attached_at_filing`, for the Hook and Measurement lists; S1090 attaches the others.
 - **Taken**: a list nobody has answered is part of the task's unfilled stub, so attaching one makes no plan review owed by itself.
 - **Reopens**: the trial (S1092) reporting; or a list whose lighter way fits neither of the two forms the tool knows.
+
+## The Speed-up list attached, its sort read from the types (2026-12-25, S1528)
+
+- **Weighed**: how a filing says whether a speed-up is map work, on which two of the list's questions turn.
+- **Taken**: `attached_at_filing` reads it from the types already given: Map beside Speed-up. No `SORT=` is asked for this list.
+- **Rejected**: `SORT="map work"`: the filer would say one thing twice, and the two answers could disagree.
+- **Reopens**: a speed-up of the maps found filed without the type Map, and so without its two questions.

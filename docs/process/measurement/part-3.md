@@ -12,7 +12,7 @@ Part 3 of [measurement.md](../measurement.md), which lists every part; split by 
 - **A performance task's BENEFIT.** A performance task is filed with its expected benefit, `make task-add BENEFIT="<n> min/day|turns/day,
   <source>"` (or `BENEFIT_OK=` for an unknown, written `[benefit: unknown, GUESS]`), its rank within its class (`make task-add`'s help
   line, 461 T220), the source being where the figure came from, for example one of these reports. A task's plan section states
-  whether it was decided by a measurement (`docs/process/performance-checklist.md`, question 7).
+  whether it was decided by a measurement (`docs/process/question-lists/speed-ups.md`, question 9, asks it of a speed task).
 - **The builder count.** How many builders run at once is set from these measurements (`docs/process/audits/builder-count.md`): the sampler's
   memory by trees held, hand-ins per clock hour, the lane's queue wait and `make task-time`'s tokens per landed task by model.
 - **Whether a tool earns its place.** `make tool-yield`, `make fix-yield`, `make review-census` and `make review-yield` say whether a

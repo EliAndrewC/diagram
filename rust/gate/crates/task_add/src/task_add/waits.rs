@@ -7,7 +7,7 @@ use l7r_records::features::waits::{unread, until, FORMS};
 use crate::{reply, Reply};
 
 // A `(waits: <UTC time>)` clause is refused besides where its time has come, or where the task is performance work by
-// `PERF=1` (`performance`), its line bare of the `[perf]` tag that makes the clause unread (451 T102's D7e).
+// `PERF=1` (`performance`), its line bare as yet of the `[perf]` tag that makes the clause unread (451 T102's D7e).
 //
 // `title` as given, or the refusal of its unread clause.
 pub(super) fn read(title: String, performance: bool) -> Result<String, Reply> {

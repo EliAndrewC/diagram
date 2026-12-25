@@ -10,7 +10,7 @@
       "citation": "<!-- PROCESS: GATE_TIME_ATTRIBUTED.blocking_told_apart -->"
     },
     {
-      "file": "docs/process/performance-checklist.md",
+      "file": "docs/process/question-lists/speed-ups.md",
       "citation": "<!-- PROCESS: GATE_TIME_ATTRIBUTED.blocking_told_apart -->"
     },
     {
@@ -70,7 +70,7 @@
     "docs/process/claims-index.json",
     "docs/process/iteration-loop/part-2.md",
     "docs/process/measurement/part-1.md",
-    "docs/process/performance-checklist.md",
+    "docs/process/question-lists/speed-ups.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
@@ -258,7 +258,7 @@
       "rule": "GATE_TIME_ATTRIBUTED.blocking_told_apart"
     },
     {
-      "file": "docs/process/performance-checklist.md",
+      "file": "docs/process/question-lists/speed-ups.md",
       "rule": "GATE_TIME_ATTRIBUTED.blocking_told_apart"
     },
     {

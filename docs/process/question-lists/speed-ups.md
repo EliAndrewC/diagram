@@ -1,33 +1,37 @@
 # The question list for a speed-up
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered -->
 
 Load this file when: your task's type is Speed-up, or you judge someone's answers for one.
 
 Written on 2026-12-25 (S1100) from the questions the GM signed off on 2026-12-22, in the form of the Hook list. He has not read this
-page. No tool attaches it yet (S1089), and the trial of the first lists (S1092) will tune it.
+page. `make task-add` writes its questions into each new task of the type Speed-up, and into any it is given `PERF=1` for (S1528), read
+from this page; its answers are checked from S1090 on, and the trial of the first lists (S1092) will tune it.
 
 A speed-up is work that leaves the outcome as it was and changes only the time, the tokens or the memory it takes
-([types.md](types.md)). There are nine questions. The first five are asked before the work starts, because the answer may be not to
-do it: if 1 says it can be avoided, or 2 that nothing waits for it and nothing else is saved, stop there.
+([types.md](types.md)). There are nine questions, and two more for map work. The first five are asked before the work starts,
+because the answer may be not to do it: if 1 says it can be avoided, or 2 that nothing waits for it and nothing else is saved, stop there.
 
 Each has two lines. **SETTLED BY** is the cheap look that answers it in the common case: do that, write one or two sentences naming what
 you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. The rules are in [answering.md](answering.md). A bar
 marked GUESS has not been measured.
 
-| # | The question | When |
-|---|---|---|
-| 1 | Is this what holds everything up now, and can it be avoided? | before |
-| 2 | Does anything wait for the minutes it saves? | before |
-| 3 | Has the slow step been taken apart before a cause is named? | before |
-| 4 | Has this been done already, tried, or ruled on? | before |
-| 5 | What should it save, how often, and is that worth its cost? | before |
-| 6 | Does it remove work, or only move it? | both |
-| 7 | What does the faster way give up? | both |
-| 8 | Did the whole get faster? | after |
-| 9 | What was decided, and where is it written? | after |
+| # | The question | When | Other work | Map work |
+|---|---|---|---|---|
+| 1 | Is this what holds everything up now, and can it be avoided? | before | yes | yes |
+| 2 | Does anything wait for the minutes it saves? | before | yes | yes |
+| 3 | Has the slow step been taken apart before a cause is named? | before | yes | yes |
+| 4 | Has this been done already, tried, or ruled on? | before | yes | yes |
+| 5 | What should it save, how often, and is that worth its cost? | before | yes | yes |
+| 6 | Does it remove work, or only move it? | both | yes | yes |
+| 7 | What does the faster way give up? | both | yes | yes |
+| 8 | Did the whole get faster? | after | yes | yes |
+| 9 | What was decided, and where is it written? | after | yes | yes |
+| 10 | How does the work grow with the settlement? | both | no | yes |
+| 11 | Did any map move, and does it still keep the research? | both | no | yes |
 
 **Work of two types is not asked the same thing twice.** One answer serves both lists: question 1 here is question 1 of
-[hooks.md](hooks.md) for a hook made faster, and question 8 here is questions 6 and 8 of [measurements.md](measurements.md). Map work
-answers two more, at the end of the list.
+[hooks.md](hooks.md) for a hook made faster, and question 8 here is questions 6 and 8 of [measurements.md](measurements.md). A task
+whose types name both Map and Speed-up is map work, and answers two more, at the end of the list; any other answers the first nine.
 
 # The questions
 
@@ -40,6 +44,8 @@ answers two more, at the end of the list.
 - **What happened**: the session named the fixed cost of a task as the main problem. It was 11 to 16% of the time.
 - **It would have caught**: that claim, when it was made.
 - **From**: RN-021, RN-023, RN-042, RN-044, RN-046, RN-121, RN-140, RN-212, RN-217; the performance checklist's first question.
+
+<!-- PROCESS: GATE_TIME_ATTRIBUTED.blocking_told_apart -->
 
 ## 2. Does anything wait for the minutes it saves?
 
@@ -128,6 +134,8 @@ another step, at another time, or under another name.
 - **From**: RN-005, RN-009, RN-090, RN-108, RN-147, RN-150, RN-153, RN-165, RN-206; declined: rust-compile-levers, build-levers; the
   performance checklist's fifth question.
 
+<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.declined_recorded, DECISION_RECORDED_WHERE_MADE.same_landing -->
+
 ## 9. What was decided, and where is it written?
 
 - **SETTLED BY**: the entry, by its path: a process decision's `history.md` or a page of `docs/process/audits/`. It holds the
@@ -144,33 +152,33 @@ another step, at another time, or under another name.
 A task that is both Map and Speed-up answers these as well. They are the performance checklist's fourth and sixth questions. None of
 the 11 speed tasks that answered that checklist from 2026-12-01 to 2026-12-19 was map work, so nobody else is asked them.
 
-## Map 1. How does the work grow with the settlement?
+## 10. How does the work grow with the settlement?
 
 - **SETTLED BY**: the stage's growth from 10 to 80 households, as `make work-budget` prints it, before and after.
 - **DEEPER WHEN**: the work grows faster than what is placed. Then say whether this change bends that curve, and if not, what would.
 
-## Map 2. Did any map move, and does it still keep the research?
+## 11. Did any map move, and does it still keep the research?
 
 - **SETTLED BY**: which maps moved, and the checks of the rules and the research claims, green on them. A map may move; it is held to
   the rules and the research, never to identical output.
 - **DEEPER WHEN**: a check is red, or a moved map has no check for what moved. Then that is mended before any time is claimed.
 
-# What becomes of the performance checklist
+# What became of the performance checklist
 
-This list takes the place of the seven questions of [performance-checklist.md](../performance-checklist.md), once a tool attaches it.
-Until that day `make task-add ... PERF=1` writes those seven into a task and they are the ones answered. Nobody should be asked both.
+This list took the place of the seven questions of [performance-checklist.md](../performance-checklist.md) on 2026-12-25 (S1528). A task
+filed before that day with the seven answers those, and not this list as well: nobody is asked both.
 
 | The checklist's question | Here |
 |---|---|
 | 1. Where does the time go, and does anything wait on it? | 1, 2, 3 |
 | 2. Does the change remove work, or only move it? | 6 |
 | 3. What do you expect it to save, and why? | 5 |
-| 4. How does the work grow with the settlement? | Map 1 |
+| 4. How does the work grow with the settlement? | 10 |
 | 5. What did the before and after show, and under what conditions? | 8 |
-| 6. Did any map move, and does it still keep the research? | Map 2 |
+| 6. Did any map move, and does it still keep the research? | 11 |
 | 7. What was decided, and where is it recorded? | 9 |
 
-The rest of that page is no list of questions, and stays: how time and counted work are weighed, the shapes of slow code to look for,
+The rest of that page is no list of questions, and stayed: how time and counted work are weighed, the shapes of slow code to look for,
 and the commands.
 
 # Tried on five past cases

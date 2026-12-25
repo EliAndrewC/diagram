@@ -12,3 +12,13 @@
 - **Reopens**: a machine quiet enough for a time to be held to.
 - **Measurements**: the first count
   - `2026-12-23T18-22-17Z`: 12 lines of the budget hold an accepted figure
+
+## The Speed-up list takes the checklist's place (2026-12-25, S1528)
+
+- **Weighed**: which questions `checklist_answered` names, now that S1100 has written a list for every speed-up and S1089 a tool that
+  attaches one: the seven, the list, or both.
+- **Taken**: the list, for `PERF=1` whatever the task's type and for `TYPE="Speed-up"`. Its page has a table of where each of the seven went.
+- **Taken**: `PERF=1` tags the task `[perf]`: the heading over the seven had been its only mark to the scheduler.
+- **Rejected**: both: the list asks all that the seven asked, so one of the two would be answered twice.
+- **Rejected**: the seven kept for engine work alone: the list has its own two questions for the maps.
+- **Reopens**: the trial of the lists (S1092) finding that speed tasks answer the list worse than they answered the seven.

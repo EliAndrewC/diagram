@@ -1,5 +1,5 @@
 // Tests of `l7r-gate task-add`: the next id, the box before the GM's, the section before the close, the template and its
-// performance checklist, and each refusal and raise.
+// questions of performance work, and each refusal and raise.
 
 use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_plan::plan::template::TEMPLATE;
@@ -70,6 +70,7 @@ fn a_task_takes_the_next_id_and_its_box_and_section_land_in_place() {
         "specs/9001-x/plan-done.md",
         "  - [X] T07b archived\n",
     );
+    own_file::put_lists(&root);
     landed(&root);
     assert_eq!(next_id(&d).unwrap(), "T08");
     // an id archived in tasks-done.md is taken
@@ -85,14 +86,14 @@ fn a_task_takes_the_next_id_and_its_box_and_section_land_in_place() {
     // the ticked T01 is left for the writer onto staging to archive
     assert_eq!(said.stdout, "task-add: T08 filed in specs/9001-x/tasks.md, its section in specs/9001-x/plan.md (the template: fill each <...>)\ntask-add: make quick's checks over it: clean (3 run)\n");
     let tasks = std::fs::read_to_string(d.join("tasks.md")).unwrap();
-    assert!(tasks.contains("- [ ] T08 [benefit: 3 min/day, GUESS] the next thing\n      research: physical\n      - [ ] research pass  - [ ] source-reader confirmed"));
+    assert!(tasks.contains("- [ ] T08 [perf] [benefit: 3 min/day, GUESS] the next thing\n      research: physical\n      - [ ] research pass  - [ ] source-reader confirmed"));
     assert!(tasks.find("T08").unwrap() < tasks.find("GM review").unwrap());
     let plan = std::fs::read_to_string(d.join("plan.md")).unwrap();
     assert!(
         plan.starts_with("## T03 a section\n\n### T08 (<why:")
             && plan.ends_with("\n\n## T04 - the close\n")
     );
-    assert!(plan.contains("### T08 Performance checklist"));
+    assert!(plan.contains("### T08 Questions: Speed-up, other work ("));
     // a title that names no kind is asked every item of the approach checklist
     assert!(plan.contains("\n7. **The search smell.**"));
     // a section of the caller's, its item 6 lacking the red exit: warned, filed
@@ -321,8 +322,9 @@ fn the_next_id_and_the_anchors_are_read_past_a_megabyte() {
     );
 }
 
-// Both of a task's performance marks, as `make task-add` writes them, are read as performance work by the one reader the set-down
-// guard and `make task-start` share: `PERF=1`'s checklist heading and a `[perf]` title. A plain task is not.
+// A task filed with `PERF=1` and one with a `[perf]` title are read as performance work by the one reader the set-down guard and `make
+// task-start` share, by their line alone; a plain task is not. `PERF=1` filed as a line gets the Speed-up list too, once, and is refused
+// where its page cannot be read.
 #[test]
 fn perf_1_and_a_perf_title_each_file_a_task_the_reader_calls_performance_work() {
     use l7r_queue::builder_queue::perf::performance;
@@ -330,6 +332,13 @@ fn perf_1_and_a_perf_title_each_file_a_task_the_reader_calls_performance_work() 
     let d = root.join("specs/9001-x");
     put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
     put(&root, "specs/9001-x/plan.md", "");
+    landed(&root);
+    let gate = "[benefit: 1 min/day, GUESS] a faster gate";
+    let unread = cli(&words(&["9001", "--performance"]), &root, gate);
+    assert_eq!(unread.code, 1, "{}", unread.stderr);
+    let page = "docs/process/question-lists/speed-ups.md: ";
+    assert!(unread.stderr.contains(page), "{}", unread.stderr);
+    own_file::put_lists(&root);
     landed(&root);
     let title_of = |id: &str| {
         let tasks = std::fs::read_to_string(d.join("tasks.md")).unwrap();
@@ -364,9 +373,25 @@ fn perf_1_and_a_perf_title_each_file_a_task_the_reader_calls_performance_work() 
         title_of("T03"),
         "[perf] [benefit: 1 min/day, GUESS] a faster loop"
     );
-    assert!(performance("T02", &title_of("T02"), &plan));
-    assert!(performance("T03", &title_of("T03"), &plan));
+    assert_eq!(
+        plan.matches("### T02 Questions: Speed-up, other work (")
+            .count(),
+        1
+    );
+    assert_eq!(plan.matches("Questions: ").count(), 1);
+    assert!(performance("T02", &title_of("T02"), ""));
+    assert!(performance("T03", &title_of("T03"), ""));
     assert!(!performance("T04", &title_of("T04"), &plan));
+    // a SECTION= file that carries the list gets no second
+    put(
+        &root,
+        "had.md",
+        "### {T} (why)\n\n### {T} Questions: Speed-up, other work (x)\n\nmine\n",
+    );
+    let had = words(&["9001", "--performance", "--section", "had.md"]);
+    assert_eq!(cli(&had, &root, gate).code, 0);
+    let plan = std::fs::read_to_string(d.join("plan.md")).unwrap();
+    assert_eq!(plan.matches("Questions: Speed-up").count(), 2);
 }
 
 // BUGFIX=1 tags the box `[bugfix]`, which the scheduling policy's one reader calls a process bugfix; a title that carries the tag

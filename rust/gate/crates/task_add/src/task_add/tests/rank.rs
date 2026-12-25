@@ -24,6 +24,7 @@ fn world(
     let (dir, root) = quick_repo(name);
     put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
     put(&root, "specs/9001-x/plan.md", "");
+    super::own_file::put_lists(&root);
     landed(&root);
     let at = root.clone();
     let add = move |w: &[&str], title: &str, env: &[(&str, &str)]| {

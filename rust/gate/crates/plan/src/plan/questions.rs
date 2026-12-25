@@ -2,7 +2,8 @@
 // `make task-add` writes them into the task's file, each under a slot for its answer.
 //
 // WHICH QUESTIONS. Each list's page holds a table, a row a question and a column a sort of work (`New`, `Changed`), `yes` where that sort is
-// asked it; and names one lighter way in its prose, which [`LISTS`] holds, its test pinning it to the page. A column that is not all `yes`
+// asked it. The filer says the sort, or the task's types show it ([`Sort`]). A list whose sort is said names one lighter way in its prose,
+// which [`LISTS`] holds, its test pinning it to the page. A column that is not all `yes`
 // and `no` (`When`) is no sort: it is printed with its question. The words are read from the page as the task is filed, so a list mended
 // there is mended for the next task.
 //
@@ -17,32 +18,62 @@ use std::path::Path;
 
 use l7r_base::plan_text::blocks;
 
-// A type's list, and the lighter way its page gives small work.
+// A type's list.
 pub struct List {
     pub of: &'static str,
     page: &'static str,
-    light: &'static str,
-    light_asks: &'static [usize],
-    // whether light work is asked the questions it touches as well, which its filing names
-    touches: bool,
+    sort: Sort,
 }
 
+// How the sort of work that a list goes by is known.
+enum Sort {
+    // the filer says it: a column of the table, or the lighter way the page gives small work
+    Said {
+        light: &'static str,
+        light_asks: &'static [usize],
+        // whether light work is asked the questions it touches as well, which its filing names
+        touches: bool,
+    },
+    // the task's types show it: the column `with` where they have `by`, else `without`
+    Shown {
+        by: &'static str,
+        with: &'static str,
+        without: &'static str,
+    },
+}
+
+// The type whose list a `PERF=1` filing is asked, whatever its own types are.
+pub const SPEED: &str = "Speed-up";
+
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less
-// The lists attached: these two first, the other types' from S1090 on.
-pub const LISTS: [List; 2] = [
+// The lists attached: these three first, the other types' from S1090 on.
+pub const LISTS: [List; 3] = [
     List {
         of: "Hook",
         page: "docs/process/question-lists/hooks.md",
-        light: "small change",
-        light_asks: &[1],
-        touches: true,
+        sort: Sort::Said {
+            light: "small change",
+            light_asks: &[1],
+            touches: true,
+        },
     },
     List {
         of: "Measurement",
         page: "docs/process/question-lists/measurements.md",
-        light: "quick count",
-        light_asks: &[1, 3, 4, 10],
-        touches: false,
+        sort: Sort::Said {
+            light: "quick count",
+            light_asks: &[1, 3, 4, 10],
+            touches: false,
+        },
+    },
+    List {
+        of: SPEED,
+        page: "docs/process/question-lists/speed-ups.md",
+        sort: Sort::Shown {
+            by: "Map",
+            with: "map work",
+            without: "other work",
+        },
     },
 ];
 
@@ -50,15 +81,15 @@ const RULES: &str = "docs/process/question-lists/answering.md";
 const ANSWER: &str = "   - **Answer**: ";
 const PROMPT: &str = "<one or two sentences naming what you saw>";
 
-// The attached lists of `types`, a task's types parted by commas.
+// Do `types`, a task's types parted by commas, have `one`?
+fn has(types: &str, one: &str) -> bool {
+    types.split(',').any(|t| t.trim().eq_ignore_ascii_case(one))
+}
+
+// The attached lists of `types`.
 #[must_use]
 pub fn lists(types: &str) -> Vec<&'static List> {
-    let has = |list: &&List| {
-        types
-            .split(',')
-            .any(|t| t.trim().eq_ignore_ascii_case(list.of))
-    };
-    LISTS.iter().filter(has).collect()
+    LISTS.iter().filter(|list| has(types, list.of)).collect()
 }
 
 // A list's page, read.
@@ -137,6 +168,15 @@ fn page(text: &str) -> Option<Page> {
     Some(Page { sorts, questions })
 }
 
+impl Page {
+    // The numbers the column `sort` of the table is asked.
+    fn column(&self, sort: &str) -> Option<Vec<usize>> {
+        let mut sorts = self.sorts.iter();
+        let (_, asked) = sorts.find(|(name, _)| name.eq_ignore_ascii_case(sort))?;
+        Some(asked.clone())
+    }
+}
+
 impl List {
     #[must_use]
     pub const fn page(&self) -> &'static str {
@@ -149,85 +189,109 @@ impl List {
         page(&text).ok_or_else(|| format!("{}: its table and its questions do not read as a question list's (docs/process/question-lists/CLAUDE.md)", self.page))
     }
 
-    // The sorts of work a filing says one of, as a refusal lists them.
+    // The sorts of work a filing says one of, as a refusal lists them, or None where the task's types show the sort.
     //
     // # Errors
     // The page that cannot be read.
-    pub fn sorts(&self, root: &Path) -> Result<String, String> {
+    pub fn sorts(&self, root: &Path) -> Result<Option<String>, String> {
+        let Sort::Said { light, touches, .. } = self.sort else {
+            return Ok(None);
+        };
         let mut names: Vec<String> = self
             .read(root)?
             .sorts
             .into_iter()
             .map(|(name, _)| name)
             .collect();
-        let touched = if self.touches {
+        let touched = if touches {
             " <the numbers of the questions it touches>"
         } else {
             ""
         };
-        names.push(format!("{}{touched}", self.light));
-        Ok(format!(
+        names.push(format!("{light}{touched}"));
+        Ok(Some(format!(
             "{}: {} ({})",
             self.of,
             names.join(" | "),
             self.page
-        ))
+        )))
     }
 
-    // The numbers `sort` is asked, or None where it is no sort of this list's: a column's name, or the lighter way with the numbers of the
-    // questions it touches after it.
+    // The numbers `sort`, as a filing says it, is asked, or None where it is no sort of this list's: a column's name, or the lighter way with
+    // the numbers of the questions it touches after it.
     fn asked(&self, page: &Page, sort: &str) -> Option<Vec<usize>> {
-        if let Some((_, asked)) = page
-            .sorts
-            .iter()
-            .find(|(name, _)| name.eq_ignore_ascii_case(sort))
-        {
-            return Some(asked.clone());
+        let Sort::Said {
+            light,
+            light_asks,
+            touches,
+        } = self.sort
+        else {
+            return None;
+        };
+        if let Some(asked) = page.column(sort) {
+            return Some(asked);
         }
         let sort = sort.to_lowercase();
-        let named = sort.strip_prefix(self.light)?.trim_start_matches(':');
+        let named = sort.strip_prefix(light)?.trim_start_matches(':');
         let named: Option<Vec<usize>> = named.split_whitespace().map(|n| n.parse().ok()).collect();
-        let named = named.filter(|n| self.touches || n.is_empty())?;
+        let named = named.filter(|n| touches || n.is_empty())?;
         let known = |n: &usize| page.questions.iter().any(|(q, ..)| q == n);
         named
             .iter()
             .all(known)
-            .then(|| [self.light_asks, &named].concat())
+            .then(|| [light_asks, &named].concat())
     }
 
-    // The block of this list's questions that work of the sort one of `sorts` names is asked, `{T}` for the task's id, taking that sort out
-    // of `sorts`. None where none of them is this list's, and there `whole` has every question, each with the sorts that are asked it.
+    // The block of this list's questions that a task of the types `types` is asked, `{T}` for its id, as work of the sort those types show or
+    // one of `sorts` names, which is taken out of `sorts`. None where none of them is this list's, and there `whole` has every question, each
+    // with the sorts that are asked it.
     //
     // # Errors
-    // The page that cannot be read.
+    // The page that cannot be read, or whose table lacks the column the types show.
     pub fn attached(
         &self,
         root: &Path,
-        sorts: &mut Vec<String>,
+        (types, sorts): (&str, &mut Vec<String>),
         whole: bool,
     ) -> Result<Option<String>, String> {
         let page = self.read(root)?;
+        if let Sort::Shown { by, with, without } = self.sort {
+            let sort = if has(types, by) { with } else { without };
+            let asked = page
+                .column(sort)
+                .ok_or_else(|| format!("{}: its table has no column `{sort}`", self.page))?;
+            return Ok(Some(self.block(&page, sort, Some(&asked))));
+        }
         let found = sorts
             .iter()
             .enumerate()
             .find_map(|(at, s)| Some((at, self.asked(&page, s)?)));
-        let (sort, asked) = match found {
-            Some((at, asked)) => (sorts.remove(at).to_lowercase(), Some(asked)),
-            None if whole => ("sort not said".to_owned(), None),
-            None => return Ok(None),
-        };
+        Ok(match found {
+            Some((at, asked)) => {
+                let sort = sorts.remove(at).to_lowercase();
+                Some(self.block(&page, &sort, Some(&asked)))
+            }
+            None if whole => Some(self.block(&page, "sort not said", None)),
+            None => None,
+        })
+    }
+
+    // The questions `asked` of `page`, or all of them, as a task holds them under a heading that names `sort`.
+    fn block(&self, page: &Page, sort: &str, asked: Option<&[usize]>) -> String {
+        let touched =
+            matches!(self.sort, Sort::Said { light, touches: true, .. } if sort.starts_with(light));
         let mut out = format!(
             "\n### {{T}} Questions: {}, {sort} ({})\n\nHow to answer: {RULES}.",
             self.of, self.page
         );
         if asked.is_none() {
             out += " The filing did not say what sort of work this is: answer those asked of its sort.";
-        } else if self.touches && sort.starts_with(self.light) {
+        } else if touched {
             out += " Answer any other question of the list that the change touches as well.";
         }
         out += "\n\n";
         for (n, text, note) in &page.questions {
-            let of = match &asked {
+            let of = match asked {
                 Some(asked) if !asked.contains(n) => continue,
                 Some(_) => String::new(),
                 None => {
@@ -240,7 +304,7 @@ impl List {
             let text = text.replacen("?**", &format!("?**{note}{of}"), 1);
             let _ = writeln!(out, "{n}. {text}\n{ANSWER}{PROMPT}");
         }
-        Ok(Some(out))
+        out
     }
 
     // Does `section`, its id still `{T}`, carry this list's questions?

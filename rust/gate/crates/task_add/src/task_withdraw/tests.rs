@@ -2,7 +2,7 @@
 // every refusal together and nothing written while one stands.
 
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_plan::plan::template::{PERFORMANCE, TEMPLATE};
+use l7r_gate_plan::plan::template::stubs;
 
 use super::{cli, cli_with, code_commits, names, naming, without_stub};
 use crate::held::{published, repo};
@@ -16,8 +16,9 @@ fn words(a: &[&str]) -> Vec<String> {
 }
 
 fn stub(task: &str, perf: bool) -> String {
-    let text = format!("{TEMPLATE}{}", if perf { PERFORMANCE } else { "" });
-    format!("{}\n\n", text.replace("{T}", task).trim_end_matches('\n'))
+    let [_, plain, with_perf, ..] = stubs(task);
+    let text = if perf { with_perf } else { plain };
+    format!("{}\n\n", text.trim_end_matches('\n'))
 }
 
 const WHY: &str = "a duplicate of T01";
