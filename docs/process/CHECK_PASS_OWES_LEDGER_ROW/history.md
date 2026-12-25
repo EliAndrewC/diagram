@@ -147,3 +147,25 @@
 - **Rejected**: every pass at the filing, the day's own too, since most are of sessions still running, which write their rows at their end.
 - **Rejected**: `COMMITTED=1` asked as well, a tool's own filing that the refusal would stop with nobody there to write the row.
 - **Reopens**: `LEDGER_ROWS_OK` used at a filing more than 2 times over the span of the last 100 landed tasks (2%, a GUESS).
+
+## 2026-12-23: a commit does not wait for the list (commit 2a677c85c3)
+
+- **Weighed**: the list of passes with no row run while each commit waits, against one that runs on by itself. The change was made
+  by hand on the GM's word, as that commit records; no task holds it.
+- **Taken**: `slow_listing_told_late`, its second and its hour both GUESSES; `why.md` has the timings.
+- **Reopens**: a commit found to wait more than the second, or a list whose words no later commit showed.
+
+## 2026-12-23: the ledger's readers are a list, not a test (501 T36)
+
+- **Weighed**: a unit test that walked every source for a reader of the ledger (461 T136), against a check of the files a change touches.
+- **Rejected**: the test: a new reader turned a promotion red, not the change that added it (check-3124 and check-3579).
+- **Rejected**: a step of `make builder-checks`: every builder would pay for it (`docs/process/BUILDER_STEP_WEIGHED/`).
+- **Taken**: `row_never_a_task_state`, asked at the push. The rule itself is the test's, unchanged.
+- **Reopens**: no reader refused for what it read in ninety days (a GUESS, `docs/process/audits/ledger-readers.md`).
+
+## 2026-12-25: whose rule the readers' list is (528 T63)
+
+- **Weighed**: this decision and `FOREIGN_RED_EJECTS_NOTHING`, since the rows a taken-back change keeps are what the list protects.
+- **Taken**: this one, as weighed together: it says what a row is, which the reading of the ledger rests on.
+- **Rejected**: `FOREIGN_RED_EJECTS_NOTHING`: it says whose red takes a change back, not what is kept of it.
+- **Reopens**: the rows of a change taken back no longer kept.

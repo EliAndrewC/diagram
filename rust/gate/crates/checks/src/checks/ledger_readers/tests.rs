@@ -33,6 +33,7 @@ fn refused(dir: &Path) -> Vec<String> {
         .collect()
 }
 
+// Asserts CHECK_PASS_OWES_LEDGER_ROW.row_never_a_task_state.
 #[test]
 fn a_reader_the_change_did_not_touch_refuses_nothing() {
     let dir = world("ledger-readers-untouched");
@@ -40,6 +41,7 @@ fn a_reader_the_change_did_not_touch_refuses_nothing() {
     assert_eq!(refused(&dir), Vec::<String>::new());
 }
 
+// Asserts CHECK_PASS_OWES_LEDGER_ROW.row_never_a_task_state.
 #[test]
 fn a_reader_added_is_refused_with_its_line_until_it_is_listed() {
     let dir = world("ledger-readers-added");
@@ -50,6 +52,7 @@ fn a_reader_added_is_refused_with_its_line_until_it_is_listed() {
     assert_eq!(refused(&dir), Vec::<String>::new());
 }
 
+// Asserts CHECK_PASS_OWES_LEDGER_ROW.row_never_a_task_state.
 #[test]
 fn a_comment_or_a_test_that_names_the_ledger_is_no_reader() {
     let dir = world("ledger-readers-comment");
@@ -63,6 +66,7 @@ fn a_comment_or_a_test_that_names_the_ledger_is_no_reader() {
     }
 }
 
+// Asserts CHECK_PASS_OWES_LEDGER_ROW.row_never_a_task_state.
 #[test]
 fn a_listed_reader_gone_or_reading_no_longer_is_refused() {
     let dir = world("ledger-readers-gone");
@@ -75,6 +79,7 @@ fn a_listed_reader_gone_or_reading_no_longer_is_refused() {
     assert_eq!(refused(&dir), Vec::<String>::new());
 }
 
+// Asserts CHECK_PASS_OWES_LEDGER_ROW.row_never_a_task_state.
 #[test]
 fn a_reader_moved_owes_its_new_line_and_the_old_one_dropped() {
     let dir = world("ledger-readers-moved");
@@ -86,6 +91,7 @@ fn a_reader_moved_owes_its_new_line_and_the_old_one_dropped() {
     assert!(got[0].starts_with("rust/a.rs: listed, and reads"));
 }
 
+// Asserts CHECK_PASS_OWES_LEDGER_ROW.row_never_a_task_state.
 #[test]
 fn a_changed_list_has_each_line_judged() {
     let dir = world("ledger-readers-list");

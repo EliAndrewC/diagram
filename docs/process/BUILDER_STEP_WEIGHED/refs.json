@@ -49,6 +49,8 @@
   "named_by": [
     ".claude/agents/builder-step-check.md",
     "Makefile",
+    "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+    "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",

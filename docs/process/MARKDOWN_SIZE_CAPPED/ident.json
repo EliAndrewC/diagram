@@ -14,12 +14,17 @@
   "enforcement": [
     {"kind": "tool", "what": "rust/gate/crates/checks/src/checks/md_size.rs refuses a file past the bar or its baseline row, and lets a merge's overflow by once"},
     {"kind": "tool", "what": "rust/guard/shared/records/src/features/archive/series.rs and request.rs move a feature's open files into parts, whole units at a time"},
+    {"kind": "tool", "what": "rust/gate/crates/land_filing/src/guides.rs rolls a gate crate's row index over by topic, for the hand-in and the filing"},
+    {"kind": "tool", "what": "rust/gate/crates/land_carry/src/carry/ledger.rs (rolled) moves a merged ledger part's rows past the bar, for the carry and the filing"},
     {"kind": "tool", "what": "rust/gate/crates/land_hand_in/src/hand_in/plan.rs and rust/gate/crates/land_filing/src/file_staged/settled.rs roll the open plan and tasks over as they write onto staging"}
   ],
   "self_assessment": [
     {"kind": "tool", "what": "the files over the bar, the baseline's rows, the files over it with no row and the rolled parts over it, counted by the commands in a run's commands.txt"}
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/land_carry/src/carry/ledger/tests.rs", "why": "how the two sides' rows are merged into one part; the filing's own tests assert the roll-over that follows"},
+    {"tests": "rust/gate/crates/land_filing/src/guides/tests.rs", "why": "how a crate's file and a row's topic are read, a table made where there is none, and a write that fails"},
+    {"tests": "rust/guard/shared/records/src/ledger/folder/tests.rs", "why": "how a ledger part is named, which month a row goes to, and how a short row is pointed at"},
     {"tests": "rust/gate/crates/checks/src/checks/md_size/tests.rs", "why": "the report, the command's arguments and how a feature's path is read, not what is refused"},
     {"tests": "rust/gate/crates/core/src/split_doc/tests.rs", "why": "how a document is split by hand into a head and its parts, which the check judges afterward"},
     {"tests": "rust/gate/crates/downloads/src/record/downloads/parts/tests.rs", "why": "how the download list's parts are named, read and written"},

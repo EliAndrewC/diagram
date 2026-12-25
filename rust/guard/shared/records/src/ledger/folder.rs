@@ -13,8 +13,8 @@ use super::MEASURED_HEADING;
 
 // The folder, from the clone's root.
 pub const DIR: &str = "docs/records/review-ledger";
-// PROCESS: GUESS
 // The bar a file stays within, in bytes, the one `check md-size` holds documents to.
+// PROCESS: MARKDOWN_SIZE_CAPPED.appender_rolls
 pub const CAP: usize = 20_000;
 // The older table's head and rule, whose rows were written before a pass's class and cost had columns.
 pub const LEGACY_HEAD: &str = "| date | agent | subject (wall) | verdict | found | author had missed? | acted on |\n|---|---|---|---|---|---|---|\n";

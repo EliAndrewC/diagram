@@ -48,6 +48,7 @@ pub fn crates_of(paths: &[String]) -> Vec<String> {
 }
 
 // The crate at `dir` rolled over in place: the files written, relative to `dir` (the index first), none where nothing moved.
+// PROCESS: MARKDOWN_SIZE_CAPPED.row_index_rolled_by_topic
 pub fn roll(dir: &Path) -> Result<Vec<String>, String> {
     let read = |rel: &str| {
         std::fs::read_to_string(dir.join(rel))

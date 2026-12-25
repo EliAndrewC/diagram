@@ -40,6 +40,7 @@ fn a_row_goes_to_its_own_dates_month_else_todays() {
     assert_eq!(month_of("short", "2026"), "2026");
 }
 
+// Asserts MARKDOWN_SIZE_CAPPED.appender_rolls.
 #[test]
 fn appends_roll_over_at_the_bar_and_the_folder_reads_as_one_table() {
     let tmp = TempDir::new("ledger-folder");
@@ -112,6 +113,7 @@ fn a_short_row_is_named_by_its_month_file_and_line() {
 
 // A part that two trees' rows brought past the bar gives its newest rows, in their order, to the next part - to the month's last where
 // one stands - and none is lost or written twice.
+// Asserts MARKDOWN_SIZE_CAPPED.ledger_rolled_at_merge.
 #[test]
 fn a_part_past_the_bar_gives_its_newest_rows_to_the_months_last_part() {
     let tmp = TempDir::new("ledger-folder-roll");
@@ -168,6 +170,7 @@ fn a_part_past_the_bar_gives_its_newest_rows_to_the_months_last_part() {
     assert_eq!(held("2026-11.md").len() + second.len(), 26);
 }
 
+// Asserts MARKDOWN_SIZE_CAPPED.ledger_rolled_at_merge.
 #[test]
 fn a_part_with_no_row_to_move_stands_as_it_is() {
     let tmp = TempDir::new("ledger-folder-roll-none");

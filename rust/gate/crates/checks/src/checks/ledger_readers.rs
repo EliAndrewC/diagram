@@ -68,6 +68,7 @@ fn row(file: &str) -> String {
 }
 
 // Every refusal of the change `changed` names, in the tree at `root`.
+// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_never_a_task_state
 fn refusals(root: &Path, changed: &[String]) -> Vec<String> {
     let text = std::fs::read_to_string(root.join(LIST)).unwrap_or_default();
     let (files, malformed) = listed(&text);

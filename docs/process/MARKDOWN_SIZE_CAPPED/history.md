@@ -47,3 +47,26 @@
   - `measurements/results/2026-12-24T18-13-43Z/` - 609 of 11,834 tracked files stand over the bar and the baseline holds 601 rows, from 619. 13 files over
     it have no row, each a part of a rolling series: 12 of the review ledger and 1 archived plan part, the largest 26,281 bytes. None
     of the 660 parts of open plans, tasks, requests and the backfill is over it.
+
+## A crate's row index rolls by topic (2026-12-13, 477 T423, T463)
+
+- **Weighed**: `md-size`'s refusal as the only guard of an index split by hand, against a roll-over; and a roll-over by age, as the plan
+  and the tasks have it, against one by topic. An index past the bar had taken 477 T151 out of batch lane-382 (477 T423).
+- **Rejected**: by age: it scatters a topic's rows across parts that no "load this file when" line can name.
+- **Taken**: `row_index_rolled_by_topic`, at the hand-in (477 T423) and at the filing (477 T463).
+- **Reopens**: an index or a part that no move brings within the bar.
+
+## The ledger's overflow moved at the merge after all (2026-12-22, 500 T97)
+
+- **Weighed**: `merge_passes_once` alone, as 484 T40 left it, against moving the rows at the merges that can. Two close-outs' rows, each
+  part within the bar in its own tree, merged to 21,533 bytes; the next filing was refused, and the rows were moved by hand.
+- **Rejected**: the pull's merge driver rolling over too, for 484 T40's reason: it writes one file alone.
+- **Taken**: `ledger_rolled_at_merge`, for the carry and the filing. `merge_passes_once` stays for the rest.
+- **Reopens**: rows of the ledger moved between parts by hand again, once.
+
+## Where three more behaviors belong (2026-12-25, 528 T63)
+
+- **Weighed**: this decision and `CHECK_PASS_OWES_LEDGER_ROW`, for the index's roll-over, the ledger's and the part grown past the bar.
+- **Taken**: this one, as weighed together: each exists to keep a file within the bar.
+- **Rejected**: `CHECK_PASS_OWES_LEDGER_ROW`: it says which rows are owed and what they hold, not which file they stand in.
+- **Reopens**: a roll-over changed for a reason other than the bar.

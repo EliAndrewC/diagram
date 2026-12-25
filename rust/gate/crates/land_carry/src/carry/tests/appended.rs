@@ -71,6 +71,7 @@ fn every_row_once() -> Vec<String> {
     rows
 }
 
+// Asserts LOG_ENTRY_IN_ITS_OWN_FILE.committed_log_merges_by_union.
 #[test]
 fn a_criss_cross_of_two_appended_rulings_merges_clean() {
     // with no `specs/*/arbiter.jsonl merge=union` line the first merge stops on the file
@@ -79,6 +80,7 @@ fn a_criss_cross_of_two_appended_rulings_merges_clean() {
     assert_eq!(rows, every_row_once());
 }
 
+// Asserts LOG_ENTRY_IN_ITS_OWN_FILE.committed_log_merges_by_union.
 #[test]
 fn a_criss_cross_of_two_appended_carries_merges_clean() {
     let (outcomes, rows) = criss_cross("appended-carries", "specs/405-x/claims-carried.jsonl");

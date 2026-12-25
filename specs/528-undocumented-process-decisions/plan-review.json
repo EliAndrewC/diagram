@@ -3619,6 +3619,75 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T63": {
+   "section_sha256": "1b7204515ddfe08cef4b54d229f7d39549b61784e4dc46423323f3c8d39e5aad",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The group's findings are read against the code, callers, tests and building tasks, and three idents' cards, why.md and history.md are brought up to date; documents and comments alone change",
+     "class": "within",
+     "why": "The documentation of current state the GM asked for, under FR-003, FR-004 and FR-006."
+    },
+    {
+     "id": "D1",
+     "summary": "Findings 02.17 and 08.29 become rules of MARKDOWN_SIZE_CAPPED",
+     "class": "within",
+     "why": "New rules under an existing ident is one of the two outcomes the GM named."
+    },
+    {
+     "id": "D2",
+     "summary": "Finding 02.18 widens units_moved_whole and makes no new rule",
+     "class": "within",
+     "why": "The finding is documented on the existing rule; the GM's second message asks to check whether a rule already exists rather than duplicate it."
+    },
+    {
+     "id": "D3",
+     "summary": "merge_passes_once is restated for ledger_rolled_at_merge; the old history entry stands and a new one weighs the change",
+     "class": "within",
+     "why": "Brings a stale card to the current state and keeps the record; nothing is left out."
+    },
+    {
+     "id": "D4",
+     "summary": "Findings 12.32 and 12.27 owe the citation alone, their cards already stating the rule",
+     "class": "within",
+     "why": "The rule is already documented; the citation is the annotation owed under FR-005."
+    },
+    {
+     "id": "D5",
+     "summary": "Finding 03.9 goes to LOG_ENTRY_IN_ITS_OWN_FILE.committed_log_merges_by_union, with the summary and trigger widened to admit it",
+     "class": "within",
+     "why": "Placement under the ident the survey names; the card is made to describe what is in force."
+    },
+    {
+     "id": "D6",
+     "summary": "Findings 09.31 and 21.4 go to CHECK_PASS_OWES_LEDGER_ROW as two rules; KEPT_FOR and WAIT cite the rule and stay GUESSES",
+     "class": "within",
+     "why": "Placement and citation of both findings, no value changed."
+    },
+    {
+     "id": "D7",
+     "summary": "Tests that assert one of these rules name it and leave the untested-by-design list",
+     "class": "within",
+     "why": "Annotation where the rule is carried, by comment; no behavior changes."
+    },
+    {
+     "id": "D8",
+     "summary": "A Reopens share is written as a GUESS",
+     "class": "within",
+     "why": "Says that no source records the figure, as FR-004 requires."
+    },
+    {
+     "id": "Found-and-left",
+     "summary": ".gitattributes itself is left without a citation of committed_log_merges_by_union; the rule is cited in carry/ledger.rs where the attribute is read, and the gap is filed as 527 T93",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-005 has what carries a finding cite it, and .gitattributes carries this one, so leaving it out narrows. It is legitimate because the obstacle is a check that takes a comment for code: changing that check is a tool behavior change FR-006 forbids here, and FR-006 itself sends a fault found to a task, which is what is done. The finding is still documented and cited in the code that reads the attribute, so the purpose holds, and the one missing site is recorded, not dropped. The ruling covers this one file only."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -7616,6 +7685,141 @@
      "summary": "The counting itself is not cited here; it is left to the group DECISION_REMEASURED_AT_TRIGGER.",
      "class": "within",
      "why": "The citation is assigned to another group of the same feature, not dropped, and one home for a shared mechanism is what the GM's second message asks for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T63 (the survey's findings of one subject, 2026-12-24: the Markdown size bar, the review ledger's rows and the logs many trees append to)",
+    "### T63 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "Documents and comments alone change; three idents' files are brought up to date from the 8 findings",
+     "class": "within",
+     "why": "FR-006 and SC-004 say so, and all 8 findings of the task line are placed by D1-D6 (02.17, 08.29, 02.18, 12.32, 12.27, 03.9, 09.31, 21.4)."
+    },
+    {
+     "id": "D1",
+     "summary": "02.17 and 08.29 become new rules of MARKDOWN_SIZE_CAPPED",
+     "class": "within",
+     "why": "The GM asked for new process decision rules to be documented; this does it under an existing ident."
+    },
+    {
+     "id": "D2",
+     "summary": "02.18 widens units_moved_whole rather than making a new rule",
+     "class": "within",
+     "why": "The finding is still documented. FR-002 has a stale-card kind, and the GM asked that existing decisions be checked before one is added."
+    },
+    {
+     "id": "D3",
+     "summary": "merge_passes_once restated, with a new history entry beside the old one of 484 T40",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented; the earlier rejection is kept and the change is weighed."
+    },
+    {
+     "id": "D4",
+     "summary": "12.32 and 12.27 get a citation only; CAP cites appender_rolls in place of GUESS, FILING_WAIT_DAYS cites push_refuses and stays a GUESS",
+     "class": "within",
+     "why": "The rules are said to stand on cards already, so the annotation the GM asked for is what is owed; no constant moves."
+    },
+    {
+     "id": "D5",
+     "summary": "03.9 goes to LOG_ENTRY_IN_ITS_OWN_FILE.committed_log_merges_by_union, the summary and trigger widened to admit it",
+     "class": "within",
+     "why": "Records what the code does now under an existing ident; it is an exception in the documented decision, not one to the GM's request."
+    },
+    {
+     "id": "D6",
+     "summary": "09.31 and 21.4 become rules of CHECK_PASS_OWES_LEDGER_ROW; KEPT_FOR and WAIT cite it and stay GUESSES",
+     "class": "within",
+     "why": "Both findings are documented as rules and cited in code, and the unsourced values stay labeled, as FR-004 asks."
+    },
+    {
+     "id": "D7",
+     "summary": "Tests asserting a rule name it, and leave the untested-by-design list",
+     "class": "within",
+     "why": "Annotation in the code, as asked; the Approach holds it to documents and comments."
+    },
+    {
+     "id": "D8",
+     "summary": "A Reopens share is written as a GUESS",
+     "class": "within",
+     "why": "FR-004: what no source records is said to be so."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T63 (the survey's findings of one subject, 2026-12-24: the Markdown size bar, the review ledger's rows and the logs many trees append to)",
+    "### T63 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The group's findings are read against the code, callers, tests and building tasks, and three idents' cards, why.md and history.md are brought up to date; documents and comments alone change",
+     "class": "within",
+     "why": "The documentation of current state the GM asked for, under FR-003, FR-004 and FR-006."
+    },
+    {
+     "id": "D1",
+     "summary": "Findings 02.17 and 08.29 become rules of MARKDOWN_SIZE_CAPPED",
+     "class": "within",
+     "why": "New rules under an existing ident is one of the two outcomes the GM named."
+    },
+    {
+     "id": "D2",
+     "summary": "Finding 02.18 widens units_moved_whole and makes no new rule",
+     "class": "within",
+     "why": "The finding is documented on the existing rule; the GM's second message asks to check whether a rule already exists rather than duplicate it."
+    },
+    {
+     "id": "D3",
+     "summary": "merge_passes_once is restated for ledger_rolled_at_merge; the old history entry stands and a new one weighs the change",
+     "class": "within",
+     "why": "Brings a stale card to the current state and keeps the record; nothing is left out."
+    },
+    {
+     "id": "D4",
+     "summary": "Findings 12.32 and 12.27 owe the citation alone, their cards already stating the rule",
+     "class": "within",
+     "why": "The rule is already documented; the citation is the annotation owed under FR-005."
+    },
+    {
+     "id": "D5",
+     "summary": "Finding 03.9 goes to LOG_ENTRY_IN_ITS_OWN_FILE.committed_log_merges_by_union, with the summary and trigger widened to admit it",
+     "class": "within",
+     "why": "Placement under the ident the survey names; the card is made to describe what is in force."
+    },
+    {
+     "id": "D6",
+     "summary": "Findings 09.31 and 21.4 go to CHECK_PASS_OWES_LEDGER_ROW as two rules; KEPT_FOR and WAIT cite the rule and stay GUESSES",
+     "class": "within",
+     "why": "Placement and citation of both findings, no value changed."
+    },
+    {
+     "id": "D7",
+     "summary": "Tests that assert one of these rules name it and leave the untested-by-design list",
+     "class": "within",
+     "why": "Annotation where the rule is carried, by comment; no behavior changes."
+    },
+    {
+     "id": "D8",
+     "summary": "A Reopens share is written as a GUESS",
+     "class": "within",
+     "why": "Says that no source records the figure, as FR-004 requires."
+    },
+    {
+     "id": "Found-and-left",
+     "summary": ".gitattributes itself is left without a citation of committed_log_merges_by_union; the rule is cited in carry/ledger.rs where the attribute is read, and the gap is filed as 527 T93",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-005 has what carries a finding cite it, and .gitattributes carries this one, so leaving it out narrows. It is legitimate because the obstacle is a check that takes a comment for code: changing that check is a tool behavior change FR-006 forbids here, and FR-006 itself sends a fault found to a task, which is what is done. The finding is still documented and cited in the code that reads the attribute, so the purpose holds, and the one missing site is recorded, not dropped. The ruling covers this one file only."
     }
    ]
   }

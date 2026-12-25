@@ -1,22 +1,32 @@
 {
   "label": "RULED",
-  "summary": "A run, a bypass or a measurement is recorded as a file of its own, never as a line of a shared file",
+  "summary": "A run, bypass or measurement record is a file of its own; a committed log stays one file, merged with all rows kept",
   "triggers": [
     {
       "kind": "event",
-      "case": "a record log found that several trees append to as one file"
+      "case": "a record log found that several trees append to as one file and that has no union merge; or a file under union found with one row in two states"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
       "what": "l7r_records gives every reader and writer of the logs its path (rust/guard/shared/records/src/records.rs)"
+    },
+    {
+      "kind": "tool",
+      "what": ".gitattributes gives the committed logs git's union merge"
     }
   ],
   "self_assessment": [
     {
       "kind": "tool",
       "what": "the store's files, counted by the command in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/land_carry/src/carry/ledger/tests.rs",
+      "why": "the review ledger's merge row by row, and a driver's wrong call or failed write; the other union files are asserted beside them"
     }
   ]
 }
