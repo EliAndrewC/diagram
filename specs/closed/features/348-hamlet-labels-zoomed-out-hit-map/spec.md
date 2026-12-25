@@ -1,6 +1,6 @@
 # Feature Specification: Hamlet labels in the zoomed-out hit map (found by feature 267, 2026-09-27; unmeasured)
 
-**Status**: Filed - from future-work/cross-cutting.md, "Hamlet labels in the zoomed-out hit map (found by feature 267, 2026-09-27; unmeasured)", 2026-10-08 (feature 330: the GM retired that directory; this is the entry as it stood)
+**Status**: Superseded by the standalone task S1593 (2026-12-25, S1566; the GM, 2026-12-25: "The thing about standalone tasks covers those 12 older features as well"). Was: Filed - from future-work/cross-cutting.md, "Hamlet labels in the zoomed-out hit map (found by feature 267, 2026-09-27; unmeasured)", 2026-10-08 (feature 330: the GM retired that directory; this is the entry as it stood)
 
 **Affects**: hamlet, interactive page
 

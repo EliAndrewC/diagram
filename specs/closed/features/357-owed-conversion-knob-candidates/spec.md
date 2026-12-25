@@ -1,6 +1,6 @@
 # Feature Specification: Modern-only forms still owed, and knob candidates (feature 280, the modern-only sweep, 2026-09-29)
 
-**Status**: Filed - from future-work/farming-communities.md, "OWED AT CONVERSION and knob candidates (feature 280, the modern-only sweep, 2026-09-29)", 2026-10-08 (feature 330: the GM retired that directory; this is the entry as it stood)
+**Status**: Superseded by the standalone tasks S1596 to S1600, one for each open bullet; the frozen villages' forms went to F380 on 2026-10-10 (2026-12-25, S1566; the GM, 2026-12-25: "The thing about standalone tasks covers those 12 older features as well"). Was: Filed - from future-work/farming-communities.md, "OWED AT CONVERSION and knob candidates (feature 280, the modern-only sweep, 2026-09-29)", 2026-10-08 (feature 330: the GM retired that directory; this is the entry as it stood)
 
 **Affects**: hamlet
 

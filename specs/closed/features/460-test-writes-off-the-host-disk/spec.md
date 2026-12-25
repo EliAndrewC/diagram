@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-26
 
-**Status**: Draft - filed to be picked up at a later date, not worked soon ("I do not want to work that feature anytime soon, but I would like to have it captured for picking it back up at some later date")
+**Status**: Superseded by the standalone task S1601, held until the GM asks for it (2026-12-25, S1566; the GM, 2026-12-25: "The thing about standalone tasks covers those 12 older features as well"). Was: Draft - filed to be picked up at a later date, not worked soon ("I do not want to work that feature anytime soon, but I would like to have it captured for picking it back up at some later date")
 
 **Affects**: tooling
 

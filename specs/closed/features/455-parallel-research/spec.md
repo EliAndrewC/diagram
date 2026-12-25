@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-25
 
-**Status**: Draft - filed for the GM to work later ("I will probably end up working that feature tomorrow")
+**Status**: Done 2026-12-25 (S1566): research sessions run in pages trees of their own beside the builders and file onto staging, the runner fills their places from the open research tasks, and a code task draws an unsearched item UNRESEARCHED and goes on; what research cost before and after is still to be measured, S1602. Was: Draft - filed for the GM to work later ("I will probably end up working that feature tomorrow")
 
 **Affects**: tooling
 

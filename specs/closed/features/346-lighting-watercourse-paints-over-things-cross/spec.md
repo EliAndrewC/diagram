@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01 (filed 2026-10-08)
 
-**Status**: Open - specified 2026-12-01 (the orchestration shakedown, with 358)
+**Status**: Superseded by the standalone task S1592 (2026-12-25, S1566; the GM, 2026-12-25: "The thing about standalone tasks covers those 12 older features as well"). Was: Open - specified 2026-12-01 (the orchestration shakedown, with 358)
 
 **Affects**: hamlet, interactive page
 

@@ -1,6 +1,6 @@
 # Feature Specification: OPEN 2026-09-28 (269 B16): the shared byre on the commons is still rolled, one map in ten, on no evidence
 
-**Status**: Filed - from future-work/farming-communities.md, "OPEN 2026-09-28 (269 B16): the shared byre on the commons is still rolled, one map in ten, on no evidence", 2026-10-08 (feature 330: the GM retired that directory; this is the entry as it stood)
+**Status**: Superseded by the standalone task S1595 (2026-12-25, S1566; the GM, 2026-12-25: "The thing about standalone tasks covers those 12 older features as well"). Was: Filed - from future-work/farming-communities.md, "OPEN 2026-09-28 (269 B16): the shared byre on the commons is still rolled, one map in ten, on no evidence", 2026-10-08 (feature 330: the GM retired that directory; this is the entry as it stood)
 
 **Affects**: hamlet
 
