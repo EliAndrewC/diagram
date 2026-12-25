@@ -6,7 +6,10 @@ each return costs a fix of its own.
 - **`class_mended`: a test of the one input passes while its siblings still fail.** Why a planned fix is not offered the hand fix's way out,
   a task filed for a site, is not recorded.
 - **`one_case_says_why`: some faults are one-offs**, and the GM left room for them. The line shows that the class was thought of.
+  - It is asked of a planned fix alone: the hand-edit checklist does not ask a hand fix for the line. Why not is not recorded.
 - **`limit_not_raised`: a raised limit hides the fault it was reporting.** A small command that takes far longer than it should is a sign that
   something is wrong around it, and a caller that goes on as if answered hides that as well. An error sends the slowness to somebody who can
   find its cause.
-  - Only the hand-edit checklist asks it. A planned fix that raises a limit is asked for its cause and no more.
+  - Only the hand-edit checklist asks it: the raise that prompted the rule was a hand fix's, which no checklist's questions reached. A planned
+    fix that raises a limit is asked for its cause and no more; why it is not asked this too is not recorded.
+  - Whether a limit may be raised once the cause is known, where the work rightly takes longer, no ruling settles.

@@ -1,6 +1,6 @@
 What agents' launches share stands first, in the agent file or system prompt; a prompt repeating a block is refused
 
-- `unchanging_first`: every launch, an `Agent` call's, a workflow's or the lane's headless one, puts what is the same each time in the
+- `unchanging_first`: every launch, an `Agent` call's, a workflow's or any headless `claude -p` one, puts what is the same each time in the
   system prompt, and what is particular to it (its tree, its task, the date) last.
 - `shared_text_in_agent_file`: what every dispatch of a type needs stands in its agent file, `.claude/agents/<name>.md`; a job
   that recurs with no file gets a new defined agent. The launch prompt carries only what is particular to its unit.

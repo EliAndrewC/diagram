@@ -5,7 +5,9 @@
 - **Rejected**: the text in the bundle: the modal guidelines, 15-17k characters, stood in at least 80% of the three modal checks'
   bundles, about 1.3% of subagent spend (383 research R13).
 - **Taken**: the agent file (`shared_text_in_agent_file`): the guidelines written into the three modal agents' files by `make
-  agent-sync`, held in step with their source, and the claims and modal triage made defined agents.
+  agent-sync`, held in step with their source, and the claims and modal triage made defined agents. The
+  test that failed two bundles of a check sharing 2,000 characters or more (383 T40, plan D38) went with the Python unit tests (449 T78);
+  no source weighs that, and nothing took its place.
 - **Reopens**: a launch whose first message has a cache breakpoint inside it, so that a prompt's shared start is read back.
 - **Measurements**: 383 research R13, 1,312 subagent runs from 2026-10-10 to 2026-10-17; `measurements.jsonl` line 1; 383
   research R17, the sweep of launch families.
@@ -61,6 +63,23 @@
   escape whose reason stood on the line below its token, refused though it explained the repeat; an identical prompt resent
   beside a sibling sharing its block, yet written to the cache fresh.
 
+## The code's shortfalls left as they are (2026-12-23, 502 T60)
+
+- **Weighed**: the faults the two entries above filed mended, or left.
+- **Rejected**: mending them: none was ever seen to happen, and a store of whole prompts' hashes outweighs the fault.
+- **Taken**: left, on the GM's word (502 T60's line), and the text stands as decided.
+- **Reopens**: one of them seen to happen.
+
+## The user's CLAUDE.md in a builder's launch: carried, or left out (2026-12-04, 470 T109, T115 and T122)
+
+- **Weighed**: the user's CLAUDE.md in the system prompt of every headless launch of the lane, as T109 first built it, or left out of a
+  builder's.
+- **Rejected**: carried in a builder's too: its 5,638 bytes still reached the builder, and the 2,250 tokens of a first call that leaving it out
+  saves, 30,551 to 28,301, were not saved (T115's line).
+- **Taken**: `unchanging_first`: left out of a builder's launch, whose agent is a defined one (T103), and kept in a tier review's; no source
+  says why the review keeps it.
+- **Reopens**: a builder's fault that a rule held in the user's CLAUDE.md alone would have stopped.
+
 ## What a launch's text puts first (2026-12-04, 503 T43)
 
 - **Weighed**: text that never changes set wherever it was written, against all of it in the system prompt with what changes at the very end.
@@ -71,7 +90,8 @@
 ## What never changes goes first: a rule of its own (2026-12-25, 528 T65)
 
 - **Weighed**: the GM's ruling of 2026-12-04 (RN-071; `specs/503-top-level-tidy/rulings-2026-12-04.md`) left under
-  `shared_text_in_agent_file`, as 503 T43 placed it, against a rule of its own.
+  `shared_text_in_agent_file`, as 503 T43 placed it, against a rule of its own (finding 11.28 of
+  `specs/528-undocumented-process-decisions/findings/DISK_SWEPT_BY_AGE.jsonl`, which 528 T65 carried out).
 - **Taken**: `unchanging_first`: it reaches the lane's headless launches, whose flags (470 T109) no agent file holds.
 - **Rejected**: `shared_text_in_agent_file` for both: it says where an agent type's own text stands, and nothing of the user's
   CLAUDE.md, the skills list or the connectors.

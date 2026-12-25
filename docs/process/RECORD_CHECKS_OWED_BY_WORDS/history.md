@@ -43,21 +43,23 @@
 - **Rejected**: a pop-up's check after the round's settled too: it reads the edited words next (375 FR-019).
 - **Rejected**: every finding owing the other checks again: on the GM's words of 2026-11-23, only one that something is wrong may (451
   T188).
-- **Taken**: `own_edits_settle`: a round's own unit (335), in a pop-up's order, a check before the round's, whatever the EDIT (375 FR-019,
-  D26), an EDIT applied by hand (385 T21), a wording EDIT (451 T188) and a punctuation variant, after three commas owed four units again (477 T123).
+- **Taken**: `own_edits_settle`: a round's own unit (335), but for a `record-format` unit whose EDIT brings in a word the round never ruled
+  on (commit 8d4daf1783, which states the exception and gives neither a reason nor what was weighed); in a pop-up's order, a check before
+  the round's, whatever the EDIT (375 FR-019, D26), an EDIT applied by hand (385 T21), a wording EDIT (451 T188) and a punctuation variant,
+  after three commas owed four units again (477 T123).
 - **Reopens**: a settled unit whose applied EDIT is later found wrong.
 
 ## The listing says what is answered (2026-10-17, 385 D12; 2026-11-25, 451 T241; 2026-12-14, 477 T520)
 
 - **Weighed**: why a session dispatched, or chased, checks that were already answered, and how a pop-up that was owed came to be missed.
 - **Taken**: `listing_marks_answered`: the marks (385 D12), the closing line, after a pop-up in a listing of 43 units was lost to a read
-  of its tail (451 T241), and the same marks between two revisions, after 48 units were taken for unanswered (477 T520).
+  of its tail (451 T241's plan section), and the same marks between two revisions, after 48 units were taken for unanswered (477 T520).
 - **Reopens**: an owed unit missed by a session that read the listing.
 
 ## An absence note owes no reader (2026-10-18, 385 T42)
 
 - **Weighed**: what `source-reader` could read of a note that says no source was found (385 D57).
-- **Taken**: `absence_note_unread`. What such a note defers to is its sibling notes, each owed and read on its own words.
+- **Taken**: `absence_note_unread` (385 D57).
 - **Reopens**: an absence note that quotes a page.
 
 ## A moved link owes the check that opens it (2026-10-20, 407)
@@ -119,7 +121,8 @@
   4.4 s of git calls (502 T88's plan section).
 - **Taken**: one read and one parse a run, with the same units owed: from 55-67 s to 20-33 s on 4,144 units, processor time from 34-45 s to
   14-15 s, at a load of 57 to 67 (502 T88's plan section).
-- **Reopens**: a working day's median past ten seconds (a GUESS) with those two the larger part of a run.
+- **Reopens**: more than 5 of the last 50 landed tasks (10%, a GUESS) whose listing took past ten seconds (a GUESS), with those two the larger
+  part of a run.
 
 ## Converted, a rule a line (2026-12-24, 523 T90)
 
@@ -154,7 +157,8 @@
 
 - **Weighed**: on 2026-12-14 two bundles were built before the tree took another task's edits, and their `quote-check` and
   `record-format` answers had to be redone. Refuse, or take `develop` first.
-- **Weighed**: which decision owns it: this one, `WORK_COMPARED_WITH_DEVELOP` or `CHECKS_DECIDE_THEN_FREEZE`.
+- **Weighed**: which decision owns it: this one, `WORK_COMPARED_WITH_DEVELOP` or `CHECKS_DECIDE_THEN_FREEZE` (528 T64, by finding 03.17 of
+  `specs/528-undocumented-process-decisions/findings/HOOK_SUITES_RUN_BY_CHANGE.jsonl`, which proposed this one).
 - **Taken**: `stale_tree_bundle_refused`, a refusal, here: `answer_at_words_read` ties an answer to the bundle's words, so what a bundle
   may hold is weighed with it.
 - **Rejected**: the bundler taking `develop` itself, whose merge and conflicts are the session's.

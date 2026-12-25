@@ -83,6 +83,18 @@
     },
     {
       "file": "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
+      "name": "docs/records/measurements/2026-12-09/477-t01-handover-cost/results.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-12-03.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
+      "name": "specs/528-undocumented-process-decisions/findings/ONE_AGENT_PER_JOB.jsonl"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
       "name": "470 T59"
     },
     {

@@ -9,7 +9,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "30 days with no handover run by hand; or a session that read one after a compaction and still lacked a state or the GM's words"
+      "case": "no handover run by hand over the last 4,000 landed tasks (a GUESS, about 30 days of them); or a session that read one after a compaction and still lacked a state or the GM's words"
     }
   ],
   "enforcement": [

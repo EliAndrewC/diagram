@@ -6,8 +6,8 @@ source in the research of 2026-10-17. Five minutes is the cache's lifetime for s
 measured then was of the 5-minute kind, and a proxy capture of the requests showed the same (2026-10-17).
 
 - **`unchanging_first`: the cache matches from the first byte.** One early byte that differs makes everything after it a fresh write, so
-  what varies goes last. First means inside the system prompt: a headless launch, too, shares no cache point after its end, so the order
-  of the lines within a brief saves nothing (measured 2026-12-04). The lane's launches therefore drop the skills list and the claude.ai
+  what varies goes last. First means inside the system prompt: a headless launch, too, shares no cache point after its end
+  (measured 2026-12-04). Of the headless launches only the lane's are built to the rule so far. They therefore drop the skills list and the claude.ai
   connectors, which none of its agents uses. They also keep the user's CLAUDE.md out of the messages: a tier review's launch carries it
   in the system prompt, a builder's not at all. Measured that day on a first request, with the user's file in the system prompt for both,
   this took 53% off a builder's input cost and 23% off a tier review's. Nothing refuses a launch in another order, so the rule has no
@@ -21,7 +21,7 @@ measured then was of the 5-minute kind, and a proxy capture of the requests show
   (2026-10-17) judged each family of launches by hand: the claims triage (71 launches in the last week), the
   modal triage (38) and the research pass (7, each with the same standing rules) were given agents, while probes and audits of
   1 to 3 launches each, and the waves of closed features, were left as one-off. The rule stops at what is the same for every
-  unit; two units that need the same page name it, and each reads it. No check refuses a bundle for repeated text, only a
+  unit; two units that need the same page name it, and each reads it. No check refuses a bundle for repeated text now, only a
   launch prompt; why the refusal stops there is unexplained. `make subagent-cache` reports what a type's bundles repeat.
 - **`repeated_block_refused`: judged at any position, each run by itself.** A shared block is no cheaper at the start of the
   prompt, so position decides nothing. Every run is judged, since a prompt can repeat a second, shorter block beside its

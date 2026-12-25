@@ -253,6 +253,7 @@
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
     "docs/process/LATER_ROUND_READS_DIFF/refs.json",
     "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
     "docs/process/MEMORY_BOUGHT_WITH_TIME/refs.json",
@@ -317,8 +318,8 @@
   ],
   "names": [
     {
-      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/CLAUDE.md",
-      "name": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX"
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "specs/528-undocumented-process-decisions/findings/HOOK_SUITES_RUN_BY_CHANGE.jsonl"
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",

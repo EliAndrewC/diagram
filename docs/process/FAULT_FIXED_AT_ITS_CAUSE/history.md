@@ -11,8 +11,19 @@
 
 - **Weighed**: the plan template's gate kept beside the fix builder's rule, or cut with the template's other second copies.
 - **Taken**: the gate cut and the rule unchanged, since the task named the three gates to keep and every fix builder reads the rule in
-  `scripts/container/builder/fix.md`. The list the GM had signed was written before the gate was, so it had not weighed it.
+  `scripts/container/builder/fix.md`. The list the GM signed off on 2026-12-22
+  (`specs/495-task-procedures-by-kind-3/request.md`, "T43 round 4 - SIGNED OFF, with one rename") was written on 2026-12-19, and the gate
+  on 2026-12-21, so the list had not weighed it (502 T22's plan section).
 - **Reopens**: a fix planned by somebody who does not read that file and mends the case alone.
+
+## Hand fixes asked too (2026-12-24, RN-260)
+
+- **Weighed**: a hand fix, which has no plan section and so met none of the approach checklist's questions, left unasked, or asked by a list of
+  its own.
+- **Taken**: `cause_and_sites_named`, with how the cause is known, and `class_mended`, as questions 2 and 5 of
+  `docs/process/hand-edit-checklist.md` (commit a22e84cfb5). Question 5 lets a site be filed as a task in the same turn; no source gives a
+  reason for that exit, or says that it was weighed.
+- **Reopens**: a site filed by a hand fix whose fault came back before its task was built.
 
 ## A limit raised to fit a slow command (2026-12-24, RN-257)
 

@@ -60,7 +60,6 @@
   ],
   "named_by": [
     "Makefile",
-    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/CLAUDE.md",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/why.md",
