@@ -28,8 +28,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T65 [bugfix] [kind: local/tooling] an unfinished-work refusal over more than 6 paths prints a command that does not run: shown() in rust/gate/crates/land_base/src/unfinished.rs ends its list with 'and <n> more', and asked_sparing puts that text inside the printed git add and git restore --staged commands, so UNFINISHED_CARRY_LANDS_NOTHING.finishing_command is not met past SHOWN = 6 paths; print the command with every path (or a form that takes them all), the count kept to the prose; found by 526 T53's conversion
       research: rendering
-- [ ] T87 [kind: docs/tooling] [procedure: close-out] the close-out of 526 T53, the conversion of `UNFINISHED_CARRY_LANDS_NOTHING`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
-      research: rendering
 - [ ] T86 [kind: docs/tooling] [procedure: close-out] the close-out of 526 T52, the conversion of `TASK_APPROACH_ANSWERED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
       research: rendering
 - [ ] T90 [blocking] [bugfix] [kind: local/tooling] a task's line that names only a bare folder of crates (rust/gate, rust/guard) as where a search ran is held behind any tree that works under it: on 2026-12-24 498 T22, 499 T65 and 491 T54, the first a priority of the GM's, stood 78 minutes behind 526 T59's tree for the words 'git grep over rust/gate', and make builder-next printed that rewording the line frees it, which nobody read. A folder that holds crates and is no crate is read as evidence, not as a file to edit; one test for each of the two folders

@@ -6237,7 +6237,7 @@
      "1cacb07da80751a9",
      "6f91c90c750dc77c",
      "6550dbba5856ea0c",
-     "d7fed237e147f952",
+     "af6a87f04a6ce33e",
      "43068c4df977a1ae",
      "be5c0d0c2d284bb7",
      "11374f77ad408de3",
@@ -6246,7 +6246,8 @@
     "ident": "06a77da1e7f0d325"
    }
   },
-  "research": "6864aa7c44e722ba",
+  "research": "2f6c6445e559eea8",
+  "triage": "touched",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -6543,6 +6544,37 @@
   },
   "research": "434a99c5814f169f",
   "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::carry#UNFINISHED_CARRY_LANDS_NOTHING": {
+  "checked": "2026-12-25",
+  "claim": "# PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command",
+  "code": "62c7a37f0542c6a0",
+  "note": "the one command that carries a builder's commit",
+  "pages": {
+   "UNFINISHED_CARRY_LANDS_NOTHING": {
+    "blocks": [
+     "a09018ff5d19a175",
+     "c5eaf4c394d6a5c3",
+     "0556ae7a52df23f0",
+     "d2c9be79f40d8d10",
+     "015e9947f10e6634",
+     "ee7a059d99966f30",
+     "db3cc6a375043ff0",
+     "fb39fa7b4ead9244",
+     "6a471a7993299e4f",
+     "508f557a2e9fdc6f",
+     "6d7b985cf21bc989",
+     "64b21b2caed18dfe",
+     "51600caf6d9252b3",
+     "dab6016c94dbd7fb",
+     "9c924be3dd316417",
+     "eedecfba35c0a7d2"
+    ],
+    "ident": "15c9e276d6ec5c80"
+   }
+  },
+  "research": "32b7a61ad6103815",
   "verdict": "IN-STEP"
  },
  "Makefile::check-closed#CHECKS_DECIDE_THEN_FREEZE": {
@@ -16006,6 +16038,37 @@
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
+ "docs/process/worktrees/part-3.md::The tree rules in full#UNFINISHED_CARRY_LANDS_NOTHING": {
+  "checked": "2026-12-25",
+  "claim": "<!-- PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command -->",
+  "code": "d7b0d2b3326e1b90",
+  "note": "make carry, never a hand cherry-pick",
+  "pages": {
+   "UNFINISHED_CARRY_LANDS_NOTHING": {
+    "blocks": [
+     "a09018ff5d19a175",
+     "c5eaf4c394d6a5c3",
+     "0556ae7a52df23f0",
+     "d2c9be79f40d8d10",
+     "015e9947f10e6634",
+     "ee7a059d99966f30",
+     "db3cc6a375043ff0",
+     "fb39fa7b4ead9244",
+     "6a471a7993299e4f",
+     "508f557a2e9fdc6f",
+     "6d7b985cf21bc989",
+     "64b21b2caed18dfe",
+     "51600caf6d9252b3",
+     "dab6016c94dbd7fb",
+     "9c924be3dd316417",
+     "eedecfba35c0a7d2"
+    ],
+    "ident": "15c9e276d6ec5c80"
+   }
+  },
+  "research": "32b7a61ad6103815",
+  "verdict": "IN-STEP"
+ },
  "docs/process/worktrees/part-4.md::Name the tree in the command#SESSION_WRITES_IN_OWN_TREE": {
   "checked": "2026-12-24",
   "claim": "<!-- PROCESS: SESSION_WRITES_IN_OWN_TREE.reads_unheld -->",
@@ -23932,6 +23995,37 @@
   "research": "80ee0b6ffa9a7f50",
   "verdict": "DRIFTED"
  },
+ "rust/gate/crates/land_base/src/unfinished.rs::(file)#UNFINISHED_CARRY_LANDS_NOTHING": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.unfinished_refused",
+  "code": "9d2359a77e911c02",
+  "note": "every listed state is refused, the paused pick and mailbox apply included",
+  "pages": {
+   "UNFINISHED_CARRY_LANDS_NOTHING": {
+    "blocks": [
+     "a09018ff5d19a175",
+     "c5eaf4c394d6a5c3",
+     "0556ae7a52df23f0",
+     "d2c9be79f40d8d10",
+     "015e9947f10e6634",
+     "ee7a059d99966f30",
+     "db3cc6a375043ff0",
+     "fb39fa7b4ead9244",
+     "6a471a7993299e4f",
+     "508f557a2e9fdc6f",
+     "6d7b985cf21bc989",
+     "64b21b2caed18dfe",
+     "51600caf6d9252b3",
+     "dab6016c94dbd7fb",
+     "9c924be3dd316417",
+     "eedecfba35c0a7d2"
+    ],
+    "ident": "15c9e276d6ec5c80"
+   }
+  },
+  "research": "32b7a61ad6103815",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/land_base/src/unfinished.rs::asked_sparing#MECHANISM_ARRIVES_WITH_AUDIT": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.landing_step",
@@ -23983,6 +24077,99 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/land_base/src/unfinished.rs::asked_sparing#UNFINISHED_CARRY_LANDS_NOTHING": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.finishing_command",
+  "code": "e457d77c7ad24e90",
+  "note": "known (526 T65): past SHOWN = 6 paths, `shown()` puts \"and <n> more\" inside the printed `git add -- {names}` and `git restore --staged -- {names}`, so the command does not run as printed; decided: \"each line ending in the command that finishes it\"; fix: code; effect: a session stopped on more than 6 unmerged or staged paths is given a command git refuses and must list the paths by hand; reopens: a stop on more than 6 paths that a session finishes by the printed command exactly as it stands, \"and <n> more\" included",
+  "pages": {
+   "UNFINISHED_CARRY_LANDS_NOTHING": {
+    "blocks": [
+     "a09018ff5d19a175",
+     "c5eaf4c394d6a5c3",
+     "0556ae7a52df23f0",
+     "d2c9be79f40d8d10",
+     "015e9947f10e6634",
+     "ee7a059d99966f30",
+     "db3cc6a375043ff0",
+     "fb39fa7b4ead9244",
+     "6a471a7993299e4f",
+     "508f557a2e9fdc6f",
+     "6d7b985cf21bc989",
+     "64b21b2caed18dfe",
+     "51600caf6d9252b3",
+     "dab6016c94dbd7fb",
+     "9c924be3dd316417",
+     "eedecfba35c0a7d2"
+    ],
+    "ident": "15c9e276d6ec5c80"
+   }
+  },
+  "research": "32b7a61ad6103815",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/land_base/src/unfinished.rs::cli#UNFINISHED_CARRY_LANDS_NOTHING": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.asked_first",
+  "code": "19e54cf68637546b",
+  "note": "one check for the push and land-tooling, exit 2 on any refusal",
+  "pages": {
+   "UNFINISHED_CARRY_LANDS_NOTHING": {
+    "blocks": [
+     "a09018ff5d19a175",
+     "c5eaf4c394d6a5c3",
+     "0556ae7a52df23f0",
+     "d2c9be79f40d8d10",
+     "015e9947f10e6634",
+     "ee7a059d99966f30",
+     "db3cc6a375043ff0",
+     "fb39fa7b4ead9244",
+     "6a471a7993299e4f",
+     "508f557a2e9fdc6f",
+     "6d7b985cf21bc989",
+     "64b21b2caed18dfe",
+     "51600caf6d9252b3",
+     "dab6016c94dbd7fb",
+     "9c924be3dd316417",
+     "eedecfba35c0a7d2"
+    ],
+    "ident": "15c9e276d6ec5c80"
+   }
+  },
+  "research": "32b7a61ad6103815",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_base/src/unfinished.rs::refusals_sparing#UNFINISHED_CARRY_LANDS_NOTHING": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.filing_spares_tick",
+  "code": "d0c6095a28ce29d2",
+  "note": "spares only the staged paths named, never an operation in progress",
+  "pages": {
+   "UNFINISHED_CARRY_LANDS_NOTHING": {
+    "blocks": [
+     "a09018ff5d19a175",
+     "c5eaf4c394d6a5c3",
+     "0556ae7a52df23f0",
+     "d2c9be79f40d8d10",
+     "015e9947f10e6634",
+     "ee7a059d99966f30",
+     "db3cc6a375043ff0",
+     "fb39fa7b4ead9244",
+     "6a471a7993299e4f",
+     "508f557a2e9fdc6f",
+     "6d7b985cf21bc989",
+     "64b21b2caed18dfe",
+     "51600caf6d9252b3",
+     "dab6016c94dbd7fb",
+     "9c924be3dd316417",
+     "eedecfba35c0a7d2"
+    ],
+    "ident": "15c9e276d6ec5c80"
+   }
+  },
+  "research": "32b7a61ad6103815",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/land_base/src/unfinished.rs::standing#HISTORY_NEVER_REWRITTEN": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: HISTORY_NEVER_REWRITTEN.rebase_abort_passes",
@@ -24011,6 +24198,192 @@
   },
   "research": "7b73bb6fc9140101",
   "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_carry/src/carry.rs::(file)#UNFINISHED_CARRY_LANDS_NOTHING": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command",
+  "code": "9f9baba057a31820",
+  "note": "one commit carried by one command",
+  "pages": {
+   "UNFINISHED_CARRY_LANDS_NOTHING": {
+    "blocks": [
+     "a09018ff5d19a175",
+     "c5eaf4c394d6a5c3",
+     "0556ae7a52df23f0",
+     "d2c9be79f40d8d10",
+     "015e9947f10e6634",
+     "ee7a059d99966f30",
+     "db3cc6a375043ff0",
+     "fb39fa7b4ead9244",
+     "6a471a7993299e4f",
+     "508f557a2e9fdc6f",
+     "6d7b985cf21bc989",
+     "64b21b2caed18dfe",
+     "51600caf6d9252b3",
+     "dab6016c94dbd7fb",
+     "9c924be3dd316417",
+     "eedecfba35c0a7d2"
+    ],
+    "ident": "15c9e276d6ec5c80"
+   }
+  },
+  "research": "32b7a61ad6103815",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_carry/src/carry.rs::carry#UNFINISHED_CARRY_LANDS_NOTHING": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped",
+  "code": "f132b2ef7435c828",
+  "note": "an unresolved conflict stops, files and next command printed, pick left standing",
+  "pages": {
+   "UNFINISHED_CARRY_LANDS_NOTHING": {
+    "blocks": [
+     "a09018ff5d19a175",
+     "c5eaf4c394d6a5c3",
+     "0556ae7a52df23f0",
+     "d2c9be79f40d8d10",
+     "015e9947f10e6634",
+     "ee7a059d99966f30",
+     "db3cc6a375043ff0",
+     "fb39fa7b4ead9244",
+     "6a471a7993299e4f",
+     "508f557a2e9fdc6f",
+     "6d7b985cf21bc989",
+     "64b21b2caed18dfe",
+     "51600caf6d9252b3",
+     "dab6016c94dbd7fb",
+     "9c924be3dd316417",
+     "eedecfba35c0a7d2"
+    ],
+    "ident": "15c9e276d6ec5c80"
+   }
+  },
+  "research": "32b7a61ad6103815",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_carry/src/carry.rs::end#UNFINISHED_CARRY_LANDS_NOTHING": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carry_verified",
+  "code": "9d71076052bf0557",
+  "note": "asks every check, exits 1 on a failure",
+  "pages": {
+   "UNFINISHED_CARRY_LANDS_NOTHING": {
+    "blocks": [
+     "a09018ff5d19a175",
+     "c5eaf4c394d6a5c3",
+     "0556ae7a52df23f0",
+     "d2c9be79f40d8d10",
+     "015e9947f10e6634",
+     "ee7a059d99966f30",
+     "db3cc6a375043ff0",
+     "fb39fa7b4ead9244",
+     "6a471a7993299e4f",
+     "508f557a2e9fdc6f",
+     "6d7b985cf21bc989",
+     "64b21b2caed18dfe",
+     "51600caf6d9252b3",
+     "dab6016c94dbd7fb",
+     "9c924be3dd316417",
+     "eedecfba35c0a7d2"
+    ],
+    "ident": "15c9e276d6ec5c80"
+   }
+  },
+  "research": "32b7a61ad6103815",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_carry/src/carry.rs::missing#UNFINISHED_CARRY_LANDS_NOTHING": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carry_verified",
+  "code": "cb8bf7bb63d8bea6",
+  "note": "why.md `carry_verified` says a file counts as held \"where HEAD already has the commit's change to it, or where the base deleted it and the resolution kept it deleted, since neither loses work\", but the code also holds a file changed at all since `before` (`moved.contains(path)`), one a conflict rule resolved whatever its text (`ruled`), and an ident's refs.json the pick did not lose (`generated::kept`), as its own comment (lines 546-553) records; the old decision says only \"ends verified\"; fix: claim - add those three cases to that why.md sentence, from the comment, and drop \"since neither loses work\" or limit it to the two cases it names; effect: none",
+  "pages": {
+   "UNFINISHED_CARRY_LANDS_NOTHING": {
+    "blocks": [
+     "a09018ff5d19a175",
+     "c5eaf4c394d6a5c3",
+     "0556ae7a52df23f0",
+     "d2c9be79f40d8d10",
+     "015e9947f10e6634",
+     "ee7a059d99966f30",
+     "db3cc6a375043ff0",
+     "fb39fa7b4ead9244",
+     "6a471a7993299e4f",
+     "508f557a2e9fdc6f",
+     "6d7b985cf21bc989",
+     "64b21b2caed18dfe",
+     "51600caf6d9252b3",
+     "dab6016c94dbd7fb",
+     "9c924be3dd316417",
+     "eedecfba35c0a7d2"
+    ],
+    "ident": "15c9e276d6ec5c80"
+   }
+  },
+  "research": "32b7a61ad6103815",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/land_carry/src/carry/apply.rs::verified#UNFINISHED_CARRY_LANDS_NOTHING": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carry_verified",
+  "code": "03c2722a98ca7e81",
+  "note": "the hand-in's form, its own staged paths failing nothing",
+  "pages": {
+   "UNFINISHED_CARRY_LANDS_NOTHING": {
+    "blocks": [
+     "a09018ff5d19a175",
+     "c5eaf4c394d6a5c3",
+     "0556ae7a52df23f0",
+     "d2c9be79f40d8d10",
+     "015e9947f10e6634",
+     "ee7a059d99966f30",
+     "db3cc6a375043ff0",
+     "fb39fa7b4ead9244",
+     "6a471a7993299e4f",
+     "508f557a2e9fdc6f",
+     "6d7b985cf21bc989",
+     "64b21b2caed18dfe",
+     "51600caf6d9252b3",
+     "dab6016c94dbd7fb",
+     "9c924be3dd316417",
+     "eedecfba35c0a7d2"
+    ],
+    "ident": "15c9e276d6ec5c80"
+   }
+  },
+  "research": "32b7a61ad6103815",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_carry/src/carry/resolve.rs::resolve_all#UNFINISHED_CARRY_LANDS_NOTHING": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped",
+  "code": "94c34a4344467487",
+  "note": "the rules this unit applies (carry.rs `resolved` and `ruled`) also resolve plan.md, request.md, .jsonl, prose, ident.json, claims-index, union and added-block conflicts, and by `settled` a tasks.md hunk both sides changed, where the decision stops; why.md calls this a filed fault but this dispatch lists no task for it; decided: \"keeps both sides where each only added a `specs/*/tasks.md` list line or a `plan-review.json` entry, stops on any other conflict\"; fix: code; effect: a wrong write passes: make carry commits its own merge of such a file and exits 0 where the decision leaves the pick standing for a person; reopens: carries stopped on plan.md, request.md, prose or .jsonl hunks that people then resolve, time after time, to the very text the carry's own rule for that file would have written",
+  "pages": {
+   "UNFINISHED_CARRY_LANDS_NOTHING": {
+    "blocks": [
+     "a09018ff5d19a175",
+     "c5eaf4c394d6a5c3",
+     "0556ae7a52df23f0",
+     "d2c9be79f40d8d10",
+     "015e9947f10e6634",
+     "ee7a059d99966f30",
+     "db3cc6a375043ff0",
+     "fb39fa7b4ead9244",
+     "6a471a7993299e4f",
+     "508f557a2e9fdc6f",
+     "6d7b985cf21bc989",
+     "64b21b2caed18dfe",
+     "51600caf6d9252b3",
+     "dab6016c94dbd7fb",
+     "9c924be3dd316417",
+     "eedecfba35c0a7d2"
+    ],
+    "ident": "15c9e276d6ec5c80"
+   }
+  },
+  "research": "32b7a61ad6103815",
+  "verdict": "DRIFTED"
  },
  "rust/gate/crates/land_carry/src/carry/union.rs::tasks_union#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
@@ -24127,6 +24500,37 @@
    }
   },
   "research": "04f6ebd78d0e0a64",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_filing/src/file_staged.rs::ground#UNFINISHED_CARRY_LANDS_NOTHING": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.filing_spares_tick",
+  "code": "c91d7fa9f3cc855f",
+  "note": "spares the tick's archive writes and a roll-over that reads the same",
+  "pages": {
+   "UNFINISHED_CARRY_LANDS_NOTHING": {
+    "blocks": [
+     "a09018ff5d19a175",
+     "c5eaf4c394d6a5c3",
+     "0556ae7a52df23f0",
+     "d2c9be79f40d8d10",
+     "015e9947f10e6634",
+     "ee7a059d99966f30",
+     "db3cc6a375043ff0",
+     "fb39fa7b4ead9244",
+     "6a471a7993299e4f",
+     "508f557a2e9fdc6f",
+     "6d7b985cf21bc989",
+     "64b21b2caed18dfe",
+     "51600caf6d9252b3",
+     "dab6016c94dbd7fb",
+     "9c924be3dd316417",
+     "eedecfba35c0a7d2"
+    ],
+    "ident": "15c9e276d6ec5c80"
+   }
+  },
+  "research": "32b7a61ad6103815",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/land_filing/src/file_staged/archive_stop.rs::route#COORDINATOR_ONLY_ORCHESTRATES": {
@@ -25732,6 +26136,37 @@
    }
   },
   "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_run/src/lib.rs::Land.land_groups#UNFINISHED_CARRY_LANDS_NOTHING": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.asked_first",
+  "code": "5f1dd0fa8b4802e7",
+  "note": "asked alone, before the carries and the first pass",
+  "pages": {
+   "UNFINISHED_CARRY_LANDS_NOTHING": {
+    "blocks": [
+     "a09018ff5d19a175",
+     "c5eaf4c394d6a5c3",
+     "0556ae7a52df23f0",
+     "d2c9be79f40d8d10",
+     "015e9947f10e6634",
+     "ee7a059d99966f30",
+     "db3cc6a375043ff0",
+     "fb39fa7b4ead9244",
+     "6a471a7993299e4f",
+     "508f557a2e9fdc6f",
+     "6d7b985cf21bc989",
+     "64b21b2caed18dfe",
+     "51600caf6d9252b3",
+     "dab6016c94dbd7fb",
+     "9c924be3dd316417",
+     "eedecfba35c0a7d2"
+    ],
+    "ident": "15c9e276d6ec5c80"
+   }
+  },
+  "research": "32b7a61ad6103815",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/land_run/src/lib.rs::main_held#LANDING_ONLY_IN_LANE": {
@@ -81122,6 +81557,37 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "scripts/container/builder-brief.md::The rules behind a code builder's brief#UNFINISHED_CARRY_LANDS_NOTHING": {
+  "checked": "2026-12-25",
+  "claim": "<!-- PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command -->",
+  "code": "ecc00657e5b37cbf",
+  "note": "make carry, never a hand cherry-pick",
+  "pages": {
+   "UNFINISHED_CARRY_LANDS_NOTHING": {
+    "blocks": [
+     "a09018ff5d19a175",
+     "c5eaf4c394d6a5c3",
+     "0556ae7a52df23f0",
+     "d2c9be79f40d8d10",
+     "015e9947f10e6634",
+     "ee7a059d99966f30",
+     "db3cc6a375043ff0",
+     "fb39fa7b4ead9244",
+     "6a471a7993299e4f",
+     "508f557a2e9fdc6f",
+     "6d7b985cf21bc989",
+     "64b21b2caed18dfe",
+     "51600caf6d9252b3",
+     "dab6016c94dbd7fb",
+     "9c924be3dd316417",
+     "eedecfba35c0a7d2"
+    ],
+    "ident": "15c9e276d6ec5c80"
+   }
+  },
+  "research": "32b7a61ad6103815",
+  "verdict": "IN-STEP"
+ },
  "scripts/container/builder-report-format.md::The builder's report format#BUILDER_STOPS_READY_TO_LAND": {
   "checked": "2026-12-23",
   "claim": "<!-- PROCESS: BUILDER_STOPS_READY_TO_LAND.escapes_apart -->",
@@ -85756,6 +86222,37 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "scripts/land-tooling.sh::ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die \"not inside a git checkout\"#UNFINISHED_CARRY_LANDS_NOTHING": {
+  "checked": "2026-12-25",
+  "claim": "# PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.asked_first",
+  "code": "7a9afaacc48cf327",
+  "note": "asked before the fetch and every check of the work",
+  "pages": {
+   "UNFINISHED_CARRY_LANDS_NOTHING": {
+    "blocks": [
+     "a09018ff5d19a175",
+     "c5eaf4c394d6a5c3",
+     "0556ae7a52df23f0",
+     "d2c9be79f40d8d10",
+     "015e9947f10e6634",
+     "ee7a059d99966f30",
+     "db3cc6a375043ff0",
+     "fb39fa7b4ead9244",
+     "6a471a7993299e4f",
+     "508f557a2e9fdc6f",
+     "6d7b985cf21bc989",
+     "64b21b2caed18dfe",
+     "51600caf6d9252b3",
+     "dab6016c94dbd7fb",
+     "9c924be3dd316417",
+     "eedecfba35c0a7d2"
+    ],
+    "ident": "15c9e276d6ec5c80"
+   }
+  },
+  "research": "32b7a61ad6103815",
+  "verdict": "IN-STEP"
+ },
  "scripts/land-tooling.sh::if [ \"$#\" -eq 0 ]; then#CHECK_PASS_OWES_LEDGER_ROW": {
   "checked": "2026-12-22",
   "claim": "# PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses",
@@ -86657,6 +87154,37 @@
   },
   "research": "026929fb6d6dd9a7",
   "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::push_cmd() {#UNFINISHED_CARRY_LANDS_NOTHING": {
+  "checked": "2026-12-25",
+  "claim": "# PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.asked_first",
+  "code": "d13799503701be36",
+  "note": "the push's first check, before the dirty-tree line",
+  "pages": {
+   "UNFINISHED_CARRY_LANDS_NOTHING": {
+    "blocks": [
+     "a09018ff5d19a175",
+     "c5eaf4c394d6a5c3",
+     "0556ae7a52df23f0",
+     "d2c9be79f40d8d10",
+     "015e9947f10e6634",
+     "ee7a059d99966f30",
+     "db3cc6a375043ff0",
+     "fb39fa7b4ead9244",
+     "6a471a7993299e4f",
+     "508f557a2e9fdc6f",
+     "6d7b985cf21bc989",
+     "64b21b2caed18dfe",
+     "51600caf6d9252b3",
+     "dab6016c94dbd7fb",
+     "9c924be3dd316417",
+     "eedecfba35c0a7d2"
+    ],
+    "ident": "15c9e276d6ec5c80"
+   }
+  },
+  "research": "32b7a61ad6103815",
   "verdict": "IN-STEP"
  },
  "scripts/sync-with-main.sh::push_cmd() {#UNRELATED_HISTORY_REFUSED": {
