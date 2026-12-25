@@ -71,6 +71,7 @@ fn changed(root: &Path) -> String {
 
 #[test]
 fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
+    // Asserts TASK_IS_ITS_OWN_FILE.one_file_a_task and TASK_IS_ITS_OWN_FILE.standalone_task.
     let (_dir, root) = world("own-file");
     let kind = ("TASK_KIND", "mechanism/tooling");
     let (said, wrote) = file(
@@ -177,6 +178,7 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
 // A draft's own header is taken, a field like a known one is warned of, and an unknown one is filed without a word.
 #[test]
 fn a_draft_s_header_is_taken_and_a_likely_misspelling_warned_of() {
+    // Asserts TASK_IS_ITS_OWN_FILE.header_fields_read.
     let (_dir, root) = world("own-file-draft");
     let kind = [("TASK_KIND", "mechanism/tooling")];
     let draft = "---\ntouchs: rust/a\nwaits-on: S3\ncolor: red\nresearch: none\n---\n\n### {T} Approach\n\n6. **The exits.** Green: done.\n";
@@ -229,6 +231,7 @@ const KIND: (&str, &str) = ("TASK_KIND", "mechanism/tooling");
 
 #[test]
 fn a_filing_whose_words_cannot_stand_is_refused_with_nothing_written() {
+    // Asserts TASK_IS_ITS_OWN_FILE.malformed_reported.
     let (_dir, root) = world("own-file-words");
     put(&root, "twice.md", "---\ntitle: another\n---\n");
     put(&root, "open.md", "---\ncolor: red\n");
@@ -269,6 +272,7 @@ fn a_filing_whose_words_cannot_stand_is_refused_with_nothing_written() {
 // feature is refused with the usage, no standalone task made of it; and `FORM=line` still writes a line.
 #[test]
 fn a_feature_s_task_is_a_file_unless_a_line_is_asked_for() {
+    // Asserts TASK_IS_ITS_OWN_FILE.one_file_a_task, TASK_IS_ITS_OWN_FILE.standalone_task and TASK_IS_ITS_OWN_FILE.line_still_read.
     let (_dir, root) = world("own-file-default");
     let none = env_of(&[]);
     let nine = super::words(&["9001"]);

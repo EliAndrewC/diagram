@@ -7,6 +7,8 @@
 // or makes a new one ([`open_new`]).
 //
 // A MALFORMED FILE IS A LINE TOO, tagged `[malformed]` with what is wrong, so no list drops it.
+// PROCESS: TASK_IS_ITS_OWN_FILE.line_still_read
+// PROCESS: TASK_IS_ITS_OWN_FILE.malformed_reported
 
 use std::path::{Path, PathBuf};
 

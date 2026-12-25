@@ -18,6 +18,8 @@
 //
 // It gets what a line gets at its end: the hint of a task it could fold into, the hold or the run list's place of a filing, and its place on
 // the priority's list. A conversion's queue entry is not written: `touches` names the ident's directory in its place, before `FILES=`.
+// PROCESS: TASK_IS_ITS_OWN_FILE.one_file_a_task
+// PROCESS: TASK_IS_ITS_OWN_FILE.standalone_task
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};

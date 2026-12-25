@@ -3351,6 +3351,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T44": {
+   "section_sha256": "cde3ca29b180aeb8f42f7e1948beb5e34685912834b49aa3c0a93cbfe6c3dca6",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The one group of 7 findings becomes two new idents, TASK_IS_ITS_OWN_FILE and FEATURE_NAMED_BY_NUMBER, of five rules each",
+     "class": "within",
+     "why": "The GM asked for each undocumented choice to become a new ident or a new rule; FR-003 leaves the ident to the placement checklist. The task line names one decision, but two cover the same findings and drop none."
+    },
+    {
+     "id": "D2",
+     "summary": "Placed by the checklist against the existing cards; the folder of a state stands with the number; no other group claims either rule",
+     "class": "within",
+     "why": "This is the check for an existing decision the GM described on 2026-12-24 at 11:58 PM, and FR-003's placement."
+    },
+    {
+     "id": "D3",
+     "summary": "line_still_read documents that a task written as a line is still read",
+     "class": "within",
+     "why": "FR-003 and the GM ask for the current state to be documented; it grants no new allowance."
+    },
+    {
+     "id": "D4",
+     "summary": "Cited in the filing tool, the readers, the push's check, open_features, the Makefile, CLAUDE.md, the page session rules and the audit entry; a rule's tests name it and the remaining places are listed in ident.json",
+     "class": "within",
+     "why": "FR-005 and the GM's annotation in the code and in the documentation; no carrier is excepted in the section."
+    },
+    {
+     "id": "D5",
+     "summary": "HEADER_LINES's GUESS is answered and stays a GUESS on the card",
+     "class": "within",
+     "why": "FR-004: a value with no recorded source is said to have none, and the constant is not moved (FR-006)."
+    },
+    {
+     "id": "D6",
+     "summary": "Reasons only from 498's request, its requirements, its plan sections and the file heads; none supplied",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "D7",
+     "summary": "Comments and documents alone; the hand-written first task list still being lines is not fixed here but filed as 527 T86, before T93",
+     "class": "within",
+     "why": "The GM asked for this as a documentation task, and FR-006 says a fault found becomes a task; it was filed, not dropped."
+    },
+    {
+     "id": "D8",
+     "summary": "Exits: builder checks and a CLEAR review; on red the failure recorded and the task set down, a claim that it cannot be done ruled by the arbiter",
+     "class": "within",
+     "why": "Working procedure; it leaves nothing asked for undone without a ruling."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -3626,6 +3682,12 @@
   },
   "### T61 Approach (checklist part A)": {
    "sha256": "e94be6b6fa520ef72ef65a049ac74060f01ccd0316ab7255e63e57bd9a8707d7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T44 Approach (checklist part A)": {
+   "sha256": "4cf3bc29d970162d7ba0a5ab6d4e2b2cf8a58b0282a307f1db576c844719a771",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -7053,6 +7115,64 @@
      "summary": "Usage measured once and dated (6 hand-ins told, 41 claims, none held out), its scripts kept in the ident's new run",
      "class": "within",
      "why": "Adds evidence to the card and leaves out nothing asked; the figure carries its date and method."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T44 (TASK_IS_ITS_OWN_FILE and FEATURE_NAMED_BY_NUMBER: a task as a file, and a feature or task by its number, documented from `findings/TASK_IS_ITS_OWN_FILE.jsonl`)",
+    "### T44 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The one group of 7 findings becomes two new idents, TASK_IS_ITS_OWN_FILE and FEATURE_NAMED_BY_NUMBER, of five rules each",
+     "class": "within",
+     "why": "The GM asked for each undocumented choice to become a new ident or a new rule; FR-003 leaves the ident to the placement checklist. The task line names one decision, but two cover the same findings and drop none."
+    },
+    {
+     "id": "D2",
+     "summary": "Placed by the checklist against the existing cards; the folder of a state stands with the number; no other group claims either rule",
+     "class": "within",
+     "why": "This is the check for an existing decision the GM described on 2026-12-24 at 11:58 PM, and FR-003's placement."
+    },
+    {
+     "id": "D3",
+     "summary": "line_still_read documents that a task written as a line is still read",
+     "class": "within",
+     "why": "FR-003 and the GM ask for the current state to be documented; it grants no new allowance."
+    },
+    {
+     "id": "D4",
+     "summary": "Cited in the filing tool, the readers, the push's check, open_features, the Makefile, CLAUDE.md, the page session rules and the audit entry; a rule's tests name it and the remaining places are listed in ident.json",
+     "class": "within",
+     "why": "FR-005 and the GM's annotation in the code and in the documentation; no carrier is excepted in the section."
+    },
+    {
+     "id": "D5",
+     "summary": "HEADER_LINES's GUESS is answered and stays a GUESS on the card",
+     "class": "within",
+     "why": "FR-004: a value with no recorded source is said to have none, and the constant is not moved (FR-006)."
+    },
+    {
+     "id": "D6",
+     "summary": "Reasons only from 498's request, its requirements, its plan sections and the file heads; none supplied",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "D7",
+     "summary": "Comments and documents alone; the hand-written first task list still being lines is not fixed here but filed as 527 T86, before T93",
+     "class": "within",
+     "why": "The GM asked for this as a documentation task, and FR-006 says a fault found becomes a task; it was filed, not dropped."
+    },
+    {
+     "id": "D8",
+     "summary": "Exits: builder checks and a CLEAR review; on red the failure recorded and the task set down, a claim that it cannot be done ruled by the arbiter",
+     "class": "within",
+     "why": "Working procedure; it leaves nothing asked for undone without a ruling."
     }
    ]
   }

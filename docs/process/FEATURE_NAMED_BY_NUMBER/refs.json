@@ -1,0 +1,188 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/audits/spec-paths-check.md",
+      "citation": "<!-- PROCESS: FEATURE_NAMED_BY_NUMBER.number_not_path -->"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_paths.rs",
+      "citation": "// PROCESS: FEATURE_NAMED_BY_NUMBER.left_as_written"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_paths.rs",
+      "citation": "// PROCESS: FEATURE_NAMED_BY_NUMBER.number_not_path"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/open_features.rs",
+      "citation": "// PROCESS: FEATURE_NAMED_BY_NUMBER.wrong_folder_refused"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/lookup.rs",
+      "citation": "// PROCESS: FEATURE_NAMED_BY_NUMBER.one_lookup"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/shelf.rs",
+      "citation": "// PROCESS: FEATURE_NAMED_BY_NUMBER.folder_follows_state"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/shelf/astray.rs",
+      "citation": "// PROCESS: FEATURE_NAMED_BY_NUMBER.wrong_folder_refused"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: FEATURE_NAMED_BY_NUMBER.number_not_path -->"
+    }
+  ],
+  "named_by": [
+    "CLAUDE.md",
+    "docs/process/FEATURE_TASK_CAP/refs.json",
+    "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+    "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+    "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
+    "docs/process/audits/spec-paths-check.md",
+    "rust/gate/crates/checks/src/checks/spec_paths.rs",
+    "rust/gate/crates/checks/src/checks/spec_paths/tests.rs",
+    "rust/gate/crates/cohort/src/open_features.rs",
+    "rust/gate/crates/cohort/src/open_features/tests.rs",
+    "rust/guard/shared/records/src/features/lookup.rs",
+    "rust/guard/shared/records/src/features/lookup/tests.rs",
+    "rust/guard/shared/records/src/features/shelf.rs",
+    "rust/guard/shared/records/src/features/shelf/astray.rs",
+    "rust/guard/shared/records/src/features/shelf/astray/tests.rs",
+    "rust/guard/shared/records/src/features/shelf/tests.rs",
+    "scripts/container/page-session-rules.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/CLAUDE.md",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/CLAUDE.md",
+      "name": "S123"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
+      "name": "498 T01"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
+      "name": "498 T09"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
+      "name": "498 T10"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
+      "name": "528 T44"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/spec_paths.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/spec_paths/tests.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
+      "name": "rust/gate/crates/cohort/src/open_features/tests.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
+      "name": "rust/guard/shared/records/src/features/lookup/tests.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
+      "name": "rust/guard/shared/records/src/features/lookup/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
+      "name": "rust/guard/shared/records/src/features/shelf.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
+      "name": "498 T13"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/results/2026-12-25T07-30-00Z/commands.txt",
+      "name": "docs/records/measurements/2026-12-23/498-t09-new-path-references/replay.py"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/results/2026-12-25T07-30-00Z/commands.txt",
+      "name": "498 T09"
+    }
+  ],
+  "rules": [
+    {
+      "file": "CLAUDE.md",
+      "rule": "FEATURE_NAMED_BY_NUMBER.number_not_path"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "rule": "FEATURE_NAMED_BY_NUMBER.one_lookup"
+    },
+    {
+      "file": "docs/process/audits/spec-paths-check.md",
+      "rule": "FEATURE_NAMED_BY_NUMBER.number_not_path"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_paths.rs",
+      "rule": "FEATURE_NAMED_BY_NUMBER.left_as_written"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_paths.rs",
+      "rule": "FEATURE_NAMED_BY_NUMBER.number_not_path"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_paths/tests.rs",
+      "rule": "FEATURE_NAMED_BY_NUMBER.left_as_written"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_paths/tests.rs",
+      "rule": "FEATURE_NAMED_BY_NUMBER.number_not_path"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_paths/tests.rs",
+      "rule": "FEATURE_NAMED_BY_NUMBER.one_lookup"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/open_features.rs",
+      "rule": "FEATURE_NAMED_BY_NUMBER.wrong_folder_refused"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/open_features/tests.rs",
+      "rule": "FEATURE_NAMED_BY_NUMBER.wrong_folder_refused"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/lookup.rs",
+      "rule": "FEATURE_NAMED_BY_NUMBER.one_lookup"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/lookup/tests.rs",
+      "rule": "FEATURE_NAMED_BY_NUMBER.one_lookup"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/shelf.rs",
+      "rule": "FEATURE_NAMED_BY_NUMBER.folder_follows_state"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/shelf/astray.rs",
+      "rule": "FEATURE_NAMED_BY_NUMBER.wrong_folder_refused"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/shelf/astray/tests.rs",
+      "rule": "FEATURE_NAMED_BY_NUMBER.wrong_folder_refused"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/shelf/tests.rs",
+      "rule": "FEATURE_NAMED_BY_NUMBER.folder_follows_state"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "FEATURE_NAMED_BY_NUMBER.number_not_path"
+    }
+  ]
+}

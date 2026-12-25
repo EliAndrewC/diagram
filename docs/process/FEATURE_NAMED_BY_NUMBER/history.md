@@ -1,0 +1,47 @@
+## Open and closed folders, and no reference by path (2026-12-19, 498 request.md; 498 FR-006, FR-008, FR-012)
+
+- **Weighed**: `specs/` as one flat list, or features and standalone tasks in an open and a closed folder; and whether references by path
+  allow that.
+- **Rejected**: the closed standalone tasks split into subfolders, the session's proposal: the GM expected no trouble from tens of
+  thousands of files in one directory.
+- **Rejected**: a feature's directory named by its number alone: the lookup needs only the number, and the words serve a reader.
+- **Taken**: `folder_follows_state`, the layout as the GM drew it, and `number_not_path`, the proposal on his words in 498's request.
+- **Reopens**: a listing of a closed folder that has become slow.
+
+## One lookup for both layouts (2026-12-19, 498 T01, T02)
+
+- **Weighed**: each tool changed to the new layout at the move, or every tool asking one lookup that reads both before it.
+- **Rejected**: each tool changed at the move: a builder's tree cut before it goes on in the old layout.
+- **Taken**: `one_lookup`.
+- **Reopens**: the last tree, branch and waiting hand-in of the old layout gone, when the reading of it is to be removed.
+
+## The check, at the push alone (2026-12-23, 498 T09, T25)
+
+- **Weighed**: the check in every builder's first tier or once at the landing; and which paths are left.
+- **Rejected**: the first tier, and a line in the builders' file: the check that judges each proposed builder step refused the line, since
+  one fix-up mends a batch.
+- **Taken**: `number_not_path` and `left_as_written`. A replay of the rule over develop's 1,348 commits from 2026-12-22 found 699 new
+  references in 150 of them, most in research features' briefs, which are now told the rule.
+- **Reopens**: two refusals in a week of a line that names nothing by path or is to be left as written; or most batches of a week red by it,
+  which moves it to the first tier.
+
+## The wrong folder, asked of the whole tree (2026-12-24, 498 T10, T30)
+
+- **Weighed**: the folder settled only by the change that turns a state, or asked of everything; and at which moment.
+- **Rejected**: every hand-in and filing settling the whole tree: the time `why.md` gives, each time.
+- **Taken**: `wrong_folder_refused` beside `folder_follows_state`, in a row the push already runs, which has read every state.
+- **Reopens**: a refusal that meets hand-ins which did not cause it.
+
+## An ident of its own (2026-12-25, 528 T44)
+
+- **Weighed**: which decision owns this: `FEATURE_TASK_CAP`, `TASK_IS_ITS_OWN_FILE`, made in the same task, or an ident of its own; and
+  whether the reference and the folder are two decisions.
+- **Rejected**: `FEATURE_TASK_CAP`: its `old_reference_followed` serves a task given a new number, where here the number stands and the
+  folder changes.
+- **Rejected**: `TASK_IS_ITS_OWN_FILE`: what a task is written as can change with no change to how it is referred to.
+- **Rejected**: two decisions: the number is asked for because the folder moves, so each is weighed with the other.
+- **Taken**: this ident, each rule as the code and its sources have it; no behavior changed.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T07-30-00Z/` - of develop's 1,898 commits since the check landed, 145 (8%) wrote 788 new paths, most of
+    them in the plans, tasks and findings of features; each task file stands in the folder its header says, and no feature has moved yet.
+- **Reopens**: a rule on where a feature stands or how it is referred to found in the code that this card does not hold.

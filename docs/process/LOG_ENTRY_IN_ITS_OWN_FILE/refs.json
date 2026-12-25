@@ -27,6 +27,8 @@
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
     "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
+    "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+    "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/records/perf-log.md",
     "rust/guard/shared/records/src/records.rs"
   ],

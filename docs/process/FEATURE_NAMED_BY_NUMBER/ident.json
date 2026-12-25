@@ -1,0 +1,33 @@
+{
+  "label": "RULED",
+  "summary": "A feature or a task is referred to by its number, never by its path, so that it can stand in the folder of its state",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the one move of the features into the open and closed folders (498 T13); or two refusals in a week of a line the check should have left; or most batches of a week red by it"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "the push's spec-paths check (rust/gate/crates/checks/src/checks/spec_paths.rs) refuses a new reference by path"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/records/src/features/shelf.rs moves what a change closes or reopens, and open-features --check at the push refuses what stands in the wrong folder"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the check's rule replayed over develop's commits of a window, and the task files whose header and folder disagree, by the commands in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/guard/shared/records/src/features/lookup/tests.rs", "why": "what the lookup says of a word that is no reference or a tree it cannot read, and the lists and folders it gives its callers, plumbing no card rule states"},
+    {"tests": "rust/guard/shared/records/src/features/lookup/tests/e2e.rs", "why": "the pathspecs git takes for a file of every feature, plumbing no card rule states"},
+    {"tests": "rust/gate/crates/checks/src/checks/spec_paths/tests.rs::a_tree_with_no_base_reads_its_uncommitted_work_and_another_flag_is_a_usage", "why": "which work the check reads and its command line, plumbing no card rule states"},
+    {"tests": "rust/gate/crates/cohort/src/open_features/tests.rs", "why": "the report of the open features, their tags and states, and not the folder each stands in"}
+  ]
+}

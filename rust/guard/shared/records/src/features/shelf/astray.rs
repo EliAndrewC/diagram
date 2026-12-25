@@ -9,6 +9,7 @@
 //
 // A task's folder alone is its state to the tools, so its header is the second word it is held to: a tick writes `verify: DONE. ...`, a
 // withdrawal `withdrawn: ...`, and an eject takes both away. An open task may have a `verify` of its own, what is to be run.
+// PROCESS: FEATURE_NAMED_BY_NUMBER.wrong_folder_refused
 
 use std::collections::BTreeMap;
 use std::path::Path;

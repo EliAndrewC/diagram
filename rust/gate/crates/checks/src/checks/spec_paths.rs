@@ -13,6 +13,7 @@
 // and its code where it names a feature this repository has ([`real`]) or, in a file that reads this repository's own tree, a pattern. A decision's `refs.json` is judged but for what it copies from a
 // file left as written ([`copied`]), which no one could answer.
 // Text added to a closed feature or to an archive is judged as any other line.
+// PROCESS: FEATURE_NAMED_BY_NUMBER.number_not_path
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -53,6 +54,7 @@ fn pattern(text: &str) -> Regex {
 }
 
 // Whether `path` is text left as written whole.
+// PROCESS: FEATURE_NAMED_BY_NUMBER.left_as_written
 fn exempt_path(path: &str) -> bool {
     static LEFT: LazyLock<Regex> = LazyLock::new(|| {
         pattern(concat!(

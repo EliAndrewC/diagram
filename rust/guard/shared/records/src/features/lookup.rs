@@ -11,6 +11,7 @@
 //
 // The calls: [`feature`], [`features`], [`file`], [`task`], [`read`] (a path's own words, no disk read), [`pathspecs`], [`home`].
 // The shell asks `l7r-gate find`. [`word`] lists the forms a reference takes.
+// PROCESS: FEATURE_NAMED_BY_NUMBER.one_lookup
 
 use std::fmt;
 use std::path::{Path, PathBuf};
@@ -37,6 +38,7 @@ const STANDALONE: &str = "standalone-tasks";
 // THE STANDALONE TASKS' HOME, AS A FEATURE: the tools that work a task take it by its feature and its id, so the folder of the open
 // standalone tasks answers as one named `standalone-tasks`, whose key is this word where another feature's is its number, and whose
 // tasks are `S<n>`. No listing of the features holds it, since it has no spec and is never closed.
+// PROCESS: TASK_IS_ITS_OWN_FILE.standalone_task
 const HOME: &str = l7r_base::names::STANDALONE;
 
 // Where a question is asked: a working tree by its root, or a revision of the repository a directory stands in.

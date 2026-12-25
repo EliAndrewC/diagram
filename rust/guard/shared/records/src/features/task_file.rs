@@ -14,6 +14,8 @@
 // [`read`] gives the task, or every fault of its file. [`listed`] gives every task file of a feature, or every standalone one, a
 // malformed one in its place with its faults, so none drops out of a list. A field not in [`KNOWN`] is no fault: it is kept in
 // [`TaskFile::others`], and a tool that does not ask for it never sees it. [`misspelled`] is for the command that files a task.
+// PROCESS: TASK_IS_ITS_OWN_FILE.header_fields_read
+// PROCESS: TASK_IS_ITS_OWN_FILE.malformed_reported
 
 use std::path::Path;
 
@@ -24,7 +26,8 @@ use super::lookup::{is_feature_id, is_task_id, same_number, task_file, At, Featu
 pub const FENCE: &str = "---";
 // The most lines a header has between its two [`FENCE`] lines: a file with no ending line is told by it, where its whole text would
 // else be read as fields.
-// PROCESS: GUESS - a knob: some three times the fields a filing can write.
+// A GUESS, a knob: some three times the fields a filing can write.
+// PROCESS: TASK_IS_ITS_OWN_FILE.header_fields_read
 pub const HEADER_LINES: usize = 40;
 
 const ID: &str = "id";

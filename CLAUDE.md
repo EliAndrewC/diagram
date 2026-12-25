@@ -21,6 +21,7 @@ The GM's setting notes are in `/host-l7r-repo/setting/` (the canonical campaign 
 is written here follows them in tone, style and detail. Nothing under `/host-l7r-repo` is edited, committed or pushed from here.
 
 A feature number is this repository's own: gm-assistant numbers its features too, so name the repository when citing one of its.
+<!-- PROCESS: FEATURE_NAMED_BY_NUMBER.number_not_path -->
 A feature, a task or a file in a feature is written by number, `F498`, `F498.T09`, `F498/spec.md`, a standalone task by its id, `S118`,
 never by its path: they move between folders, and the landing refuses a new path. `scripts/gates/l7r-gate.sh find F498/spec.md` prints the path to open.
 

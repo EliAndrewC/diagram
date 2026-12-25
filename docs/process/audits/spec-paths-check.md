@@ -13,6 +13,7 @@ cadence-days: 30
 covers: push check spec-paths
 ---
 
+<!-- PROCESS: FEATURE_NAMED_BY_NUMBER.number_not_path -->
 The spec of 498 (FR-007) asks for the check and names its exceptions. It stands in the push's table alone, not in `make builder-checks`:
 a step every builder pays for starts at no (`docs/process/builder-step-checklist.md`), and a reference found at the landing breaks
 nothing before it is mended. Its refusal names each reference with the words to write in its place, so the batch's one fix-up answers it

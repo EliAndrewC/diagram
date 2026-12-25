@@ -1,0 +1,10 @@
+# at f7b9607b3b, run at the repository's root in bash; B is the landing of the default form
+B=f1c8ffafca
+lines() { git grep -oE '^- \[.\] (\*\*)?T[0-9]+[a-z]?' "$1" -- 'specs/*/tasks.md' 'specs/*/tasks-done.md' 'specs/*/tasks/*.md' 'specs/*/archive/tasks-done/*.md' | sed -E 's/^[^:]*:specs\/([0-9]{3})[^:]*:.*(T[0-9]+[a-z]?)$/\1 \2/' | sort -u; }
+files() { git ls-tree -r --name-only "$1" specs | grep -E '/tasks/(closed/)?F[0-9]+\.T[0-9]+[a-z]?\.md$|/standalone-tasks/S[0-9]+\.md$' | sort -u; }
+printf 'task files standing\t%s\n' "$(files HEAD | wc -l)"
+printf 'of them a standalone task\t%s\n' "$(files HEAD | grep -c /standalone-tasks/)"
+printf 'of them malformed, by make task-files\t%s\n' "$(make -s task-files | grep -c MALFORMED)"
+printf 'tasks new as a file since the default\t%s\n' "$(comm -13 <(files $B) <(files HEAD) | wc -l)"
+printf 'tasks new as a line since the default\t%s\n' "$(comm -13 <(lines $B) <(lines HEAD) | wc -l)"
+comm -13 <(lines $B) <(lines HEAD) | cut -d' ' -f1 | uniq -c | awk '{printf "of them in feature %s\t%s\n", $2, $1}'

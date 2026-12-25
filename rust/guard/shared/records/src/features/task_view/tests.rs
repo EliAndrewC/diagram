@@ -35,6 +35,7 @@ fn tree(home: &str) -> TempDir {
 
 #[test]
 fn a_feature_s_files_join_its_lines_and_its_plan_in_the_tree_and_at_a_revision() {
+    // Asserts TASK_IS_ITS_OWN_FILE.line_still_read.
     for home in ["specs/498-x", "specs/open/features/498-x"] {
         let t = tree(home);
         let d = t.path().join(home);
@@ -145,6 +146,7 @@ fn a_line_s_tags_are_read_and_a_quoted_one_is_not() {
 // the finished ones' folder.
 #[test]
 fn the_standalone_tasks_are_read_from_their_home_and_closed_out_of_it() {
+    // Asserts TASK_IS_ITS_OWN_FILE.standalone_task.
     const HOME: &str = "specs/open/standalone-tasks";
     let t = tree("specs/498-x");
     let own = |id: &str| {
@@ -288,6 +290,7 @@ fn a_place_in_a_file_s_section_is_its_line_there() {
 // Catches a new task written under another's id or over its file, a tag left in the title, and a malformed file kept.
 #[test]
 fn a_new_task_is_a_file_that_reads_back_and_writes_over_none() {
+    // Asserts TASK_IS_ITS_OWN_FILE.one_file_a_task.
     let t = tree("specs/498-x");
     let d = t.path().join("specs/498-x");
     let path = open_new(

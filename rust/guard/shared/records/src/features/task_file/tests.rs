@@ -13,6 +13,7 @@ fn faults(name: &str, text: &str) -> Vec<String> {
 
 #[test]
 fn a_task_s_file_gives_its_fields_and_the_text_under_them() {
+    // Asserts TASK_IS_ITS_OWN_FILE.header_fields_read.
     let task = read("F498.T06.md", GOOD).unwrap();
     assert_eq!(task.id, "F498.T06");
     assert_eq!(task.title, "the task's file: one parser");
@@ -37,6 +38,7 @@ fn a_task_s_file_gives_its_fields_and_the_text_under_them() {
 
 #[test]
 fn each_malformed_file_says_every_fault_it_has() {
+    // Asserts TASK_IS_ITS_OWN_FILE.malformed_reported and TASK_IS_ITS_OWN_FILE.header_fields_read.
     for text in ["", "id: S1\n"] {
         assert_eq!(faults("S1.md", text), ["its first line is not `---`"]);
     }
@@ -78,6 +80,7 @@ fn each_malformed_file_says_every_fault_it_has() {
 
 #[test]
 fn a_likely_misspelling_names_the_field_it_is_like() {
+    // Asserts TASK_IS_ITS_OWN_FILE.header_fields_read.
     for (key, like) in [
         ("titel", "title"),
         ("Title", "title"),
@@ -97,6 +100,7 @@ fn a_likely_misspelling_names_the_field_it_is_like() {
 // A list of each kind, from the tree and from its commit: a malformed file is in it with its fault, beside the good ones.
 #[test]
 fn a_list_holds_every_task_file_the_malformed_ones_with_their_faults() {
+    // Asserts TASK_IS_ITS_OWN_FILE.malformed_reported.
     let d = TempDir::new("task-file-list");
     let put = |rel: &str, text: &str| {
         let path = d.join("specs").join(rel);

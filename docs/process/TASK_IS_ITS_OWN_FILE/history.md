@@ -1,0 +1,50 @@
+## A file a task, and a word for the task of no feature (2026-12-19, 498 request.md; 498 FR-001 to FR-005)
+
+- **Weighed**: general work in follow-up features, with a spec and a cap, or in one backlog of single files; the task's name in the
+  file's name or not; and what to call a task of no feature.
+- **Rejected**: the name in the file's name: it goes stale when the name changes, as `why.md` tells.
+- **Rejected**: "ticket": it could mean a feature or a task.
+- **Rejected**: tasks as issues on GitHub, or in a database beside the code: a task kept in git closes, and reopens, with its code.
+- **Taken**: `standalone_task`, `header_fields_read` and `malformed_reported`. The GM's words are in 498's request; that a malformed file
+  is never dropped was the session's proposal, which he took.
+- **Reopens**: builders on several machines, other people joining, or conflicts that stay common: the terms on which git was kept.
+
+## A feature's task too (2026-12-19, 498 request.md, about 22:15 and 22:25 EST)
+
+- **Weighed**: files for standalone tasks alone, a feature's tasks staying lines of shared files, or a file for both.
+- **Rejected**: lines for a feature's tasks: two filings side by side would go on meeting in one file.
+- **Taken**: `one_file_a_task`, a feature's files in its own `tasks/` directory, the GM's words in 498's request.
+- **Reopens**: a listing or a lookup made slow by the number of files.
+
+## The header's bound and form (2026-12-22, 498 T06)
+
+- **Weighed**: a second command for a file or a form of `make task-add`; and what else makes a file malformed.
+- **Rejected**: a second command: the rules a filing is held to would have to be kept in both.
+- **Taken**: one command; the bound of `header_fields_read`, `HEADER_LINES`, a GUESS; a known field given twice added to what
+  `malformed_reported` names.
+- **Reopens**: a sound file refused for its header's length.
+
+## A file by default (2026-12-24, 498 T33)
+
+- **Weighed**: the file asked for by `FORM=file`, or made unless a line is asked for.
+- **Rejected**: the default changed with the first tools that could work a file: `make task-move` would have left an open task's file
+  behind when its feature closed, so the default waited for that.
+- **Taken**: the default of `one_file_a_task`, and `line_still_read` for the tasks there are. With no `F=` and no `FORM=` the filing goes on
+  being refused.
+- **Reopens**: the one move of the open tasks, after which `FORM=line` goes.
+
+## An ident of its own (2026-12-25, 528 T44)
+
+- **Weighed**: which decision owns this: `FEATURE_TASK_CAP`, `LOG_ENTRY_IN_ITS_OWN_FILE`, `FEATURE_FILED_WITH_GM_APPROVAL`,
+  `FEATURE_NAMED_BY_NUMBER`, made in the same task, or an ident of its own.
+- **Rejected**: `FEATURE_TASK_CAP`: how many tasks a feature holds can change without changing what a task is written as.
+- **Rejected**: `LOG_ENTRY_IN_ITS_OWN_FILE`: the same reason in part, conflicts, for records that are never edited and stand outside git;
+  a task is edited, has a header and closes.
+- **Rejected**: `FEATURE_FILED_WITH_GM_APPROVAL`: it says who lets a feature be filed.
+- **Rejected**: `FEATURE_NAMED_BY_NUMBER`: how a text refers to a task, and the folder the task stands in, can each change while a task
+  stays a file.
+- **Taken**: this ident, each rule as the code and its sources have it; no behavior changed.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T07-30-00Z/` - 38 task files stand, 2 of them standalone and none malformed. Since the default changed, 37 tasks came
+    as a file and 105 as a line, 89 of those in feature 528, whose first list was written by hand.
+- **Reopens**: a rule on a task's file found in the code that this card does not hold.
