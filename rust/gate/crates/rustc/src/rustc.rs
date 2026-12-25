@@ -20,6 +20,7 @@ use fancy_regex::Regex;
 use l7r_gate_core::measure::time_kind;
 
 mod across;
+mod again;
 mod alive;
 mod assertline;
 mod changed;
@@ -97,6 +98,8 @@ pub struct World {
     make: String,
     // The span from which a step that only reads or waits has a phase line (`phase.rs`'s `UNSAID`).
     unsaid: std::time::Duration,
+    // Says a line at once on the run's own output, and not at its end (`again.rs`).
+    at_once: Box<dyn Fn(&str) + Send + Sync>,
     // The machine's build slots, one held around each cargo call that compiles (`slot.rs`).
     slots: slot::Slots,
     // The small lane beside them, for a test build of one crate alone (`slot.rs`, `kept/alone.rs`).
@@ -528,6 +531,11 @@ impl Said {
             }
             // a run that left a process holding its pipe is red, and its HELD line shown with the red output below, so a green crate has
             // none to say
+            // a pass that only a rerun gave is kept as no green, so the next run that asks for the crate runs the test
+            if let Some(line) = again::passed(&done) {
+                let _ = writeln!(self.stdout, "{line}");
+                return;
+            }
             keep_green(world, cmd, manifest, verdict, inputs, formatting_check);
             across::mark(world, cmd, manifest, inputs);
             return;
@@ -781,6 +789,7 @@ fn world_here(make: String) -> World {
         cover_work: std::env::var_os("L7R_RUST_COVER_WORK").map(PathBuf::from),
         make,
         unsaid: phase::UNSAID,
+        at_once: Box::new(again::to_stdout),
         tmpfs: tmpfs::Tmpfs::of(&|k| std::env::var(k).ok()),
         root,
         only: Vec::new(),

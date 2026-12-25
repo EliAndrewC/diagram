@@ -15,6 +15,10 @@
     },
     {
       "kind": "tool",
+      "what": "promotion's rerun of a failed test (rust/gate/crates/rustc/src/rustc/again.rs) and its report (rust/gate/crates/lane_tier/src/snapshot/again.rs)"
+    },
+    {
+      "kind": "tool",
       "what": "validation's (rust/gate/crates/lane_snapshot/src/run/snapshot/red/, recheck.rs, rows_again.rs) and make lane-eject (rust/gate/crates/lane_batch/src/eject_ask.rs)"
     }
   ],

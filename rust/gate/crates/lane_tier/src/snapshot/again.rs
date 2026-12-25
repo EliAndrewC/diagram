@@ -1,0 +1,396 @@
+// THE REPORT OF A TEST THAT FAILED AND THEN PASSED. Promotion runs a failed test again at once, alone
+// (`rust/gate/crates/rustc/src/rustc/again.rs`), and says each rerun on a line of the attempt's file, [`SAID`] and a JSON record. Once the
+// batch is dealt with, its lines are read here - its run's, its search's and those of its questions to `develop`, every file
+// `check-<n>*.log` - and each test that passed is reported ([`report`]):
+//
+// - Its two outputs are copied to `l7r-lane/again/<batch>/`, since the runs keep only their last 50. The folder's [`TASKS`] names the tasks
+//   filed from it, and it goes when none of them is open on `staging` any more ([`swept`]). One whose filing failed keeps its folder.
+// - It is filed as a standalone task by the program behind `make task-add`, in the coordinator's tree: with the outputs, the load, whether
+//   `develop` holds the test and each change of the batch that touched its crate. The task's header names the test (`again: <crate>
+//   <test>`), by which an open task of the same test is found on `staging`; the new case is then a note in it (`FOLD_INTO=`).
+// - A test reported within the last [`SOON_S`] goes to the front of the queue (`PRIORITY=first`).
+// - One `test-again` row a test goes into the lane's log, a test that failed again too, with `passed` false and no task. The rows count the
+//   reruns, and they show what was reported: a runner stopped before it filed leaves lines with no row, and the next batch takes them up.
+// - A filing that fails, or outlasts [`LIMIT_S`], writes one `owed` line with the command that files it.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+
+use l7r_base::layout::Layout;
+use l7r_base::tool::{ask, Said};
+use l7r_gate_core::program::answering;
+use l7r_gate_land_base::branches::STAGING;
+use l7r_records::features::lookup::{home, At, Kind};
+use serde_json::{json, Value};
+
+use super::Tier;
+use crate::git::git;
+use crate::log;
+use crate::tier::{at, line, lines};
+
+// What opens a rerun's line in an attempt's file.
+const SAID: &str = "rust-checks: AGAIN ";
+
+// The lane log's event, and the `owed` line's `why`.
+const EVENT: &str = "test-again";
+
+// The kept outputs' directory in the lane's, and in a batch's folder the file that names its tasks.
+const KEPT: &str = "again";
+const TASKS: &str = "tasks";
+
+// How long a filing may take, in seconds.
+// PROCESS: GUESS - ten minutes; `make quick`'s checks and a commit take well under one
+const LIMIT_S: &str = "600";
+
+// How soon a second report puts the test's task first.
+// PROCESS: GUESS - seven days
+const SOON_S: f64 = 7.0 * 86_400.0;
+
+// A batch: its id, its snapshot and the `develop` it stood on.
+struct Batch<'a> {
+    id: &'a str,
+    s: &'a str,
+    d: &'a str,
+}
+
+// A test of a crate, by the crate's directory and the test's name.
+type Test = (String, String);
+
+// Whether `name` is an attempt's file of the batch `id`: its run's, or one of its search's.
+fn is_of(name: &str, id: &str) -> bool {
+    name.strip_prefix(id)
+        .and_then(|rest| rest.strip_suffix(".log"))
+        .is_some_and(|rest| rest.is_empty() || rest.starts_with('-'))
+}
+
+// The reruns the attempts of the batch `id` say, in the files' order.
+fn records(common: &Path, id: &str) -> Vec<Value> {
+    let dir = common.join(log::DIR).join(crate::ask::ATTEMPTS);
+    let entries = std::fs::read_dir(dir).into_iter().flatten().flatten();
+    let mut files: Vec<PathBuf> = entries
+        .filter(|e| is_of(&e.file_name().to_string_lossy(), id))
+        .map(|e| e.path())
+        .collect();
+    files.sort();
+    let mut all = Vec::new();
+    for f in files {
+        let text = std::fs::read(f).unwrap_or_default();
+        let text = String::from_utf8_lossy(&text);
+        let said = text.lines().filter_map(|l| l.strip_prefix(SAID));
+        all.extend(said.filter_map(|l| serde_json::from_str::<Value>(l).ok()));
+    }
+    all
+}
+
+// The strings of a record's list `key`.
+fn names<'v>(record: &'v Value, key: &str) -> Vec<&'v str> {
+    let list = record[key].as_array().into_iter().flatten();
+    list.filter_map(Value::as_str).collect()
+}
+
+// The tests that `key` names over `records`, each with the places of the records that name it.
+fn tests(records: &[Value], key: &str) -> BTreeMap<Test, Vec<usize>> {
+    let mut all: BTreeMap<Test, Vec<usize>> = BTreeMap::new();
+    for (n, r) in records.iter().enumerate() {
+        let krate = r["crate"].as_str().unwrap_or_default();
+        for test in names(r, key) {
+            let test = (krate.to_owned(), test.to_owned());
+            all.entry(test).or_default().push(n);
+        }
+    }
+    all
+}
+
+// The batch `check-<nth>`'s reruns reported, and those of the batch before it that a stopped runner left (the module's doc).
+//
+// # Errors
+//
+// A file or a line of the log that could not be written.
+pub(super) fn report(t: &Tier, nth: usize) -> Result<(), String> {
+    for n in [nth.saturating_sub(1), nth] {
+        let id = format!("check-{n}");
+        let found = records(t.common, &id);
+        if !found.is_empty() {
+            reported(t, &id, &found)?;
+        }
+    }
+    swept(t.common);
+    Ok(())
+}
+
+// Whether the lane's row `r` reports `test`.
+fn names_test(r: &Value, (krate, test): &Test) -> bool {
+    r["event"] == EVENT && r["crate"] == krate.as_str() && r["test"] == test.as_str()
+}
+
+// Each test of `found`, the reruns of the batch `id`, that has no row yet: filed where it passed, and given its row.
+fn reported(t: &Tier, id: &str, found: &[Value]) -> Result<(), String> {
+    let log = lines(t.common);
+    let told = |test: &Test| log.iter().any(|r| names_test(r, test) && r["id"] == id);
+    let row = log
+        .iter()
+        .find(|r| r["event"] == "snapshot" && r["id"] == id);
+    let sha = |key: &str| row.and_then(|r| r[key].as_str()).unwrap_or_default();
+    let (s, d) = (sha("snapshot"), sha("develop"));
+    let batch = Batch { id, s, d };
+    let now = (t.now)();
+    for (test, cases) in tests(found, "failed") {
+        if !told(&test) {
+            let row = json!({"id": id, "crate": test.0, "test": test.1, "passed": false, "cases": cases.len(), "at": now});
+            line(t.common, EVENT, &row)?;
+        }
+    }
+    let dir = t.common.join(log::DIR).join(KEPT).join(id);
+    for (n, (test, cases)) in tests(found, "passed").into_iter().enumerate() {
+        if told(&test) {
+            continue;
+        }
+        at(&dir, std::fs::create_dir_all(&dir))?;
+        let cases: Vec<String> = cases.iter().map(|r| case(&dir, *r, &found[*r])).collect();
+        let soon = log.iter().any(|r| {
+            let then = r["at"].as_f64().unwrap_or(f64::MIN);
+            names_test(r, &test) && r["passed"] == true && now - then < SOON_S
+        });
+        let section = dir.join(format!("{n}.md"));
+        let filing = filing(t.common, &batch, &test, &cases, (soon, &section))?;
+        let filed = filing.filed(t.common);
+        note(&dir, filed.as_ref().map_or("not filed", String::as_str))?;
+        let row = json!({"id": id, "crate": test.0, "test": test.1, "passed": true, "cases": cases.len(), "at": now,
+                         "task": filed.as_ref().ok(), "first": soon});
+        line(t.common, EVENT, &row)?;
+        if let Err(why) = filed {
+            let tree = Layout::from_common(t.common).coordinator();
+            let said = format!(
+                "lane: `{}` of {} failed in {id} and passed when run again alone, and could not be filed as a task ({why}) - file it from the coordinator's tree, {}: {}",
+                test.1,
+                test.0,
+                tree.display(),
+                filing.command()
+            );
+            let owed = json!({"id": id, "snapshot": s, "why": EVENT, "line": said});
+            line(t.common, "owed", &owed)?;
+        }
+    }
+    Ok(())
+}
+
+// The record `r`, the `n`th of its batch, as its task tells it: its two outputs copied into `dir` and named there, the load and what the
+// failed run left behind.
+fn case(dir: &Path, n: usize, r: &Value) -> String {
+    let kept = |key: &str| {
+        let to = dir.join(format!("{n}-{key}.txt"));
+        let from = r[key].as_str().unwrap_or_default();
+        std::fs::copy(from, &to).map_or("not kept".to_owned(), |_| format!("`{}`", to.display()))
+    };
+    let left = names(r, "left").join(" ");
+    let left = if left.is_empty() {
+        left
+    } else {
+        format!(", left behind by the failed run: {left}")
+    };
+    format!(
+        "the failed output {}, the second one {}, the load {}{left}",
+        kept("first"),
+        kept("second"),
+        r["load"].as_str().unwrap_or_default()
+    )
+}
+
+// `id` on the batch's list of tasks in `dir`.
+fn note(dir: &Path, id: &str) -> Result<(), String> {
+    let path = dir.join(TASKS);
+    let had = std::fs::read_to_string(&path).unwrap_or_default();
+    at(&path, std::fs::write(&path, format!("{had}{id}\n")))
+}
+
+// One filing: the program's words and its variables, and the task it goes into where that is open already.
+struct Filing {
+    args: Vec<String>,
+    env: Vec<(&'static str, String)>,
+    into: Option<String>,
+}
+
+// The filing of `test`, put first where `soon`, its text written to `section` where it is a task of its own.
+fn filing(
+    common: &Path,
+    batch: &Batch,
+    test: &Test,
+    cases: &[String],
+    (soon, section): (bool, &Path),
+) -> Result<Filing, String> {
+    let (krate, name) = test;
+    let tree = Layout::from_common(common).coordinator();
+    let leaf = format!("fn {}", name.rsplit("::").next().unwrap_or(name));
+    let on_develop = ["grep", "-q", "-w", "-F", &leaf, batch.d, "--", krate];
+    let held = if git(&tree, &on_develop).is_some() {
+        "`develop` holds the test"
+    } else {
+        "`develop` does not hold the test: this batch brought it"
+    };
+    let span = format!("{}..{}", batch.d, batch.s);
+    let log = [
+        "log",
+        "--first-parent",
+        "--format=%h %s",
+        &span,
+        "--",
+        krate,
+    ];
+    let changes = git(&tree, &log).unwrap_or_default();
+    let place = if soon { "first" } else { "no" };
+    let mut env = vec![("TASK_PRIORITY", place.to_owned())];
+    if let Some(into) = open_task(&tree, test) {
+        // a note is one line, and a filing reads its words: the changes by their commits alone, not their subjects
+        let commits = changes.lines().filter_map(|l| l.split(' ').next());
+        let commits = commits.collect::<Vec<_>>().join(", ");
+        let title = format!(
+            "it failed and passed again in {}: {}; {held}; the batch's changes to the crate: {}",
+            batch.id,
+            cases.join("; "),
+            if commits.is_empty() { "none" } else { &commits }
+        );
+        env.extend([("TASK_TITLE", title), ("TASK_FOLD_INTO", into.clone())]);
+        return Ok(Filing {
+            args: vec!["task-add".to_owned()],
+            env,
+            into: Some(into),
+        });
+    }
+    let text = text(batch.id, test, cases, (held, &changes));
+    at(section, std::fs::write(section, text))?;
+    let title = format!("`{name}` in {krate} fails now and then: in {} it failed and then passed when run again alone, so what makes it fail is found and mended", batch.id);
+    env.extend([
+        ("TASK_TITLE", title),
+        ("TASK_KIND", "local/tooling".to_owned()),
+        ("TASK_BLOCKING", "0".to_owned()),
+        ("TASK_TYPE", "Check".to_owned()),
+        ("TASK_SORT", "a test".to_owned()),
+        (
+            "TASK_LANDS_CODE",
+            "the test, or the code it tests".to_owned(),
+        ),
+        ("TASK_DOCS_MINUTES", "0".to_owned()),
+        ("TASK_FILES", krate.clone()),
+        // the test's name may speak of time or memory, of which a filing is asked whether it is a speed-up
+        ("TASK_SPEEDUP", "no: a failed test's own filing".to_owned()),
+    ]);
+    let section = section.display().to_string();
+    let args = ["task-add", "--form", "file", "--section", &section];
+    Ok(Filing {
+        args: args.map(str::to_owned).to_vec(),
+        env,
+        into: None,
+    })
+}
+
+// The text of a test's own task.
+fn text(id: &str, (krate, name): &Test, cases: &[String], (held, changes): (&str, &str)) -> String {
+    let cases: String = cases.iter().map(|c| format!("- In {id}: {c}.\n")).collect();
+    let changes = if changes.is_empty() {
+        "No change of the batch touched the crate.\n".to_owned()
+    } else {
+        let list: String = changes.lines().map(|l| format!("- {l}\n")).collect();
+        format!("Start from the changes of the batch that touched the crate, the likeliest cause:\n\n{list}")
+    };
+    format!(
+        "---\nagain: {krate} {name}\n---\n\n### {{T}} (a test that failed in promotion and passed when run again alone)\n\nThe test `{name}` of `{krate}`. {held}.\n\n{cases}\n{changes}\nThe task is closed by a cause found and mended, in the test or in the code, never by the test passing again.\n"
+    )
+}
+
+// The open standalone task on `staging` whose header names `test`.
+fn open_task(tree: &Path, (krate, name): &Test) -> Option<String> {
+    let dir = home(At::Tree(tree), Kind::Standalone).ok()?;
+    let header = format!("again: {krate} {name}");
+    let found = git(tree, &["grep", "-F", &header, STAGING, "--", &dir])?;
+    // `<branch>:<path>:<line>`, the header's whole line: the name of one test may open another's
+    let whole = format!(":{header}");
+    let mut paths = found.lines().filter_map(|l| l.strip_suffix(&whole));
+    paths.next().map(|p| id_of(p).to_owned())
+}
+
+// The id of the task file at `path`.
+fn id_of(path: &str) -> &str {
+    let name = path.rsplit('/').next().unwrap_or_default();
+    name.strip_suffix(".md").unwrap_or(name)
+}
+
+// `words` run in `tree`, ended after `seconds` with every process it started: one left running would hold the output open, and the
+// runner with it.
+pub(super) fn within(tree: &Path, seconds: &str, words: &[&str]) -> Said {
+    let words = [&["-k", "10", seconds][..], words].concat();
+    ask(tree, "timeout", &words, "")
+}
+
+impl Filing {
+    // The task it was filed as or into, or why it was not.
+    fn filed(&self, common: &Path) -> Result<String, String> {
+        let gate = answering(&std::env::current_exe().unwrap_or_default(), "task");
+        // as the Makefile's `UNBUILT` has it: `develop`'s kept tools, nothing built
+        let kept = ["L7R_GATE_TOOLS=1", "L7R_GATE_STALE_OK=1"];
+        let mut words = vec!["env".to_owned()];
+        words.extend(kept.map(str::to_owned));
+        words.extend(self.env.iter().map(|(k, v)| format!("{k}={v}")));
+        words.push(gate.display().to_string());
+        words.extend(self.args.iter().cloned());
+        let words: Vec<&str> = words.iter().map(String::as_str).collect();
+        let tree = Layout::from_common(common).coordinator();
+        let said = within(&tree, LIMIT_S, &words);
+        let id = self.into.clone().or_else(|| {
+            let mut filed = said
+                .out
+                .lines()
+                .filter_map(|l| l.strip_prefix("task-add: "));
+            filed.find_map(|l| l.split_once(" filed in ").map(|(id, _)| id.to_owned()))
+        });
+        id.filter(|_| said.code == 0).ok_or_else(|| {
+            let last = said
+                .err
+                .lines()
+                .rfind(|l| !l.is_empty())
+                .unwrap_or_default();
+            format!("exit {}: {last}", said.code)
+        })
+    }
+
+    // The `make` command of it.
+    fn command(&self) -> String {
+        let quoted = |v: &str| v.replace('`', "\\`").replace('"', "\\\"");
+        let mut words = vec!["make task-add".to_owned()];
+        for (k, v) in &self.env {
+            words.push(format!(
+                "{}=\"{}\"",
+                k.trim_start_matches("TASK_"),
+                quoted(v)
+            ));
+        }
+        if let [_, _, form, _, section] = &self.args[..] {
+            words.push(format!("FORM={form} SECTION=\"{section}\""));
+        }
+        words.join(" ")
+    }
+}
+
+// Each batch's folder whose every test was filed and whose every task is no longer open on `staging`, removed.
+fn swept(common: &Path) {
+    let kept = std::fs::read_dir(common.join(log::DIR).join(KEPT));
+    let kept = kept.into_iter().flatten().flatten();
+    let folders: Vec<PathBuf> = kept.map(|e| e.path()).collect();
+    if folders.is_empty() {
+        return;
+    }
+    let tree = Layout::from_common(common).coordinator();
+    let dir = home(At::Tree(&tree), Kind::Standalone).unwrap_or_default();
+    let within = format!("{dir}/");
+    let Some(open) = git(&tree, &["ls-tree", "--name-only", STAGING, &within]) else {
+        return;
+    };
+    let open: Vec<&str> = open.lines().map(id_of).collect();
+    for folder in folders {
+        let tasks = std::fs::read_to_string(folder.join(TASKS)).unwrap_or_default();
+        let done = |id: &str| id.starts_with('S') && !open.contains(&id);
+        if !tasks.is_empty() && tasks.lines().all(done) {
+            let _ = std::fs::remove_dir_all(folder);
+        }
+    }
+}

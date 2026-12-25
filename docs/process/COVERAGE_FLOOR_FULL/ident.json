@@ -21,6 +21,7 @@
   "untested_by_design": [
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/specs.rs", "why": "that a change under specs/ runs no crate's tests, CHECKS_RERUN_ONLY_WHAT_CHANGED's rule, asserted there"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/across.rs", "why": "what a batch's fix-up keeps, CHECKS_RERUN_ONLY_WHAT_CHANGED's rules, asserted there"},
+    {"tests": "rust/gate/crates/rustc/src/rustc/tests/again.rs", "why": "a failed test run again in promotion, RED_CHARGED_TO_ITS_CAUSE's rule, asserted there"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/alone.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/alone_units.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/borrow.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},

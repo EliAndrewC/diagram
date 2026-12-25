@@ -1,0 +1,99 @@
+// A TEST THAT FAILED AND PASSED WHEN RUN AGAIN ALONE, THROUGH THE FLOW: T01's hand-in is promoted with its check's rerun line printed, the
+// test's task is filed from the coordinator's tree and stands on `staging`, and the next batch in which the test does so puts a note in that
+// task, on `staging` too, with nothing left uncommitted in the coordinator's tree. The filing program is a stand-in for `make task-add`'s
+// own writing; what commits its file and puts it on `staging` is the lane's.
+
+use std::path::Path;
+
+use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::Reply;
+use l7r_gate_task_add::task_add::wrote::{Moved, Wrote};
+
+use super::{handed, World, DEVELOP, STAGING, WORK};
+
+const TASK: &str = "specs/open/standalone-tasks/S5.md";
+
+const SAID: &str = "rust-checks: AGAIN {\"crate\":\"notes\",\"passed\":[\"t::held\"],\"failed\":[],\"first\":\"\",\"second\":\"\",\"load\":\"1 1 1\",\"left\":[]}\n";
+
+// What `make task-add` does with `words` in the coordinator's tree `c`: S5's file written from its section, or a note put in it, committed
+// and put on `staging` as the lane does it.
+fn file(c: &Path, gate: &Path, words: &[&str]) -> Reply {
+    let told = |key: &str| words.iter().find_map(|w| w.strip_prefix(key));
+    let path = c.join(TASK);
+    let before = std::fs::read_to_string(&path).ok();
+    let (text, said) = if let Some(into) = told("TASK_FOLD_INTO=") {
+        let note = told("TASK_TITLE=").unwrap();
+        let had = before.clone().unwrap();
+        let said = format!("folded into {into} - a note in its file {TASK}");
+        (format!("{had}      folded in: {note}\n"), said)
+    } else {
+        let at = words.iter().position(|w| *w == "--section").unwrap();
+        let text = std::fs::read_to_string(words[at + 1]).unwrap();
+        let head = "---\nid: S5\ntitle: a test\nkind: local/tooling\nresearch: rendering\n";
+        let text = text.replacen("---\n", head, 1).replace("{T}", "S5");
+        (text, format!("S5 filed in {TASK}"))
+    };
+    put(c, TASK, &text);
+    let wrote = Wrote {
+        inserted: Vec::new(),
+        moved: vec![Moved {
+            path,
+            before,
+            after: Some(text),
+        }],
+    };
+    let reply = Reply {
+        stdout: format!("task-add: {said}\n"),
+        stderr: String::new(),
+        code: 0,
+    };
+    let kept = crate::review::at_once::filed(c, (reply, wrote), true, gate);
+    let filed = l7r_gate_land_filing::file_staged::file_committed(c, None);
+    assert_eq!(filed.code, 0, "{}\n{}", filed.stdout, filed.stderr);
+    kept
+}
+
+// Asserts RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone.
+#[test]
+fn a_flaky_test_is_filed_once_and_noted_the_next_time_its_batches_promoted() {
+    let w = World::new("flow-again");
+    let gate = w.root.parent().unwrap().join("gate.sh");
+    l7r_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
+    l7r_base::testkit::program("timeout", move |c, words| {
+        let said = file(c, &gate, words);
+        l7r_base::testkit::says(said.code, &said.stdout)
+    });
+    let run = |_: &Path, _: &str| (0, SAID.to_owned());
+    handed(&w.hand_in());
+    assert!(w.promote_saying(&run));
+    // the batch promoted, and the task on `staging`
+    git(&w.root, &["show", &format!("{DEVELOP}:{WORK}")]);
+    let task = || git(&w.root, &["show", &format!("{STAGING}:{TASK}")]);
+    let filed = task();
+    assert!(filed.contains("\nagain: notes t::held\n"), "{filed}");
+    assert!(filed.contains("the flow's work"), "{filed}");
+    // another change, its batch's rerun a note in the task that stands
+    let lane = w.lane();
+    git(&lane, &["checkout", "-q", "--detach", STAGING]);
+    put(&lane, "notes/two.txt", "later\n");
+    git(&lane, &["add", "-A"]);
+    git(&lane, &["commit", "-qm", "900: two"]);
+    git(&lane, &["update-ref", STAGING, "HEAD"]);
+    let two = w.tip(STAGING);
+    assert!(w.promote_saying(&run));
+    git(&w.root, &["merge-base", "--is-ancestor", &two, DEVELOP]);
+    let noted = task();
+    let note = "folded in: it failed and passed again in check-2";
+    assert_eq!(noted.matches("folded in:").count(), 1, "{noted}");
+    assert!(noted.contains(note), "{noted}");
+    let left = git(&w.coordinator, &["status", "--porcelain", "--", "specs"]);
+    assert_eq!(left, "");
+    let log = crate::log::read(&w.common).to_vec();
+    let rows: Vec<_> = log.iter().filter(|r| r["event"] == "test-again").collect();
+    let told: Vec<_> = rows.iter().map(|r| (&r["task"], &r["first"])).collect();
+    assert_eq!(
+        told,
+        [(&"S5".into(), &false.into()), (&"S5".into(), &true.into())]
+    );
+    assert!(!log.iter().any(|r| r["event"] == "owed"));
+}

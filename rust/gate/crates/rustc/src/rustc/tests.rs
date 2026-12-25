@@ -15,6 +15,7 @@ use crate::rustc::run::Ran;
 use l7r_base::tempdir::{Held, TempDir};
 
 mod across;
+mod again;
 mod alive;
 mod alone;
 mod alone_units;
@@ -127,6 +128,7 @@ fn world_at(root: &Path, target: &Path, cargo: String) -> World {
         cover_work: None,
         make: "static".to_owned(),
         unsaid: super::phase::UNSAID,
+        at_once: Box::new(|_| ()),
         slots: super::slot::Slots::off(),
         small: super::slot::Slots::off(),
         critical: super::slot::Slots::off(),
@@ -642,6 +644,7 @@ fn the_real_cargo_tests_a_real_crate() {
         cover_work: None,
         make: "static".to_owned(),
         unsaid: super::phase::UNSAID,
+        at_once: Box::new(|_| ()),
         slots: super::slot::Slots::off(),
         small: super::slot::Slots::off(),
         critical: super::slot::Slots::off(),

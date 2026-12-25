@@ -19,7 +19,7 @@ use l7r_base::names::LANE_LOG;
 
 // The lane log's events, the only ones [`append`] writes, many with the main fields of their line. The files named are under
 // `rust/gate/crates/`. The correctness tier is the run over a frozen tip of `staging` that moves `develop`.
-pub const EVENTS: [&str; 64] = [
+pub const EVENTS: [&str; 65] = [
     "start",
     "stop",
     "batch",
@@ -191,6 +191,10 @@ pub const EVENTS: [&str; 64] = [
     // suite (`lane_tier/src/snapshot/red/stray.rs`): `id`, `snapshot`, `k`, `suite`, `first`, `prefix` (the two runs' cases), `red`,
     // `reproduced`, `why`, `minutes`, `attempt`. The snapshot is held, with one `owed` line `stray`; else it ended as a green one
     "rerun",
+    // a test that failed in the correctness tier and was run again at once, alone (`lane_tier/src/snapshot/again.rs`): `id`, `crate`,
+    // `test`, `passed`, `cases` (its reruns in the batch), `at` (the tier's clock), and where it passed `task`, the one it was filed as or
+    // into, null where the filing failed, and `first`, whether that task went to the front of the queue
+    "test-again",
 ];
 
 // The repairs' file, in the lane's directory.

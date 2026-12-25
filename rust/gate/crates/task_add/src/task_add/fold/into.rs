@@ -16,6 +16,11 @@
 // WHERE T<n> IS A FILE OF ITS OWN the note goes to the opening of that file's text (`task_view::notes_of`), and no in-flight mark is kept:
 // the tree's lock is held from before it is written until it is kept or gone, as for a task filed so ([`super::super::own_file`]).
 //
+// A STANDALONE TASK takes a note too, `FOLD_INTO=S<n>` with no `F=` ([`standalone`]).
+//
+// WHAT IT WROTE is named in [`Wrote`], as a filing's is, so that the lane commits a note filed in the coordinator's tree and puts it on
+// `staging`; unnamed, it would stay uncommitted there.
+//
 // Before anything is written it is refused only where T<n> is no open box of the feature, or where `FOLD_INTO=` is no task id or comes
 // with `SECTION=` or `RESEARCH=physical`, which a note has no place for.
 
@@ -30,6 +35,7 @@ use l7r_records::features::task_view;
 use l7r_records::features::tasks::line_id;
 
 use super::super::checked::{checked, Put};
+use super::super::wrote::{Moved, Wrote};
 use super::super::{ended, in_flight, quick, record, released::Released, tree_of, Insert};
 use crate::tick::Env;
 use crate::{raised, read_strict, reply, write_file, Reply};
@@ -40,6 +46,16 @@ fn refused(why: &str) -> Reply {
         format!("task-add: refused, nothing written - {why} (477 T26)\n"),
         2,
     )
+}
+
+// Whether `FOLD_INTO=` names a standalone task.
+pub(in crate::task_add) fn standalone(env: Env) -> bool {
+    env("TASK_FOLD_INTO").is_some_and(|w| is_standalone(strip(&w)))
+}
+
+fn is_standalone(id: &str) -> bool {
+    let number = id.strip_prefix('S').unwrap_or_default();
+    !number.is_empty() && number.bytes().all(|b| b.is_ascii_digit())
 }
 
 // `FOLD_INTO=`'s task, none where it is not given; refused where it is no task id or comes with words a note has no place for.
@@ -54,9 +70,9 @@ pub(in crate::task_add) fn asked(
     if into.is_empty() {
         return Ok(None);
     }
-    if line_id(&format!("- [ ] {into}")) != Some(into.as_str()) {
+    if !is_standalone(&into) && line_id(&format!("- [ ] {into}")) != Some(into.as_str()) {
         return Err(refused(&format!(
-            "FOLD_INTO={into} is no task id: give the open task's, FOLD_INTO=T<n>"
+            "FOLD_INTO={into} is no task id: give the open task's, FOLD_INTO=T<n>, or FOLD_INTO=S<n> for a standalone one"
         )));
     }
     if !section.is_empty() || physical {
@@ -176,6 +192,9 @@ fn flying(root: &Path, d: &Path, into: &str) -> Option<String> {
 }
 
 fn not_open(into: &str, name: &str) -> String {
+    if is_standalone(into) {
+        return format!("FOLD_INTO={into} is no open standalone task (closed, or never filed): fold it into an open one with no F=, or file it as its own without FOLD_INTO=");
+    }
     format!("FOLD_INTO={into} is no open box of {name}'s tasks.md (ticked, withdrawn or never filed): fold it into an open task, or file it as its own without FOLD_INTO=")
 }
 
@@ -206,12 +225,13 @@ impl FileNote<'_> {
         title: &str,
         (lines, quick_ok): (&[String], &str),
         late: Option<&str>,
-        env: Env,
+        (env, wrote): (Env, &mut Wrote),
     ) -> Result<Reply, Reply> {
         let raise = |why: String| raised("task-add", String::new(), "", &why);
         let into = self.note.into;
         let _tree = in_flight::hold(root).map_err(raise)?;
         let released = tree_of(root, feature, title)?;
+        let before = std::fs::read_to_string(&self.path).ok();
         self.put_back().map_err(raise)?;
         let rel = self.path.strip_prefix(root).unwrap_or(&self.path);
         let out = format!(
@@ -220,6 +240,13 @@ impl FileNote<'_> {
             told_late(into, late)
         );
         let said = checked(root, self, lines, (out, String::new()), quick_ok).map_err(raise)?;
+        if said.code == 0 {
+            wrote.moved.push(Moved {
+                path: self.path.clone(),
+                before,
+                after: std::fs::read_to_string(&self.path).ok(),
+            });
+        }
         Ok(match released {
             Some(r) if said.code == 0 => {
                 let what = format!("{into}'s folded note");
@@ -270,12 +297,14 @@ pub(in crate::task_add) fn file(
     title: &str,
     (lines, quick_ok): (&[String], &str),
     released: Option<&Released>,
-    env: Env,
+    (env, wrote): (Env, &mut Wrote),
 ) -> Reply {
     let (root, d, _) = at;
     let name = d.file_name().unwrap_or_default().to_string_lossy();
     let own = task_view::file_of(d, into);
-    if own.as_ref().is_some_and(|(_, open)| !open) {
+    // a standalone task has no box: with no file it is not there
+    let none = own.is_none() && is_standalone(into);
+    if none || own.as_ref().is_some_and(|(_, open)| !open) {
         return refused(&not_open(into, &name));
     }
     let late = flying(root, d, into);
@@ -291,7 +320,7 @@ pub(in crate::task_add) fn file(
     if let Some((path, _)) = own {
         let note = FileNote { note, path };
         return note
-            .filed(at, title, (lines, quick_ok), late.as_deref(), env)
+            .filed(at, title, (lines, quick_ok), late.as_deref(), (env, wrote))
             .unwrap_or_else(|said| said);
     }
     let put = match note.put_in() {
@@ -309,6 +338,9 @@ pub(in crate::task_add) fn file(
     let said = note
         .checked(&put, lines, quick_ok, out)
         .unwrap_or_else(|why| raised("task-add", String::new(), "", &why));
+    if said.code == 0 {
+        wrote.inserted.push((held.clone(), put.text.clone()));
+    }
     let what = format!("{into}'s folded note");
     ended(
         at,

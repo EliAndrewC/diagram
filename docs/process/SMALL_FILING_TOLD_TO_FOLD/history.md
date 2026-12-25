@@ -43,3 +43,10 @@
   - `measurements/results/2026-12-25T07-30-00Z/` - 45 notes folded since the rule was made, beside 3,476 task lines added on `develop` in
     the same days; 8 late notes were kept open as tasks.
 - **Reopens**: a rule of the folding found in the code that this card does not hold.
+
+## A note under a standalone task (2026-12-25, 525 T01)
+
+- **Weighed**: a second report of the same failing test filed as a task of its own, or as a note in the first one's standalone task.
+- **Rejected**: a task of its own: two builders would look for one cause.
+- **Taken**: `note_adds_no_task`, now with `FOLD_INTO=S<n>` and no `F=`.
+- **Reopens**: a note under a standalone task that its builder did not see.

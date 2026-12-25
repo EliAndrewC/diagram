@@ -162,6 +162,7 @@
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/refs.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
+    "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
     "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
@@ -402,6 +403,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/tests/across.rs"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/again.rs"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",

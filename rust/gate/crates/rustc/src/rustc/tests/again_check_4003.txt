@@ -1,0 +1,18 @@
+
+
+running 488 tests
+
+failures:
+
+---- rustc::tests::same_code::a_build_since_the_last_run_leaves_every_time_new stdout ----
+
+thread 'rustc::tests::same_code::a_build_since_the_last_run_leaves_every_time_new' panicked at gate/crates/rustc/src/rustc/tests/same_code.rs:147:5:
+assertion `left == right` failed
+  left: SystemTime { tv_sec: 1798220336, tv_nsec: 428762247 }
+ right: SystemTime { tv_sec: 1798220326, tv_nsec: 427577302 }
+
+
+failures:
+    rustc::tests::same_code::a_build_since_the_last_run_leaves_every_time_new
+
+test result: FAILED. 487 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.01s

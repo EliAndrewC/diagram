@@ -106,6 +106,15 @@ impl Home {
     }
 }
 
+// The standalone tasks' folder; refused where `title` is no task to file.
+pub(super) fn folder(root: &Path, title: &str, env: Env) -> Result<PathBuf, Reply> {
+    if let Some(refused) = super::no_task(root, title, env) {
+        return Err(refused);
+    }
+    let dir = lookup::home(At::Tree(root), Kind::Standalone).map(|rel| root.join(rel));
+    dir.map_err(|why| refusal(&why))
+}
+
 // Where a filing under `feature`, none for a standalone one, goes, and the path of its SECTION= file; the refusal where it cannot go.
 fn home(
     root: &Path,
@@ -125,12 +134,8 @@ fn home(
         };
         return Ok((home, section));
     }
-    if let Some(refused) = super::no_task(root, title, env) {
-        return Err(refused);
-    }
+    let dir = folder(root, title, env)?;
     let section = super::section_file(cwd, section)?;
-    let dir = lookup::home(At::Tree(root), Kind::Standalone).map(|rel| root.join(rel));
-    let dir = dir.map_err(|why| refusal(&why))?;
     let home = Home {
         number: None,
         d: dir.clone(),

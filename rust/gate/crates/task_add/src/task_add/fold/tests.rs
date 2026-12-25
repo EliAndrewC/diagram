@@ -285,3 +285,54 @@ fn a_finding_is_folded_into_a_task_s_own_file() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(read("tasks/F9001.T02.md").contains("folded in: a quote\n      folded in: a red one\n"));
 }
+
+// A standalone task takes a note with no feature named, and what a kept note wrote is named, so that the lane commits it from the
+// coordinator's tree: a file changed whole, or the text put under a box.
+// Asserts SMALL_FILING_TOLD_TO_FOLD.note_adds_no_task.
+#[test]
+fn a_standalone_task_takes_a_note_and_what_a_note_wrote_is_named() {
+    let (_dir, root) = quick_repo("task-add-fold-alone");
+    let home = "specs/open/standalone-tasks";
+    let own = "---\nid: S1\ntitle: a step\n---\n\nWhy.\n";
+    let s1 = root.join(home).join("S1.md");
+    put(&root, &format!("{home}/S1.md"), own);
+    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 one\n");
+    landed(&root);
+    let fold = |of: &[&str], into: &str| {
+        let env = [("TASK_FOLD_INTO", into)];
+        super::super::cli_wrote_with(&words(of), &root, "a quote", &env_of(&env))
+    };
+    let mut had = own.to_owned();
+    for of in [&[][..], &["standalone"]] {
+        let (said, wrote) = fold(of, "S1");
+        assert_eq!(said.code, 0, "{}", said.stderr);
+        let told = format!("folded into S1 - a note in its file {home}/S1.md");
+        assert!(said.stdout.contains(&told), "{}", said.stdout);
+        let now = std::fs::read_to_string(&s1).unwrap();
+        assert!(now.len() > had.len() && now.contains("folded in: a quote\n"));
+        let moved = &wrote.moved[0];
+        assert_eq!((&moved.path, moved.before.as_ref()), (&s1, Some(&had)));
+        assert_eq!((moved.after.as_ref(), wrote.moved.len()), (Some(&now), 1));
+        assert!(wrote.inserted.is_empty());
+        had = now;
+    }
+    let (said, wrote) = fold(&["9001"], "T01");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let (path, text) = &wrote.inserted[0];
+    assert_eq!(path, &root.join("specs/9001-x/tasks.md"));
+    assert!(text.contains("folded in: a quote"), "{text}");
+    // no such task open, no id, and a feature's task with no feature named: nothing written and nothing named
+    for (of, into, why) in [
+        (&[][..], "S9", "S9 is no open standalone task"),
+        (&["9001"], "S1", "S1 is no open standalone task"),
+        (&["9001"], "S", "is no task id"),
+        (&[], "S", "usage: make task-add"),
+        (&[], "T01", "usage: make task-add"),
+    ] {
+        let (said, wrote) = fold(of, into);
+        assert_eq!(said.code, 2, "{into}: {}", said.stdout);
+        assert!(said.stderr.contains(why), "{into}: {}", said.stderr);
+        assert_eq!(wrote, super::super::wrote::Wrote::default());
+    }
+    assert_eq!(std::fs::read_to_string(&s1).unwrap(), had);
+}

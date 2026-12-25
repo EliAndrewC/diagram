@@ -107,3 +107,18 @@
 - **Rejected**: a first-pass refusal's rows left to a task of their own: the cause is the same, and an innocent change is put out by either.
 - **Taken**: `prefix_before_asked`, now of validation as well, a refusal's rows with it. The case was read in the code and not seen to happen.
 - **Reopens**: a change ejected by validation for a red that stood just before it.
+
+## A failed test run again at once, alone (2026-12-25, 525 T01)
+
+- **Weighed**: a failed Rust test's red taken as the batch's, or the test run a second time; and that run as the whole crate, or as the failed
+  tests alone. The GM, 2026-12-25, of running a failed test again by itself, promoting on a pass and reporting it: "sounds good please proceed
+  with that".
+- **Rejected**: the red taken as it stands: 52 failures of promotion since 2026-12-22 named a failing test, 10 of them were chance, and those
+  held it about 222 minutes (observed 2026-12-25, method: the lane's log).
+- **Rejected**: the whole run again, which the lane had refused because it costs a whole run on every true red. A few tests in a program that
+  stands built do not.
+- **Rejected**: a pass kept as a green: the next run that asks for the crate would not run the test.
+- **Rejected**: a pass that nobody hears of: a fault that shows now and then would reach `develop` unseen.
+- **Taken**: `failed_test_run_again_alone`. The lane's log has one `test-again` row a test.
+- **Reopens**: more than 2 of the first 20 tests reported had their fault in the code (a GUESS). It is looked at once 20 are reported, or on
+  2027-01-25.

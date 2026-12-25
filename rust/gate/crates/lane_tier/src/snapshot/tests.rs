@@ -811,6 +811,7 @@ fn a_merge_that_took_main_found_red_while_an_earlier_red_merge_is_open_is_mooted
     assert!(dup && said.contains(crate::moot::duplicate::SAID), "{said}");
 }
 
+mod again;
 mod ahead;
 mod another;
 mod base;

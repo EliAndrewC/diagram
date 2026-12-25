@@ -17,7 +17,7 @@ use std::sync::{mpsc, Mutex, PoisonError};
 use super::cover::{next, package_name, side_by_side};
 use super::kept::Verdict;
 use super::once::{self, Built, Part};
-use super::{alive, family, leak_checked, own, run_seen, tests_tmp, Ran, World};
+use super::{again, alive, family, leak_checked, own, run_seen, tests_tmp, Ran, World};
 
 // One owed crate's built test binaries and its tree-reading tests (`Verdict`'s `exes` and `readers`).
 type Binaries<'a> = (&'a [String], &'a [String]);
@@ -114,7 +114,8 @@ pub(super) fn family_by_family<'a>(
 // One crate's built test binaries run as `cargo test` runs them - from the crate's directory, with cargo's variables and the run's own
 // `TMPDIR` (`leak_checked`) - in cargo's order, stopping at the first that fails as cargo does. No doctest runs, and none can stand,
 // since a doctest lives in a `///` or `//!` comment and this repository allows only plain `//`. Its `test` phase line is the whole
-// crate's run.
+// crate's run. In promotion a program's failed tests are run again at once (`again.rs`), and the crate's later programs run whatever
+// comes of it, so that no batch goes on with a program of its own never run.
 // PROCESS: CODE_COMMENT_SAYS_WHY.no_doctest
 fn run_built(world: &World, manifest: &Path, (exes, readers): Binaries) -> Ran {
     let dir = manifest.parent().unwrap_or(Path::new("."));
@@ -134,7 +135,7 @@ fn run_built(world: &World, manifest: &Path, (exes, readers): Binaries) -> Ran {
             world.path_dir.display(),
             std::env::var("PATH").unwrap_or_default()
         );
-        let mut env = BTreeMap::from([
+        let env = BTreeMap::from([
             ("PATH".to_owned(), path),
             // libtest's per-test times are unstable words (`alive::TIMES`), which a stable toolchain takes only under this variable
             ("RUSTC_BOOTSTRAP".to_owned(), "1".to_owned()),
@@ -146,7 +147,6 @@ fn run_built(world: &World, manifest: &Path, (exes, readers): Binaries) -> Ran {
                 package_name(manifest).unwrap_or_default(),
             ),
         ]);
-        tests_tmp(&mut env, tmp);
         let mut all = Ran {
             code: 0,
             stdout: String::new(),
@@ -162,8 +162,33 @@ fn run_built(world: &World, manifest: &Path, (exes, readers): Binaries) -> Ran {
             words.extend(readers.iter().cloned());
         }
         for exe in exes {
-            let (ran, got) = run_seen(Some(dir), exe, &words, &env, Some(&bound));
+            let program = |tmp: &Path, words: &[String]| {
+                let mut env = env.clone();
+                tests_tmp(&mut env, tmp);
+                run_seen(Some(dir), exe, words, &env, Some(&bound))
+            };
+            // what a program of promotion's leaves is its own failure's or its own red, told apart from the next program's
+            let mut got = None;
+            let mut ran = if again::asked(world) {
+                leak_checked(&world.tmpfs, manifest, |tmp| {
+                    let (ran, past) = program(tmp, &words);
+                    got = past;
+                    ran
+                })
+            } else {
+                let (ran, past) = program(tmp, &words);
+                got = past;
+                ran
+            };
             let (stdout, tests) = alive::split(&ran.stdout);
+            ran.stdout = stdout;
+            let ran = again::once(world, manifest, ran, |names| {
+                let mut ran = leak_checked(&world.tmpfs, manifest, |tmp| {
+                    program(tmp, &[&own(&alive::TIMES)[..], names].concat()).0
+                });
+                ran.stdout = alive::split(&ran.stdout).0;
+                ran
+            });
             all.stderr.push_str(&ran.stderr);
             // a run past its bound names its slowest tests in full after its `SLOW` line
             if let Some(at) = &got {
@@ -171,10 +196,12 @@ fn run_built(world: &World, manifest: &Path, (exes, readers): Binaries) -> Ran {
                 all.stderr.push_str(&alive::slowest(&tests));
             }
             caught = caught.take().or(got);
-            all.stdout.push_str(&stdout);
+            all.stdout.push_str(&ran.stdout);
             if ran.code != 0 {
                 all.code = ran.code;
-                return all;
+                if !again::asked(world) {
+                    return all;
+                }
             }
         }
         all

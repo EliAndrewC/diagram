@@ -8,7 +8,8 @@
 // Each is a row of the guard log (`make guard-log GUARD=task-add`), by which the question itself is judged: `speed-up:asked` for a filing
 // refused with it, and, once a task whose words show it is filed, `speed-up:no` or `speed-up:yes`. Each holds the task's title without its
 // tags, which an answer may change, so that a task asked is joined to its answer: a type or a no given before anyone asked
-// is told apart by having no `speed-up:asked` of its title. The close-out workflow's own no is `speed-up:program`.
+// is told apart by having no `speed-up:asked` of its title. The no of the close-out workflow or of promotion's runner is
+// `speed-up:program`.
 
 use std::sync::LazyLock;
 
@@ -32,6 +33,10 @@ static WORDS: LazyLock<Regex> = LazyLock::new(|| {
 // The answer that each filing of the close-out workflow (`.claude/workflows/close-out.js`) carries, there being nobody to ask. It has a rule
 // of its own in the log, or the workflow's noes would count against the question.
 pub(super) const CLOSE_OUT: &str = "no: a close-out's own filing";
+
+// That of promotion's runner, for a test that failed and passed when run again (`rust/gate/crates/lane_tier/src/snapshot/again.rs`): the
+// test's name may speak of time or memory.
+pub(super) const FAILED_TEST: &str = "no: a failed test's own filing";
 
 // What a filing answered, or was not asked.
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
@@ -86,7 +91,7 @@ pub(super) fn asked(
     }
     let given = env("TASK_SPEEDUP").unwrap_or_default();
     let given = one_line(&given);
-    if given.trim() == CLOSE_OUT {
+    if [CLOSE_OUT, FAILED_TEST].contains(&given.trim()) {
         return Ok(Answer::Program);
     }
     if said_no(given.trim()) {

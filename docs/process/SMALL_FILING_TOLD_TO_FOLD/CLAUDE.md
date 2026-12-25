@@ -5,7 +5,8 @@ A small finding can ride on an open task over the same files: its filer is told 
   run-list entry, a filing's from its title and `FILES=`. The filing stands whatever its filer does. A filing that names no path, or
   shares none, is told nothing.
 - `note_adds_no_task`: `make task-add FOLD_INTO=T<n>` writes the finding as a note under open task T<n>, which takes no id, no plan section
-  and no place in the run list; T<n>'s builder builds it. It is refused, nothing written, where T<n> is not open in that feature.
+  and no place in the run list; T<n>'s builder builds it. A standalone task takes one as `FOLD_INTO=S<n>` with no `F=`. It is refused,
+  nothing written, where the task is not open there.
   No escape. Instead: fold it into an open task, or file it as its own.
 - `late_note_kept_open`: a note is late where T<n>'s builder had already started, or had handed in, when it was filed. It is taken all
   the same, and T<n>'s tick makes it an open task of its own, unless the builder's tree held the note by the hand-in.

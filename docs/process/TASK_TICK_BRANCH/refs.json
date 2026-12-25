@@ -162,6 +162,7 @@
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
+    "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
@@ -478,6 +479,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/again.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",

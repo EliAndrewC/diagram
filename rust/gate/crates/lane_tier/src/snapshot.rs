@@ -44,6 +44,8 @@
 //    command that needs them. After the direct route (step 5) it writes its `promoted` line ([`promoted`]) and ticks nothing,
 //    since a hand-in's commit already holds its task's tick.
 //
+//    Once the snapshot is dealt with, each test that failed in it and passed when run again alone is filed as a task (`again.rs`).
+//
 // 4a. A green that does not merge with the filings `develop` took meanwhile is kept (`kept.rs`): what conflicts is owed on one
 //     line, and the promotion is tried again on the same run once `develop` moves.
 //
@@ -73,6 +75,7 @@ use serde_json::{json, Value};
 use crate::log;
 use crate::tier::{at, line, lines, CLOSES, TAKEN};
 
+mod again;
 mod carry;
 mod checkout;
 mod closes;
@@ -259,7 +262,9 @@ fn pass(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
         // the tier's lines are not held through the run's checks, which take minutes
         let nth = own.iter().filter(|l| l["event"] == "snapshot").count() + 1;
         drop(own);
-        if !run(t, nth, &at, &d, first.as_deref())? && first.is_none() {
+        let ended = run(t, nth, &at, &d, first.as_deref());
+        again::report(t, nth)?;
+        if !ended? && first.is_none() {
             return Ok(true);
         }
         own = lines(t.common);

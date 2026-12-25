@@ -51,12 +51,19 @@ pub fn filed(root: &Path, (mut said, wrote): (Reply, Wrote), staged: bool, gate:
     for m in wrote.moved {
         own.moved(root, m);
     }
-    // The id the filing names (`task-add: T05 filed in ...`), for its commit's subject.
+    // The id the filing names (`task-add: T05 filed in ...`, or `folded into T05 - ...` of a note), for its commit's subject.
     let id = said
         .stdout
         .lines()
-        .find_map(|l| l.strip_prefix("task-add: ")?.split_once(" filed in "))
-        .map_or_else(|| "a task".to_owned(), |(id, _)| id.to_owned());
+        .filter_map(|l| l.strip_prefix("task-add: "))
+        .find_map(|l| {
+            let filed = l.split_once(" filed in ").map(|(id, _)| id.to_owned());
+            let note = l
+                .strip_prefix("folded into ")
+                .and_then(|l| l.split_once(" - "));
+            filed.or_else(|| note.map(|(id, _)| format!("a note in {id}")))
+        })
+        .unwrap_or_else(|| "a task".to_owned());
     let tree = match l7r_gate_task_base::paperwork_tree::of(root) {
         Some(_) => "a paperwork tree",
         None => "the coordinator's tree",

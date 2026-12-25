@@ -33,6 +33,7 @@ use l7r_base::layout::common_dir;
 use l7r_base::log::Entry;
 use l7r_base::py_text::strip;
 use l7r_check_rounds::checks::arbiter::LANE_FEATURE;
+use l7r_records::features::lookup;
 use serde_json::Value;
 
 use crate::insert::{add_box, Insert, GM_BOX};
@@ -47,7 +48,7 @@ use parents::parents;
 pub use parents::{cli_wrote_by, PARENTS};
 
 // The usage line, said where `F=` is not one word or the title is empty.
-const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [KIND=<kind>/<domain>] [FIGURES= POPULATION= BEFORE=, asked of a measurement or docs task] [LANDS_CODE=<what needs a compiler, or none> DOCS_MINUTES=<n>, asked of any other] [FILES=\"<paths>\"] [TYPE=<type>] [SPEEDUP=no:<why>, asked where its words speak of time or memory] [WAITS=\"S118 F123.T118\"] [FOLD_INTO=T<n>]\n  the task is a file of its own (498 T33), its SECTION= a text or a draft with a header; a standalone task: FORM=file and no F=; a line of the feature's tasks.md: FORM=line\n";
+const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [KIND=<kind>/<domain>] [FIGURES= POPULATION= BEFORE=, asked of a measurement or docs task] [LANDS_CODE=<what needs a compiler, or none> DOCS_MINUTES=<n>, asked of any other] [FILES=\"<paths>\"] [TYPE=<type>] [SPEEDUP=no:<why>, asked where its words speak of time or memory] [WAITS=\"S118 F123.T118\"] [FOLD_INTO=T<n>, or S<n> with no F=]\n  the task is a file of its own (498 T33), its SECTION= a text or a draft with a header; a standalone task: FORM=file and no F=; a line of the feature's tasks.md: FORM=line\n";
 
 static CLOSE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^## T[0-9]+ - the close\b"));
 
@@ -451,7 +452,9 @@ fn cli_into(
     };
     let (physical, performance, args, section, tagged) = flags(&words, &joined);
     let title = tagged.as_str();
-    if args.len() != 1 || title.is_empty() {
+    // a note under a standalone task names no feature
+    let alone = fold::into::standalone(env) && args.iter().all(|f| lookup::is_home(f));
+    if (args.len() != 1 && !alone) || title.is_empty() {
         return reply(String::new(), USAGE.to_owned(), 2);
     }
     let root = repo_root(cwd);
@@ -464,7 +467,18 @@ fn cli_into(
         Ok(place) => place,
         Err(refused) => return refused,
     };
-    let (d, section_path) = match placed(&root, cwd, &args[0], title, &section, env) {
+    let (feature, place_of) = if alone {
+        (
+            "standalone",
+            own_file::folder(&root, title, env).map(|d| (d, std::path::PathBuf::new())),
+        )
+    } else {
+        (
+            args[0].as_str(),
+            placed(&root, cwd, &args[0], title, &section, env),
+        )
+    };
+    let (d, section_path) = match place_of {
         Ok(placed) => placed,
         Err(refused) => return refused,
     };
@@ -483,7 +497,7 @@ fn cli_into(
         Ok(read) => read,
         Err(refused) => return refused,
     };
-    let released = match tree_of(&root, &args[0], title) {
+    let released = match tree_of(&root, feature, title) {
         Ok(released) => released,
         Err(refused) => return refused,
     };
@@ -499,11 +513,11 @@ fn cli_into(
         said.stderr.insert_str(0, &wrapped);
         said
     };
-    let at = (root.as_path(), d.as_path(), args[0].as_str());
+    let at = (root.as_path(), d.as_path(), feature);
     let quick = (lines.as_slice(), quick_ok.as_str());
     // the finding goes as a note under an open task's box, with no box of its own
     if let Some(into) = into {
-        let folded = fold::into::file(at, &into, title, quick, released.as_ref(), env);
+        let folded = fold::into::file(at, &into, title, quick, released.as_ref(), (env, wrote));
         return after(priority::put((&root, &d), (&into, ""), &place, folded));
     }
     // asked under the lock, so that no other filing takes the last place meanwhile

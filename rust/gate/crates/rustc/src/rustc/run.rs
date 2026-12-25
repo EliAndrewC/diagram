@@ -10,7 +10,7 @@ use std::process::{Command, Stdio};
 use l7r_base::tempdir::TempDir;
 
 use super::tmpfs::{self, Tmpfs};
-use super::{alive, drain, left, own, own_writes, shown, slot, test_args, World};
+use super::{again, alive, drain, left, own, own_writes, shown, slot, test_args, World};
 
 pub(super) struct Ran {
     pub(super) code: i32,
@@ -217,6 +217,10 @@ pub(super) fn tested(
 ) -> (Ran, Option<PathBuf>) {
     let mut words = test_args(cmd, manifest, false);
     words.insert(1, "--tests".to_owned());
+    // promotion runs every program of the crate, so that each failed test is named and may be run again (`again.rs`)
+    if again::asked(world) {
+        words.insert(1, "--no-fail-fast".to_owned());
+    }
     let args: Vec<&str> = words.iter().map(String::as_str).collect();
     // a filtered run's words after cargo's `--`, to every test binary (`only.rs`), and libtest's pretty lines, one as each test ends,
     // so that a run past its bound names the tests still running in full (`alive/unended.rs`): stable words, unlike the per-test
@@ -239,6 +243,24 @@ pub(super) fn tested(
         ran
     });
     ran.stdout = alive::split(&ran.stdout).0;
+    let ran = again::once(world, manifest, ran, |names| {
+        let mut names: Vec<&str> = names.iter().map(String::as_str).collect();
+        names.extend(PRETTY);
+        let mut ran = leak_checked(&world.tmpfs, manifest, |tmp| {
+            cargo_seen(
+                world,
+                &args,
+                manifest,
+                &names,
+                Some(tmp),
+                Some(&bound),
+                false,
+            )
+            .0
+        });
+        ran.stdout = alive::split(&ran.stdout).0;
+        ran
+    });
     (ran, caught)
 }
 
@@ -308,7 +330,7 @@ pub(super) fn leak_checked(tmpfs: &Tmpfs, manifest: &Path, go: impl FnOnce(&Path
     let procs = left::ended(&tests, tmpfs.grace);
     drop(tmp);
     if !procs.is_empty() {
-        done.code = 1;
+        done.code = if done.code == 0 { 1 } else { done.code };
         let _ = writeln!(
             done.stderr,
             "rust-checks: the tests left {} process{} running after they ended, now killed: {}\n  fix: kill and wait what a test \
@@ -320,7 +342,7 @@ pub(super) fn leak_checked(tmpfs: &Tmpfs, manifest: &Path, go: impl FnOnce(&Path
         );
     }
     if !left.is_empty() {
-        done.code = 1;
+        done.code = if done.code == 0 { 1 } else { done.code };
         let _ = writeln!(
             done.stderr,
             "rust-checks: the tests left {} entr{} in their TMPDIR, which they must remove: {}\n  fix: hold the directory in an \

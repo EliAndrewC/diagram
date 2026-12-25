@@ -89,8 +89,8 @@ fn a_run_on_the_tmpfs_is_its_own_uid_a_read_only_file_holds_and_the_leak_pin_see
     let me = unsafe { getuid() };
     assert_eq!(read("uid"), me.to_string());
     assert_eq!(read("ro"), "refused");
-    // the program's own exit kept through the wrap, then the leak pin's red
-    assert_eq!(done.code, 1);
+    // the program's own exit kept through the wrap and past the leak pin's red
+    assert_eq!(done.code, 3);
     let said = &done.stderr;
     let line = "the tests left 2 entries in their TMPDIR, which they must remove: l7r-leak, l7r-tmp/l7r-left";
     assert!(said.contains(line), "{said}");

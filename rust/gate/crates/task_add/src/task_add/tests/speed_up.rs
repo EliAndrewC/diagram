@@ -1,7 +1,7 @@
 // `make task-add` asks of a task whose words speak of time, processor time or memory whether it is a speed-up, writes nothing until it is
 // told, and counts what it asked and what was answered.
 
-use super::super::speed_up::{asked, Answer, CLOSE_OUT};
+use super::super::speed_up::{asked, Answer, CLOSE_OUT, FAILED_TEST};
 use super::own_file::{changed, file, put_lists, refused, world, KIND};
 use crate::tests::env_of;
 
@@ -144,10 +144,12 @@ fn nothing_is_written_until_it_is_told_and_each_answer_is_counted() {
     ];
     let (said, _) = file(&root, &[], title, &both);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    // a close-out's own no is no filer's
-    let own = ("TASK_SPEEDUP", CLOSE_OUT);
-    let (said, _) = file(&root, &[], title, &[&lane[..], &[own]].concat());
-    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    // a close-out's own no is no filer's, nor the no of promotion's runner
+    for program in [CLOSE_OUT, FAILED_TEST] {
+        let own = ("TASK_SPEEDUP", program);
+        let (said, _) = file(&root, &[], title, &[&lane[..], &[own]].concat());
+        assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    }
     // one with no such word is not asked, nor counted
     let (said, _) = file(&root, &[], "the page opens", &lane);
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -156,6 +158,7 @@ fn nothing_is_written_until_it_is_told_and_each_answer_is_counted() {
         [
             "speed-up:asked",
             "speed-up:no",
+            "speed-up:program",
             "speed-up:program",
             "speed-up:yes"
         ]

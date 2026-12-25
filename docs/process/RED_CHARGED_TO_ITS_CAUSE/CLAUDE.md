@@ -14,6 +14,9 @@ set by running prefixes of it.
 - `cured_red_passed_over`: a prefix red only in tests that the whole set passes is no hit, and the search goes on.
 - `moving_suite_red_run_again`: where a prefix fails other cases of a hook suite than the snapshot did, the search stops and the red checks
   run once more on the snapshot: held if a case fails twice or anything else is red, else promoted.
+- `failed_test_run_again_alone`: in promotion a Rust test that fails is run once more at once, by name and alone, in the program already
+  built. Where every failed test of a program passes, the program counts as passed, its crate keeps no green, and each test is filed as a
+  task or noted in its open one, put first if it was reported within 7 days (a GUESS). One that fails again is a red like any other.
 - `known_red_charged_once`: a case that a red change still on `staging` already failed is charged to no other. Snapshots are cut short of
   that change until its repair is on `staging`.
 - `failing_line_names_change`: a refusal naming a failing line blames the change that last wrote that file, never one holding a document it

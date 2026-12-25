@@ -31,6 +31,17 @@ pub(super) fn keep(world: &World, manifest: &Path, ran: &mut Ran) -> Option<Path
     if ran.code == 0 {
         return None;
     }
+    let path = written(world, manifest, ran, "")?;
+    let _ = writeln!(
+        ran.stderr,
+        "rust-checks: the red run's output is kept: {}",
+        path.display()
+    );
+    Some(path)
+}
+
+// The record of `ran` written, `tag` on the end of its name; its path, none where it could not be written.
+pub(super) fn written(world: &World, manifest: &Path, ran: &Ran, tag: &str) -> Option<PathBuf> {
     let log = log_path_in(&world.root, "", world.root.reader());
     let dir = log.parent().unwrap_or(Path::new(".")).join("rust-failed");
     let krate = shown(world, manifest);
@@ -38,7 +49,7 @@ pub(super) fn keep(world: &World, manifest: &Path, ran: &mut Ran) -> Option<Path
         .duration_since(UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
     let path = dir.join(format!(
-        "{secs}-{}-{}.txt",
+        "{secs}-{}-{}{tag}.txt",
         krate.replace('/', "-"),
         std::process::id()
     ));
@@ -50,11 +61,6 @@ pub(super) fn keep(world: &World, manifest: &Path, ran: &mut Ran) -> Option<Path
     std::fs::create_dir_all(&dir).ok()?;
     std::fs::write(&path, text).ok()?;
     alive::prune(&dir, &path, KEEP);
-    let _ = writeln!(
-        ran.stderr,
-        "rust-checks: the red run's output is kept: {}",
-        path.display()
-    );
     Some(path)
 }
 

@@ -330,3 +330,19 @@ fn a_paperwork_tree_s_filing_names_its_tree() {
         said.stdout
     );
 }
+
+// A note put into an open task is committed as a filing is, its commit's subject naming the task it went into.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once.
+#[test]
+fn a_note_s_commit_names_the_task_it_went_into() {
+    let (dir, wrote, gate) = world("at-once-note", 0);
+    let reply = Reply {
+        stdout: "task-add: folded into S7 - a note in its file specs/open/standalone-tasks/S7.md\n"
+            .to_owned(),
+        ..kept()
+    };
+    let said = super::filed(&dir, (reply, wrote), true, &gate);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let subject = git(&dir, &["log", "-1", "--format=%s"]);
+    assert!(subject.starts_with("a note in S7 filed from"), "{subject}");
+}
