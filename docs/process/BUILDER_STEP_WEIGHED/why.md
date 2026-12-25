@@ -7,7 +7,8 @@ one at a time summed to hours a day.
   So a second reader works the cost out again, and starts from no. A row is asked again when it asks for more
   minutes, commands or bytes; a row that asks for less is not. A rule added in prose names no command, so a file's length stands for it, with growth of up to `GROWN`, 1,000 bytes (a GUESS), let pass for a reworded line.
 - **`taken_out_stays_out`: a removal is remembered.** Lint was taken out of the builders on the GM's word, and put back later
-  when a lint fault was met further on. The session that put it back had not read the ruling, and no check named it (history.md).
+  when a lint fault was met further on. The session that put it back had not read the ruling, and no check named it (RN-063's
+  case, `docs/process/reviewer-notes/part-10.md`).
   The recipe is read as make expands it with no knob set; no source says why the line is drawn at a knob's default.
 - **`asked_at_promotion`: a step reaches the other builders when `develop` moves.** No source states that reason: the
   task line asks for promotion and gives none. What the check cannot see: a new cost inside a step already listed, and a hand-in

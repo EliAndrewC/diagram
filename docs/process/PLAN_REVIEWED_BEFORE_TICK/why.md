@@ -130,12 +130,13 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   or stub Approach block refuses the tick under `TASK_APPROACH_ANSWERED`. They are named here because the first reads the
   same review store and the deferral form's escape is logged as `plan-gate`.
 - **`start_not_held`: what the review protects is the tick and the landing**, and neither depends on when the code was written. It
-  stops at the spec's review: a plan sent back mostly asks for words or a measurement, while a wrong spec means the wrong thing built.
-  No guard holds it either way.
+  stops at the spec's review, since taking that in needs the GM's own word and a measurement of first spec reviews (history.md), and what
+  was measured is plan reviews: of the 69 blocked ones that could be read, 45 asked for code on what was there, 19 for wording or a
+  measurement, and 5 undid built work (`docs/process/audits/building-before-review-clears.md`). No guard holds it either way.
 - **`reviewed_beside_work`: a wrong plan is found before it is built, and the builder does not sit waiting for the verdict.** The
   reviewer reads the section and never the code, so code written meanwhile reopens nothing. A BLOCKED mostly names a part, a
-  place or a case left out, which is added to what is built (the GM's account, history.md; no count of what
-  they name is recorded); work is thrown away only where the finding makes it wrong, and
+  place or a case left out, which is added to what is built (the GM's account, history.md; the counts
+  above are not sorted that way); work is thrown away only where the finding makes it wrong, and
   where it says the task should not be done the builder stops and reports that. The hand-in still asks a CLEAR. It covers
   the two kinds that write a plan section and then change source, at review-tier `builder`, the one tier that asks a section.
   `start_not_held` is the same reason for a new feature's first task, whoever builds it. No guard holds it, and one place

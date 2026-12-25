@@ -26,7 +26,7 @@ rule here is either one or a check that one runs. No one layer sees every case.
   was handed in is no stall, and a batch still forming, or a lane whose runner wrote a batch's line within the stall's 45 minutes , wakes no
   one. A running wait is a lane-wait or watchdog of this session's tree (by `-C` or working directory; one of another tree neither passes
   the Stop nor is refused, unexplained) in `/proc`, or this session's background launch with no notice yet whose output was written within a
-  minute (GUESS; the notice of a finished wait came 7 s after it exited); a launch silent longer is a dead wait. Its limit: with no batch
+  minute (GUESS; a wait had its notice 7 s after its line, history.md); a launch silent longer is a dead wait. Its limit: with no batch
   open, no hand-in waiting and no stall it says nothing, which is `unwoken_stop`'s case. Do instead: start the watchdog with
   `run_in_background: true`.
 - **`woken_only_to_act`: a wake costs a turn of the session's whole context.** News - a batch landed, main fast-forwarded, a heartbeat while

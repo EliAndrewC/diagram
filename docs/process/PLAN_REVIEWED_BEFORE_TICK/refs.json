@@ -467,6 +467,10 @@
   "names": [
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "docs/process/audits/building-before-review-clears.md"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "specs/503-top-level-tidy/rulings-2026-11-25.md"
     },
     {
@@ -1584,6 +1588,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
       "name": "483 T46"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/why.md",
+      "name": "docs/process/audits/building-before-review-clears.md"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/why.md",

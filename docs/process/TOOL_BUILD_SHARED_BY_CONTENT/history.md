@@ -45,7 +45,7 @@
 ## A suite takes a kept build (2026-12-23, 516)
 
 - **Weighed**: a suite building the tools of the tree it stands in, or running kept ones. Three suites of a shell edit stood over 12 minutes
-  each in line for a compiler token.
+  each in line for a compiler token on 2026-12-23 (the message of commit `5cbba42282`).
 - **Taken**: `suite_waits_no_compile`, by hand on the GM's word as commit `5cbba42282` has it; no task records it.
 - **Reopens**: a suite green on a kept build that hid a red of the tree's own code.
 
@@ -59,7 +59,7 @@
 
 - **Weighed**: the shared builds of `staging`'s tools, made as its tip moved since 495 T36 and 501 T73, against none.
 - **Rejected**: keeping them: on 2026-12-23 they compiled for 527 minutes and saved `develop`'s builds 137 to 309, and 29 of 89 tips were never
-  used.
+  used (`docs/process/audits/build-slot/part-8.md`, "Staging's tools are built when a tree runs one").
 - **Rejected**: one shared build of `staging`'s made on demand: `one_build_serves_all` already hands a tree's build to the next.
 - **Taken**: `none_built_ahead`, by hand on the GM's word as `docs/process/audits/build-slot/part-8.md` has it.
 - **Reopens**: `develop`'s refresh shown to hold work up.
@@ -85,11 +85,11 @@
 
 ## Promotion waits for no build (2026-12-24)
 
-- **Weighed**: promotion waiting for `develop`'s refresh, or going on with the kept build. It had stood 21.8 minutes in 24 hours, 20.6 of
-  them with a hand-in waiting.
+- **Weighed**: promotion waiting for `develop`'s refresh, or going on with the kept build. It had stood 21.8 minutes in the 24 hours to
+  2026-12-24T18:23Z, 20.6 of them with a hand-in waiting (`docs/process/audits/build-slot/part-8.md`).
 - **Rejected**: builds made ahead brought back to shorten the wait, for the reason of the entry "Nothing built ahead".
-- **Taken**: `promotion_waits_for_no_build`. The GM's words stand in `docs/process/audits/build-slot/part-8.md`; no feature or task records
-  them.
+- **Taken**: `promotion_waits_for_no_build`. The GM's words stand in `specs/503-top-level-tidy/rulings-2026-12-24.md`, "Promotion does
+  not wait on the tool builds"; no task records the choice.
 - **Reopens**: a wrong promotion laid to the older tools.
 
 ## An ident of its own (2026-12-25, 528 T48)

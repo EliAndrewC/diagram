@@ -7,8 +7,12 @@ count (40 households, the old engine and the new by turns, 2026-10-27; `specs/43
   every change made for speed, since the GM named "any performance improvement ticket", and stops at a change with
   another goal, which he did not speak of.
 - **`count_refuses`: the count is the same on every run**, so a refusal says that the code changed and not the machine. It covers the
-  hamlet's accepted stages, and the stages of the building and compound maps. A hamlet stage is held only once accepted, because until
-  then it has no figure that a review found sound. Why no other work is counted is unexplained.
+  hamlet's accepted stages, and the stages of the building and compound maps. A hamlet stage is held only once accepted, as
+  `specs/443-work-budget-tooling/request.md` has it (section 5, item 3), which leaves the others to the older count of calls and
+  gives no further reason. Why no other work is counted is unexplained.
+  - The line stands at twice the budget since the GM, 2026-11-03, was "okay with things that are 50% higher or even twice as high": a
+    budget is an estimate, and twice it is still far less work than before (`specs/444-work-budget-program/request.md`, amendment 7;
+    its spec's FR-022).
   - A make target's time is judged and an engine stage's is not by two rulings of the GM, of 2026-08-30 and 2026-10-27. The load moves
     both times, and no source says why the first ruling stands for a target all the same.
 - **`timing_two_sided`: a time from last week was taken on another load**, so only a pair says what the change did.
