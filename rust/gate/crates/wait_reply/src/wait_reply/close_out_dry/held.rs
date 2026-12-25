@@ -115,8 +115,8 @@ mod e2e {
     use std::process::Command;
 
     // The open tasks' own command, run as the script sends it on real `bash`: the command's own text is what it tests. Catches a task of the
-    // builder's report, of `filed` or found by the conversion left out, and a closed one, the conversion, its close-out or another
-    // conversion's task put in.
+    // builder's report, of `filed` or found by the conversion, in a successor too, left out, and a closed one, the conversion,
+    // its close-out or another conversion's task put in.
     #[test]
     fn the_open_tasks_are_the_report_s_the_session_s_and_those_the_conversion_found() {
         let d = scratch("close-out-held");
@@ -130,6 +130,11 @@ mod e2e {
             "- [ ] T3 another\n- [ ] T4 found by T136\n",
         );
         put(at, "specs/487-z/tasks.md", "- [ ] T12 the session's\n");
+        // a feature at its cap has its filings in its successor, or in that one's (522 T92: 522 T41 and T89 one fault); their ring ends
+        put(at, "specs/485-x/spec.md", "**Successors**: 488\n");
+        put(at, "specs/488-a/spec.md", "**Successors**: 489, 485\n");
+        put(at, "specs/488-a/tasks.md", "- [ ] T41 a form in 485 T136's report\n- [x] T42 of 485 T136, done\n- [ ] T43 found by T136\n- [ ] T44 found by 485 T13\n");
+        put(at, "specs/489-b/tasks/01.md", "- [ ] T5 a form 485 T136 left\n- [ ] T6 [procedure: close-out] the close-out of 485 T136\n");
         put(at, "l7r-close-out/x", "");
         let command = |filed: &Value| {
             let found = json!([drifted(&[(ROUTE, CODE)])]);
@@ -146,12 +151,13 @@ mod e2e {
             String::from_utf8(out.stdout).unwrap()
         };
         let said = sh(&command(&json!(["487 T12 the session's words"])));
-        assert_eq!(said, "485 T65,485 T77,486 T3,487 T12\n");
+        assert_eq!(said, "485 T65,485 T77,486 T3,487 T12,488 T41,489 T5\n");
         let file = std::fs::read_to_string(at.join("l7r-close-out/485-T136-held1.md"));
         has(&file.unwrap(), "485 T65 [bugfix] the old lane tree\n");
         // no report and no task of the conversion's: none
         std::fs::remove_file(at.join("l7r-reports/485-T136.md")).unwrap();
         put(at, "specs/485-x/tasks/01.md", "");
+        put(at, "specs/485-x/spec.md", "");
         assert_eq!(sh(&command(&json!([]))), "NONE\n");
     }
 }

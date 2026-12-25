@@ -814,6 +814,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T92 (the close-out workflow filed 522 T89 beside 522 T41, one fault)": {
+   "sha256": "799bcd606bd2d2918d0e1f1f286fefc551bc19c9f3aaf6e868b8ac8a06ec7b46",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T92 Approach (checklist part A)": {
+   "sha256": "af5ba03d6e2e446bca0ea209aeecc57f5cd7ac04466616fd4b70eebe16e857c5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1487,6 +1499,64 @@
      "summary": "Runs of other targets and the older of two finished runs are left to T53, worked next",
      "class": "within",
      "why": "Already filed as its own task in this feature before T52; an order of work, not a case dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T92 (the close-out workflow filed 522 T89 beside 522 T41, one fault)",
+    "### T92 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T92-D1",
+     "summary": "openTasks' third search also reads the open tasks of every successor, following the Successors lines and ending on a ring",
+     "class": "within",
+     "why": "The task line asks for the successors' open tasks to be asked too; the whole chain is the full reading of that."
+    },
+    {
+     "id": "T92-D2",
+     "summary": "In a successor a line must name the conversion with its feature (519 T92); a bare T92 there is not listed",
+     "class": "within",
+     "why": "A bare id in a successor is that feature's own task, so nothing about the conversion is left out; the line that caused the incident reads '519 T92's report' and is listed."
+    },
+    {
+     "id": "T92-D3",
+     "summary": "Any such mention lists the task, not 'by' or 'in' alone, in the conversion's own feature too",
+     "class": "within",
+     "why": "Widens the search; T41's wording needs it, and it is the same fault at the neighbouring site."
+    },
+    {
+     "id": "T92-D4",
+     "summary": "The fix-reader still rules whether a listed task holds the fault; a fault none holds is still filed",
+     "class": "within",
+     "why": "Keeps the existing rule (500 T87) and drops no fault."
+    },
+    {
+     "id": "T92-D5",
+     "summary": "The report's ids, 'filed' and 'filing' are left as they are",
+     "class": "within",
+     "why": "The plan states they already carry each task's own feature or follow the successor, so the cause is not left standing there."
+    },
+    {
+     "id": "T92-D6",
+     "summary": "Test runs the open tasks' real command over a chain of two successors with a ring, with cases listed and not listed",
+     "class": "within",
+     "why": "The task line asks for a test."
+    },
+    {
+     "id": "T92-D7",
+     "summary": "T41 stands withdrawn and T89 stays open; nothing more is owed",
+     "class": "within",
+     "why": "The task line asks for one of the two withdrawn and notes history.md cites T89, so keeping T89 is what it points to."
+    },
+    {
+     "id": "T92-D8",
+     "summary": "Exits: builder-checks of wait_reply green, or the failure recorded and a cannot-be-done claim ruled by the arbiter; one landing",
+     "class": "within",
+     "why": "Sets how the work ends and relaxes nothing asked."
     }
    ]
   }
