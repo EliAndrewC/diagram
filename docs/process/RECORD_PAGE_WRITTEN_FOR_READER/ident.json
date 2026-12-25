@@ -9,6 +9,10 @@
   ],
   "enforcement": [
     {
+      "kind": "tool",
+      "what": "rust/gate/crates/research/src/record/rules.rs refuses, in the record's build, a question showing a session note's label, a Sources roster or a misplaced intro"
+    },
+    {
       "kind": "reviewer",
       "what": "The visible page speaks to its reader",
       "agent": "record-format"
@@ -18,6 +22,12 @@
     {
       "kind": "tool",
       "what": "the session notes record-format counted, from the review ledger, by the search in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/research/src/record/rules/tests.rs",
+      "why": "the form of a note, a citation or a registry entry, which CITATION_QUOTES_ITS_SOURCE.form_refused_at_build owns"
     }
   ]
 }

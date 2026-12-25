@@ -16,14 +16,26 @@
     {
       "file": "docs/guidance/research/research-record-rules/part-1.md",
       "citation": "<!-- PROCESS: RECORD_PAGE_WRITTEN_FOR_READER.heading_is_question -->"
+    },
+    {
+      "file": "docs/guidance/research/research-record-rules/part-2.md",
+      "citation": "<!-- PROCESS: RECORD_PAGE_WRITTEN_FOR_READER.shape_refused_at_build -->"
+    },
+    {
+      "file": "rust/gate/crates/research/src/record/rules.rs",
+      "citation": "// PROCESS: RECORD_PAGE_WRITTEN_FOR_READER.shape_refused_at_build"
     }
   ],
   "named_by": [
     ".claude/agents/record-format.md",
     "docs/guidance/research/research-doctrine.md",
     "docs/guidance/research/research-record-rules/part-1.md",
+    "docs/guidance/research/research-record-rules/part-2.md",
     "docs/process/CITATION_QUOTES_ITS_SOURCE/history.md",
-    "docs/process/CITATION_QUOTES_ITS_SOURCE/refs.json"
+    "docs/process/CITATION_QUOTES_ITS_SOURCE/refs.json",
+    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
+    "rust/gate/crates/research/src/record/rules.rs",
+    "rust/gate/crates/research/src/record/rules/tests.rs"
   ],
   "names": [
     {
@@ -36,7 +48,23 @@
     },
     {
       "file": "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/history.md",
+      "name": "496 T26"
+    },
+    {
+      "file": "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/history.md",
       "name": "503 T43"
+    },
+    {
+      "file": "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/history.md",
+      "name": "527 T91"
+    },
+    {
+      "file": "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/ident.json",
+      "name": "rust/gate/crates/research/src/record/rules.rs"
+    },
+    {
+      "file": "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/ident.json",
+      "name": "rust/gate/crates/research/src/record/rules/tests.rs"
     },
     {
       "file": "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/measurements/results/2026-12-23T17-31-51Z/commands.txt",
@@ -59,6 +87,18 @@
     {
       "file": "docs/guidance/research/research-record-rules/part-1.md",
       "rule": "RECORD_PAGE_WRITTEN_FOR_READER.heading_is_question"
+    },
+    {
+      "file": "docs/guidance/research/research-record-rules/part-2.md",
+      "rule": "RECORD_PAGE_WRITTEN_FOR_READER.shape_refused_at_build"
+    },
+    {
+      "file": "rust/gate/crates/research/src/record/rules.rs",
+      "rule": "RECORD_PAGE_WRITTEN_FOR_READER.shape_refused_at_build"
+    },
+    {
+      "file": "rust/gate/crates/research/src/record/rules/tests.rs",
+      "rule": "RECORD_PAGE_WRITTEN_FOR_READER.shape_refused_at_build"
     }
   ]
 }

@@ -263,6 +263,8 @@
     "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/CLAUDE.md",
     "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/history.md",
     "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/refs.json",
+    "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/history.md",
+    "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
     "docs/process/audits/citation-trials/523-T90.md",

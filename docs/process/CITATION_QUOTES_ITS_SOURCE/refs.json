@@ -41,6 +41,8 @@
     "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/refs.json",
     "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/why.md",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
+    "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/history.md",
+    "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/ident.json",
     "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/refs.json",
     "rust/gate/crates/research/src/record/rules.rs",
     "rust/gate/crates/research/src/record/rules/tests.rs"
@@ -107,6 +109,10 @@
     {
       "file": "docs/guidance/research/research-record-rules/part-2.md",
       "rule": "CITATION_QUOTES_ITS_SOURCE.readable_page"
+    },
+    {
+      "file": "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/ident.json",
+      "rule": "CITATION_QUOTES_ITS_SOURCE.form_refused_at_build"
     },
     {
       "file": "rust/gate/crates/research/src/record/rules.rs",

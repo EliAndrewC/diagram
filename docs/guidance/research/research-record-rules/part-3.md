@@ -23,8 +23,7 @@ are the form of every entry from here, new or revised:
    feature number, a task id, a spec directory, a test, a make target, an engine identifier - a constant, a
    function, a knob's code name, a module path - or a fetch verdict (`READ`, `SUMMARY-ONLY`, `UNFETCHABLE`) in the
    body goes into a comment beside the sentence it annotates, or is dropped when the sentence reads whole
-   without it. The `Sources:` roster stays visible: it is the reader's list of the works, and each key's
-   parenthetical says what the work contributed, nothing about when or how it was read. What is NOT a note for
+   without it. What is NOT a note for
    a session: a source key that links to its work; a GM ruling and the alternatives it declined (the decision the
    record owes its reader); the honest label on a claim - a GUESS, or a search that found nothing, with its date; an
    UNRESEARCHED, not yet searched.
@@ -103,8 +102,8 @@ and tracked; the Markdown they were converted from is gone (the GM, `specs/194-q
 `assets/record.css` and `assets/record.js` (the footnote hover; `../assets/` from `cities/`) - plus, on a research
 page, its derived `citations/<name>.js` before `record.js` - and its body is one
 `<main>`. Section ids are the record's anchors (`github_anchor` in `interactive/sources.py` - GitHub's rule, kept
-when the record converted), the registry's entries are `<h3 id="<key>"><code>key</code></h3>`, and a section's
-sources roster is `<p><strong>Sources:</strong> ...</p>`, which the map's modal reads. The maps' "See references"
+when the record converted), the registry's entries are `<h3 id="<key>"><code>key</code></h3>`, and a section
+carries no sources roster (`part-2.md`, feature 292). The maps' "See references"
 opens these pages locally (`../../../research/<name>.html#<id>`). GitHub shows a committed `.html` as source, so
 the reading path is the local page, not GitHub. The record's `CLAUDE.md` and this file stay Markdown: they are instructions,
 not the record.

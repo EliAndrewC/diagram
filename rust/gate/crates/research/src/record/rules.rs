@@ -159,6 +159,7 @@ pub fn entry_refusals(key: &str, entry: &Entry, canon: &BTreeSet<String>) -> Vec
     out
 }
 
+// PROCESS: RECORD_PAGE_WRITTEN_FOR_READER.shape_refused_at_build
 // A question fragment's refusals (rows 45, 46 and 57), `place` its file.
 #[must_use]
 pub fn fragment_refusals(place: &str, fragment: &str) -> Vec<String> {

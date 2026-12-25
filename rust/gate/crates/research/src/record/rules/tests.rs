@@ -195,6 +195,7 @@ fn a_canon_entry_links_the_gm_s_notes_on_github() {
     assert!(elsewhere[0].contains("a canon entry links the GM's notes on GitHub"));
 }
 
+// Asserts RECORD_PAGE_WRITTEN_FOR_READER.shape_refused_at_build.
 #[test]
 fn session_notes_shown_and_a_sources_roster_are_refused() {
     let ok = "<h3>Q</h3>\n<!-- Grounds: x; Evidence: y -->\n<p>Prose.</p>";
@@ -209,6 +210,7 @@ fn session_notes_shown_and_a_sources_roster_are_refused() {
     assert!(shown[2].starts_with("q.html: a `Sources:` roster"));
 }
 
+// Asserts RECORD_PAGE_WRITTEN_FOR_READER.shape_refused_at_build.
 #[test]
 fn an_intro_opens_the_question_once_and_cites_nothing() {
     let ok = r#"<h3>Q</h3><p class="intro">Why it matters.</p><p>Findings<sup class="fn" data-note="a"></sup>.</p>"#;

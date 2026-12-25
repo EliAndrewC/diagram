@@ -19,3 +19,14 @@
 - **Reopens**: the record's pages written for another kind of reader.
 - **Measurements**: what the check finds
   - `2026-12-23T17-31-51Z`: of 1,016 counts of session notes in the ledger, 948 are none, 60 one and 8 two
+
+## The shapes refused by the build (2026-12-21, 496 T26; placed 2026-12-25, 527 T91)
+
+- **Weighed**: the tests that held these shapes went with pytest, and nothing refused them since (496 T26).
+- **Weighed**: which decision owns it: this one, `CITATION_QUOTES_ITS_SOURCE` or `RECORD_CHECKS_OWED_BY_WORDS`.
+- **Taken**: `shape_refused_at_build`, here: it applies `session_note_hidden` at the build, and the roster and the intro are likewise about
+  what the reader meets on the page. Run over the live record on 2026-12-21, the refusals found no page to mend.
+- **Rejected**: `CITATION_QUOTES_ITS_SOURCE`: the same file's refusals of a note or a registry entry are its rule; these shapes hold
+  whether or not a quotation is sound.
+- **Rejected**: `RECORD_CHECKS_OWED_BY_WORDS`: it says when an agent's check is owed, and the build reads every question each time.
+- **Reopens**: a page that a reader needs one of these shapes on, refused by the build.

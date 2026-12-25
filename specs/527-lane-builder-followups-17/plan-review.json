@@ -187,6 +187,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T91 (a card said no guard refuses a page, while the record's build refuses three shapes of one)": {
+   "sha256": "ce9a406ffc1d14b5af7c6e93bdb3cd44d6f7fe94a846f75541fdb692c50f656f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T91 Approach (checklist part A)": {
+   "sha256": "f4add4ad6ff7d230bcd12205b4a6bfa7b83753744331906822ba266e0bc10b4e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -469,6 +481,58 @@
      "summary": "Done is: no 'first pass'/'first-pass' in the file, a lower word count, and make builder-checks clean",
      "class": "within",
      "why": "Measures the task line's own two conditions, the untrue statements gone and fewer words."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T91 (a card said no guard refuses a page, while the record's build refuses three shapes of one)",
+    "### T91 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T91-1",
+     "summary": "The existing card RECORD_PAGE_WRITTEN_FOR_READER takes a rule, shape_refused_at_build, rather than another or a new card",
+     "class": "within",
+     "why": "The task line names this card, its why.md and history.md as what takes the rule."
+    },
+    {
+     "id": "T91-2",
+     "summary": "Documents and comments alone; no tool's behavior changes",
+     "class": "within",
+     "why": "The task is that the card misstates what the build does; the fault asked about is the statement, not the refusals."
+    },
+    {
+     "id": "T91-3",
+     "summary": "The card names the refused shapes (shown Grounds:/Evidence:, Sources: roster, wrong-shaped intro), drops 'No guard refuses a page', and keeps that neither check has an escape",
+     "class": "within",
+     "why": "All the shapes the task line lists are covered and the false sentence goes."
+    },
+    {
+     "id": "T91-4",
+     "summary": "why.md states where the refusal stops; history.md weighs the three decisions that could own the rule",
+     "class": "within",
+     "why": "Describes the limits the build already has; it sets no new limit."
+    },
+    {
+     "id": "T91-5",
+     "summary": "Cited above fragment_refusals and in research-record-rules part-2, and named by each of its two tests",
+     "class": "within",
+     "why": "The task line asks for the citation and the two tests' naming."
+    },
+    {
+     "id": "T91-6",
+     "summary": "Roster instructions in research-record-rules part-3 (two) and part-4 (one), found by a search of docs/guidance, research and .claude, are fixed in this task",
+     "class": "within",
+     "why": "Goes past the task's named files to the same fault elsewhere and leaves nothing found unfixed; it widens, never narrows."
+    },
+    {
+     "id": "T91-7",
+     "summary": "Exits: green on make builder-checks; red is recorded and set down, a claim that it cannot be done going to the arbiter; one landing",
+     "class": "within",
+     "why": "Working procedure; it drops no part of the task."
     }
    ]
   }

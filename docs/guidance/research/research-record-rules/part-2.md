@@ -50,7 +50,9 @@ The GM, `specs/194-quoted-footnotes-html-record/request.md`, "Feature 194 - the 
   `specs/503-top-level-tidy/rulings-2026-09-06.md`, "A reference QUOTES the passage it rests on, and the quote is checked
   (2026-09-06)"), and a `quote-check` reports a hyphen for a dash or an Americanized spelling as `DIFFERS`. A SUMMARY-ONLY source is
   NOT cited (feature 195, below); the GM's own notes (`URL: none`) quote the note. Nothing is quoted from memory.
+<!-- PROCESS: RECORD_PAGE_WRITTEN_FOR_READER.shape_refused_at_build -->
 - a section carries no `<p><strong>Sources:</strong> ...</p>` roster (feature 292): its sources are the keys its footnotes cite.
+  The record's build refuses one.
 
 ## A citation LINKS to a page where its quote can be READ - or there is no citation (GM 2026-09-06, feature 195)
 
