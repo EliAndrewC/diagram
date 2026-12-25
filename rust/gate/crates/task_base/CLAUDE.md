@@ -9,6 +9,7 @@ It names no other task crate. A file's head comment says how it works and why. U
 | `open_tasks.rs` | a feature's open tasks, read and written whole over `tasks.md` and its `tasks/` parts |
 | `insert.rs` | the text a filing puts into a file, and the form of a task's box line |
 | `held.rs` | whether a history holds a commit, by its author's time and subject |
+| `history.rs` | the shared branches' histories kept between runs, which those two read |
 | `carried.rs` | a batch's fix-up that `make lane-end` carried |
 | `lacked.rs` | which of the main checkout's commits `staging` lacks, by content and not by `staging..HEAD` |
 | `run_held.rs` | one builder a task, whether the run list or a hand brief started it; and whether a report was written since a start |

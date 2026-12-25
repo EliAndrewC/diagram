@@ -297,6 +297,29 @@ fn a_released_task_branch_at_a_take_main_merge_carries_no_change_of_its_own() {
     );
 }
 
+// One question of git serves every ref: each is still told by its own history, and a question git cannot answer calls none reached.
+#[test]
+fn each_ref_is_told_apart_in_the_one_reading_of_all() {
+    let (_dir, root, _e, tree) = held("done-off-two", "T01");
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    let merge = take_main(&root, "one");
+    git(&root, &["update-ref", "refs/heads/task/9001-T05", &merge]);
+    put(&tree, "scripts/h.py", "s = 1\n");
+    git(&tree, &["add", "-A"]);
+    git(&tree, &["commit", "-qm", "9001 T77: lost"]);
+    let lost = git(&tree, &["rev-parse", "HEAD"]);
+    for task in ["T77", "T78"] {
+        let branch = format!("refs/heads/task/9001-{task}");
+        git(&root, &["update-ref", &branch, &lost]);
+    }
+    let said = super::super::off_staging(&root);
+    assert!(said.starts_with("builder-done: 2 done commit(s)"), "{said}");
+    assert_eq!(said.matches("NEVER REACHED STAGING").count(), 2, "{said}");
+    assert!(!said.contains("9001-T05"), "{said}");
+    let none = super::super::whole::Ahead::of(Path::new("/no/such/clone"), &[]);
+    assert!(none.work(&lost));
+}
+
 #[test]
 fn an_ended_batch_s_fix_up_the_lane_carried_onto_staging_is_held_by_its_carried_copy() {
     // the lane's end carries a fix-up onto staging as a commit of its own, under another subject and author's time, so the carried

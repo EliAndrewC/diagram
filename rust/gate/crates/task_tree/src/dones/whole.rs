@@ -23,6 +23,7 @@
 // A fix-up that the lane's end carried is a commit with a subject of its own there, so the rule for a carried commit (`held_by`)
 // does not find it; `carried::copies` does.
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
@@ -173,6 +174,8 @@ pub fn off_staging_of(clone: &Path, read: Result<Vec<Done>, String>) -> String {
         .as_deref()
         .map(l7r_base::builder_pool::read)
         .unwrap_or_default();
+    let ahead = Ahead::of(clone, &off);
+    let mut open = BTreeMap::new();
     let off_count = off.len();
     let mut shown = off_count;
     let mut out = head(off_count);
@@ -200,10 +203,14 @@ pub fn off_staging_of(clone: &Path, read: Result<Vec<Done>, String>) -> String {
                 "  {name} {short} (the lane's repair {r}) - waits on its batch, which carries it: make lane"
             )
             }
-        } else if !lost(clone, &all, d, &pool) {
+        } else if !lost(&ahead, &all, d, &pool) {
             shown -= 1;
             Ok(())
-        } else if let Some(task) = kept_for(clone, &all, d).filter(|_| last.is_none()) {
+        } else if let Some(task) = last
+            .is_none()
+            .then(|| kept_for(clone, &all, d, &mut open))
+            .flatten()
+        {
             writeln!(out, "  {name} {short} - kept, not handed in: the next handout of {task}, still open, builds on it")
         } else {
             writeln!(out, "  {name} {short} - NEVER REACHED STAGING (lost work): make carry COMMIT={} in a tree at staging, then make file-staged", d.sha)
@@ -222,20 +229,76 @@ fn head(n: usize) -> String {
 
 // The first task the ref `d` stands for (`all`'s under its name) whose box is open on `staging`, as `<feature> <task>`; none where
 // each is ticked, or no tasks.md there holds one. An open box alone does not tell kept work from a lost hand-in, whose tick was lost
-// with it, so the caller asks too that the pool's log holds no `done` line of the commit.
-fn kept_for(clone: &Path, all: &[Done], d: &Done) -> Option<String> {
+// with it, so the caller asks too that the pool's log holds no `done` line of the commit. `open` is each feature's open tasks as this run
+// has read them, so a feature is read once for all its refs.
+fn kept_for(
+    clone: &Path,
+    all: &[Done],
+    d: &Done,
+    open: &mut BTreeMap<String, String>,
+) -> Option<String> {
     all.iter().filter(|o| o.refname == d.refname).find_map(|o| {
         let (f, t) = o.name.rsplit_once('-')?;
-        let home = l7r_gate_task_base::feature_path_at(clone, STAGING, f)?;
-        let show = |rel: &str| {
-            let (ok, text, _) = super::git(clone, &["show", &format!("{STAGING}:{home}/{rel}")]);
-            ok.then_some(text)
-        };
-        let open = l7r_records::features::task_view::open_tasks_at(&show, clone, STAGING, &home);
+        let open = open
+            .entry(f.to_owned())
+            .or_insert_with(|| open_of(clone, f));
         open.lines()
             .any(|l| l.starts_with(&format!("- [ ] {t} ")))
             .then(|| format!("{f} {t}"))
     })
+}
+
+// The open tasks of the feature `f` as `staging` holds them; empty where it holds no such feature.
+fn open_of(clone: &Path, f: &str) -> String {
+    let Some(home) = l7r_gate_task_base::feature_path_at(clone, STAGING, f) else {
+        return String::new();
+    };
+    let show = |rel: &str| {
+        let (ok, text, _) = super::git(clone, &["show", &format!("{STAGING}:{home}/{rel}")]);
+        ok.then_some(text)
+    };
+    l7r_records::features::task_view::open_tasks_at(&show, clone, STAGING, &home)
+}
+
+// Every commit that the refs asked of reach and neither `staging` nor `origin/main` does, each with its parents, by one question of git for
+// all the refs; none where git could not answer.
+pub(super) struct Ahead(Option<BTreeMap<String, Vec<String>>>);
+
+impl Ahead {
+    pub(super) fn of(clone: &Path, off: &[&Done]) -> Self {
+        let mut args = vec!["rev-list", "--parents"];
+        args.extend(off.iter().map(|d| d.sha.as_str()));
+        args.push("--not");
+        for rev in [STAGING, "refs/remotes/origin/main"] {
+            if super::git(clone, &["rev-parse", "-q", "--verify", rev]).0 {
+                args.push(rev);
+            }
+        }
+        let (ok, list, _) = super::git(clone, &args);
+        let commit = |line: &str| {
+            let mut shas = line.split_whitespace().map(str::to_owned);
+            Some((shas.next()?, shas.collect()))
+        };
+        Self(ok.then(|| list.lines().filter_map(commit).collect()))
+    }
+
+    // Whether `sha`'s history has a commit here that is no merge.
+    pub(super) fn work(&self, sha: &str) -> bool {
+        let Some(ahead) = &self.0 else {
+            return true;
+        };
+        let (mut todo, mut seen) = (vec![sha], BTreeSet::new());
+        while let Some(at) = todo.pop() {
+            let Some(parents) = ahead.get(at).filter(|_| seen.insert(at)) else {
+                continue;
+            };
+            if parents.len() < 2 {
+                return true;
+            }
+            todo.extend(parents.iter().map(String::as_str));
+        }
+        false
+    }
 }
 
 // Whether the commit of the ref `d` is lost work: no tree of `pool` is held for a task the ref stands for (`all`'s under its name),
@@ -245,7 +308,7 @@ fn kept_for(clone: &Path, all: &[Done], d: &Done) -> Option<String> {
 // A held tree can stand detached in the middle of its hand-in, so its branch may look abandoned when it is not. A merge is left out
 // because the content of a merge that takes main in reaches `staging` through the hand-in. A git that cannot answer reads as lost,
 // so that the notice is given and not dropped.
-fn lost(clone: &Path, all: &[Done], d: &Done, pool: &[l7r_base::builder_pool::Tree]) -> bool {
+fn lost(ahead: &Ahead, all: &[Done], d: &Done, pool: &[l7r_base::builder_pool::Tree]) -> bool {
     let held = all.iter().filter(|o| o.refname == d.refname).any(|o| {
         let (f, t) = o.name.rsplit_once('-').unwrap_or_default();
         pool.iter().any(|h| {
@@ -257,12 +320,5 @@ fn lost(clone: &Path, all: &[Done], d: &Done, pool: &[l7r_base::builder_pool::Tr
     if held {
         return false;
     }
-    let mut args = vec!["rev-list", "--no-merges", "-n1", d.sha.as_str(), "--not"];
-    for rev in [STAGING, "refs/remotes/origin/main"] {
-        if super::git(clone, &["rev-parse", "-q", "--verify", rev]).0 {
-            args.push(rev);
-        }
-    }
-    let (ok, carried, _) = super::git(clone, &args);
-    !ok || !carried.trim().is_empty()
+    ahead.work(&d.sha)
 }

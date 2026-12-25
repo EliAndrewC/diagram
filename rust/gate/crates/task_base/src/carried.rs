@@ -32,12 +32,20 @@ pub fn copies(clone: &Path, rev: &str, commits: &[String]) -> BTreeMap<String, S
     if commits.is_empty() {
         return BTreeMap::new();
     }
-    let grep = format!("--grep={CARRIED}");
-    let (_, log, _) =
-        crate::held::git(clone, &["log", "--format=%H%x09%s", "-F", &grep, rev, "--"]);
-    let subjects: Vec<(&str, &str)> = log
-        .lines()
-        .filter_map(|l| l.split_once('\t'))
+    let (kept, log);
+    let subjects: Vec<(&str, &str)> = if let Some(text) = crate::history::of(clone, rev) {
+        kept = text;
+        crate::history::rows(&kept)
+            .map(|r| (r.sha, r.subject))
+            .collect()
+    } else {
+        let grep = format!("--grep={CARRIED}");
+        let args = ["log", "--format=%H%x09%s", "-F", &grep, rev, "--"];
+        log = crate::held::git(clone, &args).1;
+        log.lines().filter_map(|l| l.split_once('\t')).collect()
+    };
+    let subjects: Vec<(&str, &str)> = subjects
+        .into_iter()
         .filter(|(_, s)| s.starts_with(LANE_END))
         .collect();
     commits

@@ -2,6 +2,7 @@
 
 pub mod carried;
 pub mod held;
+pub mod history;
 pub mod insert;
 pub mod lacked;
 pub mod open_tasks;
