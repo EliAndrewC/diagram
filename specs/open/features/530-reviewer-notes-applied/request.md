@@ -12,3 +12,9 @@ The GM, 2026-12-25, about 3:10 PM ET, verbatim (dictated):
 - The way to check them off exists and has never been used: `docs/process/coverage.jsonl` holds one row an item, `UNCOVERED`, `COVERED` by named idents or `DECLINED` with a reason (`REVIEWER_NOTE_NEVER_LOST`). All 264 rows read `UNCOVERED`. `make coverage-bundle`, the `coverage-check` agent and `make coverage-checked` judge a COVERED row; no ruling was ever recorded.
 - It has no mark for "partly done" but the splitting of an item into parts, each with a row of its own, and `COVERED` means a decision speaks to the concern, not that the concern is solved.
 - Many items are likely done already without a mark: 528 wrote decisions for what was built, RN-240 to RN-264 were worked on as they came.
+
+## The GM, 2026-12-25, about 3:20 PM ET, verbatim: marking what is addressed, and where the marks are kept
+
+> And for the thing that you said about a good share of the notes to be done already, that's a great point. And I think that part of what we should be doing here is marking off which of our process reviewer notes kind of have already been addressed in full, which of them have been addressed partially, but maybe not measured or if we don't know if we're doing a good job or whatever, and which ones have been not even started. Like, that's you know, gonna be important for making sure that we sort of haven't missed stuff, you know? And I don't know. Honestly, that information about the notes feels like it's maybe metadata that shouldn't result in checked-in files, you know? Kind of for the same reason that task metadata is not checked in. What do you think?
+
+The session answered yes.
