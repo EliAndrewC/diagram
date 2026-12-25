@@ -19,6 +19,7 @@ use l7r_gate_core::spawn;
 
 use super::super::unfinished::{git, git_apart, lines, merge_tree};
 use super::super::{common_dir, io};
+pub use super::ledger::unions;
 use super::ledger::NO_UNION;
 use super::{claims_rows, feature_dir, ident_json, refs_ident, resolve_all, Form, NO_DRIVER, PAGE};
 

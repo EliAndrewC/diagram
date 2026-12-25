@@ -59,3 +59,5 @@
   22 cores, where 2 of 19 passed the limit: a refusal there would have stopped sound work. With each thing read once
   (the same evening), 24 whole asks over 8 held trees at a load of 45 to 71: median 1.3 s, longest 5.4 s, from an unoptimized build; the 24
   asked in turn of the build before it: 1.6 s and 5.3 s.
+  Later 1 of 40 passed the limit at a load of 47: work that edited `research/source-attempts.jsonl`, 19 MB, whose union merge stops nothing.
+  With such a file left unread, 40 asks over 9 held trees at a load of 50 to 56: median 1.3 s, longest 3.4 s.

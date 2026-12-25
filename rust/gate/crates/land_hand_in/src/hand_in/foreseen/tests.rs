@@ -232,6 +232,32 @@ fn each_step_is_written_as_it_begins() {
     );
 }
 
+// A file of git's union merge that both edited stops no hand-in, so the ask ends without reading it; a conflict beside it is told, and it
+// is named in none. One of 19 MB took the ask past its limit.
+#[test]
+fn a_file_of_the_union_merge_that_both_edited_is_never_read() {
+    let (dir, root, tree) = pool("foreseen-union");
+    let rules = (".gitattributes", "log.jsonl merge=union\n");
+    on_staging(&root, "the base", &[rules, ("log.jsonl", "0\n")]);
+    handed_out(&root, &tree);
+    let theirs = [("log.jsonl", "0\n1\n"), (CODE, "fn theirs() {}\n")];
+    on_staging(&root, "theirs", &theirs);
+    put(&tree, "log.jsonl", "0\n2\n");
+    let at = dir.join("steps");
+    std::fs::write(&at, "").unwrap();
+    let steps = Steps(Some(at.clone()));
+    let words = ["refuse".to_owned()];
+    silent(&cli_at(&words, &tree, &|_| Ok(Base::Staged), &steps));
+    let text = std::fs::read_to_string(&at).unwrap();
+    let last = "what the work and staging each changed\n";
+    assert!(text.ends_with(last), "{text}");
+    put(&tree, CODE, "fn mine() {}\n");
+    let said = ask(&tree, "refuse");
+    assert_eq!(said.code, CONFLICT);
+    has(&said.stderr, CODE);
+    assert!(!said.stderr.contains("log.jsonl"), "{}", said.stderr);
+}
+
 // Only what both sides changed is read: a file the work moved is found under its new name, and one left unmerged beside the question
 // hides no conflict.
 #[test]
