@@ -84,6 +84,16 @@
   unchanged not held, for the reasons why.md gives.
 - **Reopens**: a footnote held where no fix was tried.
 
+## One trigger a page and round, not one a footnote (2026-12-24, 526 T75)
+
+- **Weighed**: a trigger for each footnote flagged twice, as 399 built it, against one for the page naming them all, after the
+  hold stopped question 0486's already allowed read about 10 minutes for a second footnote (the `tooling_fix` of
+  `round:quote-check|q:0486@4`, `specs/514-money-debt-and-clothing-care/arbiter.jsonl`).
+- **Rejected**: naming only the footnotes the refused bundle carries, since a page's notes may go out in several bundles of a
+  round, each then opening a trigger.
+- **Taken**: `quote_fix_held`, one trigger for every footnote of the page flagged `HOLD_AT` rounds running.
+- **Reopens**: a page ruled twice in one round.
+
 ## A ruling: a row of the GM's review, or the arbiter's own record (2026-10-26, 432 T02)
 
 - **Weighed**: each ruling queued as a row of the GM's review, as 375 FR-012 had it and the `decision.md` this directory replaced

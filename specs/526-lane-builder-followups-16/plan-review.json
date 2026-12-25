@@ -584,6 +584,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "round-arbiter"
+  },
+  "### T75 (one trigger a page and round holds every footnote whose fix keeps failing: the round arbiter's own fix, `round:quote-check|q:0486@4`)": {
+   "sha256": "b5fc48c01b3f7215a67bfb5e7ab798fcf269749e143f5ad2b81424d6a3e8e499",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T75 Approach (checklist part A)": {
+   "sha256": "9a8e52800e1bc62d4fef5ebaec9976c05ce42565abbc84b39ba6cc1e35b1de60",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1840,6 +1852,66 @@
    ],
    "tasks": [
     "T93"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T75 (one trigger a page and round holds every footnote whose fix keeps failing: the round arbiter's own fix, `round:quote-check|q:0486@4`)",
+    "### T75 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T75-1",
+     "summary": "One trigger a page, its detail naming every footnote of the page flagged in HOLD_AT rounds with its flagged lines, those the bundle does not carry included",
+     "class": "within",
+     "why": "The task line asks for exactly this: every flagged footnote of the unit and round listed in one trigger."
+    },
+    {
+     "id": "T75-2",
+     "summary": "The ruling clears every footnote the trigger was opened for: count 1 after a continue, else 0",
+     "class": "within",
+     "why": "The task line: one ruling clears them all. The count after a continue keeps 399 FR-002's one more round, tripping again on a further flag."
+    },
+    {
+     "id": "T75-3",
+     "summary": "A footnote that comes due while the page's trigger is open waits on it, opens no second one then, and is not cleared by its ruling",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It can cost a second ruling on one page, so it narrows 'once, not once a footnote'. But what one ruling clears is what the trigger listed, and 399 FR-002 holds a footnote until the arbiter rules on a detail naming it and its findings; clearing one never shown would let it past with no ruling. The footnotes already due at opening, the case the task was filed on, are all listed and cleared."
+    },
+    {
+     "id": "T75-4",
+     "summary": "A bundle of several pages opens each page's trigger at once and is refused once naming them all",
+     "class": "within",
+     "why": "The task's unit is the page; opening them together serves one stop and one batch ruling rather than one a page in turn."
+    },
+    {
+     "id": "T75-5",
+     "summary": "A footnote the bundle carries unchanged since it was flagged is neither held nor listed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrower than 'every flagged footnote' read literally, but already set by accepted 399 FR-002, which trips only on a footnote dispatched again changed once more; with no new fix tried there is no failing fix to rule on."
+    },
+    {
+     "id": "T75-6",
+     "summary": "A footnote flagged once, or passed at its last reading, is never held or listed; HOLD_AT stays 2; round number, home feature and refusal wording kept",
+     "class": "within",
+     "why": "399 FR-002's two rounds and FR-003, unchanged; the task asks for no change to the count."
+    },
+    {
+     "id": "T75-7",
+     "summary": "Only fixloop.rs changes; the round cap's own trigger is left, being a unit's already",
+     "class": "within",
+     "why": "The task names hold in that file, and the plan states the other trigger is not opened a footnote at a time."
+    },
+    {
+     "id": "T75-8",
+     "summary": "The hand-in carries ARBITER_FIX for round:quote-check|q:0486@4, which writes the done row; 514's T04, T06 and T09 are ticked after it",
+     "class": "within",
+     "why": "The task line asks for the fix to be recorded so that feature 514's ticks are released."
+    }
    ]
   }
  ]
