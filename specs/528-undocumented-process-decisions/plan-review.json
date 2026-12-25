@@ -4315,6 +4315,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T95": {
+   "section_sha256": "b097e1407ac6311cfbeefacb0fd67eff91e861c8731263acece2b273cde821b0",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The finding becomes a rule, left_attempt_ended_from_its_log, on the existing DEAD_RUNNER_RESTARTS_ITSELF: card, why, history (477 T646 and 528 T95), ident.json",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules, checked against what exists; FR-003 asks for the files under the placed ident."
+    },
+    {
+     "id": "D2",
+     "summary": "Documents and comments alone; no behavior moves",
+     "class": "within",
+     "why": "FR-006 and SC-004 say exactly this; the GM called it a documentation task."
+    },
+    {
+     "id": "D3",
+     "summary": "The card states the rule with its limit: that gate is not run again, but a killed attempt that had asked for no fix-up is run again as the batch's next attempt",
+     "class": "within",
+     "why": "The GM asked to document the current state, and FR-003 repeats it. The task line's flat 'never runs the gate again' is the session's wording, and stating where the rule stops is fuller documentation, not less."
+    },
+    {
+     "id": "D4",
+     "summary": "The rule is stated for validation's runner alone, since only its step calls orphan.rs",
+     "class": "within",
+     "why": "It describes the reach the code has; a wider statement would document behavior that does not exist, against FR-003's current state."
+    },
+    {
+     "id": "D5",
+     "summary": "Cited at orphan, adopt and take, and asserted by every test of orphan/tests.rs",
+     "class": "within",
+     "why": "FR-005 asks for the code that carries the rule to cite it; these are the places the task line names."
+    },
+    {
+     "id": "D6",
+     "summary": "The end-to-end test in lane_snapshot is left with no Asserts line",
+     "class": "within",
+     "why": "FR-005 and SC-002 ask for the citation where the rule is carried, which is orphan.rs, cited at all three functions; that test exercises the rule from another crate and does not carry it. The rule's own tests all assert it, so nothing the GM asked to be found is left unfindable."
+    },
+    {
+     "id": "D7",
+     "summary": "The finding's outcome names the rule",
+     "class": "within",
+     "why": "SC-001 and SC-002 require each finding to have an outcome naming its rule."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -4668,6 +4718,18 @@
   },
   "### T72 Approach (checklist part A)": {
    "sha256": "5e5f9b54bf30b68c743b9c07fe89b8c1c91a228dfb44d859e015cd876256d00c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T95 (finding 03.6 of `findings/FOREIGN_RED_EJECTS_NOTHING.jsonl`: the rule on a killed runner's attempt stands in the code and cites no decision)": {
+   "sha256": "8c382ed0a16a0a1b94650aa0121c5268191e8472b4ebea59710ff6ad72cdf36a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T95 Approach (checklist part A)": {
+   "sha256": "5a8e5b270b46f2df1afa15c331a63677f298c3d0a93c76633154bdf5608408f5",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -9334,6 +9396,58 @@
      "summary": "Done is make builder-checks and check process-idents green, the finding given its outcome and the code diff comments alone, in one landing.",
      "class": "within",
      "why": "Matches SC-002, SC-004 and FR-002. It does not list SC-003's process-format verdict but does not waive it either; that stays owed by the spec."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T95 (finding 03.6 of `findings/FOREIGN_RED_EJECTS_NOTHING.jsonl`: the rule on a killed runner's attempt stands in the code and cites no decision)",
+    "### T95 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The finding becomes a rule, left_attempt_ended_from_its_log, on the existing DEAD_RUNNER_RESTARTS_ITSELF: card, why, history (477 T646 and 528 T95), ident.json",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules, checked against what exists; FR-003 asks for the files under the placed ident."
+    },
+    {
+     "id": "D2",
+     "summary": "Documents and comments alone; no behavior moves",
+     "class": "within",
+     "why": "FR-006 and SC-004 say exactly this; the GM called it a documentation task."
+    },
+    {
+     "id": "D3",
+     "summary": "The card states the rule with its limit: that gate is not run again, but a killed attempt that had asked for no fix-up is run again as the batch's next attempt",
+     "class": "within",
+     "why": "The GM asked to document the current state, and FR-003 repeats it. The task line's flat 'never runs the gate again' is the session's wording, and stating where the rule stops is fuller documentation, not less."
+    },
+    {
+     "id": "D4",
+     "summary": "The rule is stated for validation's runner alone, since only its step calls orphan.rs",
+     "class": "within",
+     "why": "It describes the reach the code has; a wider statement would document behavior that does not exist, against FR-003's current state."
+    },
+    {
+     "id": "D5",
+     "summary": "Cited at orphan, adopt and take, and asserted by every test of orphan/tests.rs",
+     "class": "within",
+     "why": "FR-005 asks for the code that carries the rule to cite it; these are the places the task line names."
+    },
+    {
+     "id": "D6",
+     "summary": "The end-to-end test in lane_snapshot is left with no Asserts line",
+     "class": "within",
+     "why": "FR-005 and SC-002 ask for the citation where the rule is carried, which is orphan.rs, cited at all three functions; that test exercises the rule from another crate and does not carry it. The rule's own tests all assert it, so nothing the GM asked to be found is left unfindable."
+    },
+    {
+     "id": "D7",
+     "summary": "The finding's outcome names the rule",
+     "class": "within",
+     "why": "SC-001 and SC-002 require each finding to have an outcome naming its rule."
     }
    ]
   }

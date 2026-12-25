@@ -22,6 +22,15 @@
   crucial fixes (486 request.md); the cap and its figures are the spec's own choice.
 - **Reopens**: a runner found dead with work waiting and no `restart` or `gave-up` line after it.
 
+## An attempt left by a killed runner (2026-12-16, 477 T646, ask:lane-551-dead-attempt)
+
+- **Weighed**: the attempt ended by hand, its gate run again, or its end read from its own log.
+- **Rejected**: by hand: batch lane-551's gate ended red 29 minutes after its runner was killed, and the batch stood 25 minutes more, to a
+  `make lane-end`.
+- **Rejected**: the gate run again: it costs a gate's minutes for reds the log already holds.
+- **Taken**: `left_attempt_ended_from_its_log`.
+- **Reopens**: a batch that stands on a killed runner's attempt after its gate's end, with a runner alive.
+
 ## A batch already refused (2026-12-21, 499 T47)
 
 - **Weighed**: any open batch read as work, or one stopped for repeated reds left out.
@@ -50,3 +59,10 @@
     after a kill and 36 after an error, those a median 32 s from the `stop` line, the longest 86; 7 `gave-up` lines, all validation's,
     on two days; one restart by validation's runner, on 2026-12-13.
 - **Reopens**: a rule about a dead runner found in the code that this card does not hold.
+
+## The home of the left attempt's rule (2026-12-25, 528 T95)
+
+- **Weighed**: `FOREIGN_RED_EJECTS_NOTHING`, beside whose rules the finding was read, or this ident.
+- **Rejected**: `FOREIGN_RED_EJECTS_NOTHING`: it says whose a red is, and this rule is about a runner that died.
+- **Taken**: this ident, the rule as the code has it; no behavior changed.
+- **Reopens**: an attempt ended from its log for a cause other than a dead runner.

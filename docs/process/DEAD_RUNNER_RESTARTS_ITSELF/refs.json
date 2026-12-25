@@ -2,6 +2,18 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "rust/gate/crates/lane_batch/src/run/orphan.rs",
+      "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.left_attempt_ended_from_its_log"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/orphan.rs",
+      "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.left_attempt_ended_from_its_log"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/orphan.rs",
+      "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.left_attempt_ended_from_its_log"
+    },
+    {
       "file": "rust/gate/crates/lane_batch/src/run/repeat.rs",
       "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work"
     },
@@ -68,8 +80,11 @@
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/why.md",
+    "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
     "docs/process/LANE_HOLD_RELEASED/refs.json",
     "docs/process/LANE_STOPPED_BY_COMMAND/refs.json",
+    "rust/gate/crates/lane_batch/src/run/orphan.rs",
+    "rust/gate/crates/lane_batch/src/run/orphan/tests.rs",
     "rust/gate/crates/lane_batch/src/run/repeat.rs",
     "rust/gate/crates/lane_batch/src/run/repeat/tests.rs",
     "rust/gate/crates/lane_runner/src/runner/check/revive.rs",
@@ -89,6 +104,10 @@
     },
     {
       "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/history.md",
+      "name": "477 T646"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/history.md",
       "name": "486 T12"
     },
     {
@@ -102,6 +121,14 @@
     {
       "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/history.md",
       "name": "528 T18"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/history.md",
+      "name": "528 T95"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/ident.json",
+      "name": "rust/gate/crates/lane_batch/src/run/orphan.rs"
     },
     {
       "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/ident.json",
@@ -133,6 +160,14 @@
     }
   ],
   "rules": [
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/orphan.rs",
+      "rule": "DEAD_RUNNER_RESTARTS_ITSELF.left_attempt_ended_from_its_log"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/orphan/tests.rs",
+      "rule": "DEAD_RUNNER_RESTARTS_ITSELF.left_attempt_ended_from_its_log"
+    },
     {
       "file": "rust/gate/crates/lane_batch/src/run/repeat.rs",
       "rule": "DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work"

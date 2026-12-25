@@ -11,7 +11,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "a runner found dead with work waiting and no restart or gave-up line after it, or more than 3 restarts in a row on one error in a day"
+      "case": "a runner found dead with work waiting and no restart or gave-up line after it, or more than 3 restarts in a row on one error in a day, or a batch that stands on a killed runner's attempt after its gate's end, with a runner alive"
     }
   ],
   "enforcement": [
@@ -22,6 +22,10 @@
     {
       "kind": "tool",
       "what": "rust/gate/crates/lane_runner/src/runner/check/revive.rs starts promotion's runner again where no supervisor watches it"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_batch/src/run/orphan.rs ends the attempt a killed runner left, from the attempt's log"
     }
   ],
   "self_assessment": [

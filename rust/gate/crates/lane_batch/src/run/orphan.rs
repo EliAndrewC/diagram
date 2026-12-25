@@ -55,6 +55,7 @@ fn ended(text: &str) -> (bool, bool) {
 // The early `fixup` line of batch `b` whose attempt a runner other than `me` started and left (the file's opening comment), found
 // among the whole lane log `all`; with it that runner's pid, 0 where no `start` line names one, and whether its gate was beside
 // the review.
+// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.left_attempt_ended_from_its_log
 #[must_use]
 pub fn orphan(all: &[Value], b: &Batch, me: u32) -> Option<(Value, u64, bool)> {
     let i = all
@@ -96,6 +97,7 @@ pub fn orphan(all: &[Value], b: &Batch, me: u32) -> Option<(Value, u64, bool)> {
 // # Errors
 //
 // A git directory of the lane's tree that cannot be named, or a line or the fix-up's end that could not be written.
+// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.left_attempt_ended_from_its_log
 pub fn adopt(l: &Lane, b: &Batch, me: u32) -> Result<bool, String> {
     let Some((line, by, beside)) = orphan(&log::read(l.common), b, me) else {
         return Ok(false);
@@ -118,6 +120,7 @@ fn code(text: &str, held: bool) -> Option<i32> {
 
 // [`adopt`]'s work, on the attempt of the early line `line` that runner `by` left. `held` says whether a gate holds the lock of
 // the lane's `tree`, and `beside` whether the attempt's gate was beside the review.
+// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.left_attempt_ended_from_its_log
 fn take(
     l: &Lane,
     b: &Batch,

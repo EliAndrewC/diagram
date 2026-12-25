@@ -65,6 +65,8 @@
   "named_by": [
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
+    "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/history.md",
+    "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/refs.json",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
