@@ -1,0 +1,40 @@
+2026-12-22 record-owed: refused by a hook 3, in a command with other makes or a loop 114, no end logged 1, timed alone 35
+   all: n 35, sum 41.1 min, median 47.2 s, p90 120.8 s, max 554.3
+   output kept: n 12, sum 23.0 min, median 75.1 s, p90 226.7 s, max 554.3
+     a place waited for: none ; wait at least 0.0 min, at most 0.0
+     none waited for: n 12, sum 23.0 min, median 75.1 s, p90 226.7 s, max 554.3
+     timed by the shell: 2 user+sys median 20.903 real median 38.451
+     units owed: n 23 median 169 max [490]
+2026-12-22 apply-edits: refused by a hook 11, in a command with other makes or a loop 47, no end logged 1, timed alone 17
+   all: n 17, sum 102.0 min, median 261.0 s, p90 827.0 s, max 1400.8
+   output kept: n 9, sum 42.2 min, median 232.6 s, p90 533.4 s, max 533.4
+     a place waited for: none ; wait at least 0.0 min, at most 0.0
+     none waited for: n 9, sum 42.2 min, median 232.6 s, p90 533.4 s, max 533.4
+     units owed: n 0 median None max []
+2026-12-23 record-owed: refused by a hook 6, in a command with other makes or a loop 104, no end logged 8, timed alone 91
+   all: n 91, sum 243.3 min, median 86.7 s, p90 336.3 s, max 1102.9
+   output kept: n 36, sum 96.2 min, median 95.7 s, p90 311.2 s, max 1011.8
+     a place waited for: none ; wait at least 0.0 min, at most 0.0
+     none waited for: n 36, sum 96.2 min, median 95.7 s, p90 311.2 s, max 1011.8
+     timed by the shell: 7 user+sys median 37.346 real median 85.22800000000001
+     units owed: n 63 median 158 max [11201]
+2026-12-23 apply-edits: refused by a hook 30, in a command with other makes or a loop 57, no end logged 3, timed alone 84
+   all: n 84, sum 388.6 min, median 179.8 s, p90 561.3 s, max 1590.4
+   output kept: n 42, sum 215.0 min, median 260.6 s, p90 593.3 s, max 1590.4
+     a place waited for: none ; wait at least 0.0 min, at most 0.0
+     none waited for: n 42, sum 215.0 min, median 260.6 s, p90 593.3 s, max 1590.4
+     timed by the shell: 5 user+sys median 31.989 real median 270.102
+     units owed: n 0 median None max []
+2026-12-24 record-owed: refused by a hook 7, in a command with other makes or a loop 75, no end logged 1, timed alone 77
+   all: n 77, sum 233.0 min, median 100.1 s, p90 509.6 s, max 1215.9
+   output kept: n 27, sum 50.7 min, median 96.7 s, p90 252.1 s, max 411.4
+     a place waited for: n 18, sum 36.9 min, median 101.0 s, p90 252.1 s, max 354.3 ; wait at least 17.0 min, at most 29.3
+     none waited for: n 9, sum 13.8 min, median 34.8 s, p90 411.4 s, max 411.4
+     timed by the shell: 4 user+sys median 27.191 real median 141.051
+     units owed: n 38 median 116 max [18495]
+2026-12-24 apply-edits: refused by a hook 20, in a command with other makes or a loop 39, no end logged 0, timed alone 65
+   all: n 65, sum 303.2 min, median 136.4 s, p90 642.8 s, max 1138.9
+   output kept: n 17, sum 73.8 min, median 111.4 s, p90 999.2 s, max 1073.6
+     a place waited for: n 3, sum 2.9 min, median 55.2 s, p90 104.7 s, max 104.7 ; wait at least 0.0 min, at most 2.1
+     none waited for: n 14, sum 70.9 min, median 144.5 s, p90 999.2 s, max 1073.6
+     units owed: n 0 median None max []

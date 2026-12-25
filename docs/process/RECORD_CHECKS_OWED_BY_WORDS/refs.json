@@ -74,6 +74,10 @@
       "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.change_owes -->"
     },
     {
+      "file": "docs/process/audits/record-owed-notes-store.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS -->"
+    },
+    {
       "file": "rust/gate/crates/bundle/src/record/bundle/check/behind.rs",
       "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.stale_tree_bundle_refused"
     },
@@ -305,6 +309,7 @@
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
     "docs/process/audits/citation-trials/523-T90.md",
+    "docs/process/audits/record-owed-notes-store.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
@@ -360,7 +365,23 @@
   "names": [
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "docs/records/measurements/2026-12-25/511-t56-record-owed-day/results.md"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
       "name": "specs/528-undocumented-process-decisions/findings/HOOK_SUITES_RUN_BY_CHANGE.jsonl"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "S145"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "S146"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "S147"
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
@@ -421,6 +442,10 @@
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
       "name": "502 T88"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "511 T56"
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",

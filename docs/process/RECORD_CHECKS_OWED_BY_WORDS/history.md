@@ -176,3 +176,12 @@
 - **Taken**: `moved_link_owes` reaches a move since the answer; `answer_at_words_read` takes the link from the bundle, and
   `own_edits_settle` covers a link the round's own EDIT moved.
 - **Reopens**: a note landed with a link no check opened.
+
+## The store of the parsed notes, asked again (2026-12-25, 511 T56)
+
+- **Weighed**: the store declined on 2026-12-23, over a working day since: 97 listings on 2026-12-24, median 101 s
+  (`docs/records/measurements/2026-12-25/511-t56-record-owed-day/results.md`).
+- **Rejected**: the store. The notes parse and the `git log` are 39% to 40% of a usual run's processor time and 9% of a wide one's, not the
+  larger part; much of the day's time is the wait for a place.
+- **Taken**: three cheaper changes, filed as S145, S146 and S147.
+- **Reopens**: a median past ten seconds (a GUESS) with those two over half of a run's processor time.
