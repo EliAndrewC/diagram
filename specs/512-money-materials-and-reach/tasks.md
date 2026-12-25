@@ -18,9 +18,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
       verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places and kinds
-- [x] T04 [kind: docs/map] The reply on diagram#46, after queues A and B land: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places and kinds found and empty, and what is still open, the canon beside, that 0278 holds no Edo-period rate for stone and 0269 the lanterns, what waited on a question of another tree named by file or answered here first (D2, D3, D6, D7; FR-001, FR-002, FR-006, FR-009, FR-010, FR-011)
-      research: rendering
-      verify: DONE. the reply posted on diagram#46 on 2026-12-23 (issuecomment-8006194424), the searches' follow-up on 2026-12-24 (issuecomment-8045332520), taken in by gm-assistant
 - [ ] T05 [kind: docs/map] The reply on diagram#47, after queues A and C land: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places and kinds found and empty, and what is still open, the canon beside with the two notes that disagree on sea carriage, what waited on a question of another tree named by file or answered here first, where the comparative rules stand (D2, D4, D6, D7; FR-001, FR-002, FR-006, FR-009, FR-010, FR-011)
       research: rendering
       verify: the reply is on diagram#47
