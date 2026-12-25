@@ -111,7 +111,7 @@ pub fn with<R>(base: &str, f: impl FnOnce() -> R) -> R {
 #[cfg(test)]
 mod tests {
     use super::{against, named, of, range, unchecked, with};
-    use crate::ci::fixtures::{git, repo};
+    use crate::ci::fixtures::{git, held_repo as repo};
 
     // Asserts WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging.
     #[test]

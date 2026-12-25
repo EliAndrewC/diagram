@@ -531,6 +531,26 @@ pub mod closure {
         }
         out
     }
+
+    // Both tables held to the tree at `root`: [`gaps`]' lines, of the `check tree-scans` scan `build-closure`.
+    #[must_use]
+    pub fn scan(root: &Path) -> Vec<String> {
+        [
+            gaps(
+                root,
+                super::RECORD,
+                super::RECORD_ROOTS,
+                super::RECORD_BESIDE,
+            ),
+            gaps(
+                root,
+                super::CLAIMS,
+                super::CLAIMS_ROOTS,
+                super::CLAIMS_BESIDE,
+            ),
+        ]
+        .concat()
+    }
 }
 
 // Is `build` the build running now, `now`: one commit, and the same uncommitted files at the same blobs.
@@ -550,7 +570,7 @@ mod tests {
         closure, current, landing, mixed, parse, refreshed, runs_in, same, with, within, Own,
         CLAIMS, CLAIMS_BESIDE, CLAIMS_ROOTS, DELETED, RECORD, RECORD_BESIDE, RECORD_ROOTS,
     };
-    use crate::record::testkit::{commit, git, put, record};
+    use crate::record::testkit::{commit, git, held as record, put};
 
     // Asserts RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked.
     #[test]
@@ -738,17 +758,21 @@ mod tests {
         assert_eq!(refreshed(clean.clone(), root), clean);
     }
 
-    // The tables follow the tree: every crate `owed`, `bundle` and `claims` reach by `path`, and every file those include.
+    // Would catch a table the scan leaves out: over an empty tree each table's every entry but its roots and those beside is reached by
+    // nothing. The real tree is asked by `make static` (`check tree-scans`).
     #[test]
-    fn the_closure_tables_name_what_the_manifests_reach() {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    fn the_scan_holds_both_tables_to_the_tree() {
+        let dir = crate::checks::scratch("build-closure-scan");
+        let said = closure::scan(dir.path());
+        let unreached = |table: &[&str], roots: &[&str], beside: &[&str]| {
+            let named = |e: &&&str| !roots.contains(*e) && !beside.contains(*e);
+            table.iter().filter(named).count()
+        };
+        let record = unreached(RECORD, RECORD_ROOTS, RECORD_BESIDE);
+        assert!(record > 0 && said[0].contains("is in the table and no Cargo.toml of"));
         assert_eq!(
-            closure::gaps(&root, RECORD, RECORD_ROOTS, RECORD_BESIDE),
-            Vec::<String>::new()
-        );
-        assert_eq!(
-            closure::gaps(&root, CLAIMS, CLAIMS_ROOTS, CLAIMS_BESIDE),
-            Vec::<String>::new()
+            said.len(),
+            record + unreached(CLAIMS, CLAIMS_ROOTS, CLAIMS_BESIDE)
         );
     }
 

@@ -4,6 +4,7 @@ use super::{arm, cli, dispatch, VERBS};
 
 #[test]
 fn every_verb_named_reaches_its_command_and_no_other() {
+    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     for verb in VERBS {
         assert!(arm(verb).is_some(), "{verb}");
         let r = cli(&[(*verb).to_owned(), "--no-such-word".to_owned()]);

@@ -4,29 +4,21 @@
 use std::path::Path;
 
 use l7r_base::tempdir::TempDir;
+use l7r_gate_core::lane_steps::{answered, Asked};
 use l7r_gate_core::Reply;
 use l7r_gate_land::lane_door::LaneSteps as _;
 use l7r_gate_land_run::HandHold;
 
 use super::{dispatch, dispatch_with, Remote, VERBS};
 
-// A launcher that records each step and its input under `d` and answers `{"stdout": "lane", "stderr": "", "code": 0}`.
-fn recording(d: &Path) -> Remote {
-    let launcher = d.join("l7r-gate.sh");
-    std::fs::write(
-        &launcher,
-        format!(
-            "echo \"$2 $(cat)\" >> {}\nprintf '{{\"stdout\": \"lane\", \"stderr\": \"\", \"code\": 0}}' > \"$3\"\n",
-            d.join("asked").display()
-        ),
-    )
-    .unwrap();
-    Remote { launcher }
+// The lane, each step asked of it answered with `reply` (none: left unanswered, as by a launcher that is not there), and what is asked.
+fn lane(reply: Option<&'static str>) -> (Remote, Asked) {
+    let launcher = "/no/such/l7r-gate.sh".into();
+    (Remote { launcher }, answered(reply))
 }
 
-fn asked(d: &Path) -> String {
-    std::fs::read_to_string(d.join("asked")).unwrap_or_default()
-}
+// A step's reply, the lane's word on its stdout.
+const LANE: &str = "{\"stdout\": \"lane\", \"stderr\": \"\", \"code\": 0}";
 
 fn reply(code: i32) -> Reply {
     Reply {
@@ -55,24 +47,27 @@ fn land(a: &[String], _: &Path, hold: &dyn HandHold) -> Reply {
 #[test]
 fn a_verb_runs_here_its_moot_asked_of_the_lane() {
     let d = TempDir::new("program-land-verb");
-    let lane = recording(&d);
+    let (lane, asked) = lane(Some(LANE));
     let r = lane.held(&words(&["--carry", "x"]), &d, &land);
     assert_eq!(r.stdout, "--carry x lane");
-    assert_eq!(asked(&d), "moot {\"repair\":\"r1\",\"reason\":\"why\"}\n");
+    assert_eq!(
+        *asked.borrow(),
+        "moot {\"repair\":\"r1\",\"reason\":\"why\"}\n"
+    );
 }
 
 #[test]
 fn a_landing_is_handed_to_l7r_gate_whole() {
     let d = TempDir::new("program-land-landing");
-    let lane = recording(&d);
+    let (lane, asked) = lane(Some(LANE));
     assert_eq!(lane.held(&words(&["451"]), &d, &land).stdout, "lane");
-    assert_eq!(asked(&d), "land-held {\"args\":[\"451\"]}\n");
+    assert_eq!(*asked.borrow(), "land-held {\"args\":[\"451\"]}\n");
 }
 
 #[test]
 fn each_step_after_a_hand_in_is_asked_where_the_lane_would_act() {
     let d = TempDir::new("program-land-after");
-    let lane = recording(&d);
+    let (lane, asked) = lane(Some(LANE));
     let hand_in = words(&["--hand-in", "a"]);
     assert_eq!(lane.on_hand_in(&hand_in, reply(0), false, &d), reply(0));
     assert_eq!(
@@ -91,7 +86,7 @@ fn each_step_after_a_hand_in_is_asked_where_the_lane_would_act() {
         lane.on_hand_in_check_tier(&words(&["451"]), reply(0), true, &d),
         reply(0)
     );
-    assert_eq!(asked(&d), "");
+    assert_eq!(*asked.borrow(), "");
     assert_eq!(lane.on_hand_in(&hand_in, reply(0), true, &d).stdout, "lane");
     assert_eq!(
         lane.on_hand_in_check_tier(&hand_in, reply(0), true, &d)
@@ -100,7 +95,7 @@ fn each_step_after_a_hand_in_is_asked_where_the_lane_would_act() {
     );
     let done = "\"done\":{\"stdout\":\"done\",\"stderr\":\"\",\"code\":0}";
     assert_eq!(
-        asked(&d),
+        *asked.borrow(),
         format!("on-hand-in {{\"args\":[\"--hand-in\",\"a\"],{done},\"serves\":true}}\ncheck-tier {{\"args\":[\"--hand-in\",\"a\"],{done},\"staged\":true}}\n")
     );
     assert!(lane.serves_hand_ins(&Ok(l7r_base::builder_pool::Base::Origin)));
@@ -109,9 +104,7 @@ fn each_step_after_a_hand_in_is_asked_where_the_lane_would_act() {
 #[test]
 fn a_step_unanswered_is_said_and_the_verb_s_reply_kept() {
     let d = TempDir::new("program-land-unanswered");
-    let lane = Remote {
-        launcher: d.join("no-such-launcher.sh"),
-    };
+    let (lane, _asked) = lane(None);
     let r = lane.on_hand_in(&words(&["--hand-in"]), reply(0), true, &d);
     assert_eq!((r.code, r.stdout.as_str()), (0, "done"));
     assert!(
@@ -124,8 +117,9 @@ fn a_step_unanswered_is_said_and_the_verb_s_reply_kept() {
 
 #[test]
 fn the_land_verbs_reach_the_land_crate_and_no_other() {
+    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     let d = TempDir::new("program-land-verbs");
-    let lane = recording(&d);
+    let (lane, asked) = lane(Some(LANE));
     // the carry refused for its usage outside a repository, as `l7r_gate_land::cli` answers it
     let carry = words(&["--carry"]);
     let r = dispatch_with(&[words(&["land"]), carry.clone()].concat(), &lane, &d).unwrap();

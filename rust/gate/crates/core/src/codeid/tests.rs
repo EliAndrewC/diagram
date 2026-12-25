@@ -1,7 +1,6 @@
 // The tokenizer's shapes and the cache's rules.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use super::{content_ids, gate_tree, git_blob_id, rust_tokens, stated, Cache};
 
@@ -50,13 +49,7 @@ fn bytes_that_are_not_text_are_themselves() {
 
 fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
     let dir = l7r_base::tempdir::TempDir::new(&format!("gate-codeid-{tag}"));
-    assert!(Command::new("git")
-        .arg("-C")
-        .arg(&dir)
-        .args(["init", "-q"])
-        .status()
-        .unwrap()
-        .success());
+    crate::ci::fixtures::held(&dir, &[]);
     dir
 }
 

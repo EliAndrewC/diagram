@@ -190,7 +190,12 @@ pub fn split(text: &str, rel: &str, tag: &str) -> Vec<(String, String)> {
     }
     let lines: Vec<&str> = text.split_inclusive('\n').collect();
     let mark = marks(&lines);
-    let size = |(a, b): (usize, usize)| lines[a..b].iter().map(|l| l.len()).sum::<usize>();
+    // the bytes before each line, so that a run's size is a subtraction: a run is measured at every line it grows by
+    let mut before = vec![0];
+    for line in &lines {
+        before.push(before[before.len() - 1] + line.len());
+    }
+    let size = |(a, b): (usize, usize)| before[b] - before[a];
     // the opening runs to the first level-2 heading; with none, it is the title line alone
     let first = (0..lines.len())
         .find(|&k| mark[k] == Some(2))

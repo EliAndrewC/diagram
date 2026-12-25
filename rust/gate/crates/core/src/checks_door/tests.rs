@@ -5,13 +5,7 @@ use super::keep_batches;
 #[test]
 fn the_batches_are_kept_whole_or_the_failure_named() {
     let d = l7r_base::tempdir::TempDir::new("gate-core-door");
-    assert!(std::process::Command::new("git")
-        .arg("-C")
-        .arg(&d)
-        .args(["init", "-q"])
-        .status()
-        .unwrap()
-        .success());
+    crate::ci::fixtures::held(&d, &[]);
     keep_batches(&d, &json!({"modal-form": ["a"]})).unwrap();
     let kept: Value =
         serde_json::from_str(&std::fs::read_to_string(d.join(".git/modal-batches.json")).unwrap())

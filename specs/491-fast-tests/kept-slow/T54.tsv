@@ -1,0 +1,35 @@
+# 491 T54: the browser, core and pool crates' and l7r-gate's and its programs' tests kept at 10 ms or more, split or removed. Milliseconds: the least of the passes of the census's run-binaries.sh, one test at a time, 2026-12-24 and 25: the old binaries' two at load 33 to 71, the new ones' four at 70 to 76. Before: 278 tests, 53.4 s, 42 at 100 ms or more, 93 at 10 to 99. After: 280 tests, 5.3 s, 3 at 100 ms or more, 27 at 10 to 99.
+test	crate	status	ms before	ms after	why, or checked by
+crop::tests::the_real_chromium_renders_and_crops_a_local_page	rust/browser	kept	2984	3790	the real Chromium is its subject: the one test that the page, the crop and the protocol work on it
+get::tests::a_request_follows_redirects_and_carries_the_contexts_cookies_both_ways	rust/browser	kept	98	112	the real curl is its subject, on a loopback server: redirects, the cookie jar both ways, the refusals in its own words
+ci::fixtures::kept::tests::a_copy_is_the_repository_git_made	rust/gate/crates/core	kept	142	108	the real git is its subject: it judges a copied index and runs fsck over it; seven commands
+cdp::tests::a_browser_that_will_not_close_is_killed	rust/browser	kept	92	97	a real process that will not end is its subject: two starts, each waited 20 ms and killed
+lit::tests::a_page_is_lit_and_photographed_before_and_after	rust/browser	kept	84	94	the zoom key pressed to its limit of 24 is its subject, 1 ms waited after each press in a test build; no program
+page::tests::a_navigation_that_fails_or_never_loads_and_a_page_with_no_body	rust/browser	kept	546	68	waits out two timeouts it is about, 10 and 30 ms; no program
+lit::tests::a_page_that_never_readies_or_throws_is_refused	rust/browser	kept	57	56	waits out the ceiling it is about, 40 ms in the test; no program
+record::repo::tests::the_mirror_and_the_polled_lock	rust/gate/crates/core	kept	54	51	waits out the 50 ms after which a held lock is refused, its subject; no program
+tests::lit_through_the_command_line	rust/browser	kept	59	48	the browser is a thread that speaks the protocol over real pipes, a message each way a command; no program
+kit_tests::a_wait_that_gives_nothing_back_is_red_from_its_run_alone	rust/gate/crates/core	kept	247	48	the memory of a real process is its subject: this binary run again alone, which starts a shell
+cdp::tests::a_closing_browser_is_waited_for_by_its_exit_under_a_ceiling_no_load_reaches	rust/browser	kept	59	46	a real process that is slow to leave is its subject: it takes 30 ms
+kit_tests::a_wait_through_the_shared_spawn_is_seen_to_give_freed_memory_back	rust/gate/crates/core	kept	212	42	the memory of a real process is its subject: this binary run again alone, which starts a shell
+serve::tests::a_get_answers_its_status_and_an_output_that_fails_ends_the_loop	rust/browser	kept	26	36	the browser is a thread that speaks the protocol over real pipes, a message each way a command; no program
+crop::tests::a_crop_writes_the_png_and_the_kinds_sorted	rust/browser	kept	99	36	the browser is a thread that speaks the protocol over real pipes, a message each way a command; no program
+cdp::tests::a_browser_that_shuts_its_pipe_and_lives_on_is_killed	rust/browser	kept	42	31	a real process that outlives its pipe is its subject: waited 20 ms and killed
+kit_tests::the_fixtures_build_a_repository_and_a_record_s_edits	rust/gate/crates/core	kept	43	31	the shared fixture on the real git is its subject
+split_doc::tests::a_document_within_the_bar_or_with_no_part_is_itself	rust/gate/crates/core	kept	480	26	the first to run builds the patterns of split_doc, which every later test shares; no program
+tests::crop_through_the_command_line	rust/browser	kept	36	25	the browser is a thread that speaks the protocol over real pipes, a message each way a command; no program
+record::bundle::tests::a_scan_past_a_million_steps_reads_to_the_end	rust/gate/crates/core	split	427	25	a search past the library's limit of a million steps is its subject, now one search over one word; that a scan ends at an error is record::bundle::tests::a_scan_whose_search_errs_ends_there; split_on is asserted there
+cdp::tests::a_command_gets_its_reply_and_the_events_wait_for_whoever_asks	rust/browser	kept	32	24	the browser is a thread that speaks the protocol over real pipes, a message each way a command; no program
+serve::tests::each_line_is_answered_until_close	rust/browser	kept	23	21	the browser is a thread that speaks the protocol over real pipes, a message each way a command; no program
+ci::fixtures::kept::tests::a_change_in_one_copy_is_seen_there_and_in_no_other	rust/gate/crates/core	kept	136	21	the real git is its subject: two copies of a repository told apart
+crop::tests::a_crop_fails_where_the_python_died	rust/browser	kept	40	21	the browser is a thread that speaks the protocol over real pipes, a message each way a command; no program
+chromium::tests::a_browser_starts_on_its_own_profile_and_one_not_installed_is_refused	rust/browser	kept	36	19	the browser is a thread that speaks the protocol over real pipes, a message each way a command; no program
+lit::tests::a_page_slow_to_ready_is_waited_for	rust/browser	kept	70	18	the page readies 5 ms after it is asked, the wait it is about; no program
+tests::every_area_s_verbs_are_answered_here	rust/gate	kept	425	14	asks one verb of every program, whose tables are built once; no program
+cdp::tests::a_browser_that_dies_or_never_starts_is_an_error	rust/browser	kept	16	12	a real process that ends is its subject
+tests::serve_and_crop_through_the_command_line	rust/browser	kept	21	12	the browser is a thread that speaks the protocol over real pipes, a message each way a command; no program
+ci::fixtures::kept::tests::a_test_whose_git_is_answered_from_values_keeps_a_real_repository	rust/gate/crates/core	kept	85	12	the real git is its subject: the fixture is made by it while the test's own is answered from values
+cdp::tests::a_browser_that_dies_under_a_command_has_closed	rust/browser	kept	24	10	a real process that ends under a command is its subject
+testkit::fake::the_fake_chromium	rust/browser	removed	0	-	the entry of the fake browser when it was this binary started again, no test of its own; the fake runs on a thread, tested by cdp::tests::the_fake_ends_when_its_pipe_is_shut_and_a_program_is_no_fake
+build::tests::the_closure_tables_name_what_the_manifests_reach	rust/gate/crates/core	removed	1258	-	read the real tree: now the scan build-closure of `check tree-scans` (make static), tested by build::tests::the_scan_holds_both_tables_to_the_tree
+checks::moves::tests::more_paths_than_a_pipe_holds_are_hashed_without_waiting_forever	rust/gate/crates/core	removed	463	-	the pipe is l7r_base::spawn::fed's: spawn::tests::a_command_fed_its_stdin_answers_what_it_read (rust/guard/shared/base), 300 kB through a real one; that each path has its own answer: checks::moves::tests::many_paths_are_hashed_in_one_question_each_with_its_own_answer

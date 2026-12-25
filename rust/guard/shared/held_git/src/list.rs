@@ -36,6 +36,7 @@ pub(super) fn formatted(format: &str, c: &Commit, who: &str) -> String {
             ("p", short(&c.parents)),
             ("h", c.id[..7].to_owned()),
             ("aI", dates::shown(c.authored)),
+            ("as", dates::shown(c.authored)[..10].to_owned()),
             // as `--date=iso` has it, which every asker of it gives
             ("ad", dates::spaced(c.authored)),
             ("cI", dates::shown(c.when)),
@@ -474,7 +475,12 @@ impl Repo {
     // `-h` leaves the name out, and `-A1` shows the line after each too. Where a `--` stands before the pattern itself, the revision
     // follows it.
     pub fn grep(&self, from: &str, args: &[&str]) -> Said {
-        let (mut patterns, rest) = valued(args, "-e");
+        let (mut patterns, asked) = valued(args, "-e");
+        let apart = |a: &&str| *a == "-lzF";
+        let mut rest: Vec<&str> = asked.iter().filter(|a| !apart(a)).copied().collect();
+        if asked.iter().any(apart) {
+            rest.splice(0..0, ["-l", "-z", "-F"]);
+        }
         let w = Words::of(&rest);
         let names = w.has("-l") || w.has("-lF") || w.has("-q");
         let (h, about) = (w.has("-h"), w.has("-A1"));

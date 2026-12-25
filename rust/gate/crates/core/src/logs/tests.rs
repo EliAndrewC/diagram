@@ -12,20 +12,8 @@ fn words(list: &[&str]) -> Vec<String> {
 
 fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
-    for args in [
-        &["init", "-q"][..],
-        &["config", "user.email", "t@t"],
-        &["config", "user.name", "t"],
-        &["commit", "-q", "--allow-empty", "-m", "a"],
-    ] {
-        assert!(std::process::Command::new("git")
-            .arg("-C")
-            .arg(&root)
-            .args(args)
-            .status()
-            .unwrap()
-            .success());
-    }
+    crate::ci::fixtures::held(&root, &[]);
+    crate::ci::fixtures::git(&root, &["commit", "-q", "--allow-empty", "-m", "a"]);
     root
 }
 

@@ -88,6 +88,9 @@ fn alone(test: &str) -> bool {
     ran.status.success() && said.contains("ok. 1 passed")
 }
 
+#[cfg(any(test, feature = "testkit"))]
+pub mod lane_steps;
+
 // The fixtures the gate crates' tests share: a repository, and the main checkout's layout.
 #[cfg(any(test, feature = "testkit"))]
 pub mod ci {

@@ -10,7 +10,7 @@ use crate::record::testkit::{commit, git, put};
 // A repository where `alpha` came in with the first commit, moved to another file and was said again; `beta` came in and went.
 fn world(tag: &str) -> TempDir {
     let dir = scratch(tag);
-    git(&dir, &["init", "-q"]);
+    crate::ci::fixtures::held(&dir, &[]);
     git(&dir, &["config", "user.email", "t@example.com"]);
     git(&dir, &["config", "user.name", "t"]);
     put(&dir, "old.txt", "alpha\n");

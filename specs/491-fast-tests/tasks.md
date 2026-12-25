@@ -38,7 +38,6 @@ FILE=<file> WHY="<reason>"` for each before the first edit. Every task writes pr
 
 <!-- tasks split into tasks/ (477 T330): the open tasks that stood here are in the parts listed below, in order - a task's box is ticked, tagged and withdrawn in its part -->
 - `tasks/01-t09-to-t29.md`
-- `tasks/04-t53-to-t64.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 
 - [ ] T73 [perf] [measurement] [kind: speed/tooling] [benefit: unknown, GUESS] (waits: T09 lands) not before the map-work switch of make tiers is on again: the tests of rust/mode_a and rust/phases timed as 491 T24 timed the rest (docs/records/measurements/2026-12-21/test-census/results.md, its scripts), and every one of 100 ms or more filed as T24's follow-ups are: the Rust checks skip both crates while map-work is off (477 T697), so T24's census of 2026-12-21 holds neither; 491 T02's of 2026-12-17 has mode_a's pool_sweep at 16.5 s and parse::check_fixtures at 11.4 s

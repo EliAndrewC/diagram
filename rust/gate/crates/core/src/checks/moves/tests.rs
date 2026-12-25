@@ -1,7 +1,7 @@
 // A file only moved when its bytes stood at the base.
 
 use super::moved_only;
-use crate::ci::fixtures::{commit, put, repo};
+use crate::ci::fixtures::{commit, held_repo as repo, put};
 
 #[test]
 fn the_same_bytes_at_a_new_path_are_moved_and_an_edit_is_not() {
@@ -21,13 +21,13 @@ fn the_same_bytes_at_a_new_path_are_moved_and_an_edit_is_not() {
     assert!(moved_only(&dir, "HEAD", &["gone.md".to_owned()]).is_empty());
 }
 
-// 2,500 paths: their ids (41 bytes each, ~100 KiB) overflow git's output pipe, which would hang the check if the paths were
-// written before the output was read.
+// Would catch an id given to another path than its own: each of many paths, asked in one go, has its own answer. That a list longer than
+// a pipe holds is written while its answers are read is `l7r_base::spawn::fed`'s, tested there on a real pipe.
 #[test]
-fn more_paths_than_a_pipe_holds_are_hashed_without_waiting_forever() {
+fn many_paths_are_hashed_in_one_question_each_with_its_own_answer() {
     let dir = repo("moves-many");
     commit(&dir, "old.md", "kept\n");
-    let names: Vec<String> = (0..2500).map(|i| format!("f{i}.md")).collect();
+    let names: Vec<String> = (0..12).map(|i| format!("f{i}.md")).collect();
     for name in &names {
         put(&dir, name, if name == "f7.md" { "kept\n" } else { name });
     }

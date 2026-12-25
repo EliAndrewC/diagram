@@ -34,6 +34,7 @@ const REFUSED: &[(&[&str], i32, &str)] = &[
 
 #[test]
 fn every_verb_the_usage_names_reaches_its_own_tool() {
+    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     let usage = run(&["nope"]);
     assert_eq!((usage.code, usage.stdout.as_str()), (2, ""));
     assert_eq!(run(&[]), usage);

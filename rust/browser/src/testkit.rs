@@ -1,31 +1,49 @@
-// The tests' Chromium: this test binary started again as [`fake::ENTRY`], which speaks the protocol on fds 3 and 4 as Chromium does,
-// answering each command the crate sends from a table, so that nearly every path of the crate runs without a browser or a network. What a
-// page does is read from its URL ([`fake`] lists the cases).
+// The tests' Chromium: a thread of the test's own that speaks the protocol as Chromium does ([`fake`]), answering each command the crate
+// sends from a table, so that nearly every path of the crate runs without a browser, a process or a network. What a page does is read from
+// its URL ([`fake`] lists the cases). A browser that ends, hangs or shuts its pipe as a process does is a script ([`script`]).
 
+use std::io::{PipeReader, PipeWriter};
 use std::path::{Path, PathBuf};
+use std::thread::JoinHandle;
+
+use crate::cdp::Running;
 
 pub mod fake;
 
-// The program the crate starts as its browser: a shell that runs this test binary again as the fake alone, the browser's arguments
-// dropped (the fake reads none). `exec`, so a kill of the browser reaches the fake.
-fn fake_program() -> String {
-    let exe = std::env::current_exe().unwrap();
-    format!(
-        "#!/bin/sh\n{}=1 exec '{}' --exact {} --nocapture -q\n",
-        fake::MARKER,
-        exe.display(),
-        fake::ENTRY
-    )
-}
+// The text of the file that stands for the fake browser: [`crate::cdp::Cdp::launch_with`] given such a file runs the fake on a thread.
+const FAKE: &str = "the tests' Chromium";
 
-// The fake browser written into `dir`, executable; its path. The crop's waits on this test thread are then none: the fake draws nothing,
+// The fake browser's file written into `dir`; its path. The crop's waits on this test thread are then none: the fake draws nothing,
 // so a wait for it to settle proves nothing.
 #[must_use]
 pub fn fake_chrome(dir: &Path) -> PathBuf {
     crate::crop::WAIT_DIVISOR.set(u64::MAX);
     let at = dir.join("fake-chrome");
-    executable(&at, &fake_program());
+    std::fs::write(&at, FAKE).unwrap();
     at
+}
+
+impl Running for JoinHandle<()> {
+    fn gone(&mut self) -> bool {
+        self.is_finished()
+    }
+    // nothing ends a thread from outside: the fake ends itself once its pipe in is shut, as every close shuts it
+    fn kill(&mut self) {
+        while !self.is_finished() {
+            std::thread::yield_now();
+        }
+    }
+}
+
+// The fake running on a thread, with the pipe its commands go in by and the one its answers come out by, where `exe` is the file
+// [`fake_chrome`] wrote; none for a program that is to be started.
+#[must_use]
+pub fn on_a_thread(exe: &Path) -> Option<(Box<dyn Running>, PipeWriter, PipeReader)> {
+    std::fs::read_to_string(exe).ok().filter(|t| t == FAKE)?;
+    let (inp, to) = std::io::pipe().unwrap();
+    let (from, out) = std::io::pipe().unwrap();
+    let run = std::thread::spawn(move || fake::run(inp, out));
+    Some((Box::new(run), to, from))
 }
 
 // `text` written to `at` as a program by `install`, as the gate's `core::write_executable` writes one: a file this process wrote itself

@@ -185,11 +185,9 @@ pub struct Ran {
 // # Errors
 // The binary did not start.
 pub fn run(root: &Path, binary: &Path, args: &[String]) -> Result<Ran, String> {
-    let done = Command::new(binary)
-        .args(args)
-        .env("L7R_GATE_TREE", root)
-        .current_dir(root)
-        .output()
+    let mut cmd = Command::new(binary);
+    cmd.args(args).env("L7R_GATE_TREE", root).current_dir(root);
+    let done = l7r_base::spawn::output(&mut cmd)
         .map_err(|e| format!("{} did not start: {e}", binary.display()))?;
     Ok(Ran {
         code: done.status.code().unwrap_or(-1),

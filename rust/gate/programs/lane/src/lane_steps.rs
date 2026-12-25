@@ -132,6 +132,7 @@ mod tests {
     // the land crate's usage refusal held by the lane, and neither runner starts for a verb that is not a hand-in.
     #[test]
     fn each_lane_step_is_the_lane_crate_s_own() {
+        let _none = l7r_gate_core::ci::fixtures::no_repo("lane-steps");
         let root = l7r_base::tempdir::TempDir::new("gate-lane-steps");
         let lane = InProcess {
             exe: "/no/such/l7r-gate".into(),
@@ -153,6 +154,7 @@ mod tests {
     // command line, an input or a step it cannot read is refused.
     #[test]
     fn each_step_asked_is_answered_in_process_and_written() {
+        let _none = l7r_gate_core::ci::fixtures::no_repo("lane-steps");
         let root = l7r_base::tempdir::TempDir::new("gate-lane-step");
         let file = root.join("reply.json");
         let exe = std::path::Path::new("/no/such/l7r-gate");

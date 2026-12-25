@@ -135,7 +135,8 @@
         "plan-done/041-T47-T47.md"
       ],
       "T32": [
-        "plan-done/042-T32-T32.md"
+        "plan-done/042-T32-T32.md",
+        "plan-done/077-T30-T54.md"
       ],
       "T99": [
         "plan-done/043-T99-T99.md"
@@ -165,10 +166,12 @@
         "plan-done/051-T53-T53.md"
       ],
       "T30": [
-        "plan-done/052-T30-T30.md"
+        "plan-done/052-T30-T30.md",
+        "plan-done/077-T30-T54.md"
       ],
       "T41": [
-        "plan-done/053-T41-T41.md"
+        "plan-done/053-T41-T41.md",
+        "plan-done/077-T30-T54.md"
       ],
       "T50": [
         "plan-done/054-T50-T50.md"
@@ -186,7 +189,8 @@
         "plan-done/058-T52-T52.md"
       ],
       "T49": [
-        "plan-done/059-T49-T49.md"
+        "plan-done/059-T49-T49.md",
+        "plan-done/077-T30-T54.md"
       ],
       "T55": [
         "plan-done/060-T55-T55.md",
@@ -199,7 +203,8 @@
         "plan-done/062-T62-T62.md"
       ],
       "T46": [
-        "plan-done/063-T46-T46.md"
+        "plan-done/063-T46-T46.md",
+        "plan-done/077-T30-T54.md"
       ],
       "T66": [
         "plan-done/064-T66-T66.md"
@@ -239,6 +244,9 @@
       ],
       "T72": [
         "plan-done/076-T72-T72.md"
+      ],
+      "T54": [
+        "plan-done/077-T30-T54.md"
       ]
     },
     "tasks-done.md": {
@@ -490,6 +498,9 @@
       ],
       "T72": [
         "tasks-done/076-T72-T72.md"
+      ],
+      "T54": [
+        "tasks-done/077-T54-T54.md"
       ]
     }
   },
@@ -569,7 +580,8 @@
       "plan-done/073-T68-T68.md",
       "plan-done/074-T86-T86.md",
       "plan-done/075-T71-T71.md",
-      "plan-done/076-T72-T72.md"
+      "plan-done/076-T72-T72.md",
+      "plan-done/077-T30-T54.md"
     ],
     "tasks-done.md": [
       "tasks-done/001-T01-T12.md",
@@ -646,7 +658,8 @@
       "tasks-done/073-T68-T68.md",
       "tasks-done/074-T86-T86.md",
       "tasks-done/075-T71-T71.md",
-      "tasks-done/076-T72-T72.md"
+      "tasks-done/076-T72-T72.md",
+      "tasks-done/077-T54-T54.md"
     ]
   },
   "bound": 20000

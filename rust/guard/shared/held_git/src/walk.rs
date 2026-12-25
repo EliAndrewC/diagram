@@ -77,7 +77,8 @@ impl Repo {
         let mut left: BTreeSet<&str> = BTreeSet::new();
         let mut tips: Vec<&Commit> = Vec::new();
         let (mut without, mut named) = (false, false);
-        for word in args.iter().take_while(|a| **a != "--") {
+        let end = args.iter().position(|a| *a == "--end-of-options");
+        for (at, word) in args.iter().enumerate().take_while(|(_, a)| **a != "--") {
             without ^= *word == "--not";
             if *word == "--glob=refs/*" {
                 named = true;
@@ -90,7 +91,7 @@ impl Repo {
                 }
                 continue;
             }
-            if word.starts_with('-') {
+            if word.starts_with('-') && end.is_none_or(|end| at <= end) {
                 continue;
             }
             named = true;

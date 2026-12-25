@@ -70,6 +70,8 @@ const SCRIPT: &[Step] = &[
     Git("grep -n -w -E -e NONE"),
     Git("grep -F -e RULE nowhere"),
     Git("grep -h RULE HEAD -- docs"),
+    Git("grep --threads=1 -lzF -e RULE HEAD -- docs"),
+    Git("grep --threads=1 -lzF -e NONE HEAD --"),
     // a time given, each side of a year's end and of a leap day
     Git("commit -q --allow-empty -m dated --date=@1600000000"),
     Git("log -1 --format=%at"),
@@ -81,6 +83,9 @@ const SCRIPT: &[Step] = &[
     Git("commit -q --allow-empty -m dated --date=2026-03-01T00:00:00Z --author=o<o@o>"),
     Git("log -1 --format=%aI HEAD"),
     Git("log -1 --format=%aI HEAD^"),
+    Git("log --format=%as_%s -SRULE HEAD -- :(literal)docs/a.md"),
+    Git("log --format=%as_%s -F --grep=dated HEAD --"),
+    Git("log --raw --no-abbrev --no-renames --full-history -m --format= --end-of-options --all..HEAD"),
     // the lines about a change
     Write("top.md", "a\nb\nc\nd\nE\nf\ng\nh\ni\nj\nK\nl\n"),
     Write("docs/a.md", "RULE one\n"),

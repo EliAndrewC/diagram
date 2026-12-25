@@ -41,6 +41,7 @@ fn every_verb_named_has_its_arm_and_no_other() {
 // check (here, its report), reads in progress.
 #[test]
 fn the_state_rule_asks_the_close_check_the_program_hands_it() {
+    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     let root = l7r_base::tempdir::TempDir::new("gate-rest-close-owed");
     let d = root.join("specs/200-a");
     std::fs::create_dir_all(&d).unwrap();
@@ -56,6 +57,7 @@ fn the_state_rule_asks_the_close_check_the_program_hands_it() {
 // Asserts SPEC_LINTED_BEFORE_REVIEW.run_before_round.
 #[test]
 fn plan_delta_and_decide_run_the_spec_lint_over_the_feature() {
+    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     let root = l7r_base::tempdir::TempDir::new("gate-linted-plan");
     std::fs::create_dir_all(root.join("specs/200-a-feature")).unwrap();
     let words = |w: &[&str]| w.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
@@ -128,6 +130,7 @@ fn the_lint_and_the_plan_share_one_reader_a_call() {
 
 #[test]
 fn the_doors_read_stdin_to_its_end() {
+    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     assert_eq!(ask(&["escape"]).code, 2);
     // the differential runner's usage refusal, reached before any log or file
     assert!(ask(&["diff-run"])
@@ -144,18 +147,22 @@ fn the_doors_read_stdin_to_its_end() {
 // Each authoring tool refuses an empty command line by its exit 2.
 #[test]
 fn the_authoring_tools_are_subcommands() {
+    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     for verb in ["claim", "patch"] {
         assert_eq!(ask(&[verb]).code, 2, "{verb}");
     }
     assert_eq!(ask(&["patch", "--selftest"]).code, 0);
     let dir = l7r_base::tempdir::TempDir::new("gate-cli-docs");
     assert_eq!(ask(&["make-docs", dir.to_str().unwrap()]).code, 2);
-    assert!(super::gate_tree().is_absolute());
+    // the tree the wrapper names, or the directory here where there is no repository
+    let named = std::env::var_os("L7R_GATE_TREE").unwrap_or(".".into());
+    assert_eq!(super::gate_tree(), Path::new(&named));
 }
 
 // Each page session tool refuses an empty command line, and the runner refuses a launch it cannot make.
 #[test]
 fn the_page_session_tools_are_subcommands() {
+    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     for verb in ["brief-load", "coord", "research-claims"] {
         assert_eq!(ask(&[verb]).code, 2, "{verb}");
     }
@@ -164,8 +171,10 @@ fn the_page_session_tools_are_subcommands() {
 
 #[test]
 fn the_stamp_and_the_delta_are_subcommands() {
+    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     assert_eq!(ask(&["delta", "nonsense"]).code, 2);
-    assert_eq!(ask(&["stamp", "--nonsense"]).code, 2);
+    // outside a repository nothing can be fresh
+    assert_eq!(ask(&["stamp", "--fresh"]).code, 1);
     assert_eq!(ask(&["state", "nonsense"]).code, 2);
     assert_eq!(ask(&["coverage-exempt", "nonsense"]).code, 2);
     assert_eq!(ask(&["ci", "nonsense"]).code, 2);
@@ -185,6 +194,7 @@ fn the_stamp_and_the_delta_are_subcommands() {
 
 #[test]
 fn content_ids_answers_each_file_and_names_what_it_cannot_read() {
+    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     let dir = l7r_base::tempdir::TempDir::new("gate-cli");
     std::fs::write(dir.join("a.txt"), "x\n").unwrap();
     std::fs::write(dir.join("b.py"), "y = 1\n").unwrap();
@@ -225,6 +235,7 @@ fn each_push_gate_judges_every_path_the_claims_and_modal_tools_read() {
 // Every other arm reaches its crate's command line, a word it does not know refused there.
 #[test]
 fn each_other_arm_reaches_its_command() {
+    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     for verb in [
         "cohort",
         "record",

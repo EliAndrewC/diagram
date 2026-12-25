@@ -57,7 +57,7 @@ fn the_port_switch_reads_its_entry_and_a_malformed_one_closes_to_the_committed_s
     assert_eq!(port_mode(&root), "integrated");
     put("{\"claims\": {}}");
     assert_eq!(port_mode(&root), "rust-only");
-    assert!(git(&root, &["init", "-q"]).0);
+    crate::ci::fixtures::held(&root, &[]);
     put("{\"port\": {\"state\": \"integrated\"}}");
     assert!(git(&root, &["add", "-A"]).0);
     assert!(
@@ -91,7 +91,7 @@ fn a_switch_record_missing_from_a_tree_of_this_project_closes_to_the_committed_s
     use super::{port_mode, SWITCHES};
     let d = crate::checks::scratch("port-missing");
     let root = d.to_path_buf();
-    assert!(git(&root, &["init", "-q"]).0);
+    crate::ci::fixtures::held(&root, &[]);
     for (rel, text) in [
         ("rust/Cargo.toml", ""),
         (SWITCHES, "{\"port\": {\"state\": \"integrated\"}}"),

@@ -1284,6 +1284,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T54 (the browser, core and pool crates, l7r-gate and its programs)": {
+   "sha256": "d6898cd2872e06a76a0ce317b61c23bb40c5a044eee52e718438b3165d7a49fa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T54 Approach (checklist part A)": {
+   "sha256": "e974cdc9dba4fa2ee452104d3b3c3520e5798140fb1c9018ae799b6ccbfe5c56",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T54 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "33c3f3276f987546a30355fec721fbd9dd692aced9a5ba01adbae694a12c7f5f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -9017,6 +9035,78 @@
      "why": "The task does not excuse itself from the bars; an independent ruling is needed."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T54 (the browser, core and pool crates, l7r-gate and its programs)",
+    "### T54 Approach (checklist part A)",
+    "### T54 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "programs-held-repo",
+     "summary": "The programs' tests hold an in-memory repository, and lane status is asserted on it instead of on this clone's lane",
+     "class": "within",
+     "why": "FR-001 and the task line: git output taken as values. The section says each test asserts what it asserted."
+    },
+    {
+     "id": "lane-ask-answered",
+     "summary": "lane_ask's child is answered through l7r_base::spawn::answered in tests; one test keeps a real bash launcher",
+     "class": "within",
+     "why": "Removes the program starts the GM wants gone; the one real test is inside FR-003's cap."
+    },
+    {
+     "id": "core-fixtures-in-memory",
+     "summary": "The core's fixtures move to the in-memory repository, extended where it lacks an answer, each addition compared with real git by its e2e scripts; the tests of the real-repository fixtures themselves stay on real git",
+     "class": "within",
+     "why": "FR-001's description of the repository's state. The fixture tests that stay have real git as their subject and are read as counted under the section's own cap of five a module."
+    },
+    {
+     "id": "engine-and-cdp-stand-ins",
+     "summary": "Pool engines answered by a function, the browser stand-in run on a thread in test builds; one engine test keeps the real scripts, and cdp's tests of scripts that end, hang or shut their pipe stay real",
+     "class": "within",
+     "why": "Starts fewer programs. The ones kept have a real program's failure as their subject, read as counted under the cap of five a module."
+    },
+    {
+     "id": "get-timeouts",
+     "summary": "get's slow-body and stalled-body test stops waiting out curl's limits and asserts the words handed to curl and the reply to curl's two outcomes; the real-curl redirect and cookie test stays",
+     "class": "within",
+     "why": "The rewrite the GM asked for: our decision is still checked (FR-004), and only curl's own behavior is no longer waited for."
+    },
+    {
+     "id": "starts-nothing",
+     "summary": "Slow tests that start no program are measured afterwards and mended where the fix is plain",
+     "class": "within",
+     "why": "For 10 to 100 ms the GM said 'if that seems doable'. Over 100 ms he said 'definitely', and the kept-test rule holds that: one over the upper bar stays only for a real program or a wait that is its subject, so 'not plain' is no ground for leaving one."
+    },
+    {
+     "id": "kept-rule",
+     "summary": "At most five real-program tests a module; every test left over the lower bar has a row and reason; one over the upper bar only for a real program or a wait that is its subject",
+     "class": "within",
+     "why": "FR-003 and D4, and the GM's 'without extremely special circumstances'."
+    },
+    {
+     "id": "engines-left",
+     "summary": "rust/mode_a and rust/phases, unmeasured by the census while the map-work switch is off, are left as they are",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's 'anything over 100ms' names no crate exempt, so this narrows it. But the purpose is to unblock current iteration, and his own words in the request say map work is on pause; the crates are also outside this task's line. It holds only while the switch is off, and settles nothing about those tests once map work resumes."
+    },
+    {
+     "id": "measure-and-record",
+     "summary": "Before and after is the tests' serial seconds by the census's scripts with the load, in kept-slow/T54.tsv and the report; no results file of its own",
+     "class": "within",
+     "why": "A committed record of serial seconds with load. The section does not say FR-006/SC-003's tier minutes and Phase split are dropped; their after value exists only once the task lands, so they remain owed at the landing and this ruling does not waive them."
+    },
+    {
+     "id": "red-exit",
+     "summary": "On failure the result is recorded and the task set down; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "Leaves no test unfixed on the builder's own word."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -12958,6 +13048,75 @@
      "summary": "A failure is recorded and the task set down; a claim that it cannot be done goes to the arbiter",
      "class": "within",
      "why": "The task does not excuse itself from the bars; an independent ruling is needed."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T54": {
+   "section_sha256": "3a14088a38de6bd370b7d32ccb55cc055b1c1774048329d75a528561b9031ff2",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "programs-held-repo",
+     "summary": "The programs' tests hold an in-memory repository, and lane status is asserted on it instead of on this clone's lane",
+     "class": "within",
+     "why": "FR-001 and the task line: git output taken as values. The section says each test asserts what it asserted."
+    },
+    {
+     "id": "lane-ask-answered",
+     "summary": "lane_ask's child is answered through l7r_base::spawn::answered in tests; one test keeps a real bash launcher",
+     "class": "within",
+     "why": "Removes the program starts the GM wants gone; the one real test is inside FR-003's cap."
+    },
+    {
+     "id": "core-fixtures-in-memory",
+     "summary": "The core's fixtures move to the in-memory repository, extended where it lacks an answer, each addition compared with real git by its e2e scripts; the tests of the real-repository fixtures themselves stay on real git",
+     "class": "within",
+     "why": "FR-001's description of the repository's state. The fixture tests that stay have real git as their subject and are read as counted under the section's own cap of five a module."
+    },
+    {
+     "id": "engine-and-cdp-stand-ins",
+     "summary": "Pool engines answered by a function, the browser stand-in run on a thread in test builds; one engine test keeps the real scripts, and cdp's tests of scripts that end, hang or shut their pipe stay real",
+     "class": "within",
+     "why": "Starts fewer programs. The ones kept have a real program's failure as their subject, read as counted under the cap of five a module."
+    },
+    {
+     "id": "get-timeouts",
+     "summary": "get's slow-body and stalled-body test stops waiting out curl's limits and asserts the words handed to curl and the reply to curl's two outcomes; the real-curl redirect and cookie test stays",
+     "class": "within",
+     "why": "The rewrite the GM asked for: our decision is still checked (FR-004), and only curl's own behavior is no longer waited for."
+    },
+    {
+     "id": "starts-nothing",
+     "summary": "Slow tests that start no program are measured afterwards and mended where the fix is plain",
+     "class": "within",
+     "why": "For 10 to 100 ms the GM said 'if that seems doable'. Over 100 ms he said 'definitely', and the kept-test rule holds that: one over the upper bar stays only for a real program or a wait that is its subject, so 'not plain' is no ground for leaving one."
+    },
+    {
+     "id": "kept-rule",
+     "summary": "At most five real-program tests a module; every test left over the lower bar has a row and reason; one over the upper bar only for a real program or a wait that is its subject",
+     "class": "within",
+     "why": "FR-003 and D4, and the GM's 'without extremely special circumstances'."
+    },
+    {
+     "id": "engines-left",
+     "summary": "rust/mode_a and rust/phases, unmeasured by the census while the map-work switch is off, are left as they are",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's 'anything over 100ms' names no crate exempt, so this narrows it. But the purpose is to unblock current iteration, and his own words in the request say map work is on pause; the crates are also outside this task's line. It holds only while the switch is off, and settles nothing about those tests once map work resumes."
+    },
+    {
+     "id": "measure-and-record",
+     "summary": "Before and after is the tests' serial seconds by the census's scripts with the load, in kept-slow/T54.tsv and the report; no results file of its own",
+     "class": "within",
+     "why": "A committed record of serial seconds with load. The section does not say FR-006/SC-003's tier minutes and Phase split are dropped; their after value exists only once the task lands, so they remain owed at the landing and this ruling does not waive them."
+    },
+    {
+     "id": "red-exit",
+     "summary": "On failure the result is recorded and the task set down; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "Leaves no test unfixed on the builder's own word."
     }
    ],
    "verdict": "CLEAR"

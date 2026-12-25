@@ -22,6 +22,7 @@ fn words(w: &[&str]) -> Vec<String> {
 
 #[test]
 fn a_program_answers_its_verbs_and_refuses_another_by_its_name() {
+    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     assert_eq!(
         cli("l7r-gate-x", &words(&["mine", "a"]), &mine).stdout,
         "mine a"
@@ -38,6 +39,7 @@ fn a_program_answers_its_verbs_and_refuses_another_by_its_name() {
 
 #[test]
 fn the_command_line_as_bytes() {
+    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     let os = |a: &[&str]| a.iter().map(OsString::from).collect::<Vec<_>>();
     assert_eq!(cli_os("p", &os(&["mine"]), &mine).stdout, "mine");
     // too few words for `log guard`
@@ -54,6 +56,7 @@ fn the_command_line_as_bytes() {
 
 #[test]
 fn a_moved_task_is_read_where_it_moved() {
+    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     let root = l7r_base::tempdir::TempDir::new("program-moved");
     std::fs::create_dir_all(root.join("specs")).unwrap();
     std::fs::write(
@@ -80,6 +83,7 @@ fn a_moved_task_is_read_where_it_moved() {
 // The close check every program hands the state rule - a feature whose only open box is the GM review owes its report.
 #[test]
 fn the_close_check_is_the_claims_crate_s() {
+    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     let root = l7r_base::tempdir::TempDir::new("program-close-owed");
     let d = root.join("specs/200-a");
     std::fs::create_dir_all(&d).unwrap();
