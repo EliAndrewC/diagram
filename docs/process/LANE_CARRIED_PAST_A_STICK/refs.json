@@ -44,7 +44,9 @@
   ],
   "named_by": [
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/DEPENDENT_WAITS_FOR_REPAIR/CLAUDE.md",
     "docs/process/DEPENDENT_WAITS_FOR_REPAIR/refs.json",
+    "docs/process/DEPENDENT_WAITS_FOR_REPAIR/why.md",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/records/review-ledger/2026-12-147.md",
@@ -140,6 +142,14 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/CLAUDE.md",
+      "rule": "LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair"
+    },
+    {
+      "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/why.md",
+      "rule": "LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair"
+    },
     {
       "file": "rust/gate/crates/lane_batch/src/run/declines.rs",
       "rule": "LANE_CARRIED_PAST_A_STICK.stalled_main_owned"

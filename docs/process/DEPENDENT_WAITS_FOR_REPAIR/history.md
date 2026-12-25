@@ -2,7 +2,8 @@
 
 - **Weighed**: a hand-in built on an ejected change ejected with it, or held on `staging` until the repair is in; and its dependencies
   read from its task line, or from what its base held.
-- **Rejected**: ejecting it too: putting it back would have to wait on the repair all the same, across three parts of the tooling.
+- **Rejected**: ejecting it too: putting it back would have to wait on the repair all the same, across the lane, the task and the queue code
+  (commit cd13ad4a11's decisions).
 - **Rejected**: the task line: the hand-in that was wrongly ejected did not name the change it was built on.
 - **Taken**: `held_where_it_stands`, `read_from_its_base`, `nothing_passes_it` and `lifted_by_repair`.
 - **Reopens**: a hand-in ejected by promotion for the absence of what it was built on.
@@ -11,7 +12,7 @@
 
 - **Weighed**: the wait ended by naming the ejected change, or ended by itself where the arbiter's ruling files no repair.
 - **Rejected**: ending by itself: every ruling files a repair, an `accept` too, and that repair cannot be closed on evidence while the
-  change stays reverted.
+  change stays reverted (commit 456e6e3642's decisions, read from the code; 470 T64's line had supposed a ruling that files none).
 - **Taken**: `make repair-moot C=`, on the card's last lines.
 - **Reopens**: a wait ended so whose hand-in was then red for what was missing.
 

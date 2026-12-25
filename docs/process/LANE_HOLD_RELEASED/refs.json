@@ -353,10 +353,6 @@
   ],
   "rules": [
     {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
-      "rule": "LANE_HOLD_RELEASED.stale_bound"
-    },
-    {
       "file": "docs/process/claims-index.json",
       "rule": "LANE_HOLD_RELEASED.named_at_prompt"
     },

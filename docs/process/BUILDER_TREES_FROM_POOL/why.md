@@ -22,33 +22,35 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
   tier's while that tier's runner lives or is restarting. The coordinator's it always refuses, as held, and the release that
   refusal names is refused too, the coordinator's word being reserved; no source gives a reason for the drop having no way to
   take it.
-- **`shed_past_count`: a free tree past the pool's cap goes by the tool.** The cap is the builder count plus the knob `tree-spare`
-  (default 3, the GM's figure of 2026-12-21: two repairs and one fix-up beside every builder), since at the count alone a repair's
-  tree was dropped at its first release and made cold again, one tree four times that day. Past it a cache serves no builder, and
-  it fills the disk every gate needs: on 2026-12-19 a landing batch stopped at the disk floor, 14.0 GB free, while three free
-  trees, two of them past the count, held 55 GB of cache. The floor (`L7R_DISK_FLOOR_GB`) is 15 GB, a GUESS: three warm
-  gate runs side by side, one measured at 4.56 GB of new files on 2026-11-22. So each time a tree comes free, and before a runner of the lane or the
-  correctness tier stops at that floor, the pool drops every builder's tree past its cap, never a tool's reserved one, a light tree, which holds no
-  build cache, or one a close-out holds (the count set by `make builders-set`, its basis `MEASURED_MAX_BUILDERS`'s;
-  trees taken in the registry's order) that is free, has no uncommitted path, stands at a commit `staging` or `develop` holds, and has no process
-  or launched builder in it, the longest idle first; no source gives a reason for these limits.
-  The reason is written to the pool's log, and the runner asks the floor again, and stops only if it still fails. The price is a
-  cold tree for the next builder that needs one past the cap, 14 to 30 minutes of its first checks.
+- **`shed_past_count`: a free tree past the pool's cap goes by the tool.** The cap is the builder count plus the knob `tree-spare` (default
+  3, the GM's figure of 2026-12-21: two repairs and one fix-up beside every builder). Past it a cache serves no builder, and it fills the
+  disk every gate needs: on 2026-12-19 a landing batch stopped at the disk floor, 14.0 GB free, while three free trees, two of them past the
+  count, held 55 GB of cache. The floor (`L7R_DISK_FLOOR_GB`) is 15 GB, a GUESS: three warm gate runs side by side, one measured at 4.56 GB
+  of new files on 2026-11-22. So each time a tree comes free, and before a runner of the lane or the correctness tier stops at that floor,
+  the pool drops every builder's tree past its cap, never a tool's reserved one, a light tree, which holds no build cache, or one a
+  close-out holds (the count set by `make builders-set`, its basis `MEASURED_MAX_BUILDERS`'s; trees taken in the registry's order) that is
+  free, has no uncommitted path, stands at a commit `staging` or `develop` holds, and has no process or launched builder in it, the longest
+  idle first; no source gives a reason for these limits. The reason is written to the pool's log, and the runner asks the floor again, and
+  stops only if it still fails. The price is a cold tree for the next builder that needs one past the cap, 14 to 30 minutes of its first
+  checks.
 - **`working_tree_not_released`: a builder whose tree is freed under it cannot hand in**, since a hand-in needs a held tree, and the
   next handout may take the tree in use. A builder is at work by the watchdog's own test: a process whose directory is in the tree, or
-  a brief naming it. Only the asking session's agents are read, so another session's builder is seen by its process alone. A hand-in's
+  a brief naming it. It passes where the asker itself stands in the tree, since the asker is then the tree's builder and frees its own.
+  Only the asking session's agents are read, from its own transcript, so another session's builder is seen by its process alone; no
+  source gives a reason for stopping there. A hand-in's
   and a landing's own release are not asked, as the work is over by then.
 - **`freed_work_held_again`: a builder still running needs no new place.** The gates ask whether one more builder fits, and a plain
   handout would move the tree under the work. The pool's log must name these tasks in its last line on who held the tree, a release by
   hand; a tree clean and empty takes the ordinary handout.
-- **`ended_builders_tree_freed`: such a tree needs nobody, and a wake costs the session a turn.** Left held, it keeps waiting work out
-  of the pool. "Carries no work" means git lists no change, new files included, or only a fix-up's stopped merge into `staging`, which
-  the release puts back; a tree git cannot read counts as carrying work. The watchdog looks only at a tree held ten minutes (a GUESS),
-  `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`'s figure. Where the builder's end owed the session something, the lane's log has said so
-  already and nothing more is said; any other tree with no live builder is that rule's finding.
-- **`close_out_holds_tree`: a tree that reads free would be handed out under its close-out**, whose record is not yet committed. The
-  hold stands in a file beside the registry, `close-out-holds.json`, because the task being closed may land meanwhile, and a landing
-  frees the trees its tasks hold. A tree already held by a task whose own work is that close-out takes no second hold, and a tool's
+- **`ended_builders_tree_freed`: such a tree needs nobody, and a wake costs the session a turn.** Left held, it keeps waiting work out of
+  the pool. A builder's end counts where the lane's runner started it and its report is written; a closed repair's tree is freed at once by
+  `make repair-moot`, and by the watchdog otherwise. "Carries no work" means git lists no change, new files included, or only a fix-up's
+  stopped merge into `staging`, which the release puts back; a tree git cannot read counts as carrying work. The watchdog looks only at a
+  tree held ten minutes (a GUESS), `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`'s figure. Where the builder's end owed the session something,
+  the lane's log has said so already and nothing more is said; any other tree with no live builder is that rule's finding.
+- **`close_out_holds_tree`: a tree the registry reads free would be handed out under its close-out**, whose record is not yet committed,
+  and a second close-out's work there would mix with the first's. The hold stands in a file beside the registry, `close-out-holds.json`,
+  and outlasts the closed task's landing. A tree already held by a task whose own work is that close-out takes no second hold, and a tool's
   tree or one outside the pool takes none, as neither is handed out.
 - **`removed_by_pool`'s exception: the layout migration's rollback.** `make layout-restore STEP=trees` removes pool trees by
   design, warm or not, since it puts back the layout from before them. It is no way to give a tree's disk back: that is the
@@ -57,20 +59,18 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
   and brace lists read as the shell reads them; what an `mv` moves into a directory takes nothing from it. Inside a cache
   the line is what cargo would have to build again: a directory, or a glob of every file of one, leaves the next builder
   as cold as the cache's own removal, while a single file or a glob of some passes, since a stale record is healed by
-  removing it (`rm -f <cache>/tool/l7r-gate.build.json`, the one command of the sessions' transcripts to 2026-12-20 that
-  took anything inside a pool tree's cache). Anything inside a pool tree passes: a builder removes files of its own tree
+  removing it (`rm -f <cache>/tool/l7r-gate.build.json`). Anything inside a pool tree passes: a builder removes files of its own tree
   as its work. Another program that empties a cache (`find <cache> -delete`) passes too, an accepted limit: none was run
-  in those transcripts (searched for `-delete`, `cargo clean`, `rmtree` and an `rm` run by `find`). A `git worktree
-  remove` or `move` naming the tree by its bare name (`b1`) from outside `.worktrees/` passes today: a gap, filed to be
-  closed.
-- **How both refusals read a command.** By where each write lands, its variables and `cd`s followed, and by the program's name, read by
-  its path, past a leading backslash, quotes or `VAR=value` words, and behind a wrapper with its options (`env`, `sudo`,
-  `timeout`, `xargs` and the others of `rust/guard/shared/base/src/spelled.rs`), since a tree made by `/usr/bin/git` is as cold.
-  Two spellings pass, each an accepted limit. A name the shell builds (`$GIT`, `g\it`, `$(which git)`) passes because reading
-  it means running the shell; it was used 0 times in the 71,565 Bash calls of 2026-11-20 to 11-27. A program a shell runs from
-  its string (`sh -c 'git ...'`) passes because the walk would have to unquote the string and walk it where that shell stands;
-  it was used once with git in those calls, a probe under `/tmp`. A `grep`, an `echo` or a commit message holding the words
-  runs nothing and passes.
+  in the sessions' transcripts to 2026-12-20 (searched for `-delete`, `cargo clean`, `rmtree` and an `rm` run by `find`). A `git worktree
+  remove` or `move` naming the tree by the last part of its path (`b1`) is refused wherever it is run, since git takes a
+  worktree by it.
+- **How `made_by_pool` and `removed_by_pool` read a command.** By where each write lands, its variables and `cd`s followed, and by the
+  program's name, read by its path, past a leading backslash, quotes or `VAR=value` words, and behind a wrapper with its options (`env`,
+  `sudo`, `timeout`, `xargs` and the others of `rust/guard/shared/base/src/spelled.rs`), since a tree made by `/usr/bin/git` is as cold. Two
+  spellings pass, each an accepted limit. A name the shell builds (`$GIT`, `g\it`, `$(which git)`) passes because reading it means running
+  the shell; it was used 0 times in the 71,565 Bash calls of 2026-11-20 to 11-27. A program a shell runs from its string (`sh -c 'git ...'`)
+  passes because the walk would have to unquote the string and walk it where that shell stands; it was used once with git in those calls, a
+  probe under `/tmp`. A `grep`, an `echo` or a commit message holding the words runs nothing and passes.
 - **The escape**, under `made_by_pool`, is for a tree the pool cannot serve: the refusal of a tree whose history main no
   longer shares prints a hand `git worktree add` already carrying it, since that tree is remade beside the old one and then
   adopted. Under `removed_by_pool` it passes a hand `rm`, `git worktree remove` or `move` too, but no source gives a case for

@@ -100,9 +100,9 @@
 
 - **Weighed**: the trees past the count dropped each time a tree comes free, against dropping them at the disk floor alone, which
   would keep a repair's builder a warm tree past the count while the disk has room.
-- **Taken**: both moments, `shed_past_count`, as the task filed on the stopped batch asks: 259 GB of the 296 GB disk was cache against a budget of
-  100, and `make cache-clean` could free nothing while a build ran. Two of the free trees were dropped by hand that day,
-  leaving 43 GB free. The drop by hand takes a tree's bare name (`b9`) too.
+- **Taken**: both moments, `shed_past_count`, as the task filed on the stopped batch asks: 259 GB of the 296 GB disk was cache against a
+  budget of 100, and `make cache-clean` could free nothing while a build ran. Two of the free trees were dropped by hand that day, leaving
+  43 GB free. The drop by hand takes a tree's bare name (`b9`) too.
 - **Reopens**: a `past the builder count` drop on the pool's log followed by a `make` line before the next task lands, on more
   than 5 of the last 50 landed tasks (a GUESS; an upper bound, each drop taken as a task of its own): the trees are then in use
   past the count, and the count or the moment is wrong.
@@ -155,13 +155,23 @@
 ## The three trees past the builder count (2026-12-21, 499 T89)
 
 - **Weighed**: the cap at the builder count alone, which `shed_past_count` first read, against the count and three more.
+- **Rejected**: the count alone: a repair's tree was dropped at its first release and made cold again, b4 four times on 2026-12-21.
 - **Taken**: the count plus the knob `tree-spare`, default 3. The figure is the GM's, by 499 T89's line; no measurement was taken of it.
 - **Reopens**: a tree dropped and made cold again for a repair or a fix-up while no more than three trees stood past the count.
 
+## A light tree past the count: shed with the rest, or left standing (2026-12-19, 497 T07)
+
+- **Weighed**: the light trees, for tasks that compile nothing, counted and shed as the Rust ones, against left out of both. 497 T07's plan
+  section (item 5) only states the second; it weighs no other.
+- **Taken**: left out, in `shed_past_count`: a light tree holds no build cache, so dropping it gives back little disk, and it takes no place
+  of the count (the comment in `builder_tree/shed.rs`).
+- **Reopens**: light trees found holding a build cache, or enough of them standing free to matter at the disk floor (this entry's own
+  trigger, no source's).
+
 ## Where four more behaviors belong (2026-12-25, 528 T56)
 
-- **Weighed**: this decision, `COORDINATOR_KEPT_AWAKE`, `POOL_TREES_KEPT_BUSY`, `WHO_MAY_WRITE_WHERE` and `UNCOMMITTED_WORK_NOT_DISCARDED`, for
-  the refused release, the tree held again, the ended builder's tree and the close-out's hold.
+- **Weighed**: this decision, `COORDINATOR_KEPT_AWAKE`, `POOL_TREES_KEPT_BUSY`, `WHO_MAY_WRITE_WHERE` and `UNCOMMITTED_WORK_NOT_DISCARDED`,
+  for the refused release, the tree held again, the ended builder's tree and the close-out's hold.
 - **Taken**: this one, as weighed together: each says when a pool tree is held or free, which the handout behind `made_by_pool` reads.
   The summary now says so too.
 - **Rejected**: `COORDINATOR_KEPT_AWAKE`: it says what wakes the session, and these trees wake nobody.

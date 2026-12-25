@@ -21,17 +21,15 @@ A builder's worktree comes from the standing pool alone, so its cache is warm, a
 **Freeing a tree and holding it**, by the pool's commands:
 
 - `working_tree_not_released`: `make builder-tree-release` is refused while a process stands in the tree or a running agent's brief of
-  the asking session names it. Instead: wait for the builder's report. It passes where the asker itself stands in the tree, so a builder
-  frees its own. Where the builder is gone though it reads as at work: `RELEASE_OK="<why>"`, the reason as
-  `GUARD_ESCAPE_STATES_REASON.reason_floor` asks.
+  the asking session names it. Instead: wait for the builder's report. Escape, where the builder is gone though it reads as at work:
+  `RELEASE_OK="<why>"`, the reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks.
 - `freed_work_held_again`: a tree freed by hand with changes or a process still in it goes back, as it stands, to the tasks that held
   it when they ask for a tree, past the gates on memory and the builder count. No escape.
-- `ended_builders_tree_freed`: the watchdog frees, waking nobody, a held tree with no live builder that carries no work, where the
-  builder the lane's runner started there ended with its report written, or the repair it was held for is closed. `make repair-moot`
-  frees such a repair's tree at once. A tree that carries work is kept. No escape.
-- `close_out_holds_tree`: a close-out holds the pool tree it runs in from its take to its record. No handout takes the tree, even where
-  the registry reads it free; a release leaves it where it stands; a second close-out is refused it. No escape; the hold of one that
-  died is dropped by `make procedure-free F= T=`.
+- `ended_builders_tree_freed`: the watchdog frees, waking nobody, a held tree whose builder ended or whose repair is closed, where it has
+  no live builder and carries no work. No escape.
+- `close_out_holds_tree`: a close-out holds the pool tree it runs in from its take to its record. No handout takes the tree; a
+  release leaves it where it stands; a second close-out is refused it. Instead: run the second in another tree, or wait for the first's
+  record. No escape; the hold of one that died is dropped by `make procedure-free F= T=`.
 
 **Passes**: a worktree made anywhere else, the removal of a tree no registry names, an `rm` or `mv` of single files of a cache
 or of anything inside a pool tree, a file moved into either, a mention, and a git call made inside a
