@@ -324,6 +324,74 @@ fn an_edit_of_its_own_plan_section_passes_and_a_code_edit_is_refused() {
     assert_eq!(own.tasks, ["T82", "T84"]);
 }
 
+// A task that is a file of its own has its section there: an Edit of its text passes, its stub or its written words, for a
+// standalone task and a feature's. Its header and folded notes, another task's file, a finished one's, one whose header
+// cannot be read and another feature's stay refused.
+#[test]
+fn an_edit_of_a_task_s_own_file_passes_past_its_header_and_notes_alone() {
+    // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
+    let dir = l7r_base::tempdir::TempDir::new("s104-band-own-file");
+    let tree = dir.path();
+    let write = |at: &str, text: &str| {
+        let p = tree.join("specs").join(at);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(&p, text).unwrap();
+        p
+    };
+    let file = |id: &str| {
+        format!(
+            "---\nid: {id}\ntitle: a title\nkind: local/tooling\n---\n      folded in: a note\n\n### {} (<why>)\n\nstub words\n\nwords under no heading of its own\n",
+            id.rsplit('.').next().unwrap()
+        )
+    };
+    let own_of = |marker: &str| {
+        let brief = format!(
+            "BUILDER-BRIEF {marker} KIND=fix JOBS=1 TREE={}",
+            tree.display()
+        );
+        super::plan::Own::of(&brief).unwrap()
+    };
+    let edit = |own: &super::plan::Own, file: &std::path::Path, old: &str| {
+        let at = At {
+            cwd: Some("/t"),
+            home: "/home/b",
+            handoff: &is_handoff,
+            own: Some(own),
+        };
+        let ti = json!({"file_path": file, "old_string": old, "new_string": "x"});
+        allowed(&super::judge("Edit", &ti, &at))
+    };
+    let mine = write("open/standalone-tasks/S104.md", &file("S104"));
+    let other = write("open/standalone-tasks/S105.md", &file("S105"));
+    let done = write("closed/standalone-tasks/S106.md", &file("S106"));
+    let broken = write("open/standalone-tasks/S107.md", "no header\n\nstub words\n");
+    let alone = own_of("standalone S104,S106,S107");
+    for (at, old, want) in [
+        (&mine, "stub words", true),
+        (&mine, "### S104 (<why>)", true),
+        (&mine, "words under no heading", true),
+        (&mine, "kind: local/tooling", false),
+        (&mine, "folded in: a note", false),
+        // the header's own `S104` too, so not every place is in the section
+        (&mine, "S104", false),
+        (&mine, "absent", false),
+        (&mine, "", false),
+        (&other, "stub words", false),
+        (&done, "stub words", false),
+        (&broken, "stub words", false),
+    ] {
+        assert_eq!(edit(&alone, at, old), want, "{} {old:?}", at.display());
+    }
+    let mine = write("open/features/498-y/tasks/F498.T06.md", &file("F498.T06"));
+    let other = write("open/features/498-y/tasks/F498.T07.md", &file("F498.T07"));
+    let theirs = write("open/features/499-z/tasks/F499.T06.md", &file("F499.T06"));
+    let feature = own_of("498 T06");
+    assert!(edit(&feature, &mine, "stub words"));
+    assert!(!edit(&feature, &mine, "title: a title"));
+    assert!(!edit(&feature, &other, "stub words"));
+    assert!(!edit(&feature, &theirs, "stub words"));
+}
+
 // An escaped delimiter must not be read as the end of a sed script's part: `s/a\/b/c/` only reads, and a `w` flag past
 // the escape still writes.
 #[test]

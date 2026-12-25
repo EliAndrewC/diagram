@@ -180,6 +180,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S104 (the wrap-up band refused a standalone task's builder the Edit of its own plan section)": {
+   "sha256": "8298679cca199495637d7f6459dc853c3fd52052f69c87300fa6b9098bb21700",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S104 Approach (checklist part A)": {
+   "sha256": "3d4eeee07b33849c12feae138e78b5fe21b60d47d60227d02aea9e8ea2879666",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1437,6 +1449,52 @@
      "why": "The complaint is minutes with no row; any part that takes a noticeable time gets one, and what stays unsaid is under a second a part."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S104 (the wrap-up band refused a standalone task's builder the Edit of its own plan section)",
+    "### S104 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "The band passes an Edit where the file is the open file of one of the brief's tasks, in the brief's feature and tree, for S<n>.md and F<n>.T<m>.md alike",
+     "class": "within",
+     "why": "This is the Edit the task says is wrongly refused; the feature task file has the same cause, so covering it narrows nothing."
+    },
+    {
+     "id": "A2",
+     "summary": "Only the text past the header and folded notes counts as the section, and every place old_string stands must be inside it; header and notes stay refused",
+     "class": "within",
+     "why": "The task asks for the Edit of the builder's own plan section, on the terms a feature's has. The header and notes are not that section, and the containment test is the one a plan already gets."
+    },
+    {
+     "id": "A3",
+     "summary": "Still refused: another task's file, a finished task's, one whose header cannot be read, another feature's, a source file",
+     "class": "within",
+     "why": "None of these is the builder's own identifiable open plan section, which is all the task asks to be let through."
+    },
+    {
+     "id": "A4",
+     "summary": "The wrap-up rule and the refusal's text do not change",
+     "class": "within",
+     "why": "The text already names an Edit of its own plan section; the fix makes the behavior match it."
+    },
+    {
+     "id": "A5",
+     "summary": "served in own.rs reads S ids as tasks too",
+     "class": "within",
+     "why": "Same cause in the same guard, fixed rather than left; it adds to the asked fix and takes nothing from it."
+    },
+    {
+     "id": "A6",
+     "summary": "The plan review hold (planhold.rs) not covering a task's own file is left out, filed as S144 to land before S135",
+     "class": "within",
+     "why": "What was asked is the context cap band's refusal. The hold is another guard, does not stop a builder answering its review, and its gap exists without this change. It is a real defect, and it is filed with an order rather than dropped."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1671,6 +1729,50 @@
      "summary": "The three lines are written only from UNSAID, one second, on (a GUESS)",
      "class": "within",
      "why": "The complaint is minutes with no row; any part that takes a noticeable time gets one, and what stays unsaid is under a second a part."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S104": {
+   "section_sha256": "8326d5d930233b4ffb08b73be3a69aa429dc8c2302503835af64e6496543d919",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "The band passes an Edit where the file is the open file of one of the brief's tasks, in the brief's feature and tree, for S<n>.md and F<n>.T<m>.md alike",
+     "class": "within",
+     "why": "This is the Edit the task says is wrongly refused; the feature task file has the same cause, so covering it narrows nothing."
+    },
+    {
+     "id": "A2",
+     "summary": "Only the text past the header and folded notes counts as the section, and every place old_string stands must be inside it; header and notes stay refused",
+     "class": "within",
+     "why": "The task asks for the Edit of the builder's own plan section, on the terms a feature's has. The header and notes are not that section, and the containment test is the one a plan already gets."
+    },
+    {
+     "id": "A3",
+     "summary": "Still refused: another task's file, a finished task's, one whose header cannot be read, another feature's, a source file",
+     "class": "within",
+     "why": "None of these is the builder's own identifiable open plan section, which is all the task asks to be let through."
+    },
+    {
+     "id": "A4",
+     "summary": "The wrap-up rule and the refusal's text do not change",
+     "class": "within",
+     "why": "The text already names an Edit of its own plan section; the fix makes the behavior match it."
+    },
+    {
+     "id": "A5",
+     "summary": "served in own.rs reads S ids as tasks too",
+     "class": "within",
+     "why": "Same cause in the same guard, fixed rather than left; it adds to the asked fix and takes nothing from it."
+    },
+    {
+     "id": "A6",
+     "summary": "The plan review hold (planhold.rs) not covering a task's own file is left out, filed as S144 to land before S135",
+     "class": "within",
+     "why": "What was asked is the context cap band's refusal. The hold is another guard, does not stop a builder answering its review, and its gap exists without this change. It is a real defect, and it is filed with an order rather than dropped."
     }
    ],
    "verdict": "CLEAR"

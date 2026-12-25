@@ -2,7 +2,9 @@
 // decide`, and it does so with the Edit tool, so the band lets that Edit through. The file must be the open plan of the
 // brief's feature, in the tree the brief holds - `plan.md` or a part of it that it lists (`plan_parts::files`) - and
 // every place the `old_string` stands must be inside a section of one of the brief's tasks. A section's unfilled stub
-// counts as one. Any other Edit stays refused.
+// counts as one. A task that is a file of its own (a standalone `S123.md`, a feature's `F498.T06.md`) has its section
+// there and in no plan: the open file's text under its header and its folded notes, which the task tools write. Any
+// other Edit stays refused.
 
 use std::path::{Path, PathBuf};
 
@@ -11,6 +13,7 @@ use serde_json::Value;
 use l7r_base::plan_text::section_places;
 use l7r_base::state::field;
 use l7r_records::features::archive::plan_parts;
+use l7r_records::features::{task_file, task_view};
 
 // What a builder's brief says it owns: the tree it works in, its feature's number and its tasks.
 pub(in super::super) struct Own {
@@ -39,13 +42,16 @@ pub(super) fn own_section(ti: &Value, own: &Own) -> bool {
         let (tree, at) = l7r_records::features::lookup::place_of(d);
         tree == own.tree && at.starts_with("specs/")
     });
-    let in_feature = feature_dir.is_some_and(|d| {
+    let Some(dir) = feature_dir.filter(|d| {
         d.file_name().is_some_and(|n| {
             n.to_string_lossy()
                 .starts_with(&format!("{}-", own.feature))
-        }) && plan_parts::files(d).iter().any(|f| f == file)
-    });
-    if !in_feature {
+        })
+    }) else {
+        return false;
+    };
+    let in_plan = plan_parts::files(dir).iter().any(|f| f == file);
+    if !in_plan && !own_file(dir, file, &own.tasks) {
         return false;
     }
     let (old, text) = (field(ti, "old_string"), std::fs::read_to_string(file));
@@ -53,12 +59,31 @@ pub(super) fn own_section(ti: &Value, own: &Own) -> bool {
     if old.is_empty() {
         return false;
     }
-    let places: Vec<(usize, usize)> = own
-        .tasks
-        .iter()
-        .flat_map(|t| section_places(&text, t))
-        .collect();
+    let places: Vec<(usize, usize)> = if in_plan {
+        own.tasks
+            .iter()
+            .flat_map(|t| section_places(&text, t))
+            .collect()
+    } else {
+        file_section(&text).into_iter().collect()
+    };
     let mut found = text.match_indices(old).peekable();
     found.peek().is_some()
         && found.all(|(at, _)| places.iter().any(|&(a, b)| a <= at && at + old.len() <= b))
+}
+
+// Whether `file` is the open file that one of `tasks` is in the feature directory `dir`.
+fn own_file(dir: &Path, file: &Path, tasks: &[String]) -> bool {
+    tasks
+        .iter()
+        .filter_map(|t| task_view::file_of(dir, t))
+        .any(|(at, open)| open && at == file)
+}
+
+// Where the section stands in the `text` of a task's own file: past its header and its folded notes, to its end. None
+// where its header cannot be read.
+fn file_section(text: &str) -> Option<(usize, usize)> {
+    let (_, body) = task_file::split(text).ok()?;
+    let (_, section) = task_view::notes_of(body);
+    Some((text.len() - section.len(), text.len()))
 }

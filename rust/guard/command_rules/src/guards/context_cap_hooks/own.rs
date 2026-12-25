@@ -1,5 +1,6 @@
 // A builder's own task: the feature and task it serves, read from its brief's marker line (`BUILDER-BRIEF <feature>
-// T<n> ...`), else from the marker the lane's runner puts on its process (`L7R_LANE_AGENT`, `run-<feature>-T<n>`). A
+// T<n> ...`), else from the marker the lane's runner puts on its process (`L7R_LANE_AGENT`, `run-<feature>-T<n>`); a
+// standalone task's are `BUILDER-BRIEF standalone S<n>` and `run-standalone-S<n>`. A
 // repair's marker (`main r<n>`, `run-<feature>-r<n>`) names no task to be landed. Nothing else stands in: a tree's last
 // started task and the event log's lines may be another builder's, and read as this one's they name the wrong handoff
 // and refuse a resume for a task it never served.
@@ -8,8 +9,8 @@ use std::path::Path;
 
 use l7r_lane_facts::builder_brief::parse;
 
-// The feature (as the marker names it: its number, or a directory's whole name) and the task (`T59`, or a list as
-// `T12,T13`) a builder serves.
+// The feature (as the marker names it: its number, a directory's whole name, or `standalone`) and the task (`T59`,
+// `S104`, or a list as `T12,T13`) a builder serves.
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct Own {
     pub feature: String,
@@ -28,10 +29,10 @@ pub(super) fn of(brief: &str, lane: Option<&str>) -> Option<Own> {
     }
 }
 
-// A task where `task` names one: `T` and a digit first, then only letters, digits, `,` and `-` (a name safe in a file's name).
+// A task where `task` names one: `T` or `S` and a digit first, then only letters, digits, `,` and `-` (a name safe in a file's name).
 fn served(feature: &str, task: &str) -> Option<Own> {
     let mut chars = task.chars();
-    let named = chars.next() == Some('T')
+    let named = matches!(chars.next(), Some('T' | 'S'))
         && chars.next().is_some_and(|c| c.is_ascii_digit())
         && task
             .chars()
@@ -81,6 +82,13 @@ mod tests {
             of("no marker", Some(" run-477-T12,T13 ")),
             Some(own("477", "T12,T13"))
         );
+        // a standalone task's, named by its `S` id
+        let alone = "BUILDER-BRIEF standalone S104 KIND=fix JOBS=1 TREE=/pool/b3\n";
+        assert_eq!(of(alone, None), Some(own("standalone", "S104")));
+        assert_eq!(
+            of("no marker", Some("run-standalone-S104")),
+            Some(own("standalone", "S104"))
+        );
         for lane in [
             None,
             Some("run-477-r492"),
@@ -91,7 +99,7 @@ mod tests {
             assert_eq!(of("no marker", lane), None, "{lane:?}");
         }
         // a word no file name may carry, or no task's form, names none
-        for task in ["T1/../x", "T", "Tx1", "r1"] {
+        for task in ["T1/../x", "T", "S", "Tx1", "r1"] {
             assert_eq!(served("451", task), None, "{task}");
         }
     }
@@ -108,6 +116,7 @@ mod tests {
         // A feature may also stand under `specs/open/features/`.
         std::fs::create_dir_all(d.path().join("specs/open/features/498-y")).unwrap();
         assert_eq!(feature_dir(d.path(), "498"), "498-y");
+        assert_eq!(feature_dir(d.path(), "standalone"), "standalone-tasks");
         assert_eq!(feature_dir(d.path(), "main"), "main");
         assert_eq!(feature_dir(d.path(), "452"), "452");
         assert_eq!(feature_dir(d.path(), "453"), "453");
