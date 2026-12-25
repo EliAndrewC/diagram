@@ -4,7 +4,7 @@ use serde_json::json;
 
 use super::{box_suffix, builds, built_inside, built_inside_box, named, Host};
 use crate::checks::scratch;
-use crate::plan::sections::{digest, task_sections};
+use crate::plan::sections::{block_digest, blocks, digest, task_sections};
 use crate::plan::template::{stubs, without_stub};
 
 const HOST: &str = "### T10 (the host)\n\n- **Approach**: one change.\n\nBuilt here: T11 - the half it absorbed\n- Built here: T12 - a list item\nBuilt here: T13 -\n\n";
@@ -90,6 +90,33 @@ fn the_host_is_found_with_its_verdict_wherever_its_section_stands() {
     )
     .unwrap();
     assert!(built_inside(d, "T12").unwrap().clear);
+}
+
+// The host archived last, recorded by its blocks alone, in a feature whose closed task files' sections are read after it: the blank line
+// that parts them is none of its text (527 T24's tick, refused 2026-12-25). A word changed in it is still no reviewed text.
+#[test]
+fn an_archived_host_is_current_where_a_closed_task_file_s_section_follows_it() {
+    let dir = scratch("built-inside-last");
+    let d = dir.path().join("1-x");
+    std::fs::create_dir_all(d.join("tasks/closed")).unwrap();
+    let host = HOST.strip_suffix('\n').unwrap();
+    let blocks: serde_json::Map<String, serde_json::Value> = blocks(host)
+        .into_iter()
+        .map(|(k, b, _)| (k, json!({"verdict": "CLEAR", "sha256": block_digest(&b)})))
+        .collect();
+    let review = json!({"blocks": blocks, "tasks": {}}).to_string();
+    std::fs::write(d.join("plan-review.json"), review).unwrap();
+    std::fs::write(d.join("plan-done.md"), format!("## archived\n\n{host}")).unwrap();
+    let clear = || built_inside(&d, "T11").unwrap().clear;
+    assert!(clear());
+    let closed = "---\nid: F1.T03\ntitle: a closed one\n---\n\n### T03 (closed)\n\ntext\n";
+    std::fs::write(d.join("tasks/closed/F1.T03.md"), closed).unwrap();
+    let read = crate::plan::once::plan_done(&d);
+    assert!(read.contains("### T03 (closed)"), "{read}");
+    assert!(clear());
+    let other = host.replace("one change", "another change");
+    std::fs::write(d.join("plan-done.md"), format!("## archived\n\n{other}")).unwrap();
+    assert!(!clear());
 }
 
 // A host's own `Built here:` tasks, read for its hand-in's tick: none before its review is CLEAR, nor once it is archived.

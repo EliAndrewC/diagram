@@ -144,8 +144,16 @@ fn hosted(dir: &Path, pick: impl Fn(&str, &str) -> Option<String>) -> Option<Hos
             } else {
                 &review
             };
-            let clear = section_current(review, &text, &host, &section, history)
-                || section_clear(review, &section, history);
+            // the last archived section, where closed task files follow it, ends in the blank line `with_sections` parts them by, which
+            // its review never read (527 T23's hand-in, refused 2026-12-25): judged as it stands, then without that line
+            let bare = section.strip_suffix('\n').filter(|_| archived);
+            let clear = [Some(section.as_str()), bare]
+                .into_iter()
+                .flatten()
+                .any(|s| {
+                    section_current(review, &text, &host, s, history)
+                        || section_clear(review, s, history)
+                });
             return Some(Host {
                 task: host,
                 what,
