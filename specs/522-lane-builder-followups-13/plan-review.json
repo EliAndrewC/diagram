@@ -692,6 +692,19 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T89": {
+   "section_sha256": "2ce2eefe819a2a01136dd87c6c435be9c32d0dd643e80b7ebaa5cb6513b4f72f",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:522-lane-builder-followups-13#T89@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T89's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -826,6 +839,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T89 (519 T92's process-drift: the hook on the GM's download copy misses most forms of shell write)": {
+   "sha256": "79ff88a472d1682f00b31e0f2a936a9da8b7d50eceabe8a89419400b88f62435",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter"
+  },
+  "### T89 Approach (checklist part A)": {
+   "sha256": "38a80ccd508290f9bd8e74652fd793cfcf9d7d042f902da34f2c2b0618d0f86e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -1558,6 +1583,237 @@
      "class": "within",
      "why": "Sets how the work ends and relaxes nothing asked."
     }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T89 (519 T92's process-drift: the hook on the GM's download copy misses most forms of shell write)",
+    "### T89 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The hook asks the shared walk which files a command writes and refuses where one is the GM's copy (5, 5a)",
+     "class": "within",
+     "why": "Covers every form the task line names: truncate, dd of=, sed -E -i, perl -pi, >|, rm, rsync, and a redirect after a cd; the decided text stands and the code comes to it."
+    },
+    {
+     "id": "D2",
+     "summary": "Writes naming the folder are refused: the two-file cp, and rm or mv of a folder holding the copy (5b)",
+     "class": "within",
+     "why": "The two-file cp is named by the line; the folder rm and mv lose the same file."
+    },
+    {
+     "id": "D3",
+     "summary": "sed's clustered -i is fixed in the shared walk, for every guard that asks it (5c)",
+     "class": "within",
+     "why": "The same defect at its source; it takes nothing from what was asked."
+    },
+    {
+     "id": "D4",
+     "summary": "The old pattern stays beside the walk, less its refusal of cp <copy> <copy>.bak (5d)",
+     "class": "within",
+     "why": "That command writes another file and only reads the copy, so the rule does not reach it; a wrong refusal is corrected."
+    },
+    {
+     "id": "D5",
+     "summary": "A string handed to bash -c is judged by the old pattern alone, as the walk does not follow it (5d)",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "By item 5 the old pattern does not know the line's missed forms, so bash -c 'truncate -s0 <copy>' or 'sed -E -i ... <copy>' still passes: the forms the task exists to refuse, one quoting level in. The inner command is literal text in the call, so refusing it is not impossible, and the plan gives no reason. It contradicts item 1 (no session's shell command) and is missing from item 9's limits."
+    },
+    {
+     "id": "D6",
+     "summary": "A Python body is judged by the old pattern alone (5d)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line names Python's write_text, write_bytes and open as already known and asks nothing more of it; what an arbitrary program body writes cannot be settled from its text."
+    },
+    {
+     "id": "D7",
+     "summary": "A program the walk does not know to write a file passes: sponge, ed, sort -o (9)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "None is a form the line names, and no list of writing programs can be complete while commands that only read the copy must run. The rule's text still forbids such a write and why.md states the limit. That none was seen used is no ground: it is equally true of the nine forms being fixed."
+    },
+    {
+     "id": "D8",
+     "summary": "A path made by a glob passes (9)",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "rm is a form the line names, and rm <copy's folder>/* or rm <folder>/TO-* deletes the copy as surely as the rm of the folder that 5b refuses. The pattern is in the command and the copy's path is fixed, so whether it matches is decidable. That other guards share the limit, or that none was seen, is existing behavior kept, not a reason."
+    },
+    {
+     "id": "D9",
+     "summary": "A path in a variable set outside the command passes (9)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The value is not in the command the hook is given, so the path cannot be known from it; a variable the command sets is covered by 5a."
+    },
+    {
+     "id": "D10",
+     "summary": "A script run from a file passes (9)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The call does not hold what the script writes, and the general case cannot be settled by reading it; the line's forms are shell commands in the call."
+    },
+    {
+     "id": "D11",
+     "summary": "The other guards holding their own write pattern are left (5)",
+     "class": "within",
+     "why": "The line asks for this hook alone, and the plan says why none of those keeps a file from a session."
+    },
+    {
+     "id": "D12",
+     "summary": "The refusal's words and the escape stay as they are (2)",
+     "class": "within",
+     "why": "The line faults the forms missed, not the message or the escape."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T89 (519 T92's process-drift: the hook on the GM's download copy misses most forms of shell write)",
+    "### T89 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The hook asks the shared walk which files a call writes and matches each against the copy's path (5a)",
+     "class": "within",
+     "why": "Covers each form the task line names; the decided text stays and the code comes to it."
+    },
+    {
+     "id": "D2",
+     "summary": "A write naming the folder, not the file, counts: a TO-DOWNLOAD.md copied or moved in, an rm or mv of the folder (5b)",
+     "class": "within",
+     "why": "The two-file cp the task names, and its class."
+    },
+    {
+     "id": "D3",
+     "summary": "The walk's missed sed -Ei is fixed in tree_walk, for every guard that asks it (5c)",
+     "class": "within",
+     "why": "sed -E -i is a named form; the fault is fixed where it stands."
+    },
+    {
+     "id": "D4",
+     "summary": "The refusal's words and the escape stay; cp <copy> <copy>.bak is no longer refused (2, 5f)",
+     "class": "within",
+     "why": "A write beside the copy is not a write of it, so the old refusal was wrong work by the check."
+    },
+    {
+     "id": "D5",
+     "summary": "A script handed to a shell (bash -c, eval, a heredoc) is read by the same reading (5d)",
+     "class": "within",
+     "why": "Answers round 1's D5."
+    },
+    {
+     "id": "D8",
+     "summary": "A path made by a glob or a brace counts where the copy's path matches it (5e)",
+     "class": "within",
+     "why": "Answers round 1's D8."
+    },
+    {
+     "id": "D6",
+     "summary": "A Python body is judged by the old pattern alone (5f)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task is the missed forms of shell write; its line counts the Python forms as ones the hook knows, and they stay refused."
+    },
+    {
+     "id": "D7",
+     "summary": "A program that writes a file by an option or language of its own passes: sponge, ed, sort -o (9)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "No list of programs is whole, so covering all is impossible; every form the task names is covered and why.md states the limit."
+    },
+    {
+     "id": "D9",
+     "summary": "A path in a variable set outside the command passes (9)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Its value is not in the call's text."
+    },
+    {
+     "id": "D10",
+     "summary": "A script run from a file passes (9)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "What it does is not in the call's text, and the file may be written or changed by the time it runs."
+    },
+    {
+     "id": "D11",
+     "summary": "A script a shell reads from a pipe passes, where a program computes it or reads it from elsewhere (cat f | bash, curl | bash) (9)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The script is not in the call's text; only running the program gives it."
+    },
+    {
+     "id": "D12",
+     "summary": "A script a shell reads from a pipe passes, where its text is literal in the call (echo 'rm <copy>' | bash, cat <<EOF | bash) (9)",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Item 9's ground is 'not in the call's text, or not the shell's own'; here the whole script is in the call's text and is shell. cat <<EOF | bash differs from the bash <<EOF that 5d reads in spelling only, the fault item 5 says it ends. One reason is stretched over two unlike cases (D11 and this)."
+    },
+    {
+     "id": "D13",
+     "summary": "An argument an inner script takes by its number passes (bash -c 'rm \"$1\"' _ <copy>) (9)",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Neither half of item 9's ground holds: the path and the rm are both in the call's text, and $1 is the shell's own. It is a named form (rm) on the copy's path, no harder to know than the variable the command sets, which 5a follows, and it reopens part of what round 1's D5 closed."
+    },
+    {
+     "id": "D14",
+     "summary": "A source glob whose matches only the disk knows passes (cp /tmp/x/* <the copy's folder>/) (9)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The names are not in the call's text and may change before it runs; refusing every such copy would refuse correct work in the folder."
+    },
+    {
+     "id": "D15",
+     "summary": "The other guards with a write pattern of their own are left (5)",
+     "class": "within",
+     "why": "The task is this hook; none of those named keeps a file from a session's writes without asking the walk."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T89 (519 T92's process-drift: the hook on the GM's download copy misses most forms of shell write)",
+    "### T89 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:522-lane-builder-followups-13#T89@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T89's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T89"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:522-lane-builder-followups-13#T89@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T89's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T89"
    ]
   }
  ]

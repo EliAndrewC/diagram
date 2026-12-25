@@ -542,6 +542,16 @@ fn perl_in_place(token: &str) -> bool {
         .starts_with('i')
 }
 
+// Whether a sed option edits in place, alone or in a cluster (`-i`, `-i.bak`, `-Ei`, `-ni`, `--in-place=.bak`): the switches before
+// its `i` take no argument, so `-ei` (a script) is not one.
+fn sed_in_place(token: &str) -> bool {
+    token.starts_with("--in-place")
+        || token.strip_prefix('-').is_some_and(|c| {
+            c.trim_start_matches(|c| "nErsuz".contains(c))
+                .starts_with('i')
+        })
+}
+
 // Every write in one segment.
 fn writes_in(
     seg: &str,
@@ -577,10 +587,7 @@ fn writes_in(
             let how = if placed.is_some() { "read" } else { how };
             found_writes.push((eff.map(str::to_owned), how, Known::Shell));
             found_writes.extend(placed.into_iter().flatten());
-        } else if (base == "sed"
-            && toks[1..]
-                .iter()
-                .any(|t| t.starts_with("-i") || t.starts_with("--in-place")))
+        } else if (base == "sed" && toks[1..].iter().any(|t| sed_in_place(t)))
             || (base == "perl" && toks[1..].iter().any(|t| perl_in_place(t)))
         {
             found_writes.extend(

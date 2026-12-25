@@ -58,7 +58,7 @@ A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 |  | `archive_first_hooks` (T030) - the archive before the web; |
 |  | `claims_file_hooks` (T031) - the claims sheet only through its tool; |
 |  | `readme_hooks` (T032) - no README; |
-|  | `download_copy_hooks` (T033) - not the GM's download copy; |
+|  | `download_copy_hooks` (T033) - not the GM's download copy (`reach.rs`, 522 T89: a shell command's writes by where the shared walk places them, with an inner shell's script, a glob or brace and a write that names the copy's folder); |
 |  | `phase_source_hooks` (T046) - a stage rebuilt from its derivation, not its old code, `search.rs` a search judged by the held files it reaches and the exclusions it names, `search/filter.rs` what each tool's flags leave out as measured, `search/tools.rs` each tool's words read (T204); |
 |  | `new_file_hooks` (T047) - a new prefixed file takes a reserved prefix; |
 |  | `blocked_fetch_hooks` (T039) - no fetch of a blocked domain, every other fetch an attempt on the log; |

@@ -75,3 +75,14 @@
   weighed in 242 D6, because a dead address alone leaves nothing to click and a search alone makes the GM read results for a work
   whose address was known.
 - **Reopens**: the GM asks for an entry in another form.
+
+## 2026-12-24: the hook asks where a write lands, not how it is spelled
+
+- **Weighed**: how the hook comes to refuse every shell write of the copy (`sync_alone_writes`): the reader of commands the other
+  guards share, or more spellings in the hook's own pattern (522 T89).
+- **Taken**: the shared reader, with the old pattern kept for a Python program's text, and rules of its own for a script handed to a
+  shell, a glob the copy matches, and a write that names only the copy's folder. A backup written beside the copy, refused before by mistake,
+  passes.
+- **Rejected**: more spellings, because the pattern could not follow a `cd` or a variable, and the next spelling would pass again;
+  refusing any command that names the copy and is not a known reader, because sessions read it with whatever tool serves.
+- **Reopens**: the copy is changed by a shell command the hook let through, or a command that only reads it is refused.
