@@ -682,6 +682,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S1507 (a change of comments alone still compiles the crate and every crate built on it: cargo judges a file by its time, so before a builder's compile a Rust file whose code, comments and blank lines left out, is what the tree last compiled is given the time it had then (the GM, 2026-12-25: 'if a comment changed or if something that we don't care about changed, then what are we actually recompiling, and do we need to'); a wrong line number in a panic message until the next real compile is accepted if the GM's words on paths in messages carry it, else said; doc comments that a macro or a test reads, include_str! and line!() are the cases that must still compile; goes with S167 (same content, new time))": {
+   "sha256": "459b61c1026b1a33d104a293819c6c6f4d0fca0224e5e2f2d863f402aee99aa2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1507 (S138's finding: one comment in `l7r_base` compiled every crate built on it again)": {
+   "sha256": "2948f12624571ef637e52c68eff7f7c10353799b48f9da84a418769c188aeeba",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1507 Approach (checklist part A)": {
+   "sha256": "8cd895021226e098bac2bb17e71a144e26345276ac4c6c177a5d359f9659d6d5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4194,6 +4212,213 @@
      "why": "Implied by the task's own words: the type field belongs to a task filed as a file and no second one is made, so a line has no type to attach by, and one line has no section to hold questions. The purpose is kept: a file is the default, the plan records no open task as a line, and an open task removes the form. Round 1's block was on an exclusion given with no reason."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1507 (S138's finding: one comment in `l7r_base` compiled every crate built on it again)",
+    "### S1507 (a change of comments alone still compiles the crate and every crate built on it: cargo judges a file by its time, so before a builder's compile a Rust file whose code, comments and blank lines left out, is what the tree last compiled is given the time it had then (the GM, 2026-12-25: 'if a comment changed or if something that we don't care about changed, then what are we actually recompiling, and do we need to'); a wrong line number in a panic message until the next real compile is accepted if the GM's words on paths in messages carry it, else said; doc comments that a macro or a test reads, include_str! and line!() are the cases that must still compile; goes with S167 (same content, new time))",
+    "### S1507 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1-mechanism",
+     "summary": "Record each Rust file's time, code and text as a run ends; give the recorded time back to a file whose code is unchanged",
+     "class": "within",
+     "why": "It is the build the task names, and it does what the ruling asks."
+    },
+    {
+     "id": "D2-builders-only",
+     "summary": "Builders' trees alone; promotion and validation compile as before",
+     "class": "within",
+     "why": "The GM: 'I'm okay with it doing that at promotion ... and also validation'."
+    },
+    {
+     "id": "D3-launchers",
+     "summary": "Nothing is done for the shell launchers, since a builder's tree runs develop's build of the tools",
+     "class": "within",
+     "why": "As the plan states it, no comment change in a builder's tree compiles through them."
+    },
+    {
+     "id": "D4-what-is-left-out",
+     "summary": "Plain comments, blank lines and white space between tokens are left out; string contents count as code",
+     "class": "within",
+     "why": "String contents are not comments, and white space goes a little past the request, not short of it."
+    },
+    {
+     "id": "D5-every-doc-comment-compiles",
+     "summary": "Every doc comment counts as code, so a change to any of them still compiles the crate and those built on it",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM ruled 'in the builders, I don't want comment changes to recompile crates', and a doc comment is a comment. The task's own filing excepts only 'doc comments that a macro or a test reads'; the plan widens that to all of them, with no reason given and without saying so. Most of the class is prose no macro or test reads, and nothing shows it cannot be told from the rest. Keep the exception to those a macro reads (on or in an item under a derive or attribute macro, or inside a macro call) and those a test runs (a code block that is a doctest)."
+    },
+    {
+     "id": "D6-own-line",
+     "summary": "A file using line!(), column!() or Location::caller still compiles",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The program reads the position as a value, so a moved line changes what the source makes. The filing names line!(), and the other two are the same case."
+    },
+    {
+     "id": "D7-included-as-text",
+     "summary": "A file another compiles in as text still compiles, as does one that may be, where the path is built at compile time",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "There the comment is part of the program's data, and the filing names include_str!. A path built at compile time cannot be resolved from the text; this covers only the files such a path could name, not every file in the tree."
+    },
+    {
+     "id": "D8a-coverage",
+     "summary": "The coverage run first gives every file at an old time under other text a new time, so it compiles",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Coverage is a verdict per line of the source; on old line maps it would charge the wrong lines, so the check would answer wrongly. This covers the coverage run's own compile, not compiles it leaves to later test runs."
+    },
+    {
+     "id": "D8b-clippy-fix",
+     "summary": "clippy --fix first gives those files a new time",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It edits the source at the recorded positions, so old positions would damage the file."
+    },
+    {
+     "id": "D8c-plain-lint",
+     "summary": "The lint, with no --fix, also first gives those files a new time, so a comment change compiles the crate and those built on it at each lint",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The plan bundles this with coverage and --fix, but a lint that passed on the same code passes again, and a finding printed some lines off is what the plan already accepts for a panic message. As written, the comment change the GM ruled on compiles crates in a builder's tree at the next lint, and since the new time stays on the file, the next test run may compile them again. Give a new time only where the lint's answer can turn on it: where the last lint had findings to report, or where a lint in force reads plain comments (a SAFETY comment). If the lint never runs in a builder's tree, say so and this falls away."
+    },
+    {
+     "id": "D9-unknown-build",
+     "summary": "No time is given where a cargo unit began after the record closed or a cargo is at work",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The record cannot then say what was last compiled, which is the condition the task's rule rests on; an old time could pass off a stale program as current."
+    },
+    {
+     "id": "D10-panic-line",
+     "summary": "A panic message's line may be off until the next real compile; a red run names the files and how to compile them",
+     "class": "within",
+     "why": "The filing says accepted if the GM's words carry it, 'else said'; the plan found no such words and says it."
+    },
+    {
+     "id": "D11-fresh",
+     "summary": "FRESH=1 gives the files a new time on request",
+     "class": "within",
+     "why": "It acts only when asked for."
+    },
+    {
+     "id": "D12-rule-and-done",
+     "summary": "New rule comments_compile_nothing, one landing, done measured by crates compiled after a comment in l7r_base with and without the rule",
+     "class": "within",
+     "why": "It records and measures what was asked."
+    }
+   ],
+   "tasks": [
+    "S1507"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1507 (S138's finding: one comment in `l7r_base` compiled every crate built on it again)",
+    "### S1507 (a change of comments alone still compiles the crate and every crate built on it: cargo judges a file by its time, so before a builder's compile a Rust file whose code, comments and blank lines left out, is what the tree last compiled is given the time it had then (the GM, 2026-12-25: 'if a comment changed or if something that we don't care about changed, then what are we actually recompiling, and do we need to'); a wrong line number in a panic message until the next real compile is accepted if the GM's words on paths in messages carry it, else said; doc comments that a macro or a test reads, include_str! and line!() are the cases that must still compile; goes with S167 (same content, new time))",
+    "### S1507 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-recorded-time",
+     "summary": "A run in a builder's tree records each Rust file's time, code and text at its end; the next gives a file whose code is unchanged its recorded time",
+     "class": "within",
+     "why": "This is the mechanism the task's title asks for, and it does what the GM ruled for the builders."
+    },
+    {
+     "id": "D2-builders-only",
+     "summary": "Only the builders' trees; promotion and validation compile as before",
+     "class": "within",
+     "why": "The GM's ruling allows compiling at promotion and validation."
+    },
+    {
+     "id": "D3-every-check-run",
+     "summary": "Applies around every cargo call of the crates' checks; the shell launchers are left, since a builder's tree runs develop's build of the tools",
+     "class": "within",
+     "why": "As stated, the launchers compile nothing from a builder's edits, so no comment change there compiles a crate."
+    },
+    {
+     "id": "D4-what-is-left-out",
+     "summary": "Plain comments, blank lines and white space between tokens are left out; string contents count as code",
+     "class": "within",
+     "why": "Covers the comments and blank lines asked for; a string is code."
+    },
+    {
+     "id": "D5-doc-comments-as-code",
+     "summary": "Any doc comment is read as code, whether or not a macro or a test reads it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1 refused this as wider than the task's case, doc comments a macro or test reads. The block now records that the Rust sources hold no doc comment (dated, with its method) and that builder-checks and the hand-in refuse a new one, so the excepted class is empty and no comment change a builder can hand in compiles because of it. The ruling rests on that record, not on the cost of a parser, which would not justify it; if doc comments are ever allowed, it is owed again."
+    },
+    {
+     "id": "D6-own-line",
+     "summary": "A file using line!(), column!() or Location::caller still compiles",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "There a comment changes what the program computes, so it is not a change nobody cares about; the task names line!() as a case that must compile, and the others are the same case."
+    },
+    {
+     "id": "D7-included-as-text",
+     "summary": "A file another compiles in as text still compiles, as does one that may be, where the path is built at compile time",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The comment is then data in the program; the task names include_str!. Where the path cannot be read, skipping could run a program its sources do not make."
+    },
+    {
+     "id": "D8a-coverage",
+     "summary": "The coverage run first gives files at an old time under other text a new time",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Its answer is lines; from an old compile it would name the wrong ones, so the compile is needed there."
+    },
+    {
+     "id": "D8b-clippy-fix",
+     "summary": "clippy --fix first gives those files a new time",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It edits the source at the compiled positions; stale ones would damage the file."
+    },
+    {
+     "id": "D8c-plain-lint",
+     "summary": "The lint without --fix also first gives those files a new time; in a builder's tree it runs only for a lint repair (BUILDER_LINT=1)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1 refused this as a compile at each lint in the builders. The block now states that builder-checks skips the lint and only a lint-repair brief turns it on, so the ordinary builder pays nothing. In that repair the lint's findings and their lines are what the builder edits by, and replayed from an old compile they would point at the wrong lines: the text is something that matters there, which is the GM's own test ('do we need to')."
+    },
+    {
+     "id": "D9-unknown-build",
+     "summary": "No time is given where a cargo unit began after the record closed or a cargo is at work; the run ends with a new record",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The record then does not say what was compiled, and an old time could pass changed code as built. It ends with the next record."
+    },
+    {
+     "id": "D10-panic-line",
+     "summary": "A panic message's line may be off by the comment until the next real compile; a red run names those files and how to compile them",
+     "class": "within",
+     "why": "The task says: accepted if the GM's words carry it, else said. None were found, and it is said."
+    },
+    {
+     "id": "D11-fresh",
+     "summary": "FRESH=1 gives those files a new time",
+     "class": "within",
+     "why": "A compile someone asks for by name, not one a comment causes."
+    },
+    {
+     "id": "D12-done-measured",
+     "summary": "Done is the count of crates compiled by one make rust-test after a comment in l7r_base, with and without the rule, plus a test for each case; one landing, after S167 and before S1516",
+     "class": "within",
+     "why": "Measures the outcome the GM asked for."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -6008,6 +6233,105 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "Implied by the task's own words: the type field belongs to a task filed as a file and no second one is made, so a line has no type to attach by, and one line has no section to hold questions. The purpose is kept: a file is the default, the plan records no open task as a line, and an open task removes the form. Round 1's block was on an exclusion given with no reason."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S1507": {
+   "section_sha256": "61b3e8d91bd3f17548c5d6b65d6f5090d90ea5994f9673ba8f5991e9412e9039",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-recorded-time",
+     "summary": "A run in a builder's tree records each Rust file's time, code and text at its end; the next gives a file whose code is unchanged its recorded time",
+     "class": "within",
+     "why": "This is the mechanism the task's title asks for, and it does what the GM ruled for the builders."
+    },
+    {
+     "id": "D2-builders-only",
+     "summary": "Only the builders' trees; promotion and validation compile as before",
+     "class": "within",
+     "why": "The GM's ruling allows compiling at promotion and validation."
+    },
+    {
+     "id": "D3-every-check-run",
+     "summary": "Applies around every cargo call of the crates' checks; the shell launchers are left, since a builder's tree runs develop's build of the tools",
+     "class": "within",
+     "why": "As stated, the launchers compile nothing from a builder's edits, so no comment change there compiles a crate."
+    },
+    {
+     "id": "D4-what-is-left-out",
+     "summary": "Plain comments, blank lines and white space between tokens are left out; string contents count as code",
+     "class": "within",
+     "why": "Covers the comments and blank lines asked for; a string is code."
+    },
+    {
+     "id": "D5-doc-comments-as-code",
+     "summary": "Any doc comment is read as code, whether or not a macro or a test reads it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1 refused this as wider than the task's case, doc comments a macro or test reads. The block now records that the Rust sources hold no doc comment (dated, with its method) and that builder-checks and the hand-in refuse a new one, so the excepted class is empty and no comment change a builder can hand in compiles because of it. The ruling rests on that record, not on the cost of a parser, which would not justify it; if doc comments are ever allowed, it is owed again."
+    },
+    {
+     "id": "D6-own-line",
+     "summary": "A file using line!(), column!() or Location::caller still compiles",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "There a comment changes what the program computes, so it is not a change nobody cares about; the task names line!() as a case that must compile, and the others are the same case."
+    },
+    {
+     "id": "D7-included-as-text",
+     "summary": "A file another compiles in as text still compiles, as does one that may be, where the path is built at compile time",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The comment is then data in the program; the task names include_str!. Where the path cannot be read, skipping could run a program its sources do not make."
+    },
+    {
+     "id": "D8a-coverage",
+     "summary": "The coverage run first gives files at an old time under other text a new time",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Its answer is lines; from an old compile it would name the wrong ones, so the compile is needed there."
+    },
+    {
+     "id": "D8b-clippy-fix",
+     "summary": "clippy --fix first gives those files a new time",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It edits the source at the compiled positions; stale ones would damage the file."
+    },
+    {
+     "id": "D8c-plain-lint",
+     "summary": "The lint without --fix also first gives those files a new time; in a builder's tree it runs only for a lint repair (BUILDER_LINT=1)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1 refused this as a compile at each lint in the builders. The block now states that builder-checks skips the lint and only a lint-repair brief turns it on, so the ordinary builder pays nothing. In that repair the lint's findings and their lines are what the builder edits by, and replayed from an old compile they would point at the wrong lines: the text is something that matters there, which is the GM's own test ('do we need to')."
+    },
+    {
+     "id": "D9-unknown-build",
+     "summary": "No time is given where a cargo unit began after the record closed or a cargo is at work; the run ends with a new record",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The record then does not say what was compiled, and an old time could pass changed code as built. It ends with the next record."
+    },
+    {
+     "id": "D10-panic-line",
+     "summary": "A panic message's line may be off by the comment until the next real compile; a red run names those files and how to compile them",
+     "class": "within",
+     "why": "The task says: accepted if the GM's words carry it, else said. None were found, and it is said."
+    },
+    {
+     "id": "D11-fresh",
+     "summary": "FRESH=1 gives those files a new time",
+     "class": "within",
+     "why": "A compile someone asks for by name, not one a comment causes."
+    },
+    {
+     "id": "D12-done-measured",
+     "summary": "Done is the count of crates compiled by one make rust-test after a comment in l7r_base, with and without the rule, plus a test for each case; one landing, after S167 and before S1516",
+     "class": "within",
+     "why": "Measures the outcome the GM asked for."
     }
    ],
    "verdict": "CLEAR"

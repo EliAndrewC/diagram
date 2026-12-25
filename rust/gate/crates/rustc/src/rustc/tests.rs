@@ -66,6 +66,7 @@ mod reaching;
 mod readers;
 mod room;
 mod runlock;
+mod same_code;
 mod side;
 mod slot;
 mod specs;

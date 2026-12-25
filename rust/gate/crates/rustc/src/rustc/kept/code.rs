@@ -370,6 +370,107 @@ fn code_text(text: &str) -> String {
     out
 }
 
+// What a file gives the compiler, by its hash (`kept/same_code.rs`): its code, its doc comments and its literals as written, its plain
+// comments out, and every run of white space or comment between two tokens read as one space, so that a blank line or an indent
+// changes nothing and `a/**/b` is not `ab`. A file whose code asks where it stands in the source is taken by its whole text.
+pub(super) fn compiled(text: &str) -> String {
+    let code = tokens(text);
+    let placed = ["line!", "column!", "Location::caller"];
+    let asks = placed.iter().any(|w| code.contains(w));
+    sha256::hex(if asks { text } else { &code }.as_bytes())
+}
+
+// The files a file compiles in: the paths plain strings name ([`included`]), and for each path built at compile time the strings it is
+// built of, none where it names no string of its own.
+pub(super) fn compiled_in(path: &str, text: &str) -> (Vec<String>, Vec<Vec<String>>) {
+    let chars: Vec<char> = tokens(text).chars().collect();
+    let mut built = Vec::new();
+    let mut i = 0;
+    while i < chars.len() {
+        if let Some((_, end)) = include_at(&chars, i) {
+            i = end;
+        } else if let Some((parts, end)) = built_at(&chars, i) {
+            built.push(parts);
+            i = end;
+        } else if chars[i] == '"' || raw_start(&chars, i) {
+            i = literal_end(&chars, i);
+        } else if chars[i] == '\'' {
+            i = char_end(&chars, i);
+        } else {
+            i += 1;
+        }
+    }
+    (included(path, text), built)
+}
+
+// The strings a compiling-in macro at `at` builds its path of, a variable's name (`env!`) left out, and one past its closing bracket.
+fn built_at(chars: &[char], at: usize) -> Option<(Vec<String>, usize)> {
+    let word = ["include", "include_str", "include_bytes"]
+        .into_iter()
+        .find(|w| word_at(chars, at, w))?;
+    let mark = at + word.len();
+    let open = mark + 1 + usize::from(chars.get(mark + 1) == Some(&' '));
+    if chars.get(mark) != Some(&'!') || !matches!(chars.get(open), Some('(' | '[' | '{')) {
+        return None;
+    }
+    let end = balanced(chars, open)?;
+    let (mut parts, mut i) = (Vec::new(), open);
+    while i < end {
+        if chars[i] != '"' {
+            i += 1;
+            continue;
+        }
+        let close = literal_end(chars, i);
+        if !chars[..i].ends_with(&['e', 'n', 'v', '!', '(']) {
+            parts.push(chars[i + 1..close - 1].iter().collect());
+        }
+        i = close;
+    }
+    Some((parts, end))
+}
+
+// The text's code as [`compiled`] reads it.
+fn tokens(text: &str) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    let mut out = String::with_capacity(text.len());
+    let (mut gap, mut i) = (false, 0);
+    while i < chars.len() {
+        let (c, next) = (chars[i], chars.get(i + 1).copied());
+        let mut said = String::new();
+        if c.is_whitespace() {
+            i += 1;
+        } else if c == '/' && next == Some('/') {
+            let len = chars[i..].iter().take_while(|&&x| x != '\n').count();
+            let marks = chars[i..].iter().take_while(|&&x| x == '/').count();
+            if marks == 3 || chars.get(i + 2) == Some(&'!') {
+                said.extend(&chars[i..i + len]);
+                said.push('\n');
+            }
+            i += len;
+        } else if c == '/' && next == Some('*') {
+            // a doc block is copied to `said`; a plain one leaves only its line ends in the scratch string
+            i = block(&chars, i, &mut String::new(), &mut said, &mut false);
+        } else {
+            let end = match c {
+                _ if c == '"' || raw_start(&chars, i) => literal_end(&chars, i),
+                '\'' => char_end(&chars, i),
+                _ => i + 1,
+            };
+            said.extend(&chars[i..end]);
+            i = end;
+        }
+        if said.is_empty() {
+            gap = true;
+            continue;
+        }
+        if std::mem::take(&mut gap) && !out.is_empty() {
+            out.push(' ');
+        }
+        out.push_str(&said);
+    }
+    out
+}
+
 // End a line: a line a removed comment left empty goes, one it shortened loses its trailing space, any other stays as it was.
 fn end_line(out: &mut String, line: &mut String, cut: &mut bool, newline: bool) {
     let kept = if *cut { line.trim_end() } else { line.as_str() };

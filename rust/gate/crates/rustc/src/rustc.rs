@@ -861,7 +861,7 @@ fn locked_dispatch(world: &World, args: &[String], taker: &runlock::Taker) -> Re
     });
     phase::wrote_long::<&Path>(world, "lock-wait", &[], began);
     match held {
-        Ok(_held) => dispatch(world, args),
+        Ok(_held) => kept::same_code::around(world, &args[0], &|| dispatch(world, args)),
         Err(why) => Reply {
             stdout: String::new(),
             stderr: why,

@@ -87,6 +87,7 @@
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/left/", "why": "what a run leaves behind and the link's heal, COMPILER_RUNS_SUPERVISED's"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/overflow.rs", "why": "what a run leaves behind and the link's heal, COMPILER_RUNS_SUPERVISED's"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/stale.rs", "why": "what a run leaves behind and the link's heal, COMPILER_RUNS_SUPERVISED's"},
+    {"tests": "rust/gate/crates/rustc/src/rustc/tests/same_code.rs", "why": "what a change of comments compiles, BUILDER_TREES_FROM_POOL's"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/stood.rs", "why": "what a run leaves behind and the link's heal, COMPILER_RUNS_SUPERVISED's"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/cover.rs", "why": "the coverage build's grouping, instrumenting, slot and link heal: how it is built, not what it must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/cover/e2e.rs", "why": "the coverage build's grouping, instrumenting, slot and link heal: how it is built, not what it must show"},

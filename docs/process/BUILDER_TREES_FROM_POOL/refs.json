@@ -38,6 +38,10 @@
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.ended_builders_tree_freed"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/same_code.rs",
+      "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.comments_compile_nothing"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool"
     },
@@ -127,6 +131,8 @@
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source-2.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+    "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/DISK_SWEPT_BY_AGE/history.md",
     "docs/process/DISK_SWEPT_BY_AGE/refs.json",
     "docs/process/DISK_SWEPT_BY_AGE/why.md",
@@ -184,6 +190,8 @@
     "rust/gate/crates/lane/src/flow/tests/built_times.rs",
     "rust/gate/crates/lane_watch/src/watchdog/heal.rs",
     "rust/gate/crates/lane_watch/src/watchdog/heal/tests.rs",
+    "rust/gate/crates/rustc/src/rustc/kept/same_code.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/same_code.rs",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
     "rust/gate/crates/task_tree/src/builder_tree.rs",
     "rust/gate/crates/task_tree/src/builder_tree/built_times.rs",
@@ -235,6 +243,10 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "S167"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "S1507"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
@@ -347,6 +359,10 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "500 T06"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "524 T71"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
@@ -649,6 +665,14 @@
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/heal/tests.rs",
       "rule": "BUILDER_TREES_FROM_POOL.ended_builders_tree_freed"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/same_code.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.comments_compile_nothing"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/same_code.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.comments_compile_nothing"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief.rs",

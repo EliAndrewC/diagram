@@ -1,0 +1,253 @@
+// A file whose comments alone changed keeps the time of its last compile in a builder's tree, and nothing else does.
+
+use std::fs::File;
+use std::path::{Path, PathBuf};
+use std::time::{Duration, SystemTime};
+
+use l7r_base::builder_pool::{write as register, Tree};
+use l7r_base::os_lock::{asked, LOCK_EX, LOCK_NB};
+use l7r_base::tempdir::TempDir;
+
+use super::runlock::taker;
+use super::{fakes, world_at, World};
+use crate::checks::scratch;
+use crate::rustc::kept::same_code::{
+    around, give, give_back, lines_said, takes, time, Takes, RECORD,
+};
+use crate::Reply;
+
+const CODE: &str = "// one\nfn f() {}\n";
+const REWORDED: &str = "// two\n// three\n\nfn f() {}\n";
+const OTHER: &str = "fn g() {}\n";
+
+// A tree of the pool with `rust/a/src/lib.rs` in it, and the world of a run there.
+struct Pool {
+    root: TempDir,
+    world: World,
+    _target: TempDir,
+}
+
+fn ago(secs: u64) -> SystemTime {
+    SystemTime::now() - Duration::from_secs(secs)
+}
+
+fn reply(code: i32) -> Reply {
+    Reply {
+        stdout: String::new(),
+        stderr: String::new(),
+        code,
+    }
+}
+
+impl Pool {
+    fn new() -> Self {
+        let (root, target) = (scratch("same-code"), scratch("same-code-target"));
+        std::fs::create_dir_all(root.join("rust/a/src")).unwrap();
+        fakes::held(&root);
+        std::fs::create_dir_all(root.join(".git")).unwrap();
+        let tree = Tree {
+            tree: root.canonicalize().unwrap(),
+            feature: String::new(),
+            tasks: Vec::new(),
+            since: String::new(),
+        };
+        register(&root.join(".git"), &[tree]).unwrap();
+        let world = world_at(&root, &target, "none".to_owned());
+        let pool = Self {
+            root,
+            world,
+            _target: target,
+        };
+        pool.put(CODE, 100);
+        fakes::commit(&pool.root, "one");
+        pool
+    }
+
+    fn lib(&self) -> PathBuf {
+        self.root.join("rust/a/src/lib.rs")
+    }
+
+    // The file written `secs` ago: its time.
+    fn put(&self, text: &str, secs: u64) -> SystemTime {
+        std::fs::write(self.lib(), text).unwrap();
+        assert!(give(&self.lib(), ago(secs)));
+        self.at()
+    }
+
+    fn at(&self) -> SystemTime {
+        time(&self.lib()).unwrap()
+    }
+
+    // A run of `cmd`: the file's time as its builds find it.
+    fn run(&self, cmd: &str) -> SystemTime {
+        let found = std::cell::Cell::new(None);
+        around(&self.world, cmd, &|| {
+            found.set(Some(self.at()));
+            reply(0)
+        });
+        found.get().unwrap()
+    }
+
+    // A unit cargo began at `at`, in the profile `dir`.
+    fn unit(&self, dir: &str, at: SystemTime) {
+        let unit = self.world.target.join(dir).join(".fingerprint/a-1");
+        std::fs::create_dir_all(&unit).unwrap();
+        std::fs::write(unit.join("invoked.timestamp"), "").unwrap();
+        assert!(give(&unit.join("invoked.timestamp"), at));
+    }
+}
+
+// Catches a comment that compiles its crate again, at the second change as at the first, and code that would not be compiled.
+// Asserts BUILDER_TREES_FROM_POOL.comments_compile_nothing.
+#[test]
+fn a_change_of_comments_keeps_the_time_and_one_of_code_does_not() {
+    let pool = Pool::new();
+    pool.unit("debug", ago(90));
+    let first = pool.run("test");
+    for text in [REWORDED, CODE, "fn f() {}\n"] {
+        pool.put(text, 50);
+        assert_eq!(pool.run("test"), first, "{text}");
+    }
+    let other = pool.put(OTHER, 40);
+    assert_eq!(pool.run("check"), other);
+    // a comment of code git holds no copy of
+    pool.put("// said\nfn g() {}\n", 35);
+    assert_eq!(pool.run("test"), other);
+    // the code of before is a change again, though the tree held it once
+    let back = pool.put(CODE, 30);
+    assert_eq!(pool.run("test"), back);
+}
+
+// Catches an old time given over a build of other code that no run recorded: a launcher's, a killed run's, or one still at work.
+// Asserts BUILDER_TREES_FROM_POOL.comments_compile_nothing.
+#[test]
+fn a_build_since_the_last_run_leaves_every_time_new() {
+    let pool = Pool::new();
+    pool.run("test");
+    let new = pool.put(REWORDED, 50);
+    pool.unit(
+        "cover-joined/target/debug",
+        SystemTime::now() + Duration::from_secs(9),
+    );
+    assert_eq!(pool.run("test"), new);
+
+    let pool = Pool::new();
+    pool.run("test");
+    let new = pool.put(REWORDED, 50);
+    std::fs::create_dir_all(pool.world.target.join("tool")).unwrap();
+    let lock = File::create(pool.world.target.join("tool/.cargo-lock")).unwrap();
+    assert!(asked(&lock, LOCK_EX | LOCK_NB).unwrap());
+    assert_eq!(pool.run("test"), new);
+    // the record that run closed beside a cargo at work vouches for no time either
+    drop(lock);
+    let newer = pool.put(CODE, 40);
+    assert_eq!(pool.run("test"), newer);
+    // and the next one's does
+    pool.put(REWORDED, 30);
+    assert_eq!(pool.run("test"), newer);
+}
+
+// Catches a file edited while a run went on, recorded at the time and the code the run began with.
+// Asserts BUILDER_TREES_FROM_POOL.comments_compile_nothing.
+#[test]
+fn an_edit_during_a_run_is_recorded_as_it_stands() {
+    let pool = Pool::new();
+    around(&pool.world, "test", &|| {
+        pool.put(OTHER, 20);
+        reply(0)
+    });
+    let back = pool.put(CODE, 10);
+    assert_eq!(pool.run("test"), back);
+}
+
+// Catches an edit made between the reading of a file and its old time, left standing under that time.
+// Asserts BUILDER_TREES_FROM_POOL.comments_compile_nothing.
+#[test]
+fn an_edit_made_as_the_time_is_given_has_a_new_one() {
+    let pool = Pool::new();
+    let old = ago(500);
+    give_back(&pool.lib(), old, CODE);
+    assert_eq!(pool.at(), old);
+    give_back(&pool.lib(), old, OTHER);
+    assert!(pool.at() > ago(400));
+}
+
+// Catches a coverage run or a lint that reads lines of a text the file no longer has, and a fresh run that is not.
+// Asserts BUILDER_TREES_FROM_POOL.comments_compile_nothing.
+#[test]
+fn a_check_that_reads_lines_compiles_the_text_as_it_is() {
+    for cmd in ["cover", "lint"] {
+        let pool = Pool::new();
+        let first = pool.run(cmd);
+        assert_eq!(pool.run(cmd), first, "an unchanged file keeps its time");
+        pool.put(REWORDED, 50);
+        assert_eq!(pool.run("test"), first);
+        assert!(pool.run(cmd) > first, "{cmd}");
+    }
+    assert_eq!(takes("test", true), Some(Takes::Text));
+    assert_eq!(takes("hamlet", false), Some(Takes::Code));
+    assert_eq!(takes("format", true), None);
+}
+
+// Catches a file another compiles in as text left at an old time: that other's text would be the old one. And catches a path that cannot
+// be the file's, which would compile every file of its name.
+// Asserts BUILDER_TREES_FROM_POOL.comments_compile_nothing.
+#[test]
+fn a_file_held_as_text_is_compiled_at_any_change() {
+    let named = "const A: &str = include_str!(\"lib.rs\");\n";
+    let built = "const A: &str = include_str!(concat!(env!(\"D\"), \"/../a/src/\", $x));\n";
+    let handed =
+        "macro_rules! m { ($x:expr) => { include_str!($x) } }\nconst A: &str = m!(\"lib.rs\");\n";
+    let other =
+        "const A: &str = include_str!(concat!(\"../fixtures/\", $x, \".rs\"));\n// lib.rs\"\n";
+    for (by, held) in [(named, true), (built, true), (handed, true), (other, false)] {
+        let pool = Pool::new();
+        std::fs::write(pool.root.join("rust/a/src/b.rs"), by).unwrap();
+        let first = pool.run("test");
+        let new = pool.put(REWORDED, 50);
+        let found = pool.run("test");
+        assert_eq!(found, if held { new } else { first }, "{by}");
+    }
+}
+
+// Catches a landing's or a session's tree, which compile as ever, given an old time, and a format that is.
+// Asserts BUILDER_TREES_FROM_POOL.comments_compile_nothing.
+#[test]
+fn no_other_tree_and_no_format_is_looked_at() {
+    let pool = Pool::new();
+    pool.run("format");
+    let record = pool.root.join(".git").join(RECORD);
+    assert!(!record.exists());
+    register(&pool.root.join(".git"), &[]).unwrap();
+    pool.run("test");
+    assert!(!record.exists());
+}
+
+// Catches a red run that gives a line of the last compile with no word of it.
+// Asserts BUILDER_TREES_FROM_POOL.comments_compile_nothing.
+#[test]
+fn a_red_run_names_the_files_whose_lines_are_the_last_compiles() {
+    let pool = Pool::new();
+    let red = || around(&pool.world, "test", &|| reply(1)).stderr;
+    assert_eq!(red(), "");
+    pool.put(REWORDED, 50);
+    let said = red();
+    assert!(said.contains("changed in rust/a/src/lib.rs, so"), "{said}");
+    let many: Vec<String> = (0..7).map(|n| format!("{n}.rs")).collect();
+    let said = lines_said(&many);
+    assert!(
+        said.contains("0.rs, 1.rs, 2.rs, 3.rs, 4.rs and 2 more,"),
+        "{said}"
+    );
+}
+
+// Catches the look left out of the checks' run.
+// Asserts BUILDER_TREES_FROM_POOL.comments_compile_nothing.
+#[test]
+fn the_checks_run_looks() {
+    let pool = Pool::new();
+    let run = taker(900_077, 0);
+    let args = ["dead".to_owned()];
+    super::super::locked_dispatch(&pool.world, &args, &run);
+    assert!(Path::new(&pool.root.join(".git").join(RECORD)).exists());
+}
