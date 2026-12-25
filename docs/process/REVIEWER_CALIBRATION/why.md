@@ -23,8 +23,8 @@ is a GUESS: no measurement has set one, and `ident.json` holds each with its `me
   FAITHFUL, clean) while the class column is every row's. A regression passed is a task line's `[regresses: <ref>]` mark
   naming a change that a passing run's subject names: a task by its `<feature> T<n>` words, a commit by a word of 7 or more hex
   digits (git's default short sha; a GUESS against false matches) that is a prefix of its sha or has it as one. The side needs both, a high pass rate while problems surface later in
-  what it passed. `LENIENT_PASS`, 0.9, and `LENIENT_REGRESSIONS`, 1, are GUESSes. Its limit: no task line carried a
-  mark at any of the three runs, so the side has never been able to read a reviewer lenient.
+  what it passed. `LENIENT_PASS`, 0.9, and `LENIENT_REGRESSIONS`, 1, are GUESSes. Its limit: no run of
+  the command has tied a mark to a reviewer, so the side has never been able to read a reviewer lenient.
 - **`min_runs`: a share is read only over enough runs.** `MIN_RUNS`, 20, is a GUESS no source sizes; under it a reviewer's
   figures are printed and its reading is `too few runs (under 20)`.
 - **`unread_said`: a gap is printed, never filled.** A figure the records cannot give, guessed, would move a reading; so what

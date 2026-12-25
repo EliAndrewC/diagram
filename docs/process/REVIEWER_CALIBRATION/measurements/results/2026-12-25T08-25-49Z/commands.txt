@@ -1,0 +1,3 @@
+make reviewer-calibration JSON=1 > calibration.json   (its gate command, `l7r-gate reviews calibration --json`, with --root an export of develop at 39d8ccdbe8, 2026-12-25T08:25:49Z, 2.65 s)
+make reviewer-calibration > calibration.txt   (the same export)
+l7r-gate reviews calibration --json, --root an export of 86f4b60e33   (line 3's records under this run's reader: spec-fidelity 1965 passes of 3283 runs, 0.599)

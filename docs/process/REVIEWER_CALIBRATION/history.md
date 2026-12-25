@@ -87,3 +87,16 @@
   (`WORK_COMPARED_WITH_DEVELOP`), where the card said `origin/main`.
 - **Rejected**: the hand count kept beside it: it reads one commit subject, and so misses each box ticked another way.
 - **Reopens**: `make process-owed` names no landings owed though 100 tasks have landed since the last line's base.
+
+## The trigger fallen due: the lines and readings kept (2026-12-25, S11)
+
+- **Weighed**: the lines and the reader left as they are, against moving either on a run owed at 1,478 landed tasks to the 100.
+- **Taken**: both left: every reviewer over 20 runs reads within, so nothing in the run sizes a line.
+- **Rejected**: reading `spec-fidelity`'s pass rate, 0.038 to 0.659, as a reviewer gone lenient: line 3's own records read
+  0.599 under today's reader, which counts a CLEAR plan review as no finding (489 T88), so the reader moved most of it.
+- **Reopens**: S22 landing: the command reads no mark of a task rolled over into `archive/tasks-done/`, so `too_lenient` misses
+  483 T26's, and the one mark it counts is a placeholder quoted in 490 T52's line.
+- **Measurements**:
+  - `measurements/results/2026-12-25T08-25-49Z/` (`measurements.jsonl` line 4, base `39d8ccdbe8`): 24 reviewers, none too harsh
+    or too lenient, four under 20 runs (`process-format` now at 424, `process-drift` new at 206); 1 of 282 capped-round rulings
+    that say read `overturned`, the first, `spec-fidelity`'s; 194 accepts silent, 663 `ask` rulings unread.
