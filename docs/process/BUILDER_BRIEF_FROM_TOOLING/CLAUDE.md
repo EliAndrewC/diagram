@@ -4,20 +4,16 @@ The command, which asks `sized_first`, `mechanism_split` and `built_already_refu
 
 - `sized_first`: refuses JOBS outside 1 to `JOBS_MAX` (3), and a measurement with no `MEASURES=` or more than `MEASURES_MAX` (6).
 - `mechanism_split`: refuses `KIND=fix` where the task's line names a new command or guard: a `build-half`, then a `closing-half`.
-- `built_already_refused`: refuses a task whose own line names evidence that it is built: a repair handed in that the line says does
-  the task's work, or a guard message's key recorded `PASS`.
+- `built_already_refused`: refuses a task whose own line names evidence that it is built.
 - `bundle_whole`: `T=a,b` is one brief in one tree, held for every task it names.
-- `block_short`: prints the block, its marker line first, under 2,000 characters; it points to the rules, never quotes them. A repair's
-  long reading is cut, with the command that prints it whole; one its task list alone takes past that has a second line of its own.
-- `source_notes_named`: once a task's builder has left source notes, a later brief of that task names the file, to be read before any
-  source.
+- `block_short`: prints the block, its marker line first, under 2,000 characters; it points to the rules, never quotes them.
+- `source_notes_named`: names the source notes an earlier builder of the task left, to be read before any source.
 
 The guard, on an Agent call, a workflow's `agent()` call whose prompt is a string literal, or a `SendMessage`:
 
 - `block_required`: a builder's dispatch with no `BUILDER-BRIEF` line of its own is refused.
 - `builders_only`: a builder's dispatch is an ad-hoc or `builder` agent whose prompt names a pool tree, holds a marker or opens a line
-  `STOP POINT`; a defined check, a prompt opening `Run the claims round`, and one that only mentions the marker or
-  `STOP POINT` inside a sentence pass.
+  `STOP POINT`; a defined check and the claims round pass.
 - `marker_borne_out`: the marker's kind is `fix`, `measurement`, `build-half`, `closing-half` or `fixup`, its jobs within `JOBS_MAX`,
   its tree held in the pool for every task named.
 - `measurement_edits_nothing`: a `KIND=measurement` brief with a `Job`, `Part` or `Step <n>` line ordering a fix is refused.

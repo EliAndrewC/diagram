@@ -132,6 +132,7 @@
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+    "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/process/procedures/close-out.md",
     "docs/process/procedures/process-decision-conversion.md",
     "docs/process/procedures/verdict-apply.md",
@@ -199,6 +200,10 @@
       "name": "528 T35"
     },
     {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/history.md",
+      "name": "528 T105"
+    },
+    {
       "file": "docs/process/PROCEDURE_BY_TASK_KIND/ident.json",
       "name": "rust/gate/crates/task_add/src/task_add/tests/procedure.rs"
     },
@@ -213,6 +218,10 @@
     {
       "file": "docs/process/PROCEDURE_BY_TASK_KIND/why.md",
       "name": "docs/process/PLAN_REVIEWED_BEFORE_TICK"
+    },
+    {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/why.md",
+      "name": "docs/process/TASK_IS_ITS_OWN_FILE"
     }
   ],
   "rules": [

@@ -90,7 +90,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "a test run held past its program's exit or a crate green beside a process its tests left (a tool citing it misfiring); make under-load runs cut by their bound or their caller in the span of the last 50 landed tasks, each taken as a task, past 5 of the 50 (10%, an upper bound, a GUESS); or more than 50 of the event logs' alive/ records written in that span (a plain count, not a share of the tasks, a GUESS; passed when written, 485 T85 its reopening)"
+      "case": "a test run held past its program's exit or a crate green beside a process its tests left (a tool citing it misfiring); make under-load runs cut by their bound or their caller in the span of the last 50 landed tasks, each taken as a task, past 5 of the 50 (10%, an upper bound, a GUESS); or the event logs' alive/ records written in that span, each taken as a task, reaching all 50 of the 50 (100%, an upper bound, a GUESS; passed when written, 485 T85 its reopening)"
     }
   ],
   "enforcement": [

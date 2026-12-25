@@ -23,6 +23,10 @@
     },
     {
       "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
+      "name": "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/history.md"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
       "name": "specs/496-retire-spec-kit/inventory/d-defects-and-fidelity/opening-and-governance.md"
     },
     {
@@ -36,10 +40,6 @@
     {
       "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
       "name": "496 T11"
-    },
-    {
-      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
-      "name": "528 T27"
     },
     {
       "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
@@ -64,6 +64,14 @@
     {
       "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/measurements/results/2026-12-25T07-32-00Z/commands.txt",
       "name": "specs/528-undocumented-process-decisions/findings"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/why.md",
+      "name": "docs/process/approach-checklist.md"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/why.md",
+      "name": "docs/process/process-idents.md"
     }
   ],
   "rules": [

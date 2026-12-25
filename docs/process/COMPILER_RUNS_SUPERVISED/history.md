@@ -126,11 +126,10 @@
   entries above), against a named rule for each behavior the code and its tests hold.
 - **Taken**: `pipes_drained`, `leaks_named`, `slow_runs_recorded`, `heal_lock_bounded` and `load_bounded`; the test run's
   ceiling (461 T107), in the same code, named by no rule and filed (485 T84).
-- **Reopens**: a test run held past its program's exit, a crate green beside a process its tests left, cut load runs in the
-  span of the last 50 landed tasks, each taken as a task, past 5 of the 50 (10%, an upper bound, a GUESS), or more than 50
-  `alive/` records written in that span (a plain count, not a share of the tasks, a GUESS); the window a GUESS. The
-  measurement below already passes the last (154 records on 2026-12-15 alone, inside the span back to 2026-12-13): 485 T85
-  is its reopening.
+- **Reopens**: a test run held past its program's exit, a crate green beside a process its tests left, cut load runs in the span of the
+  last 50 landed tasks, each taken as a task, past 5 of the 50 (10%, an upper bound, a GUESS), or the `alive/` records written in that
+  span, each taken as a task, reaching all 50 of the 50 (100%, an upper bound, a GUESS); the window a GUESS. The measurement below already
+  passes the last (154 records on 2026-12-15 alone, inside the span back to 2026-12-13): 485 T85 is its reopening.
 - **Measurements**:
   - `measurements/results/2026-12-15T18-35-58Z/` - the event logs: `alive/` held 50 records, 1.88 MB, spanning 2.5 hours,
     20 of them past 64 KiB, with 8 to 256 written a day since 2026-11-27, 154 on 2026-12-15 (filed as 485 T85 and 485 T86);
@@ -141,7 +140,7 @@
 ## A test that never ends: recorded, or killed (2026-11-28, 461 T107)
 
 - **Weighed**: the live record alone, which a hung run outlives, against a ceiling past which the run is killed and read red, after
-  batch 461-4's gate stood 4 h 51 min on the lane crate's coverage test binary (461 T107's line).
+  batch 461-4's gate was held 4 h 51 min, 4 h 33 min of it on the lane crate's coverage test binary (461 T107's line).
 - **Rejected**: a process group of the run's own, killed whole: `make land-stop` would no longer reach a test run (461 T107's audit
   entry, `docs/process/audits/test-run-ceiling.md`).
 - **Taken**: `overlong_run_killed`, `CEILING` 15 minutes, a GUESS, for the reason why.md gives. The coverage binary, the one that hung
@@ -160,6 +159,6 @@
 ## Where the ceiling belongs (2026-12-25, 528 T62)
 
 - **Weighed**: this decision and `LANE_HOLD_RELEASED`, for the kill of a test program that never ends.
-- **Taken**: this one, by the same rule: it says when a crate's test run ends and what is said of a slow one.
-- **Rejected**: `LANE_HOLD_RELEASED`: it is about a hold someone sets on the lane's runner, and no test program sets one.
+- **Taken**: this one: the ceiling says when a crate's test run ends, as this ident's other rules do (528 T62's plan section, its D1).
+- **Rejected**: `LANE_HOLD_RELEASED`: it is about a hold someone sets on the lane's runner (the same D1).
 - **Reopens**: a ceiling set on a run that is not a crate's tests.

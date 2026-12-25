@@ -1,14 +1,17 @@
 ## 2026-11-26: the block made by a command, held by a guard (451 T334)
 
-- **Weighed**: the sizing rules left in `scripts/container/builder-brief.md` for the session to remember; a command that sizes the brief and prints
-  the block, with a guard on its marker; a guard that reads the sizing out of the brief's prose. The GM's words are in 451's
-  `request.md`, "a builder is dispatched through the tooling (451 T334)".
+- **Weighed**: the sizing rules left in `scripts/container/builder-brief.md` for the session to remember; a command that sizes the brief
+  and prints the block, with a guard on its marker; a guard that reads the sizing out of the brief's prose; for a measurement's edits,
+  every sentence read, or only a line opening `Job <n>`, `Part <n>` or `Step <n>`. The GM's words are in 451's `request.md`, "a builder is
+  dispatched through the tooling (451 T334)".
 - **Taken**: the command and the guard: `sized_first`, `mechanism_split`, `bundle_whole`, `block_short`, `block_required`,
   `builders_only`, `marker_borne_out` and `measurement_edits_nothing`. Label `RULED`; the two bounds are GUESS knobs.
-- **Rejected**: reading jobs from prose, which would refuse correct briefs; the guard reading the task's line for a mechanism, a second
-  copy on every Agent call of a check the command has made; `MEASURES=` left optional, which never fires on a caller who did not
-  count; refusing a bundle, which the coordinating session ruled against on 2026-11-26, because T299 and T282 were built as one
-  bundle that day and an escape on every bundle would spend the audit's falsifier (T334-D7 in 451's
+  `SIZING_OK` came with the command, for a line naming a guard or command the task only repairs (T334-D2, in the file named below). The
+  three openings, wider than the `Job <n>` line the decision was first written with, are T334-D10's, a GUESS.
+- **Rejected**: reading jobs from prose, which would refuse correct briefs, a measurement's as well (T334-D10); the guard reading the
+  task's line for a mechanism, a second copy on every Agent call of a check the command has made; `MEASURES=` left optional, which never
+  fires on a caller who did not count; refusing a bundle, which the coordinating session ruled against on 2026-11-26, because T299 and
+  T282 were built as one bundle that day and an escape on every bundle would spend the audit's falsifier (T334-D7 in 451's
   `archive/plan-done/058-T167-T334.md`); a block that quotes the rules, which the prefix guard would refuse.
 - **Reopens**: a builder at the context cap on a brief the command sized; `BUILDER_BRIEF_OK` taken on more than 1 in 50 of the last 500
   tasks (a GUESS: the first line, two escapes a day, over about 105 tasks a day). The guard log names no task, so each escape counts as
@@ -16,9 +19,9 @@
 - **Measurements**:
   - 2026-11-26, a replay of the day's 110 dispatches: 56 refused, all builders with no marker, and no other dispatch refused
     (`docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/`).
-  - `2026-12-22T23-06-08Z`: 62 `BUILDER_BRIEF_OK` escapes and 43 refusals since 2026-11-27. From 2026-12-15 on, 43 escapes over 840 tasks, at
-    most 1 in 20, past the line above, most of them conversion close-out rounds and resumes in a held tree; from 2026-12-18 on, 7 over 626, at most
-    1 in 89, within it.
+  - `2026-12-22T23-06-08Z`: 62 `BUILDER_BRIEF_OK` escapes and 43 refusals since 2026-11-27. From 2026-12-15 on, 43 escapes over 840 tasks,
+    at most 1 in 20, past the line above, most of them conversion close-out rounds and resumes in a held tree; from 2026-12-18 on, 7 over
+    626, at most 1 in 89, within it.
 
 ## 2026-11-27: a brief written by hand into the coordinator's tree (451 T353)
 
@@ -35,7 +38,8 @@
 
 - **Weighed**: the guard reading Agent calls alone; a workflow's `agent()` calls put through the same verdict.
 - **Taken**: the same verdict, in `block_required`.
-- **Rejected**: Agent calls alone, since a workflow could send a builder with no marker and no sizing, though none had been in the day replayed.
+- **Rejected**: Agent calls alone, since a workflow could send a builder with no marker and no sizing, though none had been in the day
+  replayed.
 - **Reopens**: a builder sent by a road that is neither tool.
 
 ## 2026-11-27: a make flag is no new target (451 T431)
@@ -45,6 +49,13 @@
 - **Taken**: a flag is no target, in `mechanism_split`.
 - **Rejected**: leaving such lines to `SIZING_OK`, an escape spent on a misreading.
 - **Reopens**: a task's line refused as a mechanism for words that name none.
+
+## 2026-11-27: a lane repair is not split (461 T16)
+
+- **Weighed**: `mechanism_split` asked of a repair the lane owes, whose task's line may name a mechanism; the repair passed.
+- **Taken**: the repair passes, in `mechanism_split` (461 T16's plan section, its fifth decision; commit 22bc8709ea).
+- **Rejected**: asking it, since the line was briefed and built once and the repair is one fix whatever the line names.
+- **Reopens**: a lane repair's builder at the context cap (no source names a trigger).
 
 ## 2026-11-28: a fifth kind, the fix-up (461 T155)
 
@@ -96,8 +107,7 @@
 ## 2026-12-07: a target handed in is no new mechanism (477 T155)
 
 - **Weighed**: `mechanism_split` sizing a target that `staging` holds and `develop` lacks as new; saying the task waits for its promotion.
-- **Taken**: such a target counts as known, in `mechanism_split`, so the task is not split; where its tree starts at `develop`, the
-  command says it waits for that hand-in's promotion.
+- **Taken**: such a target counts as known, and the task waits for its promotion: `mechanism_split`.
 - **Rejected**: two builders for a mechanism already built.
 - **Reopens**: a task's line refused as a mechanism for a target some branch of the lane holds.
 
@@ -165,10 +175,16 @@
 
 ## Where the code and the text disagreed at the close-out (502 T63, drift run 1)
 
-- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `judge` in `builder_brief_hooks.rs` (502 T99): the coverage note's escape, `COVERAGE_ASK_OK`, ends the reading before `measurement_edits_nothing` is asked. `PULLED` in `builder_brief_hooks.rs` (502 T99): a line that only reports a `git` merge or checkout of a named commit is refused under `no_build_on`.
-- **Taken**: the text stands, decided before the conversion (451 T334 for `measurement_edits_nothing`; 477 T386, the order alone, for `no_build_on`), and the code is to follow, filed as 502 T99.
-- **Rejected**: the text brought to the code: it would let a measurement brief that orders a fix through on the coverage note's escape, and would take back 477 T386's choice of the order alone.
-- **Reopens**: the guard log shows measurement briefs sent on `COVERAGE_ASK_OK` whose `Job <n>` fix had to be made by that same builder for its coverage figure to be taken; a builder's HEAD moved on a `git` line that read as a report (502 T99).
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `judge` in
+  `builder_brief_hooks.rs` (502 T99): the coverage note's escape, `COVERAGE_ASK_OK`, ends the reading before `measurement_edits_nothing`
+  is asked. `PULLED` in `builder_brief_hooks.rs` (502 T99): a line that only reports a `git` merge or checkout of a named commit is
+  refused under `no_build_on`.
+- **Taken**: the text stands, decided before the conversion (451 T334 for `measurement_edits_nothing`; 477 T386, the order alone, for
+  `no_build_on`), and the code is to follow, filed as 502 T99.
+- **Rejected**: the text brought to the code: it would let a measurement brief that orders a fix through on the coverage note's escape,
+  and would take back 477 T386's choice of the order alone.
+- **Reopens**: the guard log shows measurement briefs sent on `COVERAGE_ASK_OK` whose `Job <n>` fix had to be made by that same builder
+  for its coverage figure to be taken; a builder's HEAD moved on a `git` line that read as a report (502 T99).
 
 ## 2026-12-23: the guard brought to the text (502 T99)
 
@@ -187,9 +203,11 @@
 - **Taken**: the refusal, `built_already_refused`, after two tasks were each briefed only to be withdrawn (481 T22 and T07a). It was
   narrowed three times: by the line's own words and the files the repair touched (477 T333), by where in the line the repair stands (477
   T600), and by whether the feature's tasks named it when it was handed in, a taking of main never counting (501 T22).
-- **Rejected**: every repair a line names, which refused 477 T314 and T306 on 2026-12-09, then 477 T586, T599 and 485 T123 on each of the
-  runner's tries; the time the task was filed in place of the time its words were written, which would have cleared 481 T07a, the case the
-  rule is for (501 T22).
+- **Rejected**: the fix-up or repair ticking the task, which catches neither case: 481 T22 never stood in the fix-up's tree, the batch as
+  carried, and T07a became a task an hour after its repair was handed in; the pick alone passing over it, since both were briefed by hand
+  and the pick could not read T07a's id (commit 48a684af29; the ranking passes such a task over as well now); every repair a line names,
+  which refused 477 T314 and T306 on 2026-12-09, then 477 T586, T599 and 485 T123 on each of the runner's tries; the time the task was
+  filed in place of the time its words were written, which would have cleared 481 T07a, the case the rule is for (501 T22).
 - **Reopens**: `BUILT_OK` taken on more than 1 in 100 of the last 500 tasks (a GUESS; no source names a trigger), or a builder
   withdrawing a task whose line named the work's own repair.
 - **Measurements**:

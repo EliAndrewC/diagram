@@ -53,6 +53,8 @@
     "docs/process/FEATURE_NAMED_BY_NUMBER/refs.json",
     "docs/process/FEATURE_TASK_CAP/refs.json",
     "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/refs.json",
+    "docs/process/PROCEDURE_BY_TASK_KIND/refs.json",
+    "docs/process/PROCEDURE_BY_TASK_KIND/why.md",
     "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/task_add/src/task_add/own_file.rs",
     "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",

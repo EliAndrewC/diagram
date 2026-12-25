@@ -1,15 +1,25 @@
 ## Each kind of task may have its own procedure (2026-12-12, 485 request.md, 485 T02, 485 T03)
 
 - **Weighed**: one opening and one close for every task, or a procedure for each kind; whether the kind of change a task already carries
-  could say which; and whether a kind may drop the plan review.
+  could say which; and whether a kind may drop the plan review. For `one_procedure_a_brief`, `opening_check_first` and
+  `one_decision_in_scope`, 485's spec and plan and 485 T03's plan section record the choice and no alternative to it.
 - **Rejected**: one procedure for every task: in the measured conversion of 483 T33, three plan reviews with their `make decide`, claims
   triage and hand-in took 6.6 of 50.5 minutes, on a kind of task with a validation of its own (485's spec).
 - **Rejected**: the kind of change as the procedure's name: the GM agreed that the two are not one to one, and wanted procedures grouped
   under the kinds of change (485 request.md, 2026-12-12).
-- **Rejected**: a kind dropping the plan review with nothing named in its place (485's spec, US1 scenario 4).
+- **Rejected**: a kind dropping the plan review with nothing named in its place: it would be judged by nobody (485's spec, US1
+  scenario 4).
 - **Taken**: `own_procedure_named`, `close_out_replaces_review`, `one_procedure_a_brief`, `opening_check_first` and
   `one_decision_in_scope`, for `why.md`'s reasons; the conversion is the first kind.
 - **Reopens**: more than 5% of the last 50 tasks closed by a procedure mended later for a fault a plan review reads for (a GUESS).
+
+## A fix-up is not checked (2026-12-12, 485 T03)
+
+- **Weighed**: a batch's fix-up whose tasks run procedures: their opening checks run on it, or only a line naming each procedure.
+- **Rejected**: the checks: a fix-up mends the batch's reds in files its tasks already changed and declares no scope of its own, and
+  refusing it would stall the batch (485 T03's plan section, after its review's second round).
+- **Taken**: the line alone, in `opening_check_first`, for every procedure.
+- **Reopens**: a fix-up that carried a task past its procedure's scope (no source names a trigger).
 
 ## The conversion's records, not its feature's files (2026-12-12, 485 T10)
 
@@ -52,7 +62,8 @@
   `make quick` read it too.
 - **Rejected**: `DECISION_FILES_HELD_TO_FORMAT`: it is about one kind's product. Its `format_before_citations`, asked in the same opening
   check, stays its own.
-- **Taken**: this ident, each rule as the code has it; no behavior changed. How a conversion's close-out is run, and that it and the
+- **Taken**: this ident, each rule as the code has it; no behavior changed, and the repair of a close-out that `why.md` says the code
+  refuses is filed as 528 T105. How a conversion's close-out is run, and that it and the
   applying of a verdict are work of their own, is left to the decision 528's group `CLOSE_OUT_RUN_BY_SCRIPT` makes.
 - **Measurements**: the first run of its self-assessment.
   - `measurements/results/2026-12-25T07-09-02Z/` - 113 conversions and 73 close-outs tagged, and no task of any other
