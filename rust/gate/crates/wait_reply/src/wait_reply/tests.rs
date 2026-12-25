@@ -338,6 +338,7 @@ fn a_plan_reviews_verdict_ends_the_wait_the_moment_it_lands() {
     }
 }
 
+// Asserts NO_POLLING.review_waited_by_reply.
 #[test]
 fn a_builder_waits_on_its_plan_review_by_its_reply_never_a_fixed_sleep() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");

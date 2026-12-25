@@ -317,6 +317,7 @@ fn light_verdict(event: &Event, session: &Session, cmd: &str) -> Option<Vec<Answ
     Some(vec![Answer::Refuse(light::refusal(&what, &tree))])
 }
 
+// PROCESS: `NO_POLLING.review_waited_by_reply`
 // The refusal of a builder's call `cmd` that only sleeps while the plan review it launched is unanswered; None passes it.
 fn sleep_verdict(event: &Event, session: &Session, cmd: &str) -> Option<Vec<Answer>> {
     let b = builder(&event.input)?;

@@ -107,6 +107,7 @@ run "" Bash "$(bg "cd $T && make crate-checks CRATE=rust/guard")"
 
 # --- 477 T413: a call that only sleeps while its plan review is unanswered names make wait-reply; a wait on a process passes, and
 # once the review's notification has come the sleep passes
+# Asserts NO_POLLING.review_waited_by_reply.
 O=/tmp/claude-1000/x/tasks/abc123.output
 jq -nc '{type:"assistant",message:{content:[{type:"tool_use",id:"tu1",name:"Agent",input:{subagent_type:"spec-fidelity"}}]}}' >> "$W/s/subagents/agent-a1.jsonl"
 jq -nc --arg t "Async agent launched successfully.

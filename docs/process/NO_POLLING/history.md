@@ -147,3 +147,24 @@
   GM's redesign, RN-188).
 - **Taken**: `waiter_backgrounded`, for the reason why.md gives; 2 unit tests and 3 suite cases, written after the code.
 - **Reopens**: a foreground waiter left holding the turn, or a call backgrounded that returns at once.
+
+## A builder's wait on its plan review: a fixed sleep, a written rule, or a refusal (2026-12-12, 477 T407 and T413; documented 2026-12-25, 528 T72)
+
+- **Weighed**: builders sleeping a length of their own choosing, against a wait that ends as the reply lands, `make wait-reply
+  FORM=plan-review`, named in their rules and brief.
+- **Rejected**: the fixed sleep: over 151 plan reviews to 2026-12-12, 48 outlasted the reply, 4,636 s idle, median 116 s (477 T407's
+  plan section, a script over the builders' transcripts).
+- **Taken**: the wait on the reply, one of the four cuts the GM took up that day (477 T407).
+- **Weighed**: the written rule alone, as 477 T407 left it, against a guard refusing the sleep.
+- **Taken**: the guard, `review_waited_by_reply`, an operation of the builders' confinement guard, with `REVIEW_SLEEP_OK` (477 T413).
+  Its task gives 477 T407's figures and no count of sleeps taken under the written rule.
+- **Weighed**: which ident holds it, documented late: this one, `BUILDER_STOPS_READY_TO_LAND`, `WAIT_BOUNDED_BY_PRODUCER`,
+  `CHECK_OUTLIVES_ITS_CALL` or `PLAN_REVIEWED_BEFORE_TICK`.
+- **Taken**: this one, the same rule at another place: a wait goes by its event, not by a clock.
+- **Rejected**: `BUILDER_STOPS_READY_TO_LAND`: its `review_awaited` lets a builder end its turn while the review is out and says
+  nothing of a wait within the turn; the two share only the reader of the launch.
+- **Rejected**: `WAIT_BOUNDED_BY_PRODUCER`: it says how a permitted wait ends, and this wait is not permitted.
+- **Rejected**: `CHECK_OUTLIVES_ITS_CALL`: it is of a check's run, which the same command joins; a review is no run of the builder's.
+- **Rejected**: `PLAN_REVIEWED_BEFORE_TICK`: it says when a review is owed, not how its reply is waited on.
+- **Reopens**: a builder found idle past its review's reply by a wait the reading passes, or `REVIEW_SLEEP_OK` in above 10% of the last
+  50 landed tasks (the share and the window a GUESS, as this decision's first entry has them).

@@ -24,6 +24,7 @@ fn launched(w: &super::World, woke: bool) {
     put(&own, &rows);
 }
 
+// Asserts NO_POLLING.review_waited_by_reply.
 #[test]
 fn a_sleep_while_the_plan_review_is_unanswered_is_refused_naming_make_wait_reply() {
     let w = world("sleep", &["T06"], "");
@@ -50,6 +51,7 @@ fn a_sleep_while_the_plan_review_is_unanswered_is_refused_naming_make_wait_reply
     assert!(refusal(&bare).is_some_and(|t| t.contains("REVIEW_SLEEP_OK")));
 }
 
+// Asserts NO_POLLING.review_waited_by_reply.
 #[test]
 fn a_wait_on_a_process_or_a_call_that_does_more_than_sleep_passes() {
     let w = world("sleep-pass", &["T06"], "");
@@ -74,6 +76,7 @@ fn a_wait_on_a_process_or_a_call_that_does_more_than_sleep_passes() {
         .is_empty());
 }
 
+// Asserts NO_POLLING.review_waited_by_reply.
 #[test]
 fn a_sleep_with_no_review_in_flight_passes() {
     let w = world("sleep-none", &["T06"], "");
@@ -82,6 +85,7 @@ fn a_sleep_with_no_review_in_flight_passes() {
     assert!(w.bash("sleep 150").is_empty());
 }
 
+// Asserts NO_POLLING.review_waited_by_reply.
 #[test]
 fn the_sleep_reader_takes_paths_assignments_and_odd_words() {
     use crate::guards::builder_confine_hooks::sleep::only_sleeps;
@@ -108,6 +112,7 @@ fn the_sleep_reader_takes_paths_assignments_and_odd_words() {
     }
 }
 
+// Asserts NO_POLLING.review_waited_by_reply.
 #[test]
 fn a_launch_that_names_no_output_file_is_refused_naming_its_place() {
     let w = world("sleep-nofile", &["T06"], "");

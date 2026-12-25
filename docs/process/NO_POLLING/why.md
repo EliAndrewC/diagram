@@ -25,7 +25,7 @@ polled: the work is put in the background, and the turn goes to the next thing.
   inotify allowance. The pause that leaves nothing, `read -t 5 <> <(:)`, is held to `sleep`'s rules, or naming it would give a
   way past them.
 - **`busy_waits` and `disguised_sleeps`: the sleep is the poll.** A loop whose body runs `sleep` (a number or a variable)
-  checks on a clock, not on an event; a `sleep` outside every loop is no poll and passes. A `command sleep`, `env sleep` or
+  checks on a clock, not on an event; a `sleep` outside every loop is no poll and passes, but one `review_waited_by_reply` refuses. A `command sleep`, `env sleep` or
   `/bin/sleep` is the foreground `sleep` the harness blocks on purpose, so it is refused even alone. Do instead: run the work
   as a Bash call with `run_in_background` and act on its notification. `POLL_OK="<what, two words or more>"` is for state the
   harness cannot see, a port or a remote queue; a lone disguised sleep has no case beyond such a wait: a pause is backed
@@ -54,6 +54,16 @@ polled: the work is put in the background, and the turn goes to the next thing.
   Bracketing runs after the refusals: run first, it rewrites the busy wait it should refuse and lets it through. `pkill` is bracketed and never scoped, since a kill is not a wait.
 - **`escape_still_corrects`: `POLL_OK` says the wait is wanted, not that its pattern is right.** An escaped wait with a literal
   pattern finds its own shell as surely as any other.
+- **`review_waited_by_reply`: the reply is the event, and a fixed sleep outlasts it.** A builder waits on its plan review inside its
+  own turn. A sleep of a guessed length runs on after the verdict is in, and the builder stands idle for the rest of it: 48 such
+  sleeps over 151 plan reviews, 4,636 s, a median of 116 s each. `make wait-reply` reads the reply every 2 s (a GUESS) and ends when
+  the verdict lands, or at 160 s (a GUESS) with exit 3, to be run again; the refusal gives it with the launch's own output file. The
+  review is unanswered until its notification stands in the builder's transcript, so a reply already written but not yet notified
+  still refuses the sleep, and `make wait-reply` then returns at once.
+  - It reads a call that does nothing but sleep, with or without `timeout`, `cd`, `echo`, `printf`, `true`, `:` or `date` beside it. A
+    call that does more passes, and so does `tail --pid=<n>` on a numbered pid: that waits on a process, such as a check the harness
+    moved to the background. It holds a pool builder and its plan review alone, the wait that was measured.
+  - `REVIEW_SLEEP_OK="<reason>"` is for a sleep that waits on something else while the review is out, such as a lock held elsewhere.
 - **`slow_waits`: the main session's wait is on an agent, and an agent gone idle is found only at the next check.** A sleep of
   minutes between checks leaves it unseen that long; `POLL_CHECK_S`, 60 s, a GUESS to be retuned from the main session's
   recorded waits, bounds the longest `sleep` in the loop; a `sleep $N` whose value the command sets is read at that value,

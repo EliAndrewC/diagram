@@ -4253,6 +4253,68 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T72": {
+   "section_sha256": "e92af96e7ae969df0eb349bc3b05552d35761cef2562614ab4f6553a029c2d26",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "ident",
+     "summary": "The finding becomes a new rule, review_waited_by_reply, of the standing ident NO_POLLING rather than a new ident; four neighboring idents were compared and history.md records why each was not taken.",
+     "class": "within",
+     "why": "The GM asked for new decisions or new rules, with a check whether the thing already stands in another decision; FR-003 leaves the ident to the placement checklist."
+    },
+    {
+     "id": "sources",
+     "summary": "The rule and its reasons are written from the guard's code, its tests and the plan sections of 477 T407 and T413, read 2026-12-25.",
+     "class": "within",
+     "why": "Named sources, as FR-004 asks, and the current state, as the GM and FR-003 ask."
+    },
+    {
+     "id": "docs-only",
+     "summary": "Documents and comments alone change; no behavior does.",
+     "class": "within",
+     "why": "FR-006 word for word; the GM called it a documentation task."
+    },
+    {
+     "id": "why-corrected",
+     "summary": "why.md's statement that a sleep outside every loop passes is corrected to name this rule as the exception.",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented; the old sentence is contradicted by the guard."
+    },
+    {
+     "id": "sites",
+     "summary": "Cited at sleep.rs, its caller sleep_verdict, common.md's FOREGROUND rule and the brief's Long runs line, and in the tests that hold the rule.",
+     "class": "within",
+     "why": "FR-005 asks for a citation in the code and documents that carry the finding: the refusal, its caller and the two texts that tell a builder of it are those. The files read only as sources (builder_stop_hooks.rs, wait_reply.rs) are not claimed as carrying the refusal."
+    },
+    {
+     "id": "untested-by-design",
+     "summary": "The other tests of the cited files are listed in untested_by_design, a file at a time.",
+     "class": "within",
+     "why": "It records tests that do not hold this rule; the tests that do hold it name it, so nothing asked for is dropped."
+    },
+    {
+     "id": "guesses",
+     "summary": "wait_reply.rs's WAIT and STEP stay cited as guesses, and why.md states them as such.",
+     "class": "within",
+     "why": "FR-004: a value with no recorded reason is said to have none; changing it would break FR-006."
+    },
+    {
+     "id": "490-T35",
+     "summary": "490 T35's question of which ident owns the refusal is answered here and reported, its box not ticked.",
+     "class": "within",
+     "why": "Another feature's task; the finding is still documented in full here."
+    },
+    {
+     "id": "exits",
+     "summary": "Done is make builder-checks and check process-idents green, the finding given its outcome and the code diff comments alone, in one landing.",
+     "class": "within",
+     "why": "Matches SC-002, SC-004 and FR-002. It does not list SC-003's process-format verdict but does not waive it either; that stays owed by the spec."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -4594,6 +4656,18 @@
   },
   "### T68 Approach (checklist part A)": {
    "sha256": "a7880a02acc5179be6d02273a6178f39e492fd8f1c07a135f26907f2d1a7a3e1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T72 (the survey of NO_POLLING: a builder's sleep during its plan review was refused under no card's rule)": {
+   "sha256": "3efc10708f1f156e1647efd34459fda8d44e205074df7d5762433efc456bd85c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T72 Approach (checklist part A)": {
+   "sha256": "5e5f9b54bf30b68c743b9c07fe89b8c1c91a228dfb44d859e015cd876256d00c",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -9196,6 +9270,70 @@
      "summary": "Done is the process-idents check passing, each rule cited and the finding's outcome written",
      "class": "within",
      "why": "SC-001 and SC-002 as they fall on this task. SC-003's process-format verdict is not named, but the section does not waive it and the spec still owes it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T72 (the survey of NO_POLLING: a builder's sleep during its plan review was refused under no card's rule)",
+    "### T72 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "ident",
+     "summary": "The finding becomes a new rule, review_waited_by_reply, of the standing ident NO_POLLING rather than a new ident; four neighboring idents were compared and history.md records why each was not taken.",
+     "class": "within",
+     "why": "The GM asked for new decisions or new rules, with a check whether the thing already stands in another decision; FR-003 leaves the ident to the placement checklist."
+    },
+    {
+     "id": "sources",
+     "summary": "The rule and its reasons are written from the guard's code, its tests and the plan sections of 477 T407 and T413, read 2026-12-25.",
+     "class": "within",
+     "why": "Named sources, as FR-004 asks, and the current state, as the GM and FR-003 ask."
+    },
+    {
+     "id": "docs-only",
+     "summary": "Documents and comments alone change; no behavior does.",
+     "class": "within",
+     "why": "FR-006 word for word; the GM called it a documentation task."
+    },
+    {
+     "id": "why-corrected",
+     "summary": "why.md's statement that a sleep outside every loop passes is corrected to name this rule as the exception.",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented; the old sentence is contradicted by the guard."
+    },
+    {
+     "id": "sites",
+     "summary": "Cited at sleep.rs, its caller sleep_verdict, common.md's FOREGROUND rule and the brief's Long runs line, and in the tests that hold the rule.",
+     "class": "within",
+     "why": "FR-005 asks for a citation in the code and documents that carry the finding: the refusal, its caller and the two texts that tell a builder of it are those. The files read only as sources (builder_stop_hooks.rs, wait_reply.rs) are not claimed as carrying the refusal."
+    },
+    {
+     "id": "untested-by-design",
+     "summary": "The other tests of the cited files are listed in untested_by_design, a file at a time.",
+     "class": "within",
+     "why": "It records tests that do not hold this rule; the tests that do hold it name it, so nothing asked for is dropped."
+    },
+    {
+     "id": "guesses",
+     "summary": "wait_reply.rs's WAIT and STEP stay cited as guesses, and why.md states them as such.",
+     "class": "within",
+     "why": "FR-004: a value with no recorded reason is said to have none; changing it would break FR-006."
+    },
+    {
+     "id": "490-T35",
+     "summary": "490 T35's question of which ident owns the refusal is answered here and reported, its box not ticked.",
+     "class": "within",
+     "why": "Another feature's task; the finding is still documented in full here."
+    },
+    {
+     "id": "exits",
+     "summary": "Done is make builder-checks and check process-idents green, the finding given its outcome and the code diff comments alone, in one landing.",
+     "class": "within",
+     "why": "Matches SC-002, SC-004 and FR-002. It does not list SC-003's process-format verdict but does not waive it either; that stays owed by the spec."
     }
    ]
   }

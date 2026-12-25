@@ -13,10 +13,15 @@
   "triggers": [{"kind": "event", "case": "landed tasks with an escape (make guard-log GUARD=no-poll) above 10% of the last 50, or a wait the guard let through found polling harness-tracked work"}],
   "enforcement": [
     {"kind": "tool", "what": "rust/guard/command_rules/src/guards/no_poll_hooks.rs refuses a busy-wait and corrects a self-matching pattern"},
-    {"kind": "tool", "what": "rust/guard/command_rules/src/guards/no_poll_hooks/pace.rs cites it at its knob constant(s)"}
+    {"kind": "tool", "what": "rust/guard/command_rules/src/guards/no_poll_hooks/pace.rs cites it at its knob constant(s)"},
+    {"kind": "tool", "what": "rust/guard/builders/src/guards/builder_confine_hooks/sleep.rs refuses a builder's sleep while its plan review is unanswered"}
   ],
   "self_assessment": [{"kind": "tool", "what": "make guard-log GUARD=no-poll counts each event since 2026-11-28, recorded under measurements/results/"}],
   "untested_by_design": [
+    {"tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs", "why": "the same guard's other operations (the tree's confinement, the plan reads, the read bar, the light tree, the foreground runs), which no rule of this card holds; review_waited_by_reply is tests/sleep.rs's"},
+    {"tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests/", "why": "the same guard's other operations (the tree's confinement, the plan reads, the read bar, the light tree, the foreground runs), which no rule of this card holds; review_waited_by_reply is tests/sleep.rs's"},
+    {"tests": "tests/hooks/test-builder-confine-hooks.sh", "why": "the same guard's other operations (the tree's confinement, the plan reads, the read bar, the light tree, the foreground runs), which no rule of this card holds; review_waited_by_reply is its 477 T413 section's"},
+    {"tests": "rust/gate/crates/wait_reply/src/wait_reply/tests.rs", "why": "the wait's own reader (each form's closing line, the exits, the agents' files that name it); one test asserts review_waited_by_reply, that the builders' rules name the wait"},
     {"tests": "rust/gate/crates/pages/src/runner/tests.rs", "why": "the page-session runner's plumbing (flags, the write cap, the queue's launch); its printed wait is cited, no rule of the card asserted"},
     {"tests": "rust/guard/shared/lane/src/wait_for/tests.rs", "why": "the wait-for conditions' own reader (task lines, refs, the ceiling knobs); waiter_backgrounded, the rule naming make wait-for, is the guard's, tested in no_poll_hooks/waiter/tests.rs"},
     {"tests": "rust/gate/crates/tree/src/lock/tests.rs", "why": "the gate lock's own plumbing (one gate a tree, its owner read); only own-make's scoping is a NO_POLLING rule"},
