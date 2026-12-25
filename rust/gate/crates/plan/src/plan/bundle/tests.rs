@@ -7,13 +7,18 @@ use serde_json::{json, Value};
 
 use super::super::tests::{git, repo};
 use super::{
-    answered, build, delta_prompt, expand_ranges, measured, paragraphs, request_sections,
-    requirements, spec_amendments, task_prompt, trimmed_request, DECISION, IDS, QUALIFIED,
+    build, delta_prompt, expand_ranges, measured, paragraphs, request_sections, requirements,
+    spec_amendments, task_prompt, trimmed_request, DECISION, IDS, QUALIFIED,
 };
 use crate::checks::scratch;
 
 const REQUEST: &str = "# Feature 900 - the GM's request\n\n> the original words\n\n## Amendment 1 (2026-10-01)\n\nThe first change.\n\n> one\n\n### Amendment 1, extended\n\n> one more\n\n## Amendment 2 (2026-10-02)\n\nThe second change.\n\n> two\n\n## Amendment 3 (2026-10-03)\n\n> three\n";
 const SPEC: &str = "## Requirements\n\n- **FR-001 The original.** x\n\n### Amendment 1 - first (`request.md`, Amendment 1)\n\n- **FR-002 One.** y\n\n### Amendment 2 - second\n\n- **FR-003 Two.** z\n- **SC-009** (FR-003) measured\n\n## Success criteria\n";
+
+// The amendment the blocks answer on a spec of one file.
+fn answered(under: &[(String, String)], spec: &str) -> Option<u32> {
+    super::answered(under, &[spec.to_owned()])
+}
 
 fn under(pairs: &[(&str, &str)]) -> Vec<(String, String)> {
     pairs
@@ -771,7 +776,7 @@ fn another_feature_s_decisions_are_carried_from_it_never_from_this_one() {
     )
     .unwrap();
     let cited = read(m.parent().unwrap(), "spec-cited.md");
-    assert!(cited.contains("- **FR-023**: NOT FOUND - feature 449-a holds no FR-023 in its spec.md, plan.md or plan-done.md"));
+    assert!(cited.contains("- **FR-023**: NOT FOUND - feature 449-a holds no FR-023 in its spec.md or that file's parts, plan.md or plan-done.md"));
     assert!(cited.contains("<!-- feature 451's FR-013, cited bare; the blocks also name style's FR-013, so a bare FR-013 may mean either -->\n- **FR-013**: Performance"));
 }
 

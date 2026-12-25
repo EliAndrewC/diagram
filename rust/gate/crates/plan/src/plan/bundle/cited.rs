@@ -11,7 +11,8 @@ use serde_json::{Map, Value};
 use super::super::sections::{leading_tasks, re, task_sections};
 use super::section::{is_task, own_tasks, section_ids_out};
 use super::{
-    expand_ranges, paragraphs, plans_of, read, requirements, DECISION, IDS, NAMED, QUALIFIED,
+    all_requirements, expand_ranges, paragraphs, plans_of, read, specs_of, DECISION, IDS, NAMED,
+    QUALIFIED,
 };
 
 // The names whose possessive is the reviewed feature's own: "the spec's", "plan.md's", "the GM's", "the amendment's", "this feature's" and
@@ -59,23 +60,17 @@ fn not_found(rid: &str, why: &str) -> String {
 }
 
 // `rid`'s text in a feature's directory: a decision from its plans, else its spec (an older feature may keep its decisions in `spec.md`); a
-// requirement from its spec, else its plans.
+// requirement from its spec, else its plans. The spec is `spec.md` and its parts.
 fn lookup(dir: &Path, rid: &str) -> Option<String> {
-    let (plans, spec) = (plans_of(dir), read(&dir.join("spec.md")));
-    let found = |texts: [&str; 2], decision: bool| {
-        texts.into_iter().find_map(|t| {
-            let map = if decision {
-                paragraphs(t, &DECISION)
-            } else {
-                requirements(t)
-            };
-            map.get(rid).and_then(Value::as_str).map(str::to_owned)
-        })
-    };
+    let (plans, specs) = ([plans_of(dir)], specs_of(dir));
+    let text = |map: &Map<String, Value>| map.get(rid).and_then(Value::as_str).map(str::to_owned);
     if rid.starts_with('D') {
-        found([&plans, &spec], true)
+        plans
+            .iter()
+            .chain(&specs)
+            .find_map(|t| text(&paragraphs(t, &DECISION)))
     } else {
-        found([&spec, &plans], false)
+        text(&all_requirements(&specs)).or_else(|| text(&all_requirements(&plans)))
     }
 }
 
@@ -158,7 +153,7 @@ fn foreign(spec_dir: &Path, others: &[(String, String)]) -> Vec<String> {
                 not_found(
                     rid,
                     &format!(
-                        "feature {name} holds no {rid} in its spec.md, plan.md or plan-done.md"
+                        "feature {name} holds no {rid} in its spec.md or that file's parts, plan.md or plan-done.md"
                     ),
                 )
             }),
@@ -335,6 +330,12 @@ pub(super) fn cited_text(
     decisions: &Map<String, Value>,
 ) -> (Vec<String>, Vec<String>) {
     let own_no: String = feature.chars().take(3).collect();
+    // What a line for the reviewer calls it: its number, or the standalone tasks' home by its name, which has none.
+    let shown = if feature.starts_with(|c: char| c.is_ascii_digit()) {
+        own_no.as_str()
+    } else {
+        feature
+    };
     let mut others: Vec<(String, String)> = Vec::new();
     let mut sources: Vec<(String, String)> = Vec::new();
     let mut said_own: BTreeSet<String> = BTreeSet::new();
@@ -387,13 +388,13 @@ pub(super) fn cited_text(
                 .filter(|t| !t.is_empty())
                 .or_else(|| text_at(decisions, i))
             else {
-                return not_found(i, &format!("feature {own_no}'s spec.md, plan.md and plan-done.md hold no {i}"));
+                return not_found(i, &format!("feature {shown}'s spec.md and its parts, plan.md and plan-done.md hold no {i}"));
             };
             let named = elsewhere(i);
             if named.is_empty() || said_own.contains(i) {
                 return text;
             }
-            format!("<!-- feature {own_no}'s {i}, cited bare; the blocks also name {} {i}, so a bare {i} may mean either -->\n{text}", named.join(" and "))
+            format!("<!-- feature {shown}'s {i}, cited bare; the blocks also name {} {i}, so a bare {i} may mean either -->\n{text}", named.join(" and "))
         })
         .collect();
     parts.extend(foreign(spec_dir, &others));
@@ -403,7 +404,7 @@ pub(super) fn cited_text(
     parts.extend(sources.iter().map(|(name, rid)| {
         format!(
             "<!-- {name} -->\n{}",
-            not_found(rid, &format!("named as {name}'s, not feature {own_no}'s, with no feature number to find it by, so nothing is carried and never this feature's {rid}"))
+            not_found(rid, &format!("named as {name}'s, not feature {shown}'s, with no feature number to find it by, so nothing is carried and never this feature's {rid}"))
         )
     }));
     (parts, cited)

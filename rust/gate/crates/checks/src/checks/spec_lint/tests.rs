@@ -263,6 +263,21 @@ fn check_4_a_task_citing_a_lost_id_and_another_feature_s_requirement() {
     assert!(got[0].contains(":2: cites FR-013") && got[0].contains("spec.md does not define"));
 }
 
+// A task may cite a requirement that stands in a part of the spec (`spec/`, 503's); one that no part defines is still named.
+// Asserts SPEC_LINTED_BEFORE_REVIEW.task_ids_defined.
+#[test]
+fn check_4_reads_the_spec_s_parts() {
+    let (_dir, dir) = feature("# Spec\n", Some("- [ ] T01 by FR-002 and FR-013\n"), None);
+    put(
+        &dir,
+        "spec/02-order.md",
+        "# Part 2\n\n**FR-002 - Kept.** x\n",
+    );
+    let got = lint(&dir, &dir);
+    let cites: Vec<&String> = got.iter().filter(|b| b.contains(": cites ")).collect();
+    assert!(cites.len() == 1 && cites[0].contains("cites FR-013"));
+}
+
 // A line and a task's own file of one id are two tasks to every reader, the file open or closed: 528's T92 stood so and no check named it.
 // Asserts SPEC_WORKING_FILES_WHOLE.task_id_on_one_line.
 #[test]

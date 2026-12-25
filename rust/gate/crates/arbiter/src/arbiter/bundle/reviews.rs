@@ -445,12 +445,16 @@ pub fn feature_section(
             missing.push(name);
             continue;
         };
-        // the request whole, its parts too where it is split
+        // each whole, its parts too where it is split
         let dir = src.parent().unwrap_or(root);
         let text = if name == "request.md" {
             l7r_records::features::archive::request::full(dir)
         } else {
-            std::fs::read_to_string(&src).map_err(fail)?
+            let mut whole = Vec::new();
+            for f in l7r_records::features::archive::spec_parts::files(dir) {
+                whole.push(std::fs::read_to_string(&f).map_err(fail)?);
+            }
+            whole.join("\n")
         };
         std::fs::write(out.join(name), text).map_err(fail)?;
         copied.push(format!(

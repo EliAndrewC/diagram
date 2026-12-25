@@ -110,6 +110,11 @@ fn plans_specs_reviews_and_the_feature() {
     put(&root, "specs/500-other/request.md", "r");
     let both = feature_section(&root, &out, Some(&d), "ask:f500-x").unwrap();
     assert!(both.contains("`request.md` (the GM's words, from specs/500-other); `spec.md` (the spec, from specs/500-f)"));
+    // a spec split into parts is copied whole
+    put(&root, "specs/500-f/spec/02-b.md", "FR-002 in a part");
+    feature_section(&root, &out, Some(&d), "ask:f500-x").unwrap();
+    let copied = std::fs::read_to_string(out.join("spec.md")).unwrap();
+    assert_eq!(copied, "s\nFR-002 in a part");
     let outside = crate::checks::scratch("arbiter-outside");
     put(&outside, "spec.md", "s");
     assert!(feature_section(&root, &out, Some(&outside), "x")

@@ -6,10 +6,6 @@
       "citation": "# PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests, CHECKS_RERUN_ONLY_WHAT_CHANGED.whole_left_to_coverage"
     },
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests, CHECKS_RERUN_ONLY_WHAT_CHANGED.whole_left_to_coverage"
-    },
-    {
       "file": "docs/process/process-decisions/part-2.md",
       "citation": "<!-- PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.filtered_green_kept -->"
     },

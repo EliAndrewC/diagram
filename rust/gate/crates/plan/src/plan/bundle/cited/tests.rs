@@ -104,7 +104,7 @@ fn a_decision_named_with_another_feature_s_task_is_that_task_s() {
         "### D7 - OURS SEVEN\n\nThe repair.",
         "- **D2**: NOT FOUND - feature 451-y has no T999 section in its plan.md or plan-done.md",
         "- **D4**: NOT FOUND - T274's section in feature 451-y holds no D4",
-        "- **D9**: NOT FOUND - feature 461's spec.md, plan.md and plan-done.md hold no D9",
+        "- **D9**: NOT FOUND - feature 461's spec.md and its parts, plan.md and plan-done.md hold no D9",
     ] {
         assert!(cited.contains(theirs));
     }
@@ -319,4 +319,45 @@ fn read_where_it_stands_now(specs: &str) {
     assert!(cited.contains(moved), "{cited}");
     assert!(cited.contains("1. **MOVED ONE.**"), "{cited}");
     assert!(!cited.contains("NOT FOUND"), "{cited}");
+}
+
+// A requirement that stands in a part of the spec is carried whole, of this feature and of another one, where the reviewer of 503 T59 was
+// told NOT FOUND; one with a line in `spec.md` and its text in the part is the part's; the index names the rest of the parts; and an
+// amendment that stands in a part trims the request.
+#[test]
+fn a_requirement_in_a_part_of_the_spec_is_carried() {
+    let root = repo();
+    let (dir, other) = (root.join("specs/999-x"), root.join("specs/503-y"));
+    for (d, spec, part) in [
+        (
+            &dir,
+            "## Requirements\n\n- **FR-011**: the figures.\n",
+            "# Part 2\n\n- **FR-011** (US3): Three things are written down.\n- **FR-012**: Unnamed.\n\n### Amendment 2 - b\n\n- **FR-013**: Of the part.\n",
+        ),
+        (&other, "# Spec\n", "# Part 2\n\n**FR-002 - Kept.** Nothing is lost.\n"),
+    ] {
+        std::fs::create_dir_all(d.join("spec")).unwrap();
+        std::fs::write(d.join("spec.md"), spec).unwrap();
+        std::fs::write(d.join("spec/02-order.md"), part).unwrap();
+    }
+    let request = "> original\n\n## Amendment 1 (a)\n\n> one\n\n## Amendment 2 (b)\n\n> two\n";
+    std::fs::write(dir.join("request.md"), request).unwrap();
+    let out = scratch("out");
+    let bundle = |body: &str| {
+        let m = build(&dir, &out, "T08", &under(&[("T08", body)]), &[], "h").unwrap();
+        m.parent().unwrap().to_owned()
+    };
+    let at = bundle("FR-011, FR-013 and 503 FR-002.\n");
+    let cited = read(&at, "spec-cited.md");
+    for text in [
+        "- **FR-011** (US3): Three things are written down.",
+        "- **FR-013**: Of the part.",
+        "<!-- feature 503 -->\n**FR-002 - Kept.** Nothing is lost.",
+    ] {
+        assert!(cited.contains(text), "{text}\n{cited}");
+    }
+    assert!(!cited.contains("NOT FOUND") && !cited.contains("the figures."));
+    let index = read(&at, "spec-index.md");
+    assert!(index.contains("FR-012") && !index.contains("FR-011"));
+    assert!(!read(&bundle("FR-013.\n"), "request.md").contains("> one"));
 }

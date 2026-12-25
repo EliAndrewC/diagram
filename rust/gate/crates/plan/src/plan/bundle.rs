@@ -211,9 +211,26 @@ fn spec_amendments(spec: &str) -> BTreeMap<String, u32> {
     out
 }
 
+// [`requirements`] over the files of one spec (`specs_of`). An id in two of them has its longer text: a split `spec.md` keeps a line of its
+// own for a requirement whose whole text is in a part (529's FR-011), and that line alone would be judged as the requirement.
+fn all_requirements(specs: &[String]) -> Map<String, Value> {
+    let size = |v: &Value| v.as_str().map_or(0, str::len);
+    let mut out = Map::new();
+    for (id, text) in specs.iter().flat_map(|s| requirements(s)) {
+        if out.get(&id).is_none_or(|had| size(had) < size(&text)) {
+            out.insert(id, text);
+        }
+    }
+    out
+}
+
 // The earliest amendment the blocks answer; None when any block answers none (the original plan, judged against the whole request).
-fn answered(under: &[(String, String)], spec: &str) -> Option<u32> {
-    let of = spec_amendments(spec);
+fn answered(under: &[(String, String)], specs: &[String]) -> Option<u32> {
+    // Each file alone, since an amendment's section ends with its file.
+    let mut of = BTreeMap::new();
+    for (id, n) in specs.iter().flat_map(|s| spec_amendments(s)) {
+        of.entry(id).or_insert(n);
+    }
     let mut found = Vec::new();
     for (key, body) in under {
         let named = KEY_AMEND
@@ -270,6 +287,12 @@ fn trimmed_request(text: &str, n: Option<u32>) -> (String, String) {
 
 fn read(path: &Path) -> String {
     super::once::text(path)
+}
+
+// The spec's files' texts, `spec.md` and then each part of its `spec/` folder.
+fn specs_of(dir: &Path) -> Vec<String> {
+    let files = l7r_records::features::archive::spec_parts::files(dir);
+    files.iter().map(|f| read(f)).collect()
 }
 
 fn plans_of(dir: &Path) -> String {
@@ -473,9 +496,9 @@ pub(super) fn build(
     let out = out_root.join(format!("plan-{feature}-{name}"));
     let _ = std::fs::remove_dir_all(&out);
     let _ = std::fs::create_dir_all(&out);
-    let spec = read(&spec_dir.join("spec.md"));
+    let specs = specs_of(spec_dir);
     let (items, decisions) = (
-        requirements(&spec),
+        all_requirements(&specs),
         paragraphs(&plans_of(spec_dir), &DECISION),
     );
     let owners = owners_of(spec_dir, under, &SECTION_DECISION);
@@ -528,7 +551,7 @@ pub(super) fn build(
     if alone {
         whole.insert_str(0, ALONE);
     }
-    let (req, left) = trimmed_request(&whole, answered(&ours, &spec));
+    let (req, left) = trimmed_request(&whole, answered(&ours, &specs));
     write("request.md", req);
     let shown = if left.is_empty() {
         "(none - the whole request is in request.md)\n".to_owned()

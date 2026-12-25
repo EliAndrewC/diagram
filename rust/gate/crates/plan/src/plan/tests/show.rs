@@ -422,7 +422,7 @@ fn a_standalone_task_s_review_is_asked_and_recorded_at_its_home() {
     };
     let words = "The GM: \"the bath should stand where the old well is\".";
     let quoting =
-        "the bath moves, since the GM said \"the bath should stand where the old well is\".";
+        "the bath moves, since the GM said \"the bath should stand where the old well is\". It serves FR-002.";
     own("S2", "The bath is far off.", quoting);
     own("S3", words, "another bath.");
     git(&root, &["add", "-A"]);
@@ -447,6 +447,9 @@ fn a_standalone_task_s_review_is_asked_and_recorded_at_its_home() {
     assert!(request.contains(&format!("## S2: S2's bath\n\n{words}\n")));
     assert!(!request.contains("S3") && !request.contains("Approach"));
     assert!(bundled("blocks.md").contains("the bath moves"));
+    // an id found nowhere names the home whole, which has no number
+    let cited = bundled("spec-cited.md");
+    assert!(cited.contains("**FR-002**: NOT FOUND - feature standalone-tasks's spec.md"));
     // `delta` bundles both sections until a verdict stands, S3's alone after S2's CLEAR
     let delta = || run(&root, &["delta", "standalone"]);
     let both = delta();

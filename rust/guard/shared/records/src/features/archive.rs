@@ -592,6 +592,7 @@ pub mod report;
 pub mod request;
 pub mod series;
 pub mod size_row;
+pub mod spec_parts;
 pub mod tasks_parts;
 
 #[cfg(test)]

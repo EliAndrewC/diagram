@@ -26,6 +26,7 @@ use fancy_regex::{Captures, Regex};
 use l7r_hooks::guards::feature_approval_hooks::{
     form_problem, FIRST as APPROVAL_FIRST, FORM as APPROVAL_FORM,
 };
+use l7r_records::features::archive::spec_parts;
 use l7r_records::features::stood::Stood;
 use l7r_records::features::task_view;
 use l7r_text::layout::WORKTREES;
@@ -371,7 +372,7 @@ fn before(body: &str, at: usize) -> &str {
     &body[from..at]
 }
 
-// The ids a spec's text defines, for [`check_stale_tasks`].
+// The ids a spec's text, its parts' too, defines, for [`check_stale_tasks`].
 fn defined(spec_text: &str) -> BTreeSet<String> {
     DEF.captures_iter(spec_text)
         .map_while(Result::ok)
@@ -604,7 +605,7 @@ fn lint_held(spec_dir: &Path, tree: &Tree<'_>) -> Vec<String> {
             .collect();
         bad.extend(check_figures(&spec, &spec_text));
         bad.extend(check_orphans(&spec, &spec_text));
-        let have = defined(&spec_text);
+        let have = defined(&spec_parts::full_with(spec_dir, &|f| read(f)));
         for (f, body) in &texts {
             bad.extend(check_stale_tasks(&spec, &have, f, body));
             bad.extend(check_waits(f, body));
