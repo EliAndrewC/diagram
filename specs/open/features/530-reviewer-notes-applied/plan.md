@@ -82,6 +82,8 @@ of about 30 (GUESS). A builder marks its notes with D1's command as it hands in.
 3. *His yes?* T10's page, `example.md`. His words and their date are written here.
 4. *The tools over every piece?* T11 runs them in a throwaway copy before the first trial: each file in `touches` exists, and
    `check process-idents` passes with a pointer written in each `history.md` that will get one.
+   T11, 2026-12-25: every file named exists, and the check finds nothing new with 538 pointers written in 98 files. One fault: `BUILDER_SCHEDULING_POLICY/history.md`
+   passes the size limit with its pointers; T18 rolls its oldest entries over first. The marks' commands did not stand yet (T09), so they are untried.
 
 **Trials**: the first apply batches after his yes, one at a time. Answered here after each:
 
