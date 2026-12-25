@@ -136,8 +136,8 @@
 - **Taken**: the holds, each page's earlier texts and the checks ended over two days ago kept in files of their own. No rule changed: a
   hold an earlier build took is carried over once, so a review in flight keeps it.
 - **Reopens**: a hook's wait on the state's lock back in seconds.
-- **Measurements**: `docs/records/measurements/2026-12-22/502-t44-checks-state-lock/results.md` (the median from 6.4 s to 77 ms, both
-  builds at one load).
+- **Measurements**: `docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-12-22/502-t44-checks-state-lock/results.md` (the median from
+  6.4 s to 77 ms, both builds at one load).
 
 ## 2026-12-24: the rules named, and two weeks of firings counted (519 T86)
 

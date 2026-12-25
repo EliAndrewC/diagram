@@ -81,7 +81,8 @@
 ## 2026-12-24: a search of the whole history is refused (the GM's expedited route, recorded by commits df063efbd5 and 6e40df6728 alone)
 
 - **Weighed**: two builders asked which commit brought a word in with `git log -S`: one search ran 244 seconds and held 280 MB, the
-  other had run 212 seconds and read 2.0 GB when it was measured (`docs/records/measurements/2026-12-24/word-origin/results.md`).
+  other had run 212 seconds and read 2.0 GB when it was measured
+  (`docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/2026-12-24/word-origin/results.md`).
 - **Taken**: `whole_history`, naming `make word-origin`.
 - **Rejected**: holding `--grep` too, as the rule first did: it reads messages alone, 0.6 s over the whole history.
 - **Reopens**: a question of the history that needs the search and that `make word-origin` cannot answer.

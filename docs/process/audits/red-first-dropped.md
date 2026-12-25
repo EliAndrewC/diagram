@@ -2,9 +2,9 @@
 kind: adopted
 title: no run of the new tests before the code, but for a bug nobody has seen happen
 for: 494 T94, builders write their tests with the code and run both together, no run of the new tests before the code; kept for a bug fix whose fault the builder has not seen happen
-covers: rule: no red-first run outside an unseen bug (docs/records/measurements/2026-12-19/red-first/results.md, RN-215)
+covers: rule: no red-first run outside an unseen bug (docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md, RN-215)
 measured: 2026-12-19
-measurement: builder tasks of 2026-12-19T01:35Z to 13:35Z (docs/records/measurements/2026-12-19/red-first/results.md) - of 33 that landed code and ran tests, 5 had a surprise and none changed its design; one test (489 T99) tested nothing and only the early run showed it; the early runs took 207 of 4,382 builder minutes, 40 to 136 of them saved without it (estimate)
+measurement: builder tasks of 2026-12-19T01:35Z to 13:35Z (docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md) - of 33 that landed code and ran tests, 5 had a surprise and none changed its design; one test (489 T99) tested nothing and only the early run showed it; the early runs took 207 of 4,382 builder minutes, 40 to 136 of them saved without it (estimate)
 command: read the RED-FIRST sections of /diagram/.git/l7r-reports/ and the builders' transcripts for the window, as the record says
 falsifier: tests found to test nothing, or fixes that did not mend their fault, in tasks with no early run
 threshold: 2 in 100 landed code tasks (GUESS: 1 of 33 was seen with the early run in place)

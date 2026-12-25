@@ -1,2 +1,3 @@
 - The reports in the common git directory: how long they are, and how many hold each field at the start of a line (`commands.txt`).
 - The bound: that a field is there says nothing of whether it is true or complete. The first reports, of before the file, are not in it.
+- `2026-11-26/report-format/` - 38 reports by length and use, and fourteen of them put into the fixed form.

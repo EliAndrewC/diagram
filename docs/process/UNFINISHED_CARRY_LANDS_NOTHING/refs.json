@@ -121,6 +121,7 @@
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/audits/citation-trials/526-T53.md",
     "docs/process/claims-index.json",
+    "docs/process/process-decisions/part-7.md",
     "docs/process/worktrees/part-3.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
@@ -184,10 +185,6 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "docs/process/placement-checklist.md"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
-      "name": "docs/records/measurements/2026-11-26/carry-replay"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
@@ -380,6 +377,742 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
       "name": "rust/gate/crates/lane/src/flow/tests/onto_staging.rs"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "rust/gate/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "scripts/container/builder-brief.md"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T104"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T159"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T250"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T251"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T265"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T268"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T269"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T274"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T284"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T285"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T293"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T295"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T298"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T299"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T304"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T305"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T315"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T316"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T324"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T325"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T332"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T334"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T336"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T339"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T347"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T359"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T370"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T373"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
+      "name": "451 T383"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "rust/gate/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "scripts/container/builder-brief.md"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T104"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T159"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T250"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T251"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T265"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T268"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T269"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T274"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T284"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T285"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T293"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T295"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T298"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T299"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T304"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T305"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T315"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T316"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T324"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T325"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T332"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T334"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T336"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T339"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T347"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T359"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T370"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T373"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
+      "name": "451 T383"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "rust/gate/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "scripts/container/builder-brief.md"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T104"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T159"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T250"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T251"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T265"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T268"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T269"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T274"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T284"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T285"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T293"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T295"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T298"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T299"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T304"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T305"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T315"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T316"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T324"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T325"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T332"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T334"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T336"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T339"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T347"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T359"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T370"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T373"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
+      "name": "451 T383"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "rust/mode_a"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T104"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T159"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T250"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T251"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T263"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T265"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T267"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T268"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T269"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T270"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T271"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T272"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T274"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T281"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T284"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T285"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T289"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T292"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T293"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T295"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T298"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T299"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T301"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T303"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T304"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T305"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T308"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T309"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T315"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T316"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T324"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T325"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T332"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T334"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T336"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T339"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T340"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T347"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T359"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T365"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T370"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T373"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pairs.txt",
+      "name": "451 T383"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-pin.py",
+      "name": "specs/451-time-retro-and-efficiency/tasks.md"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "rust/gate/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "scripts/container/builder-brief.md"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "specs/451-time-retro-and-efficiency/plan-review.json"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "specs/451-time-retro-and-efficiency/plan.md"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "specs/451-time-retro-and-efficiency/request.md"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "specs/451-time-retro-and-efficiency/tasks.md"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T104"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T159"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T250"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T251"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T263"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T265"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T267"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T268"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T269"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T271"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T272"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T274"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T281"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T284"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T285"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T289"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T292"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T293"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T295"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T298"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T299"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T301"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T303"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T304"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T305"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T309"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T315"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T316"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T324"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T325"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T332"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T334"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T336"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T339"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T347"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T359"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T370"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T373"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
+      "name": "451 T383"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-replay.sh",
+      "name": "specs/451-time-retro-and-efficiency"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/why.md",

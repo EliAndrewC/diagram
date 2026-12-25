@@ -111,6 +111,7 @@
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
     "docs/process/RUST_BUILD_SETTINGS/history.md",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
+    "docs/process/audits/check-tier-checks.md",
     "docs/process/claims-blocks.json",
     "docs/process/process-decisions/part-2.md",
     "docs/records/measurements/2026-12-24/citation-trials/HOOK_SUITES_RUN_BY_CHANGE.md",
@@ -132,10 +133,6 @@
     "rust/gate/crates/rustc/src/rustc/tests/stood.rs"
   ],
   "names": [
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
-      "name": "docs/records/measurements/2026-12-07/477-t120-binary-key/record.md"
-    },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
       "name": "docs/records/measurements/2026-12-18/489-t70-own-crate-selection/results.md"
@@ -219,6 +216,86 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/tests/stood.rs"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md",
+      "name": ".cargo/config.toml"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md",
+      "name": ".claude/agents/tier-cycle.md"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md",
+      "name": "rust/Cargo.lock"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md",
+      "name": "rust/gate/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md",
+      "name": "rust/gate/crates/checks"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md",
+      "name": "rust/gate/crates/lane/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md",
+      "name": "rust/gate/crates/rustc/src/rustc/kept.rs"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md",
+      "name": "rust/gate/crates/task"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md",
+      "name": "rust/phases"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md",
+      "name": "tests/fixtures/rust/fixture"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md",
+      "name": "tests/hooks"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md",
+      "name": "477 T117"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md",
+      "name": "477 T120"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md",
+      "name": "477 T121"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md",
+      "name": "477 T122"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/CLAUDE.md",

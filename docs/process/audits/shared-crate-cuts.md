@@ -3,8 +3,8 @@ kind: declined
 title: Cuts of the crates under nearly every other - the shared crates split by module, the idle handout out of the queue
 for: the candidate cuts - 519 T23 and T35 (RN-251), to have an edit of a much-read crate recompile fewer of the crates above it
 measured: 2026-12-24
-measurement: docs/records/measurements/2026-12-24/519-t35-two-crate-cuts/results.md - over the 773 commits to rust/ since 2026-12-20, modeled, nothing compiled, the core cut saves 0.47% of the seconds and 38 crate builds, and the idle handout's saves 0.22% and adds 197 builds; docs/records/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md - every module of the three shared crates a crate saves 5.0% of the lines, three smaller changes 5.9%
-command: python3 docs/records/measurements/2026-12-24/519-t35-two-crate-cuts/cuts.py . . <rev> "<since>"
+measurement: docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-24/519-t35-two-crate-cuts/results.md - over the 773 commits to rust/ since 2026-12-20, modeled, nothing compiled, the core cut saves 0.47% of the seconds and 38 crate builds, and the idle handout's saves 0.22% and adds 197 builds; docs/records/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md - every module of the three shared crates a crate saves 5.0% of the lines, three smaller changes 5.9%
+command: python3 docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-24/519-t35-two-crate-cuts/cuts.py . . <rev> "<since>"
 falsifier: what would reopen each - the replay over a later week showing a module edited often with few crates above it, or more commits that edit the handout and nothing else of the queue
 threshold: a cut is built only where the replay shows a saving that outweighs the lines moved and the crate added
 cost: none: the declined cuts are not built
@@ -24,7 +24,8 @@ reopen it: `modules.txt` rerun over a later week, showing a module edited often 
 Built since: `memory` out of the base (519 T34, `docs/records/measurements/2026-12-24/519-t34-base-users/results.md`).
 
 Two more cuts by who uses which item, weighed by 519 T35 with the same replay
-(`docs/records/measurements/2026-12-24/519-t35-two-crate-cuts/results.md`, 2026-12-24): 773 commits, nothing compiled. Built:
+(`docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-24/519-t35-two-crate-cuts/results.md`, 2026-12-24): 773 commits, nothing
+compiled. Built:
 `comment_form`, `ident_scope` and `test_files` out of `l7r_gate_core` into `l7r_gate_comments`, with 34 crates above it where 63 stood
 (1.82M lines and 0.45% of the modeled seconds saved, replayed on the moved tree). Declined: the idle handout out of `l7r_queue`. Its saving
 is small (0.22%), and it adds 197 crate builds, since only 3 of the 16 commits that edit it leave the rest of the queue alone. What

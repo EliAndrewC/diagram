@@ -80,7 +80,8 @@ The tool build now takes a wide slot (461 T207) and was the largest holder, 247.
 **Waiters are served in arrival order, among builds that may start on the same tokens** (`slot/ticket.rs`; the shell's tool builds,
 `build-slot.sh`, in the same line since 511 T81). Each waiter still looks every half second, and takes a token only while no older ticket
 file of its kind is held. Before, whoever looked first took it. Measured by
-502 T47 over the two days to 2026-12-23 13:00Z (`docs/records/measurements/2026-12-23/502-t47-cut-waits/results.md`): 24 waits of builder
+502 T47 over the two days to 2026-12-23 13:00Z
+(`docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-23/502-t47-cut-waits/results.md`): 24 waits of builder
 trees ran over 30 minutes, the longest 5,540 s, a median of 13 later-come waits of other trees served before each. The order moves
 waiting between builders and takes none off the total.
 

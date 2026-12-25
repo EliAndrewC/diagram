@@ -3,7 +3,7 @@
 // format!(..)).collect()` becomes a fold that writes into one String. Each `write!` is a `writeln!` where its format string ends in one
 // `\n` (clippy's `write_with_newline`), and `use std::fmt::Write as _;` is added to a file that names no `fmt::Write`. WHY: these were
 // a good part of what the lane's lint fix left to a builder, 8 of 46 sites
-// (`docs/records/measurements/2026-12-16/477-t672-first-attempt-reds/results.md`), and a rule can mend them.
+// (`docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/results.md`), and a rule can mend them.
 //
 // A text rule, not a parse: a site it cannot read as one of the two forms (a `format!` in a block, a `push_str` as a block's tail, a
 // fold variable the closure already names) is left as clippy named it, for the builder. A rewrite that breaks the build is put back by

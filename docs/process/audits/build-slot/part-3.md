@@ -94,8 +94,8 @@ answer without the builder's edit beneath them, so a fault it puts into them is 
 Adopted 2026-12-18 on the GM's go-ahead (489#2; his words, `specs/489-lane-builder-followups-2/request.md`, "2026-12-18: the queuing
 talk"): `SMALL_DEFAULT` and `build-slot.sh`'s default go from 1 to 2. `L7R_BUILD_SLOTS_SMALL` stays the setting the process reviewer
 tunes (RN-208). Measured 2026-12-17T21:00Z to 12-18T15:05Z
-(`docs/records/measurements/2026-12-18/489-t57-lane-width/results.md`): 162 of 905 lane takers (18%) arrived with the lane held; a
-replay of the arrivals saves about 1.4k s of the 1.57k s observed at two places, about 170 s more at three. Memory: 5.91 GiB
+(`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-18/489-t57-lane-width/results.md`): 162 of 905 lane takers (18%) arrived with the
+lane held; a replay of the arrivals saves about 1.4k s of the 1.57k s observed at two places, about 170 s more at three. Memory: 5.91 GiB
 anonymous at the most with two lane-class builds in service, in whatever slots, 6.03 in the whole window, against the kill at about
 9.3. That overrules the sum of ceilings which had refused the second place (11.3 GiB, 451 T425 on 470 T45's base) and 472 T15's
 condition on the wide holders' p90s: the holders' peaks do not coincide, and the token pool bounds the rustc whatever the places.

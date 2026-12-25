@@ -1,6 +1,6 @@
 # The workspace at opt-level 0 against 2, over the lane, land and task crates (477 T661, measured 2026-12-16)
 
-477 T655 (`../rust-compile-time/results.md`) priced the workspace's own crates at opt-level 0, every dependency kept at 2. Over
+477 T655 (`docs/records/measurements/2026-12-16/rust-compile-time/results.md`) priced the workspace's own crates at opt-level 0, every dependency kept at 2. Over
 `l7r_shared`, `l7r_guard` and `l7r_gate_reviews` it cut their clean test build by 64% and about doubled their tests. It left
 open the lane, land and task crates' suites (752, 630 and 218 s serial in 477 T624), whose time is mostly spawned git. This
 trial measures them, and a signature edit of `l7r_shared` rebuilt warm, before `rust/Cargo.toml`'s `[profile.dev]` opt-level

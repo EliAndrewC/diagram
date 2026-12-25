@@ -1,0 +1,2 @@
+- `2026-12-24/498-t38-lane-hold/` - the last 250 pushes to `main` against the rule read on `main`: which it would have refused.
+- The bound: the pushes were replayed from the history, so what a held landing would have cost is not measured.

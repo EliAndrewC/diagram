@@ -115,7 +115,8 @@ promotion, gives way to critical and short builds, marks no wait for a further t
 
 **No class of its own.** While `let-first.py` paused other builds for prioritized ones, 494 waits of prioritized trees ran 10,750 s, and only
 30 of them (3,965 s) found another builder's build in line to hold back; the rest waited on builds already running
-(`docs/records/measurements/2026-12-23/511-t22-priority-scripts/results.md`). One mark more would have moved nothing else.
+(`docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/results.md`). One mark more would have moved
+nothing else.
 
 **Back-out**: `echo off > ~/.cache/l7r-build-slots/gate-first`, which turns the gate build's off with it.
 

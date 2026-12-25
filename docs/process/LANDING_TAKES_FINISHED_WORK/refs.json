@@ -147,10 +147,6 @@
   "names": [
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
-      "name": "docs/records/measurements/2026-12-24/498-t38-lane-hold/results.md"
-    },
-    {
-      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
       "name": "specs/405-engine-findings-from-385/landing-analysis.md"
     },
     {
@@ -288,6 +284,198 @@
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
       "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "docs/gm-rulings.md"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "docs/gm-rulings/part-3.md"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "docs/guidance/maps/migration-plan.md"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "docs/process/audits/coordinator-handover.md"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "docs/records/measurements/2026-12-08/484-t01-inventory/table.md"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "docs/records/measurements/2026-12-09/477-t01-handover-cost/results.md"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "docs/records/perf-log.md"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "rust/gate/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "rust/gate/crates/checks/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "rust/gate/crates/lane/Cargo.toml"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "rust/gate/crates/rustc/src/rustc/kept/stood.rs"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "rust/gate/crates/rustc/src/rustc/tests.rs"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/stood.rs"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "rust/gate/crates/task/Cargo.toml"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "rust/guard/guide/05-shared-more.md"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "specs/477-lane-builder-followups/request.md"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "specs/483-process-ident-format/pilot.md"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "specs/483-process-ident-format/pilot/01-blocks-2026-12-08.md"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "specs/483-process-ident-format/spec-2026-12-10.md"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "specs/483-process-ident-format/spec-2026-12-11.md"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "specs/483-process-ident-format/spec-us2-summary.md"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "specs/483-process-ident-format/spec-us3-layouts.md"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "specs/483-process-ident-format/spec.md"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "specs/484-docs-dev-cleanup/moved.md"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "477 T01"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "477 T91"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "477 T151"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "477 T246"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "477 T328"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "477 T329"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "477 T352"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "477 T398"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "477 T401"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "477 T515"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "477 T576"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "477 T658"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "479 T33"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "483 T11"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "483 T14"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "483 T15"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "484 T13"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "484 T23"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "484 T49"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
+      "name": "485 T02"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/results.md",
+      "name": "477 T398"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/results.md",
+      "name": "477 T576"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/results.md",
+      "name": "484 T49"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/results.md",
+      "name": "498 T38"
     },
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/results/2026-12-21T12-30-40Z/commands.txt",

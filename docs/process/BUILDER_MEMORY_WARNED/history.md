@@ -12,7 +12,8 @@
 - **Rejected**: 2 GiB: it would have warned 38 tasks in the three days, nearly all of them compiling.
 - **Rejected**: killing: seven of the eight tasks past 3 GiB were the checks' own compiles.
 - **Taken**: 3 GiB and a warning, `cap_is_a_setting` and `warned_at_next_call`; `CAP_GIB_UNREAD` was measured from the 668 tasks of
-  `docs/records/measurements/2026-12-24/501-t24-builder-memory/results.md`. It would have warned 15 times in the three days.
+  `docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/results.md`. It would have warned 15 times in the three
+  days.
 - **Reopens**: more than 1 in 100 of the last 500 landed tasks warned, with fewer than 1 in 5 of the warnings a runaway, the cap then
   too low; or the memory guard ending a builder's own script whose tree had stood past 2 GiB unwarned, the cap then too high. Each
   figure is a GUESS, the first being the ten warnings a week of `docs/process/audits/builder-memory-cap.md` put as a share of tasks.

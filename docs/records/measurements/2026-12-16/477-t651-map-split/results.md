@@ -97,7 +97,7 @@ the depiction crop.
   - A first cold cover build of `mode_a`: 113 to 285 s, and of `phases`: 10 to 47 s
     (`docs/records/measurements/2026-11-27/t520-cache-working-set/results.md`).
   - `make rust-test CRATE=rust/mode_a`: 362 tests, 67 s wall with its build
-    (`docs/records/measurements/2026-11-26/feature-unify/results.md`).
+    (`docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/results.md`).
   - Its pre-warm: 82.7 s (`prewarm.rs`).
   - A stale `l7r-mode-a` in `make quick`: 342 s cold (2026-12-12, `derived_quick.rs`).
 - The estimate, a GUESS from those figures: about 30 key moves a day, each costing a builder's built-on compile and the lane's

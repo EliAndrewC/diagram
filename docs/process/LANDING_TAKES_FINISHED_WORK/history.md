@@ -123,6 +123,6 @@
   `develop` that delta is empty, or left against `develop`; and against `main` by an edit's changed lines alone.
 - **Rejected**: against `main`: of the last 250 pushes it would have refused 8, none of them carrying half-done work, and each would have
   stopped the lane until a builder still at work handed in. By lines alone: one of the 8 was held by its lines, as falsely
-  (`docs/records/measurements/2026-12-24/498-t38-lane-hold/results.md`).
+  (`docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/results.md`).
 - **Taken**: `active_task_holds` says which commits it reads: those past `develop`. The behavior is as it was, now chosen and tested.
 - **Reopens**: a landing found carrying a started task's half-done work, which came onto `develop` by a hand-in or a filing.

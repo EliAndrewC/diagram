@@ -183,7 +183,7 @@
   builds and hand-ins ahead by pausing others. In his words in 511's request (RN-239), work he names as critical goes unworked.
 - **Taken**: `first_at_every_wait`: the start's base and the compile places. The hand-in's line, the third wait, had gone (516 T01).
 - **Rejected**: every name on the list, over a hundred: a class everyone is in puts nobody first; the 8 is a GUESS. A compile class of its
-  own: 30 of 494 waits had another build to pass (`docs/records/measurements/2026-12-23/511-t22-priority-scripts/results.md`).
+  own: 30 of 494 waits had another build to pass (`measurements/2026-12-23/511-t22-priority-scripts/results.md`).
 - **Weighed**: a filing whose title alone is tested for his words, against one that must say. 502 T26 was filed from words of his that hoped
   for it as a high priority (511 request.md), on a line that neither quoted nor named him.
 - **Taken**: `priority_asked`.

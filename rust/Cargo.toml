@@ -17,7 +17,8 @@ resolver = "2"
 # ONE FEATURE SET FOR EVERY WORKSPACE CRATE TOO, IN A TEST BUILD (feature 451 T325): this table never covered a path crate's own
 # features, and `testkit` - on where a dev-dependency named it, off elsewhere - had a library compiled again for each combination
 # (after a touch of `core`, 75 rustc runs for the 58 targets of the 28 gate manifests' test builds, measured 2026-11-26,
-# `docs/records/measurements/2026-11-26/feature-unify/`). Each crate's `[dev-dependencies]` now names that feature on every crate of its
+# `docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/`). Each crate's `[dev-dependencies]` now names that feature on
+# every crate of its
 # build that has one, itself included; `checks`' test `guard_deps/feature_sets.rs` fails, with the line to add, on a crate that does not.
 [workspace.dependencies]
 fancy-regex = "0.14"
@@ -109,7 +110,8 @@ missing_panics_doc = "allow"
 # TWO PEDANTIC LINTS ALLOWED (477 T680, a deliberate deviation from clippy's pedantic set): of the 46 lint sites the lane's lint fix
 # left over 2026-12-14..17, 4 were similar_names (two bindings a letter apart, renamed by hand for nothing) and 3
 # case_sensitive_file_extension_comparisons (`ends_with(".md")` - the tree's files are named in lower case), each a fix-up
-# builder's (477 T672, docs/records/measurements/2026-12-16/477-t672-first-attempt-reds/results.md); the guard's crates allow the same
+# builder's (477 T672, docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/results.md); the guard's crates
+# allow the same
 similar_names = "allow"
 case_sensitive_file_extension_comparisons = "allow"
 
@@ -119,7 +121,8 @@ case_sensitive_file_extension_comparisons = "allow"
 # for the map crates, the GM: "There's no way anything should be running for that long": unoptimized, the hamlet stages' own tests
 # took about 17.6 minutes, most of it the row seating's geometry), the lane, land and task crates' clean test build took 792 s;
 # at 0, every dependency kept at 2, 159 s (their unit time -85%), their suites no slower (serial 1.02, 1.02, 1.09) and a warm
-# signature edit of `l7r_shared` no faster (477 T661, `docs/records/measurements/2026-12-16/rust-opt-level-0/results.md`). Its
+# signature edit of `l7r_shared` no faster (477 T661,
+# `docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/rust-opt-level-0/results.md`). Its
 # cost: the tests that are their own code's compute, `l7r_shared`'s and `l7r_guard`'s, about 2-3x (477 T655,
 # `docs/records/measurements/2026-12-16/rust-compile-time/results.md`). The map crates, measured in neither trial, stay at 2.
 [profile.dev]

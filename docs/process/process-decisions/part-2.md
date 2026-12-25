@@ -52,8 +52,8 @@ coverage is the landing tier's alone, and `BUILDER_COVER=1` is the opt-in. RN-21
 own.
 
 **AMENDED 2026-12-17 (477 T678; reversed above, kept for its figures) - a builder covers the crates it changed.** The reopening measurement came: 477 T672
-(`docs/records/measurements/2026-12-16/477-t672-first-attempt-reds/results.md`) found 35 of 87 lane batches red at their first
-attempt from 2026-12-14 to 2026-12-17, 28 of them coverage, every red in a crate the batch changed and none run by any builder;
+(`docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/results.md`) found 35 of 87 lane batches red at their
+first attempt from 2026-12-14 to 2026-12-17, 28 of them coverage, every red in a crate the batch changed and none run by any builder;
 batch to fixed a median of 36 minutes (a fix-up builder and a second gate each), against a warm `cover tests <crate>` of 2 to
 187 s (reviews 187, lane 74, land 48, the rest under 35). The session released the task on those figures and the GM took builders
 to run "a more limited form of coverage" (2026-12-17). So `make builder-checks` now ends, every check before it green, with `rust

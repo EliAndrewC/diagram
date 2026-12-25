@@ -150,7 +150,7 @@
   is bad if it makes compiles take longer".
 - **Taken**: `dead_builds` reads each crate's `Cargo.toml` too, and starts when one moves. A prompt's start passes over the trees that
   have not moved. Swept on a copy, the next build compiled none of the units taken; the real run freed 82.2 GB beside running builds
-  (`docs/records/measurements/2026-12-22/501-t89-dead-units/results.md`).
+  (`docs/process/DISK_SWEPT_BY_AGE/measurements/2026-12-22/501-t89-dead-units/results.md`).
 - **Rejected**: taking what is merely old. And a change to `low_disk`, whose last two shares any running build holds: with 107 GB of
   317 free after the run, above its 20%, nothing calls for them now.
 - **Reopens**: a live unit rebuilt because it was taken; or the disk below 20% free with the dead builds swept and a build always

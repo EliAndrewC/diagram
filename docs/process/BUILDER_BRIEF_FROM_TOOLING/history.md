@@ -15,7 +15,7 @@
   a task of its own and the share is an upper bound.
 - **Measurements**:
   - 2026-11-26, a replay of the day's 110 dispatches: 56 refused, all builders with no marker, and no other dispatch refused
-    (`docs/records/measurements/2026-11-26/builder-brief-replay/`).
+    (`docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/`).
   - `2026-12-22T23-06-08Z`: 62 `BUILDER_BRIEF_OK` escapes and 43 refusals since 2026-11-27. From 2026-12-15 on, 43 escapes over 840 tasks, at
     most 1 in 20, past the line above, most of them conversion close-out rounds and resumes in a held tree; from 2026-12-18 on, 7 over 626, at most
     1 in 89, within it.
@@ -29,7 +29,7 @@
   stop at its first edit.
 - **Measurements**:
   - 2026-11-27, 977 dispatches of a week: 23 builders caught by the line, 334 missed, 331 of those from before the line existed
-    (`docs/records/measurements/2026-11-27/builder-brief-clone/`).
+    (`docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/`).
 
 ## 2026-11-27: a builder sent from a workflow (451 T360)
 
@@ -68,7 +68,7 @@
   `KIND=fix`; the numbered form, which would have refused 4 of 31 measurement briefs, none ordering an edit.
 - **Reopens**: a measurement brief whose builder edited source on an order the rule did not read.
 - **Measurements**:
-  - 2026-12-01, 906 briefs of a week (`docs/records/measurements/2026-12-01/470-t10-brief-sizing-week/`).
+  - 2026-12-01, 906 briefs of a week (`docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-01/470-t10-brief-sizing-week/`).
 
 ## 2026-12-02: a brief sent to a builder that has reported (470 T15)
 
@@ -141,7 +141,7 @@
 - **Reopens**: a small task's fixed steps passing 17 minutes, or half the small tasks among the last 500 landed having an open
   partner, the minutes, the share and the window all GUESSes.
 - **Measurements**:
-  - 2026-12-18, 406 one-task builders of a week (`docs/records/measurements/2026-12-18/489-t93-fixed-cost/`).
+  - 2026-12-18, 406 one-task builders of a week (`docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/`).
 
 ## 2026-12-22: a stopped builder's task briefed again (501 T68)
 

@@ -29,7 +29,8 @@
 
 - **Weighed**: every test of a crate at each move of a file it declares it reads, or the tests that read those files.
 - **Taken**: `tree_readers_apart`. From 2026-11-27 to 12-07, 3,488 test runs, 32,844 s, followed a build that compiled nothing
-  (`docs/records/measurements/2026-12-07/477-t120-binary-key/record.md`). In the checks crate the readers were 75 of 407 tests, 2.69 s
+  (`docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md`). In the checks crate the readers
+  were 75 of 407 tests, 2.69 s
   against a median of 5.47 s. A review then found a helper called from another file could hide an unlisted reader, so its callers are
   looked for in every file that sees it.
 - **Reopens**: a red on main that the readers alone had passed over, in more than 1 of the last 50 landed batches (a GUESS).

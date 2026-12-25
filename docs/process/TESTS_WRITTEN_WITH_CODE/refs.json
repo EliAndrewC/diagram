@@ -44,6 +44,8 @@
     "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
+    "docs/process/audits/red-first-dropped.md",
+    "docs/process/reviewer-notes/part-17.md",
     "docs/records/review-ledger/2026-12-146.md",
     "l7r/diagram/CLAUDE.md",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
@@ -54,10 +56,6 @@
     "scripts/container/builder/fix.md"
   ],
   "names": [
-    {
-      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/history.md",
-      "name": "docs/records/measurements/2026-12-19/red-first/results.md"
-    },
     {
       "file": "docs/process/TESTS_WRITTEN_WITH_CODE/history.md",
       "name": "scripts/container/builder/common.md"
@@ -107,8 +105,108 @@
       "name": "scripts/container/builder/common.md"
     },
     {
-      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements.jsonl",
-      "name": "docs/records/measurements/2026-12-19/red-first/results.md"
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "specs/494-lane-builder-followups-5/request.md"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "477 T535"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "477 T594"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "477 T619"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "485 T14"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "485 T123"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "485 T176"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "489 T60"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "489 T68"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "489 T77"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "489 T99"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "490 T69"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "490 T72"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "490 T81"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "490 T90"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "491 T08"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "494 T16"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "494 T40"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "494 T45"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "494 T61"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "495 T20"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "496 T08"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "496 T17"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "496 T21"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "496 T30"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
+      "name": "496 T31"
     },
     {
       "file": "docs/process/TESTS_WRITTEN_WITH_CODE/why.md",

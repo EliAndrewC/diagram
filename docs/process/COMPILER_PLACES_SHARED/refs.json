@@ -277,6 +277,7 @@
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/why.md",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/refs.json",
     "docs/process/audits/build-slot.md",
+    "docs/process/audits/build-slot/part-3.md",
     "docs/process/audits/builder-cpu-priority.md",
     "docs/process/container.md",
     "docs/records/review-ledger/2026-12-146.md",
@@ -631,11 +632,15 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements.jsonl",
-      "name": "docs/records/measurements/2026-12-18/489-t57-lane-width/results.md"
+      "name": "docs/records/measurements/2026-12-24/501-t40-builder-nice/load.py"
     },
     {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements.jsonl",
-      "name": "docs/records/measurements/2026-12-24/501-t40-builder-nice/load.py"
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-18/489-t57-lane-width/results.md",
+      "name": "rust/gate/crates/rustc/src/rustc/slot.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-18/489-t57-lane-width/results.md",
+      "name": "489 T57"
     }
   ],
   "rules": [

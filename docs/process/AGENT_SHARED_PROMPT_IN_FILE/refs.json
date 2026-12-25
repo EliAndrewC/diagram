@@ -126,10 +126,6 @@
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
-      "name": "docs/records/measurements/2026-12-04/470-t105-prompt-cache-order/results.md"
-    },
-    {
-      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
       "name": "specs/503-top-level-tidy/rulings-2026-12-04.md"
     },
     {
@@ -207,6 +203,14 @@
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
       "name": "tests/hooks/test-agent-prefix-hooks.sh"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-04/470-t105-prompt-cache-order/results.md",
+      "name": "470 T103"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-04/470-t105-prompt-cache-order/results.md",
+      "name": "470 T105"
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/why.md",

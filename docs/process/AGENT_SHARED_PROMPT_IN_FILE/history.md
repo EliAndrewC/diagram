@@ -98,4 +98,4 @@
 - **Rejected**: launching from one fixed directory, ordering the brief's lines, and Claude Code's flag that moves its own changing
   sections: the first two read no more from the cache, and the third read less, 12,672 tokens against 12,967 (470 T105).
 - **Reopens**: a version of Claude Code whose launches share a cache point after the system prompt.
-- **Measurements**: 470 T105, `docs/records/measurements/2026-12-04/470-t105-prompt-cache-order/results.md`.
+- **Measurements**: 470 T105, `docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-04/470-t105-prompt-cache-order/results.md`.

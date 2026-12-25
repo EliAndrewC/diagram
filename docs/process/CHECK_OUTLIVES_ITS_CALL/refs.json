@@ -82,6 +82,8 @@
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/history.md",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
+    "docs/process/audits/build-slot.md",
+    "docs/process/audits/last-run-output.md",
     "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/lane/src/flow/tests/cut_call.rs",
     "rust/gate/crates/lane/src/flow/tests/last_check.rs",
@@ -165,10 +167,6 @@
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
-      "name": "docs/records/measurements/2026-12-23/502-t47-cut-waits"
-    },
-    {
-      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
       "name": "rust/gate/crates/lane/src/flow/tests/cut_call.rs"
     },
     {
@@ -200,8 +198,24 @@
       "name": "tests/hooks/test-last-run-hooks.sh"
     },
     {
-      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/results/2026-12-25T05-25-00Z/commands.txt",
-      "name": "docs/records/measurements/2026-12-23/502-t47-cut-waits"
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-23/502-t47-cut-waits/results.md",
+      "name": "scripts/gates/last-run.sh"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-23/502-t47-cut-waits/results.md",
+      "name": "500 T89"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-23/502-t47-cut-waits/results.md",
+      "name": "502 T34"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-23/502-t47-cut-waits/results.md",
+      "name": "502 T47"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-23/502-t47-cut-waits/results.md",
+      "name": "511 T81"
     }
   ],
   "rules": [

@@ -33,7 +33,8 @@
 ## The carry's code resolves more kinds of file than the rule (2026-11-26, 451 T300 and 451 T399)
 
 - **Weighed**: 30 carries of one day had conflicted, and only 16 of them carried untouched under the first rules (the replay in
-  `docs/records/measurements/2026-11-26/carry-replay/`: the 30 in `t300-plain.txt`, the 16 in `t300-before.txt`).
+  `docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/`: the 30 in `t300-plain.txt`, the 16 in
+  `t300-before.txt`).
 - **Taken**: the code gained rules for plans, requests, generated pages, prose, added blocks and line-per-record files. Replayed,
   all 30 carried untouched (`t300-job2.txt` there). No ruling that widened `conflict_ruled_or_stopped` was found, so its text stands
   as first decided and the difference is filed as 527 T52.

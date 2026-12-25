@@ -19,8 +19,8 @@ trials ran at `-j 2` and `-j 1` over three crates, not the whole workspace. The 
 `-j 12`, 711 s more for its test build) and the critical path are in the record.
 
 Workspace opt-level 0, left to its trial above, was measured by 477 T661 over the lane, land and task crates
-(`docs/records/measurements/2026-12-16/rust-opt-level-0/results.md`, 2026-12-16, `-j 3`, dependencies at 2). Their clean test build
-fell from 792 s to 159 s, and the crates' unit time from 1,975 s to 304 s. Their suites ran no slower: serial sums at 0 against 2
+(`docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/rust-opt-level-0/results.md`, 2026-12-16, `-j 3`, dependencies at 2). Their clean
+test build fell from 792 s to 159 s, and the crates' unit time from 1,975 s to 304 s. Their suites ran no slower: serial sums at 0 against 2
 were 1.02 (lane), 1.02 (land) and 1.09 (task), and the parallel medians were within the load's noise. A warm rebuild after a
 signature edit of `l7r_shared` was no faster (75 and 46 s against 54 and 58 s). It is not declined: the move, with the map crates
 kept at 2, is made by 477 T691 (`rust/Cargo.toml`'s `[profile.dev]`).
@@ -122,7 +122,7 @@ commit's own crates recompile 13.7k lines against 29.2k. Compile memory and seco
 
 The cuts of the shared crates and of `l7r_gate_core` by who uses which item (519 T23, T35) are in
 [`shared-crate-cuts.md`](shared-crate-cuts.md). 519 T35 built core's (`l7r_gate_comments`) and declined the queue's idle handout
-(`docs/records/measurements/2026-12-24/519-t35-two-crate-cuts/results.md`, 2026-12-24).
+(`docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-24/519-t35-two-crate-cuts/results.md`, 2026-12-24).
 
 Built by 519 T36 (`docs/records/measurements/2026-12-24/519-t36-lane-facts/results.md`): what few-item users read of `l7r_lane` moved
 below it, 57 crates above the lane, not 66.

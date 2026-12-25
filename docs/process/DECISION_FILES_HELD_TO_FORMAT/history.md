@@ -12,7 +12,7 @@
 
 - **Weighed**: running the review until it finds nothing, or a fixed number of rounds.
 - **Rejected**: until nothing: the pilot's four runs found 13, 16, 5 and 10, not falling run by run.
-- **Taken**: `two_fix_rounds`, from those four runs (`docs/records/measurements/2026-12-12/483-t31/`).
+- **Taken**: `two_fix_rounds`, from those four runs (`docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/`).
 - **Reopens**: over half of the last 10 third-run asks ruled `continue` (a GUESS).
 
 ## The lists stored, and written for touched decisions alone (2026-12-12, 483 T09, 483 T32)

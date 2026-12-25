@@ -71,7 +71,7 @@ T117's run 3 built with `compiled` 0 (no unit rebuilt, the dep-info names no CLA
 `changed::notes` filter in `inputs` covers both keys: the same edit now stands at the first key in 0.41 s. Of 3,488 test runs over
 compiled-nothing builds since 2026-11-27 (32,844 s), the crates that declare no read hold 72 runs and 164 s (the workspace manifests'
 ceiling, not taken); the rest are declared reads, `task`'s `specs/` (one live-tree test) 616 runs and 7,217 s at this tier
-(`docs/records/measurements/2026-12-07/477-t120-binary-key/record.md`).
+(`docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t120-binary-key/record.md`).
 
 **A WORKSPACE MANIFEST'S CHANGE PICKS THE CRATES IT REACHES (2026-12-22, 502 T34):** any change of `rust/Cargo.toml` or
 `rust/Cargo.lock` was every crate's own input, so check-3583, one crate split off, tested all 76 crates in 110.8 min against the

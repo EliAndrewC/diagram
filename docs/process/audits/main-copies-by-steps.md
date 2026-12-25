@@ -4,8 +4,8 @@ title: main's copies of changes the branch holds are taken by steps, the branch'
 for: a batch that ejected or held out a change lands the rest on main as picks, and taking that main back never conflicts with the same change
 measured: 2026-12-18
 first-audit: the takings of main that stopped on a file only copies touched, from the lane's log, two weeks after this lands
-measurement: docs/records/measurements/2026-12-18/489-t84-main-copies/results.md
-command: python3 docs/records/measurements/2026-12-18/489-t84-main-copies/classify.py
+measurement: docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/results.md
+command: python3 docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.py
 falsifier: a take-main conflict filed in a file main's own commits never touched, or a change of main's own found missing from staging after a taking by steps
 threshold: 1 such taking (GUESS)
 cost: two git logs a taking where main holds no copy, about one merge a step where it does

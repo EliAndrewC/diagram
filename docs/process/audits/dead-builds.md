@@ -22,4 +22,4 @@ RETRY (10 min, GUESS) is how soon a prompt starts it again where a build held a 
 
 2026-12-22 (501 T89): the threshold was met, 95.7 GB dead in all trees, because the rule asked only what had left a Cargo.lock. It now asks
 each crate's Cargo.toml too. One real run freed 82.2 GB, and the build after a sweep compiled none of the units taken
-(`docs/records/measurements/2026-12-22/501-t89-dead-units/results.md`).
+(`docs/process/DISK_SWEPT_BY_AGE/measurements/2026-12-22/501-t89-dead-units/results.md`).

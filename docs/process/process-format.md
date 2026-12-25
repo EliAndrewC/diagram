@@ -84,7 +84,8 @@ A rule's line is `` - `<name>` (checked|judged): `` its text, then its source in
 <!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.later_run_reads_change -->
 <!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first -->
 <!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds -->
-483 T31 (spec US8 scenario 6, FR-033, SC-020; plan D17), from the pilot's four runs (`docs/records/measurements/2026-12-12/483-t31/`:
+483 T31 (spec US8 scenario 6, FR-033, SC-020; plan D17), from the pilot's four runs
+(`docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/`:
 after the first run, 4 of 31 findings fell on text a fix wrote and 27 on text an earlier run had read whole; none on a file new
 to its bundle). The session applies it. A first run's bundle is judged whole; a later run's (`make process-format-bundle
 IDENTS=<IDENT> PREVIOUS=<the last run's verdict file>`, 485 T131) carries that verdict and the diff of the ident's files since

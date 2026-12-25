@@ -231,6 +231,7 @@
     "docs/process/WORK_COMPARED_WITH_DEVELOP/CLAUDE.md",
     "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
     "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
+    "docs/process/audits/build-slot/part-7.md",
     "docs/process/audits/builder-brief-command.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -312,10 +313,6 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
       "name": "511 T40"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "docs/records/measurements/2026-12-23/511-t22-priority-scripts/results.md"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -2924,6 +2921,138 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/tasks.tsv",
       "name": "494 T39"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "498 T07"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "502 T28"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "502 T36"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "502 T38"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "502 T67"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "502 T88"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "505 T19"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "505 T23"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "505 T24"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "505 T26"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "505 T27"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "505 T28"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "505 T31"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "505 T32"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "505 T33"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "505 T34"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "505 T37"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "505 T49"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "505 T70"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "505 T74"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "505 T97"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "505 T98"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "509 T02"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "509 T03"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "509 T04"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "509 T06"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "511 T04"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "511 T14"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "511 T26"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "511 T29"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/clear-stand.txt",
+      "name": "511 T37"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/results.md",
+      "name": "511 T22"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/results.md",
+      "name": "516 T01"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/results/2026-12-16T11-51-37Z/commands.txt",

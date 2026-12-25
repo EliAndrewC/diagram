@@ -10,12 +10,12 @@ Part 7 of [process-decisions.md](../process-decisions.md), which lists every par
   builder-brief and its guard.
 - `docs/records/measurements/2026-11-26/cargo-hashes/` - 451 T301 part 1: a crate's 20 to 31 hashes are live build configurations, nothing
   rebuilt needlessly. **No decision** in part 1 (the task stayed open; its later parts are in 451's and 462's plan-done records).
-- `docs/records/measurements/2026-11-26/carry-replay/` - 451 T300 part 1: 24 of 30 conflicting carries pass where 16 did. **Adopted**: make
-  carry's by-section merge of plan.md and request.md.
+- `docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/` - 451 T300 part 1: 24 of 30 conflicting carries pass
+  where 16 did. **Adopted**: make carry's by-section merge of plan.md and request.md.
 - `docs/records/measurements/2026-11-26/edit-hook/` - 451 T373: an Edit's hooks, about 10 minutes a day. **Left for more data**: six levers
   filed (451 T383-T388), each decided in its own task.
-- `docs/records/measurements/2026-11-26/feature-unify/` - 451 T325: one feature set per library, 58 rustc runs for 58 targets where 75 ran.
-  **Adopted** (the manifests and `guard_deps/feature_sets.rs`).
+- `docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/` - 451 T325: one feature set per library, 58 rustc runs for 58
+  targets where 75 ran. **Adopted** (the manifests and `guard_deps/feature_sets.rs`).
 - `docs/records/measurements/2026-11-26/file-overlap/` - the m15 file-overlap measurement, kept with 451 T298-T301's filing. **No decision**
   recorded against this file beyond its being kept; `rust/gate/crates/land_carry/src/carry/overlap.rs` cites it.
 - `docs/records/measurements/2026-11-26/tmp-clutter/` - 451 T365: TempDir::new lists the whole temp directory (5.3 s against 2.1 s).

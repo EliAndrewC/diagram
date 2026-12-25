@@ -6,3 +6,4 @@ soon after its removal is looked for by hand.
 - `2026-11-27/t278-variants/` - whether keeping fewer variants of a crate, or an earlier idle cutoff, costs a later build time.
 - `2026-11-27/t515-prune/` - what pruning inside a live build directory would free.
 - `2026-12-19/dead-builds/` - how much of the build cache was builds no tree could use.
+- `2026-12-22/501-t89-dead-units/` - the builds that a crate's added dependency leaves behind, and what taking them freed.

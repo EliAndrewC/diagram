@@ -72,8 +72,8 @@ after a cut call with its code unmoved.
 
 502 T47 (2026-12-23) measured whether a check cut while it waits for a compile place loses its wait: almost never. Over two days 658 of 773
 such cuts were followed by a call that joined the same run, and at most 26 can have lost one, so nothing was changed
-(`docs/records/measurements/2026-12-23/502-t47-cut-waits/results.md`). It reopens where that `cuts.py` finds more than one waiting cut in
-twenty going to another run with the code unmoved (GUESS).
+(`docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-23/502-t47-cut-waits/results.md`). It reopens where that `cuts.py` finds more
+than one waiting cut in twenty going to another run with the code unmoved (GUESS).
 
 511 T84 (2026-12-23) took out one more false move: the length git shortens an object's name to. It hangs on how many objects the packs
 hold, so while a repack in any tree has written the new pack and not yet dropped the old one, every `index` line of `git diff` is a digit

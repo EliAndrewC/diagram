@@ -5,3 +5,4 @@
   `blocked/SCHED_OK-repair-unnamed` its holds.
 - `git log main` - the landed tasks, by their tick commits, for the window of the last 50.
 - `2026-12-18/489-t93-fixed-cost/` - what a builder pays for a task whatever its size, and what batching small tasks would save.
+- `2026-12-23/511-t22-priority-scripts/` - whether a prioritized task's builds need a compile class of their own.

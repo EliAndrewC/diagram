@@ -16,7 +16,7 @@
   "self_assessment": [
     {
       "kind": "tool",
-      "what": "docs/records/measurements/2026-12-24/519-t35-two-crate-cuts/cuts.py run on the commits since 2026-12-20: the declined cut's saving, and the crates above the piece last cut out, recorded under measurements/results/"
+      "what": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-24/519-t35-two-crate-cuts/cuts.py run on the commits since 2026-12-20: the declined cut's saving, and the crates above the piece last cut out, recorded under measurements/results/"
     }
   ],
   "untested_by_design": [

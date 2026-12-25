@@ -91,6 +91,7 @@
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/DECISION_SELF_ASSESSED/history.md",
@@ -110,6 +111,7 @@
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/SETTING_CITES_ITS_DECISION/history.md",
     "docs/process/SETTING_CITES_ITS_DECISION/refs.json",
+    "docs/process/audits/process-format.md",
     "docs/process/conversion-sites.md",
     "docs/process/procedures/process-decision-conversion.md",
     "docs/process/process-format.md",
@@ -133,10 +135,6 @@
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/CLAUDE.md",
       "name": "docs/process/process-format.md"
-    },
-    {
-      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
-      "name": "docs/records/measurements/2026-12-12/483-t31"
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
@@ -253,6 +251,98 @@
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
       "name": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/findings.tsv",
+      "name": "docs/process/audits"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/findings.tsv",
+      "name": "461 T92"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/findings.tsv",
+      "name": "477 T309"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/findings.tsv",
+      "name": "483 T22"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/findings.tsv",
+      "name": "483 T23"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/findings.tsv",
+      "name": "483 T24"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/summary.md",
+      "name": "docs/process/COORDINATOR_ONLY_ORCHESTRATES"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/summary.md",
+      "name": "docs/process/process-format.md"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/summary.md",
+      "name": "477 T309"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/summary.md",
+      "name": "483 T22"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/summary.md",
+      "name": "483 T23"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/summary.md",
+      "name": "483 T24"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/summary.md",
+      "name": "483 T31"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/verdict-1.md",
+      "name": "461 T92"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/verdict-1.md",
+      "name": "464 T84"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/verdict-2.md",
+      "name": "docs/process/audits"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/verdict-2.md",
+      "name": "483 T22"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/verdict-3.md",
+      "name": "461 T255"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/verdict-3.md",
+      "name": "461 T260"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/verdict-3.md",
+      "name": "477 T309"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/verdict-3.md",
+      "name": "483 T23"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/verdict-4.md",
+      "name": "477 T309"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/verdict-4.md",
+      "name": "483 T24"
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/results/2026-12-25T05-28-18Z/commands.txt",

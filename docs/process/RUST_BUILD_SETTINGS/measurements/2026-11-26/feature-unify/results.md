@@ -2,7 +2,7 @@
 
 Measured 2026-11-26, 18:20-19:15 EST (23:20-00:15 UTC), in the pool tree `diagram-backlog-b1` at `24bf17c721`, its own target
 directory, one run at a time, no load generator; another builder shared the machine (22 cores), so every wall figure carries its
-load average. The method is T301 part 1's (`../cargo-hashes/gate-call.sh`: the gate's test build by hand,
+load average. The method is T301 part 1's (`docs/records/measurements/2026-11-26/cargo-hashes/gate-call.sh`: the gate's test build by hand,
 `cargo test --no-run --message-format=json` with `-v` for `--quiet`, from the tree's root): `family.sh` runs it over the 28 gate
 manifests in turn and counts rustc runs against distinct targets (crate, lib or test, its root source file); `rust-test.sh` times
 the checks' own test step over the same 28; `featsets.sh` asks `cargo tree` what each crate's test build resolves, with no compile;

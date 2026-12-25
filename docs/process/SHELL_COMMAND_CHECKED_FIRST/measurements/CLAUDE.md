@@ -1,3 +1,4 @@
 - The guard log's `shell-check` entries by event and rule, live and archived, about 30 days: the last run's `count.sh`.
 - Each escaped entry, by `make guard-log GUARD=shell-check EVENT=escaped`, read for whether the rule had held correct work.
 - The replay of 238 real commands in the guard's suite: refusals by `parse` of a command that had worked (none expected).
+- `2026-12-24/word-origin/` - what a search of the whole history costs against one of the files that hold the word.

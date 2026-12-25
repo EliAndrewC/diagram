@@ -69,7 +69,7 @@
 
 - **Weighed**: a `make task-add` stub removed beside its task's written section owed as any removal, against owed by nobody.
 - **Rejected**: owed: 5 of the 32 reviews asked again after a CLEAR were for that alone, each CLEAR, 0.4 M tokens
-  (`docs/records/measurements/2026-12-18/489-t90-reviews-after-clear/results.md`).
+  (`docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-18/489-t90-reviews-after-clear/results.md`).
 - **Rejected**: clearing more by tool: 23 of the other 27 changed what a section says, where only a reader can tell a
   corrected figure from a changed decision; 3 were asked beside the first review and one mixed a stub with other text.
 - **Taken**: `stub_removal_owes_nothing`, its limits in why.md.
@@ -81,7 +81,7 @@
   in the plan section.
 - **Rejected**: the review: 73 passes on tasks landing no code cost 9.5 M tokens and 1.68 h for 4 BLOCKED, each answered in
   text alone, and both BLOCKED measurements had left a checklist question open
-  (`docs/records/measurements/2026-12-18/489-t82-task-reviews/results.md`).
+  (`docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-18/489-t82-task-reviews/results.md`).
 - **Rejected**: the measurement tag alone as the test: 477 T703 carried it and landed a fix, so the files the work changes decide.
 - **Rejected**: a checklist the builder alone answers, at the end: the GM's yes was to a checklist answered when the task is
   filed (489's `request.md`), and a sample or an order settled after the work is settled too late.

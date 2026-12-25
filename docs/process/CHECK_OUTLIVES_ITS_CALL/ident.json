@@ -27,7 +27,7 @@
   "self_assessment": [
     {
       "kind": "tool",
-      "what": "calls.py and cuts.py of docs/records/measurements/2026-12-23/502-t47-cut-waits/ over a day of session transcripts: the held calls cut, and what the next ask of each found, recorded under measurements/results/"
+      "what": "calls.py and cuts.py of docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-23/502-t47-cut-waits/ over a day of session transcripts: the held calls cut, and what the next ask of each found, recorded under measurements/results/"
     }
   ],
   "untested_by_design": [

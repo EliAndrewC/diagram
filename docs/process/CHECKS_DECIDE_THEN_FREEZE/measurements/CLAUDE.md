@@ -4,3 +4,4 @@
   `round_not_resent` shares its log rule with the round arbiter's holds and is told apart by its message alone; `held_text_restored` and
   `dead_hold_dropped` write no line the tally reads.
 - `2026-11-27/t387-hold-writes/` and `2026-11-27/t489-dead-hold/`: what a plan hold cost each Bash call, before and after two changes.
+- `2026-12-22/502-t44-checks-state-lock/`: how long a call's end waited on the check state's lock, before and after the state was split.

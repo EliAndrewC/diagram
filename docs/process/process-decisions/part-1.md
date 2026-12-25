@@ -129,7 +129,8 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
 
 **Decided** - adopted: `scripts/container/builder-report-format.md`, read by a builder at its stop point. The GM, 2026-11-25, `specs/503-top-level-tidy/rulings-2026-11-25.md`, "The builders' report has a fixed format (2026-11-25)" (item 14's report format, adopted if shorter with nothing lost), and 2026-11-26, `specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`, "The builders' report has a fixed format (2026-11-26)".
 
-**Measurement** (2026-11-26, read-only over the coordinating session's transcript; `docs/records/measurements/2026-11-26/report-format/`,
+**Measurement** (2026-11-26, read-only over the coordinating session's transcript;
+`docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-11-26/report-format/`,
 `m14r-results.md` the tables, `m14r-reports.py` and the scripts beside it the method): 38 builder reports of 2026-11-25/26,
 median 4,415 characters (about 1,100 tokens at four characters a token, uncalibrated), range 1,459 to 14,469 - the agenda's
 "2k-5k tokens" was high. By what the session went on to USE: the state, what was built, the plan review's verdict and open

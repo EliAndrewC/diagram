@@ -39,8 +39,12 @@
     }
   ],
   "named_by": [
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
+    "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
+    "docs/process/NO_POLLING/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
+    "docs/process/audits/main-copies-by-steps.md",
     "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/land_carry/src/take_main.rs",
     "rust/gate/crates/land_carry/src/take_main/copies.rs",
@@ -86,8 +90,172 @@
       "name": "rust/gate/crates/lane_batch/src/run/snapshot_base/onto/tests.rs"
     },
     {
-      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements.jsonl",
-      "name": "docs/records/measurements/2026-12-18/489-t84-main-copies/classify.py"
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.py",
+      "name": "489 T84"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.txt",
+      "name": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.txt",
+      "name": "docs/process/GATE_PREFLIGHT_FIRST/refs.json"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.txt",
+      "name": "docs/process/NO_POLLING/refs.json"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.txt",
+      "name": "rust/gate/crates/checks"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.txt",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.txt",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.txt",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.txt",
+      "name": "477 T177"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.txt",
+      "name": "477 T178"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.txt",
+      "name": "477 T372"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.txt",
+      "name": "477 T379"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.txt",
+      "name": "477 T396"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.txt",
+      "name": "477 T402"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.txt",
+      "name": "477 T407"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.txt",
+      "name": "477 T411"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.txt",
+      "name": "477 T472"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.txt",
+      "name": "483 T32"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.txt",
+      "name": "483 T59"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.txt",
+      "name": "484 T03"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.txt",
+      "name": "484 T09"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.txt",
+      "name": "484 T13"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.txt",
+      "name": "484 T14"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.txt",
+      "name": "485 T02"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay.py",
+      "name": "489 T84"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.py",
+      "name": "489 T84"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
+      "name": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
+      "name": "docs/process/GATE_PREFLIGHT_FIRST/refs.json"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
+      "name": "docs/records/review-ledger/2026-12-25.md"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
+      "name": "rust/gate/crates/measure/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
+      "name": "rust/gate/crates/measure/src/measure/docs_audit.rs"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/critical.rs"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/readers.rs"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
+      "name": "rust/guard/Cargo.toml"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
+      "name": "specs/477-lane-builder-followups/archive/index.json"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/142-T397-T402.md"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
+      "name": "specs/477-lane-builder-followups/plan"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
+      "name": "specs/477-lane-builder-followups/plan.md"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
+      "name": "specs/477-lane-builder-followups/tasks.md"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
+      "name": "484 T09"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/results.md",
+      "name": "489 T84"
     }
   ],
   "rules": [

@@ -24,7 +24,7 @@ The question: of the two cuts RN-251's reading named, which saves recompiling? N
 
 ## Method
 
-`cuts.py` runs 519 T23's `model.py` and `replay.py` (`../../2026-12-23/519-t23-shared-crate-cuts/results.md`) with core read as a fourth
+`cuts.py` runs 519 T23's `model.py` and `replay.py` (`docs/records/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md`) with core read as a fourth
 shared crate. A commit is charged each crate it edits and, unless it edits tests alone, every crate above. The commits are the 773 to
 `rust/` from 2026-12-20 00:00 to `b7ebe40ae7`. `replay.txt` holds the runs before and after the core cut. To rerun, from a tree's root:
 `python3 <this folder>/cuts.py . . b7ebe40ae7 "2026-12-20 00:00"`.

@@ -23,16 +23,14 @@
     }
   ],
   "named_by": [
+    "docs/process/audits/builder-report-format.md",
+    "docs/process/process-decisions/part-1.md",
     "scripts/container/builder-report-format.md"
   ],
   "names": [
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/CLAUDE.md",
       "name": "scripts/container/builder-report-format.md"
-    },
-    {
-      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
-      "name": "docs/records/measurements/2026-11-26/report-format/m14r-results.md"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
@@ -61,6 +59,34 @@
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
       "name": "scripts/container/builder-report-format.md"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-11-26/report-format/m14r-check.py",
+      "name": "rust/guard/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-11-26/report-format/m14r-check.py",
+      "name": "scripts/state-sync.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-11-26/report-format/m14r-check.py",
+      "name": "tests/hooks/seen.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-11-26/report-format/m14r-check.py",
+      "name": "tests/hooks/test-state-sync.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-11-26/report-format/m14r-check.py",
+      "name": "451 T253"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-11-26/report-format/m14r-parts.py",
+      "name": "rust/gate/crates/claims"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-11-26/report-format/m14r-results.md",
+      "name": "405 T32"
     }
   ],
   "rules": [

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 477 T735: l7r_shared's, l7r_guard's and l7r_gate_checks' tests and builds at the workspace's opt-level 0, 1 and 2 and at HEAD's
 # profile (workspace 0, l7r_guard and the map crates 2), on a git-archive copy of the tree's HEAD, each config its own source copy and
-# fresh target, every dependency kept at 2. Follows 477 T661's bench.sh (docs/records/measurements/2026-12-16/rust-opt-level-0/).
+# fresh target, every dependency kept at 2. Follows 477 T661's bench.sh (docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/rust-opt-level-0/).
 # usage: bench.sh <config: o0|o1|o2|head|s2> <steps...> (s2: HEAD's profile with l7r_shared kept at 2 by its own package entry, the lever priced)
 # steps: nr (clean test --no-run of the three together, --timings), warm (each crate's test --no-run on its own: `-p` of one crate
 #        resolves features apart from the three together, so l7r_gate_checks alone rebuilt 15 crates after nr; cargo keeps both),

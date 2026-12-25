@@ -76,10 +76,6 @@
     },
     {
       "file": "docs/process/BUILDER_MEMORY_WARNED/history.md",
-      "name": "docs/records/measurements/2026-12-24/501-t24-builder-memory/results.md"
-    },
-    {
-      "file": "docs/process/BUILDER_MEMORY_WARNED/history.md",
       "name": "501 T12"
     },
     {
@@ -103,12 +99,232 @@
       "name": "rust/guard/shared/lane_facts/src/tree_memory.rs"
     },
     {
-      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements.jsonl",
-      "name": "docs/records/measurements/2026-12-24/501-t24-builder-memory/read.py"
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "rust/gate/crates/core"
     },
     {
-      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/results/2026-12-25T05-08-00Z/commands.txt",
-      "name": "docs/records/measurements/2026-12-24/501-t24-builder-memory/read.py"
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "rust/gate/crates/lane_snapshot"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "rust/gate/crates/measure_lane"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "rust/gate/crates/record"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "rust/gate/crates/task_add"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "rust/gate/crates/task_base"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "rust/guard/session"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "rust/guard/shared/base"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "rust/guard/shared/event_log"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "rust/guard/shared/lane"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "rust/guard/shared/records"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "491 T36"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "491 T41"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "491 T44"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "491 T46"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "491 T49"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "491 T58"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "491 T67"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "491 T92"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "497 T87"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "498 T05"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "498 T06"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "498 T07"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "498 T10"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "498 T18"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "498 T23"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "500 T42"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "500 T44"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "500 T45"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "500 T62"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "500 T97"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "501 T09"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "501 T51"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "501 T62"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "501 T84"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "501 T93"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "501 T97"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "502 T26"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "502 T28"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "502 T36"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "502 T88"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "503 T37"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "511 T04"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "511 T22"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "511 T23"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "511 T29"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "511 T93"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "519 T35"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "519 T36"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "522 T36"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "523 T55"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "526 T46"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
+      "name": "526 T59"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/read.py",
+      "name": "501 T24"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/results.md",
+      "name": "501 T12"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/results.md",
+      "name": "501 T24"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/results.md",
+      "name": "503 T37"
     }
   ],
   "rules": [

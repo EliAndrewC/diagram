@@ -4962,6 +4962,52 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T108": {
+   "section_sha256": "3834d993942bf92da5a707eac789fe049c21f0929ef50f74bda8109bbde4ba2b",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Take all 33 units units.py lists now, not only the 24 the title counts",
+     "class": "within",
+     "why": "Widens to the task's own named source, the script's list as it stands; nothing asked for is dropped."
+    },
+    {
+     "id": "D2",
+     "summary": "Move 19 units (102 files) whole into the folder of the one decision that rests on each",
+     "class": "within",
+     "why": "What the task's line asks: moved where the decision rests on it and no other does."
+    },
+    {
+     "id": "D3",
+     "summary": "Leave 4 units in the records because more than one decision rests on each",
+     "class": "within",
+     "why": "The task's line sets this condition itself ('the decision rests on it and no other does'), and the plan names the two or three decisions for each."
+    },
+    {
+     "id": "D4",
+     "summary": "Leave ten single-decision units unmoved, filed as standalone S56 to land before 503 T69: they hold file kinds a hand-in takes for code, or are named in the Makefile's help text",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task's line would move them. Both kinds were weighed apart. Units holding code-kind files: FR-006 and SC-004 keep this feature to documentation and comments, and by the plan's account the light tree's hand-in turns such files back. Units named in Makefile help text: repointing that text is a change to a code file that is not a comment, which SC-004 bars. The GM's request asks for decisions documented and annotated, which this does not cut; the units still stand where the decisions' files point, so no reader is sent wrong, and the rest is filed with a landing point rather than dropped."
+    },
+    {
+     "id": "D5",
+     "summary": "Repoint live references only; finished specs, dated runs under measurements/results/ and 484 T01's inventory keep the paths of their day",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task's line says every reference. Those are records of what was true on their date, and the GM asked to document the current state; the decisions' own files, which a reader of a decision uses, are all repointed, the 9 stale history.md lines included. Rewriting a dated record would make it state a path that did not exist that day."
+    },
+    {
+     "id": "D6",
+     "summary": "Correct paths inside three moved units after the checksums were compared",
+     "class": "within",
+     "why": "Part of repointing references; the plan states it openly, and the figures are not said to change."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -5393,6 +5439,18 @@
   },
   "### T104 Approach (checklist part A)": {
    "sha256": "0ab35b85eaacc52f510d714d11b5a89622412b5731934e24859018dcc4948bcd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T108 (the self-assessment of `DOCS_IN_ONE_TREE_BY_KIND`, 528 T88: measurements a decision rests on, still in the records)": {
+   "sha256": "140b5f865e5b2831881b54e744776f05e1d5b5f6b6259144aaaa3374e5ad14c1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T108 Approach (checklist part A)": {
+   "sha256": "ede4973006dc1eb6e133d85001939627014eeb94b27c3b1e7b54fc1e1112e495",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -10784,6 +10842,54 @@
      "summary": "why.md, history.md and ident.json take the reason, the count, the choice and its reopening trigger; the card does not change.",
      "class": "within",
      "why": "Documents the current state of the decision as the GM asked (FR-003, FR-004); the block says the card already states the rule."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T108 (the self-assessment of `DOCS_IN_ONE_TREE_BY_KIND`, 528 T88: measurements a decision rests on, still in the records)",
+    "### T108 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Take all 33 units units.py lists now, not only the 24 the title counts",
+     "class": "within",
+     "why": "Widens to the task's own named source, the script's list as it stands; nothing asked for is dropped."
+    },
+    {
+     "id": "D2",
+     "summary": "Move 19 units (102 files) whole into the folder of the one decision that rests on each",
+     "class": "within",
+     "why": "What the task's line asks: moved where the decision rests on it and no other does."
+    },
+    {
+     "id": "D3",
+     "summary": "Leave 4 units in the records because more than one decision rests on each",
+     "class": "within",
+     "why": "The task's line sets this condition itself ('the decision rests on it and no other does'), and the plan names the two or three decisions for each."
+    },
+    {
+     "id": "D4",
+     "summary": "Leave ten single-decision units unmoved, filed as standalone S56 to land before 503 T69: they hold file kinds a hand-in takes for code, or are named in the Makefile's help text",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task's line would move them. Both kinds were weighed apart. Units holding code-kind files: FR-006 and SC-004 keep this feature to documentation and comments, and by the plan's account the light tree's hand-in turns such files back. Units named in Makefile help text: repointing that text is a change to a code file that is not a comment, which SC-004 bars. The GM's request asks for decisions documented and annotated, which this does not cut; the units still stand where the decisions' files point, so no reader is sent wrong, and the rest is filed with a landing point rather than dropped."
+    },
+    {
+     "id": "D5",
+     "summary": "Repoint live references only; finished specs, dated runs under measurements/results/ and 484 T01's inventory keep the paths of their day",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task's line says every reference. Those are records of what was true on their date, and the GM asked to document the current state; the decisions' own files, which a reader of a decision uses, are all repointed, the 9 stale history.md lines included. Rewriting a dated record would make it state a path that did not exist that day."
+    },
+    {
+     "id": "D6",
+     "summary": "Correct paths inside three moved units after the checksums were compared",
+     "class": "within",
+     "why": "Part of repointing references; the plan states it openly, and the figures are not said to change."
     }
    ]
   }

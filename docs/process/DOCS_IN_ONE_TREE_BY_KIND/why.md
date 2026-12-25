@@ -15,5 +15,6 @@ stood in both, and nobody could say which files were still used.
     that nothing live cites.
 - `measurement_with_its_decision`: the figures, how they were got and what was decided on them are then read in one place, and a decision
   measured again has its last run beside it.
-  - The files fall short of this rule: some units that a decision's files name still stand in `docs/records/measurements/`. Only the units
-    named when the tree was made one were moved, and later ones were written to the old place. Moving them is filed as a task.
+  - The files fall short of this rule: 14 units that a decision's files name still stand in `docs/records/measurements/` (2026-12-25). Four of
+    them bear on several decisions, and the rule does not say which folder such a unit goes to. The other ten are named by one decision and
+    wait to be moved, which is filed as a task.

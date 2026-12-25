@@ -21,7 +21,8 @@ Part 8 of [process-decisions.md](../process-decisions.md), which lists every par
   handout, so T130's comparison had no occasion to fire. Blocked bytes an hour 3,435 to 2,037 (finished-run off the Stop, 468 T131/T132). 4
   of the 11 were tasks filed mid-run and held at once: **filed** as 468 T146 (468 T140's pause covers only a stopped run). **Adopted** (T130
   as built).
-- `docs/records/measurements/2026-12-04/470-t105-prompt-cache-order/` - 470 T105: the prompt cache order of a headless launch (Claude Code
+- `docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-04/470-t105-prompt-cache-order/` - 470 T105: the prompt cache order of a
+  headless launch (Claude Code
   2.1.333, request bodies read through a logging proxy). The one shared cache point is the end of the system prompt; the user
   CLAUDE.md, git status and the brief follow it, and the working directory sits AFTER the brief, in a system-role message with the
   skills and agent lists. So a fixed launch directory, the brief's line order and `--exclude-dynamic-system-prompt-sections` (read

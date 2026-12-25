@@ -3,7 +3,7 @@ kind: declined
 title: building here (not built; left for more data, the levers filed) a catch before the hand-in of the lint and coverage reds that turn a lane batch red at its first attempt
 for: 477 T672, why nearly every lane batch was red at attempt 1 in lint or coverage (the GM 2026-12-16/17); measured before any lever is built
 measured: 2026-12-16
-measurement: docs/records/measurements/2026-12-16/477-t672-first-attempt-reds/results.md - 2026-12-14 to 2026-12-17, 87 first attempts, 35 red at make static (lint 30, cover 28); every red crate one the batch changed; after the lane's lint-fix 46 distinct lint sites left, too_many_lines 10 of them; no builder ran coverage (by design), batch to fixed median 36 min
+measurement: docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/results.md - 2026-12-14 to 2026-12-17, 87 first attempts, 35 red at make static (lint 30, cover 28); every red crate one the batch changed; after the lane's lint-fix 46 distinct lint sites left, too_many_lines 10 of them; no builder ran coverage (by design), batch to fixed median 36 min
 command: grep '== static: .* == RED', the clippy -D notes and 'lines no test reaches' over l7r-lane/attempts/lane-*-1.log and their .lint-fix sidecars; the batch events' changes diffed for their crates
 falsifier: what would reopen it - first-attempt lint or cover reds under 1 in 5 batches over 50 batches with no lever built
 threshold: first-attempt static reds under 20% of batches (GUESS)

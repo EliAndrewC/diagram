@@ -2,3 +2,4 @@
   hand-in, a repair or an ejection.
 - The bounds: the log holds no refusal of a landing or a push, so a false refusal is known only from a session's report; and a
   stop is not told apart by its shape without reading the row's `conflicts`.
+- `2026-11-26/carry-replay/` - the 30 carries of one day that had conflicted, replayed under the wider rules.
