@@ -11,6 +11,7 @@ use crate::Reply;
 
 // A fake cargo: a joined build (`-p`) says it compiled, a crate's own names its library's test binary. A word in the file `red` fails each
 // call that holds it; with a file `held`, a build of the guard's waits until a gate crate's test has run.
+// What the file `also-joined` or `also-own` holds is named by such a build too.
 // The token pool each call joined is a line of `joins` beside it.
 fn cargo(c: &fakes::Call) -> Ran {
     if !c.var("CARGO_MAKEFLAGS").is_empty() {
@@ -29,12 +30,19 @@ fn cargo(c: &fakes::Call) -> Ran {
         return fakes::errs(101, "error[E0308]: mismatched types\n");
     }
     let fresh = r#"{"reason":"compiler-artifact","package_id":"x","fresh":false"#;
+    let kind = if words.contains(" -p ") {
+        "joined"
+    } else {
+        "own"
+    };
+    let also = std::fs::read_to_string(c.beside.join(format!("also-{kind}"))).unwrap_or_default();
     if c.opens("check --all-targets") {
-        return fakes::says(0, &format!("{fresh}}}\n"));
+        return fakes::says(0, &format!("{fresh}}}\n{also}"));
     }
     if c.opens("test --no-run") {
         let named = fakes::names(c, &format!("{}-lib", c.krate()), "lib");
-        return fakes::says(0, &named.replacen('{', &format!("{fresh},"), 1));
+        let named = named.replacen('{', &format!("{fresh},"), 1);
+        return fakes::says(0, &(named + &also));
     }
     fakes::says(0, "")
 }
@@ -71,7 +79,7 @@ pub(super) fn shape() -> (TempDir, Held<World>) {
     (root, world)
 }
 
-fn plan(root: &Path, text: &str) {
+pub(super) fn plan(root: &Path, text: &str) {
     std::fs::write(root.join("rust/gate/crates/plan/src/lib.rs"), text).unwrap();
 }
 

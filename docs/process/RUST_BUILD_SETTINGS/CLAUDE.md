@@ -13,8 +13,11 @@ changed on a timed trial of both sides, the compile and the run.
 - `one_feature_set`: a library is compiled with the same features whichever crate's test build asks for it. A crate names an outside
   library only as `{ workspace = true }`. A scan of `l7r-gate check tree-scans` fails on a split and names the mend, and
   on code compiled only where `testkit` or `test-env` is off: a builder's own program or guard has it on. Apart on purpose:
-  `test-env` of the guard's shared crates, one set within the guard's family alone; and the outside libraries of the guard, `embed` and
+  `test-env` of the guard's shared crates, one set within the guard's family alone and refused in any other crate's test build; and the
+  outside libraries of the guard, `embed` and
   `mode_a`, not judged.
+  A test run says `BUILT TWICE` where a crate's own build compiles again what its family's joined build had made, naming the library and
+  the features that differ. It is a line, never a red.
 - `first_build_shared`: a task's first wide build in its pool tree is served what other trees compiled at the same content, from one
   cache (sccache, pinned), and no later build is. A trial: kept only where over 19% of a day's compiles are served.
 - `few_lints_allowed`: every crate denies clippy's `all` and `pedantic` sets. Four pedantic lints are allowed: `similar_names`,

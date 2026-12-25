@@ -81,6 +81,7 @@ mod test_only;
 mod ticket;
 mod times;
 mod tmpfs;
+mod twice;
 mod under_load;
 
 // `dirname` and `basename` as the shell's own functions: as programs, each start costs about a millisecond, several in a fake call
@@ -137,6 +138,7 @@ fn world_at(root: &Path, target: &Path, cargo: String) -> World {
         each: BTreeMap::new(),
         beside: Vec::new(),
         stay: crate::rustc::slot::stay::Stay::default(),
+        together: crate::rustc::kept::twice::Together::default(),
         own: None,
         cover_next: false,
         read: None,
@@ -653,6 +655,7 @@ fn the_real_cargo_tests_a_real_crate() {
         each: BTreeMap::new(),
         beside: Vec::new(),
         stay: crate::rustc::slot::stay::Stay::default(),
+        together: crate::rustc::kept::twice::Together::default(),
         own: None,
         cover_next: false,
         read: None,

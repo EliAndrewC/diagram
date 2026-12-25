@@ -23,8 +23,11 @@ seems to.
   58 once the sets were one. Two sets of `aho-corasick` had 36 libraries built twice.
   - The mend is a line in `[dev-dependencies]`, which a production build does not read, or for an outside library its features by name.
   - `test-env` makes the environment a test thread's own. The guard's tests need that, and the gate's read the process's environment.
+    One gate crate that turned it on gave it to the gate's whole joined build, and each crate's own build then compiled the shared crates
+    again: 83 minutes in 11 runs on 2026-12-25. So it is refused outside the guard.
   - `embed` and `mode_a` each build a program of their own, sharing no build with a gate crate. The guard's family has its `test-env`.
-  - The scan of our own crates reads the manifests, so it does not see a feature named on the command line, as `counters` is.
+  - The scan of our own crates reads the manifests, so it does not see a feature named on the command line, as `counters` is. The run's
+    own line goes by what cargo built, so it sees any split between those two builds.
 - `first_build_shared`: a build served so took 61% less CPU and one that found nothing 14% more, so it breaks even at 19%. A later build
   is mostly a builder's own edit, which no other tree has compiled.
   - A crate with its tree's path compiled in is never shared: a tree was once served one, and its test read another tree's files.

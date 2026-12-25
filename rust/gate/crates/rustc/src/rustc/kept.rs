@@ -29,6 +29,7 @@ pub(super) mod same_code;
 pub(super) mod specs;
 pub(super) mod stood;
 mod test_files;
+pub(super) mod twice;
 use crate::Reply;
 pub(super) use alone::Told;
 pub(super) use forget::after_red;
@@ -519,6 +520,9 @@ fn binary_key(
     let count = super::phase::compiled(&built.stdout).filter(|_| built.code == 0);
     super::phase::wrote_compiled(world, "build", &[manifest], (began, built.code), count);
     *passed = built.code == 0;
+    if *passed {
+        twice::say(world, cmd, manifest, &built.stdout);
+    }
     let exes = executables(&built.stdout);
     let order = test_targets(&built.stdout);
     if built.code != 0 || exes.is_empty() {

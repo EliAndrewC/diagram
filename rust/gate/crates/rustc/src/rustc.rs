@@ -116,6 +116,8 @@ pub struct World {
     beside: Vec<String>,
     // The place kept from one of the run's builds to the next (`slot/stay.rs`).
     stay: slot::stay::Stay,
+    // What the run's joined builds named, for a crate's own build after one (`kept/twice.rs`).
+    together: kept::twice::Together,
     // A `test` or `lint` run's revision (`--own`, `make rust-test RUST_OWN=`, `make static LINT_OWN=`, `changed.rs`): only the crates
     // whose own files changed since its merge base with HEAD are tested or linted. None for every other run.
     own: Option<String>,
@@ -796,6 +798,7 @@ fn world_here(make: String) -> World {
         each: BTreeMap::new(),
         beside: Vec::new(),
         stay: slot::stay::Stay::default(),
+        together: kept::twice::Together::default(),
         own: None,
         cover_next: false,
         read: None,

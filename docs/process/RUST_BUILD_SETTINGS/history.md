@@ -114,3 +114,16 @@
   (`docs/records/measurements/2026-12-25/standalone-s158-shared-cache/results.md`).
 - **Taken**: `first_build_shared`. The tokens and the stop were measured first: `docs/records/measurements/2026-12-25/standalone-s1527-shared-build/results.md`.
 - **Reopens**: S1572's day of hits; at 19% or less it is taken out.
+
+## A feature held apart is refused outside its family, and a second build is said (2026-12-25, S1628)
+
+- **Weighed**: the scan alone, which let off the crate that had the feature with those that lacked it; the scan with a line of the run; or
+  a red of the run where a library is built twice.
+- **Rejected**: the scan alone: it reads manifests only, and is asked by `make static`, after a batch has paid.
+- **Rejected**: a red: the build is right and only dear, and it would stop a batch for a manifest that is not its own.
+- **Taken**: both halves, in `one_feature_set`. The rows: 39 own builds in 11 runs, 83 minutes, from 15:36Z to 21:02Z
+  on 2026-12-25. In the day and a half before, 64 in 60 runs, 190 minutes, 53 of them `rust/guard/command_rules`, whose manifest
+  lacked a line the scan asked for.
+- **Rejected**: a hunt for what is left: `review_ledger` and `held_git` each compile one package more after a
+  joined build, 5 to 21 s a time; the line will say which (S1652).
+- **Reopens**: a `BUILT TWICE` line on a batch whose manifests the scan finds clean.

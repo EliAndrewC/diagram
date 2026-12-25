@@ -107,6 +107,9 @@ fn built(world: &World, cmd: &str, group: &[Owed<'_>]) -> bool {
     drop(slot);
     let count = phase::compiled(&ran.stdout).filter(|_| ran.code == 0);
     phase::wrote_compiled(world, step, &crates, (began, ran.code), count);
+    if ran.code == 0 {
+        world.together.built(cmd, &crates, &ran.stdout);
+    }
     ran.code == 0
 }
 

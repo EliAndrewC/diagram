@@ -10,11 +10,19 @@
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.one_feature_set"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs",
+      "citation": "// PROCESS: RUST_BUILD_SETTINGS.one_feature_set"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets.rs",
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.one_feature_set"
     },
     {
       "file": "rust/gate/crates/measure_sampler/src/measure/sampler/tests/record.rs",
+      "citation": "// PROCESS: RUST_BUILD_SETTINGS.one_feature_set"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/twice.rs",
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.one_feature_set"
     },
     {
@@ -44,9 +52,11 @@
     "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/tests/record.rs",
     "rust/gate/crates/review_worlds/Cargo.toml",
+    "rust/gate/crates/rustc/src/rustc/kept/twice.rs",
     "rust/gate/crates/rustc/src/rustc/lint/rewrite.rs",
     "rust/gate/crates/rustc/src/rustc/shared.rs",
-    "rust/gate/crates/rustc/src/rustc/tests/shared.rs"
+    "rust/gate/crates/rustc/src/rustc/tests/shared.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/twice.rs"
   ],
   "names": [
     {
@@ -79,6 +89,10 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "rust/guard/command_rules"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "rust/guard/shared/base/src/env.rs"
     },
     {
@@ -96,6 +110,14 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "S1572"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S1628"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S1652"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
@@ -764,12 +786,20 @@
       "rule": "RUST_BUILD_SETTINGS.one_feature_set"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/twice.rs",
+      "rule": "RUST_BUILD_SETTINGS.one_feature_set"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/shared.rs",
       "rule": "RUST_BUILD_SETTINGS.first_build_shared"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/shared.rs",
       "rule": "RUST_BUILD_SETTINGS.first_build_shared"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/twice.rs",
+      "rule": "RUST_BUILD_SETTINGS.one_feature_set"
     }
   ]
 }

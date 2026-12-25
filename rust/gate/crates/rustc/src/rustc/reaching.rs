@@ -71,7 +71,11 @@ pub(super) fn compiled(world: &World, manifest: &Path, inputs: Option<&Kept>) ->
             Told::of(world, "check", manifest, k, &WORDS)
         });
     let words = [&WORDS[..], &[phase::JSON]].concat();
-    let (done, count) = phase::counted(told.cargo(world, &words, manifest));
+    let ran = told.cargo(world, &words, manifest);
+    if ran.code == 0 {
+        super::kept::twice::say(world, "check", manifest, &ran.stdout);
+    }
+    let (done, count) = phase::counted(ran);
     phase::wrote_compiled(world, "check", &[manifest], (began, done.code), count);
     done
 }
