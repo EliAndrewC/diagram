@@ -275,14 +275,15 @@ fn a_long_batch_is_asked_a_part_at_a_time_and_reads_every_name() {
         },
     )));
     let rels: Vec<String> = (0..=2 * ASKED_AT_ONCE).map(|n| format!("f{n}")).collect();
+    let rels: Vec<&str> = rels.iter().map(String::as_str).collect();
     let mut out = std::collections::HashMap::new();
-    batch(Path::new("/"), &mut out, &rels, |r| format!("r:{r}"));
-    batch(Path::new("/"), &mut out, &rels[..0], str::to_owned);
+    batch(Path::new("/"), &mut out, &rels, &|r| format!("r:{r}"));
+    batch(Path::new("/"), &mut out, &[], &str::to_owned);
     l7r_base::spawn::answering(was);
     assert_eq!(*asked.borrow(), [ASKED_AT_ONCE, ASKED_AT_ONCE, 1]);
     assert!(rels
         .iter()
-        .all(|r| out[r].as_deref() == Some(&*format!("r:{r}"))));
+        .all(|r| out[*r].as_deref() == Some(&*format!("r:{r}"))));
 }
 
 // Would catch: a part git failed on read as files that stand empty.
