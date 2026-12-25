@@ -193,6 +193,9 @@
   intended to be in place? Because I have got to say, this session looks pretty chatty to me".
 - **Measurements**: S1532 did not work: from its landing at 1:13 PM ET to 2:58 PM, 39 of 39 such turns spoke, 65 words a turn, 63 before it.
   Five had ended empty, were told by the harness to "produce a user-visible response", and spoke. With the marks, 6 replayed turns showed 2
-  texts, one of them only because the replay lacked a tool; none of the 4 held was news. Counted 2026-12-25 over the session's transcript.
+  texts, one of them only because the replay lacked a tool; none of the 4 held was news. Counted 2026-12-25 over the session's transcript. The first
+  13 such turns after it landed: 5 showed a message, 44 words a turn, 321 of the 575 words in one list the GM had asked for; none of the 8
+  texts held was news. That is over the bar below, and is judged at 100 turns (`docs/process/audits/unasked-turns-shown.md`). The half-hourly
+  timer's turn was taken for the GM's, its mark keeping 200 characters of the prompt, and is known by those now.
 - **Reopens**: over 30 words shown a turn or 1 turn in 3 showing any, news the GM had to ask for that a held text said, or a harness without
   that hook.

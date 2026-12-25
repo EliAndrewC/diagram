@@ -57,7 +57,10 @@ fn unasked(rec: &Value, prompt: &str) -> Option<bool> {
     let sent = sent(prompt);
     match (field(rec, "type"), field(rec, "subtype")) {
         ("system", "turn_duration") => Some(sent),
-        ("system", "scheduled_task_fire") => Some(same(field(rec, "prompt"), prompt)),
+        ("system", "scheduled_task_fire") => {
+            let own = field(rec, "prompt");
+            Some(same(own, prompt) || cut(own, prompt))
+        }
         // the prompt's own record; a tool's result, a held Stop and a compaction's summary have neither mark, and a turn runs there
         ("user", _) => {
             let origin = rec.pointer("/origin/kind").and_then(Value::as_str);
@@ -81,6 +84,16 @@ fn unasked(rec: &Value, prompt: &str) -> Option<bool> {
 fn same(own: &str, prompt: &str) -> bool {
     own.is_empty() || own.trim() == prompt.trim()
 }
+
+// Whether a timer's mark `own` is the start of `prompt`, cut off: the harness keeps no more than a prompt's first characters there. A
+// shorter one is whole, and must be the prompt itself.
+fn cut(own: &str, prompt: &str) -> bool {
+    own.encode_utf16().count() >= MARK_KEEPS && prompt.trim().starts_with(own.trim())
+}
+
+// How many characters of a timer's prompt its mark keeps, as Claude Code 2.1.358 writes it.
+// PROCESS: NONE
+const MARK_KEEPS: usize = 200;
 
 // Whether `prompt` is a notice or another session's message, by how it opens.
 pub(crate) fn sent(prompt: &str) -> bool {

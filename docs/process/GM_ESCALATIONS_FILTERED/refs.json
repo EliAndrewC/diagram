@@ -215,6 +215,7 @@
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/refs.json",
     "docs/process/audits/citation-trials/522-T07.md",
     "docs/process/audits/declined-escalation-sonnet.md",
+    "docs/process/audits/unasked-turns-shown.md",
     "docs/process/claims-index.json",
     "docs/process/feature-work/part-2.md",
     "docs/process/feature-work/part-4.md",
@@ -258,6 +259,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "docs/guidance/research/research-doctrine/part-1.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "docs/process/audits/unasked-turns-shown.md"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -543,6 +548,10 @@
     },
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
+    },
+    {
+      "file": "docs/process/audits/unasked-turns-shown.md",
       "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
     },
     {

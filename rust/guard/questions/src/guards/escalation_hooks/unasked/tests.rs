@@ -66,6 +66,19 @@ fn a_turn_the_gm_did_not_start_says_it() {
     assert!(!said(&[ended(), fire], "Go on"));
 }
 
+// Would catch a timer whose prompt is longer than its mark keeps read as the GM's own, which showed them all that turn wrote and threw
+// away the list of what was held; and a short timer's prompt taken for the start of what the GM typed.
+// Asserts GM_ESCALATIONS_FILTERED.unasked_turn_quiet.
+#[test]
+fn a_timers_long_prompt_is_known_by_the_start_its_mark_keeps() {
+    let long = format!("PROGRESS CHECK {}", "one command to read, ".repeat(30));
+    let fire =
+        |own: &str| json!({"type": "system", "subtype": "scheduled_task_fire", "prompt": own});
+    assert!(said(&[wrote(), ended(), fire(&long[..200])], &long));
+    assert!(!said(&[wrote(), ended(), fire(&long[..200])], "Go on"));
+    assert!(!said(&[wrote(), ended(), fire("Go")], "Go on"));
+}
+
 // Would catch a notice that comes in the middle of a turn, the GM's or another, saying the line there; and one said where no transcript
 // reads.
 // Asserts GM_ESCALATIONS_FILTERED.unasked_turn_quiet.
