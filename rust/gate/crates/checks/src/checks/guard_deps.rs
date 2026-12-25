@@ -3,8 +3,9 @@
 // No crate builds on the guard, so that a hook edit rebuilds the guard alone. What the gate's crates, the building-map engine, the
 // browser and the embedder read of the guard's stands in the shared crates (`rust/guard/shared/<piece>`). A crate that named `l7r_guard`
 // again would be rebuilt by every hook edit, with everything above it, and nothing else would fail. So every `Cargo.toml` under `rust/`
-// that names it in a dependency table - `[dependencies]`, `[dev-dependencies]`, `[build-dependencies]`, a target's or the workspace's, a
-// `[*dependencies.l7r_guard]` table or a rename through `package` - is refused, naming the shared crates and their path from that crate.
+// that names it as a dependency - `[dependencies]`, `[dev-dependencies]`, `[build-dependencies]`, a target's or the workspace's, or a
+// rename through `package`, in a table, a dotted key or an inline table alike (`keys.rs`) - is refused, naming the shared crates and
+// their path from that crate.
 //
 // The guard's own manifest and its seven families' are exempt: the guard is built of them. No other crate needs the guard binary through
 // a dependency, since `l7r-guard.sh` and `hookbench` build it with `-p l7r_guard`.
@@ -14,9 +15,6 @@
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
-
-use fancy_regex::Regex;
 
 use super::Outcome;
 
@@ -36,22 +34,6 @@ const FAMILIES: [&str; 7] = [
     "questions",
     "tree_rules",
 ];
-
-// A rename onto the guard: `x = { package = "l7r_guard", ... }`, `x.package = ...`, or `package = ...` in `[dependencies.x]`.
-static RENAMED: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(
-        r#"\bpackage\s*=\s*["']l7r[_-]guard(?:[_-](?:run[_-]state|command[_-]rules|upkeep|session|builders|questions|tree[_-]rules))?["']"#,
-    )
-    .unwrap_or_else(|e| unreachable!("{e}"))
-});
-
-// Where a manifest's line stands: a dependency table, one dependency's own table (its name), or anything else.
-#[derive(Debug, PartialEq, Eq)]
-enum Section {
-    Table,
-    One(String),
-    Other,
-}
 
 // PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.every_manifest_read
 // Every `Cargo.toml` under `dir`, in order; a `target` or hidden directory and a symbolic link are not walked.
@@ -91,21 +73,6 @@ fn uncommented(line: &str) -> &str {
     line
 }
 
-// A dotted key's parts, a dot inside quotes kept (`target.'cfg(x = "a.b")'.dependencies`), each unquoted.
-fn dotted(key: &str) -> Vec<String> {
-    let (mut parts, mut part, mut quote) = (Vec::new(), String::new(), None);
-    for c in key.chars() {
-        match (quote, c) {
-            (None, '.') => parts.push(std::mem::take(&mut part)),
-            (None, '"' | '\'') => quote = Some(c),
-            (Some(q), _) if q == c => quote = None,
-            _ => part.push(c),
-        }
-    }
-    parts.push(part);
-    parts.into_iter().map(|p| p.trim().to_owned()).collect()
-}
-
 // Is this a name for the guard's package or a family's? Cargo's `-` and `_` read alike.
 fn is_guard(name: &str) -> bool {
     let name = name.replace('-', "_");
@@ -122,40 +89,24 @@ fn own(rel: &str) -> bool {
     dir.is_some_and(|d| d.is_empty() || FAMILIES.contains(&d.trim_end_matches('/')))
 }
 
-// The section a `[header]` or `[[header]]` opens.
-fn section(header: &str) -> Section {
-    let parts = dotted(header.trim_matches(|c| c == '[' || c == ']'));
-    match parts.iter().position(|p| p.ends_with("dependencies")) {
-        Some(at) if at + 1 == parts.len() => Section::Table,
-        Some(at) => Section::One(parts[at + 1].clone()),
-        None => Section::Other,
-    }
-}
-
 // PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent
-// The 1-based lines of `text` that make its crate depend on the guard.
+// The 1-based lines of `text` that make its crate depend on the guard: the first that names each such dependency, or its `package`.
 fn guard_lines(text: &str) -> Vec<usize> {
-    let mut now = Section::Other;
+    let mut seen: Vec<Vec<String>> = Vec::new();
     let mut out = Vec::new();
-    for (at, raw) in text.lines().enumerate() {
-        let line = uncommented(raw).trim();
-        let names = if line.starts_with('[') {
-            now = section(line);
-            matches!(&now, Section::One(name) if is_guard(name))
-        } else {
-            match &now {
-                Section::Table => {
-                    let key = line.split_once('=').map_or("", |(k, _)| k);
-                    is_guard(&dotted(key)[0]) || RENAMED.is_match(line).unwrap_or(false)
-                }
-                Section::One(_) => RENAMED.is_match(line).unwrap_or(false),
-                Section::Other => false,
-            }
+    for key in keys::keys(text) {
+        let Some(at) = key.path.iter().position(|p| p.ends_with("dependencies")) else {
+            continue;
         };
-        if names {
-            out.push(at + 1);
+        let (dependency, own) = key.path.split_at(key.path.len().min(at + 2));
+        let named = dependency.len() == at + 2 && is_guard(&dependency[at + 1]);
+        let renamed = own == ["package"] && is_guard(&key.value);
+        if (named || renamed) && !seen.iter().any(|s| s == dependency) {
+            seen.push(dependency.to_vec());
+            out.push(key.line);
         }
     }
+    out.dedup();
     out
 }
 
@@ -209,6 +160,7 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
 }
 
 pub(super) mod feature_sets;
+mod keys;
 pub(super) mod outside_sets;
 #[cfg(test)]
 mod tests;
