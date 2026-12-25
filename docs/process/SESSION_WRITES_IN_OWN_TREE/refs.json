@@ -3,7 +3,15 @@
   "citations": [
     {
       "file": "docs/process/worktrees/part-2.md",
-      "citation": "<!-- PROCESS: SESSION_WRITES_IN_OWN_TREE.landing_judged -->"
+      "citation": "<!-- PROCESS: SESSION_WRITES_IN_OWN_TREE.landing_judged, SESSION_WRITES_IN_OWN_TREE.write_moved, SESSION_WRITES_IN_OWN_TREE.named_refused -->"
+    },
+    {
+      "file": "docs/process/worktrees/part-2.md",
+      "citation": "<!-- PROCESS: SESSION_WRITES_IN_OWN_TREE.landing_judged, SESSION_WRITES_IN_OWN_TREE.write_moved, SESSION_WRITES_IN_OWN_TREE.named_refused -->"
+    },
+    {
+      "file": "docs/process/worktrees/part-2.md",
+      "citation": "<!-- PROCESS: SESSION_WRITES_IN_OWN_TREE.landing_judged, SESSION_WRITES_IN_OWN_TREE.write_moved, SESSION_WRITES_IN_OWN_TREE.named_refused -->"
     },
     {
       "file": "docs/process/worktrees/part-4.md",
@@ -314,6 +322,14 @@
     {
       "file": "docs/process/worktrees/part-2.md",
       "rule": "SESSION_WRITES_IN_OWN_TREE.landing_judged"
+    },
+    {
+      "file": "docs/process/worktrees/part-2.md",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.named_refused"
+    },
+    {
+      "file": "docs/process/worktrees/part-2.md",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.write_moved"
     },
     {
       "file": "docs/process/worktrees/part-4.md",
