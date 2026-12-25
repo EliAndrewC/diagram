@@ -3,8 +3,16 @@
 - **Weighed**: a repair's tree at `develop`'s tip like any other, or at `staging`'s with the ejected change applied.
 - **Rejected**: `develop`'s tip: one repair's tree held the change committed, so its hand-in carried the fix alone, which did not build on
   `staging`, and the change was applied by hand.
-- **Taken**: `change_applied_at_staging`.
+- **Taken**: `change_applied_at_staging`. An apply that fails outright refuses the handout, which the commit calls the easier way
+  (da2dd28a4a).
 - **Reopens**: a repair handed in without the change it mends.
+
+## The repairs that start another way (2026-11-28 and 2026-11-29, 461 T155, 464 T03)
+
+- **Weighed**: no source records another start weighed for any of the three.
+- **Taken**: in `change_applied_at_staging`, main merged in uncommitted for a repair of a merge, and the change reverted uncommitted for one
+  that takes a change out (464 T03), each with its conflict left in the tree; and a batch's fix-up at its batch (461 T155).
+- **Reopens**: a repair of one of these kinds whose builder had to move the tree by hand before starting.
 
 ## A conflict is the builder's (2026-12-02, 468 T51)
 
@@ -26,8 +34,9 @@
 ## A tree a plain brief took first (2026-12-13, 477 T491)
 
 - **Weighed**: the held tree handed back, released and handed out again, or moved to `staging` with its work in it.
-- **Rejected**: handed back: a repair's builder found the tree at `develop`'s tip with nothing applied and moved it by hand.
-- **Rejected**: moved with its work: `why.md` says whose that work is.
+- **Rejected**: handed back: a repair's builder found the tree at `develop`'s tip with nothing applied and moved it by hand. The task's line
+  holds the symptom alone; its plan section found the cause in the pool's log, a plain brief's hold taken three minutes earlier.
+- **Rejected**: moved with its work: the work is its builder's, and would be moved under them.
 - **Taken**: `plain_hold_handed_out_again`.
 - **Reopens**: a repair's builder starting in a tree without the change, or work lost to a release.
 

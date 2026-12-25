@@ -1,17 +1,19 @@
 ## Merged by its writer, at the fix (2026-12-19, 497 T42, 497 T48)
 
 - **Weighed**: main merged into `staging` after the landing, as before; the batch merged into `staging` as soon as its fix is written; the
-  fix put on `staging` first and copied to the batch; or one long-lived branch in place of two.
+  fix put on `staging` first and copied to the batch; or one long-lived branch in place of two. The figures here
+  are from `docs/records/measurements/2026-12-19/497-t42-validation-repair-return/results.md`.
 - **Rejected**: after the landing alone: of 429 takings of main 60 stopped, 48 of them with a fix-up in main, and `staging` lacked main
-  1,021 minutes over those 48.
+  1,021 minutes over those 48. A fresh builder then had to learn both sides.
 - **Rejected**: the fix on `staging` first: replayed on the 48, 28 stop as the fix is put there and 7 more stop later.
 - **Rejected**: one branch: 36% of batches needed a fix after the full gate, and those reds would stand on the branch every builder starts
   from.
 - **Taken**: `merged_at_hand_in`, `batch_never_waits`, `conflict_is_the_builders` and `main_taken_as_backstop`. The GM approved it
   (497 request.md, 497#1). Replayed on the 48: 10 leave no conflict, 31 are resolved during the second check, 7 stop again, and `staging`
   would lack main 279 minutes.
-- **Reopens**: the judgment set for two weeks on: the share of takings of main that stop, 21.9% from 2026-12-13, or the median minutes
-  `staging` lacks main after a stop, 18.4, no lower than before.
+- **Reopens**: stopped takings of main, each taken as a task of its own, past 1% of the last 500 landed tasks (a GUESS, and a bound from
+  above, since a taking names no task). 497 T48 also set one judgment for two weeks on: the share of takings that stop, 21.9% from
+  2026-12-13, or the median minutes `staging` lacks main after a stop, 18.4, no lower than before.
 
 ## An ident of its own (2026-12-25, 528 T38)
 
@@ -30,11 +32,13 @@
 
 ## A mend made twice (2026-12-15, 477 T599)
 
-- **Weighed**: two fix-ups of one red left for the merge of main to settle, or the second started from the first.
+- **Weighed**: two fix-ups of one red left for the merge of main to settle, or the second started from the first; and which fix-ups it
+  takes, those carried to `staging` since its batch was cut, as the task's line said, or any its batch lacks.
 - **Rejected**: the merge alone, though it now takes the fuller side where one side's added lines hold the other's: the two mends that met
-  had the same lines under different comments and names, stopped main on five files, and every new builder tree was refused until
-  they were mended.
-- **Taken**: `standing_fixup_taken_first`.
+  had the same lines under different comments and names (the task's plan section, from commits 50d88131fa and 3f5af6b4d7), stopped main on
+  five files, and every new builder tree was refused until they were mended.
+- **Rejected**: only those since the cut: an older one that the batch lacks collides the same way.
+- **Taken**: `standing_fixup_taken_first`, for any fix-up the batch lacks.
 - **Reopens**: main stopped again on one red mended twice.
 
 ## Which decision owns it (2026-12-25, 528 T57)
@@ -44,4 +48,4 @@
   change. No behavior changed.
 - **Rejected**: `EJECTED_COMMITS_ONE_REPAIR`: it covers changes thrown out, and a fix-up's batch throws none out.
 - **Rejected**: `CHECKS_RERUN_ONLY_WHAT_CHANGED`: it says which checks a fix-up's own attempt runs, not what the fix-up holds.
-- **Reopens**: a fix-up on `staging` that a later one was not told of.
+- **Reopens**: what a later fix-up takes first no longer depending on how fix-ups reach `staging`.

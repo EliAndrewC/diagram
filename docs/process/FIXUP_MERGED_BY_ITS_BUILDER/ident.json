@@ -5,7 +5,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "two weeks after 2026-12-20, the share of takings of main that stop or the median minutes staging lacks main after one, no lower than 21.9% and 18.4"
+      "case": "stopped takings of main, each taken as a task of its own, past 1% of the last 500 landed tasks (a GUESS, and a bound from above); or, judged once two weeks after 2026-12-20, the share of takings of main that stop or the median minutes staging lacks main after one, no lower than 21.9% and 18.4"
     }
   ],
   "enforcement": [

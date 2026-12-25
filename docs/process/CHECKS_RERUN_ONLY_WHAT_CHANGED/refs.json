@@ -136,6 +136,10 @@
   "names": [
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "docs/records/measurements/2026-12-06/468-t223-partial-rerun/results.md"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
       "name": "docs/records/measurements/2026-12-18/489-t70-own-crate-selection/results.md"
     },
     {
@@ -169,6 +173,10 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
       "name": "468 T205"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "468 T223"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",

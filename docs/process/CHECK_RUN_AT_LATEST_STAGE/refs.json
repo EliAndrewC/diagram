@@ -210,6 +210,10 @@
       "rule": "CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
     },
     {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/CLAUDE.md",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation"
+    },
+    {
       "file": "docs/process/audits/builder-checks-comment-skip.md",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing"
     },

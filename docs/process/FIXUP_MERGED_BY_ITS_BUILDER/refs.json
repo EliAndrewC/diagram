@@ -27,6 +27,7 @@
     }
   ],
   "named_by": [
+    "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
@@ -42,6 +43,10 @@
     "scripts/container/builder/fixup.md"
   ],
   "names": [
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/history.md",
+      "name": "docs/records/measurements/2026-12-19/497-t42-validation-repair-return/results.md"
+    },
     {
       "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/history.md",
       "name": "477 T599"

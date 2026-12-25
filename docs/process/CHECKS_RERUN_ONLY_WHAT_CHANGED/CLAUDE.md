@@ -1,6 +1,7 @@
 A check that passed is not run again for a change that could hardly alter its answer
 
-- `selected_by_change`: what a change calls for is worked out by a tool from the code it changed. A session does not pick by hand.
+- `selected_by_change`: what a change calls for is worked out by a tool from the code it changed. A session does not
+  pick by hand what stands for a crate, at the builder's end or at the gate. While iterating it may filter `make rust-test` by `ONLY=`.
 
 At a lane's fix-up:
 
@@ -9,8 +10,9 @@ At a lane's fix-up:
 - `test_fix_keeps_untouched`: after one that answers a test, a coverage gap or a review's finding of an edge case, a redo, scope or
   prose, they stay passed in the crates the fix does not touch.
 - `other_red_keeps_nothing`: a red of any other kind, a build's among them, keeps nothing.
-- `partial_rerun`: with `land-tier-checks` at `fixup-partial`, whatever the fix-up's commit cannot reach is not run again, lint
-  included.
+- `partial_rerun`: with `land-tier-checks` at `fixup-partial`, where it stands by the GM's ruling, whatever the fix-up's commit cannot
+  reach is not run again either, lint included and whatever the red. What the rules above keep stays kept: a lint fix's own crate keeps
+  its tests, and after a build red only what is out of reach is kept. At `full` the rules above hold alone.
 - `own_attempt_only`: all this holds for the fix-up's own attempt, over the same batch and the same main. Any other attempt runs
   everything.
 - `no_green_kept`: a result kept at a fix-up is not recorded as a pass of the fixed code. The next landing's gate runs it again.
@@ -19,9 +21,11 @@ In any run of a crate's tests:
 
 - `builder_runs_reached_tests`: `make builder-checks` runs, in each crate it is given, the tests that reach the change and those its
   `readers` name. It runs the whole crate where the change cannot be followed: a manifest, `build.rs`, `tests/`, a data file, a line
-  that names nothing. A crate with no test to run is compiled. For every test: `make rust-test CRATE=<dir>`.
+  that names nothing. A crate with no test to run is compiled. For every test: `make rust-test CRATE=<dir>`. A crate only built on a given
+  one is left out, by `CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation`.
 - `filtered_green_kept`: a green run of chosen tests is kept for that code and those filter words, never as the crate's green. The same
-  words on the same code build and run nothing.
+  words on the same code build and run nothing. `make rust-test ... FRESH=1 REASON="<why>"` runs despite any kept green, for one thought to
+  rest on the machine's state.
 - `whole_left_to_coverage`: where a coverage run of the crate follows, any such green on this code leaves the crate's whole run to it,
   if its tests are all unit tests. That is `make crate-checks`, and `make builder-checks` at `BUILDER_COVER=1`.
 - `tree_readers_apart`: a crate may name, as `readers` in its `Cargo.toml`, its tests that read the repository's files. Where all its

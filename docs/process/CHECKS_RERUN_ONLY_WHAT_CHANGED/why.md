@@ -2,13 +2,15 @@ Most of a repeated run asks questions the change could not have altered. After a
 the queue; in a builder, on the builder, many times a day.
 
 - **`selected_by_change`: a session choosing what to skip skips what it hopes is fine.** The tool reads what each check depends on.
+  A filter while iterating skips nothing, since its green stands for no crate.
 - **`lint_fix_keeps_tests`: a lint fix breaking a test is rare**, and one that does is caught at the next landing. The GM took that
   risk in so many words. A line it leaves unrun can reach main the same way, accepted as unlikely.
 - **`test_fix_keeps_untouched`: a fix to code can break its own crate**, so there it is run again. A crate built on the touched one may
   still break and reach main until the next gate; that was accepted too.
 - **`other_red_keeps_nothing`: only the kinds in the table were judged**, and the table is a GUESS: no row has been measured.
 - **`partial_rerun`: slow checks do not become quick by being asked twice.** Reach is followed through the crates built on a touched
-  one, so it is safer than the class rule and keeps less.
+  one, so it is safer than the class rule and keeps less. Both hold together, since reach alone would run more again after a lint fix
+  than `full` does.
 - **`own_attempt_only`: a different batch or a moved main holds changes no check has seen.**
 - **`no_green_kept`: this is the backstop the fix-up's rules lean on.**
 - **`builder_runs_reached_tests`: a builder should wait for the tests its change can break.** Reach is read from names in the source,
@@ -25,4 +27,4 @@ the queue; in a builder, on the builder, many times a day.
   tree: `CARGO_MANIFEST_DIR`, `top()` and `toplevel()`. A test that finds the tree in another way is not seen.
 - **`fresh_red_drops_greens`: a kept green that a fresh run contradicts rests on something no key holds**, such as the state of the
   machine. Every green of the crate's tests goes, since one unseen input makes each of them doubtful. Where the red is the code's own,
-  all that is lost is some runs of older code.
+  all that is lost is some runs of older code. No source gives a reason why a fresh red of another check drops nothing.

@@ -47,7 +47,7 @@
 - **Weighed**: a mark in the git directory, against a run record written for a gate that stops at preflight: such a gate wrote none,
   so the guard refused its fix's re-run by the green gate before it.
 - **Taken**: the mark; `red_rerun_free` (385's D120).
-- **Rejected**: the run record: records were then tracked files that a landing swept up.
+- **Rejected**: the run record: neither the task's line nor D120 records why.
 - **Reopens**: a gate that stops at preflight writes a run record of its own.
 
 ## 2026-11-08: a commit is read as the shell version read it (449 T008)
@@ -110,7 +110,7 @@
   guard's reading into two rules, `streak_reset` as an edit of a `.py` file and `green_gate_cadence` as any tree's gate, so
   process-drift faulted the guard's messages and the guard table's row, whose words were the decision's.
 - **Taken**: the decision stands and the code is to follow. 500 T84 put both rules back, and a dry run in `full_gate_calls`; 500 T68
-  mends the guard to them, 500 T82 is withdrawn, and the three findings of 500 T83 on the messages' words are taken out. Still filed:
+  mends the guard to them. Still filed:
   500 T81, a gate stopped by the bypass audit or the run-plausible check leaves no red mark; and 500 T83, a red preflight looked for
   in the session's tree and not the gated one, and a dry run that exempts a real gate beside it.
 - **Rejected**: the decision brought to the code: no ruling changed it. A session that edited the Rust engine would be told it had
@@ -147,15 +147,30 @@
 
 - **Weighed**: a builder's second run of a slow check on unmoved code let run, or answered from the first one's output. The GM asked for
   the second (489 `request.md`, 2026-12-18, "coverage in builders, the no-edit reruns"), with a guess that the reruns were a second
-  `grep`. Read one by one, 2 of 28 were.
+  `grep`. Read one by one, 2 of 28 were; 13 were the full checks after a filtered run, 6 followed a killed run, 4 an edit, and 3 named
+  another crate or filter (`docs/records/measurements/2026-12-18/489-t86-no-edit-reruns/results.md`).
 - **Rejected**: every slow check: `closing-checks`, `static` and `hooks-test` are the landing tier's to run.
-- **Taken**: `last_output_answers`, for `builder-checks`, `crate-checks` and `rust-test`; the other three came later (497 T64, 500 T89).
-- **Reopens**: one wrong answer, or more than one in five of thirty days' answers and escapes an escape (a GUESS).
+- **Taken**: `last_output_answers`, for `builder-checks`, `crate-checks` and `rust-test`, few as those 2 were: over the week the same
+  record counts 50 more reruns after a finished run, 19 read only through a pipe and 31 with the output in a log. The killed runs, the
+  larger cause, went to `CHECK_OUTLIVES_ITS_CALL`.
+- **Reopens**: one wrong answer, or the escapes, each taken as a task of its own, past 20% of the last 500 landed tasks (a GUESS, and a
+  bound from above, since a row names no task).
+
+## Three more commands answered so (2026-12-21 and 2026-12-22, 497 T64, 500 T89)
+
+- **Weighed**: `decide` and `plan-delta`, each killed by its call's time limit while the tree's tool was built, followed past the call
+  as the checks are, or builders told how to wait on them; `process-refs`, cut off for the same cause, brought under the limit or
+  followed too.
+- **Taken**: all three followed, and so answered from their kept output as well (`last_output_answers`). An edit of the plan is a new ask.
+- **Rejected**: telling builders how to wait: 497 T64 offers it and records no reason against it.
+- **Rejected**: `process-refs` made shorter: its own work is about 2 s, and the rest is the building of the tool.
+- **Reopens**: one of the three answered from an output its plan or its files had moved past.
 
 ## A refused batch is not run again (2026-12-20, 499 T36)
 
 - **Weighed**: an open batch run again at each start of the runner, or held while nothing has moved.
-- **Rejected**: run again: one batch ran 15 attempts over two hours, 11 of them after its first refusal and over the same two sets.
+- **Rejected**: run again: one batch ran 15 attempts over two hours, 11 of them after its first refusal and over the same two sets, the
+  whole and its first half (499 T36's plan section, from the lane's log; its task line, written earlier, says 14).
 - **Taken**: `refused_batch_not_rerun`. The bar of runs and minutes set beside it is no part of this decision: it holds a batch
   whose content does move.
 - **Reopens**: a batch held though something it is judged by had moved.

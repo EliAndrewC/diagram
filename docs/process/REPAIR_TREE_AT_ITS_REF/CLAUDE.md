@@ -3,7 +3,8 @@ A lane repair's builder starts in a tree that holds what is to be mended, whatev
 - `change_applied_at_staging`: the tree stands at `staging`'s tip with each change of the repair applied there, in order and uncommitted.
   For a repair of a merge, main is merged in uncommitted; for one that is to take a change out, the change is reverted uncommitted. This
   holds while work lands through `staging`. A batch's fix-up starts at its batch instead.
-- `conflict_handed_out`: a change that no longer applies cleanly is no refusal. What the carry's rules can settle is settled, and the rest
+- `conflict_handed_out`: a change that no longer applies cleanly is no refusal. What the carry's rules can settle (listed at the head
+  of `rust/gate/crates/land_carry/src/carry.rs`: task lists, plan sections, lines both sides only added) is settled, and the rest
   is left unmerged and named for the builder, with each later change that could not be applied over it. Only an apply or a tool that
   fails outright refuses the handout, and then the tree is put back.
 - `plain_hold_handed_out_again`: where a brief that named no repair already holds a tree for the task, and nothing was done in it, that tree
@@ -13,5 +14,6 @@ A lane repair's builder starts in a tree that holds what is to be mended, whatev
   repair keeps the tree and extends its hold. The tree moves to `staging`'s tip, the work in it is carried there uncommitted, and the
   joined change is applied after it. A tree with an unmerged path is refused and left untouched.
 
-No escape. Instead, for a hold that carries work: hand it in with `make builder-done`, or let it go with `make builder-tree-release`, then
+No escape. Instead, where an apply or a tool failed outright: mend what the refusal names, then brief the repair again. For
+`plain_hold_handed_out_again`, a hold that carries work: hand it in with `make builder-done`, or let it go with `make builder-tree-release`, then
 brief the repair again. For an unmerged path: resolve it and `git add` it, or hand in, then brief again.

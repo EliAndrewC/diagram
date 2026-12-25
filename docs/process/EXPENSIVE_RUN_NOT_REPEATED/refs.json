@@ -169,6 +169,10 @@
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "docs/records/measurements/2026-12-18/489-t86-no-edit-reruns/results.md"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
       "name": "specs/449-rust-codebase/archive/plan-done/001-T001-T033.md"
     },
     {
@@ -261,10 +265,6 @@
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
-      "name": "500 T82"
-    },
-    {
-      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
       "name": "500 T83"
     },
     {
@@ -350,10 +350,6 @@
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/why.md",
       "name": "docs/process/GUARD_ESCAPE_STATES_REASON"
-    },
-    {
-      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/why.md",
-      "name": "docs/process/STATIC_RUNS_PER_TASK"
     }
   ],
   "rules": [

@@ -11,19 +11,31 @@
 - **Taken**: `lint_fix_keeps_tests`, `own_attempt_only` and `no_green_kept`. The GM ruled it:
   `specs/503-top-level-tidy/rulings-2026-12-01.md`, RN-065.
 - **Rejected**: the fixed code marked green, which would leave the next gate nothing to catch.
-- **Reopens**: one test red on main hidden by a kept result, in the first ten such fix-ups.
+- **Reopens**: a test red on main hidden by a kept result, in more than 1 of the last 50 landed tasks (a GUESS).
 
 ## A fix to a test or its coverage (2026-12-01, 468 T23)
 
 - **Weighed**: every crate again, against the crates the fix touches.
-- **Taken**: `test_fix_keeps_untouched` and `other_red_keeps_nothing`; 468 T253 added a review's findings.
-- **Reopens**: a crate built on a touched one found red at the next gate more than once in ten such fix-ups (a GUESS).
+- **Taken**: `test_fix_keeps_untouched` and `other_red_keeps_nothing`.
+- **Reopens**: a crate built on a touched one found red at the next gate, in more than 1 of the last 50 landed tasks (a GUESS).
+
+## A fix to a review's finding (2026-12-06, 468 T253)
+
+- **Weighed**: a review's red emptying what was kept, as a red of no listed kind does, or keeping the crates the fix does not touch. In
+  four batches coverage had run again over 5, 34, 34 and 34 crates, 156 to 419 s.
+- **Taken**: the second, in `test_fix_keeps_untouched`. The risk is that such a fix changes code, and even one of prose can edit a
+  comment in it; so the crates it touches run again and the next gate runs all. The task's line left that risk to the GM. Its commit
+  rests on their ruling of 2026-12-05 on the partial run, and no source records their being asked of this one.
+- **Rejected**: an interface finding kept so too: a crate built on the changed one is untouched and yet reads the new interface.
+- **Reopens**: a red at the next gate in a crate kept across a review's fix, in more than 1 of the last 50 landed tasks (a GUESS).
 
 ## The second run whole, or partial (2026-12-05, 468 T203)
 
 - **Weighed**: the whole gate after a fix-up, as 461 had it, against what the fix-up reaches.
 - **Taken**: `partial_rerun`. The GM ruled it: `specs/503-top-level-tidy/rulings-2026-12-05/part-1.md`.
-- **Reopens**: the re-runs no shorter than whole ones. Four batches were too few to say (468 T205).
+- **Reopens**: the re-runs no shorter than whole ones. 468 T205 found the first batches too few to say. Over the next four, reach kept 36
+  to 66 of 74 guard suites, none red later, and no crate's check that its kept green did not spare already (468 T223,
+  `docs/records/measurements/2026-12-06/468-t223-partial-rerun/results.md`).
 
 ## A moved file and the tests that read it (2026-12-07 to -09, 477 T122, T246, T251)
 
@@ -40,7 +52,7 @@
 - **Weighed**: a green of chosen tests kept nowhere, or kept under its own words; and before a coverage run, the whole crate or nothing.
 - **Rejected**: that green taken as the crate's: 451 T435's rule, that chosen tests never stand for the crate, was kept.
 - **Taken**: `filtered_green_kept` and `whole_left_to_coverage`. Over 28 pairs of runs with no edit between, 13,179 s, the first would
-  have saved 1,920 s and the second 165 s.
+  have saved 1,920 s and the second 165 s (489 T61's plan section, from the runs' `Phase` lines).
 - **Reopens**: a test red at a landing that its builder's checks had passed over by either rule.
 
 ## Tests chosen within the changed crate (2026-12-18, 489 T70, T79, T80)
@@ -58,7 +70,8 @@
 ## A kept green that a fresh run contradicts (2026-12-22, 501 T60)
 
 - **Weighed**: a key of everything a test depends on; the one green at the red's key dropped; or every kept green of the crate's tests.
-- **Rejected**: the wider key: the test had read the machine's own processes, and no key made from the tree holds those.
+- **Rejected**: the wider key, which the task had asked for: its plan section found that the test had read the machine's own processes,
+  and no key made from the tree holds those.
 - **Rejected**: one green dropped: the green kept by the built test binary would bring it back.
 - **Taken**: `fresh_red_drops_greens`, after a green 7 hours old hid a red of `develop` and the changes under test were blamed for it.
 - **Reopens**: a kept green found standing over a red that a fresh run had shown.
