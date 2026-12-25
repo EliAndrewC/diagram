@@ -1,8 +1,7 @@
 A session set a `ScheduleWakeup` as a fallback while a background agent ran. The agent reported, the work landed, and the wakeup
 stayed pending, so every later turn ended with a session cron and the GM's terminal tab showed the hourglass in place of
-waiting-for-you. The first remedy offered was a note to remember the cancel; the GM ruled that it had to be impossible to do wrong. So
-one layer refuses the wakeup before it exists, and a second holds the turn end for one that came to exist some other way: before the
-guard, or in a loop that has since stopped.
+waiting-for-you. The GM ruled that it had to be impossible to do wrong. So one layer refuses the wakeup before it exists, and a second
+holds the turn end for one that came to exist some other way: before the guard, or in a loop that has since stopped.
 
 ## The call
 
@@ -11,8 +10,10 @@ guard, or in a loop that has since stopped.
   transcripts on the host called the tool when the rule was made and none of them came from a `/loop`. It judges `ScheduleWakeup`
   alone; a cron made by `CronCreate` is not read at the call.
 - `fallback_in_loop_refused`: a fallback set inside a loop is the same timer, riding on the loop. The line is the prompt because a
-  loop's wakeup, measured, carries its input after `/loop `. The guard asks only that form, not that the input is the running loop's;
-  no source says why it stops there.
+  loop's wakeup, measured, carries its input after `/loop `. `<<autonomous-loop-dynamic>>` passes because the
+  research behind the guard counts it as a loop's own prompt, though the loop measured there did not carry it. `/loop` alone has passed
+  since the guard's first version, and no source says why. Of a prompt in the first form the guard does not ask that the input is the running
+  loop's; no source says why it stops there.
 - `live_loop_read`: a loop once run is not a loop live, so the latest event decides and not the presence of one. A loop abandoned
   without `stop: true` stays live, and that is accepted: its wakeup is the loop going on, and it fires and re-enters the loop instead of
   lingering.
@@ -35,10 +36,12 @@ guard, or in a loop that has since stopped.
 
 ## Both
 
-- `unreadable_split`: the call is known to be a `ScheduleWakeup`, so one that cannot be shown to be a live loop's is refused; passing it
-  would let the whole incident through. At the turn end the transcript is all that tells a wakeup from a reminder, and a refusal
-  without it could hold the GM's own reminder. Instead of the refused call: end the turn, as outside a loop. A line of the
-  transcript that is not JSON is skipped; one that is JSON and no entry makes the transcript unreadable.
-- `not_json_passes`: every other guard reads such an input as nothing to judge, and no real call has been recorded sending one. Refusing
-  it would have cost every `ScheduleWakeup` call a second process, for the guard alone.
-- `no_escape`: no case outside a loop needs a wakeup, and at the turn end a token would let the incident itself through.
+- `unreadable_split`: the call is known to be a `ScheduleWakeup`, so one that cannot be shown to be a live loop's is refused.
+  At the turn end the transcript is all that tells a wakeup from a reminder, and a refusal
+  without it could hold the GM's own reminder. Instead of the refused call: end the turn, as outside a loop. Only a
+  transcript line that can name a wakeup or a loop is parsed. Of those, one that is not JSON is skipped, and one that is JSON and no
+  entry makes the transcript unreadable; no source says why the line is drawn between the two.
+- `not_json_passes`: every other guard reads such an input as nothing to judge, and no real call has been recorded sending one.
+- `no_escape`: each use of a wakeup outside a loop already has its own way: the harness's wake for background work, the agent-stall
+  guard for a stalled agent, `CronCreate` for a reminder. At the turn end one `CronDelete` clears the refusal, where a token would let
+  the incident itself through.
