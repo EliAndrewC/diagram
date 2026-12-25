@@ -229,6 +229,10 @@ impl At<'_> {
         let At::Rev(dir, rev) = self else {
             return Ok(Vec::new());
         };
+        // asked for no path, git lists the whole tree: a ranking with nothing left to load read every `.md` of the spec root, 70 MB
+        if dirs.is_empty() {
+            return Ok(Vec::new());
+        }
         let mut words = vec!["-r", rev];
         words.extend(dirs.iter().map(String::as_str));
         let found = ls_tree(dir, rev, &words)?;

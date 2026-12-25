@@ -16,8 +16,16 @@ DONE BEFORE THIS SESSION: 0268's beam ends and tooltip (T07); 0459 names 0445; 0
 
 THE ARCHIVE SEARCHES: 512a-1, 512b-1 and 512b-2 ran whole. The word half of 512a-2, 512b-3 and 512c-1 to 512c-4 is read: of the last five's hits, those with a sum of money in a source their pages do not cite were gone through here, and none changes a page. Their meaning half is owed, and the SILENTs of 0459, 0467, 0469, 0473 and 0474 stay provisional on it.
 
-STILL OPEN: `found.jsonl`'s two rows on 0257; `osaka-shi-shi-2-ndl`'s words on the order of 1793 (m1-checks.md, FOR THE MERGE), its entry held by pages10; 0470's Koka 3, printed 1847 in the source, is told in its comment.
+STILL OPEN: 0470's Koka 3, printed 1847 in the source, is told in its comment.
 
 CHECKS, one round each, on what this session changed: quote-check 0388 (1 PARTIAL, its EDIT applied), 0402, 0470 and 0576 (all SUPPORTS); translation-check on the four, 8 FAITHFUL, 0576's `city-wall-lime` among them; record-format on the four, no finding; source-reader on `suzhou-carriage`, READ, its scope narrowed to the three counties; source-applicability on the two entries (Kitano: its wages are two houses' figures and food is not told of, applied; Ito honest). The Zhenyang row behind 0470's `jiangsu-distance` and Suzhou's lime rows behind 0576, matched by no earlier round, were read in the served sheets and hold.
 
 T03 to T05 were ticked by another session the same evening, T01 and T02 by this one. The glossary term "Yuanhe era" now also says that Yuanhe is a county of Suzhou, since six notes name the county and their hover gave the Tang reign alone.
+
+## The close (T06), 2026-12-24, tree pages3
+
+- `implementation-check.md` has a line for 0257, 0388 and 0576, the three it lacked; make impl-check F=512 reports nothing missing.
+- 0257, by the two rows left open in `found.jsonl`: Kishiwada's 806,113.59 monme is followed by the study's own doubt that the domain paid it (printed p. 40, PDF p. 21, read on the page image), and a himorogi is explained. The third row, on `shoshiki-shirabe-19-ndl-2548859`, was mended before.
+- `osaka-shi-shi-2-ndl` names frame 55 and the tile order of 1793, as m1-checks.md asked; no other tree was editing the entry.
+- The archive searches: the word half of all nine has been read; the meaning half of 512a-2, 512b-3 and 512c-1 to 512c-4 is not run, held for memory.
+- CHECKS of the close: 0257's quote-check (1 PARTIAL), translation-check (two rounds, 1 LOOSE each), record-format (none) and source-reader (one gold sum misread from the text layer, 40,305 ryo and not 43,105), and source-applicability on `osaka-shi-shi-2-ndl` (two limits added): every EDIT applied. PAST THE CAP, not run again: quote-check and record-format on 0257, for the wording those EDITs left; the p. 40 note was read against the page image.

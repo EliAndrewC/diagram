@@ -1,8 +1,10 @@
 The guards and gate tools every call runs, and the scripts that start them, are the one copy built from `develop`
 
 - `guard_from_develop`: `develop`'s refresh compiles `l7r-guard`, `l7r-gate` and `l7r-rust`, and every tree, hook, runner and target runs
-  that kept copy. Its own build is run by a builder's tree and the check tree for a command only their code has, and by a call with
+  that kept copy. Its own build is run by a builder's tree for a command only its code has, and by a call with
   `L7R_GATE_OWN_BUILD=1` or `L7R_GUARD_OWN_BUILD=1`, which is said and logged. `tests/hooks/test-one-build.sh` lists the places that compile.
+  Promotion's check tree compiles no tool: a command the kept copy does not know is not run there, is no red, and is counted on the
+  check's `left` as left to validation.
 - `shell_from_develop`: the scripts a hook runs, and the files its guard reads, are the copy kept with that build once it has parsed
   and passed a call of every event. Where the copy is missing or breaks, `main`'s answers, then the tree's own. The launcher alone,
   `scripts/hooks/l7r-hook`, is the session's own tree's.

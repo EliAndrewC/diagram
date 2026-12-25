@@ -113,8 +113,8 @@ fn a_held_tree_is_brought_onto_staging_past_a_conflict_and_nothing_is_handed_in_
     // the base's file is in the tree, and the hand-in that follows is one commit on that tip holding the work alone
     assert!(w.tree.join("b.txt").is_file());
     handed(&done(&w, &[("MSG", MSG)]));
-    let log = std::fs::read_to_string(w.common.join("builder-pool.log")).unwrap();
-    let line = log.lines().rfind(|l| l.contains("\"built_on\"")).unwrap();
+    let log = std::fs::read_to_string(w.common.join(l7r_base::names::POOL_BUILT)).unwrap();
+    let line = log.lines().last().unwrap();
     assert!(line.contains(&tip), "{line}");
     assert_eq!(w.tip(&format!("{STAGING}^")), tip);
     let changed = w.changed(STAGING);

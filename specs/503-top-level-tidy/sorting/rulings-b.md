@@ -23,7 +23,7 @@ moved them (the last column); T64 does the research pages, and the source stays 
 | entry | kind | words | applied by | done by T43 |
 |---|---|---|---|---|
 | Record a decision to ACCEPT a limitation, and the alternatives that were declined (2026-08-17) | work | `rulings-2026-08-17.md` | NEW `DECISION_RECORDED_WHERE_MADE` | moved: same; applied |
-| Do not put a question to the GM that our documentation or history already answers (2026-08-24) | work | `rulings-2026-08-24.md` | `GM_ESCALATIONS_FILTERED`, waits | held, no words moved: 516 T72 |
+| Do not put a question to the GM that our documentation or history already answers (2026-08-24) | work | `rulings-2026-08-24.md` | `GM_ESCALATIONS_FILTERED`, converted since; its rule `answered_question_cut` | moved by 516 T72: same; applied |
 | Room before packing (2026-10-12) (the first sentence) | maps | `rulings-2026-10-12.md` | NEW `ROOM_GIVEN_BEFORE_PACKING` | moved: same; applied |
 | Room before packing (2026-10-12) (the second sentence, on premodern spacing) | fact | `rulings-2026-10-12.md` | `research/questions/0032-how-our-maps-pack-a-clustered-villages-houses.drawing.html`; his reason, a pointer for T64 and no evidence: the page keeps to its sources | moved: same; the page is left for T64 |
 | Its heading is the question a reader might ask from the map (2026-09-07) | work | `rulings-2026-09-07.md` | NEW `RECORD_PAGE_WRITTEN_FOR_READER` | moved: same; applied |
@@ -40,7 +40,7 @@ moved them (the last column); T64 does the research pages, and the source stays 
 | Several sessions at once rely on make done finishing fast (2026-09-07) (a short `make done`) | work | `rulings-2026-09-07.md` | `TARGET_TIME_RATCHETED`, waits | moved: same; not joined: 516 T84 |
 | Several sessions at once rely on make done finishing fast (2026-09-07) (no overload of memory and processors) | work | `rulings-2026-09-07.md` | NEW `MEMORY_BOUGHT_WITH_TIME` | moved: same; applied |
 | Invoking a review agent: launch it EARLY, in the background, and never wait on it (2026-08-26) | work | `rulings-2026-08-26.md` | `REVIEW_OWED_ON_OCCASION`, converted; the map is handed back first, its review after | moved: same; applied |
-| WHAT GOES TO THE GM, AND WHAT DOES NOT (2026-09-12) | work | `rulings-2026-09-12.md` | `GM_ESCALATIONS_FILTERED`, waits | held, no words moved: 516 T72 |
+| WHAT GOES TO THE GM, AND WHAT DOES NOT (2026-09-12) | work | `rulings-2026-09-12.md` | `GM_ESCALATIONS_FILTERED`, converted since; its rule `review_filtered` | moved by 516 T72: same; applied |
 | Built the same day, off the shelf (T28) (2026-08-26) | work | `rulings-2026-08-26.md` | NEW `CHECKS_RERUN_ONLY_WHAT_CHANGED`; the tool then adopted, `pytest-testmon`, went with the Python engine | moved: same; applied |
 | The quick tests in their own folder (2026-08-26) | work | `rulings-2026-08-26.md` | `docs/process/iteration-loop/part-1.md`; a question answered by measurement, and the Python tests it was about are gone: no rule | moved: same; the document names the file |
 | A task clock is read, never estimated - second incident (2026-08-27) | work | `rulings-2026-08-27.md` | `GATE_TIME_ATTRIBUTED`, waits | held, no words moved: 516 T76 |

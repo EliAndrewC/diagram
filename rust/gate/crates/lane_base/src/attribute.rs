@@ -186,13 +186,33 @@ impl Red {
                 .is_some_and(|u| u.ends_with(' '))
     }
 
-    // The crates' directories of a red `test` Phase line: what the correctness tier runs again on `develop` alone, to ask whether
-    // the red is `develop`'s own. None for any other unit.
+    // The crates' directories of a red `test` Phase line. None for any other unit.
     #[must_use]
     pub fn tested_crates(&self) -> &[String] {
         match &self.kind {
             Kind::Crates(dirs) if self.unit.ends_with(" test") => dirs,
             _ => &[],
+        }
+    }
+
+    // The crates' directories of a red `test` or `build` Phase line: what the correctness tier runs on `develop` alone, since a crate that
+    // does not build there is `develop`'s own red as a failing test is. None for any other unit.
+    #[must_use]
+    pub fn probed_crates(&self) -> &[String] {
+        match &self.kind {
+            Kind::Crates(dirs) if self.of_step("test") || self.of_step("build") => dirs,
+            _ => &[],
+        }
+    }
+
+    // The failing test's file, from the tree's root, of a unit that is that file or a path its message names. None for any other unit, a
+    // path a shell check's finding names among them.
+    #[must_use]
+    pub fn test_file(&self) -> Option<&str> {
+        match &self.kind {
+            Kind::Test(test) => Some(test),
+            Kind::Named { test, .. } if test.ends_with(".rs") => Some(test),
+            _ => None,
         }
     }
 

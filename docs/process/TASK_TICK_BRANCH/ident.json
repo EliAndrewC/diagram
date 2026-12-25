@@ -59,6 +59,7 @@
     {"tests": "rust/guard/shared/lane_facts/src/builder_brief.rs::a_refusal_only_an_edit_clears_is_one_that_stands", "why": "a brief's refusals told apart, those an edit clears from those a wait does (499 T73); no tick is made or asked"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/cures.rs", "why": "the correctness tier's charge of a red on a prefix that lacks what a blocking hand-in was built on (526 T46): what is ejected or spared, never a tick"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/base.rs", "why": "the correctness tier's charge of a red develop holds itself (526 T93): what is ejected or owed, never a tick"},
+    {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/placed.rs", "why": "the correctness tier's charge of a red develop holds itself and the record places on a change (526 T94): what is ejected or owed, never a tick"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/beyond.rs", "why": "the correctness tier's charge of a red a blocking hand-in past the snapshot mends (526 T91): what is ejected or owed, never a tick"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/spared.rs", "why": "the correctness tier's charge of a hook suite's red that stands before its placed change (499 T04): what is ejected or owed, never a tick"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/tip.rs", "why": "a repair's red tests run on staging's tip before its builder is started (501 T72): what is run, closed or owed, never a tick"},

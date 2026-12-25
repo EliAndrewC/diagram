@@ -145,7 +145,7 @@ almost all of it). The GM (2026-08-26), `specs/503-top-level-tidy/rulings-2026-0
 ## WHAT GOES TO THE GM, AND WHAT DOES NOT (GM 2026-09-12)
 
 The reviewers work. What failed on feature 227 was the step AFTER them: three of its findings went to
-the GM as judgment calls, and all three came back as corrections. The GM's own diagnosis is the rule, `docs/gm-rulings.md`, "WHAT GOES TO THE GM, AND WHAT DOES NOT (2026-09-12)". That last sentence is the real cost - an
+the GM as judgment calls, and all three came back as corrections. The GM's own diagnosis is the rule, `specs/503-top-level-tidy/rulings-2026-09-12.md`, "WHAT GOES TO THE GM, AND WHAT DOES NOT (2026-09-12)". That last sentence is the real cost - an
 escalation that is not a problem teaches the GM to doubt their own reading of the ones that are.
 
 **The rule this broke already existed, in two places.** The agent's own output contract says

@@ -1,7 +1,7 @@
 <!-- page-load: kind=assertions -->
 # Brief - feature 452, session R2: write (0108, 0093, 0038, 0090)
 
-You are a FRESH session for record edits. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all.
+You are a FRESH session for record edits. Work in this tree (`/diagram/.worktrees/pages11`). The research record's `CLAUDE.md` applies to you above all.
 
 **FIRST, read `r1-write.md` beside this brief** from its top to the heading "The passes already made": its paragraphs on `F521/briefs/shared.md`, on what no session of this queue does, and on the rules of a finding bind you. Your handoff is the same, `F452/briefs/qa-handoff.md`, under a section of your own.
 

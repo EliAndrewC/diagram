@@ -14,7 +14,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use l7r_base::escape::{enough, escape_or_refuse, reason, Escape};
+use l7r_base::escape::{edit_reason, enough, escape_or_refuse, Escape};
 use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_base::state::field;
@@ -269,11 +269,9 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     if event.tool() == "Bash" {
         return decide_shell(event, session, field(input, "command"));
     }
-    let (path, new) = (field(input, "file_path"), field(input, "content"));
+    let path = field(input, "file_path");
     let shown: String = path.chars().take(200).collect();
-    let written = format!("{}{new}", field(input, "new_string"));
-    if written.contains(TOKEN) {
-        let why = reason(&written, TOKEN);
+    if let Some(why) = edit_reason(input, TOKEN) {
         if enough(&why) {
             log::fire(
                 "source-block",

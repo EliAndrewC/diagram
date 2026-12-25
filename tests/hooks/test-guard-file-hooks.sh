@@ -85,7 +85,7 @@ check ok "$ROOT/scripts/hooks/gate-hooks.sh" "GUARD_EDIT_OK - it was firing on c
 echo
 echo "4. THE REFUSAL TELLS YOU WHAT TO DO"
 # Asserts GUARD_EDIT_STATES_REASON.reason_stated.
-rc=$(run "$ROOT/Makefile")
+rc=$(run "$ROOT/scripts/hooks/make-only-hooks.sh")
 if [ "$rc" -ne 0 ] && grep -q "GUARD_EDIT_OK" "$HOOK_ERR" && grep -q "fires on correct work" "$HOOK_ERR"; then
   echo "  ok      names the escape and distinguishes legitimate edits"; PASS=$((PASS+1))
 else echo "  FAIL    refusal did not carry the escape or the categories"; FAIL=$((FAIL+1)); fi
@@ -193,6 +193,9 @@ case8 "a marker added to the root Makefile is refused, permit or not" blocked "$
 grep -q 'takes none' "$HOOK_ERR" && { echo "  ok      that refusal says why and names the command"; PASS=$((PASS+1)); } || { echo "  FAIL    the marker refusal is unhelpful"; FAIL=$((FAIL+1)); }
 case8 "an edit keeping a marker it replaces is not refused for it" ok "$FIX/Makefile" "# GUARD_EDIT_OK: old reason here" "# GUARD_EDIT_OK: old reason here, reworded" "$((T0 + 60))"
 case8 "another guard file still takes the in-file marker" ok "$FIX/scripts/hooks/x-hooks.sh" "a" "# GUARD_EDIT_OK: a reason given in the file" "$T0"
+# Asserts GUARD_EDIT_STATES_REASON.reason_stated.
+case8 "a marker the replaced text already held is no reason for this edit" blocked "$FIX/scripts/hooks/x-hooks.sh" "# GUARD_EDIT_OK: an earlier reason" "# GUARD_EDIT_OK: an earlier reason
+b" "$T0"
 ctx=$(ev "$FIX/Makefile" "" "Read" | "$HOOK" pretool 2>/dev/null)
 seen ctx -q "make guard-edit FILE=Makefile" && { echo "  ok      the root Makefile's Read names make guard-edit"; PASS=$((PASS+1)); } || { echo "  FAIL    the root Makefile's Read context: $ctx"; FAIL=$((FAIL+1)); }
 

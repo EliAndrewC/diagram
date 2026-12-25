@@ -95,12 +95,21 @@ pub fn branches(common: &Path) -> (Option<Branch>, Option<Branch>) {
     (Some(develop), main)
 }
 
+// The events of the lane's log that the progress checks read (`super::running`, `super::median`), as its lines quote them.
+const READ: [&str; 5] = [
+    "\"snapshot\"",
+    "\"run\"",
+    "\"batch\"",
+    "\"landed\"",
+    "\"fixup\"",
+];
+
 // What the progress checks read under `common`, the processes under `proc`.
 #[must_use]
 pub fn read(common: &Path, proc: &Path) -> Seen {
     let (develop, main) = branches(common);
     Seen {
-        lines: l7r_lane::lane_log::lines_of(&crate::log::path(common)),
+        lines: crate::log::holding(&crate::log::path(common), &READ),
         develop,
         main,
         takers: takers(proc),

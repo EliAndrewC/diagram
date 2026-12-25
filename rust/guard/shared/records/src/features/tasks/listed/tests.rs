@@ -132,3 +132,24 @@ fn what_is_made_of_a_root_is_made_once_while_it_stands() {
     });
     assert_eq!((cut.as_str(), next("five").as_str()), ("", "five"));
 }
+
+// Would catch: a text kept past its release, for as long as the process lives, or one lost to the next reading.
+#[test]
+fn a_release_keeps_nothing_and_the_next_reading_reads_again() {
+    let t = TempDir::new("specs-listed-release");
+    let root = t.path();
+    run(root, &["init", "-q", "-b", "main"]);
+    put(root, "specs/9-x/tasks.md", "a text of this test alone\n");
+    let rels = many();
+    let asked = |n: usize| read(root, "main", &rels[..n]);
+    let first = text(asked(LIST_FROM), "9-x/tasks.md");
+    let id = files(root, "main", 1).unwrap()["9-x/tasks.md"].clone();
+    assert!(kept(|k| k.texts.contains_key(&id)));
+    release(&root.join("beside"));
+    assert!(asked(1).is_some(), "another repository's release");
+    release(root);
+    assert!(asked(1).is_none(), "the listing went");
+    assert!(!kept(|k| k.texts.contains_key(&id)), "and its text");
+    assert_eq!(text(asked(LIST_FROM), "9-x/tasks.md"), first);
+    assert_eq!(first.as_deref(), Some("a text of this test alone\n"));
+}

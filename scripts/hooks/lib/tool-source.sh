@@ -10,13 +10,13 @@
 # minutes (docs/process/worktrees.md, "The three branches and the switch").
 #
 # WHO STILL COMPILES (`tools_which`, below; the GM, 2026-12-24: "We don't want everyone to compile their own version"): develop's refresh,
-# and beside it a builder's tree and the check tree for a command or flag that only their own code has, a call that asks by
+# and beside it a builder's tree for a command or flag that only its own code has, a call that asks by
 # `L7R_GATE_OWN_BUILD=1` or `L7R_GUARD_OWN_BUILD=1`, a suite's fixture (the target and cargo seams), and a checkout whose tools are off.
-# Every other call, a print-fresh among them, runs develop's kept copy; tests/hooks/test-one-build.sh lists the places. A BUILDER'S TREE
-# AND THE CHECK TREE RUN A KEPT BUILD WHATEVER THEY EDITED (`tools_kept_any`): first one that holds the command's own crates and all they build on (489 T64,
+# Every other call, a print-fresh among them, runs develop's kept copy; tests/hooks/test-one-build.sh lists the places. PROMOTION'S CHECK
+# TREE COMPILES NO TOOL AT ALL: a command that copy does not know is left to validation there (`tools_left`). A BUILDER'S TREE
+# RUNS A KEPT BUILD WHATEVER IT EDITED (`tools_kept_any`): first one that holds the command's own crates and all they build on (489 T64,
 # `tools_command_same`), then one that holds its own (489 T65, T66, `tools_beside`), then the nearest; what it does still build is the
-# cheap profile, in a folder of its own (`l7r-gate.sh`, "A BUILDER'S OWN BUILD IS THE CHEAP ONE"). The check tree
-# where its sources match one runs that build (461 T213, `tools_same`): the same program, not built again. Under `origin` nothing here acts: the record off, every call as before.
+# cheap profile, in a folder of its own (`l7r-gate.sh`, "A BUILDER'S OWN BUILD IS THE CHEAP ONE"). Under `origin` nothing here acts: the record off, every call as before.
 #
 # THE LAYOUT, under TOOLS (`L7R_TOOLS_DIR`, a test seam; else <home>/.cache/l7r-tools): `src/` develop's checkout, kept by a
 # private index (`src.index`) and `read-tree -u`, so a move rewrites only the files it changes and the incremental build stays warm
@@ -27,8 +27,7 @@
 # `notice` the failed build's one line, said once by the next gate call; `lock` one refresh at a time; `build.log`.
 #
 # NOTHING IS BUILT FOR STAGING'S TIP AHEAD OF AN ASK (the GM, 2026-12-23, taking out what 495 T36 and 501 T73 added): a tree there runs
-# develop's copy, a builder's the nearest kept one (`tools_kept_any`), and what the check tree builds the store (`tool-store.sh`) hands to
-# develop's refresh. The builds made as staging moved
+# develop's copy, a builder's the nearest kept one (`tools_kept_any`). The builds made as staging moved
 # cost more compile minutes than they saved (docs/process/audits/build-slot/part-8.md, with what would bring them back).
 #
 # KEEP THE LAST GOOD BUILD: a develop that does not compile, or whose `l7r-guard --self-check` or `l7r-gate --version` fails, is
@@ -459,9 +458,10 @@ tools_paper() {
 # - `kept`, the default: develop's one build, TOOLS_BIN, empty where none is kept. Nothing is compiled for the call; where develop has
 #   moved on, its one refresh is started (`tools_check`), and with `wait` it is waited for (`ahead`: `tools_ahead`);
 # - `builder`: a tree work is done in (`tools_builder_tree`): a kept build, but for an edit of the tool's own code (`tools_kept_any`);
-# - `own`: the launcher's own way. The correctness tier's tree, which it gives a kept build too (`tools_kept_any`; the GM, 2026-12-24), but
-#   for a word only the snapshot's code has; the tree's own build for a tree of no repository, or of one whose tools are off or another checkout's; and a call that asked by L7R_GATE_OWN_BUILD=1 or L7R_GUARD_OWN_BUILD=1, TOOLS_ASKED set, which
-#   the launcher says and logs.
+# - `own`: the launcher's own way: the tree's own build for a tree of no repository, or of one whose tools are off or another checkout's;
+#   and a call that asked by L7R_GATE_OWN_BUILD=1 or L7R_GUARD_OWN_BUILD=1, TOOLS_ASKED set, which the launcher says and logs.
+# A light tree, a paperwork one and PROMOTION'S CHECK TREE are `kept` whatever the tools are and whatever a call asks: none compiles
+# (the GM, 2026-12-24: tools are compiled in one place, for develop, and promotion has no compile check).
 # <ask> is `hook` (a hook's call or query), `state` (a command on the hooks' state), `tools` (a runner's), each develop's in any tree; `own`;
 # or empty. WHY (the GM, 2026-11-29 to 2026-12-24: "develop will compile the canonical copies of the tools, and then we use those ... We
 # don't want everyone to compile their own version"): the coordinator's tree, at staging, built its own wherever a command's crates
@@ -471,7 +471,7 @@ tools_which() {
   local tree=$1 name=$2 ask=$3 kept=
   TOOLS_WHICH=own TOOLS_BIN= TOOLS_ASKED=
   tools_clone_of "$tree"
-  if tools_light "$tree" || tools_paper "$tree"; then kept=1; fi  # whatever the tools are, neither compiles
+  if tools_never "$tree"; then kept=1; fi
   if [ -z "$TOOLS_CLONE" ]; then TOOLS_LINE=
   else
     if [ "${4:-}" = ahead ]; then tools_ahead "$TOOLS_CLONE" "$name"; else tools_check "$TOOLS_CLONE" ${4:-}; fi
@@ -481,11 +481,28 @@ tools_which() {
   case $ask in hook|state|tools) kept=1 ;; esac
   tools_common_of "$tree"  # `tools_check` may have read another tree's
   if [ -n "$kept" ]; then TOOLS_WHICH=kept
-  elif tools_check_tree "$tree"; then [ "$ask" != own ] || TOOLS_ASKED=1; return 0
   elif tools_builder_tree "$tree"; then TOOLS_WHICH=builder; return 0
   elif [ "$ask" = own ]; then TOOLS_ASKED=1; return 0
   else TOOLS_WHICH=kept; fi
   [ "${4:-}" = ahead ] || tools_use "$TOOLS_CLONE" "$name"
+}
+
+# tools_never <tree>: true for a tree that compiles no tool whatever it holds and is asked (TOOLS_COMMON as `tools_clone_of` read it)
+tools_never() { tools_light "$1" || tools_paper "$1" || tools_check_tree "$1"; }
+
+# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
+# tools_left <tree> <name> <word>...: true, its one line said, where <tree> is promotion's check tree and <word>... is a command the kept
+# copy, TOOLS_BIN, does not know (`tools_unknown`): it is not run there and is no red. The runner counts the lines on the check's entry
+# (`left`, rust/gate/crates/lane_tier/src/snapshot.rs). WHY (the GM, 2026-12-24): no tool is compiled in promotion, and a shared build that
+# fails after one opens a repair
+tools_left() {
+  local tree=$1 name=$2 sha
+  tools_common_of "$tree"; tools_check_tree "$tree" || return 1
+  shift 2
+  case ${1:-} in ''|layout|log|escape|json-field|--version) return 1 ;; esac
+  tools_first "${TOOLS_BIN%/*}/commit"; sha=$TOOLS_LINE
+  [ -n "$sha" ] && tools_unknown "$tree" "$sha" "$name" "$@" || return 1
+  echo "${0##*/}: not run in promotion: '$*' - develop's kept $name, ${sha:0:10}, has no $TOOLS_WORD; left to validation" >&2
 }
 
 # tools_kept_wait <name>: TOOLS_BIN, develop's build of <name>, its refresh waited for where none is kept yet (`tools_which` first)
@@ -501,7 +518,7 @@ tools_kept_wait() {
 tools_no_compile() {
   [ "${TOOLS_WHICH:-own}" = kept ] || return 1
   local own="L7R_GATE_OWN_BUILD=1"; [ "$2" != l7r-guard ] || own="L7R_GUARD_OWN_BUILD=1"
-  if tools_light "$1" || tools_paper "$1"; then own="a builder's tree tries a change of the tool"; else own="$own builds and runs the tree's own"; fi
+  if tools_never "$1"; then own="a builder's tree tries a change of the tool"; else own="$own builds and runs the tree's own"; fi
   echo "${0##*/}: refused - ${1##*/} compiles no $2: it runs develop's kept copy, $TOOLS/good/$2, and none is there (why: $TOOLS/build.log; mend it on develop, whose next refresh builds it); $own" >&2
 }
 
@@ -572,36 +589,39 @@ tools_own() {
 # Because if there are bugs, then we will catch them at promotion. ... Unless we are modifying the code for a tool itself, we do not
 # rebuild the tool in a builder"): l7r-rust alone was built ten times, 39 minutes, in three hours; in the 92 minutes after it stopped the
 # other tools were, 9 times, 48 minutes. The change is tried by its crates' own tests.
-# THE CHECK TREE'S TOO (the GM, 2026-12-24, asked whether promotion goes on building its own copy of l7r-rust, 60 builds and 156 minutes in
-# 36 hours: "we should just use Develop's copy"): a changed tool judges the batch after its own, and one that judges wrongly is mended on
-# develop. A suite's call there builds what it tests, as a builder's does.
-# THE ONE CASE THAT BUILDS: the command, its subcommand or a flag is named in the tool's OWN code (`tools_own`) and not in the kept
-# build's - a task that adds one and calls it - since the older program only answers a usage refusal.
+# THE ONE CASE THAT BUILDS: a command the kept build does not know (`tools_unknown`), a task's that adds one and calls it.
 # What an older copy does miss is a changed rule or a key newly read from the tree; the launcher's line says so under a red.
 # PROCESS: NONE
 tools_kept_any() {
-  local tree=$1 name=$2 sha w n=0
-  tools_builder_tree "$tree" || tools_check_tree "$tree" || return 1
+  local tree=$1 name=$2 sha
+  tools_builder_tree "$tree" || return 1
   tools_newest "$tree" "$name" "$3" || tools_use "$3" "$name"
   [ -n "$TOOLS_BIN" ] || return 1
   tools_first "${TOOLS_BIN%/*}/commit"; sha=$TOOLS_LINE
+  shift 3
+  ! tools_unknown "$tree" "$sha" "$name" "$@" || { TOOLS_BIN= TOOLS_BESIDE_WHY="the kept build has no $TOOLS_WORD"; return 1; }
+}
+
+# tools_unknown <tree> <sha> <name> <word>...: true where the command, its subcommand or a flag among <word>... is named in the tool's OWN
+# code (`tools_own`) as <tree> holds it and not in commit <sha>'s: a build of <sha> would only answer a usage refusal. TOOLS_WORD, that
+# word, quoted. A word that neither holds is the caller's mistake, for the kept build to refuse
+tools_unknown() {
+  local tree=$1 sha=$2 name=$3 w n=0
   shift 3
   tools_own "$name" "$@"
   for w in "$@"; do
     n=$((n + 1))
     case $w in --*) ;; *[!a-z-]*|'') continue ;; *) [ "$n" -le 2 ] || continue ;; esac
-    w="\"${w%%=*}\""
-    git -C "$tree" grep -qF -e "$w" "$sha" -- "${TOOLS_OWN_IN[@]}" ':(exclude)*.toml' 2>/dev/null && continue
-    git -C "$tree" grep -qF --untracked -e "$w" -- "${TOOLS_OWN_IN[@]}" ':(exclude)*.toml' 2>/dev/null || continue
-    TOOLS_BIN= TOOLS_BESIDE_WHY="the kept build has no $w"
-    return 1
+    TOOLS_WORD="\"${w%%=*}\""
+    git -C "$tree" grep -qF -e "$TOOLS_WORD" "$sha" -- "${TOOLS_OWN_IN[@]}" ':(exclude)*.toml' 2>/dev/null && continue
+    git -C "$tree" grep -qF --untracked -e "$TOOLS_WORD" -- "${TOOLS_OWN_IN[@]}" ':(exclude)*.toml' 2>/dev/null && return 0
   done
-  return 0
+  return 1
 }
 
 # tools_check_tree <tree>: true where <tree> is the correctness tier's, whose HEAD is a promotion's snapshot (the layout's `check` role
 # tree; TOOLS_COMMON as `tools_clone_of` read it)
-tools_check_tree() { [ -n "$TOOLS_COMMON" ] && [ "$1" = "${TOOLS_COMMON%/.git}/.worktrees/check" ]; }
+tools_check_tree() { [ -n "${TOOLS_COMMON:-}" ] && [ "$1" = "${TOOLS_COMMON%/.git}/.worktrees/check" ]; }
 
 # tools_beside_kept <tree> <name> <stamp> <own path>...: TOOLS_BIN, the <name> of the kept build `tools_beside` matched before, true while that build
 # stands, the tree's HEAD is the one matched and no <own path> is newer than the stamp: one `git rev-parse` and one `find` a call;
@@ -622,11 +642,8 @@ tools_beside_kept() {
 # the workspace's files, the program's own flags and versions - are HEAD's,
 # uncommitted and untracked files included; HEAD is a commit of develop or of staging; and a kept build's commit holds HEAD's <own path>s and
 # <built-on path>s alike. WHY: 56 builds, 2,871 s and 2,496 s of slot wait in 18.3 h, of a program whose checks compile the edit anyway
-# (`docs/records/measurements/2026-12-18/489-t62-tool-builds/results.md`, row E; the paperwork commands row D, 33 builds, 2,879 s). A BUILDER'S TREE (`tools_builder_tree`),
-# and THE CHECK TREE FOR l7r-rust ALONE (516 T54, `docs/process/audits/build-slot/part-7.md`): 23 of 40 promotions that waited for tools or
-# built them, 90 min in two days, had changed none of its own crates. Its snapshot may stand off both branches (a change taken out), so
-# that is not asked of it: a kept build's own paths are held to HEAD's either way. What it does not serve there `tools_kept_any` does; the lane's
-# tree runs develop's (`tools_which`). l7r-rust's
+# (`docs/records/measurements/2026-12-18/489-t62-tool-builds/results.md`, row E; the paperwork commands row D, 33 builds, 2,879 s). A BUILDER'S TREE
+# ALONE (`tools_builder_tree`): every other runs develop's (`tools_which`). l7r-rust's
 # stamp is named `.tools-same.*`, so `tools_prune` keeps the build it names; a paperwork command's `.tools-closure.*`, one a crate, pins none.
 # AN OLDER DEVELOP BUILD OF THE SAME OWN CODE (499 T78): where no kept build holds HEAD's built-on paths too, the newest kept build of
 # a commit HEAD descends from whose <own path>s equal HEAD's runs, and TOOLS_OLDER says so for the launcher's line. WHY: of 29 builds
@@ -644,15 +661,14 @@ tools_beside_kept() {
 # `kept_why`, which `make tool-builds` classes by. WHY: 25 of 2026-12-19/20's 33 such builds (D 9, 1,529 s; E 16, 2,063 s) built
 # though the build log held a kept build of their HEAD among the newest 8, and no log said which of these asks had failed.
 tools_beside() {
-  local tree=$1 name=$2 stamp=$3 own=() sha head check=
+  local tree=$1 name=$2 stamp=$3 own=() sha head
   shift 3
   while [ "$1" != -- ]; do own+=("$1"); shift; done
   shift
   TOOLS_BIN= TOOLS_OLDER= TOOLS_BESIDE_WHY="no task branch"
-  [ "$name" = l7r-rust ] && tools_check_tree "$tree" && check=1
-  [ -n "$check" ] || tools_builder_tree "$tree" || return 1
+  tools_builder_tree "$tree" || return 1
   TOOLS_BESIDE_WHY="HEAD off develop and staging"
-  head=$(git -C "$tree" rev-parse HEAD 2>/dev/null) && { [ -n "$check" ] || git -C "$tree" merge-base --is-ancestor HEAD refs/heads/develop 2>/dev/null \
+  head=$(git -C "$tree" rev-parse HEAD 2>/dev/null) && { git -C "$tree" merge-base --is-ancestor HEAD refs/heads/develop 2>/dev/null \
     || git -C "$tree" merge-base --is-ancestor HEAD refs/heads/staging 2>/dev/null; } || return 1
   # the stamp's time is taken BEFORE the compare, so an edit made during it is newer than the stamp
   TOOLS_BESIDE_WHY="stamp unwritable"

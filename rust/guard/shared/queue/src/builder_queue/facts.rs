@@ -263,7 +263,9 @@ impl Reads {
                 .iter()
                 .flat_map(|(_, f)| [format!("{f}/{index}"), format!("{f}/{done}")]),
         );
-        let read = l7r_records::features::spec_dir::blobs(clone, STAGING, &rels);
+        let mut read = l7r_records::features::spec_dir::blobs(clone, STAGING, &rels);
+        let names: Vec<&str> = asked.iter().map(|(_, r)| r.as_str()).collect();
+        let own_texts = l7r_records::features::spec_dir::handed(&mut read, &names);
         let first = |f: &str, rel: &str| read.get(&format!("{f}/{rel}")).cloned().flatten();
         let parts: Vec<String> = archived
             .iter()
@@ -282,8 +284,8 @@ impl Reads {
         let files = task_view::of_names(clone, STAGING, &features);
         let files: BTreeMap<&str, _> = features.into_iter().zip(files).collect();
         let mut texts = self.texts.borrow_mut();
-        for (at, rel) in &asked {
-            let text = read.get(rel).cloned().flatten().unwrap_or_default();
+        for ((at, rel), text) in asked.iter().zip(own_texts) {
+            let text = text.unwrap_or_default();
             let (feature, name) = rel.split_once('/').unwrap_or_default();
             let own = files.get(feature).map_or(&[][..], Vec::as_slice);
             texts.insert(at.clone(), task_view::added(name, text, own));
@@ -294,7 +296,7 @@ impl Reads {
             };
             texts.insert(at, l7r_records::features::archive::text(&both, done));
         }
-        drop(texts);
+        drop((texts, read, more));
         self.preload_parts(clone, dirs);
     }
 
@@ -330,11 +332,11 @@ impl Reads {
                 return;
             }
             let rels: Vec<&str> = asked.iter().map(|(_, r)| r.as_str()).collect();
-            let read = l7r_records::features::spec_dir::blobs(clone, STAGING, &rels);
-            let mut texts = self.texts.borrow_mut();
-            for (at, rel) in asked {
-                texts.insert(at, read.get(&rel).cloned().flatten().unwrap_or_default());
-            }
+            let mut read = l7r_records::features::spec_dir::blobs(clone, STAGING, &rels);
+            let own = l7r_records::features::spec_dir::handed(&mut read, &rels);
+            let texts = own.into_iter().map(Option::unwrap_or_default);
+            let ats = asked.iter().map(|(at, _)| at.clone());
+            self.texts.borrow_mut().extend(ats.zip(texts));
         }
     }
 

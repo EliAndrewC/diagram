@@ -1,7 +1,7 @@
 ## A review's findings are filtered (2026-09-12)
 
 - **Weighed**: the rule left as text, against a mechanism, after five items off two settlement reviews reached the GM and three came back as corrections (the GM, 2026-09-12,
-  in part in `docs/gm-rulings/part-3.md`, "WHAT GOES TO THE GM, AND WHAT DOES NOT"; the rest recorded in this decision's own old text alone,
+  in part in `specs/503-top-level-tidy/rulings-2026-09-12.md`, "WHAT GOES TO THE GM, AND WHAT DOES NOT"; the rest recorded in this decision's own old text alone,
   `docs/process/GM_ESCALATIONS_FILTERED/decision.md` at 367ce0e13e).
 - **Taken**: `review_filtered`, armed by the dispatch and disarmed by the filter's, for `why.md`'s reasons.
 - **Rejected**: the rule left in the review agent's contract and the research doctrine, where it stood and was disregarded; reading
@@ -179,3 +179,11 @@
 - **Reopens**: most of the holds of a week found wrong, read beside their messages, or a lapse the GM meets that it passed.
 - **Measurements**:
   - `measurements/results/2026-12-24T20-55-00Z/results.md`: 11 holds in the last week's 488 messages, 7 right; 5 in the 255 before, 4 right.
+
+## A question our own documents answer (2026-08-24, 516 T72)
+
+- **Weighed**: a ruling asked for whenever a session is in doubt, against the written answer followed unless there is a specific reason not to.
+- **Taken**: `answered_question_cut`. The GM ruled it: `specs/503-top-level-tidy/rulings-2026-08-24.md`. A session had read what the code's
+  own comments say a paddy's tint means, found it clear, and queued a ruling on it all the same.
+- **Rejected**: the rule left in `docs/guidance/research/research-doctrine/part-1.md` alone, where the filter, which cuts the items, did not read it.
+- **Reopens**: a question cut under this rule whose written answer proves wrong, where the session had a reason to doubt it and it was not told to him.

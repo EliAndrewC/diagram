@@ -343,35 +343,41 @@ pub fn blobs(
     {
         return read;
     }
-    let mut out = rels.iter().map(|r| (r.as_ref().to_owned(), None)).collect();
-    batch(dir, &mut out, rels, |r| format!("{rev}:{spec}/{r}"));
+    let rels: Vec<&str> = rels.iter().map(AsRef::as_ref).collect();
+    let mut out = rels.iter().map(|r| ((*r).to_owned(), None)).collect();
+    batch(dir, &mut out, &rels, &|r| format!("{rev}:{spec}/{r}"));
     out
 }
 
-// Reads into `out` the objects `rels`, each asked of git under `dir` as `name` words it; git is not started for none.
+// The names one `git cat-file` is asked: its reply stands whole in memory beside the bodies parsed of it, and a ranking's ask for every
+// feature's files in one was 134 MB of the lane's runner and of the coordinator's watchdog (2026-12-24).
+// PROCESS: GUESS
+const ASKED_AT_ONCE: usize = 128;
+
+// Reads into `out` the objects `rels`, each asked of git under `dir` as `name` words it, [`ASKED_AT_ONCE`] of them to a git; git is not
+// started for none. Not generic: line coverage counts each instantiation by itself.
 fn batch(
     dir: &Path,
     out: &mut std::collections::HashMap<String, Option<String>>,
-    rels: &[impl AsRef<str>],
-    name: impl Fn(&str) -> String,
+    rels: &[&str],
+    name: &dyn Fn(&str) -> String,
 ) {
-    if rels.is_empty() {
-        return;
+    for some in rels.chunks(ASKED_AT_ONCE) {
+        let ask = some.iter().fold(String::new(), |mut ask, r| {
+            ask.push_str(&name(r));
+            ask.push('\n');
+            ask
+        });
+        let mut cmd = std::process::Command::new("git");
+        cmd.arg("-C").arg(dir).args(["cat-file", "--batch"]);
+        // git that cannot be started or waited on reads as an empty reply: every file of it `None`
+        let done = l7r_base::spawn::fed(&mut cmd, ask).ok();
+        if !done.as_ref().is_some_and(|d| d.status.success()) {
+            listed::failed();
+        }
+        let stdout = done.map(|d| d.stdout).unwrap_or_default();
+        parse_batch(out, some, &stdout);
     }
-    let ask = rels.iter().fold(String::new(), |mut ask, r| {
-        ask.push_str(&name(r.as_ref()));
-        ask.push('\n');
-        ask
-    });
-    let mut cmd = std::process::Command::new("git");
-    cmd.arg("-C").arg(dir).args(["cat-file", "--batch"]);
-    // git that cannot be started or waited on reads as an empty reply: every file `None`
-    let done = l7r_base::spawn::fed(&mut cmd, ask).ok();
-    if !done.as_ref().is_some_and(|d| d.status.success()) {
-        listed::failed();
-    }
-    let stdout = done.map(|d| d.stdout).unwrap_or_default();
-    parse_batch(out, rels, &stdout);
 }
 
 // `git cat-file --batch`'s reply `stdout` to the asks `rels`, in order, into `out`: a blob's body under its name, a missing

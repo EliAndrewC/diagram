@@ -451,3 +451,21 @@ fn the_same_check_s_finding_on_another_file_is_still_its_own_change_s() {
     step_once(&w);
     assert_eq!(ejected(&w), [x, y]);
 }
+
+// A finding placed on a change that waits for the open repair: the change is not ejected, so `develop` is not run for it.
+#[test]
+fn a_finding_of_a_waiting_change_is_not_asked_of_develop() {
+    let w = world("on-top-waiting");
+    // ejected and reverted, its repair open
+    let x = hand(&w, "T30", &["z.txt"], &[], "");
+    step_once(&w);
+    assert_eq!(ejected(&w), [x.clone()]);
+    let waiting = hand(&w, "T31", &[OTHER_RACE], &[&x], "");
+    carried(&w, &waiting);
+    step_once(&w);
+    let placed = of(&w, "attribute").pop().unwrap();
+    assert_eq!(placed["candidates"], json!([waiting]));
+    let id = placed["id"].as_str().unwrap();
+    assert!(prefix_runs(&w, id).is_empty());
+    assert_eq!(ejected(&w), [x]);
+}

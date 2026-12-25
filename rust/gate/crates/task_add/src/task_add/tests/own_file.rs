@@ -143,7 +143,20 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
         "{}",
         task.text
     );
-    assert!(task.text.contains("### F9001.T10 Performance checklist"));
+    // its headings open with the bare id, so its section is the whole of it, not the title alone (T34)
+    assert!(!task.text.contains("### F9001"), "{}", task.text);
+    let plan = l7r_records::features::archive::plan_parts::full(&root.join("specs/9001-x"));
+    let section = l7r_base::plan_text::task_sections(&plan)["T10"].clone();
+    for part in [
+        "(<why:",
+        "Approach (checklist part A)",
+        "Performance checklist",
+    ] {
+        assert!(
+            section.contains(&format!("### T10 {part}")),
+            "{part}: {section}"
+        );
+    }
     assert!(
         changed(&root).lines().all(|l| l.starts_with("?? ")),
         "{}",
@@ -179,6 +192,16 @@ fn a_draft_s_header_is_taken_and_a_likely_misspelling_warned_of() {
         .others
         .contains(&("research".to_owned(), "none".to_owned())));
     assert!(task.text.starts_with("### S1 Approach\n"), "{}", task.text);
+    // in a feature `{T}` is the whole id in the header, as `moved-from` or a wait has one, and the bare id in the text
+    let draft = "---\nmoved-from: {T}\n---\n\n### {T} Approach\n\n- {T} does it.\n";
+    put(&root, "own.md", draft);
+    let (said, _) = file(&root, &["9001", "--section", "own.md"], "drafted", &kind);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let task = read(&root, "specs/9001-x/tasks/F9001.T10.md");
+    assert!(task
+        .others
+        .contains(&("moved-from".to_owned(), "F9001.T10".to_owned())));
+    assert_eq!(task.text.trim_end(), "### T10 Approach\n\n- T10 does it.");
     // a mistyped tag of the title's is warned of too, and kept in it; any other bracket is the title's without a word
     let (said, _) = file(&root, &[], "[bugifx] [odd] a slip", &kind);
     assert!(

@@ -52,5 +52,3 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T98 [perf] [kind: speed/tooling] [benefit: 1 min/day, 24.5 M of the 164 M instructions of a plain ls's 91 ms check (callgrind, 491 T86), at an assumed 5,000 commands a day] every guarded tool call reads and parses every task start of the clone to name its event line's task: starts_where in rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs; read the starts from their end, or pass over a line that names another tree before parsing it (found by 491 T86, 2026-12-24)
       research: rendering
-- [ ] T94 [bugfix] [kind: local/tooling] a red of develop's own that is no crate's test and no hook suite's (a lint, a shell check's finding), and that the record places on a change since the change touched the file it names, ejects that change with no run of develop: charge() of rust/gate/crates/lane_tier/src/snapshot/red.rs asks the prefix before a placed change for hook suites alone (stands_before in red/bisect.rs), and develops() probes crate tests alone; read in the code 2026-12-24 by 526 T93, never observed
-      research: rendering

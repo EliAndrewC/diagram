@@ -372,9 +372,9 @@ pub fn open_with(common: &Path, ticks: &mut l7r_records::features::tasks::TextsA
     if entries.is_empty() {
         return Vec::new();
     }
-    let lane = lines(&dir.join(l7r_base::names::LANE_LOG));
-    let pool = lines(&common.join(l7r_base::names::POOL_LOG));
-    open_in(common, ticks, entries, &lane, &pool)
+    // the logs shared, as the offer's own reading shares them: a runner asks this at every sweep, and a copy of both was 200 MB
+    let read = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
+    open_in(common, ticks, entries, read.lane(), read.pool())
 }
 
 #[cfg(test)]
@@ -621,7 +621,7 @@ pub(crate) fn offer_in(held: &[Tree], read: &l7r_lane::lane_wake::Reading) -> Of
 }
 
 mod runner;
-use runner::open_read;
+pub use runner::open_read;
 pub(crate) use runner::runner_owned_read;
 pub use runner::{
     runner_held, runner_held_for, runner_held_in, runner_owned, runner_owned_why, FIXUP_UNBUILT,
