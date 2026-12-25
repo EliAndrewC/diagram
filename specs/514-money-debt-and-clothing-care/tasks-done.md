@@ -4,3 +4,7 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. 0502 to 0505, 0567 and 0568 on staging, their checks in briefs/c1-checks.md and c4-checks.md
+- [x] T02 [kind: docs/map] S2+C2, queue B: collecting a debt (diagram#50 Q2), default, bankruptcy and cancellation (Q3), and the comparative question if its sources are read (D1, D3, D5-D7; FR-001, FR-003 to FR-011) - briefs/s2-write.md, then briefs/c2-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0478 to 0482, 0488, 0500 and 0566 on staging, their checks in briefs/c2-checks.md and c4-checks.md
