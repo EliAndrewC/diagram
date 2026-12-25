@@ -267,14 +267,28 @@ fn dash_m_words(seg: &[Word]) -> Vec<Word> {
                 ..w.clone()
             });
         } else if hit(&GLUED_M, &w.value) && !w.value.starts_with("--") {
-            let rest = w.value.split_once('m').map_or("", |(_, r)| r);
+            let rest = |t: &str| t.split_once('m').map_or("", |(_, r)| r).to_owned();
             out.push(Word {
-                value: rest.to_owned(),
+                value: rest(&w.value),
+                raw: rest(&w.raw),
                 ..w.clone()
             });
         }
     }
     out
+}
+
+// Whether the word opens on a quoted piece and bare text runs on from its close, as `"the "big` does: the first word the shell makes of
+// `"the "big one" fix"`, whose other words git takes for paths. A `(`, `)`, `<` or `>` ends the word for the shell, so `"x")` does not.
+fn runs_on(w: &Word) -> bool {
+    let chars: Vec<char> = w.raw.strip_prefix('$').unwrap_or(&w.raw).chars().collect();
+    if !matches!(chars.first(), Some('"' | '\'')) {
+        return false;
+    }
+    let close = take_piece(&chars, 0, &mut Word::default());
+    chars
+        .get(close)
+        .is_some_and(|c| !matches!(c, '(' | ')' | '<' | '>'))
 }
 
 // PROCESS: SHELL_COMMAND_CHECKED_FIRST.commit_dash_m
@@ -294,7 +308,7 @@ fn commit_dash_m_problem(cmd: &str) -> Option<String> {
             if w.value.contains('"') {
                 return Some("a double quote inside a -m message".to_owned());
             }
-            if w.chunks > 1 {
+            if w.chunks > 1 || runs_on(w) {
                 let shown: String = w.raw.chars().take(60).collect();
                 return Some(format!("a -m message assembled from several quoted pieces ({shown}) - the shell closes the first quote early, so git receives a message nobody wrote"));
             }

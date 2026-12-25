@@ -93,6 +93,29 @@ fn a_dash_m_that_needs_a_heredoc_is_named() {
             .is_some()
     );
     assert!(commit_dash_m_problem("git commit -m\"a\nb\"").is_some());
+    // an inner quote around a phrase leaves one quoted piece in the message's word, the rest going to git as paths
+    for cut in [
+        r#"git commit -m "the "big one" fix""#,
+        r#"git commit -am "the "big one" fix""#,
+        r#"git commit -m"the "big one" fix""#,
+        r#"git commit --message="the "big one" fix""#,
+        "git commit -m 'the 'big one' fix'",
+        r#"git commit -m ""big one" fix""#,
+    ] {
+        let said = commit_dash_m_problem(cut).unwrap_or_default();
+        assert!(said.contains("several quoted pieces"), "{cut}");
+        assert_eq!(commit_dash_m_rewrite(cut), None, "{cut}");
+    }
+    for whole in [
+        r#"(cd a && git commit -m "a message")"#,
+        r#"git commit -m "a message">log"#,
+        r#"git commit -m"a message""#,
+        "git commit -m $'a message'",
+        "git commit -m fix:' a message'",
+        "git commit -m one",
+    ] {
+        assert_eq!(commit_dash_m_problem(whole), None, "{whole}");
+    }
     assert_eq!(commit_dash_m_problem("A=b"), None);
     assert_eq!(commit_dash_m_problem("git -q"), None);
 }
@@ -112,6 +135,19 @@ fn a_co_author_arrives_by_every_route() {
         co("git commit -F - <<'EOF'\nx\n\nClaude-Session: https://example\nEOF"),
         None
     );
+    // git's `--trailer` takes `=` for its `:`, which a message's own line does not
+    for equals in [
+        "git commit -m x --trailer 'Co-authored-by=X <x@example.com>'",
+        "git commit -m x --trailer='Co-authored-by = X <x@example.com>'",
+    ] {
+        let said = co(equals).unwrap_or_default();
+        assert!(said.contains("'x@example.com'"), "{equals}");
+    }
+    assert_eq!(
+        co("git commit -m x --trailer 'Co-authored-by=C <noreply@anthropic.com>'"),
+        None
+    );
+    assert_eq!(co("git commit -m 'co-authored-by=x'"), None);
     let dir = l7r_base::tempdir::TempDir::new("guard-shell-msg");
     let f = dir.join("msg");
     std::fs::write(&f, "x\n\nCo-Authored-By: A <a@b.c>\n").unwrap();
@@ -121,6 +157,25 @@ fn a_co_author_arrives_by_every_route() {
     assert_eq!(co("git commit -F /no/such"), None);
     std::fs::write(&f, "x".repeat(200_000)).unwrap();
     assert_eq!(co(&format!("git commit -F {path}")), None);
+}
+
+// a heredoc's delimiter is any word, and a body's line that is another word ends nothing
+// Asserts SHELL_COMMAND_CHECKED_FIRST.coauthor_address.
+#[test]
+fn a_message_is_read_under_any_heredoc_delimiter() {
+    for (open, close) in [
+        ("<<'END-MSG'", "END-MSG"),
+        ("<<\"END MSG\"", "END MSG"),
+        ("<<\\EOF", "EOF"),
+        ("<<EOF.1", "EOF.1"),
+        ("<<-'E-F'", "\tE-F"),
+    ] {
+        let of = |who: &str| {
+            format!("git commit -F - {open}\nx\n\nEND\n\nCo-Authored-By: A <{who}>\n{close}")
+        };
+        assert!(co(&of("a@b.c")).is_some(), "{open}");
+        assert_eq!(co(&of("noreply@anthropic.com")), None, "{open}");
+    }
 }
 
 // Asserts SHELL_COMMAND_CHECKED_FIRST.message_moved.

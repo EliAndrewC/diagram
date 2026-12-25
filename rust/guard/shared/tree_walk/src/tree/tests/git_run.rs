@@ -75,6 +75,7 @@ fn the_text_a_shell_runs_is_read_as_commands() {
         "cd /x; bash --norc -c 'git log'",
         "eval 'git -C /x' log",
         "bash <<'EOF'\ngit -C /x log\nEOF",
+        "bash <<'END-RUN'\nEND\ngit -C /x log\nEND-RUN",
         "bash <<'EOF'\n# a body longer than the line that feeds it to the shell\ngit -C /x log\nEOF",
         "cat <<'EOF' | sh\ngit -C /x log\nEOF",
         "bash -c \"bash -c 'git -C /x log'\"",

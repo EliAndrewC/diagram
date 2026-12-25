@@ -7,7 +7,6 @@
 - `plan/09-t21-to-t31.md`
 - `plan/10-t32-to-t23.md`
 - `plan/11-t24-to-t26.md`
-- `plan/12-t27-to-t30.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
 ### T34 (<why: the finding or measurement that files it>)

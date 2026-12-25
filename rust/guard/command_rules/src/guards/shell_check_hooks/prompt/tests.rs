@@ -11,6 +11,9 @@ fn a_quoted_heredoc_body_holding_a_recipe_substitution_is_refused() {
         "cd /t && cat >> r.rs <<'E'\n    r#\"@c=$$(git rev-parse --git-common-dir); rm \"$$c/next\"\"#,\nE\ngrep -n x r.rs",
         "python3 - <<\"PY\"\ns='\\t@\"$$(git rev-parse --show-toplevel)/x\"'\nPY",
         "cat <<-\\EOF > f\n\tb=$$(basename $$h)\n\tEOF",
+        // a delimiter that is no plain word
+        "cat > f <<'END-PY'\na=$$(true)\nEND-PY",
+        "cat > f <<\\EOF.1\na=$$(true)\nEOF.1",
     ] {
         let said = harness_prompt(cmd).unwrap_or_default();
         assert!(said.contains("Write tool"), "{cmd}");

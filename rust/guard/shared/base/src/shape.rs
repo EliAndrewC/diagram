@@ -25,19 +25,24 @@ fn could_end_at_dash_c(text: &str) -> bool {
 
 // A heredoc: its opener's words after the delimiter (`cat <<'EOF' > f`, `python3 - <<'PY' | tee o`) kept as group 2, since they are
 // the command's own; a newline a backslash continues is among them, the body beginning at the line's own end.
+// A delimiter is any word (`END-MSG`, `EOF.1`), taken whole, so that a body's line `END` does not end `END-MSG`.
 static HEREDOC: Lazy = Lazy::new(could_heredoc, || {
     crate::regex::build(
-        r#"(?sm)<<-?[ \t]*['"\\]?(\w+)['"]?([^\n\\]*(?:\\.[^\n\\]*)*)\n.*?^[ \t]*\1\b"#,
+        r#"(?sm)<<-?[ \t]*['"\\]?((?>(?<=')[^'\n]+|(?<=")[^"\n]+|[^\s'"\\;&|<>()`]+))['"]?([^\n\\]*(?:\\.[^\n\\]*)*)\n.*?^[ \t]*\1(?![^\s'"\\;&|<>()`])"#,
     )
     .expect("the heredoc pattern")
 });
 static QUOTED_HEREDOC: Lazy = Lazy::new(could_heredoc, || {
-    crate::regex::build(r#"(?sm)<<-?\s*(?:'(\w+)'|"(\w+)"|\\(\w+))(.*?)^[ \t]*(?:\1|\2|\3)[ \t]*$"#)
-        .expect("the quoted heredoc pattern")
+    crate::regex::build(
+        r#"(?sm)<<-?\s*(?:'([^'\n]+)'|"([^"\n]+)"|\\((?>[^\s'"\\;&|<>()`]+)))(.*?)^[ \t]*(?:\1|\2|\3)[ \t]*$"#,
+    )
+    .expect("the quoted heredoc pattern")
 });
 static UNQUOTED_HEREDOC: Lazy = Lazy::new(could_heredoc, || {
-    crate::regex::build(r"(?sm)<<-?\s*([A-Za-z_]\w*)[^\n]*\n(.*?)^[ \t]*\1[ \t]*$")
-        .expect("the unquoted heredoc pattern")
+    crate::regex::build(
+        r#"(?sm)<<-?\s*([A-Za-z_](?>[^\s'"\\;&|<>()`]*))[^\n]*\n(.*?)^[ \t]*\1[ \t]*$"#,
+    )
+    .expect("the unquoted heredoc pattern")
 });
 static BACKTICK_SPAN: Lazy = Lazy::new(
     |t| t.contains('`'),
@@ -427,6 +432,9 @@ mod tests {
             "cat <<'E'\n`b`\nE",
             "cat <<\"E\"\n`b`\nE",
             "cat <<\\E\n`b`\nE",
+            "cat <<'END-MSG'\n`b`\nEND-MSG",
+            "cat <<\"END MSG\"\n`b`\nEND MSG",
+            "cat <<\\E.1\n`b`\nE.1",
             "echo \"\\` x\"",
             "ls  # `b`",
             "# `b`",
@@ -477,6 +485,18 @@ mod tests {
             strip_heredocs("cat <<'EOF' > f \\\n && make x\nbody\nEOF\nls"),
             "cat  <<BODY  > f \\\n && make x\nls"
         );
+        // a delimiter of any word is taken whole, and a body's line that only starts as it does ends nothing
+        for (open, close) in [
+            ("'END-MSG'", "END-MSG"),
+            ("\\EOF.1", "EOF.1"),
+            ("END-MSG", "END-MSG"),
+            ("\"END MSG\"", "END MSG"),
+        ] {
+            assert_eq!(
+                strip_heredocs(&format!("cat <<{open} > f\nEND\nEOF\n{close}\nls")),
+                "cat  <<BODY  > f\nls"
+            );
+        }
         assert_eq!(
             strip_quotes(r#"grep -c "make static &" t.jsonl"#),
             r#"grep -c "" t.jsonl"#

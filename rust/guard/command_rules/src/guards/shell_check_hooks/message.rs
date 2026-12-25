@@ -84,6 +84,11 @@ pub(super) fn given(words: &[Word]) -> Vec<(Gives, String)> {
     out
 }
 
+// A `--trailer` value as the line git writes for it: git takes its first `=` or `:` for the separator and writes `: `.
+fn trailer_line(value: &str) -> String {
+    value.replacen(['=', ':'], ": ", 1)
+}
+
 // A message file's text, if it is a small file.
 fn file_text(path: &Path) -> Option<String> {
     let meta = std::fs::metadata(path).ok()?;
@@ -137,7 +142,8 @@ fn of_commit(words: &[Word], dir: &Path, fed: Option<&str>, feeds: &[Fed]) -> Ve
             texts.extend(texts_of(feeds, |f| f.nested));
         }
         match (gives, fed) {
-            (Gives::Message | Gives::Trailer, _) => texts.push(value),
+            (Gives::Message, _) => texts.push(value),
+            (Gives::Trailer, _) => texts.push(trailer_line(&value)),
             (Gives::File, Some(own)) if value == "-" => texts.push(own.to_owned()),
             // `-F - < <file>`, the file perhaps one this command line writes
             (Gives::File, None) if value == "-" => texts.extend(texts_of(feeds, |_| true)),

@@ -843,6 +843,69 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T29": {
+   "section_sha256": "1e0a09e9cbb342f0c39e4d2b9295cd4694d8e4f199b5928e134f94de507168ac",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A heredoc's delimiter is any word: quoted, escaped or bare, matched whole",
+     "class": "within",
+     "why": "Fault (1) of the task line, fixed at its cause; the decision's text covers any route, and the bodies under 'END-MSG' and \\EOF.1 are read by bash as the plan says (run by this reviewer)."
+    },
+    {
+     "id": "D1-class",
+     "summary": "The same pattern mended in the shared shape.rs, python.rs and prompt.rs's heredoc_prompt, which this guard reads through",
+     "class": "within",
+     "why": "Wider than the line's one pattern and drops nothing asked; the task line itself names the heredoc_prompt gap."
+    },
+    {
+     "id": "D2",
+     "summary": "--trailer's value is read with = or :, in both spellings of the option; a message's own line still wants :",
+     "class": "within",
+     "why": "Fault (2). git interpret-trailers, run by this reviewer, writes 'Co-authored-by: ' from the = form and reads no trailer in a body line spelled with =, so the limit leaves no route open."
+    },
+    {
+     "id": "D3",
+     "summary": "A message word that opens on a quote and runs on in bare text after its close is refused, for -m, -am, glued -m and --message=",
+     "class": "within",
+     "why": "Fault (3), the task line's own case; the shell splits it as the plan says (run by this reviewer)."
+    },
+    {
+     "id": "D3-variable",
+     "summary": "-m \"fix \"$N is refused too, with no exception for a variable",
+     "class": "within",
+     "why": "Adds a refusal, removes none asked for. An unquoted $N holding a space cuts the message exactly as fault (3) does (run by this reviewer), and -m \"fix $N\" says the same and passes."
+    },
+    {
+     "id": "text-stands",
+     "summary": "The decision's text and card rules stand and the code follows; why.md loses the gaps mended",
+     "class": "within",
+     "why": "The task line says the text stands and fix: code."
+    },
+    {
+     "id": "F4-left",
+     "summary": "Fault (4), the moved body put after the first newline, is not fixed here; it is left to T22 and T26",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line lists it but marks it known (527 T22 and 527 T26): it is already owed by two open tasks of this same feature, is recorded as landing before T30, and is not dropped. A third fix of the same lines would add nothing asked."
+    },
+    {
+     "id": "S112-left",
+     "summary": "The same delimiter gap in four other guards is filed as S112, before T30, not fixed here",
+     "class": "within",
+     "why": "The task line is the shell-check guard's against SHELL_COMMAND_CHECKED_FIRST; the other guards are found beside it, and filed to land before the next step rather than carried."
+    },
+    {
+     "id": "tests-order",
+     "summary": "Faults 1 and 3 are shown failing on the old code first, correct commands tested beside each; order with T22 and T26 is free",
+     "class": "within",
+     "why": "How the work is shown; narrows nothing."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1190,6 +1253,18 @@
   },
   "### T57 Approach (checklist part A)": {
    "sha256": "4945a30f822a5e21d99ba4f0a65822bb832a8df4e4bc7fe86af522697c589fb7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T29 (process-drift in 524 T58's close-out: four faults of the shell-check guard against SHELL_COMMAND_CHECKED_FIRST's text)": {
+   "sha256": "602bacb76ab70e2ed70e759cb57a7730dee99befe600a76e2d1fbb66ed8f1ecf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T29 Approach (checklist part A)": {
+   "sha256": "ac2d0cee328b634ae3925740af476b78cb00e5c6bb62028de4f7b50d11ab0696",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -3190,6 +3265,71 @@
      "summary": "Each D3 kind stops and each D2 kind is carried through make carry; tests of a wide rule's text move to the filing's rules",
      "class": "within",
      "why": "The tests cover the task's effect; the moved ones keep testing rules that still run for the filing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T29 (process-drift in 524 T58's close-out: four faults of the shell-check guard against SHELL_COMMAND_CHECKED_FIRST's text)",
+    "### T29 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A heredoc's delimiter is any word: quoted, escaped or bare, matched whole",
+     "class": "within",
+     "why": "Fault (1) of the task line, fixed at its cause; the decision's text covers any route, and the bodies under 'END-MSG' and \\EOF.1 are read by bash as the plan says (run by this reviewer)."
+    },
+    {
+     "id": "D1-class",
+     "summary": "The same pattern mended in the shared shape.rs, python.rs and prompt.rs's heredoc_prompt, which this guard reads through",
+     "class": "within",
+     "why": "Wider than the line's one pattern and drops nothing asked; the task line itself names the heredoc_prompt gap."
+    },
+    {
+     "id": "D2",
+     "summary": "--trailer's value is read with = or :, in both spellings of the option; a message's own line still wants :",
+     "class": "within",
+     "why": "Fault (2). git interpret-trailers, run by this reviewer, writes 'Co-authored-by: ' from the = form and reads no trailer in a body line spelled with =, so the limit leaves no route open."
+    },
+    {
+     "id": "D3",
+     "summary": "A message word that opens on a quote and runs on in bare text after its close is refused, for -m, -am, glued -m and --message=",
+     "class": "within",
+     "why": "Fault (3), the task line's own case; the shell splits it as the plan says (run by this reviewer)."
+    },
+    {
+     "id": "D3-variable",
+     "summary": "-m \"fix \"$N is refused too, with no exception for a variable",
+     "class": "within",
+     "why": "Adds a refusal, removes none asked for. An unquoted $N holding a space cuts the message exactly as fault (3) does (run by this reviewer), and -m \"fix $N\" says the same and passes."
+    },
+    {
+     "id": "text-stands",
+     "summary": "The decision's text and card rules stand and the code follows; why.md loses the gaps mended",
+     "class": "within",
+     "why": "The task line says the text stands and fix: code."
+    },
+    {
+     "id": "F4-left",
+     "summary": "Fault (4), the moved body put after the first newline, is not fixed here; it is left to T22 and T26",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line lists it but marks it known (527 T22 and 527 T26): it is already owed by two open tasks of this same feature, is recorded as landing before T30, and is not dropped. A third fix of the same lines would add nothing asked."
+    },
+    {
+     "id": "S112-left",
+     "summary": "The same delimiter gap in four other guards is filed as S112, before T30, not fixed here",
+     "class": "within",
+     "why": "The task line is the shell-check guard's against SHELL_COMMAND_CHECKED_FIRST; the other guards are found beside it, and filed to land before the next step rather than carried."
+    },
+    {
+     "id": "tests-order",
+     "summary": "Faults 1 and 3 are shown failing on the old code first, correct commands tested beside each; order with T22 and T26 is free",
+     "class": "within",
+     "why": "How the work is shown; narrows nothing."
     }
    ]
   }

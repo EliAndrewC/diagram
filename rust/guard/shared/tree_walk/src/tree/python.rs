@@ -32,7 +32,11 @@ static PROGRAM: Lazy = Lazy::new(|t| t.starts_with("__py_c_"), || re(r"^__py_c_(
 // carried out as a program: 1 the quote before the delimiter, 2 the delimiter, 3 the opener's words after it, 4 the body.
 static HEREDOC: Lazy = Lazy::new(
     |t| t.contains("<<"),
-    || re(r#"(?sm)<<-?[ \t]*(['"\\]?)(\w+)['"]?([^\n]*)\n(.*?)^[ \t]*\2\b"#),
+    || {
+        re(
+            r#"(?sm)<<-?[ \t]*(['"\\]?)((?>(?<=')[^'\n]+|(?<=")[^"\n]+|[^\s'"\\;&|<>()`]+))['"]?([^\n\\]*(?:\\.[^\n\\]*)*)\n(.*?)^[ \t]*\2(?![^\s'"\\;&|<>()`])"#,
+        )
+    },
 );
 // The word a heredoc's body is carried as (`<<__py_h_<n>__`, its index among the walk's programs); a target's segment shows it as
 // `<<BODY`.

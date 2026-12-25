@@ -150,3 +150,15 @@
 - **Rejected**: dropping the backslash-newline alone: one that ends a comment joins nothing in bash, so the command on the next line
   would be read as part of the comment.
 - **Reopens**: a commit or a `sed -i` over several lines found judged otherwise than the same one on a single line.
+
+## 2026-12-25: a message is read as the shell and git read it (527 T29)
+
+- **Weighed**: three routes by which a wrong message passed: a heredoc under a delimiter that is no plain word (`<<'END-MSG'`,
+  `<<EOF.1`), `--trailer "Co-authored-by=<name> <address>"`, which git writes as a `Co-authored-by: ` line, and
+  `-m "the "big one" fix"`, whose first word holds one quoted piece.
+- **Taken**: the text stands and the code follows it: a delimiter is any word, for `coauthor_address`, `heredoc_prompt` and
+  `executing_backtick`; a `--trailer` value is split at its first `=` or `:`; `commit_dash_m` also refuses a message that opens on a
+  quote and runs on in bare text after it closes.
+- **Rejected**: an exception for a variable after the quote (`-m "fix "$n`): `"fix "$n"."` is refused already, and `"fix $n"` says the
+  same and passes.
+- **Reopens**: a right message refused for the text after its closing quote.
