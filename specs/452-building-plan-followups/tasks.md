@@ -26,13 +26,14 @@ with its pointer); a claim, doc or note restated to a page the record already ho
 
 ### Research questions answered into the record (FR-001)
 
-- [ ] T001 from 449 T386: a research pass on how a magistracy's menservants lodged - as families or as single men, and how many - so the county example's servants' row states its headcount and lodges no wider a man than the junior samurai (building-review 2026-11-23 re-review of county-magistracy-example, Q1: about 3-6 men in 912 sq ft, roughly 150-300 sq ft a man against the junior retainers' 96)
+- [x] T001 from 449 T386: a research pass on how a magistracy's menservants lodged - as families or as single men, and how many - so the county example's servants' row states its headcount and lodges no wider a man than the junior samurai (building-review 2026-11-23 re-review of county-magistracy-example, Q1: about 3-6 men in 912 sq ft, roughly 150-300 sq ft a man against the junior retainers' 96)
       research: physical
-      - [ ] research pass
-      - [ ] source-reader confirmed
-      - [ ] recorded and cited
-      - [ ] quote-check confirmed
-      - [ ] source-applicability confirmed
+      - [x] research pass
+      - [x] source-reader confirmed
+      - [x] recorded and cited
+      - [x] quote-check confirmed
+      - [x] source-applicability confirmed
+      verify: DONE. on staging 6bbff0b6bc: 0331 has the menial staff, headcounts for three domains' branch offices alone, and the silence noted; every record check answered; the drawing is T030's
 - [ ] T002 from 449 T387: a research pass on whether a hearing court (shirasu) was screened from the yard, or whether lodgings could face it, since three of the county example's junior retainers' doors open behind the court's open south side (building-review 2026-11-23 re-review of county-magistracy-example, Q2; 0099 and 0097 silent)
       research: physical
       - [ ] research pass
