@@ -35,6 +35,14 @@ broker), the develop refresh on the reserve. Falsifier: a memguard kill or a sha
 live, or the tier's compile minutes a code-changing snapshot no lower than 477 T694's before (check-2951..2985, 192.1 compile
 minutes over 19 snapshots); either sends `L7R_BUILD_TOKENS` down or the pool back (`L7R_BUILD_TOKENS=0`, cargo's own -j).
 
+Read 2026-12-25 (494 T21, `docs/records/measurements/2026-12-25/494-t21-token-pool/results.md`): both numbers KEPT, eight places and two for the
+critical builds. In the pool's first 60 hours no compiler was killed for memory, against five in the 24 hours before; samples over eight `rustc`
+fell from 8.4% to 1.4%; the correctness tier compiled 7.8 minutes a code-changing snapshot against the 10.2 of 477 T694's 19 (7.5 over all 41
+before it, at two thirds of the crates). Builders waited 19.1 minutes a held tree-hour against 6.0, with more trees held and twice the test builds
+an hour, so not by the pool alone. The falsifier's memory clause was met later, by kills with eight `rustc` or fewer live where other programs held
+the memory. It is restated: a `rustc` killed with eight or fewer live and no other process over 1 GiB. That was met twice on 2026-12-23, each with
+nine trees held; the places stay, since two fewer free about 0.4 GiB.
+
 
 ## The tier's tool builds on the critical slot, and the pre-warm's yield (477 T706)
 
