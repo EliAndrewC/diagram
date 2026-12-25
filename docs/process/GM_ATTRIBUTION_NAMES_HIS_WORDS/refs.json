@@ -2,6 +2,18 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/gm-rulings.md",
+      "citation": "<!-- PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.words_kept_at_one_home -->"
+    },
+    {
+      "file": "docs/process/reviewer-notes.md",
+      "citation": "<!-- PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed -->"
+    },
+    {
+      "file": "docs/process/reviewer-notes.md",
+      "citation": "<!-- PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.words_kept_at_one_home -->"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/gm_attributions.rs",
       "citation": "// PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.baseline_shrinks"
     },
@@ -16,13 +28,38 @@
     {
       "file": "rust/gate/crates/checks/src/checks/gm_attributions.rs",
       "citation": "// PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.second_hand_refused"
+    },
+    {
+      "file": "rust/gate/crates/core/src/quoted.rs",
+      "citation": "// PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_coverage/notes.rs",
+      "citation": "// PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_coverage/notes.rs",
+      "citation": "// PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/coverage/words.rs",
+      "citation": "// PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed"
     }
   ],
   "named_by": [
+    "docs/gm-rulings.md",
     "docs/process/CODE_COMMENT_SAYS_WHY/history.md",
     "docs/process/CODE_COMMENT_SAYS_WHY/refs.json",
+    "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
+    "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/refs.json",
+    "docs/process/reviewer-notes.md",
     "rust/gate/crates/checks/src/checks/gm_attributions.rs",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs"
+    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs",
+    "rust/gate/crates/core/src/quoted.rs",
+    "rust/gate/crates/process_checks/src/checks/process_coverage/notes.rs",
+    "rust/gate/crates/process_checks/src/checks/process_coverage/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/coverage/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/coverage/words.rs"
   ],
   "names": [
     {
@@ -35,11 +72,23 @@
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
+      "name": "docs/gm-rulings.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
       "name": "specs/449-rust-codebase/request.md"
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
       "name": "specs/451-time-retro-and-efficiency/request.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
+      "name": "specs/484-docs-dev-cleanup/request.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
+      "name": "specs/503-top-level-tidy/request.md"
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
@@ -55,6 +104,14 @@
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
+      "name": "484 T06"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
+      "name": "484 T53"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
       "name": "498 T09"
     },
     {
@@ -63,11 +120,23 @@
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
+      "name": "503 T25"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
       "name": "503 T42"
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
       "name": "503 T63"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
+      "name": "503 T73"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
+      "name": "528 T79"
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/ident.json",
@@ -82,12 +151,316 @@
       "name": "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs"
     },
     {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/ident.json",
+      "name": "rust/gate/crates/core/src/quoted.rs"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_coverage/notes.rs"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_coverage/tests.rs"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/coverage/tests.rs"
+    },
+    {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-22T22-18-38Z/commands.txt",
       "name": "docs/settings/gm-attribution-baseline.jsonl"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/commands.txt",
+      "name": "docs/settings/gm-attribution-baseline.jsonl"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/guidance/engine/performance/part-1.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/guidance/engine/test-cost.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/guidance/maps/modals.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/guidance/research/research-doctrine.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/guidance/research/research-doctrine/part-1.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/guidance/research/research-doctrine/part-2.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/guidance/research/research-doctrine/part-3.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/guidance/research/research-record-rules/part-1.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/guidance/research/research-record-rules/part-2.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/guidance/research/research-record-rules/part-3.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/guidance/research/source-tags.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/audits/build-slot/part-3.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/audits/build-slot/part-4.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/audits/build-slot/part-5.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/audits/build-slot/part-6.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/audits/build-slot/part-8.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/audits/builder-checks-comment-skip.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/audits/builder-steps-taken-out.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/audits/close-out.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/audits/coordinator-foreground-cap.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/audits/coordinator-guard.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/audits/coordinator-handover.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/audits/feature-task-cap.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/audits/hand-in-tries.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/audits/last-run-output.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/audits/light-builders.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/audits/merge-stops.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/audits/process-format.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/audits/research-queues.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/audits/run-dispatch.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/audits/status-builders-active.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/audits/stop-budget.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/audits/tools-red-repair.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/audits/verdict-apply.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/container.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/conversion-sites.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/efficiency-tooling/part-1.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/feature-work/part-1.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/measurement/part-1.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/performance-checklist.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/procedures/close-out.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/procedures/verdict-apply.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/process-decisions/part-10.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/process-decisions/part-2.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/process-decisions/part-3.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/process-decisions/part-9.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/process-idents/part-1.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/reviews/round-arbiter-hour.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/reviews/spec-fidelity-mode-2.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/worktrees/part-2.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/process/worktrees/part-4.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/records/measurements/2026-11-30/461-t243-like-restated/results.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/records/measurements/2026-12-09/477-t01-handover-cost/results.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/records/measurements/2026-12-15/477-t577-merge-stops/results.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/records/measurements/2026-12-15/485-t59-comment-cost/results.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/records/measurements/2026-12-16/477-t664-crate-peak-rss/results.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/records/review-ledger/2026-08-3.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/records/review-ledger/2026-10-61.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/records/review-ledger/2026-10-89.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/records/review-ledger/2026-11-47.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/records/review-ledger/2026-11-48.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/records/review-ledger/2026-11-72.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/records/review-ledger/2026-11-76.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/records/review-ledger/2026-11-8.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/records/review-ledger/2026-11-9.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
+      "name": "docs/records/review-ledger/2026-12-106.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/why.md",
+      "name": "docs/gm-rulings.md"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/why.md",
+      "name": "docs/process/process-format.md"
     }
   ],
   "rules": [
     {
+      "file": "docs/gm-rulings.md",
+      "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.words_kept_at_one_home"
+    },
+    {
+      "file": "docs/process/reviewer-notes.md",
+      "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed"
+    },
+    {
+      "file": "docs/process/reviewer-notes.md",
+      "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.words_kept_at_one_home"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/gm_attributions.rs",
       "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.baseline_shrinks"
     },
@@ -118,6 +491,26 @@
     {
       "file": "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs",
       "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.second_hand_refused"
+    },
+    {
+      "file": "rust/gate/crates/core/src/quoted.rs",
+      "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_coverage/notes.rs",
+      "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_coverage/tests.rs",
+      "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/coverage/tests.rs",
+      "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/coverage/words.rs",
+      "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed"
     }
   ]
 }

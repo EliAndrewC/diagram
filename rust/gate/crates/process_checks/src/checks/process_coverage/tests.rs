@@ -564,6 +564,7 @@ fn pointed(notes: &str) -> String {
 }
 
 // Asserts REVIEWER_NOTE_NEVER_LOST.every_item_ledgered.
+// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed.
 #[test]
 fn a_pointer_to_the_gms_words_is_read_as_the_block_it_points_to() {
     let notes = pointed(NOTES_TEXT);
@@ -599,6 +600,7 @@ fn a_pointer_to_the_gms_words_is_read_as_the_block_it_points_to() {
 }
 
 // Asserts REVIEWER_NOTE_NEVER_LOST.every_item_ledgered.
+// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed.
 #[test]
 fn a_pointer_that_finds_no_words_is_refused_with_its_fix() {
     let root = tree("pc-pointer-none", &pointed(NOTES_TEXT), &plain());
@@ -632,6 +634,7 @@ fn a_pointer_that_finds_no_words_is_refused_with_its_fix() {
 // A line after an id line that opens as a pointer and does not parse is refused by its malformed part and the line's form, never by
 // the id line, which stands where it should. A pointer that only lacks its closing period is such a line.
 // Asserts REVIEWER_NOTE_NEVER_LOST.every_item_ledgered.
+// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed.
 #[test]
 fn a_malformed_pointer_is_refused_by_its_part_and_not_by_its_id_line() {
     let good = pointed(NOTES_TEXT);
@@ -663,6 +666,7 @@ fn a_malformed_pointer_is_refused_by_its_part_and_not_by_its_id_line() {
 
 // In a section holding nothing else, its id line right after the heading, the same line passed as the section's own text.
 // Asserts REVIEWER_NOTE_NEVER_LOST.every_item_ledgered.
+// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed.
 #[test]
 fn a_malformed_pointer_under_a_heading_s_id_line_is_refused() {
     let notes = NOTES_TEXT.replace(
@@ -678,6 +682,7 @@ fn a_malformed_pointer_under_a_heading_s_id_line_is_refused() {
 }
 
 // Prose that opens the same way away from an id line is the session's text.
+// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed.
 #[test]
 fn a_line_opening_as_a_pointer_away_from_an_id_line_is_text() {
     let notes = NOTES_TEXT.replace(

@@ -539,6 +539,7 @@ fn pointed() -> String {
     )
 }
 
+// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed.
 #[test]
 fn a_pointer_to_the_gms_words_is_read_as_the_block_it_points_to() {
     let d = dir("cov-pointer");
@@ -555,6 +556,7 @@ fn a_pointer_to_the_gms_words_is_read_as_the_block_it_points_to() {
     assert_eq!(got.text.unwrap(), words("RN-001"));
 }
 
+// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed.
 #[test]
 fn a_pointer_that_finds_no_words_says_why() {
     let d = dir("cov-pointer-none");

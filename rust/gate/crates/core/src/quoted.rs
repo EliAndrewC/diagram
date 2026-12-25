@@ -27,6 +27,7 @@ pub fn flat(text: &str) -> String {
 }
 
 // A pointer line's opening, before the file's path.
+// PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed
 pub const POINTER: &str = "The GM's words: `";
 
 // Where a pointer line says the GM's words stand.
@@ -224,6 +225,7 @@ mod tests {
 
     const AT: &str = "The GM's words: `docs/r.md`, \"RN-001: \"First\" message\", from \"So the\".";
 
+    // Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed.
     #[test]
     fn a_pointer_line_names_its_file_heading_and_opening() {
         assert_eq!(
@@ -243,6 +245,7 @@ mod tests {
         assert_eq!((pointer(lower), malformed(lower)), (None, None));
     }
 
+    // Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed.
     #[test]
     fn a_malformed_pointer_says_which_part() {
         for (line, why) in [
@@ -267,6 +270,7 @@ mod tests {
         }
     }
 
+    // Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed.
     #[test]
     fn a_pointer_reads_the_blockquote_or_paragraph_it_names() {
         let file = "# R\n\n## RN-001: \"First\" message\n\nMoved.\n\n<!-- SOURCE: GM NOTES -->\n> So the first\n>\n> and second.\n<!-- END SOURCE -->\n\n### Under it\nSo the plain\nparagraph goes on\n<!-- END SOURCE -->\n\n## Next\nSo the other\n";
@@ -348,6 +352,7 @@ mod tests {
         );
     }
 
+    // Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed.
     #[test]
     fn a_pointer_into_a_split_request_reads_its_parts() {
         let index = "# 477\n\n<!-- request split into request/ (477 T294): the GM's words, whole dated sections, in the parts listed below -->\n\nLoad this file when: ...\n\n- `request/01-a.md` (9 bytes)\n  - A (2026-12-01)\n- `request/02-b.md` (9 bytes)\n  - B (2026-12-12)\n\n<!-- the index ends here: a section below it was added since the last split and follows every part -->\n\n## C (2026-12-13)\n\n> So the tail.\n";

@@ -86,6 +86,7 @@ pub(super) fn of_notes(notes: &str, id: &str, read: &dyn Fn(&str) -> Option<Stri
             text: Ok(joined(&lines, h, next_heading(at + 1))),
         };
     }
+    // PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed
     let pointed = match lines.get(at + 1).and_then(|l| quoted::pointer(l)) {
         Some(p) => match quoted::words(&p, read) {
             Ok(w) => Some((lines[at + 1].trim_end(), quoted::block(&w))),

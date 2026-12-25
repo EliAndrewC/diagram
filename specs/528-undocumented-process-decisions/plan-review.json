@@ -1710,6 +1710,50 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T79": {
+   "section_sha256": "13a0821189820a88f861cd0d16059c429bf8d727a76c902c5f366b2ba16d0054",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The card is brought up to date with the group's 3 findings; documents and comments alone, no tool changes",
+     "class": "within",
+     "why": "The GM asked for a documentation task that documents the current state and annotates it; FR-006 limits the change to documentation and comments."
+    },
+    {
+     "id": "D-T79a",
+     "summary": "Two rules, words_kept_at_one_home (no check) and note_pointer_followed (checked)",
+     "class": "within",
+     "why": "The request asks for new rules where the work made them; how the findings divide into rules is left open, and none is dropped."
+    },
+    {
+     "id": "D-T79b",
+     "summary": "Rules go under this existing ident, its summary widened, not a new GM_WORDS_KEPT_ONCE",
+     "class": "within",
+     "why": "The GM's second message asks to check whether a decision already exists in another ident; FR-003 leaves the ident to the placement checklist. The alternatives weighed are recorded."
+    },
+    {
+     "id": "D-T79c",
+     "summary": "Cited in the two documents, quoted.rs and its two readers; the pointer's tests name the rule, the other tests are listed in ident.json with why",
+     "class": "within",
+     "why": "FR-005 asks for citations where a finding is carried; the tests left uncited are those not about the pointer, each listed with its reason."
+    },
+    {
+     "id": "D-T79d",
+     "summary": "A measurement script counting the quotations of the GM still in the documents is added to the ident's folder",
+     "class": "within",
+     "why": "Evidence for the documented current state; it adds to the card, changes no tool, and labels its 60-character threshold a guess."
+    },
+    {
+     "id": "not-fixed-here",
+     "summary": "The quotations still in the documents are not replaced by pointers here; filed as 527 T79, landing before T93",
+     "class": "within",
+     "why": "The request is to document decisions and annotate where they are carried, not to bring every document into line with each; the gap is stated, counted and filed."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -3489,6 +3533,52 @@
      "summary": "The bundle's wrong text for the last item of a notes part is not fixed here, but named in why.md and filed as 516 T20",
      "class": "within",
      "why": "The GM asked for a documentation task and spec FR-006 has only documentation and comments change; the fault is recorded and filed to land before T93, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T79 (GM_ATTRIBUTION_NAMES_HIS_WORDS: where the GM's words are kept, and what points to them)",
+    "### T79 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The card is brought up to date with the group's 3 findings; documents and comments alone, no tool changes",
+     "class": "within",
+     "why": "The GM asked for a documentation task that documents the current state and annotates it; FR-006 limits the change to documentation and comments."
+    },
+    {
+     "id": "D-T79a",
+     "summary": "Two rules, words_kept_at_one_home (no check) and note_pointer_followed (checked)",
+     "class": "within",
+     "why": "The request asks for new rules where the work made them; how the findings divide into rules is left open, and none is dropped."
+    },
+    {
+     "id": "D-T79b",
+     "summary": "Rules go under this existing ident, its summary widened, not a new GM_WORDS_KEPT_ONCE",
+     "class": "within",
+     "why": "The GM's second message asks to check whether a decision already exists in another ident; FR-003 leaves the ident to the placement checklist. The alternatives weighed are recorded."
+    },
+    {
+     "id": "D-T79c",
+     "summary": "Cited in the two documents, quoted.rs and its two readers; the pointer's tests name the rule, the other tests are listed in ident.json with why",
+     "class": "within",
+     "why": "FR-005 asks for citations where a finding is carried; the tests left uncited are those not about the pointer, each listed with its reason."
+    },
+    {
+     "id": "D-T79d",
+     "summary": "A measurement script counting the quotations of the GM still in the documents is added to the ident's folder",
+     "class": "within",
+     "why": "Evidence for the documented current state; it adds to the card, changes no tool, and labels its 60-character threshold a guess."
+    },
+    {
+     "id": "not-fixed-here",
+     "summary": "The quotations still in the documents are not replaced by pointers here; filed as 527 T79, landing before T93",
+     "class": "within",
+     "why": "The request is to document decisions and annotate where they are carried, not to bring every document into line with each; the gap is stated, counted and filed."
     }
    ]
   }
