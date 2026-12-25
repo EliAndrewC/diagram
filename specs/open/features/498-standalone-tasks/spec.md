@@ -11,9 +11,9 @@
 **Approved**: the GM, 2026-12-19, "yes, I do want you to file that feature"
 
 **Input**: `request.md` as it stood at c0414ff3a1, every section of 2026-12-19, and the two sections added since, as of
-3c336e469e; for FR-014, also the section of 2026-12-25, as of 04d38ea441. Each requirement says which of these it rests on:
+3c336e469e; and, for FR-014, that of 2026-12-25. Each requirement says which of these it rests on:
 
-- **His words**: the quoted passages, all of 2026-12-19 but the one FR-014 dates 2026-12-25.
+- **His words**: the quoted passages, of 2026-12-19 unless dated.
 - **The proposal**: the section "The session's proposal he answered", and the session's summary in the first section. The session's
   words, not his; he had them before him when he approved the feature.
 - **The session's dispatch** of 2026-12-19: what is done before what; and, sent with those two, a feature's task as a file.
@@ -181,18 +181,14 @@ Out:
 - **FR-014**: A new feature, a new standalone task and a new task on an existing feature "which doesn't update the rest of the
   feature" go "directly onto the develop branch" (his words), waiting for no promotion. Such a filing only adds files, each a new
   task's or in a new feature's directory (a choice, on his "entirely about new files"); its checks run as today (a choice).
-  - **Edits**: any other filing of files under `specs/` alone - an edit of a feature's spec, plan, `request.md` or standing task - goes
-    onto `develop` at once too, where it merges cleanly with `develop`'s copies (S1524, taken here as a choice).
-  - **What still goes through `staging`**, whole (S1524): a filing that changes a file outside `specs/`, the process decisions'
-    generated `refs.json` aside; one that moves or deletes a file; one that conflicts; one that finishes or ticks a task; one that edits
-    a file `develop` lacks, or a `tasks.md` that `develop` holds with other text; and one that meets another ground of
-    `FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break`. At the promotion its files under `specs/` set off no compiling and no test.
-  - **Why edits no longer wait**: this requirement sent them through `staging` on his "probably does need to go through staging" of
-    2026-12-19, and on the dispatch. On 2026-12-25 he asked of a promotion then running: "Does that mean that when we file new tasks,
-    that that kicks off the compiler to run tests as part of the promotion? Surely that shouldn't be a thing that we do." The later and
-    surer words are followed. They name new tasks, not edits; but the promotion running then, by its start time, held nine edited task
-    files and nothing else (S1524's record), so S1524 read them as reaching edits. The harm he had named on 2026-12-19, "merge
-    conflicts", is still kept off `develop`, since a filing that conflicts waits.
+  - **Edits** (a choice, as S1524 built it): any other filing under `specs/` alone goes there at once too, where it merges cleanly.
+    He thought a change of a feature "probably does need to go through staging", which was there "to prevent merge conflicts"; an edit
+    that merges cleanly brings none. His words of 2026-12-25 are about tests, not about which branch an edit goes to.
+  - **What waits**: a filing goes through `staging`, whole, where it moves or deletes a file, changes one outside `specs/` (generated
+    `refs.json` aside), conflicts, finishes or ticks a task, or meets another ground of
+    `FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break`.
+  - **No tests**: files under `specs/`, new or edited, set off no compiling and no test at the promotion (his words, 2026-12-25:
+    "Surely that shouldn't be a thing that we do").
   - 497 T45, the stopgap on today's shared files, is removed when this stands (the dispatch).
 
 ## Success Criteria
@@ -229,20 +225,13 @@ Out:
   git tracks, tested on a feature's task and on a standalone one.
 - **SC-010** (FR-014): a test files each pair of the three kinds side by side from one `develop` commit, two tasks of one feature
   among them: both reach `develop` with no promotion, each adding files alone, and neither they nor the next promotion meet a
-  conflict. A changed spec, plan and existing task, each merging cleanly, reach `develop` as they are filed; a filing that FR-014
-  still sends through `staging` waits there whole. Nothing of 497 T45 is left.
+  conflict. A changed spec, plan and existing task that merge cleanly reach `develop` as they are filed; the rest goes through
+  `staging`. A promotion whose changed files are all under `specs/` compiles nothing and runs no crate's tests. Nothing of 497 T45 is
+  left.
 
 ## Review history
 
-- 2026-12-19, round 1: CHANGES REQUIRED, 6 items (live specs' paths rewritten; moved tasks' paths; held tasks let go; old layout's
-  end; header gaps; searches and pattern form), applied, with the GM's later words on fast-changing status (FR-013, SC-009).
-- 2026-12-19, round 2: CHANGES REQUIRED, 3 items (status changes no tracked file; regular-expression spelling searched; landing keeps
-  FR-009's exceptions), applied, with the GM's later words on ids (FR-001, FR-002, FR-004, FR-006).
-- 2026-12-19, round 3: CHANGES REQUIRED, 3 items (ambiguous ids reported as malformed; SC-003 allows `take-tip.sh`; T14's end
-  condition), the first two applied here, the third in `tasks.md` by the spec-cycle.
-- 2026-12-19, round 4: CHANGES REQUIRED, 1 item (T15 named `specs/CLAUDE.md`, against SC-005), applied in `tasks.md` by the
-  spec-cycle; no change to the spec.
-- 2026-12-19, round 5: FAITHFUL.
-- 2026-12-19, a feature's task as a file, round 1: CHANGES REQUIRED, 2 items (closed feature takes no task; ids, not numbers),
-  applied, with the GM's words on `tasks/`.
+The rounds of 2026-12-19 in full: `spec-history.md`.
+
 - 2026-12-19, a feature's task as a file, round 2: FAITHFUL.
+- 2026-12-25, edits onto `develop` (FR-014), round 1: CHANGES REQUIRED, 3 items (edits' ground; no tests; plan D3), applied.

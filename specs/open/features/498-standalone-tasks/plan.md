@@ -25,8 +25,8 @@ One parser reads a feature's task file and a standalone task's. Where each thing
 | the GM's words for the one task, where a filing adds them to `request.md` | quoted in the text under the header |
 
 `plan.md` keeps the feature's decisions, `tasks.md` what is no task, such as the box for the GM's review. T01 lists every tracked file a
-filing or a claim of a feature writes today beyond these, and each is taken out of the filing, since one is enough to send it through
-`staging`.
+filing or a claim of a feature writes today beyond these, and each is taken out of the filing, since one that conflicts is enough to
+send it through `staging`.
 
 **D2 - an id is never given twice** (FR-001). Two locks do this today and both stay, each shared by every tree of the clone. A
 feature's task: `make task-add` takes the next number under the feature's lock, past those in its files here and on the branches it
@@ -38,11 +38,10 @@ filing. The limit: one clone on one machine, as the pool is today. Clones that g
 file of the same name, which git stops on and never merges into one.
 
 **D3 - the way onto `develop`** (FR-014). `make file-staged` puts every filing onto `staging`, and `fast_track.rs` (468 T192) lays a
-spec-only one onto `develop` too where its text merges. It then asks first: is every path the filing changes new, and each a new task's
-file or in the directory of a feature that neither `develop` nor `staging` holds? Yes: onto `develop` at once, `staging` taking it by a
-merge, so that nothing is left to conflict. No: as today, through `staging`. 497 T45, which puts a filing's additions into `develop`'s
-own copy of the shared files, is the stopgap until then, and this change removes it. The change waits until the tools work a feature's
-task from its file (T07), since only then does no filing add to a shared file.
+spec-only one onto `develop` too. It first asks: is every file the filing changes under `specs/`, the idents' `refs.json` aside, and
+does it meet none of FR-014's grounds for waiting? Yes: onto `develop` at once, new files and clean edits alike, `staging` taking it by
+a merge. No: through `staging`, whole. 497 T45, which puts a filing's additions into `develop`'s own copy of the shared files, is the
+stopgap until then, and this change removes it. The change waits until the tools work a feature's task from its file (T07).
 
 **D4 - the order**. New tasks of a feature are files once T07 stands, before the move, so this part does not wait for the GM's
 review of the types of work (495 T43), which holds T13. The open lines of real features become files in the move itself (T12, T13), and
