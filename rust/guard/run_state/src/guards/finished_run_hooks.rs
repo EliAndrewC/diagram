@@ -500,23 +500,26 @@ fn refusal(unwatched: &[&Root], git_dir: &Path) -> String {
     refusal_of(&runs, git_dir)
 }
 
-// One run left unwatched: its pid, target and the wait on it, which the header says to run in the background. Every wait is on the
-// process, never on a word its output should hold: a run killed, or one that is no gate, prints none of the gate's closing lines, and
-// a loop on them would never end. A verify gate's `make verify-wait` ends with the process too, and gives its verdict. Where the wait
-// names the output, the line does not name it twice. The wait is a `tail --pid` and no loop, since `no-poll` refuses a loop that
-// sleeps on a pid.
+// The runs whose output closes with the gate's words, whichever way they end.
+const GATE_WORDS: &[&str] = &["done", "idle-tests"];
+
+// One run left unwatched: its pid, target and output, and the wait on it. Where the wait names the output, the line does not name it
+// twice. Only a gate prints the words its loop greps for: any other run is waited on by its pid, then its output read, since a grep
+// for words it never prints, or of `(no file)` or `/dev/null`, would never end. The wait by pid is a `tail --pid` and no loop, since `no-poll`
+// refuses a loop that sleeps on a pid.
 // PROCESS: `LIVE_RUN_NOT_ABANDONED.wait_named`
 #[must_use]
 pub fn run_said(pid: u32, target: &str, detail: &str) -> String {
     if detail.contains("/verify-gate") {
-        return format!("  pid {pid} `make {target}`, output in {detail}: make verify-wait");
+        return format!("  pid {pid} `make {target}`, output in {detail}\n  wait on it: `make verify-wait`, run_in_background");
     }
     if ["(no file)", "/dev/null"].contains(&detail) {
-        return format!(
-            "  pid {pid} `make {target}`, no output file: tail --pid={pid} -f /dev/null"
-        );
+        return format!("  pid {pid} `make {target}`, no output file: wait on it in the background: tail --pid={pid} -f /dev/null");
     }
-    format!("  pid {pid} `make {target}`: tail --pid={pid} -f /dev/null; tail -20 {detail}")
+    if !GATE_WORDS.contains(&target) {
+        return format!("  pid {pid} `make {target}`: wait on it in the background: tail --pid={pid} -f /dev/null; tail -20 {detail}");
+    }
+    format!("  pid {pid} `make {target}`: wait on it in the background: until grep -qE \"gate green|GATE NOT GREEN|GATE FAILED\" {detail}; do sleep 20; done")
 }
 
 // The block over the runs said: the first few and the file holding them all, since the list grows with the runs. Its first eight
@@ -527,7 +530,7 @@ pub fn run_said(pid: u32, target: &str, detail: &str) -> String {
 #[must_use]
 pub fn refusal_of(runs: &[String], git_dir: &Path) -> String {
     format!(
-        "A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NOTHING WILL WAKE THIS SESSION FOR IT. Wait on it in the background:\n{}\n\
+        "A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NOTHING WILL WAKE THIS SESSION FOR IT:\n{}\n\
 Then REPORT WHAT IT SAID. Ending the turn on purpose: end it again.",
         l7r_base::listed::capped_kept(runs, "  ", git_dir)
     )

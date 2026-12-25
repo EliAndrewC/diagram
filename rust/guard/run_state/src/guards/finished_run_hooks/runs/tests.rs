@@ -187,22 +187,6 @@ fn a_run_s_target_skips_a_valued_flag_s_value_in_any_order() {
     assert_eq!(live.values().collect::<Vec<_>>(), ["lane-wait"; 4]);
 }
 
-// The wait the refusal gives, a `tail --pid` on the run, is a waiter, so a later run's refusal does not name the first again. It would
-// catch a wait on another pid taken for this run's (1000 for 100), or the harness's quoted command not read.
-// Asserts LIVE_RUN_NOT_ABANDONED.watched_passes.
-#[test]
-fn a_tail_on_the_runs_pid_is_a_waiter_and_one_on_another_pid_is_none() {
-    let w = world("pidwait");
-    w.add(100, "make", 1, &w.clone, &["make", "done"], None);
-    let root = Path::new("/");
-    let wait = |pid: u32| format!("eval 'tail --pid={pid} -f /dev/null; tail -20 /t/a.log'");
-    w.add(200, "bash", 1, root, &["bash", "-c", &wait(1000)], None);
-    let status = || w.procs().judge_runs(&w.clone).remove(0).status;
-    assert_eq!(status(), Status::Unwatched("(no file)".to_owned()));
-    w.add(201, "bash", 1, root, &["bash", "-c", &wait(100)], None);
-    assert_eq!(status(), Status::Watched(201, "pid 100".to_owned()));
-}
-
 // Asserts LIVE_RUN_NOT_ABANDONED.watched_passes.
 #[test]
 fn a_run_with_no_output_file_and_a_chain_named_on_an_ancestor() {

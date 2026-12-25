@@ -90,15 +90,15 @@ fn earlier(r: &Run, now: i64) -> Said {
 }
 
 fn newest(r: &Run, now: i64) -> Said {
-    let (target, result, seconds, path) = (&r.target, &r.result, &r.seconds, &r.path);
+    let (target, result, seconds) = (&r.target, &r.result, &r.seconds);
     let when = human(r.at.map_or(0, |at| now - at));
     let line = if result == "green" || result == "already-verified" {
         format!("finished-run: `make {target}` finished {when} ago: {result} ({seconds}s). It is NOT still running.")
     } else {
-        format!("finished-run: `make {target}` finished {when} ago and it is {result} ({seconds}s) - NOT still running. Read its record before you report on it: {path}")
+        format!("finished-run: `make {target}` finished {when} ago and it is {result} ({seconds}s) - NOT still running. Read it before you report on it.")
     };
     Said {
         line,
-        beside: format!("Another run, `make {target}`, finished {when} ago: {result} ({seconds}s). Read its record before you report on it: {path}"),
+        beside: format!("Another run, `make {target}`, finished {when} ago: {result} ({seconds}s). Read it before you report on it."),
     }
 }

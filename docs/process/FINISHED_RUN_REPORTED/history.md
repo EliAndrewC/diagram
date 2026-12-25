@@ -101,10 +101,3 @@
   refused and 7 let through by `DETACH_OK`, all 7 a session's own foreground calls.
 - **Taken**: `/dev/null` counted as no log, since two calls that both write to it made the first's result pass for unknown.
 - **Reopens**: a detached make said to have ended while it still went, or one that ended and was never said.
-
-## The newest recorded run's line names its record (2026-12-25, 527 T37)
-
-- **Weighed**: "Read it before you report on it" alone, against the same words with the record's path.
-- **Rejected**: the words alone: the message check of 2026-12-25 failed them, since they name nothing the session could open.
-- **Taken**: the record's path in `told_once`, as an earlier run's line gives it already.
-- **Reopens**: a session that opened the record and still could not tell what failed.

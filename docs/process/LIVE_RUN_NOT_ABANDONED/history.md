@@ -179,13 +179,3 @@
   `wait_named`.
 - **Reopens**: a gate, test or check run that ended red unread because its target was not on the list; a routine job whose failure
   sat unread.
-
-## The gate's wait: a loop on its closing lines, or its process (2026-12-25, 527 T37)
-
-- **Weighed**: the loop on `gate green|GATE NOT GREEN|GATE FAILED` kept for the gate's own targets, against a wait on the process for
-  every run.
-- **Rejected**: the loop: a gate killed before its last line prints none of the three, so the wait never ends. The message check of
-  2026-12-24 failed five wordings of the refusal for it, and for saying "in the background" at each run.
-- **Taken**: `tail --pid` for the gate too in `wait_named`, "Wait on it in the background" once over the runs, and that `tail` read as
-  a waiter in `watched_passes`, as the loop it replaces was.
-- **Reopens**: a wait on a pid that outlived its run, or a gate's verdict missed in the last 20 lines of its output.
