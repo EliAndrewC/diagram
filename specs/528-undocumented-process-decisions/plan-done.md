@@ -79,3 +79,50 @@
 
 **Performance work?** no
 
+<!-- plan-archive: archived 2026-12-25 -->
+### T01 (the survey of 2026-12-24: findings on a validation batch stopped by what none of its changes wrote, no card stating any)
+
+- **Approach**: a new ident, `FOREIGN_RED_EJECTS_NOTHING`, with seven rules: `foreign_row_ejects_nothing`, `named_file_ends_batch`,
+  `tip_asked_before_batch`, `no_file_waits_on_develop`, `stale_snapshot_reforms`, `whole_red_reforms` and `shared_growth_no_builders`.
+  Each is written from the code as it stands and from the task that made it (468 T11, T284; 477 T151, T511, T579; 494 T74; 497 T62,
+  T84) with the round arbiter's rulings those name. Documents and comments alone: no behavior changes.
+- **Why a new ident**: `RECORD_CHECKS_OWED_BY_WORDS`, cited in `unowned.rs`, rules the words of the record gate's row, not what
+  becomes of the batch, and keeps that one citation. `EJECTED_COMMITS_ONE_REPAIR` rules the repair after an ejection, and
+  `EXPENSIVE_RUN_NOT_REPEATED` a session's own gate. Neither would be weighed again if these changed.
+- **Findings merged**: 03.5, 02.13 and 07.19 describe one end, a batch on a stale snapshot, made by three tasks; it is one rule, with
+  the whole red apart, since that one reads a gate's red and not a first pass's row. 06.12 and 01.2 are the end and the wait after it.
+- **One finding left out**: 03.6, a killed runner's attempt ended from its log. It is about a dead runner, so it goes to
+  `DEAD_RUNNER_RESTARTS_ITSELF`, which T18 writes: filed as T95.
+- **Sites cited**: `unowned.rs` and its `answered.rs`, `develop.rs`, `past.rs` and `foreign.rs`; `shared` and `refusal` of
+  `lane_base/src/attribute.rs`; and the tests that assert each rule, those of `lane_snapshot`'s `seams.rs` included.
+- **A comment put right**: `foreign.rs`'s opening said a red naming no unit is bisected; since 499 T34 one repair ends the batch.
+- **Measured** 2026-12-25, by the commands in the ident's first run, over the lane's log: 108 of 633 snapshot batches ended, waited or
+  formed again by these rules, and none ejected a change after such an end.
+
+### T01 Approach (checklist part A)
+
+1. **The goal, in the world.** A reader of the lane's code on such a batch finds the one decision behind it, and why.
+2. **The constraints.** 528 FR-003 to FR-006; `findings/how.md`; `docs/process/process-format.md`; no tool's behavior changes.
+3. **Where each comes from.** G: 528's request.md. O: the code, the tasks and rulings named above, and the lane's log.
+4. **Do they describe the world here?** Yes: each rule was read against the code and its tests, observed 2026-12-25, method: each site
+   the findings name opened.
+5. **The order.** Before T18, which T95 waits for.
+6. **The exits.** Green: `make builder-checks`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled
+   through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The process-ident check green, every rule cited and asserted by a test, and every finding with an outcome.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The finding: a decision that stops or ends one batch in six stood on no card.
+
+**Found and left?**
+
+- `halved` in `foreign.rs` waits for a bisection that no longer happens, and the first end's line in `past.rs` says "once", which 477
+  T579 dropped: a reader of either is told what the lane does not do. Not fixed here: it changes code. Filed as T94;
+  lands before T18.
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+

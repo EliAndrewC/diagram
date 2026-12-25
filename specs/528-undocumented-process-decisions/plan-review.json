@@ -112,6 +112,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T01": {
+   "section_sha256": "d3754516b1180197b62d4b69a2f4f6a91c7a11efc96b3a79903e00e097f30ed1",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "new-ident",
+     "summary": "A new ident FOREIGN_RED_EJECTS_NOTHING with seven rules, rather than rules on the three neighbouring cards",
+     "class": "within",
+     "why": "The request asks for a new ident or new rules on an existing one; the section compares the decision with three existing cards and says why none holds it, which is the already-exists check the GM's 11:58 PM words name."
+    },
+    {
+     "id": "written-from-code-and-tasks",
+     "summary": "Each rule is written from the code as it stands, the task that made it and the rulings named; documents and comments alone",
+     "class": "within",
+     "why": "'Document the current state of it'; FR-003, FR-004 and FR-006 say the same."
+    },
+    {
+     "id": "findings-merged",
+     "summary": "03.5, 02.13 and 07.19 become one rule, the whole red kept apart; 06.12 and 01.2 are the end and the wait after it",
+     "class": "within",
+     "why": "All stay documented; one decision made by three tasks written once is the avoidance of duplicates the GM asked for."
+    },
+    {
+     "id": "03.6-moved",
+     "summary": "03.6 (a killed runner's attempt) is left out here and goes to DEAD_RUNNER_RESTARTS_ITSELF, filed as T95 with T18",
+     "class": "within",
+     "why": "The finding is moved to the ident of its own subject with a filed task, not dropped; it is still documented under the feature."
+    },
+    {
+     "id": "sites-cited",
+     "summary": "The citations go on unowned.rs and its four parts, shared and refusal of attribute.rs, and the tests asserting each rule; RECORD_CHECKS_OWED_BY_WORDS keeps one citation in unowned.rs",
+     "class": "within",
+     "why": "'do the annotation in the code and in the documentation'; FR-005."
+    },
+    {
+     "id": "comment-corrected",
+     "summary": "foreign.rs's opening comment, which said a red naming no unit is bisected, is corrected",
+     "class": "within",
+     "why": "A comment brought to the current state; FR-006 permits comments."
+    },
+    {
+     "id": "T94-filed",
+     "summary": "The leftover wait in halved and the 'once' line in past.rs are not fixed here but filed as T94, landing before T18",
+     "class": "within",
+     "why": "The request is a documentation task and FR-006 says a fault found becomes a task; it is filed with an order, not left."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -254,6 +304,58 @@
      "summary": "L7R_SPENT_BEFORE_<ACCOUNT> carries no month and counts until edited: written in why.md as a limit, not filed as a fault",
      "class": "within",
      "why": "It is a figure set by hand, and one standing until it is changed by hand is how a setting behaves. The current state is documented, and the section reports no wrong outcome from it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T01 (the survey of 2026-12-24: findings on a validation batch stopped by what none of its changes wrote, no card stating any)",
+    "### T01 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "new-ident",
+     "summary": "A new ident FOREIGN_RED_EJECTS_NOTHING with seven rules, rather than rules on the three neighbouring cards",
+     "class": "within",
+     "why": "The request asks for a new ident or new rules on an existing one; the section compares the decision with three existing cards and says why none holds it, which is the already-exists check the GM's 11:58 PM words name."
+    },
+    {
+     "id": "written-from-code-and-tasks",
+     "summary": "Each rule is written from the code as it stands, the task that made it and the rulings named; documents and comments alone",
+     "class": "within",
+     "why": "'Document the current state of it'; FR-003, FR-004 and FR-006 say the same."
+    },
+    {
+     "id": "findings-merged",
+     "summary": "03.5, 02.13 and 07.19 become one rule, the whole red kept apart; 06.12 and 01.2 are the end and the wait after it",
+     "class": "within",
+     "why": "All stay documented; one decision made by three tasks written once is the avoidance of duplicates the GM asked for."
+    },
+    {
+     "id": "03.6-moved",
+     "summary": "03.6 (a killed runner's attempt) is left out here and goes to DEAD_RUNNER_RESTARTS_ITSELF, filed as T95 with T18",
+     "class": "within",
+     "why": "The finding is moved to the ident of its own subject with a filed task, not dropped; it is still documented under the feature."
+    },
+    {
+     "id": "sites-cited",
+     "summary": "The citations go on unowned.rs and its four parts, shared and refusal of attribute.rs, and the tests asserting each rule; RECORD_CHECKS_OWED_BY_WORDS keeps one citation in unowned.rs",
+     "class": "within",
+     "why": "'do the annotation in the code and in the documentation'; FR-005."
+    },
+    {
+     "id": "comment-corrected",
+     "summary": "foreign.rs's opening comment, which said a red naming no unit is bisected, is corrected",
+     "class": "within",
+     "why": "A comment brought to the current state; FR-006 permits comments."
+    },
+    {
+     "id": "T94-filed",
+     "summary": "The leftover wait in halved and the 'once' line in past.rs are not fixed here but filed as T94, landing before T18",
+     "class": "within",
+     "why": "The request is a documentation task and FR-006 says a fault found becomes a task; it is filed with an order, not left."
     }
    ]
   }

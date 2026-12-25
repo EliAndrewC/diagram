@@ -50,6 +50,7 @@ fn check_of(unit: &str) -> &str {
 
 // Whether batch `id` is one that the snapshot batch before it formed again ([`REFORMED`]): the wait here does not form it again a
 // second time.
+// PROCESS: FOREIGN_RED_EJECTS_NOTHING.no_file_waits_on_develop
 #[must_use]
 pub fn rebuilt(lines: &[Value], id: &str) -> bool {
     let snapshots: Vec<&str> = lines
@@ -70,6 +71,7 @@ pub fn rebuilt(lines: &[Value], id: &str) -> bool {
 // # Errors
 //
 // The stop's own, or a line that could not be written.
+// PROCESS: FOREIGN_RED_EJECTS_NOTHING.no_file_waits_on_develop
 pub fn waits(
     l: &Lane,
     (id, d, n): (&str, &str, usize),
@@ -144,6 +146,7 @@ type Rechecked = Result<(bool, String), String>;
 // Asks `develop`'s tip `tip` the rows of the wait `wait` of open batch `b` where it is [`unasked`]: the batch is formed again, or its
 // session woken, or the wait goes on. True where the tip was asked. The tip and `recheck` are handed in so that the tests need no `make
 // land`.
+// PROCESS: FOREIGN_RED_EJECTS_NOTHING.no_file_waits_on_develop
 fn polled(
     l: &Lane,
     b: &Batch,

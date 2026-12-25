@@ -213,6 +213,7 @@ fn by_files(tree: &Path, changes: &[String]) -> Vec<(String, attribute::Change)>
 // For each md-size row of `rows` whose file two or more of the batch's changes (`each`) write, words saying so. The row is placed on no
 // change because the file's growth is theirs together; without these words the line's `naming no change` would read as no change
 // holding the file.
+// PROCESS: FOREIGN_RED_EJECTS_NOTHING.shared_growth_no_builders
 fn shared(
     reds: &[attribute::Red],
     each: &[(String, attribute::Change)],
@@ -275,6 +276,7 @@ fn frozen(lines: &[Value], id: &str) -> Option<String> {
 }
 
 // Whether a batch frozen at `d` ended so: no batch forms again there.
+// PROCESS: FOREIGN_RED_EJECTS_NOTHING.tip_asked_before_batch
 #[must_use]
 pub fn waits(lane: &[Value], d: &str) -> bool {
     lane.iter().any(|x| x["event"] == EVENT && x["frozen"] == d)
@@ -309,6 +311,7 @@ pub fn read(
 // # Errors
 //
 // The stop's own, or a line that could not be written.
+// PROCESS: FOREIGN_RED_EJECTS_NOTHING.foreign_row_ejects_nothing
 fn refused(
     l: &Lane,
     (id, tree): (&str, &Path),
@@ -372,6 +375,7 @@ struct Seen<'x> {
 
 // The step of [`refused`] for a batch its rows' files do not end: it waits on `develop`, or ends because its snapshot is stale, or is
 // the red of a split's part, or stops the runner.
+// PROCESS: FOREIGN_RED_EJECTS_NOTHING.no_file_waits_on_develop, FOREIGN_RED_EJECTS_NOTHING.stale_snapshot_reforms
 fn not_ended(
     l: &Lane,
     (id, _, at): (&str, &Path, &str),
@@ -418,6 +422,7 @@ fn not_ended(
 
 // The step of [`refused`] that ends the batch on the files its rows name, `d` being the snapshot it froze: its [`EVENT`] line, and its
 // end line, or none where the batch before it said the same.
+// PROCESS: FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch
 fn ended(
     l: &Lane,
     (id, tree, at): (&str, &Path, &str),

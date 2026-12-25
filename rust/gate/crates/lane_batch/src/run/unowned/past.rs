@@ -27,6 +27,7 @@ use crate::log::Batch;
 pub const PAST: &str = "its changes re-form on develop's tip by itself, once (477 T511, as the round arbiter ruled ask:lane-465-stale)";
 
 // The words of the end line of a batch that was formed again already: it is formed again once more, and the session is told.
+// PROCESS: FOREIGN_RED_EJECTS_NOTHING.stale_snapshot_reforms
 pub const AGAIN: &str = "it was re-formed on develop's tip already, so it re-forms there again by itself, the session told: rows that refuse tip after tip are the session's to answer (477 T579, as the round arbiter ruled ask:lane-511-stale)";
 
 // The lane log's event of a stop that `develop`'s tip was not yet past; a resume reads it.
@@ -76,6 +77,7 @@ fn landed(lines: &[Value], id: &str) -> Vec<String> {
 // # Errors
 //
 // The line that could not be written.
+// PROCESS: FOREIGN_RED_EJECTS_NOTHING.stale_snapshot_reforms
 pub fn ended(
     l: &Lane,
     (id, d, n): (&str, &str, usize),
@@ -151,6 +153,7 @@ fn moved(tip: Option<String>, d: &str, holds: &dyn Fn(&str) -> bool) -> Option<S
 // # Errors
 //
 // `develop` unreadable, or a line that could not be written.
+// PROCESS: FOREIGN_RED_EJECTS_NOTHING.stale_snapshot_reforms
 pub fn at_resume(l: &Lane, b: &Batch) -> Result<bool, String> {
     let Some(stop) = stop_of(b) else {
         return Ok(false);

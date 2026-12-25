@@ -19,6 +19,8 @@
     }
   ],
   "named_by": [
+    "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
+    "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
     "docs/process/process-decisions/part-9.md",
     "rust/gate/crates/lane_tier/src/snapshot/red.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/joined.rs"

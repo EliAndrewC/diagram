@@ -850,6 +850,7 @@ fn entry_head(segment: &str) -> bool {
 // builder can answer it: each, handed it back, would hand in the same growth again. What clears it is the file's roll-over, which
 // is the session's, so it is read as a row naming no change. The easier route: one more rule, and no split of the growth among
 // the changes.
+// PROCESS: FOREIGN_RED_EJECTS_NOTHING.shared_growth_no_builders
 fn shared(red: &Red, changes: &[Change]) -> bool {
     matches!(red.kind, Kind::MdSize { .. })
         && changes.iter().filter(|c| touches(red, c)).count() > 1
@@ -862,6 +863,7 @@ fn shared(red: &Red, changes: &[Change]) -> bool {
 // - a hold naming changes by task, or a change every row naming which is a filing, leaves those changes waiting whatever the
 //   other rows name: the rest runs again and meets its own refusal afresh;
 // - otherwise each row goes to the changes it names.
+// PROCESS: FOREIGN_RED_EJECTS_NOTHING.foreign_row_ejects_nothing
 #[must_use]
 pub fn refusal(reds: &[Red], changes: &[Change]) -> Refusal {
     let rows: Vec<(&Red, &String)> = reds

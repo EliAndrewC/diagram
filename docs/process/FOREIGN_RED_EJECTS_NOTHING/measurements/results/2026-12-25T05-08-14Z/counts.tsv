@@ -1,0 +1,12 @@
+case	batches	minutes
+snapshot batches, all	633	8854
+ended, waiting or formed again by these rules	108	722
+named_file_ends_batch	82	428
+no_file_waits_on_develop, wait begun	7	36
+no_file_waits_on_develop, formed again on an answer	7	36
+no_file_waits_on_develop, a batch formed again waiting	1	7
+stale_snapshot_reforms, first end	4	56
+stale_snapshot_reforms, a later end	14	192
+whole_red_reforms	0	0
+changes ejected after the end	0
+first and last line	2026-11-28T02:06:02Z 2026-12-25T05:07:16Z

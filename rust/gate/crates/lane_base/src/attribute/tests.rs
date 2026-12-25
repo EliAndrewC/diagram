@@ -312,6 +312,7 @@ const T278: &str = "land: refused before anything ran - nothing landed, nothing 
 make: *** [Makefile:662: land] Error 2
 ";
 
+// Asserts FOREIGN_RED_EJECTS_NOTHING.foreign_row_ejects_nothing.
 #[test]
 fn a_row_s_continuation_lines_are_that_row_so_a_task_s_refusal_over_several_lines_names_its_change()
 {

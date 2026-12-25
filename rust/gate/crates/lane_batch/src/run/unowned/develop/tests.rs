@@ -45,6 +45,7 @@ fn owed(l: &Lane) -> Vec<String> {
 }
 
 // The batch waits while `develop` stands, then ends to form again on the tip that answers its row.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.no_file_waits_on_develop.
 #[test]
 fn a_pathless_row_waits_for_develop_and_the_tip_that_answers_it_re_forms_the_batch() {
     let dir = TempDir::new("lane-develop-answers");
@@ -68,6 +69,7 @@ fn a_pathless_row_waits_for_develop_and_the_tip_that_answers_it_re_forms_the_bat
 }
 
 // `develop`'s tip refuses the rows too: the session is woken once, and each later tip is asked quietly.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.no_file_waits_on_develop.
 #[test]
 fn a_tip_refusing_the_row_too_wakes_the_session_once_and_the_batch_waits_on() {
     let dir = TempDir::new("lane-develop-refuses");
@@ -90,6 +92,7 @@ fn a_tip_refusing_the_row_too_wakes_the_session_once_and_the_batch_waits_on() {
     assert!(!last(&l).open());
 }
 
+// Asserts FOREIGN_RED_EJECTS_NOTHING.no_file_waits_on_develop.
 #[test]
 fn a_re_formed_batch_refused_again_is_not_re_formed_twice_and_its_answer_wakes_the_session_once() {
     let dir = TempDir::new("lane-develop-rebuilt");
@@ -117,6 +120,7 @@ fn a_re_formed_batch_refused_again_is_not_re_formed_twice_and_its_answer_wakes_t
     assert!(!held(&last(&l)));
 }
 
+// Asserts FOREIGN_RED_EJECTS_NOTHING.no_file_waits_on_develop.
 #[test]
 fn a_re_check_passes_only_where_it_was_read_and_none_of_the_rows_checks_refused() {
     let rows = strings(&[ROW]);
@@ -129,6 +133,7 @@ fn a_re_check_passes_only_where_it_was_read_and_none_of_the_rows_checks_refused(
 }
 
 // The re-check on a tree no git answers in: the tip does not merge, so it is refused; the first pass alone where no `Makefile` is.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.no_file_waits_on_develop.
 #[test]
 fn a_re_check_whose_tip_does_not_merge_is_refused_and_a_first_pass_that_cannot_run_is_no_0() {
     let dir = TempDir::new("lane-develop-recheck");
@@ -150,6 +155,7 @@ fn a_re_check_whose_tip_does_not_merge_is_refused_and_a_first_pass_that_cannot_r
 }
 
 // Each tip past the snapshot is asked once; the re-check's tree no pool makes here, which stops the poll.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.no_file_waits_on_develop.
 #[test]
 fn a_poll_asks_the_tip_develop_has_moved_to() {
     let dir = TempDir::new("lane-develop-poll");

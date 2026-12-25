@@ -56,6 +56,7 @@ fn still(code: i32, reds: &[Red], checks: &[String], changes: &[Change]) -> bool
 // # Errors
 //
 // The lane's tree could not be brought, the first pass not started, or a line that could not be written.
+// PROCESS: FOREIGN_RED_EJECTS_NOTHING.tip_asked_before_batch
 pub fn waits(l: &Lane, lane: &[Value], d: &str, set: &[HandIn]) -> Result<Option<String>, String> {
     let Some(end) = ended(lane) else {
         return Ok(None);

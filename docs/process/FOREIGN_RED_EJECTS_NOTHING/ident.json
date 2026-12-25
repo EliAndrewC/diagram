@@ -1,0 +1,41 @@
+{
+  "summary": "A validation batch stopped by what no change of it wrote ejects none, and forms again on a `develop` that can pass",
+  "label": "CONVENTION",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a change is ejected for a row that names no change, or more than 1 in 4 of the last 100 snapshot batches end by these rules (a GUESS)"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_base/src/attribute.rs reads whose a refusal is; rust/gate/crates/lane_batch/src/run/unowned.rs and its modules end the batch, hold it or form it again"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the snapshot batches ended, waiting or formed again by each rule, and the changes ejected after, counted from the lane's log by the commands in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/lane_base/src/attribute/tests.rs",
+      "why": "how a red's units are read and placed on the changes; the card rules only a row that names none"
+    },
+    {
+      "tests": "rust/gate/crates/lane_base/src/attribute/tests/",
+      "why": "one kind of red read in detail, a red step, a failing line, a phase, a preflight or a stamp; the size row's rules are stated where they are asserted"
+    },
+    {
+      "tests": "rust/gate/crates/lane_batch/src/run/unowned/foreign/tests.rs::a_bisection_is_of_such_a_red_till_a_change_is_held_out",
+      "why": "the mark a bisection of such a red would read, a search the lane no longer makes"
+    },
+    {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/seams.rs",
+      "why": "the snapshot batch's other seams, an ejection, a tick, a tier review or a missing tip; the rules of the card are stated where they are asserted"
+    }
+  ]
+}
