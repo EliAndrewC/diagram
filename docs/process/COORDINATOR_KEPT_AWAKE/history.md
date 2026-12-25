@@ -221,8 +221,8 @@
 ## The watchdog's heavy reads made by a child (2026-12-24, the GM's memory brief, in no task; the commit that adds this entry)
 
 - **Measurements**: on copies of the live logs the watchdog peaked at 317 MB in a check, a ranking holding every feature's text and two
-  reads parsing both logs. By children it stood at 28 MB for 7 minutes, its largest child at 131 MB, for no more CPU time (one pair of runs).
-- **Weighed**: each read folded line by line in the watchdog itself, or made by a child, which gives back all it took by ending.
+  reads parsing both logs. By children it stood at 28 MB for 7 minutes, its largest child at 131 MB, for no more CPU (one pair of runs).
+- **Weighed**: each read folded line by line in the watchdog itself, or made by a child, which gives all back by ending.
 - **Rejected**: the folds: a second copy of the ranking or the status line could disagree with the first.
 - **Taken**: `l7r-gate lane watchdog ask <what>`. A read that fails 3 times in a row (GUESS) is a finding, hourly.
 - **Reopens**: the watchdog over 60 MB in `mem-samples`, or a `read-failed` wake over a child that would have answered.
