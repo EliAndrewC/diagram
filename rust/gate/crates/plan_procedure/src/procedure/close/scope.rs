@@ -2,7 +2,7 @@
 // touched file that is neither in scope by its path nor a comment-only change of a file the task may touch. The task's commits are
 // those of every hand-in ref (`l7r_lane::task_refs`) standing for `<number>-<task>`, from where it left the integration branches
 // ([`own_commits`]), and, because a carry settles the ref away, every commit but a merge, on any ref, whose subject opens `<number>
-// <task>` ([`carries`]). Each is read against its first parent.
+// <task>` ([`carries`]) - under each id the task had before a move too (`moved::ids`). Each is read against its first parent.
 //
 // In scope by path alone are the ident's directory, `docs/process/<IDENT>/`, and what make targets write for the conversion: its
 // queue entry, and the records `l7r_records::procedure` lists for the opening check and this one alike - its task lines and plan
@@ -48,6 +48,7 @@ use l7r_gate_comments::comment_form::only::same_code;
 use l7r_gate_comments::ident_scope::{self, asserts, cites};
 use l7r_gate_comments::test_files;
 use l7r_lane::queue_line;
+use l7r_records::features::moved;
 use l7r_records::ledger::{self, folder};
 
 use l7r_gate_plan::plan::HAND_IN_MARK;
@@ -410,7 +411,9 @@ pub(in super::super) fn commits_of(
 // [`commits_of`], each with whether it is a session's: read by its subject, no hand-in ref standing for it and no [`HAND_IN_MARK`]
 // among its message's trailers.
 fn read_commits(root: &Path, number: &str, task: &str) -> Result<Vec<(String, bool)>, String> {
-    let name = format!("{number}-{task}");
+    let moves = moved::read(root).unwrap_or_default();
+    let ids = moved::ids(&moves, number, task);
+    let named = |name: &str| ids.iter().any(|(n, t)| name == format!("{n}-{t}"));
     // both reads are `git for-each-ref` in `root`, so one fails where the other does: their refusals share one give-back
     let (tips, refs) = git(
         root,
@@ -430,20 +433,32 @@ fn read_commits(root: &Path, number: &str, task: &str) -> Result<Vec<(String, bo
     .map_err(|e| format!("the task's diff could not be read: {e}"))?;
     let tips: Vec<&str> = tips.lines().collect();
     let mut commits: Vec<(String, bool)> = Vec::new();
-    for r in refs.into_iter().filter(|r| r.name == name) {
+    for r in refs.into_iter().filter(|r| named(&r.name)) {
         for c in own_commits(root, &r.commit, &tips)? {
             if !commits.iter().any(|(k, _)| *k == c) {
                 commits.push((c, false));
             }
         }
     }
-    let log = git(root, &["log", "--all", "--no-merges", "-E", &format!("--grep=^{number} {task}([^0-9A-Za-z]|$)"), "--format=%H%x09%(trailers:key=Ledger-rows,separator=%x2C)%x09%s"])
-        .ok_or_else(|| format!("the task's diff could not be read: the commits carrying {name} were not read (git log --all failed in {})", root.display()))?;
+    let subjects: Vec<String> = ids
+        .iter()
+        .map(|(n, t)| format!("--grep=^{n} {t}([^0-9A-Za-z]|$)"))
+        .collect();
+    let mut args = vec![
+        "log",
+        "--all",
+        "--no-merges",
+        "-E",
+        "--format=%H%x09%(trailers:key=Ledger-rows,separator=%x2C)%x09%s",
+    ];
+    args.extend(subjects.iter().map(String::as_str));
+    let log = git(root, &args)
+        .ok_or_else(|| format!("the task's diff could not be read: the commits carrying {number}-{task} were not read (git log --all failed in {})", root.display()))?;
     for l in log.lines() {
         let mut parts = l.splitn(3, '\t');
         let mut part = || parts.next().unwrap_or_default();
         let (c, mark, subject) = (part(), part(), part());
-        if carries(subject, number, task) && !commits.iter().any(|(k, _)| k == c) {
+        if ids.iter().any(|(n, t)| carries(subject, n, t)) && !commits.iter().any(|(k, _)| k == c) {
             commits.push((c.to_owned(), !mark.contains(HAND_IN_MARK)));
         }
     }

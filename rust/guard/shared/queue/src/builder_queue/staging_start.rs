@@ -17,6 +17,7 @@
 //   beside its line where a task with no queue entry can say it;
 // - its queue entry names a crate that the hand-in of another task of its feature changed on `develop..staging` ([`sibling`]): a step's
 //   units in one crate build on each other's test helpers.
+// A task moved from another feature is one task under every id it has had ([`now`]): its commit may name the old one, its line the new.
 // A dependency that none of these says is not seen.
 
 use std::path::Path;
@@ -135,6 +136,7 @@ fn sibling(clone: &Path, key: &str, id: &str) -> Option<(String, String, String)
             let (sha, subject) = l.split_once('\t')?;
             subject_tasks(subject)
                 .into_iter()
+                .map(|(f, t)| now(clone, &f, &t))
                 .find(|(f, t)| f == key && t != id)
                 .map(|(f, t)| (format!("{f} {t}"), sha.get(..10).unwrap_or(sha).to_owned()))
         });
@@ -190,6 +192,14 @@ pub fn subject_tasks(subject: &str) -> Vec<(String, String)> {
     tasks
 }
 
+// The feature and task `f` `t` stands under now, by the task map.
+fn now(clone: &Path, f: &str, t: &str) -> (String, String) {
+    // the map names a standalone task by its id alone
+    let f = if f == STANDALONE { "" } else { f };
+    let (f, t) = l7r_records::features::moved::resolve(clone, f, t);
+    (l7r_base::names::key_for(&f, &t).to_owned(), t)
+}
+
 // The first task `line` names (other than `id` of `key`) whose done commit `staging` holds and `develop` lacks: by its done ref
 // (`refs/l7r/done/<feature>-<task>`) or a task branch naming it, at a commit so held, else by a commit of `develop..staging` whose
 // subject is that task's hand-in ([`subject_tasks`]): `(<feature> <task>, its short sha)`.
@@ -204,10 +214,14 @@ fn staging_task(clone: &Path, key: &str, id: &str, line: &str) -> Option<(String
     // refs that cannot be read name none, and the subjects are read all the same
     let refs = l7r_lane::task_refs::read(clone).unwrap_or_default();
     named.into_iter().find_map(|(f, t)| {
-        let name = format!("{f}-{t}");
+        let at = now(clone, &f, &t);
         let held = refs
             .iter()
-            .filter(|r| r.name == name)
+            .filter(|r| {
+                r.name
+                    .split_once('-')
+                    .is_some_and(|(rf, rt)| now(clone, rf, rt) == at)
+            })
             .find(|r| holds(clone, &r.commit, STAGING) && !holds(clone, &r.commit, DEVELOP));
         let found = if let Some(r) = held {
             Some(r.commit.clone())
@@ -216,7 +230,7 @@ fn staging_task(clone: &Path, key: &str, id: &str, line: &str) -> Option<(String
                 let (sha, subject) = l.split_once('\t')?;
                 subject_tasks(subject)
                     .iter()
-                    .any(|(sf, st)| (sf.as_str(), st.as_str()) == (f.as_str(), t.as_str()))
+                    .any(|(sf, st)| now(clone, sf, st) == at)
                     .then(|| sha.to_owned())
             })
         };

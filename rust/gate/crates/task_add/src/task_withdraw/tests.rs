@@ -361,6 +361,58 @@ fn a_task_whose_commit_staging_holds_closes_as_built_from_its_own_tree_alone() {
     assert!(line.ends_with(&named), "{line}");
 }
 
+// A TASK MOVED WITH ITS BOX OPEN AFTER ITS CODE LANDED (493 T34, built as 477 T622): the commits under each id it had are its own, so
+// its builder closes it as built, `make task-withdraw` refuses it while `develop` lacks them, and an old commit that leaves the old id
+// open leaves the task open.
+#[test]
+fn a_moved_task_s_commits_under_its_old_ids_are_its_own() {
+    let dir = repo("withdraw-moved");
+    let root = root_of(&dir);
+    let env = env_of(&[("L7R_EVENTS_DIR", &dir.join("events").to_string_lossy())]);
+    let t02 = words(&["T02"]);
+    let map =
+        "8001 T622\t8002 T5\t2026-12-17\n8002 T5\t9001 T02\t2026-12-18\nS7\t9001 T01\t2026-12-18\n";
+    assert!(l7r_records::features::moved::parse(map).is_ok());
+    put(&root, l7r_records::features::moved::MAP, map);
+    put(&root, "specs/9001-x/plan.md", "### T02 (why)\n\nfilled\n");
+    let build = |file: &str, message: &str| {
+        put(&root, file, "x = 1\n");
+        git(&root, &["add", file]);
+        git(&root, &["commit", "-qm", message]);
+        git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+        git(&root, &["rev-parse", "HEAD"])
+    };
+    let read = || super::built(&root, "9001", &t02, WHY).unwrap().remove(0);
+    // another task of the old feature is not this one: no commit named
+    build("scripts/c.py", "8001 T6220: another's");
+    assert_eq!((read().decided, read().why.as_str()), (false, WHY));
+    // the first id's commit leaves that id open: so is the task
+    let half = build(
+        "scripts/d.py",
+        "8001 T622: half\n\nLeaves open: T622 -> T623",
+    );
+    assert!(!read().decided);
+    let own = super::withdraw(&root, "9001", &t02, WHY, &env, Some(&root)).unwrap();
+    let refused = own.unwrap_err().stderr;
+    let open = format!("T02 is left open by its own commit {}", &half[..10]);
+    assert!(refused.contains(&open), "{refused}");
+    // the second id's finishes it: decided, both commits named, the newest first
+    let rest = build("scripts/e.py", "8002 T5: the rest");
+    let one = read();
+    let named = format!("(its code: {}, {})", &rest[..10], &half[..10]);
+    assert!(one.decided && one.why.ends_with(&named), "{}", one.why);
+    // unlanded, no withdrawal by hand
+    let by_hand = cli_with(&words(&["9001", "T02"]), &root, WHY, &env).stderr;
+    let carried = "T02's code is carried in the clone (the commit \"8002 T5: the rest\"";
+    assert!(by_hand.contains(carried), "{by_hand}");
+    // a standalone task's, its id alone at the subject's head or behind its key
+    let first = build("scripts/f.py", "standalone S7: half");
+    let last = build("scripts/g.py", "S7: the rest");
+    let one = super::built(&root, "9001", &words(&["T01"]), WHY).unwrap();
+    let named = format!("(its code: {}, {})", &last[..10], &first[..10]);
+    assert!(one[0].why.ends_with(&named), "{}", one[0].why);
+}
+
 // The two readings by themselves: a commit subject that names a task as its own, and a plan without a task's stub.
 #[test]
 fn a_subject_names_its_task_and_a_stub_is_the_template_alone() {

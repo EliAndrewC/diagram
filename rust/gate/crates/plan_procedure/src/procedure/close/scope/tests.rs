@@ -6,7 +6,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use super::super::super::tests::{ended, feature_at, git, repo, told, unreadable};
-use super::{carries, cites, out_of_scope, refusals, Scope};
+use super::{carries, cites, commits_of, moved, out_of_scope, refusals, Scope};
 
 // A `git diff -U0` section of `path` adding `added` and removing `removed`.
 fn section(path: &str, added: &[&str], removed: &[&str]) -> String {
@@ -208,6 +208,33 @@ fn the_hand_in_diff_read_from_its_refs() {
     // the refs not readable
     unreadable("for-each-ref");
     assert!(refusals(&root, &dir, "T06", "X_Y")[0].starts_with("the task's diff could not be read"));
+}
+
+// A conversion handed in under the id it had before a move is read by both: a commit's subject and a hand-in ref, each naming the old one.
+#[test]
+fn a_moved_task_s_commits_are_read_under_its_old_id_too() {
+    let root = repo();
+    std::fs::create_dir_all(root.join("specs")).unwrap();
+    std::fs::write(root.join(moved::MAP), "374 T60\t375 T06\t2026-12-18\n").unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "base"]);
+    let made = |subject: &str| {
+        std::fs::write(root.join("work.md"), format!("{subject}\n")).unwrap();
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", subject]);
+        git(&root, &["rev-parse", "HEAD"]).trim().to_owned()
+    };
+    made("374 T600: another task's");
+    let old = made("374 T60: handed in before the move");
+    let new = made("375 T06: a fix round after it");
+    assert_eq!(
+        commits_of(&root, "375", "T06").unwrap(),
+        [new.clone(), old.clone()]
+    );
+    let by_ref = made("a subject naming no task");
+    git(&root, &["update-ref", "refs/l7r/done/374-T60", &by_ref]);
+    let read = commits_of(&root, "375", "T06").unwrap();
+    assert!(read.contains(&by_ref), "{read:?}");
 }
 
 // A carry settles the hand-in's ref away, so the close-out reads the commits that carry the task, each whose subject opens

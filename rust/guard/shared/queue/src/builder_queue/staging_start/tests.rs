@@ -172,6 +172,51 @@ fn a_line_naming_a_task_whose_done_commit_only_staging_holds_starts_at_staging_s
     assert_eq!(at(), None);
 }
 
+// A task whose code was handed in under the id it had before a move is found by its new id: named on the line, by the commit's subject
+// or its done ref, or a sibling in the crate the task's queue entry names.
+// Asserts WORK_COMPARED_WITH_DEVELOP.staging_start.
+#[test]
+fn a_moved_task_is_found_by_the_commit_that_names_its_old_id() {
+    let (_dir, root) = world("staging-start-moved");
+    let line = "- [ ] T01 after T05\n- [ ] T02 a user\n- [ ] T05 the moved\n";
+    let (_, staging) = three(&root, line);
+    std::fs::create_dir_all(root.join("specs/9001-x")).unwrap();
+    std::fs::write(
+        root.join(l7r_records::features::moved::MAP),
+        "8001 T622\t9001 T05\t2026-12-18\n",
+    )
+    .unwrap();
+    let at = || staging_start(&root, "9001", &["T01".to_owned()]);
+    let says = |sha: &str| {
+        Some(format!(
+            "T01's line names 9001 T05, whose done commit {} staging holds and develop lacks",
+            &sha[..10]
+        ))
+    };
+    assert_eq!(at(), None);
+    let done = on_staging(&root, "8001 T622: the wait cut");
+    assert_eq!(at(), says(&done));
+    git(&root, &["update-ref", STAGING, &staging]);
+    let bare = on_staging(&root, "a subject naming no task");
+    assert_eq!(at(), None);
+    git(&root, &["update-ref", "refs/l7r/done/8001-T622", &bare]);
+    assert_eq!(at(), says(&bare));
+    std::fs::create_dir_all(root.join("specs/9001-x")).unwrap();
+    // a sibling's hand-in in the crate its entry names, and its own earlier part, each under an old id; a standalone task by its own
+    std::fs::write(
+        root.join("specs/9001-x/queue.txt"),
+        "T02 fix crates=rust/a files=rust/a/src/x.rs\nT05 fix crates=rust/a files=rust/a/src/x.rs\n",
+    )
+    .unwrap();
+    let begun = |t: &str| staging_start(&root, "9001", &[t.to_owned()]);
+    let old = touching(&root, "8001 T622: a helper", "rust/a/src/x.rs");
+    let named = format!("which 9001 T05's hand-in {} changed", &old[..10]);
+    assert!(begun("T02").unwrap().contains(&named), "{:?}", begun("T02"));
+    assert_eq!(begun("T05"), None);
+    let lone = now(&root, STANDALONE, "S7");
+    assert_eq!(lone, (STANDALONE.to_owned(), "S7".to_owned()));
+}
+
 // Asserts WORK_COMPARED_WITH_DEVELOP.staging_start.
 #[test]
 fn a_line_naming_a_task_its_task_branch_keeps_at_a_staging_only_commit_starts_at_staging_s_tip() {

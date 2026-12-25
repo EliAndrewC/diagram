@@ -17,7 +17,8 @@
 // - one whose code the clone carries: a commit since `origin/main` whose subject opens with the feature's number and the task (`451
 //   T359: ...`) and that changes more than records ([`code_commits`]), so that a filing or a move leaves the task withdrawable. A
 //   builder that closes its own task as already built is refused only where `staging` lacks such a commit, or the newest leaves
-//   the task open by its message ([`carried`]): the commit is then the evidence, and the box names it;
+//   the task open by its message ([`carried`]): the commit is then the evidence, and the box names it. A task moved from another
+//   feature is asked under each id it had before too ([`moved::ids`]), since its code may have landed under the old one;
 // - one with an open box under its line (a `research: physical` task's), since a ticked task holding one is never archived;
 // - the feature's last open boxes, since the last tick runs the closing check and this does not.
 //
@@ -29,11 +30,13 @@ use std::path::{Path, PathBuf};
 
 use l7r_base::builder_pool;
 use l7r_base::escape::enough;
-use l7r_base::py_text::strip;
+use l7r_base::names::STANDALONE;
+use l7r_base::py_text::{is_standalone, strip};
 use l7r_event_log::guards::event_log_hooks::append_row_with;
 use l7r_gate_plan::plan::template::without_stub;
 use l7r_queue::builder_queue::policy::completes;
 use l7r_records::features::archive::{plan_parts, tasks_parts};
+use l7r_records::features::moved::{self, ids, Move};
 use l7r_records::features::{lookup::is_home_dir, marks, task_view, tasks as archive};
 use serde_json::{json, Value};
 
@@ -56,6 +59,8 @@ struct Read {
     pool: Vec<builder_pool::Tree>,
     // The commits that carry code, newest first: those since `origin/main`, or for a builder's own closing the feature's own.
     commits: Vec<Commit>,
+    // The task map's lines, by which a moved task's earlier ids are known.
+    moves: Vec<Move>,
     // The builder's own pool tree, whose hold and start are the withdrawer's own (`make builder-done ALREADY_BUILT=`).
     own: Option<PathBuf>,
 }
@@ -68,11 +73,14 @@ fn is_own(own: Option<&Path>, tree: &Path) -> bool {
 }
 
 // Whether a commit subject names the task as its own: its head, before the first colon, opens with the feature's number and holds
-// the task as a word (`451 T359: ...`, `451 T299 T282: ...`). A subject that only mentions the id further on does not.
+// the task as a word (`451 T359: ...`, `451 T299 T282: ...`), or with a standalone task's id alone (`S12: ...`). A subject that only
+// mentions the id further on does not.
 fn names(subject: &str, number: &str, task: &str) -> bool {
     let head = subject.split(':').next().unwrap_or_default();
     let mut words = head.split(|c: char| !c.is_ascii_alphanumeric());
-    words.next() == Some(number) && words.any(|w| w == task)
+    let first = words.next();
+    (is_standalone(task) && first == Some(task))
+        || (first == Some(number) && words.any(|w| w == task))
 }
 
 // A commit's sha and subject.
@@ -103,32 +111,46 @@ fn code_commits(log: &str) -> Vec<Commit> {
         .collect()
 }
 
-// The shas, newest first, of the commits that carry `task`'s code, none where it has none, or why they refuse its closing. A
-// withdrawal is refused by any. A builder closing its own task as already built (`Read::own`) is refused by one `staging` does not
+// The patterns of `git log --grep` that find the subjects [`names`] may take for the task `t` of feature `n`.
+fn patterns((n, t): (String, String)) -> Vec<String> {
+    let mut all = vec![format!("--grep=^{n}[^0-9].*{t}")];
+    if n == STANDALONE {
+        all.push(format!("--grep=^{t}[^0-9]"));
+    }
+    all
+}
+
+// The shas, newest first, of the commits that carry `task`'s code under any of its [`moved::ids`], none where it has none, or why they
+// refuse its closing. A withdrawal is refused by any. A builder closing its own task as already built (`Read::own`) is refused by one `staging` does not
 // hold, and where the newest leaves the task open by its message (`Leaves open:`, [`completes::ticked`]), since that box waits on
 // its rest.
 fn carried(read: &Read, task: &str) -> Result<Vec<String>, String> {
     let Read { root, number, .. } = read;
-    let code: Vec<&Commit> = read
+    let ids = ids(&read.moves, number, task);
+    // each commit with the id its subject names, by which its message is read too
+    let code: Vec<(&Commit, &(String, String))> = read
         .commits
         .iter()
-        .filter(|c| names(&c.subject, number, task))
+        .filter_map(|c| {
+            let id = ids.iter().find(|(n, t)| names(&c.subject, n, t))?;
+            Some((c, id))
+        })
         .collect();
     let staged = |c: &Commit| {
         let ask = ["merge-base", "--is-ancestor", &c.sha, "refs/heads/staging"];
         read.own.is_some() && git(root, &ask).0 == Some(0)
     };
-    if let Some(Commit { subject, .. }) = code.iter().find(|c| !staged(c)) {
+    if let Some((Commit { subject, .. }, _)) = code.iter().find(|(c, _)| !staged(c)) {
         return Err(format!("{task}'s code is carried in the clone (the commit \"{subject}\", since {}): a task with code closes by a landing - make land F={number} T={task}", l7r_base::work_base::word(l7r_base::work_base::of(root))));
     }
-    if let Some(Commit { sha, subject }) = code.first() {
+    if let Some((Commit { sha, subject }, (n, t))) = code.first() {
         let message = git(root, &["log", "-1", "--format=%B", sha]).1;
         let message = String::from_utf8_lossy(&message);
-        if completes::ticked(number, &[task.to_owned()], &message).is_empty() {
+        if completes::ticked(n, std::slice::from_ref(t), &message).is_empty() {
             return Err(format!("{task} is left open by its own commit {} \"{subject}\" (its `Leaves open:` or `Completes:` line): it closes with what is left of it - build that and hand it in: make builder-done T={task} F={number} MSG=\"<subject>\"; where nothing is left, its tick is the session's (make tick): report it", short(sha)));
         }
     }
-    Ok(code.iter().map(|c| c.sha.clone()).collect())
+    Ok(code.iter().map(|(c, _)| c.sha.clone()).collect())
 }
 
 // A sha as a box names it.
@@ -254,9 +276,9 @@ fn started(common: &Path) -> Vec<Value> {
         .collect()
 }
 
-// What a withdrawal in feature directory `d` of the repository at `root` reads. `own` is the tree whose own hold and start are
+// What a withdrawal of `tasks` in feature directory `d` of the repository at `root` reads. `own` is the tree whose own hold and start are
 // passed over.
-fn read_of(root: &Path, d: &Path, own: Option<&Path>) -> Raise<Read> {
+fn read_of(root: &Path, d: &Path, tasks: &[String], own: Option<&Path>) -> Raise<Read> {
     let name = d
         .file_name()
         .unwrap_or_default()
@@ -272,13 +294,19 @@ fn read_of(root: &Path, d: &Path, own: Option<&Path>) -> Raise<Read> {
     } else {
         String::new()
     };
-    // A withdrawal asks the commits not on `develop` yet (`l7r_base::work_base`). A builder closing its own task asks every one of the feature's in the history,
-    // since a commit is what the task was built by whether or not `develop` has it already.
-    let subjects = format!("--grep=^{number}[^0-9]");
+    // A withdrawal asks the commits not on `develop` yet (`l7r_base::work_base`). A builder closing its own task asks every one naming
+    // it in the history, by each id it has had, since a commit is what the task was built by whether or not `develop` has it already. A
+    // map that cannot be read moves nothing, as its every reader takes it.
+    let moves = moved::read(root).unwrap_or_default();
+    let subjects: Vec<String> = tasks
+        .iter()
+        .flat_map(|t| ids(&moves, &number, t))
+        .flat_map(patterns)
+        .collect();
     let unlanded = format!("{}..HEAD", l7r_base::work_base::of(root));
     let mut log = vec!["log", "--format=%x01%H %s", "--name-only"];
     if own.is_some() {
-        log.push(&subjects);
+        log.extend(subjects.iter().map(String::as_str));
     } else {
         log.push(&unlanded);
     }
@@ -294,6 +322,7 @@ fn read_of(root: &Path, d: &Path, own: Option<&Path>) -> Raise<Read> {
         pool: builder_pool::read(&common),
         root: root.to_path_buf(),
         commits: code_commits(&String::from_utf8_lossy(&git(root, &log).1)),
+        moves,
         plan,
         name,
         number,
@@ -327,7 +356,7 @@ fn withdraw(
         Ok(held) => held,
         Err(refused) => return Ok(Err(refused)),
     };
-    let read = read_of(&root, &d, own)?;
+    let read = read_of(&root, &d, tasks, own)?;
     let (name, number) = (&read.name, &read.number);
     let mut why_not: Vec<String> = tasks.iter().filter_map(|t| refusal(&read, t)).collect();
     if why_not.is_empty() && !is_home_dir(&d) && open_boxes(&read.tasks) <= tasks.len() {
@@ -488,7 +517,7 @@ pub fn built(own: &Path, feature: &str, tasks: &[String], why: &str) -> Result<V
         return Ok(tasks.iter().map(plain).collect());
     };
     let raise = |r: String| raised("task-withdraw", String::new(), "", &r).stderr;
-    let read = read_of(&root, &d, Some(own)).map_err(raise)?;
+    let read = read_of(&root, &d, tasks, Some(own)).map_err(raise)?;
     let one = |t: &String| {
         let shas = carried(&read, t).unwrap_or_default();
         Built {

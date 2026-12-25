@@ -44,6 +44,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T52": {
+   "section_sha256": "8d5c7062855b16318ac6afa8b673c94d17673cfdb17d69a9bb49c5e096819f31",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "Read the moves from specs/task-map.tsv, not the (moved from ...) tag the task line names",
+     "class": "within",
+     "why": "The task line's instrument, not the GM's words; the map holds every tagged box plus tasks moved twice and standalone tasks, so it reaches more cases than the tag."
+    },
+    {
+     "id": "D1",
+     "summary": "features::moved::ids gives every id a task has had, the current one first",
+     "class": "within",
+     "why": "The lookup the fix needs; no case is left out."
+    },
+    {
+     "id": "D2",
+     "summary": "carried and built take a commit under any of the ids, read Leaves open: by the id the subject names, and still need the commit on staging and the plan gate",
+     "class": "within",
+     "why": "This is the asked fix: the box is ticked with its section kept. The staging condition is the task line's own, and the plan gate is the one every built task meets."
+    },
+    {
+     "id": "D3",
+     "summary": "task-withdraw by hand refuses a moved task whose old-id code is not on develop yet",
+     "class": "within",
+     "why": "The existing rule for built code now reaches moved tasks through the shared function; it adds no exception."
+    },
+    {
+     "id": "D4",
+     "summary": "The other subject readers looked at: staging_start and now the conversion close-out (procedure close/scope.rs) fixed with tests; the rest left, as they only print a subject or count commits",
+     "class": "within",
+     "why": "Changed since round 1: the earlier text left scope.rs alone, this one fixes it, so the block leaves less than the text already judged CLEAR. Fixing the same cause where it gives a wrong outcome follows the GM's fix-as-we-go rule; the readers left are said to decide nothing by a task's id."
+    },
+    {
+     "id": "D5",
+     "summary": "A standalone task's commit is found by its bare id at the subject's head as well as behind 'standalone'",
+     "class": "within",
+     "why": "Needed for the map's spelling of standalone tasks to match their commits; it widens what is recognized."
+    },
+    {
+     "id": "Tests",
+     "summary": "Unit tests beside each change and a flow-test case of a moved task closed by ALREADY_BUILT=",
+     "class": "within",
+     "why": "Covers the refusal the task was filed on, and narrows nothing."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -131,6 +181,18 @@
    "sha256": "8d8cfd37c5b152335a8a3e162b1bd0462d44acb75535ef76b6936c822239beec",
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T52 (493 T34, built as 477 T622 in 3b43170c4a on 2026-12-16 and moved with its box open, was given to a builder on 2026-12-25 and `ALREADY_BUILT=` refused to close it, observed 2026-12-25, method: the task line)": {
+   "sha256": "3c39baf8488231e1eb5c593e09df07fd3700e57d24929bc2db669b0be9602a52",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T52 Approach (checklist part A)": {
+   "sha256": "fc5dcd8f2cd47e2596c8ac18422d070fc3aeb7ed3920cdb338b98e06f4eaf8e5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
   }
  },
@@ -252,6 +314,110 @@
      "summary": "Treated as [perf] work, one landing, ahead of the T35 budget",
      "class": "within",
      "why": "FR-013 and the GM's 2026-12-16 words making test speed the primary focus."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T52 (493 T34, built as 477 T622 in 3b43170c4a on 2026-12-16 and moved with its box open, was given to a builder on 2026-12-25 and `ALREADY_BUILT=` refused to close it, observed 2026-12-25, method: the task line)",
+    "### T52 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The old ids are read from specs/task-map.tsv, not from the (moved from ...) tag the task line names",
+     "class": "within",
+     "why": "The task's outcome is that the old id's commits are counted; the section says the map holds every tagged open box and also reaches a task moved twice and a standalone task, so it covers more than the tag."
+    },
+    {
+     "id": "D1",
+     "summary": "features::moved::before gives every id a task had before it stands where it does",
+     "class": "within",
+     "why": "The means of finding the old ids; nothing asked for is left out."
+    },
+    {
+     "id": "D2",
+     "summary": "carried and built take a commit under any of those ids, Leaves open: read by the id the subject names; ALREADY_BUILT= ticks the moved box with its section kept, plan gate asked, the old commit required on staging",
+     "class": "within",
+     "why": "This is what the task line asks for, commits on staging included; the plan gate and the staging condition are the standing rules, not new limits."
+    },
+    {
+     "id": "D3",
+     "summary": "make task-withdraw by hand refuses a moved task whose code under an old id is not on develop yet",
+     "class": "within",
+     "why": "The existing refusal reaching a moved task's landed code through the same function; it takes nothing from the request."
+    },
+    {
+     "id": "D4",
+     "summary": "The other subject readers were looked at: staging_start.rs is fixed for the same cause; procedure/close/scope.rs and the readers that print or count are left",
+     "class": "within",
+     "why": "The task line asks only for ALREADY_BUILT=, so the sweep and the staging_start fix go past it and what is left was not asked for. The reason given for scope.rs (only open tasks move) does not by itself show that a task closed after its move has no commits under its old id; the bundle shows no wrong outcome from it, so it is reported to the dispatcher to check, not ruled a defect."
+    },
+    {
+     "id": "D5",
+     "summary": "names also takes a standalone task's bare id at the subject's head",
+     "class": "within",
+     "why": "Needed for the map's spelling of a standalone task to match its commits; it widens what is found."
+    },
+    {
+     "id": "Tests",
+     "summary": "Unit tests beside each change and a flow test of a moved task closed by ALREADY_BUILT=",
+     "class": "within",
+     "why": "Exercises the asked outcome directly."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T52 (493 T34, built as 477 T622 in 3b43170c4a on 2026-12-16 and moved with its box open, was given to a builder on 2026-12-25 and `ALREADY_BUILT=` refused to close it, observed 2026-12-25, method: the task line)",
+    "### T52 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "Read the moves from specs/task-map.tsv, not the (moved from ...) tag the task line names",
+     "class": "within",
+     "why": "The task line's instrument, not the GM's words; the map holds every tagged box plus tasks moved twice and standalone tasks, so it reaches more cases than the tag."
+    },
+    {
+     "id": "D1",
+     "summary": "features::moved::ids gives every id a task has had, the current one first",
+     "class": "within",
+     "why": "The lookup the fix needs; no case is left out."
+    },
+    {
+     "id": "D2",
+     "summary": "carried and built take a commit under any of the ids, read Leaves open: by the id the subject names, and still need the commit on staging and the plan gate",
+     "class": "within",
+     "why": "This is the asked fix: the box is ticked with its section kept. The staging condition is the task line's own, and the plan gate is the one every built task meets."
+    },
+    {
+     "id": "D3",
+     "summary": "task-withdraw by hand refuses a moved task whose old-id code is not on develop yet",
+     "class": "within",
+     "why": "The existing rule for built code now reaches moved tasks through the shared function; it adds no exception."
+    },
+    {
+     "id": "D4",
+     "summary": "The other subject readers looked at: staging_start and now the conversion close-out (procedure close/scope.rs) fixed with tests; the rest left, as they only print a subject or count commits",
+     "class": "within",
+     "why": "Changed since round 1: the earlier text left scope.rs alone, this one fixes it, so the block leaves less than the text already judged CLEAR. Fixing the same cause where it gives a wrong outcome follows the GM's fix-as-we-go rule; the readers left are said to decide nothing by a task's id."
+    },
+    {
+     "id": "D5",
+     "summary": "A standalone task's commit is found by its bare id at the subject's head as well as behind 'standalone'",
+     "class": "within",
+     "why": "Needed for the map's spelling of standalone tasks to match their commits; it widens what is recognized."
+    },
+    {
+     "id": "Tests",
+     "summary": "Unit tests beside each change and a flow-test case of a moved task closed by ALREADY_BUILT=",
+     "class": "within",
+     "why": "Covers the refusal the task was filed on, and narrows nothing."
     }
    ]
   }

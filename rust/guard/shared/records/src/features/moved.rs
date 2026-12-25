@@ -15,6 +15,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock, Mutex};
 
+use l7r_base::names::STANDALONE;
+
 // The map, relative to the repository root: outside every feature directory, so no feature's close removes it.
 pub const MAP: &str = "specs/task-map.tsv";
 
@@ -120,6 +122,30 @@ fn walk<'a>(moves: &'a [Move], start: &'a Reference) -> Vec<&'a Reference> {
 pub fn follow(moves: &[Move], from: &Reference) -> Option<Reference> {
     let path = walk(moves, from);
     (path.len() > 1).then(|| path[path.len() - 1].clone())
+}
+
+// Every reference `moves` leads to `at`, in the map's order, `at` itself left out: the names a task had before it was moved there.
+fn before(moves: &[Move], at: &Reference) -> Vec<Reference> {
+    moves
+        .iter()
+        .map(|m| &m.from)
+        .filter(|from| *from != at && follow(moves, from).as_ref() == Some(at))
+        .cloned()
+        .collect()
+}
+
+// Every feature and id a commit may name task `task` of feature `number` by: what it has now, then each it had before `moves` brought it
+// there (`493 T34`, then `477 T622`). The map names a standalone task by its id alone, a commit and every other reader by [`STANDALONE`].
+#[must_use]
+pub fn ids(moves: &[Move], number: &str, task: &str) -> Vec<Reference> {
+    let mapped = if number == STANDALONE { "" } else { number };
+    let before = before(moves, &(mapped.to_owned(), task.to_owned()));
+    let spelled = before
+        .into_iter()
+        .map(|(f, t)| (l7r_base::names::key_for(&f, &t).to_owned(), t));
+    std::iter::once((number.to_owned(), task.to_owned()))
+        .chain(spelled)
+        .collect()
 }
 
 // Whether a line moving `from` to `to` would close a loop in `moves`: `to` is `from`, or already leads back to it.
