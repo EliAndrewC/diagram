@@ -6603,6 +6603,72 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ "Makefile::closing-checks#STATIC_RUNS_PER_TASK": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: STATIC_RUNS_PER_TASK.reached_runs_counted",
+  "code": "66d28e469052902f",
+  "note": "one run of make static",
+  "pages": {
+   "STATIC_RUNS_PER_TASK": {
+    "blocks": [
+     "2074e319177e4eed",
+     "4447abd7e93cfcba",
+     "b38efff512385b7d",
+     "85d2f0c859ea27a8",
+     "9d192b3dfca03177",
+     "712ad5e0af45aff3",
+     "f01beae90a18f816",
+     "90ff99ee659105bd",
+     "8d5beaeab241cf3b",
+     "d3e8c35c0a5dacdc",
+     "01efdc0aef6b1da8",
+     "f075fd7b78802da7",
+     "9eaf3a64500d8e62",
+     "a20a01e87f39bff7",
+     "d73093c863b10296",
+     "2476f7be533167cd",
+     "d72b30ea4061b8e5"
+    ],
+    "ident": "f93782caa613d975"
+   }
+  },
+  "research": "3ac4788efda3f5bf",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::closing-checks#STATIC_RUNS_PER_TASK@2": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: STATIC_RUNS_PER_TASK.closing_order_told",
+  "code": "66d28e469052902f",
+  "note": "the background run the notice names",
+  "pages": {
+   "STATIC_RUNS_PER_TASK": {
+    "blocks": [
+     "2074e319177e4eed",
+     "4447abd7e93cfcba",
+     "b38efff512385b7d",
+     "85d2f0c859ea27a8",
+     "9d192b3dfca03177",
+     "712ad5e0af45aff3",
+     "f01beae90a18f816",
+     "90ff99ee659105bd",
+     "8d5beaeab241cf3b",
+     "d3e8c35c0a5dacdc",
+     "01efdc0aef6b1da8",
+     "f075fd7b78802da7",
+     "9eaf3a64500d8e62",
+     "a20a01e87f39bff7",
+     "d73093c863b10296",
+     "2476f7be533167cd",
+     "d72b30ea4061b8e5"
+    ],
+    "ident": "f93782caa613d975"
+   }
+  },
+  "research": "3ac4788efda3f5bf",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "Makefile::context-ok#BUILDER_CONTEXT_CAP": {
   "checked": "2026-12-21",
   "claim": "# PROCESS: BUILDER_CONTEXT_CAP.cap",
@@ -6701,6 +6767,39 @@
   },
   "research": "4a0011ab943969c1",
   "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::crate-checks#STATIC_RUNS_PER_TASK": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: STATIC_RUNS_PER_TASK.third_run_refused",
+  "code": "57369f48db556ac1",
+  "note": "the crate-scoped edit loop the refusal names",
+  "pages": {
+   "STATIC_RUNS_PER_TASK": {
+    "blocks": [
+     "2074e319177e4eed",
+     "4447abd7e93cfcba",
+     "b38efff512385b7d",
+     "85d2f0c859ea27a8",
+     "9d192b3dfca03177",
+     "712ad5e0af45aff3",
+     "f01beae90a18f816",
+     "90ff99ee659105bd",
+     "8d5beaeab241cf3b",
+     "d3e8c35c0a5dacdc",
+     "01efdc0aef6b1da8",
+     "f075fd7b78802da7",
+     "9eaf3a64500d8e62",
+     "a20a01e87f39bff7",
+     "d73093c863b10296",
+     "2476f7be533167cd",
+     "d72b30ea4061b8e5"
+    ],
+    "ident": "f93782caa613d975"
+   }
+  },
+  "research": "3ac4788efda3f5bf",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "Makefile::dispatch-dropped#REVIEW_OWED_ON_OCCASION": {
@@ -11534,6 +11633,72 @@
   "research": "c7890476811d7fbc",
   "verdict": "IN-STEP"
  },
+ "docs/process/efficiency-tooling/part-4.md::Added since 2026-10-17#STATIC_RUNS_PER_TASK": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: STATIC_RUNS_PER_TASK.closing_order_told -->",
+  "code": "79efca846c3940ce",
+  "note": "order as decided",
+  "pages": {
+   "STATIC_RUNS_PER_TASK": {
+    "blocks": [
+     "2074e319177e4eed",
+     "4447abd7e93cfcba",
+     "b38efff512385b7d",
+     "85d2f0c859ea27a8",
+     "9d192b3dfca03177",
+     "712ad5e0af45aff3",
+     "f01beae90a18f816",
+     "90ff99ee659105bd",
+     "8d5beaeab241cf3b",
+     "d3e8c35c0a5dacdc",
+     "01efdc0aef6b1da8",
+     "f075fd7b78802da7",
+     "9eaf3a64500d8e62",
+     "a20a01e87f39bff7",
+     "d73093c863b10296",
+     "2476f7be533167cd",
+     "d72b30ea4061b8e5"
+    ],
+    "ident": "f93782caa613d975"
+   }
+  },
+  "research": "3ac4788efda3f5bf",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/efficiency-tooling/part-4.md::Added since 2026-10-17#STATIC_RUNS_PER_TASK@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: STATIC_RUNS_PER_TASK.foreground_closing_refused -->",
+  "code": "79efca846c3940ce",
+  "note": "foreground refusal and its escape as decided",
+  "pages": {
+   "STATIC_RUNS_PER_TASK": {
+    "blocks": [
+     "2074e319177e4eed",
+     "4447abd7e93cfcba",
+     "b38efff512385b7d",
+     "85d2f0c859ea27a8",
+     "9d192b3dfca03177",
+     "712ad5e0af45aff3",
+     "f01beae90a18f816",
+     "90ff99ee659105bd",
+     "8d5beaeab241cf3b",
+     "d3e8c35c0a5dacdc",
+     "01efdc0aef6b1da8",
+     "f075fd7b78802da7",
+     "9eaf3a64500d8e62",
+     "a20a01e87f39bff7",
+     "d73093c863b10296",
+     "2476f7be533167cd",
+     "d72b30ea4061b8e5"
+    ],
+    "ident": "f93782caa613d975"
+   }
+  },
+  "research": "3ac4788efda3f5bf",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "docs/process/efficiency-tooling/part-4.md::Verification and iteration, from the root CLAUDE.md, in full#EVERYTHING_RUNS_THROUGH_MAKE": {
   "checked": "2026-12-24",
   "claim": "<!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target -->",
@@ -12622,6 +12787,39 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
+ "docs/process/feature-work/part-3.md::The development workflow of the root CLAUDE.md, in full#STATIC_RUNS_PER_TASK": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: STATIC_RUNS_PER_TASK.count_from_landing -->",
+  "code": "40af6a30e1994c09",
+  "note": "unstart and new start reset no count",
+  "pages": {
+   "STATIC_RUNS_PER_TASK": {
+    "blocks": [
+     "2074e319177e4eed",
+     "4447abd7e93cfcba",
+     "b38efff512385b7d",
+     "85d2f0c859ea27a8",
+     "9d192b3dfca03177",
+     "712ad5e0af45aff3",
+     "f01beae90a18f816",
+     "90ff99ee659105bd",
+     "8d5beaeab241cf3b",
+     "d3e8c35c0a5dacdc",
+     "01efdc0aef6b1da8",
+     "f075fd7b78802da7",
+     "9eaf3a64500d8e62",
+     "a20a01e87f39bff7",
+     "d73093c863b10296",
+     "2476f7be533167cd",
+     "d72b30ea4061b8e5"
+    ],
+    "ident": "f93782caa613d975"
+   }
+  },
+  "research": "3ac4788efda3f5bf",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "docs/process/feature-work/part-4.md::Added since 2026-10-17#BUILDER_BRIEF_FROM_TOOLING": {
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.block_required -->",
@@ -13396,6 +13594,39 @@
   },
   "research": "a697c60efd3e8e69",
   "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/feature-work/part-4.md::The development workflow of the root CLAUDE.md, in full (continued)#STATIC_RUNS_PER_TASK": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: STATIC_RUNS_PER_TASK.whole_task_counted -->",
+  "code": "9d32ded7242ff7e1",
+  "note": "a bundle counts once, under its first task",
+  "pages": {
+   "STATIC_RUNS_PER_TASK": {
+    "blocks": [
+     "2074e319177e4eed",
+     "4447abd7e93cfcba",
+     "b38efff512385b7d",
+     "85d2f0c859ea27a8",
+     "9d192b3dfca03177",
+     "712ad5e0af45aff3",
+     "f01beae90a18f816",
+     "90ff99ee659105bd",
+     "8d5beaeab241cf3b",
+     "d3e8c35c0a5dacdc",
+     "01efdc0aef6b1da8",
+     "f075fd7b78802da7",
+     "9eaf3a64500d8e62",
+     "a20a01e87f39bff7",
+     "d73093c863b10296",
+     "2476f7be533167cd",
+     "d72b30ea4061b8e5"
+    ],
+    "ident": "f93782caa613d975"
+   }
+  },
+  "research": "3ac4788efda3f5bf",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/process/iteration-loop.md::Iteration-loop efficiency: the measured rationale#EXPENSIVE_RUN_NOT_REPEATED": {
@@ -41776,6 +42007,39 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/task_tick/src/task_start/bundle.rs::(file)#STATIC_RUNS_PER_TASK": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: STATIC_RUNS_PER_TASK.whole_task_counted",
+  "code": "2a6e6cd657ef6037",
+  "note": "the mark's task is the bundle's first",
+  "pages": {
+   "STATIC_RUNS_PER_TASK": {
+    "blocks": [
+     "2074e319177e4eed",
+     "4447abd7e93cfcba",
+     "b38efff512385b7d",
+     "85d2f0c859ea27a8",
+     "9d192b3dfca03177",
+     "712ad5e0af45aff3",
+     "f01beae90a18f816",
+     "90ff99ee659105bd",
+     "8d5beaeab241cf3b",
+     "d3e8c35c0a5dacdc",
+     "01efdc0aef6b1da8",
+     "f075fd7b78802da7",
+     "9eaf3a64500d8e62",
+     "a20a01e87f39bff7",
+     "d73093c863b10296",
+     "2476f7be533167cd",
+     "d72b30ea4061b8e5"
+    ],
+    "ident": "f93782caa613d975"
+   }
+  },
+  "research": "3ac4788efda3f5bf",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/task_tick/src/tick.rs::archived#PLAN_READ_BY_SECTION": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: PLAN_READ_BY_SECTION.cut_when",
@@ -49779,6 +50043,105 @@
   "research": "4b6a9943f8572bf7",
   "verdict": "DRIFTED"
  },
+ "rust/guard/command_rules/src/guards/static_runs_hooks.rs::STATIC_RUNS_A_TASK#STATIC_RUNS_PER_TASK": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: STATIC_RUNS_PER_TASK.third_run_refused",
+  "code": "46090f7ba694a690",
+  "note": "2, a GUESS, as decided",
+  "pages": {
+   "STATIC_RUNS_PER_TASK": {
+    "blocks": [
+     "2074e319177e4eed",
+     "4447abd7e93cfcba",
+     "b38efff512385b7d",
+     "85d2f0c859ea27a8",
+     "9d192b3dfca03177",
+     "712ad5e0af45aff3",
+     "f01beae90a18f816",
+     "90ff99ee659105bd",
+     "8d5beaeab241cf3b",
+     "d3e8c35c0a5dacdc",
+     "01efdc0aef6b1da8",
+     "f075fd7b78802da7",
+     "9eaf3a64500d8e62",
+     "a20a01e87f39bff7",
+     "d73093c863b10296",
+     "2476f7be533167cd",
+     "d72b30ea4061b8e5"
+    ],
+    "ident": "f93782caa613d975"
+   }
+  },
+  "research": "3ac4788efda3f5bf",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/static_runs_hooks.rs::bare_answer#STATIC_RUNS_PER_TASK": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: STATIC_RUNS_PER_TASK.bare_closing_refused",
+  "code": "c968a3e6624b1eae",
+  "note": "known (527 T40): decided: \"a `make closing-checks` with no `T=` of its own is refused\"; `own_task(cmd).is_some()` reads the whole command, so a bare closing run chained after `make decide T=<task>` passes, as why.md records; fix: code; effect: a bare closing run starts unrefused and judges the whole clone, another builder's half-done files included, with no escape recorded; reopens: a bare closing run chained after another make's T= is shown to judge that task's files alone and to cost it no run when it dies at the disk floor",
+  "pages": {
+   "STATIC_RUNS_PER_TASK": {
+    "blocks": [
+     "2074e319177e4eed",
+     "4447abd7e93cfcba",
+     "b38efff512385b7d",
+     "85d2f0c859ea27a8",
+     "9d192b3dfca03177",
+     "712ad5e0af45aff3",
+     "f01beae90a18f816",
+     "90ff99ee659105bd",
+     "8d5beaeab241cf3b",
+     "d3e8c35c0a5dacdc",
+     "01efdc0aef6b1da8",
+     "f075fd7b78802da7",
+     "9eaf3a64500d8e62",
+     "a20a01e87f39bff7",
+     "d73093c863b10296",
+     "2476f7be533167cd",
+     "d72b30ea4061b8e5"
+    ],
+    "ident": "f93782caa613d975"
+   }
+  },
+  "research": "3ac4788efda3f5bf",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/command_rules/src/guards/static_runs_hooks.rs::is_run#STATIC_RUNS_PER_TASK": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: STATIC_RUNS_PER_TASK.reached_runs_counted",
+  "code": "398a2b472fabf65b",
+  "note": "static, or closing-checks as one run",
+  "pages": {
+   "STATIC_RUNS_PER_TASK": {
+    "blocks": [
+     "2074e319177e4eed",
+     "4447abd7e93cfcba",
+     "b38efff512385b7d",
+     "85d2f0c859ea27a8",
+     "9d192b3dfca03177",
+     "712ad5e0af45aff3",
+     "f01beae90a18f816",
+     "90ff99ee659105bd",
+     "8d5beaeab241cf3b",
+     "d3e8c35c0a5dacdc",
+     "01efdc0aef6b1da8",
+     "f075fd7b78802da7",
+     "9eaf3a64500d8e62",
+     "a20a01e87f39bff7",
+     "d73093c863b10296",
+     "2476f7be533167cd",
+     "d72b30ea4061b8e5"
+    ],
+    "ident": "f93782caa613d975"
+   }
+  },
+  "research": "3ac4788efda3f5bf",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/command_rules/src/guards/static_runs_hooks.rs::refusal#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
@@ -49802,6 +50165,236 @@
    }
   },
   "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/static_runs_hooks.rs::run_tree#STATIC_RUNS_PER_TASK": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: STATIC_RUNS_PER_TASK.third_run_refused",
+  "code": "f87a86333654f7a4",
+  "note": "crates read in the tree the make runs in",
+  "pages": {
+   "STATIC_RUNS_PER_TASK": {
+    "blocks": [
+     "2074e319177e4eed",
+     "4447abd7e93cfcba",
+     "b38efff512385b7d",
+     "85d2f0c859ea27a8",
+     "9d192b3dfca03177",
+     "712ad5e0af45aff3",
+     "f01beae90a18f816",
+     "90ff99ee659105bd",
+     "8d5beaeab241cf3b",
+     "d3e8c35c0a5dacdc",
+     "01efdc0aef6b1da8",
+     "f075fd7b78802da7",
+     "9eaf3a64500d8e62",
+     "a20a01e87f39bff7",
+     "d73093c863b10296",
+     "2476f7be533167cd",
+     "d72b30ea4061b8e5"
+    ],
+    "ident": "f93782caa613d975"
+   }
+  },
+  "research": "3ac4788efda3f5bf",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/static_runs_hooks.rs::runs#STATIC_RUNS_PER_TASK": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: STATIC_RUNS_PER_TASK.count_from_landing",
+  "code": "f6e0f89a781c72a7",
+  "note": "last landing, else first start, else the whole log",
+  "pages": {
+   "STATIC_RUNS_PER_TASK": {
+    "blocks": [
+     "2074e319177e4eed",
+     "4447abd7e93cfcba",
+     "b38efff512385b7d",
+     "85d2f0c859ea27a8",
+     "9d192b3dfca03177",
+     "712ad5e0af45aff3",
+     "f01beae90a18f816",
+     "90ff99ee659105bd",
+     "8d5beaeab241cf3b",
+     "d3e8c35c0a5dacdc",
+     "01efdc0aef6b1da8",
+     "f075fd7b78802da7",
+     "9eaf3a64500d8e62",
+     "a20a01e87f39bff7",
+     "d73093c863b10296",
+     "2476f7be533167cd",
+     "d72b30ea4061b8e5"
+    ],
+    "ident": "f93782caa613d975"
+   }
+  },
+  "research": "3ac4788efda3f5bf",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/static_runs_hooks.rs::runs#STATIC_RUNS_PER_TASK@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: STATIC_RUNS_PER_TASK.reached_runs_counted",
+  "code": "f6e0f89a781c72a7",
+  "note": "decided: \"A task runs `make static` at most a set number of times between its landings\"; `call` counts any line whose `makes` holds `static` once `ran.contains(id)`, and `ran` takes a `PostToolUseFailure` line, so `make rust-test CRATE=x && make static` stopped at the rust-test counts as a run though static never started, which why.md calls \"a fault of the code, not the rule\"; fix: code; effect: a chain that died before static costs the task a run, so its second real `make static` can be refused; reopens: chains that die before their `make static` prove to be mostly blind retries of the full check, so that charging the attempt is what stops a task iterating with it",
+  "pages": {
+   "STATIC_RUNS_PER_TASK": {
+    "blocks": [
+     "2074e319177e4eed",
+     "4447abd7e93cfcba",
+     "b38efff512385b7d",
+     "85d2f0c859ea27a8",
+     "9d192b3dfca03177",
+     "712ad5e0af45aff3",
+     "f01beae90a18f816",
+     "90ff99ee659105bd",
+     "8d5beaeab241cf3b",
+     "d3e8c35c0a5dacdc",
+     "01efdc0aef6b1da8",
+     "f075fd7b78802da7",
+     "9eaf3a64500d8e62",
+     "a20a01e87f39bff7",
+     "d73093c863b10296",
+     "2476f7be533167cd",
+     "d72b30ea4061b8e5"
+    ],
+    "ident": "f93782caa613d975"
+   }
+  },
+  "research": "3ac4788efda3f5bf",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/command_rules/src/guards/static_runs_hooks.rs::runs#STATIC_RUNS_PER_TASK@3": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: STATIC_RUNS_PER_TASK.whole_task_counted",
+  "code": "f6e0f89a781c72a7",
+  "note": "counted by task, whoever ran it",
+  "pages": {
+   "STATIC_RUNS_PER_TASK": {
+    "blocks": [
+     "2074e319177e4eed",
+     "4447abd7e93cfcba",
+     "b38efff512385b7d",
+     "85d2f0c859ea27a8",
+     "9d192b3dfca03177",
+     "712ad5e0af45aff3",
+     "f01beae90a18f816",
+     "90ff99ee659105bd",
+     "8d5beaeab241cf3b",
+     "d3e8c35c0a5dacdc",
+     "01efdc0aef6b1da8",
+     "f075fd7b78802da7",
+     "9eaf3a64500d8e62",
+     "a20a01e87f39bff7",
+     "d73093c863b10296",
+     "2476f7be533167cd",
+     "d72b30ea4061b8e5"
+    ],
+    "ident": "f93782caa613d975"
+   }
+  },
+  "research": "3ac4788efda3f5bf",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/static_runs_hooks/order.rs::TOKEN#STATIC_RUNS_PER_TASK": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: STATIC_RUNS_PER_TASK.foreground_closing_refused",
+  "code": "e8608e6002483ce8",
+  "note": "FOREGROUND_OK, apart from STATIC_OK",
+  "pages": {
+   "STATIC_RUNS_PER_TASK": {
+    "blocks": [
+     "2074e319177e4eed",
+     "4447abd7e93cfcba",
+     "b38efff512385b7d",
+     "85d2f0c859ea27a8",
+     "9d192b3dfca03177",
+     "712ad5e0af45aff3",
+     "f01beae90a18f816",
+     "90ff99ee659105bd",
+     "8d5beaeab241cf3b",
+     "d3e8c35c0a5dacdc",
+     "01efdc0aef6b1da8",
+     "f075fd7b78802da7",
+     "9eaf3a64500d8e62",
+     "a20a01e87f39bff7",
+     "d73093c863b10296",
+     "2476f7be533167cd",
+     "d72b30ea4061b8e5"
+    ],
+    "ident": "f93782caa613d975"
+   }
+  },
+  "research": "3ac4788efda3f5bf",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/static_runs_hooks/order.rs::decide#STATIC_RUNS_PER_TASK": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: STATIC_RUNS_PER_TASK.closing_order_told",
+  "code": "f0add174697a2b0a",
+  "note": "CLAUDE.md's `closing_order_told` still says the caller \"has started no check since its last code edit not landed\", but `started` takes only `closing-checks`, or for a builder also `builder-checks` (FIRST_TIER), so a caller that started `make static`, `make quick` or `make crate-checks` is still told; fix: claim - change \"has started no check\" to \"has started no `make closing-checks` (for a builder, nor `make builder-checks`)\", from the old history's \"has no `make closing-checks` started after it is told the order\" and \"one it started since its last code edit silences the notice\"; effect: none",
+  "pages": {
+   "STATIC_RUNS_PER_TASK": {
+    "blocks": [
+     "2074e319177e4eed",
+     "4447abd7e93cfcba",
+     "b38efff512385b7d",
+     "85d2f0c859ea27a8",
+     "9d192b3dfca03177",
+     "712ad5e0af45aff3",
+     "f01beae90a18f816",
+     "90ff99ee659105bd",
+     "8d5beaeab241cf3b",
+     "d3e8c35c0a5dacdc",
+     "01efdc0aef6b1da8",
+     "f075fd7b78802da7",
+     "9eaf3a64500d8e62",
+     "a20a01e87f39bff7",
+     "d73093c863b10296",
+     "2476f7be533167cd",
+     "d72b30ea4061b8e5"
+    ],
+    "ident": "f93782caa613d975"
+   }
+  },
+  "research": "3ac4788efda3f5bf",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/command_rules/src/guards/static_runs_hooks/order.rs::told#STATIC_RUNS_PER_TASK": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: STATIC_RUNS_PER_TASK.foreground_closing_refused",
+  "code": "d49a35e198fd5843",
+  "note": "refused but for a builder with no plan section; a chained decide covers nothing",
+  "pages": {
+   "STATIC_RUNS_PER_TASK": {
+    "blocks": [
+     "2074e319177e4eed",
+     "4447abd7e93cfcba",
+     "b38efff512385b7d",
+     "85d2f0c859ea27a8",
+     "9d192b3dfca03177",
+     "712ad5e0af45aff3",
+     "f01beae90a18f816",
+     "90ff99ee659105bd",
+     "8d5beaeab241cf3b",
+     "d3e8c35c0a5dacdc",
+     "01efdc0aef6b1da8",
+     "f075fd7b78802da7",
+     "9eaf3a64500d8e62",
+     "a20a01e87f39bff7",
+     "d73093c863b10296",
+     "2476f7be533167cd",
+     "d72b30ea4061b8e5"
+    ],
+    "ident": "f93782caa613d975"
+   }
+  },
+  "research": "3ac4788efda3f5bf",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/guide/04-writing-a-guard.md::Writing a guard#GUARD_ESCAPE_STATES_REASON": {
@@ -64997,6 +65590,38 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/event_log/src/guards/event_log_hooks/fields.rs::tool_fields#STATIC_RUNS_PER_TASK": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: STATIC_RUNS_PER_TASK.reached_runs_counted",
+  "code": "070ee653ff56366e",
+  "note": "known (527 T41): decided: \"a `make closing-checks` is one run of it\"; `own_t` is set from `own_task(&command)` over the whole call, so in `make decide T=T5 && make closing-checks` the decide's `T=` marks the bare closing run as naming its own task, `runs` skips the call, and the script writes no launch line, as why.md records; fix: code; effect: a full static run is counted nowhere, so the task gets one more before the refusal; reopens: closing runs chained after another make's T= are found to die before make static so often that counting them would charge tasks mostly for runs that never happened",
+  "pages": {
+   "STATIC_RUNS_PER_TASK": {
+    "blocks": [
+     "2074e319177e4eed",
+     "4447abd7e93cfcba",
+     "b38efff512385b7d",
+     "85d2f0c859ea27a8",
+     "9d192b3dfca03177",
+     "712ad5e0af45aff3",
+     "f01beae90a18f816",
+     "90ff99ee659105bd",
+     "8d5beaeab241cf3b",
+     "d3e8c35c0a5dacdc",
+     "01efdc0aef6b1da8",
+     "f075fd7b78802da7",
+     "9eaf3a64500d8e62",
+     "a20a01e87f39bff7",
+     "d73093c863b10296",
+     "2476f7be533167cd",
+     "d72b30ea4061b8e5"
+    ],
+    "ident": "f93782caa613d975"
+   }
+  },
+  "research": "3ac4788efda3f5bf",
+  "verdict": "DRIFTED"
+ },
  "rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs::STALE_START_S#HOOK_EVENTS_LOGGED": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: HOOK_EVENTS_LOGGED.own_task_filed",
@@ -69785,6 +70410,39 @@
    }
   },
   "research": "97796d5f33f62320",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/records/src/features/marks.rs::live_starts#STATIC_RUNS_PER_TASK": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: STATIC_RUNS_PER_TASK.count_from_landing",
+  "code": "bff47763a0cb0448",
+  "note": "the count reads the raw log, no unstart resets it",
+  "pages": {
+   "STATIC_RUNS_PER_TASK": {
+    "blocks": [
+     "2074e319177e4eed",
+     "4447abd7e93cfcba",
+     "b38efff512385b7d",
+     "85d2f0c859ea27a8",
+     "9d192b3dfca03177",
+     "712ad5e0af45aff3",
+     "f01beae90a18f816",
+     "90ff99ee659105bd",
+     "8d5beaeab241cf3b",
+     "d3e8c35c0a5dacdc",
+     "01efdc0aef6b1da8",
+     "f075fd7b78802da7",
+     "9eaf3a64500d8e62",
+     "a20a01e87f39bff7",
+     "d73093c863b10296",
+     "2476f7be533167cd",
+     "d72b30ea4061b8e5"
+    ],
+    "ident": "f93782caa613d975"
+   }
+  },
+  "research": "3ac4788efda3f5bf",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -74814,35 +75472,6 @@
   "research": "814c537acb5380a9",
   "verdict": "IN-STEP"
  },
- "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs::FORCE#HISTORY_NEVER_REWRITTEN": {
-  "checked": "2026-12-24",
-  "claim": "// PROCESS: HISTORY_NEVER_REWRITTEN.force_push_refused",
-  "code": "e1d431e19b1f6565",
-  "note": "decided: \"No session rewrites git history or force-pushes\"; FORCE reads only `--force`, `--force-with-lease` and a lone `-f`, so `git push origin +main`, `git push -fu` and `git push --mirror` pass, and its second pattern refuses a harmless `git worktree remove --force <path holding the word push>`; fix: code; effect: a wrong write passes, by a `+` refspec, a bundled `-f` or `--mirror` overwriting a remote branch; reopens: a GM ruling that a session may overwrite a remote branch by a `+` refspec or a mirror push, only the spelled-out force flags being barred",
-  "pages": {
-   "HISTORY_NEVER_REWRITTEN": {
-    "blocks": [
-     "3936534d5e0011be",
-     "7cc725942978f51f",
-     "227b3ec0e10fdfa1",
-     "01db9ed47fea73f9",
-     "a80c1de57e5f69d5",
-     "be9381dd6d34121e",
-     "1036ea68b94ff9ab",
-     "e3e5d5ff931e4127",
-     "6c5e9ac66776bbcc",
-     "49cc1a1d77be8990",
-     "666a27583a596aa4",
-     "d55bc1400f2b5cb2",
-     "e4de13efb9dec74a",
-     "5bdc08ffb6659b26"
-    ],
-    "ident": "4b8c323d33851259"
-   }
-  },
-  "research": "7b73bb6fc9140101",
-  "verdict": "DRIFTED"
- },
  "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs::GUARD#HOST_REPO_NO_GIT_WRITES": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: HOST_REPO_NO_GIT_WRITES.edits_pass",
@@ -74930,93 +75559,6 @@
   "research": "814c537acb5380a9",
   "verdict": "DRIFTED"
  },
- "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs::REWRITE#HISTORY_NEVER_REWRITTEN": {
-  "checked": "2026-12-24",
-  "claim": "// PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused",
-  "code": "102e58c089641087",
-  "note": "decided: \"no rebase, `pull --rebase`, `merge --squash`, `commit --amend`\"; `git pull -r`, `git -c pull.rebase=true pull` and `git -c <key>=<value> rebase` match no pattern, and the harmless `git pull --rebase=false` is refused; fix: code; effect: a wrong write passes, by the short flag, or by a `-c` setting that turns on the rebase or stands before it; reopens: a GM ruling that a session may replay its own unpushed commits onto main when it pulls, the record of tested commits surviving the replay",
-  "pages": {
-   "HISTORY_NEVER_REWRITTEN": {
-    "blocks": [
-     "3936534d5e0011be",
-     "7cc725942978f51f",
-     "227b3ec0e10fdfa1",
-     "01db9ed47fea73f9",
-     "a80c1de57e5f69d5",
-     "be9381dd6d34121e",
-     "1036ea68b94ff9ab",
-     "e3e5d5ff931e4127",
-     "6c5e9ac66776bbcc",
-     "49cc1a1d77be8990",
-     "666a27583a596aa4",
-     "d55bc1400f2b5cb2",
-     "e4de13efb9dec74a",
-     "5bdc08ffb6659b26"
-    ],
-    "ident": "4b8c323d33851259"
-   }
-  },
-  "research": "7b73bb6fc9140101",
-  "verdict": "DRIFTED"
- },
- "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs::REWRITE#HISTORY_NEVER_REWRITTEN@2": {
-  "checked": "2026-12-24",
-  "claim": "// PROCESS: HISTORY_NEVER_REWRITTEN.rebase_abort_passes",
-  "code": "102e58c089641087",
-  "note": "`rebase --abort` with nothing after it passes",
-  "pages": {
-   "HISTORY_NEVER_REWRITTEN": {
-    "blocks": [
-     "3936534d5e0011be",
-     "7cc725942978f51f",
-     "227b3ec0e10fdfa1",
-     "01db9ed47fea73f9",
-     "a80c1de57e5f69d5",
-     "be9381dd6d34121e",
-     "1036ea68b94ff9ab",
-     "e3e5d5ff931e4127",
-     "6c5e9ac66776bbcc",
-     "49cc1a1d77be8990",
-     "666a27583a596aa4",
-     "d55bc1400f2b5cb2",
-     "e4de13efb9dec74a",
-     "5bdc08ffb6659b26"
-    ],
-    "ident": "4b8c323d33851259"
-   }
-  },
-  "research": "7b73bb6fc9140101",
-  "verdict": "IN-STEP"
- },
- "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs::at_pos#HISTORY_NEVER_REWRITTEN": {
-  "checked": "2026-12-24",
-  "claim": "// PROCESS: HISTORY_NEVER_REWRITTEN.git_however_spelled",
-  "code": "80a320a5c0613575",
-  "note": "decided: \"No session rewrites git history or force-pushes\"; POS starts a command at a line start, `;`, `|`, `&&` or `||` but not after a single `&`, so git in `sleep 1 & git rebase main` is not read, and why.md's \"Two spellings are not read\" does not list it; fix: code; effect: a wrong write passes, by standing after a backgrounded command on the same line; reopens: the guard log shows harmless commands holding a lone `&` before the word git refused with no way on, while no rewrite was ever typed after one",
-  "pages": {
-   "HISTORY_NEVER_REWRITTEN": {
-    "blocks": [
-     "3936534d5e0011be",
-     "7cc725942978f51f",
-     "227b3ec0e10fdfa1",
-     "01db9ed47fea73f9",
-     "a80c1de57e5f69d5",
-     "be9381dd6d34121e",
-     "1036ea68b94ff9ab",
-     "e3e5d5ff931e4127",
-     "6c5e9ac66776bbcc",
-     "49cc1a1d77be8990",
-     "666a27583a596aa4",
-     "d55bc1400f2b5cb2",
-     "e4de13efb9dec74a",
-     "5bdc08ffb6659b26"
-    ],
-    "ident": "4b8c323d33851259"
-   }
-  },
-  "research": "7b73bb6fc9140101",
-  "verdict": "DRIFTED"
- },
  "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs::at_pos#HOST_REPO_NO_GIT_WRITES": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: HOST_REPO_NO_GIT_WRITES.git_read_alike",
@@ -75074,35 +75616,6 @@
   },
   "research": "814c537acb5380a9",
   "verdict": "IN-STEP"
- },
- "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs::sanitized#HISTORY_NEVER_REWRITTEN": {
-  "checked": "2026-12-24",
-  "claim": "// PROCESS: HISTORY_NEVER_REWRITTEN.mention_passes",
-  "code": "59e32c0aab24b3be",
-  "note": "decided: \"No session rewrites git history or force-pushes\"; every quoted string but git's own name is blanked, so a quoted flag or subcommand of a real git command (`git push \"--force\"`, `git \"rebase\" main`) is lost, where mention_passes frees only a string that \"only names one of these commands\"; fix: code; effect: a wrong write passes, by quoting the flag or the subcommand; reopens: commit messages or search strings that merely name a rewrite are refused because their quoted words are read as git's own arguments",
-  "pages": {
-   "HISTORY_NEVER_REWRITTEN": {
-    "blocks": [
-     "3936534d5e0011be",
-     "7cc725942978f51f",
-     "227b3ec0e10fdfa1",
-     "01db9ed47fea73f9",
-     "a80c1de57e5f69d5",
-     "be9381dd6d34121e",
-     "1036ea68b94ff9ab",
-     "e3e5d5ff931e4127",
-     "6c5e9ac66776bbcc",
-     "49cc1a1d77be8990",
-     "666a27583a596aa4",
-     "d55bc1400f2b5cb2",
-     "e4de13efb9dec74a",
-     "5bdc08ffb6659b26"
-    ],
-    "ident": "4b8c323d33851259"
-   }
-  },
-  "research": "7b73bb6fc9140101",
-  "verdict": "DRIFTED"
  },
  "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs::sanitized#HOST_REPO_NO_GIT_WRITES": {
   "checked": "2026-12-24",
@@ -80432,6 +80945,39 @@
   "research": "f190cc9d4d5ccab9",
   "verdict": "IN-STEP"
  },
+ "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#STATIC_RUNS_PER_TASK": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: STATIC_RUNS_PER_TASK.foreground_closing_refused -->",
+  "code": "ee07a4a72ec0a95c",
+  "note": "the past-`builder` exemption as decided",
+  "pages": {
+   "STATIC_RUNS_PER_TASK": {
+    "blocks": [
+     "2074e319177e4eed",
+     "4447abd7e93cfcba",
+     "b38efff512385b7d",
+     "85d2f0c859ea27a8",
+     "9d192b3dfca03177",
+     "712ad5e0af45aff3",
+     "f01beae90a18f816",
+     "90ff99ee659105bd",
+     "8d5beaeab241cf3b",
+     "d3e8c35c0a5dacdc",
+     "01efdc0aef6b1da8",
+     "f075fd7b78802da7",
+     "9eaf3a64500d8e62",
+     "a20a01e87f39bff7",
+     "d73093c863b10296",
+     "2476f7be533167cd",
+     "d72b30ea4061b8e5"
+    ],
+    "ident": "f93782caa613d975"
+   }
+  },
+  "research": "3ac4788efda3f5bf",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#TOOL_CALLS_BATCHED": {
   "checked": "2026-12-23",
   "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
@@ -81466,6 +82012,39 @@
    }
   },
   "research": "29ccbae9231504a4",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "scripts/gates/closing-checks.sh::first=${task%%[, ]*}#STATIC_RUNS_PER_TASK": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: STATIC_RUNS_PER_TASK.reached_runs_counted",
+  "code": "a8a670d488c54ba7",
+  "note": "launch line written as make static starts, under the first task",
+  "pages": {
+   "STATIC_RUNS_PER_TASK": {
+    "blocks": [
+     "2074e319177e4eed",
+     "4447abd7e93cfcba",
+     "b38efff512385b7d",
+     "85d2f0c859ea27a8",
+     "9d192b3dfca03177",
+     "712ad5e0af45aff3",
+     "f01beae90a18f816",
+     "90ff99ee659105bd",
+     "8d5beaeab241cf3b",
+     "d3e8c35c0a5dacdc",
+     "01efdc0aef6b1da8",
+     "f075fd7b78802da7",
+     "9eaf3a64500d8e62",
+     "a20a01e87f39bff7",
+     "d73093c863b10296",
+     "2476f7be533167cd",
+     "d72b30ea4061b8e5"
+    ],
+    "ident": "f93782caa613d975"
+   }
+  },
+  "research": "3ac4788efda3f5bf",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },

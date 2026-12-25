@@ -229,14 +229,6 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "HISTORY_NEVER_REWRITTEN.git_however_spelled"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "HISTORY_NEVER_REWRITTEN.mention_passes"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "HISTORY_NEVER_REWRITTEN.no_escape"
     },
     {

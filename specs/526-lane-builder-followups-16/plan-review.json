@@ -534,6 +534,32 @@
     "format": "/diagram/.git/l7r-close-out/526-T49-format-close.md",
     "triage": "/diagram/.git/l7r-close-out/526-T49-triage2/reply.md"
    }
+  },
+  "T50": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-25T04:29:45Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/526-T50-STATIC_RUNS_PER_TASK-format-close-ruling.md",
+    "triage": "/diagram/.git/l7r-close-out/526-T50-triage4/reply.md",
+    "ruled": "ask:STATIC_RUNS_PER_TASK-close-scope",
+    "waived": [
+     "docs/generated/make-targets.html"
+    ]
+   }
+  },
+  "T74": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-25T04:29:45Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/526-T50-STATIC_RUNS_PER_TASK-format-close-ruling.md",
+    "triage": "/diagram/.git/l7r-close-out/526-T50-triage4/reply.md",
+    "ruled": "ask:STATIC_RUNS_PER_TASK-close-scope",
+    "waived": [
+     "docs/generated/make-targets.html"
+    ]
+   }
   }
  },
  "blocks": {

@@ -121,6 +121,7 @@
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/why.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+    "docs/process/STATIC_RUNS_PER_TASK/refs.json",
     "docs/process/audits/citation-trials/502-T66.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -128,6 +129,7 @@
     "docs/records/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
     "docs/records/measurements/2026-12-24/citation-trials/BUILDER_STOPS_READY_TO_LAND.md",
     "docs/records/measurements/2026-12-24/citation-trials/CHECKS_DECIDE_THEN_FREEZE.md",
+    "docs/records/measurements/2026-12-25/citation-trials/STATIC_RUNS_PER_TASK.md",
     "docs/records/review-ledger/2026-12-107.md",
     "docs/records/review-ledger/2026-12-98.md",
     "rust/gate/crates/plan/src/plan/task.rs",
@@ -280,6 +282,10 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "BUILDER_STOPS_READY_TO_LAND.review_replaced"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-25/citation-trials/STATIC_RUNS_PER_TASK.md",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.background_held"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/task.rs",

@@ -3,7 +3,7 @@
 - **Weighed**: `make static` used as the edit loop, 30.8 of a window's tool minutes (451 research R1); the GM approved a crate-scoped
   check while iterating with `make static` once at the end (451's request.md). Where the count starts, and what a run is, were open.
 - **Taken**: `third_run_refused` with `STATIC_RUNS_A_TASK` at 2, a GUESS; `whole_task_counted`; `count_from_landing`; and, of
-  `reached_runs_counted`, that a call must have run: 1 of 33 such lines in one log and 8 of 340 in another were calls that ran nothing.
+  `reached_runs_counted`, that a call must have run.
 - **Rejected**: a count from the last `make task-start`: 48 of 498 started tasks had more than one, so a second start would zero
   the count with no record. Counting every call logged: a call another guard refused would spend a run.
 - **Reopens**: the count's refusals and escapes, each taken as a task of its own, pass 2% of the last 500 landed tasks (a GUESS).
@@ -15,7 +15,8 @@
 - **Taken**: `closing_order_told` as a notice, `foreground_closing_refused` as a refusal with an escape of its own, and
   `make closing-checks` one run for `reached_runs_counted`. Replayed over 451's log, 5 of 55 foreground runs had a result needed at once.
 - **Rejected**: refusing the `make decide`: 30 of the 75 firings replayed were a decide in mid-build. A notice for the foreground
-  run: the plan review ruled it not legitimate, the figures against a refusal being the decide's alone.
+  run: 39 builders spent 63 minutes on foreground checks and only 5 of the 55 runs replayed had a result needed at once, so a refusal
+  with an escape costs little.
 - **Reopens**: `FOREGROUND_OK` escapes, each taken as a task of its own, pass 2% of the last 500 landed tasks (a GUESS).
 
 ## 2026-11-21: the closing run is named with its task (451 T86)
@@ -28,11 +29,14 @@
 
 ## 2026-11-21: an edit already landed is not told (451 T64)
 
-- **Weighed**: 22 of the notice's 127 firings, replayed, were on an edit its task had landed. Three readings of "landed": by the edit's
+- **Weighed**: the notice fired on an edit its task had landed. Three readings of "landed": by the edit's
   task, by the task being decided, or by that task's last landing else its first start.
-- **Taken**: `closing_order_told` reads back to the caller's last edit not landed, by the edit's own task.
-- **Rejected**: the decide's task: it drops none of the 22, since the main session decides a task not yet landed. Its landing or first
-  start: it clears edits by a start, and drops 2 right firings.
+- **Taken**: `closing_order_told` reads back to the caller's last edit not landed, by the edit's own task. 451 T64's line asked for the
+  caller's last code edit "since the task's last landing"; the choice departs from that wording where the task being decided is not the
+  edit's (451 T64's plan section, `specs/451-time-retro-and-efficiency/archive/plan-done/008-T59-T68.md`).
+- **Rejected**: both by the same plan section's replay of 451's log: the decide's task: the main session decides a task not yet landed,
+  so its last landing drops none of the 22 notices on landed edits. Its landing or first start: it clears edits by a start, not a
+  landing, and drops 2 right notices, on a builder's edit made before its task's first start.
 - **Reopens**: a notice on an edit that had landed, or none on one that had not.
 
 ## 2026-11-22: a bundle is one task to the count (451 T141)
@@ -57,8 +61,8 @@
 
 ## 2026-11-26: the notice names the check its reader runs (451 T308)
 
-- **Weighed**: under the two tiers of checking the notice told a builder to start `make closing-checks`, which its brief forbids, and told the
-  main session to run the full checks a second time on work whose batch gate was the check.
+- **Weighed**: under the two tiers of checking the notice told a builder to start `make closing-checks`, where a builder's check is
+  `make builder-checks`, and told the main session to run the full checks a second time on work whose batch gate was the check.
 - **Taken**: `closing_order_told` names the first tier's `make builder-checks` to a builder, a run of it counting as the check started, and
   the batch landing to the main session with work carried, silent while a landing it started runs.
 - **Reopens**: the notice names a command its reader is refused.
@@ -67,9 +71,8 @@
 
 - **Weighed**: a bare `make closing-checks` that died early still cost a run. Refuse it, or tie its launch line to its call. In a week 54
   calls were bare, all on 2026-11-21, and 625 named their `T=`.
-- **Taken**: `bare_closing_refused`; it would have fired on none of the 625. Its escape was the plan review's, since every refusal of 451's
-  has a recorded one.
-- **Rejected**: the tie: a new field on both lines, across the script and two crates, for a form no longer used.
+- **Taken**: `bare_closing_refused`; it would have fired on none of the 625.
+- **Rejected**: the tie: the form is no longer used.
 - **Reopens**: `CLOSING_BARE_OK` escapes, each taken as a task of its own, pass 2% of the last 500 landed tasks (a GUESS).
 
 ## 2026-11-29: a builder with nothing to write runs its check in the foreground (464 T68)
@@ -88,9 +91,8 @@
 
 ## 2026-12-01: the limit stays at 2 (472 T01)
 
-- **Weighed**: on 2026-11-22, 23 of 51 tasks needed `STATIC_OK` and 35 third runs were refused, which would call for another limit; under
-  the two tiers the escapes had since fallen to 1 a day.
-- **Taken**: `third_run_refused` keeps its GUESS of 2, since builders no longer run `make static`.
+- **Weighed**: static runs per task, moot under the two tiers of checking (472 T01).
+- **Taken**: `third_run_refused` keeps its GUESS of 2, for the reason under that rule in why.md.
 - **Reopens**: builders run `make static` in their own trees again.
 
 ## 2026-12-06: a headless builder is a builder (468 T268)
@@ -110,3 +112,17 @@
 - **Measurements**:
   - 2026-12-24T20-34-46Z: the guard's rows over 30 days. The count last fired on 2026-12-01, 2,809 landed tasks ago; the foreground rule
     refused 48 calls and was escaped 20 times.
+
+## Where the code and the text disagreed at the close-out (526 T50, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `bare_answer` in `static_runs_hooks.rs` (527 T40): decided: "a `make closing-checks` with no `T=` of its own is refused". `tool_fields` in `fields.rs` (527 T41): decided: "a `make closing-checks` is one run of it".
+- **Taken**: the text stands, decided before the conversion ("a `make closing-checks` with no `T=` of its own is refused"; "a `make closing-checks` is one run of it"), and the code is to follow, filed as 527 T40, 527 T41.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a bare closing run starts unrefused, judges the whole tree, another builder's half-done files included, and no escape is recorded; a full static run that reached make static is counted nowhere, so the task gets one more before the refusal.
+- **Reopens**: a bare closing run chained after another make's T= is shown to judge that task's files alone and to cost it no run when it dies at the disk floor (527 T40); tasks with a closing run chained after another make's T= that died before make static pass 2% of the last 500 landed tasks (a GUESS) (527 T41).
+
+## Where the code and the text disagreed at the close-out (526 T50, drift run 4)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `runs` in `static_runs_hooks.rs` (527 T44): decided: "A task runs `make static` at most a set number of times between its landings".
+- **Taken**: the text stands, decided before the conversion ("A task runs `make static` at most a set number of times between its landings"), and the code is to follow, filed as 527 T44.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a chain that died before static costs the task a run, so its second real `make static` can be refused.
+- **Reopens**: chains that die before their `make static` prove to be mostly blind retries of the full check, so that charging the attempt is what stops a task iterating with it (527 T44).
