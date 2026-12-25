@@ -154,5 +154,44 @@ pub(super) fn cases() -> Vec<Case> {
             cmd("FOO=bar git push --force origin main"),
             "blocked",
         ),
+        // a spelling of a forbidden command that names it by no whole flag, and the harmless commands whose words look like one
+        (
+            "force push by a + refspec",
+            cmd("git push origin +main"),
+            "blocked",
+        ),
+        (
+            "force push, a bundled flag",
+            cmd("git push -fu origin main"),
+            "blocked",
+        ),
+        ("a mirror push", cmd("git push --mirror backup"), "blocked"),
+        ("a pull with -r", cmd("git pull -r origin main"), "blocked"),
+        (
+            "a rebase past git's own options",
+            cmd("git -c core.editor=true --git-dir /x/.git rebase main"),
+            "blocked",
+        ),
+        (
+            "a pull a -c setting makes rebase",
+            cmd("git -c pull.rebase=true pull"),
+            "blocked",
+        ),
+        (
+            "a rebase after a lone &",
+            cmd("sleep 1 & git rebase main"),
+            "blocked",
+        ),
+        (
+            "a quoted flag",
+            cmd("git push \"--force\" origin main"),
+            "blocked",
+        ),
+        ("a pull told not to", cmd("git pull --rebase=false"), "ok"),
+        (
+            "a worktree removed, its path naming push",
+            cmd("git worktree remove --force /tmp/push"),
+            "ok",
+        ),
     ]
 }

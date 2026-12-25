@@ -63,6 +63,6 @@ A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 |  | `new_file_hooks` (T047) - a new prefixed file takes a reserved prefix; |
 |  | `blocked_fetch_hooks` (T039) - no fetch of a blocked domain, every other fetch an attempt on the log; |
 |  | `set_down_hooks` (T049; `shared/set_down/`, its own crate since 499 T90) - a turn ends with a started feature's tasks open only once it is set down, `builders.rs` which agents are builders of which tasks (a bundle's every member, 449 T268); which tasks an open GM question holds is the queue's `builder_queue::readings` (499 T90) |
-|  | `repo_safety_hooks` (T034) - no force push, no history rewrite, no git write at the mount; |
+|  | `repo_safety_hooks` (T034) - no force push, no history rewrite, no git write at the mount; `rewrites.rs` reads the first two from the words of each git call, `discard_hooks`' `git_at` and `read` (523 T20); |
 |  | `agent_model_hooks` (T041) - an ad-hoc agent states its model: `sonnet` or `haiku` named to read, none and a `SESSION_MODEL:` prompt line (the session's model) to judge or build (451 T216), the line only on a type measured to inherit, |
 |  | `INHERITS` (451 T217); |

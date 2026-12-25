@@ -43,26 +43,26 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
-      "citation": "// PROCESS: HISTORY_NEVER_REWRITTEN.force_push_refused"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
-      "citation": "// PROCESS: HISTORY_NEVER_REWRITTEN.git_however_spelled"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
-      "citation": "// PROCESS: HISTORY_NEVER_REWRITTEN.mention_passes"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
       "citation": "// PROCESS: HISTORY_NEVER_REWRITTEN.no_escape"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/rewrites.rs",
+      "citation": "// PROCESS: HISTORY_NEVER_REWRITTEN.force_push_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/rewrites.rs",
+      "citation": "// PROCESS: HISTORY_NEVER_REWRITTEN.git_however_spelled"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/rewrites.rs",
+      "citation": "// PROCESS: HISTORY_NEVER_REWRITTEN.mention_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/rewrites.rs",
       "citation": "// PROCESS: HISTORY_NEVER_REWRITTEN.rebase_abort_passes"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/rewrites.rs",
       "citation": "// PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused"
     },
     {
@@ -134,6 +134,8 @@
     "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
     "rust/guard/src/guards/case_tables/repo_safety.rs",
     "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+    "rust/guard/tree_rules/src/guards/repo_safety_hooks/rewrites.rs",
+    "rust/guard/tree_rules/src/guards/repo_safety_hooks/rewrites/tests.rs",
     "rust/guard/tree_rules/src/guards/repo_safety_hooks/tests.rs",
     "scripts/container/builder/common.md",
     "scripts/container/page-session-rules.md",
@@ -162,6 +164,10 @@
     {
       "file": "docs/process/HISTORY_NEVER_REWRITTEN/history.md",
       "name": "451 T295"
+    },
+    {
+      "file": "docs/process/HISTORY_NEVER_REWRITTEN/history.md",
+      "name": "451 T453"
     },
     {
       "file": "docs/process/HISTORY_NEVER_REWRITTEN/history.md",
@@ -275,26 +281,38 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
-      "rule": "HISTORY_NEVER_REWRITTEN.force_push_refused"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
-      "rule": "HISTORY_NEVER_REWRITTEN.git_however_spelled"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
-      "rule": "HISTORY_NEVER_REWRITTEN.mention_passes"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
       "rule": "HISTORY_NEVER_REWRITTEN.no_escape"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/rewrites.rs",
+      "rule": "HISTORY_NEVER_REWRITTEN.force_push_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/rewrites.rs",
+      "rule": "HISTORY_NEVER_REWRITTEN.git_however_spelled"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/rewrites.rs",
+      "rule": "HISTORY_NEVER_REWRITTEN.mention_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/rewrites.rs",
       "rule": "HISTORY_NEVER_REWRITTEN.rebase_abort_passes"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/rewrites.rs",
+      "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/rewrites/tests.rs",
+      "rule": "HISTORY_NEVER_REWRITTEN.force_push_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/rewrites/tests.rs",
+      "rule": "HISTORY_NEVER_REWRITTEN.git_however_spelled"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/rewrites/tests.rs",
       "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
     },
     {

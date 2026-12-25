@@ -627,6 +627,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T20 (the history guard reads a command as text, so a spelling its patterns do not list walks past it)": {
+   "sha256": "b6384ee83a741b6f9556133b9944071f01df1828efb1a244db59de7645808895",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T20 Approach (checklist part A)": {
+   "sha256": "a02c588413b5d92d88b041d47ad9339859441752d5735431c132b248485aee95",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1156,6 +1168,76 @@
      "summary": "Ten refused forms and two passing cases added, with the reader's corners; done when every form is refused at its line and the tree's manifests stay green",
      "class": "within",
      "why": "Shows the check catches the forms the line names and still passes good manifests."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T20 (the history guard reads a command as text, so a spelling its patterns do not list walks past it)",
+    "### T20 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The history rules read each simple command's words through the shared readers instead of regexes over text",
+     "class": "within",
+     "why": "How the task's missed spellings get caught; it takes nothing out of reach, and every earlier case must still stand."
+    },
+    {
+     "id": "D2",
+     "summary": "What is refused per subcommand: push force forms, bundles, --mirror and + refspecs; every rebase but a bare --abort; pull --rebase/-r and --squash; merge --squash; commit --amend; git's abbreviations",
+     "class": "within",
+     "why": "Covers +main, -fu, -uf and pull -r from the task line and lets pull --rebase=false through as it asks; the additions (pull --squash, abbreviations, --mirror) refuse more of what the rule forbids. The --abort pass is the standing claim rebase_abort_passes."
+    },
+    {
+     "id": "D3",
+     "summary": "A -c rebase, mirror or + push setting before the subcommand is read, unless the command itself turns the rebase off",
+     "class": "within",
+     "why": "The task names git -c pull.rebase=true pull; the branch and remote settings are the same thing by another key, and the off switch rewrites nothing."
+    },
+    {
+     "id": "D4",
+     "summary": "sh -c and eval are now read, though 451 T453 rejected building that",
+     "class": "within",
+     "why": "Widens the guard's reach; the earlier rejection was of the cost, and the plan records the change."
+    },
+    {
+     "id": "D5",
+     "summary": "git --force push stays refused though git rejects it",
+     "class": "within",
+     "why": "Keeps a standing case; no working command is refused by it."
+    },
+    {
+     "id": "D6",
+     "summary": "Stored repository configuration, git aliases and names only the shell knows are not read, and why.md says so",
+     "class": "within",
+     "why": "The task asks for spellings visible in the command; none of the three is on its line, and the plan withdraws no reach the guard is said to have. Stored config and $GIT are not in the command's words. An alias defined inline by -c alias.x=... is in them, so the stated reason does not cover that one form; why.md should not claim it does."
+    },
+    {
+     "id": "D7",
+     "summary": "The refusal messages keep their words",
+     "class": "within",
+     "why": "The task asks nothing of the messages."
+    },
+    {
+     "id": "T45-here",
+     "summary": "T45 is built in this task, from the same cause",
+     "class": "within",
+     "why": "Joins work, drops none; the spellings the block gives for T45 are each covered by D1 and D2."
+    },
+    {
+     "id": "T59-left",
+     "summary": "The two mount patterns in the same file are left to T59",
+     "class": "within",
+     "why": "T20's line is the six history patterns; the mount rule is another decision, and it is filed with its order given."
+    },
+    {
+     "id": "Approach",
+     "summary": "Goal, order before T59, exits, one landing, done when tests hold every spelling T20 and T45 name",
+     "class": "within",
+     "why": "The done test holds every spelling asked for; the red exit sets the task down recorded and sends a claim of impossibility to the arbiter."
     }
    ]
   }

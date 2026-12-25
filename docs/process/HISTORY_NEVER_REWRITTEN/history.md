@@ -69,3 +69,14 @@
 - **Taken**: the text stands, decided before the conversion ("no rebase, `pull --rebase`, `merge --squash`, `commit --amend`"; "No session rewrites git history or force-pushes"), and the code is to follow, filed as 523 T20, 523 T45.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes, by the short flag, or by a `-c` setting that turns on the rebase or stands before it; a wrong write passes, by a `+` refspec, a bundled `-f` or `--mirror` overwriting a remote branch; a wrong write passes, by standing after a backgrounded command on the same line; a wrong write passes, by quoting the flag or the subcommand.
 - **Reopens**: a GM ruling that a session may replay its own unpushed commits onto main when it pulls, the record of tested commits surviving the replay (523 T20); a GM ruling that a session may overwrite a remote branch by a `+` refspec or a mirror push, only the spelled-out force flags being barred (523 T45); the guard log shows harmless commands holding a lone `&` before the word git refused with no way on, while no rewrite was ever typed after one (523 T45); commit messages or search strings that merely name a rewrite are refused because their quoted words are read as git's own arguments (523 T45).
+
+## The command's words read in place of its text (2026-12-24, 523 T20 and T45)
+
+- **Weighed**: one more pattern for each spelling found to pass, against reading the command's words with the reader the tree guards
+  share; and whether git in the string of `sh -c`, which 451 T453 chose not to read, is read now.
+- **Taken**: the words, since a pattern knows no bundled flag, option's value or separator it does not list. `git_however_spelled` takes in
+  git's options and its `-c` settings; `force_push_refused` a `+` refspec and `--mirror`; `rewrite_refused` a pull's `--squash`. `sh -c` is
+  read because the shared reader follows it already, so leaving it out would take code of its own.
+- **Rejected**: reading the repository's stored configuration, which would ask git at every call; how often a session sets one was not
+  measured.
+- **Reopens**: a rewrite that reached a shared branch through a stored setting or alias.
