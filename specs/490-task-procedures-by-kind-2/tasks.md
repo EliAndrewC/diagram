@@ -4,7 +4,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - `tasks/01-t01-to-t15.md`
 - `tasks/02-t16-to-t32.md`
 - `tasks/03-t33-to-t49.md`
-- `tasks/04-t50-to-t52.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 
 - [ ] T53 [kind: local/tooling] procedure close's findings() (rust/gate/crates/plan/src/plan/procedure/close.rs) reads a WORDS line quoting two passages ("a" and "b", as 490 T01's format run 1 wrote for remeasured) as one string, found in no bundle, so new_ground classes text an earlier run saw as new ground and make procedure-close and builder-brief's opening check pass it without the round arbiter: class each quoted passage alone
