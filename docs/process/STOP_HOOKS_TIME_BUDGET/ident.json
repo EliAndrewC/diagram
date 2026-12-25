@@ -18,8 +18,8 @@
     },
     {
       "name": "ROLL_BYTES",
-      "value": 4,
-      "date": "2026-12-09",
+      "value": 12,
+      "date": "2026-12-25",
       "measurement": null,
       "at": "rust/guard/shared/hooks/src/protocol/timing.rs:ROLL_BYTES#1"
     },

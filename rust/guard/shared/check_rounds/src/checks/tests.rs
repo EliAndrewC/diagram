@@ -74,14 +74,14 @@ fn the_state_file_and_common_directory_are_found_from_every_tree() {
 }
 
 #[test]
-fn a_state_is_written_sorted_and_loaded_back() {
+fn a_state_is_written_on_one_line_and_loaded_back() {
     let d = dir("save");
     let f = d.join("sub/s.json");
     assert_eq!(load(&f), json!({}));
     save(&f, &json!({"b": {"z": 1.5, "a": "caf\u{e9}"}, "a": [1]})).unwrap();
     assert_eq!(
         std::fs::read_to_string(&f).unwrap(),
-        "{\n \"a\": [\n  1\n ],\n \"b\": {\n  \"a\": \"caf\\u00e9\",\n  \"z\": 1.5\n }\n}"
+        "{\"b\":{\"z\":1.5,\"a\":\"caf\u{e9}\"},\"a\":[1]}"
     );
     assert_eq!(load(&f)["b"]["z"], json!(1.5));
     std::fs::write(&f, "not json").unwrap();

@@ -16,12 +16,10 @@ pub mod store;
 
 use std::fs::File;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde_json::{Map, Value};
 
 use l7r_os::tool::{ask, flock};
-use l7r_text::pyjson;
 
 // The state file's name in the git common directory.
 pub const STATE: &str = "checks-open.json";
@@ -31,9 +29,6 @@ pub const OWED: &str = "arbiter-owed.json";
 // trigger's owed row is popped, so that a tree that lacks the ruling (a plan review's is recorded in the builder's tree that holds its
 // task) never writes the trigger owed again.
 pub const RULED: &str = "arbiter-ruled.jsonl";
-
-// Two temporaries one process writes never share a name.
-static SERIAL: AtomicU64 = AtomicU64::new(0);
 
 // `path` with its symlinks resolved where it exists, else made absolute.
 #[must_use]
@@ -135,25 +130,16 @@ pub fn owed_locked(owed: &Path) -> Option<Held> {
     Held::on(&owed.with_file_name(format!("{OWED}.lock")))
 }
 
-fn unique_tmp(path: &Path) -> PathBuf {
-    path.with_extension(format!(
-        "{}.{}.tmp",
-        std::process::id(),
-        SERIAL.fetch_add(1, Ordering::Relaxed)
-    ))
-}
-
-// `state` written with its keys sorted, indented by one space, and by atomic rename, so that a reader that takes no lock never sees half a
-// file.
+// `state` written in one step (`l7r_os::file_swap`), so that a reader that takes no lock never sees half a file, and so that the lock it is
+// written under is not held while the disk is written. Neither sorted nor indented: the check state is 10 MB, and only programs read it.
+// A machine that stops soon after can leave the file empty, so a file that nothing makes again is not written by this ([`with_owed`]).
 //
 // # Errors
 //
 // The directory or the file cannot be written.
 pub fn save(path: &Path, state: &Value) -> std::io::Result<()> {
     std::fs::create_dir_all(path.parent().unwrap_or(Path::new("/")))?;
-    let tmp = unique_tmp(path);
-    std::fs::write(&tmp, pyjson::dumps(&pyjson::sorted(state), Some(1), true))?;
-    std::fs::rename(&tmp, path)
+    l7r_os::file_swap::put(path, state.to_string().as_bytes())
 }
 
 // The owed triggers' file changed under its lock: `change` gets its contents and answers whether to write them back.
@@ -166,7 +152,11 @@ pub fn with_owed(common: &Path, change: &mut dyn FnMut(&mut Value) -> bool) -> R
     let held = owed_locked(&path).ok_or_else(|| format!("{OWED}: the lock could not be taken"))?;
     let mut state = load(&path);
     if change(&mut state) {
-        save(&path, &state).map_err(|e| format!("{OWED}: {e}"))?;
+        // by a rename, which waits for the disk: a question asked of the arbiter stands in this file alone, and it is small
+        let new = path.with_extension(format!("{}.tmp", std::process::id()));
+        std::fs::write(&new, state.to_string())
+            .and_then(|()| std::fs::rename(&new, &path))
+            .map_err(|e| format!("{OWED}: {e}"))?;
     }
     drop(held);
     Ok(())

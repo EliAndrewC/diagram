@@ -4,7 +4,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use super::super::{index_conflicted, marked, staged_by};
+use super::super::{index_conflicted, marked, staged_by, Told};
 use super::{refused, run, triple};
 use l7r_os::tool::ask;
 
@@ -110,12 +110,15 @@ fn many_staged_files_are_judged_by_one_question_as_by_one_each() {
         .filter(|(_, _, bad)| *bad)
         .map(|(name, _, _)| format!("{at}/{name}"))
         .collect();
-    assert_eq!(index_conflicted("git commit -m x", at), want);
+    assert_eq!(
+        index_conflicted(&Told::default(), "git commit -m x", at),
+        want
+    );
     let got = run("git commit -m \"a.md named here\" && echo done", at);
     assert!(refused(&got, "/a.md") && refused(&got, "/binary.bin"));
     // asked from below the top, the names are still the top's
     assert_eq!(
-        index_conflicted("git commit -m x", &format!("{at}/sub")),
+        index_conflicted(&Told::default(), "git commit -m x", &format!("{at}/sub")),
         want
     );
     let started = || l7r_os::spawn::SPAWNED.with(std::cell::Cell::get);
@@ -124,13 +127,31 @@ fn many_staged_files_are_judged_by_one_question_as_by_one_each() {
     }
     assert!(git(at, &["add", "."]));
     let before = started();
-    assert!(index_conflicted("git commit -m x", at).is_empty());
+    assert!(index_conflicted(&Told::default(), "git commit -m x", at).is_empty());
     assert_eq!(
         started() - before,
-        4,
+        3,
         "top, the index's path, the diff, the grep"
     );
     // where git cannot answer, every file is read
     let both = vec!["a".to_owned(), "b".to_owned()];
     assert_eq!(marked("/nowhere/at/all", both.clone()), both);
+}
+
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
+// Catches a command whose disk and staged copies are judged by asking git the same questions twice, and an answer kept for one repository
+// or one add given for another.
+#[test]
+fn each_question_of_a_command_is_put_to_git_once() {
+    let (one, two) = (repo("once-a"), repo("once-b"));
+    let (a, b) = (one.as_str(), two.as_str());
+    std::fs::write(Path::new(a).join("clean.md"), "clean\n").unwrap();
+    std::fs::write(Path::new(b).join("bad.md"), triple()).unwrap();
+    let started = || l7r_os::spawn::SPAWNED.with(std::cell::Cell::get);
+    let before = started();
+    assert!(run("git add clean.md", a).is_empty());
+    // the top, the index's path and the dry run
+    assert_eq!(started() - before, 3);
+    let got = run(&format!("git add clean.md && git -C {b} add bad.md"), a);
+    assert!(refused(&got, "/bad.md"));
 }

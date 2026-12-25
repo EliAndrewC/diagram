@@ -82,6 +82,9 @@ struct State {
     hist: String,
 }
 
+// PROCESS: NONE - the state line's length, past what its three numbers and its history fill, so that each line covers the one before it
+const LINE_WIDTH: usize = 100;
+
 impl State {
     fn read(c: &Config, sid: &str) -> Self {
         // PROCESS: TOOL_CALLS_BATCHED.window_per_session
@@ -123,10 +126,9 @@ impl State {
     }
 
     fn write(&self, at: u64, hist: &str) {
-        let _ = std::fs::write(
-            &self.path,
-            format!("{at} {} {} {hist}\n", self.calls, self.rearm),
-        );
+        // over the line before it, never truncated: a truncated file goes to the disk at its close, and this runs at every lookup
+        let line = format!("{at} {} {} {hist}", self.calls, self.rearm);
+        let _ = l7r_os::file_swap::first_line(&self.path, &line, LINE_WIDTH);
     }
 }
 

@@ -18,10 +18,11 @@ use std::time::{SystemTime, UNIX_EPOCH};
 pub const FILE: &str = l7r_text::names::STOP_TIMING;
 
 // Past this size the file is moved to `stop-timing.1.tsv`, over the one before it, before the next rows are written. At about 100
-// bytes a row it holds some 40,000.
-// A guess, enough to compare a guard over days and small to read.
+// bytes a row it holds some 120,000. A file has to last a day or more, so that the one before it still covers a guard grown slow since:
+// 4 MiB lasted 13.7 and 14.6 hours on the two days to 2026-12-25, so this is about 41 hours of such a day.
+// The size is a guess, a day and what a busier one needs; the watchdog reads only the end of the file.
 // PROCESS: STOP_HOOKS_TIME_BUDGET.guard_seconds_kept
-pub const ROLL_BYTES: u64 = 4 << 20;
+pub const ROLL_BYTES: u64 = 12 << 20;
 
 // A guard of an event other than a Stop keeps its row at or past this many seconds. The whole hook of a plain Bash call was
 // measured at 0.1 to 0.4 seconds, so a row says that a guard costs the call a wait its caller feels.

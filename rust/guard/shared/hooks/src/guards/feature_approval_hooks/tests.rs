@@ -10,7 +10,6 @@ use super::{decide, form_problem, is_new, judge, judge_staging, problem, standin
 use crate::protocol::{Answer, Event};
 use l7r_os::session::Session;
 use l7r_os::testkit::launcher as launcher_says;
-use l7r_os::tool::ask;
 
 mod unreached;
 

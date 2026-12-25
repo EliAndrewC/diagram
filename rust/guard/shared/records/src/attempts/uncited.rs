@@ -102,8 +102,7 @@ pub(super) fn pages(root: &Path) -> Result<Vec<(String, Vec<String>)>, Fault> {
         String::new()
     };
     let held = json!({"form": FORM, "dir": dir.to_string_lossy(), "changed": whole, "pages": now});
-    let tmp = file.with_extension(format!("{}.tmp", std::process::id()));
-    let _ = std::fs::write(&tmp, held.to_string()).and_then(|()| std::fs::rename(&tmp, &file));
+    let _ = l7r_os::file_swap::put(&file, held.to_string().as_bytes());
     Ok(now.into_iter().map(|(n, (_, urls))| (n, urls)).collect())
 }
 

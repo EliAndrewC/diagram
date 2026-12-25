@@ -25,7 +25,7 @@ fn each_event_keeps_its_book() {
     assert!(run("PostToolUse", &json!({"cwd": root, "tool_name": "Agent", "tool_use_id": "t", "tool_response": {"status": "async_launched", "agentId": "a"}})).is_empty());
     assert!(std::fs::read_to_string(&path)
         .unwrap()
-        .contains("\"aid\": \"a\""));
+        .contains("\"aid\":\"a\""));
     assert!(run(
         "SubagentStop",
         &json!({"cwd": root, "agent_id": "a", "last_assistant_message": "x"})

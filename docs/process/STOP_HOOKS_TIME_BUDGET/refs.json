@@ -91,6 +91,7 @@
     "rust/guard/shared/hooks/src/protocol/tests.rs",
     "rust/guard/shared/hooks/src/protocol/timing.rs",
     "rust/guard/shared/hooks/src/protocol/timing/tests.rs",
+    "rust/guard/shared/os/src/file_swap.rs",
     "rust/guard/src/stop_budget.rs"
   ],
   "names": [
@@ -100,7 +101,15 @@
     },
     {
       "file": "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
+      "name": "S1476"
+    },
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
       "name": "S1549"
+    },
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
+      "name": "S1736"
     },
     {
       "file": "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",

@@ -1,0 +1,14 @@
+# five ways to replace a file's text, by turns; milliseconds
+# /diagram's disk, 10.5 MB, 40 each, load 44.7
+way        med      p95      max      over 1 s
+rename     158.57   3013.90  4821.58  4
+allocated  47.45    95.69    100.09   0
+exchange   41.59    64.60    105.28   0
+truncate   81.11    2120.41  3131.71  5
+in place   9.46     25.01    39.79    0
+# /tmp, 60 bytes, 300 each, load 41.3
+rename     0.41     8.83     433.46   0
+allocated  0.37     0.78     88.16    0
+exchange   0.34     0.71     3.50     0
+truncate   0.34     14.40    2496.06  1
+in place   0.09     0.19     7.45     0

@@ -24,8 +24,8 @@ sum. A guard that grows slow says nothing of it, and for a long time only a hand
     between a fraction of a second and one second is therefore asked about only when someone times it.
   - A tenth of a second is a GUESS: under it a row does not say where the second went. On a loaded machine a slow prompt can have several
     guards under a second each, and no row named them.
-  - 4 MiB is a GUESS at enough rows to compare a guard over days. One file held about 14 hours of
-    rows when measured on 2026-12-25, so with the file before it a little over a day.
+  - 12 MiB is a GUESS at a day of rows and what a busier day needs. A file has to last a day, so that the one before it still covers a guard
+    grown slow since. One of 4 MiB held 13.7 and 14.6 hours on the two days to 2026-12-25, so this holds about 41 of such a day.
   - A suite's Stops would read as a session's. A timing that could fail would cost the Stop its answer.
 - `whole_time_kept`: the bar is on the total, and nobody should have to add rows to read it. A prompt keeps one although its fast guards
   leave none, since without it neither the number of prompts nor their usual time can be told.

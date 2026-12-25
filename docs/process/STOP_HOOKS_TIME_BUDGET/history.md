@@ -5,7 +5,7 @@
 - **Rejected**: an entry of the guard log's own kind for each: `make audit` would count it as a guard's firing.
 - **Taken**: `guard_seconds_kept` for the two stop events, with one earlier file kept.
 - **Reopens**: the rows already gone when a slow guard was asked about, in more than 5 of the last 50 landed tasks (10%, a GUESS). One
-  file lasted about 14 hours on 2026-12-25, filed as 527 T70.
+  file lasted about 14 hours on 2026-12-25; S1476 made it 12 MiB, about 41 hours.
 
 ## The slow guards of every other event (2026-12-09, 477 T284)
 
@@ -101,3 +101,24 @@
   27 hours, 25 of them in the first 6, as every standing cause was new then, and 8 in the 21 after.
   One prompt of 10 s is said at its first run (`PROMPT_S`), the wait the GM reported; it added no cause to the 33.
 - **Reopens**: the GM saying himself that a hook is slow where no wake had said it.
+
+## The tool events' slow guards asked why (2026-12-25, S1476)
+
+- **Weighed**: for the check state's write under its lock, the disk space allocated before the rename, an exchange of the two files, or the
+  state cut into a file a page.
+- **Rejected**: the space allocated first: as quick as the exchange, and one more step.
+- **Rejected**: the state cut up here: it is the larger work, and the wait was the disk's. Filed as S1736.
+- **Rejected**: the exchange for `arbiter-owed.json`: a question asked of the arbiter stands there alone, and the file is small.
+- **Taken**: what each was slow on and what was cut, under `other_hook_asked_why`, and `ROLL_BYTES` at 12 MiB, in `guard_seconds_kept`.
+  `check-bundle-hooks` and `checks-hooks` write a check state of 10.6 MB under one lock for every tree, and a rename over a file makes ext4
+  write it to the disk first, so the others waited for that. It is now exchanged (`l7r_os::file_swap`). `batching-hooks` truncated its line of
+  60 bytes at each lookup, which ext4 writes at the close, and now writes it in place. `blocked-fetch-hooks` parsed all 49,573 lines of the
+  attempts log for one URL, and now those that name it. `conflict-marker-hooks` put each question to git twice, and now once.
+  The price: a machine that stops within about half a minute of a write can leave such a file empty, which reads as none: the checks'
+  rounds, a plan review's hold, a page's earlier texts or a session's lookups are then counted anew.
+- **Measurements**: the replay of the hooks in a scratch clone, old and new by turns.
+  - `measurements/results/2026-12-25T22-40-00Z/` - six launches at once ended in a median of 2.64 s against 7.94 and 10.17, one launch in
+    0.57 against 1.44 and 1.81, a fetch in 0.79 against 3.19. A commit took 0.90 against 0.96, within the old way's own spread, so no gain is
+    shown there. The lookup's window was timed only as a bare write: at the most 7 ms against 2.5 s.
+- **Reopens**: the check state found empty after the machine stopped, or one of the five guards past a second in more than 5 of the last 50
+  landed tasks (10%, a GUESS).

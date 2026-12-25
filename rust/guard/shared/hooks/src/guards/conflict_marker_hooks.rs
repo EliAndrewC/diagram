@@ -9,6 +9,7 @@
 // `CONFLICT_MARKERS_OK` with a reason is the escape: in the command, or, for a file that must show a conflict, at the start of a
 // line near its top ([`HEAD_LINES`]).
 
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -140,31 +141,53 @@ fn assigns(toks: &[String]) -> Option<Vars> {
     words.map(|t| assignment(t)).collect()
 }
 
-// The lines `git -C <repo> <args>` prints, read on a private copy of the index: a diff of the work tree and `add --dry-run` both
-// take the index lock, and a dry run that finds it held dies, so that a conflict would go unseen.
-fn git_lines(repo: &str, args: &[&str]) -> Vec<String> {
-    let dir = if Path::new(repo).is_dir() { repo } else { "." };
-    ask_git_private(Path::new(dir), repo, args)
-        .out
-        .lines()
-        .filter(|l| !l.is_empty())
-        .map(str::to_owned)
-        .collect()
+// What git answered of one command: the disk's copies and the staged ones are judged apart from the same questions, and nothing of the
+// command has run between them, so each question is put to git once.
+#[derive(Default)]
+struct Told {
+    said: RefCell<BTreeMap<Vec<String>, Vec<String>>>,
 }
 
-// The top of the repository `repo` stands in, or `repo` itself where git names none. The paths git lists below are named from the
-// top, not from the subdirectory git ran in.
-fn top(repo: &str) -> String {
-    let dir = if Path::new(repo).is_dir() { repo } else { "." };
-    let said = ask(
-        Path::new(dir),
-        "git",
-        &["-C", repo, "rev-parse", "--show-toplevel"],
-        "",
-    );
-    let named = said.out.trim();
-    if named.is_empty() { repo } else { named }.to_owned()
+impl Told {
+    // The lines `git -C <repo> <args>` prints. A diff of the work tree and `add --dry-run` are read on a private copy of the index: both
+    // take the index lock, and a dry run that finds it held dies, so that a conflict would go unseen. Every other question takes no lock
+    // and is asked of the tree's own.
+    fn lines(&self, repo: &str, args: &[&str]) -> Vec<String> {
+        let key: Vec<String> = [&[repo], args]
+            .concat()
+            .into_iter()
+            .map(str::to_owned)
+            .collect();
+        if let Some(kept) = self.said.borrow().get(&key) {
+            return kept.clone();
+        }
+        let locks = args[0] == "add" || args == DISK_CHANGES;
+        let said = if locks {
+            let dir = if Path::new(repo).is_dir() { repo } else { "." };
+            ask_git_private(Path::new(dir), repo, args)
+        } else {
+            in_repo(repo, args)
+        };
+        let lines: Vec<String> = said
+            .out
+            .lines()
+            .filter(|l| !l.is_empty())
+            .map(str::to_owned)
+            .collect();
+        self.said.borrow_mut().insert(key, lines.clone());
+        lines
+    }
+
+    // The top of the repository `repo` stands in, or `repo` itself where git names none. The paths git lists below are named from
+    // the top, not from the subdirectory git ran in.
+    fn top(&self, repo: &str) -> String {
+        let said = self.lines(repo, &["rev-parse", "--show-toplevel"]);
+        said.into_iter().next().unwrap_or_else(|| repo.to_owned())
+    }
 }
+
+// The question of a `commit -a`: the tracked files changed in the work tree.
+const DISK_CHANGES: [&str; 2] = ["diff", "--name-only"];
 
 fn joined(base: &str, tail: &str) -> String {
     Path::new(base).join(tail).to_string_lossy().into_owned()
@@ -172,11 +195,11 @@ fn joined(base: &str, tail: &str) -> String {
 
 // What `git add` would stage, by asking its dry run: `.` stays scoped, a directory expands, and -A and -u mean what git means by
 // them.
-fn added(repo: &str, args: &[String]) -> Vec<String> {
+fn added(told: &Told, repo: &str, args: &[String]) -> Vec<String> {
     let mut all = vec!["add", "--dry-run", "--ignore-missing"];
     all.extend(args.iter().map(String::as_str));
-    let top = top(repo);
-    git_lines(repo, &all)
+    let top = told.top(repo);
+    told.lines(repo, &all)
         .iter()
         .filter_map(|l| {
             let line = l.trim();
@@ -257,15 +280,15 @@ fn dry_add(args: &[String]) -> bool {
 // A commit carries what is already staged, and `-a` adds tracked changes; one naming paths takes those alone, or beside what is
 // staged under `-i`. Returned as the files committed as they are staged, then those taken from the disk, each named from
 // the repository's top.
-fn committed(repo: &str, args: &[String]) -> (Vec<String>, Vec<String>) {
+fn committed(told: &Told, repo: &str, args: &[String]) -> (Vec<String>, Vec<String>) {
     let asked = asked(args);
-    let listed = |args: &[&str]| git_lines(repo, args).into_iter();
+    let listed = |args: &[&str]| told.lines(repo, args).into_iter();
     let (mut staged, mut disk) = (Vec::new(), Vec::new());
     if asked.paths.is_empty() || asked.include {
         staged.extend(listed(&["diff", "--cached", "--name-only"]));
     }
     if asked.all {
-        disk.extend(listed(&["diff", "--name-only"]));
+        disk.extend(listed(&DISK_CHANGES));
     }
     if !asked.paths.is_empty() {
         let mut query = vec!["status", "--porcelain", "--"];
@@ -279,18 +302,24 @@ fn committed(repo: &str, args: &[String]) -> (Vec<String>, Vec<String>) {
 // PROCESS: CONFLICT_MARKERS_NEVER_STAGED.asked_of_git
 #[must_use]
 pub fn staged_by(cmd: &str, base: &str) -> BTreeSet<String> {
-    copies_by(cmd, base).into_iter().map(|(p, _)| p).collect()
+    let copies = copies_by(cmd, base);
+    copies.into_iter().map(|(p, _)| p).collect()
 }
 
 // Each file of [`staged_by`] with whether the command takes its copy on disk (an add, `commit -a`, a commit naming it) or the one
 // staged already. A file that an earlier add of the command stages again is the disk's; one that the command commits as it is
 // staged and takes from the disk after that is given both ways.
 pub(crate) fn copies_by(cmd: &str, base: &str) -> BTreeSet<(String, bool)> {
+    copies_told(&Told::default(), cmd, base)
+}
+
+// [`copies_by`], its questions to git put through `told`.
+fn copies_told(told: &Told, cmd: &str, base: &str) -> BTreeSet<(String, bool)> {
     let mut copies = BTreeSet::new();
     each_git(cmd, base, |repo, sub, args| match sub {
-        "add" => copies.extend(added(repo, args).into_iter().map(|p| (p, true))),
+        "add" => copies.extend(added(told, repo, args).into_iter().map(|p| (p, true))),
         "commit" => {
-            let (top, (staged, disk)) = (top(repo), committed(repo, args));
+            let (top, (staged, disk)) = (told.top(repo), committed(told, repo, args));
             copies.extend(disk.iter().map(|p| (joined(&top, p), true)));
             for p in staged.iter().map(|p| joined(&top, p)) {
                 if !copies.contains(&(p.clone(), true)) {
@@ -306,8 +335,8 @@ pub(crate) fn copies_by(cmd: &str, base: &str) -> BTreeSet<(String, bool)> {
 // The files whose copy on disk this command would stage or commit and which carry a conflict there. A file committed as it is
 // staged is left to [`index_conflicted`], since what lies on disk is not what lands.
 // PROCESS: CONFLICT_MARKERS_NEVER_STAGED.asked_of_git
-fn disk_conflicted(cmd: &str, base: &str) -> BTreeSet<String> {
-    let copies = copies_by(cmd, base).into_iter();
+fn disk_conflicted(told: &Told, cmd: &str, base: &str) -> BTreeSet<String> {
+    let copies = copies_told(told, cmd, base).into_iter();
     let disk = copies.filter(|(_, on_disk)| *on_disk).map(|(p, _)| p);
     conflicted(&disk.collect()).into_iter().collect()
 }
@@ -315,14 +344,13 @@ fn disk_conflicted(cmd: &str, base: &str) -> BTreeSet<String> {
 // The files that a `git commit` in this command would commit and whose staged copy carries a conflict. A commit takes the index,
 // so a file mended on disk alone, or staged half-resolved in a merge, has to be read as it is staged.
 // PROCESS: CONFLICT_MARKERS_NEVER_STAGED.asked_of_git
-#[must_use]
-pub fn index_conflicted(cmd: &str, base: &str) -> BTreeSet<String> {
+fn index_conflicted(told: &Told, cmd: &str, base: &str) -> BTreeSet<String> {
     let (mut paths, mut restaged) = (BTreeSet::new(), BTreeSet::new());
     each_git(cmd, base, |repo, sub, args| {
         // a file that an earlier add of this command stages again lands as that add takes it: the copy on disk, which `added`
         // reads
         if sub == "add" {
-            restaged.extend(added(repo, args));
+            restaged.extend(added(told, repo, args));
             return;
         }
         // `--continue`, of a merge and its like, commits the index as a commit does
@@ -330,7 +358,7 @@ pub fn index_conflicted(cmd: &str, base: &str) -> BTreeSet<String> {
         if !commits {
             return;
         }
-        let (top, (mut staged, disk)) = (top(repo), committed(repo, args));
+        let (top, (mut staged, disk)) = (told.top(repo), committed(told, repo, args));
         // a tracked file changed in the work tree under -a, and a path the commit names, is staged again before the commit: its
         // staged copy is not what lands
         restaged.extend(disk.iter().map(|p| joined(&top, p)));
@@ -401,7 +429,7 @@ const COMMITTING: [&str; 7] = [
 // comes before every change of it is staged with its markers. An add that the reader of writes does not show - `git stage`, or
 // one in a string a shell runs - is taken to come after every change.
 // PROCESS: CONFLICT_MARKERS_NEVER_STAGED.conflict_refused
-fn resolved(cmd: &str, base: &str) -> BTreeSet<PathBuf> {
+fn resolved(told: &Told, cmd: &str, base: &str) -> BTreeSet<PathBuf> {
     let mut commits = false;
     each_git(cmd, base, |_, sub, _| commits |= COMMITTING.contains(&sub));
     if commits {
@@ -415,8 +443,10 @@ fn resolved(cmd: &str, base: &str) -> BTreeSet<PathBuf> {
             Act::Changes(path) => changed.extend(real(path)),
             Act::Adds { args, .. } if dry_add(&args) => {}
             Act::Adds { dir, args } => {
-                let staged: BTreeSet<PathBuf> =
-                    added(&dir, &args).into_iter().filter_map(real).collect();
+                let staged: BTreeSet<PathBuf> = added(told, &dir, &args)
+                    .into_iter()
+                    .filter_map(real)
+                    .collect();
                 early.retain(|p| !staged.contains(p));
                 early.extend(staged.difference(&changed).cloned());
             }
@@ -739,12 +769,13 @@ pub(crate) fn judge(event: &Event, session: &Session, base: &str) -> Vec<Answer>
     {
         return Vec::new();
     }
-    let mut bad = disk_conflicted(cmd, base);
+    let told = Told::default();
+    let mut bad = disk_conflicted(&told, cmd, base);
     if !bad.is_empty() {
-        let resolved = resolved(cmd, base);
+        let resolved = resolved(&told, cmd, base);
         bad.retain(|p| std::fs::canonicalize(p).map_or(true, |p| !resolved.contains(&p)));
     }
-    bad.extend(index_conflicted(cmd, base));
+    bad.extend(index_conflicted(&told, cmd, base));
     if bad.is_empty() {
         return Vec::new();
     }

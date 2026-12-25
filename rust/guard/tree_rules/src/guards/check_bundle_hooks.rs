@@ -13,7 +13,7 @@ use serde_json::{json, Value};
 use l7r_base::escape;
 use l7r_base::state::field;
 use l7r_check_rounds::checks::handle;
-use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_hooks::protocol::{timing, Answer, Event, Guard};
 use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_os::tool::{ask, ask_gate};
@@ -364,11 +364,12 @@ fn judge(event: &Event, session: &Session, here: &Path, tree: &Path) -> Vec<Answ
     let (atype, prompt) = (field(ti, "subagent_type"), field(ti, "prompt"));
     let is_check = CHECKS.contains(&atype);
     if is_check {
-        if let Some(a) = decide_first(event, session, atype, prompt, here, tree) {
+        let decided = || decide_first(event, session, atype, prompt, here, tree);
+        if let Some(a) = timing::part("decided", decided) {
             return vec![a];
         }
     }
-    let held = handle::handle("dispatch", &event.input, None);
+    let held = timing::part("state", || handle::handle("dispatch", &event.input, None));
     if !held.is_empty() {
         let text = handle::blocked_text(&held);
         fire(

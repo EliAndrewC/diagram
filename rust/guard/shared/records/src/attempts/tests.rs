@@ -8,8 +8,9 @@ use super::{
     add, base, from_ledger, last_sought, line, old_ids, outcome, question_of, read, report, seed,
     seed_lines, seen, show, today, verdict, write, Ask, More, LOG,
 };
-use crate::consulted::VARS;
+use crate::consulted::{norm, VARS};
 use l7r_os::tempdir::TempDir;
+use l7r_text::pyjson::dumps;
 
 const LIST: &str = r#"{"domains": [{"domain": "bad.example", "reason": "machine text", "approved": {"date": "2026-10-02", "words": "block it"}}]}"#;
 
@@ -155,16 +156,12 @@ fn seen_reports_and_records_once_a_fetch() {
     )
     .unwrap();
     assert_eq!(logged(&root).len(), 1);
+    // a line that names no URL asked about is not read, and one that does and is no mapping is an error
     put(&root, LOG, "[]\n");
-    assert!(seen(
-        &root,
-        &["https://a.org/".to_owned()],
-        "x",
-        "bash",
-        false,
-        &rec
-    )
-    .is_err());
+    let ask = |url: &str| seen(&root, &[url.to_owned()], "x", "bash", false, &rec);
+    assert!(ask("https://a.org/q").is_ok());
+    put(&root, LOG, "[\"a.org/q\"]\n");
+    assert!(ask("https://a.org/q").is_err());
 }
 
 #[test]
@@ -465,4 +462,37 @@ fn a_call_s_urls_are_reported_first_and_recorded_together() {
         again[2]["lines"][0],
         "attempts: https://b.org/ - 1 earlier attempt(s):"
     );
+}
+
+// Asserts PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told.
+// Catches an attempt missed because of how its line writes the URL - a letter outside ASCII, itself or escaped, or a quote - and a line
+// that only mentions the URL, in what was sought, taken for an attempt on it.
+#[test]
+fn every_line_on_a_url_is_found_however_it_is_written() {
+    let (_d, root, rec) = world("naming");
+    let url = "https://a.org/caf\u{e9}\"x";
+    let row = |url: &str, sought: &str| {
+        line(
+            url,
+            &json!("unknown"),
+            sought,
+            "found",
+            &More {
+                date: "2026-12-25",
+                ..More::default()
+            },
+        )
+        .unwrap()
+    };
+    let both = row(url, "one");
+    let text = [
+        dumps(&both, None, false),
+        dumps(&both, None, true),
+        both.to_string(),
+        dumps(&row("https://b.org/", &norm(url)), None, false),
+    ];
+    put(&root, LOG, &(text.join("\n") + "\n"));
+    let got = seen(&root, &[url.to_owned()], "x", "bash", false, &rec).unwrap();
+    let head = got[0]["lines"][0].as_str().unwrap();
+    assert!(head.ends_with("- 3 earlier attempt(s):"), "{head}");
 }

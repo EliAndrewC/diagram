@@ -10,7 +10,7 @@ It covers the hooks that run as a session's turn ends (`Stop`), and the timing o
   that it is worth it.
 - `guard_seconds_kept`: each guard that decides a `Stop` or a `SubagentStop` leaves a row of its seconds in the guard log's
   `stop-timing.tsv`, and each part that a guard times leaves its own. A guard of another event leaves one only at or past one second
-  (`SLOW_SECS`, a GUESS). Past 4 MiB (`ROLL_BYTES`, a GUESS) the file is moved over the one before it. A suite's run leaves no row, and a
+  (`SLOW_SECS`, a GUESS). Past 12 MiB (`ROLL_BYTES`, a GUESS) the file is moved over the one before it. A suite's run leaves no row, and a
   row that cannot be written is dropped. Where the guards of another event took a second together, each that took a tenth of one
   (`ROW_SECS`, a GUESS) leaves its row, so that a wait spread over several is still named.
 - `whole_time_kept`: a `Stop`, a `SubagentStop` and a prompt also leave a row `(all)` on every call, their guards' seconds summed and a

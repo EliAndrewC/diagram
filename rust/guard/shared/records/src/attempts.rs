@@ -210,6 +210,21 @@ fn add_all(
     Ok(made)
 }
 
+// The lines of the log at `path` that hold one of `urls`, normalized, as JSON writes it: every attempt on them, and the few lines that name
+// one elsewhere, which [`url_report`] leaves out. Only these are parsed, since the log is 20 MB and a URL has a few lines of its 50,000.
+//
+// # Errors
+// As [`consulted::read_lines`].
+fn naming(path: &Path, urls: &[String]) -> Result<Vec<Value>, Fault> {
+    let wanted: Vec<String> = urls
+        .iter()
+        .flat_map(|url| [true, false].map(|ascii| dumps(&json!(norm(url)), None, ascii)))
+        .collect();
+    consulted::read_lines_where(path, &|line| {
+        wanted.iter().any(|w| line.contains(w.as_str()))
+    })
+}
+
 // PROCESS: PAGE_FETCH_CHECKED_FIRST.every_read_recorded
 // PROCESS: PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told
 // What the fetch guard asks, once a fetch: for each URL, its report (empty where it has nothing beyond its head line) and the
@@ -227,7 +242,7 @@ pub fn seen(
     record: bool,
     record_dir: &Path,
 ) -> Result<Vec<Value>, Fault> {
-    let lines = read(root, LOG)?;
+    let lines = naming(&base(root).join(LOG), urls)?;
     let filter = Filter::read(root)?;
     let mut out = Vec::new();
     for url in urls {

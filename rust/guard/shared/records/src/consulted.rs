@@ -293,6 +293,14 @@ pub fn append(dir: &Path, rows: &[Value], record_dir: &Path) -> Result<(), Fault
 // # Errors
 // A file that is not UTF-8, or that cannot be read.
 pub fn read_lines(path: &Path) -> Result<Vec<Value>, Fault> {
+    read_lines_where(path, &|_| true)
+}
+
+// [`read_lines`], of the lines whose text `wanted` takes alone: the others are not parsed.
+//
+// # Errors
+// As [`read_lines`].
+pub fn read_lines_where(path: &Path, wanted: &dyn Fn(&str) -> bool) -> Result<Vec<Value>, Fault> {
     if !path.is_file() {
         return Ok(Vec::new());
     }
@@ -305,6 +313,7 @@ pub fn read_lines(path: &Path) -> Result<Vec<Value>, Fault> {
     })?;
     Ok(l7r_text::py_text::py_lines(&text)
         .into_iter()
+        .filter(|l| wanted(l))
         .filter_map(|l| loads(l).ok())
         .collect())
 }
