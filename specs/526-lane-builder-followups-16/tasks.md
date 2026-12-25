@@ -52,3 +52,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T98 [perf] [kind: speed/tooling] [benefit: 1 min/day, 24.5 M of the 164 M instructions of a plain ls's 91 ms check (callgrind, 491 T86), at an assumed 5,000 commands a day] every guarded tool call reads and parses every task start of the clone to name its event line's task: starts_where in rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs; read the starts from their end, or pass over a line that names another tree before parsing it (found by 491 T86, 2026-12-24)
       research: rendering
+- [ ] T99 [detection] [bugfix] [kind: local/tooling] FINISHED_RUN_REPORTED.told_once misses a make detached inside a foreground call (nohup, setsid or a trailing &): its PostToolUse holds no backgroundTaskId, so background::note in rust/guard/run_state/src/guards/finished_run_hooks/background.rs, which 522 T53 added for the harness's own background calls, notes nothing and its end is never said. How often it happens is not measured; while it runs, LIVE_RUN_NOT_ABANDONED refuses the turn over it once
+      research: rendering

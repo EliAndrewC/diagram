@@ -50,6 +50,10 @@
       "citation": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped"
     },
     {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks.rs",
+      "citation": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
       "file": "rust/guard/run_state/src/guards/pair_hooks/dropped.rs",
       "citation": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped"
     },
@@ -274,6 +278,10 @@
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
       "name": "rust/guard/run_state/src/guards/finished_run_hooks/tests/detached.rs"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
+      "name": "rust/guard/run_state/src/guards/finished_run_hooks/tests/ended.rs"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",

@@ -68,3 +68,22 @@
   where there is one; and the mark only where the line is delivered, in `told_once` and `report_only`.
 - **Reopens**: a turn kept going more than once for one run; a run marked told whose line the session never held, as where a
   session's structured output ends its turn all the same.
+
+## How a run that records nothing is known to have ended (2026-12-24, 522 T53)
+
+- **Weighed**: for `told_once`, a record written by every make target, against the harness's own completion
+  notice as the event log keeps it, against a note taken at the launch and read against the process table.
+- **Rejected**: a record from every target: each recipe would need its own line, and a target added later would be missed again.
+- **Rejected**: the notice: its line is written as the notice arrives, so a run whose notice never came would stay unsaid.
+- **Rejected**: the gate's, test's and check's targets alone (`LIVE_RUN_NOT_ABANDONED`'s list): the rule names no target, and a
+  run of any other may be called still going too.
+- **Taken**: the note, one a run, in the tree's git directory. The tree's list of recorded runs holds its newest 20 in place of one, and
+  they are said newest first, since a long list shows its first two.
+- **Taken**: a subagent's background run left out, in `own_tree_run`: of 11,403 background makes in the
+  event log of 2026-11-20 to 12-24, 5,040 were subagents', and 141 of the sessions' own had no notice.
+- **Taken**: a gate's record silences its launch's note only where it is stamped between the launch and the run's last word, so a
+  later gate's record leaves a killed one to be said. The gate lock lets one gate run in a tree at a time.
+- **Taken**: the note is told to the session that launched the run, in `own_tree_run`, not to the first in the tree to ask, which would
+  leave the launching session untold. A note its session never asks for is dropped after seven days.
+- **Taken**: a log that a later call of the tree wrote is not read, and the result is said to be unknown.
+- **Reopens**: a run said to have ended while it still went, or a result misread from a log written over by a call of another tree.

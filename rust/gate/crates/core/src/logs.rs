@@ -121,7 +121,7 @@ impl RunEnv {
     }
 }
 
-// `log run <target> <scope> <seconds> <result> [cache]`: the record of a gate run, and the git directory's pointer to it.
+// `log run <target> <scope> <seconds> <result> [cache]`: the record of a gate run, named in the tree's git directory.
 // PROCESS: FINISHED_RUN_REPORTED.own_tree_run
 fn run_record(args: &[String], env: &RunEnv, root: &Path) -> Result<(), String> {
     let [target, scope, seconds, result, rest @ ..] = args else {
@@ -171,11 +171,24 @@ fn run_record(args: &[String], env: &RunEnv, root: &Path) -> Result<(), String> 
     )?;
     let git_dir = git(root, &["rev-parse", "--absolute-git-dir"]).1;
     let whole = std::fs::canonicalize(&file).map_err(crate::measure::text_err)?;
-    std::fs::write(
-        Path::new(git_dir.trim()).join("last-run-record"),
-        whole.display().to_string(),
+    name_run(
+        &Path::new(git_dir.trim()).join("last-run-record"),
+        &whole.display().to_string(),
     )
-    .map_err(crate::measure::text_err)
+}
+
+// How many of a tree's runs its git directory names: far more than end between two of a session's reports.
+// PROCESS: GUESS - a knob.
+const RUNS_NAMED: usize = 20;
+
+// Adds a run's record to the tree's list of them, oldest first, one path a line, cut at its newest [`RUNS_NAMED`].
+// PROCESS: FINISHED_RUN_REPORTED.told_once
+fn name_run(list: &Path, record: &str) -> Result<(), String> {
+    let before = std::fs::read_to_string(list).unwrap_or_default();
+    let mut names: Vec<&str> = before.lines().collect();
+    names.push(record);
+    let from = names.len().saturating_sub(RUNS_NAMED);
+    std::fs::write(list, names[from..].join("\n")).map_err(crate::measure::text_err)
 }
 
 // `log bypass <target> <outcome> <why>`: a bypass a `make` recipe permitted, refused or saw cancelled.

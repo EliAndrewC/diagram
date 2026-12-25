@@ -97,6 +97,31 @@ say prompt >/dev/null
 rules=$(jq -rs 'map("(" + ("\u0027" + .event + "\u0027, \u0027" + (.rule // "None") + "\u0027") + ")") | join(" ")' "$GUARD_LOG_DIR"/*.json 2>/dev/null)
 check "the report records as finished-not-running" yes "$(has "$rules" "'reminded', 'finished-not-running'")"
 
+echo "7b. a background make of any target is said once it has ended, and each recorded run since the last report (522 T53)"
+# Asserts FINISHED_RUN_REPORTED.told_once.
+# GUARD_EDIT_OK: 522 T53 - the cases that render the guard's new lines
+LG=$T/bg.log
+launch() { # launch <task id> <command>: the PostToolUse of a call the harness sent to the background
+  jq -nc --arg cwd "$COORD" --arg id "$1" --arg c "$2" \
+    '{session_id: "t", cwd: $cwd, tool_name: "Bash", tool_input: {command: $c}, tool_response: {backgroundTaskId: $id}}' | "$HOOK" PostToolUse 2>&1; }
+printf 'make: *** [Makefile:3: static] Error 2\n' > "$LG"
+check "a launch says nothing" "" "$(launch b1 "make static > $LG 2>&1")"
+OUT=$(say prompt)
+check "a run that failed is said with make's own error" yes "$(has "$OUT" 'and it failed: make: *** [Makefile:3: static] Error 2')"
+check "...once" "" "$(say prompt)"
+printf 'fine\n' > "$LG"; launch b2 "make quick > $LG 2>&1"
+check "one with no error in its output claims no green" yes "$(has "$(say prompt)" 'no make error in its output')"
+launch b3 "make quick > $LG 2>&1"; launch b4 "make static > $LG 2>&1"
+check "one whose log was written over has no known result" yes "$(has "$(say prompt)" 'a later command wrote over its log')"
+launch b5 "make quick"
+check "one that left no output has none either" yes "$(has "$(say prompt)" 'no output of it is left')"
+rec 20260830T140000 "$(date -u +%Y-%m-%dT%H:%M:%SZ)" done failed 31; FIRST=$(cat "$(gitdir "$COORD")/last-run-record")
+rec 20260830T140100 "$(date -u +%Y-%m-%dT%H:%M:%SZ)" done green 47
+printf '%s\n%s' "$FIRST" "$LOG/20260830T140100.json" > "$(gitdir "$COORD")/last-run-record"
+OUT=$(say prompt)
+check "of two recorded runs the newer is said first" yes "$(has "$(head -1 <<<"$OUT")" green)"
+check "...and the older as superseded" yes "$(has "$OUT" '`make done`, an earlier run, finished')"
+
 # GUARD_EDIT_OK: GM 2026-09-12 - THE SECOND RULE: a run still GOING must not be abandoned. The first rule
 # reports a run that finished and was never read; this is its mirror image, and it happened the same
 # afternoon - a detached `make done` failed 58 s after the turn ended on "the gate is running" and sat
