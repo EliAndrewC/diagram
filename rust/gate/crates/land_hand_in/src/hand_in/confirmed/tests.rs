@@ -66,6 +66,7 @@ fn world(tag: &str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 }
 
 // Work of documents alone in a tree that never ran the checks, and one whose last green git has dropped.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.
 #[test]
 fn a_tree_with_no_green_says_so() {
     let (_dir, root, t01, _t02) = world("confirmed-none");

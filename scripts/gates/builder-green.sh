@@ -11,6 +11,7 @@
 # `--tests` is `make crate-checks`, whose green is of the crates alone and not of those checks.
 # The reader is rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs. A builder's scratch, .scratch/ and a root *.out, is no part of
 # the tree, as the hand-in leaves it out too (hand_in/scratch.rs).
+# PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in
 set -euo pipefail
 KEEP=50  # PROCESS: GUESS - the greens a tree's record holds, the oldest dropped
 top=$(git rev-parse --show-toplevel)

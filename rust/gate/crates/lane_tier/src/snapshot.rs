@@ -91,8 +91,9 @@ pub const GOAL: &str = "check-tier";
 // The `why` of a red snapshot's `owed` line.
 pub const RED: &str = l7r_lane::lane_log::promotion::RED;
 
-// The checks whose red is reported and never ejected: it is named under `reported` on the `run` and `moved` lines, and `develop`
-// moves over it. The develop-to-main batch's gate lints again and its one fix-up mends the lint. A round more on the way to main
+// PROCESS: CHECK_RUN_AT_LATEST_STAGE.lint_at_validation
+// The checks whose red is reported and never ejected, where `check-tier-checks` names one, as its setting does not: the red is named under
+// `reported` on the `run` and `moved` lines, and `develop` moves over it. The develop-to-main batch's gate lints again and its one fix-up mends the lint. A round more on the way to main
 // holds up no other task, while an ejection for lint takes a builder's time.
 pub const REPORTED: [&str; 1] = ["lint-changed"];
 // The Phase steps of the [`REPORTED`] checks. The placement of a red snapshot reads none of their lines: otherwise a lint red

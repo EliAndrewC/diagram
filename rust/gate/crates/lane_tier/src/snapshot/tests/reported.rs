@@ -26,6 +26,7 @@ fn step_with(w: &World, m: &Make, seen: &mut Option<Seen>) -> bool {
     step(&tier, seen).unwrap()
 }
 
+// Asserts CHECK_RUN_AT_LATEST_STAGE.lint_at_validation.
 #[test]
 fn a_lint_red_alone_is_reported_and_develop_moves() {
     let w = World::new("check-lint-reported");
@@ -51,6 +52,7 @@ fn a_lint_red_alone_is_reported_and_develop_moves() {
     assert!(attempt.contains("ran lint-changed"), "{attempt}");
 }
 
+// Asserts CHECK_RUN_AT_LATEST_STAGE.lint_at_validation.
 #[test]
 fn a_test_red_beside_a_lint_red_is_ejected_and_the_lint_reported() {
     let w = World::new("check-lint-and-test");

@@ -27,6 +27,8 @@
     }
   ],
   "named_by": [
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/CLAUDE.md",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/CLAUDE.md",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",

@@ -23,8 +23,8 @@
 // each a changed crate's own finding. The cost is that a lint which a dependency's change raises in a dependent's unchanged code (a
 // deprecation, a type that became `Copy`) is not seen while this is on.
 //
-// The correctness tier lints the same way: `make lint-changed`, `l7r-gate rust lint --own develop`. Its red is reported and ejects
-// nothing: the develop-to-main batch's one fix-up mends it, so that a lint blocks no builder.
+// The correctness tier can lint the same way, `make lint-changed` (`l7r-gate rust lint --own develop`), where the knob `check-tier-checks`
+// names it; the setting leaves it out. Its red would be reported and eject nothing: the develop-to-main batch's one fix-up mends it.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -36,6 +36,7 @@ use super::World;
 mod shift;
 pub(super) use shift::Shift;
 
+// PROCESS: CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion, CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation
 // The command-line flag; its value is the revision whose merge base with HEAD the delta is taken from.
 pub(super) const FLAG: &str = "--own";
 

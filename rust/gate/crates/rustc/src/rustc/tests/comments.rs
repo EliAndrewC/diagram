@@ -6,6 +6,7 @@ use std::path::Path;
 use super::super::comments::{run, verdict};
 use super::fakes::{commit, git, held};
 
+// Asserts CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing.
 #[test]
 fn the_verdict_reads_the_tree_s_delta() {
     let dir = l7r_base::tempdir::TempDir::new("485-t58-comments");
@@ -90,6 +91,7 @@ fn the_verb_names_its_base() {
     assert_eq!(reply.code, 2);
 }
 
+// Asserts CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing.
 #[test]
 fn a_held_tree_s_delta_is_read_from_its_own_start() {
     // a tree taken on staging's tip stands past develop, and the commits between, other tasks', are none of its own

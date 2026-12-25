@@ -13,6 +13,7 @@ cadence-days: 30
 covers: rust/gate/crates/rustc/src/rustc/comments.rs
 ---
 
+<!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing -->
 485 T58 (the GM, 2026-12-15: "if we're only updating comments then we should probably not even have the builders recompile, since
 that can happen at the promotion phase") built the skip. 485 T59 sized it, in
 `docs/records/measurements/2026-12-15/485-t59-comment-cost/results.md`. For plain `//` comments the check cache already spared

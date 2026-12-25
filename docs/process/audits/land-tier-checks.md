@@ -14,6 +14,7 @@ covers: land-tier-checks
 covers: LAND_TIER_CHECKS
 ---
 
+<!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion -->
 The rulings behind it, the GM's words (`specs/461-landing-lane/request.md`):
 
 - 2026-11-28 (evening), on why standards are checked here and not before develop, `specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (evening): more than two tiers - correctness is not the same as project standards"

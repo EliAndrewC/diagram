@@ -2052,6 +2052,7 @@ rust-compiles:    ## [project] the landing lane's compile check of a fix-up carr
 # minutes in one tree with nothing logged, or process-idents built the tree's own (78 builds in two days, a median 92 s). The cost: a
 # rule of the check that the tree itself edits is not in the build that judges, so there a red is shown and does not count, and
 # promotion asks a fresh build. A wait for a shared build is logged now, a Phase line of step `tool-wait`.
+# PROCESS: CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing, CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation, CHECK_RUN_AT_LATEST_STAGE.lint_at_validation
 # A COMMENT-ONLY CHANGE COMPILES NOTHING HERE (485 T58; the GM 2026-12-15: "if we're only updating comments then we should probably
 # not even have the builders recompile, since that can happen at the promotion phase"): `l7r-gate rust comments` reads the delta
 # against develop's merge base first (rust/gate/crates/rustc/src/rustc/comments.rs) - `comments` (every .rs file the same without its
@@ -2070,6 +2071,7 @@ rust-compiles:    ## [project] the landing lane's compile check of a fix-up carr
 # audit register on its knob, spec-lint, process-idents and the comment form all run, each red printed, and one red or more ends it
 # there: no test, no compile, no build slot.
 # PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing
+# PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in
 # THE HAND-IN'S DELTA CHECKS ARE ASKED HERE ALONE (516 T01; the GM, 2026-12-23: "why any testing is happening at hand-in at all"):
 # spec-lint, md-size, comment-form and process-idents, the last over the refs.json lists written first; audit-register is the landing
 # tier's (462 T592). The green is kept for exactly the files it read (scripts/gates/builder-green.sh), and make builder-done confirms it and

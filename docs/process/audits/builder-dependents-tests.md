@@ -12,6 +12,7 @@ last-audited: 2026-12-23
 cadence-days: 7
 ---
 
+<!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation -->
 `make builder-checks` no longer asks `l7r-gate rust test --dependents`. In the 24 hours to 2026-12-23 14:45Z building those tests took 715
 minutes net of waits and running them 268, as much building as the builders' own crates.
 

@@ -28,6 +28,7 @@ again meanwhile (`docs/records/measurements/2026-12-22/501-t75-carry-span/result
 reaches (`hand_in/generated.rs`'s `Owed`), and the bound stays 3. A higher bound was weighed and declined: each further try would have
 cost its builder the same minutes. To be read again two days after the landing by the same script.
 
+<!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in -->
 THE LINE CAME AND WENT (501 T91, 2026-12-22, to 516 T01, 2026-12-23). For a day hand-ins took turns from the reading of `staging`'s tip to
 the swap, because 238 swaps were lost for 273 won in two days while each carry built and checked
 (`docs/records/measurements/2026-12-22/501-t91-hand-in-turns/results.md`). The turns summed to 3,467 minutes of

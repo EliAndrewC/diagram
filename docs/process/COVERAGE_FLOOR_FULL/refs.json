@@ -143,6 +143,9 @@
     "docs/guidance/engine/rust-code.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/CODE_COMMENT_SAYS_WHY/history.md",
     "docs/process/CODE_COMMENT_SAYS_WHY/refs.json",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
@@ -726,6 +729,10 @@
     {
       "file": "docs/guidance/engine/rust-code.md",
       "rule": "COVERAGE_FLOOR_FULL.whole_gate_full"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
+      "rule": "COVERAGE_FLOOR_FULL.landing_tier_only"
     },
     {
       "file": "docs/process/claims-index.json",

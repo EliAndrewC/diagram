@@ -107,6 +107,7 @@ fn untested(crates: &[String]) -> String {
     format!("hand-in: refused - nothing done: no green make builder-checks stands for {crates} as this tree holds it, and a hand-in tests nothing itself (516 T01) - run `make builder-checks CRATE=\"{crates}\"` to its green, then this again\n")
 }
 
+// PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in
 // Why the work in `tree` may not be handed in yet; none where a green stands for all of it.
 pub(super) fn refused(tree: &Path) -> Result<Option<String>, String> {
     if !tree.join(WRITER).is_file() {

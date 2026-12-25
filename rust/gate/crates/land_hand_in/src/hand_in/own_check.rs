@@ -18,6 +18,7 @@ use super::wording;
 // The crates that hold the lists' writer.
 const HOLD: [&str; 2] = ["rust/gate/crates/checks", "rust/gate/crates/process_checks"];
 
+// PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in
 // `tree`'s own tools as they stand built, where the work changes a source of the lists' writer; none where the hand-in's own answer is the
 // same.
 pub fn writer(tree: &Path, base: &str) -> Option<Land> {

@@ -93,11 +93,13 @@ fn only_b_is_ejected(tag: &str, record: bool) {
     );
 }
 
+// Asserts CHECK_RUN_AT_LATEST_STAGE.lint_at_validation.
 #[test]
 fn a_base_s_lint_debt_placed_by_the_record_charges_no_change() {
     only_b_is_ejected("check-base-lint-record", true);
 }
 
+// Asserts CHECK_RUN_AT_LATEST_STAGE.lint_at_validation.
 #[test]
 fn a_base_s_lint_debt_charges_no_prefix_of_a_bisection() {
     only_b_is_ejected("check-base-lint-bisect", false);

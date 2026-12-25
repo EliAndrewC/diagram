@@ -49,6 +49,9 @@
   "named_by": [
     ".claude/agents/builder-step-check.md",
     "Makefile",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/audits/builder-steps.md",
     "docs/process/builder-step-checklist.md",
     "rust/gate/crates/checks/src/checks/builder_steps.rs",

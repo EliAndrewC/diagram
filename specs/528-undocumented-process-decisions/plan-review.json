@@ -651,6 +651,74 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T08": {
+   "section_sha256": "eb83436b0f398a2f6f5457be18544dc2f7221fcfeb0565cd91b8c35438d7126f",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One new ident, CHECK_RUN_AT_LATEST_STAGE, for all the survey's proposed names in the group (items 3, 6)",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules as each finding calls for, and for a check against existing decisions; FR-003 leaves the ident to the placement checklist. The names share one reason, and four existing idents were each asked and the answers kept in history.md."
+    },
+    {
+     "id": "D2",
+     "summary": "Eight findings become six rules, some answering two findings (item 3)",
+     "class": "within",
+     "why": "Each rule names the findings it answers and all eight are placed, so none is dropped; joining findings that state one rule is the duplicate check the GM asked for."
+    },
+    {
+     "id": "D3",
+     "summary": "Lint out of promotion is attributed to the session, on the GM's question, not to the GM (item 3)",
+     "class": "within",
+     "why": "FR-004: a reason is taken from a named source; the audit record is named."
+    },
+    {
+     "id": "D4",
+     "summary": "Where two findings say promotion lints, the card states what holds since 2026-12-05 instead, and the stale comments of changed.rs and snapshot.rs are corrected (item 4)",
+     "class": "within",
+     "why": "The GM: 'Document the current state of it'. Correcting comments is inside FR-006."
+    },
+    {
+     "id": "D5",
+     "summary": "History entries stand in the order the decisions were made, the ident's own last (item 5)",
+     "class": "within",
+     "why": "Arrangement only; nothing asked is left out."
+    },
+    {
+     "id": "D6",
+     "summary": "Finding 05.15 of the CHECKS_RERUN_ONLY_WHAT_CHANGED group is not taken here; that group's task points to this ident's rule (item 6)",
+     "class": "within",
+     "why": "It is not one of this task's eight findings, and one rule with a pointer to it is what the GM's second message on duplicates asks for."
+    },
+    {
+     "id": "D7",
+     "summary": "hand_in.rs, which the findings name, gets no citation (item 9)",
+     "class": "within",
+     "why": "FR-005 asks for citation in the code that carries the finding; on the plan's stated fact it only calls confirmed.rs, which is cited."
+    },
+    {
+     "id": "D8",
+     "summary": "reach.rs, which the findings name, gets no citation (item 9)",
+     "class": "within",
+     "why": "On the plan's stated fact it picks tests inside a builder's own crates and does not decide that dependents wait for validation; the code that decides is cited. Judged on the plan's statement, the bundle holding no code."
+    },
+    {
+     "id": "D9",
+     "summary": "The JSON setting is cited from the code that reads it (item 9)",
+     "class": "within",
+     "why": "The format holds no comment, so an annotation there is impossible; the rule is still cited where it takes effect."
+    },
+    {
+     "id": "D10",
+     "summary": "Promotion running no changed hook's suite, and the knob's built-in default naming lint, are not fixed here but filed as T96, before T91",
+     "class": "within",
+     "why": "The GM asked for 'a documentation task' and FR-006 lets only documentation and comments change; the defects are filed with a place in the order, not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1261,6 +1329,76 @@
      "summary": "No tool's behavior changes: comments and documents alone, nothing fixed",
      "class": "within",
      "why": "FR-006, and the GM called it a documentation task; the section reports no fault found and left."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T08 (the survey's group CHECK_RUN_AT_LATEST_STAGE)",
+    "### T08 Approach"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One new ident, CHECK_RUN_AT_LATEST_STAGE, for all the survey's proposed names in the group (items 3, 6)",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules as each finding calls for, and for a check against existing decisions; FR-003 leaves the ident to the placement checklist. The names share one reason, and four existing idents were each asked and the answers kept in history.md."
+    },
+    {
+     "id": "D2",
+     "summary": "Eight findings become six rules, some answering two findings (item 3)",
+     "class": "within",
+     "why": "Each rule names the findings it answers and all eight are placed, so none is dropped; joining findings that state one rule is the duplicate check the GM asked for."
+    },
+    {
+     "id": "D3",
+     "summary": "Lint out of promotion is attributed to the session, on the GM's question, not to the GM (item 3)",
+     "class": "within",
+     "why": "FR-004: a reason is taken from a named source; the audit record is named."
+    },
+    {
+     "id": "D4",
+     "summary": "Where two findings say promotion lints, the card states what holds since 2026-12-05 instead, and the stale comments of changed.rs and snapshot.rs are corrected (item 4)",
+     "class": "within",
+     "why": "The GM: 'Document the current state of it'. Correcting comments is inside FR-006."
+    },
+    {
+     "id": "D5",
+     "summary": "History entries stand in the order the decisions were made, the ident's own last (item 5)",
+     "class": "within",
+     "why": "Arrangement only; nothing asked is left out."
+    },
+    {
+     "id": "D6",
+     "summary": "Finding 05.15 of the CHECKS_RERUN_ONLY_WHAT_CHANGED group is not taken here; that group's task points to this ident's rule (item 6)",
+     "class": "within",
+     "why": "It is not one of this task's eight findings, and one rule with a pointer to it is what the GM's second message on duplicates asks for."
+    },
+    {
+     "id": "D7",
+     "summary": "hand_in.rs, which the findings name, gets no citation (item 9)",
+     "class": "within",
+     "why": "FR-005 asks for citation in the code that carries the finding; on the plan's stated fact it only calls confirmed.rs, which is cited."
+    },
+    {
+     "id": "D8",
+     "summary": "reach.rs, which the findings name, gets no citation (item 9)",
+     "class": "within",
+     "why": "On the plan's stated fact it picks tests inside a builder's own crates and does not decide that dependents wait for validation; the code that decides is cited. Judged on the plan's statement, the bundle holding no code."
+    },
+    {
+     "id": "D9",
+     "summary": "The JSON setting is cited from the code that reads it (item 9)",
+     "class": "within",
+     "why": "The format holds no comment, so an annotation there is impossible; the rule is still cited where it takes effect."
+    },
+    {
+     "id": "D10",
+     "summary": "Promotion running no changed hook's suite, and the knob's built-in default naming lint, are not fixed here but filed as T96, before T91",
+     "class": "within",
+     "why": "The GM asked for 'a documentation task' and FR-006 lets only documentation and comments change; the defects are filed with a place in the order, not dropped."
     }
    ]
   }

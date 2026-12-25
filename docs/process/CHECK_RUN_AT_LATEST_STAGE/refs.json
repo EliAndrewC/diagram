@@ -1,0 +1,298 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing, CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation, CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
+      "file": "docs/process/audits/builder-checks-comment-skip.md",
+      "citation": "<!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing -->"
+    },
+    {
+      "file": "docs/process/audits/builder-dependents-tests.md",
+      "citation": "<!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation -->"
+    },
+    {
+      "file": "docs/process/audits/check-tier-checks.md",
+      "citation": "<!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion, CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation -->"
+    },
+    {
+      "file": "docs/process/audits/check-tier-checks.md",
+      "citation": "<!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.earlier_only_if_develop_breaks -->"
+    },
+    {
+      "file": "docs/process/audits/check-tier-checks.md",
+      "citation": "<!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.lint_at_validation -->"
+    },
+    {
+      "file": "docs/process/audits/hand-in-tries.md",
+      "citation": "<!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in -->"
+    },
+    {
+      "file": "docs/process/audits/land-tier-checks.md",
+      "citation": "<!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion -->"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs",
+      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/own_check.rs",
+      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot.rs",
+      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/changed.rs",
+      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion, CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/comments.rs",
+      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.lint_at_validation, CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation -->"
+    },
+    {
+      "file": "scripts/gates/builder-green.sh",
+      "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/BUILDER_STEP_WEIGHED/refs.json",
+    "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
+    "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
+    "docs/process/audits/builder-checks-comment-skip.md",
+    "docs/process/audits/builder-dependents-tests.md",
+    "docs/process/audits/check-tier-checks.md",
+    "docs/process/audits/hand-in-tries.md",
+    "docs/process/audits/land-tier-checks.md",
+    "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/e2e.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/own_check.rs",
+    "rust/gate/crates/lane_tier/src/snapshot.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/base_lint.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/reported.rs",
+    "rust/gate/crates/rustc/src/rustc/changed.rs",
+    "rust/gate/crates/rustc/src/rustc/comments.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/changed.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
+    "scripts/container/builder/common.md",
+    "scripts/gates/builder-green.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
+      "name": "docs/settings"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "docs/process/audits/builder-checks-comment-skip.md"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "docs/process/audits/builder-dependents-tests.md"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "docs/process/audits/check-tier-checks.md"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "464 T153"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "485 T58"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "485 T59"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "516 T01"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "516 T03"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "516 T19"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "519 T06"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "528 T08"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "528 T96"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "docs/settings/switches.json"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/own_check.rs"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/changed.rs"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/changed.rs"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/comments.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing"
+    },
+    {
+      "file": "Makefile",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation"
+    },
+    {
+      "file": "Makefile",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
+      "file": "Makefile",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
+    },
+    {
+      "file": "docs/process/audits/builder-checks-comment-skip.md",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing"
+    },
+    {
+      "file": "docs/process/audits/builder-dependents-tests.md",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation"
+    },
+    {
+      "file": "docs/process/audits/check-tier-checks.md",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
+    },
+    {
+      "file": "docs/process/audits/check-tier-checks.md",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation"
+    },
+    {
+      "file": "docs/process/audits/check-tier-checks.md",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.earlier_only_if_develop_breaks"
+    },
+    {
+      "file": "docs/process/audits/check-tier-checks.md",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
+    },
+    {
+      "file": "docs/process/audits/hand-in-tries.md",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
+      "file": "docs/process/audits/land-tier-checks.md",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/e2e.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/own_check.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/base_lint.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/reported.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/changed.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/changed.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/comments.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/changed.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/changed.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
+    },
+    {
+      "file": "scripts/gates/builder-green.sh",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    }
+  ]
+}

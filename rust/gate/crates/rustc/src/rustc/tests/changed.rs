@@ -76,6 +76,7 @@ fn the_revision_is_a_test_or_lint_run_s_alone_and_names_one() {
     }
 }
 
+// Asserts CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion, CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation.
 #[test]
 fn a_crate_s_own_edit_tests_it_and_not_the_crate_built_on_it() {
     let (root, world) = based("own");
@@ -96,6 +97,7 @@ fn a_crate_s_own_edit_tests_it_and_not_the_crate_built_on_it() {
     assert_eq!(ran(&whole, before), ["b"]);
 }
 
+// Asserts CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion.
 #[test]
 fn a_declared_read_a_workspace_manifest_and_an_uncommitted_file_each_pick_their_crates() {
     let (root, world) = based("reads");
@@ -118,6 +120,7 @@ fn a_declared_read_a_workspace_manifest_and_an_uncommitted_file_each_pick_their_
     assert!(done.stdout.contains(": 2 of 2 crate(s)"), "{}", done.stdout);
 }
 
+// Asserts CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion.
 #[test]
 fn a_change_of_comments_alone_tests_no_crate_but_one_that_reads_the_file() {
     let (root, world) = based("quiet");
@@ -144,6 +147,7 @@ fn a_change_of_comments_alone_tests_no_crate_but_one_that_reads_the_file() {
     assert!(done.stdout.contains(": 2 of 2 crate(s)"), "{}", done.stdout);
 }
 
+// Asserts CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion.
 #[test]
 fn nothing_changed_tests_nothing_and_an_unknown_revision_is_refused() {
     let (root, world) = based("none");
@@ -271,6 +275,7 @@ fn a_crate_s_own_edit_lints_it_and_not_the_crate_built_on_it_nor_a_declared_read
     assert_eq!(linted(&whole, before), ["b"]);
 }
 
+// Asserts CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion.
 #[test]
 fn a_file_a_crate_compiles_in_is_its_own() {
     let (root, world) = based("compiled");
@@ -292,6 +297,7 @@ fn a_file_a_crate_compiles_in_is_its_own() {
     assert!(done.stdout.contains(picked), "{}", done.stdout);
 }
 
+// Asserts CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion.
 #[test]
 fn a_crate_s_claude_md_is_no_input_of_its_own_unless_compiled_in_or_declared_read() {
     let (root, world) = based("notes");
@@ -336,6 +342,7 @@ fn a_crate_s_claude_md_is_no_input_of_its_own_unless_compiled_in_or_declared_rea
     assert!(done.stdout.contains(": 2 of 2 crate(s)"), "{}", done.stdout);
 }
 
+// Asserts CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion.
 #[test]
 fn a_crate_s_guide_parts_are_notes_as_its_claude_md_is() {
     let (root, world) = based("guide");

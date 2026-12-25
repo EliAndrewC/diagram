@@ -1,0 +1,42 @@
+{
+  "label": "RULED",
+  "summary": "A check runs at the latest stage that can hold it, and earlier only where what slips past keeps breaking `develop`",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a kind of fault first found at validation that keeps breaking develop for others; or a check proposed for the builders, the hand-in or promotion"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs refuses a hand-in with no green for what it holds"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/rustc/src/rustc/changed.rs picks the crates promotion tests, and comments.rs beside it tells a change of comments from one of code"
+    },
+    {
+      "kind": "tool",
+      "what": "the recipe of make builder-checks, which names no lint, no dependent and no compile for a change of comments; docs/settings/switches.json's check-tier-checks, which names promotion's checks"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "what each stage ran and went red on, by kind, and a hand-in's time, by the stages.sh of a run under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests.rs::a_crate_and_the_paths_shown_are_named_one_way", "why": "how a refusal words a crate and its paths"},
+    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/own_check.rs", "why": "which build of the tools writes a hand-in's generated lists, not whether the hand-in tests or builds"},
+    {"tests": "rust/gate/crates/rustc/src/rustc/tests/changed.rs::the_revision_is_a_test_or_lint_run_s_alone_and_names_one", "why": "how the command line and the base are read, plumbing no card rule states"},
+    {"tests": "rust/gate/crates/rustc/src/rustc/tests/changed.rs::outside_a_repository_no_delta_can_be_taken", "why": "how the command line and the base are read, plumbing no card rule states"},
+    {"tests": "rust/gate/crates/rustc/src/rustc/tests/comments.rs::the_verb_names_its_base", "why": "how the command line and the base are read, plumbing no card rule states"},
+    {"tests": "rust/gate/crates/rustc/src/rustc/tests/changed.rs::a_lint_setting_or_toolchain_change_lints_every_crate", "why": "which crates the landing's own lint picks, not the stage it runs at"},
+    {"tests": "rust/gate/crates/rustc/src/rustc/tests/changed.rs::a_crate_s_own_edit_lints_it_and_not_the_crate_built_on_it_nor_a_declared_read", "why": "which crates the landing's own lint picks, not the stage it runs at"},
+    {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests.rs", "why": "how a snapshot is taken, a red charged to a change, a change put out and develop moved, not which checks promotion asks"},
+    {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/", "why": "how a snapshot is taken, a red charged to a change, a change put out and develop moved, not which checks promotion asks"}
+  ]
+}

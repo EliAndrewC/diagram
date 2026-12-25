@@ -1,0 +1,33 @@
+$ bash stages.sh 2026-12-11 2026-12-25
+promotion, whole runs: runs, red, median minutes, 90th percentile
+1722	268	2.0	15.9
+promotion, red runs by the check that was red
+    173 rust-changed
+     95 hooks-changed
+     46 reverts-develop
+      6 builder-steps
+      4 taken-ids
+validation: attempts, red, first and last
+449	301	2026-12-11T00:03:20Z	2026-12-22T06:42:20Z
+validation, red attempts holding a red of each kind (an attempt may hold several)
+    121 first pass (records, plan, push checks)
+    111 lint
+    103 coverage run, its tests among it
+     21 other
+     16 test or build
+      9 guard suite
+hand-ins, whole: times, not finished (code not 0), median seconds, 90th percentile
+3356	1485	45	540
+
+$ bash stages.sh 2026-12-24 2026-12-25
+promotion, whole runs: runs, red, median minutes, 90th percentile
+151	46	5.0	14.7
+promotion, red runs by the check that was red
+     39 rust-changed
+      6 builder-steps
+      2 taken-ids
+validation: attempts, red, first and last
+0	0		
+validation, red attempts holding a red of each kind (an attempt may hold several)
+hand-ins, whole: times, not finished (code not 0), median seconds, 90th percentile
+650	272	65	340
