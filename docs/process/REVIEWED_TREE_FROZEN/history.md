@@ -66,3 +66,12 @@
 - **Reopens**: 511 T87 finding that a roll can no longer be harmed by an edit.
 - **Measurements**:
   - `measurements/results/2026-12-24T16-42-43Z/`: no refusal in the guard log's reach, and no map review dispatched in the transcripts kept.
+
+## 2026-12-25: the guard finds the rolls that run today (526 T18, with 511 T87)
+
+- **Weighed**: the three names the guard looked for were Python programs, deleted with that engine, so `roll_freezes_tree` held
+  nothing. A roll is now a command of `l7r-gate` or the hamlet driver, and a run such as `make work-budget` asks the launcher once a
+  count, which builds the engine anew where its sources moved: an edit between two counts is still the 2026-11-05 harm.
+- **Taken**: a roll is known by the program that runs and its first words, over the same three kinds (`roll_freezes_tree`).
+- **Rejected**: the old search for a name anywhere in a command line, since a command that only names a roll would hold the tree.
+- **Reopens**: a roll of the three kinds that the guard did not see.

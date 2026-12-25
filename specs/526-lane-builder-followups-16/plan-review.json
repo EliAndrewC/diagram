@@ -738,6 +738,80 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T18": {
+   "section_sha256": "2c52acc3b9ada2c84074eb61ee5c1c4e41e50af3a86d9ecd81b293f7962264fa",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-rolls-renamed",
+     "summary": "ROLLS and live_rolls name the rolls that run today; the dead Python names go, in the code and in the tests that faked them",
+     "class": "within",
+     "why": "It is the fault the task line names in both of its sites, fixed in code as the line says."
+    },
+    {
+     "id": "D2-gate-forms",
+     "summary": "The gate kind is hamlet --seeds and pool maps",
+     "class": "within",
+     "why": "These are the gate's map rolls as they are started today; the kind is named, not cut."
+    },
+    {
+     "id": "D3-cohort-form",
+     "summary": "The cohort kind is hamlet --cohort",
+     "class": "within",
+     "why": "The card's cohort roll in today's form."
+    },
+    {
+     "id": "D4-work-budget-forms",
+     "summary": "The work-budget kind is measure work-budget, measure work-budget-review, hamlet --budget and rust hamlet",
+     "class": "within",
+     "why": "It names the parent commands and the one wrapper the counting runs start through, so the kind is held whole."
+    },
+    {
+     "id": "D5-known-by-program",
+     "summary": "A roll is known by the launcher, the program it becomes or the hamlet driver with its first words, not by a name anywhere in the line",
+     "class": "within",
+     "why": "A grep or a shell's -c text that names a roll is not a roll running; the roll itself is still seen as its own process."
+    },
+    {
+     "id": "D6-parent-holds",
+     "summary": "The parent command holds the tree for its whole run, not one count of it",
+     "class": "within",
+     "why": "It serves the rule's purpose, one engine for every map of a roll."
+    },
+    {
+     "id": "D7-tree-of-roll",
+     "summary": "The roll's tree is the nearest tree over its working directory; another tree's roll holds nothing here",
+     "class": "within",
+     "why": "The card says a clone where a roll runs; a roll started in a subdirectory is now held too, and the scope to one tree is the card's own."
+    },
+    {
+     "id": "D8-building-counts-held",
+     "summary": "The building maps' and the pool's counts hold the tree, inside the push's review or started by hand",
+     "class": "within",
+     "why": "Round 1's blocked exception is gone: the section now lists them under the work-budget kind through rust hamlet, and Left out no longer names them."
+    },
+    {
+     "id": "D9-one-map-left-out",
+     "summary": "One map drawn by make map or make hamlet does not hold the tree",
+     "class": "within",
+     "why": "The card names a gate, cohort or work-budget roll; one map is none of them, and it has no later map that an edit could change."
+    },
+    {
+     "id": "D10-refusal-words",
+     "summary": "The refusal says the engine would be rebuilt, no longer an extension",
+     "class": "within",
+     "why": "Wording brought in line with what happens today."
+    },
+    {
+     "id": "D11-record-and-511-T87",
+     "summary": "why.md and history.md are updated, the card's text stands, and 511 T87 is closed with this task",
+     "class": "within",
+     "why": "The task line says the text stands and that whichever is built first takes the other."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -953,6 +1027,18 @@
   },
   "### T09 Approach (checklist part A)": {
    "sha256": "40daca34c8bca24af315af0063d93ae2545d52923ffb3163531255258b548726",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T18 (REVIEWED_TREE_FROZEN's roll half held nothing: process-drift in 524 T49's close-out)": {
+   "sha256": "68e1517db6c5a856a75c6e42374a60016ecd22c210e0a0828a116569c3797b9b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T18 Approach (checklist part A)": {
+   "sha256": "ca9b5fd405dc3cab00225fcf51cbf429e2ec53e62ece99ab70e409c7691f1655",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -2437,6 +2523,162 @@
      "summary": "This feature's task line and the decision's history.md say the two dead example paths in words instead of quoting them",
      "class": "within",
      "why": "The check stays whole and the text gives way to it; both are the session's own words, not the GM's."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T18 (REVIEWED_TREE_FROZEN's roll half held nothing: process-drift in 524 T49's close-out)",
+    "### T18 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1-live-names",
+     "summary": "ROLLS and live_rolls name the rolls that run today in place of three deleted Python programs; code, crate tests and suite all changed",
+     "class": "within",
+     "why": "The task line's fix is code, at these two sites, with the decision's text standing."
+    },
+    {
+     "id": "D2-gate-cohort-forms",
+     "summary": "Rust gate is hamlet --seeds and pool maps; cohort is hamlet --cohort",
+     "class": "within",
+     "why": "Maps two of the card's three kinds to the commands that run them now."
+    },
+    {
+     "id": "D3-budget-forms",
+     "summary": "Work-budget is measure work-budget, measure work-budget-review and hamlet --budget",
+     "class": "within",
+     "why": "Each listed form is a work-budget roll; what the list leaves out is ruled in D8."
+    },
+    {
+     "id": "D4-known-by-program",
+     "summary": "A roll is known by the running program (launcher, l7r-gate*, hamlet) and its first words, not by a name anywhere in the line",
+     "class": "within",
+     "why": "A grep or a shell's -c text is not a roll; the roll itself runs as its own listed process."
+    },
+    {
+     "id": "D5-parent-holds",
+     "summary": "The whole multi-run command holds the tree, not each count of it",
+     "class": "within",
+     "why": "Serves the stated purpose: every map of a roll drawn by one engine."
+    },
+    {
+     "id": "D6-tree",
+     "summary": "The roll's tree is the nearest tree over its working directory; another tree's roll holds nothing here",
+     "class": "within",
+     "why": "The decision speaks of the clone where the roll runs; a subdirectory start is now covered too."
+    },
+    {
+     "id": "D7-one-map-left-out",
+     "summary": "One map drawn (make map, make hamlet) does not hold the tree",
+     "class": "within",
+     "why": "A single map is not a gate, cohort or work-budget roll, and has no later maps for an engine edit to change."
+    },
+    {
+     "id": "D8-building-counts-left-out",
+     "summary": "The building maps' counts outside the push's review do not hold the tree",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The decision as the task line quotes it holds a tree where a work-budget roll runs, with no 'in the push's review' limit. The plan holds measure work-budget-review, and holds hamlet counts in or out of a review, but drops the building counts once outside the review and gives no fact for why the same counting stops being a work-budget roll there. An engine edit during such a count over several maps would change the engine for those still to come, the fault this task fixes. The one-map reason (D7) does not reach it. Curable by adding the form, or by stating the fact that makes it not a roll of the kind (for example that each such command draws one map)."
+    },
+    {
+     "id": "D9-refusal-words",
+     "summary": "The refusal says the engine would be rebuilt, not an extension",
+     "class": "within",
+     "why": "Corrects wording that went with Python; the refusal is unchanged."
+    },
+    {
+     "id": "D10-tests-record",
+     "summary": "Tests for each form and near miss, one real make cohort checked by hand, why.md and history.md updated, card text unchanged",
+     "class": "within",
+     "why": "Shows the guard catches what it is meant to, and keeps the decision's text standing as the task line says."
+    },
+    {
+     "id": "D11-511-T87",
+     "summary": "511 T87 is built here and handed in with this task",
+     "class": "within",
+     "why": "The task line says whichever is built first takes the other."
+    }
+   ],
+   "tasks": [
+    "T18"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T18 (REVIEWED_TREE_FROZEN's roll half held nothing: process-drift in 524 T49's close-out)",
+    "### T18 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-rolls-renamed",
+     "summary": "ROLLS and live_rolls name the rolls that run today; the dead Python names go, in the code and in the tests that faked them",
+     "class": "within",
+     "why": "It is the fault the task line names in both of its sites, fixed in code as the line says."
+    },
+    {
+     "id": "D2-gate-forms",
+     "summary": "The gate kind is hamlet --seeds and pool maps",
+     "class": "within",
+     "why": "These are the gate's map rolls as they are started today; the kind is named, not cut."
+    },
+    {
+     "id": "D3-cohort-form",
+     "summary": "The cohort kind is hamlet --cohort",
+     "class": "within",
+     "why": "The card's cohort roll in today's form."
+    },
+    {
+     "id": "D4-work-budget-forms",
+     "summary": "The work-budget kind is measure work-budget, measure work-budget-review, hamlet --budget and rust hamlet",
+     "class": "within",
+     "why": "It names the parent commands and the one wrapper the counting runs start through, so the kind is held whole."
+    },
+    {
+     "id": "D5-known-by-program",
+     "summary": "A roll is known by the launcher, the program it becomes or the hamlet driver with its first words, not by a name anywhere in the line",
+     "class": "within",
+     "why": "A grep or a shell's -c text that names a roll is not a roll running; the roll itself is still seen as its own process."
+    },
+    {
+     "id": "D6-parent-holds",
+     "summary": "The parent command holds the tree for its whole run, not one count of it",
+     "class": "within",
+     "why": "It serves the rule's purpose, one engine for every map of a roll."
+    },
+    {
+     "id": "D7-tree-of-roll",
+     "summary": "The roll's tree is the nearest tree over its working directory; another tree's roll holds nothing here",
+     "class": "within",
+     "why": "The card says a clone where a roll runs; a roll started in a subdirectory is now held too, and the scope to one tree is the card's own."
+    },
+    {
+     "id": "D8-building-counts-held",
+     "summary": "The building maps' and the pool's counts hold the tree, inside the push's review or started by hand",
+     "class": "within",
+     "why": "Round 1's blocked exception is gone: the section now lists them under the work-budget kind through rust hamlet, and Left out no longer names them."
+    },
+    {
+     "id": "D9-one-map-left-out",
+     "summary": "One map drawn by make map or make hamlet does not hold the tree",
+     "class": "within",
+     "why": "The card names a gate, cohort or work-budget roll; one map is none of them, and it has no later map that an edit could change."
+    },
+    {
+     "id": "D10-refusal-words",
+     "summary": "The refusal says the engine would be rebuilt, no longer an extension",
+     "class": "within",
+     "why": "Wording brought in line with what happens today."
+    },
+    {
+     "id": "D11-record-and-511-T87",
+     "summary": "why.md and history.md are updated, the card's text stands, and 511 T87 is closed with this task",
+     "class": "within",
+     "why": "The task line says the text stands and that whichever is built first takes the other."
     }
    ]
   }

@@ -3,7 +3,7 @@
 // `engine-freeze-hooks`: no engine edit in the tree that a map review of this session reads, while that review is still running. A
 // review's verdict is recorded against the engine it reviewed, so an edit under it makes the record NOT-REVIEWABLE and costs a
 // whole extra round. There is no escape: wait, or stop the review (`TaskStop`) and acknowledge it. A roll in a clone freezes that
-// clone too, because an engine edit rebuilds the extension under the rolls still to come.
+// clone too, because an engine edit has the engine rebuilt under the rolls still to come.
 //
 // A review reads a review tree of its own, a worktree at a commit, named by a line of its dispatch prompt: `Review tree: <tree>, a
 // worktree at <commit>`. An edit elsewhere cannot change it, so the review holds only an edit inside that tree. A review whose
@@ -39,11 +39,19 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-// The rolls an engine edit may not land under: each builds the Rust extension once and rolls on it.
-const ROLLS: [&str; 3] = [
-    "l7r.diagram.tools.rust_gate",
-    "l7r.diagram.tools.cohort",
-    "l7r.diagram.tools.work_budget",
+// The rolls an engine edit may not land under, by the words `l7r-gate` is asked with, and the kind the refusal names. `make seeds`,
+// which `make done` runs, and `make maps` are the Rust gate's rolls. Each command is known from its start to its end, so the time
+// between two of its runs is held too: `measure work-budget` and `pool maps` ask the launcher again for each run, which builds the
+// engine anew where its sources moved.
+const ROLLS: [([&str; 2], &str); 7] = [
+    (["hamlet", "--seeds"], "Rust gate"),
+    (["pool", "maps"], "Rust gate"),
+    (["hamlet", "--cohort"], "cohort"),
+    (["hamlet", "--budget"], "work-budget"),
+    // every counting run of an engine, the building maps' too (`HAMLET_BIN=l7r-mode-a`)
+    (["rust", "hamlet"], "work-budget"),
+    (["measure", "work-budget"], "work-budget"),
+    (["measure", "work-budget-review"], "work-budget"),
 ];
 
 // What one decision reads.
@@ -72,7 +80,29 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     )
 }
 
-// The gate, cohort and work-budget rolls whose working directory is the clone.
+// The kind of roll a process is, from its `/proc` command line: the launcher (`bash <tree>/scripts/gates/l7r-gate.sh <words>`), the
+// program it becomes (`l7r-gate`, `l7r-gate-<area>`, `l7r-rust` for its `rust` words), or the hamlet driver's own (`hamlet <flags>`).
+// It is read by the program that runs, never by words found anywhere in the line, so a command that only names a roll is none.
+// PROCESS: REVIEWED_TREE_FROZEN.roll_freezes_tree
+fn roll_kind(cmdline: &str) -> Option<&'static str> {
+    let base = |word: &str| word.rsplit('/').next().unwrap_or(word).to_owned();
+    let mut argv = cmdline.split('\0').peekable();
+    argv.next_if(|a| base(a) == "bash");
+    let program = base(argv.next()?);
+    let own = match program.as_str() {
+        "hamlet" => Some("hamlet"),
+        "l7r-rust" => Some("rust"),
+        gate if gate.starts_with("l7r-gate") => None,
+        _ => return None,
+    };
+    let words: Vec<&str> = own.into_iter().chain(argv).take(2).collect();
+    ROLLS
+        .iter()
+        .find(|(asked, _)| words == asked)
+        .map(|(_, kind)| *kind)
+}
+
+// The gate, cohort and work-budget rolls whose working directory is in the clone.
 // PROCESS: REVIEWED_TREE_FROZEN.roll_freezes_tree
 pub(crate) fn live_rolls(procs: &Procs, root: &Path) -> Vec<String> {
     let real = realpath(root);
@@ -80,11 +110,9 @@ pub(crate) fn live_rolls(procs: &Procs, root: &Path) -> Vec<String> {
         .pids()
         .into_iter()
         .filter_map(|p| {
-            let cmd = procs.read(p, "cmdline").replace('\0', " ");
-            let name = ROLLS.iter().find(|r| cmd.contains(**r))?;
+            let kind = roll_kind(&procs.read(p, "cmdline"))?;
             let dir = procs.link(p, "cwd")?;
-            (realpath(&dir) == real)
-                .then(|| format!("{p} {} rolling", name.rsplit('.').next().unwrap_or(name)))
+            (owner(&dir)? == real).then(|| format!("{p} {kind} rolling"))
         })
         .collect()
 }
@@ -210,7 +238,7 @@ pub(crate) fn live_reviews(subagents: &Path, stale: u64) -> Vec<Review> {
 fn refusal(live: &[String], subagents: &str) -> String {
     let all = live.join("\n");
     let mut lines = vec![if all.contains("rolling") {
-        "BLOCKED: an engine edit while a Rust gate, cohort or work-budget roll runs in this clone - the extension would be rebuilt under the rolls still to come.".to_owned()
+        "BLOCKED: an engine edit while a Rust gate, cohort or work-budget roll runs in this clone - the engine would be rebuilt under the rolls still to come.".to_owned()
     } else {
         "BLOCKED: an engine edit while a map review is still running - its verdict would come back NOT-REVIEWABLE.".to_owned()
     }];

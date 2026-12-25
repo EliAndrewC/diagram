@@ -111,14 +111,18 @@ impl World {
         )
     }
 
-    fn roll(&self, pid: u32, name: &str, cwd: &Path) {
+    // A process in the stand-in table, `line` its command line, a space between two arguments.
+    fn roll(&self, pid: u32, line: &str, cwd: &Path) {
         let d = self.root.join("proc").join(pid.to_string());
         std::fs::create_dir_all(&d).unwrap();
-        std::fs::write(d.join("cmdline"), format!("python3\0-c\0x\0{name}\0")).unwrap();
+        std::fs::write(d.join("cmdline"), format!("{}\0", line.replace(' ', "\0"))).unwrap();
         std::os::unix::fs::symlink(cwd, d.join("cwd")).unwrap();
     }
 }
 
+// `make seeds` and `make cohort`, as the launcher runs them.
+const SEEDS: &str = "bash /t/scripts/gates/l7r-gate.sh hamlet --seeds pool.txt 200";
+const COHORT: &str = "bash /t/scripts/gates/l7r-gate.sh hamlet --cohort 1 48";
 const MID: &str = r#"{"type":"assistant","message":{"stop_reason":"tool_use"}}"#;
 
 fn refused(got: &[Answer], words: &str) -> bool {
@@ -192,16 +196,66 @@ fn a_stalled_review_is_named_with_its_ack() {
 fn a_roll_in_this_clone_freezes_it_and_one_elsewhere_does_not() {
     let w = world("roll");
     let f = w.clone.join("x.py");
-    w.roll(500, "l7r.diagram.tools.cohort", &w.root);
+    std::fs::create_dir_all(w.root.join("other/.git")).unwrap();
+    w.roll(500, COHORT, &w.root.join("other"));
     assert!(w.edit(&f).is_empty());
-    w.roll(501, "l7r.diagram.tools.rust_gate", &w.clone);
+    w.roll(501, SEEDS, &w.clone);
     w.roll(502, "unrelated", &w.clone);
     let got = w.edit(&f);
     assert!(
         refused(&got, "rebuilt under the rolls still to come")
-            && refused(&got, "501 rust_gate rolling")
+            && refused(&got, "501 Rust gate rolling")
     );
     assert_eq!(live_rolls(&w.ctx().procs, &w.clone).len(), 1);
+}
+
+// Each roll is known by the program that runs: the launcher, the gate program it becomes, the hamlet driver's own; from any directory
+// of the clone. It would catch a roll the list no longer names, and a command that only speaks of one held as a roll.
+// Asserts REVIEWED_TREE_FROZEN.roll_freezes_tree.
+#[test]
+fn every_roll_is_known_by_the_program_that_runs_it() {
+    let w = world("kinds");
+    let deep = w.clone.join("rust/phases");
+    std::fs::create_dir_all(&deep).unwrap();
+    for (line, kind) in [
+        (SEEDS, Some("Rust gate")),
+        ("/c/tool/hamlet --seeds pool.txt 200", Some("Rust gate")),
+        (
+            "/c/tool/l7r-gate pool maps --tier hamlet",
+            Some("Rust gate"),
+        ),
+        (COHORT, Some("cohort")),
+        ("/c/tool/hamlet --cohort 1 48", Some("cohort")),
+        ("target/release/hamlet --budget polder", Some("work-budget")),
+        (
+            "/c/tool/l7r-gate-measure measure work-budget --write",
+            Some("work-budget"),
+        ),
+        (
+            "/c/tool/l7r-gate-measure measure work-budget-review direct",
+            Some("work-budget"),
+        ),
+        (
+            "bash /t/scripts/gates/l7r-gate.sh rust hamlet --crate rust/mode_a",
+            Some("work-budget"),
+        ),
+        (
+            "/c/tool/l7r-rust hamlet --crate rust/phases",
+            Some("work-budget"),
+        ),
+        ("/c/tool/l7r-rust test --crate rust/phases", None),
+        ("/c/tool/hamlet pool/hamlets/a/a.spec.json", None),
+        ("bash /t/scripts/gates/l7r-gate.sh cohort seeds", None),
+        ("/c/tool/l7r-gate", None),
+        ("grep -rn hamlet --cohort Makefile", None),
+        ("bash -c make cohort", None),
+        ("", None),
+    ] {
+        let _ = std::fs::remove_dir_all(w.root.join("proc/500"));
+        w.roll(500, line, &deep);
+        let want: Vec<String> = kind.iter().map(|k| format!("500 {k} rolling")).collect();
+        assert_eq!(live_rolls(&w.ctx().procs, &w.clone), want, "{line}");
+    }
 }
 
 // Asserts REVIEWED_TREE_FROZEN.engine_edit_waits.
@@ -264,10 +318,10 @@ fn a_roll_in_the_clone_still_freezes_it_under_a_tree_reading_review() {
     let w = world("treeroll");
     let rt = w.review_tree();
     w.reviewing("b1", "building-review", &rt);
-    w.roll(501, "l7r.diagram.tools.rust_gate", &w.clone);
+    w.roll(501, SEEDS, &w.clone);
     let got = w.edit(&w.clone.join("x.rs"));
     let held = refused(&got, "rebuilt under the rolls still to come")
-        && refused(&got, "501 rust_gate rolling")
+        && refused(&got, "501 Rust gate rolling")
         && !refused(&got, "b1");
     assert!(held, "{got:?}");
 }

@@ -23,6 +23,10 @@
     },
     {
       "file": "rust/guard/run_state/src/guards/engine_freeze_hooks.rs",
+      "citation": "// PROCESS: REVIEWED_TREE_FROZEN.roll_freezes_tree"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/engine_freeze_hooks.rs",
       "citation": "// PROCESS: REVIEWED_TREE_FROZEN.stalled_stopped_first"
     },
     {

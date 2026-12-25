@@ -24,8 +24,9 @@ write in another's tree is `SESSION_WRITES_IN_OWN_TREE`'s to refuse in any case.
 
 **`roll_freezes_tree`.** A roll builds the engine from its tree's sources, and the engine is rebuilt when those sources move, as
 the 2026-11-05 incident showed (`history.md`): an edit made after the first build still changes the engine for the maps still to
-come. The three kinds are those the guard's own comment names. No source
+come. The three kinds are those the guard's own comment names: the Rust gate's rolls are `make seeds`, which `make done` runs, and
+`make maps`; the others are `make cohort` and the work-budget runs (`make work-budget`, the push's review of it, and any counting run
+of an engine). No source
 explains why the line stands at these three and not at other commands that build the engine from the tree. It stands apart from the
-reviews because a roll runs in the working tree even when every review reads its own. The code falls short of this rule
-today: it knows a roll by the names of three programs that no longer exist, so it sees none and the edit passes. That is a
-fault of the code, not a limit of the rule.
+reviews because a roll runs in the working tree even when every review reads its own. The guard knows a roll by the program that runs
+and its first words (`ROLLS`), so a roll given a new command needs its line there, or the edit passes.
