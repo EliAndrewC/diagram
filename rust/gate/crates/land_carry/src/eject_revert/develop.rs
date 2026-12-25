@@ -10,6 +10,7 @@ use super::Ejection;
 // fixed on top (`on_top`): this returns the cause and the one stop for that. None where `develop` lacks the change or there is no
 // `develop`. A revert on `staging` of what `develop` holds would turn every snapshot of the correctness tier red in `reverts-develop`,
 // and hold `develop` where it stands until a repair put the change back.
+// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead
 pub(super) fn develop_holds(
     tree: &Path,
     e: &Ejection,

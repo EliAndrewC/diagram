@@ -30,6 +30,7 @@ fn on_main(w: &World, rel: &str) -> bool {
         .any(|f| f == rel)
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.built_on_leaves_too.
 #[test]
 fn a_filing_s_hold_holds_out_its_change_and_those_built_on_it_and_the_rest_lands_in_the_same_run() {
     let w = world("lane-snapshot-held-out");
@@ -248,6 +249,7 @@ fn a_hold_out_keeps_the_chain_before_the_held_change_and_what_its_merges_bring()
 // A change that adds a file into a directory a held change made picks without a stop, git making the directory, so the pick alone
 // does not show that it is built on it. Left in, the candidate could hold a crate's directory with one test file and no
 // `Cargo.toml`, and every cargo call would be refused. It is built on the held change by what that change made, and leaves with it.
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.built_on_leaves_too.
 #[test]
 fn a_change_adding_into_a_directory_a_held_change_made_leaves_with_it() {
     let w = world("lane-snapshot-held-out-made");

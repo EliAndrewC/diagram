@@ -1,0 +1,1 @@
+{"date": "2026-12-19", "command": "python3 -I docs/records/measurements/2026-12-19/497-t42-validation-repair-return/replay.py <tree> <scratch dir> 2026-12-20T03:30:00Z", "window": "2026-11-29 to 2026-12-20, 429 takings of main", "result": "60 stopped, 48 with a fix-up; merged at the fix, 10 of the 48 leave no conflict, 31 are resolved in the recheck, 7 stop again"}

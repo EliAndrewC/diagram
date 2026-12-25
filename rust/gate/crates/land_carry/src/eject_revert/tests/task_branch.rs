@@ -9,6 +9,7 @@ use super::{parent, reverted, World, NOW};
 // The branch of a two-task handout that keeps the later hand-in, in the form of `task_refs`.
 const BRANCH: &str = "refs/heads/task/451-T3+T5";
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.later_work_carried_back.
 #[test]
 fn a_hand_in_carried_back_moves_its_task_branch() {
     let w = World::new(
@@ -34,6 +35,7 @@ fn a_hand_in_carried_back_moves_its_task_branch() {
     assert_eq!(git(&w.root, &["rev-parse", BRANCH]), *new);
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.later_work_carried_back.
 #[test]
 fn a_hand_in_ejected_with_keeps_its_task_branch() {
     let w = World::new("eject-branch-stops", &[("rust/c.rs", "fn c() {}\n")]);

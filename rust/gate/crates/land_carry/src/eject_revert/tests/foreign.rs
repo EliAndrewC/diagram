@@ -7,6 +7,7 @@ use l7r_lane::repair_type::WHY_ON_TOP as ON_TOP;
 use super::super::{eject, Ejected};
 use super::{events, units, World, NOW};
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead.
 #[test]
 fn a_revert_that_would_touch_a_file_its_change_never_changed_is_refused() {
     // A later hand-in that touches the change's file and also one of its own is never reverted with it, since that would take its own
@@ -43,6 +44,7 @@ fn a_revert_that_would_touch_a_file_its_change_never_changed_is_refused() {
     assert_eq!(git(&w.tree, &["rev-parse", "HEAD"]), tip);
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead.
 #[test]
 fn a_stacked_revert_s_files_are_named_against_it_and_the_entry_holds_only_what_the_repair_tree_leaves_unmerged(
 ) {
@@ -77,6 +79,7 @@ fn a_stacked_revert_s_files_are_named_against_it_and_the_entry_holds_only_what_t
     assert!(attempt.contains(&s), "{attempt}");
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead.
 #[test]
 fn a_file_a_stacked_hand_in_renamed_is_named_against_that_hand_in_by_both_its_paths() {
     // Read with rename detection, a file that a later hand-in renamed would be listed by its new path alone, and the old path, which

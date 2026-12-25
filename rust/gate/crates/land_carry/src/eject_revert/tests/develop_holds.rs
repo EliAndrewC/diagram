@@ -9,6 +9,7 @@ use super::super::super::branches::DEVELOP;
 use super::super::{eject, Ejected};
 use super::{events, units, World, NOW};
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead.
 #[test]
 fn a_change_develop_holds_is_fixed_on_top_of_staging_never_reverted() {
     // the hand-in was promoted, so `develop` stands at it; a later hand-in follows on staging; and the red is placed on the first
@@ -42,6 +43,7 @@ fn a_change_develop_holds_is_fixed_on_top_of_staging_never_reverted() {
     assert_eq!(w.log()[0]["why"], "red");
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.ejected_by_revert.
 #[test]
 fn a_change_develop_lacks_is_reverted_on_staging_as_before() {
     let w = World::new("eject-develop-lacks", &[("rust/c.rs", "fn c() {}\n")]);
@@ -56,6 +58,7 @@ fn a_change_develop_lacks_is_reverted_on_staging_as_before() {
     );
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead.
 #[test]
 fn an_eject_on_develop_itself_still_reverts_there() {
     // on develop, which holds its change by definition, a red is reverted
@@ -70,6 +73,7 @@ fn an_eject_on_develop_itself_still_reverts_there() {
     assert_eq!(w.at(&tip, "rust/c.rs").as_deref(), Some("fn c() {}\n"));
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead.
 #[test]
 fn a_change_develop_holds_that_the_tripwire_holds_is_held_for_the_round_arbiter_nothing_reverted() {
     // a fix on top keeps the hold: no repair is filed, and the eject line names the trigger

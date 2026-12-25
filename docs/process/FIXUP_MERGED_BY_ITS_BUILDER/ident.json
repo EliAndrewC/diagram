@@ -1,0 +1,28 @@
+{
+  "label": "RULED",
+  "summary": "The builder who writes a validation batch's fix-up merges it into `staging` in the same hand-in",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "two weeks after 2026-12-20, the share of takings of main that stop or the median minutes staging lacks main after one, no lower than 21.9% and 18.4"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_hand_in/src/hand_in/fixup/merge.rs merges the fix-up into staging, or leaves its conflict to the builder"
+    },
+    {
+      "kind": "checklist",
+      "what": "scripts/container/builder/fixup.md tells the fix-up's builder the merge is theirs"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "measurements/fixup-merges.sh counts the fix-ups merged by their builders and the takings of main that stopped, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": []
+}

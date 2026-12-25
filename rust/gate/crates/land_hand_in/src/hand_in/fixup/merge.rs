@@ -95,6 +95,7 @@ fn made(tree: &Path, owed: &Owed) -> Result<End, String> {
 }
 
 // The fix-up `owed`, the batch's already, merged (the module's doc, 1 to 3): the hand-in's reply, the tree freed but on a conflict.
+// PROCESS: FIXUP_MERGED_BY_ITS_BUILDER.merged_at_hand_in, FIXUP_MERGED_BY_ITS_BUILDER.batch_never_waits, FIXUP_MERGED_BY_ITS_BUILDER.conflict_is_the_builders, FIXUP_MERGED_BY_ITS_BUILDER.main_taken_as_backstop
 pub fn first(f: &Found, owed: &Owed) -> Result<Reply, String> {
     let tree = f.tree();
     let began = SystemTime::now();

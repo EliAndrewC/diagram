@@ -1,0 +1,1 @@
+{"date": "2026-11-28", "command": "python3 docs/records/measurements/2026-11-28/461-t126-three-branches/revert-replay.py 3", "window": "the third later change with a code path, 127 changes main holds", "result": "a revert of the whole commit stops in 50 of 127, the same with the record put back in 22"}

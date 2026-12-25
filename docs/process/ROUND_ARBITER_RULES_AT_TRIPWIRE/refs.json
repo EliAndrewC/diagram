@@ -243,6 +243,8 @@
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
+    "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
+    "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
     "docs/process/REVIEWER_CALIBRATION/ident.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/REVIEWER_CALIBRATION/why.md",

@@ -3,6 +3,7 @@
 use super::super::{eject, Ejected};
 use super::{events, World, NOW};
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.ejected_by_revert.
 #[test]
 fn an_eject_of_a_change_already_reverted_is_settled_naming_the_revert() {
     let w = World::new("eject-settled", &[("rust/c.rs", "fn c() {}\n")]);
@@ -25,6 +26,7 @@ fn an_eject_of_a_change_already_reverted_is_settled_naming_the_revert() {
     assert_eq!(w.repairs().len(), 1);
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.ejected_by_revert.
 #[test]
 fn a_change_reverted_by_hand_is_settled_and_one_no_message_names_is_settled_with_none() {
     let w = World::new("eject-settled-hand", &[("rust/c.rs", "fn c() {}\n")]);

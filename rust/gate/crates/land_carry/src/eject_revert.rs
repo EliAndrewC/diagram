@@ -73,6 +73,7 @@ use untick::Untick;
 pub const LEDGER: &str = l7r_records::ledger::folder::DIR;
 
 // Whether `path` is of the record: under `specs/`, or in the review ledger.
+// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.record_stays
 #[must_use]
 pub fn of_record(path: &str) -> bool {
     path.starts_with("specs/") || l7r_records::ledger::folder::is_ledger(path)
@@ -226,6 +227,7 @@ fn moves(tree: &Path, tip: &str) -> Result<Vec<(String, String)>, String> {
 // moved is of the record at both its paths, even where one is outside it: with only one of the two put back, the file could end at
 // neither. A revert that would still leave it at neither path, because a red was placed on one of them alone, is refused, and the
 // tree goes back to `tip`.
+// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.record_stays
 pub fn kept(tree: &Path, tip: &str, red: &[String]) -> Result<(), String> {
     let moved = moves(tree, tip)?;
     let record = |p: &str| of_record(p) || moved.iter().any(|(a, b)| a == p || b == p);
@@ -356,6 +358,7 @@ fn stack(
 
 // The newest later hand-in that changed one of the stopping `paths`, is not yet in `with` and is newer than the one whose revert
 // stopped (`at`, None for the failing change). A merge is never chosen.
+// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.later_work_carried_back
 fn stops(
     tree: &Path,
     later: &[String],
@@ -382,6 +385,7 @@ fn stops(
 //
 // Each path is named with the stacked revert that brings it and the paths that one was stacked for (`taken` holds both), so that the
 // repair is not told that the change's own revert touches it.
+// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead
 fn foreign(
     tree: &Path,
     tip: &str,
@@ -434,6 +438,7 @@ fn reverted_by(tree: &Path, tip: &str, change: &str) -> Result<Option<String>, S
 }
 
 // Makes the revert and commits it on `tip`, or says why it was not made, with the tree back at `tip`.
+// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.ejected_by_revert
 fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
     if git(tree, &["merge-base", "--is-ancestor", &e.change, tip])?.0 != 0 {
         return Err(format!(
@@ -600,6 +605,7 @@ fn stopped(applied: Applied) -> Result<Option<Vec<String>>, String> {
 // Carries one change that was reverted with the failing one back onto the branch's tip (see the top of this file). `under` holds the
 // keys that its `eject` line shares with the failing change's: the `repair` that lays both back, or a null `repair` and the `arbiter`
 // trigger that holds both.
+// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.later_work_carried_back
 fn carried_back(
     tree: &Path,
     common: &Path,
@@ -660,6 +666,7 @@ fn carried_back(
 
 // Files the `integrate` entry of a revert that could not be made. Its units are the paths its repair's tree holds unmerged, which the
 // repair's brief lists as in conflict. Its attempt is the stopping paths with why, as [`stop_list`] words them.
+// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.stopped_revert_repaired
 fn cannot(
     common: &Path,
     now: &str,
@@ -697,6 +704,7 @@ fn cannot(
 // Files a red as a fix on top of the branch, with nothing reverted, because of `cause`: the revert would reach past its change's own
 // files, or `develop` holds the change. The one `integrate` entry has `why` [`WHY_ON_TOP`], the red's units, and as its attempt the
 // red's output with `stops`. Its repair starts at `staging`'s tip. The `eject` line has the `why` that is given.
+// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead
 fn on_top(
     common: &Path,
     now: &str,
@@ -785,6 +793,7 @@ pub fn stop_list(common: &Path, e: &Ejection, stops: &[String]) -> Result<String
 // In one line: a tree that is not clean, a branch that names nothing, a change that is not on the branch's chain or changes nothing
 // outside the record, a revert that would leave a moved record file at neither of its paths, a revert whose end did not verify, a
 // carry back that is refused, a swap lost [`TAKE_TRIES`] times, or a log or repairs' file that cannot be written.
+// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.ejected_by_revert
 pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
     // the layout resolver finds the common directory, since the `.git` of a worktree is a file
     let common = l7r_base::layout::common_dir(tree)

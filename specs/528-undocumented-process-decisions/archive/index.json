@@ -22,20 +22,23 @@
       "T11": [
         "plan-done/003-T11-T11.md"
       ],
-      "T31": [
-        "plan-done/005-T31-T31.md"
-      ],
       "T20": [
         "plan-done/006-T20-T20.md"
       ],
       "T18": [
         "plan-done/007-T18-T18.md"
       ],
-      "T30": [
-        "plan-done/008-T30-T30.md"
+      "T38": [
+        "plan-done/008-T38-T38.md"
       ],
       "T16": [
         "plan-done/009-T16-T16.md"
+      ],
+      "T30": [
+        "plan-done/010-T30-T30.md"
+      ],
+      "T31": [
+        "plan-done/011-T31-T31.md"
       ]
     },
     "tasks-done.md": {
@@ -60,20 +63,23 @@
       "T11": [
         "tasks-done/002-T11-T11.md"
       ],
-      "T31": [
-        "tasks-done/004-T31-T31.md"
-      ],
       "T20": [
         "tasks-done/005-T20-T20.md"
       ],
       "T18": [
         "tasks-done/006-T18-T18.md"
       ],
-      "T30": [
-        "tasks-done/007-T30-T30.md"
+      "T38": [
+        "tasks-done/007-T38-T38.md"
       ],
       "T16": [
         "tasks-done/008-T16-T16.md"
+      ],
+      "T30": [
+        "tasks-done/009-T30-T30.md"
+      ],
+      "T31": [
+        "tasks-done/010-T31-T31.md"
       ]
     }
   },
@@ -82,20 +88,22 @@
       "plan-done/001-T01-T17.md",
       "plan-done/002-T14-T14.md",
       "plan-done/003-T11-T11.md",
-      "plan-done/005-T31-T31.md",
       "plan-done/006-T20-T20.md",
       "plan-done/007-T18-T18.md",
-      "plan-done/008-T30-T30.md",
-      "plan-done/009-T16-T16.md"
+      "plan-done/008-T38-T38.md",
+      "plan-done/009-T16-T16.md",
+      "plan-done/010-T30-T30.md",
+      "plan-done/011-T31-T31.md"
     ],
     "tasks-done.md": [
       "tasks-done/001-T01-T17.md",
       "tasks-done/002-T11-T11.md",
-      "tasks-done/004-T31-T31.md",
       "tasks-done/005-T20-T20.md",
       "tasks-done/006-T18-T18.md",
-      "tasks-done/007-T30-T30.md",
-      "tasks-done/008-T16-T16.md"
+      "tasks-done/007-T38-T38.md",
+      "tasks-done/008-T16-T16.md",
+      "tasks-done/009-T30-T30.md",
+      "tasks-done/010-T31-T31.md"
     ]
   },
   "bound": 20000

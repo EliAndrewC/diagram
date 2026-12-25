@@ -1,0 +1,29 @@
+## Merged by its writer, at the fix (2026-12-19, 497 T42, 497 T48)
+
+- **Weighed**: main merged into `staging` after the landing, as before; the batch merged into `staging` as soon as its fix is written; the
+  fix put on `staging` first and copied to the batch; or one long-lived branch in place of two.
+- **Rejected**: after the landing alone: of 429 takings of main 60 stopped, 48 of them with a fix-up in main, and `staging` lacked main
+  1,021 minutes over those 48.
+- **Rejected**: the fix on `staging` first: replayed on the 48, 28 stop as the fix is put there and 7 more stop later.
+- **Rejected**: one branch: 36% of batches needed a fix after the full gate, and those reds would stand on the branch every builder starts
+  from.
+- **Taken**: `merged_at_hand_in`, `batch_never_waits`, `conflict_is_the_builders` and `main_taken_as_backstop`. The GM approved it
+  (497 request.md, 497#1). Replayed on the 48: 10 leave no conflict, 31 are resolved during the second check, 7 stop again, and `staging`
+  would lack main 279 minutes.
+- **Reopens**: the judgment set for two weeks on: the share of takings of main that stop, 21.9% from 2026-12-13, or the median minutes
+  `staging` lacks main after a stop, 18.4, no lower than before.
+
+## An ident of its own (2026-12-25, 528 T38)
+
+- **Weighed**: which decision owns the fix-up's merge, which cited none: `EJECTED_COMMITS_ONE_REPAIR`, `RED_CHANGE_TAKEN_OFF_STAGING`,
+  `UNFINISHED_CARRY_LANDS_NOTHING`, `BUILDER_STOPS_READY_TO_LAND`, or an ident of its own.
+- **Rejected**: `EJECTED_COMMITS_ONE_REPAIR`: it covers changes promotion throws out, and a fix-up's batch throws nothing out.
+- **Rejected**: `RED_CHANGE_TAKEN_OFF_STAGING`: it says how a red change leaves a branch; how a mend reaches one can change with that
+  unmoved.
+- **Rejected**: `UNFINISHED_CARRY_LANDS_NOTHING`: it holds a commit to being brought over whole, whoever brings it and when.
+- **Rejected**: `BUILDER_STOPS_READY_TO_LAND`: it says when a builder may end, not what a fix-up owes `staging`.
+- **Taken**: this ident; no behavior changed.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T06-10-59Z/` - from 2026-12-20 to 2026-12-24: 9 fix-ups merged by their builders, 4 with a conflict they resolved. Main
+    was taken 3 times, each stopped, all on 2026-12-20 before the first of those merges.
+- **Reopens**: a rule of how a fix-up reaches `staging` found in the code that this card does not hold.

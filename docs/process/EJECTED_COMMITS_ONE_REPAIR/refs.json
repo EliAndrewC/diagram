@@ -23,8 +23,13 @@
     "docs/process/DEPENDENT_WAITS_FOR_REPAIR/refs.json",
     "docs/process/DEVELOP_KEEPS_TICKED_WORK/history.md",
     "docs/process/DEVELOP_KEEPS_TICKED_WORK/refs.json",
+    "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/history.md",
+    "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/refs.json",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
+    "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
+    "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
+    "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
     "docs/process/process-decisions/part-9.md",
     "rust/gate/crates/lane_tier/src/snapshot/red.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/joined.rs"

@@ -1161,6 +1161,69 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T38": {
+   "section_sha256": "2974a37a8baf98fdf07ac48f67035c6d7c2ae9395d9ff34fa713b41915d79d98",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D-two-idents",
+     "summary": "The group's 4 findings become two new idents, RED_CHANGE_TAKEN_OFF_STAGING (03.3, 03.4, 08.13) and FIXUP_MERGED_BY_ITS_BUILDER (07.20), with the ten rules named",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules as each finding needs; all 4 findings are placed and none dropped. The task line's one name is the session's build, not the GM's words, and FR-003 leaves the ident to the placement checklist."
+    },
+    {
+     "id": "D-no-standing-ident",
+     "summary": "Four standing idents were considered and none taken as the home; each history.md says why",
+     "class": "within",
+     "why": "This is the check for an existing decision the GM asked for in his second message, recorded rather than skipped."
+    },
+    {
+     "id": "D-08.13-here",
+     "summary": "Finding 08.13 is documented as a rule here and not in RED_BATCH_SEARCH",
+     "class": "within",
+     "why": "A placement under FR-003; the finding is documented either way."
+    },
+    {
+     "id": "D-citation-sites",
+     "summary": "Citations in eject_revert.rs, develop.rs, candidate.rs, rests.rs, fixup/merge.rs and builder/fixup.md, with the tests naming the rule they assert",
+     "class": "within",
+     "why": "FR-005: the code and documents that carry a finding cite it."
+    },
+    {
+     "id": "D-reverts-not-cited",
+     "summary": "Finding 03.4's site lane_tier/src/snapshot/reverts.rs is not cited here; left to the task of DEVELOP_KEEPS_TICKED_WORK's group (its finding 02.10)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A site the survey listed goes uncited by this task. FR-005 asks a citation of code that carries the finding; as the plan describes it, this file carries another rule (a snapshot that already reverts what develop holds), so citing it here would name the wrong decision. It is not dropped: finding 02.10 is a listed finding, and FR-005 and SC-001 bind its task to cite it and give it an outcome. Rests on the plan's description of the file, which the bundle does not show."
+    },
+    {
+     "id": "D-reasons-named",
+     "summary": "Reasons come from the named tasks and decisions of 461, 464, 477, 497 and 499; where none gives one the file says so",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "D-self-assessment",
+     "summary": "Each ident gets a self-assessment script and a first run, dated 2026-12-25 with its method",
+     "class": "within",
+     "why": "Part of documenting the current state by the format; the figures carry a one-shot label."
+    },
+    {
+     "id": "D-no-behavior-change",
+     "summary": "Comments and documents alone; no tool's behavior changes",
+     "class": "within",
+     "why": "FR-006 and SC-004."
+    },
+    {
+     "id": "D-found-and-left",
+     "summary": "A lint fix-up the lane commits itself is not merged early; left as the open task 497 T56, no new task filed",
+     "class": "within",
+     "why": "FR-006: a fault found becomes a task, and by the plan's account it already is one."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2317,6 +2380,71 @@
      "summary": "No tool's behavior changes; comments and documents alone",
      "class": "within",
      "why": "FR-006, and the request calls it a documentation task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T38 (the survey's group RED_CHANGE_TAKEN_OFF_STAGING: how a red change leaves a shared branch, and a fix-up merged by its writer, neither on any card)",
+    "### T38 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D-two-idents",
+     "summary": "The group's 4 findings become two new idents, RED_CHANGE_TAKEN_OFF_STAGING (03.3, 03.4, 08.13) and FIXUP_MERGED_BY_ITS_BUILDER (07.20), with the ten rules named",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules as each finding needs; all 4 findings are placed and none dropped. The task line's one name is the session's build, not the GM's words, and FR-003 leaves the ident to the placement checklist."
+    },
+    {
+     "id": "D-no-standing-ident",
+     "summary": "Four standing idents were considered and none taken as the home; each history.md says why",
+     "class": "within",
+     "why": "This is the check for an existing decision the GM asked for in his second message, recorded rather than skipped."
+    },
+    {
+     "id": "D-08.13-here",
+     "summary": "Finding 08.13 is documented as a rule here and not in RED_BATCH_SEARCH",
+     "class": "within",
+     "why": "A placement under FR-003; the finding is documented either way."
+    },
+    {
+     "id": "D-citation-sites",
+     "summary": "Citations in eject_revert.rs, develop.rs, candidate.rs, rests.rs, fixup/merge.rs and builder/fixup.md, with the tests naming the rule they assert",
+     "class": "within",
+     "why": "FR-005: the code and documents that carry a finding cite it."
+    },
+    {
+     "id": "D-reverts-not-cited",
+     "summary": "Finding 03.4's site lane_tier/src/snapshot/reverts.rs is not cited here; left to the task of DEVELOP_KEEPS_TICKED_WORK's group (its finding 02.10)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A site the survey listed goes uncited by this task. FR-005 asks a citation of code that carries the finding; as the plan describes it, this file carries another rule (a snapshot that already reverts what develop holds), so citing it here would name the wrong decision. It is not dropped: finding 02.10 is a listed finding, and FR-005 and SC-001 bind its task to cite it and give it an outcome. Rests on the plan's description of the file, which the bundle does not show."
+    },
+    {
+     "id": "D-reasons-named",
+     "summary": "Reasons come from the named tasks and decisions of 461, 464, 477, 497 and 499; where none gives one the file says so",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "D-self-assessment",
+     "summary": "Each ident gets a self-assessment script and a first run, dated 2026-12-25 with its method",
+     "class": "within",
+     "why": "Part of documenting the current state by the format; the figures carry a one-shot label."
+    },
+    {
+     "id": "D-no-behavior-change",
+     "summary": "Comments and documents alone; no tool's behavior changes",
+     "class": "within",
+     "why": "FR-006 and SC-004."
+    },
+    {
+     "id": "D-found-and-left",
+     "summary": "A lint fix-up the lane commits itself is not merged early; left as the open task 497 T56, no new task filed",
+     "class": "within",
+     "why": "FR-006: a fault found becomes a task, and by the plan's account it already is one."
     }
    ]
   }
