@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use l7r_base::builder_pool::{write as register, Tree};
-use l7r_base::os_lock::{asked, LOCK_EX, LOCK_NB};
+use l7r_base::os_lock::{asked, LOCK_EX, LOCK_NB, LOCK_UN};
 use l7r_base::tempdir::TempDir;
 
 use super::runlock::taker;
@@ -139,6 +139,8 @@ fn a_build_since_the_last_run_leaves_every_time_new() {
     assert!(asked(&lock, LOCK_EX | LOCK_NB).unwrap());
     assert_eq!(pool.run("test"), new);
     // the record that run closed beside a cargo at work vouches for no time either
+    // let go by name: a child another test forks just now holds a copy of the handle, and a drop alone leaves the lock to it
+    assert!(asked(&lock, LOCK_UN).unwrap());
     drop(lock);
     let newer = pool.put(CODE, 40);
     assert_eq!(pool.run("test"), newer);
