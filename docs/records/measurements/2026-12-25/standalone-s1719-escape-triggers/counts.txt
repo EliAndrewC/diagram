@@ -1,0 +1,44 @@
+live 238; event triggers alone 233; naming an escape 36; in this table 36; differ []
+span 2026-12-18T22:00:00Z to 2026-12-25T22:00:00Z; landed tasks 1510; the newest 50 since 2026-12-25T19:42:34, 100 since 2026-12-25T17:11:52, 200 since 2026-12-25T10:41:50, 500 since 2026-12-24T22:33:38
+log rows read 136297, in the span 96110, oldest 2026-12-11T00:00:39
+bypass records in the span naming a token: none
+ident	uses_7d	per_100_landed_7d	line	uses_in_newest_window	middle_window	largest_window	windows_past/windows_7d	now
+AGENT_SHARED_PROMPT_IN_FILE	2	0.1	over 20 of 200	0	0	2	0/7	within
+BUILDER_BRIEF_FROM_TOOLING	308	20.4	any use	-	-	-	-	PAST
+BUILDER_STOPS_READY_TO_LAND (BACKGROUND_STOP_OK)	10	0.7	over 5 of 50	0	0	3	0/30	within
+BUILDER_STOPS_READY_TO_LAND (STOP_OK)	9	0.6	over 5 of 50	0	0	2	0/30	within
+BUILDER_TREES_FROM_POOL	805	53.3	over 5 of 50	8	8	397	16/30	PAST
+CHECKS_DECIDE_THEN_FREEZE	108	7.2	over 5 of 100	0	0	87	3/15	within
+CHECK_PASS_OWES_LEDGER_ROW	1	0.1	any use	-	-	-	-	PAST
+CONFLICT_MARKERS_NEVER_STAGED	2	0.1	over 5 of 50	0	0	2	0/30	within
+COORDINATOR_KEPT_AWAKE	188	12.5	over 5 of 50	0	0	127	2/30	within
+COORDINATOR_ONLY_ORCHESTRATES	590	39.1	over 5 of 50	91	11	91	20/30	PAST
+CRUCIAL_DEFECT_NOT_DEFERRED	0	0.0	over 5 of 50	0	0	0	0/30	within
+EXPENSIVE_RUN_NOT_REPEATED (LAST_RUN_OK)	124	8.2	over 100 of 500	32	36	56	0/3	within
+EXPENSIVE_RUN_NOT_REPEATED (gate; refusals too)	1	0.1	over 10 of 500	1	0	1	0/3	within
+FEATURE_CLOSES_WITH_REPORT	0	0.0	over 5 of 50	0	0	0	0/30	within
+GATE_PREFLIGHT_FIRST	0	0.0	over 5 of 50	0	0	0	0/30	within
+GATE_RUNS_WHOLE_SUITE	0	0.0	over 5 of 100	0	0	0	0/15	within
+GLYPH_CHECK_HOURLY	0	0.0	over 5 of 50	0	0	0	0/30	within
+GM_ASSISTANT_TREE_UNWRITTEN	0	0.0	any use	-	-	-	-	within
+GM_ESCALATIONS_FILTERED	0	0.0	over 5 of 50	0	0	0	0/30	within
+GUARD_ESCAPE_STATES_REASON	0	0.0	no rate	-	-	-	-	-
+GUARD_FIRINGS_LOGGED	0	0.0	no rate	-	-	-	-	-
+HOST_REPO_NO_GIT_WRITES	0	0.0	any use	-	-	-	-	within
+MECHANISM_ARRIVES_WITH_AUDIT	3	0.2	over 2 of 50	0	0	1	0/30	within
+MODAL_ENTRY_DRIFT_CHECKED	0	0.0	over 5 of 50	0	0	0	0/30	within
+NO_POLLING	1955	129.5	over 5 of 50	12	20	444	21/30	PAST
+ONE_AGENT_PER_JOB	5	0.3	no rate	-	-	-	-	-
+PLAN_LINTED_BEFORE_REVIEW	93	6.2	over 10 of 50	10	2	14	1/30	within
+PLAN_REVIEWED_BEFORE_TICK	22	1.5	over 5 of 50	0	0	8	1/30	within
+RECORD_CHECKS_OWED_BY_WORDS	11	0.7	over 5 of 50	0	0	8	1/30	within
+RESEARCH_CLAIMS_CHECKED	0	0.0	over 0 of 50	0	0	0	0/30	within
+RESEARCH_WAITS_ON_SWITCH	0	0.0	any use	-	-	-	-	within
+REVIEW_OWED_ON_OCCASION	0	0.0	over 5 of 50	0	0	0	0/30	within
+ROUND_ARBITER_RULES_AT_TRIPWIRE	184	12.2	over 0 of 50	0	0	99	9/30	within
+SESSION_WRITES_IN_OWN_TREE	23	1.5	no rate	-	-	-	-	-
+SHELL_COMMAND_CHECKED_FIRST	6	0.4	any use	-	-	-	-	PAST
+SPEC_REVIEWED_BEFORE_BUILD	0	0.0	over 5 of 50	0	0	0	0/30	within
+STATIC_RUNS_PER_TASK (FOREGROUND_OK)	8	0.5	over 10 of 500	5	3	5	0/3	within
+STATIC_RUNS_PER_TASK (the count; refusals too)	0	0.0	over 10 of 500	0	0	0	0/3	within
+WHO_MAY_WRITE_WHERE	36	2.4	over 5 of 50	1	0	24	1/30	within

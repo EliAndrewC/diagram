@@ -82,3 +82,16 @@
     author and the assessor differed, nine more proposed. 233 of the 237 live decisions have event triggers alone, which are
     never listed as due; 36 of those name an escape.
 - **Reopens**: a second run that finds nothing the count had not.
+
+## Which decisions the count points to (2026-12-25, S1719)
+
+- **Weighed**: a run by checklist for each decision the count finds past its trigger, or for those alone whose line is a share.
+- **Rejected**: each one past: for four of the eight one case passes the line, and 23, 6 and 1 escapes and 1 false refusal in seven days
+  say more of the line than of the decision.
+- **Taken**: a run for the three whose escapes are many, `COORDINATOR_ONLY_ORCHESTRATES`, `BUILDER_TREES_FROM_POOL` and
+  `BUILDER_BRIEF_FROM_TOOLING`; for the four, and `BUILDER_BRIEF_FROM_TOOLING` with them, a line that is a share. `NO_POLLING` has had its run.
+- **Measurements**: every live decision whose only triggers are events and name an escape.
+  - `docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/` - 36 decisions read; 8 past their line now, 7 more past it at some time
+    in the seven days, 18 within it all week, 3 with no line an escape count can pass. An escape is taken as a task of its own, so each share is a
+    bound from above.
+- **Reopens**: a run of the three that finds nothing the count had not.

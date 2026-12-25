@@ -105,6 +105,9 @@
   "named_by": [
     ".claude/agents/process-assessor.md",
     ".claude/agents/process-measurer.md",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
+    "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/refs.json",
     "docs/process/NO_POLLING/refs.json",
@@ -134,7 +137,15 @@
     },
     {
       "file": "docs/process/DECISION_SELF_ASSESSED/history.md",
+      "name": "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers"
+    },
+    {
+      "file": "docs/process/DECISION_SELF_ASSESSED/history.md",
       "name": "S1646"
+    },
+    {
+      "file": "docs/process/DECISION_SELF_ASSESSED/history.md",
+      "name": "S1719"
     },
     {
       "file": "docs/process/DECISION_SELF_ASSESSED/history.md",
