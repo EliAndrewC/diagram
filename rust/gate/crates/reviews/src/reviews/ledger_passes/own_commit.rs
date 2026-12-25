@@ -186,6 +186,7 @@ pub(super) fn commit(ledger: &Path, rows: &[String], message: &str) -> Result<St
     })
 }
 
+// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time
 // [`commit`] with the tree's commit lock taken by `take`, given the tree's top.
 fn commit_under<L>(
     ledger: &Path,

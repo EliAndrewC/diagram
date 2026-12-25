@@ -142,6 +142,7 @@ fn subject(feature: &str, task: &str, note: &str) -> String {
         .to_owned()
 }
 
+// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time
 // What the tick wrote in `dir` committed on HEAD as `msg` and that commit filed onto `staging` by ref, under the tree's commit lock;
 // a change the commit does not take left as it stands, named.
 fn filed(root: &Path, dir: &Path, msg: &str) -> Result<Reply, String> {

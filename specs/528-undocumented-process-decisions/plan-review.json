@@ -719,6 +719,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T11": {
+   "section_sha256": "b335d28b359d2fe2af39c23a757ab27cf2b164eeee8ff350e4d109239ff82507",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The commit lock gets a new ident, COMMITS_TAKE_TURNS_IN_A_TREE, after four near idents and the filing idents were weighed and set aside, the reasons kept in history.md",
+     "class": "within",
+     "why": "The GM asked that undocumented decisions result in a new ident or new rules, and that existing decisions be checked first; FR-003 places by the checklist, which the block did."
+    },
+    {
+     "id": "D2",
+     "summary": "Four rules are written where the finding states two; lock_per_tree and hand_commit_unheld are the lock's own limits",
+     "class": "within",
+     "why": "The GM asked to document the current state; FR-003 says the same. The two added rules describe the lock as it stands and drop nothing."
+    },
+    {
+     "id": "D3",
+     "summary": "wait_bounded documents 300 s as a GUESS and WAIT keeps its value",
+     "class": "within",
+     "why": "It is the current state, its missing basis said openly (FR-004), and FR-006 forbids a behavior change."
+    },
+    {
+     "id": "D4",
+     "summary": "Reasons come from the named commits, plans, task lines and reports; what no source gives is said so",
+     "class": "within",
+     "why": "This is FR-004 as written."
+    },
+    {
+     "id": "D5",
+     "summary": "Cited at each command that takes the lock, at the lock, its bound, the filing's look at HEAD and the tests; comments and documents alone",
+     "class": "within",
+     "why": "The GM asked for the annotation in the code and the documentation; FR-005 and FR-006 are both met."
+    },
+    {
+     "id": "D6",
+     "summary": "The self-assessment bundle's commit without the lock is not fixed here and is filed as standalone task S4, no task here waiting on it",
+     "class": "within",
+     "why": "The request is a documentation task, and FR-006 says a fault found becomes a task. It is filed as one; the feature's task cap decides only where it is filed."
+    },
+    {
+     "id": "D7",
+     "summary": "The ident's first self-assessment run is taken now from the transcripts, its method and date stated",
+     "class": "within",
+     "why": "It adds a record to the documented decision and leaves out nothing asked."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1399,6 +1449,58 @@
      "summary": "Promotion running no changed hook's suite, and the knob's built-in default naming lint, are not fixed here but filed as T96, before T91",
      "class": "within",
      "why": "The GM asked for 'a documentation task' and FR-006 lets only documentation and comments change; the defects are filed with a place in the order, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T11 (survey finding 01.10: the commit lock of `clone_lock.rs` cites a GUESS, no ident holding it)",
+    "### T11 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The commit lock gets a new ident, COMMITS_TAKE_TURNS_IN_A_TREE, after four near idents and the filing idents were weighed and set aside, the reasons kept in history.md",
+     "class": "within",
+     "why": "The GM asked that undocumented decisions result in a new ident or new rules, and that existing decisions be checked first; FR-003 places by the checklist, which the block did."
+    },
+    {
+     "id": "D2",
+     "summary": "Four rules are written where the finding states two; lock_per_tree and hand_commit_unheld are the lock's own limits",
+     "class": "within",
+     "why": "The GM asked to document the current state; FR-003 says the same. The two added rules describe the lock as it stands and drop nothing."
+    },
+    {
+     "id": "D3",
+     "summary": "wait_bounded documents 300 s as a GUESS and WAIT keeps its value",
+     "class": "within",
+     "why": "It is the current state, its missing basis said openly (FR-004), and FR-006 forbids a behavior change."
+    },
+    {
+     "id": "D4",
+     "summary": "Reasons come from the named commits, plans, task lines and reports; what no source gives is said so",
+     "class": "within",
+     "why": "This is FR-004 as written."
+    },
+    {
+     "id": "D5",
+     "summary": "Cited at each command that takes the lock, at the lock, its bound, the filing's look at HEAD and the tests; comments and documents alone",
+     "class": "within",
+     "why": "The GM asked for the annotation in the code and the documentation; FR-005 and FR-006 are both met."
+    },
+    {
+     "id": "D6",
+     "summary": "The self-assessment bundle's commit without the lock is not fixed here and is filed as standalone task S4, no task here waiting on it",
+     "class": "within",
+     "why": "The request is a documentation task, and FR-006 says a fault found becomes a task. It is filed as one; the feature's task cap decides only where it is filed."
+    },
+    {
+     "id": "D7",
+     "summary": "The ident's first self-assessment run is taken now from the transcripts, its method and date stated",
+     "class": "within",
+     "why": "It adds a record to the documented decision and leaves out nothing asked."
     }
    ]
   }

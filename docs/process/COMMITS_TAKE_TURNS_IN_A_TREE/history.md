@@ -1,0 +1,46 @@
+## A lock on the tree's commits (2026-12-08, 477 T211)
+
+- **Weighed**: a lock the commands that commit in a tree wait on; or every filing run aside, in a scratch tree of its own.
+- **Rejected**: every filing aside: it would end the race too, but adding a scratch tree of this repository took 5.1 s, paid on every
+  filing.
+- **Taken**: `one_committer_at_a_time` for the filing and the two commands that then moved HEAD beside it, the ledger's rows and the
+  tier review's task lines; `lock_per_tree`; `wait_bounded`, its 300 s a GUESS; and `hand_commit_unheld`.
+- **Reopens**: a commit of one of these commands found on no ref.
+
+## Kept when filings went by ref (2026-12-12, 477 T355)
+
+- **Weighed**: with every filing now merging in a scratch tree, whether the tree is still moved at its end, and what then guards its HEAD.
+- **Rejected**: the lock as the guard of an agent's hand commits: it holds the tools alone, never a spec-cycle's own commits.
+- **Rejected**: a filing that waits while a spec-cycle runs: the GM's design has nothing wait (477 `request.md`).
+- **Taken**: the tree not moved at all, and the lock kept for the tools as it was.
+- **Reopens**: a filing that moves the tree again, as the next entry's does.
+
+## The tree moved again at a filing's end (2026-12-15, 477 T591)
+
+- **Weighed**: the tree left behind `staging` after a filing, or moved onto the tip it filed.
+- **Rejected**: leaving it: each hand merge that caught it up became a new merge base, and 7 filings stopped on that in one day.
+- **Taken**: the move, by a plain checkout, only where HEAD still stands where the filing read it (`hand_commit_unheld`). It makes the
+  lock's hold on the whole filing matter again; the task's line does not speak of the lock.
+- **Reopens**: a hand commit left on no ref by that checkout.
+
+## Two more commands take the lock (2026-12-13, 486 T03; 2026-12-24, the lane's repair r711)
+
+- **Weighed**: for a tick, and for an arbiter's ruling, a commit of its own in the coordinator's tree. Neither source records a choice
+  about the lock itself.
+- **Taken**: both under `one_committer_at_a_time`, the tick to the end of its filing, the ruling for its one commit.
+- **Reopens**: another command that commits in that tree.
+
+## An ident of its own (2026-12-25, 528 T11)
+
+- **Weighed**: which decision owns the lock, cited until now as a GUESS: `WHO_MAY_WRITE_WHERE`, `UNCOMMITTED_WORK_NOT_DISCARDED`,
+  `SYNC_IN_LOCK_BOUNDED`, `COORDINATOR_ONLY_ORCHESTRATES`, or an ident of its own.
+- **Rejected**: `WHO_MAY_WRITE_WHERE`: it says who may write in a tree, and these commands all may; this one says when.
+- **Rejected**: `UNCOMMITTED_WORK_NOT_DISCARDED`: it refuses a git command that loses work not committed; what is lost here was committed.
+- **Rejected**: `SYNC_IN_LOCK_BOUNDED`: its lock is the main checkout's, for a sync, and its bound could change with this one untouched.
+- **Rejected**: `COORDINATOR_ONLY_ORCHESTRATES`: it says what the session leaves to others, whatever else commits beside it.
+- **Taken**: this ident, each rule as the code has it; no behavior changed. The bundle's commit made with no lock is filed as the standalone
+  task S4.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T05-32-12Z/` - one command refused past the 300 s, on 2026-12-23, and 2 commits made by hand under
+    a filing, each left standing.
+- **Reopens**: a second refusal past the 300 s among the next 200 landed tasks. Set here, a GUESS.

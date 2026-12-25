@@ -142,6 +142,7 @@ impl<F: Fn()> Drop for Lock<F> {
 // The commit is made under the tree's commit lock, which a filing holds: a commit made on the merge of a filing at work could end on no
 // ref. The filing's commit, made while the lock is waited on, is the one the rows land on; the lock is let go only once they are
 // committed; and where the lock is refused nothing is committed.
+// Asserts COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time.
 #[test]
 fn a_commit_waits_on_the_tree_s_commit_lock() {
     let d = repo("own-commit-locked");

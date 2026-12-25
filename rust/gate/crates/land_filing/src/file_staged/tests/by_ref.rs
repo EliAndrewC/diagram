@@ -36,6 +36,7 @@ fn their_commit(w: &World, rel: &str) {
 
 // Asserts FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout.
 // Asserts FILING_REPLAYED_NEVER_MERGED.own_commits_replayed.
+// Asserts COMMITS_TAKE_TURNS_IN_A_TREE.hand_commit_unheld.
 #[test]
 fn a_filing_replaying_onto_a_moved_tip_leaves_the_coordinator_s_tree_where_a_commit_made_meanwhile_stands(
 ) {

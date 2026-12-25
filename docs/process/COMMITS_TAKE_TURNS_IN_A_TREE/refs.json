@@ -1,0 +1,187 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter/filed.rs",
+      "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
+      "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.hand_commit_unheld"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
+      "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
+      "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tick.rs",
+      "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/own.rs",
+      "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/clone_lock.rs",
+      "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.lock_per_tree"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/clone_lock.rs",
+      "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time, COMMITS_TAKE_TURNS_IN_A_TREE.wait_bounded"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/clone_lock.rs",
+      "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.wait_bounded"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs",
+      "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
+    }
+  ],
+  "named_by": [
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/SYNC_IN_LOCK_BOUNDED/refs.json",
+    "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
+    "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
+    "rust/gate/crates/arbiter/src/arbiter/filed.rs",
+    "rust/gate/crates/land_filing/src/file_staged.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/by_ref.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/locked.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/verified.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tick.rs",
+    "rust/gate/crates/lane_dispatch/src/review/own.rs",
+    "rust/gate/crates/lane_dispatch/src/review/own/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/clone_lock.rs",
+    "rust/gate/crates/reviews/src/reviews/clone_lock/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs",
+    "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/history.md",
+      "name": "S4"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/history.md",
+      "name": "477 T211"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/history.md",
+      "name": "477 T355"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/history.md",
+      "name": "477 T591"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/history.md",
+      "name": "486 T03"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/history.md",
+      "name": "528 T11"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/filed/tests.rs"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests.rs"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/review/own/tests"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/review/own/tests.rs"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/clone_lock.rs"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/clone_lock/tests.rs"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter/filed.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.hand_commit_unheld"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/by_ref.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.hand_commit_unheld"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/locked.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/verified.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.hand_commit_unheld"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tick.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/own.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/own/tests.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/clone_lock.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.lock_per_tree"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/clone_lock.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/clone_lock.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.wait_bounded"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/clone_lock/tests.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.lock_per_tree"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/clone_lock/tests.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.wait_bounded"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
+    }
+  ]
+}

@@ -414,6 +414,7 @@ fn filed_aside(
 // What [`under`]'s note says, which the filing's reply reads to name where the clone stands.
 const UNDER: &str = "moved under the filing";
 
+// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.hand_commit_unheld
 // Where the tree's HEAD no longer stands at `from`, the commit the filing read, because another writer committed there while the filing
 // ran, the note that it is left there; else none. Without this the filing's checkout would move the clone off that writer's commit,
 // leaving the commit on no ref.
@@ -755,6 +756,7 @@ fn run(
         return Ok(refused(&why));
     }
     // the tree's commit lock, held to the reply: no tier-cycle commit lands in the clone while the filing runs
+    // PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time
     let _lock = l7r_gate_reviews::reviews::clone_lock::held(
         tree,
         "make file-staged",
@@ -815,6 +817,7 @@ fn committed_only(tree: &Path, between: Option<&dyn Fn()>) -> Result<Reply, Stri
     if let Some(why) = ground(tree, Door::Clone)? {
         return Ok(refused(&why));
     }
+    // PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time
     let _lock = l7r_gate_reviews::reviews::clone_lock::held(
         tree,
         "make file-staged COMMITTED=1",

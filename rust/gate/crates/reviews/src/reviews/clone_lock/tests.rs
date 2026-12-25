@@ -1,6 +1,8 @@
 use super::{held, path, NAME};
 use crate::reviews::tests::{bare, dir};
 
+// Asserts COMMITS_TAKE_TURNS_IN_A_TREE.lock_per_tree.
+// Asserts COMMITS_TAKE_TURNS_IN_A_TREE.wait_bounded.
 #[test]
 fn the_lock_is_the_tree_s_own_and_names_its_holder_to_a_writer_that_waits_past_its_bound() {
     let d = bare("clone-lock");

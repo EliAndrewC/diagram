@@ -1,0 +1,12 @@
+The commands that commit in one tree take turns there, so that no commit is left where no branch or ref holds it
+
+The turn is a lock on the tree's commits, a file in its git directory.
+
+- `one_committer_at_a_time`: a filing (`make file-staged`, with `COMMITTED=1` or not), `make tick`'s commit and filing, `make ledger-owed
+  COMMIT=`, the task lines `make tier-review DO=fixed` files, and `make arbiter-ruled` each hold the lock from before they read the
+  tree's HEAD until they have moved it. A command new to commit in a tree where filings run takes it too.
+- `lock_per_tree`: the lock is in the tree's own git directory, so a commit waits only on the commands of its own tree.
+- `wait_bounded`: a command waits 300 s at most (`WAIT`, a GUESS). Past it, it commits nothing and is refused, the holder's command
+  and pid named. Instead: run it again once the holder ends. No escape.
+- `hand_commit_unheld`: a `git commit` made by hand, a session's or an agent's, takes no lock and is never refused for one. A filing
+  that finds HEAD moved under it leaves the tree there and says so, and the next `make file-staged` files that commit.

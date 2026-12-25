@@ -168,6 +168,7 @@ pub(super) fn commit(tree: &Path, wrote: &Wrote, message: &str) -> Result<Option
     let gitdir = PathBuf::from(git(&top, &["rev-parse", "--absolute-git-dir"], "", None)?.trim());
     // Another filing may have HEAD at a commit of its own mid-run, and a commit made on that would be left on no ref. So the tree's
     // commit lock is held, until the index has followed below.
+    // PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time
     let lock = l7r_gate_reviews::reviews::clone_lock::held(
         &top,
         "make tier-review's carry",

@@ -68,6 +68,7 @@ pub(super) fn filed_by(d: &Path, tree: &Path, trigger: &str, gate: &Path) -> Str
     }
 }
 
+// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time
 // The file `rel` of `tree` committed on its HEAD as `msg`, every other change, staged or not, left as it stands. The tree's commit
 // lock is held for it, so no filing has HEAD mid-move; the filing that follows takes the lock itself.
 fn committed_alone(tree: &Path, rel: &str, msg: &str) -> Result<(), String> {

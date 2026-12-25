@@ -1,0 +1,34 @@
+{
+  "label": "CONVENTION",
+  "summary": "The commands that commit in one tree take turns there, so that no commit is left where no branch or ref holds it",
+  "values": [
+    {"name": "WAIT", "value": 300.0, "date": "2026-12-08", "measurement": null, "at": "rust/gate/crates/reviews/src/reviews/clone_lock.rs:WAIT"}
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a command's commit found on no ref, or a second command refused past the wait among 200 landed tasks"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/reviews/src/reviews/clone_lock.rs holds the lock, its bound and the refusal; each command that commits takes it there"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the sessions' transcripts read by grep and jq for the commands refused past the wait and the filings that found HEAD moved under them, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/land_filing/src/file_staged/tests.rs", "why": "what a filing takes onto staging, holds back or refuses, not whose turn it is in the tree"},
+    {"tests": "rust/gate/crates/land_filing/src/file_staged/tests/", "why": "a filing's other steps (its replay, what it holds back, its doors, the tick it files), not whose turn it is in the tree"},
+    {"tests": "rust/gate/crates/lane_dispatch/src/review/own/tests.rs", "why": "how the carried task lines are laid on HEAD's text beside another writer's, not the lock they are committed under"},
+    {"tests": "rust/gate/crates/lane_dispatch/src/review/own/tests/", "why": "how the carried task lines are laid on HEAD's text beside another writer's, not the lock they are committed under"},
+    {"tests": "rust/gate/crates/arbiter/src/arbiter/filed/tests.rs", "why": "which row a ruling commits and how it is filed, not the lock it is committed under"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/clone_lock/tests.rs", "why": "plumbing: a lock that cannot be opened, and one let go while a child holds a copy of its descriptor"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs", "why": "which ledger rows are committed and the words of a failed step, not the lock they are committed under"}
+  ]
+}

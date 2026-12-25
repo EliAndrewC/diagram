@@ -15,9 +15,10 @@ pub const NAME: &str = "l7r-clone-commit.lock";
 
 // How long a writer waits on the lock, in seconds: a filing that merges, and that checks what a feature it closes still owes, runs for
 // tens of seconds.
-// PROCESS: GUESS (no ident stands yet; a knob, never a target).
+// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.wait_bounded
 pub const WAIT: f64 = 300.0;
 
+// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.lock_per_tree
 // The lock of the tree at `tree`: [`NAME`] in its own git directory.
 //
 // # Errors
@@ -42,6 +43,7 @@ impl Drop for Held {
     }
 }
 
+// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time, COMMITS_TAKE_TURNS_IN_A_TREE.wait_bounded
 // The tree's commit lock taken for `who` (the holder's line written into it), waiting `wait` seconds at most: [`Held`], which holds
 // it until it is dropped.
 //

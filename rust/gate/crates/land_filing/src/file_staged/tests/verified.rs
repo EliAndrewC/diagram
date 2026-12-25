@@ -15,6 +15,7 @@ const LEDGER: &str = "docs/records/review-ledger/2026-11.md";
 // takes the clone by ref, and moves it onto the tip only where its HEAD still stands where the filing read it. A checkout made without
 // asking would drop that commit.
 // Asserts FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout.
+// Asserts COMMITS_TAKE_TURNS_IN_A_TREE.hand_commit_unheld.
 #[test]
 fn a_commit_made_in_the_clone_under_a_filing_run_aside_is_kept() {
     let w = super::with_a_foreign_draft("file-staged-aside-raced");

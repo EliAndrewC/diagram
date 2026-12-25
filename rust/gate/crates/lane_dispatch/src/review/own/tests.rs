@@ -320,6 +320,7 @@ fn another_writer_s_edits_made_while_the_carry_files_stay_out_of_its_commit() {
 
 // The carry's commit waits on the tree's commit lock, which a filing holds: made on the clone's HEAD while a `make file-staged` ran
 // there, it would be left on no ref by the next filing.
+// Asserts COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time.
 #[test]
 fn the_carry_s_commit_waits_on_the_tree_s_commit_lock() {
     let common = scratch("carry-own-locked-common");

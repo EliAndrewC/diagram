@@ -24,6 +24,7 @@ fn free(tree: &Path, wait: f64) -> bool {
         .is_some()
 }
 
+// Asserts COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time.
 #[test]
 fn a_filing_holds_the_clone_s_commit_lock_while_it_runs() {
     let w = World::new("file-staged-locked", STAGED);

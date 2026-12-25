@@ -1,0 +1,4 @@
+what	count
+commands refused past the 300 s wait (2026-12-23, make arbiter-ruled behind make file-staged)	1
+filings that left the clone at a commit made under them (d308df3771, d59842dbc1)	2
+filings whose swap of staging was lost and whose HEAD had moved, clone or scratch tree not told apart	3

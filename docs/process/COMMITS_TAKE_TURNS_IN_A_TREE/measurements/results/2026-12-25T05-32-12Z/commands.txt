@@ -1,0 +1,5 @@
+# 2026-12-25T05:32Z, 21,981 transcripts, the oldest last written 2026-11-16; the lock dates from 2026-12-08
+grep -rhE "clone-commit\.lock is held past 300 s by make|clone's HEAD moved under the filing, [0-9a-f]{6,} -> [0-9a-f]{6,}" ~/.claude/projects --include='*.jsonl' > /tmp/lines.jsonl
+jq -r 'select(.type=="user")|[.timestamp,.cwd,(tostring|[match("(swap of refs/heads/staging was lost and the clone.s HEAD moved )?under the filing, [0-9a-f]+ -> [0-9a-f]+|held past 300 s by make[^\"\\\\]{0,40}";"g").string]|unique|join("; "))]|@tsv' /tmp/lines.jsonl | sort -u
+# then by hand: a line repeated by a later reading of the same reply counted once; lines of a test's
+# output (cwd b2 on 2026-12-16) and of this count itself (light13 on 2026-12-25) left out
