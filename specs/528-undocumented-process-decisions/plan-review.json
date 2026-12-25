@@ -4661,6 +4661,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T69": {
+   "section_sha256": "3e8898cc64f729ac359c9df1e78d2379b1d98422e53c8bb625b64a8a7d3407b8",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "two-idents",
+     "summary": "Two new idents, one per finding, instead of one named FINAL_MESSAGE_HELD",
+     "class": "within",
+     "why": "The GM asked that each undocumented decision result in a new ident or new rules; both findings are documented, and FR-003 leaves the ident to the placement checklist."
+    },
+    {
+     "id": "rules-as-code-has-them",
+     "summary": "Three rules per ident, each stated as defer.rs and estimate.rs have it today",
+     "class": "within",
+     "why": "The request says 'Document the current state of it'; FR-003 says the same."
+    },
+    {
+     "id": "placement",
+     "summary": "Five existing idents weighed and set aside, reasons kept in each history.md",
+     "class": "within",
+     "why": "This is the check for an existing decision that the GM's second message asks for."
+    },
+    {
+     "id": "reasons",
+     "summary": "Reasons taken from named task lines, commits and notes; the two that no source gives are said to be unrecorded",
+     "class": "within",
+     "why": "FR-004 as written; nothing is invented and nothing is left out silently."
+    },
+    {
+     "id": "citations",
+     "summary": "Cited in the two source files, their tests and the hour-range section of the hook suite; comments and documents alone",
+     "class": "within",
+     "why": "The request's 'annotation in the code and in the documentation', FR-005 and FR-006."
+    },
+    {
+     "id": "self-assessment",
+     "summary": "Each ident's first self-assessment records the hold and escape counts of 2026-12-25",
+     "class": "within",
+     "why": "Adds a dated record to the documentation; takes nothing away from what was asked."
+    },
+    {
+     "id": "fault-to-S19",
+     "summary": "The deferral hold's fixed feature list (461 and 464) is not fixed here: the card keeps the rule, why.md states the shortfall, S19 is filed",
+     "class": "within",
+     "why": "The request is a documentation task, and FR-006 settles this case: no tool's behavior changes and a fault found becomes a task. The shortfall is written down, not hidden."
+    },
+    {
+     "id": "exits-and-budget",
+     "summary": "One landing; done when builder-checks and the process-idents check pass, every rule is cited and both findings have an outcome",
+     "class": "within",
+     "why": "Matches SC-001 and SC-002 for this task's two findings; it waives no other criterion."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -10146,6 +10202,64 @@
      "summary": "Comments and documents alone change",
      "class": "within",
      "why": "The GM called it a documentation task with annotation in code and documents; FR-006 and SC-004."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T69 (survey findings 12.54 and 12.55: two holds on a session's final message cite a GUESS, no ident holding either)",
+    "### T69 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "two-idents",
+     "summary": "Two new idents, one per finding, instead of one named FINAL_MESSAGE_HELD",
+     "class": "within",
+     "why": "The GM asked that each undocumented decision result in a new ident or new rules; both findings are documented, and FR-003 leaves the ident to the placement checklist."
+    },
+    {
+     "id": "rules-as-code-has-them",
+     "summary": "Three rules per ident, each stated as defer.rs and estimate.rs have it today",
+     "class": "within",
+     "why": "The request says 'Document the current state of it'; FR-003 says the same."
+    },
+    {
+     "id": "placement",
+     "summary": "Five existing idents weighed and set aside, reasons kept in each history.md",
+     "class": "within",
+     "why": "This is the check for an existing decision that the GM's second message asks for."
+    },
+    {
+     "id": "reasons",
+     "summary": "Reasons taken from named task lines, commits and notes; the two that no source gives are said to be unrecorded",
+     "class": "within",
+     "why": "FR-004 as written; nothing is invented and nothing is left out silently."
+    },
+    {
+     "id": "citations",
+     "summary": "Cited in the two source files, their tests and the hour-range section of the hook suite; comments and documents alone",
+     "class": "within",
+     "why": "The request's 'annotation in the code and in the documentation', FR-005 and FR-006."
+    },
+    {
+     "id": "self-assessment",
+     "summary": "Each ident's first self-assessment records the hold and escape counts of 2026-12-25",
+     "class": "within",
+     "why": "Adds a dated record to the documentation; takes nothing away from what was asked."
+    },
+    {
+     "id": "fault-to-S19",
+     "summary": "The deferral hold's fixed feature list (461 and 464) is not fixed here: the card keeps the rule, why.md states the shortfall, S19 is filed",
+     "class": "within",
+     "why": "The request is a documentation task, and FR-006 settles this case: no tool's behavior changes and a fault found becomes a task. The shortfall is written down, not hidden."
+    },
+    {
+     "id": "exits-and-budget",
+     "summary": "One landing; done when builder-checks and the process-idents check pass, every rule is cited and both findings have an outcome",
+     "class": "within",
+     "why": "Matches SC-001 and SC-002 for this task's two findings; it waives no other criterion."
     }
    ]
   }

@@ -196,6 +196,8 @@
     "docs/process/COMPILER_PLACES_SHARED/history.md",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/history.md",
+    "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/refs.json",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/history.md",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",

@@ -1,4 +1,4 @@
-// PROCESS: GUESS
+// PROCESS: ESTIMATE_LISTS_WHAT_REMAINS.hour_range_held
 //
 // AN HOUR RANGE FOR THE WORK LEFT, WITH NO LIST OF WHAT REMAINS: a final message giving the GM an hour range for remaining work (`463
 // is about 6 to 12 hours from done`) is held unless it lists the remaining pieces, two items or more under the estimate or under a
@@ -77,11 +77,13 @@ static REMAINS: Lazy = Lazy::new(
 );
 
 // Is `s` an hour range for the work left?
+// PROCESS: ESTIMATE_LISTS_WHAT_REMAINS.time_left_only
 pub(crate) fn estimate(s: &str) -> bool {
     matches_any(&RANGE, s) && matches_any(&LEFT, s) && !matches_any(&SPENT, s)
 }
 
 // Does a list of two items or more stand under an estimate line or a lead-in naming what remains?
+// PROCESS: ESTIMATE_LISTS_WHAT_REMAINS.remaining_pieces_listed
 fn listed(lines: &[String]) -> bool {
     let mut at = 0;
     while at < lines.len() {

@@ -1,0 +1,3 @@
+# 2026-12-25, from the repository root; the guard log's 30 days hold every day since the rule landed on 2026-11-30
+make guard-log GUARD=defer
+grep -hE '^- \[ \]' specs/461-landing-lane/tasks.md specs/464-develop-to-main-tier/tasks.md

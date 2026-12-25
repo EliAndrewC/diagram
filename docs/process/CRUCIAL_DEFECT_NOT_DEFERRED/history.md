@@ -1,0 +1,30 @@
+## A defect put off is held at the turn's end (2026-11-30, 461 T229)
+
+- **Weighed**: whether a hook or a check was missing, which the GM asked in RN-058 of `docs/gm-rulings.md` after a defect of `make lane-stop`
+  (464 T58) was left to the queue; and which words, tasks and answers such a hold takes.
+- **Rejected**: `is open` alone, and waiting until a gate finishes, as words that put a defect off: `why.md` says why.
+- **Taken**: `deferral_held` with its escape; `lane_and_tools_only`, as features 461 and 464 (a CONVENTION); and `in_hand_passes` for a
+  task ranked `[blocking]`, the class 461 T228 made from the same words, or held by a builder's tree.
+- **Reopens**: a crucial defect of the lane or the tools found waiting in the queue, its deferral not held; or `DEFER_OK` taken in more than 5
+  of the last 50 landed tasks (a GUESS).
+
+## A built task is not put off (2026-11-30, 461 T241)
+
+- **Weighed**: a task whose hand-in had landed and whose box was still open, held as a deferral or passed.
+- **Taken**: `in_hand_passes` covers it, a hand-in on `develop` counting as one on `staging`, whose copy it is.
+- **Reopens**: what reopens the entry above.
+
+## A decision of its own (2026-12-25, 528 T69)
+
+- **Weighed**: the ident that owns these rules, which cited a GUESS: `GM_ESCALATIONS_FILTERED`, `DEFECTS_FIXED_WHERE_FOUND`,
+  `BUILDER_SCHEDULING_POLICY`, `EXPEDITE_BYPASSES_FULL_GATE`, `ESTIMATE_LISTS_WHAT_REMAINS`, or a new one.
+- **Rejected**: `GM_ESCALATIONS_FILTERED`, which the code once cited: it keeps from the GM what he need not see; this asks the session to act.
+- **Rejected**: `DEFECTS_FIXED_WHERE_FOUND`: it is met once a defect is filed, and this begins there.
+- **Rejected**: `BUILDER_SCHEDULING_POLICY`: it orders the tasks as they are ranked, and does not ask whether one is ranked too low.
+- **Rejected**: `EXPEDITE_BYPASSES_FULL_GATE`: it says how an urgent fix lands, once someone has called it urgent.
+- **Rejected**: `ESTIMATE_LISTS_WHAT_REMAINS`, held at the same moment for another reason: either could go and the other stand.
+- **Taken**: this ident. No rule's behavior changed.
+- **Reopens**: the lane's and the tools' defects ranked by something other than the session's judgment.
+- **Measurements**:
+  - `measurements/results/2026-12-25T08-19-30Z/`: 2 holds, both on the rule's first day and both answered by the escape, and none since. The two features
+    the code knows hold 1 open task between them, no defect of the lane. The fault is filed as S19.

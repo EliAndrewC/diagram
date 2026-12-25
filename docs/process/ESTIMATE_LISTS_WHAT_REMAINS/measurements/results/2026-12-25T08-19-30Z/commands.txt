@@ -1,0 +1,3 @@
+# 2026-12-25; the guard log's 30 days hold every day since the rule landed on 2026-12-05
+make guard-log GUARD=estimate
+make guard-log GUARD=estimate FULL=1   # each blocked line read by hand

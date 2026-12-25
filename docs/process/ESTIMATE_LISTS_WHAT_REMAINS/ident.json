@@ -1,0 +1,18 @@
+{
+  "label": "RULED",
+  "summary": "An estimate in hours of the work left lists the pieces that remain",
+  "values": [],
+  "triggers": [
+    {"kind": "event", "case": "an estimate that passed with its list and still left out a step of the plan; or more than half of the last 10 holds on a range that was not of work left (a GUESS)"}
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/guard/questions/src/guards/escalation_hooks/promise/estimate.rs holds the session's Stop over the final message"}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "make guard-log GUARD=estimate counts the holds and the escapes, each held line read for whether its hours were of work left, recorded under measurements/results/"}
+  ],
+  "untested_by_design": [
+    {"tests": "tests/hooks/test-escalation-hooks.sh", "why": "the guard's other holds, each another decision's; the section on an hour range names its rules"},
+    {"tests": "rust/guard/questions/src/guards/escalation_hooks/promise/estimate/tests.rs::each_branch_of_an_estimate_passes_its_word_check", "why": "the word check before each pattern is built, a saving of time no card rule states"}
+  ]
+}

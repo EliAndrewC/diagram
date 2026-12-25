@@ -410,6 +410,9 @@ unset L7R_OWED_NOW
 rm -f "$TR" "$FIXG/l7r-owed.jsonl" "$FIXG/l7r-promises.jsonl"
 
 echo "16. an HOUR RANGE for the work left is held unless the remaining pieces are listed (470 T123: a week of '6 to 12 hours' that missed 463's unfiled steps)"
+# Asserts ESTIMATE_LISTS_WHAT_REMAINS.hour_range_held.
+# Asserts ESTIMATE_LISTS_WHAT_REMAINS.remaining_pieces_listed.
+# Asserts ESTIMATE_LISTS_WHAT_REMAINS.time_left_only.
 : > "$TR"; turn_starts "1970-02-04T18:00:00.000Z"
 rc=0; final_stop "463 is about 6 to 12 hours from done." || rc=$?
 [ "$rc" -eq 2 ] && grep -q "AN HOUR RANGE, NO LIST OF WHAT REMAINS" "$HOOK_ERR" && grep -q "6 to 12 hours from done" "$HOOK_ERR" && ok "an hour range for the work left with no list is held, its line quoted" || no "an unlisted estimate passed" "(rc=$rc) $(cat "$HOOK_ERR")"

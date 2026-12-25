@@ -1,0 +1,90 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/estimate.rs",
+      "citation": "// PROCESS: ESTIMATE_LISTS_WHAT_REMAINS.hour_range_held"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/estimate.rs",
+      "citation": "// PROCESS: ESTIMATE_LISTS_WHAT_REMAINS.remaining_pieces_listed"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/estimate.rs",
+      "citation": "// PROCESS: ESTIMATE_LISTS_WHAT_REMAINS.time_left_only"
+    }
+  ],
+  "named_by": [
+    "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/history.md",
+    "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/refs.json",
+    "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
+    "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
+    "rust/guard/questions/src/guards/escalation_hooks/promise/estimate.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/promise/estimate/tests.rs",
+    "tests/hooks/test-escalation-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/ESTIMATE_LISTS_WHAT_REMAINS/history.md",
+      "name": "470 T123"
+    },
+    {
+      "file": "docs/process/ESTIMATE_LISTS_WHAT_REMAINS/history.md",
+      "name": "470 T125"
+    },
+    {
+      "file": "docs/process/ESTIMATE_LISTS_WHAT_REMAINS/history.md",
+      "name": "528 T69"
+    },
+    {
+      "file": "docs/process/ESTIMATE_LISTS_WHAT_REMAINS/ident.json",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/promise/estimate.rs"
+    },
+    {
+      "file": "docs/process/ESTIMATE_LISTS_WHAT_REMAINS/ident.json",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/promise/estimate/tests.rs"
+    },
+    {
+      "file": "docs/process/ESTIMATE_LISTS_WHAT_REMAINS/ident.json",
+      "name": "tests/hooks/test-escalation-hooks.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/estimate.rs",
+      "rule": "ESTIMATE_LISTS_WHAT_REMAINS.hour_range_held"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/estimate.rs",
+      "rule": "ESTIMATE_LISTS_WHAT_REMAINS.remaining_pieces_listed"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/estimate.rs",
+      "rule": "ESTIMATE_LISTS_WHAT_REMAINS.time_left_only"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/estimate/tests.rs",
+      "rule": "ESTIMATE_LISTS_WHAT_REMAINS.hour_range_held"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/estimate/tests.rs",
+      "rule": "ESTIMATE_LISTS_WHAT_REMAINS.remaining_pieces_listed"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/estimate/tests.rs",
+      "rule": "ESTIMATE_LISTS_WHAT_REMAINS.time_left_only"
+    },
+    {
+      "file": "tests/hooks/test-escalation-hooks.sh",
+      "rule": "ESTIMATE_LISTS_WHAT_REMAINS.hour_range_held"
+    },
+    {
+      "file": "tests/hooks/test-escalation-hooks.sh",
+      "rule": "ESTIMATE_LISTS_WHAT_REMAINS.remaining_pieces_listed"
+    },
+    {
+      "file": "tests/hooks/test-escalation-hooks.sh",
+      "rule": "ESTIMATE_LISTS_WHAT_REMAINS.time_left_only"
+    }
+  ]
+}

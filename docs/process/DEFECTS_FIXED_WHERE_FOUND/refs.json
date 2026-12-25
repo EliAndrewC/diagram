@@ -43,6 +43,8 @@
     }
   ],
   "named_by": [
+    "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/history.md",
+    "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/refs.json",
     "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
     "docs/process/DEFECT_IS_WRONG_OUTCOME/refs.json",
     "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",

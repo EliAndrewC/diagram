@@ -26,6 +26,7 @@ fn stop(d: &Path, last: &str) -> Option<String> {
 }
 
 // An hour range on a line of work left is an estimate; one of time spent, or with no work left named, is none.
+// Asserts ESTIMATE_LISTS_WHAT_REMAINS.time_left_only.
 #[test]
 fn what_an_estimate_is() {
     for s in [
@@ -46,6 +47,8 @@ fn what_an_estimate_is() {
 }
 
 // With no list of what remains the Stop is held, its line quoted, the unfiled steps and the escape named.
+// Asserts ESTIMATE_LISTS_WHAT_REMAINS.hour_range_held.
+// Asserts ESTIMATE_LISTS_WHAT_REMAINS.remaining_pieces_listed.
 #[test]
 fn an_unlisted_estimate_is_held() {
     let d = world("held");
@@ -68,6 +71,8 @@ fn an_unlisted_estimate_is_held() {
 
 // A list of two or more under the estimate, or under a lead-in naming what remains, passes; so do no estimate, quoted or
 // fenced words and the escape with a reason.
+// Asserts ESTIMATE_LISTS_WHAT_REMAINS.remaining_pieces_listed.
+// Asserts ESTIMATE_LISTS_WHAT_REMAINS.hour_range_held.
 #[test]
 fn what_passes() {
     let d = world("passes");
@@ -87,6 +92,7 @@ fn what_passes() {
 }
 
 // The escape with no reason is held.
+// Asserts ESTIMATE_LISTS_WHAT_REMAINS.hour_range_held.
 #[test]
 fn a_bare_escape_is_held() {
     let d = world("bare");

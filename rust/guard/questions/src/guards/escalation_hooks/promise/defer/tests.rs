@@ -36,6 +36,7 @@ fn stop(d: &Path, last: &str) -> Option<String> {
 }
 
 // The words that put a defect off are read when they name an open task of the lane's features.
+// Asserts CRUCIAL_DEFECT_NOT_DEFERRED.deferral_held.
 #[test]
 fn a_deferred_open_defect_is_held() {
     let d = world("held");
@@ -63,6 +64,9 @@ fn a_deferred_open_defect_is_held() {
 
 // A task ranked blocking, briefed (held in a pool tree), ticked, absent or of another feature is no deferral the rule holds; nor
 // words with no task, quoted words, a fenced block or a line the escape answers.
+// Asserts CRUCIAL_DEFECT_NOT_DEFERRED.lane_and_tools_only.
+// Asserts CRUCIAL_DEFECT_NOT_DEFERRED.in_hand_passes.
+// Asserts CRUCIAL_DEFECT_NOT_DEFERRED.deferral_held.
 #[test]
 fn what_passes() {
     let d = world("passes");
@@ -86,6 +90,7 @@ fn what_passes() {
 }
 
 // The phrases alone: what a final message says to put a defect off.
+// Asserts CRUCIAL_DEFECT_NOT_DEFERRED.deferral_held.
 #[test]
 fn the_deferring_phrases() {
     for yes in [
@@ -130,6 +135,7 @@ fn done(detail: &str, sha: &str) -> String {
 // A final message that lists built tasks still owed their ticks defers no defect: a task whose hand-in commit (the pool log's `done`
 // line) or done ref is on origin/main or staging is built and waits only on its tick or its landing. One whose hand-in is on neither,
 // or that has none, is still held.
+// Asserts CRUCIAL_DEFECT_NOT_DEFERRED.in_hand_passes.
 #[test]
 fn a_task_built_and_on_main_or_staging_is_not_deferred() {
     l7r_base::log::quiet();
@@ -181,6 +187,7 @@ fn a_task_built_and_on_main_or_staging_is_not_deferred() {
 // In the develop branch layout the coordinator works in a linked worktree (its `.git` a FILE) whose tasks.md holds the boxes, while the
 // pool's registry and log stand in the git common directory the resolver reads - the checkout's, where the registry names the
 // coordinator's tree. A task a builder's tree holds, or whose hand-in is on origin/main, passes; one neither is held.
+// Asserts CRUCIAL_DEFECT_NOT_DEFERRED.in_hand_passes.
 #[test]
 fn in_the_develop_branch_layout_the_registry_and_log_are_the_checkout_s() {
     l7r_base::log::quiet();
@@ -222,6 +229,7 @@ fn in_the_develop_branch_layout_the_registry_and_log_are_the_checkout_s() {
 
 // A task kept on its handout's task branch (`refs/heads/task/<feature>-<T1>[+<T2>...]`), the branch on staging, is built as one under a
 // done ref is - each of the branch's tasks, another feature's too; a branch off both is held.
+// Asserts CRUCIAL_DEFECT_NOT_DEFERRED.in_hand_passes.
 #[test]
 fn a_task_kept_on_its_task_branch_on_staging_is_not_deferred() {
     l7r_base::log::quiet();
@@ -252,6 +260,7 @@ fn a_task_kept_on_its_task_branch_on_staging_is_not_deferred() {
 }
 
 // An open task of a lane feature whose directory moved under `specs/open/features/` is a deferral still.
+// Asserts CRUCIAL_DEFECT_NOT_DEFERRED.lane_and_tools_only.
 #[test]
 fn a_deferral_is_held_where_its_feature_moved() {
     let d = world("moved");

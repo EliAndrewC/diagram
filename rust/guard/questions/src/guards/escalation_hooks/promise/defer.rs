@@ -1,4 +1,4 @@
-// PROCESS: GUESS
+// PROCESS: CRUCIAL_DEFECT_NOT_DEFERRED.deferral_held
 //
 // A KNOWN DEFECT, DEFERRED: the promise rule's neighbor on the coordinating session's Stop. A defect of the lane or the tools costs
 // every session until it is mended, so a crucial one is escalated and not left to wait its turn in the queue. A final message that
@@ -29,6 +29,7 @@ use l7r_queue::builder_queue::policy::{self, on_main};
 
 // CONVENTION: the features whose open tasks are defects of the lane or the tools every session runs: 461 is the landing lane, 464 the
 // checks a change passes on its way through `staging`, `develop` and `main`.
+// PROCESS: CRUCIAL_DEFECT_NOT_DEFERRED.lane_and_tools_only
 pub(crate) const FEATURES: [&str; 2] = ["461", "464"];
 
 // Whether `text` could match [`DEFERS`]: the words of one of its forms.
@@ -157,6 +158,7 @@ fn owed(clone: &Path, line: &str, done: &OnceCell<BTreeSet<String>>) -> Vec<Owed
                 .iter()
                 .any(|t| t.feature.starts_with(*f) && t.tasks.iter().any(|x| x == id));
             let named = format!("{f} {id}");
+            // PROCESS: CRUCIAL_DEFECT_NOT_DEFERRED.in_hand_passes
             if policy::blocking(rest)
                 || briefed
                 || out.iter().any(|o: &Owed| o.named == named)
