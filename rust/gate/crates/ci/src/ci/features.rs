@@ -1,15 +1,27 @@
 // The gated route needs a named, complete feature. Which open box holds a landing is asked of `l7r_records::features::holding`, and a
-// spec's fidelity verdict of the arbiter's `spec_verdict`, so that each has the answer the guards and the review gate have.
+// spec's fidelity verdict of the arbiter's `spec_verdict`, so that each has the answer the guards and the review gate have. The standalone
+// tasks are no feature and have no spec, so each one the push ticks answers for its own plan section, by the plan gate's judgment.
 
 use std::path::Path;
 
 use l7r_base::py_text::is_task;
 
+// What was reviewed before the work began: a feature's spec, or the plan sections of the standalone tasks the push ticks.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub enum Reviewed {
+    #[default]
+    SpecOwed,
+    Spec,
+    // why a ticked task's section is not reviewed
+    SectionsOwed(String),
+    Sections,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct FeatureStatus {
     pub name: Option<String>,
     pub exists: bool,
-    pub faithful: bool,
+    pub reviewed: Reviewed,
     pub open_tasks: Vec<String>,
 }
 
@@ -17,7 +29,9 @@ impl FeatureStatus {
     // PROCESS: PAID_CI_RUN_CONDITIONS.feature_complete
     #[must_use]
     pub fn complete(&self) -> bool {
-        self.exists && self.faithful && self.open_tasks.is_empty()
+        self.exists
+            && matches!(self.reviewed, Reviewed::Spec | Reviewed::Sections)
+            && self.open_tasks.is_empty()
     }
 
     #[must_use]
@@ -29,12 +43,23 @@ impl FeatureStatus {
             return format!("feature '{name}' has no directory with a tasks.md - if it is only filed, name the feature this work belongs to: SPECIFY_FEATURE=<NNN-slug> scripts/sync-with-main.sh done");
         }
         let mut problems = Vec::new();
-        if !self.faithful {
-            problems.push(
-                "spec.md carries no FAITHFUL verdict (docs/process/feature-work/part-1.md)"
-                    .to_owned(),
-            );
-        }
+        let reviewed = match &self.reviewed {
+            Reviewed::SpecOwed => {
+                problems.push(
+                    "spec.md carries no FAITHFUL verdict (docs/process/feature-work/part-1.md)"
+                        .to_owned(),
+                );
+                ""
+            }
+            Reviewed::SectionsOwed(why) => {
+                problems.push(format!(
+                    "a standalone task this push ticks has no reviewed plan section: {why}"
+                ));
+                ""
+            }
+            Reviewed::Spec => "spec FAITHFUL",
+            Reviewed::Sections => "no plan section owes a review",
+        };
         if !self.open_tasks.is_empty() {
             let shown = self
                 .open_tasks
@@ -54,7 +79,7 @@ impl FeatureStatus {
             ));
         }
         if problems.is_empty() {
-            return format!("feature {name}: no task holds this landing (an open task nobody started holds none), spec FAITHFUL");
+            return format!("feature {name}: no task holds this landing (an open task nobody started holds none), {reviewed}");
         }
         format!("feature {name}: {}", problems.join(" | "))
     }
@@ -110,12 +135,20 @@ pub fn feature_status(root: &Path, name: Option<&str>) -> FeatureStatus {
         .filter(|t| held.iter().any(|h| h.starts_with(t)))
         .map(|t| t.chars().take(80).collect())
         .collect();
+    // PROCESS: PAID_CI_RUN_CONDITIONS.feature_complete
     // PROCESS: SPEC_VERDICT_READ_ONCE.one_reader
-    let faithful = !crate::arbiter::spec_verdict(&dir).is_empty();
+    let reviewed = if l7r_records::features::lookup::is_home_dir(&dir) {
+        l7r_gate_plan::plan::standalone_held(root, "origin/main...HEAD", "HEAD")
+            .map_or(Reviewed::Sections, Reviewed::SectionsOwed)
+    } else if crate::arbiter::spec_verdict(&dir).is_empty() {
+        Reviewed::SpecOwed
+    } else {
+        Reviewed::Spec
+    };
     FeatureStatus {
         name: owned,
         exists: true,
-        faithful,
+        reviewed,
         open_tasks,
     }
 }

@@ -297,6 +297,44 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T12": {
+   "section_sha256": "ad2a12979a3719ba9e8b58beced83a5dd1d9266eb15971b86680bc844c1f4b86",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "For the standalone tasks' home, the open-started-line question and each closed task's section review stand in the spec verdict's place",
+     "class": "within",
+     "why": "The task line asks for exactly this: pass over the spec question there and ask what the task's own line and plan section owe. A feature's answer is unchanged."
+    },
+    {
+     "id": "D2",
+     "summary": "Reuse the plan gate's own judgment: a current CLEAR review or the close-out; a withdrawn task owes none; past the builder tier only the close-out is asked",
+     "class": "within",
+     "why": "What a section owes is what the existing plan gate says it owes; the block applies that rule and adds no exemption of its own."
+    },
+    {
+     "id": "D3",
+     "summary": "No escape is added; a task ticked under PLAN_REVIEW_OK is refused here until its review is recorded",
+     "class": "within",
+     "why": "The condition has no escape for a feature either, and the task line asks for none. The refusal ends once the review is recorded, so the run can start."
+    },
+    {
+     "id": "D4",
+     "summary": "The push's plan gate still leaves the standalone home out; only the paid-CI condition's answer changes",
+     "class": "within",
+     "why": "The task line names only the paid CI condition in ci/features.rs. The plan gate's scope is existing behavior the task does not ask to change, and the block says each tick already asks the review."
+    },
+    {
+     "id": "D5",
+     "summary": "The class is limited to the readers of a spec's verdict; spec_owes is left alone as it already passes over a directory with no spec.md",
+     "class": "within",
+     "why": "The defect is asking a spec verdict of a home with no spec; the one reader that did so is fixed."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -464,6 +502,18 @@
   },
   "### T09 Approach (checklist part A)": {
    "sha256": "096d66135817551e0cf063ca05a9d0dbc9997afa10d0d048c698086b3cb6cf71",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T12 (a paid CI run for a standalone task asked for a spec it has none of)": {
+   "sha256": "7d20b186e0fc2351d5af2cc4c48578a590f23a9424957aa2d3076b4eeb727eff",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T12 Approach (checklist part A)": {
+   "sha256": "19520fb0d067c141be3aa1a9652467def5475091c2a409d0fdcb2ba20cc31a0e",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -1276,6 +1326,46 @@
      "summary": "Tests: the ranking with the ref standing, a docs line beside the same words of another kind, and a flow test of a real build-half hand-in with the runner's pick after it; done is measured as that pick being KIND=closing-half",
      "class": "within",
      "why": "Covers both things the line asks for and narrows neither."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T12 (a paid CI run for a standalone task asked for a spec it has none of)",
+    "### T12 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "For the standalone tasks' home, the open-started-line question and each closed task's section review stand in the spec verdict's place",
+     "class": "within",
+     "why": "The task line asks for exactly this: pass over the spec question there and ask what the task's own line and plan section owe. A feature's answer is unchanged."
+    },
+    {
+     "id": "D2",
+     "summary": "Reuse the plan gate's own judgment: a current CLEAR review or the close-out; a withdrawn task owes none; past the builder tier only the close-out is asked",
+     "class": "within",
+     "why": "What a section owes is what the existing plan gate says it owes; the block applies that rule and adds no exemption of its own."
+    },
+    {
+     "id": "D3",
+     "summary": "No escape is added; a task ticked under PLAN_REVIEW_OK is refused here until its review is recorded",
+     "class": "within",
+     "why": "The condition has no escape for a feature either, and the task line asks for none. The refusal ends once the review is recorded, so the run can start."
+    },
+    {
+     "id": "D4",
+     "summary": "The push's plan gate still leaves the standalone home out; only the paid-CI condition's answer changes",
+     "class": "within",
+     "why": "The task line names only the paid CI condition in ci/features.rs. The plan gate's scope is existing behavior the task does not ask to change, and the block says each tick already asks the review."
+    },
+    {
+     "id": "D5",
+     "summary": "The class is limited to the readers of a spec's verdict; spec_owes is left alone as it already passes over a directory with no spec.md",
+     "class": "within",
+     "why": "The defect is asking a spec verdict of a home with no spec; the one reader that did so is fixed."
     }
    ]
   }

@@ -18,6 +18,8 @@ pub(super) struct Side {
     // the archived plan sections
     pub(super) done: String,
     pub(super) review: Option<String>,
+    // the tasks that are files of their own
+    files: Vec<l7r_records::features::task_file::Listed>,
 }
 
 // Where `rev` holds the feature whose directory is `feature` now: a feature that closed or reopened since stood in the other folder.
@@ -53,7 +55,23 @@ impl Side {
             plan: task_view::with_sections(archive::plan_parts::full_with(&at), &files, true),
             done: task_view::with_sections(archive::text(&at, archive::PLAN_DONE), &files, false),
             review: at(RECORD),
+            files,
         }
+    }
+
+    // The standalone tasks' home, its plan with the section of each task it holds closed and `then` does not. A tick closes a standalone
+    // task's file with its section in it, and a section read as archived is judged on no review: the push would never be asked of what it
+    // ticks.
+    pub(super) fn landing(mut self, then: Option<&Self>) -> Self {
+        let before = then
+            .map(|t| scope_of(&t.tasks, &[]).tasks)
+            .unwrap_or_default();
+        for file in &mut self.files {
+            file.open = file.open || !before.contains(file.id());
+        }
+        self.plan = task_view::with_sections(String::new(), &self.files, true);
+        self.done = task_view::with_sections(String::new(), &self.files, false);
+        self
     }
 
     // Each block of the plan and its archive as it reads, wherever it stands: the archive's markers and own head aside, and an unfilled
@@ -145,4 +163,18 @@ pub fn unreviewed(root: &Path, range: &str, reference: &str) -> Vec<(String, Opt
             (feature, held.map(|(_, reason, _)| reason))
         })
         .collect()
+}
+
+// Why the standalone tasks that the push of `range` ticks do not have their plan sections reviewed at `reference`, or None: the judgment a
+// feature's push is asked ([`super::held_row`]), of the standalone tasks' home. A paid CI run asks it in place of the spec's verdict, since
+// a standalone task has no spec. Past review-tier `builder` a task owes no review of its own, and a task whose procedure replaces the
+// review still owes its close-out, as [`newly_held`] keeps.
+#[must_use]
+pub fn standalone_held(root: &Path, range: &str, reference: &str) -> Option<String> {
+    let home = spec_dir::rel(root, l7r_base::names::STANDALONE);
+    let base = range_base(root, range);
+    let builder = l7r_lane_facts::knobs::review_tier_at(root).at_builder();
+    super::held_row(root, base.as_deref(), reference, &home)
+        .filter(|(rule, ..)| builder || *rule == "procedure-close-owed")
+        .map(|(_, reason, _)| reason)
 }

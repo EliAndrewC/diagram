@@ -13,6 +13,7 @@ reads = ["scripts/"]
 fancy-regex = { workspace = true }
 l7r_gate_arbiter = { path = "../arbiter" }
 l7r_gate_core = { path = "../core" }
+l7r_gate_plan = { path = "../plan" }
 l7r_gate_tree = { path = "../tree" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }

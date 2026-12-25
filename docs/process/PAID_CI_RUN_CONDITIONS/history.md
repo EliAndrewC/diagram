@@ -1,3 +1,11 @@
+## 2026-12-25: a standalone task is asked its plan section's review, not a spec (527 T12)
+
+- **Weighed**: `feature_complete` asked every push for a FAITHFUL spec. A standalone task has none by design, so its
+  gated push could never pass, found by 498 T28 in the code. Either the question is dropped for it, or the task's own review stands there.
+- **Taken**: its own review: each standalone task the push ticks has its plan section reviewed, by the plan gate's judgment of a feature's push.
+- **Rejected**: asking nothing in the spec's place: engine code would then land by this route with no review asked at the push.
+- **Reopens**: a gated push of a standalone task refused by this rule although its tick found the section reviewed.
+
 ## 2026-12-24: the card states the local conditions, each a rule (523 T14)
 
 - **Weighed**: the old decision gave three conditions in its text and five in the guard table's row it carried, the paid build's. Either the

@@ -18,6 +18,10 @@
       "citation": "// PROCESS: PAID_CI_RUN_CONDITIONS.feature_complete"
     },
     {
+      "file": "rust/gate/crates/ci/src/ci/features.rs",
+      "citation": "// PROCESS: PAID_CI_RUN_CONDITIONS.feature_complete"
+    },
+    {
       "file": "rust/gate/crates/ci/src/ci/gated.rs",
       "citation": "// PROCESS: PAID_CI_RUN_CONDITIONS.all_conditions_shown"
     },
@@ -143,6 +147,10 @@
     },
     {
       "file": "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
+      "name": "498 T28"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
       "name": "523 T14"
     },
     {
@@ -156,6 +164,10 @@
     {
       "file": "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
       "name": "524 T12"
+    },
+    {
+      "file": "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
+      "name": "527 T12"
     },
     {
       "file": "docs/process/PAID_CI_RUN_CONDITIONS/ident.json",

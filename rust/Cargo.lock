@@ -842,6 +842,7 @@ dependencies = [
  "l7r_gate_arbiter",
  "l7r_gate_core",
  "l7r_gate_owed",
+ "l7r_gate_plan",
  "l7r_gate_registry",
  "l7r_gate_research",
  "l7r_gate_tree",

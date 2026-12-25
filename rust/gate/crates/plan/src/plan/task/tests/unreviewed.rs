@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use super::super::super::template::stubs;
 use super::super::super::tests::{current, feature_at, git, repo, repo_at};
-use super::super::{newly_held, push_owed, unreviewed};
+use super::super::{newly_held, push_owed, standalone_held, unreviewed};
 
 const DONE: &str = "## T04 the drain\n\n- one drain a tub\n\n";
 const REVIEW: &str = "plan-review.json";
@@ -263,4 +263,55 @@ fn a_new_finding_on_a_feature_refused_already_holds_the_move() {
         gone.len() == 1 && gone[0].1.contains("no plan-review.json"),
         "{gone:?}"
     );
+}
+
+// Each standalone task a push ticks is held until its section is CLEAR, an open one never, and none past review-tier `builder`.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.push_held.
+#[test]
+fn the_standalone_tasks_a_push_ticks_are_held_on_their_sections_reviews() {
+    let home = "specs/open/standalone-tasks";
+    let file = |id: &str| {
+        format!(
+            "---\nid: {id}\ntitle: the {id} tub\n---\n\n## {id} the tub\n\n- by the door of {id}\n"
+        )
+    };
+    let world = |tier: &str| {
+        let root = repo_at(tier);
+        std::fs::create_dir_all(root.join(home)).unwrap();
+        for id in ["S1", "S2"] {
+            std::fs::write(root.join(home).join(format!("{id}.md")), file(id)).unwrap();
+        }
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", "filed"]);
+        root
+    };
+    let tick = |root: &Path, id: &str, review: Option<serde_json::Value>| {
+        let closed = root.join("specs/closed/standalone-tasks");
+        std::fs::create_dir_all(&closed).unwrap();
+        let name = format!("{id}.md");
+        std::fs::rename(root.join(home).join(&name), closed.join(&name)).unwrap();
+        if let Some(review) = review {
+            std::fs::write(root.join(home).join(REVIEW), review.to_string()).unwrap();
+        }
+        git(root, &["add", "-A"]);
+        git(root, &["commit", "-qm", id]);
+        standalone_held(root, "HEAD^..HEAD", "HEAD")
+    };
+    let root = world("builder");
+    assert_eq!(standalone_held(&root, "HEAD..HEAD", "HEAD"), None);
+    let missing = tick(&root, "S1", None).unwrap();
+    assert!(missing.contains("no plan-review.json"), "{missing}");
+    let clear = |id: &str| {
+        let body = format!("## {id} the tub\n\n- by the door of {id}\n");
+        let sha = super::super::super::sections::block_digest(&body);
+        serde_json::json!({"blocks": {format!("## {id} the tub"): {"sha256": sha, "verdict": "CLEAR"}}})
+    };
+    // reviewed, but for another task
+    let root = world("builder");
+    let stale = tick(&root, "S1", Some(clear("S2"))).unwrap();
+    assert!(stale.contains("S1 the tub"), "{stale}");
+    let root = world("builder");
+    assert_eq!(tick(&root, "S1", Some(clear("S1"))), None);
+    let root = world("develop-to-main");
+    assert_eq!(tick(&root, "S1", None), None);
 }

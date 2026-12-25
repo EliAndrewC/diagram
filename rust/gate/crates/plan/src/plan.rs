@@ -60,7 +60,7 @@ use sections::{blocks, digest, task_sections};
 use status::owed;
 pub use status::{unwritten, Shared, RECORD};
 use task::resolve;
-pub use task::{newly_held, touched_features, unreviewed};
+pub use task::{newly_held, standalone_held, touched_features, unreviewed};
 
 pub use l7r_gate_core::plan::*;
 

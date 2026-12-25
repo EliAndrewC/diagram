@@ -445,7 +445,11 @@ fn held_row(
     reference: &str,
     feature: &str,
 ) -> Option<super::status::Held> {
-    show(root, reference, &format!("{feature}/tasks.md"))?;
+    // the standalone tasks' home has no list and no plan: each of its tasks is a file, its section in it
+    let home = lookup::is_home_dir(Path::new(feature));
+    if !home {
+        show(root, reference, &format!("{feature}/tasks.md"))?;
+    }
     let now = pushed::Side::at(root, reference, feature);
     // `now.tasks` holds the archived tasks too: a feature whose ticked tasks all moved to tasks-done.md still owes its review
     if !has_ticked(&now.tasks) {
@@ -455,8 +459,17 @@ fn held_row(
     if then.as_ref().is_some_and(|then| !pushed::asks(&now, then)) {
         return None;
     }
-    let number = lookup::read(feature).map_or("", |r| r.unit.name());
-    let number = number.split('-').next().unwrap_or_default();
+    let now = if home {
+        now.landing(then.as_ref())
+    } else {
+        now
+    };
+    let number = if home {
+        l7r_base::names::STANDALONE
+    } else {
+        let name = lookup::read(feature).map_or("", |r| r.unit.name());
+        name.split('-').next().unwrap_or_default()
+    };
     // the push answers for what it lands and what it changes, never an open task's section nor a block it leaves as it was
     // ([`push_scope`]): the tasks and the plan at the range's base read beside the reference's
     let was = then.as_ref().map(|t| (t.tasks.as_str(), t.plan.as_str()));
@@ -472,7 +485,8 @@ fn held_row(
         .tasks
         .retain(|t| l7r_records::features::moved::moved_in(&moves, number, t).is_none());
     // the whole plan at the reference, its rolled-over parts too; None where it has no plan.md
-    let plan = show(root, reference, &format!("{feature}/plan.md")).map(|_| now.plan.as_bytes());
+    let plan = (home || show(root, reference, &format!("{feature}/plan.md")).is_some())
+        .then_some(now.plan.as_bytes());
     let history = History::new(&root.join(feature).join("plan.md"), reference);
     judge_held(
         plan,
@@ -512,7 +526,7 @@ pub(super) fn resolve(feature: &str, root: &Path) -> Option<PathBuf> {
 }
 
 mod pushed;
-pub use pushed::{newly_held, unreviewed};
+pub use pushed::{newly_held, standalone_held, unreviewed};
 
 #[cfg(test)]
 mod tests;

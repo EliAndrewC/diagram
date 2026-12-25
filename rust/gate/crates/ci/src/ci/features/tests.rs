@@ -1,7 +1,7 @@
 // A named, complete feature; what holds a landing is read from the clone's active task.
 
-use super::super::fixtures::{held_repo, put, scratch};
-use super::{active_feature, feature_status, FeatureStatus};
+use super::super::fixtures::{commit, git, held_repo, put, scratch};
+use super::{active_feature, feature_status, FeatureStatus, Reviewed};
 
 #[test]
 fn no_name_and_a_missing_directory_each_say_what_to_do() {
@@ -45,7 +45,7 @@ fn only_the_held_box_counts_and_a_missing_verdict_is_named_beside_it() {
         r#"{"feature": "9-x", "task": "T01"}"#,
     );
     let st = feature_status(&dir, Some("9-x"));
-    assert!(st.exists && !st.faithful && !st.complete());
+    assert!(st.exists && st.reviewed == Reviewed::SpecOwed && !st.complete());
     assert_eq!(st.open_tasks, ["T01 open and held"]);
     assert!(
         st.why().contains("no FAITHFUL verdict")
@@ -67,7 +67,7 @@ fn a_long_list_is_cut_at_three_and_an_unreadable_mark_holds_nothing() {
     let many = FeatureStatus {
         name: Some("9-x".to_owned()),
         exists: true,
-        faithful: true,
+        reviewed: Reviewed::Spec,
         open_tasks: vec![
             "a".to_owned(),
             "b".to_owned(),
@@ -108,7 +108,8 @@ fn the_merge_and_the_review_gate_read_one_verdict() {
             "specs/9-x/spec.md",
             &format!("# F\n\n## Review history\n{body}"),
         );
-        assert_eq!(feature_status(&dir, Some("9-x")).faithful, want,);
+        let st = feature_status(&dir, Some("9-x"));
+        assert_eq!(st.reviewed == Reviewed::Spec, want);
     }
 }
 
@@ -133,4 +134,28 @@ fn the_standalone_home_is_there_and_a_late_notes_box_holds() {
     put(&dir, ".git/active-task", mark);
     let st = feature_status(&dir, Some("9-x"));
     assert_eq!(st.open_tasks, ["T01a a late note"]);
+}
+
+// Catches a standalone task's push refused for a spec that it has none of by design, and one let through with its section unreviewed.
+#[test]
+fn a_standalone_task_is_asked_its_section_s_review_and_never_a_spec() {
+    // Asserts PAID_CI_RUN_CONDITIONS.feature_complete.
+    let dir = held_repo("standalone-review");
+    let tier = r#"{"review-tier": {"state": "builder"}}"#;
+    put(&dir, l7r_lane_facts::switches::FILE, tier);
+    let task = "---\nid: S2\ntitle: two\n---\n\n### S2 (why)\n\n- **Approach**: a door.\n";
+    put(&dir, "specs/open/standalone-tasks/S2.md", task);
+    commit(&dir, "specs/open/standalone-tasks/note.md", "filed\n");
+    git(&dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    // nothing ticked: no section owes a review, and no spec is asked for
+    let st = feature_status(&dir, Some("standalone-tasks"));
+    assert!(st.complete(), "{}", st.why());
+    assert!(st.why().ends_with("no plan section owes a review"));
+    std::fs::remove_file(dir.join("specs/open/standalone-tasks/S2.md")).unwrap();
+    commit(&dir, "specs/closed/standalone-tasks/S2.md", task);
+    let st = feature_status(&dir, Some("standalone-tasks"));
+    let why = st.why();
+    let owed = why.contains("no reviewed plan section: no plan-review.json");
+    assert!(owed && !why.contains("FAITHFUL"), "{why}");
+    assert!(!st.complete());
 }
