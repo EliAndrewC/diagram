@@ -503,6 +503,69 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T10": {
+   "section_sha256": "02bc84ecae885a308ccccda672450c10304caeaded5ab9751d3c1d0ee81db2f7",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Every listed git form that names a task/ branch is refused, not only update-ref, with the existing refusal and log key; an update-ref onto an existing task/ branch is refused too",
+     "class": "within",
+     "why": "The task names update-ref and says a local branch made by hand is refused; the plan covers that form and the rest of the class it found."
+    },
+    {
+     "id": "D1-push-path",
+     "summary": "A push whose repository is written as a path (., ../b2, /diagram, file://) is refused, another clone's path included, with the escape for that case",
+     "class": "within",
+     "why": "Closes round 1's D2-push-local: git push . HEAD:refs/heads/task/f is now refused. Refusing another clone's path too refuses more, not less, and the reasoned escape stays."
+    },
+    {
+     "id": "D1-kept",
+     "summary": "Forms refused before this task stay refused, rename and copy onto a task/ name included",
+     "class": "within",
+     "why": "Keeps the rule as it stands; nothing is dropped."
+    },
+    {
+     "id": "D2",
+     "summary": "Deletes, reads, fetches to other destinations, a push to a named remote or a URL, a push that deletes, and a quoted mention still pass",
+     "class": "within",
+     "why": "None of these makes a task/ branch in this repository, which is what the task asks to refuse; the push that did so is now under D1."
+    },
+    {
+     "id": "D2-host-repo",
+     "summary": "A push to a path under /host-l7r-repo passes",
+     "class": "within",
+     "why": "The destination is the host's own clone, so no branch is made here. The wider fault, that path named anywhere in the command, is stated and filed as T09."
+    },
+    {
+     "id": "D3",
+     "summary": "update-ref --stdin is read where the command writes its input; other input is left to the existing rewound refusal",
+     "class": "within",
+     "why": "Both cases end refused by the plan's account, so no form of update-ref is left passing."
+    },
+    {
+     "id": "D4",
+     "summary": "why.md loses the sentence that an update-ref passes; history.md gains the entry; the card's rule stays",
+     "class": "within",
+     "why": "The task says the decision's text stands and the code is fixed; the sentence removed describes the old code."
+    },
+    {
+     "id": "left-T09",
+     "summary": "Branches outside task/, branches made through bash -c, eval or a heredoc to bash, and the /host-l7r-repo exemption are left to T09",
+     "class": "within",
+     "why": "The task is the task/ branch made by a git command such as update-ref; these are said to be T09's own filed parts, which lands before T13."
+    },
+    {
+     "id": "left-switch-guess",
+     "summary": "git switch or checkout task/x that makes the local branch by git's guess from origin/task/x still passes",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1. The words are those of a plain switch, which creation_alone passes, and a guard that reads words cannot tell the two apart; refusing it would refuse every switch to a task/ branch the handout made."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -550,6 +613,18 @@
   },
   "### T40 Approach (checklist part A)": {
    "sha256": "0be6cd5fab2f080f2f59f1230e6c1f423fca7522574f602a0bb5d2fed4852ebe",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T10 (process-drift in 523 T11's close-out: a hand `git update-ref` makes a `task/` branch unrefused)": {
+   "sha256": "2bb56101a04811ec5d28c237826af9ef73d020a14ada1af31d4ef08b5fd8e810",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T10 Approach (checklist part A)": {
+   "sha256": "1ae37fcbeda77b1782118161d58373bd4115afcf0fdfc637efb4322eb025da77",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -795,6 +870,128 @@
      "summary": "Tests of each refused form and one taken; card line, why.md and history updated",
      "class": "within",
      "why": "The task line asks for its test; the record edits describe the rule as carried out and change no rule."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T10 (process-drift in 523 T11's close-out: a hand `git update-ref` makes a `task/` branch unrefused)",
+    "### T10 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Every listed form naming a task/ branch is refused under the existing key and message, an update-ref onto an existing task/ branch included",
+     "class": "within",
+     "why": "The task line decides that a local branch made by hand is refused and asks for the code to follow; this covers update-ref and its class, wider than the one form named."
+    },
+    {
+     "id": "D2",
+     "summary": "Deleting or reading forms, a fetch whose destination is not a local task/ branch, a push to another repository and a quoted mention still pass",
+     "class": "within",
+     "why": "None of these makes a local task/ branch, so none is what the task asks to have refused."
+    },
+    {
+     "id": "D2-push-local",
+     "summary": "D2 passes 'a hand push' with no distinction, so a push whose destination is this repository (git push . HEAD:refs/heads/task/f) also passes",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "It makes a local task/ branch by hand: run in a scratch repository 2026-12-24, it exited 0 and refs/heads/task/pushed existed. It is the twin of git fetch . HEAD:task/f, which D1 refuses, and the destination is in the command's own words. The reason to leave a push to a remote (no local branch is made) does not reach it, and passing it defeats the section's own goal, 'whatever git command it uses'. The plan cites history.md 463 T157 for hand pushes but does not say that entry covers a push to this repository; its text is not in the bundle and was not read."
+    },
+    {
+     "id": "D3",
+     "summary": "update-ref --stdin is read where the command writes its input; input it does not write is left to the existing rewound refusal",
+     "class": "within",
+     "why": "By the plan's account both cases end refused, so nothing asked for is left passing."
+    },
+    {
+     "id": "D4",
+     "summary": "why.md loses the sentence that an update-ref passes, history.md gains the entry, the card's rule stays",
+     "class": "within",
+     "why": "The task line says the decision's text stands and the code follows; the removed sentence describes the fault being fixed."
+    },
+    {
+     "id": "left-T09",
+     "summary": "Branches outside task/, bash -c, eval or a heredoc to bash, and /host-l7r-repo anywhere are left to T09, filed to land before T13",
+     "class": "within",
+     "why": "T10's line is about the git forms the reader knows; the rest is filed work of the same feature by the plan's account, deferred and not dropped."
+    },
+    {
+     "id": "left-switch-guess",
+     "summary": "git switch or checkout task/x that makes the local branch by git's guess from origin/task/x still passes",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The words are identical to a switch to an existing branch, which the decision's own creation_alone clause passes by the plan's account; refusing them would refuse that switch, contrary to the text that stands."
+    }
+   ],
+   "tasks": [
+    "T10"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T10 (process-drift in 523 T11's close-out: a hand `git update-ref` makes a `task/` branch unrefused)",
+    "### T10 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Every listed git form that names a task/ branch is refused, not only update-ref, with the existing refusal and log key; an update-ref onto an existing task/ branch is refused too",
+     "class": "within",
+     "why": "The task names update-ref and says a local branch made by hand is refused; the plan covers that form and the rest of the class it found."
+    },
+    {
+     "id": "D1-push-path",
+     "summary": "A push whose repository is written as a path (., ../b2, /diagram, file://) is refused, another clone's path included, with the escape for that case",
+     "class": "within",
+     "why": "Closes round 1's D2-push-local: git push . HEAD:refs/heads/task/f is now refused. Refusing another clone's path too refuses more, not less, and the reasoned escape stays."
+    },
+    {
+     "id": "D1-kept",
+     "summary": "Forms refused before this task stay refused, rename and copy onto a task/ name included",
+     "class": "within",
+     "why": "Keeps the rule as it stands; nothing is dropped."
+    },
+    {
+     "id": "D2",
+     "summary": "Deletes, reads, fetches to other destinations, a push to a named remote or a URL, a push that deletes, and a quoted mention still pass",
+     "class": "within",
+     "why": "None of these makes a task/ branch in this repository, which is what the task asks to refuse; the push that did so is now under D1."
+    },
+    {
+     "id": "D2-host-repo",
+     "summary": "A push to a path under /host-l7r-repo passes",
+     "class": "within",
+     "why": "The destination is the host's own clone, so no branch is made here. The wider fault, that path named anywhere in the command, is stated and filed as T09."
+    },
+    {
+     "id": "D3",
+     "summary": "update-ref --stdin is read where the command writes its input; other input is left to the existing rewound refusal",
+     "class": "within",
+     "why": "Both cases end refused by the plan's account, so no form of update-ref is left passing."
+    },
+    {
+     "id": "D4",
+     "summary": "why.md loses the sentence that an update-ref passes; history.md gains the entry; the card's rule stays",
+     "class": "within",
+     "why": "The task says the decision's text stands and the code is fixed; the sentence removed describes the old code."
+    },
+    {
+     "id": "left-T09",
+     "summary": "Branches outside task/, branches made through bash -c, eval or a heredoc to bash, and the /host-l7r-repo exemption are left to T09",
+     "class": "within",
+     "why": "The task is the task/ branch made by a git command such as update-ref; these are said to be T09's own filed parts, which lands before T13."
+    },
+    {
+     "id": "left-switch-guess",
+     "summary": "git switch or checkout task/x that makes the local branch by git's guess from origin/task/x still passes",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1. The words are those of a plain switch, which creation_alone passes, and a guard that reads words cannot tell the two apart; refusing it would refuse every switch to a task/ branch the handout made."
     }
    ]
   }

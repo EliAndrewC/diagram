@@ -60,3 +60,14 @@
 - **Taken**: the text stands, decided before the conversion ("a local branch made by hand is refused"), and the code is to follow, filed as 524 T09, 524 T10.
 - **Rejected**: the text brought to the code: it would let branches made by hand pass with no refusal and no logged reason.
 - **Reopens**: `NO_BRANCH_OK` logged for a plain `git branch <name>` or `git worktree add -b` in more than 5% of the last 100 landed tasks (a GUESS; a bound from above, each escape taken as a task of its own) (524 T09); the guard log shows refusals of `bash -c` or heredoc text that merely quoted a branch command, as a title or message does, and made no branch when run (524 T09); a session helping in `/host-l7r-repo` is refused a branch there because the guard, judging which repository git acts on, could not tell it from this project's (524 T09); a builder's lost `task/` ref has to be put back by a hand `git update-ref` in a case where `make builder-tree` cannot remake it and `NO_BRANCH_OK` cannot be given (524 T10).
+
+## The other git commands that make a `task/` branch are read (2026-12-24, 524 T10)
+
+- **Weighed**: `git update-ref` alone added to the forms the guard read, against the other git commands that make a local branch too.
+- **Taken**: the others too, for a `task/` name (`task_branch_by_handout`): `update-ref` with its `--stdin`,
+  `symbolic-ref`, a fetch or pull into the branch, `stash branch`, `--orphan`, `-t` on a remote's `task/` branch, and an option written
+  in one word with its name or with other options. A push to a repository named by its path (`git push . HEAD:task/x`) is one of them:
+  it makes the branch here. A push to GitHub still passes, as 463 T157 left it.
+- **Rejected**: `update-ref` alone: in a scratch repository `symbolic-ref` and a fetch made the branch as well.
+- **Reopens**: a builder's lost `task/` ref has to be put back by hand in a case where `make builder-tree` cannot remake it and
+  `NO_BRANCH_OK` cannot be given.
