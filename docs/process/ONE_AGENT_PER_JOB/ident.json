@@ -1,0 +1,35 @@
+{
+  "label": "CONVENTION",
+  "summary": "A review or a feature's drafting that one agent has in hand is not given to a second",
+  "values": [
+    {"name": "WINDOW_S", "value": 3600, "date": "2026-12-09", "measurement": null, "at": "rust/guard/builders/src/guards/pool_idle_hooks/amending.rs:WINDOW_S"},
+    {"name": "FIRST_LINE_MAX", "value": 262144, "date": "2026-12-09", "measurement": 1, "at": "rust/guard/builders/src/guards/pool_idle_hooks/amending.rs:FIRST_LINE_MAX"}
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a review recorded twice, or two drafters on one feature at once, with no escape; or a drafter's prompt longer than FIRST_LINE_MAX"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/builders/src/guards/pool_idle_hooks/twice.rs refuses a second tier-cycle for a batch"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/builders/src/guards/pool_idle_hooks/amending.rs refuses a second drafter of a feature, dispatched or resumed"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the lane's findings.jsonl read for reviews recorded twice, the spec-cycle transcripts for runs on one feature at once, and the guard log for refusals and escapes, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/guard/builders/src/guards/pool_idle_hooks/tests.rs", "why": "the guard's other rules, on the Stop, the lane's hold, the owed list and a second wait (COORDINATOR_KEPT_AWAKE, LANE_HOLD_RELEASED, POOL_TREES_KEPT_BUSY); the two refusals are asserted in twice/tests.rs, amending/tests.rs and the suite's own sections"},
+    {"tests": "rust/guard/builders/src/guards/pool_idle_hooks/tests/", "why": "the guard's other rules, on the Stop, the lane's hold, the owed list and a second wait (COORDINATOR_KEPT_AWAKE, LANE_HOLD_RELEASED, POOL_TREES_KEPT_BUSY); the two refusals are asserted in twice/tests.rs, amending/tests.rs and the suite's own sections"},
+    {"tests": "tests/hooks/test-pool-idle-hooks.sh", "why": "the guard's other rules, on the Stop, the lane's hold, the owed list and a second wait (COORDINATOR_KEPT_AWAKE, LANE_HOLD_RELEASED, POOL_TREES_KEPT_BUSY); the two refusals are asserted in twice/tests.rs, amending/tests.rs and the suite's own sections"}
+  ]
+}

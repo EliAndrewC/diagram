@@ -1,0 +1,8 @@
+# 2026-12-25T06:08Z, develop's guard; F is <git common dir>/l7r-lane/findings.jsonl
+jq -rc 'select(.event=="reviewed" or .event=="fixed")|[.event,.batch,(.commit//"")]|@tsv' $F | sort | uniq -c    # the records, and those written twice
+jq -r 'select((.event=="reviewed" or .event=="fixed") and .utc>"2026-12-08T20:05")|.batch' $F | wc -l    # those since one_tier_cycle_a_batch reached develop
+bash overlap.sh /tmp/cycles.txt    # the spec-cycle runs
+awk '$2!="none"{k=$1" "$2; if(k==p && $3<e) print $2,e,$3,$5; if(k!=p||$4>e) e=$4; p=k}' /tmp/cycles.txt    # those that began before another on the feature ended
+make guard-log | grep -E 'cycle-twice|_CYCLE_OK'    # the refusals and escapes
+# the 2026-12-23 pair replayed: the first run's transcript and its meta with no "finished", copied; the second's dispatch as the hook's
+# input, transcript_path beside the copy; L7R_LANE_AGENT unset, L7R_SESSION_PROC an empty directory: tests/hooks/pool-idle-hooks.sh pretool

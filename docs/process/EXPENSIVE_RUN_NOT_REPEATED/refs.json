@@ -91,6 +91,8 @@
     "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
+    "docs/process/ONE_AGENT_PER_JOB/history.md",
+    "docs/process/ONE_AGENT_PER_JOB/refs.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",

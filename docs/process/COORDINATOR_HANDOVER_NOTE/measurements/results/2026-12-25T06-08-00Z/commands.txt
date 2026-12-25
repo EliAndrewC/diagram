@@ -1,0 +1,4 @@
+# 2026-12-25T06:08Z; D is <git common dir>/l7r-handover, P the main checkout's folder under ~/.claude/projects
+jq -c '{utc,session,tokens}' $D/log.jsonl    # the handovers
+cat $D/session.json    # the note
+for f in $P/*.jsonl; do grep '"subtype":"compact_boundary"' $f | jq -r .timestamp | sed -n '1p;$p;$='; done    # each session's compactions: first, last, count

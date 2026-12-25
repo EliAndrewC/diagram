@@ -1,0 +1,2 @@
+- The handovers written and the compactions of the coordinating sessions since the last one, by the commands in a run's commands.txt.
+- The bounds: whether a written file was read is not logged; transcripts older than about two weeks are gone.

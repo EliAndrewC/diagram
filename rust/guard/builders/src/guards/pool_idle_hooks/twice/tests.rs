@@ -54,6 +54,7 @@ fn owed(bundle: &str, moved: Option<u64>, fixup: Option<&str>) -> Value {
     l
 }
 
+// Asserts ONE_AGENT_PER_JOB.one_tier_cycle_a_batch.
 // Two tier-cycles of one batch would review it twice and record two replies. So a session's dispatch while the runner's agent
 // lives is refused, naming its pid and output, and one after the reply is recorded is refused, naming the record. An ended agent
 // with no reply (the runner writes the line again for the session), a line that the runner did not take, another agent type and

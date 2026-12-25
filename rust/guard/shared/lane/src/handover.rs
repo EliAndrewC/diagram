@@ -1,3 +1,5 @@
+// PROCESS: COORDINATOR_HANDOVER_NOTE.stop_noted
+//
 // The coordinator's handover record. `make coordinator-handover`, run by hand, writes the coordinating session's state to a file, a record
 // that outlives a compaction's summary (`docs/process/audits/coordinator-handover.md`).
 //
@@ -105,6 +107,7 @@ mod tests {
     }
     use l7r_base::tempdir::TempDir;
 
+    // Asserts COORDINATOR_HANDOVER_NOTE.stop_noted.
     #[test]
     fn the_stop_s_session_and_the_handovers_written_are_read_back() {
         let t = TempDir::new("handover-record");
@@ -148,6 +151,7 @@ mod tests {
         assert_eq!(last_of(&common, "s1").unwrap()["file"], "f");
     }
 
+    // Asserts COORDINATOR_HANDOVER_NOTE.stop_noted.
     #[test]
     fn an_unwritable_record_is_an_error_to_the_command_and_nothing_to_the_stop() {
         let t = TempDir::new("handover-unwritable");

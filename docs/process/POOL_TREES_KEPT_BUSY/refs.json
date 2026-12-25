@@ -176,6 +176,9 @@
     "docs/process/BUILDER_SCHEDULING_POLICY/why.md",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
+    "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
+    "docs/process/COORDINATOR_HANDOVER_NOTE/ident.json",
+    "docs/process/COORDINATOR_HANDOVER_NOTE/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/history/03.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-14-49Z/answers-no-history.md",
@@ -195,6 +198,8 @@
     "docs/process/MEASURED_MAX_BUILDERS/ident.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/why.md",
+    "docs/process/ONE_AGENT_PER_JOB/ident.json",
+    "docs/process/ONE_AGENT_PER_JOB/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-18/489-t90-reviews-after-clear/output.txt",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
@@ -319,10 +324,6 @@
     "scripts/container/builder-brief.md"
   ],
   "names": [
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
-      "name": "485 T98"
-    },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "468 T146"

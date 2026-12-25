@@ -796,6 +796,7 @@ tier-counts:    ## [project] the counts 461 US7 names under both settings of the
 task-progress:  ## [project] the tasks in flight NOW: a block each pool tree's builders - task, tree, minutes since dispatch, context against the 300k cap, the step open at this moment (the open make run and its last finished phase, else a model turn) and their minutes so far by the task time breakdown's categories - a block each landing in flight, a line each page session, free tree and task carried but not landed; reads only (451 T293)   [BACK=<N>h] [AT=<ISO UTC>]
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure task-progress --root "$$(git rev-parse --show-toplevel)" $(if $(BACK),--back "$(BACK)",) $(if $(AT),--at "$(AT)",)
 
+# PROCESS: COORDINATOR_HANDOVER_NOTE.handover_by_hand
 .PHONY: coordinator-handover
 coordinator-handover:  ## [project] THE COORDINATOR'S HANDOVER (470 T59): writes <git common dir>/l7r-handover/<utc>.md - the owed items, what waits on the GM, the builders in flight with their briefs, the pool, the lane's batches and repairs, the queues, the knobs and the GM's messages since the session's last handover - and logs it, run by hand: a record that outlives a compaction (its Stop hold past handover-at and the /clear hand-off retired, 477 T269)   [TRANSCRIPT=<path>] [SESSION=<id>]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure handover --root "$$(git rev-parse --show-toplevel)" $(if $(TRANSCRIPT),--transcript "$(TRANSCRIPT)",) $(if $(SESSION),--session "$(SESSION)",)

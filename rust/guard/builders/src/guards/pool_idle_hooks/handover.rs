@@ -1,3 +1,6 @@
+// PROCESS: COORDINATOR_HANDOVER_NOTE.stop_noted
+// PROCESS: COORDINATOR_HANDOVER_NOTE.handover_by_hand
+//
 // THE HANDOVER NOTE: every coordinator Stop notes the session's id, transcript and context (`l7r_lane::handover::note`), because only
 // a hook's payload names the transcript, and `make coordinator-handover`, which reads the GM's messages from it, is a `make` run with
 // none. It holds no Stop and says nothing. The command is run by hand, and its file is a record that outlives a compaction's summary.
@@ -20,6 +23,7 @@ const PAGE_SESSION: &str = "L7R_PAGE_SESSION";
 
 // Note the Stop of the session whose clone's git common directory is `common`, at `now` (seconds since the epoch), where it is the
 // coordinator and its context reads.
+// PROCESS: COORDINATOR_HANDOVER_NOTE.stop_noted
 pub(crate) fn note_stop(input: &Value, common: Option<&Path>, here: Option<&Path>, now: u64) {
     let Some(common) = coordinator(input, common, here) else {
         return;
@@ -43,6 +47,7 @@ pub(crate) fn note_stop(input: &Value, common: Option<&Path>, here: Option<&Path
 // holds a tree other than the coordinator's, and where the pool names the coordinator's tree (the develop branch layout, every tree
 // sharing one git directory and one pool), `here` is that tree - a session started by hand in a review, pages, builder's, lane or
 // check tree is no coordinator. Where the pool names none, any session of the clone is.
+// PROCESS: COORDINATOR_HANDOVER_NOTE.stop_noted
 fn coordinates(common: &Path, here: Option<&Path>) -> bool {
     let pool = l7r_base::builder_pool::read_all(common);
     let real = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
@@ -102,6 +107,7 @@ mod tests {
 
     // The coordinator's Stop is noted for `make coordinator-handover`, at any context; a subagent's, a Stop outside a clone and one
     // whose context cannot be read are not.
+    // Asserts COORDINATOR_HANDOVER_NOTE.stop_noted.
     #[test]
     fn a_coordinator_stop_is_noted_and_a_subagent_no_clone_and_an_unread_context_are_not() {
         let t = TempDir::new("guard-handover-note");
@@ -124,6 +130,7 @@ mod tests {
 
     // A page session (its `L7R_PAGE_SESSION`) and a session of a clone with no builder's tree are no coordinator - neither overwrites
     // the coordinator's noted session.
+    // Asserts COORDINATOR_HANDOVER_NOTE.stop_noted.
     #[test]
     fn a_page_session_and_a_session_of_a_clone_with_no_pool_pass_unnoted() {
         let t = TempDir::new("guard-handover-not-coordinator");
@@ -150,6 +157,7 @@ mod tests {
     // In the develop branch layout every tree shares one git directory and one pool, which names the coordinator's tree - a top-level
     // session in any other tree (a review or pages tree, a builder's, the lane's) is no coordinator and is not noted; only the session
     // standing in the coordinator entry's tree is.
+    // Asserts COORDINATOR_HANDOVER_NOTE.stop_noted.
     #[test]
     fn a_session_in_a_tree_not_the_pools_coordinator_entry_passes_unnoted() {
         let t = TempDir::new("guard-handover-other-tree");

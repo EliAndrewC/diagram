@@ -1,3 +1,5 @@
+// PROCESS: ONE_AGENT_PER_JOB.one_tier_cycle_a_batch
+//
 // ONE TIER-CYCLE A BATCH. An `Agent` dispatch of `tier-cycle` whose prompt names a batch (`BATCH=<id>`) is refused at
 // `PreToolUse` where the lane already has that batch's review or fix-up check in hand. It reads the batch's last `owed` line that
 // carries a bundle, or the line of the prompt's `BUNDLE=` where it names one, which tells a review from its fix-up's check. The
@@ -28,6 +30,7 @@ use l7r_lane::lane_log::{batches, lines_of, REVIEW_FIELD};
 use l7r_lane::lane_wake::{agent, owed};
 
 // The escape token, in the dispatch's prompt.
+// PROCESS: ONE_AGENT_PER_JOB.one_tier_cycle_a_batch
 const TOKEN: &str = "TIER_CYCLE_OK";
 
 static BATCH: LazyLock<Regex> = LazyLock::new(|| re(r"\bBATCH=([^\s`]+)"));
@@ -48,6 +51,7 @@ enum Held {
 
 // What the lane, under `common` (`proc` its `/proc`), has in hand on batch `batch`'s last `owed` line that carries a bundle -
 // `bundle`'s where one is named - and what that line's work is: a review, or a fix-up check where it names its commit.
+// PROCESS: ONE_AGENT_PER_JOB.one_tier_cycle_a_batch
 fn held(
     common: &Path,
     proc: &Path,

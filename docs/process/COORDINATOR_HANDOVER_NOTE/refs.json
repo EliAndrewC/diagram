@@ -1,0 +1,194 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: COORDINATOR_HANDOVER_NOTE.handover_by_hand"
+    },
+    {
+      "file": "docs/process/audits/coordinator-handover.md",
+      "citation": "<!-- PROCESS: COORDINATOR_HANDOVER_NOTE.handover_by_hand -->"
+    },
+    {
+      "file": "rust/gate/crates/measure_session/src/measure/handover.rs",
+      "citation": "// PROCESS: COORDINATOR_HANDOVER_NOTE.gm_words_carried"
+    },
+    {
+      "file": "rust/gate/crates/measure_session/src/measure/handover.rs",
+      "citation": "// PROCESS: COORDINATOR_HANDOVER_NOTE.gm_words_carried"
+    },
+    {
+      "file": "rust/gate/crates/measure_session/src/measure/handover.rs",
+      "citation": "// PROCESS: COORDINATOR_HANDOVER_NOTE.gm_words_carried"
+    },
+    {
+      "file": "rust/gate/crates/measure_session/src/measure/handover.rs",
+      "citation": "// PROCESS: COORDINATOR_HANDOVER_NOTE.handover_by_hand"
+    },
+    {
+      "file": "rust/gate/crates/measure_session/src/measure/handover.rs",
+      "citation": "// PROCESS: COORDINATOR_HANDOVER_NOTE.states_from_targets"
+    },
+    {
+      "file": "rust/gate/crates/measure_session/src/measure/handover.rs",
+      "citation": "// PROCESS: COORDINATOR_HANDOVER_NOTE.states_from_targets"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_HANDOVER_NOTE.stop_noted`"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/handover.rs",
+      "citation": "// PROCESS: COORDINATOR_HANDOVER_NOTE.handover_by_hand"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/handover.rs",
+      "citation": "// PROCESS: COORDINATOR_HANDOVER_NOTE.stop_noted"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/handover.rs",
+      "citation": "// PROCESS: COORDINATOR_HANDOVER_NOTE.stop_noted"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/handover.rs",
+      "citation": "// PROCESS: COORDINATOR_HANDOVER_NOTE.stop_noted"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/handover.rs",
+      "citation": "// PROCESS: COORDINATOR_HANDOVER_NOTE.stop_noted"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/LANE_HOLD_RELEASED/refs.json",
+    "docs/process/ONE_AGENT_PER_JOB/refs.json",
+    "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
+    "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/audits/coordinator-handover.md",
+    "rust/gate/crates/measure_session/src/measure/handover.rs",
+    "rust/gate/crates/measure_session/src/measure/handover/tests.rs",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs",
+    "rust/guard/builders/src/guards/pool_idle_hooks/handover.rs",
+    "rust/guard/builders/src/guards/pool_idle_hooks/tests.rs",
+    "rust/guard/shared/lane/src/handover.rs",
+    "tests/hooks/test-pool-idle-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
+      "name": "docs/process/audits/coordinator-handover.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
+      "name": "470 T59"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
+      "name": "477 T269"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
+      "name": "528 T16"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/ident.json",
+      "name": "rust/gate/crates/measure_session/src/measure/handover.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/ident.json",
+      "name": "rust/gate/crates/measure_session/src/measure/handover/tests.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/ident.json",
+      "name": "rust/guard/builders/src/guards/pool_idle_hooks/handover.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/ident.json",
+      "name": "rust/guard/builders/src/guards/pool_idle_hooks/tests"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/ident.json",
+      "name": "rust/guard/builders/src/guards/pool_idle_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/ident.json",
+      "name": "rust/guard/shared/lane/src/handover.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/ident.json",
+      "name": "tests/hooks/test-pool-idle-hooks.sh"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/measurements.jsonl",
+      "name": "docs/process/audits/coordinator-handover.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "COORDINATOR_HANDOVER_NOTE.handover_by_hand"
+    },
+    {
+      "file": "docs/process/audits/coordinator-handover.md",
+      "rule": "COORDINATOR_HANDOVER_NOTE.handover_by_hand"
+    },
+    {
+      "file": "rust/gate/crates/measure_session/src/measure/handover.rs",
+      "rule": "COORDINATOR_HANDOVER_NOTE.gm_words_carried"
+    },
+    {
+      "file": "rust/gate/crates/measure_session/src/measure/handover.rs",
+      "rule": "COORDINATOR_HANDOVER_NOTE.handover_by_hand"
+    },
+    {
+      "file": "rust/gate/crates/measure_session/src/measure/handover.rs",
+      "rule": "COORDINATOR_HANDOVER_NOTE.states_from_targets"
+    },
+    {
+      "file": "rust/gate/crates/measure_session/src/measure/handover/tests.rs",
+      "rule": "COORDINATOR_HANDOVER_NOTE.gm_words_carried"
+    },
+    {
+      "file": "rust/gate/crates/measure_session/src/measure/handover/tests.rs",
+      "rule": "COORDINATOR_HANDOVER_NOTE.handover_by_hand"
+    },
+    {
+      "file": "rust/gate/crates/measure_session/src/measure/handover/tests.rs",
+      "rule": "COORDINATOR_HANDOVER_NOTE.states_from_targets"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
+      "rule": "COORDINATOR_HANDOVER_NOTE.stop_noted"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/handover.rs",
+      "rule": "COORDINATOR_HANDOVER_NOTE.handover_by_hand"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/handover.rs",
+      "rule": "COORDINATOR_HANDOVER_NOTE.stop_noted"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/tests.rs",
+      "rule": "COORDINATOR_HANDOVER_NOTE.handover_by_hand"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/tests.rs",
+      "rule": "COORDINATOR_HANDOVER_NOTE.stop_noted"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/handover.rs",
+      "rule": "COORDINATOR_HANDOVER_NOTE.stop_noted"
+    },
+    {
+      "file": "tests/hooks/test-pool-idle-hooks.sh",
+      "rule": "COORDINATOR_HANDOVER_NOTE.handover_by_hand"
+    },
+    {
+      "file": "tests/hooks/test-pool-idle-hooks.sh",
+      "rule": "COORDINATOR_HANDOVER_NOTE.stop_noted"
+    }
+  ]
+}

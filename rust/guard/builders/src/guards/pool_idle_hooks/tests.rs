@@ -660,6 +660,8 @@ fn a_session_the_lane_s_runner_started_is_never_held() {
 // A coordinator's Stop at 250k tokens is held by no handover rule, paused or not, and is still noted for
 // `make coordinator-handover`; a `SessionStart` after `/clear` is handed no handover file. The session compacts by itself, so it
 // never needs to `/clear` and restart.
+// Asserts COORDINATOR_HANDOVER_NOTE.handover_by_hand.
+// Asserts COORDINATOR_HANDOVER_NOTE.stop_noted.
 #[test]
 fn a_coordinator_stop_past_200k_is_held_by_no_handover_rule_and_still_noted() {
     l7r_base::log::quiet();

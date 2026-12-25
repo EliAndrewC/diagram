@@ -116,6 +116,7 @@ pre "make -C $C watchdog-stop REASON=\"rightly idle now\""
 [ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: make watchdog-stop is refused beside a running watchdog, got rc=$RC: $OUT"; }
 flock -u 9; exec 9>&-
 # --- 477 T216: a session's tier-cycle for a batch whose runner-started tier-cycle runs, or whose reply is recorded, is refused
+# Asserts ONE_AGENT_PER_JOB.one_tier_cycle_a_batch.
 agent() {  # agent <prompt> -> sets RC and OUT
   OUT=$(jq -nc --arg p "$1" --arg d "$W" '{hook_event_name: "PreToolUse", tool_name: "Agent", cwd: $d, tool_input: {subagent_type: "tier-cycle", prompt: $p}}' | "$HOOK" pretool 2>&1)
   RC=$?
@@ -138,6 +139,7 @@ printf '{"event": "landed", "batch": "461-1"}\n' >> "$CM/l7r-lane/lane.jsonl"
 expect_allow 'the batch landed'
 # --- 477 T295: a session's spec-cycle (or spec-amend) on a feature whose spec-cycle still runs is refused, naming it (483 on
 # 2026-12-09: a SendMessage resumed its spec-cycle, and the session dispatched a second beside it)
+# Asserts ONE_AGENT_PER_JOB.one_drafter_a_feature.
 SA="$W/s/sess/subagents"; mkdir -p "$SA"
 cycle() {  # cycle <kind> <prompt> [agent_id] -> sets RC and OUT
   OUT=$(jq -nc --arg k "$1" --arg p "$2" --arg t "$W/s/sess.jsonl" --arg a "${3:-}" '{hook_event_name: "PreToolUse", tool_name: "Agent", transcript_path: $t, tool_input: {subagent_type: $k, prompt: $p}} + (if $a == "" then {} else {agent_id: $a} end)' | "$HOOK" pretool 2>&1)
@@ -163,6 +165,7 @@ printf '{"agentType":"spec-cycle","description":"483 amendment: the GM pilot rev
 cycle spec-cycle "$SC"
 [ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a spec-cycle after 483's finished one is refused, got rc=$RC: $OUT"; }
 # --- 477 T332: a SendMessage resuming a finished drafter of a feature is refused while another drafter of that feature runs
+# Asserts ONE_AGENT_PER_JOB.one_drafter_a_feature.
 send() {  # send <to> <message> [agent_id] -> sets RC and OUT
   OUT=$(jq -nc --arg to "$1" --arg m "$2" --arg t "$W/s/sess.jsonl" --arg a "${3:-}" '{hook_event_name: "PreToolUse", tool_name: "SendMessage", transcript_path: $t, tool_input: {to: $to, message: $m}} + (if $a == "" then {} else {agent_id: $a} end)' | "$HOOK" pretool 2>&1)
   RC=$?
@@ -216,6 +219,7 @@ rm "$CM/builder-pool.log"; git -C "$C" update-ref -d refs/l7r/done/461-T12
 expect_allow 'released: nothing said'
 # --- the handover note (470 T59; its restart half retired by 477 T269): past 200k the coordinator's Stop is held by no handover
 # rule, paused or not, and is still noted for make coordinator-handover; a SessionStart after /clear is handed nothing
+# Asserts COORDINATOR_HANDOVER_NOTE.handover_by_hand and COORDINATOR_HANDOVER_NOTE.stop_noted.
 printf '%s\n' '{"type":"assistant","message":{"usage":{"input_tokens":250000}}}' > "$W/s1.jsonl"
 HO=$(jq -nc --arg t "$W/s1.jsonl" '{session_id: "s1", transcript_path: $t}')
 run 'Done.' "$HO"

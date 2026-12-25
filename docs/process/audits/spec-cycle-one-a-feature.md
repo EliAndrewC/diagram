@@ -13,6 +13,7 @@ cadence-days: 30
 covers: rust/guard/builders/src/guards/pool_idle_hooks/amending.rs
 covers: FIRST_LINE_MAX
 ---
+<!-- PROCESS: ONE_AGENT_PER_JOB.one_drafter_a_feature -->
 477 T295 (`rust/guard/builders/src/guards/pool_idle_hooks/amending.rs`): the session's `Agent` dispatch of `spec-cycle` or `spec-amend` on a
 feature is refused while another of its drafters of that feature runs (its meta file not `"finished": true`, its transcript moved
 within `WINDOW_S`, 3,600 s, which `event-log-attribution-windows.md` names by name; the knob is this guard's, a GUESS past

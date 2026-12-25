@@ -1,3 +1,5 @@
+// PROCESS: ONE_AGENT_PER_JOB.one_drafter_a_feature
+//
 // ONE SPEC-CYCLE A FEATURE: the session's `Agent` dispatch of `spec-cycle` or `spec-amend` whose prompt names a feature is refused at
 // `PreToolUse` while a `spec-cycle` or `spec-amend` of the session's on that feature still runs, since two drafters would write the
 // same `specs/` directory. A session can miss that one runs: an agent resumed by a `SendMessage` may end with a notice that repeats
@@ -36,19 +38,22 @@ use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event};
 
-// The escape token, in the dispatch's prompt.
+// The escape token, in the dispatch's prompt or the resuming message.
+// PROCESS: ONE_AGENT_PER_JOB.one_drafter_a_feature
 const TOKEN: &str = "SPEC_CYCLE_OK";
 
 // The agent types that draft in a feature's `specs/` directory.
 const DRAFTERS: [&str; 2] = ["spec-cycle", "spec-amend"];
 
 // How recently a running agent's transcript must have moved to count as running.
-// PROCESS: GUESS - a knob: past `.claude/agents/spec-cycle.md`'s 45-minute ceiling on a child's unchanged transcript, so a cycle
+// PROCESS: ONE_AGENT_PER_JOB.one_drafter_a_feature
+// A guess: past `.claude/agents/spec-cycle.md`'s 45-minute ceiling on a child's unchanged transcript, so a cycle
 // waiting on its spec-fidelity still counts; an agent killed with its session stops counting an hour after its last write.
 const WINDOW_S: u64 = 3_600;
 
 // The longest first line (the prompt) read from a transcript.
-// PROCESS: GUESS - a knob: far above a spec-cycle prompt, the largest seen a few KB.
+// PROCESS: ONE_AGENT_PER_JOB.one_drafter_a_feature
+// A guess, far above a drafter's prompt: the longest measured was 9,872 bytes.
 const FIRST_LINE_MAX: u64 = 262_144;
 
 // The feature a prompt names, by its first match of each form in turn.
@@ -93,6 +98,7 @@ fn prompt_of(transcript: &Path) -> Option<String> {
 }
 
 // The drafters of `feature` running in the subagents directory `dir`.
+// PROCESS: ONE_AGENT_PER_JOB.one_drafter_a_feature
 fn running(dir: &Path, feature: &str) -> Vec<Running> {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return Vec::new();
@@ -160,6 +166,7 @@ fn plain(id: &str) -> bool {
 
 // The drafter `event` starts from the subagents directory `dir`: an `Agent` dispatch of a drafter type naming a feature, or a
 // `SendMessage` resuming a drafter of the session's whose meta and first prompt name its type and feature.
+// PROCESS: ONE_AGENT_PER_JOB.one_drafter_a_feature
 fn start<'a>(event: &'a Event, dir: &Path) -> Option<Start<'a>> {
     let input = event.input.get("tool_input")?;
     match event.tool() {

@@ -25,6 +25,9 @@ fn user(text: &str, at: &str) -> String {
         .to_string()
 }
 
+// Asserts COORDINATOR_HANDOVER_NOTE.handover_by_hand.
+// Asserts COORDINATOR_HANDOVER_NOTE.states_from_targets.
+// Asserts COORDINATOR_HANDOVER_NOTE.gm_words_carried.
 #[test]
 fn the_handover_holds_every_section_the_briefs_and_the_gm_s_words_and_is_logged() {
     let t = crate::checks::scratch("handover-written");
@@ -117,6 +120,8 @@ fn the_handover_holds_every_section_the_briefs_and_the_gm_s_words_and_is_logged(
     assert_eq!(last["file"], file.display().to_string());
 }
 
+// Asserts COORDINATOR_HANDOVER_NOTE.states_from_targets.
+// Asserts COORDINATOR_HANDOVER_NOTE.gm_words_carried.
 #[test]
 fn no_session_noted_no_held_tree_and_no_make_are_each_said_in_place() {
     let t = crate::checks::scratch("handover-bare");
@@ -213,6 +218,7 @@ fn a_bad_ask_is_refused_with_its_usage_and_an_unwritable_record_fails() {
 // The GM's standing directions outlive a `/clear`: session s2's handover (a new id, a new transcript) carries s1's handover's messages
 // ahead of its own, under the same bound, and a third with no transcript read still carries them. Each handover is stamped after its own
 // session's last words (12:30, 13:30, 14:30), so no session's transcript is read past its handover.
+// Asserts COORDINATOR_HANDOVER_NOTE.gm_words_carried.
 #[test]
 fn the_previous_handover_s_gm_messages_are_carried_into_the_next_session_s() {
     let t = crate::checks::scratch("handover-carried");
@@ -277,6 +283,7 @@ fn the_previous_handover_s_gm_messages_are_carried_into_the_next_session_s() {
 
 // The GM's words to session s1 after its handover was written and before `/clear` reach the next handover: s2's carries s1's handover's
 // messages, then s1's transcript from that handover's time on (named by its log line), then its own.
+// Asserts COORDINATOR_HANDOVER_NOTE.gm_words_carried.
 #[test]
 fn the_previous_session_s_words_after_its_handover_are_carried_too() {
     let t = crate::checks::scratch("handover-after");
@@ -349,6 +356,7 @@ fn the_previous_session_s_words_after_its_handover_are_carried_too() {
 // Where a session's log line names no `transcript`, the next session's handover could not read that session's later words and carried
 // none of them. The session resumed reads its own transcript from its own handover's time, not the later handover's, and so keeps its
 // words between the two.
+// Asserts COORDINATOR_HANDOVER_NOTE.gm_words_carried.
 #[test]
 fn a_resumed_session_whose_own_line_names_no_transcript_reads_from_its_own_handover() {
     let t = crate::checks::scratch("handover-untranscribed");

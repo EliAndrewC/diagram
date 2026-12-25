@@ -1,0 +1,167 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/audits/spec-cycle-one-a-feature.md",
+      "citation": "<!-- PROCESS: ONE_AGENT_PER_JOB.one_drafter_a_feature -->"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
+      "citation": "// PROCESS: `ONE_AGENT_PER_JOB.one_drafter_a_feature`"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
+      "citation": "// PROCESS: `ONE_AGENT_PER_JOB.one_tier_cycle_a_batch`"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/amending.rs",
+      "citation": "// PROCESS: ONE_AGENT_PER_JOB.one_drafter_a_feature"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/amending.rs",
+      "citation": "// PROCESS: ONE_AGENT_PER_JOB.one_drafter_a_feature"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/amending.rs",
+      "citation": "// PROCESS: ONE_AGENT_PER_JOB.one_drafter_a_feature"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/amending.rs",
+      "citation": "// PROCESS: ONE_AGENT_PER_JOB.one_drafter_a_feature"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/amending.rs",
+      "citation": "// PROCESS: ONE_AGENT_PER_JOB.one_drafter_a_feature"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/amending.rs",
+      "citation": "// PROCESS: ONE_AGENT_PER_JOB.one_drafter_a_feature"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/twice.rs",
+      "citation": "// PROCESS: ONE_AGENT_PER_JOB.one_tier_cycle_a_batch"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/twice.rs",
+      "citation": "// PROCESS: ONE_AGENT_PER_JOB.one_tier_cycle_a_batch"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/twice.rs",
+      "citation": "// PROCESS: ONE_AGENT_PER_JOB.one_tier_cycle_a_batch"
+    }
+  ],
+  "named_by": [
+    "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
+    "docs/process/COORDINATOR_HANDOVER_NOTE/ident.json",
+    "docs/process/COORDINATOR_HANDOVER_NOTE/refs.json",
+    "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
+    "docs/process/LANE_HOLD_RELEASED/refs.json",
+    "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
+    "docs/process/audits/spec-cycle-one-a-feature.md",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs",
+    "rust/guard/builders/src/guards/pool_idle_hooks/amending.rs",
+    "rust/guard/builders/src/guards/pool_idle_hooks/amending/tests.rs",
+    "rust/guard/builders/src/guards/pool_idle_hooks/twice.rs",
+    "rust/guard/builders/src/guards/pool_idle_hooks/twice/tests.rs",
+    "tests/hooks/test-pool-idle-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/ONE_AGENT_PER_JOB/CLAUDE.md",
+      "name": "rust/guard/builders/src/guards/pool_idle_hooks.rs"
+    },
+    {
+      "file": "docs/process/ONE_AGENT_PER_JOB/history.md",
+      "name": "477 T216"
+    },
+    {
+      "file": "docs/process/ONE_AGENT_PER_JOB/history.md",
+      "name": "477 T295"
+    },
+    {
+      "file": "docs/process/ONE_AGENT_PER_JOB/history.md",
+      "name": "477 T332"
+    },
+    {
+      "file": "docs/process/ONE_AGENT_PER_JOB/history.md",
+      "name": "502 T36"
+    },
+    {
+      "file": "docs/process/ONE_AGENT_PER_JOB/history.md",
+      "name": "528 T16"
+    },
+    {
+      "file": "docs/process/ONE_AGENT_PER_JOB/ident.json",
+      "name": "rust/guard/builders/src/guards/pool_idle_hooks/amending.rs"
+    },
+    {
+      "file": "docs/process/ONE_AGENT_PER_JOB/ident.json",
+      "name": "rust/guard/builders/src/guards/pool_idle_hooks/tests"
+    },
+    {
+      "file": "docs/process/ONE_AGENT_PER_JOB/ident.json",
+      "name": "rust/guard/builders/src/guards/pool_idle_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/ONE_AGENT_PER_JOB/ident.json",
+      "name": "rust/guard/builders/src/guards/pool_idle_hooks/twice.rs"
+    },
+    {
+      "file": "docs/process/ONE_AGENT_PER_JOB/ident.json",
+      "name": "tests/hooks/test-pool-idle-hooks.sh"
+    },
+    {
+      "file": "docs/process/ONE_AGENT_PER_JOB/measurements.jsonl",
+      "name": "477 T295"
+    },
+    {
+      "file": "docs/process/ONE_AGENT_PER_JOB/measurements/results/2026-12-25T06-08-00Z/commands.txt",
+      "name": "tests/hooks/pool-idle-hooks.sh"
+    },
+    {
+      "file": "docs/process/ONE_AGENT_PER_JOB/why.md",
+      "name": ".claude/agents/spec-cycle.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/audits/spec-cycle-one-a-feature.md",
+      "rule": "ONE_AGENT_PER_JOB.one_drafter_a_feature"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
+      "rule": "ONE_AGENT_PER_JOB.one_drafter_a_feature"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
+      "rule": "ONE_AGENT_PER_JOB.one_tier_cycle_a_batch"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/amending.rs",
+      "rule": "ONE_AGENT_PER_JOB.one_drafter_a_feature"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/amending/tests.rs",
+      "rule": "ONE_AGENT_PER_JOB.one_drafter_a_feature"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/twice.rs",
+      "rule": "ONE_AGENT_PER_JOB.one_tier_cycle_a_batch"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/twice/tests.rs",
+      "rule": "ONE_AGENT_PER_JOB.one_tier_cycle_a_batch"
+    },
+    {
+      "file": "tests/hooks/test-pool-idle-hooks.sh",
+      "rule": "ONE_AGENT_PER_JOB.one_drafter_a_feature"
+    },
+    {
+      "file": "tests/hooks/test-pool-idle-hooks.sh",
+      "rule": "ONE_AGENT_PER_JOB.one_tier_cycle_a_batch"
+    }
+  ]
+}

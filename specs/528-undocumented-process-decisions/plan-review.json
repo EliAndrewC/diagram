@@ -1049,6 +1049,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T16": {
+   "section_sha256": "c767f5b6c7100fbff726444433763ed99cdb01ea895546e64e93eaa1cfbbbe19",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "ONE_AGENT_PER_JOB is a new ident with rules one_tier_cycle_a_batch and one_drafter_a_feature",
+     "class": "within",
+     "why": "The GM asked for undocumented decisions to become new idents or new rules; FR-003 documents each finding under the ident the placement checklist gives."
+    },
+    {
+     "id": "D2",
+     "summary": "Findings 01.5 and 12.48 are documented as one rule",
+     "class": "within",
+     "why": "Both findings are covered and get an outcome; the GM's second message asks that duplicates be avoided."
+    },
+    {
+     "id": "D3",
+     "summary": "Finding 01.6 goes to a second new ident, COORDINATOR_HANDOVER_NOTE, though the task line names one ident",
+     "class": "within",
+     "why": "The task line is the session's build, not the GM's words; the finding is still documented, and FR-003 leaves the ident to the placement checklist."
+    },
+    {
+     "id": "D4",
+     "summary": "The handover card also carries states_from_targets, gm_words_carried and three GUESS bounds, which the finding does not state",
+     "class": "within",
+     "why": "Adds undocumented rules found in the code: the GM asked to find all of them and document the current state. A bound with no recorded reason stated as a GUESS fits FR-004."
+    },
+    {
+     "id": "D5",
+     "summary": "Five standing idents are weighed and rejected, with a reason for each, 12.48's proposed WHO_MAY_WRITE_WHERE included",
+     "class": "within",
+     "why": "This is the check for an existing decision that the GM's second message asks for."
+    },
+    {
+     "id": "D6",
+     "summary": "Citations go to the guard files, handover code, tests, suite, make target and audit entries; amending.rs GUESS citations are re-pointed and the POOL_TREES_KEPT_BUSY card names the note's owner",
+     "class": "within",
+     "why": "The annotation in code and documentation the GM asked for, FR-005."
+    },
+    {
+     "id": "D7",
+     "summary": "Documents and comments alone; the fault behind the one concurrent spec-cycle pair is recorded as already fixed by 502 T36, so no new task",
+     "class": "within",
+     "why": "FR-006 states the same limit, and a fault already fixed owes no task."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is process-idents green, each finding with an outcome, and a code diff of comments alone; a red run is recorded and the task set down, a cannot-be-done claim going to the arbiter",
+     "class": "within",
+     "why": "Matches SC-001, SC-002 and SC-004. It does not waive SC-003, which the spec still owes."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1096,6 +1152,12 @@
   },
   "### T18 Approach (checklist part A)": {
    "sha256": "62de49c03b076d3051aa561a5c26373e906d847a7d5b2bde4b897d7614919f07",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T16 Approach (checklist part A)": {
+   "sha256": "586543f06fbe1ed51542f0a985c43364800034bd5119f797ce0aefcd9306c3a4",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -2083,6 +2145,64 @@
      "summary": "The tool events' slow guards and the short life of the rows' file are not fixed here but filed as 527 T70",
      "class": "within",
      "why": "Same as D8: a behavior change is outside a documentation task, and it is filed rather than left unsaid."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T16 (the survey's findings on a second agent for one job, and on the coordinator's handover file: their rules stood in tasks and audit entries alone)",
+    "### T16 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "ONE_AGENT_PER_JOB is a new ident with rules one_tier_cycle_a_batch and one_drafter_a_feature",
+     "class": "within",
+     "why": "The GM asked for undocumented decisions to become new idents or new rules; FR-003 documents each finding under the ident the placement checklist gives."
+    },
+    {
+     "id": "D2",
+     "summary": "Findings 01.5 and 12.48 are documented as one rule",
+     "class": "within",
+     "why": "Both findings are covered and get an outcome; the GM's second message asks that duplicates be avoided."
+    },
+    {
+     "id": "D3",
+     "summary": "Finding 01.6 goes to a second new ident, COORDINATOR_HANDOVER_NOTE, though the task line names one ident",
+     "class": "within",
+     "why": "The task line is the session's build, not the GM's words; the finding is still documented, and FR-003 leaves the ident to the placement checklist."
+    },
+    {
+     "id": "D4",
+     "summary": "The handover card also carries states_from_targets, gm_words_carried and three GUESS bounds, which the finding does not state",
+     "class": "within",
+     "why": "Adds undocumented rules found in the code: the GM asked to find all of them and document the current state. A bound with no recorded reason stated as a GUESS fits FR-004."
+    },
+    {
+     "id": "D5",
+     "summary": "Five standing idents are weighed and rejected, with a reason for each, 12.48's proposed WHO_MAY_WRITE_WHERE included",
+     "class": "within",
+     "why": "This is the check for an existing decision that the GM's second message asks for."
+    },
+    {
+     "id": "D6",
+     "summary": "Citations go to the guard files, handover code, tests, suite, make target and audit entries; amending.rs GUESS citations are re-pointed and the POOL_TREES_KEPT_BUSY card names the note's owner",
+     "class": "within",
+     "why": "The annotation in code and documentation the GM asked for, FR-005."
+    },
+    {
+     "id": "D7",
+     "summary": "Documents and comments alone; the fault behind the one concurrent spec-cycle pair is recorded as already fixed by 502 T36, so no new task",
+     "class": "within",
+     "why": "FR-006 states the same limit, and a fault already fixed owes no task."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is process-idents green, each finding with an outcome, and a code diff of comments alone; a red run is recorded and the task set down, a cannot-be-done claim going to the arbiter",
+     "class": "within",
+     "why": "Matches SC-001, SC-002 and SC-004. It does not waive SC-003, which the spec still owes."
     }
    ]
   }

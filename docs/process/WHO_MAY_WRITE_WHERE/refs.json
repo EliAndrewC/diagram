@@ -122,6 +122,8 @@
     "docs/process/HOUSE_STYLE_CORRECTED/ident.json",
     "docs/process/HOUSE_STYLE_CORRECTED/refs.json",
     "docs/process/LANE_STOPPED_BY_COMMAND/refs.json",
+    "docs/process/ONE_AGENT_PER_JOB/history.md",
+    "docs/process/ONE_AGENT_PER_JOB/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
     "docs/process/claims-blocks.json",
