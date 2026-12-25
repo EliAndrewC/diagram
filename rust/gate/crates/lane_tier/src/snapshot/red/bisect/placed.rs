@@ -12,6 +12,7 @@
 // on `develop`, or that does not apply there, is not judged by: the run without the cures counts alone. The snapshot holds the cure and
 // still shows the unit, so the cure does not mend it.
 
+use std::path::Path;
 use std::time::SystemTime;
 
 use super::base::{applied, asked_already, red_checks};
@@ -34,7 +35,7 @@ pub(in crate::snapshot::red) fn develops(
     if units.is_empty() || asked_already(t, snap) {
         return Ok(Some(Vec::new()));
     }
-    let (own, run) = match shown(t, snap, hand_ins, units) {
+    let (own, run) = match on_develop(t, snap, hand_ins, units) {
         Ok(shown) => shown,
         Err(End::Fixed(f)) => return fixed::said(t, snap, &f).map(|()| None),
         Err(End::Failed(e)) => return Err(e),
@@ -51,7 +52,7 @@ pub(in crate::snapshot::red) fn develops(
 }
 
 // The `units` that `develop` shows, and the last run that shows them.
-fn shown(
+fn on_develop(
     t: &Tier,
     snap: &Snap,
     hand_ins: &[log::HandIn],
@@ -70,37 +71,65 @@ fn shown(
         checks: &checks,
         known: &Runs::default(),
     };
-    let held = lacking(&cures, 0).len();
-    let mut own = units.to_vec();
-    if !rootless(&cures, 0) {
-        let named = named(t, snap, &with, Run::Search, units)?;
-        // a cure that did not apply mended nothing in that run, which is then not judged by
-        if applied(t, snap) == held {
-            own = named;
-        }
-        if held == 0 || own.is_empty() {
-            return Ok((own, Run::Search));
-        }
-    }
-    let own = named(t, snap, &uncured(&with), Run::Alone, &own)?;
-    Ok((own, Run::Alone))
+    let read = |tree: &Path, span: (&str, &str), now: &str| named(t, tree, span, now, units);
+    shown(t, snap, &with, (0, (Run::Search, Run::Alone)), &read)
 }
 
-// The `units` that `develop`, run as `run`, is red in too, by its output and the red Phase lines of its span.
-fn named(
+// What a red run's tree, span and output show, as units.
+pub(super) type Read<'a> = dyn Fn(&Path, (&str, &str), &str) -> Vec<String> + 'a;
+
+// `with`'s units that the prefix of length `k` shows, by `read`, and the last run that shows them: `cured` with the cures it lacks, `alone`
+// without them.
+pub(super) fn shown(
     t: &Tier,
     snap: &Snap,
     with: &With,
-    run: Run,
-    units: &[String],
+    (k, (cured, alone)): (usize, (Run, Run)),
+    read: &Read,
+) -> Result<(Vec<String>, Run), End> {
+    let held = lacking(with.cures, k).len();
+    let mut own = with.units.to_vec();
+    if !rootless(with.cures, k) {
+        let red = red_in(t, snap, with, (k, cured), read)?;
+        // a cure that did not apply mended nothing in that run, which is then not judged by
+        if applied(t, snap) == held {
+            own = red;
+        }
+        if held == 0 || own.is_empty() {
+            return Ok((own, cured));
+        }
+    }
+    let red = red_in(t, snap, &uncured(with), (k, alone), read)?;
+    own.retain(|u| red.contains(u));
+    Ok((own, alone))
+}
+
+// What `read` gives of the prefix of length `k`, run as `run`: nothing where it is green.
+fn red_in(
+    t: &Tier,
+    snap: &Snap,
+    with: &With,
+    (k, run): (usize, Run),
+    read: &Read,
 ) -> Result<Vec<String>, End> {
     let t0 = now_stamp(SystemTime::now());
-    let (ran, tree, ..) = prefix(t, snap, with, 0, run)?;
+    let (ran, tree, ..) = prefix(t, snap, with, k, run)?;
     let t1 = now_stamp(SystemTime::now());
     if ran == Ran::Green {
         return Ok(Vec::new());
     }
-    let now = std::fs::read_to_string(attempt_of(snap, 0, run)).unwrap_or_default();
-    let here = units_of(t, &tree, (&t0, &t1), &now);
-    Ok(units.iter().filter(|u| here.contains(u)).cloned().collect())
+    let now = std::fs::read_to_string(attempt_of(snap, k, run)).unwrap_or_default();
+    Ok(read(&tree, (&t0, &t1), &now))
+}
+
+// The `units` that a run in `tree` over `span` is red in, by its output `now` and the red Phase lines of the span.
+pub(super) fn named(
+    t: &Tier,
+    tree: &Path,
+    span: (&str, &str),
+    now: &str,
+    units: &[String],
+) -> Vec<String> {
+    let here = units_of(t, tree, span, now);
+    units.iter().filter(|u| here.contains(u)).cloned().collect()
 }

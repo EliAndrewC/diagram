@@ -456,6 +456,34 @@ fn a_hand_in_is_not_blamed_for_a_finding_develop_holds_in_a_file_it_edits() {
     git(&w.root, &["merge-base", "--is-ancestor", &sound, DEVELOP]);
 }
 
+// A FINDING AN EARLIER HAND-IN BROUGHT, in a file only a later one edits: the record places it on the later one, which is spared and stays
+// on `staging`; the earlier one is ejected.
+#[test]
+fn a_hand_in_is_not_blamed_for_a_finding_an_earlier_one_brought_in_a_file_it_edits() {
+    let w = World::new("flow-promotion-earlier-finding");
+    handed(&w.hand_in());
+    let rule = onto_staging(&w, &["notes/rule.txt"], "901: a check's rule altered");
+    onto_staging(&w, &["scripts/tool.sh"], "901: a sound edit of the script");
+    let red = |tree: &Path, _: &str| {
+        if !tree.join("notes/rule.txt").exists() {
+            return (0, String::new());
+        }
+        let said = "pipe-race: scripts/tool.sh:6: x\nhooks-test FAILED: pipe-race\n";
+        (2, said.to_owned())
+    };
+    w.promote_check("hooks-changed", &red);
+    let log = crate::log::read(&w.common).to_vec();
+    let of = |event: &str| -> Vec<&serde_json::Value> {
+        log.iter().filter(|l| l["event"] == event).collect()
+    };
+    assert_eq!(of("attribute")[0]["how"], "record");
+    assert_eq!(of("spared").len(), 1, "{log:?}");
+    let ejected: Vec<_> = of("eject").iter().map(|l| l["change"].clone()).collect();
+    assert_eq!(ejected, [rule.as_str()], "{log:?}");
+    let held = git(&w.root, &["ls-tree", "-r", "--name-only", STAGING]);
+    assert!(held.lines().any(|f| f == "scripts/tool.sh"), "{held}");
+}
+
 // A PLAN STUB REPEATED ON `develop` AND `staging`: crossed changes can leave one stub several times, the same bytes, on both. A section put
 // onto `develop` by `make develop-fix` while the next snapshot runs meets the snapshot's own beside it, and the green is promoted, the stub
 // there once.

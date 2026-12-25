@@ -387,6 +387,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T05 (a red the record places on a change is asked of the state just before that change; filed by 526 T94's plan review, read in the code)": {
+   "sha256": "c89c0f7d1a293b5dadf94f40ba21ec985d9c8a3abae4516f700e480203f49c2a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T05 Approach (checklist part A)": {
+   "sha256": "dfa736aba0bcf4978821b05958569746e5b61d6640b0ee7fe31f96e3d0928a85",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1046,6 +1058,76 @@
      "summary": "Done is measured by scratch-repository tests of each case and one flow-test case, the defect shown on the old code first",
      "class": "within",
      "why": "The tests cover the owed line, the next batch's base, repeated, red and bisected batches and staging's tip, which is the whole of the task line."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T05 (a red the record places on a change is asked of the state just before that change; filed by 526 T94's plan review, read in the code)",
+    "### T05 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T05-1",
+     "summary": "Before a change past the chain's first is charged by the record, the prefix ending just before it is run for its units; a unit red there is spared",
+     "class": "within",
+     "why": "This is what the task line asks: the question a hook suite's red already gets (stands_before), asked for a shell check's finding."
+    },
+    {
+     "id": "T05-2",
+     "summary": "The rule covers lints, guard messages, a crate's test or build, a failing test's file and contested placements, not only the shell check the line names",
+     "class": "within",
+     "why": "Same cause, same promotion charge; it widens the line's case and leaves none of it out."
+    },
+    {
+     "id": "T05-3",
+     "summary": "The chain's first change is not asked of a prefix",
+     "class": "within",
+     "why": "The state before the first change is develop, which is already asked, so the question is answered for it."
+    },
+    {
+     "id": "T05-4",
+     "summary": "A crate the prefix does not hold is not asked",
+     "class": "within",
+     "why": "A crate absent before the change cannot have been red there, so no earlier change is let off or blamed by skipping it."
+    },
+    {
+     "id": "T05-5",
+     "summary": "With a cure, a unit counts as red in the prefix only where it is red without the cure too",
+     "class": "within",
+     "why": "Keeps the prefix's answer about the prefix's own changes; the decision's existing rule that nothing is charged for what a prefix lacks, shared with placed.rs."
+    },
+    {
+     "id": "T05-6",
+     "summary": "Where nothing is ejected the bisection searches for the spared units now; where something was ejected, the next snapshot, red in the spared unit again, is searched then",
+     "class": "within",
+     "why": "The innocent change is not put out in either case, which is what the line asks; the snapshot stays red, so the cause is found one snapshot later and is not let through."
+    },
+    {
+     "id": "T05-7",
+     "summary": "A fix on staging that names the red meanwhile ends it with nothing more put out",
+     "class": "within",
+     "why": "Existing behavior where develop is asked, applied to the new question; no change is wrongly ejected by it."
+    },
+    {
+     "id": "T05-8",
+     "summary": "One more run is accepted for each change charged past the chain's first",
+     "class": "within",
+     "why": "A cost, not a reduction of what was asked; nothing is skipped to save it."
+    },
+    {
+     "id": "T05-9",
+     "summary": "A prefix that cannot be brought is a tested case, its outcome not stated in the prose",
+     "class": "within",
+     "why": "A prefix that cannot be brought gives no answer to act on, so the asked question cannot be put there; the plan's prose should state which way the charge then falls."
+    },
+    {
+     "id": "T05-10",
+     "summary": "Validation (lane_snapshot's red/step.rs) has the same gap and is not fixed here; filed as S108",
+     "class": "within",
+     "why": "The task line is about a promotion snapshot's ejection and names lane_tier's placed.rs and bisect.rs; validation's batch hold-out is another crate the line does not ask for. The defect is named in the plan and filed as its own task, not dropped."
     }
    ]
   }

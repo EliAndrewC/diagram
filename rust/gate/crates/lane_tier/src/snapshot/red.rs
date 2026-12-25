@@ -7,6 +7,8 @@
 //    the tier made are given no paths, so no red is placed on them. Every placed change is ejected (`why` `red`, its units).
 //    A failing test whose units name several changes is one change's red: its crate is run again at each of them but the last, and
 //    only the one it turns red at is ejected for it (`red/contested.rs`).
+//    A unit that is red just before its change too was brought by an earlier one: the change is spared it (a `spared` line), and where
+//    nothing else is ejected the search of step 2 finds which brought it (`red/bisect/ahead.rs`).
 //
 // 1a. Before step 1's placement, where a `[blocking]` hand-in stands on `staging` past the snapshot's end, the checks are run on
 //     `develop` (`check-<n>-p0.log`). The red the hand-in mends is `develop`'s own and in every prefix, and no run of the snapshot can
@@ -326,7 +328,7 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     }
     let mut mine = own.map_or_else(Vec::new, |o| o.units);
     let repairs = waits::repaired(t.common, snap.tree, snap.chain, &pool, &lane)?;
-    // a suite's red that the record placed but that stands before its change too: bisected for, that change not ejected
+    // a red that the record placed but that stands before its change too: bisected for, that change not ejected
     let mut spared: Vec<String> = Vec::new();
     if let Verdict::Placed(placed) = verdict {
         // a failing test placed on several changes is charged to the one it turns red at (`red/contested.rs`); not asked where develop
@@ -346,7 +348,13 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
         };
         spare(&mut placed, &theirs);
         mine.extend(theirs);
-        let (moved, before) = charge(t, snap, (&lane, &hand_ins, &repairs), &held, placed)?;
+        let (moved, before) = charge(
+            t,
+            snap,
+            (&lane, &hand_ins, &repairs),
+            (&reds, &held),
+            placed,
+        )?;
         if moved || before.is_empty() {
             return Ok(moved);
         }
@@ -355,7 +363,7 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
                 spared.push(u.clone());
             }
         }
-        // a bisection rests on a green develop: the suites asked of it too, where no change spared them at it already
+        // a bisection rests on a green develop: its suites asked of it too, where no change spared them at it already (any other unit was asked above)
         let on_develop = match before.iter().find(|(i, _)| *i == 0) {
             Some((_, units)) => units.clone(),
             None => bisect::stands_before(t, snap, (&lane, &hand_ins, &repairs), 0, &spared)?,
@@ -400,9 +408,7 @@ fn spare(placed: &mut Placed, own: &[String]) {
 // The `placed` units that neither a crate's probe nor the prefix before their change asks of `develop`, those of a change that `waits`
 // left out, since it is not ejected.
 fn unasked(reds: &[Red], placed: &Placed, waits: impl Fn(usize) -> bool) -> Vec<String> {
-    let asked = |r: &&Red| {
-        !r.probed_crates().is_empty() || r.test_file().is_some() || named::is_suite(&r.unit)
-    };
+    let asked = |r: &&Red| bisect::ahead::of_crate(r) || named::is_suite(&r.unit);
     let units = placed.iter().filter(|(i, _)| !waits(*i));
     units
         .flat_map(|(_, units)| units)
@@ -412,15 +418,15 @@ fn unasked(reds: &[Red], placed: &Placed, waits: impl Fn(usize) -> bool) -> Vec<
 }
 
 // Step 1's charge: each change the record `placed` its units on is ejected for them (`one`), with two exceptions. A change that
-// waits for a repair the snapshot lacks is not (`red/on_top.rs`). Nor is one for a hook suite's red that stands on the prefix
-// before the change too, each suite run by name (`named.rs`): that unit is spared, a `spared` line says so, and the change is
-// ejected for its other units alone. Before the first ejection `staging`'s tip is asked whether it mends the red already (`red/tip.rs`),
+// waits for a repair the snapshot lacks is not (`red/on_top.rs`). Nor is one for a red that stands on the prefix before the change too, a
+// hook suite run there by name (`named.rs`) and any other unit asked by `red/bisect/ahead.rs`: that unit is spared, a `spared` line says
+// so, and the change is ejected for its other units alone. Before the first ejection `staging`'s tip is asked whether it mends the red already (`red/tip.rs`),
 // and then nothing is ejected or spared. It gives whether `staging` moved, and the spared units by their change's chain index.
 fn charge(
     t: &Tier,
     snap: &Snap,
     ctx: (&[Value], &[log::HandIn], &[Repair]),
-    held: &[(String, String)],
+    (reds, held): (&[Red], &[(String, String)]),
     placed: Placed,
 ) -> Result<(bool, Placed), String> {
     let mut moved = false;
@@ -430,16 +436,24 @@ fn charge(
         if units.is_empty() || waits {
             continue;
         }
-        let before = bisect::stands_before(t, snap, ctx, i, &units)?;
-        if !before.is_empty() {
+        let mut before = Vec::new();
+        let suites = bisect::stands_before(t, snap, ctx, i, &units)?;
+        if !suites.is_empty() {
+            before.push((suites, bisect::before_attempt(snap, i)));
+        }
+        let Some(stood) = bisect::ahead::stands(t, snap, ctx, reds, (i, &units))? else {
+            return Ok((moved, Vec::new()));
+        };
+        before.extend(stood);
+        for (own, attempt) in before {
             line(
                 t.common,
                 "spared",
-                &json!({"id": snap.id, "snapshot": snap.s, "change": snap.chain[i], "units": before, "k": i,
-                        "attempt": bisect::before_attempt(snap, i).to_string_lossy()}),
+                &json!({"id": snap.id, "snapshot": snap.s, "change": snap.chain[i], "units": own, "k": i,
+                        "attempt": attempt.to_string_lossy()}),
             )?;
-            units.retain(|u| !before.contains(u));
-            spared.push((i, before));
+            units.retain(|u| !own.contains(u));
+            spared.push((i, own));
         }
         if !units.is_empty() {
             if let Some(f) = (!moved).then(|| tip::mends(t, snap)).transpose()?.flatten() {

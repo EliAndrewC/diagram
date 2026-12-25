@@ -215,7 +215,7 @@ fn step_while(
 }
 
 // A fix handed in on `staging` under a subject that names the snapshot's red.
-fn names_the_red(w: &World) {
+pub(super) fn names_the_red(w: &World) {
     let sha = hand(w, "T05", &[("fix.txt", "1\n")], &[]);
     let side = w.root.with_file_name("hand");
     let subject = "77 T05: check-1's red mended";

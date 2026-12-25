@@ -452,12 +452,14 @@ fn prefix(t: &Tier, snap: &Snap, with: &With, k: usize, run: Run) -> Result<Pref
         _ => None,
     };
     let minutes = (((t.now)() - began) / 6.0).round() / 10.0;
+    let alone = matches!(run, Run::Alone | Run::Ask(_, true));
+    let before = matches!(run, Run::Before | Run::Ask(..));
     line(
         t.common,
         "run",
         &json!({"id": snap.id, "snapshot": snap.s, "prefix": p, "k": k, "code": code, "red": red, "minutes": minutes, "checks": ran,
                 "attempt": attempt.to_string_lossy(), "reverted": applied, "repaired": repaired, "cured": picked,
-                "without": without, "alone": run == Run::Alone, "before": run == Run::Before, "another": came == Ran::Another, "same": same}),
+                "without": without, "alone": alone, "before": before, "another": came == Ran::Another, "same": same}),
     )?;
     Ok((came, tree, repaired, at))
 }
@@ -498,13 +500,15 @@ fn units_of(t: &Tier, tree: &Path, span: (&str, &str), now: &str) -> Vec<String>
 
 // Which run of a prefix: the search's; one again without its cures, or with a repair alone (steps 2a and 2b; its attempt file
 // `-alone`); the one before a change the record placed a suite's red on ([`stands_before`]; `-before`); or the one with the change at a
-// chain index reverted (`bisect/brought.rs`; `-without-<index>`).
+// chain index reverted (`bisect/brought.rs`; `-without-<index>`); or one before a placed change for its other units, the snapshot's red
+// checks (0) or a crate's probe (from 1), and whether without its cures (`bisect/ahead.rs`; `-ask<n>`, `-ask<n>-alone`).
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Run {
     Search,
     Alone,
     Before,
     Without(usize),
+    Ask(usize, bool),
 }
 
 // The attempt file of the prefix of length `k` run before a placed change ([`stands_before`]).
@@ -519,6 +523,8 @@ fn attempt_of(snap: &Snap, k: usize, run: Run) -> PathBuf {
         Run::Alone => "-alone".to_owned(),
         Run::Before => "-before".to_owned(),
         Run::Without(i) => format!("-without-{i}"),
+        Run::Ask(n, false) => format!("-ask{n}"),
+        Run::Ask(n, true) => format!("-ask{n}-alone"),
     };
     snap.attempt
         .with_file_name(format!("{}-p{k}{tail}.log", snap.id))
@@ -714,6 +720,7 @@ fn within(spans: &[Span], k: usize) -> Vec<&Span> {
     k.checked_sub(1).map_or_else(Vec::new, |l| inside(spans, l))
 }
 
+pub(super) mod ahead;
 mod base;
 pub(super) mod beyond;
 mod brought;

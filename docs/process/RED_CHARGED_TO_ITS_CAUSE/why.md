@@ -7,6 +7,11 @@ What a check prints says where it is red, and the record says who edited the fil
   - Validation asks only what a run of the red's own crates or hook suites answers, however many they are. A lint, a coverage gap or a
     review's finding stays the change's; the question costs one short run, where asking those would cost a whole gate.
   - A `[blocking]` fix that waits past the snapshot's end is the sign that `develop` is red, so `develop` is asked before anything is placed.
+- `prefix_before_asked`: an earlier change can alter a check's rule, or code a crate is built on, and the red then lands on whoever edited
+  the file or the crate next. `develop` is green there, so asking it says nothing. The run costs one crate's tests or the red checks, against
+  an ejection, a repair and a second red snapshot.
+  - The set's first change is not asked, since `develop` stands just before it.
+  - Validation is outside it: it asks `origin/main` alone, a gap still open.
 - `asked_afresh`: a kept green is keyed by the files a test is built from and says nothing of the machine. A test that reads the machine can be
   red now while its green, hours old, stands. The search's own prefixes keep theirs: they rest on a `develop` just asked afresh.
 - `absence_not_charged`: a prefix is a state nobody handed in. Without what it was written on, a sound change is red for that alone.

@@ -1,0 +1,164 @@
+// A red that stands before the change the record places it on (`red.rs`'s doc, step 1). The record says which change edited the file or
+// the crate, and an earlier change of the chain may have brought the red: one that altered a check's rule, or code the crate is built on.
+// So before a change is charged, the prefix that ends just before it is run for its units. One red there too is not the change's.
+//
+// Asked here is every unit but a hook suite's, whose prefix runs the suite by name (`stands_before`). A crate's red, and a failing test's
+// file, is asked of its crate's probe, afresh; any other of the snapshot's red checks, as `placed.rs` asks them of `develop`. The chain's
+// first change is not asked: `develop` stands before it, and has answered.
+//
+// The prefix is run as the bisection runs one, with its spans' reverts, the repairs it wants and the cures it lacks. A cure is judged by as
+// `placed.rs` does.
+
+use std::path::{Path, PathBuf};
+
+use serde_json::Value;
+
+use super::placed::{named, shown};
+use super::{
+    attempt_of, cures, fixed, git, named as suites, spans, End, Repair, Run, Runs, Snap, Tier, With,
+};
+use crate::attribute::afresh::probe;
+use crate::attribute::Red;
+use crate::log;
+use crate::snapshot::red::shows;
+
+// Units red in one way of asking, and the attempt file that shows them.
+pub(in crate::snapshot::red) type Stood = (Vec<String>, PathBuf);
+
+// The placed `units` of the change at chain index `k` that are red just before it. Nothing at all where a fix on `staging` names the red
+// meanwhile, its line said: the snapshot's red ends there.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked
+pub(in crate::snapshot::red) fn stands(
+    t: &Tier,
+    snap: &Snap,
+    ctx: (&[Value], &[log::HandIn], &[Repair]),
+    reds: &[Red],
+    (k, units): (usize, &[String]),
+) -> Result<Option<Vec<Stood>>, String> {
+    let asked: Vec<&Red> = reds
+        .iter()
+        .filter(|r| units.contains(&r.unit) && !suites::is_suite(&r.unit))
+        .collect();
+    if k == 0 || asked.is_empty() {
+        return Ok(Some(Vec::new()));
+    }
+    match stood(t, snap, ctx, (reds, &asked), k) {
+        Ok(stood) => Ok(Some(stood)),
+        Err(End::Fixed(f)) => fixed::said(t, snap, &f).map(|()| None),
+        Err(End::Failed(e)) => Err(e),
+    }
+}
+
+// [`stands`] of the units `asked`, `reds` all the snapshot's.
+fn stood(
+    t: &Tier,
+    snap: &Snap,
+    (lane, hand_ins, repairs): (&[Value], &[log::HandIn], &[Repair]),
+    (reds, asked): (&[Red], &[&Red]),
+    k: usize,
+) -> Result<Vec<Stood>, End> {
+    let cures = cures::of(t.common, snap, lane, hand_ins)?;
+    let with = With {
+        lane,
+        spans: &spans(snap.chain, lane),
+        cures: &cures,
+        repairs,
+        units: &[],
+        checks: &[],
+        known: &Runs::default(),
+    };
+    let (crates, others): (Vec<&Red>, Vec<&Red>) = asked.iter().partition(|r| of_crate(r));
+    let by_checks = by_checks(t, snap, &with, &units_of(&others), k)?;
+    let by_crates = by_crates(t, snap, &with, (reds, &crates), k)?;
+    Ok(by_checks.into_iter().chain(by_crates).collect())
+}
+
+// Whether a crate's probe answers `r`.
+pub(in crate::snapshot::red) fn of_crate(r: &Red) -> bool {
+    !r.probed_crates().is_empty() || r.test_file().is_some()
+}
+
+fn units_of(reds: &[&Red]) -> Vec<String> {
+    reds.iter().map(|r| r.unit.clone()).collect()
+}
+
+// The `units` that the snapshot's red checks show at the prefix of length `k`.
+fn by_checks(
+    t: &Tier,
+    snap: &Snap,
+    with: &With,
+    units: &[String],
+    k: usize,
+) -> Result<Option<Stood>, End> {
+    if units.is_empty() {
+        return Ok(None);
+    }
+    let with = With {
+        units,
+        checks: &super::base::red_checks(t, snap),
+        ..*with
+    };
+    let runs = (Run::Ask(0, false), Run::Ask(0, true));
+    let read = |tree: &Path, span: (&str, &str), now: &str| named(t, tree, span, now, units);
+    let (own, run) = shown(t, snap, &with, (k, runs), &read)?;
+    Ok((!own.is_empty()).then(|| (own, attempt_of(snap, k, run))))
+}
+
+// The units of `crates` that the probes of their crates show at the prefix of length `k`, each crate run once. A crate the prefix does not
+// hold is no red of it.
+fn by_crates(
+    t: &Tier,
+    snap: &Snap,
+    with: &With,
+    (reds, crates): (&[Red], &[&Red]),
+    k: usize,
+) -> Result<Option<Stood>, End> {
+    let units = units_of(crates);
+    // each crate red there, with its probe's output, and the last such output's file
+    let mut red: Vec<(&String, String)> = Vec::new();
+    let mut attempt = None;
+    let held = |dir: &str| {
+        let at = format!("{}:{dir}", snap.chain[k - 1]);
+        git(snap.tree, &["rev-parse", "-q", "--verify", &at]).is_some()
+    };
+    let dirs = dirs(reds, crates).into_iter().filter(|d| held(d));
+    for (n, dir) in dirs.enumerate() {
+        let with = With {
+            units: &units,
+            checks: &[probe(dir)],
+            ..*with
+        };
+        let runs = (Run::Ask(n + 1, false), Run::Ask(n + 1, true));
+        // which unit it shows is read below, over every crate's output
+        let (own, run) = shown(t, snap, &with, (k, runs), &|_, _, _| units.clone())?;
+        if !own.is_empty() {
+            let at = attempt_of(snap, k, run);
+            red.push((dir, std::fs::read_to_string(&at).unwrap_or_default()));
+            attempt = Some(at);
+        }
+    }
+    let whole = std::fs::read_to_string(snap.attempt).unwrap_or_default();
+    let own: Vec<&Red> = crates
+        .iter()
+        .filter(|r| shows(r, &whole, &red))
+        .copied()
+        .collect();
+    Ok(attempt
+        .filter(|_| !own.is_empty())
+        .map(|at| (units_of(&own), at)))
+}
+
+// The crates that answer `crates`, each once: those a unit names, and the one of the snapshot's red crates that holds a failing test's file.
+fn dirs<'a>(reds: &'a [Red], crates: &[&'a Red]) -> Vec<&'a String> {
+    let mut dirs: Vec<&String> = Vec::new();
+    for r in crates {
+        let holds = |d: &&String| r.test_file().is_some_and(|f| Path::new(f).starts_with(d));
+        let of_file = reds.iter().flat_map(Red::probed_crates).filter(holds);
+        for d in r.probed_crates().iter().chain(of_file) {
+            if !dirs.contains(&d) {
+                dirs.push(d);
+            }
+        }
+    }
+    dirs
+}

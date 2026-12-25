@@ -83,3 +83,16 @@
 - **Measurements**: the first run of its self-assessment.
   - `measurements/results/2026-12-25T07-15-51Z/` - from 2026-11-28 to 2026-12-25, 239 changes were put out for a red, 165 by promotion and 74 by
     validation, and the repairs of 37 (15%) had nothing to build: 16 of the 59 since 2026-12-18. `make lane-eject` was never used.
+
+## The state just before the change asked (2026-12-25, 527 T05)
+
+- **Weighed**: a red placed by who edited the file asked of `develop` alone, or of the state just before the change too; and for a check's
+  finding alone, or for a crate's tests as well.
+- **Rejected**: `develop` alone: it is green where an earlier change of the set brought the red, and two scenario tests put out the later
+  change for it.
+- **Rejected**: a check's finding alone: the cause is the same, and a crate's tests or build are 42 of the units of
+  promotion's repairs, a file a check or a test names 50.
+- **Rejected**: the wrong charge accepted, as the choice between a test's several changes had it, because the output shows the cause to whoever
+  repairs it: the ejection is spent by then.
+- **Taken**: `prefix_before_asked`. The case was read in the code and not seen to happen.
+- **Reopens**: a change ejected by promotion for a red that stood just before it.
