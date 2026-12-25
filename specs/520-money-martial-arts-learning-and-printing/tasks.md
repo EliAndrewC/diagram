@@ -14,9 +14,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
       verify: no `WAITS ON:` line of the handoff is left open; `make record-owed` names no unit of the changed questions
-- [x] T07 [kind: docs/map] The reply on diagram#60, after T02 and T06: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades and kinds found and empty, each art by the month, the head's share of a license and an artist's standing, and what is still open, the canon beside (D1, D3, D5, D7; FR-001, FR-002, FR-006 to FR-011, FR-013)
-      research: rendering
-      verify: DONE. the reply is on diagram#60: issuecomment-8035729985, 2026-12-24; taken in by gm-assistant (issuecomment-8035776609); what T06 finds goes in a further comment
 - [ ] T10 [kind: docs/map] The close, once the three queues, T04, T06 and T08 have landed, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the handoffs' lines, and make impl-check F=520 reports nothing missing (D1, D7; FR-005)
       research: rendering
       verify: `make impl-check F=520` reports nothing missing
