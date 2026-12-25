@@ -349,6 +349,31 @@ fn the_bar_reads_the_makefiles_and_the_shell_files_as_it_reads_the_rust() {
     assert_eq!(run(&dir).justified[0].0, "Makefile");
 }
 
+// The `#!` line is read whatever the extension, so a script in a language the list lacks is held to the bar; a document or data that opens
+// with one is not a source file, nor is a file with an unlisted extension and no `#!` line, nor a saved `#![` attribute.
+// Asserts FILE_LINE_CAP.every_language_read.
+#[test]
+fn a_script_with_an_unlisted_extension_is_read_by_its_first_line() {
+    let dir = repo("unlisted");
+    let script = format!("#!/usr/bin/env perl\n{}", lines(MAX_LINES));
+    for rel in ["sweep.pl", "run.bash", "a.b.awk", "walk.py.txt", "page.md"] {
+        put(&dir, rel, &script);
+    }
+    put(&dir, "rows.json", &script);
+    put(&dir, "plain.pl", &lines(MAX_LINES + 1));
+    put(
+        &dir,
+        "lib.rs.ours",
+        &format!("#![allow(unused)]\n{}", lines(MAX_LINES)),
+    );
+    commit(&dir);
+    let scan = run(&dir);
+    let over: Vec<&str> = scan.over.iter().map(|(p, _)| p.as_str()).collect();
+    assert_eq!(over, ["a.b.awk", "run.bash", "sweep.pl"]);
+    assert_eq!(scan.scanned, 3);
+    assert_eq!(ask(&[&dir.display().to_string()]).code, 1);
+}
+
 // The words name what the check reads: the count line its kinds, the procedure a shell file's and the Makefile's own split.
 // Asserts FILE_LINE_CAP.every_language_read.
 // Asserts FILE_LINE_CAP.split_into_directory.

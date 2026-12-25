@@ -589,6 +589,51 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T85": {
+   "section_sha256": "e933703a1854e71e0533e3d6fcd7a56f11dfa12526cb702536bf65423e0e55db",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "wanted reads the first bytes of any file its extension list and the name Makefile do not settle, not of a dotless name alone",
+     "class": "within",
+     "why": "This is the fix the task line asks for: the #! line read under any unlisted extension, so the code meets the decision's text."
+    },
+    {
+     "id": "D2",
+     "summary": "a file with a document or data extension (md, html, txt, json, jsonl, toml, tsv, csv, log, svg) is never read for a #! line, so a script saved as walk.py.txt is not capped",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says a script with an unlisted extension; these ten are unlisted and are left out. The exclusion is in the decision's own terms as the section states them (constraint 2: a document and data are not read), and each of the ten names a document or data format. The one kind that meets a #! line in the tree is .txt: three saved measurement records of 147, 69 and 59 lines, records and not run code. The harm the task names (.pl, .bash) is still refused, and an extension outside the ten is read. Rests on the section's statement of the decision's text; the card is not in the bundle."
+    },
+    {
+     "id": "D3",
+     "summary": "#![ (a Rust attribute) is not a #! line",
+     "class": "within",
+     "why": "An inner attribute names no interpreter, so it is not the #! line the rule means; a .rs file is code by its extension already."
+    },
+    {
+     "id": "D4",
+     "summary": "no extension is added to SOURCE_EXTS; a .pl with no #! line stays unread",
+     "class": "within",
+     "why": "The rule reaches code by its extension or its #! line in languages the tree holds, and the task's fault is the unread #! line; the condition is removed for the whole class rather than two examples listed."
+    },
+    {
+     "id": "D5",
+     "summary": "why.md drops its 'falls short of the rule', history.md takes an entry, the card's rule stands",
+     "class": "within",
+     "why": "The task line says the decision stands and the code is what is fixed; the admission is untrue once it is."
+    },
+    {
+     "id": "D6",
+     "summary": "the same condition in opener.rs is left as it is and nothing is filed",
+     "class": "within",
+     "why": "The task names wanted alone. As the section states it, opener answers another question, an unknown file is treated as code (the strict side) and no tracked file is affected, so no wrong outcome is left."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -672,6 +717,18 @@
   },
   "### T75 Approach (checklist part A)": {
    "sha256": "37df1c7d497a46908eacdfda4788bef0ffeb1548e4548bf5f28a1be956c1789c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T85 (the length check never reads the `#!` line of a script with an unlisted extension: process-drift in T01's close-out)": {
+   "sha256": "fa7011f1f54e74e6fb88b86b2f0ebdec940e2779fff23fce71b8a6e1b1267983",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T85 Approach (checklist part A)": {
+   "sha256": "5e1278844976e89e6402622e444e1397df60b11e1edd5c567ee522e139b07209",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -1074,6 +1131,53 @@
      "summary": "Tests in the guard's tests.rs and test-gm-tree-hooks.sh cover refused and passed commands; the process card, why.md and history are updated",
      "class": "within",
      "why": "The task line asks for a test, and the records describe the changed guard."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T85 (the length check never reads the `#!` line of a script with an unlisted extension: process-drift in T01's close-out)",
+    "### T85 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "wanted reads the first bytes of any file its extension list and the name Makefile do not settle, not of a dotless name alone",
+     "class": "within",
+     "why": "This is the fix the task line asks for: the #! line read under any unlisted extension, so the code meets the decision's text."
+    },
+    {
+     "id": "D2",
+     "summary": "a file with a document or data extension (md, html, txt, json, jsonl, toml, tsv, csv, log, svg) is never read for a #! line, so a script saved as walk.py.txt is not capped",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says a script with an unlisted extension; these ten are unlisted and are left out. The exclusion is in the decision's own terms as the section states them (constraint 2: a document and data are not read), and each of the ten names a document or data format. The one kind that meets a #! line in the tree is .txt: three saved measurement records of 147, 69 and 59 lines, records and not run code. The harm the task names (.pl, .bash) is still refused, and an extension outside the ten is read. Rests on the section's statement of the decision's text; the card is not in the bundle."
+    },
+    {
+     "id": "D3",
+     "summary": "#![ (a Rust attribute) is not a #! line",
+     "class": "within",
+     "why": "An inner attribute names no interpreter, so it is not the #! line the rule means; a .rs file is code by its extension already."
+    },
+    {
+     "id": "D4",
+     "summary": "no extension is added to SOURCE_EXTS; a .pl with no #! line stays unread",
+     "class": "within",
+     "why": "The rule reaches code by its extension or its #! line in languages the tree holds, and the task's fault is the unread #! line; the condition is removed for the whole class rather than two examples listed."
+    },
+    {
+     "id": "D5",
+     "summary": "why.md drops its 'falls short of the rule', history.md takes an entry, the card's rule stands",
+     "class": "within",
+     "why": "The task line says the decision stands and the code is what is fixed; the admission is untrue once it is."
+    },
+    {
+     "id": "D6",
+     "summary": "the same condition in opener.rs is left as it is and nothing is filed",
+     "class": "within",
+     "why": "The task names wanted alone. As the section states it, opener answers another question, an unknown file is treated as code (the strict side) and no tracked file is affected, so no wrong outcome is left."
     }
    ]
   }
