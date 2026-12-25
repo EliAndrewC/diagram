@@ -3,7 +3,8 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::{
-    dispatched_tree, hold, launched, live, purge, refusal, restore, returned, snapshot, tree_key,
+    dispatched_tree, hold, launched, live, owes_restore, purge, refusal, restore, returned,
+    snapshot, tree_key,
 };
 use l7r_base::testkit::{dir, memory_clone_at as clone_at};
 
@@ -69,10 +70,10 @@ fn a_dispatch_takes_a_hold() {
         None,
     );
     assert_eq!(state["plan_holds"]["t3"]["blocks"], json!([]));
-    launched(&mut state, "t1", "ag1", true);
-    launched(&mut state, "nope", "ag1", true);
-    launched(&mut json!({}), "x", "y", true);
-    launched(&mut json!({}), "x", "y", false);
+    launched(&mut state, "t1", "ag1", true, "");
+    launched(&mut state, "nope", "ag1", true, "");
+    launched(&mut json!({}), "x", "y", true, "");
+    launched(&mut json!({}), "x", "y", false, "");
     assert_eq!(state["plan_holds"]["t1"]["state"], json!("running"));
     returned(&mut state, "ag1");
     returned(&mut json!({}), "ag1");
@@ -91,6 +92,40 @@ fn a_hold_is_live_or_dead_by_its_age() {
     let keys: Vec<&String> = state["plan_holds"].as_object().unwrap().keys().collect();
     assert_eq!(keys, ["b", "c"]);
     purge(&mut json!({}), 1.0);
+}
+
+// Would catch a hold that outlives its review where no hook booked the return (526 T12's round 1, 2026-12-24): its agent's own record
+// says it finished, yet the hold refuses a write, or writes the reviewed text back over the next round's.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.dead_hold_dropped.
+#[test]
+fn a_hold_whose_agent_finished_unseen_holds_nothing() {
+    let root = clone_at("finished");
+    feature(&root);
+    let meta = root.join("agent-ag.meta.json");
+    let plan = root.join("specs/900-a/plan.md");
+    let mut state = json!({"plan_holds": {"h": running("T01", &[], 900.0)}});
+    let transcript = root.join("agent-ag.jsonl");
+    launched(&mut state, "h", "ag", true, &transcript.to_string_lossy());
+    assert_eq!(state["plan_holds"]["h"]["meta"], json!(meta));
+    // no record, one that cannot be read and one of an agent still at work each leave the hold live
+    for record in [None, Some("{"), Some("{\"finished\": false}")] {
+        if let Some(r) = record {
+            std::fs::write(&meta, r).unwrap();
+        }
+        assert!(live(&state["plan_holds"]["h"], 1000.0));
+    }
+    snapshot(&mut state, Some(&root), 1000.0);
+    std::fs::write(&plan, PLAN.replace("held body", "CHANGED body")).unwrap();
+    assert!(owes_restore(&state, Some(&root), "call"));
+    std::fs::write(&meta, "{\"finished\": true}").unwrap();
+    assert!(!live(&state["plan_holds"]["h"], 1000.0));
+    // the end of a call begun under the hold writes nothing back
+    assert!(!owes_restore(&state, Some(&root), "call"));
+    assert_eq!(restore(&mut state, Some(&root), "call"), "");
+    assert!(std::fs::read_to_string(&plan).unwrap().contains("CHANGED"));
+    // and the next call's start drops the hold with its kept text
+    snapshot(&mut state, Some(&root), 1001.0);
+    assert_eq!(state, json!({"plan_holds": {}}));
 }
 
 // Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
@@ -757,7 +792,7 @@ fn a_hold_is_the_tree_its_bundle_was_built_from() {
         .as_object_mut()
         .unwrap()
         .shift_remove("n");
-    launched(&mut state, "h", "ag", true);
+    launched(&mut state, "h", "ag", true, "");
     // a call in the clone that changes the clone's own section: nothing snapshotted, nothing blamed, nothing written back
     snapshot(&mut state, Some(&clone), 1000.0);
     assert!(state.get("plan_snaps").is_none(), "{state}");

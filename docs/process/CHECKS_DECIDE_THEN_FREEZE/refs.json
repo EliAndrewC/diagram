@@ -71,6 +71,10 @@
     },
     {
       "file": "rust/guard/shared/check_rounds/src/checks/planhold.rs",
+      "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.dead_hold_dropped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/planhold.rs",
       "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.held_text_restored"
     },
     {
@@ -314,6 +318,10 @@
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
       "name": "522 T46"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "name": "526 T40"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",

@@ -257,7 +257,7 @@ fn book_call(mode: &str, tool: &str, payload: &Value, path: &Path, t: f64) {
         ("launched", "Agent") => {
             let (resp, background) = response_of(payload);
             let (tid, aid) = (text(payload, "tool_use_id"), text(&resp, "agentId"));
-            planhold::launched(holds, tid, aid, background);
+            planhold::launched(holds, tid, aid, background, &launched_at(payload, aid));
         }
         ("launched", _) => planhold::returned(holds, &stopped_by(payload)),
         _ => planhold::returned(holds, text(payload, "agent_id")),

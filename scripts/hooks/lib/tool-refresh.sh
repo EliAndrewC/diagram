@@ -108,14 +108,16 @@ exec "$@"'
 # own (464 T105): the seam `L7R_TOOLS_CARGO`, else the account's ~/.cargo/bin/cargo, else PATH's. The account's home is the passwd
 # entry's (`L7R_TOOLS_HOME`, a test seam), never $HOME: a refresh started from a process with another HOME and no ~/.cargo/bin on
 # PATH ran PATH's `cargo` and failed ('env: cargo: No such file or directory', exit 127, build.log 2026-11-30T04:27:02Z), so the
-# tools stayed behind develop
+# tools stayed behind develop.
+# THE ACCOUNT'S OWN TOOLS TAKE NO SEAM (526 T40): both seams are dropped where the tools directory named is the account's. A suite's shard
+# with a stand-in home ran the real Makefile, whose first call of l7r-gate.sh finds the account's tools by the passwd entry and started
+# their refresh with the shard's cargo, gone by then (exit 127, build.log 2026-12-24T18:43:23Z): develop's tools stood failed for 10 minutes
 tools_cargo() {
-  local _ _u home=
-  TOOLS_REAL=${L7R_TOOLS_HOME:-}
-  if [ -z "$TOOLS_REAL" ]; then
-    while IFS=: read -r _ _ _u _ _ home _; do [ "$_u" = "$UID" ] && { TOOLS_REAL=$home; break; }; done < /etc/passwd
-    [ -n "$TOOLS_REAL" ] || TOOLS_REAL=$(getent passwd "$UID" | cut -d: -f6)
-  fi
+  local _ _u home= at
+  while IFS=: read -r _ _ _u _ _ at _; do [ "$_u" = "$UID" ] && { home=$at; break; }; done < /etc/passwd
+  [ -n "$home" ] || home=$(getent passwd "$UID" | cut -d: -f6)
+  [ "${L7R_TOOLS_DIR:-}" != "$home/.cache/l7r-tools" ] || unset L7R_TOOLS_HOME L7R_TOOLS_CARGO
+  TOOLS_REAL=${L7R_TOOLS_HOME:-$home}
   TOOLS_CARGO=${L7R_TOOLS_CARGO:-}
   [ -n "$TOOLS_CARGO" ] || { [ -x "$TOOLS_REAL/.cargo/bin/cargo" ] && TOOLS_CARGO="$TOOLS_REAL/.cargo/bin/cargo" || TOOLS_CARGO=cargo; }
   return 0

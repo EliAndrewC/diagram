@@ -1216,6 +1216,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T40 (a plan review's hold outlived its return and wrote round 1's text over round 2's)": {
+   "sha256": "202a241ae71d0b339d2469adb1cc2286ce78257319e15cec55f3731bd119f131",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T40 Approach (checklist part A)": {
+   "sha256": "033481af43ecd4213f3520488e32e4ef7dbb7b241a8685f850620e2b86ae5962",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3195,6 +3207,60 @@
      "summary": "T19 is built here as the same fault at the same function; T09 and 524 T72 do not wait on this",
      "class": "within",
      "why": "Joins a duplicate filing and orders work; nothing asked is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T40 (a plan review's hold outlived its return and wrote round 1's text over round 2's)",
+    "### T40 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A hold ends once its agent's own meta record says finished; dead, purge, live, the refusal, owes_restore and restore all ask it",
+     "class": "within",
+     "why": "It ends the hold at the review's return whichever guard booked it, which is the defect the task names, including the write-back by a call begun before the return."
+    },
+    {
+     "id": "D1-fallback",
+     "summary": "A missing or unreadable agent record says nothing, and the 30-minute limit stands behind it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "With no readable record nothing shows the review ended; freeing the section then could free it under a running review, which defeats the hold's purpose. The booked return still drops it, and the limit bounds it."
+    },
+    {
+     "id": "D2",
+     "summary": "tools_cargo drops the test seams L7R_TOOLS_HOME and L7R_TOOLS_CARGO where L7R_TOOLS_DIR names the account's own tools",
+     "class": "within",
+     "why": "It removes the incident's first cause for every test, and keeps the one shared build of the tools from a test's stand-in cargo, in line with RN-259."
+    },
+    {
+     "id": "D3-crash",
+     "summary": "A crash of develop's guard still sends that one event to the main checkout's guard, and a timed-out hook books nothing; D1 is relied on for both",
+     "class": "within",
+     "why": "The task asks that a hold not outlive its return; D1 reads the agent's record at the next event, so a return booked elsewhere or nowhere no longer leaves the hold standing. The plan neither creates nor extends the fallback."
+    },
+    {
+     "id": "D4-old-holds",
+     "summary": "A hold with no recorded path, taken by an earlier build, ends as before",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The path was never recorded, so there is nothing to read; such holds are only those standing when the build changes, and the 30-minute limit ends them. No lasting defect is left."
+    },
+    {
+     "id": "D5-480T09",
+     "summary": "480 T09's stale hold is met by the same end: a finished review's hold writes nothing in any tree",
+     "class": "within",
+     "why": "The task's line names 480 T09 as beside this one, not as work to do here; the plan leaves nothing asked for undone."
+    },
+    {
+     "id": "A2-A10",
+     "summary": "plan_text_held and held_text_restored stand, dead_hold_dropped gains one case, HOLD_MAX_S and PENDING_S are unchanged",
+     "class": "within",
+     "why": "The task asks why a return did not drop the hold, not for another limit or for the hold's rules to change."
     }
    ]
   }

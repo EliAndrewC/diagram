@@ -104,8 +104,9 @@ fn reaches(h: &Value, root: &Path) -> bool {
 // A hold's launch: its agent id, where its agent runs in the `background`. A foreground call's end is its review's return, and the hold
 // goes: its `SubagentStop` fires first, about 0.1 s before the call's `PostToolUse`, so the stop finds a pending hold naming no agent. Set
 // running after that, the hold would have no return to come, and for up to `HOLD_MAX_S` each call's end would write the reviewed section
-// back, even over the hand-in's archive of it in a released tree.
-pub fn launched(state: &mut Value, tid: &str, agent_id: &str, background: bool) {
+// back, even over the hand-in's archive of it in a released tree. A background agent's hold keeps the path of its own record beside its
+// `transcript` (`agent-<id>.meta.json`), which [`finished`] reads; "" where the call named no session.
+pub fn launched(state: &mut Value, tid: &str, agent_id: &str, background: bool, transcript: &str) {
     if !background {
         if let Some(holds) = state.get_mut("plan_holds").and_then(Value::as_object_mut) {
             holds.shift_remove(tid);
@@ -119,6 +120,9 @@ pub fn launched(state: &mut Value, tid: &str, agent_id: &str, background: bool) 
     {
         h["state"] = json!("running");
         h["aid"] = json!(agent_id);
+        if let Some(own) = transcript.strip_suffix(".jsonl") {
+            h["meta"] = json!(format!("{own}.meta.json"));
+        }
     }
 }
 
@@ -158,7 +162,19 @@ fn t_of(h: &Value) -> f64 {
 }
 
 fn dead(h: &Value, now: f64) -> bool {
-    (text(h, "state") == "pending" && now - t_of(h) > PENDING_S) || now - t_of(h) > HOLD_MAX_S
+    (text(h, "state") == "pending" && now - t_of(h) > PENDING_S)
+        || now - t_of(h) > HOLD_MAX_S
+        || finished(h)
+}
+
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.dead_hold_dropped
+// Whether the hold's agent has ended by the harness's own record of it, `"finished": true` in its meta file, written about a second after
+// its stop. The stop may never reach this state: a hook that crashed or ran past its limit books nothing, and another build of the guard
+// may keep the holds elsewhere. Unread, such a hold would write the reviewed text back over the next round's for up to `HOLD_MAX_S`. A
+// record that is missing or cannot be read says nothing.
+fn finished(h: &Value) -> bool {
+    let at = text(h, "meta");
+    !at.is_empty() && super::load(Path::new(at)).get("finished") == Some(&Value::Bool(true))
 }
 
 // What a write is judged against: the hold's plan as `root` holds it, and each place its text stands there (each held block, or each place
@@ -193,7 +209,8 @@ pub fn live(h: &Value, now: f64) -> bool {
 
 // PROCESS: CHECKS_DECIDE_THEN_FREEZE.dead_hold_dropped
 // A dead hold goes, and the text kept for a hold gone, so that an empty state costs a call nothing: a pending one past `PENDING_S` never
-// launched and never will, and a running one past `HOLD_MAX_S` lost its return (a session killed, a stop no hook saw). Purged, a hold puts
+// launched and never will, a running one past `HOLD_MAX_S` lost its return (a session killed), and one whose agent has [`finished`] had a
+// return that no hook booked. Purged, a hold puts
 // nothing back: `prune_snaps` drops its kept text, so a call begun under it writes nothing back at its end, and its review's late return
 // names no hold or dispatch and is booked by nothing.
 pub fn purge(state: &mut Value, now: f64) {
@@ -430,7 +447,9 @@ pub(crate) fn owes_restore(state: &Value, root: Option<&Path>, tid: &str) -> boo
         .and_then(Value::as_object);
     kept.into_iter().flatten().any(|(hid, before)| {
         let h = state.get("plan_holds").and_then(|m| m.get(hid));
-        h.is_some_and(|h| reaches(h, root) && moved(&held_places(root, h), &texts(before)))
+        h.is_some_and(|h| {
+            reaches(h, root) && moved(&held_places(root, h), &texts(before)) && !finished(h)
+        })
     })
 }
 
@@ -472,7 +491,10 @@ pub fn restore(state: &mut Value, root: Option<&Path>, tid: &str) -> String {
         .flatten()
     {
         // a snapshot under a call's id is its own tree's; one under no id (a test's call) is any tree's, so the tree is asked here too
-        let Some(h) = holds.get(hid).filter(|h| !h.is_null() && reaches(h, root)) else {
+        let Some(h) = holds
+            .get(hid)
+            .filter(|h| !h.is_null() && reaches(h, root) && !finished(h))
+        else {
             continue;
         };
         let before = texts(before);

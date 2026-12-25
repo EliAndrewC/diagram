@@ -85,5 +85,7 @@ where a round is wasted: at the dispatch, and at the edit.
 - 60 s (the hold's own `PENDING_S`) and 30 minutes (`HOLD_MAX_S`) are GUESSes, the second set against a plan review's 1 to 4 minutes. A
   dispatch the guard refused never launches, and a killed session never returns; either would hold the section against its own builder.
   A review that returns, is stopped with TaskStop, or ran in the foreground and ended with its call, ends its hold at once.
+- A return can go unseen: a hook that crashed, or another build of the guard answering, books nothing. The hold then writes the reviewed
+  text back over the next round's. So the agent's own record is read too, the harness's `"finished": true`.
 - Dropped with its kept text, a dead hold writes nothing back, so a review that returns later finds its text as it was left. No escape is
   needed: it refuses nothing.

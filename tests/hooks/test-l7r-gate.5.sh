@@ -268,6 +268,12 @@ has "a foreign HOME: build.log names that cargo" "with cargo $H/.cargo/bin/cargo
 got=$(unset L7R_TOOLS_HOME L7R_TOOLS_CARGO; HOME="$TMP/nohome" bash -c '. "$1"; tools_cargo; printf %s "$TOOLS_CARGO"' _ "$C/scripts/hooks/lib/tool-source.sh")
 want=$(getent passwd "$UID" | cut -d: -f6)/.cargo/bin/cargo; [ -x "$want" ] || want=cargo
 is "tools_cargo: the passwd home's cargo, else PATH's" "$want" "$got"
+# a stand-in home and cargo never build the account's own tools (526 T40); a scratch tools directory takes both
+seams() { L7R_TOOLS_HOME="$H" L7R_TOOLS_CARGO="$1" L7R_TOOLS_DIR="$2" bash -c '. "$1"; tools_cargo; printf "%s %s" "$TOOLS_REAL" "$TOOLS_CARGO"' _ "$C/scripts/hooks/lib/tool-source.sh"; }
+own=$(getent passwd "$UID" | cut -d: -f6)
+is "tools_cargo: the account's own tools take no test's home" "$own $want" "$(seams "" "$own/.cache/l7r-tools")"
+is "tools_cargo: the account's own tools take no test's cargo" "$own $want" "$(seams "$TMP/cargo" "$own/.cache/l7r-tools")"
+is "tools_cargo: a scratch tools directory takes both" "$H $TMP/cargo" "$(seams "$TMP/cargo" "$TMP/tools2")"
 
 
 # 12. THE CORRECTNESS TIER STARTS THE REFRESH WHEN IT MOVES DEVELOP (464 T71): `tool-source.sh check <tree>` is tools_check from

@@ -335,9 +335,13 @@ fn the_round_arbiter_and_budget_and_plan_holds_are_handled() {
         "# p\n\n## T01 x\n\nbody long enough to hold\n",
     )
     .unwrap();
-    let launched = json!({"cwd": root, "tool_name": "Agent", "tool_use_id": "h", "tool_input": {}, "tool_response": {"status": "async_launched", "agentId": "agh"}});
+    let launched = json!({"cwd": root, "tool_name": "Agent", "tool_use_id": "h", "transcript_path": "/s/one.jsonl", "tool_input": {}, "tool_response": {"status": "async_launched", "agentId": "agh"}});
     assert_eq!(handle("launched", &launched, Some(1000.0)), "");
     let mut s = holds(&root);
+    assert_eq!(
+        s["plan_holds"]["h"]["meta"],
+        json!("/s/one/subagents/agent-agh.meta.json")
+    );
     s["plan_holds"]["h"]["t"] = json!(1000.0);
     save(&root.join(".git/plan-holds.json"), &s).unwrap();
     let edit = json!({"cwd": root, "tool_name": "Edit", "tool_use_id": "e1", "tool_input": {"file_path": root.join("specs/900-a/plan.md"), "old_string": "body long", "new_string": "z"}});

@@ -12,6 +12,7 @@ A check waits for its task's decisions, and what it checks is frozen while it ru
 - `plan_text_held`: a write that would change a plan section or block under review is refused, in the tree the review reads. No escape:
   wait for the review.
 - `held_text_restored`: held text a call changed all the same is written back when the call ends, and the call is told what was.
-- `dead_hold_dropped`: a hold whose review never launched (60 s) or never returned (30 minutes) holds nothing.
+- `dead_hold_dropped`: a hold whose review never launched (60 s), never returned (30 minutes) or has finished by its agent's own
+  record holds nothing.
 
 `FREEZE_OK="<reason>"`, in the edit, the command or the prompt, passes `page_frozen`, `round_edits_alone` and `round_not_resent`.

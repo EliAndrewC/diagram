@@ -172,3 +172,14 @@
 - **Taken**: `held_text_restored`: each is written back and the call is told of each. The rule's text is unchanged; the code now does it.
 - **Reopens**: a verdict refused as changed under review after a call's end named another section alone.
 - **Measurements**: none of its own; found by process-drift in 519 T86's close-out.
+
+## 2026-12-25: a hold ends once its agent's own record says it finished (526 T40)
+
+- **Weighed**: a hold that outlived its review by half an hour and wrote round 1's text over the text round 2 had cleared. While
+  `develop`'s tools build stood failed, the main checkout's guard of 2026-12-21 answered every hook, and it keeps the holds in another
+  file, so the return was never booked where the hold stood.
+- **Taken**: `dead_hold_dropped` reads the `"finished": true` of the agent's meta file as a return.
+- **Rejected**: a new round's dispatch ending the older hold: the same fallback guard booked that dispatch too, in its own file.
+- **Rejected**: a shorter limit than 30 minutes: it would free the text of a slow review that still runs.
+- **Reopens**: a hold dropped while its review still ran, or the harness no longer writing `finished`.
+- **Measurements**: none of its own; the incident's times are in the task's plan section.
