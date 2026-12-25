@@ -43,36 +43,4 @@ N/A: no generator change.
 
 ## Task sections
 
-<!-- plan-archive: T01 to T08 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-### T09 (four older pages still called silent what queue C had found)
-
-- **Approach**: each sentence of 0261, 0275, 0315 and 0427 that said no price or wage was found is set against 0476, 0485 and 0486 as they stand on staging, corrected, and linked to the page that holds the figure (006b688802, 427f540806). The close adds the corrections the handoffs and the checks' files still listed: 0394, 0417, 0388, 0416, 0482, and the comments of 0480, 0481, 0482 and 0505.
-
-### T09 Approach (checklist part A)
-
-1. **The goal, in the world.** n/a
-2. **The constraints.** D5, D7; FR-006, FR-009.
-3. **Where each comes from.** The lines under `FOR A CORRECTION TASK:` in queue C's handoffs and in `briefs/c3-checks.md` and `briefs/c4-checks.md`.
-4. **Do they describe the world here?** Yes: each sentence was read on its page before it was changed.
-5. **The order.** After 0476, 0485 and 0486 reached staging.
-6. **The exits.** Green: the pages on staging. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** `make record` passes, and no sentence of the four pages calls silent what the three hold.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** The finding it breaks: 0476, 0485 and 0486.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
-### T09 Filing checklist (in place of the plan review)
-
-1. **Every figure the line names.** no new figure: each corrected sentence takes its figure from 0476, 0485 or 0486 as it stands on staging
-2. **The population and the share sampled.** 4 pages, those named by queue C's second handoff and the reply on diagram#51; the four are not known to be all, so search the record for the same statement first
-3. **What it must run before.** nothing waits for it; it waited for 0476, 0485 and 0486, which are on staging
-4. **What is left and where filed.** `Nothing left.`
-
+<!-- plan-archive: T01 to T09 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
