@@ -169,6 +169,7 @@ fn a_bundles_tasks_each_read_the_bundles_counts_turns_and_tokens_whole() {
         crates: String::new(),
         key: key("T1"),
         said: None,
+        waited: 0.0,
     };
     whole.ran.insert(key("T1"), vec![ran("test"), ran("test")]);
     whole

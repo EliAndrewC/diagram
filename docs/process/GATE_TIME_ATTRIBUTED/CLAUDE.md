@@ -6,8 +6,9 @@ A feature's time is booked by task and piece, compile time by what it compiled, 
 - `between_turns_apart`: from a session's `Stop` to its next prompt all time is a wait, never thinking: on work where a
   notification ends it or nothing has yet, on the GM where his prompt does within an hour, the GM away past an hour. A wait on work
   is booked, each second once, to the run in flight that held it.
-- `compile_by_crate`: a run's build phases are its compile time, whatever the run, and the rest stays its own piece. `make task-time`
-  lists each landed task's compiles with crates and seconds.
+- `compile_by_crate`: a run's build phases, less their waits on a build slot, are its compile time, whatever the run, and the rest stays
+  its own piece. A build that runs on over several calls of its check is cut over them. `make task-time` lists each landed task's
+  compiles with crates and seconds.
 - `noop_told`: a compile is told a no-op check, not a real build, by cargo's own count of the crates built, and by a span under
   `NOOP_BELOW_S` (1.0 s, a GUESS) only where the line has no count.
 - `clock_read`: a task's time, written or told, is computed from recorded times (`make task-time`, `make where-time`, or one stamp

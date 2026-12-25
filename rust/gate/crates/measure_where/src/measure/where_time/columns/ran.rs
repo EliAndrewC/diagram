@@ -16,6 +16,9 @@
 // line's span, spanning the dropped incremental directories and the second build. It is no compile of its own - its build's line is
 // counted already, and its seconds stay the build's minutes (`columns::category` books it to none) - so it is its own
 // [`Kind::LinkHeal`], each task's count and seconds beside its compiles, so the report shows how often a heal ran and what it cost.
+//
+// A LINE'S SECONDS ARE WHAT IT RAN ([`Ran::secs`]): a build's line opens before its wait for a build slot ends, so the `slot-wait` lines
+// its own check wrote inside its span are taken out of it ([`SlotWaits`]), as the minutes by category do.
 
 use std::collections::HashMap;
 
@@ -23,7 +26,9 @@ use serde_json::Value;
 
 use super::super::super::events::{cmp_f, get, is, or_s, ts, Event, Raised};
 use super::super::task_at;
-use super::{category, minus, scratch_wait, Parts, Run, Runs, Split, SCRATCH, SLOT_WAIT};
+use super::{
+    category, minus, overlap, scratch_wait, union, Parts, Run, Runs, Split, SCRATCH, SLOT_WAIT,
+};
 
 // A compile line's span under which it is counted a no-op check: a GUESS knob, its ground in the module's doc.
 // PROCESS: GATE_TIME_ATTRIBUTED.noop_told
@@ -81,6 +86,8 @@ pub struct Ran {
     pub key: (String, String),
     // The writer's word on whether cargo compiled anything, where its line carries one (`compiled`, a count of crates built).
     pub said: Option<bool>,
+    // The seconds of its span its check waited on a build slot.
+    pub waited: f64,
 }
 
 impl Ran {
@@ -114,7 +121,14 @@ impl Ran {
                 },
             ),
             said: get(p, "compiled").as_u64().map(|n| n > 0),
+            waited: 0.0,
         }
+    }
+
+    // The seconds it ran: its span less its waits on a build slot.
+    #[must_use]
+    pub fn secs(&self) -> f64 {
+        self.t1 - self.t0 - self.waited
     }
 
     // PROCESS: GATE_TIME_ATTRIBUTED.noop_told
@@ -122,7 +136,7 @@ impl Ran {
     // [`NOOP_BELOW_S`] or more.
     #[must_use]
     pub fn worked(&self) -> bool {
-        self.kind != Kind::Compile || self.said.unwrap_or(self.t1 - self.t0 >= NOOP_BELOW_S)
+        self.kind != Kind::Compile || self.said.unwrap_or(self.secs() >= NOOP_BELOW_S)
     }
 }
 
@@ -153,7 +167,7 @@ pub fn counts<'a>(rans: impl IntoIterator<Item = &'a Ran>) -> Counts {
             Kind::LinkHeal => &mut c.heal,
         };
         slot.0 += 1;
-        slot.1 += r.t1 - r.t0;
+        slot.1 += r.secs();
         c.worked += usize::from(r.kind == Kind::Compile && r.worked());
     }
     c
@@ -168,6 +182,34 @@ fn slot_waits(aside: &[Event]) -> impl Iterator<Item = (f64, f64)> + '_ {
             let at = |k: &str| get(p, k).as_str().and_then(|t| ts(t).ok());
             Some((at("t0")?, at("t1")?))
         })
+}
+
+// The spans of every slot wait by the check that wrote it, its tree and its process (`run`): a builder's trees share a session, and two
+// checks of one tree can overlap, so neither alone says whose build a wait lies in. A measurement's scratch wait is left out, as its
+// seconds stay its run's own.
+struct SlotWaits(HashMap<(String, String), Vec<(f64, f64)>>);
+
+impl SlotWaits {
+    fn of(aside: &[Event]) -> Self {
+        let mut by: HashMap<_, Vec<_>> = HashMap::new();
+        for p in aside.iter().filter(|p| !scratch_wait(p)) {
+            for span in slot_waits(std::slice::from_ref(p)) {
+                by.entry(Self::check(p)).or_default().push(span);
+            }
+        }
+        Self(by.into_iter().map(|(k, s)| (k, union(s))).collect())
+    }
+
+    fn check(p: &Event) -> (String, String) {
+        (or_s(p, "clone"), get(p, "run").to_string())
+    }
+
+    // The seconds of `span` that the check of the line `p` waited.
+    fn inside(&self, p: &Event, (a, b): (f64, f64)) -> f64 {
+        self.0
+            .get(&Self::check(p))
+            .map_or(0.0, |s| overlap(s, a, b))
+    }
 }
 
 // THE SPELLS A TIE LOOKS IN: [`tie`] files each run under every spell of this many seconds its span meets, and weighs a line against its
@@ -216,13 +258,16 @@ fn weighed_one() {
     WEIGHED.set(WEIGHED.get() + 1);
 }
 
-// A SLOT WAIT NO ONE RUN HOLDS, PLACED BY ITS TREE AND TIME. A check runs on past the call that asked it (`timeout 170 make
-// builder-checks`, asked again while it goes on), so its `slot-wait` line can start in one call and end in a later one, and [`tie`],
-// which wants one run around the whole line, would leave it loose. `span` is cut here over the runs `of` (those its session made of its
-// own make target, of its tree's holder where it has one), earliest first, each second to one run; the pieces go to `held` and what no
-// run covers is returned, the caller's to book under the tree's task. A line naming no target says nothing of which call waited, so it
-// is given none.
+// A LINE NO ONE RUN HOLDS, CUT OVER ITS CHECK'S CALLS. A check runs on past the call that asked it (`timeout 170 make
+// builder-checks`, asked again while it goes on), so a line of it can start in one call and end in a later one, and [`tie`],
+// which wants one run around the whole line, would leave it loose: four fifths of the builders' build minutes of 2026-12-25 were.
+// `span` is cut here over the runs `of` (those its session made of its own make target, of its tree's holder where it has one),
+// earliest first, each second to one run; the pieces go to `held` as `col`, a build's less its slot waits there as any run's
+// ([`Split::of`]), and what no run covers is returned. Of a slot wait, that is the caller's to book under the tree's task; of another
+// line, it is the time between two calls, the builder's own turn, booked there already. A line naming no target says nothing of which
+// call it ran in, so it is given none.
 fn spread(
+    col: &'static str,
     span: (f64, f64),
     of: impl Iterator<Item = (usize, (f64, f64))>,
     held: &mut [Parts],
@@ -232,7 +277,7 @@ fn spread(
         let rest = minus(&left, &[run]);
         let mine = minus(&left, &rest);
         if !mine.is_empty() {
-            held[i].push((SLOT_WAIT, mine));
+            held[i].push((col, mine));
         }
         left = rest;
     }
@@ -270,6 +315,7 @@ pub(super) fn tie(
         }
     }
     out.waits.extend(slot_waits(aside));
+    let slot_waits = SlotWaits::of(aside);
     // the correctness tier's lines are its runner's, no session's run (`task_time::book::tier::check_tier` books them); the lane's
     // runs' lines, tagged `lane_run`, the lane runner's (`task_time::book::lane::book`)
     for p in aside.iter().filter(|p| {
@@ -303,7 +349,10 @@ pub(super) fn tie(
             out.detached.push((task, col, b.min(end) - a));
             continue;
         }
-        let ran = counted.map(|k| Ran::of(p, k, (a, b)));
+        let ran = counted.map(|k| Ran {
+            waited: slot_waits.inside(p, (a, b)),
+            ..Ran::of(p, k, (a, b))
+        });
         let holders: Option<Vec<&str>> = match get(p, "held_for") {
             Value::Array(t) => Some(t.iter().filter_map(Value::as_str).collect()),
             _ => None,
@@ -341,19 +390,29 @@ pub(super) fn tie(
             }
             // a nested line (a tool build under a holder's slot mark) tied to no run: its holder's line, loose too, holds its seconds, so
             // counting it as well would count them twice
-            (None, Some(_)) if !scratch && !matches!(get(p, "nested"), Value::Bool(true)) => {
-                if is(p, "step", "slot-wait") && !task.is_empty() && b > a {
-                    let mine = mine_of(&by_sid, &sid, (a, b));
-                    let runs = mine
-                        .iter()
-                        .map(|&i| (i, &out.runs[i]))
+            (None, Some(col)) if !scratch && !matches!(get(p, "nested"), Value::Bool(true)) => {
+                if !task.is_empty() && b > a {
+                    let calls: Vec<(usize, (f64, f64))> = mine_of(&by_sid, &sid, (a, b))
+                        .into_iter()
+                        .map(|i| (i, &out.runs[i]))
                         .filter(|(_, r)| !make.is_empty() && same_make(r) && holder(r))
-                        .map(|(i, r)| (i, (r.t0, r.t1)));
-                    let key = (or_s(p, "feature"), task.clone());
-                    let left = spread((a, b.min(end)), runs, &mut held);
-                    out.placed
-                        .extend(left.into_iter().map(|s| (key.clone(), s)));
-                    continue;
+                        .map(|(i, r)| (i, (r.t0, r.t1)))
+                        .filter(|(_, (x, y))| *x < b && *y > a)
+                        .collect();
+                    let first = calls.first().map(|(i, _)| *i);
+                    if col == SLOT_WAIT || first.is_some() {
+                        let left = spread(col, (a, b.min(end)), calls.into_iter(), &mut held);
+                        if col == SLOT_WAIT {
+                            let key = (or_s(p, "feature"), task.clone());
+                            out.placed
+                                .extend(left.into_iter().map(|s| (key.clone(), s)));
+                        }
+                        // counted once, under the call it began in
+                        if let Some(i) = first {
+                            rans[i].extend(ran);
+                        }
+                        continue;
+                    }
                 }
                 out.loose.0 += 1;
                 out.loose.1 += b - a;

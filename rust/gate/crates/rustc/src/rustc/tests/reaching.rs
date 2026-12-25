@@ -18,7 +18,7 @@ fn one_each(c: &fakes::Call) -> Ran {
 const LIB_A: &str = "pub mod warm;\n\npub fn held(x: u8) -> bool {\n    x > 1\n}\n\npub fn other() -> u8 {\n    1\n}\n\n#[cfg(test)]\nmod tests {\n    fn both(x: u8) -> bool {\n        x > 4\n    }\n\n    #[test]\n    fn holds() {\n        assert!(super::held(2));\n    }\n\n    #[test]\n    fn others() {\n        assert_eq!(super::other(), 1);\n    }\n\n    #[test]\n    fn helped() {\n        assert!(both(5));\n    }\n}\n";
 
 // Crate `a`, its module `warm` with its tests in a file of another name, and `b` built on `a`; committed.
-fn shape() -> (TempDir, Held<World>) {
+pub(super) fn shape() -> (TempDir, Held<World>) {
     let (root, a, b) = kept_crates();
     std::fs::write(&a, "[package]\nname = \"a\"\n").unwrap();
     std::fs::write(
@@ -49,7 +49,7 @@ fn write(root: &Path, path: &str, text: &str) {
     std::fs::write(at, text).unwrap();
 }
 
-fn edit(root: &Path, path: &str, from: &str, to: &str) {
+pub(super) fn edit(root: &Path, path: &str, from: &str, to: &str) {
     let text = std::fs::read_to_string(root.join(path)).unwrap();
     assert!(text.contains(from), "{from}");
     write(root, path, &text.replacen(from, to, 1));

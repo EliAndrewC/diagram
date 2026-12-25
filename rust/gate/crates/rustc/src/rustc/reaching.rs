@@ -173,7 +173,10 @@ fn tested(
         )
     };
     let dirs: Vec<String> = found.iter().map(|m| shown(world, m)).collect();
-    let (names, picks) = match picked(world, &found) {
+    let began = std::time::SystemTime::now();
+    let got = picked(world, &found);
+    phase::wrote_long(world, "reach-pick", &found, began);
+    let (names, picks) = match got {
         Ok(got) => got,
         Err(why) => {
             let mut whole = run(world, "test", &dirs);

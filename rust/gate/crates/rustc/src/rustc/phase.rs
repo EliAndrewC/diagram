@@ -12,6 +12,11 @@
 // - `slot-small`: a build that took the small lane (`slot.rs`), its span its wait for the lane, its code 2 where the lane was held and
 //   it took a free wide slot instead. Booked to no category.
 //
+// - `reach-pick` (`reaching.rs`: which tests a change reaches), `lock-wait` (`runlock.rs`: another run's hold of the target directory)
+//   and `kept-read` (`kept.rs`: every source hashed for the kept keys): what a run does before its first build is told, each written
+//   only from [`UNSAID`] on. Booked to no category, so their seconds stay their run's. WHY: with no line of theirs, a builder's checks
+//   showed nothing between `comment-form` and `slot-tell`, a median 10 s and up to 11 minutes.
+//
 // A slot's wait or use on a scratch slot directory says `"scratch": true`, and its wait is booked to no category.
 //
 // WHETHER A COMPILE COMPILED: each `build`, `cover-build`, `check` and `lint` line carries `compiled`, the crates cargo
@@ -27,7 +32,7 @@
 // no clippy lint from a line without the field.
 
 use std::path::Path;
-use std::time::SystemTime;
+use std::time::{Duration, SystemTime};
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -35,6 +40,10 @@ use l7r_event_log::guards::event_log_hooks::{append_row_with, phase_row};
 use serde_json::{json, Value};
 
 use super::{shown, slot, Ran, World};
+
+// The span under which a run's own reading or lock wait ([`wrote_long`]) writes no line: each check of a run reads, most in well under it.
+// PROCESS: GUESS - a second, the bar under which a compile's span is read as nothing compiled too
+pub(super) const UNSAID: Duration = Duration::from_secs(1);
 
 // The message format a counted compile asks for: cargo's messages as JSON on stdout, its diagnostics rendered on stderr as ever.
 pub(super) const JSON: &str = "--message-format=json-render-diagnostics";
@@ -140,6 +149,18 @@ pub(super) fn wrote<P: AsRef<Path>>(
     code: i32,
 ) {
     write(world, step, manifests, (began, code), (None, None), None);
+}
+
+// `wrote`, for a step that compiles and tests nothing: a line only where it took as long as the world says one from ([`UNSAID`]).
+pub(super) fn wrote_long<P: AsRef<Path>>(
+    world: &World,
+    step: &str,
+    manifests: &[P],
+    began: SystemTime,
+) {
+    if began.elapsed().unwrap_or_default() >= world.unsaid {
+        wrote(world, step, manifests, began, 0);
+    }
 }
 
 // `wrote`, for a compile: its `compiled` count where cargo gave one.

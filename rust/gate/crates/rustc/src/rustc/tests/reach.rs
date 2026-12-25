@@ -300,6 +300,7 @@ pub(super) fn part_of(root: &Path) -> impl Fn(Vec<String>) -> World + '_ {
         hamlet_args: String::new(),
         hamlet_spec: String::new(),
         cover_work: None,
+        unsaid: super::super::phase::UNSAID,
         make: "builder-checks".to_owned(),
         slots: super::super::slot::Slots::off(),
         small: super::super::slot::Slots::off(),

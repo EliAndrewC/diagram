@@ -17,7 +17,8 @@
 // them, whatever the run: a `make land` compiles too. The rest of the run stays its own bucket. A phase is tied to the run of its
 // session whose span holds it and whose target is the phase's `make`, or whose task is the phase's `task`, because a phase's `make`
 // names the outermost make it saw and often matches no run's target. Among several, the one of its target, then of its task, then
-// the one started last: a builder waiting on the run lock holds a span that another builder's phases fall inside. A phase tied to
+// the one started last: a builder waiting on the run lock holds a span that another builder's phases fall inside. A phase that runs on
+// over several calls of its own check is cut over them (`ran::spread`). A phase tied to
 // none is counted as loose, but for those that `ran::tie` books, lists or leaves out, as its comments say.
 //
 // A landing is booked land however it is launched: a call running several targets (its line's `makes`) is booked by the first of

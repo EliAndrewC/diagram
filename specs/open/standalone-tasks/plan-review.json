@@ -168,6 +168,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S135 (the coordinator's reading of 1-7 AM ET of 2026-12-25, checked against the event log's own lines)": {
+   "sha256": "2355e540c628ac39ba6d4e260638007b554b2707e35439f91325e7171c42ee62",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S135 Approach (checklist part A)": {
+   "sha256": "d3d383a84f5f1da11d5e15402a21c5b12a78e41daa2e6bf2c508cc7bb7f94e0b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1353,6 +1365,78 @@
      "why": "The cases cover both the own-guard and kept-guard runs; nothing asked is left out by them."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S135 (the coordinator's reading of 1-7 AM ET of 2026-12-25, checked against the event log's own lines)",
+    "### S135 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "make task-time-turns-and-tokens and the by-category minutes of make task-time are left as they are, though the task names both reports",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The asked outcome already holds there: per the section, Split::of books a wait before a compile, and the report run over the window gave waiting and compiling apart. Taking the wait out a second time would understate compiling, defeating the request's purpose. The premise was corrected by a check of the log, and the figures that did carry the wait are fixed."
+    },
+    {
+     "id": "D2",
+     "summary": "Ran::secs: the compile count, the listing and the no-op bar read a build's span less its slot waits, overlapping waits taken once",
+     "class": "within",
+     "why": "This is the asked change, 'take the wait out of the build', at every reader of the span the section names."
+    },
+    {
+     "id": "D3",
+     "summary": "A wait is matched to a build by its tree and its check's process; another check's, another tree's and a scratch hold's wait is not taken out",
+     "class": "within",
+     "why": "Only the build's own wait is time it did not compile; taking out another's would make the figure wrong."
+    },
+    {
+     "id": "D4",
+     "summary": "The lane's and the correctness tier's lines are not changed",
+     "class": "within",
+     "why": "book_split already takes the union of the waits out of them, so the asked outcome holds."
+    },
+    {
+     "id": "D5",
+     "summary": "spread cuts any booked line over a check's calls, so a build that outlasts its call is booked as compile and counted once; the time between calls stays the builder's turn",
+     "class": "within",
+     "why": "It makes the compile time the task asks to have right include builds that were missing; the time between calls is already booked once and is not counted twice."
+    },
+    {
+     "id": "D6",
+     "summary": "A line with no call of its own target stays loose, as before",
+     "class": "within",
+     "why": "No slot wait is counted as compiling by it and the request does not speak of such lines; the section states it openly."
+    },
+    {
+     "id": "D7",
+     "summary": "Of the 3 minutes, the part held by process-idents, spec-lint, md-size and comment-form gets no new row",
+     "class": "within",
+     "why": "That part already has rows, under another source; the ask was a row for what has none."
+    },
+    {
+     "id": "D8",
+     "summary": "The unlogged stretch gets three lines, reach-pick, lock-wait and kept-read, booked to no category",
+     "class": "within",
+     "why": "The asked 'find what runs there and give it a row'; a category was not asked for."
+    },
+    {
+     "id": "D9",
+     "summary": "Which of the three held the 108 s of 06:29:36Z to 06:31:25Z is not said; the next such run's lines will say it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "What runs there is found and all three parts get a row. The split of a past run that logged none of them cannot be recovered from the log, and the rows supply it from now on."
+    },
+    {
+     "id": "D10",
+     "summary": "The three lines are written only from UNSAID, one second, on (a GUESS)",
+     "class": "within",
+     "why": "The complaint is minutes with no row; any part that takes a noticeable time gets one, and what stays unsaid is under a second a part."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1517,6 +1601,76 @@
      "summary": "Only documents and citation comments change; two code defects found on the way are filed as S72 (lands before S74) and S74 (lands before S16)",
      "class": "within",
      "why": "The task asks for verdicts applied to four decisions' files. Both defects are in tool code, outside that ask, and each is filed with a landing order, so nothing asked for is dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S135": {
+   "section_sha256": "46d9369a0ac524c9e34bee489c3e7df7ddcfabebdb3a5e81a08eb15ae0531303",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "make task-time-turns-and-tokens and the by-category minutes of make task-time are left as they are, though the task names both reports",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The asked outcome already holds there: per the section, Split::of books a wait before a compile, and the report run over the window gave waiting and compiling apart. Taking the wait out a second time would understate compiling, defeating the request's purpose. The premise was corrected by a check of the log, and the figures that did carry the wait are fixed."
+    },
+    {
+     "id": "D2",
+     "summary": "Ran::secs: the compile count, the listing and the no-op bar read a build's span less its slot waits, overlapping waits taken once",
+     "class": "within",
+     "why": "This is the asked change, 'take the wait out of the build', at every reader of the span the section names."
+    },
+    {
+     "id": "D3",
+     "summary": "A wait is matched to a build by its tree and its check's process; another check's, another tree's and a scratch hold's wait is not taken out",
+     "class": "within",
+     "why": "Only the build's own wait is time it did not compile; taking out another's would make the figure wrong."
+    },
+    {
+     "id": "D4",
+     "summary": "The lane's and the correctness tier's lines are not changed",
+     "class": "within",
+     "why": "book_split already takes the union of the waits out of them, so the asked outcome holds."
+    },
+    {
+     "id": "D5",
+     "summary": "spread cuts any booked line over a check's calls, so a build that outlasts its call is booked as compile and counted once; the time between calls stays the builder's turn",
+     "class": "within",
+     "why": "It makes the compile time the task asks to have right include builds that were missing; the time between calls is already booked once and is not counted twice."
+    },
+    {
+     "id": "D6",
+     "summary": "A line with no call of its own target stays loose, as before",
+     "class": "within",
+     "why": "No slot wait is counted as compiling by it and the request does not speak of such lines; the section states it openly."
+    },
+    {
+     "id": "D7",
+     "summary": "Of the 3 minutes, the part held by process-idents, spec-lint, md-size and comment-form gets no new row",
+     "class": "within",
+     "why": "That part already has rows, under another source; the ask was a row for what has none."
+    },
+    {
+     "id": "D8",
+     "summary": "The unlogged stretch gets three lines, reach-pick, lock-wait and kept-read, booked to no category",
+     "class": "within",
+     "why": "The asked 'find what runs there and give it a row'; a category was not asked for."
+    },
+    {
+     "id": "D9",
+     "summary": "Which of the three held the 108 s of 06:29:36Z to 06:31:25Z is not said; the next such run's lines will say it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "What runs there is found and all three parts get a row. The split of a past run that logged none of them cannot be recovered from the log, and the rows supply it from now on."
+    },
+    {
+     "id": "D10",
+     "summary": "The three lines are written only from UNSAID, one second, on (a GUESS)",
+     "class": "within",
+     "why": "The complaint is minutes with no row; any part that takes a noticeable time gets one, and what stays unsaid is under a second a part."
     }
    ],
    "verdict": "CLEAR"

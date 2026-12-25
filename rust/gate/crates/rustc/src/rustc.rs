@@ -94,6 +94,8 @@ pub struct World {
     cover_work: Option<PathBuf>,
     // The run's make target, which each step's phase line names (`phase.rs`).
     make: String,
+    // The span from which a step that only reads or waits has a phase line (`phase.rs`'s `UNSAID`).
+    unsaid: std::time::Duration,
     // The machine's build slots, one held around each cargo call that compiles (`slot.rs`).
     slots: slot::Slots,
     // The small lane beside them, for a test build of one crate alone (`slot.rs`, `kept/alone.rs`).
@@ -556,7 +558,12 @@ fn answer_wide(
     } else {
         map_work::kept(&world.root, crates(&world.root, &world.beside))
     };
-    let inputs = reads.map(|r| Kept::read(world, cmd, r, &[&found[..], &beside[..]].concat()));
+    let inputs = reads.map(|r| {
+        let began = std::time::SystemTime::now();
+        let read = Kept::read(world, cmd, r, &[&found[..], &beside[..]].concat());
+        phase::wrote_long(world, "kept-read", &found, began);
+        read
+    });
     let compiles = inputs.as_ref().filter(|_| !beside.is_empty());
     let compiles = compiles.map(|k| Kept {
         reads: Reads::Source,
@@ -759,6 +766,7 @@ fn world_here(make: String) -> World {
         hamlet_spec: var("HAMLET_SPEC"),
         cover_work: std::env::var_os("L7R_RUST_COVER_WORK").map(PathBuf::from),
         make,
+        unsaid: phase::UNSAID,
         tmpfs: tmpfs::Tmpfs::of(&|k| std::env::var(k).ok()),
         root,
         only: Vec::new(),
@@ -835,9 +843,11 @@ fn locked_dispatch(world: &World, args: &[String], taker: &runlock::Taker) -> Re
     if parse(&words).is_none() {
         return dispatch(world, args);
     }
+    let began = std::time::SystemTime::now();
     let held = runlock::take(&runlock::dirs_of(world), taker, &args[0], &mut |line| {
         eprint!("{line}");
     });
+    phase::wrote_long::<&Path>(world, "lock-wait", &[], began);
     match held {
         Ok(_held) => dispatch(world, args),
         Err(why) => Reply {

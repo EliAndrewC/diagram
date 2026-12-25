@@ -102,3 +102,11 @@
 - **Rejected**: `BUILDER_STEP_WEIGHED`: its `waits_apart` applies this to the list of builder steps alone.
 - **Rejected**: `TIME_THE_GOAL_COUNT_THE_GATE`: it says what a speed change aims at and what may refuse, not what a figure must say.
 - **Reopens**: a rule on what a time figure must say that has nothing to do with where the time went.
+
+## A build over several calls, and its slot wait (2026-12-25, S135)
+
+- **Weighed**: a build tied only to one call that holds it whole, as before, against one cut over its check's calls as its slot wait was.
+- **Taken**: `compile_by_crate` cuts it over the calls, and its listed seconds leave the wait out: builds that
+  outlasted their call were 717.6 of the 895.7 build minutes of builders' checks from 06:00Z to 12:00Z of 2026-12-25, and were booked nowhere.
+- **Rejected**: the time between two calls booked as compile too: the builder's own turn holds it already.
+- **Reopens**: a check that no longer runs on past its call.
