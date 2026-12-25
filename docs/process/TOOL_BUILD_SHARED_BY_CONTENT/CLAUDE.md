@@ -17,6 +17,8 @@ Which copy a call runs is `HOOK_AND_GUARD_BRANCH`'s to say; this is when one is 
   guard skips that check; a tree that builds its own tools starts one detached build, where no compile runs.
 - `promotion_waits_for_no_build`: promotion's runner tests with the kept build and takes `develop`'s new one between two batches; it waits
   only where none is kept. Validation's runner waits for the new one.
+- `refresh_gives_way`: a refresh of develop's tools ends at its next crate, what it built kept, where a lane runner waits and it stands in
+  the way, or where develop has moved to other tool sources; the second, once in a row.
 - `suite_waits_no_compile`: a shell hook suite runs a kept build, and then stamps no green if that is other code than the tree's. The tree's
   own is built for work of its own on the program's code, for the whole `make hooks-test`, and with `L7R_SUITE_BUILD=own`.
 

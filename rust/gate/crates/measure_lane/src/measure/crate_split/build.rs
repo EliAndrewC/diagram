@@ -14,6 +14,7 @@
 //   that tree's `scripts/hooks/lib/build-slot.sh`, as every real cargo does, and writes its `build` `Phase` line, named `crate-split`. Run
 //   bare, its compilers would come on top of the pool's, more at once than the tokens allow. The warm pass builds on the pool's jobserver;
 //   a `-j 1` pass keeps cargo's own `-j 1` under the one token it holds, so the passes compared never run two compilers at once.
+// PROCESS: COMPILER_PLACES_SHARED.every_cargo_joins
 
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;

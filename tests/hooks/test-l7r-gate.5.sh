@@ -348,6 +348,7 @@ has "guard cases, a red cargo: its code on the line" ":3:l7r_guard" "$(last "$PH
 # takes the next wide slot freed - its 2026-12-10 13:22:35Z builder-brief waited 131 s while pre-warms took slot after slot. Every
 # other tree's build, finding `ahead` held, waits until it has gone even with a wide slot free; the coordinator's lets it go once it
 # holds a slot. Its world: a checkout M16, its coordinator tree R16 under .worktrees/, the registry naming R16 under `coordinator`
+# Asserts COMPILER_PLACES_SHARED.coordinator_waits_ahead.
 M16="$TMP/diagram16"; R16="$M16/.worktrees/coordinator"; git init -q -b main "$M16"; echo v > "$M16/VERSION"; git -C "$M16" add -A
 git -C "$M16" commit -qm v; echo .worktrees/ >> "$M16/.git/info/exclude"; git -C "$M16" worktree add -q -b coordinator "$R16"
 printf '{\n  "trees": [\n    {\n      "tree": "%s",\n      "feature": "",\n      "tasks": [\n        "coordinator"\n      ],\n      "since": "t"\n    }\n  ]\n}\n' "$R16" > "$M16/.git/builder-pool.json"
@@ -403,6 +404,7 @@ release
 # 18. THE ROOM SLOTS TAKE A TOOL BUILD (489 T74): a tool build took the counted wide slots alone, so it waited with the room slot free.
 #     The room slots past the count (`slot-2` on; `L7R_BUILD_SLOTS_ROOM`, 14, or 2 at `places`) are its own too, after the counted ones, its
 #     start mark naming the place (`room`, `room-2`) as slot.rs's does; none at `0`; and a build behind one waiting ahead takes one
+# Asserts COMPILER_PLACES_SHARED.slots_hold_nothing_back.
 marked() { lasthold "$SLOTS/holds.jsonl" | sed 's/.*"slot":"\([^"]*\)".*/\1/'; }
 roomy() { L7R_BUILD_SLOTS_ROOM=${1-} L7R_BUILD_SLOT_CEILING=0 gate x > /dev/null; }
 fresh; roomy
@@ -424,6 +426,7 @@ release
 #     frees it when cargo gives it back; every token freed and the fifo gone at the drop, the tool it then runs given the caller's own
 #     variables back; past the ceiling with no slot it joins still; under a holder's mark the holder's own; `L7R_BUILD_TOKENS=0` is
 #     cargo's own -j; and where every token it may take is held it waits for one, booked as a slot-wait
+# Asserts COMPILER_PLACES_SHARED.one_pool.
 jobs_of() { grep "^$1=" "$JOBSLOG" | tail -n 1; }
 fresh; rm -f "$JOBSLOG"
 gate x > /dev/null
@@ -467,6 +470,7 @@ has "tokens: the wait booked as a slot-wait" "slot-wait:" "$(last "$PHASES")"
 release
 # 20. THE MEMORY LIMIT LOWERED (489 T76; `mem_limit.rs`): at 8 GiB one wide slot and 4 tokens, the container's own limit or the
 #     sampler's fresh `mem-limit` (the shared slice's); a stale one, the full limit and a count set by hand leave two and eight
+# Asserts COMPILER_PLACES_SHARED.limit_lowers_places.
 is_ceiling() { is "$1" "$2" "$(last "$CALLS" | cut -d' ' -f1)"; }
 fresh; hold slot-0; limit 8
 L7R_BUILD_SLOT_CEILING=0 gate x > /dev/null
@@ -559,6 +563,7 @@ pkill -P "${linker:-0}" 2>/dev/null; [ "${linker:-0}" -gt 1 ] && kill "$linker" 
 # 22. NO PLACES, AND IDLE TOKENS LENT (494 T22; `slot/pool.rs`, `slot/policy.rs`): a tool build waits for no place, only for its first token;
 #     it grows by the lane's and the critical path's tokens while nobody entitled to them waits; a short build's first goes before a
 #     long one's; and `policy` beside the slots, holding `places`, brings back the four places
+# Asserts COMPILER_PLACES_SHARED.slots_hold_nothing_back.
 lent() { env -u L7R_BUILD_SLOTS_ROOM -u L7R_BUILD_TOKENS_EXPRESS "$@"; }
 fresh; hold slot-0 slot-1 slot-2 slot-3
 L7R_BUILD_SLOT_CEILING=0 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
@@ -743,6 +748,7 @@ release
 #     held by a builder's pre-warm and tool build): a tool build under `L7R_BUILD_CRITICAL` (the correctness tier's makes) takes
 #     `critical-0` where the counted wide slots are held, at the critical -j; where that is held too it waits holding `critical-wait`,
 #     which a run keeping its place between builds reads; a build not marked never takes it; and a waiter's line names each holder and its class
+# Asserts COMPILER_PLACES_SHARED.critical_first.
 crit_free() { flock -s -n "$SLOTS/critical-wait" true 2>/dev/null && echo free || echo held; }
 fresh; rm -f "$JOBSLOG"; : > "$SLOTS/critical-0"; hold slot-0 slot-1
 L7R_BUILD_CRITICAL=1 gate x > /dev/null
@@ -770,6 +776,7 @@ release
 # 21. THE EXPRESS LANE'S TOOL BUILDS (489 T47): told by cargo's own list of a binary's sources (`<binary>.d`) against the start of the
 # last green build - nothing listed newer, no build at all (489 T63); only the binary's own crate: the lane; else wide. The refresh,
 # which does start a cargo with nothing to compile, is told in section 10
+# Asserts COMPILER_PLACES_SHARED.short_builds_apart.
 fresh; mkdir -p "$C/rust/gate/src"; : > "$C/rust/gate/src/main.rs"
 gate x > /dev/null
 is "express: the first build is wide" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
@@ -866,6 +873,7 @@ done
 # 20. A REPAIR PROMOTION WAITS FOR TAKES IT TOO (494 T58; r635's checks stood 720, 180 and 900 s in single waits): with no mark in the
 #     environment, develop's `l7r-rust critical` is asked whether the tree's held repair is one promotion waits for - exit 0 marks this
 #     build alone; a no (an ordinary builder, an integrate repair) and a build too old to know the word leave it unmarked
+# Asserts COMPILER_PLACES_SHARED.awaited_is_critical.
 export ASKED="$TMP/asked"
 asked() { # <exit code>: develop's l7r-rust, which notes what it was asked of which tree
   mkdir -p "$TMP/ask/good"; printf '#!/usr/bin/env bash\necho "$* $L7R_GATE_TREE" >> "$ASKED"\nexit %s\n' "$1" > "$TMP/ask/good/l7r-rust"; chmod +x "$TMP/ask/good/l7r-rust"

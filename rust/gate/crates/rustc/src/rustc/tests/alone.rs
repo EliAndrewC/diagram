@@ -122,6 +122,7 @@ pub(super) fn since(root: &Path, before: usize) -> Vec<String> {
         .collect()
 }
 
+// Asserts COMPILER_PLACES_SHARED.short_builds_apart.
 #[test]
 fn a_build_is_told_alone_only_while_its_key_stands_and_no_input_is_newer() {
     let (root, a) = fixture();
@@ -243,6 +244,7 @@ fn a_red_build_told_alone_keeps_its_key_and_a_red_wide_build_keeps_none_of_its_o
     assert_eq!(phases(&root).len(), before);
 }
 
+// Asserts COMPILER_PLACES_SHARED.short_builds_apart.
 #[test]
 fn a_build_told_alone_takes_the_lane_while_both_wide_slots_are_held_and_a_second_waits_behind_it() {
     let (root, a) = fixture();
@@ -302,6 +304,7 @@ fn a_build_told_alone_takes_the_lane_while_both_wide_slots_are_held_and_a_second
     );
 }
 
+// Asserts COMPILER_PLACES_SHARED.short_builds_apart.
 #[test]
 fn both_builds_of_a_test_run_take_the_lane_they_were_told() {
     let (root, _) = fixture();
@@ -350,6 +353,7 @@ fn both_builds_of_a_test_run_take_the_lane_they_were_told() {
     );
 }
 
+// Asserts COMPILER_PLACES_SHARED.short_builds_apart.
 #[test]
 fn the_lane_is_a_knob_and_there_is_none_without_wide_slots() {
     let home = Path::new("/home/x");
@@ -384,6 +388,7 @@ fn the_lane_is_a_knob_and_there_is_none_without_wide_slots() {
     assert_eq!(said[0], "rust-checks: waiting on a build slot, 60 s so far - 1 compiling cargo call(s) run at once on this machine (L7R_BUILD_SLOTS_SMALL, feature 451 T284); held by: [check] first\n");
 }
 
+// Asserts COMPILER_PLACES_SHARED.short_builds_apart.
 #[test]
 fn a_lane_of_none_is_a_wide_slot_and_a_lane_that_cannot_be_taken_is_said_in_its_line() {
     let (root, a) = fixture();
@@ -456,6 +461,7 @@ fn a_keyed_file_that_cannot_be_asked_its_time_is_not_alone() {
     assert!(!Told::of(&world, "test", &a, &read, &ARGS).alone());
 }
 
+// Asserts COMPILER_PLACES_SHARED.short_builds_apart.
 #[test]
 fn a_healed_link_s_first_build_takes_the_lane_it_was_told_and_its_second_a_wide_slot() {
     let (root, a) = fixture();

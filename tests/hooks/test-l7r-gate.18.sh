@@ -57,6 +57,7 @@ export L7R_BUILD_TOKENS=1 L7R_BUILD_TOKENS_RESERVED=0 L7R_BUILD_TOKENS_EXPRESS=0
 K=$(_build_slot_kind "$S" 1 0 0 '' '')
 
 # 2. three waiters, the later come the oftener it looks: served as they came, and no ticket left
+# Asserts COMPILER_PLACES_SHARED.longest_waiter_first.
 exec 8<> "$S/token-0"; flock 8
 n=0; pids=()
 for poll in 0.8 0.2 0.02; do
@@ -68,6 +69,7 @@ is "served in the order they came" "1 2 3 " "$(order)"
 is "no ticket outlives its wait" 0 "$(tickets)"
 
 # 3. a call just come overtakes no living ticket, the token free; it goes once that waiter has gone
+# Asserts COMPILER_PLACES_SHARED.longest_waiter_first.
 rm -f "$TMP/order"; older="$S/${K}00000000000000000001-1-0"
 exec 8<> "$older"; flock 8
 L7R_BUILD_SLOT_POLL=0.02 build young 8>&- & pid=$!
@@ -77,6 +79,7 @@ rm -f "$older"; exec 8>&-; wait "$pid"
 is "and goes when it has gone" "young " "$(order)"
 
 # 4. a dead waiter's ticket is removed; a stopped one's is passed over and left
+# Asserts COMPILER_PLACES_SHARED.longest_waiter_first.
 rm -f "$TMP/order"; : > "$older"; build a
 is "a dead waiter holds nobody up" "a 0" "$(order)$(tickets)"
 exec 8<> "$older"; flock 8; touch -d '1 minute ago' "$older"; build b 8>&-
@@ -84,6 +87,7 @@ is "a stopped waiter is passed over, its place kept" "a b 1" "$(order)$(tickets)
 rm -f "$older"; exec 8>&-
 
 # 5. a waiter touches its ticket at each look
+# Asserts COMPILER_PLACES_SHARED.longest_waiter_first.
 exec 8<> "$S/token-0"; flock 8
 L7R_BUILD_SLOT_POLL=0.02 build c 8>&- & pid=$!
 until_ stand 1; own=$(ls "$S"/wait-*); touch -d '1 minute ago' "$own"
@@ -91,6 +95,7 @@ fresh() { [ $(($(date +%s) - $(stat -c %Y "$own"))) -lt 30 ]; }
 until_ fresh; is "a waiter keeps its ticket fresh" 0 $?
 
 # 6. a build that leaves the line takes its ticket with it
+# Asserts COMPILER_PLACES_SHARED.longest_waiter_first.
 tool_store_settled() { [ -e "$TMP/leave" ]; }
 ( BUILD_SLOT_STORE=1 L7R_BUILD_SLOT_POLL=0.02; _build_slot_join "$S" "" "" "$TMP" 2> /dev/null; echo "${BUILD_SLOT_OUT:-}" > "$TMP/left" ) 8>&- & left=$!
 until_ stand 2; : > "$TMP/leave"; wait "$left"
@@ -98,6 +103,7 @@ is "left with no ticket behind" "1 1" "$(cat "$TMP/left") $(tickets)"
 exec 8>&-; wait "$pid"
 
 # 7. a long build's ticket holds back no critical build and no builder's gate build
+# Asserts COMPILER_PLACES_SHARED.longest_waiter_first.
 unset L7R_BUILD_TOKENS L7R_BUILD_TOKENS_RESERVED L7R_BUILD_TOKENS_EXPRESS
 rm -f "$TMP/order"; exec 8<> "$S/$(_build_slot_kind "$S" 8 2 2 '' '')00000000000000000001-1-0"; flock 8
 build critical 1 8>&-; build gate "" 1 8>&-
@@ -106,6 +112,7 @@ exec 8>&-
 
 # 8. a build waits for its target directory before a token (519 T13): held by cargo's lock, it takes no token, stands in no line, and leaves
 # both to another directory's build; it says what it waits on, and starts once the lock is let go
+# Asserts COMPILER_PLACES_SHARED.no_place_held_idle.
 export L7R_BUILD_TOKENS=1 L7R_BUILD_TOKENS_RESERVED=0 L7R_BUILD_TOKENS_EXPRESS=0 L7R_BUILD_SLOT_POLL=0.02
 T="$TMP/target"; mkdir -p "$T/a" "$T/b"; rm -f "$TMP/order" "$S"/wait-*
 exec 8<> "$T/a/.cargo-lock"; flock 8
@@ -121,6 +128,7 @@ exec 8>&-; wait "$pid"
 is "it starts once the lock is let go" "other waiter 0" "$(order)$(tickets)"
 
 # 9. it leaves the line for a target taken while it stood in it, and comes back in its old place, ahead of a later waiter
+# Asserts COMPILER_PLACES_SHARED.no_place_held_idle.
 rm -f "$TMP/order"; exec 7<> "$S/token-0"; flock 7
 BUILD_SLOT_TARGET="$T/a" build first 7>&- & pids=($!); until_ stand 1; ticket=$(ls "$S"/wait-*)
 build second 7>&- & pids+=($!); until_ stand 2
@@ -133,6 +141,7 @@ is "and it goes first" "first second " "$(order)"
 
 # 10. the turn: two builds of one directory with a token free for each, and cargo's lock taken by neither yet - one holds a token, the other
 # gives its own back and waits; the turn goes with the slot's drop
+# Asserts COMPILER_PLACES_SHARED.no_place_held_idle.
 export L7R_BUILD_TOKENS=2
 rm -f "$TMP/order" "$TMP/go"
 held() { local i n=0; for i in 0 1; do flock -n "$S/token-$i" true 2>/dev/null || n=$((n + 1)); done; echo "$n"; }

@@ -96,19 +96,19 @@ use crate::rustc::target_lock::Turn;
 // How many compiler tokens the machine has, for one run: over the machine's setting (`make tiers SET=compiler-places=`,
 // `l7r_lane::compiler_places`), which stands over the default. `0` is no pool (cargo's own -j: a back-out, never a setting).
 pub(in crate::rustc) const TOKENS: &str = "L7R_BUILD_TOKENS";
-// PROCESS: GUESS
+// PROCESS: COMPILER_PLACES_SHARED.one_pool
 // THE COUNT (UNRESEARCHED, a knob for the process reviewer): eight. A line fitted to measured builds (3.83 GiB with no rustc, 0.235
 // GiB for each) puts eight at 5.7 GiB, well under memguard's kill at about 9.3. Each crate's own peak is unmeasured, and would
 // judge it.
 pub(in crate::rustc) const TOKENS_DEFAULT: usize = l7r_lane::compiler_places::TOKENS;
 // How many of them only a run marked critical takes.
 pub(in crate::rustc) const RESERVED: &str = "L7R_BUILD_TOKENS_RESERVED";
-// PROCESS: GUESS
+// PROCESS: COMPILER_PLACES_SHARED.critical_first
 // THE RESERVE (UNRESEARCHED, a knob for the process reviewer): two.
 pub(in crate::rustc) const RESERVED_DEFAULT: usize = 2;
 // How many past those start a small-lane build or a critical one, and no other.
 pub(in crate::rustc) const EXPRESS: &str = "L7R_BUILD_TOKENS_EXPRESS";
-// PROCESS: GUESS
+// PROCESS: COMPILER_PLACES_SHARED.short_builds_apart
 // THE LANE'S SHARE (a knob for the process reviewer): two, one for each of the lane's places, MEASURED by a replay of 12 h at its
 // worst case, a long build holding every common token to its end: lane builds wait 509 min for a token at one, 64 at two and 2 at
 // three (`docs/process/audits/build-slot/part-4.md`). Each is one fewer of the long builds' six, which the replay does not charge.
@@ -117,15 +117,15 @@ pub(in crate::rustc) const EXPRESS_DEFAULT: usize = 2;
 pub(in crate::rustc) const FLAGS: [&str; 2] = ["CARGO_MAKEFLAGS", "MAKEFLAGS"];
 // The files a waiter for its first token holds a shared lock on, as many as its rank: the common tokens' (every waiter's), the lane's own
 // (a lane or critical build's) and the critical path's. `build-slot.sh` names the same.
-// PROCESS: NONE
+// PROCESS: COMPILER_PLACES_SHARED.critical_first
 const WANTS: [&str; 3] = ["token-want", "token-want-lane", "token-want-critical"];
 // The file a critical build that is building holds a shared lock on while it is short of a token.
-// PROCESS: NONE
+// PROCESS: COMPILER_PLACES_SHARED.critical_first
 const MORE: &str = "token-want-more";
 // A builder's gate build's marks: its wait for a first token, and its want of a further one; `build-slot.sh` takes both.
-// PROCESS: NONE
+// PROCESS: COMPILER_PLACES_SHARED.gate_build_first
 const GATE: &str = "token-want-gate";
-// PROCESS: NONE
+// PROCESS: COMPILER_PLACES_SHARED.gate_build_first
 const GATE_MORE: &str = "token-want-gate-more";
 // A lane build's rank among them, and a critical one's; a long build's is 0.
 // PROCESS: NONE
@@ -133,7 +133,7 @@ const LANE: usize = 1;
 // PROCESS: NONE
 const CRITICAL: usize = 2;
 // The ninth token's file; `build-slot.sh` names the same.
-// PROCESS: NONE
+// PROCESS: COMPILER_PLACES_SHARED.extra_short_place
 pub(in crate::rustc) const QUICK: &str = "token-quick";
 // How often a broker looks at its fifo (GUESS: a byte unread this long has no reader blocked on it; a lone build has every token it
 // may take within 8 looks).
@@ -307,6 +307,7 @@ impl Pool {
 
     // The critical path's last token, for a long build's first: once each look since `stood` found it idle for `lend`, one below it
     // free too, no critical build wanting one, no older waiter of the call's kind (its ticket `own`) and room in memory.
+    // PROCESS: COMPILER_PLACES_SHARED.idle_critical_place_lent
     fn borrowed(&self, own: Option<&Ticket>, stood: &mut Option<Instant>) -> Option<File> {
         let idle = self.lend.filter(|_| self.rank() == 0)?;
         let last = self.lent?.0.checked_sub(1)?;

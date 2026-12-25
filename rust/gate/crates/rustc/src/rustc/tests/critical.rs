@@ -63,6 +63,7 @@ fn signed(dir: &Path, name: &str) -> String {
     std::fs::read_to_string(dir.join(name)).unwrap_or_default()
 }
 
+// Asserts COMPILER_PLACES_SHARED.critical_first.
 #[test]
 fn a_critical_build_takes_its_own_slot_at_once_with_every_wide_slot_held() {
     let (root, a) = fixture();
@@ -84,6 +85,7 @@ fn a_critical_build_takes_its_own_slot_at_once_with_every_wide_slot_held() {
     assert!(signed(&dir, "critical-0").ends_with("cargo test --no-run\n"));
 }
 
+// Asserts COMPILER_PLACES_SHARED.critical_first.
 #[test]
 fn a_critical_build_takes_a_free_wide_slot_where_its_own_is_held() {
     let (root, _) = fixture();
@@ -100,6 +102,7 @@ fn a_critical_build_takes_a_free_wide_slot_where_its_own_is_held() {
     assert!(signed(&dir, "holds.jsonl").contains("\"slot\":\"wide\""));
 }
 
+// Asserts COMPILER_PLACES_SHARED.critical_first.
 #[test]
 fn a_build_not_marked_critical_never_takes_the_critical_slot() {
     let (root, _) = fixture();
@@ -112,6 +115,7 @@ fn a_build_not_marked_critical_never_takes_the_critical_slot() {
     assert_eq!(signed(&dir, "critical-0"), "");
 }
 
+// Asserts COMPILER_PLACES_SHARED.critical_first.
 #[test]
 fn the_critical_slots_come_from_the_mark_and_their_knobs() {
     let home = scratch("critical-knobs");
@@ -142,6 +146,7 @@ fn the_critical_slots_come_from_the_mark_and_their_knobs() {
     assert_eq!(Slots::critical(&no_wide, &home).count, 0);
 }
 
+// Asserts COMPILER_PLACES_SHARED.critical_first.
 #[test]
 fn a_wait_mark_another_holds_is_not_taken() {
     let dir = scratch("critical-mark-held");

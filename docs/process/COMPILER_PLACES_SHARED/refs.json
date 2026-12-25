@@ -1,0 +1,883 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/audits/build-slot.md",
+      "citation": "<!-- PROCESS: COMPILER_PLACES_SHARED.one_pool -->"
+    },
+    {
+      "file": "docs/process/audits/build-slot.md",
+      "citation": "<!-- PROCESS: COMPILER_PLACES_SHARED.slots_hold_nothing_back -->"
+    },
+    {
+      "file": "docs/process/audits/builder-cpu-priority.md",
+      "citation": "<!-- PROCESS: COMPILER_PLACES_SHARED.builders_yield_cpu -->"
+    },
+    {
+      "file": "docs/process/container.md",
+      "citation": "<!-- PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places -->"
+    },
+    {
+      "file": "rust/gate/crates/measure_lane/src/measure/crate_split/build.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.every_cargo_joins"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/limit.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places"
+    },
+    {
+      "file": "rust/gate/crates/memory/src/mem_limit.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.extra_short_place"
+    },
+    {
+      "file": "rust/gate/crates/memory/src/mem_limit.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places"
+    },
+    {
+      "file": "rust/gate/crates/memory/src/mem_limit.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places"
+    },
+    {
+      "file": "rust/gate/crates/memory/src/mem_limit.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places"
+    },
+    {
+      "file": "rust/gate/crates/memory/src/mem_limit.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places"
+    },
+    {
+      "file": "rust/gate/crates/memory/src/mem_limit.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places"
+    },
+    {
+      "file": "rust/gate/crates/memory/src/mem_limit.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places"
+    },
+    {
+      "file": "rust/gate/crates/memory/src/mem_limit.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places - memory with no rustc running, MiB: 3.83 GiB, from a line fitted to measured builds."
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/nice.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.builders_yield_cpu"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/once.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.one_wait_a_run"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.short_builds_apart"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.slots_hold_nothing_back"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/ahead.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.coordinator_waits_ahead"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/critical.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.awaited_is_critical"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/critical.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.critical_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/jobs.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.every_cargo_joins"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/orphan.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.abandoned_place_taken_back"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/policy.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.critical_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/policy.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.idle_critical_place_lent"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/policy.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.slots_hold_nothing_back"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.critical_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.critical_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.critical_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.extra_short_place"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.gate_build_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.gate_build_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.idle_critical_place_lent"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.one_pool"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.short_builds_apart"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/room.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.slots_hold_nothing_back"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/room.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.slots_hold_nothing_back"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/stay.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.one_wait_a_run"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/ticket.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.longest_waiter_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/target_lock.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.no_place_held_idle"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/compiler_places.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.one_pool"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/lane_log/promotion.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.awaited_is_critical"
+    },
+    {
+      "file": "scripts/gates/rust-compiles.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.every_cargo_joins"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.abandoned_place_taken_back"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.awaited_is_critical"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.coordinator_waits_ahead"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.critical_first - a GUESS: the critical slots' count, `slot/critical.rs`'s `DEFAULT`"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.critical_first - a GUESS: the reserve, `slot/pool.rs`'s `RESERVED_DEFAULT`"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.critical_first - the tokens never lent to an ordinary build, `slot/policy.rs`'s `KEPT`"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.every_cargo_joins"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.extra_short_place - a GUESS: `mem_limit.rs`' `QUICK_ROOM_MIB`"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.gate_build_first"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.idle_critical_place_lent - a GUESS: `slot/policy.rs`'s `LEND_DEFAULT`"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places - a GUESS: `mem_limit.rs`' `FRESH_S`"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places - a GUESS: `mem_limit.rs`' `FRESH_S`"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.longest_waiter_first - a GUESS: `slot/ticket.rs`'s `STALE`"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.no_place_held_idle"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.one_pool - a GUESS: the pool's count, `slot/pool.rs`'s `TOKENS_DEFAULT`"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.short_builds_apart - the lane's own tokens, `slot/pool.rs`'s `EXPRESS_DEFAULT`"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.short_builds_apart - the lane's width, `slot.rs`'s `SMALL_DEFAULT` (489 T57)"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.slots_hold_nothing_back - a GUESS: the room slots past the count, `slot/room.rs`'s `OPEN_DEFAULT`, and `EXTRA_DEFAULT` at `places` (494 T22, 489 T74)"
+    }
+  ],
+  "named_by": [
+    "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
+    "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
+    "docs/process/MEASURED_MAX_BUILDERS/refs.json",
+    "docs/process/MEMORY_BOUGHT_WITH_TIME/refs.json",
+    "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/refs.json",
+    "docs/process/audits/build-slot.md",
+    "docs/process/audits/builder-cpu-priority.md",
+    "docs/process/container.md",
+    "rust/gate/crates/measure_lane/src/measure/crate_split/build.rs",
+    "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/limit.rs",
+    "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/limit.rs",
+    "rust/gate/crates/memory/src/mem_limit.rs",
+    "rust/gate/crates/rustc/src/rustc/nice.rs",
+    "rust/gate/crates/rustc/src/rustc/once.rs",
+    "rust/gate/crates/rustc/src/rustc/slot.rs",
+    "rust/gate/crates/rustc/src/rustc/slot/ahead.rs",
+    "rust/gate/crates/rustc/src/rustc/slot/critical.rs",
+    "rust/gate/crates/rustc/src/rustc/slot/jobs.rs",
+    "rust/gate/crates/rustc/src/rustc/slot/orphan.rs",
+    "rust/gate/crates/rustc/src/rustc/slot/policy.rs",
+    "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+    "rust/gate/crates/rustc/src/rustc/slot/room.rs",
+    "rust/gate/crates/rustc/src/rustc/slot/stay.rs",
+    "rust/gate/crates/rustc/src/rustc/slot/ticket.rs",
+    "rust/gate/crates/rustc/src/rustc/target_lock.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/alone.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/borrow.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/critical.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/critical_repair.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/critical_wait.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/lend.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/nice.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/ninth.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/orphan.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/orphan/e2e.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/overflow.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/pool.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/room.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/slot.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/stay.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/target_lock.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/ticket.rs",
+    "rust/guard/shared/lane/src/compiler_places.rs",
+    "rust/guard/shared/lane/src/lane_log/promotion.rs",
+    "rust/guard/shared/lane/src/lane_log/promotion/tests.rs",
+    "scripts/gates/rust-compiles.sh",
+    "scripts/hooks/lib/build-slot.sh",
+    "tests/hooks/test-l7r-gate.12.sh",
+    "tests/hooks/test-l7r-gate.18.sh",
+    "tests/hooks/test-l7r-gate.4.sh",
+    "tests/hooks/test-l7r-gate.5.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "docs/process/audits/build-slot/part-7.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "docs/process/audits/build-slot/part-8.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "451 T284"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "451 T347"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "477 T358"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "477 T628"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "477 T676"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "477 T689"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "477 T700"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "477 T706"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "477 T707"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "489 T47"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "489 T56"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "489 T57"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "489 T74"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "489 T76"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "494 T22"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "494 T58"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "497 T11"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "497 T12"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "497 T31"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "497 T54"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "497 T91"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "497 T96"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "497 T98"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "499 T52"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "499 T54"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "499 T57"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "499 T72"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "501 T18"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "501 T37"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "501 T40"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "511 T14"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "511 T60"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "511 T81"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "519 T13"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "522 T48"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "528 T06"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "rust/gate/crates/memory/src/mem_limit.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/nice.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/slot.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/slot/policy.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/slot/pool.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/alone.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/critical_wait.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/nice.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/overflow.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/pool.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/room.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/slot.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/stay.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/target_lock.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "rust/guard/shared/lane/src/compiler_places.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "rust/guard/shared/lane/src/lane_log/promotion/tests.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "scripts/hooks/lib/build-slot.sh"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements.jsonl",
+      "name": "docs/process/audits/build-slot/part-4.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements.jsonl",
+      "name": "docs/process/audits/build-slot/part-6.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements.jsonl",
+      "name": "docs/records/measurements/2026-12-18/489-t57-lane-width/results.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/audits/build-slot.md",
+      "rule": "COMPILER_PLACES_SHARED.one_pool"
+    },
+    {
+      "file": "docs/process/audits/build-slot.md",
+      "rule": "COMPILER_PLACES_SHARED.slots_hold_nothing_back"
+    },
+    {
+      "file": "docs/process/audits/builder-cpu-priority.md",
+      "rule": "COMPILER_PLACES_SHARED.builders_yield_cpu"
+    },
+    {
+      "file": "docs/process/container.md",
+      "rule": "COMPILER_PLACES_SHARED.limit_lowers_places"
+    },
+    {
+      "file": "rust/gate/crates/measure_lane/src/measure/crate_split/build.rs",
+      "rule": "COMPILER_PLACES_SHARED.every_cargo_joins"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/limit.rs",
+      "rule": "COMPILER_PLACES_SHARED.limit_lowers_places"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/limit.rs",
+      "rule": "COMPILER_PLACES_SHARED.limit_lowers_places"
+    },
+    {
+      "file": "rust/gate/crates/memory/src/mem_limit.rs",
+      "rule": "COMPILER_PLACES_SHARED.extra_short_place"
+    },
+    {
+      "file": "rust/gate/crates/memory/src/mem_limit.rs",
+      "rule": "COMPILER_PLACES_SHARED.limit_lowers_places"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/nice.rs",
+      "rule": "COMPILER_PLACES_SHARED.builders_yield_cpu"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/once.rs",
+      "rule": "COMPILER_PLACES_SHARED.one_wait_a_run"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot.rs",
+      "rule": "COMPILER_PLACES_SHARED.short_builds_apart"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot.rs",
+      "rule": "COMPILER_PLACES_SHARED.slots_hold_nothing_back"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/ahead.rs",
+      "rule": "COMPILER_PLACES_SHARED.coordinator_waits_ahead"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/critical.rs",
+      "rule": "COMPILER_PLACES_SHARED.awaited_is_critical"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/critical.rs",
+      "rule": "COMPILER_PLACES_SHARED.critical_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/jobs.rs",
+      "rule": "COMPILER_PLACES_SHARED.every_cargo_joins"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/orphan.rs",
+      "rule": "COMPILER_PLACES_SHARED.abandoned_place_taken_back"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/policy.rs",
+      "rule": "COMPILER_PLACES_SHARED.critical_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/policy.rs",
+      "rule": "COMPILER_PLACES_SHARED.idle_critical_place_lent"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/policy.rs",
+      "rule": "COMPILER_PLACES_SHARED.slots_hold_nothing_back"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "rule": "COMPILER_PLACES_SHARED.critical_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "rule": "COMPILER_PLACES_SHARED.extra_short_place"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "rule": "COMPILER_PLACES_SHARED.gate_build_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "rule": "COMPILER_PLACES_SHARED.idle_critical_place_lent"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "rule": "COMPILER_PLACES_SHARED.one_pool"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "rule": "COMPILER_PLACES_SHARED.short_builds_apart"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/room.rs",
+      "rule": "COMPILER_PLACES_SHARED.slots_hold_nothing_back"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/stay.rs",
+      "rule": "COMPILER_PLACES_SHARED.one_wait_a_run"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/ticket.rs",
+      "rule": "COMPILER_PLACES_SHARED.longest_waiter_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/target_lock.rs",
+      "rule": "COMPILER_PLACES_SHARED.no_place_held_idle"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/alone.rs",
+      "rule": "COMPILER_PLACES_SHARED.short_builds_apart"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/borrow.rs",
+      "rule": "COMPILER_PLACES_SHARED.critical_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/borrow.rs",
+      "rule": "COMPILER_PLACES_SHARED.gate_build_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/borrow.rs",
+      "rule": "COMPILER_PLACES_SHARED.idle_critical_place_lent"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/borrow.rs",
+      "rule": "COMPILER_PLACES_SHARED.short_builds_apart"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/borrow.rs",
+      "rule": "COMPILER_PLACES_SHARED.slots_hold_nothing_back"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/critical.rs",
+      "rule": "COMPILER_PLACES_SHARED.critical_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/critical_repair.rs",
+      "rule": "COMPILER_PLACES_SHARED.awaited_is_critical"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/critical_wait.rs",
+      "rule": "COMPILER_PLACES_SHARED.critical_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/lend.rs",
+      "rule": "COMPILER_PLACES_SHARED.idle_critical_place_lent"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/nice.rs",
+      "rule": "COMPILER_PLACES_SHARED.builders_yield_cpu"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/ninth.rs",
+      "rule": "COMPILER_PLACES_SHARED.abandoned_place_taken_back"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/ninth.rs",
+      "rule": "COMPILER_PLACES_SHARED.critical_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/ninth.rs",
+      "rule": "COMPILER_PLACES_SHARED.extra_short_place"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/orphan.rs",
+      "rule": "COMPILER_PLACES_SHARED.abandoned_place_taken_back"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/orphan/e2e.rs",
+      "rule": "COMPILER_PLACES_SHARED.abandoned_place_taken_back"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/overflow.rs",
+      "rule": "COMPILER_PLACES_SHARED.short_builds_apart"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/pool.rs",
+      "rule": "COMPILER_PLACES_SHARED.critical_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/pool.rs",
+      "rule": "COMPILER_PLACES_SHARED.one_pool"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/pool.rs",
+      "rule": "COMPILER_PLACES_SHARED.slots_hold_nothing_back"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/room.rs",
+      "rule": "COMPILER_PLACES_SHARED.limit_lowers_places"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/room.rs",
+      "rule": "COMPILER_PLACES_SHARED.slots_hold_nothing_back"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/slot.rs",
+      "rule": "COMPILER_PLACES_SHARED.coordinator_waits_ahead"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/stay.rs",
+      "rule": "COMPILER_PLACES_SHARED.one_wait_a_run"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/target_lock.rs",
+      "rule": "COMPILER_PLACES_SHARED.no_place_held_idle"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/ticket.rs",
+      "rule": "COMPILER_PLACES_SHARED.longest_waiter_first"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/compiler_places.rs",
+      "rule": "COMPILER_PLACES_SHARED.one_pool"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/lane_log/promotion.rs",
+      "rule": "COMPILER_PLACES_SHARED.awaited_is_critical"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/lane_log/promotion/tests.rs",
+      "rule": "COMPILER_PLACES_SHARED.awaited_is_critical"
+    },
+    {
+      "file": "scripts/gates/rust-compiles.sh",
+      "rule": "COMPILER_PLACES_SHARED.every_cargo_joins"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "rule": "COMPILER_PLACES_SHARED.abandoned_place_taken_back"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "rule": "COMPILER_PLACES_SHARED.awaited_is_critical"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "rule": "COMPILER_PLACES_SHARED.coordinator_waits_ahead"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "rule": "COMPILER_PLACES_SHARED.critical_first"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "rule": "COMPILER_PLACES_SHARED.every_cargo_joins"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "rule": "COMPILER_PLACES_SHARED.extra_short_place"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "rule": "COMPILER_PLACES_SHARED.gate_build_first"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "rule": "COMPILER_PLACES_SHARED.idle_critical_place_lent"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "rule": "COMPILER_PLACES_SHARED.limit_lowers_places"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "rule": "COMPILER_PLACES_SHARED.longest_waiter_first"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "rule": "COMPILER_PLACES_SHARED.no_place_held_idle"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "rule": "COMPILER_PLACES_SHARED.one_pool"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "rule": "COMPILER_PLACES_SHARED.short_builds_apart"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "rule": "COMPILER_PLACES_SHARED.slots_hold_nothing_back"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.12.sh",
+      "rule": "COMPILER_PLACES_SHARED.every_cargo_joins"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.18.sh",
+      "rule": "COMPILER_PLACES_SHARED.longest_waiter_first"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.18.sh",
+      "rule": "COMPILER_PLACES_SHARED.no_place_held_idle"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.4.sh",
+      "rule": "COMPILER_PLACES_SHARED.awaited_is_critical"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.5.sh",
+      "rule": "COMPILER_PLACES_SHARED.awaited_is_critical"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.5.sh",
+      "rule": "COMPILER_PLACES_SHARED.coordinator_waits_ahead"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.5.sh",
+      "rule": "COMPILER_PLACES_SHARED.critical_first"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.5.sh",
+      "rule": "COMPILER_PLACES_SHARED.limit_lowers_places"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.5.sh",
+      "rule": "COMPILER_PLACES_SHARED.one_pool"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.5.sh",
+      "rule": "COMPILER_PLACES_SHARED.short_builds_apart"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.5.sh",
+      "rule": "COMPILER_PLACES_SHARED.slots_hold_nothing_back"
+    }
+  ]
+}

@@ -32,6 +32,7 @@ fn came(file: &Path, want: bool) -> bool {
     true
 }
 
+// Asserts COMPILER_PLACES_SHARED.critical_first.
 #[test]
 fn a_critical_build_that_waits_holds_the_wait_mark_until_it_holds_a_slot() {
     let (root, _) = super::alone::fixture();

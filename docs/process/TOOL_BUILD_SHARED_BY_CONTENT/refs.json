@@ -30,6 +30,10 @@
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.rebuilt_on_program_change"
     },
     {
+      "file": "scripts/hooks/lib/tool-refresh.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.refresh_gives_way"
+    },
+    {
       "file": "scripts/hooks/lib/tool-source.sh",
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.none_built_ahead"
     },
@@ -59,6 +63,8 @@
     }
   ],
   "named_by": [
+    "docs/process/COMPILER_PLACES_SHARED/history.md",
+    "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
     "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
     "docs/process/HOOK_AND_GUARD_BRANCH/refs.json",
@@ -107,11 +113,19 @@
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+      "name": "502 T38"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
       "name": "516 T51"
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
       "name": "526 T12"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+      "name": "528 T06"
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
@@ -148,6 +162,10 @@
   ],
   "rules": [
     {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.refresh_gives_way"
+    },
+    {
       "file": "rust/guard/shared/base/src/tool.rs",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles"
     },
@@ -174,6 +192,10 @@
     {
       "file": "scripts/hooks/lib/tool-refresh.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.rebuilt_on_program_change"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-refresh.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.refresh_gives_way"
     },
     {
       "file": "scripts/hooks/lib/tool-source.sh",
@@ -206,6 +228,10 @@
     {
       "file": "tests/hooks/test-l7r-gate.16.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.promotion_waits_for_no_build"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.16.sh",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.refresh_gives_way"
     },
     {
       "file": "tests/hooks/test-l7r-gate.17.sh",

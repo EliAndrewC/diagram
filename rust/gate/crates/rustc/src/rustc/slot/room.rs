@@ -14,12 +14,12 @@
 
 // How many room slots stand past the count; `0` is none.
 pub(in crate::rustc) const EXTRA: &str = "L7R_BUILD_SLOTS_ROOM";
-// PROCESS: GUESS
-// THE ROOM'S WIDTH at `places` (a knob: `L7R_BUILD_SLOTS_ROOM`; `build-slot.sh` holds the same default): two, the third and fourth
+// PROCESS: COMPILER_PLACES_SHARED.slots_hold_nothing_back
+// THE ROOM'S WIDTH at `places` (GUESS, a knob: `L7R_BUILD_SLOTS_ROOM`; `build-slot.sh` holds the same default): two, the third and fourth
 // wide places.
 pub(in crate::rustc) const EXTRA_DEFAULT: usize = 2;
-// PROCESS: GUESS
-// The same where a build waits on tokens alone: past every waiter seen (six builders and the lane's two trees), so never waited for.
+// PROCESS: COMPILER_PLACES_SHARED.slots_hold_nothing_back
+// The same where a build waits on tokens alone (GUESS): past every waiter seen (six builders and the lane's two trees), so never waited for.
 pub(in crate::rustc) const OPEN_DEFAULT: usize = 14;
 
 // The start mark's name of room slot `i`, from 0: the first `room`, any past it `room-2`.

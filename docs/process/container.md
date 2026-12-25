@@ -70,6 +70,7 @@ the mount and needs `launch-container --fresh`.
 
 ## The memory limit lowered while work runs
 
+<!-- PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places -->
 From time to time the GM lowers the memory the containers may use, from 10 GiB to 8 for a meeting or a screen share, and raises it
 again after (2026-12-18: "I want your work to continue, but then have it not interfere with what I am doing on the host"). The host's
 meeting mode lowers the cap of the slice all the containers share, which no file in the container shows; the memory sampler reads it

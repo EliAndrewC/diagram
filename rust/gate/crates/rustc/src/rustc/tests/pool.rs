@@ -114,6 +114,7 @@ pub(super) fn one_byte(r: &mut File) -> Option<u8> {
     read.then_some(byte[0])
 }
 
+// Asserts COMPILER_PLACES_SHARED.one_pool.
 #[test]
 fn a_lone_build_joins_the_machines_token_pool_not_a_fixed_jobs() {
     let (root, _) = fixture();
@@ -146,6 +147,7 @@ fn a_lone_build_joins_the_machines_token_pool_not_a_fixed_jobs() {
     assert!(!fifo.exists());
 }
 
+// Asserts COMPILER_PLACES_SHARED.one_pool.
 #[test]
 fn the_broker_feeds_a_reader_token_by_token_and_frees_each_it_returns() {
     let dir = scratch("pool-broker");
@@ -180,6 +182,7 @@ fn the_broker_feeds_a_reader_token_by_token_and_frees_each_it_returns() {
     assert!(comes_to(&dir, 4, 0));
 }
 
+// Asserts COMPILER_PLACES_SHARED.critical_first.
 #[test]
 fn an_offer_no_reader_takes_is_taken_back_and_no_offer_is_made_while_a_call_waits_for_its_first() {
     let dir = scratch("pool-unread");
@@ -206,6 +209,7 @@ fn an_offer_no_reader_takes_is_taken_back_and_no_offer_is_made_while_a_call_wait
     assert!(comes_to(&dir, 3, 1), "none waits: offered again");
 }
 
+// Asserts COMPILER_PLACES_SHARED.critical_first.
 #[test]
 fn a_run_not_marked_critical_never_takes_a_reserved_token() {
     let dir = scratch("pool-reserved");
@@ -220,6 +224,7 @@ fn a_run_not_marked_critical_never_takes_a_reserved_token() {
     assert!(critical.take_free().is_none());
 }
 
+// Asserts COMPILER_PLACES_SHARED.slots_hold_nothing_back.
 #[test]
 fn the_first_token_is_waited_for_said_each_notice_and_given_up_past_the_ceiling() {
     let dir = scratch("pool-wait");
@@ -259,6 +264,7 @@ fn the_first_token_is_waited_for_said_each_notice_and_given_up_past_the_ceiling(
     });
 }
 
+// Asserts COMPILER_PLACES_SHARED.slots_hold_nothing_back.
 #[test]
 fn a_call_with_every_token_held_waits_past_the_slots_ceiling_and_its_wait_is_a_slot_wait() {
     let (root, _) = fixture();
@@ -290,6 +296,7 @@ fn a_call_with_every_token_held_waits_past_the_slots_ceiling_and_its_wait_is_a_s
     assert_eq!(since(&root, 0), ["slot-wait 0".to_owned()]);
 }
 
+// Asserts COMPILER_PLACES_SHARED.one_pool.
 #[test]
 fn a_call_past_the_slots_ceiling_still_joins_the_pool() {
     let (root, _) = fixture();
@@ -318,6 +325,7 @@ fn a_call_past_the_slots_ceiling_still_joins_the_pool() {
     assert!(env.is_empty());
 }
 
+// Asserts COMPILER_PLACES_SHARED.one_pool.
 #[test]
 fn the_pool_comes_from_its_knobs() {
     let dir = scratch("pool-knobs");
@@ -443,6 +451,7 @@ fn a_fifo_path_holding_a_nul_gives_its_token_back() {
     assert!(env.is_empty());
 }
 
+// Asserts COMPILER_PLACES_SHARED.slots_hold_nothing_back.
 #[test]
 fn a_call_whose_every_token_is_held_waits_says_so_and_joins_on_the_one_freed() {
     let dir = scratch("pool-bound-wait");

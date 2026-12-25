@@ -18,6 +18,7 @@
 // a red merge's does, but its `owed` line is the taking's and not a red snapshot's: it keeps main's change off `staging`, and promotion
 // goes on without it, so only the lane's decline counts it. The repair of a landing batch has no such line either, and holds main, not
 // `develop`.
+// PROCESS: COMPILER_PLACES_SHARED.awaited_is_critical
 
 use std::borrow::Borrow;
 use std::path::Path;

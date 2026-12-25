@@ -53,6 +53,7 @@ fn takes(tree: &Path) -> bool {
     got
 }
 
+// Asserts COMPILER_PLACES_SHARED.awaited_is_critical.
 #[test]
 fn a_repair_promotion_waits_for_takes_the_critical_slot_with_both_wide_ones_held() {
     let tree = held_tree(Some("r622"), "develop");
@@ -63,6 +64,7 @@ fn a_repair_promotion_waits_for_takes_the_critical_slot_with_both_wide_ones_held
     assert_eq!(critical::answer(tree.path()).code, 0);
 }
 
+// Asserts COMPILER_PLACES_SHARED.awaited_is_critical.
 #[test]
 fn an_ordinary_builder_and_an_integrate_repair_wait_for_a_counted_slot() {
     for tree in [held_tree(None, "develop"), held_tree(Some("r622"), "main")] {
@@ -74,6 +76,7 @@ fn an_ordinary_builder_and_an_integrate_repair_wait_for_a_counted_slot() {
 }
 
 // The verb asks it of the tree the run stands in, with no lock and nothing said.
+// Asserts COMPILER_PLACES_SHARED.awaited_is_critical.
 #[test]
 fn the_verb_answers_for_the_tree_it_runs_in() {
     let tree = std::env::var_os("L7R_GATE_TREE").map_or_else(crate::top, Into::into);

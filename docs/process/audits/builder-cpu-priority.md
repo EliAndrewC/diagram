@@ -12,6 +12,7 @@ last-audited: 2026-12-24
 cadence-days: 30
 covers: rust/gate/crates/rustc/src/rustc/nice.rs
 ---
+<!-- PROCESS: COMPILER_PLACES_SHARED.builders_yield_cpu -->
 
 Decided by 501 T40, 2026-12-24: the priority stays. Its setting goes from 10 to 15 on trial, and the autogroup half is taken out,
 both by 522 T48. Backing it out at 0 is declined: promotion gained and the builders' loss is within the noise.

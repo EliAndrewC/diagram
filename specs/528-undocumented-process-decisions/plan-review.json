@@ -1548,6 +1548,50 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T06": {
+   "section_sha256": "4e65f7f2ccc1595d4389915e38915c65d8f57a4719368c28539ceff7617a5c83",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "one-ident",
+     "summary": "One new ident, COMPILER_PLACES_SHARED, of sixteen rules, not three idents; standing idents weighed and the reasons kept in history.md",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules after checking whether an existing decision already holds them; FR-003 leaves the ident to the placement checklist, which the block names."
+    },
+    {
+     "id": "refresh-to-other-ident",
+     "summary": "Finding 09.9 becomes refresh_gives_way on TOOL_BUILD_SHARED_BY_CONTENT, not a rule here",
+     "class": "within",
+     "why": "The finding is still documented, once, on the card whose subject it is; this is the duplicate check the GM's second message asks for."
+    },
+    {
+     "id": "beyond-findings",
+     "summary": "one_wait_a_run, which no finding held, is written from slot/stay.rs and its audit part",
+     "class": "within",
+     "why": "It is an undocumented rule of the kind the GM asked to have found and documented; its source is named (FR-004)."
+    },
+    {
+     "id": "stale-comment",
+     "summary": "The nice.rs comment on a builder's share is corrected to what 501 T40 measured",
+     "class": "within",
+     "why": "A comment-only change stating the current state, as FR-006 allows."
+    },
+    {
+     "id": "bare-cargo-left",
+     "summary": "Bare cargo check runs outside the pool are reported in why.md and filed as 527 T75, not mended here",
+     "class": "within",
+     "why": "The request is a documentation task and FR-006 says a fault found becomes a task; the fault is stated and filed, not dropped."
+    },
+    {
+     "id": "code-falls-short-exit",
+     "summary": "Rules are written as the code carries them; where code falls short it is reported, not changed",
+     "class": "within",
+     "why": "The GM: 'Document the current state of it'; FR-003 and FR-006 say the same."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1631,6 +1675,18 @@
   },
   "### T26 Approach": {
    "sha256": "f95aaa535ec97952ca5264cf615b78a046883734e1d415d79e312695fe04986f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T06 (the survey's findings on the machine's shared compiler places, none on a card)": {
+   "sha256": "7c29a8b9fa2f28345ef95819c95d0aa7a2577b32c8e431c75ff618c76e954bad",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach": {
+   "sha256": "43f74a6596d7de60a5779ad91a8487c01f2f71326555bba867ce963a3d9af93e",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -3135,6 +3191,52 @@
      "summary": "Documents and comments alone change; done when process-idents passes, each rule is cited and no finding lacks an outcome",
      "class": "within",
      "why": "FR-006, FR-002 and SC-002 restated"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T06 (the survey's findings on the machine's shared compiler places, none on a card)",
+    "### T06 Approach"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "one-ident",
+     "summary": "One new ident, COMPILER_PLACES_SHARED, of sixteen rules, not three idents; standing idents weighed and the reasons kept in history.md",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules after checking whether an existing decision already holds them; FR-003 leaves the ident to the placement checklist, which the block names."
+    },
+    {
+     "id": "refresh-to-other-ident",
+     "summary": "Finding 09.9 becomes refresh_gives_way on TOOL_BUILD_SHARED_BY_CONTENT, not a rule here",
+     "class": "within",
+     "why": "The finding is still documented, once, on the card whose subject it is; this is the duplicate check the GM's second message asks for."
+    },
+    {
+     "id": "beyond-findings",
+     "summary": "one_wait_a_run, which no finding held, is written from slot/stay.rs and its audit part",
+     "class": "within",
+     "why": "It is an undocumented rule of the kind the GM asked to have found and documented; its source is named (FR-004)."
+    },
+    {
+     "id": "stale-comment",
+     "summary": "The nice.rs comment on a builder's share is corrected to what 501 T40 measured",
+     "class": "within",
+     "why": "A comment-only change stating the current state, as FR-006 allows."
+    },
+    {
+     "id": "bare-cargo-left",
+     "summary": "Bare cargo check runs outside the pool are reported in why.md and filed as 527 T75, not mended here",
+     "class": "within",
+     "why": "The request is a documentation task and FR-006 says a fault found becomes a task; the fault is stated and filed, not dropped."
+    },
+    {
+     "id": "code-falls-short-exit",
+     "summary": "Rules are written as the code carries them; where code falls short it is reported, not changed",
+     "class": "within",
+     "why": "The GM: 'Document the current state of it'; FR-003 and FR-006 say the same."
     }
    ]
   }

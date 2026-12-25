@@ -9,6 +9,7 @@
 // reordering of who takes the next slot - so the slots' memory budget is as it was. NOT ahead of the small lane, which a wide build
 // never takes, nor of a room slot (`room.rs`), which any build may take meanwhile, the waiter too, whichever frees first. A waiter
 // that dies frees the file with its lock, as a slot's holder does.
+// PROCESS: COMPILER_PLACES_SHARED.coordinator_waits_ahead
 
 use std::path::Path;
 

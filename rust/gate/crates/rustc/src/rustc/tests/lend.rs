@@ -78,6 +78,7 @@ fn soon(f: impl FnMut() -> bool) -> bool {
 
 // Catches a long build waiting for minutes with a place idle, one lent as soon as it is seen free, and one lent to a build that has
 // not waited.
+// Asserts COMPILER_PLACES_SHARED.idle_critical_place_lent.
 #[test]
 fn a_long_build_that_waits_starts_on_an_idle_critical_place_after_the_knobs_time() {
     let (dir, cg) = machine("lend-idle", 7);
@@ -99,6 +100,7 @@ fn a_long_build_that_waits_starts_on_an_idle_critical_place_after_the_knobs_time
 }
 
 // Catches a second place lent, which would leave promotion none, and a promotion made to wait for the lent one with another free.
+// Asserts COMPILER_PLACES_SHARED.idle_critical_place_lent.
 #[test]
 fn one_is_lent_at_a_time_and_a_critical_build_finds_the_other_at_once() {
     let (dir, cg) = machine("lend-one", 7);
@@ -122,6 +124,7 @@ fn one_is_lent_at_a_time_and_a_critical_build_finds_the_other_at_once() {
 }
 
 // Catches a place lent past a critical build that wants it, past a builder's gate build that goes first, or past a longer waiter.
+// Asserts COMPILER_PLACES_SHARED.idle_critical_place_lent.
 #[test]
 fn none_is_lent_past_a_build_that_goes_before() {
     let (dir, cg) = machine("lend-before", 7);
@@ -142,6 +145,7 @@ fn none_is_lent_past_a_build_that_goes_before() {
 }
 
 // Catches a place lent with memory near memguard's line, under a lowered limit, or under a count set by hand.
+// Asserts COMPILER_PLACES_SHARED.idle_critical_place_lent.
 #[test]
 fn none_is_lent_under_strain() {
     let (dir, cg) = machine("lend-strain", 8);
@@ -172,6 +176,7 @@ fn free(dir: &Path, i: usize) -> bool {
 }
 
 // Catches a lent place held to the end of a build that has a common one to stand on.
+// Asserts COMPILER_PLACES_SHARED.idle_critical_place_lent.
 #[test]
 fn a_lent_place_comes_back_once_a_common_one_is_free() {
     let (dir, cg) = machine("lend-back", 7);
@@ -194,6 +199,7 @@ fn a_lent_place_comes_back_once_a_common_one_is_free() {
 }
 
 // Catches a joined build whose broker does not know its first token for a lent one.
+// Asserts COMPILER_PLACES_SHARED.idle_critical_place_lent.
 #[test]
 fn a_joined_build_gives_its_lent_place_back() {
     let (dir, cg) = machine("lend-joined", 7);
@@ -207,6 +213,7 @@ fn a_joined_build_gives_its_lent_place_back() {
     drop(joined);
 }
 
+// Asserts COMPILER_PLACES_SHARED.idle_critical_place_lent.
 #[test]
 fn the_knob_is_seconds_or_off_a_runs_own_over_the_machines() {
     let dir = scratch("lend-knob");

@@ -75,6 +75,7 @@ fn first_in_time(p: &Pool) -> Option<File> {
 }
 
 // Catches: a long or critical build on the ninth, and the ninth taken while one of the eight stands free
+// Asserts COMPILER_PLACES_SHARED.extra_short_place.
 #[test]
 fn a_short_build_starts_on_the_ninth_with_all_eight_held_and_no_other_build_does() {
     let (dir, cg) = machine("ninth-first", 7);
@@ -96,6 +97,7 @@ fn a_short_build_starts_on_the_ninth_with_all_eight_held_and_no_other_build_does
 }
 
 // Catches: the ninth lent to a running build, which would hold it for minutes
+// Asserts COMPILER_PLACES_SHARED.extra_short_place.
 #[test]
 fn no_build_grows_by_the_ninth() {
     let (dir, cg) = machine("ninth-grow", 7);
@@ -106,6 +108,7 @@ fn no_build_grows_by_the_ninth() {
     assert!(Build::on(&short, first(&short).unwrap()).stays());
 }
 
+// Asserts COMPILER_PLACES_SHARED.extra_short_place.
 #[test]
 fn the_ninth_is_left_near_the_memory_line_at_a_lowered_limit_by_hand_and_at_the_word_eight() {
     let (dir, cg) = machine("ninth-left", 7);
@@ -134,6 +137,7 @@ fn the_ninth_is_left_near_the_memory_line_at_a_lowered_limit_by_hand_and_at_the_
 }
 
 // Catches: a token with no number passed over by the waiters' sweep
+// Asserts COMPILER_PLACES_SHARED.abandoned_place_taken_back.
 #[test]
 fn a_ninth_token_nobody_builds_on_is_found() {
     let (dir, proc) = (scratch("ninth-orphan"), scratch("ninth-proc"));
@@ -147,6 +151,7 @@ fn a_ninth_token_nobody_builds_on_is_found() {
 
 // Catches: a short build's first token taken from those that a critical build waiting for its own could start on, which leaves the
 // critical build none; and the ninth, which no critical build takes, kept from the short build meanwhile.
+// Asserts COMPILER_PLACES_SHARED.critical_first.
 #[test]
 fn a_critical_build_waiting_for_its_first_is_handed_the_next_token_freed_before_a_short_build() {
     let (dir, cg) = machine("ninth-critical", 7);

@@ -95,6 +95,7 @@ fn waits(repair: &str, cut: &str) -> Value {
     json!({"utc": "2026-12-19T02:07:06Z", "event": "waits", "tier": "check", "change": CHANGE, "repair": repair, "cut": cut})
 }
 
+// Asserts COMPILER_PLACES_SHARED.awaited_is_critical.
 #[test]
 fn the_repair_of_a_red_develop_is_awaited_while_its_tree_is_held() {
     let w = world("awaited-develop", Some("r622"));
@@ -114,6 +115,7 @@ fn the_repair_of_a_red_develop_is_awaited_while_its_tree_is_held() {
     assert_eq!(awaited(&w.common, &w.tree), None);
 }
 
+// Asserts COMPILER_PLACES_SHARED.awaited_is_critical.
 #[test]
 fn the_repair_of_an_ejected_change_is_awaited_while_a_hand_in_waits_for_it() {
     let w = world("awaited-ejected", Some("r634"));
@@ -141,6 +143,7 @@ fn the_repair_of_an_ejected_change_is_awaited_while_a_hand_in_waits_for_it() {
 
 // A red snapshot no ejection clears holds `develop` whatever its repair's `why` (a red merge of main, the hand-ins' red behind one, a
 // revert that cannot be made, a fix on top), until `develop` moves to a whole snapshot.
+// Asserts COMPILER_PLACES_SHARED.awaited_is_critical.
 #[test]
 fn the_repair_of_a_red_snapshot_is_awaited_until_develop_moves() {
     let w = world("awaited-red", Some("r570"));
@@ -186,6 +189,7 @@ fn the_repair_of_a_red_snapshot_is_awaited_until_develop_moves() {
     assert!(!is());
 }
 
+// Asserts COMPILER_PLACES_SHARED.awaited_is_critical.
 #[test]
 fn an_ordinary_builder_and_an_integrate_repair_are_not_awaited() {
     // an ordinary task, a red develop and a wait standing beside it
@@ -209,6 +213,7 @@ fn an_ordinary_builder_and_an_integrate_repair_are_not_awaited() {
 }
 
 // The newest wait stands until a snapshot since has taken its dependent; an older wait never stands in its place.
+// Asserts COMPILER_PLACES_SHARED.awaited_is_critical.
 #[test]
 fn the_newest_wait_stands_until_a_later_snapshot_takes_its_dependent() {
     use super::{standing, WAITS};
@@ -234,6 +239,7 @@ fn in_flight(main: &str) -> Value {
     declines(&format!("a taking of origin/main {main} is in flight: develop e7fe8a002e does not hold it and does not merge clean with it"))
 }
 
+// Asserts COMPILER_PLACES_SHARED.awaited_is_critical.
 #[test]
 fn the_repair_of_main_s_conflict_is_awaited_while_the_lane_declines_for_that_main() {
     let w = world("awaited-validation", Some("r653"));
@@ -274,6 +280,7 @@ fn the_repair_of_main_s_conflict_is_awaited_while_the_lane_declines_for_that_mai
 }
 
 // The lane's own entry for a conflict between `develop` and main names its main itself, no `take-main` line naming the repair.
+// Asserts COMPILER_PLACES_SHARED.awaited_is_critical.
 #[test]
 fn the_lane_s_own_entry_for_main_s_conflict_is_awaited_by_the_main_it_names() {
     let w = world("awaited-unmerged", Some("r578"));
@@ -290,6 +297,7 @@ fn the_lane_s_own_entry_for_main_s_conflict_is_awaited_by_the_main_it_names() {
 }
 
 // A batch holds its changes while it waits for its fix-up, so that builder's tree is awaited until the batch takes the fix-up or ends.
+// Asserts COMPILER_PLACES_SHARED.awaited_is_critical.
 #[test]
 fn a_batch_s_fix_up_is_awaited_until_the_batch_takes_it_or_ends() {
     let w = world("awaited-fixup", Some("r662"));

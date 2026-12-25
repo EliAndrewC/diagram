@@ -57,6 +57,7 @@ good() { cat "$T/good/commit" 2>/dev/null; }
 at=$(nice)
 
 # 1. A RUNNER'S QUERY TAKES A NICER BACKGROUND BUILD OVER: it ends at its next crate, the query builds on from its two, at its own niceness
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.refresh_gives_way.
 fresh; d1=$(git -C "$C" rev-parse develop); : > "$PAUSE.c2"
 background nice -n 3; until_ called "c2 v1"
 query & q=$!; until_ test -e "$T/give-way"; rm "$PAUSE.c2"
@@ -70,12 +71,14 @@ is "build.log says to what" 1 "$(grep -c "gave way at .* to a lane step that wai
 is "the wait let go, its words cleared" "free 0" "$(flock -n "$T/lane-wait" echo free) $(stat -c %s "$T/lane-wait")"
 
 # 2. one at the query's own niceness, building what it wants (the one promotion starts as it moves develop), goes on; the query takes its build
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.refresh_gives_way.
 fresh; : > "$PAUSE.c2"; background; until_ called "c2 v1"
 query & q=$!; until_ test -s "$T/lane-wait"; sleep 0.5; rm "$PAUSE.c2"
 wait "$BG"; is "the wanted build, no nicer, goes on to its end" "0 1" "$? $(runs)"
 wait "$q"; is "and the query takes it" "$d1 1" "$(good) $(runs)"
 
 # 3. a query that is no runner's (a light tree's) takes nothing over
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.refresh_gives_way.
 fresh; : > "$PAUSE.c2"; background nice -n 3; until_ called "c2 v1"
 query "" & q=$!; sleep 0.5; rm "$PAUSE.c2"
 wait "$BG"; is "another's wait: the build goes on" "0 1" "$? $(runs)"
@@ -83,6 +86,7 @@ wait "$q"; is "and is waited for" "$d1" "$(good)"
 
 # 4. DEVELOP LEFT ITS COMMIT: the build ends at the next crate and takes the new tip, the crates both hold not built again; the next cut in a
 # row is not made
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.refresh_gives_way.
 fresh; : > "$PAUSE.c2"; : > "$PAUSE.c4"; background; until_ called "c2 v1"
 d2=$(moved rust/gate/c5 v2); until_ test -e "$T/give-way"; rm "$PAUSE.c2"
 until_ called "c4 v1"; d3=$(moved rust/gate/c5 v3); sleep 0.5; rm "$PAUSE.c4"
@@ -95,11 +99,13 @@ is "a tree at the left commit waits for it no more" "left owed" \
   "$( . "$LIB"; TOOLS=$T; for TOOLS_WANT in "$d1" 1234; do tools_develop_owed && echo owed || echo left; done | tr '\n' ' ' | sed 's/ $//')"
 
 # 5. a move that touched no tool source leaves the build to its end, then adopts nothing twice: one cargo run a commit
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.refresh_gives_way.
 fresh; : > "$PAUSE.c2"; background; until_ called "c2 v1"
 moved NOTE again > /dev/null; sleep 0.5; is "a move of no tool source cuts nothing" no "$([ -e "$T/give-way" ] && echo yes || echo no)"
 rm "$PAUSE.c2"; wait "$BG"; is "both tips built, no crate twice" "0 c1 v1,c2 v1,c3 v1,c4 v1,c5 v3," "$? $(crates)"
 
 # 6. a refresh that starts while a query holds `lane-wait` leaves at once, no cargo run; words cut short hold nobody
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.refresh_gives_way.
 fresh; exec 7<> "$T/lane-wait"; flock 7; echo "$d1 0" >&7
 background nice -n 3; wait "$BG"; is "a query waiting: a background refresh leaves at once" "75 0" "$? $(runs)"
 : > "$T/lane-wait"; exec 7>&-; exec 7<> "$T/lane-wait"; flock 7; echo "$d1" >&7
@@ -107,6 +113,7 @@ background; wait "$BG"; is "a query that has not said its niceness stops none" "
 exec 7>&-
 
 # 7. IN LINE FOR A COMPILER TOKEN, OR FOR ANOTHER TREE'S COMPILE, it gives way there too, with no cargo run
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.refresh_gives_way.
 fresh; mkdir -p "$TMP/slots"
 bash -c 'exec 9> "$1" && flock 9 && exec sleep 60' _ "$TMP/slots/token-0" & held=$!
 until_ bash -c '! flock -n "$1" true' _ "$TMP/slots/token-0"

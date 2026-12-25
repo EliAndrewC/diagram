@@ -20,5 +20,7 @@ Each tree compiled its own tools, so the machine spent its compiler on programs 
   accepted price. A stale binary answers and starts no build, since the rule is for a tool that is not there.
 - **`promotion_waits_for_no_build`**: hand-ins stood waiting while promotion waited for a compile that changed little of what it tests. The
   price is a snapshot judged by the tools of the `develop` before. Validation still waits because it compares builds.
+- **`refresh_gives_way`**: its lock guards one checkout, so a waiter cannot build beside it. Once in a row, or a develop that moves faster than a
+  build ends would never get one.
 - **`suite_waits_no_compile`**: about 50 suites call the tree's launchers, so an edit of a shell script stood in line to compile Rust it had
   not touched. A green got on other code says nothing of the tree's, so it is not kept.

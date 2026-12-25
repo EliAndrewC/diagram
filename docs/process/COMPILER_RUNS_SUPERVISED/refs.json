@@ -76,6 +76,8 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/COMPILER_PLACES_SHARED/history.md",
+    "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/ident.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/POOL_TREE_PREWARMED/history.md",

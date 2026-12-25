@@ -20,6 +20,7 @@
 // token back. The shell's tool builds take the same file (`build-slot.sh`, `_build_slot_turn`), and a cheap one builds in the checks' own
 // directory. A take under a holder takes neither token nor turn, so no call waits for its own. The wait writes no `Phase` line of its own: it falls in its step's span (`build`, `lint`); a
 // coverage build's falls in none, its clock starting after its slot is taken.
+// PROCESS: COMPILER_PLACES_SHARED.no_place_held_idle
 
 use std::collections::BTreeMap;
 use std::fs::{File, OpenOptions};

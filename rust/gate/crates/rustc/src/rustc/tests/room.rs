@@ -31,6 +31,7 @@ fn at_once(slots: Slots) -> Slots {
 }
 
 // A third wide build takes the room slot with no memory reading asked, and a fourth never does.
+// Asserts COMPILER_PLACES_SHARED.slots_hold_nothing_back.
 #[test]
 fn a_third_wide_slot_is_taken_whatever_the_memory_reads() {
     let dir = scratch("room-slot");
@@ -64,6 +65,7 @@ fn a_third_wide_slot_is_taken_whatever_the_memory_reads() {
     drop((one, two, three));
 }
 
+// Asserts COMPILER_PLACES_SHARED.slots_hold_nothing_back.
 #[test]
 fn the_room_is_read_from_the_environment() {
     let tree = scratch("room-tree");
@@ -90,6 +92,7 @@ fn the_room_is_read_from_the_environment() {
 
 // Two counted slots and the room of the `places` policy take four builds at once, each room slot's hold marked by its place so that the
 // fourth's can be counted apart; a fifth waits.
+// Asserts COMPILER_PLACES_SHARED.slots_hold_nothing_back.
 #[test]
 fn a_fourth_wide_build_runs_at_places_and_marks_its_place() {
     let dir = scratch("room-fourth");
@@ -200,6 +203,7 @@ fn the_lane_s_overflow_into_a_room_slot_marks_itself_room() {
 
 // A memory limit lowered to 8 GiB leaves one wide slot and four tokens. It is read at each look, so a raised limit gives the rest back
 // to a run already started.
+// Asserts COMPILER_PLACES_SHARED.limit_lowers_places.
 #[test]
 fn a_lowered_memory_limit_leaves_one_wide_slot_and_four_tokens_until_it_is_raised() {
     let dir = scratch("limit-slots");

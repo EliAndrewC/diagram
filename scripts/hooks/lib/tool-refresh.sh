@@ -70,6 +70,7 @@ tools_lane_waits() {
 
 # tools_gives_way: in tools_build's names, true where the refresh is to end at its next crate (the header), TOOLS_GAVE saying to what:
 # `lane`, or the sha of the tip that took its commit's place
+# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.refresh_gives_way
 tools_gives_way() {
   TOOLS_GAVE=
   if tools_lane_waits "$sha"; then TOOLS_GAVE=lane; return 0; fi

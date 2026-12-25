@@ -19,8 +19,8 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use super::pool::{locked, LOCK_EX, LOCK_NB, LOCK_SH};
 
-// PROCESS: GUESS
-// How long a living waiter's ticket may go untouched before it is passed over: sixty of its looks (`slot.rs`'s `POLL`), so that a
+// PROCESS: COMPILER_PLACES_SHARED.longest_waiter_first
+// How long a living waiter's ticket may go untouched before it is passed over (GUESS): sixty of its looks (`slot.rs`'s `POLL`), so that a
 // loaded machine passes over none that runs.
 pub(in crate::rustc) const STALE: Duration = Duration::from_secs(30);
 

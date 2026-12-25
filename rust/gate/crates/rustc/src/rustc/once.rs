@@ -28,7 +28,7 @@ use super::{across, features, shown, stepped, test_built, Asked, Ran, World};
 // no longer than a place each would, and a joined build would stand in the common line: four crates of 2 to 4 s each took 170 s joined,
 // 134 of them waiting, and 11 s in turn. By the day's means (46 s of waiting in the lane and 29 of compiling a crate, 198 s in the
 // common line) the two come out even at about nine; past that a row stands in the way of other trees' short builds.
-// PROCESS: GUESS
+// PROCESS: COMPILER_PLACES_SHARED.one_wait_a_run
 const SHORT: usize = 8;
 
 // A run's crates of one command, and what it read of the tree for them.

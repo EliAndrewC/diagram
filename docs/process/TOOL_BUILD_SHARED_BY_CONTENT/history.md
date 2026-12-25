@@ -68,6 +68,13 @@
 - **Taken**: cargo's list, in `rebuilt_on_program_change`.
 - **Reopens**: as 516 T51's entry.
 
+## The refresh gives way (2026-12-22, 502 T38, its rule written by 528 T06)
+
+- **Weighed**: a lane runner waiting for a refresh's lock to its end, or the refresh ending for it.
+- **Rejected**: the wait: promotion's runner stood 981.9 s behind the refresh of a commit that develop had already left.
+- **Taken**: `refresh_gives_way`.
+- **Reopens**: develop's tools left unbuilt while refreshes keep giving way.
+
 ## Promotion waits for no build (2026-12-24)
 
 - **Weighed**: promotion waiting for `develop`'s refresh, or going on with the kept build. It had stood 21.8 minutes in 24 hours, 20.6 of them with

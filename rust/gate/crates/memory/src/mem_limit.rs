@@ -26,35 +26,35 @@ use std::time::SystemTime;
 
 use serde_json::{Map, Value};
 
-// PROCESS: GUESS
+// PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places
 // The limit the counts were measured under, bytes; any limit below it is a lowered one.
 pub const FULL: u64 = 10 << 30;
-// PROCESS: GUESS
+// PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places
 // The wide build slots at the full limit: the rustc crate's `slot.rs` takes its default from here and says why two; `build-slot.sh`
 // holds the same.
 pub const WIDE: usize = 2;
-// PROCESS: GUESS
+// PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places
 // The room kept under the limit, MiB. A GUESS: the builders' runs were judged against this margin at 10 GiB.
 pub const HEADROOM_MIB: u64 = 3 * 1024;
-// PROCESS: GUESS
+// PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places
 // The margin that two wide builds need, MiB: the container's peak, measured at 5.91 GiB, with both wide slots held and two or
 // more builds of one crate running beside them.
 pub const TWO_WIDE_MIB: u64 = 6052;
-// PROCESS: GUESS - memory with no rustc running, MiB: 3.83 GiB, from a line fitted to measured builds.
+// PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places - memory with no rustc running, MiB: 3.83 GiB, from a line fitted to measured builds.
 pub const BASE_MIB: u64 = 3922;
-// PROCESS: GUESS
+// PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places
 // What each rustc adds, MiB: 0.235 GiB, from the same line.
 pub const RUSTC_MIB: u64 = 241;
 // The file beside the build slots holding the limit the sampler read, bytes.
 pub const FILE: &str = "mem-limit";
 // The file beside it holding the shared slice's memory in use as the sampler read it, bytes.
 pub const USED: &str = "mem-used";
-// PROCESS: GUESS
+// PROCESS: COMPILER_PLACES_SHARED.extra_short_place
 // The room the ninth token asks under the limit, MiB: about 0.70 GiB, the distance under the limit at which memguard kills, and
 // the 1.42 GiB that a build of one crate alone, the kind the token is for, was measured to take at the most. At 10 GiB the token
 // is left untaken past 7.88 GiB in use.
 pub const QUICK_ROOM_MIB: u64 = 2171;
-// PROCESS: GUESS
+// PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places
 // The seconds since [`FILE`] or [`USED`] was written within which it is read. A GUESS: six samples, as `memuse::FRESH_S`.
 pub const FRESH_S: u64 = 60;
 
@@ -176,6 +176,7 @@ mod tests {
 
     const GIB: u64 = 1 << 30;
 
+    // Asserts COMPILER_PLACES_SHARED.limit_lowers_places.
     #[test]
     fn a_lowered_limit_takes_the_slots_and_tokens_down_and_the_full_one_leaves_them() {
         let at = |g: u64| (wide(Some(g * GIB), 2), tokens(Some(g * GIB), 8));
@@ -194,6 +195,7 @@ mod tests {
         );
     }
 
+    // Asserts COMPILER_PLACES_SHARED.limit_lowers_places.
     #[test]
     fn the_limit_is_the_lower_of_the_container_s_own_and_the_sampler_s_fresh_one() {
         let t = TempDir::new("mem-limit");
@@ -227,6 +229,7 @@ mod tests {
     }
 
     // Catches the ninth token given out near the kill line, or on a figure that nobody writes any more.
+    // Asserts COMPILER_PLACES_SHARED.extra_short_place.
     #[test]
     fn the_ninth_token_has_room_only_under_its_line_and_on_a_fresh_reading() {
         let t = TempDir::new("mem-quick");
