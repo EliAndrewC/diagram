@@ -181,10 +181,14 @@ impl<'a> Transcripts<'a> {
             .cloned()
     }
 
-    // An agent's transcript wherever it is kept, a wave unit's before a hand-dispatched one's.
+    // An agent's transcript wherever it is kept: where the costing found it, else a wave unit's, else a hand-dispatched one's. No run
+    // is listed for an agent already found, whose id no wave's unit has.
     pub(super) fn any(&mut self, agent: &str) -> Option<PathBuf> {
         if agent.is_empty() {
             return None;
+        }
+        if let Some(Some(path)) = self.known.get(agent) {
+            return Some(path.clone());
         }
         self.wave(agent).or_else(|| self.find(agent))
     }

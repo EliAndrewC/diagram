@@ -438,6 +438,8 @@ struct Hand<'a> {
     base: String,
     // The base this run last wrote the generated records on, "" until written (`generated.rs`).
     listed: String,
+    // What the write of the ledger rows said, once this run has written them (`rows.rs`).
+    rows: Option<String>,
     // The knob's value this hand-in runs under.
     knob: Base,
     // How many times a lost swap of `staging` was carried onto its new tip in this run.
@@ -629,6 +631,7 @@ fn handed(f: &Found, base: Base, first: FirstPass, named: Named) -> Result<Reply
         held: String::new(),
         base: String::new(),
         listed: String::new(),
+        rows: None,
         knob: base,
         tries: 0,
         carried: false,

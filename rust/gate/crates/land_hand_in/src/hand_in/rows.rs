@@ -7,7 +7,6 @@
 // A write that cannot run refuses nothing: its words are said in the reply, and the rows it owed stay owed to the landing, which
 // finds the commit without the mark below ([`MARK`]).
 
-use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_reviews::reviews::ledger_passes::{cli, Env};
@@ -33,7 +32,7 @@ pub fn stamped(message: &str, wrote: bool) -> String {
     format!("{body}{}{MARK}\n", if trailer { "\n" } else { "\n\n" })
 }
 
-// The rows the hand-in of `tasks` under `feature` owes, written into `tree`'s ledger; one line for each write that failed, "" where
+// The rows the hand-in of `tasks` under `feature` owes, written into `tree`'s ledger; the line of a write that failed, "" where
 // none did or where the tree holds no spec directory of the feature, which owes no row. The passes are priced from the transcripts
 // under `home`.
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply
@@ -48,23 +47,27 @@ pub fn written(tree: &Path, feature: &str, tasks: &[String], home: &str) -> Stri
     // where the feature stands, whichever layout of `specs/` that is
     let place = l7r_records::features::lookup::place_of(&dir).1;
     let at = format!("{place}/ (the records its hand-in wrote; make builder-done)");
-    let mut out = String::new();
-    for first in [vec!["--write-plan-reviews"], vec!["--write", at.as_str()]] {
-        let mut args: Vec<String> = first.iter().map(|a| (*a).to_owned()).collect();
-        for a in ["--ledger", &ledger, "--landing", &name, "--tasks", &ids] {
-            args.push(a.to_owned());
-        }
-        let said = cli(&args, &Env::in_tree(tree, home));
-        if said.code != 0 {
-            let _ = writeln!(
-                out,
-                "hand-in: the ledger's rows could not be written ({}): {}",
-                first[0],
-                format!("{}{}", said.stdout, said.stderr).trim()
-            );
-        }
+    // both writes in one run, which reads the pass log, the kept costs and the ledger once for the two
+    let args = [
+        "--write-plan-reviews",
+        "--write",
+        &at,
+        "--ledger",
+        &ledger,
+        "--landing",
+        &name,
+        "--tasks",
+        &ids,
+    ]
+    .map(str::to_owned);
+    let said = cli(&args, &Env::in_tree(tree, home));
+    if said.code == 0 {
+        return String::new();
     }
-    out
+    format!(
+        "hand-in: the ledger's rows could not be written: {}\n",
+        format!("{}{}", said.stdout, said.stderr).trim()
+    )
 }
 
 #[cfg(test)]

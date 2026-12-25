@@ -26,7 +26,8 @@
 //                                           feature, but none of another open task (`left.rs`)
 // ledger-owed --write-plan-reviews [--landing <feature dir> --tasks "<ids>"]
 //                                           append the row of each owed plan review that recorded its verdict, but
-//                                           none of another open task (`left.rs`)
+//                                           none of another open task (`left.rs`); with `--write` beside it, that
+//                                           write follows in the same run, so the log and the ledger are read once
 // ledger-owed ... --refuse [--landing <feature dir> --tasks "<ids>"]
 //                                           exit 1 while any is unanswered: the push, or with --landing a landing's
 //                                           first pass. Another open task's passes are left (`left.rs`). For the lane
@@ -56,6 +57,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use l7r_records::ledger::MEASURED_HEADING;
 use serde_json::{Map, Value};
 
 use super::ledger::raised;
@@ -405,7 +407,7 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
     } else {
         owed
     };
-    if o.plan_reviews {
+    let (owed, reviews_said) = if o.plan_reviews {
         // another open task's plan review is left to that task's own hand-in (`left.rs`); the note names only the plan reviews
         // left, since the refusal's own note names the rest
         let reviews: Vec<Pass> = owed
@@ -415,24 +417,28 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
             .collect();
         let (kept, whose) = left::split(&reviews, &repo, &mut found, &landing);
         let made = rows::plan_review_rows(&kept, &mut found, &repo)?;
-        if !made.is_empty() {
-            for row in &made {
-                write_row(&ledger, row)?;
-            }
+        for row in &made {
+            write_row(&ledger, row)?;
         }
         record_usage(env, outcome(made.is_empty()));
-        return Ok(reply(
-            format!(
-                "ledger-owed: {} plan review row(s) written\n{}",
-                made.len(),
-                left::note(&whose)
-            ),
-            String::new(),
-            0,
-        ));
-    }
+        let said = format!(
+            "ledger-owed: {} plan review row(s) written\n{}",
+            made.len(),
+            left::note(&whose)
+        );
+        if o.write.is_empty() {
+            return Ok(reply(said, String::new(), 0));
+        }
+        // the write beside it is asked of what those rows leave owed
+        let table = format!("{MEASURED_HEADING}\n{}\n", made.join("\n"));
+        (settle::unanswered(&owed, &table)?, said)
+    } else {
+        (owed, String::new())
+    };
     if !o.write.is_empty() {
-        return write_owed(o, env, &owed, (&ledger, &repo), &mut found);
+        let mut wrote = write_owed(o, env, &owed, (&ledger, &repo), &mut found)?;
+        wrote.stdout.insert_str(0, &reviews_said);
+        return Ok(wrote);
     }
     // the refusal, the listing and a commit's notice all leave an open task's pass to that task (`left.rs`). A listing that named
     // such a row as owed would send the session to `WRITE=`, which refuses it.

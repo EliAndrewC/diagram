@@ -340,6 +340,39 @@ fn a_plan_review_that_recorded_itself_gets_its_row() {
     assert_eq!(again.stdout, "ledger-owed: 0 plan review row(s) written\n");
 }
 
+// A hand-in asks for both writes in one run: the plan reviews' rows, then what they leave owed, each pass once.
+#[test]
+fn one_run_writes_the_plan_reviews_and_what_they_leave_owed() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
+    let review = "MODE 4: PLAN REVIEW of feature 449-x task T5";
+    let log = [
+        pass("spec-fidelity", "a3", review, &json!({})),
+        pass("quote-check", "a1", "not a plan review", &json!({})),
+    ];
+    let both = ["--write-plan-reviews", "--write", "dev/x"];
+    let (_d, env) = world("both-writes", &log);
+    let got = cli(&args(&[&L[..], &both].concat()), &env);
+    assert_eq!(got.stdout, "ledger-owed: 1 plan review row(s) written\nledger-owed: 1 row(s) written for every session\n");
+    let text = ledger(&env);
+    assert_eq!(text.matches("CLEAR recorded for T5").count(), 1, "{text}");
+    assert_eq!(text.matches("| quote-check |").count(), 1, "{text}");
+    // and as two runs write them
+    let (_e, apart) = world("both-apart", &log);
+    for one in [&both[..1], &both[1..]] {
+        assert_eq!(cli(&args(&[&L[..], one].concat()), &apart).code, 0);
+    }
+    assert_eq!(text, ledger(&apart));
+    let again = cli(&args(&[&L[..], &both].concat()), &env);
+    assert!(
+        again
+            .stdout
+            .starts_with("ledger-owed: 0 plan review row(s) written\n"),
+        "{}",
+        again.stdout
+    );
+    assert_eq!(text, ledger(&env));
+}
+
 // A plan review's row names every task it judged, each with its kind, read off its bundle's name in the whole prompt: the logged
 // subject is cut at 100 characters and names no task of a block review. A CLEAR is no finding, a BLOCKED one.
 #[test]
