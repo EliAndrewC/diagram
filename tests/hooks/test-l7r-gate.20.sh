@@ -28,7 +28,7 @@ for w in l7r_guard:l7r-guard:guard l7r_gate:l7r-gate:gate l7r_gate_rustc:l7r-rus
   case "$* " in *"-p ${w%%:*} "*) bins+=" ${w#*:}" ;; esac
 done
 echo "$out$(for b in $bins; do printf ' %s' "${b%%:*}"; done)" >> "$CALLS"
-case "$bins" in *embed*|*browser*) [ ! -e "$HOLDS" ] || while [ ! -e "$GO" ]; do sleep 0.05; done ;; esac
+case "$bins" in *embed*|*browser*) [[ ! -e "$HOLDS" || $bins != *$(cat "$HOLDS")* ]] || while [ ! -e "$GO" ]; do sleep 0.05; done ;; esac
 case "$bins" in *"$(cat "$BREAKS" 2>/dev/null || echo none)"*) echo "error: x" >&2; exit 101 ;; esac
 mkdir -p "$CARGO_TARGET_DIR/$out"; cd "$CARGO_TARGET_DIR/$out" || exit 1
 for b in $bins; do
@@ -95,6 +95,9 @@ is "none kept: waited for" "l7r-embed tool2 x" "$(gate "$L" embed x)"
 settle; rm -rf "$TOOLS/side" "$TOOLS/store"; move rust/gate/src/main.rs; exec 8> "$TOOLS/lock"; flock 8; built > /dev/null
 is "none kept and the refresh still at work: not waited for" "l7r-embed tool2 x,$(tip)" "$(timeout 30 "$L/scripts/gates/l7r-gate.sh" embed x 2> "$TMP/err" < /dev/null 8>&-),$(at l7r-embed)"
 exec 8>&-; settle; refresh
+settle; rm -rf "$TOOLS/side" "$TOOLS/store"; echo browser > "$HOLDS"
+is "the search program kept, the browser's still compiling: not waited for" "l7r-embed tool2 x" "$(timeout 30 "$L/scripts/gates/l7r-gate.sh" embed x 2> "$TMP/err" < /dev/null)"
+: > "$GO"; settle; rm -f "$HOLDS" "$GO"
 settle; rm -rf "$TOOLS/side" "$TOOLS/store"; echo l7r- > "$BREAKS"; built > /dev/null
 gate "$L" embed x > /dev/null; is "it fails: refused, saying where" "1 1" "$? $(grep -c "$TOOLS/side/l7r-embed/l7r-embed, and none is there" "$TMP/err")"
 settle; [ "$FAILED" -eq 0 ] && echo "$(basename "$0"): all passed"

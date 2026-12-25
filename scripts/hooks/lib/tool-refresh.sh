@@ -463,12 +463,16 @@ tools_side_start() {
     L7R_TOOLS_DIR="$TOOLS" tools_detached setsid nice -n 10 flock -n "$TOOLS/side/lock" bash "$TOOLS_LIB" side "$1" ) < /dev/null >> "$TOOLS/side/build.log" 2>&1 &
 }
 
-# tools_side_wait <clone>: for a call that finds none kept: the build of what is owed, waited for
+# tools_side_wait <clone> <name>: for a call that finds no kept <name>: one build of what is owed, started or stood behind, and waited for
+# until <name> is kept (the other's may go on) or it ends, whatever ended it
 tools_side_wait() {
+  local pid
   mkdir -p "$TOOLS/side" || return 0
   tools_side_lib "$1"
-  # PROCESS: GUESS - half an hour at most, as `tools_wait`
-  L7R_TOOLS_DIR="$TOOLS" tools_detached setsid -w flock -w "${L7R_TOOLS_WAIT_SECS:-1800}" "$TOOLS/side/lock" bash "$TOOLS_LIB" side "$1" < /dev/null >> "$TOOLS/side/build.log" 2>&1
+  # PROCESS: GUESS - half an hour at most, as `tools_wait`; a look every half second
+  L7R_TOOLS_DIR="$TOOLS" tools_detached setsid -w flock -w "${L7R_TOOLS_WAIT_SECS:-1800}" "$TOOLS/side/lock" bash "$TOOLS_LIB" side "$1" < /dev/null >> "$TOOLS/side/build.log" 2>&1 &
+  pid=$!
+  while tools_use "$1" "$2"; [ -z "$TOOLS_BIN" ] && kill -0 "$pid" 2>/dev/null; do sleep 0.5; done
 }
 
 # tools_side_slot: the slot for <b>'s build, `tool_store_turn`'s <take>, in tools_side_build's names: a common one, never the critical one or

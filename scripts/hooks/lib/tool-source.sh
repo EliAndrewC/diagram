@@ -523,7 +523,7 @@ tools_left() {
 tools_kept_wait() {
   [ -n "$TOOLS_CLONE" ] || return 1
   echo "${0##*/}: waiting for develop's shared $1, which no tree but develop's refresh compiles" >&2
-  if tools_side_paths "$1"; then tools_side_wait "$TOOLS_CLONE"; else tools_check "$TOOLS_CLONE" wait; fi
+  if tools_side_paths "$1"; then tools_side_wait "$TOOLS_CLONE" "$1"; else tools_check "$TOOLS_CLONE" wait; fi
   tools_use "$TOOLS_CLONE" "$1"
   [ -n "$TOOLS_BIN" ]
 }
