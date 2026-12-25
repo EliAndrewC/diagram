@@ -56,7 +56,8 @@
 
 ### Checks
 - source-reader, four agents over 14 bundles, 2026-12-24: 38 claims, 35 READ, 3 CONTRADICTED (adachi-hen, aizu-hawks, ikoma-falconers), every finding applied in one pass. The passages added from its findings (shen-fowl, takamatsu-dogs, aizu-horses, frame 84 in asakawa-2, p. 281 in akita-hawks-2, Kunshan in king-egg) it quoted itself, and S6 read each on its page image or text.
-- jiading-*, wanping-* and gao-egg: no bundle could be made (two entries are behind develop's); S6 read zhang p. 100 on the image and the rest in the text. OWED: source-reader on those notes once develop is taken in.
+- a fifth agent, the same day, on `inugoya-jawiki`, `fuchi-kotobank`, `gao-shouxian-jiuqing-wuliao` and `ihns-bunongshu`: 6 claims, 6 READ, two wordings corrected. Its lead: Zhang's supplement of 1658 (`ihns-bunongshu`, section 20) sets a hen's ten-odd eggs a month against one jin of growth, and a sitting hen's gain at 1 qian a month.
+- jiading-* and wanping-*: no bundle could be made (two entries are behind develop's); street-egg stands as 0377 cites it; S6 read zhang p. 100 on the image and the rest in the text. OWED: source-reader on those notes once develop is taken in.
 - OWED, the checks session's: quote-check, record-format, intro-check, source-applicability on the ten new write-ups, translation-check.
 - NOT-CHECKED by quote-verbatim, to be read on images: the scans of 2562335 frames 83, 84, 87; 2548137 frames 77, 79, 82; 3432458 frames 87, 89, 119; 1213869 frame 152; and the vertical PDF text of `yamana-chusei-takagari` (PDF p. = printed + 3), `nesaki-2005-inu` (PDF pp. 8-9), `kanazawa-lib-buke-to-tori` (PDF pp. 6-8, 10), `shogun-hawks-bird-dealers` (PDF p. 16), `mizobuchi-2025-sanuki-takagari` (PDF pp. 4, 13, 16), `zhang-wenqin-2010-jiading` (p. 100, PDF p. 8). Archived copies are found by `make archive-find KEY=`.
 
@@ -74,3 +75,6 @@ FOR A CORRECTION TASK:
 
 LEADS NOT FOLLOWED:
 - 松前蝦夷記 itself, 梅津政景日記 for 1617 (settles 140 or 40 ryo), 小平市史料集 29 (the 1720 egg), 狆育様療治; the rest are in the continuation's brief and the pass's own list.
+
+### To the continuation (S6b)
+- The brief is queued: 0588's China part, the ban of 1604 and the lords of 1717-18, 0587's other lapdog and boarding sources with China's, 0586's leftover sources, and two passages of standing keys. Nothing in it changes a verdict above to its opposite; it narrows the China hawk, the lapdog and the 1700s egg.
