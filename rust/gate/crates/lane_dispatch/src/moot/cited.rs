@@ -45,6 +45,7 @@ fn triggers(message: &str) -> Vec<String> {
         .collect()
 }
 
+// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done
 // The newest commit of `origin/main`, else of `staging`, since `filed` that names `r` and cites a closing ruling.
 pub(super) fn find(common: &Path, r: &Repair, filed: &str) -> Option<Cited> {
     let coordinator = l7r_base::layout::Layout::from_common(common).coordinator();

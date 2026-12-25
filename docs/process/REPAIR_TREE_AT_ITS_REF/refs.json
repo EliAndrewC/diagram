@@ -1,0 +1,101 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/taking.rs",
+      "citation": "// PROCESS: REPAIR_TREE_AT_ITS_REF.change_applied_at_staging"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/keep.rs",
+      "citation": "// PROCESS: REPAIR_TREE_AT_ITS_REF.change_applied_at_staging"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/keep.rs",
+      "citation": "// PROCESS: REPAIR_TREE_AT_ITS_REF.conflict_handed_out"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/rehand.rs",
+      "citation": "// PROCESS: REPAIR_TREE_AT_ITS_REF.plain_hold_handed_out_again"
+    }
+  ],
+  "named_by": [
+    "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
+    "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/refs.json",
+    "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
+    "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
+    "rust/gate/crates/task_brief/src/builder_brief/taking.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/keep.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/rehand.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/tests/rehanded.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/tests/repaired.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
+      "name": "464 T139"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
+      "name": "468 T51"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
+      "name": "477 T491"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
+      "name": "528 T39"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/taking.rs"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/ident.json",
+      "name": "rust/gate/crates/task_tree/src/builder_tree"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/measurements/results/2026-12-25T07-21-08Z/counts.tsv",
+      "name": "477 T522"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/measurements/results/2026-12-25T07-21-08Z/counts.tsv",
+      "name": "485 T163"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/measurements/results/2026-12-25T07-21-08Z/counts.tsv",
+      "name": "489 T72"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/taking.rs",
+      "rule": "REPAIR_TREE_AT_ITS_REF.change_applied_at_staging"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/keep.rs",
+      "rule": "REPAIR_TREE_AT_ITS_REF.change_applied_at_staging"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/keep.rs",
+      "rule": "REPAIR_TREE_AT_ITS_REF.conflict_handed_out"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/rehand.rs",
+      "rule": "REPAIR_TREE_AT_ITS_REF.plain_hold_handed_out_again"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/rehanded.rs",
+      "rule": "REPAIR_TREE_AT_ITS_REF.plain_hold_handed_out_again"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/repaired.rs",
+      "rule": "REPAIR_TREE_AT_ITS_REF.change_applied_at_staging"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/repaired.rs",
+      "rule": "REPAIR_TREE_AT_ITS_REF.conflict_handed_out"
+    }
+  ]
+}

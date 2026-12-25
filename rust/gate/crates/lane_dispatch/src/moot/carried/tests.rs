@@ -95,6 +95,7 @@ impl World {
     }
 }
 
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done.
 #[test]
 fn a_route_carried_out_on_staging_closes_the_repair_naming_its_hand_in() {
     let w = world("moot-by-staging", "2026-12-08T06:51:59Z", true);
@@ -125,6 +126,7 @@ fn a_route_carried_out_on_staging_closes_the_repair_naming_its_hand_in() {
     w.refused("r359", REASON, &w.by, 1, "r359 is not open");
 }
 
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done.
 #[test]
 fn a_route_carried_out_on_main_closes_it_there_with_no_tasks_to_tick() {
     let w = world("moot-by-main", "2026-12-08T06:51:59Z", false);
@@ -160,6 +162,7 @@ fn the_usage_an_unknown_entry_another_kind_and_an_unopened_one_are_refused() {
     w.refused("r54", REASON, &w.by, 1, "r54 is not open");
 }
 
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done.
 #[test]
 fn a_hand_in_not_found_once_the_change_itself_and_one_before_the_eject_are_refused() {
     let w = world("moot-by-hand-in", "2026-12-08T06:51:59Z", true);
@@ -178,6 +181,7 @@ fn a_hand_in_not_found_once_the_change_itself_and_one_before_the_eject_are_refus
     early.refused("r359", REASON, &early.by, 1, "was handed in at 2026-12-08T06:40:00Z, not after r359's change was ejected at 2026-12-08T06:43:04Z");
 }
 
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done.
 #[test]
 fn a_hand_in_on_neither_base_is_refused() {
     let w = world("moot-by-unlanded", "2026-12-08T06:51:59Z", false);

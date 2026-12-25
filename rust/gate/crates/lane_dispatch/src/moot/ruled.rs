@@ -41,6 +41,7 @@ fn says_moot(text: &str) -> bool {
         .any(|w| w.eq_ignore_ascii_case("moot"))
 }
 
+// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.arbiter_ruled_moot
 // `make repair-moot RULING=`: the repair `id` of the lane under `common` answered moot on `reason` at `now`, on the round arbiter's
 // ruling `trigger` read from `cwd`'s tree and the coordinator's. The file's opening comment lists what is asked of the ruling.
 #[must_use]

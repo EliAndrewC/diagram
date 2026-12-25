@@ -21,6 +21,7 @@ use serde_json::Value;
 
 use super::{moot, on_base, Closed, MAIN, ON_MAIN};
 
+// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.lane_closes_plain_cases
 // Every open, ejected repair of the lane under `common` whose changes all stand on `origin/main` and that no builder holds, answered
 // moot on `reason` at `now`: each one closed.
 #[must_use]

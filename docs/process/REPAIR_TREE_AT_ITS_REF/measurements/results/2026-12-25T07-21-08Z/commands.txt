@@ -1,0 +1,30 @@
+# at f7b9607b3b, 2026-12-25T07:21Z
+# the pool's log is in the common git directory and not versioned
+G=$(git rev-parse --path-format=absolute --git-common-dir) python3 - <<'PY'
+import json, os
+from datetime import datetime
+rows = []
+for l in open(os.environ["G"] + "/builder-pool.log", errors="replace"):
+    try:
+        d = json.loads(l)
+    except ValueError:
+        continue
+    if isinstance(d, dict) and d.get("utc"):
+        rows.append(d)
+at = lambda d: datetime.fromisoformat(d["utc"].replace("Z", "+00:00"))
+since = "2026-12-13T14:14:16Z"
+briefs = [(i, d) for i, d in enumerate(rows) if d.get("event") == "brief" and d.get("repair") and d["utc"] >= since]
+print("repair briefs since", since, len(briefs), sep="\t")
+print("repairs briefed", len({d["repair"] for _, d in briefs}), sep="\t")
+n = 0
+for i, d in briefs:
+    near = [r for r in rows[max(0, i - 40):i + 1] if 0 <= (at(d) - at(r)).total_seconds() <= 120 and r.get("detail") == d["detail"]]
+    rel = [r for r in near if r["event"] == "release"]
+    take = [r for r in near if r["event"] == "take"]
+    if rel and take and rel[-1]["utc"] <= take[-1]["utc"]:
+        plain = [r for r in rows[:i] if r.get("event") == "brief" and r.get("detail") == d["detail"] and r["utc"] <= rel[-1]["utc"]]
+        if plain and not plain[-1].get("repair"):
+            n += 1
+            print(d["utc"], d["detail"], d["repair"], "plain brief at " + plain[-1]["utc"], rel[-1]["tree"], take[-1]["tree"], sep="\t")
+print("plain holds released and handed out again", n, sep="\t")
+PY

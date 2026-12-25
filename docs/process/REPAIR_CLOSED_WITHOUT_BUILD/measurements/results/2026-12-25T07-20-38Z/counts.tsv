@@ -1,0 +1,13 @@
+what	count
+repairs filed	714
+repairs closed without a build	198
+  a fix-up whose batch ended	117
+  its change stands on staging	44
+  its change stands on origin/main	16
+  a later green run	14
+  a ruling that it is moot (RULING=)	4
+  by its change (C=)	3
+  a named hand-in (BY=)	2
+  other: r708	1
+closed as standing, then ejected again	0
+from	2026-11-30T04:54:21Z	to	2026-12-24T17:21:56Z

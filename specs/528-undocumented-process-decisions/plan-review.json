@@ -2687,6 +2687,74 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T39": {
+   "section_sha256": "5d08538caa1331bd3d28fa9dc7bcba63873d14358fede5a5d54dde2b082e3365",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Documents and comments alone; no behavior changed",
+     "class": "within",
+     "why": "FR-006 says exactly this, and the GM asked for a documentation task."
+    },
+    {
+     "id": "D2",
+     "summary": "The two findings become two idents, not the one the task line speaks of",
+     "class": "within",
+     "why": "The GM asked for a new ident or a new rule per thing found; FR-003 leaves the ident to placement-checklist.md. Both findings are documented, so nothing is dropped."
+    },
+    {
+     "id": "D3",
+     "summary": "REPAIR_CLOSED_WITHOUT_BUILD's card holds every way moot.rs and moot/ close a repair, beyond the evidence the finding names",
+     "class": "within",
+     "why": "The GM: 'Document the current state of it'; FR-003 asks for the decision's current state. It widens the coverage rather than narrowing it."
+    },
+    {
+     "id": "D4",
+     "summary": "REPAIR_TREE_AT_ITS_REF states the finding's rule and what it rests on",
+     "class": "within",
+     "why": "FR-003 for the second finding."
+    },
+    {
+     "id": "D5",
+     "summary": "Six existing idents weighed and refused as owners, reasons in history.md",
+     "class": "within",
+     "why": "This is the GM's 'check whether this already exists in another process decision', with the reasons kept."
+    },
+    {
+     "id": "D6",
+     "summary": "Each rule cited at its site and named by its tests; both findings carry an outcome",
+     "class": "within",
+     "why": "FR-005 and FR-002; the GM's 'annotation in the code and in the documentation'."
+    },
+    {
+     "id": "D7",
+     "summary": "Running a repair's red tests before its builder, and a tree grown for a change that joins later, left to RED_CHARGED_TO_ITS_CAUSE and EJECTED_COMMITS_ONE_REPAIR",
+     "class": "within",
+     "why": "Neither is stated as one of this task's two findings; each is placed with a named ident, which avoids the duplicates the GM warned of. The task drops no finding of its own."
+    },
+    {
+     "id": "D8",
+     "summary": "One self-assessment run per ident, counted from the logs",
+     "class": "within",
+     "why": "Part of documenting an ident by the format FR-003 names; both figures carry a date and the commands they came from."
+    },
+    {
+     "id": "D9",
+     "summary": "Reasons taken from the task line, plan section, commit or comment that gives them",
+     "class": "within",
+     "why": "FR-004: a reason comes from a named source."
+    },
+    {
+     "id": "D10",
+     "summary": "Done when check process-idents passes and no finding lacks an outcome, with builder-checks green and a CLEAR review; a red is recorded and a cannot-be-done claim goes to the arbiter",
+     "class": "within",
+     "why": "Matches SC-001 to SC-003 and gives the session no leave to drop a finding on its own."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2896,6 +2964,18 @@
   },
   "### T35 Approach (checklist part A)": {
    "sha256": "c7b27d405277a4e128c10765c6e49dcc874db484b58135c21248014bc7dd5358",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T39 (the survey of 2026-12-24, findings 03.7 and 02.30: how a lane repair is closed with nothing built, and where its tree stands, cite no decision)": {
+   "sha256": "0176e9c2b8c81f6d95bb69c97601ab443f812707da80ec9a8f79dcc5afa4f4f2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T39 Approach (checklist part A)": {
+   "sha256": "c18b1167240ec9686f7be46561f3a3dc2fcd4b5eed8e6f595e85c679326aef13",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -5637,6 +5717,76 @@
      "summary": "A first self-assessment measurement is recorded with the ident",
      "class": "within",
      "why": "It narrows nothing and changes no behavior; the figures carry their date and method."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T39 (the survey of 2026-12-24, findings 03.7 and 02.30: how a lane repair is closed with nothing built, and where its tree stands, cite no decision)",
+    "### T39 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Documents and comments alone; no behavior changed",
+     "class": "within",
+     "why": "FR-006 says exactly this, and the GM asked for a documentation task."
+    },
+    {
+     "id": "D2",
+     "summary": "The two findings become two idents, not the one the task line speaks of",
+     "class": "within",
+     "why": "The GM asked for a new ident or a new rule per thing found; FR-003 leaves the ident to placement-checklist.md. Both findings are documented, so nothing is dropped."
+    },
+    {
+     "id": "D3",
+     "summary": "REPAIR_CLOSED_WITHOUT_BUILD's card holds every way moot.rs and moot/ close a repair, beyond the evidence the finding names",
+     "class": "within",
+     "why": "The GM: 'Document the current state of it'; FR-003 asks for the decision's current state. It widens the coverage rather than narrowing it."
+    },
+    {
+     "id": "D4",
+     "summary": "REPAIR_TREE_AT_ITS_REF states the finding's rule and what it rests on",
+     "class": "within",
+     "why": "FR-003 for the second finding."
+    },
+    {
+     "id": "D5",
+     "summary": "Six existing idents weighed and refused as owners, reasons in history.md",
+     "class": "within",
+     "why": "This is the GM's 'check whether this already exists in another process decision', with the reasons kept."
+    },
+    {
+     "id": "D6",
+     "summary": "Each rule cited at its site and named by its tests; both findings carry an outcome",
+     "class": "within",
+     "why": "FR-005 and FR-002; the GM's 'annotation in the code and in the documentation'."
+    },
+    {
+     "id": "D7",
+     "summary": "Running a repair's red tests before its builder, and a tree grown for a change that joins later, left to RED_CHARGED_TO_ITS_CAUSE and EJECTED_COMMITS_ONE_REPAIR",
+     "class": "within",
+     "why": "Neither is stated as one of this task's two findings; each is placed with a named ident, which avoids the duplicates the GM warned of. The task drops no finding of its own."
+    },
+    {
+     "id": "D8",
+     "summary": "One self-assessment run per ident, counted from the logs",
+     "class": "within",
+     "why": "Part of documenting an ident by the format FR-003 names; both figures carry a date and the commands they came from."
+    },
+    {
+     "id": "D9",
+     "summary": "Reasons taken from the task line, plan section, commit or comment that gives them",
+     "class": "within",
+     "why": "FR-004: a reason comes from a named source."
+    },
+    {
+     "id": "D10",
+     "summary": "Done when check process-idents passes and no finding lacks an outcome, with builder-checks green and a CLEAR review; a red is recorded and a cannot-be-done claim goes to the arbiter",
+     "class": "within",
+     "why": "Matches SC-001 to SC-003 and gives the session no leave to drop a finding on its own."
     }
    ]
   }

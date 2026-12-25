@@ -100,6 +100,7 @@ impl World {
     }
 }
 
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done.
 #[test]
 fn an_arbiter_s_repair_a_staging_commit_names_citing_its_ruling_is_moot() {
     let w = world("moot-cited", &[row(TRIGGER, "continue")]);
@@ -121,6 +122,7 @@ fn an_arbiter_s_repair_a_staging_commit_names_citing_its_ruling_is_moot() {
     assert!(open(&w.common).is_empty());
 }
 
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done.
 #[test]
 fn a_commit_on_main_citing_an_accept_ruling_closes_it_too() {
     let w = world("moot-cited-main", &[row(TRIGGER, "accept")]);
@@ -129,6 +131,7 @@ fn a_commit_on_main_citing_an_accept_ruling_closes_it_too() {
     assert_eq!(w.moot("r60").code, 0);
 }
 
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done.
 #[test]
 fn a_commit_that_does_not_name_the_repair_and_cite_a_closing_ruling_answers_nothing() {
     let w = world(
@@ -158,6 +161,7 @@ fn a_commit_that_does_not_name_the_repair_and_cite_a_closing_ruling_answers_noth
     w.refused("no commit on staging or origin/main since its filing names r60 and cites a continue or accept ruling");
 }
 
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done.
 #[test]
 fn a_commit_on_no_base_answers_nothing() {
     let w = world("moot-cited-side", &[row(TRIGGER, "continue")]);

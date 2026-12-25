@@ -1,0 +1,34 @@
+{
+  "label": "CONVENTION",
+  "summary": "A lane repair with nothing left to build is closed without a builder, and only on evidence that nothing is left",
+  "values": [
+    {"name": "SURVIVES", "value": 0.75, "date": "2026-11-29", "measurement": 1, "at": "rust/gate/crates/lane_dispatch/src/moot.rs:SURVIVES"}
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a change ejected again after its repair was closed as standing, or a repair with nothing left to build that no form of the command closes"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_dispatch/src/moot.rs and the files of moot/ ask the evidence and write the answer, for make repair-moot and for the lane's runner"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the repairs closed without a build, by the evidence each was closed on, and those whose change was ejected again, counted by the script in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/lane_dispatch/src/moves/tests.rs", "why": "a fix-up already spent, the runner's step carried on after its moves, and the ending of an agent whose work is done; no repair is closed there"},
+    {"tests": "rust/gate/crates/lane_dispatch/src/moot/tests.rs", "why": "the usage, an entry not found or already closed, the reply's words and a log that cannot be written; what closes a repair is asserted by this file's other tests, and the close by change, C=, is DEPENDENT_WAITS_FOR_REPAIR's"},
+    {"tests": "rust/gate/crates/lane_dispatch/src/moot/carried/tests.rs", "why": "the usage, an entry not found or already closed, the reply's words and a log that cannot be written; what closes a repair is asserted by this file's other tests"},
+    {"tests": "rust/gate/crates/lane_dispatch/src/moot/cited/tests.rs", "why": "the usage, an entry not found or already closed, the reply's words and a log that cannot be written; what closes a repair is asserted by this file's other tests"},
+    {"tests": "rust/gate/crates/lane_dispatch/src/moot/duplicate/tests.rs", "why": "what a batch's end line owes for a duplicate, and a log that cannot be written; the duplicate's close is asserted by this file's first test"},
+    {"tests": "rust/gate/crates/lane_dispatch/src/moot/ruled/tests.rs", "why": "the usage, an entry not found or already closed, the reply's words and a log that cannot be written; what closes a repair is asserted by this file's other tests"},
+    {"tests": "rust/guard/shared/queue/src/builder_queue/repairs/tests/staged.rs", "why": "which repairs the queue offers and until when; the words of a ruling that ruled_work_done reads are asserted in lane_dispatch's moot/tests.rs"}
+  ]
+}

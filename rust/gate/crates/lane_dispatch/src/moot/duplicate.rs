@@ -45,6 +45,7 @@ fn number(id: &str) -> u64 {
     id.trim_start_matches('r').parse().unwrap_or(u64::MAX)
 }
 
+// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.same_red_kept_once
 // THE DUPLICATE MOOTED: where `repair`, just filed under `common`, is a red merge's entry and an earlier one is open, the moot line is
 // written at `now` and that earlier id returned. None where `repair` stands alone or is no red merge. An entry already so answered (a
 // resumed runner) returns the id its moot line names, and nothing is written.

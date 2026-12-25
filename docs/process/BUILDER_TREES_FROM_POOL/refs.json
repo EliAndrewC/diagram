@@ -100,6 +100,8 @@
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/POOL_TREE_PREWARMED/history.md",
     "docs/process/POOL_TREE_PREWARMED/refs.json",
+    "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
+    "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
     "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",

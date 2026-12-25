@@ -410,6 +410,7 @@ pub(super) fn empty_apply(common: &Path, r: &Repair) -> Option<String> {
     ))
 }
 
+// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done
 // The words, in lower case, by which a `continue:` ruling asks nothing beyond the resubmit ("resubmit it with no repair", "make NO code
 // change"). A `continue:` with neither asks work of the change ("fix the hang and resubmit"), and the change standing on main shows its
 // unfixed lines, not the fix. The phrases are a convention read from the arbiter's rulings so far, so another wording may have to be

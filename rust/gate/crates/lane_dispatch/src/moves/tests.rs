@@ -89,6 +89,7 @@ impl World {
 
 // The runner closes, from what it reads, what the session would otherwise be woken for: the moot line, the done refs parked, and its
 // own `move` line logged.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.lane_closes_plain_cases.
 #[test]
 fn an_ended_batch_s_carried_fix_up_is_closed_moot_by_the_runner_and_logged() {
     let w = world("move-moot", true, true);
@@ -118,12 +119,14 @@ fn an_ended_batch_s_carried_fix_up_is_closed_moot_by_the_runner_and_logged() {
 }
 
 // A commit no base carries may be lost work, which is the session's to carry or close, so the runner leaves it.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.lane_closes_plain_cases.
 #[test]
 fn a_fix_up_whose_commit_is_not_carried_is_left_to_the_session() {
     world("move-uncarried", false, true).untouched();
 }
 
 // A batch still awaiting its fix-up is answered by the fix-up's own hand-in, never closed.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.lane_closes_plain_cases.
 #[test]
 fn a_fix_up_whose_batch_still_runs_is_left() {
     world("move-running", true, false).untouched();
@@ -142,6 +145,7 @@ fn a_fix_up_with_no_done_ref_standing_is_history() {
 }
 
 // Only a fix-up's entry is the runner's to close: an entry of another kind, its done refs standing, is left to the session.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.lane_closes_plain_cases.
 #[test]
 fn an_entry_of_another_kind_is_left() {
     let w = world("move-kind", true, true);
@@ -164,6 +168,7 @@ fn after_a_step_the_moves_are_made_and_the_step_s_result_kept() {
 
 // A fix-up whose commit is kept on its handout's task branch alone, no done ref standing, is closed moot by the runner as one under
 // its done refs is.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.lane_closes_plain_cases.
 #[test]
 fn an_ended_batch_s_carried_fix_up_kept_on_a_task_branch_is_closed_moot() {
     let w = world("move-moot-branch", true, true);
@@ -221,6 +226,7 @@ fn a_runner_agent_alive_long_after_its_batch_ended_is_reaped() {
 // `make lane-end` carries a fix-up onto staging's tip under the lane's own subject, so its copy may have a patch-id of its own (other
 // context); here the correctness tier has ejected that copy too, with its own repair. No base holds a copy by patch-id, but the
 // lane's recorded carry is the evidence: closed, its done refs parked.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.lane_closes_plain_cases.
 #[test]
 fn an_ended_batch_s_fix_up_carried_by_the_lane_s_end_is_closed_though_its_copy_s_patch_differs() {
     let w = world("move-moot-lane-end", false, true);
@@ -255,6 +261,7 @@ fn an_ended_batch_s_fix_up_carried_by_the_lane_s_end_is_closed_though_its_copy_s
 }
 
 // A lane-end carry of ANOTHER commit is no carry of this one, which is left to the session.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.lane_closes_plain_cases.
 #[test]
 fn a_lane_end_carry_of_another_commit_carries_nothing_of_this_one() {
     let w = world("move-moot-lane-end-other", false, true);
