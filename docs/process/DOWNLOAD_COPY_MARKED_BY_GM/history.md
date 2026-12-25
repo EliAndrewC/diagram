@@ -1,3 +1,13 @@
+## 2026-09-07: a page the container cannot fetch is asked of the GM
+
+- **Weighed**: what becomes of a source whose site refuses the container while the paper is open to a person: its claims left with no
+  source, or the paper fetched by the GM.
+- **Taken**: the GM tries the download and saves it where the sessions can read it. The GM offered it:
+  `specs/503-top-level-tidy/rulings-2026-09-07.md`. It is `blocked_page_asked_for`, on the card since 516 T74. Six papers were read
+  so that day, and six of the ten footnotes that had cited them were restored (195 T07).
+- **Rejected**: leaving those claims with no source, because the papers could be read, only not from here (195 T07).
+- **Reopens**: the GM no longer wants to fetch by hand, or the container can open the pages that refuse it.
+
 ## 2026-09-14: new entries go at the end of the GM's list
 
 - **Weighed**: where the rule for handing the GM a source to fetch is written, once they had asked that every later one be kept in

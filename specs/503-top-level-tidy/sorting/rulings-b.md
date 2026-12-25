@@ -28,7 +28,7 @@ moved them (the last column); T64 does the research pages, and the source stays 
 | Room before packing (2026-10-12) (the second sentence, on premodern spacing) | fact | `rulings-2026-10-12.md` | `research/questions/0032-how-our-maps-pack-a-clustered-villages-houses.drawing.html`; his reason, a pointer for T64 and no evidence: the page keeps to its sources | moved: same; the page is left for T64 |
 | Its heading is the question a reader might ask from the map (2026-09-07) | work | `rulings-2026-09-07.md` | NEW `RECORD_PAGE_WRITTEN_FOR_READER` | moved: same; applied |
 | A reference QUOTES the passage it rests on, and the quote is checked (2026-09-06) | work | `rulings-2026-09-06.md` | `HOUSE_STYLE_CORRECTED`, converted; its rule `quotations_held` | moved: same; applied |
-| A page the container cannot fetch is not thereby unreadable (2026-09-07) | work | `rulings-2026-09-07.md` | `DOWNLOAD_COPY_MARKED_BY_GM`, waits | held, no words moved: 516 T74 |
+| A page the container cannot fetch is not thereby unreadable (2026-09-07) | work | `rulings-2026-09-07.md` | `DOWNLOAD_COPY_MARKED_BY_GM`, converted since; its rule `blocked_page_asked_for` | moved by 516 T74: same; applied |
 | A question has a size (2026-09-26) | work | `rulings-2026-09-26.md` | NEW `RESEARCH_QUESTION_SIZE_CAPPED` | moved: same; applied |
 | A SPEC IS REVIEWED AGAINST THE GM'S OWN WORDS, BY SOMEONE ELSE (2026-09-12) | work | `rulings-2026-09-12.md` | `ROUND_ARBITER_RULES_AT_TRIPWIRE`, converted; its rule `round_capped` does not yet say that the count starts again when an accepted spec changes | moved: same; applied |
 | NO KNOWN REGRESSIONS - and nothing merges to main carrying one (2026-08-17) | work | `rulings-2026-08-17.md` | NEW `NO_KNOWN_REGRESSION_LANDS` | moved: same; applied |
