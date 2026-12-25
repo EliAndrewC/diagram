@@ -16,28 +16,37 @@ fixes probably come first" (11:10).
   - the reading that decides: the review of every script (FR-013), the sorting of the GM's rulings, a line an entry
     (FR-018), of the guidance, with its adversarial check (FR-020, FR-021), of the records (FR-022) and of the settings (FR-023, FR-024).
     Each is a written verdict a file or an entry, carried out in whichever phase its change belongs to;
-  - the moves and deletions of documents that no program names by path.
-- **Phase 2, queued at low priority**: everything that changes code, or a path code reads. A phase 2 task never goes ahead of a real fix
+  - the moves and deletions of documents that no program names by path;
+  - the deletions FR-002 takes: dead scripts, finished settings and retired agents, with what names them. "Since it's only deletion?  So we can
+    dothat now." (2026-12-25, about 5:34 PM).
+- **Phase 2, queued at low priority**: everything else that changes code, or a path code reads. A phase 2 task never goes ahead of a real fix
   that is ready.
+  - **Except** the whole-folder moves of FR-027, with what must come before each: they are not held for low priority. He asked on 2026-12-25
+    which of the work may go now: "And moving folders sounds like docs only too, right?" That they may is a reading of that question, made
+    because the link leaves every reader working. What follows a move, its readers and the end of its link, stays at low priority.
 - Some items have a part in each phase: the document is put right now, and the file moves when its reader does.
 - A change that proves to be more than a documentation tree takes is moved to phase 2; it does not hold up the rest of its task.
 - The task that does an item checks its own phase.
 
-**FR-002 - The first compiled task lets a documentation tree delete a script nothing names.** "I would expect that things like deleting
+**FR-002 - A documentation tree may delete what is believed safe to delete.** "I would expect that things like deleting
 unused scripts would be things that we could do in a documentation tree. Does that sound right to you? I would hope that we could"
-(11:10). Today it cannot: the hand-in (`rust/gate/crates/land_hand_in/src/hand_in/light.rs`) takes a change of documents and comments
-alone, by the rule in `rust/gate/crates/core/src/comment_form/only.rs`, and a deleted script is neither.
+(11:10). He ruled wider on 2026-12-25, about 11:55 AM (kept in
+[S1513](../../../../closed/standalone-tasks/S1513.md), which built it): "let documentation builders hand in deletions for unused files, setting
+lines, old scripts, and I guess in general things that we think are safe. Like, I think I do want Rust code to be able to be deleted if it
+falls into one of these categories. [...] Or if there's just some reason to think it's safe, even if in general Rust code deletion usually
+doesn't."
 
-- After it, the hand-in also accepts the deletion of a whole script, or of data or a fixture that served one, where nothing in the tree
-  names it, read as the tree stands after the change: a document that named the script is corrected in the same hand-in.
-- **It never covers a file the build compiles or reads**: Rust source, a manifest or a build script. Rust names a module by a `mod` line,
-  without its file name, so such a file can look unnamed and still be compiled, and a documentation tree, which compiles nothing, would
-  hand in a broken build unseen.
-- A file counts as named by a full path, by a path from another folder, by its own name with or without the extension, or where a
-  program reaches it by walking its folder or by a pattern. A finished spec or a dated record that names it does not count.
-- Where something still names the file, the hand-in is refused and says where.
-- Being first among the feature's compiled tasks is this spec's choice: each deletion after it then needs no compiling tree. It keeps
-  phase 2's low priority against real fixes.
+- **What it takes**: a deletion, of Rust source too, where the hand-in's message states the reason it is safe, on a line
+  `Deletion safe: <what goes> - <why it is safe>`. One with no such reason is turned back.
+- **What goes beside it**: only what the deletion leaves behind, its `mod` line or an import nothing else uses. A hand-in that adds or
+  rewrites code is turned back, as before. A document that named the file is corrected in the same hand-in.
+- **What the hand-in searches**: the code, for a deleted file's path from the root and, for a `.rs`, for its `mod` line. Where one still names it the
+  hand-in is turned back and the naming file said. The wider search - the bare name, a path from another folder, a program that lists or
+  matches the folder - is the builder's, by hand, and what it showed is the reason stated.
+- **What confirms it**: "if we believe the deletion to be safe, then we can just do the deletion, land it on staging, and then let promotion
+  confirm that it is safe [...] That commit gets ejected, and then we have a builder fix it" (2026-12-25).
+- **What it reaches here**: "Clearing out dead scripts, finished settings, and retired agents should be a documentation task" (2026-12-25, about
+  5:34 PM). Each is one where it is a deletion alone; where code must be rewritten with it, it is phase 2.
 
 **FR-003 - Nothing is lost.** This binds every other requirement.
 
@@ -48,7 +57,7 @@ alone, by the rule in `rust/gate/crates/core/src/comment_form/only.rs`, and a de
   untracked file is deleted only when what writes it, and that it can be written again or is not wanted, has been stated. A landing neither
   moves nor removes such files, so each task that touches one says how it is done in `/diagram` itself.
 - **References.** A file moves or goes in the same landing as every live reference to it: code, scripts, the Makefile, documents, links,
-  agent files, `.gitignore`, `.gitattributes`, and the comments that name it. `.gitattributes` gives several files under `docs/records/`
+  agent files, `.gitignore`, `.gitattributes`, and the comments that name it. The one exception is a folder moved whole behind a link (FR-027). `.gitattributes` gives several files under `docs/records/`
   their own way of merging by path; a move that left it behind would lose rows silently.
 - **Records of the past are not rewritten.** Finished specs, dated measurements and a decision's history keep the paths and terms of their
   day (a choice: they say what was true then).
@@ -64,3 +73,27 @@ that requires, uh com- compilation, right? ... that recompile can happen on stag
 - What is not a comment is code and stays in phase 2: text inside a string, such as "engine code, Mode A procedure, cited page, claims
   record or task row" in `rust/gate/crates/cohort/src/push.rs`, and the names `mode_a` and `mode-a` themselves.
 - A comment that must point to such a name keeps the name until the rename.
+
+**FR-027 - A folder that moves whole leaves a link at its old path, and the link goes last.** "And can't we use symlinks not checked into
+source control to avoid conflicts during the transition period?  Like leaving the `settings/` folder in place with symlinks to the new
+locations so that there's no conflict?" (2026-12-25, about 5:41 PM).
+
+- **Which folders**: `legacy-hand-authored-pool/` to `pool/legacy/` (FR-009), `l7r/diagram/` to `map-data/` (FR-011), and `docs/settings/` to
+  `.settings/` (FR-023), each with its files as they are. A folder whose content is spread over several homes, or deleted, takes no link:
+  no one link can lead to it, and its files go with their readers as FR-003 has it.
+- **The order**, each step a hand-in of its own:
+  1. What a link cannot serve - code that asks git for the old path or compares its text - is taught the new path beside the old. It changes
+     nothing while no such folder stands.
+  2. The folder moves and the link takes its place, with no change of code. Only what the move itself breaks goes with it: relative links in the
+     moved documents, and rows of a list that name a moved file by its size or path.
+  3. The readers are changed to the new path, in any order, a crate at a time.
+  4. The link goes, once `git grep` finds no live reader of the old path. Only then is SC-001 met for that folder.
+- **The link is checked in, one a folder: the session's change to his words**, to be told to him. Tried on 2026-12-25 in a scratch repository, a
+  move against work begun before it that edited one file and added another:
+  - a checked-in link at the folder's old path merged clean both ways, the edit and the new file landing in the new folder;
+  - an untracked link merged as well, but a work tree or a fresh clone that takes the move in has no link, so the old path reads nothing there;
+  - a link for each file conflicted.
+- **What still conflicts**: work begun before the move that deletes a file of the folder. Git stops on it, and the deletion is made again at the
+  new path.
+- **Untracked files under the old path**: git removes an ignored one, saying nothing, when the link comes in at its folder's place (tried
+  2026-12-25). So each checkout that holds any is found first, and what must be kept is copied out and compared before the move is handed in.
