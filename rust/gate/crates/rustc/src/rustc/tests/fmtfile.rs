@@ -2,9 +2,10 @@
 // its `mod` children, with its crate's edition; another crate's file, and the file's own children, keep their bytes.
 
 use std::path::Path;
+use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, SystemTime};
 
-use super::fakes::{commit, held, reads, rustfmt};
+use super::fakes::{commit, give, held, reads, rustfmt, says};
 use super::{dispatch, two_crates, world_with};
 use crate::rustc::World;
 
@@ -84,7 +85,9 @@ fn several_files_are_each_formatted_and_an_absolute_path_is_one() {
     assert_eq!(read(&root, "rust/a/src/k.rs"), "fn g( ) {}\n");
     // a crate naming no edition is rustfmt's and cargo's default, 2015
     assert_eq!(read(&root, "rust/b/src/lib.rs"), "fn h( ) {}\n");
-    assert!(rustfmt_calls(&world)[1].ends_with(" --edition 2015"));
+    assert!(rustfmt_calls(&world)
+        .iter()
+        .any(|call| call.ends_with(" --edition 2015")));
     assert!(done
         .stdout
         .contains("format on rust/b/src/lib.rs: formatted"));
@@ -401,4 +404,68 @@ fn a_changed_run_reads_every_file_at_head_from_one_git_and_sets_each_against_its
         *reads.borrow(),
         ["HEAD:rust/a/src/k.rs\nHEAD:rust/a/src/l.rs\nHEAD:rust/a/src/m.rs\n"]
     );
+}
+
+// The files are formatted side by side, never more than eight at once, and answered in their own order: one after another, 500 files
+// took 26 s. Each stand-in rustfmt waits for a second beside it, so files formatted one by one fail here and do not hang.
+#[test]
+fn many_files_are_formatted_side_by_side_eight_at_most_and_answered_in_order() {
+    let (root, ..) = two_crates();
+    held(&root);
+    commit(&root, "base");
+    let names: Vec<String> = (10..30).map(|n| format!("rust/a/src/f{n}.rs")).collect();
+    for name in &names {
+        std::fs::write(root.join(name), "fn  f( ) {}\n").unwrap();
+    }
+    let world = world_with(&root, "exit 0");
+    let exe = world.path_dir.join("rustfmt");
+    std::fs::write(&exe, "# rustfmt\n").unwrap();
+    // how many run now, and the most that ever did
+    let running = Arc::new((Mutex::new((0_usize, 0_usize)), Condvar::new()));
+    let seen = Arc::clone(&running);
+    give(&exe, move |_| {
+        let (count, came) = &*seen;
+        let mut now = count.lock().unwrap();
+        now.0 += 1;
+        now.1 = now.1.max(now.0);
+        came.notify_all();
+        let wait = Duration::from_secs(20);
+        let (mut now, _) = came.wait_timeout_while(now, wait, |n| n.1 < 2).unwrap();
+        now.0 -= 1;
+        says(0, "fn f() {}\n")
+    });
+    let done = dispatch(
+        &world,
+        &words(&["format", "--changed", "--crate", "rust/a"]),
+    );
+    let most = running.0.lock().unwrap().1;
+    assert!((2..=8).contains(&most), "{most}");
+    assert_eq!((done.code, done.stderr.as_str()), (0, ""));
+    assert_eq!(
+        done.stdout,
+        format!(
+            "rust-checks: format --changed over rust/a: 20 changed Rust file(s), rewrote {}\n",
+            names.join(", ")
+        )
+    );
+    assert!(names.iter().all(|name| read(&root, name) == "fn f() {}\n"));
+}
+
+// A file named twice, by two spellings, is formatted once: two formats of it side by side could read what the other had half written.
+#[test]
+fn a_file_named_twice_is_formatted_once() {
+    let (root, ..) = two_crates();
+    unformatted(&root);
+    let world = world_with(&root, "exit 0");
+    rustfmt(&world);
+    let absolute = root.join("rust/a/src/k.rs").display().to_string();
+    let done = dispatch(
+        &world,
+        &words(&["format", "--file", "rust/a/src/k.rs", "--file", &absolute]),
+    );
+    assert_eq!(
+        (done.code, done.stdout.as_str()),
+        (0, "rust-checks: format on rust/a/src/k.rs: formatted\n")
+    );
+    assert_eq!(rustfmt_calls(&world).len(), 1);
 }

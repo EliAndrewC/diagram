@@ -7,15 +7,16 @@
 // and no kept result moves. Formatting writes no build, so it takes no run lock (`locked_dispatch`), and a one-file format never waits
 // for another run's tests.
 
+use std::collections::BTreeSet;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::LazyLock;
+use std::sync::{LazyLock, Mutex, PoisonError};
 
 use fancy_regex::Regex;
 use l7r_gate_core::record::repo::cat_blobs;
 
-use super::{assertline, own_writes, phase, re, World};
+use super::{assertline, cover, own_writes, phase, re, World};
 use crate::Reply;
 
 static EDITION: LazyLock<Regex> = LazyLock::new(|| re(r#"(?m)^\s*edition\s*=\s*"([0-9]+)""#));
@@ -191,15 +192,51 @@ fn one(
     })
 }
 
-// `l7r-gate rust format --file PATH... [--check]`: each file named, alone.
+// How many files are formatted at once. A file waits almost wholly on its own rustfmt, half of whose time is its start, so one after
+// another they took 26 s for 500. A knob, the commit hook's own number (`scripts/git-hooks/pre-commit`).
+// PROCESS: GUESS
+const AT_ONCE: usize = 8;
+
+// `format` of each of `jobs`, [`AT_ONCE`] side by side, their answers in the jobs' order. A job reads, formats and writes its file
+// itself: were the writes kept to the end, an edit made meanwhile would be lost. So no two jobs may name one file.
+fn at_once<T: Send, R: Send>(jobs: Vec<T>, format: impl Fn(T) -> R + Sync) -> Vec<R> {
+    let width = jobs.len().min(AT_ONCE);
+    let queue = Mutex::new(jobs.into_iter().enumerate());
+    let done = Mutex::new(Vec::new());
+    std::thread::scope(|s| {
+        for _ in 0..width {
+            s.spawn(|| {
+                while let Some((at, job)) = cover::next(&queue) {
+                    let ran = format(job);
+                    done.lock()
+                        .unwrap_or_else(PoisonError::into_inner)
+                        .push((at, ran));
+                }
+            });
+        }
+    });
+    let mut done = done.into_inner().unwrap_or_else(PoisonError::into_inner);
+    done.sort_by_key(|(at, _)| *at);
+    done.into_iter().map(|(_, ran)| ran).collect()
+}
+
+// `l7r-gate rust format --file PATH... [--check]`: each file named, alone, and once however often it is named.
 pub(super) fn format_files(world: &World, args: &[String]) -> Reply {
     let (files, check) = match parse(args) {
         Ok(parsed) => parsed,
         Err(reply) => return reply,
     };
     let (mut stdout, mut stderr, mut bad) = (String::new(), String::new(), 0);
-    for named in &files {
-        match one(world, named, check, None) {
+    let mut met = BTreeSet::new();
+    let files: Vec<&String> = files
+        .iter()
+        .filter(|named| {
+            let at = world.root.join(named);
+            met.insert(std::fs::canonicalize(&at).unwrap_or(at))
+        })
+        .collect();
+    for ran in at_once(files, |named| one(world, named, check, None)) {
+        match ran {
             Err(why) => return usage(&why),
             Ok((line, false)) => stdout.push_str(&line),
             Ok((line, true)) => {
@@ -261,8 +298,13 @@ pub(super) fn format_changed(world: &World, args: &[String]) -> Reply {
     let (mut rewrote, mut stderr) = (Vec::new(), String::new());
     own_writes::own(world, || {
         // against the file as HEAD holds it: a message HEAD already had is no message this tree wrote
-        for (named, head) in files.iter().zip(head_texts(&world.root, &files)) {
-            match one(world, named, false, Some(&head)) {
+        let heads = head_texts(&world.root, &files);
+        let jobs = files.iter().zip(heads).collect();
+        let ran = at_once(jobs, |(named, head): (&String, String)| {
+            one(world, named, false, Some(&head))
+        });
+        for (named, ran) in files.iter().zip(ran) {
+            match ran {
                 Err(why) => {
                     stderr.push_str(&["rust-checks: format FAILED on ", &why, "\n"].concat());
                 }
