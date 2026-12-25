@@ -1,0 +1,18 @@
+pool log (builder-pool.log), events by UTC day, 2026-12-10 on:
+2026-12-10 {'count-refused': 2, 'hand-in': 39, 'memory-refused': 6, 'memory-refused:line': 6, 'take': 47}
+2026-12-11 {'hand-in': 6, 'memory-refused': 2, 'memory-refused:yield': 2, 'take': 7}
+2026-12-12 {'count-refused': 8, 'hand-in': 70, 'memory-refused': 5, 'memory-refused:line': 1, 'memory-refused:yield': 4, 'take': 95}
+2026-12-13 {'count-refused': 28, 'hand-in': 105, 'memory-refused': 11, 'memory-refused:line': 11, 'take': 129}
+2026-12-14 {'hand-in': 33, 'memory-refused': 2, 'memory-refused:line': 2, 'take': 64}
+2026-12-15 {'count-refused': 6, 'hand-in': 85, 'memory-refused': 19, 'memory-refused:line': 16, 'memory-refused:yield': 3, 'take': 124}
+2026-12-16 {'count-refused': 12, 'hand-in': 89, 'memory-refused': 60, 'memory-refused:line': 55, 'memory-refused:yield': 5, 'take': 139}
+2026-12-17 {'count-refused': 18, 'hand-in': 59, 'memory-refused': 1, 'memory-refused:line': 1, 'take': 91}
+2026-12-18 {'count-refused': 7, 'hand-in': 77, 'take': 106}
+2026-12-19 {'count-refused': 23, 'hand-in': 123, 'take': 172}
+2026-12-20 {'count-refused': 146, 'hand-in': 152, 'take': 170}
+2026-12-21 {'count-refused': 1541, 'hand-in': 156, 'take': 249}
+2026-12-22 {'count-refused': 656, 'hand-in': 113, 'take': 167}
+2026-12-23 {'count-refused': 195, 'hand-in': 225, 'take': 275}
+2026-12-24 {'count-refused': 13, 'hand-in': 293, 'take': 312}
+2026-12-25 {'count-refused': 1, 'hand-in': 59, 'take': 74}
+memguard kills (memwatch notices saying 'memguard killed', by file time, UTC day): {'2026-12-17': 2, '2026-12-19': 1, '2026-12-20': 1, '2026-12-21': 1, '2026-12-22': 11, '2026-12-23': 10, '2026-12-24': 13}

@@ -35,6 +35,11 @@ handout; the compiles that fill the cap are bounded by the build slots' fixed -j
 and 7 memguard kills on 12-16 with the line refusing, are `docs/records/measurements/2026-12-16/477-t631-memory-gate/results.md`. A memory step a record still owes is given back at once.
 The reserve below stays for the tier's revive alone (the lane crate's `lane_runner/src/runner/check/revive.rs`). The paragraph below is the record.
 
+**Its after (494 T01, 2026-12-25).** Over 12-18 to 12-24 against 12-10 to 12-16: hand-ins 163 a day against 61 (101 without the light
+trees), memory refusals 0 against 105, memguard kills 37 against 8. Of the 37, 3 came in the first four days and 34 from 12-22,
+five days after the retirement, which stands. The builder count does not explain that rise by itself (0.34 kills an hour at a count of 6
+from 12-22, 0.03 before, mostly at 6 too) and its cause is not shown (`docs/records/measurements/2026-12-25/494-t01-memory-gate-after/results.md`).
+
 **A lowered memory limit steps it again (489 T76, 2026-12-18).** T631's ruling stands at the 10 GiB every count was measured under.
 Under a lower limit (the GM's words: `specs/489-lane-builder-followups-2/request.md`, "the container's memory limit lowered from time
 to time") the count steps down one at once, with no gap waited, and one more each `STEP_GAP_S` while the slice's memory in use is
