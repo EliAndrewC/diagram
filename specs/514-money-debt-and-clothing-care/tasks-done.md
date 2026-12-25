@@ -8,3 +8,7 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. 0478 to 0482, 0488, 0500 and 0566 on staging, their checks in briefs/c2-checks.md and c4-checks.md
+- [x] T03 [kind: docs/map] S3+S4+C3, queue C: sewing from the customer's cloth, mending, washing and re-dyeing, the secondhand clothes trade (diagram#51 Q1-Q4) (D1, D4, D5-D7; FR-001, FR-003 to FR-011) - briefs/s3-write.md, briefs/s4-write.md, then briefs/c3-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0476, 0477, 0483, 0485 to 0487 and 0489 on staging, their checks in briefs/c3-checks.md and c4-checks.md
