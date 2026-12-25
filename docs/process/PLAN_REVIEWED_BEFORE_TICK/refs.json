@@ -325,6 +325,8 @@
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
+    "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
+    "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",

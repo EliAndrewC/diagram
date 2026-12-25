@@ -1,0 +1,40 @@
+{
+  "label": "RULED",
+  "summary": "Whether a decision's files can be misunderstood is tested by readers who answer a quiz from those files alone",
+  "values": [
+    {"name": "QUESTIONS", "value": 10, "date": "2026-12-11", "measurement": null, "at": "rust/gate/crates/process_checks/src/checks/decision_quiz/bundles.rs:QUESTIONS"},
+    {"name": "SHARE's scenarios", "value": 2, "date": "2026-12-12", "measurement": null, "at": "rust/gate/crates/process_checks/src/checks/decision_quiz/form.rs:SHARE#1"},
+    {"name": "SHARE's questions", "value": 5, "date": "2026-12-12", "measurement": null, "at": "rust/gate/crates/process_checks/src/checks/decision_quiz/form.rs:SHARE#2"}
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the GM's word to quiz conversions again; or a converted decision found misunderstood by a session that had read its files"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/process_checks/src/checks/decision_quiz.rs and its modules write each agent's bundle, refuse what an agent wrote amiss and record the run"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "every docs/process/*/measurements/quiz/ run's summary.md and tokens.tsv counted by grep and awk, for the runs, the bar, the grades and the tokens, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/trace.rs::a_traced_task_with_no_box_is_named_unfound_and_an_ident_with_no_trace_says_so", "why": "how a traced task with no box is written in the reading list"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/trace.rs::a_subdirectory_s_ids_are_traced_and_a_half_id_is_not", "why": "how a task id is read out of a text"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/parts.rs", "why": "how a long file is cut to the size bar and read back whole, storage no card rule states"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/form.rs::well_formed_questions_are_read_with_their_continuation_lines", "why": "how a question file is parsed"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/form.rs::a_question_file_lacking_its_parts_is_refused_each_named", "why": "the form of a question file, its missing lines named"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/form.rs::answers_are_complete_only_with_every_question_answered", "why": "the form of an answers file"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests.rs::an_open_run_refuses_changed_questions_and_a_second_start_in_one_second", "why": "an open run's own record kept whole while its answers are awaited"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests.rs::an_ident_with_no_history_or_no_ident_name_is_refused", "why": "a command given no decision to quiz"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests.rs::the_helpers_read_run_names_and_records_as_written", "why": "how a run's name and record are read"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests.rs::the_command_line_steps_the_quiz_and_names_its_usage", "why": "the command line"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests.rs::a_file_that_cannot_be_written_is_named", "why": "a write that fails"}
+  ]
+}

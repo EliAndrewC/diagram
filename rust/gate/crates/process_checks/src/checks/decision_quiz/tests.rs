@@ -142,6 +142,7 @@ fn quiz(root: &Path, name: &str) -> PathBuf {
     root.join(format!("{DIR}/{name}/measurements/quiz"))
 }
 
+// Asserts DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources, DECISION_TESTED_BY_BLIND_QUIZ.readers_see_files_alone and DECISION_TESTED_BY_BLIND_QUIZ.rerun_on_change.
 #[test]
 fn a_quiz_runs_from_its_writer_to_its_recorded_run_and_reruns_on_a_changed_history_with_its_reader_alone(
 ) {
@@ -414,6 +415,7 @@ fn an_open_run_refuses_changed_questions_and_a_second_start_in_one_second() {
     assert!(none.contains("has no open run to record"), "{none}");
 }
 
+// Asserts DECISION_TESTED_BY_BLIND_QUIZ.readers_see_files_alone.
 #[test]
 fn the_pilot_alone_takes_the_full_source_control_and_a_new_layout_ident_its_refs_written_again() {
     let root = held("hq-pilot");
@@ -575,6 +577,7 @@ fn a_file_that_cannot_be_written_is_named() {
 
 // A run whose `run.json` names no blind reader (a hand-edited readers list) is summed with no bar line: the bar is the blind
 // reader's answers alone.
+// Asserts DECISION_TESTED_BY_BLIND_QUIZ.graded_on_key_alone.
 #[test]
 fn a_run_without_the_blind_reader_states_no_bar() {
     let questions = [super::form::Question {

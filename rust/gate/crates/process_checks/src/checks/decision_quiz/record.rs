@@ -82,6 +82,7 @@ pub(super) fn tokens(
 
 // The run's `summary.md`: its questions by kind, each reader's grades counted, the bar (PASS where no answer of the blind reader is
 // confidently wrong, else the questions that are), then each agent's tokens.
+// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.graded_on_key_alone
 pub(super) fn summary(
     ident: &str,
     at: &str,

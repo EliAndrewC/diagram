@@ -12,7 +12,8 @@ use super::{git, write, Reader};
 use crate::checks::process_idents::DIR;
 
 // How many questions the writer is asked for.
-const QUESTIONS: usize = 10; // PROCESS: GUESS
+// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.half_scenarios
+const QUESTIONS: usize = 10;
 
 // `<out>/<role>/`, emptied for a new bundle.
 fn fresh(out: &Path, role: &str) -> PathBuf {
@@ -136,6 +137,8 @@ fn ask(ident: &str, stored: Option<&[Question]>, to: &Path) -> String {
 
 // The question-writer's bundle: the sources to read, in order, and the form to write; with `stored`, a set short of scenarios, more
 // scenarios are asked for beside it.
+// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources
+// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.writer_saw_no_file
 pub(super) fn writer(
     root: &Path,
     ident: &str,
@@ -211,6 +214,7 @@ pub(super) fn writer(
 
 // Whether `rel`, a path inside the ident's directory, is held back from `reader`: the quiz always, history.md and its parts from
 // the control.
+// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.readers_see_files_alone
 fn held_back(rel: &Path, reader: Reader) -> bool {
     rel.starts_with("measurements/quiz")
         || (reader == Reader::NoHistory && crate::checks::process_idents::history::holds(rel))
@@ -323,6 +327,7 @@ pub(super) fn reader(
 }
 
 // The grader's bundle: the key and each reader's answers, never the ident's directory.
+// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.graded_on_key_alone
 pub(super) fn grader(
     ident: &str,
     stored: &Path,

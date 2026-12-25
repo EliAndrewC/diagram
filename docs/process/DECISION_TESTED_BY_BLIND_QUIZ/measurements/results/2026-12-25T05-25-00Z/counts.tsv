@@ -1,0 +1,16 @@
+what	count
+quiz runs, 2026-12-12 to 2026-12-16	23
+decisions quizzed	10
+runs passing the bar	17
+runs failing it	5
+runs recorded before the bar was set	1
+the reader's answers right	244
+the reader's answers cannot tell	38
+the reader's answers confidently wrong	15
+the no-history control's answers right	62
+the no-history control's answers cannot tell	46
+the no-history control's answers confidently wrong	6
+the full-source control's answers right	11
+the full-source control's answers cannot tell	1
+the full-source control's answers confidently wrong	2
+tokens of the agents recorded, in 22 of the runs	32079170

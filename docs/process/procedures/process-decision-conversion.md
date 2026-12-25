@@ -141,6 +141,7 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
   - Pitfall: a run does not find fewer as the rounds go - the citation trials' three runs found 31, 29 and 17 (485 T65), 15, 7
     and 9 (T67) and 22, 9 and 16 (T66), a third run finding a new gap in text earlier runs passed in three of the four
     conversions (485 T121) - so the third run's findings are classed, never read as the directory converging.
+<!-- PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.run_by_hand -->
 - No decision quiz (485 T130, the GM 2026-12-16: "presumably we don't need the quiz going forward"): it was the trials'
   check (plan D7), so the close-out runs none and `make procedure-close` asks none; `make decision-quiz IDENT=<IDENT>` stays
   for a hand run.

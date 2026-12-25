@@ -21,6 +21,7 @@ use std::fmt::Write as _;
 use super::Reader;
 
 // The grader's three grades.
+// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.graded_on_key_alone
 pub const GRADES: [&str; 3] = ["right", "cannot tell", "confidently wrong"];
 
 // One section: its id (the heading's text), its line, its fields in order.
@@ -109,11 +110,13 @@ pub struct Question {
 }
 
 // Whether `text` names history.md: a question so sourced would test history.md against itself.
+// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources
 fn names_history(text: &str) -> bool {
     text.to_lowercase().contains("history.md")
 }
 
 // Whether a source is a transcript: a source for the pilot alone, or where it is an answer's only record.
+// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources
 fn transcript(source: &str) -> bool {
     let s = source.to_lowercase();
     s.contains("transcript") || s.contains(".claude/projects")
@@ -176,7 +179,8 @@ pub fn questions(text: &str, pilot: bool) -> Result<Vec<Question>, Vec<String>> 
 }
 
 // The scenario questions' least share of a set, `SHARE.0` in `SHARE.1`: the "about half" the writer is asked for, with some slack.
-pub const SHARE: (usize, usize) = (2, 5); // PROCESS: GUESS
+// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.half_scenarios
+pub const SHARE: (usize, usize) = (2, 5);
 
 #[must_use]
 pub fn scenarios(questions: &[Question]) -> usize {
@@ -212,6 +216,7 @@ pub fn short(questions: &[Question]) -> Option<String> {
 
 // Each scenario question of `text` that is not keyed outside the decision, as a problem: its source may name no file of `ident`'s
 // directory but `refs.json`, and, where `citing` lists the files citing the ident, must name one of them.
+// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources
 #[must_use]
 pub fn keyed(text: &str, ident: &str, citing: &[String]) -> Vec<String> {
     let own = format!("{}/{ident}/", crate::checks::process_idents::DIR);

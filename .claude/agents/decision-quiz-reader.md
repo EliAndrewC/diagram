@@ -21,6 +21,8 @@ the repository or git for the answer key.
 
 ## What you do
 
+<!-- PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.readers_see_files_alone -->
+
 1. Read your bundle (`bundle.md`) whole first, then the files it lets you read - the bundle's own, and for `full-source` the
    sources it lists - and NOTHING ELSE: not the repository, not git, not the web. The quiz measures what those files convey.
 2. Answer each question of `questions.md` from what you read. Where it does not settle a question, answer `cannot tell` - never

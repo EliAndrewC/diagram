@@ -87,6 +87,8 @@
     "Makefile",
     "docs/generated/make-targets.html",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
+    "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/audits/reviewer-calibration.md",

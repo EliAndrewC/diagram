@@ -50,6 +50,7 @@ fn taken(root: &Path) -> bool {
     quiz(root, "SOME_RULE").join("questions.md").exists()
 }
 
+// Asserts DECISION_TESTED_BY_BLIND_QUIZ.writer_saw_no_file.
 #[test]
 fn a_set_whose_writer_read_the_decision_s_directory_or_had_its_card_attached_is_refused() {
     let root = held("dq-blind");
@@ -122,6 +123,7 @@ fn a_set_whose_writer_read_the_decision_s_directory_or_had_its_card_attached_is_
     assert!(said.contains("questions.md taken in"), "{said}");
 }
 
+// Asserts DECISION_TESTED_BY_BLIND_QUIZ.writer_saw_no_file.
 #[test]
 fn the_writer_is_the_agent_named_else_the_newest_of_its_type_naming_the_bundle_and_none_is_refused()
 {

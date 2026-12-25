@@ -101,6 +101,7 @@ fn seen(line: &Value, dir: &str) -> Vec<String> {
 }
 
 // The draft at `<out>/writer/questions.md` refused where its writer saw the decision's directory, with the fix.
+// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.writer_saw_no_file
 pub(super) fn check(s: &Step<'_>) -> Result<(), String> {
     let bundle_dir = s.out.join("writer");
     let bundle_dir = bundle_dir.display().to_string();

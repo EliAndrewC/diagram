@@ -1,0 +1,341 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/decision-quiz-grader.md",
+      "citation": "<!-- PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.graded_on_key_alone -->"
+    },
+    {
+      "file": ".claude/agents/decision-quiz-reader.md",
+      "citation": "<!-- PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.readers_see_files_alone -->"
+    },
+    {
+      "file": ".claude/agents/decision-quiz-writer.md",
+      "citation": "<!-- PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.half_scenarios -->"
+    },
+    {
+      "file": ".claude/agents/decision-quiz-writer.md",
+      "citation": "<!-- PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources -->"
+    },
+    {
+      "file": ".claude/agents/decision-quiz-writer.md",
+      "citation": "<!-- PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.writer_saw_no_file -->"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "citation": "<!-- PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.run_by_hand -->"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz.rs",
+      "citation": "// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.graded_on_key_alone"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz.rs",
+      "citation": "// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.readers_see_files_alone"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz.rs",
+      "citation": "// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.readers_see_files_alone"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz.rs",
+      "citation": "// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.rerun_on_change"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/blind.rs",
+      "citation": "// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.writer_saw_no_file"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/bundles.rs",
+      "citation": "// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.graded_on_key_alone"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/bundles.rs",
+      "citation": "// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.half_scenarios"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/bundles.rs",
+      "citation": "// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/bundles.rs",
+      "citation": "// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.readers_see_files_alone"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/bundles.rs",
+      "citation": "// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.writer_saw_no_file"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/form.rs",
+      "citation": "// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.graded_on_key_alone"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/form.rs",
+      "citation": "// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.half_scenarios"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/form.rs",
+      "citation": "// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/form.rs",
+      "citation": "// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/form.rs",
+      "citation": "// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/record.rs",
+      "citation": "// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.graded_on_key_alone"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/runs.rs",
+      "citation": "// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.readers_see_files_alone"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/runs.rs",
+      "citation": "// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.rerun_on_change"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/runs.rs",
+      "citation": "// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.rerun_on_change"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/runs.rs",
+      "citation": "// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.rerun_on_change"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/decision-quiz-grader.md",
+    ".claude/agents/decision-quiz-reader.md",
+    ".claude/agents/decision-quiz-writer.md",
+    "docs/process/CHECK_PROVEN_TO_FIRE/refs.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+    "docs/process/REVIEWER_CALIBRATION/refs.json",
+    "docs/process/procedures/process-decision-conversion.md",
+    "rust/gate/crates/process_checks/src/checks/decision_quiz.rs",
+    "rust/gate/crates/process_checks/src/checks/decision_quiz/blind.rs",
+    "rust/gate/crates/process_checks/src/checks/decision_quiz/bundles.rs",
+    "rust/gate/crates/process_checks/src/checks/decision_quiz/form.rs",
+    "rust/gate/crates/process_checks/src/checks/decision_quiz/record.rs",
+    "rust/gate/crates/process_checks/src/checks/decision_quiz/runs.rs",
+    "rust/gate/crates/process_checks/src/checks/decision_quiz/tests.rs",
+    "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/agents.rs",
+    "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/blind.rs",
+    "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/form.rs",
+    "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/rerun.rs",
+    "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/scenario.rs",
+    "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/trace.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
+      "name": "483 T16"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
+      "name": "483 T18"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
+      "name": "483 T30"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
+      "name": "483 T41"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
+      "name": "483 T57"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
+      "name": "483 T58"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
+      "name": "485 T130"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
+      "name": "528 T14"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/ident.json",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/decision_quiz.rs"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/decision_quiz/bundles.rs"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/decision_quiz/form.rs"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests.rs"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/form.rs"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/parts.rs"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/trace.rs"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/measurements/results/2026-12-25T05-25-00Z/commands.txt",
+      "name": "docs/process"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/decision-quiz-grader.md",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.graded_on_key_alone"
+    },
+    {
+      "file": ".claude/agents/decision-quiz-reader.md",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.readers_see_files_alone"
+    },
+    {
+      "file": ".claude/agents/decision-quiz-writer.md",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.half_scenarios"
+    },
+    {
+      "file": ".claude/agents/decision-quiz-writer.md",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources"
+    },
+    {
+      "file": ".claude/agents/decision-quiz-writer.md",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.writer_saw_no_file"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.run_by_hand"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.graded_on_key_alone"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.readers_see_files_alone"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.rerun_on_change"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/blind.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.writer_saw_no_file"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/bundles.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.graded_on_key_alone"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/bundles.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.half_scenarios"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/bundles.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/bundles.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.readers_see_files_alone"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/bundles.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.writer_saw_no_file"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/form.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.graded_on_key_alone"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/form.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.half_scenarios"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/form.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/record.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.graded_on_key_alone"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/runs.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.readers_see_files_alone"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/runs.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.rerun_on_change"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.graded_on_key_alone"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.readers_see_files_alone"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.rerun_on_change"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/agents.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.readers_see_files_alone"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/blind.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.writer_saw_no_file"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/form.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.graded_on_key_alone"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/form.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/rerun.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.readers_see_files_alone"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/rerun.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.rerun_on_change"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/scenario.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.half_scenarios"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/scenario.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/trace.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources"
+    }
+  ]
+}

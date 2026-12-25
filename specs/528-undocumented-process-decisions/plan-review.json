@@ -413,6 +413,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T14": {
+   "section_sha256": "689f5906858a96e6ee952509953231ec047cd567a998632ba839d54ba5654fe4",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T14.1-new-ident",
+     "summary": "The three findings become one new ident, DECISION_TESTED_BY_BLIND_QUIZ, cut into seven rules; the two alternative names are dropped",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules for what was built since; FR-003 leaves name and cut to the placement checklist, and each finding line's outcome names the rules that document it, so none is dropped"
+    },
+    {
+     "id": "T14.2-placement",
+     "summary": "Four standing idents weighed and rejected as the home, each reason kept in history.md",
+     "class": "within",
+     "why": "Carries out the GM's 'check whether this already exists in another process decision'"
+    },
+    {
+     "id": "T14.3-citations",
+     "summary": "Six rules cited in the quiz's code and agents' files in place of GUESS and NONE marks, run_by_hand in the conversion procedure, tests naming their rule",
+     "class": "within",
+     "why": "The annotation in code and documentation the GM asked for (FR-005), in comments and documents alone (FR-006); constants keep their values"
+    },
+    {
+     "id": "T14.4-bundle-place-none",
+     "summary": "The NONE on where the bundles are written stays, with no rule made of it",
+     "class": "within",
+     "why": "The request reaches what is effectively a process decision or rule; a temporary path is not one, and no finding is left without an outcome by it"
+    },
+    {
+     "id": "T14.5-self-assessment",
+     "summary": "The self-assessment is a one-time count of stored quiz runs",
+     "class": "within",
+     "why": "Documents the current state, dated and with its method; takes nothing from the request"
+    },
+    {
+     "id": "T14.6-trace-fault-T99",
+     "summary": "The trace.rs fault that misses most citing files is not fixed here but filed as T99, and why.md says where the code falls short",
+     "class": "within",
+     "why": "The GM asked for a documentation task and FR-006 changes only documentation and comments; the shortfall is documented as the current state and the fix is filed"
+    },
+    {
+     "id": "T14.7-stale-why-04.19",
+     "summary": "PLAN_REVIEWED_BEFORE_TICK's stale why.md line is left to finding 04.19's task",
+     "class": "within",
+     "why": "The correction is owned by another task of this same feature, so it is divided and not dropped"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -775,6 +825,58 @@
      "summary": "Exits: a rule another group's ident holds is left to it; a red is recorded and the task set down, a cannot-be-done claim goes to the arbiter",
      "class": "within",
      "why": "Avoids duplicates, and drops no finding on the session's own word."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T14 (the 2026-12-24 survey's findings on the decision quiz, a decision no ident recorded)",
+    "### T14 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T14.1-new-ident",
+     "summary": "The three findings become one new ident, DECISION_TESTED_BY_BLIND_QUIZ, cut into seven rules; the two alternative names are dropped",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules for what was built since; FR-003 leaves name and cut to the placement checklist, and each finding line's outcome names the rules that document it, so none is dropped"
+    },
+    {
+     "id": "T14.2-placement",
+     "summary": "Four standing idents weighed and rejected as the home, each reason kept in history.md",
+     "class": "within",
+     "why": "Carries out the GM's 'check whether this already exists in another process decision'"
+    },
+    {
+     "id": "T14.3-citations",
+     "summary": "Six rules cited in the quiz's code and agents' files in place of GUESS and NONE marks, run_by_hand in the conversion procedure, tests naming their rule",
+     "class": "within",
+     "why": "The annotation in code and documentation the GM asked for (FR-005), in comments and documents alone (FR-006); constants keep their values"
+    },
+    {
+     "id": "T14.4-bundle-place-none",
+     "summary": "The NONE on where the bundles are written stays, with no rule made of it",
+     "class": "within",
+     "why": "The request reaches what is effectively a process decision or rule; a temporary path is not one, and no finding is left without an outcome by it"
+    },
+    {
+     "id": "T14.5-self-assessment",
+     "summary": "The self-assessment is a one-time count of stored quiz runs",
+     "class": "within",
+     "why": "Documents the current state, dated and with its method; takes nothing from the request"
+    },
+    {
+     "id": "T14.6-trace-fault-T99",
+     "summary": "The trace.rs fault that misses most citing files is not fixed here but filed as T99, and why.md says where the code falls short",
+     "class": "within",
+     "why": "The GM asked for a documentation task and FR-006 changes only documentation and comments; the shortfall is documented as the current state and the fix is filed"
+    },
+    {
+     "id": "T14.7-stale-why-04.19",
+     "summary": "PLAN_REVIEWED_BEFORE_TICK's stale why.md line is left to finding 04.19's task",
+     "class": "within",
+     "why": "The correction is owned by another task of this same feature, so it is divided and not dropped"
     }
    ]
   }

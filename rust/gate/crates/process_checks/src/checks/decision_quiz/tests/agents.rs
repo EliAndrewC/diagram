@@ -19,6 +19,7 @@ fn front(kind: &str) -> BTreeMap<String, String> {
     frontmatter(&text).unwrap_or_default()
 }
 
+// Asserts DECISION_TESTED_BY_BLIND_QUIZ.readers_see_files_alone.
 #[test]
 fn each_reader_role_dispatches_the_reader_type() {
     for r in [Reader::Blind, Reader::NoHistory, Reader::FullSource] {
@@ -28,6 +29,7 @@ fn each_reader_role_dispatches_the_reader_type() {
 
 // A definition with the wrong tools or model spoils the quiz unseen: a blind reader given Grep or Bash could search the repository
 // for the key, and a judge pinned to a model would not follow a switch of the session's.
+// Asserts DECISION_TESTED_BY_BLIND_QUIZ.readers_see_files_alone.
 #[test]
 fn each_quiz_agent_file_names_its_type_its_tools_and_its_model() {
     let want = [

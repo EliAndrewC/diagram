@@ -43,6 +43,7 @@ fn a_question_file_lacking_its_parts_is_refused_each_named() {
     assert!(!said.contains("not a source"), "{said}");
 }
 
+// Asserts DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources.
 #[test]
 fn a_question_sourced_from_history_md_is_refused() {
     let text = QUESTIONS.replace(
@@ -52,6 +53,7 @@ fn a_question_sourced_from_history_md_is_refused() {
     assert!(problems(&text, false).contains("Q1's source names history.md"));
 }
 
+// Asserts DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources.
 #[test]
 fn a_transcript_source_stands_on_the_pilot_or_as_an_answer_s_only_record() {
     let text = QUESTIONS.replace(
@@ -83,6 +85,7 @@ fn answers_are_complete_only_with_every_question_answered() {
     assert!(said.contains("Q9 is no question of the quiz"), "{said}");
 }
 
+// Asserts DECISION_TESTED_BY_BLIND_QUIZ.graded_on_key_alone.
 #[test]
 fn grades_are_one_of_three_for_each_reader() {
     let qs = questions(QUESTIONS, false).unwrap();

@@ -1,0 +1,12 @@
+# at 459d1f23a2, 2026-12-25T05:25Z
+cd docs/process
+ls -d */measurements/quiz/20*Z | wc -l                                     # runs
+ls -d */measurements/quiz/20*Z | cut -d/ -f1 | sort -u | wc -l             # decisions quizzed
+grep -l 'answers: PASS' */measurements/quiz/20*Z/summary.md | wc -l        # runs passing the bar
+grep -l 'answers: FAIL' */measurements/quiz/20*Z/summary.md | wc -l        # runs failing it
+grep -L 'The bar' */measurements/quiz/20*Z/summary.md                      # runs recorded before there was a bar
+# each reader's grades summed over the runs: right, cannot tell, confidently wrong
+for r in reader no-history full-source; do cat */measurements/quiz/20*Z/summary.md | awk -F'|' -v r=" $r " '$2==r && NF==6 {a+=$3;b+=$4;c+=$5} END {print r, a, b, c}'; done
+# tokens of every agent the runs name: tokens.tsv's column 8, input with its cache reads and writes, plus output
+cat */measurements/quiz/20*Z/tokens.tsv | awk -F'\t' '$1!="role" {t+=$8} END {print t}'
+ls -d */measurements/quiz/20*Z | sed 's,.*/,,' | sort | sed -n '1p;$p'     # the first run and the last

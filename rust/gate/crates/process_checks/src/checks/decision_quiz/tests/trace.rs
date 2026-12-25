@@ -5,6 +5,7 @@ use super::super::bundles::writer;
 use crate::checks::process_idents::DIR;
 use crate::checks::tests::{commit, git, held, put};
 
+// Asserts DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources.
 #[test]
 fn the_writer_reaches_tasks_its_code_s_commits_and_its_own_files_name_but_never_history_s() {
     let root = held("hq-trace");

@@ -63,7 +63,9 @@ pub const USAGE_LOG_TOOL: &str = "check-decision-quiz";
 // its model the dispatcher's choice each time.
 pub const WRITER: &str = "decision-quiz-writer";
 // The readers' type: the reader, the no-history control and the pilot's full-source control.
+// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.readers_see_files_alone
 pub const READER: &str = "decision-quiz-reader";
+// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.graded_on_key_alone
 pub const GRADER: &str = "decision-quiz-grader";
 
 // A dispatch line's ask: the role, the type it is dispatched as, and its bundle.
@@ -75,6 +77,7 @@ fn dispatch(role: &str, kind: &str, bundle: &Path) -> String {
 }
 
 // The pilot, the one ident whose quiz has the full-source control: that control costs too much to run on every ident.
+// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.readers_see_files_alone
 pub const PILOT: &str = "COORDINATOR_ONLY_ORCHESTRATES";
 
 // A reader of the quiz, by what its bundle lets it read.
@@ -304,6 +307,7 @@ fn start(
         "questions_md": parts::blob(s.root, &text),
         "readers": readers.iter().map(|r| r.word()).collect::<Vec<_>>(),
     });
+    // PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.rerun_on_change
     if let Some((name, _, _)) = last.filter(|(_, _, before)| !owed(before, &record)) {
         return Err(format!("{quiz_rel}/{name} already quizzed these files - a rerun once a file of the decision (its CLAUDE.md, why.md, history.md, ident.json, decision.md or measurements/CLAUDE.md) or its questions change (spec US8 scenario 3)"));
     }

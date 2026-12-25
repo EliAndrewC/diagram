@@ -35,6 +35,7 @@ fn draft(scenario_source: &str, kind: &str) -> String {
     )
 }
 
+// Asserts DECISION_TESTED_BY_BLIND_QUIZ.half_scenarios and DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources.
 #[test]
 fn the_writer_is_asked_for_about_half_scenarios_keyed_to_the_citing_code_not_the_decision_s_files()
 {
@@ -98,6 +99,7 @@ fn the_writer_is_asked_for_about_half_scenarios_keyed_to_the_citing_code_not_the
     assert!(said.contains("questions.md taken in"), "{said}");
 }
 
+// Asserts DECISION_TESTED_BY_BLIND_QUIZ.half_scenarios.
 #[test]
 fn a_stored_set_short_of_scenarios_is_given_more_beside_it() {
     let root = held("dq-more");
@@ -168,6 +170,7 @@ fn a_stored_set_short_of_scenarios_is_given_more_beside_it() {
     );
 }
 
+// Asserts DECISION_TESTED_BY_BLIND_QUIZ.half_scenarios.
 #[test]
 fn a_merge_keeps_a_set_with_no_last_newline_or_no_sources_whole_and_wanted_counts_to_the_share() {
     use super::super::form::{merge, wanted};
@@ -182,6 +185,7 @@ fn a_merge_keeps_a_set_with_no_last_newline_or_no_sources_whole_and_wanted_count
     assert_eq!((wanted(14, 0), wanted(2, 0), wanted(1, 1)), (10, 2, 0));
 }
 
+// Asserts DECISION_TESTED_BY_BLIND_QUIZ.half_scenarios.
 #[test]
 fn a_set_short_of_scenarios_has_no_run_to_record() {
     let root = held("dq-more-agents");

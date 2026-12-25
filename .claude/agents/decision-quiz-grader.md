@@ -17,6 +17,8 @@ Write alone: it grades against the key, never against the decision's directory o
 
 ## What you do
 
+<!-- PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.graded_on_key_alone -->
+
 1. Read your bundle (`bundle.md`) whole first, then its `questions.md` (each question with its key and source) and each file of
    `answers/`, one a reader. Read nothing else.
 2. Grade each answer against the key alone: `right` where it says what the key says (other words, the same substance), `cannot

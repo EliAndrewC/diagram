@@ -15,6 +15,7 @@ use serde_json::{Map, Value};
 use super::{blob, Reader, PILOT};
 
 // The files of a decision whose change owes a rerun: the new layout's, and an old layout's `decision.md`.
+// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.rerun_on_change
 const FILES: [&str; 6] = [
     "CLAUDE.md",
     "why.md",
@@ -22,7 +23,7 @@ const FILES: [&str; 6] = [
     "ident.json",
     "decision.md",
     "measurements/CLAUDE.md",
-]; // PROCESS: NONE - which of an ident's files are the decision a quiz tests
+];
 
 // The blob of each file of the decision `dir` holds, by its path in the directory, its history's parts among them.
 pub(super) fn files(root: &Path, dir: &Path) -> Value {
@@ -41,6 +42,7 @@ pub(super) fn files(root: &Path, dir: &Path) -> Value {
 }
 
 // Whether a run is owed after the run `last` recorded, `now` the record a run would start with.
+// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.rerun_on_change
 pub(super) fn owed(last: &Value, now: &Value) -> bool {
     last.get("files").is_none()
         || last.get("files") != now.get("files")
@@ -63,6 +65,8 @@ pub(super) fn named(words: &str) -> Result<Vec<Reader>, String> {
 }
 
 // A new run's readers: `READERS=`'s, checked, or by default all of the ident's on a `first` run and the reader alone after.
+// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.rerun_on_change
+// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.readers_see_files_alone
 pub(super) fn chosen(words: Option<&str>, ident: &str, first: bool) -> Result<Vec<Reader>, String> {
     let Some(words) = words else {
         return Ok(if first {

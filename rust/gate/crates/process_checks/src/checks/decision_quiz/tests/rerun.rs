@@ -37,6 +37,7 @@ fn first_run(root: &Path, out: &Path, stamp: &str) {
     .unwrap();
 }
 
+// Asserts DECISION_TESTED_BY_BLIND_QUIZ.rerun_on_change.
 #[test]
 fn a_rerun_takes_the_reader_and_grader_alone_and_is_owed_by_any_file_of_the_decision() {
     let root = held("dq-rerun");
@@ -131,6 +132,7 @@ fn a_rerun_takes_the_reader_and_grader_alone_and_is_owed_by_any_file_of_the_deci
     assert!(said.contains(&format!("{third}/ started")), "{said}");
 }
 
+// Asserts DECISION_TESTED_BY_BLIND_QUIZ.readers_see_files_alone.
 #[test]
 fn a_run_s_readers_are_the_known_three_and_a_first_run_keeps_its_control() {
     let root = held("dq-readers");
@@ -169,6 +171,7 @@ fn a_run_s_readers_are_the_known_three_and_a_first_run_keeps_its_control() {
     assert!(said.contains("2 reader(s)"), "{said}");
 }
 
+// Asserts DECISION_TESTED_BY_BLIND_QUIZ.rerun_on_change.
 #[test]
 fn a_run_recorded_before_its_files_were_kept_is_followed_by_a_rerun() {
     let files = serde_json::json!({"history.md": "h1"});

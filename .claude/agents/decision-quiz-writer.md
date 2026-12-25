@@ -18,6 +18,10 @@ writing a key is judgment - what a right answer says, which situation tests a ru
 
 ## What you do
 
+<!-- PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources -->
+<!-- PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.half_scenarios -->
+<!-- PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.writer_saw_no_file -->
+
 1. Read your bundle (`bundle.md`) whole first. It names the sources in the order to read them, the files citing the decision, the
    tasks traced from before it had a name, and the form to write.
 2. Read NO file of `docs/process/<IDENT>/`, `refs.json` included. Its files are what the quiz tests; a key written from them
