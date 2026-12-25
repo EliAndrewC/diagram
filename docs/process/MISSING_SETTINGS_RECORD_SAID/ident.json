@@ -1,0 +1,53 @@
+{
+  "label": "CONVENTION",
+  "summary": "A settings record missing from a tree of this project is reported as missing, never read as a setting nobody made",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a settings record is moved to another path, or a tool is found to have taken a missing record for a setting nobody made"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/base/src/settings.rs says which record is missing, where and from which build"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/lane_facts/src/knobs.rs refuses on it, and switches.rs beside it, ci/switches.rs, cohort.rs and checkpoint.rs of the gate say it with their answer"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "measurements/readers.py run from the repository root: the source files that name a settings record and whether each asks if it is missing, and the commits that moved or deleted one, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/guard/shared/lane_facts/src/knobs/tests.rs",
+      "why": "the knobs' values, their list and where the record is found, with the record present or in a scratch tree"
+    },
+    {
+      "tests": "rust/guard/shared/lane_facts/src/switches/tests.rs",
+      "why": "how a research entry that is there reads"
+    },
+    {
+      "tests": "rust/gate/crates/core/src/cohort/tests.rs",
+      "why": "git's answer, a record's values and a port entry that is there"
+    },
+    {
+      "tests": "rust/gate/crates/ci/src/ci/switches/tests.rs",
+      "why": "the switches as set, thrown and shown, their record present or in a scratch tree"
+    },
+    {
+      "tests": "rust/gate/crates/reviews/src/reviews/checkpoint/tests.rs",
+      "why": "the hour, the hold and the step-back itself, not what a missing switch file means"
+    },
+    {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/form/tests.rs",
+      "why": "how the lane forms a batch once its settings record is read"
+    }
+  ]
+}

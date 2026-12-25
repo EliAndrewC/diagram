@@ -234,6 +234,7 @@ fn a_lock_or_a_switch_record_that_cannot_be_read_stops_the_step_before_it_writes
     let said = super::super::resume(&b.lane(), &open, &open.changes).unwrap_err();
     assert!(said.contains(tree_lock::LOCK), "{said}");
 
+    // Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
     let b = bare("lane-form-switch");
     std::fs::create_dir_all(b.clone.join("rust")).unwrap();
     std::fs::write(b.clone.join("rust/Cargo.toml"), "").unwrap();

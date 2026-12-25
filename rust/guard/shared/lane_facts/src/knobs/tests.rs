@@ -141,6 +141,7 @@ fn the_retired_handover_threshold_is_no_knob() {
 
 // A record missing from a tree of this project is refused, not read as the default: where the record has moved past the build
 // reading it, the lane would otherwise run on the defaults and not on the settings that stand.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
 #[test]
 fn a_record_missing_from_a_tree_of_this_project_is_refused_not_read_as_its_default() {
     let r = repo("tiers-missing");

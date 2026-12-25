@@ -103,6 +103,7 @@ thread_local! {
 
 // The record's file parsed: an empty object where there is none, but refused where `clone` is a tree of this project, which
 // tracks the record ([`l7r_base::settings::missing`]): a record that was moved would otherwise be read as one never set.
+// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset
 pub fn record(clone: &Path) -> Result<Arc<Map<String, Value>>, String> {
     if let Some(why) = l7r_base::settings::missing(clone, FILE) {
         return Err(why);

@@ -152,6 +152,7 @@ fn research_axis(root: &Path) -> Axis {
 #[must_use]
 pub fn read(root: &Path) -> Switches {
     // a file missing from a tree of this project does not mean "never set", so it closes as a malformed one does, and says so
+    // PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile
     if let Some(gone) = l7r_base::settings::missing(root, FILE) {
         return Switches {
             research: research_axis(root),

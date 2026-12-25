@@ -4046,6 +4046,63 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T89": {
+   "section_sha256": "67977cecbe4177e39232ac5a2195e284d0255051b3db56bc120995a906a0d129",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A new ident, MISSING_SETTINGS_RECORD_SAID, with two rules: never_read_as_unset (the finding) and rule_kept_meanwhile (the state a reader takes where it must still answer).",
+     "class": "within",
+     "why": "The GM asked for new idents and new rules documented in their current state; the second rule adds a choice the code already carries and drops nothing (FR-003)."
+    },
+    {
+     "id": "D2",
+     "summary": "Placed by the checklist: three existing idents weighed and set aside, reasons in history.md; RESEARCH_WAITS_ON_SWITCH and SESSION_STEPS_BACK_HOURLY keep the rule of their own switch.",
+     "class": "within",
+     "why": "This is the GM's 'check whether this already exists in another process decision', with the reasons recorded."
+    },
+    {
+     "id": "D3",
+     "summary": "Reasons taken only from named sources: two commits' decision lists, their task lines, and the source comments.",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "D4",
+     "summary": "The list of the knobs is stated as outside the rule, with why, and the readers that fall short are named in why.md.",
+     "class": "within",
+     "why": "It describes the current state, limits included, as the GM asked ('Document the current state of it'); it carves nothing out of the documentation work."
+    },
+    {
+     "id": "D5",
+     "summary": "Cited at six source files and docs/settings/CLAUDE.md, and by each test of the rule; comments and documents alone.",
+     "class": "within",
+     "why": "The GM's 'annotation in the code and in the documentation'; FR-005, FR-006, SC-004."
+    },
+    {
+     "id": "D6",
+     "summary": "A first self-assessment run by a measurement script, dated 2026-12-25, its limits stated.",
+     "class": "within",
+     "why": "Supports the documentation; changes no tool's behavior."
+    },
+    {
+     "id": "D7",
+     "summary": "The readers and callers that take a missing record as unset are not fixed in this task.",
+     "class": "within",
+     "why": "FR-006: no tool's behavior changes, a fault found becomes a task. The GM's request is a documentation task."
+    },
+    {
+     "id": "D8",
+     "summary": "The fault found is not filed as a task here: make task-add refused it (528 and 527 at the cap, 527 naming no successor); the task's report hands the session its title to file.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-006 says a fault found becomes a task. As the plan states it, the filing tool refuses, so the rule cannot be carried out from this task; the filing is handed on, not dropped, and the faults are listed by file in the plan. The ruling covers only who files and when: the session still owes the filing. The refusal is taken from the plan's text, not re-run."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -8710,6 +8767,65 @@
      "summary": "Self-assessment records 957 settings, 541 marked and 416 listed, against 569 listed on 2026-12-07",
      "class": "within",
      "why": "479's amendment 1 asks each decision for its self-assessment; the figures carry their date, commit and method, and 541 + 416 = 957."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T89 (survey finding 24.19: a missing settings record is said, held by no ident of its own)",
+    "### T89 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A new ident, MISSING_SETTINGS_RECORD_SAID, with two rules: never_read_as_unset (the finding) and rule_kept_meanwhile (the state a reader takes where it must still answer).",
+     "class": "within",
+     "why": "The GM asked for new idents and new rules documented in their current state; the second rule adds a choice the code already carries and drops nothing (FR-003)."
+    },
+    {
+     "id": "D2",
+     "summary": "Placed by the checklist: three existing idents weighed and set aside, reasons in history.md; RESEARCH_WAITS_ON_SWITCH and SESSION_STEPS_BACK_HOURLY keep the rule of their own switch.",
+     "class": "within",
+     "why": "This is the GM's 'check whether this already exists in another process decision', with the reasons recorded."
+    },
+    {
+     "id": "D3",
+     "summary": "Reasons taken only from named sources: two commits' decision lists, their task lines, and the source comments.",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "D4",
+     "summary": "The list of the knobs is stated as outside the rule, with why, and the readers that fall short are named in why.md.",
+     "class": "within",
+     "why": "It describes the current state, limits included, as the GM asked ('Document the current state of it'); it carves nothing out of the documentation work."
+    },
+    {
+     "id": "D5",
+     "summary": "Cited at six source files and docs/settings/CLAUDE.md, and by each test of the rule; comments and documents alone.",
+     "class": "within",
+     "why": "The GM's 'annotation in the code and in the documentation'; FR-005, FR-006, SC-004."
+    },
+    {
+     "id": "D6",
+     "summary": "A first self-assessment run by a measurement script, dated 2026-12-25, its limits stated.",
+     "class": "within",
+     "why": "Supports the documentation; changes no tool's behavior."
+    },
+    {
+     "id": "D7",
+     "summary": "The readers and callers that take a missing record as unset are not fixed in this task.",
+     "class": "within",
+     "why": "FR-006: no tool's behavior changes, a fault found becomes a task. The GM's request is a documentation task."
+    },
+    {
+     "id": "D8",
+     "summary": "The fault found is not filed as a task here: make task-add refused it (528 and 527 at the cap, 527 naming no successor); the task's report hands the session its title to file.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-006 says a fault found becomes a task. As the plan states it, the filing tool refuses, so the rule cannot be carried out from this task; the filing is handed on, not dropped, and the faults are listed by file in the plan. The ruling covers only who files and when: the session still owes the filing. The refusal is taken from the plan's text, not re-run."
     }
    ]
   }

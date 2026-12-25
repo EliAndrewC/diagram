@@ -1,0 +1,31 @@
+## Said, not read as unset (2026-12-08, 477 T174)
+
+- **Weighed**: after 484 T13 moved the settings and two tools took the files for unset: read the switch at both paths during a move; run
+  the build of the tree being judged; or have the reader say that the record is missing.
+- **Rejected**: both paths: a build cannot know a path chosen after it was made, so that mends only the direction that did not fail.
+- **Rejected**: the judged tree's own build as the whole answer: it would build the coordinator's gate inside a dispatch hook, and the
+  runner is one process for every tree.
+- **Taken**: `never_read_as_unset`, in the step-back's refusal and the knobs' reader, and `rule_kept_meanwhile` for the step-back.
+- **Reopens**: a record missing from a tree of this project for a reason other than a move or a deletion.
+
+## The other readers of the switches (2026-12-08, 477 T179)
+
+- **Weighed**: for the research switch, `make switches` and the port switch, each found reading a missing record as unset: refuse, or
+  answer with a state and say that the record is missing.
+- **Rejected**: a refusal by the shared research reader itself: its callers want a state. The guard on research starts refuses instead.
+- **Taken**: `rule_kept_meanwhile` for the three, `make switches` treating a missing record as it does a malformed one.
+- **Reopens**: a reader whose kept state stops work that the missing record had allowed.
+
+## An ident of its own (2026-12-25, 528 T89)
+
+- **Weighed**: which decision owns the rule: `SETTING_CHANGED_WITHOUT_TASK`, `RESEARCH_WAITS_ON_SWITCH`, `SESSION_STEPS_BACK_HOURLY`, or an
+  ident of its own.
+- **Rejected**: `SETTING_CHANGED_WITHOUT_TASK`: it says where a setting is kept and how it is changed. What a reader concludes from an
+  absent file is another choice, and either could change without the other.
+- **Rejected**: `RESEARCH_WAITS_ON_SWITCH` and `SESSION_STEPS_BACK_HOURLY`: each says what its own switch does when its file is missing, and
+  neither speaks for the other readers.
+- **Taken**: this ident, its rules as the two tasks above decided them; no behavior changed.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T07-53-19Z/` - 6 source files ask whether the record is missing; of the 9 that name one and do not ask, 3 read it; the
+    records were moved once, on 2026-12-08, and never deleted.
+- **Reopens**: a reader found to need a third answer to a missing record.

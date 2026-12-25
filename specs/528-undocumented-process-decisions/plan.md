@@ -67,14 +67,7 @@ Each task documents one group of the survey's findings, by `findings/how.md`.
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
-<!-- plan-archive: T86 to T86 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-<!-- plan-archive: T88 to T88 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-
-### T89 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-<!-- plan-archive: T90 to T90 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
+<!-- plan-archive: T86 to T89 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
 ### T91 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.

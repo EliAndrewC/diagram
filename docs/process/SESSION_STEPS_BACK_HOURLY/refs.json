@@ -75,6 +75,8 @@
     "docs/process/GLYPH_CHECK_HOURLY/CLAUDE.md",
     "docs/process/GLYPH_CHECK_HOURLY/history.md",
     "docs/process/GLYPH_CHECK_HOURLY/refs.json",
+    "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+    "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
     "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/history.md",
     "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/refs.json",
     "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/refs.json",

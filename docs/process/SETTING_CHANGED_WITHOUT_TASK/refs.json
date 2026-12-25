@@ -38,6 +38,8 @@
     "Makefile",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
+    "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+    "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
     "docs/process/SETTING_CITES_ITS_DECISION/history.md",
     "docs/process/SETTING_CITES_ITS_DECISION/refs.json",
     "docs/settings/CLAUDE.md",

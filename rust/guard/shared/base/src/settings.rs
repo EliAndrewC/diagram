@@ -20,6 +20,7 @@ pub const PROJECT_MARK: &str = "rust/Cargo.toml";
 
 // Why `root`'s record `rel` cannot be read as unset: `root` is a tree of this project and the record is not in it. `None` where it
 // is there, or `root` is no tree of this project.
+// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset
 #[must_use]
 pub fn missing(root: &Path, rel: &str) -> Option<String> {
     if root.join(rel).exists() || !root.join(PROJECT_MARK).is_file() {

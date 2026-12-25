@@ -513,6 +513,7 @@ fn a_linked_worktree_reads_the_clones_checkpoint_state() {
 // A switch missing from a tree of this project is said, not read as on in silence: "the feature's hour is up" alone would hide that the
 // tree's layout has moved the switch from the path this build reads.
 // Asserts SESSION_STEPS_BACK_HOURLY.switch_suspends.
+// Asserts MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile.
 #[test]
 fn a_switch_missing_from_a_tree_of_this_project_leads_the_refusal() {
     let r = bare("due-moved");

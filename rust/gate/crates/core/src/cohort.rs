@@ -79,6 +79,7 @@ fn port_state(text: &str) -> Option<String> {
 // The port switch; a malformed entry closes to the last committed file's state, the state in force. A file missing from a tree
 // of this project is read the same way, not as a switch never set, and said on stderr whichever command asked. It stands here,
 // below the cohort and the reviews, since both ask it.
+// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile
 #[must_use]
 pub fn port_mode(root: &Path) -> String {
     let now = if let Some(gone) = l7r_base::settings::missing(root, SWITCHES) {

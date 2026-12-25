@@ -339,6 +339,7 @@ fn the_show_reads_the_tiers_from_the_resolver_s_switch_home() {
     }
 }
 
+// Asserts MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile.
 #[test]
 fn a_record_missing_from_a_tree_of_this_project_closes_and_says_it_is_missing() {
     let dir = held_repo("missing");

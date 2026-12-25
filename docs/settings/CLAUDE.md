@@ -3,6 +3,10 @@
 Look here when a check or target behaves by a list, switch or baseline and you need to see or change it; most change through
 their own make target, named in each entry.
 
+<!-- PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset -->
+Move or delete one that holds a setting (`switches.json`, `step-back.json`, `builder-policy.txt`) and a tool built before finds no
+file: it is to say so, never to take the setting as unset.
+
 - `switches.json` - the iteration switches (`claims`, `port`, `research`): `make switches`.
 <!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant -->
 - `knobs.json` - the list of the tiers' knobs whose values `switches.json` holds: what each takes, its default, what it sets and why the
