@@ -21,9 +21,10 @@ auto-loads when a session edits the record; the archive and the download list ar
   decision is drawn UNRESEARCHED, a port stage's end lists the items it touched (`make research-backlog STAGE=`) without
   searching them, and a search pass or page session runs only with `RESEARCH_OK="<reason>"`.
 <!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->
-- The search pass looks in the ARCHIVE before the web (feature 309): `make archive-inbox` first (the GM's downloads in
-  `academic-sources/` archived, then removed - what is left there is unprocessed), then `make archive-find` for each
-  source. Every cited page is archived in the PRIVATE repository `EliAndrewC/diagram-research`; never
+- The search pass searches the RECORD and the ARCHIVE before the web (features 309, 447): `make archive-inbox` first (the GM's
+  downloads in `academic-sources/` archived, then removed - what is left there is unprocessed), then `make research-search
+  Q="<question>" TERMS="a|b" KEY=<key>`, which searches both, before any web search, then `make archive-find URL=<url>` before a
+  page is fetched. Every cited page is archived in the PRIVATE repository `EliAndrewC/diagram-research`; never
   link or copy it anywhere public.
 - Geography resolves China first, Japan as tiebreaker, and the GM's canon overrides both (`docs/guidance/research/research-doctrine.md`).
 - Where the research supports more than one form, it becomes a knob with per-settlement variance

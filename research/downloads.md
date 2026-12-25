@@ -8,7 +8,7 @@ The rules a session needs on every research turn (archive first, `make download-
 `F309`, `F313`.
 
 <!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->
-## Look in the archive before the web (feature 309)
+## Look in the record and the archive before the web (features 309, 447)
 
 The GM, 2026-10-02: *"first check to see if we already have something, rather than going out and trying to find it on
 the internet"*. A research pass starts with `make archive-inbox`: the GM's downloads in
@@ -16,7 +16,8 @@ the internet"*. A research pass starts with `make archive-inbox`: the GM's downl
 unprocessed. A NEW download is listed WAITING until the session reads its first page, finds the source it copies
 (`research/to-download/` names what each download was asked for) and gives its keys, `make archive-inbox
 MATCH='<file>=<key>'`, or the list entry it answers, `MATCH='<file>=#<id>'` (`NONE='<file>'` for one that copies no
-cited source). Then `make archive-find URL=<u> | KEY=<k> | TERMS="a|b"` is asked of every source before searching or
+cited source). Then `make research-search Q="<question>" TERMS="a|b" KEY=<key>` searches the record and the archive
+together before any web search, and `make archive-find URL=<u> | KEY=<k> | TERMS="a|b"` is asked of every source before
 fetching; it names the local copy to read (exit 1: nothing held, go to the web).
 
 ## Every cited page is archived

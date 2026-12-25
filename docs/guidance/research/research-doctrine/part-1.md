@@ -166,6 +166,7 @@ fallback order for a dead or a refused page and the measurements: `F309`; the op
 and not cited are archived too, since a paper checked for one fact may be wanted later for another (`F309/request.md`, "Amendment 1 (GM, 2026-10-02, verbatim)") - every page a session
 reads, the earlier reads included (the GM's choice). Then, the same day, the GM held that backfill and moved the
 uncited pages to their own feature (312): a page not worth keeping is recorded with why and never stored, and a page kept
-gets a write-up like any cited source; until it lands, a page is archived when it is cited. And the research pass looks in the archive first: *"our research
+gets a write-up like any cited source; until it lands, a page is archived when it is cited. And the research pass looks in the record and the archive first: *"our research
 procedure should include a step where we first check to see if we already have something, rather than going out and
-trying to find it on the internet"* - `make archive-inbox`, then `make archive-find`, before any search.
+trying to find it on the internet"* - `make archive-inbox`, then `make research-search` (the record and the
+archive in one call), before any web search, and `make archive-find` before a page is fetched.
