@@ -35,10 +35,11 @@ use super::{cite, place, DIR};
 use crate::checks::decision_quiz::bundles::code;
 use crate::checks::Outcome;
 
+mod kept;
 mod refresh;
 use refresh::listed_in;
 pub use refresh::Refreshed;
-pub(super) use refresh::{moved, placed_named, refresh, regenerate, settle, shared, stands};
+pub(super) use refresh::{moved, placed_named, refresh, regenerate, settle, shared, since, stands};
 
 // The generated file's name in an ident's directory.
 pub(super) const FILE: &str = "refs.json";
@@ -77,6 +78,8 @@ impl Named {
 // list of each ident took many seconds, and its cost would grow with every ident.
 pub(super) struct Scan<'a> {
     cited: &'a [cite::Citation],
+    // Each ident's citations, file and line as written, where they were told from a base's lists and not read (`kept.rs`).
+    kept: Option<BTreeMap<String, Vec<(String, String)>>>,
     // Every file git tracks or would (untracked, not ignored), sorted.
     files: Vec<String>,
     // Each of those files and each directory holding one.
@@ -91,7 +94,7 @@ impl<'a> Scan<'a> {
     // The tree at `root` read for `names`; nothing asked of git where there are none. With `change`, the files a change is made of, the
     // search leaves out each file the change does not hold and no stored `refs.json` lists ([`listed_in`]): such a file named none of
     // `names` when the lists were written, and stands as it did. This reads a quarter of the text. A stored list may lack a file, as no
-    // check compares it, so a judgment over it is a builder's alone, and what writes a list or lands reads every file.
+    // check compares it, so a judgment over it is a builder's alone, and what lands reads every file.
     pub(super) fn read(
         root: &Path,
         cited: &'a [cite::Citation],
@@ -100,6 +103,7 @@ impl<'a> Scan<'a> {
     ) -> Self {
         let mut scan = Self {
             cited,
+            kept: None,
             files: Vec::new(),
             paths: BTreeSet::new(),
             named_by: names
@@ -140,19 +144,24 @@ impl<'a> Scan<'a> {
             .collect();
         let found = each(&files, |file| naming(&root.join(file), &known));
         for (file, naming) in files.iter().zip(found) {
-            for (line, name, rules) in naming {
-                self.named(name, file);
-                if let Some(refs) = self.rules.get_mut(name) {
-                    refs.extend(rules.into_iter().map(|rule| Reference {
-                        file: file.clone(),
-                        line: line.to_string(),
-                        rule,
-                    }));
-                }
-            }
+            self.take(file, naming);
         }
         for refs in self.rules.values_mut() {
             refs.sort_by(|a, b| (&a.file, &a.rule).cmp(&(&b.file, &b.rule)));
+        }
+    }
+
+    // What `file` names, `naming`, put in its idents' lists, the rules not yet in their order.
+    fn take(&mut self, file: &str, naming: Naming<'_>) {
+        for (line, name, rules) in naming {
+            self.named(name, file);
+            if let Some(refs) = self.rules.get_mut(name) {
+                refs.extend(rules.into_iter().map(|rule| Reference {
+                    file: file.to_owned(),
+                    line: line.to_string(),
+                    rule,
+                }));
+            }
         }
     }
 
@@ -322,19 +331,24 @@ fn names(text: &str, paths: &BTreeSet<String>, own: &str) -> BTreeSet<Named> {
     out
 }
 
+// A citation as `refs.json` holds it: line `at` of `text`, trimmed.
+fn cited_line(text: &str, at: usize) -> String {
+    text.lines().nth(at - 1).unwrap_or("").trim().to_owned()
+}
+
 // `name`'s references in the tree at `root`, as `scan` read it: the JSON `refs.json` holds.
 fn assemble(root: &Path, name: &str, scan: &Scan<'_>) -> Value {
     let own = place(name);
-    let mut citations: Vec<(String, String)> = scan
+    let read = scan
         .cited
         .iter()
         .filter(|c| c.names.iter().any(|n| n == name))
         .map(|c| {
             let text = std::fs::read_to_string(root.join(&c.path)).unwrap_or_default();
-            let line = text.lines().nth(c.line - 1).unwrap_or("").trim().to_owned();
-            (c.path.clone(), line)
-        })
-        .collect();
+            (c.path.clone(), cited_line(&text, c.line))
+        });
+    let kept = scan.kept.iter().filter_map(|k| k.get(name)).flatten();
+    let mut citations: Vec<(String, String)> = read.chain(kept.cloned()).collect();
     citations.sort();
     let named: Vec<&String> = scan
         .named_by

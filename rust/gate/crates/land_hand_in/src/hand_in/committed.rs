@@ -97,8 +97,10 @@ fn unmarked(hand: &Hand, began: SystemTime) -> Result<Result<Vec<String>, Reply>
     Ok(Ok(staged))
 }
 
-// What the hand-in writes into its tree before its first pass reads it (`staged` the work's paths), and its commit's message.
+// What the hand-in writes into its tree before its first pass reads it (`staged` the work's paths), and its commit's message. The
+// `write` line stepped, its parts those that read more than the work's own files.
 fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
+    let start = SystemTime::now();
     // a late note this tree held beside its section, and so built, is handed in unmarked, to be archived with its task at the tick
     let unmarked = late::seen(hand)?;
     // a conversion's close-out is filed as its own task, the conversion left open to it
@@ -107,9 +109,12 @@ fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
     let rolled = plan::rolled(hand)?;
     // a delta changing the Makefile carries its generated page, written again before the first pass reads it
     let page = page::regenerated(&hand.tree, staged);
+    hand.f.part("own", start);
     // the touched idents' refs.json and the claims' moved rows are written here, since the landing writes none; on a lost swap's
     // carry only those that `staging`'s move reaches
+    let lists = SystemTime::now();
     let (generated, regenerated) = generated::written(&hand.tree, &hand.base, &hand.listed)?;
+    hand.f.part("lists", lists);
     hand.listed.clone_from(&hand.base);
     // each is named in the resolved list, so that a resume after a refusal below holds it as a rule's
     hand.noted(&regenerated)?;
@@ -117,12 +122,15 @@ fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
     // carry brings the rows already in its commit, so they are written once a run
     if hand.rows.is_none() {
         let (feature, tasks) = (hand.f.feature(), hand.f.tasks());
+        let began = SystemTime::now();
         let said = rows::written(&hand.tree, feature, tasks, hand.named.home);
+        hand.f.part("rows", began);
         hand.rows = Some(said);
     }
     let rows = hand.rows.clone().unwrap_or_default();
     // the commit is marked where every such write ran, so that the landing files none for it (`rows_filed.rs`)
     let message = rows::stamped(&message, rows.is_empty());
+    stepped(hand.f, "write", start, 0);
     Ok(Written {
         unmarked,
         rolled,

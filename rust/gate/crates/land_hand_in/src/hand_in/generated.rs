@@ -15,7 +15,7 @@
 
 use std::path::Path;
 
-use l7r_gate_claims::claims::REKEYED;
+use l7r_gate_claims::claims::{rekeys, REKEYED};
 use l7r_gate_process_checks::checks::process_idents::{refs_shared, WRITTEN};
 
 use super::super::unfinished::lines;
@@ -80,7 +80,8 @@ struct Owed {
     rows: bool,
 }
 
-// Both, where this run has written neither (`at` empty). On a carry from `at` to `base`:
+// Where this run has written neither (`at` empty), the lists, whose writer asks itself which the work touches, and the rows only where
+// the work changes what can move one ([`rekeys`]): the rekey reads every claimed unit. On a carry from `at` to `base`:
 // - the lists, where an ident is touched by the work and by the move, or where the work changes the lists' own crate, whose newer
 //   rule of what touches one this process cannot ask;
 // - the rows, where the move changes a file they stand in.
@@ -88,7 +89,7 @@ fn owed(tree: &Path, base: &str, at: &str) -> Result<Owed, String> {
     if at.is_empty() {
         return Ok(Owed {
             lists: true,
-            rows: true,
+            rows: wording::against(tree, base).iter().any(|p| rekeys(p)),
         });
     }
     let diff = ["diff", "--no-renames", "--name-only"];
@@ -204,6 +205,8 @@ mod tests {
             "rust/gate/crates/checks/src/refs.rs",
             "fn writes() {}\n",
         );
+        // and a source the claims walk reads, whose units' rows may move
+        put(&fx.root, "rust/hamlet/src/a.rs", "fn a() {}\n");
         // no tool in the tree: refused, naming why
         let why = super::written(&fx.root, &base, "").unwrap_err();
         let run = "the tree's own build could not be run to write the lists: ";
@@ -227,6 +230,14 @@ mod tests {
         assert_eq!(
             std::fs::read_to_string(fx.root.join(ASKED)).unwrap(),
             format!("check process-idents --refresh-work {base} {root}\ncheck claims-rekey --root {root} --delta-base={base} rekey\n")
+        );
+        // with no such source changed, no row can move and no rekey is asked
+        std::fs::remove_file(fx.root.join("rust/hamlet/src/a.rs")).unwrap();
+        std::fs::remove_file(fx.root.join(ASKED)).unwrap();
+        super::written(&fx.root, &base, "").unwrap();
+        assert_eq!(
+            std::fs::read_to_string(fx.root.join(ASKED)).unwrap(),
+            format!("check process-idents --refresh-work {base} {root}\n")
         );
         own_gate(&fx.root, "no such mode", 2);
         let why = super::written(&fx.root, &base, "").unwrap_err();

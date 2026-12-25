@@ -544,6 +544,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S166 (a hand-in reads the whole tree to write a few lists, in a stretch no line of the event log covers)": {
+   "sha256": "b8f9648a84cc45bde94baad2e420cbe9863e8cf6c51adc7e6e8f117f372a39e2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S166 Approach (checklist part A)": {
+   "sha256": "6aa83a5d4bb5bf1c7e164f0de2eba0b210279d431a21ee1a0fa7c7c5a7c21aeb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2951,6 +2963,76 @@
      "why": "They test D1 and D3 as decided."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S166 (a hand-in reads the whole tree to write a few lists, in a stretch no line of the event log covers)",
+    "### S166 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The dearest cost is taken to be the unlogged stretch that writes the generated records (41% of the time), not keep, the dearest of the steps the task line lists.",
+     "class": "within",
+     "why": "The task asks for the dearest to be made cheaper; the log shows this stretch costs more than any listed step, and it is part of the same wait."
+    },
+    {
+     "id": "D2",
+     "summary": "keep, apply and tick get a first-principles figure in the table and no change here; process-idents by the tree's own build and the small steps stay as they are.",
+     "class": "within",
+     "why": "The task asks two things: say what each should take, and make the dearest cheaper. The table says it for each listed step, keep:next inside keep's row. It does not ask that every step be brought to its figure."
+    },
+    {
+     "id": "D3",
+     "summary": "(1) Each list is the base's, less the changed files' entries, with what those files say now, in place of a search of the whole tree.",
+     "class": "within",
+     "why": "The step stays and writes the same lists; only the reading is cut. This is the cheapening asked for."
+    },
+    {
+     "id": "D4",
+     "summary": "The hand-in no longer mends a derived list that lacks an entry at the base, overturning S156's choice; the filings, make process-refs and a change of the writer still read the whole tree.",
+     "class": "within",
+     "why": "Not a step taken out: the lists are still written at each hand-in. The mending was an effect of the whole reading, which is the cost itself, it is kept at three other places, and the plan states the loss and what would reopen it. S156's choice was a session's, not the GM's."
+    },
+    {
+     "id": "D5",
+     "summary": "(2), (3) A list missing or broken at the base, and work that changes the lists' writer, still have the whole tree read.",
+     "class": "within",
+     "why": "Keeps the full reading where the base's lists cannot be relied on; the dear case left is the one that needs it."
+    },
+    {
+     "id": "D6",
+     "summary": "(4) The decisions' own files are read only for an added or deleted path.",
+     "class": "within",
+     "why": "The question asked is whether a decision names a path added or deleted; an edited file cannot change that answer."
+    },
+    {
+     "id": "D7",
+     "summary": "(5) claims rekey is asked only where the work changes a source the claims walk reads, a procedure document or a file the rows stand in; a lost swap's carry asks it as before.",
+     "class": "within",
+     "why": "The step is not taken out: it runs wherever a row can move, and a test of item 9 holds that condition."
+    },
+    {
+     "id": "D8",
+     "summary": "(6) The stretch gets its own event line, write, with parts own, lists and rows.",
+     "class": "within",
+     "why": "Needed to say what each step takes, since this cost had no line."
+    },
+    {
+     "id": "D9",
+     "summary": "The filings' refresh_refs and the develop handout keep reading the whole tree.",
+     "class": "within",
+     "why": "The task is the builder's hand-in; neither site is in it."
+    },
+    {
+     "id": "D10",
+     "summary": "The test holds the lists told from the base byte for byte to what a whole reading writes.",
+     "class": "within",
+     "why": "Not the struck exactness standard: both writers stay in use and write one generated file by one rule, so agreement is the correctness of the shorter reading, not a port held to what it replaces."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4035,6 +4117,74 @@
      "summary": "Three tests: a lapse after another problem held, two lapses both held, a longer-list-only sentence not asked of the small model",
      "class": "within",
      "why": "They test D1 and D3 as decided."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S166": {
+   "section_sha256": "ef300bbbcb1f9ec01333bd3e7b8f7ce6f5b36faba3eaccc936a82509a83f970c",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The dearest cost is taken to be the unlogged stretch that writes the generated records (41% of the time), not keep, the dearest of the steps the task line lists.",
+     "class": "within",
+     "why": "The task asks for the dearest to be made cheaper; the log shows this stretch costs more than any listed step, and it is part of the same wait."
+    },
+    {
+     "id": "D2",
+     "summary": "keep, apply and tick get a first-principles figure in the table and no change here; process-idents by the tree's own build and the small steps stay as they are.",
+     "class": "within",
+     "why": "The task asks two things: say what each should take, and make the dearest cheaper. The table says it for each listed step, keep:next inside keep's row. It does not ask that every step be brought to its figure."
+    },
+    {
+     "id": "D3",
+     "summary": "(1) Each list is the base's, less the changed files' entries, with what those files say now, in place of a search of the whole tree.",
+     "class": "within",
+     "why": "The step stays and writes the same lists; only the reading is cut. This is the cheapening asked for."
+    },
+    {
+     "id": "D4",
+     "summary": "The hand-in no longer mends a derived list that lacks an entry at the base, overturning S156's choice; the filings, make process-refs and a change of the writer still read the whole tree.",
+     "class": "within",
+     "why": "Not a step taken out: the lists are still written at each hand-in. The mending was an effect of the whole reading, which is the cost itself, it is kept at three other places, and the plan states the loss and what would reopen it. S156's choice was a session's, not the GM's."
+    },
+    {
+     "id": "D5",
+     "summary": "(2), (3) A list missing or broken at the base, and work that changes the lists' writer, still have the whole tree read.",
+     "class": "within",
+     "why": "Keeps the full reading where the base's lists cannot be relied on; the dear case left is the one that needs it."
+    },
+    {
+     "id": "D6",
+     "summary": "(4) The decisions' own files are read only for an added or deleted path.",
+     "class": "within",
+     "why": "The question asked is whether a decision names a path added or deleted; an edited file cannot change that answer."
+    },
+    {
+     "id": "D7",
+     "summary": "(5) claims rekey is asked only where the work changes a source the claims walk reads, a procedure document or a file the rows stand in; a lost swap's carry asks it as before.",
+     "class": "within",
+     "why": "The step is not taken out: it runs wherever a row can move, and a test of item 9 holds that condition."
+    },
+    {
+     "id": "D8",
+     "summary": "(6) The stretch gets its own event line, write, with parts own, lists and rows.",
+     "class": "within",
+     "why": "Needed to say what each step takes, since this cost had no line."
+    },
+    {
+     "id": "D9",
+     "summary": "The filings' refresh_refs and the develop handout keep reading the whole tree.",
+     "class": "within",
+     "why": "The task is the builder's hand-in; neither site is in it."
+    },
+    {
+     "id": "D10",
+     "summary": "The test holds the lists told from the base byte for byte to what a whole reading writes.",
+     "class": "within",
+     "why": "Not the struck exactness standard: both writers stay in use and write one generated file by one rule, so agreement is the correctness of the shorter reading, not a port held to what it replaces."
     }
    ],
    "verdict": "CLEAR"

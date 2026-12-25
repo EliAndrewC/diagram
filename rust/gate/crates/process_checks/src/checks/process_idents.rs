@@ -160,25 +160,34 @@ pub fn refs_shared(root: &Path, work: &[String], moved: &[String], placed: &[Str
 // What `--refresh-work` says of each `refs.json` it wrote, one a line, the path after it.
 pub const WRITTEN: &str = "check-process-idents: written: ";
 
-// [`refresh_work`] over what `root` changes against `base` - its uncommitted work and its untracked files, the tree being the
-// hand-in's commit - and the files written. `land_filing`'s `process_refs::written` asks it in process. A hand-in whose work
-// changes this crate or one it links asks it of the tree's own build by `--refresh-work BASE`, so that the lists are written by the
-// code the work carries: the coordinator's older build would put back what the work takes out of them, and no check would refuse
-// it.
+// The lists of each ident that `root`'s change against `base` touches written again - its uncommitted work and its untracked files, the
+// tree being the hand-in's commit - and the files written. `land_filing`'s `process_refs::written` asks it in process, and it reads
+// the base's lists and the changed files, never the whole tree (`refs/kept.rs`).
 //
 // # Errors
 // A base git cannot read, or a `refs.json` that could not be written.
 pub fn refresh_since(root: &Path, base: &str) -> Result<Vec<String>, String> {
     // the untracked files read once for every reader below: each has read before the first list is written
-    l7r_base::untracked::held(|| refresh_work(root, &changed_since(root, base)?))
+    l7r_base::untracked::held(|| {
+        let (changed, placed) = changed_since(root, base)?;
+        refs::since(root, base, &changed, &placed)
+    })
 }
 
-// The paths `root` changes against `base`, a renamed file's two among them, and its untracked files.
-fn changed_since(root: &Path, base: &str) -> Result<Vec<String>, String> {
-    let mut changed = git_lines(root, &["diff", "--name-only", "--no-renames", base])?;
-    let new = l7r_base::untracked::files(root);
-    changed.extend(new.ok_or("git could not list the untracked files")?);
-    Ok(changed)
+// The paths `root` changes against `base`, a renamed file's two among them, and its untracked files; then those of them added or deleted.
+fn changed_since(root: &Path, base: &str) -> Result<(Vec<String>, Vec<String>), String> {
+    let diff = git_lines(root, &["diff", "--name-status", "--no-renames", base])?;
+    let (mut changed, mut placed) = (Vec::new(), Vec::new());
+    for (status, path) in diff.iter().filter_map(|l| l.split_once('\t')) {
+        changed.push(path.to_owned());
+        if matches!(status, "A" | "D") {
+            placed.push(path.to_owned());
+        }
+    }
+    let new = l7r_base::untracked::files(root).ok_or("git could not list the untracked files")?;
+    changed.extend(new.iter().cloned());
+    placed.extend(new);
+    Ok((changed, placed))
 }
 
 // `git <args>` in `root`, its output's lines; a failure is the error, git's own words in it.
@@ -197,9 +206,13 @@ fn git_lines(root: &Path, args: &[&str]) -> Result<Vec<String>, String> {
         .collect())
 }
 
-// `--refresh-work BASE [ROOT]`: [`refresh_since`], each file written said as a [`WRITTEN`] line.
+// `--refresh-work BASE [ROOT]`: [`refresh_since`]'s lists, each file written said as a [`WRITTEN`] line. A hand-in whose work changes
+// this crate or one it links asks it of the tree's own build, so that the lists are written by the code the work carries: the
+// coordinator's older build would put back what the work takes out of them, and no check would refuse it. The whole tree is read for
+// it, since the base's lists were written by the rule the work replaces.
 fn refreshed_since(root: &Path, base: &str) -> Outcome {
-    match refresh_since(root, base) {
+    let written = l7r_base::untracked::held(|| refresh_work(root, &changed_since(root, base)?.0));
+    match written {
         Ok(written) => Outcome::out(
             written
                 .iter()
@@ -444,7 +457,7 @@ fn delta(root: &Path) -> Outcome {
     let files = super::delta_files(root);
     let base = super::delta_base(root);
     let changed = match changed_since(root, &base) {
-        Ok(changed) => changed,
+        Ok((changed, _)) => changed,
         Err(e) => return Outcome::refuse(format!("check-process-idents: {e}\n")),
     };
     let verdict = specs_alone::judged(root, &base).unwrap_or_else(|| {
