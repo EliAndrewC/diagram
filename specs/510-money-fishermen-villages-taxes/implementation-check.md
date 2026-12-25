@@ -1,3 +1,5 @@
+- 0250: no code implements it - consumed by gm-assistant's money skill (T08 added only what the Beijing store's cash was worth); searched: grep -rnIiE 'day laborer|laborer.s (day|wage)|a day.s wage' l7r pool (the hits are glossary terms; none decides a wage)
+- 0412: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'whal(e|ing)' l7r pool (the hits are glossary terms; none decides a price)
 - 0433: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'fishing village' l7r pool
 - 0434: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'fishing right|right to fish|fishing license' l7r pool
 - 0435: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'overfish|closed season' l7r pool
