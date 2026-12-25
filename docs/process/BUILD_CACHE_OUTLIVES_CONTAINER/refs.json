@@ -18,6 +18,7 @@
     "docs/process/DISK_SWEPT_BY_AGE/refs.json",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/refs.json",
     "docs/process/container.md",
+    "docs/records/review-ledger/2026-12-148.md",
     "scripts/container/setup-dev-env.sh"
   ],
   "names": [

@@ -171,14 +171,6 @@
   "names": [
     {
       "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/CLAUDE.md",
-      "name": "docs/process/AGENT_MODEL_BY_WORK_KIND"
-    },
-    {
-      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/CLAUDE.md",
-      "name": "docs/process/CHECKS_DECIDE_THEN_FREEZE"
-    },
-    {
-      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/CLAUDE.md",
       "name": "scripts/container/append-system-prompt.md"
     },
     {
@@ -320,6 +312,10 @@
     {
       "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/measurements/2026-11-27/t505-wave-wait/results.md",
       "name": "451 T505"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/why.md",
+      "name": ".claude/agents"
     },
     {
       "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/why.md",

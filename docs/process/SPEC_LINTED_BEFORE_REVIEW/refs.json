@@ -314,6 +314,10 @@
       "rule": "SPEC_LINTED_BEFORE_REVIEW.touched_files_whole"
     },
     {
+      "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/why.md",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.landed_spec_delta"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "SPEC_LINTED_BEFORE_REVIEW.figure_keyed"
     },

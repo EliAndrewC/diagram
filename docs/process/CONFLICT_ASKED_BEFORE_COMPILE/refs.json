@@ -45,6 +45,7 @@
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/CONFLICT_MARKERS_NEVER_STAGED/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
     "scripts/gates/meets-staging.sh",

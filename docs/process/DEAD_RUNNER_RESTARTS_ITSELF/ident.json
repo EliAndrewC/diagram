@@ -11,7 +11,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "a runner found dead with work waiting and no restart or gave-up line after it, or more than 3 restarts in a row on one error in a day, or a batch that stands on a killed runner's attempt after its gate's end, with a runner alive"
+      "case": "a runner found dead with work waiting and no restart or gave-up line after it, or restarts after one same error in the span of the last 50 landed tasks reaching 5 of them (10%, a GUESS; a bound, each restart taken as a task), or a batch that stands on a killed runner's attempt after its gate's end, with a runner alive"
     }
   ],
   "enforcement": [

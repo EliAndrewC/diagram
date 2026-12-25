@@ -3,8 +3,9 @@
 - **Weighed**: the GM's request in `specs/377-feature-filing-needs-approval/request.md`, made over feature 376, which a session had
   filed on its own judgment: guidelines alone, a git pre-commit hook, or a hook in the session; and which feature is the first held.
 - **Taken**: `approval_quoted` as a session hook, with `new_features_only` from 377, `form_at_push` behind it, `subject_judged` and
-  `proposed_last` (377's D1, D2, FR-001 to FR-009). Reasons in `why.md`. His mid-turn messages count: the plan review found 73 in the
-  last 40 transcripts, 41 of them in no other record.
+  `proposed_last` (377's D1, D2, FR-001 to FR-009). Reasons in `why.md`. His mid-turn messages count: the plan review found 73 in
+  the last 40 transcripts, 41 of them in no other record. A renumber is let through only where the same slug has left its old
+  number: a spec beside one of its slug still in place is a copy, and new (377 D4, from its plan review's round 1; built in T01).
 - **Rejected**: guidelines alone, since a reminder is what had failed. A git pre-commit hook, which cannot
   read the transcript and would need installing in every clone. A start at 376, whose approval came after the fact and is no approval
   to file. An escape variable, since only his approval should pass.
@@ -17,7 +18,8 @@
 
 - **Weighed**: whether reopening a closed feature needs approval, and where to ask: at the commit, or on what lands.
 - **Taken**: `landed_open` and `hidden_task` (377's FR-011, FR-012, D9), the second comparing tasks by id: 17 closed features held
-  leftover open boxes when it was planned.
+  leftover open boxes when it was planned. `hidden_task` reaches every status that reads as closed: `Done`, `Superseded by` and
+  `Withdrawn` (FR-012, D9).
 - **Rejected**: asking at the commit that reopens, which would hold the path the GM prefers, a feature reopened, worked and closed again.
 - **Reopens**: the GM asks to hear of a reopening that is closed again.
 
@@ -26,7 +28,9 @@
 - **Weighed**: two refusals of correct work: feature 370's merge that brought 377 in from main, and a plan reviewer's command whose JSON
   only named the push script. For the merge: ask approval again on the merging side, or count the other side as held. For the mention:
   match the script's name anywhere, or only a run of it.
-- **Taken**: `new_features_only` counts what the merge's other side holds as held; `landed_open` asks for a run of the script.
+- **Taken**: `new_features_only` counts what the merge's other side holds as held; `landed_open` asks for a run of the script. No
+  ruling is recorded for the merge: 377's FR-002 exempts a rename alone, and the commit says only that the case was reported to the
+  GM.
 - **Rejected**: asking again on the merging side, which refused 370's merge, correct work. The script's name matched anywhere,
   since it refused a command that only named the script.
 - **Reopens**: a new feature is brought in unapproved through a merge.
@@ -35,16 +39,10 @@
 
 - **Weighed**: the box `make accept` writes under a closed status, which refused feature 375's landing after its own accept row: hold it as any
   added task, or let it through.
-- **Taken**: `hidden_task` lets that box alone through.
+- **Taken**: `hidden_task` lets that box alone through. No ruling is recorded: 377's FR-012 names no exception, though its FR-011
+  counts a feature with only the GM's own box open as holding no session work.
 - **Rejected**: the box held as any added task, which refuses a landing whose acceptance is already recorded.
 - **Reopens**: the box stops being tracked by `make gm-review`.
-
-## 2026-10-17: a command that writes the line and stages it is told why it was refused (commit 34ec0b0d80)
-
-- **Weighed**: a command that writes a `spec.md` and lands it in one go, judged before it runs; the round arbiter's fix on
-  `hour:383@6`, as the commit names it.
-- **Taken**: `approval_quoted` still judges the file as it stands, and its refusal says to write the line in a command of its own.
-- **Reopens**: the same command is refused again in spite of the note.
 
 ## 2026-10-26: the standing words pass for a request gm-assistant filed (commit 00889718ab, for feature 428)
 

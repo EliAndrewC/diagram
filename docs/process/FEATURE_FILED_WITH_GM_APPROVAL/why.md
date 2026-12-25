@@ -42,17 +42,17 @@ with open work grows. So the rules ask at the two moments it grows: a new featur
     same launcher) counts as passed, so that a silent launcher leaves the guard asking for his approval. There the refusal says to tick or remove the added task, his box being his.
   - It fires on a session's run of the script, never on a command that only mentions it. A push made by hand outside a session is not
     checked, because nothing there shows who wrote an added line.
-- `hidden_task`: `make open-features` lists a feature by its status line, so a task added under `Done`, `Superseded by` or `Withdrawn`
-  would never be seen. Tasks are compared by id, not counted, because a leftover box ticked as a new one is added leaves the count
-  the same. The GM review box is let through: `make gm-review` tracks it. To land the task undone, his approval is added and the status
-  line says open.
+- `hidden_task`: `make open-features` lists a feature by its status line, so a task added under `Done`, `Superseded by` or
+  `Withdrawn` would never be seen. Tasks are compared by id, not counted, because a leftover box ticked as a new one is added leaves
+  the count the same. The GM review box is let through: `make gm-review` tracks it. His approval, added in the push, is enough to
+  land the task undone; reopen the status line too, so that `make open-features` lists it.
 - `form_at_push`: it catches the commit no session hook saw. It reads the line's form alone, his or an overflow's, because no
   transcript is there at the push; whose words they are goes unchecked for such a commit. It starts at 377 for the reason
   `new_features_only` gives, so an edited spec below it is never asked. From 377 on it reads the spec of every feature directory the
   push touches. One not yet on main must have the line. One already on main is judged only on what the push adds, by
-  `docs/process/SPEC_LINTED_BEFORE_REVIEW/`'s `landed_spec_delta`, so an edit is refused where it takes the line out or breaks it,
-  and passes where main's copy already had the same fault. A line that is missing, or that quotes fewer than three words, is a
-  finding, and any finding of the lint refuses the push. It is mended by adding the line he approved.
+  `SPEC_LINTED_BEFORE_REVIEW.landed_spec_delta`, so an edit is refused where it takes the line out or breaks it, and passes where
+  main's copy already had the same fault. A line that is missing, or that quotes fewer than three words, is a finding, and any
+  finding of the lint refuses the push. It is mended by adding the line he approved.
 - `subject_judged`: a script can tell that the words are his, not what they approve. Words that state a rule, accept a feature after
   the fact or approve other work make the spec NOT FAITHFUL until the line quotes his approval of this feature. An overflow line quotes
   nothing, so it is not judged.

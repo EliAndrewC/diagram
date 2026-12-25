@@ -96,7 +96,7 @@
 - **Weighed**: the hooks that run the lane's watchdog and its guard now last as long as the session, so `leak_named` would name
   each. No task records the change; the commit names the GM's ask of that day for the guard.
 - **Taken**: `leak_named` passes over the two entries as it does `make watchdog`.
-- **Rejected**: naming them, since they run by design until they have something to tell.
+- **Rejected**: naming them: a log line for each session open past the bound, of a process meant to last as long as the session.
 - **Reopens**: one of them found left behind by a session that had ended.
 
 ## Where the code and the text disagreed at the close-out (526 T49, drift run 1)

@@ -83,6 +83,7 @@
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
     "docs/process/LANE_HOLD_RELEASED/refs.json",
     "docs/process/LANE_STOPPED_BY_COMMAND/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/lane_batch/src/run/orphan.rs",
     "rust/gate/crates/lane_batch/src/run/orphan/tests.rs",
@@ -158,6 +159,10 @@
     {
       "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/ident.json",
       "name": "rust/guard/shared/lane/src/tiers/tests.rs"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/why.md",
+      "name": "rust/gate/crates/memory/src/memuse.rs"
     }
   ],
   "rules": [

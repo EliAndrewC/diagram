@@ -43,9 +43,9 @@ Nothing inside a session can report that the session has stopped, so the watch s
   The code falls short here: it reads only the oldest long make of a tree, so a second one goes untold until the first ends.
   A long run whose own program is not `make`, a bare `cargo` or a script, is not told. Why the line is drawn at `make` is
   unexplained.
-- **`leak_named`: a process left behind makes a finished agent look busy.** A shell's pipeline held one so for 20 hours, and a
-  test's stand-in lived over 3 days.
-  - Six hours is past the 2 hours at which the harness ends a background run and past every gate run but one, and well under those two ages.
+- **`leak_named`: a process left behind makes a finished agent look busy.**
+  - Six hours is past the 2 hours at which the harness ends a background run and past every gate run but one, and well under the
+    ages of the two leaks that `history.md` records.
   - It looks under the shells a session started, not at the session's other children, which live as long as the session. The
     scratch directory is `/l7r-tmp/`.
   - Only the coordinating session's `make watchdog` and the hook entries that run it and its guard are passed over, with what

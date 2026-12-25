@@ -266,6 +266,8 @@
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/CLAUDE.md",
+    "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/refs.json",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
     "docs/process/DECISION_SELF_ASSESSED/refs.json",
@@ -992,6 +994,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/CLAUDE.md",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.batch_bar_tripped"
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",

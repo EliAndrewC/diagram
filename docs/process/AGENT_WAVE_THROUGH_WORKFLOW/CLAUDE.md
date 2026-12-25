@@ -9,17 +9,17 @@ A wave of four or more agents of one type runs as one check-wave workflow, which
 - `wave_ok_with_reason`: `WAVE_OK: <reason>` in the prompt, the reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks, passes a batch
   that must be launched by hand together. It opens `fourth_launch_refused` alone.
 - `headless_wave_passes`: a headless session's fourth launch passes, and is recorded.
-- `wave_jobs_authorized`: `check-wave` runs the types of the WAVE JOBS list in `scripts/container/append-system-prompt.md`, for
-  its units and their verify steps; any other is refused, with no escape. Only the GM adds one.
+- `wave_jobs_authorized`: `check-wave` runs the types of the WAVE JOBS list in `scripts/container/append-system-prompt.md`, for its
+  units and their verify steps; any other is refused, with no escape. Only the GM adds one. Instead: `Agent` calls, three to a
+  message, as `fourth_launch_refused` says.
 - `units_guarded`: each unit of a run, and each verify step it declares, meets every `Agent` guard before the run starts; one
   refusal refuses the whole run. Instead: fix or drop that unit and run again. The rule has no escape of its own; one that
   the refusing guard reads in an `Agent` prompt works in that unit's or step's prompt.
-- `defined_type_outside_refused`: a script of its own that dispatches a defined agent is refused, with no escape, unless it is
-  the saved `close-out` workflow with its own list of types, or the agent is `builder`, which this rule lets through in any
-  script (its `model`: `docs/process/AGENT_MODEL_BY_WORK_KIND/`'s `scripts_held_alike`). Instead: `check-wave`.
+- `defined_type_outside_refused`: a script of its own that dispatches a defined agent is refused, with no escape, unless it is the
+  saved `close-out` workflow with its own list of types, or the agent is `builder`. Instead: `check-wave` for a wave job; any other
+  defined type by `Agent` calls from the session.
 - `untyped_call_refused`: an `agent()` call with no `agentType` is refused. Instead: name one. `GP_OK: <reason>` in the script,
   its reason held to the same floor, passes a deliberate untyped stage that only reads, and is recorded.
-- `wave_dispatch_waits`: a unit's dispatch counts as running for 30 minutes before its agent is seen (`WAVE_PENDING_S`, a GUESS),
-  so the page it checks stays frozen (`docs/process/CHECKS_DECIDE_THEN_FREEZE/`'s `page_frozen`); still unseen after that, it no
-  longer holds the page. It can be paired with its agent for 6 hours (`WAVE_WAIT_S`, a GUESS). Neither wait has an escape;
-  `FREEZE_OK="<reason>"` passes the freeze itself.
+- `wave_dispatch_waits`: a unit's dispatch counts as running for 30 minutes before its agent is seen (`WAVE_PENDING_S`, a GUESS) and
+  can be paired with its agent for 6 hours (`WAVE_WAIT_S`, a GUESS). Neither wait has an escape; `FREEZE_OK="<reason>"` passes the
+  freeze it holds on a page (`CHECKS_DECIDE_THEN_FREEZE.page_frozen`).

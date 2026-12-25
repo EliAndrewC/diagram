@@ -434,6 +434,10 @@
       "rule": "CHECKS_DECIDE_THEN_FREEZE.silent_check_closed"
     },
     {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/CLAUDE.md",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.page_frozen"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "CHECKS_DECIDE_THEN_FREEZE.dead_hold_dropped"
     },

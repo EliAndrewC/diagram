@@ -13,7 +13,7 @@
   - `measurements/results/2026-12-24T04-49-11Z/`: 4 hand waves refused over the last 200 landed tasks (2%), so the bar stands.
   - 383 research R20, the wakes of a month and a probe workflow of four agents: one notification, the later three starting 1.4 s
     after the first.
-  - 383 research R21, 671 hand waves of a month: 803 wakes.
+  - 383 research R21, the wakes that hand waves caused in a month.
 
 ## What a workflow's agents are held to (2026-10-17, 383 T54)
 
@@ -98,5 +98,6 @@
   2026-12-24. That withdrawal's line names `AGENT_PREFIX_OK` alone, but its third part is this same fault, a pattern of the same shape
   in the same file crossing line ends, and its reason, never seen to happen, is not particular to one token. Its other reason, the
   cost of a hash store, belongs to 502 T60's identical-prompt part and has no bearing here.
-- **Rejected**: the text brought to the code: it would accept what the faults do: a fourth hand launch that states no reason goes through; within ten seconds of a check-wave run of three or more units, or of one refused after three units were recorded, the first hand launch of that type is refused as a 4th.
+- **Rejected**: the text brought to the code: it would accept the two faults `why.md` states under `fourth_launch_refused` and
+  `wave_ok_with_reason`.
 - **Reopens**: hand waves let through on a bare `WAVE_OK` prove as well justified on review as those whose prompt states a reason; hand launches sent within ten seconds of a check-wave run of their type are found to be that wave's overflow, waking the session as a hand wave does (522 T55).
