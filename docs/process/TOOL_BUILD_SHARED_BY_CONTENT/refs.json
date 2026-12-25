@@ -81,6 +81,7 @@
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/why.md",
     "docs/process/SYNC_IN_LOCK_BOUNDED/refs.json",
+    "docs/process/audits/build-slot/part-6.md",
     "docs/records/review-ledger/2026-12-146.md",
     "rust/guard/shared/base/src/tool.rs",
     "scripts/gates/l7r-gate.sh",
@@ -142,6 +143,10 @@
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+      "name": "502 T52"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
       "name": "516 T51"
     },
     {
@@ -195,6 +200,22 @@
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements.jsonl",
       "name": "docs/records/measurements/2026-12-23/501-t19-tool-keep/keep.py"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/502-t52-tool-wait/results.md",
+      "name": "502 T38"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/502-t52-tool-wait/results.md",
+      "name": "502 T52"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/502-t52-tool-wait/results.md",
+      "name": "516 T54"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/CLAUDE.md",
+      "name": "502 T38"
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/why.md",

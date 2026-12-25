@@ -82,6 +82,8 @@
 - **Rejected**: the wait: promotion's runner stood 981.9 s behind the refresh of a commit that develop had already left.
 - **Taken**: `refresh_gives_way`.
 - **Reopens**: develop's tools left unbuilt while refreshes keep giving way.
+- **Measurements**: `measurements/2026-12-25/502-t52-tool-wait/results.md` (502 T52) - in the day after, no wait found behind a commit `develop` had left;
+  two of over 400 s behind the build of the commit wanted. The wait from a promotion to the next snapshot got no shorter.
 
 ## Promotion waits for no build (2026-12-24)
 

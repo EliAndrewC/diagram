@@ -211,4 +211,10 @@ growing by more than 1% of the clock (GUESS) would say 5 s is too often.
 
 Price: the crates under way at a cut are waited for, and a refresh cut by a newer tip leaves its own commit without a kept build, so a tree
 standing there with no tool edited builds its own. Measure: the seconds from a `promoted` line to the tier's next `snapshot` line, over a
-day before and after. Falsifier: a `rebuilt` line of over 300 s whose `build.log` shows another refresh holding the lock for most of it.
+day before and after. Falsifier: a `rebuilt` line of over 300 s whose `build.log` shows a refresh of another commit than the one wanted holding the lock for most of it.
+
+Measured a day after (502 T52, 2026-12-25; `docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/502-t52-tool-wait/results.md`): the wait
+from promoted to snapshot went from a median of 34.5 s to 44.5 s, so it got no shorter. No wait behind a commit `develop` had left was found. The falsifier
+then said "another refresh", and two waits (652 s and 403 s, 2026-12-24) met those words: each stood behind the build of the very commit wanted,
+which this rule lets go on. So the rule stands and the words were narrowed. Those waits ended when promotion stopped waiting for builds
+([part-8.md](part-8.md)).
