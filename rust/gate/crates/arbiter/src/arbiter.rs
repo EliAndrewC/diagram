@@ -289,7 +289,7 @@ pub fn unit_ruled(d: &Path, unit: &str, content: &str) -> String {
 }
 
 fn unit_content_key(root: &Path, unit: &str) -> String {
-    crate::reviews::prereq::unit_content_key(root, bare_unit(unit))
+    l7r_gate_review_owed::reviews::prereq::unit_content_key(root, bare_unit(unit))
 }
 
 fn row_unit(trig: &Value, trigger: &str) -> String {
@@ -549,7 +549,7 @@ fn ruling_at(
         gm_question(&d, &for_gm, trigger, &when)?;
     }
     if hour {
-        crate::reviews::checkpoint::close_checkpoint(root, trigger);
+        l7r_gate_review_owed::reviews::checkpoint::close_checkpoint(root, trigger);
     }
     if text(&value, "ruling") == "accept" && text(&value, "kind") == "round" {
         accept_answers(

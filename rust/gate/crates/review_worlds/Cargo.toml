@@ -1,0 +1,20 @@
+# The scratch worlds the reviews' tests stand in (527 T60): a repository, held in memory or real, its tools stubbed, its maps, sheets,
+# features and event log, for the tests of `l7r_gate_reviews`, `l7r_gate_review_owed` and `l7r_gate_review_ledger`. A crate and no
+# `testkit` feature, which every manifest above `l7r_gate_reviews` would have to name (RUST_BUILD_SETTINGS.one_feature_set). A
+# dev-dependency alone: it names none of the three, and no tool compiles it in.
+[package]
+name = "l7r_gate_review_worlds"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+# with `testkit`: this crate stands in test builds alone
+l7r_gate_core = { path = "../core", features = ["testkit"] }
+l7r_gate_pool = { path = "../pool" }
+l7r_base = { path = "../../../guard/shared/base", features = ["testkit"] }
+l7r_records = { path = "../../../guard/shared/records" }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

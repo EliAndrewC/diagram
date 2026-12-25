@@ -33,6 +33,6 @@
     {"tests": "rust/gate/crates/lane_dispatch/src/review/own/tests/", "why": "how the carried task lines are laid on HEAD's text beside another writer's, not the lock they are committed under"},
     {"tests": "rust/gate/crates/arbiter/src/arbiter/filed/tests.rs", "why": "which row a ruling commits and how it is filed, not the lock it is committed under"},
     {"tests": "rust/gate/crates/reviews/src/reviews/clone_lock/tests.rs", "why": "plumbing: a lock that cannot be opened, and one let go while a child holds a copy of its descriptor"},
-    {"tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs", "why": "which ledger rows are committed and the words of a failed step, not the lock they are committed under"}
+    {"tests": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/own_commit/tests.rs", "why": "which ledger rows are committed and the words of a failed step, not the lock they are committed under"}
   ]
 }

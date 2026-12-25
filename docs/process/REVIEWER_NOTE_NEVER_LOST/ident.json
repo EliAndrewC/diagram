@@ -2,7 +2,7 @@
   "label": "RULED",
   "summary": "Every note for the process reviewer keeps an id and a status until a process decision covers it or it is declined",
   "values": [
-    {"name": "BUNDLE_ITEMS", "value": 8, "date": "2026-12-07", "measurement": null, "at": "rust/gate/crates/reviews/src/reviews/coverage.rs:BUNDLE_ITEMS"}
+    {"name": "BUNDLE_ITEMS", "value": 8, "date": "2026-12-07", "measurement": null, "at": "rust/gate/crates/review_owed/src/reviews/coverage.rs:BUNDLE_ITEMS"}
   ],
   "triggers": [
     {"kind": "event", "case": "a note for the reviewer found with no row or written outside the notes, or the coverage-check agent's first 30 rulings recorded"}
@@ -18,6 +18,6 @@
   "untested_by_design": [
     {"tests": "rust/gate/crates/cohort/src/push/tests.rs", "why": "how the push runs its table of checks; the notes' own check is tested in the process_checks crate"},
     {"tests": "rust/gate/crates/process_checks/src/checks/process_coverage/tests.rs", "why": "the check's plumbing: a tree with neither file, its usage line, and a line of prose that only opens like a pointer"},
-    {"tests": "rust/gate/crates/reviews/src/reviews/coverage/tests.rs", "why": "how the bundle finds an item's words and reads the ledger's lines, the readers' own corners"}
+    {"tests": "rust/gate/crates/review_owed/src/reviews/coverage/tests.rs", "why": "how the bundle finds an item's words and reads the ledger's lines, the readers' own corners"}
   ]
 }

@@ -47,7 +47,7 @@ Everything measured is built from a few units, each read by code named in the re
   **fresh** (input not read from the cache), **cached** (input read from the cache), **created** (input written to the cache) and
   **out** (output). An agent's advisor calls are counted apart (`Tok`'s fifth field, `adv`), since their usage sits in no top-level
   field. The model is each call's `message.model`. Outside the measure crate other readers read tokens too, among them `make
-  review-cost` (one review agent's tokens for the review ledger: the command is `rust/gate/crates/reviews/src/reviews/ledger.rs`, the
+  review-cost` (one review agent's tokens for the review ledger: the command is `rust/gate/crates/review_ledger/src/reviews/ledger.rs`, the
   reading the guard's `rust/guard/shared/records/src/ledger/cost.rs`), `make agent-census`
   (`rust/gate/crates/trials/src/record/agent_census.rs`, every subagent check's cost by agent type, its usage summed by the trials
   crate's `model_trial::fold_usage`) and `make subagent-cache` (`rust/gate/crates/trials/src/measure/subagent_cache.rs`).

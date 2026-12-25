@@ -38,7 +38,7 @@
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs",
+      "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/own_commit.rs",
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.ledger_by_tool"
     },
     {
@@ -179,8 +179,8 @@
     "docs/records/review-ledger/2026-12-45.md",
     "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/land_run/src/parity.rs",
-    "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs",
-    "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs",
+    "rust/gate/crates/review_ledger/src/reviews/ledger_passes/own_commit.rs",
+    "rust/gate/crates/review_ledger/src/reviews/ledger_passes/own_commit/tests.rs",
     "rust/gate/crates/task_base/src/paperwork_tree.rs",
     "rust/gate/crates/task_base/src/paperwork_tree/tests.rs",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
@@ -311,7 +311,7 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs"
+      "name": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/own_commit/tests.rs"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
@@ -512,11 +512,11 @@
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs",
+      "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/own_commit.rs",
       "rule": "WHO_MAY_WRITE_WHERE.ledger_by_tool"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs",
+      "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/own_commit/tests.rs",
       "rule": "WHO_MAY_WRITE_WHERE.ledger_by_tool"
     },
     {

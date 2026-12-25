@@ -7,7 +7,7 @@
 // - A review snapshot, `.git/review-snapshot/<unit>/`: taken once idle past `SCRATCH_SWEEP_SNAPSHOT_DAYS` ([`snapshots`]). One without
 //   `tree.json` is read only by its unit's dispatch, within hours of being taken, so the age is far past its last reader. One with
 //   `tree.json`, the review tree's, is read after its review too: `tree::of_unit`
-//   (`rust/gate/crates/reviews/src/reviews/prereq/tree.rs`) keys the unit's content key, its verdict's carry, the checkpoint and the
+//   (`rust/gate/crates/review_owed/src/reviews/prereq/tree.rs`) keys the unit's content key, its verdict's carry, the checkpoint and the
 //   arbiter's round count to its copy, and without it they read the live pool. So it is kept, whatever its age, while it carries a
 //   verdict ([`carries_verdict`]) and some tree still owes its unit ([`owed_units`]). One carrying none - no verdict yet, a
 //   NOT-REVIEWABLE, a verdict keyed to another copy - goes by age like any other, since `make verify` takes it again.
@@ -173,7 +173,7 @@ fn json_at(path: &Path) -> serde_json::Value {
 }
 
 // Whether the review snapshot `snap` in the git directory `git` is the review tree's (`tree.json`) and its unit's verdict is carried
-// by its copy, as `prereq::carried` (`rust/gate/crates/reviews/src/reviews/prereq.rs`) reads one: a PASS or NEEDS-WORK whose content
+// by its copy, as `prereq::carried` (`rust/gate/crates/review_owed/src/reviews/prereq.rs`) reads one: a PASS or NEEDS-WORK whose content
 // key is the copy's, or whose clean change-scoped round moved it to the copy's. That is the one way a reader's answer would change
 // were the snapshot taken.
 // PROCESS: DISK_SWEPT_BY_AGE.snapshots_by_age

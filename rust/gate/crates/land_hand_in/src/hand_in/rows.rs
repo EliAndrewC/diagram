@@ -9,7 +9,7 @@
 
 use std::path::Path;
 
-use l7r_gate_reviews::reviews::ledger_passes::{cli, Env};
+use l7r_gate_review_ledger::reviews::ledger_passes::{cli, Env};
 
 // The hand-in's mark: the trailer put in the commit's message unless a write of the rows failed, by which the landing tells a
 // hand-in that carried its rows from one that did not, whose owed rows it files onto `staging` (`rows_filed.rs`). Its words are the

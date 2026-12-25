@@ -12,7 +12,7 @@ testkit = ["dep:l7r_held_git"]
 [dependencies]
 fancy-regex = { workspace = true }
 l7r_gate_core = { path = "../core" }
-l7r_gate_reviews = { path = "../reviews" }
+l7r_gate_review_ledger = { path = "../review_ledger" }
 l7r_gate_task_base = { path = "../task_base" }
 l7r_base = { path = "../../../guard/shared/base" }
 # which paths are whose: the kept files, the ones a tree is behind on, the guard files (519 T28)

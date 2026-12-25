@@ -174,7 +174,7 @@ pub fn with_cost(line: &str, cells: &str) -> String {
 // The cost's own message, or that there is none.
 pub fn agent_cells(agent: &str, home: &str) -> Result<String, String> {
     let args = ["--agent", agent, "--last"].map(str::to_owned);
-    let out = l7r_gate_reviews::reviews::ledger::cost_cli(&args, home);
+    let out = l7r_gate_review_ledger::reviews::ledger::cost_cli(&args, home);
     let last = splitlines(strip(&out.stdout))
         .last()
         .map_or_else(String::new, |l| (*l).to_owned());

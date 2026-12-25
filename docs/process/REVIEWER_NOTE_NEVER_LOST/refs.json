@@ -62,11 +62,11 @@
       "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.row_never_removed"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/coverage.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/coverage.rs",
       "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/coverage.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/coverage.rs",
       "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.measurement_units_named"
     }
   ],
@@ -90,8 +90,8 @@
     "rust/gate/crates/process_checks/src/checks/process_coverage/notes.rs",
     "rust/gate/crates/process_checks/src/checks/process_coverage/ratchet.rs",
     "rust/gate/crates/process_checks/src/checks/process_coverage/tests.rs",
-    "rust/gate/crates/reviews/src/reviews/coverage.rs",
-    "rust/gate/crates/reviews/src/reviews/coverage/tests.rs"
+    "rust/gate/crates/review_owed/src/reviews/coverage.rs",
+    "rust/gate/crates/review_owed/src/reviews/coverage/tests.rs"
   ],
   "names": [
     {
@@ -164,11 +164,11 @@
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/coverage.rs"
+      "name": "rust/gate/crates/review_owed/src/reviews/coverage.rs"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/coverage/tests.rs"
+      "name": "rust/gate/crates/review_owed/src/reviews/coverage/tests.rs"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/results/2026-12-25T06-38-00Z/commands.txt",
@@ -261,19 +261,19 @@
       "rule": "REVIEWER_NOTE_NEVER_LOST.row_never_removed"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/coverage.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/coverage.rs",
       "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/coverage.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/coverage.rs",
       "rule": "REVIEWER_NOTE_NEVER_LOST.measurement_units_named"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/coverage/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/coverage/tests.rs",
       "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/coverage/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/coverage/tests.rs",
       "rule": "REVIEWER_NOTE_NEVER_LOST.measurement_units_named"
     }
   ]

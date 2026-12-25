@@ -20,6 +20,7 @@ l7r_gate_measure_usage = { path = "../measure_usage" }
 l7r_gate_measure_where = { path = "../measure_where" }
 l7r_gate_pool = { path = "../pool" }
 l7r_gate_reviews = { path = "../reviews" }
+l7r_gate_review_ledger = { path = "../review_ledger" }
 l7r_gate_tree = { path = "../tree" }
 l7r_gate_trials = { path = "../trials" }
 l7r_base = { path = "../../../guard/shared/base" }

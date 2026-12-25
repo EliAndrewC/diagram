@@ -4,7 +4,7 @@ use std::path::Path;
 
 use l7r_base::tempdir::TempDir;
 pub use l7r_gate_core::ci::fixtures::{git_at as git, put};
-use l7r_gate_reviews::reviews::ledger_passes::Env;
+use l7r_gate_review_ledger::reviews::ledger_passes::Env;
 use serde_json::{json, Value};
 
 use super::{cli, report, Ask, Stop};
@@ -148,7 +148,7 @@ pub fn env(dir: &Path) -> Env {
         home: dir.join("home").display().to_string(),
         cache_off: true,
         claims_sheet: None,
-        lane: l7r_gate_reviews::reviews::ledger_passes::Lane::default(),
+        lane: l7r_gate_review_ledger::reviews::ledger_passes::Lane::default(),
     }
 }
 

@@ -38,11 +38,11 @@
       "citation": "<!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.sent_together -->"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq.rs",
       "citation": "// PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.units_counted"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/snapshot.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/snapshot.rs",
       "citation": "// PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit"
     },
     {
@@ -105,10 +105,10 @@
     "docs/records/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
     "docs/records/measurements/2026-12-24/citation-trials/REVIEW_ONE_UNIT_PER_DISPATCH.md",
     "docs/records/review-ledger/2026-12-121.md",
-    "rust/gate/crates/reviews/src/reviews/prereq.rs",
-    "rust/gate/crates/reviews/src/reviews/prereq/tests.rs",
-    "rust/gate/crates/reviews/src/reviews/snapshot.rs",
-    "rust/gate/crates/reviews/src/reviews/snapshot/tests.rs",
+    "rust/gate/crates/review_owed/src/reviews/prereq.rs",
+    "rust/gate/crates/review_owed/src/reviews/prereq/tests.rs",
+    "rust/gate/crates/review_owed/src/reviews/snapshot.rs",
+    "rust/gate/crates/review_owed/src/reviews/snapshot/tests.rs",
     "rust/guard/run_state/src/guards/pair_hooks.rs",
     "rust/guard/run_state/src/guards/pair_hooks/review.rs",
     "rust/guard/run_state/src/guards/pair_hooks/state.rs",
@@ -156,19 +156,19 @@
     },
     {
       "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/prereq.rs"
+      "name": "rust/gate/crates/review_owed/src/reviews/prereq.rs"
     },
     {
       "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/prereq/tests.rs"
+      "name": "rust/gate/crates/review_owed/src/reviews/prereq/tests.rs"
     },
     {
       "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/snapshot.rs"
+      "name": "rust/gate/crates/review_owed/src/reviews/snapshot.rs"
     },
     {
       "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/snapshot/tests.rs"
+      "name": "rust/gate/crates/review_owed/src/reviews/snapshot/tests.rs"
     },
     {
       "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/ident.json",
@@ -257,19 +257,19 @@
       "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.sent_together"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq.rs",
       "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.units_counted"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq/tests.rs",
       "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.units_counted"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/snapshot.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/snapshot.rs",
       "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/snapshot/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/snapshot/tests.rs",
       "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit"
     },
     {

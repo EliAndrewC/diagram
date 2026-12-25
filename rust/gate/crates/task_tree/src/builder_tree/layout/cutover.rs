@@ -36,7 +36,7 @@ use std::path::{Path, PathBuf};
 use l7r_base::builder_pool::{self, Tree, CHECK, COORDINATOR, LANE};
 use l7r_base::layout::{Layout, PARKED_PENDING, TREE_RECORDS};
 use l7r_gate_core::Reply;
-use l7r_gate_reviews::reviews::ledger_passes::SETTLED;
+use l7r_gate_review_ledger::reviews::ledger_passes::SETTLED;
 use l7r_lane::lane_hold;
 use l7r_lane::lane_log;
 use serde_json::{json, Map, Value};

@@ -33,7 +33,7 @@ fn ring_js(ring: &[(f64, f64)]) -> String {
 }
 
 // The ink census: each kind of the registry the drawing depicts, with how many marks. Its name in the record, `ink_classes`, and its
-// shape are what the lookup of owed map reviews reads (`rust/gate/crates/reviews/src/reviews/owed.rs`), as the hamlet's legend.
+// shape are what the lookup of owed map reviews reads (`rust/gate/crates/review_owed/src/reviews/owed.rs`), as the hamlet's legend.
 fn census_js(r: &Rolled) -> String {
     let each: Vec<String> = r
         .ink

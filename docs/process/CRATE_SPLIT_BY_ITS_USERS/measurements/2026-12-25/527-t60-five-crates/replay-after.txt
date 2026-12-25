@@ -1,0 +1,8 @@
+# the same command on the moved tree: the crate as it stands; its cuts, drawn for the crate before the move, are left out
+since 2026-12-18 at 7520b6a5b7: 1318 commits to rust/
+######## l7r_gate_reviews: 7.2k lines, 63 commits
+== as it stands
+   pieces: all 7.2k, edited by 63, crates built on it 48
+   a commit's mean lines: own 7.2k, largest 7.2k, with all built on them 478.5k (median 528.1k)
+   a commit's mean compile seconds (modeled): own 8, with all built on them 511; the largest harness 0.27 GiB (modeled)
+   the week, M lines: own 0.46, with all built on them 30.15; all 1318 commits to rust/ 521.80, 193.35 compile hours (modeled)

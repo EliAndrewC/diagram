@@ -27,7 +27,7 @@ pub fn write(tree: &Path, feature: &str, home: &str) -> Result<(), String> {
         .iter()
         .map(|a| (*a).to_owned())
         .collect();
-    let env = l7r_gate_reviews::reviews::ledger_passes::Env::in_tree(tree, home);
+    let env = l7r_gate_review_ledger::reviews::ledger_passes::Env::in_tree(tree, home);
     let r = feature_report::cli(&args, &env);
     (r.code == 0).then_some(()).ok_or(r.stderr)
 }

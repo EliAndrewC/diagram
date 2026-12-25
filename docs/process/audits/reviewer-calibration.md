@@ -17,7 +17,7 @@ covers: LENIENT_PASS
 covers: LENIENT_REGRESSIONS
 ---
 The command is the measure plan D22 asks for: one ident, `REVIEWER_CALIBRATION`, records every reviewer's calibration, and its
-readers are named in `rust/gate/crates/reviews/src/reviews/calibration.rs`'s module doc. The five constants are the lines a
+readers are named in `rust/gate/crates/review_ledger/src/reviews/calibration.rs`'s module doc. The five constants are the lines a
 reading is taken against, each a GUESS (FR-028) carried in `docs/process/REVIEWER_CALIBRATION/ident.json`'s values, which
 `check process-idents` holds to the code. Nothing acts on a reading yet (the ident's enforcement is `none`), so a wrong line costs
 a misreading, not a mistuned reviewer; the self-assessment checklist's items 3 and 4 are where a misreading is looked for.

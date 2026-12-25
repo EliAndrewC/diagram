@@ -14,7 +14,7 @@
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
     },
     {
@@ -41,8 +41,8 @@
     "rust/gate/crates/core/src/cohort.rs",
     "rust/gate/crates/core/src/cohort/tests.rs",
     "rust/gate/crates/lane_snapshot/src/run/form/tests.rs",
-    "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
-    "rust/gate/crates/reviews/src/reviews/checkpoint/tests.rs",
+    "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
+    "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs",
     "rust/guard/shared/base/src/settings.rs",
     "rust/guard/shared/base/src/settings/tests.rs",
     "rust/guard/shared/lane_facts/src/knobs.rs",
@@ -97,7 +97,7 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/checkpoint/tests.rs"
+      "name": "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
@@ -150,10 +150,6 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
       "name": "rust/gate/crates/lane_tier/src/tiers.rs"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
-      "name": "rust/gate/crates/reviews/src/reviews/checkpoint.rs"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
@@ -222,11 +218,11 @@
       "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
     },
     {

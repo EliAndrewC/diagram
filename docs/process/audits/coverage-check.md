@@ -4,7 +4,7 @@ title: the adversarial coverage check of the process reviewer's notes - the cove
 for: a note ledgered COVERED is read again, beside the decision that claims it, by an agent that did not write that decision, so coverage claimed but not given is found and a passage holding several concerns is split on a recorded ruling
 measured: unmeasured
 first-audit: the first wave over real COVERED items (none today: the ledger's 184 rows are all UNCOVERED, 479 T02) - per bundle the agent's tokens and minutes, its rulings by kind, and for each PARTIAL or MISSED whether the session acted on it (a split, a return, a decision amended) or dismissed it
-measurement: none yet; the mechanism is tested on fixtures alone (`make rust-test CRATE=rust/gate/crates/reviews ONLY=reviews::coverage`), a bundle, a stand-in reply and the record's lines
+measurement: none yet; the mechanism is tested on fixtures alone (`make rust-test CRATE=rust/gate/crates/review_owed ONLY=reviews::coverage`), a bundle, a stand-in reply and the record's lines
 command: make coverage-bundle; the agent's replies recorded by make coverage-checked FILE=<reply>; the rulings counted from docs/process/coverage-rulings.jsonl by ruling
 falsifier: over its first 30 rulings, fewer than 1 in 10 a PARTIAL or MISSED the session acts on (the check finds nothing the author missed), or more than half of its PARTIAL and MISSED rulings dismissed on reading (it cries wolf); or a reply refused for its form on more than one bundle in five (the form costs more than it holds)
 threshold: 1 in 10 acted on, half dismissed, 1 in 5 refused - all GUESSES; BUNDLE_ITEMS 8 a bundle a GUESS (no other size tried); opus at high effort a GUESS tier, no lower tried

@@ -1,34 +1,18 @@
-// The review checks' tooling, a module for each part:
+// The review checks' shared tooling, a module for each part:
 //
-// - what a delta owes (`owed`), what a review's dispatch asks first and a review's verdict record (`prereq`), and the files a reviewer
-//   is given (`snapshot`);
-// - the glyph clock (`glyph`) and the feature's hourly checkpoint (`checkpoint`), whose decisions take what they read by command from
-//   `readings`, so that a test hands the answers in and starts no process;
-// - the review ledger: its command lines (`ledger`), the row every check's pass owes in it (`ledger_passes`), and what it says of each
-//   check (`census`) and of each reviewer (`calibration`);
 // - the queue of what waits for the GM's review (`gm_review`), which adds the rows of `gm-review.jsonl` and the GM's box, and why a
 //   feature may not close (`closing`);
-// - the coverage check's bundles and verdicts (`coverage`), the tier review's findings (`tier_review`), the generated part of the
-//   modal checks' agent files (`agent_sync`), and the lock on commits made in one tree (`clone_lock`).
+// - the tier review's findings (`tier_review`), the lock on commits made in one tree (`clone_lock`) and the refs that keep a tool's
+//   commit (`clone_kept`);
+// - and the readers below, which the two crates on this one share: what a delta owes (`rust/gate/crates/review_owed`) and the review
+//   ledger (`rust/gate/crates/review_ledger`).
 //
 // The command line `l7r-gate reviews <verb>` is in `rust/gate/programs/reviews/src/reviews.rs`.
 
-pub mod agent_sync;
-pub mod calibration;
-pub mod census;
-pub mod checkpoint;
 pub mod clone_kept;
 pub mod clone_lock;
 pub mod closing;
-pub mod coverage;
-pub mod glyph;
 pub mod gm_review;
-pub mod ledger;
-pub mod ledger_passes;
-pub mod owed;
-pub mod prereq;
-pub mod readings;
-pub mod snapshot;
 pub mod tier_review;
 
 use std::path::{Component, Path, PathBuf};

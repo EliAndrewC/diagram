@@ -209,8 +209,6 @@
 {"file":"rust/gate/crates/research/src/verbatim/codecs.rs","name":"CODECS","kind":"rust","init":"LazyLock::new(|| { let mut tables: HashMap<&str, Table> = HashMap::new(); let mut aliases = HashMap::new(); for line in TABLES.lines().filter(|l| !l.starts_with('#')) { let cells: Vec<&str> = line.split('\\t').collect(); if cells[0] == \"alias\" { aliases.insert(cells[1], cells[2]); continue; } let table = tables.entry(cells[0]).or_default(); let first = hex(cells[2]).unwrap_or(0); if cells[1] == \"p\" { let (cp, n) = (hex(cells[3]).unwrap_or(0), hex(cells[4]).unwrap_or(0)); table.pointers.push((first, cp, n)); continue; } let points: Vec<Option<char>> = cells[3] .split(' ') .map(|c| hex(c).and_then(char::from_u32)) .collect(); let first = u8::try_from(first).unwrap_or(0); if cells[1] == \"-\" { for (i, c) in points.iter().enumerate() { if let (Some(c), Ok(i)) = (c, u8::try_from(i)) { table.single.insert(first + i, *c); } } } else { let prefix: Vec<u8> = (0..cells[1].len() / 2) .filter_map(|i| u8::from_str_radix(&cells[1][2 * i..2 * i + 2], 16).ok()) .collect(); table.rows.insert(prefix, (first, points)); } } Codecs { tables, aliases } })"}
 {"file":"rust/gate/crates/research/src/verbatim/fetch.rs","name":"TIMEOUT","kind":"rust","init":"20"}
 {"file":"rust/gate/crates/research/src/verbatim/judge.rs","name":"NEAR","kind":"rust","init":"0.85"}
-{"file":"rust/gate/crates/reviews/src/reviews/checkpoint.rs","name":"READS","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
-{"file":"rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs","name":"TRIES","kind":"rust","init":"5"}
 {"file":"rust/gate/crates/reviews/src/reviews/tier_review/carrying.rs","name":"WAIT","kind":"rust","init":"30.0"}
 {"file":"rust/gate/crates/reviews/src/reviews/tier_review/carrying.rs","name":"LIVE","kind":"rust","init":"0.2"}
 {"file":"rust/gate/crates/rustc/src/rustc/across.rs","name":"KEEP","kind":"rust","init":"8"}
@@ -333,11 +331,9 @@
 {"file":"rust/guard/shared/src/log.rs","name":"STAND_IN","kind":"rust","init":"0x0010_FF00"}
 {"file":"rust/guard/shared/src/log.rs","name":"PLACE_TRIES","kind":"rust","init":"1000"}
 {"file":"rust/guard/shared/src/log.rs","name":"place.WRITES","kind":"rust","init":"std::sync::atomic::AtomicU64::new(0)"}
-{"file":"rust/guard/shared/src/memuse.rs","name":"REFUSE_FRAC","kind":"rust","init":"0.7"}
 {"file":"rust/guard/shared/src/memuse.rs","name":"FRESH_S","kind":"rust","init":"60"}
 {"file":"rust/guard/shared/src/memuse.rs","name":"TAIL","kind":"rust","init":"64 << 10"}
 {"file":"rust/guard/shared/src/memuse.rs","name":"GIB","kind":"rust","init":"1_073_741_824.0"}
-{"file":"rust/guard/shared/src/memuse.rs","name":"RESERVE_BYTES","kind":"rust","init":"970_000_000"}
 {"file":"rust/guard/shared/src/once.rs","name":"WORDS","kind":"rust","init":"8"}
 {"file":"rust/guard/shared/src/owed_due.rs","name":"UTC_OFFSET_HOURS","kind":"rust","init":"-5"}
 {"file":"rust/guard/shared/src/pids.rs","name":"REFUSE_FRAC","kind":"rust","init":"0.75"}

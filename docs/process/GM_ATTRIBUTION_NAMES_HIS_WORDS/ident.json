@@ -41,7 +41,7 @@
       "why": "the notes' id lines and the coverage ledger's rows, splits and returns, which say nothing of where his words stand"
     },
     {
-      "tests": "rust/gate/crates/reviews/src/reviews/coverage/tests.rs",
+      "tests": "rust/gate/crates/review_owed/src/reviews/coverage/tests.rs",
       "why": "how an item's words are cut from the notes, bundled and ruled on, whoever's they are"
     },
     {

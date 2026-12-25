@@ -1,0 +1,26 @@
+# What a delta owes in reviews, what a review's dispatch asks first and what it is given (527 T60, out of `l7r_gate_reviews`, on which it
+# builds): the crates that read the ledger or the tier review alone rebuild nothing for an edit here (docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/527-t60-five-crates/results.md).
+# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named
+[package]
+name = "l7r_gate_review_owed"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+fancy-regex = { workspace = true }
+l7r_gate_core = { path = "../core" }
+l7r_gate_pool = { path = "../pool" }
+l7r_gate_reviews = { path = "../reviews" }
+l7r_base = { path = "../../../guard/shared/base" }
+l7r_records = { path = "../../../guard/shared/records" }
+l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
+l7r_hooks = { path = "../../../guard/shared/hooks" }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+l7r_gate_core = { path = "../core", features = ["testkit"] }
+l7r_gate_review_worlds = { path = "../review_worlds" }
+
+[lints]
+workspace = true

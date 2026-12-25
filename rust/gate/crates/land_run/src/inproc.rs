@@ -40,7 +40,7 @@ impl Inproc for Real {
     }
 
     fn ledger(&self, args: &[String], root: &Path) -> Reply {
-        use l7r_gate_reviews::reviews::ledger_passes::{cli, Env};
+        use l7r_gate_review_ledger::reviews::ledger_passes::{cli, Env};
         cli(args, &Env::in_tree(root, &self.home))
     }
 

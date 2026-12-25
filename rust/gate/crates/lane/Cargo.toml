@@ -49,6 +49,7 @@ l7r_gate_land_base = { path = "../land_base" }
 l7r_gate_task_add = { path = "../task_add" }
 
 [dev-dependencies]
+l7r_gate_review_ledger = { path = "../review_ledger" }
 # `testkit` as `l7r_gate_lane_snapshot`'s tests build it (499 T99; one feature set a library, 451 T325)
 l7r_gate_lane_batch = { path = "../lane_batch", features = ["testkit"] }
 l7r_event_log = { path = "../../../guard/shared/event_log" }

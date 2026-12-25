@@ -30,6 +30,7 @@
     "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs",
     "rust/gate/crates/checks/src/checks/guard_deps/outside_sets.rs",
     "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs",
+    "rust/gate/crates/review_worlds/Cargo.toml",
     "rust/gate/crates/rustc/src/rustc/lint/rewrite.rs"
   ],
   "names": [
@@ -709,6 +710,10 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs",
+      "rule": "RUST_BUILD_SETTINGS.one_feature_set"
+    },
+    {
+      "file": "rust/gate/crates/review_worlds/Cargo.toml",
       "rule": "RUST_BUILD_SETTINGS.one_feature_set"
     }
   ]

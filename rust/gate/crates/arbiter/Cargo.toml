@@ -14,6 +14,7 @@ l7r_gate_core = { path = "../core" }
 l7r_gate_plan = { path = "../plan" }
 l7r_gate_pool = { path = "../pool" }
 l7r_gate_reviews = { path = "../reviews" }
+l7r_gate_review_owed = { path = "../review_owed" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }
 # the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)

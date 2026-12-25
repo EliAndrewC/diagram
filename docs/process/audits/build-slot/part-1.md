@@ -46,7 +46,7 @@ readers book `slot-tell` and `slot-small` to no category.
 
 **Measured in the built tool, 2026-11-26** (pool tree `diagram-backlog-t269`, a scratch slot directory through
 `L7R_BUILD_SLOT_DIR` so no other tree's builds were held; both wide slots held by `flock <slot file> sleep 60`, nothing
-compiling; a body edit of `rust/gate/crates/reviews/src/reviews/census.rs`, then `make rust-test
+compiling; a body edit of `rust/gate/crates/review_ledger/src/reviews/census.rs`, then `make rust-test
 CRATE=rust/gate/crates/reviews`): with the lane off (the tool before the change, twice, and `L7R_BUILD_SLOTS_SMALL=0` after it) the build waited 59.98, 59.97
 and 60.00 s for a wide slot and the run took 63.9, 64.5 and 63.9 s; with the lane, three runs waited on no wide slot and 1 to 2
 ms for the lane and took 3.99, 7.13 and 3.88 s. The telling cost 4 to 7 ms a crate (sixteen tellings; `reviews` builds from

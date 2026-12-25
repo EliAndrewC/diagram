@@ -131,7 +131,7 @@ fn a_pass_is_priced_from_the_filing_s_own_home() {
     assert!(refusal(&dir, &home, "", &dir.join("log")).is_some());
     let kept = std::fs::read_to_string(
         dir.join(".git")
-            .join(l7r_gate_reviews::reviews::ledger_passes::SETTLED),
+            .join(l7r_gate_review_ledger::reviews::ledger_passes::SETTLED),
     );
     has(&kept.unwrap(), "42 s");
 }

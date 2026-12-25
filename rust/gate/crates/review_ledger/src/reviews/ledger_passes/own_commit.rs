@@ -13,6 +13,7 @@ use std::process::Command;
 
 use crate::reviews::{clone_kept, clone_lock};
 
+// PROCESS: GUESS
 // How many times a HEAD moved under the commit is read again before the commit is given up.
 const TRIES: usize = 5;
 

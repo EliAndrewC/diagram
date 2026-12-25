@@ -513,7 +513,8 @@ fn the_rulings_tools_are_asked_by_path() {
     let trigger = format!("round:{unit}@3");
     let rekeyed =
         record_ruling(&own(&root), &trigger, &accept, "round-arbiter", None, false).unwrap();
-    let key = crate::reviews::prereq::unit_content_key(&root, "settlement-review--m");
+    let key =
+        l7r_gate_review_owed::reviews::prereq::unit_content_key(&root, "settlement-review--m");
     assert_eq!(key.len(), 16);
     assert_eq!(rekeyed["content_key"], json!(key));
     assert!(before >= 1);

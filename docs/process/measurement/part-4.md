@@ -9,7 +9,7 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 | report | the question it answers | code |
 |---|---|---|
 | `make agent-census` | what each subagent check has cost, by agent type and model, from the session transcripts | `rust/gate/crates/trials/src/record/agent_census.rs` |
-| `make review-cost` | one finished review agent's wall time and tokens, the review ledger's cost cells | `rust/gate/crates/reviews/src/reviews/ledger.rs` |
+| `make review-cost` | one finished review agent's wall time and tokens, the review ledger's cost cells | `rust/gate/crates/review_ledger/src/reviews/ledger.rs` |
 | `make subagent-cache` | what subagents write to the prompt cache fresh, per agent type, and the repeated text in their bundles | `rust/gate/crates/trials/src/measure/subagent_cache.rs` |
 | `make wave-report` | a workflow wave's cost (each agent's first-request cache read and write, the main session's wakes) against the last hand-launched wave | `rust/gate/crates/measure_session/src/measure/wave_report.rs` |
 | `make hook-output` | a session's hook-output firings and bytes per window: the notes added to prompts and the Stop holds (each an extra turn) | `rust/gate/crates/measure_session/src/measure/hook_output.rs` |
@@ -27,9 +27,9 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 
 | report | the question it answers | code |
 |---|---|---|
-| `make review-census` | is each review check pulling its weight: the review ledger's totals by check | `rust/gate/crates/reviews/src/reviews/census.rs` |
+| `make review-census` | is each review check pulling its weight: the review ledger's totals by check | `rust/gate/crates/review_ledger/src/reviews/census.rs` |
 | `make review-yield` | each review check's passes, findings acted on, dismissed or deferred, findings its author missed, hours and tokens | `rust/gate/crates/measure_session/src/measure/review_yield.rs` |
-| `make reviewer-calibration` | each reviewer's calibration, one measure for every reviewer: runs, pass rate, wording-only fixes, capped rounds | `rust/gate/crates/reviews/src/reviews/calibration.rs` |
+| `make reviewer-calibration` | each reviewer's calibration, one measure for every reviewer: runs, pass rate, wording-only fixes, capped rounds | `rust/gate/crates/review_ledger/src/reviews/calibration.rs` |
 | `make tier-findings` | the tier review's findings a class at a time, and how many a dependent had to change for | `rust/gate/crates/measure/src/measure/tier_findings.rs` |
 | `make pre-review-figures` | the builder pre-review trial's five figures over a window: follow-up tasks filed and tier-review findings a landed change, changes reaching main an hour, builder wall minutes and tokens a task | `rust/gate/crates/measure_session/src/measure/pre_review.rs` |
 | `make fix-yield` | is each tooling fix doing anything: its tools' uses, interventions and likely misfires since the fix was made, read as too new to say, doing something, no outcome record, record too new, or doing nothing | `rust/gate/crates/measure_session/src/measure/fix_yield.rs` |

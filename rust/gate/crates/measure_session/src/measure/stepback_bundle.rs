@@ -15,7 +15,8 @@ use std::path::{Path, PathBuf};
 
 use l7r_base::log::civil;
 use l7r_gate_core::record::args::{parse_with, Spec};
-use l7r_gate_reviews::reviews::{checkpoint, git as review_git, gitdir, py_path};
+use l7r_gate_review_owed::reviews::checkpoint;
+use l7r_gate_reviews::reviews::{git as review_git, gitdir, py_path};
 use l7r_records::features::splitlines;
 use serde_json::{Map, Value};
 

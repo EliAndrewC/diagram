@@ -71,7 +71,7 @@ harness's environment block - and reads its agent file from the cache; `spec-fid
 ~25.8k fresh even back to back, and the ad-hoc triage agents ~29.2k; the modal checks' bundles each repeated the guidelines,
 15-17k characters. So: a check dispatched again and again is a DEFINED agent (the claims and modal triage became two); text its
 bundles would repeat is in its agent file (`make agent-sync` writes the modal guidelines there, its Rust test
-`rust/gate/crates/reviews/src/reviews/agent_sync/tests.rs` keeps them in step, feature 449 T136); a bundle carries only its unit (two
+`rust/gate/crates/review_ledger/src/reviews/agent_sync/tests.rs` keeps them in step, feature 449 T136); a bundle carries only its unit (two
 bundles of a check shared under 2,000 characters; the test that held them to it, `test_bundle_shared_text.py`, went with the Python
 unit tests, feature 449 T78); a prompt repeats nothing of another of its type, wherever it would sit - only the agent file is reused across launches, text placed first in a prompt is not (383 research R16, a proxy capture) - and a wave of 4 or more of one type goes through the `check-wave` workflow, which wakes the session once (383 amendment 7; `agent_prefix_hooks.rs` refuses a 4th hand launch within ten seconds, `workflow_hooks.rs` holds each unit to the Agent guards). A defined agent's file is read when a
 session starts: a change to one reaches a session's dispatches after it restarts.

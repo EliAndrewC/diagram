@@ -15,7 +15,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/reviews/src/reviews/owed.rs names the reviews a delta owes"
+      "what": "rust/gate/crates/review_owed/src/reviews/owed.rs names the reviews a delta owes"
     },
     {
       "kind": "tool",
@@ -32,16 +32,16 @@
     {"tests": "rust/gate/crates/arbiter/src/arbiter/tests.rs", "why": "how the arbiter's rulings, asks and fixes are recorded and read (ROUND_ARBITER_RULES_AT_TRIPWIRE's); of this card only unit_ruled is read there, asserted by arbiter/tests.rs::verdicts_read_the_spec_and_its_rulings"},
     {"tests": "rust/gate/crates/arbiter/src/arbiter/tests/", "why": "how the arbiter's rulings, asks and fixes are recorded and read (ROUND_ARBITER_RULES_AT_TRIPWIRE's); of this card only unit_ruled is read there, asserted by arbiter/tests.rs::verdicts_read_the_spec_and_its_rulings"},
     {
-      "tests": "rust/gate/crates/reviews/src/reviews/owed/hidden/tests.rs::each_engine_is_asked_once",
+      "tests": "rust/gate/crates/review_owed/src/reviews/owed/hidden/tests.rs::each_engine_is_asked_once",
       "why": "reading plumbing (the parser, the slugs, the pool's folders, the command line) that no card rule states"
     },
-    {"tests": "rust/gate/crates/reviews/src/reviews/owed/marks/tests.rs", "why": "reading plumbing (the parser, the slugs, the pool's folders, the command line) that no card rule states"},
+    {"tests": "rust/gate/crates/review_owed/src/reviews/owed/marks/tests.rs", "why": "reading plumbing (the parser, the slugs, the pool's folders, the command line) that no card rule states"},
     {
-      "tests": "rust/gate/crates/reviews/src/reviews/owed/redrawn/tests.rs::the_item_reader_reads_to_the_end_of_what_is_left_open",
+      "tests": "rust/gate/crates/review_owed/src/reviews/owed/redrawn/tests.rs::the_item_reader_reads_to_the_end_of_what_is_left_open",
       "why": "reading plumbing (the parser, the slugs, the pool's folders, the command line) that no card rule states"
     },
-    {"tests": "rust/gate/crates/reviews/src/reviews/owed/tests.rs", "why": "reading plumbing (the parser, the slugs, the pool's folders, the command line) that no card rule states"},
-    {"tests": "rust/gate/crates/reviews/src/reviews/prereq/tests.rs", "why": "the prerequisites of a dispatch and the record a review writes, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH); ships_on_verdict is asserted by the two tests beside them that cite it"},
+    {"tests": "rust/gate/crates/review_owed/src/reviews/owed/tests.rs", "why": "reading plumbing (the parser, the slugs, the pool's folders, the command line) that no card rule states"},
+    {"tests": "rust/gate/crates/review_owed/src/reviews/prereq/tests.rs", "why": "the prerequisites of a dispatch and the record a review writes, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH); ships_on_verdict is asserted by the two tests beside them that cite it"},
     {"tests": "rust/guard/run_state/src/guards/pair_hooks/dropped/tests.rs", "why": "the transcript's reading and where the drops are kept: a file it cannot read, a directory that is no repository, the develop branch layout"},
     {"tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs", "why": "when a review may be dispatched, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY); dispatch_answered is asserted by a_turn_may_not_end_with_a_dropped_dispatch"},
     {

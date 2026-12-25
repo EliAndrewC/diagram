@@ -42,7 +42,7 @@
       "citation": "// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/left/whose.rs",
+      "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/left/whose.rs",
       "citation": "// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
     },
     {
@@ -76,7 +76,7 @@
     "rust/gate/crates/checks/src/checks/guard_deps/tests.rs",
     "rust/gate/crates/checks/src/checks/tests.rs",
     "rust/gate/crates/measure_time/src/measure/task_time/wakes.rs",
-    "rust/gate/crates/reviews/src/reviews/ledger_passes/left/whose.rs",
+    "rust/gate/crates/review_ledger/src/reviews/ledger_passes/left/whose.rs",
     "rust/guard/CLAUDE.md",
     "rust/guard/Cargo.toml",
     "scripts/gates/static-run.sh"
@@ -241,7 +241,7 @@
       "rule": "GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/left/whose.rs",
+      "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/left/whose.rs",
       "rule": "GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
     },
     {

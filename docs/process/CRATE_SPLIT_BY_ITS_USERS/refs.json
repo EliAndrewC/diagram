@@ -26,6 +26,14 @@
       "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
     },
     {
+      "file": "rust/gate/crates/review_ledger/Cargo.toml",
+      "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "rust/gate/crates/review_owed/Cargo.toml",
+      "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
       "file": "rust/gate/src/lib.rs",
       "citation": "// PROCESS: CRATE_SPLIT_BY_ITS_USERS.program_per_area"
     },
@@ -73,6 +81,8 @@
     "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/CLAUDE.md",
     "rust/gate/crates/comments/Cargo.toml",
+    "rust/gate/crates/review_ledger/Cargo.toml",
+    "rust/gate/crates/review_owed/Cargo.toml",
     "rust/gate/src/lib.rs",
     "rust/gate/src/tests.rs",
     "rust/guard/shared/base/Cargo.toml",
@@ -202,6 +212,42 @@
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-24/519-t35-two-crate-cuts/results.md",
       "name": "519 T35"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/527-t60-five-crates/cuts.py",
+      "name": "527 T60"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/527-t60-five-crates/graph.py",
+      "name": "501 T90"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/527-t60-five-crates/replay.py",
+      "name": "477 T664"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/527-t60-five-crates/replay.py",
+      "name": "497 T93"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/527-t60-five-crates/replay.py",
+      "name": "501 T90"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/527-t60-five-crates/results.md",
+      "name": "477 T664"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/527-t60-five-crates/results.md",
+      "name": "501 T90"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/527-t60-five-crates/results.md",
+      "name": "519 T35"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/527-t60-five-crates/results.md",
+      "name": "527 T60"
     }
   ],
   "rules": [
@@ -227,6 +273,22 @@
     },
     {
       "file": "rust/gate/crates/comments/Cargo.toml",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
+    },
+    {
+      "file": "rust/gate/crates/review_ledger/Cargo.toml",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "rust/gate/crates/review_ledger/Cargo.toml",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
+    },
+    {
+      "file": "rust/gate/crates/review_owed/Cargo.toml",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "rust/gate/crates/review_owed/Cargo.toml",
       "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
     },
     {

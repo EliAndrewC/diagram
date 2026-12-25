@@ -42,7 +42,7 @@
       "citation": "// PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/coverage/words.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/coverage/words.rs",
       "citation": "// PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed"
     }
   ],
@@ -64,8 +64,8 @@
     "rust/gate/crates/core/src/quoted.rs",
     "rust/gate/crates/process_checks/src/checks/process_coverage/notes.rs",
     "rust/gate/crates/process_checks/src/checks/process_coverage/tests.rs",
-    "rust/gate/crates/reviews/src/reviews/coverage/tests.rs",
-    "rust/gate/crates/reviews/src/reviews/coverage/words.rs"
+    "rust/gate/crates/review_owed/src/reviews/coverage/tests.rs",
+    "rust/gate/crates/review_owed/src/reviews/coverage/words.rs"
   ],
   "names": [
     {
@@ -190,7 +190,7 @@
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/coverage/tests.rs"
+      "name": "rust/gate/crates/review_owed/src/reviews/coverage/tests.rs"
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-22T22-18-38Z/commands.txt",
@@ -611,11 +611,11 @@
       "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/coverage/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/coverage/tests.rs",
       "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/coverage/words.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/coverage/words.rs",
       "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed"
     }
   ]

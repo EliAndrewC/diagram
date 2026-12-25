@@ -7,7 +7,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_reviews::reviews::census::{class_of, finding_key};
+use l7r_gate_review_ledger::reviews::census::{class_of, finding_key};
 use serde_json::{json, Map, Value};
 
 use super::reply;

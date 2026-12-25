@@ -562,7 +562,7 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
             let all = [landing::of(dir, &ask.landing), ask.batch.clone()].concat();
             landing::fix_hold_landing(dir, root, &all, &[task.to_owned()])
         },
-        l7r_gate_reviews::reviews::checkpoint::hold(root, None),
+        l7r_gate_review_owed::reviews::checkpoint::hold(root, None),
         // PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick
         // PROCESS: TASK_APPROACH_ANSWERED.where_section_owed
         match &host {

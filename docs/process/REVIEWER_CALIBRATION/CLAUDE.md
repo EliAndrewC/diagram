@@ -1,6 +1,6 @@
 A reviewer's adversarialness is read by one measure for every reviewer, too harsh or too lenient against GUESS lines
 
-**Run by** `make reviewer-calibration [JSON=1]` (`rust/gate/crates/reviews/src/reviews/calibration.rs`), by hand.
+**Run by** `make reviewer-calibration [JSON=1]` (`rust/gate/crates/review_ledger/src/reviews/calibration.rs`), by hand.
 
 - `one_ident`: this ident alone records a reviewer's calibration; a reviewer's own decision points here for it.
 - `too_harsh`: a reviewer reads too harsh above `HARSH_WORDING` (0.25) of its findings fixed with no visible change, or above

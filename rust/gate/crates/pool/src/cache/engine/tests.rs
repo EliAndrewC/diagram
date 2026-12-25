@@ -159,7 +159,7 @@ fn the_launcher_names_a_fresh_binary_or_says_why_not() {
 fn a_drawing_is_drawn_from_its_engines_sources_and_specs_alone() {
     for p in [
         "rust/gate/crates/lane/src/lane.rs",
-        "rust/gate/crates/reviews/src/reviews/owed.rs",
+        "rust/gate/crates/review_owed/src/reviews/owed.rs",
         "rust/guard/src/guards/pool_idle_hooks.rs",
         "scripts/gates/review-gate.sh",
         "l7r/diagram/knobs.json",

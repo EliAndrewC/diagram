@@ -13,7 +13,7 @@ l7r_gate_comments = { path = "../comments" }
 l7r_gate_core = { path = "../core" }
 l7r_gate_land_base = { path = "../land_base" }
 l7r_gate_plan = { path = "../plan" }
-l7r_gate_reviews = { path = "../reviews" }
+l7r_gate_review_ledger = { path = "../review_ledger" }
 l7r_gate_task_base = { path = "../task_base" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }

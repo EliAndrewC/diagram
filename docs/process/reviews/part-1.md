@@ -10,7 +10,7 @@ Part 1 of [reviews.md](../reviews.md), which lists every part; split by its own 
 <!-- PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.moved_hamlets_recorded -->
 A review check is owed only on the occasion its answer can change - never because an engine change moved a manifest. The GM, `specs/294-settlement-review-rethink/request.md`, "2026-10-01 - the scope, after the session's review of the process", and of the glyph
 review, as something run only when a new element is added to the map and not at other times (`specs/294-settlement-review-rethink/request.md`, "2026-10-01 - on the draft spec's open questions") - *"a
-category of thing"*. `l7r-gate reviews owed` (`rust/gate/crates/reviews/src/reviews/owed.rs`, feature 449 T89) is the one answer, asked by `make verify`, the pair guard and `review-gate.sh`:
+category of thing"*. `l7r-gate reviews owed` (`rust/gate/crates/review_owed/src/reviews/owed.rs`, feature 449 T89) is the one answer, asked by `make verify`, the pair guard and `review-gate.sh`:
 
 | check | owed when | looks at |
 |---|---|---|
@@ -23,7 +23,7 @@ category of thing"*. `l7r-gate reviews owed` (`rust/gate/crates/reviews/src/revi
 | `size-audit` | a sized kind new to a sheet (detected; on a sheet new to the pool, as for `glyph-check`); a new program (declared) | that kind's real size, then a band the registry holds |
 
 **A hand-drawn map awaiting conversion owes nothing.** The GM, 2026-10-01, `specs/294-settlement-review-rethink/request.md`, "The GM's ruling on the hand-drawn sheets (2026-10-01, asked through `escalation-check` under plan D8)". A settlement map in
-`legacy-hand-authored-pool/` is skipped by every occasion (`Folder::exempt` in `rust/gate/crates/reviews/src/reviews/owed.rs`); the sheet of a building or compound keeps its review wherever it
+`legacy-hand-authored-pool/` is skipped by every occasion (`Folder::exempt` in `rust/gate/crates/review_owed/src/reviews/owed.rs`); the sheet of a building or compound keeps its review wherever it
 lives.
 
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->

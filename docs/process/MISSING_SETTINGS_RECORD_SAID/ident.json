@@ -42,7 +42,7 @@
       "why": "the switches as set, thrown and shown, their record present or in a scratch tree"
     },
     {
-      "tests": "rust/gate/crates/reviews/src/reviews/checkpoint/tests.rs",
+      "tests": "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs",
       "why": "the hour, the hold and the step-back itself, not what a missing switch file means"
     },
     {

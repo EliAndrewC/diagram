@@ -83,8 +83,8 @@ Tests, the build that runs them, and every program that answers pass or fail. If
 
 The agents that judge work, what they are given to read, when a review is owed, and how its verdict is kept.
 
-- **Signs**: `.claude/agents/`, `.claude/workflows/`, `rust/gate/crates/reviews`, `rust/gate/crates/arbiter`,
-  `rust/gate/crates/plan`, `spec-cycle`, `spec-amend`, `spec-fidelity`, `escalation-check`, `tier-cycle`, and the words "plan
+- **Signs**: `.claude/agents/`, `.claude/workflows/`, `rust/gate/crates/reviews`, `rust/gate/crates/review_owed`,
+  `rust/gate/crates/review_ledger`, `rust/gate/crates/arbiter`, `rust/gate/crates/plan`, `spec-cycle`, `spec-amend`, `spec-fidelity`, `escalation-check`, `tier-cycle`, and the words "plan
   review" and "tier review".
 - **Examples**:
   - 474 T14: a reviewer's bundle came without the decisions the plan cited.

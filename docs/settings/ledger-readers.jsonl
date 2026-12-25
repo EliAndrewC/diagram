@@ -20,12 +20,12 @@
 {"file": "rust/gate/crates/measure_session/src/measure/tool_yield/records.rs", "reads": "the tool yield: rows counted"}
 {"file": "rust/gate/crates/pages/src/coord.rs", "reads": "a row linted before it is appended"}
 {"file": "rust/gate/crates/pages/src/runner/work.rs", "reads": "a page session's passes, each given its row"}
-{"file": "rust/gate/crates/reviews/src/reviews/calibration.rs", "reads": "each reviewer's calibration: its runs' rows counted by class and acted-on line - runs, not tasks (479 T13)"}
-{"file": "rust/gate/crates/reviews/src/reviews/census.rs", "reads": "the review census: rows counted by class"}
-{"file": "rust/gate/crates/reviews/src/reviews/ledger.rs", "reads": "the ledger's lint, its rows written and read as rows"}
-{"file": "rust/gate/crates/reviews/src/reviews/ledger_passes.rs", "reads": "each pass's row owed or written: passes, not tasks"}
-{"file": "rust/gate/crates/reviews/src/reviews/ledger_passes/on_staging.rs", "reads": "staging's rows read beside a landing's own, answering its passes: passes, not tasks (486 T09)"}
-{"file": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs", "reads": "the rows a cycle wrote committed alone onto HEAD's ledger: passes, not tasks (467 T42)"}
+{"file": "rust/gate/crates/review_ledger/src/reviews/calibration.rs", "reads": "each reviewer's calibration: its runs' rows counted by class and acted-on line - runs, not tasks (479 T13)"}
+{"file": "rust/gate/crates/review_ledger/src/reviews/census.rs", "reads": "the review census: rows counted by class"}
+{"file": "rust/gate/crates/review_ledger/src/reviews/ledger.rs", "reads": "the ledger's lint, its rows written and read as rows"}
+{"file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs", "reads": "each pass's row owed or written: passes, not tasks"}
+{"file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/on_staging.rs", "reads": "staging's rows read beside a landing's own, answering its passes: passes, not tasks (486 T09)"}
+{"file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/own_commit.rs", "reads": "the rows a cycle wrote committed alone onto HEAD's ledger: passes, not tasks (467 T42)"}
 {"file": "rust/gate/crates/task_add/src/task_withdraw.rs", "reads": "no row read: a commit changing only the ledger (with specs/ and docs/process/audits/) is a record, never a task's code (464 T156)"}
 {"file": "rust/gate/crates/task_tick/src/tick/refusal.rs", "reads": "the tick's riders: the file never compared with main"}
 {"file": "rust/guard/questions/src/guards/escalation_hooks.rs", "reads": "an escalation-check pass recorded: the pass's own row"}

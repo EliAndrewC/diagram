@@ -64,8 +64,8 @@
   ],
   "untested_by_design": [
     {"tests": "rust/guard/shared/check_rounds/src/checks/arbiter/tests.rs::a_trigger_naming_a_moved_task_is_read_in_its_new_feature", "why": "the feature a trigger naming a moved task is read in (489 T27); no message of the card is what it asserts"},
-    {"tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/tests.rs", "why": "the ledger's owed passes and rows; the card is cited for a message's list, which none of these asserts"},
-    {"tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/tests/recipe.rs", "why": "the make recipe's words handed to the gate; no rule of the card"},
+    {"tests": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/tests.rs", "why": "the ledger's owed passes and rows; the card is cited for a message's list, which none of these asserts"},
+    {"tests": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/tests/recipe.rs", "why": "the make recipe's words handed to the gate; no rule of the card"},
     {"tests": "rust/guard/shared/check_rounds/src/checks/handle/tests.rs", "why": "the check rounds' holds and counts; no rule of the card is what these assert"},
     {"tests": "rust/guard/run_state/src/guards/finished_run_hooks/tests/detached.rs", "why": "the finished-run guard's reading of a background call's shell under init (499 T64); no message's list is what it asserts"},
     {"tests": "rust/guard/run_state/src/guards/finished_run_hooks/tests/quiet.rs", "why": "the finished-run guard's list of the runs a Stop is held for; no message's list is what it asserts"},

@@ -69,7 +69,7 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         // the review passes are costed from the process's own directory and `$HOME`
         Some("feature-report") => feature_report::cli(
             rest,
-            &l7r_gate_reviews::reviews::ledger_passes::Env::of_process(),
+            &l7r_gate_review_ledger::reviews::ledger_passes::Env::of_process(),
         ),
         Some("task-time") => task_time::cli(rest, &home().join(".claude/projects"), tool_yield::now()),
         // two windows of `task-time` side by side

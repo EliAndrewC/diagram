@@ -23,7 +23,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/reviews/src/reviews/prereq.rs reads the paired gate, answers the prerequisites and records a verdict beside a red one NOT-REVIEWABLE"
+      "what": "rust/gate/crates/review_owed/src/reviews/prereq.rs reads the paired gate, answers the prerequisites and records a verdict beside a red one NOT-REVIEWABLE"
     },
     {
       "kind": "tool",
@@ -38,15 +38,15 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/gate/crates/reviews/src/reviews/prereq/tests.rs",
+      "tests": "rust/gate/crates/review_owed/src/reviews/prereq/tests.rs",
       "why": "plumbing: the content keys, the command line and the figure pattern; and a verdict carried to its sheet, REVIEW_OWED_ON_OCCASION's; asserts no rule of this card but those its tests name"
     },
     {
-      "tests": "rust/gate/crates/reviews/src/reviews/prereq/scoped/tests.rs",
+      "tests": "rust/gate/crates/review_owed/src/reviews/prereq/scoped/tests.rs",
       "why": "the change-scoped round, REVIEW_OWED_ON_OCCASION.ships_on_verdict's; one step of a_nitpick_fixed_on_the_sheet_is_carried_by_a_clean_change_scoped_round does assert state_named, a round refused on a probe that failed, and its comment does not name the rule yet"
     },
     {
-      "tests": "rust/gate/crates/reviews/src/reviews/prereq/tree/tests.rs",
+      "tests": "rust/gate/crates/review_owed/src/reviews/prereq/tree/tests.rs",
       "why": "plumbing: how a snapshot's record is read, whether it is whole, and which git directory holds it; asserts no rule of this card but those its tests name"
     },
     {

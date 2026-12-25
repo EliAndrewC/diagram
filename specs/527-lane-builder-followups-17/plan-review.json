@@ -1139,6 +1139,63 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T60": {
+   "section_sha256": "0d4efe155a1488d1076cc0df240187d35eb35222888c85f256a36cdc802c3e44",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-reviews-only",
+     "summary": "Of the five crates only l7r_gate_reviews is split; l7r_queue (its best cut), l7r_gate_lane_dispatch and l7r_gate_lane_batch stay whole at -0.05, -0.22 and -0.26 modeled hours, figures recorded.",
+     "class": "within",
+     "why": "The task line itself says a crate whose split spares no compile in the replay stays whole with its figure; these best cuts are negative."
+    },
+    {
+     "id": "D2-small-savings-declined",
+     "summary": "l7r_gate_rustc (0.03 h of 194.6) and the queue's handout cut (0.16%, plus 382 crate builds) stay whole although each figure is slightly positive, under the ident's 0.45% bar, and no task is filed for them.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Read literally the line keeps whole only a crate whose split spares no compile, so a positive saving declined is narrower than it. The line is the session's build and no GM words ask for these splits; its purpose is less waiting on compiles. A saving of about 0.015% of modeled hours, or 0.16% bought with 382 more crate builds, does not serve that purpose, and the constraint the section cites (saving_outweighs_cut) says a cut must pay. Both figures are stated openly and recorded in the declined-levers file, so nothing is dropped silently."
+    },
+    {
+     "id": "D3-instrument",
+     "summary": "Candidate cuts are priced by 501 T90's replay.py and not ranked by 497 T93's rank.py, which puts the queue first.",
+     "class": "within",
+     "why": "The ranking only sets which crate goes first; one crate has a cut that pays, so no order is left to set. The replay covers the last week's commits as the line asks, and the departure is stated with its reason."
+    },
+    {
+     "id": "D4-cut-by-users",
+     "summary": "l7r_gate_reviews is parted into review_owed, review_ledger and a lower l7r_gate_reviews, in one landing; two alternatives weighed and not taken.",
+     "class": "within",
+     "why": "It is the split the line asks for, along the module graph's knots, one source crate in the hand-in."
+    },
+    {
+     "id": "D5-module-paths",
+     "summary": "Files move whole, paths stand, lower names read by a private glob, items made pub where needed, no public re-export, manifests name the pieces used.",
+     "class": "within",
+     "why": "How the split is built, after the 499 T99 pattern the line names."
+    },
+    {
+     "id": "D6-fixtures-crate",
+     "summary": "Shared test fixtures become l7r_gate_review_worlds, a dev-dependency crate, not a testkit feature.",
+     "class": "within",
+     "why": "A means of the split; removes no test and takes nothing from what was asked."
+    },
+    {
+     "id": "D7-pointers",
+     "summary": "Live paths are re-pathed; records, measurements and archived specs stay as written.",
+     "class": "within",
+     "why": "Upkeep the move needs; historical records are not part of the ask."
+    },
+    {
+     "id": "D8-modeled-saving",
+     "summary": "Done is shown by the replay of the moved tree; compile memory and seconds are modeled, not measured.",
+     "class": "within",
+     "why": "The line names the replay as its measure, and the section says plainly what is modeled."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1570,6 +1627,18 @@
   },
   "### T63 Approach (checklist part A)": {
    "sha256": "0f82e34febc5e12eb1352e6bfd67dfa1d0f03678cd9da15aee83ead6a65bf694",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T60 (the tool crates past 20k lines: `l7r_gate_reviews` is parted by who uses what, and the others stay whole)": {
+   "sha256": "11a3be368b9c3b017947175105997fc8f19bba7d36b6ad58cd4b2e7661712560",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T60 Approach (checklist part A)": {
+   "sha256": "7792c1d13aae3ceac6749e7be9fe80990b141049419f909fdbe49877a9853e07",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -4219,6 +4288,124 @@
      "summary": "No code reads old entries' reasons to guess a condition",
      "class": "within",
      "why": "The go-through covers the old entries by hand, so none is left uncovered."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T60 (the tool crates past 20k lines: `l7r_gate_reviews` is parted by who uses what, and the others stay whole)",
+    "### T60 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-reviews-only",
+     "summary": "Of the five crates only l7r_gate_reviews is split; l7r_queue (its best cut), l7r_gate_lane_dispatch and l7r_gate_lane_batch stay whole at -0.05, -0.26 and -0.22 modeled hours, figures recorded.",
+     "class": "within",
+     "why": "The task line itself says a crate whose split spares no compile in the replay stays whole with its figure; these best cuts are negative."
+    },
+    {
+     "id": "D2-small-savings-declined",
+     "summary": "l7r_gate_rustc (0.03 h of 194.6) and the queue's handout cut (0.16%, plus 382 crate builds) stay whole although each figure is slightly positive, under the ident's 0.45% bar, and no task is filed for them.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Read literally the line keeps whole only a crate whose split spares no compile, so a positive saving declined is narrower than it. The line is the session's build and no GM words ask for these splits; its purpose is less waiting on compiles. A saving of about 0.015% of modeled hours, or 0.16% bought with 382 more crate builds, does not serve that purpose, and the constraint the section cites (saving_outweighs_cut) says a cut must pay. Both figures are stated openly and recorded in the declined-levers file, so nothing is dropped silently."
+    },
+    {
+     "id": "D3-instrument",
+     "summary": "Candidate cuts are priced by 501 T90's replay.py and not ranked by 497 T93's rank.py, which puts the queue first.",
+     "class": "within",
+     "why": "The ranking only sets which crate goes first; one crate has a cut that pays, so no order is left to set. The replay covers the last week's commits as the line asks, and the departure is stated with its reason."
+    },
+    {
+     "id": "D4-cut-by-users",
+     "summary": "l7r_gate_reviews is parted into review_owed, review_ledger and a lower l7r_gate_reviews, in one landing; two alternatives weighed and not taken.",
+     "class": "within",
+     "why": "It is the split the line asks for, along the module graph's knots, one source crate in the hand-in."
+    },
+    {
+     "id": "D5-module-paths",
+     "summary": "Files move whole, paths stand, lower names read by a private glob, items made pub where needed, no public re-export, manifests name the pieces used.",
+     "class": "within",
+     "why": "How the split is built, after the 499 T99 pattern the line names."
+    },
+    {
+     "id": "D6-fixtures-crate",
+     "summary": "Shared test fixtures become l7r_gate_review_worlds, a dev-dependency crate, not a testkit feature.",
+     "class": "within",
+     "why": "A means of the split; removes no test and takes nothing from what was asked."
+    },
+    {
+     "id": "D7-pointers",
+     "summary": "Live paths are re-pathed; records, measurements and archived specs stay as written.",
+     "class": "within",
+     "why": "Upkeep the move needs; historical records are not part of the ask."
+    },
+    {
+     "id": "D8-modeled-saving",
+     "summary": "Done is shown by the replay of the moved tree; compile memory and seconds are modeled, not measured.",
+     "class": "within",
+     "why": "The line names the replay as its measure, and the section says plainly what is modeled."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T60 (the tool crates past 20k lines: `l7r_gate_reviews` is parted by who uses what, and the others stay whole)",
+    "### T60 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-reviews-only",
+     "summary": "Of the five crates only l7r_gate_reviews is split; l7r_queue (its best cut), l7r_gate_lane_dispatch and l7r_gate_lane_batch stay whole at -0.05, -0.22 and -0.26 modeled hours, figures recorded.",
+     "class": "within",
+     "why": "The task line itself says a crate whose split spares no compile in the replay stays whole with its figure; these best cuts are negative."
+    },
+    {
+     "id": "D2-small-savings-declined",
+     "summary": "l7r_gate_rustc (0.03 h of 194.6) and the queue's handout cut (0.16%, plus 382 crate builds) stay whole although each figure is slightly positive, under the ident's 0.45% bar, and no task is filed for them.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Read literally the line keeps whole only a crate whose split spares no compile, so a positive saving declined is narrower than it. The line is the session's build and no GM words ask for these splits; its purpose is less waiting on compiles. A saving of about 0.015% of modeled hours, or 0.16% bought with 382 more crate builds, does not serve that purpose, and the constraint the section cites (saving_outweighs_cut) says a cut must pay. Both figures are stated openly and recorded in the declined-levers file, so nothing is dropped silently."
+    },
+    {
+     "id": "D3-instrument",
+     "summary": "Candidate cuts are priced by 501 T90's replay.py and not ranked by 497 T93's rank.py, which puts the queue first.",
+     "class": "within",
+     "why": "The ranking only sets which crate goes first; one crate has a cut that pays, so no order is left to set. The replay covers the last week's commits as the line asks, and the departure is stated with its reason."
+    },
+    {
+     "id": "D4-cut-by-users",
+     "summary": "l7r_gate_reviews is parted into review_owed, review_ledger and a lower l7r_gate_reviews, in one landing; two alternatives weighed and not taken.",
+     "class": "within",
+     "why": "It is the split the line asks for, along the module graph's knots, one source crate in the hand-in."
+    },
+    {
+     "id": "D5-module-paths",
+     "summary": "Files move whole, paths stand, lower names read by a private glob, items made pub where needed, no public re-export, manifests name the pieces used.",
+     "class": "within",
+     "why": "How the split is built, after the 499 T99 pattern the line names."
+    },
+    {
+     "id": "D6-fixtures-crate",
+     "summary": "Shared test fixtures become l7r_gate_review_worlds, a dev-dependency crate, not a testkit feature.",
+     "class": "within",
+     "why": "A means of the split; removes no test and takes nothing from what was asked."
+    },
+    {
+     "id": "D7-pointers",
+     "summary": "Live paths are re-pathed; records, measurements and archived specs stay as written.",
+     "class": "within",
+     "why": "Upkeep the move needs; historical records are not part of the ask."
+    },
+    {
+     "id": "D8-modeled-saving",
+     "summary": "Done is shown by the replay of the moved tree; compile memory and seconds are modeled, not measured.",
+     "class": "within",
+     "why": "The line names the replay as its measure, and the section says plainly what is modeled."
     }
    ]
   }

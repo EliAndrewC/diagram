@@ -10,7 +10,7 @@ use std::path::Path;
 // passes are priced from the transcripts under `home`.
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply
 pub fn written(tree: &Path, home: &str) -> String {
-    use l7r_gate_reviews::reviews::ledger_passes::{cli, Env};
+    use l7r_gate_review_ledger::reviews::ledger_passes::{cli, Env};
     let ledger = tree.join(l7r_records::ledger::folder::DIR);
     let args = [
         "--write-plan-reviews".to_owned(),

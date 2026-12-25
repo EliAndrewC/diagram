@@ -118,7 +118,7 @@ repository root; a test is in its module's `tests.rs` or the `*_tests.rs` file n
 | tokens per agent, each message id once, advisor apart | `rust/gate/crates/measure_where/src/measure/where_time/columns/spent.rs` | `an_advisor_calls_tokens_are_booked_beside_the_builders_own` (`where_time/columns/spent_tests.rs`) |
 | an agent's minutes and tokens under its task, overlapping waits once | `rust/gate/crates/measure_where/src/measure/where_time/columns/spent.rs` | `two_agents_over_one_wait_are_booked_once_and_spent_under_their_tasks` (`where_time/columns/spent_tests.rs`) |
 | a turn as a reply after a tool result, against its context | `rust/gate/crates/measure_session/src/measure/turn_time.rs` | `a_turn_is_a_reply_after_a_tool_result` (`turn_time/tests.rs`) |
-| a review agent's cost from its transcript | `rust/gate/crates/reviews/src/reviews/ledger.rs` | `a_reviews_cost_is_its_transcripts_one_line_a_return` (`reviews/ledger/tests.rs`) |
+| a review agent's cost from its transcript | `rust/gate/crates/review_ledger/src/reviews/ledger.rs` | `a_reviews_cost_is_its_transcripts_one_line_a_return` (`reviews/ledger/tests.rs`) |
 | each subagent check's cost by agent type | `rust/gate/crates/trials/src/record/agent_census.rs` | `the_census_renders_each_agent_with_its_means_and_the_adhoc_block` (`agent_census/tests.rs`) |
 | the event-log line, appended and never refused | `rust/gate/crates/measure_session/src/measure/event_log.rs` (the line itself: `rust/guard/shared/event_log/src/guards/event_log_hooks.rs`) | `a_hook_payload_is_appended_and_never_refused` (`event_log/tests.rs`) |
 | a Phase line, one a timed step | `rust/gate/crates/measure_session/src/measure/event_log/phase.rs` | `each_span_writes_its_phase_line` (`event_log/phase/tests.rs`) |

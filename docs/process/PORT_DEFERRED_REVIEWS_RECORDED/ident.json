@@ -19,7 +19,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/reviews/src/reviews/owed/deferred.rs writes the rows and names those still owed; owed.rs owes them at integrated"
+      "what": "rust/gate/crates/review_owed/src/reviews/owed/deferred.rs writes the rows and names those still owed; owed.rs owes them at integrated"
     }
   ],
   "self_assessment": [
@@ -30,11 +30,11 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/gate/crates/reviews/src/reviews/owed/tests.rs",
+      "tests": "rust/gate/crates/review_owed/src/reviews/owed/tests.rs",
       "why": "which reviews a delta owes and how its occasions are read (REVIEW_OWED_ON_OCCASION's), not what becomes of one set aside"
     },
     {
-      "tests": "rust/gate/crates/reviews/src/reviews/owed/tests/",
+      "tests": "rust/gate/crates/review_owed/src/reviews/owed/tests/",
       "why": "which reviews a delta owes and how its occasions are read (REVIEW_OWED_ON_OCCASION's), not what becomes of one set aside"
     }
   ]

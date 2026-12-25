@@ -1,31 +1,25 @@
-# The review checks' tooling (feature 449 T92's split): `l7r-gate reviews`.
+# The review checks' shared tooling (feature 449 T92's split): the tier review, why a feature may not close, the GM-review queue, the
+# commit lock. What a delta owes is `l7r_gate_review_owed`, and the ledger `l7r_gate_review_ledger`, both on this one (527 T60).
 [package]
 name = "l7r_gate_reviews"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
-# What the tests read of the tree at run time (feature 449 T93): the agent sync's real-tree test (feature 449 T136) holds the three modal
-# checks' agent files to their sources; the Makefile, whose `ledger-owed` recipe a test runs (484 T43). A change there runs it again.
-[package.metadata.l7r]
-reads = [".claude/agents/", "docs/guidance/maps/modals.md", "docs/guidance/maps/modals/", "Makefile"]
-
 [dependencies]
 fancy-regex = { workspace = true }
 l7r_gate_core = { path = "../core" }
-l7r_gate_pool = { path = "../pool" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }
 # the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)
 l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
 l7r_hooks = { path = "../../../guard/shared/hooks" }
 l7r_lane = { path = "../../../guard/shared/lane" }
-l7r_event_log = { path = "../../../guard/shared/event_log" }
-serde = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
 l7r_gate_core = { path = "../core", features = ["testkit"] }
+l7r_gate_review_worlds = { path = "../review_worlds" }
 
 [lints]
 workspace = true

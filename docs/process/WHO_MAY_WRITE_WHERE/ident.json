@@ -57,19 +57,19 @@
     },
     {"tests": "rust/gate/crates/task_brief/src/builder_brief/tests/", "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"},
     {
-      "tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs::a_ledger_in_no_repository_or_with_no_head_is_refused",
+      "tests": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/own_commit/tests.rs::a_ledger_in_no_repository_or_with_no_head_is_refused",
       "why": "plumbing: the commit's refusal where git has no repository or no HEAD"
     },
     {
-      "tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs::each_failing_step_says_its_own_words",
+      "tests": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/own_commit/tests.rs::each_failing_step_says_its_own_words",
       "why": "plumbing: the words of a failed git or file step, and the retries given up"
     },
     {
-      "tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs::a_try_at_a_head_that_moved_commits_nothing",
+      "tests": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/own_commit/tests.rs::a_try_at_a_head_that_moved_commits_nothing",
       "why": "plumbing: one try's compare-and-swap of HEAD, no rule's outcome"
     },
     {
-      "tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs::a_commit_waits_on_the_tree_s_commit_lock",
+      "tests": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/own_commit/tests.rs::a_commit_waits_on_the_tree_s_commit_lock",
       "why": "plumbing: the tree's commit lock, held against a filing, which no rule of this card holds"
     },
     {"tests": "tests/hooks/test-builder-confine-hooks.sh::a1 Bash \"$(b 'make rust-test CRATE=rust/guard')\" 'is a light tree, where nothing does'", "why": "the same guard's build refusal (light.rs, 497 T09), nothing compiled in a light builder's tree, which no rule of this card holds"},

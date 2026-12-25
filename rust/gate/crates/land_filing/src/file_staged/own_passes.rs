@@ -14,7 +14,7 @@
 use std::path::Path;
 
 use l7r_base::log::Entry;
-use l7r_gate_reviews::reviews::ledger_passes::{cli, Env};
+use l7r_gate_review_ledger::reviews::ledger_passes::{cli, Env};
 
 // The days a pass is left to whatever ran it before the session's filing refuses on it. The day is a GUESS.
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses

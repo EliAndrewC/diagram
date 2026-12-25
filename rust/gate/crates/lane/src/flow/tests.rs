@@ -361,7 +361,7 @@ impl World {
     // the landing asks the ledger - over the tree it pushes: a row the hand-in should have carried and did not fails the world. It then
     // finds the tree clean and pushes HEAD to main.
     fn push(lane: &Path, home: &str) {
-        use l7r_gate_reviews::reviews::ledger_passes::{cli, Env};
+        use l7r_gate_review_ledger::reviews::ledger_passes::{cli, Env};
         let ledger = lane.join(l7r_records::ledger::folder::DIR);
         let ledger = ledger.to_string_lossy().into_owned();
         let args = ["--ledger".to_owned(), ledger, "--refuse".to_owned()];

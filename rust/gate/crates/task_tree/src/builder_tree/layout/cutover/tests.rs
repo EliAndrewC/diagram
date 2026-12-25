@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use l7r_base::builder_pool::{self, Tree, LANE};
 use l7r_base::layout::{Layout, Shape, PARKED_PENDING};
 use l7r_gate_core::ci::fixtures::{commit, git, put};
-use l7r_gate_reviews::reviews::ledger_passes::{settled, unanswered, Pass, SETTLED};
+use l7r_gate_review_ledger::reviews::ledger_passes::{settled, unanswered, Pass, SETTLED};
 use l7r_lane::lane_hold::{self, Hold};
 use l7r_records::ledger::MEASURED_HEADING;
 

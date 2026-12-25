@@ -39,7 +39,10 @@ Each has its own `CLAUDE.md`, which says which of its files to open. What a crat
 |---|---|
 | [`plan`](crates/plan/CLAUDE.md) | a plan's sections, what review it owes, a verdict, the plan lint |
 | [`plan_procedure`](crates/plan_procedure/CLAUDE.md) | `make procedure-close`, `procedure-take`, `procedure-apply`; the `l7r-gate plan` command line, above `plan`'s |
-| [`reviews`](crates/reviews/CLAUDE.md) | which reviews are owed, their verdicts, the review ledger, the GM-review queue |
+| [`reviews`](crates/reviews/CLAUDE.md) | the tier review, the GM-review queue, why a feature may not close; what the two crates below read |
+| [`review_owed`](crates/review_owed/CLAUDE.md) | which reviews are owed, their verdicts, what a reviewer is given, the hourly checkpoint |
+| [`review_ledger`](crates/review_ledger/CLAUDE.md) | the review ledger, a pass's row, the census and the reviewers' calibration |
+| [`review_worlds`](crates/review_worlds/CLAUDE.md) | the scratch worlds the tests of those three stand in |
 | [`wait_reply`](crates/wait_reply/CLAUDE.md) | `make wait-reply`, and the saved close-out's dry run |
 | [`arbiter`](crates/arbiter/CLAUDE.md) | the round arbiter's rulings and tripwires |
 | [`task`](crates/task/CLAUDE.md) | the task gate's command line alone; the work is the five below |

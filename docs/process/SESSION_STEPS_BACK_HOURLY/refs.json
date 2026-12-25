@@ -26,43 +26,43 @@
       "citation": "<!-- PROCESS: SESSION_STEPS_BACK_HOURLY.ruling_restarts_hour -->"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
       "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.hour_of_work"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
       "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.hour_of_work"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
       "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.opened_past_hour"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
       "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.opened_past_hour"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
       "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.opened_past_hour"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
       "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.ruling_restarts_hour"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
       "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
       "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
       "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
       "citation": "// PROCESS: SESSION_STEPS_BACK_HOURLY.tick_held"
     },
     {
@@ -91,8 +91,8 @@
     "docs/process/reviews/part-1.md",
     "docs/process/reviews/round-arbiter-hour.md",
     "docs/records/measurements/2026-12-24/citation-trials/REVIEW_ONE_UNIT_PER_DISPATCH.md",
-    "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
-    "rust/gate/crates/reviews/src/reviews/checkpoint/tests.rs",
+    "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
+    "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs",
     "rust/guard/run_state/src/guards/pair_hooks.rs",
     "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
     "tests/hooks/test-pair-hooks.sh"
@@ -120,15 +120,15 @@
     },
     {
       "file": "docs/process/SESSION_STEPS_BACK_HOURLY/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/checkpoint.rs"
+      "name": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs"
     },
     {
       "file": "docs/process/SESSION_STEPS_BACK_HOURLY/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/checkpoint/tests.rs"
+      "name": "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs"
     },
     {
       "file": "docs/process/SESSION_STEPS_BACK_HOURLY/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/glyph.rs"
+      "name": "rust/gate/crates/review_owed/src/reviews/glyph.rs"
     },
     {
       "file": "docs/process/SESSION_STEPS_BACK_HOURLY/ident.json",
@@ -181,43 +181,43 @@
       "rule": "SESSION_STEPS_BACK_HOURLY.ruling_restarts_hour"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
       "rule": "SESSION_STEPS_BACK_HOURLY.hour_of_work"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
       "rule": "SESSION_STEPS_BACK_HOURLY.opened_past_hour"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
       "rule": "SESSION_STEPS_BACK_HOURLY.ruling_restarts_hour"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
       "rule": "SESSION_STEPS_BACK_HOURLY.switch_suspends"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
       "rule": "SESSION_STEPS_BACK_HOURLY.tick_held"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs",
       "rule": "SESSION_STEPS_BACK_HOURLY.hour_of_work"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs",
       "rule": "SESSION_STEPS_BACK_HOURLY.opened_past_hour"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs",
       "rule": "SESSION_STEPS_BACK_HOURLY.ruling_restarts_hour"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs",
       "rule": "SESSION_STEPS_BACK_HOURLY.switch_suspends"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/checkpoint/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs",
       "rule": "SESSION_STEPS_BACK_HOURLY.tick_held"
     },
     {

@@ -11,7 +11,7 @@
   ],
   "enforcement": [
     {"kind": "tool", "what": "rust/guard/session/src/guards/agent_prefix_hooks.rs cites it: an Agent call whose prompt repeats a block of an earlier one is refused"},
-    {"kind": "tool", "what": "rust/gate/crates/reviews/src/reviews/agent_sync.rs cites it: make agent-sync writes a shared source into its agents' files, and its test fails a copy that differs"},
+    {"kind": "tool", "what": "rust/gate/crates/review_ledger/src/reviews/agent_sync.rs cites it: make agent-sync writes a shared source into its agents' files, and its test fails a copy that differs"},
     {"kind": "tool", "what": "rust/gate/crates/lane_dispatch/src/dispatch.rs cites it: cache_flags gives the lane's headless launches their flags"}
   ],
   "self_assessment": [
@@ -20,9 +20,9 @@
   "untested_by_design": [
     {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/tests/e2e.rs", "why": "how a started agent is waited on, fed, logged and stopped; no text of its launch"},
     {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/tests.rs", "why": "how the lane starts an agent and logs it; the two tests of the launch's cache flags name unchanging_first"},
-    {"tests": "rust/gate/crates/reviews/src/reviews/agent_sync/tests.rs::a_crlf_file_is_read_as_python_text_mode_reads_it", "why": "how a file's line ends are read"},
-    {"tests": "rust/gate/crates/reviews/src/reviews/agent_sync/tests.rs::a_file_unread_or_unwritten_is_the_pythons_raise", "why": "the exit when a file cannot be read or written"},
-    {"tests": "rust/gate/crates/reviews/src/reviews/agent_sync/tests.rs::a_bad_command_line_is_argparses_exit_two", "why": "the command line's own refusal"},
+    {"tests": "rust/gate/crates/review_ledger/src/reviews/agent_sync/tests.rs::a_crlf_file_is_read_as_python_text_mode_reads_it", "why": "how a file's line ends are read"},
+    {"tests": "rust/gate/crates/review_ledger/src/reviews/agent_sync/tests.rs::a_file_unread_or_unwritten_is_the_pythons_raise", "why": "the exit when a file cannot be read or written"},
+    {"tests": "rust/gate/crates/review_ledger/src/reviews/agent_sync/tests.rs::a_bad_command_line_is_argparses_exit_two", "why": "the command line's own refusal"},
     {"tests": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs::a_fourth_launch_within_the_window_is_a_wave", "why": "the hand-launched wave, AGENT_WAVE_THROUGH_WORKFLOW's rule, which the same guard file holds"},
     {"tests": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs::inside_a_repository_the_decider_is_reached", "why": "the hook's plumbing: a call in a repository reaches the decider"},
     {"tests": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs::the_switches_are_read_from_the_environment", "why": "the suite's clock and the wave rule's two switches"},

@@ -90,119 +90,119 @@
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.ships_on_verdict"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.change_detected"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.change_detected"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.drawn_first"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.hand_drawn_exempt"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/declared.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/declared.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/declared.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/declared.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/declared.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/declared.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/declared.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/declared.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/declared.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/declared.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/declared.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/declared.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/declared.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/declared.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/declared.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/declared.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/discharged.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/discharged.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.ruling_discharges"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/discharged.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/discharged.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.ruling_discharges"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/discharged.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/discharged.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.ruling_discharges"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/hidden.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/hidden.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.drawn_first"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/marks.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/marks.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.change_detected"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/marks.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/marks.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.ruling_discharges"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/redrawn.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/redrawn.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.change_detected"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/redrawn.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/redrawn.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.change_detected"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/redrawn/placed.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/redrawn/placed.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.ships_on_verdict"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.ships_on_verdict"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq/scoped.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq/scoped.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.ships_on_verdict"
     },
     {
@@ -331,23 +331,23 @@
     "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.ours",
     "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.resolved",
     "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.theirs",
-    "rust/gate/crates/reviews/src/reviews/owed.rs",
-    "rust/gate/crates/reviews/src/reviews/owed/declared.rs",
-    "rust/gate/crates/reviews/src/reviews/owed/discharged.rs",
-    "rust/gate/crates/reviews/src/reviews/owed/discharged/tests.rs",
-    "rust/gate/crates/reviews/src/reviews/owed/hidden.rs",
-    "rust/gate/crates/reviews/src/reviews/owed/hidden/tests.rs",
-    "rust/gate/crates/reviews/src/reviews/owed/marks.rs",
-    "rust/gate/crates/reviews/src/reviews/owed/marks/tests.rs",
-    "rust/gate/crates/reviews/src/reviews/owed/redrawn.rs",
-    "rust/gate/crates/reviews/src/reviews/owed/redrawn/placed.rs",
-    "rust/gate/crates/reviews/src/reviews/owed/redrawn/tests.rs",
-    "rust/gate/crates/reviews/src/reviews/owed/tests.rs",
-    "rust/gate/crates/reviews/src/reviews/owed/tests/declared.rs",
-    "rust/gate/crates/reviews/src/reviews/prereq.rs",
-    "rust/gate/crates/reviews/src/reviews/prereq/scoped.rs",
-    "rust/gate/crates/reviews/src/reviews/prereq/scoped/tests.rs",
-    "rust/gate/crates/reviews/src/reviews/prereq/tests.rs",
+    "rust/gate/crates/review_owed/src/reviews/owed.rs",
+    "rust/gate/crates/review_owed/src/reviews/owed/declared.rs",
+    "rust/gate/crates/review_owed/src/reviews/owed/discharged.rs",
+    "rust/gate/crates/review_owed/src/reviews/owed/discharged/tests.rs",
+    "rust/gate/crates/review_owed/src/reviews/owed/hidden.rs",
+    "rust/gate/crates/review_owed/src/reviews/owed/hidden/tests.rs",
+    "rust/gate/crates/review_owed/src/reviews/owed/marks.rs",
+    "rust/gate/crates/review_owed/src/reviews/owed/marks/tests.rs",
+    "rust/gate/crates/review_owed/src/reviews/owed/redrawn.rs",
+    "rust/gate/crates/review_owed/src/reviews/owed/redrawn/placed.rs",
+    "rust/gate/crates/review_owed/src/reviews/owed/redrawn/tests.rs",
+    "rust/gate/crates/review_owed/src/reviews/owed/tests.rs",
+    "rust/gate/crates/review_owed/src/reviews/owed/tests/declared.rs",
+    "rust/gate/crates/review_owed/src/reviews/prereq.rs",
+    "rust/gate/crates/review_owed/src/reviews/prereq/scoped.rs",
+    "rust/gate/crates/review_owed/src/reviews/prereq/scoped/tests.rs",
+    "rust/gate/crates/review_owed/src/reviews/prereq/tests.rs",
     "rust/guard/run_state/src/guards/pair_hooks.rs",
     "rust/guard/run_state/src/guards/pair_hooks/dropped.rs",
     "rust/guard/run_state/src/guards/pair_hooks/dropped/tests.rs",
@@ -367,15 +367,15 @@
     },
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
-      "name": "rust/gate/crates/reviews/src/reviews/owed.rs"
+      "name": "rust/gate/crates/review_owed/src/reviews/owed.rs"
     },
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
-      "name": "rust/gate/crates/reviews/src/reviews/owed/declared.rs"
+      "name": "rust/gate/crates/review_owed/src/reviews/owed/declared.rs"
     },
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
-      "name": "rust/gate/crates/reviews/src/reviews/owed/hidden.rs"
+      "name": "rust/gate/crates/review_owed/src/reviews/owed/hidden.rs"
     },
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
@@ -491,27 +491,27 @@
     },
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/owed.rs"
+      "name": "rust/gate/crates/review_owed/src/reviews/owed.rs"
     },
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/owed/hidden/tests.rs"
+      "name": "rust/gate/crates/review_owed/src/reviews/owed/hidden/tests.rs"
     },
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/owed/marks/tests.rs"
+      "name": "rust/gate/crates/review_owed/src/reviews/owed/marks/tests.rs"
     },
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/owed/redrawn/tests.rs"
+      "name": "rust/gate/crates/review_owed/src/reviews/owed/redrawn/tests.rs"
     },
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/owed/tests.rs"
+      "name": "rust/gate/crates/review_owed/src/reviews/owed/tests.rs"
     },
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/prereq/tests.rs"
+      "name": "rust/gate/crates/review_owed/src/reviews/prereq/tests.rs"
     },
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
@@ -728,139 +728,139 @@
       "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.drawn_first"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.hand_drawn_exempt"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.line_runnable"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.occasion_declared"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.undeclared_refused"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/declared.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/declared.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.line_runnable"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/declared.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/declared.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.occasion_declared"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/declared.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/declared.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.undeclared_refused"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/discharged.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/discharged.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.ruling_discharges"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/discharged/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/discharged/tests.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.ruling_discharges"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/hidden.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/hidden.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.drawn_first"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/hidden/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/hidden/tests.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.drawn_first"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/marks.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/marks.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/marks.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/marks.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.ruling_discharges"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/marks/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/marks/tests.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/marks/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/marks/tests.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.ruling_discharges"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/redrawn.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/redrawn.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/redrawn/placed.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/redrawn/placed.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.undeclared_refused"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/redrawn/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/redrawn/tests.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/redrawn/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/redrawn/tests.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.undeclared_refused"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/tests.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/tests.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.drawn_first"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/tests.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.hand_drawn_exempt"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/tests.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.occasion_declared"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/tests.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.undeclared_refused"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/tests/declared.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/tests/declared.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/tests/declared.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/tests/declared.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.line_runnable"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/tests/declared.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/tests/declared.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.occasion_declared"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/owed/tests/declared.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/tests/declared.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.undeclared_refused"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq/scoped.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq/scoped.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq/scoped/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq/scoped/tests.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq/tests.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
     },
     {

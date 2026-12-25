@@ -13,7 +13,7 @@
 //
 // The rows' one commit goes under `staging` by `make file-staged`'s own steps (`file_staged::file_rows`, its scratch tree, its swap
 // and its retries), never by a ref moved here. The ledger's check of a landing or of the lane reads `staging`'s rows beside its own
-// (`rust/gate/crates/reviews/src/reviews/ledger_passes/on_staging.rs`), so the landing goes on and the rows reach main with the
+// (`rust/gate/crates/review_ledger/src/reviews/ledger_passes/on_staging.rs`), so the landing goes on and the rows reach main with the
 // next batch. A landing with no `staging`, or a hand-in's first pass, files nothing and the check refuses; a filing that stops is
 // said, and the check refuses.
 

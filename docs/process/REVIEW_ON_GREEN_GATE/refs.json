@@ -42,39 +42,39 @@
       "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.reviewer_rereads"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq.rs",
       "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.figures_recorded"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq.rs",
       "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.findings_answered"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq.rs",
       "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.map_current"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq.rs",
       "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.red_voids"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq.rs",
       "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.snapshot_judged"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq.rs",
       "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.state_named"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq/scoped.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq/scoped.rs",
       "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.state_named"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq/tree.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq/tree.rs",
       "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.snapshot_judged"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq/verdict.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq/verdict.rs",
       "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.state_named"
     },
     {
@@ -189,12 +189,12 @@
     "docs/records/measurements/2026-12-24/citation-trials/REVIEW_ON_GREEN_GATE.md",
     "docs/records/review-ledger/2026-12-121.md",
     "rust/gate/crates/checks/src/checks/documents/settlement_review_contract.rs",
-    "rust/gate/crates/reviews/src/reviews/prereq.rs",
-    "rust/gate/crates/reviews/src/reviews/prereq/scoped.rs",
-    "rust/gate/crates/reviews/src/reviews/prereq/tests.rs",
-    "rust/gate/crates/reviews/src/reviews/prereq/tree.rs",
-    "rust/gate/crates/reviews/src/reviews/prereq/tree/tests.rs",
-    "rust/gate/crates/reviews/src/reviews/prereq/verdict.rs",
+    "rust/gate/crates/review_owed/src/reviews/prereq.rs",
+    "rust/gate/crates/review_owed/src/reviews/prereq/scoped.rs",
+    "rust/gate/crates/review_owed/src/reviews/prereq/tests.rs",
+    "rust/gate/crates/review_owed/src/reviews/prereq/tree.rs",
+    "rust/gate/crates/review_owed/src/reviews/prereq/tree/tests.rs",
+    "rust/gate/crates/review_owed/src/reviews/prereq/verdict.rs",
     "rust/guard/run_state/src/guards/pair_hooks.rs",
     "rust/guard/run_state/src/guards/pair_hooks/review.rs",
     "rust/guard/run_state/src/guards/pair_hooks/state.rs",
@@ -279,19 +279,19 @@
     },
     {
       "file": "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/prereq.rs"
+      "name": "rust/gate/crates/review_owed/src/reviews/prereq.rs"
     },
     {
       "file": "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/prereq/scoped/tests.rs"
+      "name": "rust/gate/crates/review_owed/src/reviews/prereq/scoped/tests.rs"
     },
     {
       "file": "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/prereq/tests.rs"
+      "name": "rust/gate/crates/review_owed/src/reviews/prereq/tests.rs"
     },
     {
       "file": "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/prereq/tree/tests.rs"
+      "name": "rust/gate/crates/review_owed/src/reviews/prereq/tree/tests.rs"
     },
     {
       "file": "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
@@ -408,63 +408,63 @@
       "rule": "REVIEW_ON_GREEN_GATE.reviewer_rereads"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq.rs",
       "rule": "REVIEW_ON_GREEN_GATE.figures_recorded"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq.rs",
       "rule": "REVIEW_ON_GREEN_GATE.findings_answered"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq.rs",
       "rule": "REVIEW_ON_GREEN_GATE.map_current"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq.rs",
       "rule": "REVIEW_ON_GREEN_GATE.red_voids"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq.rs",
       "rule": "REVIEW_ON_GREEN_GATE.snapshot_judged"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq.rs",
       "rule": "REVIEW_ON_GREEN_GATE.state_named"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq/scoped.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq/scoped.rs",
       "rule": "REVIEW_ON_GREEN_GATE.state_named"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq/tests.rs",
       "rule": "REVIEW_ON_GREEN_GATE.figures_recorded"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq/tests.rs",
       "rule": "REVIEW_ON_GREEN_GATE.findings_answered"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq/tests.rs",
       "rule": "REVIEW_ON_GREEN_GATE.map_current"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq/tests.rs",
       "rule": "REVIEW_ON_GREEN_GATE.red_voids"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq/tests.rs",
       "rule": "REVIEW_ON_GREEN_GATE.state_named"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq/tree.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq/tree.rs",
       "rule": "REVIEW_ON_GREEN_GATE.snapshot_judged"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq/tree/tests.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq/tree/tests.rs",
       "rule": "REVIEW_ON_GREEN_GATE.snapshot_judged"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/prereq/verdict.rs",
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq/verdict.rs",
       "rule": "REVIEW_ON_GREEN_GATE.state_named"
     },
     {

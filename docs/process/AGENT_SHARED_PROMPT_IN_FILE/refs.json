@@ -26,7 +26,7 @@
       "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.unchanging_first"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/agent_sync.rs",
+      "file": "rust/gate/crates/review_ledger/src/reviews/agent_sync.rs",
       "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file"
     },
     {
@@ -105,8 +105,8 @@
     "docs/records/review-ledger/2026-12-61.md",
     "rust/gate/crates/lane_dispatch/src/dispatch.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/tests.rs",
-    "rust/gate/crates/reviews/src/reviews/agent_sync.rs",
-    "rust/gate/crates/reviews/src/reviews/agent_sync/tests.rs",
+    "rust/gate/crates/review_ledger/src/reviews/agent_sync.rs",
+    "rust/gate/crates/review_ledger/src/reviews/agent_sync/tests.rs",
     "rust/guard/session/src/guards/agent_prefix_hooks.rs",
     "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs",
     "scripts/container/builder-brief.md",
@@ -187,11 +187,11 @@
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/agent_sync.rs"
+      "name": "rust/gate/crates/review_ledger/src/reviews/agent_sync.rs"
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/agent_sync/tests.rs"
+      "name": "rust/gate/crates/review_ledger/src/reviews/agent_sync/tests.rs"
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
@@ -268,11 +268,11 @@
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.unchanging_first"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/agent_sync.rs",
+      "file": "rust/gate/crates/review_ledger/src/reviews/agent_sync.rs",
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/agent_sync/tests.rs",
+      "file": "rust/gate/crates/review_ledger/src/reviews/agent_sync/tests.rs",
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file"
     },
     {

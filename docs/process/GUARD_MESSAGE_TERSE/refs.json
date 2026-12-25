@@ -22,7 +22,7 @@
       "citation": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes.rs",
+      "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
       "citation": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped"
     },
     {
@@ -179,7 +179,7 @@
     "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/record/src/record/stale_terms.rs",
     "rust/gate/crates/record/src/record/stale_terms/tests.rs",
-    "rust/gate/crates/reviews/src/reviews/ledger_passes.rs",
+    "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
     "rust/guard/command_rules/src/guards/static_runs_hooks.rs",
     "rust/guard/guide/04-writing-a-guard.md",
     "rust/guard/run_state/src/guards/blocked_fetch_hooks.rs",
@@ -280,11 +280,11 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/ledger_passes/tests.rs"
+      "name": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/tests.rs"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
-      "name": "rust/gate/crates/reviews/src/reviews/ledger_passes/tests/recipe.rs"
+      "name": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/tests/recipe.rs"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
@@ -421,10 +421,6 @@
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
       "name": "rust/gate/crates/record/src/record/stale_terms.rs"
-    },
-    {
-      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
-      "name": "rust/gate/crates/reviews/src/reviews/ledger_passes.rs"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
@@ -629,7 +625,7 @@
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
     },
     {
-      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes.rs",
+      "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
     },
     {

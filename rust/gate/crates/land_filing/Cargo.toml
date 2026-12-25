@@ -16,6 +16,7 @@ l7r_gate_land_base = { path = "../land_base" }
 l7r_gate_land_carry = { path = "../land_carry" }
 l7r_gate_plan = { path = "../plan" }
 l7r_gate_reviews = { path = "../reviews" }
+l7r_gate_review_ledger = { path = "../review_ledger" }
 l7r_gate_task_base = { path = "../task_base" }
 l7r_gate_task_tick = { path = "../task_tick" }
 l7r_base = { path = "../../../guard/shared/base" }

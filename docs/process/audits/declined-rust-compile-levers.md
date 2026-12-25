@@ -120,6 +120,10 @@ the pool's guards to `l7r_guard_builders` (11.0k) and the questions to `l7r_guar
 another, where 501 T90's cut had the questions build on `session` (1.48M lines a week not recompiled, against 1.35M). Over 48 commits a
 commit's own crates recompile 13.7k lines against 29.2k. Compile memory and seconds were not measured.
 
+527 T60 (`docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/527-t60-five-crates/results.md`, 2026-12-25) built `reviews`' cut
+in three: `review_owed` and `review_ledger` out, 0.64% of the modeled hours saved. Declined, 0.02% saved or less: `rustc`, `l7r_queue`,
+`lane_dispatch`, `lane_batch`. Reopened by a week's replay where a cut of one saves over 0.45%.
+
 The cuts of the shared crates and of `l7r_gate_core` by who uses which item (519 T23, T35) are in
 [`shared-crate-cuts.md`](shared-crate-cuts.md). 519 T35 built core's (`l7r_gate_comments`) and declined the queue's idle handout
 (`docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-24/519-t35-two-crate-cuts/results.md`, 2026-12-24).

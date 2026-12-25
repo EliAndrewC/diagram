@@ -19,7 +19,7 @@
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
-use l7r_gate_reviews::reviews::ledger_passes::line_key;
+use l7r_gate_review_ledger::reviews::ledger_passes::line_key;
 
 use l7r_gate_core::Reply;
 

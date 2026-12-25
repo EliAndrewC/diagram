@@ -3,7 +3,7 @@
 # review-tree.sh <feature> "<T1 [T2 ...]>" [extra paths...] - A MAP REVIEW'S PAIRED GATE JUDGED ON A SNAPSHOT OF THE BUNDLE'S OWN WORK
 # (feature 451 T164). `make verify T=<task(s)>` runs this: the gate (`make done`) and the review snapshot build in the review tree
 # (`<checkout>/.worktrees/review`), a worktree at a commit of the bundle's own files on HEAD, as the lane's landing worktree does; the snapshot's units are judged
-# by that gate's record (`rust/gate/crates/reviews/src/reviews/prereq/tree.rs`), never the session tree's green stamp.
+# by that gate's record (`rust/gate/crates/review_owed/src/reviews/prereq/tree.rs`), never the session tree's green stamp.
 #
 # WHY (observed 2026-11-22): with three builders in one clone the 449 T312 bundle's verify gate went red or "tree moved" four times on
 # other builders' half-done edits, seven of its ten finished verdicts were rewritten NOT-REVIEWABLE because a page session and a

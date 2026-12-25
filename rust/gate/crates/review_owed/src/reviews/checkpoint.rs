@@ -34,6 +34,7 @@ const ADMITTED: &str = "checkpoint-admitted";
 
 #[cfg(test)]
 thread_local! {
+    // PROCESS: NONE (a test build's counter)
     // How often this thread read the whole event log, for the test that holds `state_in` to one read.
     static READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }

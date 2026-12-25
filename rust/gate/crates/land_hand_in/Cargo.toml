@@ -22,6 +22,7 @@ l7r_gate_measure_where = { path = "../measure_where" }
 l7r_gate_plan = { path = "../plan" }
 l7r_gate_plan_procedure = { path = "../plan_procedure" }
 l7r_gate_reviews = { path = "../reviews" }
+l7r_gate_review_ledger = { path = "../review_ledger" }
 l7r_gate_task_add = { path = "../task_add" }
 l7r_gate_task_base = { path = "../task_base" }
 l7r_gate_task_brief = { path = "../task_brief" }

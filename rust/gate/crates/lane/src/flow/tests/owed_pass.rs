@@ -3,7 +3,7 @@
 // the filing then carries its row onto `staging`.
 
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_reviews::reviews::ledger_passes::{cli, Env};
+use l7r_gate_review_ledger::reviews::ledger_passes::{cli, Env};
 
 use super::{World, SPEC, STAGING};
 

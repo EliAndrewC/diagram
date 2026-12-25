@@ -14,6 +14,7 @@ l7r_gate_claims = { path = "../claims" }
 l7r_gate_core = { path = "../core" }
 l7r_gate_plan = { path = "../plan" }
 l7r_gate_reviews = { path = "../reviews" }
+l7r_gate_review_owed = { path = "../review_owed" }
 l7r_gate_task_base = { path = "../task_base" }
 l7r_gate_trials = { path = "../trials" }
 l7r_base = { path = "../../../guard/shared/base" }

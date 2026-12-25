@@ -16,7 +16,7 @@ omitClaudeMd: true
 Only on an OCCASION (feature 294, GM 2026-10-01): *"something that would be run only when a new element is added to the map
 and then not run it other times in order to see that it looks right"*, and also when *"the rules for how a glyph works change
 substantially"* - the GM's example: tanneries moved from inside the city to along the water, the same mark in a setting it has
-never been judged in. `l7r-gate reviews owed` (`rust/gate/crates/reviews/src/reviews/owed.rs`) decides it from the delta (an ink class new to a map's `ink_classes`, a
+never been judged in. `l7r-gate reviews owed` (`rust/gate/crates/review_owed/src/reviews/owed.rs`) decides it from the delta (an ink class new to a map's `ink_classes`, a
 `data-kind` new to a sheet, an element a change to an engine's drawing code redraws - or, where the marks cannot be compared,
 each element of the map's legend, its occasion saying so: `owed/redrawn.rs`) or from the feature's declared `## Occasions`
 (`glyph-redrawn:`, `placement-changed:`). A redraw the delta shows needs no declared line. The dispatch names ONE element and ONE map or sheet. Everything else on that map is out of scope: an engine change that moved the

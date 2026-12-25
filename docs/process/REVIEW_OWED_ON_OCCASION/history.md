@@ -70,7 +70,7 @@
 - **Weighed**: a folder not in the base read as moved where one of its files matches a file there, against git's own rename of its
   spec.
 - **Rejected**: the matching file: a new hamlet whose spec or notes matched another's text owed no `settlement-review`, measured in a
-  scratch fixture (449 T233; the comment in `detected_at`, `rust/gate/crates/reviews/src/reviews/owed.rs`).
+  scratch fixture (449 T233; the comment in `detected_at`, `rust/gate/crates/review_owed/src/reviews/owed.rs`).
 - **Taken**: git's rename, in `change_detected`.
 - **Reopens**: a renamed map reviewed as new, or a new one read as renamed.
 
@@ -92,7 +92,7 @@
 - **Weighed**: any `## Occasions` section, a line naming the task anywhere, or a line that is the task's own.
 - **Rejected**: any section: one whose lines had all landed, or another feature's, passed undeclared placement code; 449 T236's
   commit, replayed with its own line taken out, was refused nothing (449 T238 round 2; the comment on `started_answers`,
-  `rust/gate/crates/reviews/src/reviews/owed/declared.rs`).
+  `rust/gate/crates/review_owed/src/reviews/owed/declared.rs`).
 - **Rejected**: the task named anywhere: a line that only mentioned the started task, "found by T236" inside another task's line,
   answered for it (449 T238 round 2; the comment on `owns_task`, the same file).
 - **Taken**: the started task's own line, in `undeclared_refused`, its reach widened to the engines' placement code; and a line
@@ -104,7 +104,7 @@
 - **Weighed**: a map whose drawing is not current named in a general line, against one naming what its last drawing shows it hides.
 - **Rejected**: the general line: 449 T289's reviews waited hours on an old engine, two owed for a new porch dropped with no other word.
 - **Taken**: the stale engine and the hidden units named, with the warning that there may be more, in `drawn_first` (the header of
-  `rust/gate/crates/reviews/src/reviews/owed/hidden.rs`).
+  `rust/gate/crates/review_owed/src/reviews/owed/hidden.rs`).
 - **Reopens**: an owed review dropped with nothing naming it.
 
 ## Whose task and base a push in a shared setup reads (2026-11-23, 451 T166; 2026-11-27 and -29, 461 T42, T194)
