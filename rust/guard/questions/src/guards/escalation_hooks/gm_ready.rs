@@ -5,7 +5,7 @@
 // escalation state until the task leaves the list - `make gm-reviewed` or its question's hold cleared - so it is said once, not
 // at every Stop.
 //
-// THE COORDINATOR'S TREE IS READ, wherever the shell stands: a shell in the main checkout stands on `main`, days behind, where a question
+// THE COORDINATOR'S TREE IS READ, wherever the shell stands: a shell in the main checkout stands at the last promotion, on 2026-12-24 at a `main` days behind, where a question
 // he has answered is open still. On 2026-12-24 the Stop said 495 T43 to him 16 times, two days after he had signed it off, and each Stop
 // from the other tree cleared the mark that it had been said.
 

@@ -126,3 +126,13 @@
 - **Reopens**: the 25 s, where edits are refused at it often: past 2 of the last 50 landed tasks (4%, a GUESS), each hook run ended
   there taken as a task of its own, so an upper bound. `staged_tree_takes_develop`, where the coordinator's tree files onto a branch
   other than `staging`; `hook_builds_no_gate`, where an old binary answers one of the hook's queries wrongly.
+
+## 2026-12-25: the main checkout follows develop (S1497)
+
+- **Weighed**: the main checkout stood at main's commit of 2026-12-21 while `develop` had moved on for four days, so the files, the maps
+  and the CLAUDE.md read there were that old. The GM, 2026-12-25: "I thought our main checkout would be on develop by now, not main".
+- **Taken**: `checkout_follows_develop` and `checkout_moved_clean`; `no_lock_at_tip`, `diverged_checkout_stops` and
+  `push_refreshes_checkout` reworded for the staged tiers.
+- **Rejected**: the checkout standing on the branch `develop`: each swap of the branch would leave it reading as changed.
+- **Rejected**: the promotion moving the checkout itself: it would wait on the lock for as long as a render draws.
+- **Reopens**: `.render-sync.status` reading `HELD` across two promotions running, or a session's guard broken by a script `develop` took.

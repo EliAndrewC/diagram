@@ -432,7 +432,14 @@ fn stale(cx: &Ctx, clone: &Path, registry: bool) -> Option<(&'static str, String
         let holds = git(clone, &["merge-base", "--is-ancestor", &tip, "HEAD"]).ok();
         return (!tip.is_empty() && !holds).then_some(("develop", tip));
     }
-    let head = git(&cx.main, &["rev-parse", "--verify", "-q", "HEAD"]).out;
+    // a detached main checkout still stands at `develop`, where the staged tiers put it: main is then what GitHub's was last read as,
+    // and the tree's sync-in puts the checkout back on its branch
+    // PROCESS: SYNC_IN_LOCK_BOUNDED.checkout_follows_develop
+    // (its HEAD read as a file, which starts no git on every edit)
+    let at = std::fs::read_to_string(cx.main.join(".git/HEAD")).unwrap_or_default();
+    let detached = !at.is_empty() && !at.starts_with("ref:");
+    let main = ["HEAD", "origin/main"][usize::from(detached)];
+    let head = git(&cx.main, &["rev-parse", "--verify", "-q", main]).out;
     if head.is_empty() {
         return None;
     }

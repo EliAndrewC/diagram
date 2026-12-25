@@ -74,6 +74,7 @@ use crate::log;
 use crate::tier::{at, line, lines, CLOSES, TAKEN};
 
 mod carry;
+mod checkout;
 mod closes;
 pub mod direct;
 mod first;
@@ -124,7 +125,7 @@ pub struct Tier<'a> {
     pub push: &'a dyn Fn(&Path, &str) -> Result<(), String>,
     // The mirror refreshed after a direct push: [`direct::mirror`] in production.
     pub mirror: &'a dyn Fn(&Path) -> Result<(), String>,
-    // The tools' refresh started each time the tier moves `develop`, given the clone's git common directory: [`tools`] in
+    // The tools' refresh, and the main checkout's move to `develop`, started each time the tier moves `develop`, given the clone's git common directory: [`tools`] in
     // production.
     pub refresh: &'a dyn Fn(&Path),
     // The runner's environment, naming the programs a repair's headless builder is briefed and started with
@@ -592,8 +593,11 @@ pub fn command(tree: &Path, target: &str) -> std::process::Command {
 }
 
 // The tools' refresh started when `develop` moves, the same look that `staging`'s own moves start, so that a tooling fix
-// `develop` took does not wait for a session's next command.
-pub use l7r_gate_land_base::tools_look::check as tools;
+// `develop` took does not wait for a session's next command; and the main checkout set to follow it ([`checkout::follow`]).
+pub fn tools(common: &Path) {
+    l7r_gate_land_base::tools_look::check(common);
+    checkout::follow(common);
+}
 
 // `text` appended to the attempt file `attempt`.
 fn append_to(attempt: &Path, text: &str) -> Result<(), String> {

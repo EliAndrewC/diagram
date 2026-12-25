@@ -41,7 +41,7 @@ A new row goes into its area's part as a line of its own, never inside another's
 `rust/guard/`, so the rows stay out of it.
 
 In a row or a message, "the clone" is the coordinating session's tree, `/diagram/.worktrees/coordinator`; "the clone's git directory" is
-`/diagram/.git`, which every tree shares; "the mirror" and "main's tree" are `/diagram`, the checkout of `main`.
+`/diagram/.git`, which every tree shares; "the mirror" and "main's tree" are `/diagram`, the checkout, which stands at `develop`.
 
 A guard's suite runs through its link `tests/hooks/<guard>.sh`, to `guard-shim.sh`, which runs `l7r-guard --only <guard> <event>`;
 `make hooks-test` finds a guard by that link.

@@ -113,8 +113,8 @@ Full text: `docs/process/efficiency-tooling.md` ("Verification and iteration, fr
 
 The full spec and every failure mode: `docs/process/worktrees.md`.
 
-- `/diagram` is the one checkout, clean on `main`: landed state and the rendered maps, never a workspace. Every working tree hangs
-  off it at `/diagram/.worktrees/<role>`: the coordinating session works in `coordinator` (detached; a session needs no particular
+- `/diagram` is the one checkout, clean at `develop`'s last promotion (detached; on `main` where `hand-in-base` is `origin`): its files
+  and the rendered maps, never a workspace. Every working tree hangs off it at `/diagram/.worktrees/<role>`: the coordinating session works in `coordinator` (detached; a session needs no particular
   name), a builder in the pool tree its brief names. A scratch tree alone, for a baseline or a measurement, goes under `/tmp`
   (`git worktree add --detach /tmp/base HEAD`, never a stash).
 - Stop-work: commit, then, where `make tiers` shows `hand-in-base` `staged`, `make file-staged MSG=`, which files onto

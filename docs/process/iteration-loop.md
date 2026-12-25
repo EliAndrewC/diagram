@@ -7,7 +7,7 @@
 **Reading the dated records in the develop branch layout** (feature 463, cut over 2026-12-02; [`worktrees.md`](worktrees.md)):
 a section dated before it says "clone" for the session clone each session then worked in; that is history. Today the
 coordinating session works in `/diagram/.worktrees/coordinator`, a builder in its pool tree under `/diagram/.worktrees/`, and
-`/diagram` is the one checkout, clean on `main`.
+`/diagram` is the one checkout, clean at `develop`'s last promotion.
 
 ---
 

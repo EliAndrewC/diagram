@@ -9,7 +9,7 @@
 //   that is no worktree and not the shared tools' own, by the log of every ask of a build (`scripts/hooks/lib/tool-store.sh`).
 //
 // Not a launcher behind: a tree that a builder holds, or one that a live session stands in or runs its commands from, since its
-// owner moves it. The main checkout is no worktree here: every session's hooks run from it, and it stands at `main` by design.
+// owner moves it. The main checkout is no worktree here: every session's hooks run from it, and its render runner moves it.
 //
 // A check costs the listing of the processes, the command lines of those not yet settled ([`Seen`]), the log's last [`TAIL`] bytes
 // and a stat of each tree it names. Git and the watchdog's own log are read only for a fault found. Each fault is said once, by its tree, and then hourly.

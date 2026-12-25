@@ -166,15 +166,70 @@ push_token() {
   fi
 }
 
-# THE MIRROR IS REFRESHED FROM GITHUB MAIN, UNDER THE LOCK, FAST-FORWARD ONLY (FR-030). It is
+# THE MIRROR IS REFRESHED FROM GITHUB MAIN, UNDER THE LOCK, FAST-FORWARD ONLY (FR-030), off the staged tiers. It is
 # nobody's workspace, so a refusal here means someone committed in main by hand - the procedure stops
 # and says so rather than merging in the mirror. Render-sync follows, cache-short-circuited.
+# PROCESS: SYNC_IN_LOCK_BOUNDED.checkout_follows_develop
+# UNDER THE STAGED TIERS THE MIRROR FOLLOWS DEVELOP (S1497, the GM 2026-12-25: "I thought our main checkout would be on develop by now,
+# not main"; GUARD_EDIT_OK: the commit it stands at, nothing refused is loosened), as `tools_develop` reads the tiers; at any other setting
+# it stands at GitHub main. It stands DETACHED at develop's commit, never on the branch: the tools move refs/heads/develop by a swap,
+# which would leave a checkout of the branch reading as dirty. Its files are moved by the render runner alone (`mirror_follow`).
+mirror_at_develop() {
+  # shellcheck source=hooks/lib/tool-source.sh
+  source "$(dirname "${BASH_SOURCE[0]}")/hooks/lib/tool-source.sh"
+  tools_develop "$ROOT"
+  [ -n "$TOOLS_WANT" ]
+}
+
+# PROCESS: SYNC_IN_LOCK_BOUNDED.diverged_checkout_stops
+mirror_stray() { # true, said on stderr, where the mirror under the staged tiers stands on a commit neither develop nor GitHub main holds
+  local b
+  for b in refs/heads/develop refs/remotes/origin/main; do
+    git -C "$MAIN" merge-base --is-ancestor HEAD "$b" 2>/dev/null && return 1
+  done
+  echo "sync-with-main: mirror $MAIN carries $(git -C "$MAIN" log -1 --format='%h %s'), which neither develop nor GitHub main holds - a commit made in it by hand (a bare 'cd $MAIN' that leaked into the next command). It stays there and nothing else moves until it is taken out.
+It belongs to whoever made it - do NOT move the mirror off it unless it is yours. Recovery: copy the content into THAT session's tree and commit it there, check 'git -C $MAIN status --porcelain' for untracked files, then 'git -C $MAIN checkout --detach develop'." >&2
+}
+
+# The mirror brought to develop's tip, under the lock a render holds, so never while one draws. Where it cannot be moved it stands, and
+# why is said and left in MIRROR_HELD: work in its tracked files, a git command at work there (its index.lock), or git's own refusal (an untracked file in
+# the way). The local branch main, which the checkout then no longer holds, goes on following GitHub's, by fast-forward alone.
+# PROCESS: SYNC_IN_LOCK_BOUNDED.checkout_moved_clean
+mirror_follow() {
+  local out
+  MIRROR_HELD=
+  mirror_at_develop || return 0
+  exec 8>>"$LOCK"; flock 8
+  if ! out=$(mirror_stray 2>&1); then
+    if [ "$(git -C "$MAIN" rev-parse HEAD)" != "$TOOLS_WANT" ]; then
+      out=$(git -C "$MAIN" --no-optional-locks status --porcelain --untracked-files=no 2>&1 | head -3)
+      if [ -n "$out" ]; then MIRROR_HELD="its tracked files are changed: $(backup_last "$out")"
+      elif [ -e "$(git -C "$MAIN" rev-parse --absolute-git-dir)/index.lock" ]; then MIRROR_HELD="a git command is at work in it (index.lock)"
+      elif out=$(git -C "$MAIN" checkout -q --detach "$TOOLS_WANT" 2>&1 8>&-); then "$(dirname "${BASH_SOURCE[0]}")/reviews/layout_carry.sh" "$MAIN" 8>&-
+      else MIRROR_HELD="git refused the move: $(backup_last "$out")"; fi
+    fi
+    git -C "$MAIN" fetch -q . refs/remotes/origin/main:refs/heads/main 2>/dev/null 8>&- || :
+  else MIRROR_HELD=$(printf '%s\n' "$out" | head -1); fi
+  exec 8>&-
+  [ -z "$MIRROR_HELD" ] || echo "sync-with-main: the mirror $MAIN did not follow develop to ${TOOLS_WANT:0:10} - $MIRROR_HELD"
+}
+
 # PROCESS: SYNC_IN_LOCK_BOUNDED.lock_wait_bounded
 mirror_refresh() { # [wait-seconds] [local]: with the first, returns 75 when the lock stays busy that long (a sync-in's);
-  local rc=0       # `local`: to the origin/main the trees share as it stands, GitHub not asked (a hook's run, 494 T45)
+  local rc=0 refresh_from  # `local`: to the origin/main the trees share as it stands, GitHub not asked (a hook's run, 494 T45)
   # By URL, not by remote name: the mirror's `origin` is the GM's (see GITHUB_URL).
+  # Under the staged tiers no file moves here and no lock is taken: the caller's render runner moves them (mirror_follow)
+  if mirror_at_develop; then
+    [ "${2:-}" = local ] || git -C "$MAIN" fetch -q "$GITHUB_URL" +refs/heads/main:refs/remotes/origin/main || die "cannot fetch GitHub main from $GITHUB_URL"
+    # PROCESS: SYNC_IN_LOCK_BOUNDED.diverged_checkout_stops
+    ! mirror_stray || exit 1
+    return 0
+  fi
+  # back from the staged tiers: detached on what GitHub main or develop holds, it takes its branch again
+  if ! git -C "$MAIN" symbolic-ref -q HEAD >/dev/null && ! mirror_stray 2>/dev/null; then refresh_from='git -C "$M" checkout -q main && '; else refresh_from=; fi
   local refresh='git -C "$M" fetch -q "$U" +refs/heads/main:refs/remotes/origin/main && git -C "$M" merge -q --ff-only refs/remotes/origin/main'
   [ "${2:-}" != local ] || refresh='git -C "$M" merge -q --ff-only refs/remotes/origin/main'
+  refresh=$refresh_from$refresh
   if [ -n "${1:-}" ]; then flock -E 75 -w "$1" "$LOCK" env M="$MAIN" U="$GITHUB_URL" sh -c "$refresh" || rc=$?
   else flock "$LOCK" env M="$MAIN" U="$GITHUB_URL" sh -c "$refresh" || rc=$?; fi
   [ "$rc" = 75 ] && [ -n "${1:-}" ] && return 75
@@ -307,7 +362,10 @@ sync_in() { # [--hook]
   # PROCESS: SYNC_IN_LOCK_BOUNDED.no_lock_at_tip
   # PROCESS: SYNC_IN_LOCK_BOUNDED.lock_wait_bounded
   # PROCESS: SYNC_IN_LOCK_BOUNDED.render_detached
-  if [ "$(git -C "$MAIN" rev-parse -q --verify HEAD 2>/dev/null)" = "$(git rev-parse -q --verify origin/main)" ]; then
+  # PROCESS: SYNC_IN_LOCK_BOUNDED.checkout_follows_develop
+  if mirror_at_develop; then
+    mirror_refresh "" local; render_sync_background  # GitHub was asked above; the runner takes the lock and moves the mirror
+  elif [ "$(git -C "$MAIN" rev-parse -q --verify HEAD 2>/dev/null)" = "$(git rev-parse -q --verify origin/main)" ]; then
     render_sync_background  # the mirror already holds GitHub main: no refresh, no lock to wait on; the render runner (never blocking)
     # is still started, so a render an earlier pass FAILED is retried and its failure reported
   elif mirror_refresh "$SYNC_LOCK_WAIT" ${HOOK_RUN:+local}; then
@@ -656,16 +714,19 @@ render_sync() {
 # by the next of either.
 # PROCESS: SYNC_IN_LOCK_BOUNDED.render_detached
 render_sync_background() {
-  if [ ! -f "$MAIN/Makefile" ]; then echo "sync-with-main: no Makefile in $MAIN - render-sync skipped"; return 0; fi
-  if grep -q '^FAILED' "$RENDER_STATUS" 2>/dev/null; then
+  # with no Makefile there is nothing to draw, but under the staged tiers the runner has the mirror to move
+  if [ ! -f "$MAIN/Makefile" ] && ! mirror_at_develop; then echo "sync-with-main: no Makefile in $MAIN - render-sync skipped"; return 0; fi
+  if grep -q '^HELD' "$RENDER_STATUS" 2>/dev/null; then
+    echo "sync-with-main: WARNING - at its last look the mirror $MAIN did not follow develop ($(cat "$RENDER_STATUS")); its files and maps are older"
+  elif grep -q '^FAILED' "$RENDER_STATUS" 2>/dev/null; then
     echo "sync-with-main: WARNING - the last background render-sync FAILED ($(cat "$RENDER_STATUS")), so main's renders may be stale; see $RENDER_LOG"
   fi
   setsid "$0" render-sync-runner </dev/null >>"$RENDER_LOG" 2>&1 &
   echo "sync-with-main: render-sync started in the background (log: $RENDER_LOG)"
 }
 
-# ONE RUNNER AT A TIME, AND IT CHASES THE TIP: a second start while one runs exits at once, so the running one re-checks
-# main's tip after each pass and goes again if a later sync moved it. The one gap - a tip moved after that last check
+# ONE RUNNER AT A TIME, AND IT CHASES THE TIP: each pass brings the mirror to develop first (mirror_follow, the staged tiers); a second start while one runs exits at once, so the running one re-checks
+# the tip after each pass and goes again if a later sync, or a promotion, moved it. The one gap - a tip moved after that last check
 # and before the runner lets go - is closed by the next push or sync-in.
 # PROCESS: SYNC_IN_LOCK_BOUNDED.render_detached
 render_sync_runner() {
@@ -674,10 +735,14 @@ render_sync_runner() {
   [ "$(stat -c %s "$RENDER_LOG" 2>/dev/null || echo 0)" -gt 1000000 ] && : > "$RENDER_LOG"
   local tip rc
   while :; do
+    # PROCESS: SYNC_IN_LOCK_BOUNDED.checkout_follows_develop
+    mirror_follow
     tip=$(git -C "$MAIN" rev-parse --short HEAD)
     echo "== $(date -Is) render-sync at $tip"
     rc=0; render_sync || rc=$?
     if [ "$rc" != 0 ]; then echo "FAILED $(date -Is) exit $rc at $tip" > "$RENDER_STATUS"; exit "$rc"; fi
+    if [ -n "$MIRROR_HELD" ]; then echo "HELD $(date -Is) at $tip: $MIRROR_HELD" > "$RENDER_STATUS"; return 0; fi
+    ! mirror_at_develop || [ "$(git -C "$MAIN" rev-parse HEAD)" = "$TOOLS_WANT" ] || continue
     [ "$(git -C "$MAIN" rev-parse --short HEAD)" = "$tip" ] && break
   done
   echo "ok $(date -Is) at $tip" > "$RENDER_STATUS"
@@ -793,6 +858,10 @@ case "${1:-}" in
   # background render `done` starts (494 T45)
   # PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout
   mirror)      mirror_refresh; render_sync_background ;;
+  # DEVELOP MOVED (S1497): promotion's call each time it moves develop (rust/gate/crates/lane_tier/src/snapshot/checkout.rs). The
+  # runner brings the mirror to the new tip and draws its maps; nothing off the staged tiers. GitHub is not asked
+  # PROCESS: SYNC_IN_LOCK_BOUNDED.checkout_follows_develop
+  follow)      ! mirror_at_develop || render_sync_background ;;
   render-sync) render_sync ;;
   render-sync-runner) render_sync_runner ;;
   # PROCESS: UNLANDED_WORK_BACKED_UP.backed_up_at_stop
@@ -801,5 +870,5 @@ case "${1:-}" in
   # PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout
   # PROCESS: SYNC_IN_LOCK_BOUNDED.render_detached
   done)        trap 'backup_on_exit $?' EXIT; push_cmd; render_sync_background ;;
-  *)           die "usage: sync-with-main.sh sync-in [--hook] | push | backup | mirror | render-sync | done" ;;
+  *)           die "usage: sync-with-main.sh sync-in [--hook] | push | backup | mirror | follow | render-sync | done" ;;
 esac

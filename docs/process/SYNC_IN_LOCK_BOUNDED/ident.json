@@ -49,6 +49,10 @@
     {
       "kind": "tool",
       "what": "rust/gate/crates/lane_tier/src/snapshot/direct.rs refreshes the main checkout after the correctness tier's own pushes"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_tier/src/snapshot/checkout.rs starts the main checkout's move at each move of develop, and the render runner of scripts/sync-with-main.sh makes it"
     }
   ],
   "self_assessment": [

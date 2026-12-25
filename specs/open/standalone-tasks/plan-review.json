@@ -556,6 +556,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S1497 (the GM, 2026-12-25: \"I thought our main checkout would be on develop by now, not main\"; `/diagram` stood at 9a7fb23c19 of 2026-12-21, far behind `develop`)": {
+   "sha256": "479f6c34b2a176186af77424a076d36aa26198694941c6f659194767d48d4b1d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1497 Approach (checklist part A)": {
+   "sha256": "32385ea6d0e7f7806a27a82785413b5c70378c72de05d36fbcd799cf58be4e87",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3033,6 +3045,91 @@
      "why": "Not the struck exactness standard: both writers stay in use and write one generated file by one rule, so agreement is the correctness of the shorter reading, not a port held to what it replaces."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1497 (the GM, 2026-12-25: \"I thought our main checkout would be on develop by now, not main\"; `/diagram` stood at 9a7fb23c19 of 2026-12-21, far behind `develop`)",
+    "### S1497 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The checkout stands at develop's commit with a detached HEAD, not on the branch develop",
+     "class": "within",
+     "why": "The GM's complaint is that the files, maps and CLAUDE.md there are main's; at develop's commit they are develop's. The filing says 'follows develop'. Nothing he reads there differs."
+    },
+    {
+     "id": "D2",
+     "summary": "At the `origin` hand-in setting the checkout stands on main, as before",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The filing asks for the checkout to be brought to 'each promoted develop'. By the plan, promotion belongs to the staged tiers, so at `origin` there is no promoted develop to follow and main is where work lands. The GM's words are about the staged world he works in, which gets the full change."
+    },
+    {
+     "id": "D3",
+     "summary": "Promotion triggers the move through snapshot::tools, and the detached render runner carries it out; successive promotions during a drawing are taken together at the next look",
+     "class": "within",
+     "why": "Asked: the promotion runner brings the checkout to each promoted develop, never while a render works there. A move after the drawing in hand is what that condition requires, and the runner looks again after each drawing."
+    },
+    {
+     "id": "D4",
+     "summary": "A spec-only filing onto develop does not trigger a move; the next promotion, push or sync takes it along",
+     "class": "within",
+     "why": "The filing asks for a move at each promoted develop, and a filing is not a promotion."
+    },
+    {
+     "id": "D5",
+     "summary": "Never moves under the sync lock, with a changed tracked file, or with git's index.lock present; the reason is recorded and printed, and the next start of the runner tries again",
+     "class": "within",
+     "why": "These are the filing's own conditions: a clean tree, and never while a render or a git command works there. index.lock is git's mark of a command writing the tree or index."
+    },
+    {
+     "id": "D6",
+     "summary": "Does not move where git refuses because an untracked file is in the way",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Git cannot make the move without overwriting the file, and a tree with such a file is not the clean tree the filing requires. The hold is reported and retried."
+    },
+    {
+     "id": "D7",
+     "summary": "Does not move where the checkout holds a commit neither develop nor main has",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from D6, since the tree may be clean here. Moving a detached HEAD off such a commit leaves it on no branch, so unlanded work would drop out of sight. The clean-tree condition exists to keep work made there from being lost, and this is the same work once committed. It is the existing stop, not a new one, and it is reported, not silent."
+    },
+    {
+     "id": "D8",
+     "summary": "Validation's landing on main moves none of the checkout's files; it fast-forwards the local branch main, and the checkout gets main's content through develop",
+     "class": "within",
+     "why": "The filing asks the plan to say what the landing then does with it. This says it, and fits 'no longer main'."
+    },
+    {
+     "id": "D9",
+     "summary": "Under the staged tiers a sync-in no longer moves the checkout or waits for its lock; it stops on a hand commit and otherwise starts the runner",
+     "class": "within",
+     "why": "Follows from the checkout no longer tracking main; the runner it starts still brings the checkout to develop."
+    },
+    {
+     "id": "D10",
+     "summary": "The readers are named and sorted into changed, right as they stand, not readers, and documents; clone_sync_hooks `stale` reads origin/main where the checkout is detached",
+     "class": "within",
+     "why": "The filing asks for every reader to be named. All five it lists are answered: render-sync, the comparison with GitHub's main, the guards' fallback, docs/process/worktrees and CLAUDE.md's Worktrees section."
+    },
+    {
+     "id": "D11",
+     "summary": "The guards' fallback is left as it is and now answers with develop's script instead of main's",
+     "class": "within",
+     "why": "The filing asks for this reader to be named, not for the fallback to stay at main. The plan names it, states the change and records it on the card."
+    },
+    {
+     "id": "D12",
+     "summary": "build-slot.sh over the line bar is not fixed here and is filed as S1501",
+     "class": "within",
+     "why": "The filing asks nothing of that file, and the plan says the refusal stands with or without this task."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4185,6 +4282,89 @@
      "summary": "The test holds the lists told from the base byte for byte to what a whole reading writes.",
      "class": "within",
      "why": "Not the struck exactness standard: both writers stay in use and write one generated file by one rule, so agreement is the correctness of the shorter reading, not a port held to what it replaces."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S1497": {
+   "section_sha256": "f3b24619d0457e46ffa7c8f2c733fc117cd5de0351f1cbd34ee7c3c3fb2817dc",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The checkout stands at develop's commit with a detached HEAD, not on the branch develop",
+     "class": "within",
+     "why": "The GM's complaint is that the files, maps and CLAUDE.md there are main's; at develop's commit they are develop's. The filing says 'follows develop'. Nothing he reads there differs."
+    },
+    {
+     "id": "D2",
+     "summary": "At the `origin` hand-in setting the checkout stands on main, as before",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The filing asks for the checkout to be brought to 'each promoted develop'. By the plan, promotion belongs to the staged tiers, so at `origin` there is no promoted develop to follow and main is where work lands. The GM's words are about the staged world he works in, which gets the full change."
+    },
+    {
+     "id": "D3",
+     "summary": "Promotion triggers the move through snapshot::tools, and the detached render runner carries it out; successive promotions during a drawing are taken together at the next look",
+     "class": "within",
+     "why": "Asked: the promotion runner brings the checkout to each promoted develop, never while a render works there. A move after the drawing in hand is what that condition requires, and the runner looks again after each drawing."
+    },
+    {
+     "id": "D4",
+     "summary": "A spec-only filing onto develop does not trigger a move; the next promotion, push or sync takes it along",
+     "class": "within",
+     "why": "The filing asks for a move at each promoted develop, and a filing is not a promotion."
+    },
+    {
+     "id": "D5",
+     "summary": "Never moves under the sync lock, with a changed tracked file, or with git's index.lock present; the reason is recorded and printed, and the next start of the runner tries again",
+     "class": "within",
+     "why": "These are the filing's own conditions: a clean tree, and never while a render or a git command works there. index.lock is git's mark of a command writing the tree or index."
+    },
+    {
+     "id": "D6",
+     "summary": "Does not move where git refuses because an untracked file is in the way",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Git cannot make the move without overwriting the file, and a tree with such a file is not the clean tree the filing requires. The hold is reported and retried."
+    },
+    {
+     "id": "D7",
+     "summary": "Does not move where the checkout holds a commit neither develop nor main has",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from D6, since the tree may be clean here. Moving a detached HEAD off such a commit leaves it on no branch, so unlanded work would drop out of sight. The clean-tree condition exists to keep work made there from being lost, and this is the same work once committed. It is the existing stop, not a new one, and it is reported, not silent."
+    },
+    {
+     "id": "D8",
+     "summary": "Validation's landing on main moves none of the checkout's files; it fast-forwards the local branch main, and the checkout gets main's content through develop",
+     "class": "within",
+     "why": "The filing asks the plan to say what the landing then does with it. This says it, and fits 'no longer main'."
+    },
+    {
+     "id": "D9",
+     "summary": "Under the staged tiers a sync-in no longer moves the checkout or waits for its lock; it stops on a hand commit and otherwise starts the runner",
+     "class": "within",
+     "why": "Follows from the checkout no longer tracking main; the runner it starts still brings the checkout to develop."
+    },
+    {
+     "id": "D10",
+     "summary": "The readers are named and sorted into changed, right as they stand, not readers, and documents; clone_sync_hooks `stale` reads origin/main where the checkout is detached",
+     "class": "within",
+     "why": "The filing asks for every reader to be named. All five it lists are answered: render-sync, the comparison with GitHub's main, the guards' fallback, docs/process/worktrees and CLAUDE.md's Worktrees section."
+    },
+    {
+     "id": "D11",
+     "summary": "The guards' fallback is left as it is and now answers with develop's script instead of main's",
+     "class": "within",
+     "why": "The filing asks for this reader to be named, not for the fallback to stay at main. The plan names it, states the change and records it on the card."
+    },
+    {
+     "id": "D12",
+     "summary": "build-slot.sh over the line bar is not fixed here and is filed as S1501",
+     "class": "within",
+     "why": "The filing asks nothing of that file, and the plan says the refusal stands with or without this task."
     }
    ],
    "verdict": "CLEAR"

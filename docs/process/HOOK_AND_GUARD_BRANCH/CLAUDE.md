@@ -7,7 +7,8 @@ The guards and gate tools every call runs, and the scripts that start them, are 
 - `left_tests_run_next`: where the command left so is `rust test` itself, `develop` still moves, one owed line tells the session the batch
   and the command, and each later promotion tests from the commit before that move until `develop` moves over a run that did test.
 - `shell_from_develop`: the scripts a hook runs, and the files its guard reads, are the copy kept with that build once it has parsed
-  and passed a call of every event. Where the copy is missing or breaks, `main`'s answers, then the tree's own. The launcher alone,
+  and passed a call of every event. Where the copy is missing or breaks, the main checkout's
+  answers (`develop`'s last promotion, under the staged tiers), then the tree's own. The launcher alone,
   `scripts/hooks/l7r-hook`, is the session's own tree's.
 - `crash_falls_back`: where `develop`'s guard ends with any exit but 0, a pass, and 2, a block, another kept guard answers the same input,
   else the last one the tree has. None is compiled for it.

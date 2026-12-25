@@ -26,11 +26,11 @@ draws each map it names. A sweep of the whole pool is never a step before the ga
 `pool/index.html` is written from the walk (`src/index.rs`), every map of both trees on one page. A hamlet's row links only what the Rust
 driver writes, whatever older files lie beside it.
 
-## `make render-sync`: the renders of `main`
+## `make render-sync`: the main checkout's renders
 
-`scripts/sync-with-main.sh render-sync` runs it in `/diagram` after every landing, in the background, under the sync lock. Its log and
+`scripts/sync-with-main.sh render-sync` runs it in `/diagram` after every promotion and landing, in the background, under the sync lock. Its log and
 status are `.render-sync.log` and `.render-sync.status` in `/diagram/.worktrees/`. `DIAGRAM_ALLOW_MAIN=1` lets that one run past the
-Makefile's guard on the checkout of `main`. It has three steps:
+Makefile's guard on the main checkout. It has three steps:
 
 1. every live map through the driver (`pool map --all`);
 2. the pool's index (`pool index`);

@@ -8,7 +8,7 @@ attached with this part. The lines are the record's own, but for their relative 
 **Reading the rows in the develop branch layout** (feature 463, cut over 2026-12-02; [`worktrees.md`](../../../docs/process/worktrees.md)): a row
 written before it says "the clone" or "the session's clone" for the coordinating session's tree, now
 `/diagram/.worktrees/coordinator`, which the guards resolve from the pool's registry; "a clone's worktrees" for the trees under
-`/diagram/.worktrees/`; and "the mirror" or "main's tree" for `/diagram`, the one checkout, clean on `main`. A guard's message a
+`/diagram/.worktrees/`; and "the mirror" or "main's tree" for `/diagram`, the one checkout, at `develop`'s last promotion. A guard's message a
 row quotes is quoted as the guard prints it; its words are 463 step 11's. A row's dated record of what happened in a session
 clone is history.
 

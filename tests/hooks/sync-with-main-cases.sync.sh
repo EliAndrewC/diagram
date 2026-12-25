@@ -641,7 +641,7 @@ gh=$(git -C "$D/github.git" rev-parse main)
 OUT=$(syncmain "$D" sync-in); check "staged: sync-in with GitHub main ahead" 0 $?
 git -C "$c" merge-base --is-ancestor "$gh" HEAD && no_ "the staged coordinator's tree took GitHub main: $OUT" || yes_
 expect_out "takes develop, never GitHub main"
-[ "$(git -C "$M" rev-parse HEAD)" = "$gh" ] && yes_ || no_ "the mirror was not refreshed to GitHub main"
+follows "$M" || no_ "the mirror did not follow develop"
 # develop still moves it
 ( cd "$c" && echo promoted > dv && git add dv && git commit -qm promoted && git update-ref refs/heads/develop HEAD && git checkout -q --detach HEAD~1 )
 dv=$(git -C "$M" rev-parse refs/heads/develop)
@@ -667,6 +667,68 @@ staged_c() { # <topology dir>: the coordinator's tree at the staged tiers, devel
     && git add docs/settings/switches.json && git commit -qm staged && git update-ref refs/heads/develop HEAD )
 }
 
+# the main checkout waited for until it stands, detached, at develop and its runner has ended (15 s at most)
+follows() { # <main checkout>
+  local _
+  for _ in $(seq 1 300); do
+    [ "$(git -C "$1" rev-parse HEAD)" = "$(git -C "$1" rev-parse refs/heads/develop)" ] && flock -n "$1/.worktrees/.render-sync.running" true && ! git -C "$1" symbolic-ref -q HEAD >/dev/null && return 0
+    sleep 0.05
+  done
+  return 1
+}
+ended() { local _; for _ in $(seq 1 300); do grep -q "$2" "$1/.worktrees/.render-sync.status" 2>/dev/null && return 0; sleep 0.05; done; return 1; }  # <main checkout> <what its status holds>
+promoted() { ( cd "$1" && git checkout -q --detach refs/heads/develop && echo "$2" > dv && git add dv && git commit -qm "$2" && git update-ref refs/heads/develop HEAD ); }  # <tree> <word>
+
+case_49() {  # S1497: not yet measured
+# Asserts SYNC_IN_LOCK_BOUNDED.checkout_follows_develop.
+# Asserts SYNC_IN_LOCK_BOUNDED.checkout_moved_clean.
+# Asserts SYNC_IN_LOCK_BOUNDED.diverged_checkout_stops.
+echo "49. under the staged tiers the main checkout follows develop: moved behind a render, never over work in it, back on main at origin (S1497)"
+D=$(topology follow)
+local M c b s; M="$D/main"; c="$M/.worktrees/c"; s="$M/.worktrees/.render-sync.status"
+# off the staged tiers a promotion moves nothing
+OUT=$(syncmain "$D" follow); check "follow off the staged tiers" 0 $?
+[ ! -e "$s" ] && [ "$(git -C "$M" symbolic-ref HEAD)" = refs/heads/main ] && yes_ || no_ "follow moved a checkout off the staged tiers: $OUT"
+staged_c "$D"
+OUT=$(syncmain "$D" follow); check "follow after a promotion" 0 $?
+follows "$M" && yes_ || no_ "the checkout did not follow develop: $(cat "$s" "$M/.worktrees/.render-sync.log")"
+[ -f "$M/docs/settings/switches.json" ] && [ -z "$(git -C "$M" status --porcelain --untracked-files=no)" ] && yes_ || no_ "the checkout's files are not develop's"
+# a render holds the lock: the checkout stands until it ends, then moves
+promoted "$c" two; b=$(git -C "$M" rev-parse HEAD)
+rm -f "$s"; flock "$M/.worktrees/.sync.lock" sh -c "until [ -e '$D/release' ]; do sleep 0.02; done" & lock_held "$M/.worktrees/.sync.lock"
+OUT=$(syncmain "$D" follow); check "follow while a render draws returns at once" 0 $?
+sleep 0.5; [ "$(git -C "$M" rev-parse HEAD)" = "$b" ] && yes_ || no_ "the checkout moved under a render"
+: > "$D/release"; follows "$M" && yes_ || no_ "the checkout did not move once the render ended"
+# work in a tracked file, then a git command's index lock: the checkout stands, the status says why, and the next sync tells it
+promoted "$c" three; b=$(git -C "$M" rev-parse HEAD)
+echo mine > "$M/f"; OUT=$(syncmain "$D" follow)
+ended "$M" '^HELD .*tracked files are changed' && [ "$(git -C "$M" rev-parse HEAD)" = "$b" ] && [ "$(cat "$M/f")" = mine ] && yes_ || no_ "work in the checkout was not left alone: $(cat "$s")"
+git -C "$M" checkout -q -- f; : > "$M/.git/index.lock"
+OUT=$(syncmain "$D" sync-in); check "a sync-in with the checkout held" 0 $?
+expect_out "did not follow develop"
+ended "$M" '^HELD .*index.lock' && yes_ || no_ "a git command at work was not waited out: $(cat "$s")"
+rm -f "$M/.git/index.lock"
+# an untracked file where develop adds one: git refuses, nothing lost
+( cd "$c" && echo theirs > fresh && git add fresh && git commit -qm fresh && git update-ref refs/heads/develop HEAD ); echo mine > "$M/fresh"
+OUT=$(syncmain "$D" follow); ended "$M" '^HELD .*git refused' && [ "$(cat "$M/fresh")" = mine ] && yes_ || no_ "an untracked file was not kept: $(cat "$s")"
+rm -f "$M/fresh"; OUT=$(syncmain "$D" follow); follows "$M" && yes_ || no_ "the checkout did not follow once clear: $(cat "$s")"
+# validation lands on main: the checkout stays at develop, the local main follows GitHub's
+( cd "$D/seed" && echo landed > g && git add -A && git commit -qm landed && git push -q "$D/github.git" HEAD:main )
+OUT=$(syncmain "$D" mirror); check "mirror after a landing on main" 0 $?
+for _ in $(seq 1 300); do [ "$(git -C "$M" rev-parse refs/heads/main)" = "$(git -C "$D/github.git" rev-parse main)" ] && break; sleep 0.05; done
+follows "$M" && [ "$(git -C "$M" rev-parse refs/heads/main)" = "$(git -C "$D/github.git" rev-parse main)" ] && yes_ || no_ "a landing did not leave the checkout at develop with main followed"
+# a commit made in it by hand stands
+( cd "$M" && echo stray > s && git add s && git commit -qm stray ); b=$(git -C "$M" rev-parse HEAD); promoted "$c" four
+OUT=$(syncmain "$D" follow); ended "$M" '^HELD .*neither develop nor GitHub main' && [ "$(git -C "$M" rev-parse HEAD)" = "$b" ] && yes_ || no_ "a hand commit was moved off: $(cat "$s")"
+OUT=$(syncmain "$D" mirror); check "mirror over a hand commit" 1 $?
+expect_out "which neither develop nor GitHub main holds"
+git -C "$M" checkout -q --detach refs/heads/develop
+# back at `origin`: the checkout takes its branch main again
+( cd "$c" && git rm -q docs/settings/switches.json && git commit -qm origin )
+OUT=$(syncmain "$D" mirror); check "mirror, back at origin" 0 $?
+[ "$(git -C "$M" symbolic-ref HEAD)" = refs/heads/main ] && [ "$(git -C "$M" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && yes_ || no_ "the checkout did not go back to main: $OUT"
+}
+
 case_46() {  # 494 T45: not yet measured
 # Asserts SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded.
 echo "46. a hook's sync-in in the staged coordinator's tree asks GitHub nothing, so a remote that hangs holds no prompt (494 T45)"
@@ -682,13 +744,14 @@ pushed=$(git -C "$M" commit-tree -p refs/remotes/origin/main -m pushed "refs/rem
 git -C "$M" update-ref refs/remotes/origin/main "$pushed"
 OUT=$(hung "$D" "$c" sync-in --hook); check "staged: the edit hook's sync-in, the remote hanging" 0 $?
 git -C "$c" merge-base --is-ancestor "$dv" HEAD && yes_ || no_ "the tree did not take develop's tip: $OUT"
-[ "$(git -C "$M" rev-parse HEAD)" = "$pushed" ] && yes_ || no_ "the mirror did not follow the origin/main a push here moved: $OUT"
+follows "$M" || no_ "the mirror did not follow develop: $OUT"
+[ "$(git -C "$M" rev-parse refs/heads/main)" = "$pushed" ] && yes_ || no_ "the local main did not follow the origin/main a push here moved: $OUT"
 expect_out "clone synced with develop"
 [ ! -e "$D/asked" ] && yes_ || no_ "a hook's sync-in in the staged coordinator's tree asked GitHub: $(wc -l < "$D/asked") time(s)"
 # a commit made in the mirror by hand is still refused, from the refs at hand
 ( cd "$M" && echo stray > s && git add -A && git commit -qm stray )
 OUT=$(hung "$D" "$c" sync-in --hook); check "staged: a hand commit in the mirror is refused" 1 $?
-expect_out "AHEAD of GitHub main"
+expect_out "which neither develop nor GitHub main holds"
 }
 
 case_47() {  # 494 T45: not yet measured

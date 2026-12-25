@@ -181,7 +181,7 @@ fn the_pools_default_is_the_count_an_unset_build_uses() {
     let env = |k: &str| (k == "HOME").then(|| home.clone());
     let slots = l7r_lane::compiler_places::dir(t.path());
     std::fs::create_dir_all(&slots).unwrap();
-    std::fs::write(slots.join(l7r_lane::compiler_places::FILE), "3\n").unwrap();
+    std::fs::write(slots.join(l7r_lane::compiler_places::PLACES.knob), "3\n").unwrap();
     assert!((1..=3).contains(&pool(&env)));
     l7r_gate_memory::mem_limit::write(&slots, l7r_gate_memory::mem_limit::FILE, 1);
     assert_eq!(pool(&env), 1);

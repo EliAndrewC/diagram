@@ -2,6 +2,14 @@ A push and a render hold the main checkout's lock while they work, and GitHub ma
 in full held whatever stood behind it: a prompt until its hook was killed at 60 s, or a new piece of work for minutes. What a
 tree needs of a sync is its own base, which neither the lock nor the render gives it, so those are what is bounded or left behind.
 
+- `checkout_follows_develop`: the GM and every session started in `/diagram` read its files, its maps and its CLAUDE.md, and main can stand
+  days behind the work. Detached, because the tools move the branch `develop` by a swap that touches no checkout: one standing on the
+  branch would read as full of changes at each move. The runner makes the move so that a promotion waits on neither a render nor the
+  move, and since it looks at `develop` again after each drawing, a promotion that finds it running loses nothing. A spec-only filing
+  that moves `develop` starts nothing; the next promotion, push or sync takes it along. The local `main` is still followed, as names
+  in the shared repository read it.
+- `checkout_moved_clean`: the render and the move share one lock, so no map is drawn from two commits. Work found in the checkout may be
+  the only copy, so nothing is forced, and a held checkout still has its maps drawn at the commit it stands at.
 - `no_lock_at_tip`: a landing's push has already brought the main checkout to `origin/main` when the next sync runs, and the lock
   is then most likely held by that landing's own render. The
   test is the two commits being the same one; a main checkout anywhere else needs the lock, since the refresh moves its files.

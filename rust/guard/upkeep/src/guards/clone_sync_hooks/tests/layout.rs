@@ -214,6 +214,23 @@ fn a_coordinators_tree_behind_develop_its_sync_cannot_move_is_refused() {
     assert!(refused(&got, "but behind develop, a stale base"), "{got:?}");
 }
 
+// A main checkout left detached at `develop` by the staged tiers holds commits GitHub main lacks: read as main, it would refuse every edit
+// as over a stray commit. Main is GitHub's there, so a tree that holds both is let through.
+// Asserts SYNC_IN_LOCK_BOUNDED.checkout_follows_develop.
+#[test]
+fn a_main_checkout_detached_at_develop_is_no_stray_commit() {
+    let w = World::new("layout-detached-main");
+    let tree = w.clone.clone();
+    let develop = developed(&w, &tree);
+    git(&w.main, &["checkout", "-q", "--detach", &develop]);
+    git(&tree, &["checkout", "-q", "--detach", &develop]);
+    let got = w.edit("s", "", &tree.join("a.txt"));
+    assert!(got.is_empty(), "{got:?}");
+    advance(&w);
+    let got = w.edit("s", "", &tree.join("a.txt"));
+    assert!(refused(&got, "but behind main, a stale base"), "{got:?}");
+}
+
 // The coordinator's tree's switch record set to `hand-in-base` `staged`, committed there so the tree stays clean.
 fn staged(tree: &Path) {
     std::fs::create_dir_all(tree.join("docs/settings")).unwrap();
