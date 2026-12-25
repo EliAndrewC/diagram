@@ -11,7 +11,7 @@
   - what adds to git a file it wrote there by the old path;
   - `.gitattributes`: the `merge=keyed` line of `glossary.json`, given again for the new path.
 - **Done**: tests, in a scratch tree with `map-data/` and the link: a changed pop-up, glossary term and `types.json` owe what they owe today; a
-  comparison of two commits, one on each side of the move, finds each file.
+  comparison of a commit before the move with one after it finds each file.
 
 ### {T}, T57 Approach (checklist part A)
 

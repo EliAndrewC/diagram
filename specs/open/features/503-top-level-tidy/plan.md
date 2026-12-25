@@ -78,7 +78,7 @@ each task that deletes one looks for that itself. Since 2026-12-25 it also takes
   - T58: the Markdown leaves `scripts/container/`, which stays, and a link for each file conflicted.
   - T65, T66, T80, T73, T74, T68, T69: the guidance, rulings and measurements go to many homes, and what is left is deleted.
   - T67: single files, and `review-ledger/`, whose rows every session adds by path under a merge rule by path; they move with their writers.
-  - T62 renames code (132 lines by the coordinating session's count of 2026-12-25) and stays as it was.
+  - T62 renames code.
 
 ## Deletions that go now (FR-002, FR-013, FR-023 to FR-025)
 
@@ -171,7 +171,8 @@ requirements stand in its parts.
 
 - **Serves**: FR-027, FR-009.
 - **What changes**: `git mv legacy-hand-authored-pool pool/legacy`, and the checked-in link at the old path. With it only what the move breaks: relative
-  links in the moved notes, one folder deeper, and the three rows of the size baseline that name them. No code: that is T100's, before this.
+  links in the moved notes, one folder deeper, and the three size baseline rows that name them, measured 2026-12-25 (`grep -c legacy-hand-authored-pool
+  docs/settings/md-size-baseline.jsonl`). No code: that is T100's, before this.
 - **The untracked renders, by the session in `/diagram`** (`steps/legacy.md`, T100's): not handed in until `steps/legacy-sums.txt` shows all 39 copied and
   matching, since the landing removes the originals from `/diagram`. After it the copies go to `pool/legacy/` and are compared again.
 - **Done**: `l7r-gate pool list` before and after gives the same maps of the same kinds (SC-004; the path it prints may be either until the readers
