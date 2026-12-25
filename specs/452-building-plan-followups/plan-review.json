@@ -188,7 +188,7 @@
    "declared": "spec-fidelity"
   },
   "### T27 Approach (checklist part A)": {
-   "sha256": "28c45d716969700d1c2e793ad455c085586114188571848d6a9f4909dc451882",
+   "sha256": "dea7ccd5cac3381f60549b4854b15d26ceb21b12644769d28e3abe03007626ed",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -255,6 +255,12 @@
   },
   "### T29 (modal-form rounds 2 and 3, 2026-11-25: the item on short rows named one sheet)": {
    "sha256": "8bd59ead0b8118819d1a4362708fb706f3621f69c596c75529b37e6a516cd1ce",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T27 (449 T425: building-plan pages said less, or other, than the code they govern)": {
+   "sha256": "f25c4670c67317993b82df8bd877f3d0a430ac42a5e724fd679368cf1b3bc64f",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -1024,6 +1030,52 @@
      "summary": "The item says 33 ft where it said 48 ft, the shortest barracks drawn as measured",
      "class": "within",
      "why": "FR-005: a drawing page says what the drawing does"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T27 (449 T425: building-plan pages said less, or other, than the code they govern)",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T27-1",
+     "summary": "Words only: the pages, claims and pop-up are restated; no constant and no map moves",
+     "class": "within",
+     "why": "The task line asks for pages restated; FR-005 has each drawing page say what the drawing does, and FR-006 moves no Mode B map."
+    },
+    {
+     "id": "T27-2",
+     "summary": "0038's drawing page gains a GUESS that a roofed thing under 100 sq ft casts its shadow from 6 ft",
+     "class": "within",
+     "why": "The bullet, label and figures the task line names; labeled a guess because a search found no height."
+    },
+    {
+     "id": "T27-3",
+     "summary": "0090's drawing page gives the notice board about 40 ft from its gate, a GUESS with its reason, and the claim cites it",
+     "class": "within",
+     "why": "The task line asks for the 40 ft with its reason on the page and the claim taking the page's label."
+    },
+    {
+     "id": "T27-4",
+     "summary": "0001 is left as it now reads: a provincial city's 3,000 are the households within the walls and the samurai country estates around it; the claim cites that line",
+     "class": "within",
+     "why": "It is the GM's ruling of 2026-11-24 as the task line quotes it; the page is said to carry it already, so only the claim is owed."
+    },
+    {
+     "id": "T27-5",
+     "summary": "The notice board's pop-up shows the 40 ft as a guess",
+     "class": "within",
+     "why": "Not named in the task line, but the pop-up repeats the page's figure and label, which FR-005's purpose covers; it narrows nothing."
+    },
+    {
+     "id": "T27-6",
+     "summary": "Order pages, claims, pop-up; one landing; done when impl-drift and the checks of pages, claims and pop-up pass",
+     "class": "within",
+     "why": "Order and proof of the work asked; no part of the task is dropped or deferred."
     }
    ]
   }

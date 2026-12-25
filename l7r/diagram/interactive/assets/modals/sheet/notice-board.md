@@ -11,16 +11,17 @@ The notices were boards about a foot high, hung high, even in two tiers, so they
 reconstructed board at Kanagawa stands on a stone base inside a fence, under a roof against wind and rain, and a
 board's site was closed in by a palisade, a stone wall or a bank of turf.
 
-The frames measured at two post towns on the Tokaido stood about 10 to 11 ft high, 16 to 18 ft along the road and 5 to
+Frames at two post towns on the Tokaido stood about 10 to 11 ft high, 16 to 18 ft along the road and 5 to
 6 ft deep. How big a village's or an office's board was is not recorded.
 
 Guesses:
 - {0190#magistracy-kept-freestanding-board}
 - {0190#second-board-beside-wherever}
+- {0090#notice-board-within-40-ft}
 - Its size, a frame 16 ft long and 6 ft deep, within the sizes of those measured at two post towns on the Tokaido: no office's or
   village's board was measured.
 
-Depiction: The plan stands the board just outside the main gate, within a few paces of the gateway, where everyone who
+Depiction: The plan stands the board just outside the main gate, within about 40 ft of the gateway, where everyone who
 comes to the court passes it. Where the magistrate has a bounty out, a second board stands beside it for the bounty.
 
 Name: notice board

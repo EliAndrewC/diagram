@@ -11848,34 +11848,34 @@
  },
  "rust/mode_a/src/audit/sun.rs::SMALL_BUILDING_FT#small roofed thing height": {
   "body": "7fe96bf29abcdd3d",
-  "claim": "small roofed thing height - GUESS: sunlight-and-shade-on-the-farm.drawing casts a building from the farmhouse ridge's 20 ft and names no smaller class; a roofed thing under `SMALL_BUILDING_SQFT` (a privy, a hokora, a covered way) casts its shadow from 6 ft, the least height a person stands under, so a bed the check fails is surely shaded; no page gives the 6 ft.",
-  "code": "c66d65463afc2715",
+  "claim": "small roofed thing height - sunlight-and-shade-on-the-farm.drawing: a roofed thing under `SMALL_BUILDING_SQFT` (a privy, a hokora, a covered way) casts its shadow from 6 ft, the least height a person stands under, not from the farmhouse ridge's 20 ft; no page read gives the height of any of the three.",
+  "code": "526be30685631ce6",
   "core": "5f59e63704d06dbe",
-  "date": "2026-11-24",
-  "note": "the page casts a building only at the 20 ft farmhouse ridge and names no smaller class, so the 6 ft for a small roofed thing is a true GUESS, in the spirit of \"the least height\", chosen \"so that a bed the check fails is surely shaded\"",
+  "date": "2026-12-24",
+  "note": "6 ft, its reason and the three things it covers are recorded as a GUESS on the drawing page",
   "pages": {
-   "0038-sunlight-and-shade-on-the-farm.drawing.html": "39789a60a4b44b03"
+   "0038-sunlight-and-shade-on-the-farm.drawing.html": "fb60b906a8365914"
   },
-  "research": "3874df1f1301e65f",
+  "research": "31c30e3797de0efa",
   "rests": [
-   "0038-sunlight-and-shade-on-the-farm.drawing.html:9d94fecaff4060d0",
+   "0038-sunlight-and-shade-on-the-farm.drawing.html:a8287de05f196443",
    "0038-sunlight-and-shade-on-the-farm.drawing.html:fd44c5dc36dbd09f"
   ],
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/sun.rs::SMALL_BUILDING_SQFT#small roofed thing area": {
   "body": "96bbd9cd23b16ee8",
-  "claim": "small roofed thing area - GUESS: sunlight-and-shade-on-the-farm.drawing casts a building from the farmhouse ridge's 20 ft and names no smaller class; a roofed thing under 100 sq ft counts as small for its shadow height; no page gives the cutoff.",
-  "code": "7a3ead8c04f607ba",
+  "claim": "small roofed thing area - sunlight-and-shade-on-the-farm.drawing: a roofed thing under 100 sq ft counts as small for its shadow height; no source gives the cutoff.",
+  "code": "08465a5508db7efe",
   "core": "38cf068d3b51db7a",
-  "date": "2026-11-24",
-  "note": "the page gives no area cutoff for a smaller building class; the 100 sq ft cutoff is a true GUESS",
+  "date": "2026-12-24",
+  "note": "the page states the 100 sq ft bound as part of the same guessed rule, and gives no source for it",
   "pages": {
-   "0038-sunlight-and-shade-on-the-farm.drawing.html": "39789a60a4b44b03"
+   "0038-sunlight-and-shade-on-the-farm.drawing.html": "fb60b906a8365914"
   },
-  "research": "3874df1f1301e65f",
+  "research": "31c30e3797de0efa",
   "rests": [
-   "0038-sunlight-and-shade-on-the-farm.drawing.html:fd44c5dc36dbd09f"
+   "0038-sunlight-and-shade-on-the-farm.drawing.html:a8287de05f196443"
   ],
   "verdict": "IN-STEP"
  },
@@ -17312,21 +17312,19 @@
  },
  "rust/mode_a/src/compound.rs::NOTICE_BOARD_MAX_FT#board by the gate": {
   "body": "d7e18468083e805e",
-  "claim": "board by the gate - GUESS: magistrates-compounds-jinya-and-yamen.drawing has the notice board within about 15 ft of a gate in the wall, a figure of this project's that no source gives, and does not give one for a board across the road; a board is allowed 40 ft of the opening (feature 372 wave 104), a figure that is ours too, so a board beside the road (0190) can face its gate across the Imperial road's 30 ft (0088)",
-  "code": "48e711f854e021b1",
+  "claim": "board by the gate - magistrates-compounds-jinya-and-yamen.drawing: a notice board stands within about 40 ft of a gate, so that a board beside the road can face its gate across the Imperial road's 30 ft (0088); no page read gives the distance",
+  "code": "a5b827bcd6c27397",
   "core": "272cd76916aa6576",
-  "date": "2026-11-24",
-  "note": "the constant still allows 40 ft where the page says \"within about 15 ft of a gate in the wall\", but the page's figure has no source behind it, so no finding is contradicted and nothing shown reads wrong on a sheet; the one ceiling holds every board, one at a gate in the wall included, and the claim reads as though the 40 ft answered only the board across a road; restate it as a plain GUESS of 40 ft for every board, saying outright that this is wider than the page's own 15 ft at a gate in the wall as well; fix: claim; effect: none",
+  "date": "2026-12-24",
+  "note": "40 ft, recorded as a GUESS for the same reason, a board across the 30 ft Imperial road from its gate",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c"
   },
-  "research": "61e8f7ae35b7e908",
+  "research": "fc3f77e678c23024",
   "rests": [
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html:e53d9fbf1c2a0525"
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html:fc6df02f42471359"
   ],
-  "said": "board by the gate - GUESS: magistrates-compounds-jinya-and-yamen.drawing has the notice board within about 15 ft of a gate in the wall, a figure of this project's that no source gives, and does not give one for a board across the road; a board is allowed 40 ft of the opening (feature 372 wave 104), a figure that is ours too, so a board beside the road (0190) can face its gate across the Imperial road's 30 ft (0088)",
-  "siblings": "b1787518c2c96cfe",
-  "verdict": "DRIFTED"
+  "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound.rs::RANKS#size hierarchy": {
   "body": "eb818740d48fb422",
@@ -29647,15 +29645,21 @@
  },
  "rust/mode_a/src/place.rs::kinds#a city's figure takes in its samurai country estates": {
   "body": "fb4534a0d6975993",
-  "claim": "a city's figure takes in its samurai country estates - CANON: the GM's request of feature 156, a provincial city's ~3,000 includes the samurai country estates, not the farmers",
-  "code": "a3b5ae8e74d9fa85",
+  "claim": "a city's figure takes in its samurai country estates - the-five-sizes-of-settlement-hamlet-village-town-provincial-city-and-capital: a provincial city's about 3,000 counts the households within the walls and the samurai country estates around it, not the farmers of the county",
+  "code": "1c45247e5b2c27f4",
   "core": "9312727f26714e10",
-  "date": "2026-11-18",
-  "note": "0001 in this bundle answers what a city's figure counts: it \"counts only those living within the walls\", and a country estate \"stands apart\". The claim should cite 0001 (where the code would then be DRIFTED) or a DEVIATION that some page records, not CANON",
-  "pages": {},
+  "date": "2026-12-24",
+  "note": "place.json's city entry excludes the farms and says the figure takes in the samurai country estates around the city, as the page finds; the card itself discloses that the map's number is not yet that larger one",
+  "pages": {
+   "0001-the-five-sizes-of-settlement-hamlet-village-town-provincial-city-and-capital.html": "ec3b3d98430d222b"
+  },
   "ported": "l7r/diagram/interactive/place.py::KINDS#a city's figure takes in its samurai country estates",
-  "research": "",
-  "verdict": "MISLABELED"
+  "research": "6bdac761d7428b3e",
+  "rests": [
+   "0001-the-five-sizes-of-settlement-hamlet-village-town-provincial-city-and-capital.html:41cc929ee6734ab7",
+   "0001-the-five-sizes-of-settlement-hamlet-village-town-provincial-city-and-capital.html:e853e7bbe6802977"
+  ],
+  "verdict": "IN-STEP"
  },
  "rust/mode_a/src/place.rs::kinds#a hamlet's dead at the village's grounds": {
   "body": "fb4534a0d6975993",
