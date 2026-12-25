@@ -7,6 +7,8 @@ use std::path::Path;
 use crate::log::{self, Batch};
 
 // `make lane`'s line of the switch under `common` at `now` (seconds); empty where validation is on.
+//
+// PROCESS: VALIDATION_STOPS_APART.switch_said
 #[must_use]
 pub fn status_line(common: &Path, now: f64) -> String {
     let Some(said) = l7r_lane::validation::said(common, now) else {

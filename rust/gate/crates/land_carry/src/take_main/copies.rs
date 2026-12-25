@@ -29,6 +29,8 @@ pub struct Step {
 }
 
 // The changes `span` (revisions git log takes) holds, each its sha and the key a pick keeps: the author, the author's time, the subject.
+//
+// PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.copy_known_by_pick
 fn changes(tree: &Path, span: &[&str]) -> Result<Vec<(String, String)>, String> {
     let ask = [
         &["log", "--no-merges", "--format=%H%x09%at%x09%an%x09%s"],
@@ -46,6 +48,8 @@ fn changes(tree: &Path, span: &[&str]) -> Result<Vec<(String, String)>, String> 
 // The changes that an ejection took out of `old`'s tree and nothing has put back: each that a `revert` line of the lane's log names
 // (its `reverted`, and in `with` those built on it), where `old` holds the revert commit and holds no hand-in of the repair that was
 // filed for it.
+//
+// PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.reverted_is_no_copy
 fn reverted(tree: &Path, old: &str) -> Result<BTreeSet<String>, String> {
     let common = common_dir(tree)?;
     let log = l7r_lane::lane_log::lines_of(&super::write::path(&common));
@@ -81,6 +85,8 @@ fn reverted(tree: &Path, old: &str) -> Result<BTreeSet<String>, String> {
 
 // The steps by which `main` is taken onto `old`, where it holds a copy of a change `old` holds; none where it holds no copy, and one
 // merge then does.
+//
+// PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.own_commits_merged
 pub fn steps(tree: &Path, main: &str, old: &str) -> Result<Vec<Step>, String> {
     let ours = changes(tree, &[old, "--not", main])?;
     let keys: BTreeSet<&str> = ours.iter().map(|(_, k)| k.as_str()).collect();
@@ -135,6 +141,8 @@ pub fn any(tree: &Path, main: &str, onto: &str) -> bool {
 }
 
 // A merge commit of `parents` holding `at`'s tree whole, made without the work tree: its sha.
+//
+// PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.branch_side_kept
 pub fn joined(tree: &Path, at: &str, parents: [&str; 2], subject: &str) -> Result<String, String> {
     let whole = format!("{at}^{{tree}}");
     let [ours, theirs] = parents;

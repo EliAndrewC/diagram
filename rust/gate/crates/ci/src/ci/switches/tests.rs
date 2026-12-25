@@ -366,6 +366,7 @@ fn a_record_missing_from_a_tree_of_this_project_closes_and_says_it_is_missing() 
 }
 
 // A map path's skip says its line and exits 0 where the clone's record reads map-work off; 1 and silent where it runs.
+// Asserts MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped.
 #[test]
 fn the_map_skip_answers_by_the_map_work_knob() {
     let dir = scratch("map-skip");

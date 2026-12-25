@@ -21,6 +21,8 @@ use l7r_lane_facts::knobs;
 
 // Is the landing tier's validation switched off in the clone whose git common directory is `common`: its record reads
 // `validation` `off`. A record that does not read is `on`, the default.
+//
+// PROCESS: VALIDATION_STOPS_APART.landing_tier_stopped
 #[must_use]
 pub fn off(common: &Path) -> bool {
     knobs::value(&knobs::clone_of(common), tiers::VALIDATION).is_ok_and(|v| v == "off")
@@ -28,6 +30,8 @@ pub fn off(common: &Path) -> bool {
 
 // The switch said at `now` (seconds since the epoch) where it is off: its age, who set it and why, as a hold is said
 // (`crate::lane_hold::Hold::said`); none where it is on.
+//
+// PROCESS: VALIDATION_STOPS_APART.switch_said
 #[must_use]
 pub fn said(common: &Path, now: f64) -> Option<String> {
     if !off(common) {

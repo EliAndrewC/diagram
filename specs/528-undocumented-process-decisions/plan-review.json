@@ -2202,6 +2202,68 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T33": {
+   "section_sha256": "2726274f74f1ebbdb27280eb6588deb7598ebfb440ce38ba54cee90cc9049b0b",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Three idents, one per finding (VALIDATION_STOPS_APART, MAP_CHECKS_WAIT_ON_SWITCH, MAIN_COPIES_TAKEN_BY_STEPS), in place of the survey's one group",
+     "class": "within",
+     "why": "The GM asked for each such thing to become a new ident or a new rule; FR-003 gives the ident by the placement checklist, and all three findings are still documented."
+    },
+    {
+     "id": "D2",
+     "summary": "The rules each new card states (five an ident)",
+     "class": "within",
+     "why": "The current state of each decision, as the GM and FR-003 ask; no finding of the group is dropped."
+    },
+    {
+     "id": "D3",
+     "summary": "Not placed under LANE_HOLD_RELEASED, RESEARCH_WAITS_ON_SWITCH or UNFINISHED_CARRY_LANDS_NOTHING, each reason kept in history.md",
+     "class": "within",
+     "why": "This is the check for an existing decision the GM described in the second message, made and written down."
+    },
+    {
+     "id": "D4",
+     "summary": "Reasons from named tasks, plans, request files and code; a boundary no source explains is said to be unexplained; the GM's words named, not quoted",
+     "class": "within",
+     "why": "FR-004 as written; naming the GM's words with their source still gives the reason its source."
+    },
+    {
+     "id": "D5",
+     "summary": "Rules cited in comments where the code, a test or a document carries them",
+     "class": "within",
+     "why": "The annotation in the code and the documentation the GM asked for; FR-005."
+    },
+    {
+     "id": "D6",
+     "summary": "One first measurement an ident, with its commands kept in its results folder",
+     "class": "within",
+     "why": "Adds evidence to the documentation and takes nothing from it."
+    },
+    {
+     "id": "D7",
+     "summary": "The l7r-mode-a builds made while map work is off are not fixed here: the card keeps the rule, why.md says where the code falls short, and T101 carries the fix before T93",
+     "class": "within",
+     "why": "The request is a documentation task and FR-006 has a fault found become a task; the shortfall is stated, so the current state is told truly, and the fix is filed with an order."
+    },
+    {
+     "id": "D8",
+     "summary": "Lands any time before T93, the reading of the standing cards against each other",
+     "class": "within",
+     "why": "Leaves the new cards inside the GM's sweep for duplicates at the end."
+    },
+    {
+     "id": "D9",
+     "summary": "Exits: the process-idents check and the first tier; on red the failure recorded and the task set down, a claim that it cannot be done ruled by the arbiter",
+     "class": "within",
+     "why": "Leaves nothing out silently; done still needs every line of the group file to have an outcome and every rule cited."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2381,6 +2443,12 @@
   },
   "### T34 Approach (checklist part A)": {
    "sha256": "f62a6f454cb222b3d38fdcdcb108dfadf0a1e3ddd9cad40f26cbea5c1872ffac",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T33 Approach (checklist part A)": {
+   "sha256": "c56ccd389104ee179c0c9f9360de2858157f5ea481ad05dbeb8869b6883989b5",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -4563,6 +4631,70 @@
      "summary": "Comments and documents alone, no tool changes; reasons only from a source opened; the GM's words named and not quoted",
      "class": "within",
      "why": "The request calls this a documentation task with annotation in code and documents; FR-004 and FR-006 settle the same."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T33 (the survey of 2026-12-24 put decisions no card states into the group VALIDATION_STOPS_APART)",
+    "### T33 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Three idents, one per finding (VALIDATION_STOPS_APART, MAP_CHECKS_WAIT_ON_SWITCH, MAIN_COPIES_TAKEN_BY_STEPS), in place of the survey's one group",
+     "class": "within",
+     "why": "The GM asked for each such thing to become a new ident or a new rule; FR-003 gives the ident by the placement checklist, and all three findings are still documented."
+    },
+    {
+     "id": "D2",
+     "summary": "The rules each new card states (five an ident)",
+     "class": "within",
+     "why": "The current state of each decision, as the GM and FR-003 ask; no finding of the group is dropped."
+    },
+    {
+     "id": "D3",
+     "summary": "Not placed under LANE_HOLD_RELEASED, RESEARCH_WAITS_ON_SWITCH or UNFINISHED_CARRY_LANDS_NOTHING, each reason kept in history.md",
+     "class": "within",
+     "why": "This is the check for an existing decision the GM described in the second message, made and written down."
+    },
+    {
+     "id": "D4",
+     "summary": "Reasons from named tasks, plans, request files and code; a boundary no source explains is said to be unexplained; the GM's words named, not quoted",
+     "class": "within",
+     "why": "FR-004 as written; naming the GM's words with their source still gives the reason its source."
+    },
+    {
+     "id": "D5",
+     "summary": "Rules cited in comments where the code, a test or a document carries them",
+     "class": "within",
+     "why": "The annotation in the code and the documentation the GM asked for; FR-005."
+    },
+    {
+     "id": "D6",
+     "summary": "One first measurement an ident, with its commands kept in its results folder",
+     "class": "within",
+     "why": "Adds evidence to the documentation and takes nothing from it."
+    },
+    {
+     "id": "D7",
+     "summary": "The l7r-mode-a builds made while map work is off are not fixed here: the card keeps the rule, why.md says where the code falls short, and T101 carries the fix before T93",
+     "class": "within",
+     "why": "The request is a documentation task and FR-006 has a fault found become a task; the shortfall is stated, so the current state is told truly, and the fix is filed with an order."
+    },
+    {
+     "id": "D8",
+     "summary": "Lands any time before T93, the reading of the standing cards against each other",
+     "class": "within",
+     "why": "Leaves the new cards inside the GM's sweep for duplicates at the end."
+    },
+    {
+     "id": "D9",
+     "summary": "Exits: the process-idents check and the first tier; on red the failure recorded and the task set down, a claim that it cannot be done ruled by the arbiter",
+     "class": "within",
+     "why": "Leaves nothing out silently; done still needs every line of the group file to have an outcome and every rule cited."
     }
    ]
   }

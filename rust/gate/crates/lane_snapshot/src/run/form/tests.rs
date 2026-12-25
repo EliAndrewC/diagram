@@ -243,6 +243,7 @@ fn a_lock_or_a_switch_record_that_cannot_be_read_stops_the_step_before_it_writes
     assert!(b.lines().is_empty());
 }
 
+// Asserts VALIDATION_STOPS_APART.landing_tier_stopped.
 #[test]
 fn validation_off_forms_no_batch_and_writes_no_line() {
     use l7r_lane::tiers;

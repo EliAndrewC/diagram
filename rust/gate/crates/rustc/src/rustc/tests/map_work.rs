@@ -25,6 +25,7 @@ fn named(dirs: &[&str]) -> Vec<String> {
     dirs.iter().map(|d| (*d).to_owned()).collect()
 }
 
+// Asserts MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out.
 #[test]
 fn a_map_only_change_runs_no_map_build_or_test_while_off() {
     let root = clone("off");
@@ -59,6 +60,7 @@ fn a_map_only_change_runs_no_map_build_or_test_while_off() {
     );
 }
 
+// Asserts MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out.
 #[test]
 fn on_restores_the_map_crates() {
     let root = clone("on");
@@ -78,6 +80,7 @@ fn on_restores_the_map_crates() {
     );
 }
 
+// Asserts MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out.
 #[test]
 fn the_pre_warm_and_the_dependents_leave_out_a_map_crate_alone() {
     let root = clone("off");

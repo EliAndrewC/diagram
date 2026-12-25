@@ -15,6 +15,7 @@ fn clone(state: Option<&str>) -> TempDir {
     root
 }
 
+// Asserts MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out.
 #[test]
 fn the_switch_is_off_only_where_the_record_says_off() {
     assert!(off_at(&clone(Some("off"))));
@@ -24,6 +25,7 @@ fn the_switch_is_off_only_where_the_record_says_off() {
     assert!(!off_at(&clone(Some("maybe"))));
 }
 
+// Asserts MAP_CHECKS_WAIT_ON_SWITCH.shared_crates_kept.
 #[test]
 fn the_map_crates_are_mode_a_and_phases_alone() {
     assert_eq!(MAP_CRATES, ["rust/mode_a", "rust/phases"]);
@@ -40,6 +42,7 @@ fn the_map_crates_are_mode_a_and_phases_alone() {
     }
 }
 
+// Asserts MAP_CHECKS_WAIT_ON_SWITCH.skip_named.
 #[test]
 fn a_skip_names_the_switch_and_its_restore() {
     let line = skipped("make quick's mode-a building-programs --check");

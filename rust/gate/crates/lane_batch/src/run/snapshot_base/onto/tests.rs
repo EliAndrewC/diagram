@@ -39,6 +39,7 @@ fn a_tip_that_holds_main_stands() {
 
 // Main's copies of the tip's changes are taken by their steps before git's one merge is tried; where those steps stop, the merge
 // is.
+// Asserts MAIN_COPIES_TAKEN_BY_STEPS.every_taking_asks.
 #[test]
 fn main_s_copies_are_taken_by_their_steps_first() {
     let (calls, end) = walk(only(&[Do::Checkout, Do::Copies, Do::Rules]));

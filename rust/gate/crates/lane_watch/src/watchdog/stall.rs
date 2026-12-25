@@ -330,6 +330,7 @@ pub fn read(common: &Path, now: f64, queued_s: f64) -> Lane {
         tier,
         waiting,
         // with validation off an open batch is parked and hides no queue; the heartbeat's line names the switch
+        // PROCESS: VALIDATION_STOPS_APART.no_stall_said
         batch_open: !l7r_lane::validation::off(common)
             && r.batches().iter().any(l7r_lane::lane_log::Batch::open),
         unmoved,

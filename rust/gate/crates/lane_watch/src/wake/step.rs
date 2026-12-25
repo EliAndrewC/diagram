@@ -137,6 +137,7 @@ impl Waiter {
             // A parked batch is silent by design, so neither its silence nor its wait for a fix-up is said. Two things park one:
             // the switch `validation` off, and a live runner at `run-dispatch` `runner` that met an error and lives on to
             // dispatch builders. The park's own `owed` line has told that error already.
+            // PROCESS: VALIDATION_STOPS_APART.no_stall_said
             let parked = l7r_lane::validation::off(w.common) || (alive && runner_parked(&all));
             if owed_now::gave_up_or_awaiting(w, full, &all, parked)? {
                 continue;

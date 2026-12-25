@@ -238,6 +238,7 @@ pub fn holds_at(common: &Path, origin: bool) -> Option<String> {
 fn holds_at_in(r: &Reading, origin: bool) -> Option<String> {
     let common = r.common();
     // under validation off a batch is parked, and a hand-in's work is done once it is on develop
+    // PROCESS: VALIDATION_STOPS_APART.no_stall_said
     let off = crate::validation::off(common);
     if let Some(b) = r.batches().iter().find(|b| b.open()).filter(|_| !off) {
         return Some(format!("batch {} is open", b.id));

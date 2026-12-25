@@ -41,6 +41,7 @@ pub fn step(l: &Lane) -> Result<bool, String> {
     // With validation switched off no batch is formed, run or resumed, and no fix-up's commit or tier review's reply is taken; an
     // open batch stays parked as it stands until a step after the switch is `on` again. No `declines` line is written either: its
     // `owed` line would wake the session over a deliberate stop.
+    // PROCESS: VALIDATION_STOPS_APART.landing_tier_stopped
     if l7r_lane::validation::off(l.common) {
         return Ok(false);
     }

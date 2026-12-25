@@ -1,0 +1,158 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/land_carry/src/take_main.rs",
+      "citation": "// PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.branch_side_kept"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/take_main.rs",
+      "citation": "// PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.every_taking_asks"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/take_main.rs",
+      "citation": "// PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.one_commit_at_end"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/take_main.rs",
+      "citation": "// PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.own_commits_merged"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/take_main/copies.rs",
+      "citation": "// PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.branch_side_kept"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/take_main/copies.rs",
+      "citation": "// PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.copy_known_by_pick"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/take_main/copies.rs",
+      "citation": "// PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.own_commits_merged"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/take_main/copies.rs",
+      "citation": "// PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.reverted_is_no_copy"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/snapshot_base/onto.rs",
+      "citation": "// PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.every_taking_asks"
+    }
+  ],
+  "named_by": [
+    "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
+    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
+    "rust/gate/crates/land_carry/src/take_main.rs",
+    "rust/gate/crates/land_carry/src/take_main/copies.rs",
+    "rust/gate/crates/land_carry/src/take_main/tests/copies.rs",
+    "rust/gate/crates/lane_batch/src/run/snapshot_base/onto.rs",
+    "rust/gate/crates/lane_batch/src/run/snapshot_base/onto/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/history.md",
+      "name": "489 T83"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/history.md",
+      "name": "489 T84"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/history.md",
+      "name": "497 T48"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/history.md",
+      "name": "528 T33"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/ident.json",
+      "name": "rust/gate/crates/land_carry/src/take_main.rs"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/ident.json",
+      "name": "rust/gate/crates/land_carry/src/take_main/copies.rs"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/ident.json",
+      "name": "rust/gate/crates/land_carry/src/take_main/tests"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/ident.json",
+      "name": "rust/gate/crates/land_carry/src/take_main/tests.rs"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/ident.json",
+      "name": "rust/gate/crates/lane_batch/src/run/snapshot_base/onto/tests.rs"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements.jsonl",
+      "name": "docs/records/measurements/2026-12-18/489-t84-main-copies/classify.py"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/land_carry/src/take_main.rs",
+      "rule": "MAIN_COPIES_TAKEN_BY_STEPS.branch_side_kept"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/take_main.rs",
+      "rule": "MAIN_COPIES_TAKEN_BY_STEPS.every_taking_asks"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/take_main.rs",
+      "rule": "MAIN_COPIES_TAKEN_BY_STEPS.one_commit_at_end"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/take_main.rs",
+      "rule": "MAIN_COPIES_TAKEN_BY_STEPS.own_commits_merged"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/take_main/copies.rs",
+      "rule": "MAIN_COPIES_TAKEN_BY_STEPS.branch_side_kept"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/take_main/copies.rs",
+      "rule": "MAIN_COPIES_TAKEN_BY_STEPS.copy_known_by_pick"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/take_main/copies.rs",
+      "rule": "MAIN_COPIES_TAKEN_BY_STEPS.own_commits_merged"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/take_main/copies.rs",
+      "rule": "MAIN_COPIES_TAKEN_BY_STEPS.reverted_is_no_copy"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/take_main/tests/copies.rs",
+      "rule": "MAIN_COPIES_TAKEN_BY_STEPS.branch_side_kept"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/take_main/tests/copies.rs",
+      "rule": "MAIN_COPIES_TAKEN_BY_STEPS.copy_known_by_pick"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/take_main/tests/copies.rs",
+      "rule": "MAIN_COPIES_TAKEN_BY_STEPS.every_taking_asks"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/take_main/tests/copies.rs",
+      "rule": "MAIN_COPIES_TAKEN_BY_STEPS.one_commit_at_end"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/take_main/tests/copies.rs",
+      "rule": "MAIN_COPIES_TAKEN_BY_STEPS.own_commits_merged"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/take_main/tests/copies.rs",
+      "rule": "MAIN_COPIES_TAKEN_BY_STEPS.reverted_is_no_copy"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/snapshot_base/onto.rs",
+      "rule": "MAIN_COPIES_TAKEN_BY_STEPS.every_taking_asks"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/snapshot_base/onto/tests.rs",
+      "rule": "MAIN_COPIES_TAKEN_BY_STEPS.every_taking_asks"
+    }
+  ]
+}

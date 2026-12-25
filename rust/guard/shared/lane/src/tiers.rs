@@ -87,10 +87,14 @@ pub const RESTART_WINDOW_S: &str = "restart-window-s";
 
 // Whether the process checks build, test and run the map code, `rust/mode_a` and `rust/phases`, which can be switched off while
 // only process work runs: [`crate::map_work`].
+//
+// PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out
 pub const MAP_WORK: &str = "map-work";
 
 // Whether the landing tier validates: forms batches, runs gate attempts, dispatches fix-ups, tier reviews and repairs
 // ([`crate::validation`]).
+//
+// PROCESS: VALIDATION_STOPS_APART.landing_tier_stopped
 pub const VALIDATION: &str = "validation";
 
 // Whether the lane's runner restarts the coordinating session onto a Claude Code update at a quiet moment: [`crate::respawn`].

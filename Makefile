@@ -41,6 +41,7 @@ work-budget:    ## [performance] the counted work of the reference hamlet per st
 rust-tooling:   ## [tests] every check, hook, gate and make target that reads Python's syntax tree or .py files has its row in docs/guidance/engine/rust-tooling.md, saying what it becomes in the Rust phases; a step of hooks-test (feature 443)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check rust-tooling
 
+# PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped
 work-budget-review: ## [performance] the push's ratchet: on a push carrying engine code, every ACCEPTED hamlet stage held to its accepted figure and twice its budget at 40 and 80 households (a form at its own sizes), every pool-sheet stage to twice its budget on each sheet, re-counted only where what it reads moved; a stage nothing counts is printed, never passed silently; no arbiter accept clears it (features 443, 444 FR-022, 449 T224)   ROUTE=<GATED|GATED-LOCAL|DIRECT>
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" switches map-skip "the work-budget review" || "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure work-budget-review "$(ROUTE)"
 
@@ -310,6 +311,7 @@ compound:       ## [maps] compose a Mode A compound sheet from its feet-based pr
 # recipe exits 1 at the end, so the runner's status file says FAILED. `guard` keeps it out of main's tree but under DIAGRAM_ALLOW_MAIN=1,
 # which sync-with-main.sh sets under the sync lock. It renders the tree it runs in: render_cache's ARGS (--skill-dir/--main-repo) are taken
 # only where they name that tree - a tree's sync-with-main.sh not yet merged past T222 still passes main's own path - and refused otherwise.
+# PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped
 render-sync: guard ## [maps] {internal} regenerate MAIN's renders (called by sync-with-main.sh; not for hand use): every live map, the pool index, the record site
 	@here="$$(cd "$$(git rev-parse --show-toplevel)" && pwd -P)"; set -- $(ARGS); while [ $$# -gt 0 ]; do \
 	  case "$$1" in --skill-dir|--main-repo) [ "$$(cd "$${2:-/nonexistent}" 2>/dev/null && pwd -P)" = "$$here" ] || { printf 'render-sync: ARGS names %s %s, not this tree - it renders the tree it runs in (feature 449 T222): cd there and run it with no ARGS\n' "$$1" "$${2:-<nothing>}" >&2; exit 2; }; shift 2 ;; \
@@ -1839,6 +1841,7 @@ quick:           ## [tests] tier 2: the fast tree checks (no Python test remains
 # the derived files; `mode-a building-programs --check` last, as it builds `l7r-mode-a` from this tree's sources where stale (342 s
 # cold in pool tree b4, 2026-12-12; every other line 0.07-3.4 s), so a red on md-size or process-idents comes back in seconds.
 # PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick
+# PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped
 _quick:
 	@$(MAKE) --no-print-directory _doc-checks
 	@g="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; "$$g" switches map-skip "make quick's mode-a building-programs --check" || "$$g" mode-a building-programs --check

@@ -17,6 +17,7 @@ fn clone(state: Option<&str>, utc: &str) -> TempDir {
     root
 }
 
+// Asserts VALIDATION_STOPS_APART.landing_tier_stopped.
 #[test]
 fn the_switch_is_off_only_where_the_record_says_off() {
     let utc = "2026-12-17T19:00:00Z";
@@ -27,6 +28,7 @@ fn the_switch_is_off_only_where_the_record_says_off() {
     assert!(!off(&clone(Some("maybe"), utc).join(".git")));
 }
 
+// Asserts VALIDATION_STOPS_APART.switch_said.
 #[test]
 fn an_off_switch_is_said_with_its_age_setter_and_reason_and_an_on_one_not_at_all() {
     let at = l7r_base::iso::parse("2026-12-17T19:00:00Z").unwrap();

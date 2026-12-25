@@ -1,0 +1,19 @@
+{
+  "label": "MEASURED",
+  "summary": "What main holds as copies of the branch's own changes is merged back as the branch has it, with no false conflict",
+  "values": [],
+  "triggers": [
+    {"kind": "event", "case": "a taking of main that stops in a file main's own commits never touched, or a change of main's own missing from staging after a taking by steps; one is enough, a GUESS"}
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/gate/crates/land_carry/src/take_main/copies.rs reads main's commits as steps and rust/gate/crates/land_carry/src/take_main.rs takes them"}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "each take-main line of the lane's log read again by git for the copies main held then, stopped or taken, recorded under measurements/results/"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/land_carry/src/take_main/tests.rs", "why": "the taking of main as it is with or without copies: the swap, the refusals, the repair filed and the rules that resolve a file"},
+    {"tests": "rust/gate/crates/land_carry/src/take_main/tests/", "why": "the taking of main as it is with or without copies: the ends that fail, the rules that resolve a file and the review record's own merge"},
+    {"tests": "rust/gate/crates/lane_batch/src/run/snapshot_base/onto/tests.rs", "why": "the order in which a tip is brought onto main where main holds no copy"}
+  ]
+}

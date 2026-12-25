@@ -1,0 +1,15 @@
+What main holds as copies of the branch's own changes is merged back as the branch has it, with no false conflict
+
+A batch that puts a change out lands the rest on `main` as new commits, copies of those `staging` and `develop` hold.
+
+- `branch_side_kept`: main's commits the branch lacks are read in order. A run of copies is joined with the branch's own files kept whole.
+- `own_commits_merged`: a run of commits main alone holds is merged as ever, from the copy before it. Where that conflicts, the taking
+  stops, the branch does not move, and the conflict is filed as a repair.
+- `copy_known_by_pick`: a commit is a copy where each change it brings has the author, the author's time and the subject of one the branch
+  holds.
+- `reverted_is_no_copy`: a change the branch has reverted is main's own, until a hand-in of its repair has put it back.
+- `one_commit_at_end`: the steps end in one merge commit of the two tips. Where main holds no copy, one merge is made and no steps.
+- `every_taking_asks`: `staging`'s taking of main, a batch's fix-up merged into `staging` and the lane's candidate all go by this. The
+  candidate alone falls back to git's one merge where the steps stop.
+
+Nothing is refused, so there is no escape.

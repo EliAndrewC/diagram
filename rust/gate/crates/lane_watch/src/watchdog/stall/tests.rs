@@ -336,6 +336,7 @@ fn the_live_reading_names_the_waiting_hand_in_the_stall_and_the_open_repair() {
 // With validation switched off, a batch left open is parked, so none is read as open and it hides no queue; the stall's line
 // names the switch.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts VALIDATION_STOPS_APART.no_stall_said.
 #[test]
 fn validation_off_reads_a_parked_batch_as_none_open_and_names_the_switch() {
     let t = told::dir("lane-watchdog-validation");

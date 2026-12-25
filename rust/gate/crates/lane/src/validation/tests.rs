@@ -6,6 +6,7 @@ use serde_json::json;
 use crate::lane::tests::ask;
 use crate::log;
 
+// Asserts VALIDATION_STOPS_APART.switch_said.
 #[test]
 fn make_lane_opens_with_the_switch_and_the_batch_it_parks() {
     let dir = repo("lane-status-validation");

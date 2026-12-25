@@ -1,0 +1,28 @@
+{
+  "label": "RULED",
+  "summary": "Validation of `develop` for `main` is switched off on its own, while builders start and promotion to `develop` goes on",
+  "values": [],
+  "triggers": [
+    {"kind": "event", "case": "the GM's word; or, while the switch is off, a batch formed, a builder or a promotion held back by it, or the session woken over a parked batch"}
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/guard/shared/lane/src/validation.rs reads the switch for every tool that asks it"},
+    {"kind": "tool", "what": "rust/gate/crates/lane_snapshot/src/run.rs and rust/gate/crates/lane_runner/src/runner/work_loop.rs form and resume no batch while it is off"}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "the lane's log and the builder pool's log over each span the switch was off, the batches, promotions and builders started counted, recorded under measurements/results/"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/guard/shared/lane/src/tiers/tests.rs", "why": "how every knob is read, set and shown, whichever it is"},
+    {"tests": "rust/guard/shared/lane/src/lane_wake/tests.rs", "why": "how the lane's log is read past its mark"},
+    {"tests": "rust/guard/shared/lane/src/lane_wake/holds_tests.rs", "why": "what holds the session's turn while validation is on"},
+    {"tests": "rust/guard/shared/lane/src/lane_wake/heartbeat/tests.rs", "why": "what counts as a stall while validation is on"},
+    {"tests": "rust/guard/shared/lane/src/lane_wake/heartbeat/tests/", "why": "what counts as a stall while validation is on"},
+    {"tests": "rust/gate/crates/lane_dispatch/src/moves/tests.rs", "why": "the runner's routine moves while validation is on"},
+    {"tests": "rust/gate/crates/lane_dispatch/src/moves/tests/", "why": "the runner's routine moves while validation is on"},
+    {"tests": "rust/gate/crates/lane_snapshot/src/run/form/tests.rs", "why": "how a batch is formed while validation is on"},
+    {"tests": "rust/gate/crates/lane_snapshot/src/run/tests/", "why": "how a batch is formed, checked, reviewed and landed while validation is on"},
+    {"tests": "rust/gate/crates/lane_watch/src/wake/tests/", "why": "what the wait for the lane says while validation is on"},
+    {"tests": "rust/gate/crates/lane_watch/src/watchdog/stall/tests.rs", "why": "what the watchdog calls a stall while validation is on"}
+  ]
+}

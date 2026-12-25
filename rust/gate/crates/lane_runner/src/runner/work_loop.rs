@@ -52,6 +52,7 @@ pub fn work(run: &mut Run) -> Result<String, String> {
     // With the `validation` switch off an open batch is left as it stands and not resumed. The runner runs for the run list's
     // builders alone, and takes the batch up once the switch is on again.
     let last_open = || log::batches(&log::read(common)).pop().filter(Batch::open);
+    // PROCESS: VALIDATION_STOPS_APART.rest_goes_on
     let mut parked = l7r_lane::validation::off(common);
     let open = last_open().filter(|_| !parked);
     let why = open.as_ref().map_or_else(
@@ -91,6 +92,7 @@ pub fn work(run: &mut Run) -> Result<String, String> {
         }
         // The switch is read at each poll. When it comes on again, the batch it had parked is resumed here as a start would resume
         // it, because a step runs an open batch only through its resume.
+        // PROCESS: VALIDATION_STOPS_APART.batch_parked
         let off = l7r_lane::validation::off(common);
         let back = (!off && std::mem::take(&mut parked))
             .then(last_open)

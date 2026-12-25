@@ -12,6 +12,8 @@ pub(super) fn left_out(root: &Path, off: bool, manifest: &Path) -> bool {
 }
 
 // `found` without the map crates where the map work is off at `root`, and the line saying which were left out (empty where none was).
+//
+// PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out
 pub(super) fn kept(root: &Path, found: Vec<PathBuf>) -> (Vec<PathBuf>, String) {
     let off = map_work::off_at(root);
     let (out, kept): (Vec<PathBuf>, Vec<PathBuf>) =
