@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::super::background::launched;
+use super::super::background::{launched, Launch};
 use super::{judge, passed, printed, report, world, World};
 use l7r_base::session::Session;
 use l7r_hooks::protocol::Answer;
@@ -286,7 +286,12 @@ fn only_the_session_s_own_background_makes_are_noted() {
     };
     assert_eq!(
         call("b1", "make quick", ""),
-        Some(("b1".to_owned(), vec!["quick".to_owned()]))
+        Some(Launch {
+            id: "b1".to_owned(),
+            targets: vec!["quick".to_owned()],
+            held: true,
+            detached: false,
+        })
     );
     for (id, command, agent) in [
         ("b1", "make quick", "a7"),
@@ -314,4 +319,168 @@ fn only_the_session_s_own_background_makes_are_noted() {
         input: foreground,
     };
     assert!(judge(&event, &session, &ctx).is_empty());
+}
+
+impl World {
+    // A foreground call's end.
+    fn call(&self, event: &str, id: &str, agent: &str, command: &str) {
+        let input = json!({"session_id": "t", "cwd": self.clone, "tool_name": "Bash", "duration_ms": 180_000,
+            "tool_use_id": id, "agent_id": agent, "tool_input": {"command": command}, "tool_response": {"stdout": ""}});
+        let s = Session::from_input(&input);
+        let event = Event {
+            name: event.to_owned(),
+            input,
+        };
+        assert_eq!(judge(&event, &s, &self.ctx()), Vec::new());
+    }
+
+    // A log a detached make wrote last 60 s ago, and the make (pid `pid`) that writes it.
+    fn detached_make(&self, pid: u32, target: &str, said: &str) -> PathBuf {
+        let log = self.root.join(format!("{target}.log"));
+        std::fs::write(&log, said).unwrap();
+        stamp(&log, 1_000_000_000 - 60);
+        let argv = ["make", target];
+        self.add(pid, "make", 1, &self.clone, &argv, Some(&log));
+        log
+    }
+
+    fn noted(&self, id: &str) -> bool {
+        let runs = self.clone.join(".git/background-runs");
+        runs.join(format!("{id}.json")).exists()
+    }
+}
+
+// Would catch a make a foreground call detaches, whether the call passed or failed, ending unsaid, or said while it still goes.
+// Asserts FINISHED_RUN_REPORTED.told_once.
+#[test]
+fn a_make_detached_in_a_foreground_call_is_said_once_when_it_has_ended() {
+    let w = world("ended-detached");
+    w.add(9, "bash", 1, &w.clone, &["bash"], None);
+    let log = w.detached_make(100, "static", "make: *** [Makefile:3: static] Error 2\n");
+    let detach = |starter: &str, target: &str| {
+        let dir = w.root.display();
+        format!(
+            "J={dir}; make x; {starter} make {target} > $J/{target}.log 2>&1 < /dev/null & sleep 4"
+        )
+    };
+    let command = detach("setsid nohup", "static");
+    w.call("PostToolUse", "toolu_1", "", &command);
+    assert!(w.prompt().is_empty() && w.noted("toolu_1"));
+    w.end(100);
+    assert_eq!(
+        printed(&w.prompt()),
+        format!("finished-run: `make static` finished 60s ago and it failed: make: *** [Makefile:3: static] Error 2 (120s) - NOT still running. Read it before you report on it: {}", log.display())
+    );
+    assert!(w.prompt().is_empty());
+    w.detached_make(101, "quick", "fine\n");
+    w.call("PostToolUseFailure", "toolu_2", "", &detach("", "quick"));
+    assert!(w.prompt().is_empty());
+    w.end(101);
+    assert!(printed(&w.prompt()).contains("`make quick` finished 60s ago: no make error"));
+}
+
+// Would catch a detached make said to have ended where only a `tee` writes its log, or where nothing is on disk to follow it by.
+// Asserts FINISHED_RUN_REPORTED.told_once.
+#[test]
+fn a_detached_make_goes_while_its_make_lives_and_one_nothing_follows_is_not_noted() {
+    let w = world("ended-followed");
+    w.add(9, "bash", 1, &w.clone, &["bash"], None);
+    let log = w.root.join("tee.log");
+    std::fs::write(&log, "fine\n").unwrap();
+    w.add(100, "make", 1, &w.clone, &["make", "static"], None);
+    let command = format!("make static 2>&1 | tee {} &", log.display());
+    w.call("PostToolUse", "toolu_1", "", &command);
+    assert!(w.prompt().is_empty());
+    w.end(100);
+    // the make of another tree (`make -C`): the `tee` alone shows it
+    let tee = ["tee", &log.display().to_string()];
+    w.add(102, "tee", 1, &w.clone, &tee, None);
+    assert!(w.prompt().is_empty());
+    w.end(102);
+    assert!(printed(&w.prompt()).contains("`make static` finished"));
+    // no log on disk: the live make is what follows it
+    w.add(101, "make", 1, &w.clone, &["make", "static"], None);
+    w.call(
+        "PostToolUse",
+        "toolu_2",
+        "",
+        "nohup make static > no/a.log &",
+    );
+    w.end(101);
+    assert!(printed(&w.prompt()).contains("its result unknown: no output of it is left"));
+    w.call(
+        "PostToolUse",
+        "toolu_3",
+        "",
+        "nohup make static > no/a.log &",
+    );
+    assert!(!w.noted("toolu_3"));
+}
+
+// Would catch a finished make kept unsaid by a daemon it left on its log, and one said while its own shell, or a make of it in another
+// tree, still writes there.
+// Asserts FINISHED_RUN_REPORTED.told_once.
+#[test]
+fn a_detached_make_s_end_is_not_held_by_a_daemon_it_left_on_its_log() {
+    let w = world("ended-daemon");
+    let log = w.detached_make(100, "restart", "fine\n");
+    let command = format!("(make restart; make quick) > {} 2>&1 &", log.display());
+    w.call("PostToolUse", "toolu_1", "", &command);
+    let add =
+        |pid, comm: &str, cwd: &Path, argv: &[&str]| w.add(pid, comm, 1, cwd, argv, Some(&log));
+    add(101, "l7r-gate", &w.clone, &["l7r-gate", "watch"]);
+    w.end(100);
+    // between the two makes, their shell alone writes
+    add(102, "bash", &w.clone, &["bash", "-c", &command]);
+    assert!(w.prompt().is_empty());
+    w.end(102);
+    add(103, "make", Path::new("/"), &["make", "quick"]);
+    assert!(w.prompt().is_empty());
+    w.end(103);
+    let said = printed(&w.prompt());
+    assert!(said.contains("`make restart`, `make quick` finished 60s ago"));
+}
+
+// Would catch a background call whose shell ends at once, its make detached inside, said to have ended while the make goes.
+// Asserts FINISHED_RUN_REPORTED.told_once.
+#[test]
+fn a_background_call_that_detaches_its_make_goes_until_the_make_ends() {
+    let w = world("ended-inside");
+    w.add(9, "bash", 1, &w.clone, &["bash"], None);
+    w.shell(50, "b1", "");
+    let log = w.detached_make(100, "static", "fine\n");
+    w.launch("b1", &format!("nohup make static > {} &", log.display()));
+    w.end(50);
+    assert!(w.prompt().is_empty());
+    w.end(100);
+    assert!(printed(&w.prompt()).contains("`make static` finished 60s ago"));
+}
+
+// Would catch a subagent's detached make told to its session, and a call that detaches none, or has no id of its own, noted.
+// Asserts FINISHED_RUN_REPORTED.own_tree_run.
+#[test]
+fn a_subagent_s_detached_make_and_a_waited_one_are_not_noted() {
+    let w = world("ended-not");
+    let log = w.detached_make(100, "static", "fine\n");
+    let command = format!("make static > {} 2>&1 &", log.display());
+    w.call("PostToolUse", "toolu_1", "a7", &command);
+    w.call("PostToolUse", "toolu_2", "", &format!("{command} wait"));
+    w.call("PostToolUse", "", "", &command);
+    w.call("PostToolUse", "../x", "", &command);
+    assert!(!w.clone.join(".git/background-runs").exists());
+}
+
+// Would catch a run's log taken for written over because a later call, like its own, sends words to `/dev/null`.
+// Asserts FINISHED_RUN_REPORTED.told_once.
+#[test]
+fn a_later_call_that_writes_dev_null_leaves_a_run_s_log_its_own() {
+    let w = world("ended-null");
+    w.add(9, "bash", 1, &w.clone, &["bash"], None);
+    let log = w.root.join("run.log");
+    std::fs::write(&log, "fine\n").unwrap();
+    stamp(&log, 1_000_000_000);
+    let command = format!("make static > {} 2> /dev/null", log.display());
+    w.launch("b1", &command);
+    w.call("PostToolUse", "toolu_1", "", "ls x 2> /dev/null");
+    assert!(printed(&w.prompt()).contains("`make static` finished 0s ago: no make error"));
 }

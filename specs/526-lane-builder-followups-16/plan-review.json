@@ -1430,6 +1430,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T99 (a make detached inside a foreground call ends with its session never told)": {
+   "sha256": "2fa20e06ed85a5c97b4852e7d4079b844e033b2ac06e028153faa9d83241f069",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T99 Approach (checklist part A)": {
+   "sha256": "54cd28e1fe3aabf2f369e51b08f3f373777d1deb5502f55461a1f6569d38a86b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4053,6 +4065,169 @@
      "summary": "Unlabeled: the new prompt asks of a tool's or process's fault alone and takes any words near it for an answer",
      "class": "within",
      "why": "The task line's own scope is a fault named with no fix, task or reason; RN-262's complaint is that there was no proposed fix or anything."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T99 (a make detached inside a foreground call ends with its session never told)",
+    "### T99 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A foreground call that detaches a make is noted from its command, by the walk NO_POLLING.untracked_runs refuses by, moved whole to the base crate",
+     "class": "within",
+     "why": "This is the task itself; the refusal keeps refusing what it refuses."
+    },
+    {
+     "id": "D2",
+     "summary": "Only the detached jobs' targets are noted",
+     "class": "within",
+     "why": "A make that ran in the foreground ended with its call, whose result the session has."
+    },
+    {
+     "id": "D3",
+     "summary": "Site (b): a backgrounded call that detaches its make inside is not said ended while the make goes; site (c): /dev/null is no log of a run",
+     "class": "within",
+     "why": "Both are faults of the same note, fixed with it; 170 FR-004 wants the true state said."
+    },
+    {
+     "id": "D4",
+     "summary": "A make waited on by pid inside the call is said once all the same",
+     "class": "within",
+     "why": "Said once, as FR-004 has it; nothing is withheld."
+    },
+    {
+     "id": "D5a",
+     "summary": "Where a second make of the same target goes in the tree, the first's end is said when both are over",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The end is still said, once, later by no more than the second make's run. With a log written through tee the live make cannot be laid to one run or the other, and saying the end early would be the false report FR-004 is there to stop."
+    },
+    {
+     "id": "D5b",
+     "summary": "A make that leaves a daemon writing to its log (make watchdog-restart, one of the 7 measured) is said when the daemon ends, since 'the hook cannot tell the two apart'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "A daemon may outlive the session, so the finished make's end may never be said: the fault T99 is filed for, left standing on a form the plan itself measured as live (1 of 7), and against its own item 1 and 170 FR-004 (told at the next prompt and at turn end once the run has FINISHED). The ground given, that the two cannot be told apart, does not hold: run 2026-12-25 on a make leaving a setsid child on its redirected log, the log's writers while the make went included a process named make, and after it ended only the child. The plan already looks for live makes, so the state 'log held, by no make, and no live make of the target' is visible to it. Not impossible, not in the request's words, and it defeats the purpose."
+    },
+    {
+     "id": "D6",
+     "summary": "Not noted: a foreground call whose detached make has no log on disk and no live make of its target in the tree",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Both cases judged apart. A make over before its call with no log leaves nothing to follow. A relative log after a cd elsewhere is reached only when no make of the target is live in the tree either, so an end said would be a guess. None of the 7 commands, read whole, is of either form."
+    },
+    {
+     "id": "D7",
+     "summary": "A subagent's detached make is told to none",
+     "class": "within",
+     "why": "FR-004 is of a run the session started, and own_tree_run already has it so; nothing new is withheld."
+    },
+    {
+     "id": "D8",
+     "summary": "A make detached inside a script the command runs is not seen",
+     "class": "within",
+     "why": "The task is of a make detached in the call itself (nohup, setsid, a trailing &); the plan leaves the note's existing reach over scripts as it is."
+    },
+    {
+     "id": "D9",
+     "summary": "A detached cargo run is not said",
+     "class": "within",
+     "why": "The task and told_once are of make targets."
+    },
+    {
+     "id": "D10",
+     "summary": "The told_once card, history.md and why.md say a run detached in a foreground call counts",
+     "class": "within",
+     "why": "Records the asked behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T99 (a make detached inside a foreground call ends with its session never told)",
+    "### T99 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The note is taken for a foreground call that detaches a make, read from its command by the walk NO_POLLING.untracked_runs refuses by, moved whole into the base crate",
+     "class": "within",
+     "why": "This is the fault T99's line names; the refusal keeps refusing exactly what it refuses."
+    },
+    {
+     "id": "D2",
+     "summary": "Two further faults in the same note are fixed: a backgrounded call whose inner detached make is said over while it goes, and /dev/null counted as a run's log",
+     "class": "within",
+     "why": "Same cause, same note; both make 170 FR-004's report truer, and nothing asked for is reduced."
+    },
+    {
+     "id": "D3",
+     "summary": "The two calls that wait on a saved pid are said once all the same",
+     "class": "within",
+     "why": "The session is still told once, after the end."
+    },
+    {
+     "id": "D4",
+     "summary": "Only the targets of the detached jobs are noted, not every make in the command",
+     "class": "within",
+     "why": "A make that ran in the foreground gave its result in the call; the task is the detached ones."
+    },
+    {
+     "id": "D5",
+     "summary": "A run still goes while the tree has a live make of its target, or a process whose command line names a make of it writes a log or the call's output",
+     "class": "within",
+     "why": "It sets how the end is known, under the stated goal of never saying so while the make goes, which item 9 tests."
+    },
+    {
+     "id": "D5a",
+     "summary": "Where a second make of the same target goes in the tree, the first's end is said when both are over",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The session is still told, late; the other choice risks reporting a live run as finished, which defeats FR-004's purpose of true run status. Unchanged from round 1."
+    },
+    {
+     "id": "D5b",
+     "summary": "A make that left a daemon on its log is said when the make itself ends",
+     "class": "within",
+     "why": "Round 1's NOT LEGITIMATE item is mended: the daemon's command line names no make of the target, so it no longer holds the end back, and item 9 adds a test of it."
+    },
+    {
+     "id": "D6",
+     "summary": "Not noted: a foreground call whose detached make has no log on disk and no live make of its target in the tree",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "With neither a log nor a process there is nothing to know the end by, and saying it ended would be a guess. None of the 7 measured commands is of it (re-read in the guard log 2026-12-25: all absolute, 3 through J=), and the variable form is resolved and tested."
+    },
+    {
+     "id": "D7",
+     "summary": "A subagent's detached make is told to none",
+     "class": "within",
+     "why": "The existing own_tree_run rule, unchanged."
+    },
+    {
+     "id": "D8",
+     "summary": "A make detached inside a script the command runs is not seen",
+     "class": "within",
+     "why": "T99 is of a make the call itself detaches by nohup, setsid or a trailing &; a script's inside is unread today for backgrounded calls also."
+    },
+    {
+     "id": "D9",
+     "summary": "A detached cargo run is not said",
+     "class": "within",
+     "why": "told_once is of make targets, and T99 names a make."
+    },
+    {
+     "id": "D10",
+     "summary": "The card's told_once, history.md and why.md say that a run detached inside a foreground call counts",
+     "class": "within",
+     "why": "Records the rule as built."
     }
    ]
   }

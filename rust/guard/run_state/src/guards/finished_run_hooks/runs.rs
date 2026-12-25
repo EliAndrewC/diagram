@@ -492,20 +492,38 @@ impl Procs {
     // `cargo`) write the same file under it, and the harness itself holds no such descriptor.
     #[must_use]
     pub fn output_writer(&self, file: &Path) -> Option<u32> {
+        let writers = self.writers(file);
+        writers
+            .iter()
+            .copied()
+            .find(|p| !writers.contains(&self.ppid(*p)))
+    }
+
+    // The live processes whose standard output or error is `file`.
+    fn writers(&self, file: &Path) -> BTreeSet<u32> {
         let holds_file = |p: u32| {
             ["fd/1", "fd/2"]
                 .iter()
                 .any(|fd| self.link(p, fd).as_deref() == Some(file))
         };
-        let writers: BTreeSet<u32> = self
-            .pids()
+        self.pids()
             .into_iter()
             .filter(|p| holds_file(*p) && !self.gone(*p))
-            .collect();
-        writers
-            .iter()
-            .copied()
-            .find(|p| !writers.contains(&self.ppid(*p)))
+            .collect()
+    }
+
+    // Whether a make of one of `targets`, or the shell or wrapper that runs it, writes `file`: a writer whose command line names both.
+    // A daemon the make left on its log names neither, so it does not keep a finished make going. A `tee` into the file ends with the make
+    // that feeds it, which writes to the pipe alone and, under `-C`, may stand in no tree of the session's.
+    pub(crate) fn make_writes(&self, file: &Path, targets: &[String]) -> bool {
+        self.writers(file).into_iter().any(|p| {
+            let line = self.cmdline(p);
+            line.contains("make") && targets.iter().any(|t| line.contains(t.as_str()))
+        }) || self.pids().into_iter().any(|p| {
+            self.comm(p) == "tee"
+                && !self.gone(p)
+                && written(&self.cmdline(p), &self.cwd_of(p)).contains(file)
+        })
     }
 
     // `pid` and every live process under it, children before parents: what ends a run whole.

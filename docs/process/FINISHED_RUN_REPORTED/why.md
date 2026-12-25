@@ -11,6 +11,10 @@ of the end, and nothing else said so. The watch on stalled agents reads agents' 
   - `make done` alone records its result. Any other target's run is noted at its launch and has ended when nothing writes its output
     any more. No hook is given its exit code, so the line claims no green: it gives make's error, or says there was none, or that the
     result is unknown where a later command wrote over the log.
+  - A make detached inside a foreground call (`NO_POLLING.untracked_runs` refuses it, `DETACH_OK` lets it through) is held by no
+    harness, so no notice wakes the session for it. It is noted from the command, and has ended when no make of its target lives in
+    the tree or writes its log. A daemon that the make left on the log does not count, or the end would never be said. Where neither
+    a log on disk nor a live make shows the run, it is not noted, since its end would be a guess.
 - `own_tree_run`: every tree of the repository writes its runs to one store, so the store's newest run is often another tree's.
   Each tree therefore keeps the names of its own last runs, and its own mark of what was told. The mark is
   the tree's because the run it names is the tree's. Why a second session in the same tree is not told as well is unexplained.

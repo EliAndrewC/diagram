@@ -14,7 +14,8 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use super::{re, sanitized, walk};
+use super::re;
+use l7r_base::make::detached::leaves_running;
 use l7r_base::make::POS;
 use l7r_base::state::field;
 
@@ -64,8 +65,7 @@ pub(super) fn leaks(cmd: &str) -> bool {
     if !cmd.contains("tail") || !cmd.contains("/dev/null") {
         return false;
     }
-    let scan = sanitized(cmd);
-    walk(&scan, runs_endless).leaves_running()
+    leaves_running(cmd, runs_endless)
 }
 
 // `text` with each timed `read` that only pauses written as the `sleep` it is.

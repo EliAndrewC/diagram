@@ -1,11 +1,14 @@
-// The background makes of a tree, whatever their target. Only `make done` records its own run, so each other is noted here at its
-// launch, one file a run under the tree's git dir (`background-runs/<task id>.json`), and said once nothing writes its output any more.
+// The background makes of a tree, whatever their target: those of a call the harness holds, and those a foreground call detaches and
+// leaves running, which no notice wakes the session for. Only `make done` records its own run, so each other is noted here at its
+// launch, one file a call under the tree's git dir (`background-runs/<task or call id>.json`), and said once nothing writes its output
+// any more.
 
 use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
+use l7r_base::make::detached::detached_targets;
 use l7r_base::state::field;
 use l7r_event_log::guards::event_log_hooks::own_git_dir;
 
@@ -33,23 +36,45 @@ fn dir(clone: &Path) -> PathBuf {
     own_git_dir(clone).join("background-runs")
 }
 
-// The task id and make targets of a call the session sent to the background, or None for any other call. A subagent's call is that
-// agent's, which its notice wakes.
-pub(super) fn launched(input: &Value) -> Option<(String, Vec<String>)> {
-    let id = input
-        .pointer("/tool_response/backgroundTaskId")
-        .and_then(Value::as_str)
-        .filter(|id| !id.is_empty() && id.chars().all(char::is_alphanumeric))?;
+// A call that leaves makes running after it.
+#[derive(Debug, PartialEq, Eq)]
+pub(super) struct Launch {
+    // The harness's task, or the call itself where the harness holds none.
+    pub id: String,
+    pub targets: Vec<String>,
+    // Whether the harness holds the call, sent to the background.
+    pub held: bool,
+    // Whether the command detaches a make, whose end is then not its shell's.
+    pub detached: bool,
+}
+
+// The launch a session's call is: one it sent to the background, with every make target of its command, or a foreground one, with
+// those its command detaches. None for any other call. A subagent's call is that agent's.
+pub(super) fn launched(input: &Value) -> Option<Launch> {
     if !field(input, "agent_id").is_empty() {
         return None;
     }
+    let detached = detached_targets(command(input));
+    let task = input.pointer("/tool_response/backgroundTaskId");
+    let task = task.and_then(Value::as_str).filter(|id| !id.is_empty());
+    let id = task.unwrap_or_else(|| field(input, "tool_use_id"));
+    // the id names the note's file
+    if id.is_empty() || !id.chars().all(|c| c.is_alphanumeric() || c == '_') {
+        return None;
+    }
     let mut targets: Vec<String> = Vec::new();
-    for t in l7r_base::make::invoked(command(input)) {
+    let all = task.map(|_| l7r_base::make::invoked(command(input)));
+    for t in all.unwrap_or_else(|| detached.clone()) {
         if !targets.contains(&t) {
             targets.push(t);
         }
     }
-    (!targets.is_empty()).then(|| (id.to_owned(), targets))
+    (!targets.is_empty()).then(|| Launch {
+        id: id.to_owned(),
+        targets,
+        held: task.is_some(),
+        detached: !detached.is_empty(),
+    })
 }
 
 fn command(input: &Value) -> &str {
@@ -65,7 +90,9 @@ pub(super) fn note(clone: &Path, input: &Value, cwd: &Path, c: &Ctx) {
     if launch.is_none() && !dir(clone).is_dir() {
         return;
     }
-    let logs = runs::written(command(input), cwd);
+    let mut logs = runs::written(command(input), cwd);
+    // a device keeps no words: `2>/dev/null` in two calls would pass for one writing over the other's log
+    logs.retain(|l| !l.starts_with("/dev"));
     if !logs.is_empty() {
         for mut run in all(clone) {
             if run.logs.iter().any(|l| logs.contains(Path::new(l))) {
@@ -74,9 +101,14 @@ pub(super) fn note(clone: &Path, input: &Value, cwd: &Path, c: &Ctx) {
             }
         }
     }
-    let Some((id, targets)) = launch else {
+    let Some(launch) = launch else {
         return;
     };
+    // a detached make with no log on disk and none of its target live can be followed by nothing, so its end would be a guess
+    if !launch.held && !logs.iter().any(|l| l.is_file()) && !live_make(clone, &launch.targets, c) {
+        return;
+    }
+    let id = &launch.id;
     let output = Path::new("tasks").join(format!("{id}.output"));
     let output = c
         .procs
@@ -90,7 +122,8 @@ pub(super) fn note(clone: &Path, input: &Value, cwd: &Path, c: &Ctx) {
     Noted {
         at: c.now - ran,
         file: dir(clone).join(format!("{id}.json")),
-        targets,
+        targets: launch.targets,
+        detached: launch.detached,
         output: output.as_deref().map(shown),
         logs: logs.iter().map(|l| shown(l)).collect(),
         overwritten: false,
@@ -100,11 +133,19 @@ pub(super) fn note(clone: &Path, input: &Value, cwd: &Path, c: &Ctx) {
     .keep();
 }
 
+// Whether the tree has a live make of one of `targets`.
+fn live_make(clone: &Path, targets: &[String], c: &Ctx) -> bool {
+    let live = c.procs.live_runs(clone);
+    live.values().any(|t| targets.contains(t))
+}
+
 // One noted run.
 struct Noted {
     at: i64,
     file: PathBuf,
     targets: Vec<String>,
+    // Whether its command detached a make, which outlives the shell that wrote the output.
+    detached: bool,
     output: Option<String>,
     logs: Vec<String>,
     // Whether a later call wrote one of its logs, whose words are then not this run's.
@@ -134,6 +175,7 @@ fn noted(file: PathBuf) -> Option<Noted> {
         at: row["at"].as_i64()?,
         file,
         targets: strings("targets"),
+        detached: row["detached"] == true,
         output: row["output"].as_str().map(str::to_owned),
         logs: strings("logs"),
         overwritten: row["overwritten"] == true,
@@ -145,7 +187,7 @@ fn noted(file: PathBuf) -> Option<Noted> {
 impl Noted {
     // Its note's text.
     fn row(&self) -> String {
-        json!({"targets": self.targets, "at": self.at, "output": self.output, "logs": self.logs,
+        json!({"targets": self.targets, "detached": self.detached, "at": self.at, "output": self.output, "logs": self.logs,
             "overwritten": self.overwritten, "session": self.session, "told": self.told})
         .to_string()
     }
@@ -182,12 +224,19 @@ impl Noted {
     }
 
     // Whether the run still goes: its output has a writer or, where its launch found no output, the tree has a live make of its target.
+    // A detached make outlives its shell, so it goes while a make of its target lives in the tree or writes the output or a log of its
+    // command. Both are asked, since a log written by a `tee` has no make among its writers, and a make may run in another tree. Where a
+    // second make of its target goes, its end is said late, never early.
     fn live(&self, clone: &Path, c: &Ctx) -> bool {
+        if self.detached {
+            let logs = self.logs.iter().filter(|_| !self.overwritten);
+            return live_make(clone, &self.targets, c)
+                || logs
+                    .chain(&self.output)
+                    .any(|f| c.procs.make_writes(Path::new(f), &self.targets));
+        }
         self.output.as_ref().map_or_else(
-            || {
-                let live = c.procs.live_runs(clone);
-                live.iter().any(|(_, t)| self.targets.contains(t))
-            },
+            || live_make(clone, &self.targets, c),
             |f| c.procs.output_writer(Path::new(f)).is_some(),
         )
     }

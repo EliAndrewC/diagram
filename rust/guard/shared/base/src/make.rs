@@ -9,6 +9,8 @@ use fancy_regex::{Captures, Regex};
 
 use super::shape::{strip_heredocs, strip_quotes};
 
+pub mod detached;
+
 // A command position: the start, or after `;`, `|`, `&`, `&&`, `||`, `(`, `{ `, a newline or the quote that opens a shell's `-c`
 // string, and then past any words that run the command after them: a further `(` or `{`, a shell keyword, a wrapper with its
 // options (`timeout`, `flock`, `nice`, `nohup`, `setsid`, `time`, `env`, `command`, `exec`, `sudo`, `builtin`) or `VAR=value`. A

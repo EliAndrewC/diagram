@@ -87,3 +87,17 @@
   leave the launching session untold. A note its session never asks for is dropped after seven days.
 - **Taken**: a log that a later call of the tree wrote is not read, and the result is said to be unknown.
 - **Reopens**: a run said to have ended while it still went, or a result misread from a log written over by a call of another tree.
+
+## A make detached inside a foreground call (2026-12-25, 526 T99)
+
+- **Weighed**: how `told_once` learns of a make that a foreground call detaches, whose launch holds no task of the
+  harness: the process table read at the call's end, against the command read by the walk that refuses such a run.
+- **Rejected**: the table alone: a make over before its call, or one that another session of the tree started meanwhile, would be missed
+  or taken for the call's.
+- **Rejected**: a run going while anything writes its log, the first plan: its review showed that a daemon a make leaves there would
+  keep the finished make unsaid for good.
+- **Taken**: the walk, moved to the base crate so that the refusal and the note read one thing, and a run that goes while a make of its
+  target lives in the tree or writes its log. Of the 34 detached runs in the guard log of 2026-12-25, 00:00Z to 10:45Z, 27 were
+  refused and 7 let through by `DETACH_OK`, all 7 a session's own foreground calls.
+- **Taken**: `/dev/null` counted as no log, since two calls that both write to it made the first's result pass for unknown.
+- **Reopens**: a detached make said to have ended while it still went, or one that ended and was never said.

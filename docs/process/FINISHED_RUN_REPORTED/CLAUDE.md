@@ -5,7 +5,8 @@ A background run that has finished is reported to the session once, so it is nev
   live run, or as added context where nothing refuses. The line says the run's target, its result, its seconds, how long ago it
   ended, and that it is over. Instead of repeating "still running": read what the run said, then report that. Each run ended since
   the last report is said, newest first. A run whose target records no result is said with the error make printed, or that it printed
-  none, and its output's path.
+  none, and its output's path. A make that a foreground call detaches and leaves running is such a run, said once the make itself
+  has ended.
 - `own_tree_run`: the run is the session's own tree's, the tree holding its working directory; another tree's run is never
   said, and a session outside any tree, or in one that has recorded no run, is told nothing. A background run whose gate left no record of it, or whose record another session was told of, is said to
   the session that started it alone, a subagent's to none. Of the recorded runs, once is per

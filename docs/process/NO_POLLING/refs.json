@@ -91,10 +91,6 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/no_poll_hooks.rs",
-      "citation": "// PROCESS: `NO_POLLING.untracked_runs`"
-    },
-    {
-      "file": "rust/guard/command_rules/src/guards/no_poll_hooks.rs",
       "citation": "// PROCESS: `NO_POLLING`"
     },
     {
@@ -120,6 +116,10 @@
     {
       "file": "rust/guard/command_rules/src/guards/no_poll_hooks/waiter.rs",
       "citation": "// PROCESS: `NO_POLLING.waiter_backgrounded`"
+    },
+    {
+      "file": "rust/guard/shared/base/src/make/detached.rs",
+      "citation": "// PROCESS: `NO_POLLING.untracked_runs`"
     },
     {
       "file": "rust/guard/shared/base/src/wait.rs",
@@ -181,6 +181,7 @@
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/FINISHED_RUN_REPORTED/history.md",
     "docs/process/FINISHED_RUN_REPORTED/refs.json",
+    "docs/process/FINISHED_RUN_REPORTED/why.md",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/HEADLESS_SESSION_RESUMED/history.md",
     "docs/process/HEADLESS_SESSION_RESUMED/refs.json",
@@ -241,6 +242,8 @@
     "rust/guard/command_rules/src/guards/no_poll_hooks/waiter.rs",
     "rust/guard/command_rules/src/guards/no_poll_hooks/waiter/tests.rs",
     "rust/guard/session/src/guards/coordinator_hooks/tests/records.rs",
+    "rust/guard/shared/base/src/make/detached.rs",
+    "rust/guard/shared/base/src/make/detached/tests.rs",
     "rust/guard/shared/base/src/wait.rs",
     "rust/guard/shared/base/src/wait/tests.rs",
     "rust/guard/shared/lane/src/wait_for.rs",
@@ -486,6 +489,10 @@
       "rule": "NO_POLLING.periodic_reports"
     },
     {
+      "file": "docs/process/FINISHED_RUN_REPORTED/why.md",
+      "rule": "NO_POLLING.untracked_runs"
+    },
+    {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/CLAUDE.md",
       "rule": "NO_POLLING.file_waits"
     },
@@ -680,6 +687,22 @@
     {
       "file": "rust/guard/command_rules/src/guards/no_poll_hooks/waiter/tests.rs",
       "rule": "NO_POLLING.waiter_backgrounded"
+    },
+    {
+      "file": "rust/guard/shared/base/src/make/detached.rs",
+      "rule": "NO_POLLING.untracked_runs"
+    },
+    {
+      "file": "rust/guard/shared/base/src/make/detached/tests.rs",
+      "rule": "NO_POLLING.every_session"
+    },
+    {
+      "file": "rust/guard/shared/base/src/make/detached/tests.rs",
+      "rule": "NO_POLLING.leaking_waits"
+    },
+    {
+      "file": "rust/guard/shared/base/src/make/detached/tests.rs",
+      "rule": "NO_POLLING.untracked_runs"
     },
     {
       "file": "rust/guard/shared/base/src/wait.rs",

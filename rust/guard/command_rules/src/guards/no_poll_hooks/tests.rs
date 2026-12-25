@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use serde_json::{json, Value};
 
-use super::{decide, holds, judge, local_minute, Ctx, RUNNER, STARTER};
+use super::{decide, judge, local_minute, Ctx};
 use l7r_base::session::Session;
 use l7r_base::shape::{strip_heredocs, strip_quotes};
 use l7r_hooks::protocol::{Answer, Event};
@@ -428,82 +428,6 @@ fn the_frozen_corpora_replayed() {
         })
         .collect();
     assert_eq!(read, [true; 16], "{refused:#?}");
-}
-
-// The walk over shapes a command rarely takes: a stray `)`, a trailing `\`, a line continuation, a `for` head with a pipe in it,
-// a head or a `case` cut short, a `;&` arm, a quoted job number - each read without a hang or a panic, and read right.
-// Asserts NO_POLLING.every_session.
-#[test]
-fn the_walk_reads_the_rare_shapes() {
-    use super::detached;
-    assert_eq!(detached("make static & ) echo"), Some("detached-amp"));
-    assert_eq!(detached("make static & wait \\"), Some("detached-amp"));
-    assert_eq!(detached("make static \\\n  > log & wait"), None);
-    assert_eq!(detached("for x in a | b; do make $x & done; wait"), None);
-    assert_eq!(detached("make static & for x in a b"), Some("detached-amp"));
-    assert_eq!(detached("make static & case x in"), Some("detached-amp"));
-    assert_eq!(
-        detached("case x in a) make static & ;& b) : ;; esac; wait"),
-        None
-    );
-    assert_eq!(detached("make static & wait '%1'"), None);
-    assert_eq!(detached("ls && echo nohup"), None);
-    assert_eq!(detached("git status"), None);
-    assert_eq!(detached("until make -q x; do make x & wait; done"), None);
-}
-
-// A heredoc with words after its delimiter is still payload, a string after `-c` that no shell runs is still a string, and a `wait $!`
-// or `wait %N` covers a job only in the job's own list: after a loop it waits for the last alone.
-// Asserts NO_POLLING.untracked_runs.
-#[test]
-fn a_payload_is_never_walked_and_a_named_wait_covers_only_its_own_list() {
-    use super::detached;
-    assert_eq!(
-        detached("cat <<'EOF' > /tmp/n.md\nmake static &\nEOF"),
-        None
-    );
-    assert_eq!(
-        detached("python3 - <<'PY' | tee /tmp/o\nmake static & disown\nPY"),
-        None
-    );
-    assert_eq!(
-        detached("cat <<EOF > /tmp/n.md\nrun `make static & echo wait`\nEOF"),
-        None
-    );
-    assert_eq!(detached("grep -c \"nohup make static\" /tmp/log"), None);
-    assert_eq!(detached("grep -c \"make static &\" t.jsonl"), None);
-    assert_eq!(detached("grep -c \"make static & \\\" x\" t.jsonl"), None);
-    assert_eq!(detached("bash -lc \"make static &\""), Some("detached-amp"));
-    assert_eq!(
-        detached("for t in a b; do make $t & done; wait $!"),
-        Some("detached-amp")
-    );
-    assert_eq!(
-        detached("for t in a b; do make $t & done; wait %1"),
-        Some("detached-amp")
-    );
-    assert_eq!(detached("make static & wait 2> /dev/null"), None);
-    assert_eq!(detached("make static & wait $! 2> /dev/null"), None);
-    // inside a string a shell runs, a quoted string it only passes is passed over, its `\"` kept inside it
-    assert_eq!(detached("bash -c 'echo \"a\\\" & make x\"; true'"), None);
-    assert_eq!(detached("case x in a) make static & esac; wait"), None);
-    // a compound that is a pipeline's part runs in a subshell, so a later `wait` covers none of its jobs: bash returns at once from
-    // `for t in 1 2; do sleep 1.5 & done >/dev/null | cat; wait`
-    let piped = [
-        "for t in a b; do make $t & done | cat; wait",
-        "for t in a b; do make $t & done >/dev/null | cat; wait",
-        "{ make x & } | cat; wait",
-        "cat list | while read t; do make $t & done; wait",
-        "if true; then make x & fi | cat; wait",
-        "( make x & ) | cat; wait",
-    ];
-    assert_eq!(piped.map(detached), [Some("detached-amp"); 6]);
-    // ...while a wait inside that same part covers its own jobs
-    assert_eq!(detached("{ make x & wait; } | cat"), None);
-    assert_eq!(
-        detached("for t in a b; do make $t & wait $!; done | cat"),
-        None
-    );
 }
 
 // Whether `a` is the slow-poll refusal: it names the escape and the 60 s form.
@@ -942,25 +866,4 @@ fn a_detached_cargo_is_read_however_it_is_spelled() {
         assert!(detach_refused(cmd), "{cmd}");
     }
     assert!(!detach_refused("/tmp/mycargo test &"));
-}
-
-// A command that names no make or cargo, and no nohup or setsid, builds neither pattern that reads for them; one that does is read.
-#[test]
-fn the_runner_and_starter_patterns_are_built_only_for_a_text_that_names_them() {
-    // Asserts NO_POLLING.untracked_runs.
-    assert!(RUNNER.on("git status").is_none() && STARTER.on("make a &").is_none());
-    for run in ["make $t", "$(MAKE) $t", "\\cargo test"] {
-        assert!(holds(run), "{run}");
-    }
-    assert!(!holds("git status") && !holds("ls make"));
-    // the starter by its path or behind a `\` is one too
-    for (span, started) in [
-        ("nohup make a", true),
-        ("/usr/bin/nohup make a", true),
-        ("timeout 5 \\setsid -w make a", true),
-        ("ls nohup make a", false),
-        ("x/mynohup make a", false),
-    ] {
-        assert_eq!(STARTER.is_match(span), started, "{span}");
-    }
 }
