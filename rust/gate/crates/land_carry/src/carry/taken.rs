@@ -25,6 +25,7 @@ use l7r_records::features::tasks::{done_text, joined, DONE};
 use l7r_records::features::{archive, task_view};
 
 use super::super::unfinished::{git, index_paths, lines};
+use super::keyed::NO_KEYED;
 use super::ledger::NO_UNION;
 use super::NO_DRIVER;
 
@@ -327,7 +328,8 @@ pub fn picked(root: &Path, sha: &str) -> Result<Option<Vec<String>>, String> {
     if NOT_PICKED.get() {
         return Ok(None);
     }
-    let pick = ["-c", NO_DRIVER, "-c", NO_UNION, "cherry-pick", "-n", sha];
+    let config = ["-c", NO_DRIVER, "-c", NO_KEYED, "-c", NO_UNION];
+    let pick = [&config[..], &["cherry-pick", "-n", sha]].concat();
     if git(root, &pick)?.0 != 0 {
         if !index_paths(root)?.0.is_empty() {
             git(root, &["reset", "-q", "--merge"])?;

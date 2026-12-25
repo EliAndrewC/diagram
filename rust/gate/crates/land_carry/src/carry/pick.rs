@@ -6,7 +6,9 @@
 
 use std::path::Path;
 
-use super::{git, ledger, lines, resolve_all, skipped_empty, taken, Form, CONTINUE, NO_DRIVER};
+use super::{
+    git, keyed, ledger, lines, resolve_all, skipped_empty, taken, Form, CONTINUE, NO_DRIVER,
+};
 
 // A task filing the tip holds already, which the filing's replay skips whole.
 pub use super::taken::filed::{held as filing_held, open_plan_at};
@@ -63,6 +65,8 @@ pub fn pick(root: &Path, sha: &str, lines_of: Lines) -> Result<Picked, String> {
             "core.editor=true",
             "-c",
             NO_DRIVER,
+            "-c",
+            keyed::NO_KEYED,
             "-c",
             ledger::NO_UNION,
             "cherry-pick",

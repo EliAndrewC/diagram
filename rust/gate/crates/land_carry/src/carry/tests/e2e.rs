@@ -40,7 +40,7 @@ fn two_close_outs_rows_are_merged_as_the_hand_merge_of_them_was() {
         Ok(Applied::Verified {
             files: 2,
             resolved: vec![
-                format!("{INDEX} (each claim's row by key)"),
+                format!("{INDEX} (each record by its key)"),
                 format!("{BLOCKS} (the blocks the merged index cites)"),
             ],
         })
@@ -51,17 +51,17 @@ fn two_close_outs_rows_are_merged_as_the_hand_merge_of_them_was() {
 }
 
 #[test]
-fn a_row_neither_side_leaves_owed_stops_both_files_and_is_named() {
+fn a_row_of_one_days_two_verdicts_stops_both_files_and_is_named() {
     // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
     let (_dir, root, sha) = met_in(
         trees_in(repo("claims-rows-stop")),
         [
             (&row("a", ""), &block("a")),
-            (&row("b", ""), &block("b")),
-            (&row("c", ""), &block("c")),
+            (&row("b", "  \"verdict\": \"DRIFTED\",\n"), &block("b")),
+            (&row("c", "  \"verdict\": \"IN-STEP\",\n"), &block("c")),
         ],
     );
-    let why = "both sides changed a claim's row, and neither leaves it owed a check: k";
+    let why = "both sides checked a claim on one day, with different verdicts: k";
     assert_eq!(
         stops(&root, &sha, &git(&root, &["rev-parse", "HEAD"])),
         Ok(vec![format!("{INDEX} ({why})")])

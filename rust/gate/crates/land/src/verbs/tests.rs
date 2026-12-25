@@ -15,6 +15,7 @@ fn a_verb_is_told_from_a_landing() {
         &["--merge-union"],
         &["--merge-tasks"],
         &["--merge-plan"],
+        &["--merge-keyed"],
         &["--pull-stubs", "x"],
         &["--merge-archive"],
         &["--tiers-init"],

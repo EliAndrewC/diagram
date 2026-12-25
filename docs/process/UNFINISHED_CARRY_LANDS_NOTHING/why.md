@@ -32,6 +32,10 @@ code, while its task can already be ticked, so a landing puts the tick on main w
   `unfinished_refused`. In the coordinator's tree `COORDINATOR_ONLY_ORCHESTRATES.carries` refuses the main session a
   `git cherry-pick` or `git merge` of a revision, and `make carry` too; `CARRY_HERE_OK` is that rule's escape, for a carry that neither
   a builder's hand-in nor the landing lane can make.
+- `keyed_files_by_key`: a tool sorts or appends the records it writes, so two builders' records meet at neighboring lines and git's text
+  merge stops though neither side touched the other's. After a rule stops no text merge runs, because it can join two sides' changes of
+  one record, in different lines of it, into a record neither wrote. A claim both sides answered takes the later answer safely: a row
+  holds the fingerprints of the code and decision it was judged at, so one the merged tree moved past reads as owed.
 - `conflict_ruled_or_stopped`: a wrong merge of code is worse than a stop, so any other conflict stops even where a person could
   merge it. Tasks built side by side meet most where both added lines at one place of the task list, and both are wanted. The
   code does more than the rule, a fault that is filed: it also resolves other conflicts in plans, and conflicts in the

@@ -46,3 +46,9 @@ Load this file when: you need feature 489's request - the GM's words verbatim, t
 > Okay. Um, I think we have some kind of checks that are automated to test whether any individual unit test ends up taking a long time, don't we? Or is that something that I'm misremembering, and therefore it didn't catch this because it doesn't exist? Or is this a case where, like, there are just a whole bunch of tests, and so the number of tests somehow made it take this long? Like, what actually is making it take that long? And, uh, I think as we go and figure this out, you should add it to the process reviewer notes, just so that we know that it's the kind of thing that the process reviewer will eventually be able to handle.
 
 (the GM, 2026-12-16 ~15:1xZ, copied from feature 477's request, where the task was T622 - RN-193)
+
+## 2026-12-16: merge conflicts in generated files (493 T24)
+
+> Sure, merge conflicts will never go away completely, but e.g. generated files could surely avoid them since we design the generation process, right?  And it sounds like the rest are being handled?
+
+(the GM, 2026-12-16 04:27Z, on 477 T577's measurement of what stops merges; the task was then 477 T592)

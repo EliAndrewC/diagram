@@ -100,6 +100,16 @@ main_git_config() {
         git -C "$MAIN" config merge.plan.driver "$driver" && echo "    set the plan.md merge driver"
     fi
 
+    # THE KEYED FILES' MERGE DRIVER (493 T24): the files `.gitattributes` names `keyed` are records under keys that a tool writes, and git's
+    # text merge stops where two sides add neighboring ones. Where the rule stops (exit 1) the path stays unmerged: a text merge could join
+    # two sides' changes of one record into one neither wrote. No binary, or one older than the verb, falls to git's own merge.
+    # PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key
+    driver='L7R_GATE_STALE_OK=1 scripts/gates/l7r-gate.sh land --merge-keyed %O %A %B %P; rc=$?; [ $rc -lt 2 ] && exit $rc; git merge-file --diff-algorithm histogram %A %O %B'
+    if [ "$(git -C "$MAIN" config --get merge.keyed.driver || true)" != "$driver" ]; then
+        git -C "$MAIN" config merge.keyed.name "a tool's records under keys, by key (493 T24)"
+        git -C "$MAIN" config merge.keyed.driver "$driver" && echo "    set the keyed files' merge driver"
+    fi
+
     # ORIGIN IS THE GM'S: said where it is not GitHub's HTTPS address, never re-pointed (2026-10-03, 463 T071)
     url=$(git -C "$MAIN" config --get remote.origin.url || true)
     if [ "$url" != https://github.com/EliAndrewC/diagram ]; then

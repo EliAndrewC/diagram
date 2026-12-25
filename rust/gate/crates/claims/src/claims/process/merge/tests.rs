@@ -2,7 +2,7 @@
 
 use serde_json::{json, Value};
 
-use super::{blocks, index};
+use super::{blocks, index, stores};
 use crate::claims::index::{index_text, store_text};
 
 fn text(rows: &Value) -> String {
@@ -74,13 +74,73 @@ fn of_two_changes_the_one_that_leaves_the_claim_owed_wins() {
     assert_eq!(one([was, clear, Value::Null]), Ok(Value::Null));
 }
 
+// Catches a merge that keeps the older answer, or that stops where the later one settles the row: a triage counts as an answer.
 #[test]
-fn two_changes_of_which_neither_leaves_the_claim_owed_stop_and_name_it() {
-    let said = one([row("was"), row("one"), row("other")]);
+fn of_two_answers_the_later_wins_whichever_side_holds_it() {
+    let was = row("was");
+    let first = json!({"checked": "2026-12-14", "note": "first", "verdict": "DRIFTED"});
+    let second = json!({"checked": "2026-12-15", "note": "second", "verdict": "IN-STEP"});
+    let triaged = json!({"date": "2026-12-01", "triaged": "2026-12-16", "verdict": "IN-STEP"});
+    for (ours, theirs, kept) in [
+        (&first, &second, &second),
+        (&second, &first, &second),
+        (&second, &triaged, &triaged),
+        (&row("undated"), &first, &first),
+    ] {
+        let got = one([was.clone(), ours.clone(), theirs.clone()]);
+        assert_eq!(got, Ok(kept.clone()));
+    }
+}
+
+fn judged(code: &str, ident: &str, blocks: &[&str]) -> Value {
+    json!({
+        "checked": "2026-12-15", "code": code, "verdict": "IN-STEP",
+        "pages": {"A_RULE": {"blocks": blocks, "ident": ident}, "B_RULE": {"ident": "b"}},
+    })
+}
+
+// Catches blocks taken from an answer given of other code or of another `ident.json`, which would read as seen and were not.
+#[test]
+fn of_one_days_two_answers_ours_stands_with_the_blocks_both_judged_of_one_code() {
+    let was = row("was");
+    let ours = judged("c", "i", &["both", "mine"]);
+    let merged = |theirs: Value| one([was.clone(), ours.clone(), theirs]);
+    assert_eq!(
+        merged(judged("c", "i", &["both", "yours"])),
+        Ok(judged("c", "i", &["both", "mine", "yours"]))
+    );
+    for other in [
+        judged("d", "i", &["yours"]),
+        judged("c", "j", &["yours"]),
+        json!({"checked": "2026-12-15", "code": "c", "verdict": "IN-STEP"}),
+    ] {
+        assert_eq!(merged(other), Ok(ours.clone()));
+    }
+    // the research index's rows: a page is its snapshot's digest
+    let page = |digest: &str| json!({"date": "2026-12-15", "pages": {"p.html": digest}});
+    assert_eq!(one([was, page("a"), page("b")]), Ok(page("a")));
+}
+
+#[test]
+fn one_days_two_verdicts_stop_and_name_the_claim() {
+    let drifted = json!({"note": "other", "verdict": "DRIFTED"});
+    let said = one([row("was"), row("one"), drifted]);
     assert_eq!(
         said,
-        Err("both sides changed a claim's row, and neither leaves it owed a check: k".to_owned())
+        Err("both sides checked a claim on one day, with different verdicts: k".to_owned())
     );
+}
+
+// The stores merged with no index beside them: git's driver sees one file.
+#[test]
+fn a_store_merged_alone_is_both_sides_entries() {
+    let ours = store(&json!({"a": "A", "mine": ["b1"]}));
+    let theirs = store(&json!({"a": "A", "yours": ["b2"]}));
+    let both = store(&json!({"a": "A", "mine": ["b1"], "yours": ["b2"]}));
+    assert_eq!(stores(&[ours.clone(), theirs]), Ok(both));
+    let other = store(&json!({"mine": ["b3"]}));
+    let said = stores(&[ours, other]).unwrap_err();
+    assert_eq!(said, "two texts under one digest: mine");
 }
 
 #[test]

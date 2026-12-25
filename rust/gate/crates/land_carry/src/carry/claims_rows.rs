@@ -10,8 +10,7 @@ pub(super) use l7r_gate_claims::claims::process::{BLOCKS, INDEX};
 
 use super::super::unfinished::git;
 
-// The rules' names, as the carry's last line gives them.
-pub(super) const BY_KEY: &str = "each claim's row by key";
+// The rule's name, as the carry's last line gives it.
 const CITED: &str = "the blocks the merged index cites";
 
 // The blocks as each place that may hold a cited one has them: the index's stages, HEAD and the commit carried, a place with no such

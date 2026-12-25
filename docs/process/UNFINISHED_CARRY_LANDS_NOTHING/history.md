@@ -149,3 +149,14 @@
   `FILING_REPLAYED_NEVER_MERGED`, which covers a filing's own commits on `staging` and leaves the promotion's merges out.
 - **Rejected**: `TASK_TICK_BRANCH`, for the three: no reason is recorded.
 - **Reopens**: one of the three is changed for a reason that weighs neither of those two rules.
+
+## Files a tool writes under keys are merged by key (2026-12-25, 493 T24)
+
+- **Weighed**: hand-ins and merges of `staging` stopped on `claims-index.json` and `claims-blocks.json` though no claim was in question
+  (477 T577's measurement of 2026-12-15, episodes B6 and B7; three of five close-outs run at once on 2026-12-22). Regenerating them;
+  a rule for the two; a rule for every such file.
+- **Taken**: `keyed_files_by_key`, for every tracked file that a tool writes under keys and commits rewrite, in the carry and as git's
+  driver, with a test that refuses a new file with neither a rule nor a reason.
+- **Rejected**: regenerating the claims' files, which hold review state no tool can make again. Git's text merge after a rule stops: two
+  sides that disagree on one record can differ in different lines of it, and the text merge joins them into a record neither wrote.
+- **Reopens**: a merge writes a record neither side held, or a claim both sides answered is found to have lost a check.

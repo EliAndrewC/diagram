@@ -20,6 +20,7 @@
 use std::path::Path;
 
 use super::super::unfinished::{asked_of, git, index_paths, lines, refusals};
+use super::keyed::NO_KEYED;
 use super::ledger::NO_UNION;
 use super::{resolve_all, Form, Said, NO_DRIVER};
 
@@ -133,7 +134,17 @@ pub fn apply(root: &Path, sha: &str, stacked: bool) -> Result<Applied, String> {
     };
     let (rc, out) = git(
         root,
-        &["-c", NO_DRIVER, "-c", NO_UNION, "cherry-pick", "-n", &sha],
+        &[
+            "-c",
+            NO_DRIVER,
+            "-c",
+            NO_KEYED,
+            "-c",
+            NO_UNION,
+            "cherry-pick",
+            "-n",
+            &sha,
+        ],
     )?;
     let mut unmerged = Vec::new();
     let mut kept = if rc != 0 {

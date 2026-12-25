@@ -49,6 +49,8 @@ fn arm(args: &[String]) -> Option<Arm> {
             let mut env = std::env::vars_os().filter_map(|(name, _)| name.into_string().ok());
             carry::pull_plan::driver(&a[1..], &root(cwd), &mut env)
         },
+        // git's keyed driver for every `git merge`: a file of records under keys, by key
+        Some("--merge-keyed") => |a, _, _| carry::keyed::driver(&a[1..]),
         // after a pull of main merged: in each plan.md, the stub of a task that a side closed is dropped, and the drop committed
         Some("--pull-stubs") if n == 2 => |a, cwd, _| carry::pull_stubs::cli(&root(cwd), &a[1]),
         // a merge of main that git stopped on a feature's archive, finished by the archive's rule

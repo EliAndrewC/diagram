@@ -47,8 +47,11 @@
 // - `docs/process/<IDENT>/ident.json` ([`ident_json`]): its `untested_by_design` list by whole entry, as a set, the rest as text. The
 //   ident's `refs.json` is regenerated after it, conflicted or not.
 // - the process claims' index and the decision blocks beside it, `docs/process/claims-index.json` and `claims-blocks.json`
-//   ([`claims_rows`]): the index key by key, the blocks then those its rows cite. A row both sides changed stops where neither side
-//   leaves its claim owed a check.
+//   ([`claims_rows`]): the index key by key, the blocks then those its rows cite. A row both sides changed stops only where one day's
+//   checks gave it two verdicts.
+// - every other file a tool writes as records under keys, by key ([`keyed`]): the research claims' index and its page snapshots, the guard
+//   messages' verdicts, a feature's `queue.txt`, the task map, the glossary and its variants, and `rust/Cargo.lock`. Git's driver for
+//   these files fails in a pick, as the review record's does.
 //
 // During a merge of two merge bases, a file's rule is asked of each real base first, and of git's virtual one only where those do not agree
 // and it holds no conflict of its own ([`crossed`]).
@@ -85,6 +88,7 @@ mod crossed;
 mod deleted;
 pub mod foresee;
 mod generated;
+pub mod keyed;
 pub mod ledger;
 pub mod once;
 pub mod overlap;
@@ -429,7 +433,7 @@ fn resolved(
         || record_file(path)
         || tasks_md(path)
         || plan_file(path)
-        || path == claims_rows::INDEX
+        || keyed::is_keyed(path)
         || ident_json(path).is_some();
     let prose = words::kind(path);
     let records = Path::new(path)
@@ -529,9 +533,8 @@ fn ruled(
             notes::BY_ITEM,
         ));
     }
-    if path == claims_rows::INDEX {
-        let text = l7r_gate_claims::claims::process::merge::index(&sides[0], &sides[1], &sides[2])?;
-        return Ok((text, claims_rows::BY_KEY));
+    if let Some(text) = keyed::merged(path, [&sides[0], &sides[1], &sides[2]]) {
+        return Ok((text?, keyed::BY_KEY));
     }
     if ident_json(path).is_some() {
         let rest = |texts: &[String; 3]| {

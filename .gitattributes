@@ -38,3 +38,19 @@ claims-carried.jsonl merge=union
 # where the section rule stops, git's text merge runs as before
 plan.md merge=plan
 specs/**/plan/[0-9]*.md merge=plan
+# the files a tool writes as records under keys (493 T24), merged by key by `l7r-gate land --merge-keyed`, set by `make git-settings`;
+# where a rule stops the path is left unmerged, and with no driver set git's text merge runs. `every_file_has_a_rule_or_a_reason`
+# (rust/gate/crates/land_carry) refuses a new file that no rule merges and no reason names
+docs/process/claims-index.json merge=keyed
+docs/process/claims-blocks.json merge=keyed
+docs/generated/claims-index.json merge=keyed
+docs/generated/claims-pages.json merge=keyed
+docs/records/guard-messages.tsv merge=keyed
+l7r/diagram/interactive/assets/glossary.json merge=keyed
+research/assets/glossary-variants.txt merge=keyed
+rust/Cargo.lock merge=keyed
+specs/task-map.tsv merge=keyed
+specs/**/queue.txt merge=keyed
+specs/**/measurements.json merge=keyed
+# the known-failing seeds, which the gate writes: a seed one side dropped and the other kept is rolled again, and dropped again
+docs/settings/known-seeds.txt merge=union

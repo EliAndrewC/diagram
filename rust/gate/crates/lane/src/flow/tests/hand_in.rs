@@ -12,7 +12,7 @@ use super::{handed, World, DEVELOP, FEATURE, SPEC, STAGING, WORK};
 const OWN: &str = "---\nid: F900.T01\ntitle: the flow's first task\n---\n\nWhy.\n";
 
 // `files` written over `staging`'s tip as one filing's commit there, which it gives back.
-fn filed(w: &World, files: &[(&str, &str)]) -> String {
+pub(super) fn filed(w: &World, files: &[(&str, &str)]) -> String {
     let filing = w.root.parent().unwrap().join("filing");
     if !filing.exists() {
         let at = filing.to_string_lossy().into_owned();

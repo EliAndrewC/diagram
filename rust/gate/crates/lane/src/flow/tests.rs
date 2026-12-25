@@ -36,6 +36,7 @@ mod hand_in_build;
 mod hand_in_green;
 mod held_idle;
 mod host_red;
+mod keyed;
 // promotion's runner starts the pool's builders at `staged`
 mod in_promotion;
 mod kept;

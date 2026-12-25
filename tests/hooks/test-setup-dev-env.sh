@@ -75,6 +75,9 @@ ok "the main checkout's plan-review.json merge driver is set" 'cfg "$M" merge.pl
 # Asserts PLAN_MERGED_BY_SECTION.set_for_every_tree.
 ok "the main checkout's plan.md merge driver is set, git's own merge behind it" \
    'cfg "$M" merge.plan.driver | grep -F "land --merge-plan %O %A %B %P || git merge-file" >/dev/null'
+# Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
+ok "the main checkout's keyed files' merge driver is set, git's own merge behind it" \
+   'cfg "$M" merge.keyed.driver | grep -F "land --merge-keyed %O %A %B %P; rc=" >/dev/null'
 ok "an origin that is not GitHub's is said and left as it is" 'grep -F "NOTE - origin of $M is" "$T/out" >/dev/null && [ -z "$(cfg "$M" remote.origin.url)" ]'
 ok "nothing was installed: no sudo, apt-get, curl or rustup call" '[ ! -e "$T/forbidden" ]'
 ok "no ~/.bashrc was written" '[ ! -e "$HOME/.bashrc" ]'

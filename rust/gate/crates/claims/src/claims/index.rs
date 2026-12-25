@@ -272,7 +272,7 @@ pub fn load_map(path: &Path) -> Result<Map<String, Value>, Fail> {
 }
 
 // A JSON text's object.
-pub(super) fn map_of(text: &str) -> Result<Map<String, Value>, Fail> {
+pub fn map_of(text: &str) -> Result<Map<String, Value>, Fail> {
     match serde_json::from_str::<Value>(text)
         .map_err(|e| format!("json.decoder.JSONDecodeError: {e}"))?
     {

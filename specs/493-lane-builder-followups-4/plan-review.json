@@ -94,6 +94,145 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T24": {
+   "section_sha256": "beada7f351599ea2f75520b7ee19554f8412f28f58b3171016a9aeac18a8f449",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:493-lane-builder-followups-4#T24@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T24's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR",
+   "accepted_over": {
+    "section_sha256": "79f7acfe336aea21cad4e3dda560945af3f55c613f376fede6673cedf39e11df",
+    "reviewed": "2026-12-25",
+    "declared": "spec-fidelity",
+    "decisions": [
+     {
+      "id": "D1",
+      "summary": "One rule function by key: a record one side added, changed or removed is that side's; one both changed differently stops with its key named; a claims store is both sides' entries",
+      "class": "within",
+      "why": "The task line's keyed merge. A stop is left only where two sides disagree on one record, and the GM said conflicts will never go away completely."
+     },
+     {
+      "id": "D2",
+      "summary": "The sites are found over the whole tree from files commits modified since 2026-10-25, and eight more files get a rule",
+      "class": "within",
+      "why": "Answers round 1's D9 on location. The window bounds the survey only; the check asks every tracked data file."
+     },
+     {
+      "id": "D3",
+      "summary": "A claim both sides changed: the side that leaves it owed wins, ahead of the later check",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "Unchanged since round 1. Taking the later check there would drop an owed claim silently; the merge still does not stop."
+     },
+     {
+      "id": "D4",
+      "summary": "The later check is the latest of checked, date and triaged; on a tie with one verdict and one code, ours with both entries' blocks for idents whose fingerprints agree",
+      "class": "within",
+      "why": "The task line's 'later checked, or both entries' blocks where dates tie'."
+     },
+     {
+      "id": "D5",
+      "summary": "A tie with one verdict and different code: ours whole, not both entries' blocks",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "Unchanged since round 1. Blocks of two different codes in one row would describe neither; the claim reads as owed where the merged tree differs, and nothing stops."
+     },
+     {
+      "id": "D6",
+      "summary": "A tie with different verdicts stops, the key named",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "Unchanged since round 1. A true disagreement, and no date says which verdict stands."
+     },
+     {
+      "id": "D7",
+      "summary": "In a queue or the task map, a side that reordered its kept lines stops, whether or not the other side reordered anything",
+      "class": "narrowing",
+      "ruling": "NOT LEGITIMATE",
+      "why": "Where one side alone reordered and the other only added or changed a record, no two sides disagree, which is the very stop this task removes. It is not impossible: the order is that side's, by the plan's own rule for a record only one side changed, with the other's additions placed in it. The plan gives no reason, and since no text merge follows a stop it can stop a merge git's text merge would have joined. Fix: take the order of the side that reordered; stop only where both reordered differently."
+     },
+     {
+      "id": "D8",
+      "summary": "The glossary keeps our order; where both sides added terms make glossary may order them otherwise, and the gate's check names the command",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "A driver sees one file and cannot reassemble the glossary from its term files. The merge conflict the GM asked about is avoided, and a leftover order is caught by a check that names one command."
+     },
+     {
+      "id": "D9",
+      "summary": "A keyed git merge driver in .gitattributes, set by make git-settings; the carry's pick, apply and foresight run with it failing so the in-process rule decides; the promotion's conflict step asks the same function",
+      "class": "within",
+      "why": "The keyed merge driver the task line names, reaching every merge."
+     },
+     {
+      "id": "D10",
+      "summary": "After a stop the path stays unmerged with our text and no text merge runs; git's text merge runs only where the driver cannot answer",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "A text merge of one disputed record can join different lines of it into a record neither side wrote, which would lose a check or a row silently. It holds only for a stop that is itself a disagreement (see D7)."
+     },
+     {
+      "id": "D11",
+      "summary": "claims-blocks.json after the driver may hold a block no row cites, dropped by the next writer",
+      "class": "within",
+      "why": "The union of keys the task line asks for."
+     },
+     {
+      "id": "D12",
+      "summary": "known-seeds.txt takes git's union",
+      "class": "within",
+      "why": "Avoids the conflict; a seed kept too long is dropped by the gate's next run."
+     },
+     {
+      "id": "D13",
+      "summary": "The check asks 'every data file git tracks', data file being the survey's seven kinds (json, tsv, csv, txt, html, lock, jsonl); a generated, committed file of any other kind, such as markdown, is asked about by nothing",
+      "class": "narrowing",
+      "ruling": "NOT LEGITIMATE",
+      "why": "The GM's words are 'generated files' and the task line's check is that 'no other generated, committed file is left with no rule'; neither is limited by file kind. The plan does not name the limit and says the opposite: 'a new generated file is refused wherever a tool puts it'. The earlier text asked any file in docs/generated/, so a file of another kind there is newly dropped. Round 1's D9 was this gap by location; this is it by kind. Fix: ask generated files of every kind, each with a rule or a stated reason."
+     },
+     {
+      "id": "D14",
+      "summary": "Exempt with a reason: a measurement's, a session's and a run's own files, placement-stages-frozen/, review-ledger-r0.json and a feature's own runs' files, as written once and never rewritten",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "Two sides cannot both change a file nobody rewrites, so there is no conflict to avoid."
+     },
+     {
+      "id": "D15",
+      "summary": "Exempt under the same reason, written once and never rewritten: a feature's figures under specs/",
+      "class": "narrowing",
+      "ruling": "NOT LEGITIMATE",
+      "why": "One reason stretched over two unlike things. A feature's recorded figures (measurements.json, cited as m:<key>) are keyed records that gain an entry as later tasks and review rounds record more, and make figures re-runs and restores the file, so 'never rewritten' does not hold; two tasks of one feature adding keys is this task's own cause. Fix: give measurements.json the by-key rule, or, if 'figures' means something else, name it and state measurements.json's own case."
+     },
+     {
+      "id": "D16",
+      "summary": "Exempt: files a person writes (docs/settings/, a source's, a term's and a question's own file, others named one by one), the crates' own tables and the tests' fixtures",
+      "class": "within",
+      "why": "The request is about generated files, and two people's differing decisions must stop."
+     },
+     {
+      "id": "D17",
+      "summary": "Exempt: a map's roll under pool/, rolled again instead of merged",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "Two rolls are each one whole result of one code and seed; no merge of their parts is a roll of either, so a rule is impossible and rolling again is the only right answer."
+     },
+     {
+      "id": "D18",
+      "summary": "Tests that .gitattributes names the driver of each keyed file and that each file comes back from its rule byte for byte",
+      "class": "within",
+      "why": "The second is a round trip of one file through its own reader and writer, not agreement with something replaced."
+     }
+    ],
+    "verdict": "BLOCKED"
+   }
   }
  },
  "blocks": {
@@ -194,6 +333,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T24 (485 T64's and 477 T65's hand-ins stopped on the claims files; three of five close-outs run at once stopped again on 2026-12-22)": {
+   "sha256": "2972ae7ffefdca0973c15f902c9f9228f52660cfb126dad8acacb223726869cd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter"
+  },
+  "### T24 Approach (checklist part A)": {
+   "sha256": "8aaf75feae4ea7acfbf4eee080a6101d785e748fc3a4c4620d43038c08a17277",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -419,6 +570,227 @@
      "class": "within",
      "why": "Covers the refusal the task was filed on, and narrows nothing."
     }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T24 (485 T64's and 477 T65's hand-ins stopped on the claims files; three of five close-outs run at once stopped again on 2026-12-22)",
+    "### T24 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One rule function by path; claims stores take the union of digests and stop where one digest has two values",
+     "class": "within",
+     "why": "The task line's union of keys; a hash with two values is corruption, not a merge."
+    },
+    {
+     "id": "D2",
+     "summary": "Rules extended to the research claims pair, guard-messages.tsv by row key (a row both sides changed differently stops, key named) and known-seeds.txt by git's union",
+     "class": "within",
+     "why": "Widens the fix to files the GM's 'generated files could surely avoid them' reaches; the one stop left is a true disagreement, and he grants conflicts never go away completely."
+    },
+    {
+     "id": "D3",
+     "summary": "A claim both sides changed: the side that leaves it owed wins, ahead of the later check",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line has the later check win. This merges with no stop, and the later row over an owed one would hide an owed check; the cost is a re-check, never a conflict."
+    },
+    {
+     "id": "D4",
+     "summary": "Neither side owed: the later of checked, date and triaged wins; on a tie with one verdict and one code fingerprint, ours with both entries' blocks for idents alike",
+     "class": "within",
+     "why": "The task line's own rule for later checks and ties."
+    },
+    {
+     "id": "D5",
+     "summary": "A tie with one verdict and different code: ours whole, not both entries' blocks",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says both entries' blocks on a tie. Blocks judged at different code joined in one row would record a check nobody made; ours whole still merges with no stop and reads as owed where the tree differs."
+    },
+    {
+     "id": "D6",
+     "summary": "A tie with different verdicts stops, the key named",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Two reviews disagree: the verdict is judged, not generated, so designing the generation cannot settle it, and the GM's words grant that some conflicts remain. Both entries' blocks under one verdict would record a check that said the opposite."
+    },
+    {
+     "id": "D7",
+     "summary": "A git merge driver set by make git-settings, falling back to git merge-file; claims-blocks.json may keep a block no row cites until its next writer; the carry, its replay and the promotion use the in-process rule",
+     "class": "within",
+     "why": "The keyed merge driver the task line asks for, reaching every merge; the uncited block is harmless."
+    },
+    {
+     "id": "D8",
+     "summary": "The check leaves out placement-stages-frozen/ and the other files of docs/settings/",
+     "class": "within",
+     "why": "Nothing rebuilds the first and a person decides the second, so neither is a generated file."
+    },
+    {
+     "id": "D9",
+     "summary": "The survey and the check ask only docs/generated/, docs/process/*.json, docs/records/*.tsv, PROCESS_RECORDS and known-seeds.txt; a generated, committed file anywhere else is not asked about, and the plan does not say so",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line, which FR-001 makes the scope, asks for a check that NO other generated, committed file is left with no rule, and the GM's words cover generated files as a class. The plan gives no reason for stopping at these places. Its own cause, a file a tool writes as keyed records, takes in tool-written files under specs/ such as arbiter.jsonl and measurements.json, which the section never says are ruled already or in PROCESS_RECORDS. Fix: survey the whole tracked tree for tool-written files, and have the check ask each, or name in the section each place left out with what already rules it or why it is not generated."
+    }
+   ],
+   "tasks": [
+    "T24"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T24 (485 T64's and 477 T65's hand-ins stopped on the claims files; three of five close-outs run at once stopped again on 2026-12-22)",
+    "### T24 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One rule function by key: a record one side added, changed or removed is that side's; one both changed differently stops with its key named; a claims store is both sides' entries",
+     "class": "within",
+     "why": "The task line's keyed merge. A stop is left only where two sides disagree on one record, and the GM said conflicts will never go away completely."
+    },
+    {
+     "id": "D2",
+     "summary": "The sites are found over the whole tree from files commits modified since 2026-10-25, and eight more files get a rule",
+     "class": "within",
+     "why": "Answers round 1's D9 on location. The window bounds the survey only; the check asks every tracked data file."
+    },
+    {
+     "id": "D3",
+     "summary": "A claim both sides changed: the side that leaves it owed wins, ahead of the later check",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1. Taking the later check there would drop an owed claim silently; the merge still does not stop."
+    },
+    {
+     "id": "D4",
+     "summary": "The later check is the latest of checked, date and triaged; on a tie with one verdict and one code, ours with both entries' blocks for idents whose fingerprints agree",
+     "class": "within",
+     "why": "The task line's 'later checked, or both entries' blocks where dates tie'."
+    },
+    {
+     "id": "D5",
+     "summary": "A tie with one verdict and different code: ours whole, not both entries' blocks",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1. Blocks of two different codes in one row would describe neither; the claim reads as owed where the merged tree differs, and nothing stops."
+    },
+    {
+     "id": "D6",
+     "summary": "A tie with different verdicts stops, the key named",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1. A true disagreement, and no date says which verdict stands."
+    },
+    {
+     "id": "D7",
+     "summary": "In a queue or the task map, a side that reordered its kept lines stops, whether or not the other side reordered anything",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Where one side alone reordered and the other only added or changed a record, no two sides disagree, which is the very stop this task removes. It is not impossible: the order is that side's, by the plan's own rule for a record only one side changed, with the other's additions placed in it. The plan gives no reason, and since no text merge follows a stop it can stop a merge git's text merge would have joined. Fix: take the order of the side that reordered; stop only where both reordered differently."
+    },
+    {
+     "id": "D8",
+     "summary": "The glossary keeps our order; where both sides added terms make glossary may order them otherwise, and the gate's check names the command",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A driver sees one file and cannot reassemble the glossary from its term files. The merge conflict the GM asked about is avoided, and a leftover order is caught by a check that names one command."
+    },
+    {
+     "id": "D9",
+     "summary": "A keyed git merge driver in .gitattributes, set by make git-settings; the carry's pick, apply and foresight run with it failing so the in-process rule decides; the promotion's conflict step asks the same function",
+     "class": "within",
+     "why": "The keyed merge driver the task line names, reaching every merge."
+    },
+    {
+     "id": "D10",
+     "summary": "After a stop the path stays unmerged with our text and no text merge runs; git's text merge runs only where the driver cannot answer",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A text merge of one disputed record can join different lines of it into a record neither side wrote, which would lose a check or a row silently. It holds only for a stop that is itself a disagreement (see D7)."
+    },
+    {
+     "id": "D11",
+     "summary": "claims-blocks.json after the driver may hold a block no row cites, dropped by the next writer",
+     "class": "within",
+     "why": "The union of keys the task line asks for."
+    },
+    {
+     "id": "D12",
+     "summary": "known-seeds.txt takes git's union",
+     "class": "within",
+     "why": "Avoids the conflict; a seed kept too long is dropped by the gate's next run."
+    },
+    {
+     "id": "D13",
+     "summary": "The check asks 'every data file git tracks', data file being the survey's seven kinds (json, tsv, csv, txt, html, lock, jsonl); a generated, committed file of any other kind, such as markdown, is asked about by nothing",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM's words are 'generated files' and the task line's check is that 'no other generated, committed file is left with no rule'; neither is limited by file kind. The plan does not name the limit and says the opposite: 'a new generated file is refused wherever a tool puts it'. The earlier text asked any file in docs/generated/, so a file of another kind there is newly dropped. Round 1's D9 was this gap by location; this is it by kind. Fix: ask generated files of every kind, each with a rule or a stated reason."
+    },
+    {
+     "id": "D14",
+     "summary": "Exempt with a reason: a measurement's, a session's and a run's own files, placement-stages-frozen/, review-ledger-r0.json and a feature's own runs' files, as written once and never rewritten",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Two sides cannot both change a file nobody rewrites, so there is no conflict to avoid."
+    },
+    {
+     "id": "D15",
+     "summary": "Exempt under the same reason, written once and never rewritten: a feature's figures under specs/",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "One reason stretched over two unlike things. A feature's recorded figures (measurements.json, cited as m:<key>) are keyed records that gain an entry as later tasks and review rounds record more, and make figures re-runs and restores the file, so 'never rewritten' does not hold; two tasks of one feature adding keys is this task's own cause. Fix: give measurements.json the by-key rule, or, if 'figures' means something else, name it and state measurements.json's own case."
+    },
+    {
+     "id": "D16",
+     "summary": "Exempt: files a person writes (docs/settings/, a source's, a term's and a question's own file, others named one by one), the crates' own tables and the tests' fixtures",
+     "class": "within",
+     "why": "The request is about generated files, and two people's differing decisions must stop."
+    },
+    {
+     "id": "D17",
+     "summary": "Exempt: a map's roll under pool/, rolled again instead of merged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Two rolls are each one whole result of one code and seed; no merge of their parts is a roll of either, so a rule is impossible and rolling again is the only right answer."
+    },
+    {
+     "id": "D18",
+     "summary": "Tests that .gitattributes names the driver of each keyed file and that each file comes back from its rule byte for byte",
+     "class": "within",
+     "why": "The second is a round trip of one file through its own reader and writer, not agreement with something replaced."
+    }
+   ],
+   "tasks": [
+    "T24"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T24 (485 T64's and 477 T65's hand-ins stopped on the claims files; three of five close-outs run at once stopped again on 2026-12-22)",
+    "### T24 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:493-lane-builder-followups-4#T24@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T24's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T24"
    ]
   }
  ]

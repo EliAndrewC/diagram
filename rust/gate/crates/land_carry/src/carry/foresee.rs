@@ -19,6 +19,7 @@ use l7r_gate_core::spawn;
 
 use super::super::unfinished::{git, git_apart, lines, merge_tree};
 use super::super::{common_dir, io};
+use super::keyed::NO_KEYED;
 pub use super::ledger::unions;
 use super::ledger::NO_UNION;
 use super::{
@@ -42,7 +43,13 @@ pub fn stops(root: &Path, sha: &str, onto: &str) -> Result<Vec<String>, String> 
     let sha = &*super::relaid::onto(root, sha, onto)?;
     let dir = l7r_base::tempdir::TempDir::new("l7r-foresee");
     let tree = scratch(root, dir.path(), onto)?;
-    let config = [NO_DRIVER, NO_UNION, PLAN_AS_TEXT, "core.quotePath=false"];
+    let config = [
+        NO_DRIVER,
+        NO_KEYED,
+        NO_UNION,
+        PLAN_AS_TEXT,
+        "core.quotePath=false",
+    ];
     let merge = merge_tree(&tree, &config, Some(&format!("{sha}^")), [onto, sha])?;
     if merge.rc == 0 {
         return Ok(Vec::new());

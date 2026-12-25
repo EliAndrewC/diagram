@@ -466,6 +466,32 @@ fn the_tier_s_move_over_a_filing_it_cannot_merge_or_whose_swaps_are_lost_is_the_
     assert_eq!(promoted, Err(Unmoved::Moved(stands)));
 }
 
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
+// A snapshot and a filing that each add an entry to one queue merge, with no driver set in the repository; two that change one entry do not.
+#[test]
+fn a_promotion_merges_a_queue_both_sides_added_to_and_stops_on_one_entry_both_changed() {
+    let (_d, root) = tiers("fast-track-keyed");
+    let queue = "specs/451-x/queue.txt";
+    let d = git(&root, &["rev-parse", DEVELOP]);
+    let d = on(&root, &d, &[(queue, "T1 fix\n")]);
+    let green = on(&root, &d, &[(queue, "T1 fix\nT2 fix\n")]);
+    let now = on(&root, &d, &[(queue, "T1 fix\nT3 fix\n")]);
+    git(&root, &["update-ref", DEVELOP, &now]);
+    git(&root, &["update-ref", STAGING, &d]);
+    promote(&root, &green, &d, &now).unwrap().unwrap();
+    let held = git(&root, &["show", &format!("{DEVELOP}:{queue}")]);
+    let mut entries: Vec<&str> = held.lines().collect();
+    entries.sort_unstable();
+    assert_eq!(entries, ["T1 fix", "T2 fix", "T3 fix"]);
+    let green = on(&root, &d, &[(queue, "T1 build-half\n")]);
+    let now = on(&root, &d, &[(queue, "T1 measurement\n")]);
+    git(&root, &["update-ref", DEVELOP, &now]);
+    let got = promote(&root, &green, &d, &now).unwrap();
+    let why = "specs/451-x/queue.txt (both sides changed a record differently: T1)";
+    let named = matches!(&got, Err(Unmoved::Conflict { why: said, .. }) if said.contains(why));
+    assert!(named, "{got:?}");
+}
+
 // The direct route's tick made on develop's tip goes onto develop under staging. One carrying more than the record, one staging will
 // not take and a swap of develop lost are each said, develop left where it stood.
 #[test]

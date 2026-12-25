@@ -26,7 +26,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use super::super::carry::{once, plan_file, rolled, sections, tasks_md, tasks_union};
+use super::super::carry::{keyed, once, plan_file, rolled, sections, tasks_md, tasks_union};
 use super::super::unfinished::{git, lines, merge_tree};
 
 // `git -C tree args` against the scratch index `index`: its stdout, or why not.
@@ -75,6 +75,12 @@ fn ruled(
         )?),
         _ => was,
     };
+    // a file of records under keys, where no driver settled it in git's own merge
+    if let (Some(was), Some(o), Some(t)) = (&was, &ours, &theirs) {
+        if let Some(text) = keyed::merged(path, [was, o, t]) {
+            return Ok((text?, Vec::new(), Vec::new()));
+        }
+    }
     // tasks.md or a rolled-over part of it
     let tasks = tasks_md(path);
     // plan.md or a rolled-over part of it
