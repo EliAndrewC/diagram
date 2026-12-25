@@ -28,7 +28,8 @@ directory"; "it should be .settings/ unless there's some reason not to do that" 
 
 - `docs/settings/` moves there whole first, behind a link, its files in their present format (FR-027). What the rest of this requirement asks
   of a file comes after that, file by file.
-- It is checked in. Its files are TOML, one format in place of three.
+- It is checked in. Its files are TOML, one format in place of three but for status-line.jinja, a text template, which keeps its
+  form and its whole text.
 - The code holds each default, and the file holds only what differs from it: "your settings files only contain the things that you have had
   to set because there is not a default, or that you've had to override" (10:54).
 - What moves is what is a setting: `switches.json`, `builder-policy.txt`, `status-line.txt` (`status-line.jinja` since 2026-12-23) and `step-back.json`, by the session's reading.

@@ -103,3 +103,4 @@ Each is named where it is made; the ones a reader is likeliest to take for his:
   unsplit), applied, T72 but for its own file, with two asides.
 - 2026-12-25, round 2: CHANGES REQUIRED, 3 items (six finished switches held back; the sixth dead script parked; new settings files
   with no verdict), applied, S1710's own file left to the session, with the three asides.
+- 2026-12-25, the round arbiter: ACCEPTED at `484b2b5327`, with four edits, applied (`rulings/round-spec-fidelity-503-top-level-tidy-1.jsonl`).

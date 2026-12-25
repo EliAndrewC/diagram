@@ -54,7 +54,7 @@ sample every kind), and find each from the record of the move.
 
 ### User Story 4 - One place for settings, holding only what was set (Priority: P2)
 
-He opens `.settings/` and sees a few TOML files, each value one that differs from the code's default (FR-023, FR-024).
+He opens `.settings/` and sees a few TOML files and the status line's template, each value one that differs from the code's default (FR-023, FR-024).
 
 **Independent Test**: in a scratch tree, take every value out of the files of `.settings/`, the files left standing: every tool still runs,
 on its defaults. The files missing altogether is another case, which today's switch reader reports so that a guard can refuse a research

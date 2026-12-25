@@ -8,5 +8,6 @@
 - **The reason**, on the hand-in's line `Deletion safe:`: last really run on 2026-11-30, and no program calls it.
 - **What is left, S1710's**: what must be rewritten - the suites that use the target as their example, and the static-runs guard's rules on it with their
   tests and the words of `STATIC_RUNS_PER_TASK`. A test there that holds the script's path as text is cut here if that is a deletion; if
-  not, the script itself waits for S1710, and the hand-in says so.
+  not, the script itself waits for S1710, and the hand-in says so. Any other string in code that names the target is S1710's, such as the one in
+  `task_brief/src/builder_brief/checks_line.rs`.
 - **Done**: the script, its target and its suite are gone, and `make static` passes.
