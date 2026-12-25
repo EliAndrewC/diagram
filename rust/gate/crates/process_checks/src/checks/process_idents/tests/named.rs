@@ -128,6 +128,27 @@ fn a_task_s_plan_section_and_brief_are_read() {
         ],
     );
     assert!(said.ends_with("### None\n\n"), "{said}");
+    // a standalone task's, which is of no feature
+    let own = "---\nid: S2\ntitle: two\n---\n\n### S2 (the slip)\n\n- item 5\n";
+    put(&root, "specs/open/standalone-tasks/S2.md", own);
+    std::fs::write(
+        agents.join("run-standalone-S2-2026-12-17T010000Z.log.prompt"),
+        "its brief",
+    )
+    .unwrap();
+    let said = sources(
+        &root,
+        "## A slip\n\n- (S2's plan section), by S2's brief.\n",
+    );
+    holds(
+        &said,
+        &[
+            "- standalone S2 (specs/open/standalone-tasks/S2.md): - [ ] S2 [touches: none] two\n",
+            "- standalone S2's plan section (specs/open/standalone-tasks/",
+            "- item 5\n",
+            "- standalone S2's brief (l7r-lane/agents/run-standalone-S2-2026-12-17T010000Z.log.prompt):\n\n````text\nits brief",
+        ],
+    );
     // a brief from before the lane kept them
     let said = sources(&root, "## Old (243 T85's brief)\n");
     holds(&said, &["- 243 T85's brief: not kept\n"]);

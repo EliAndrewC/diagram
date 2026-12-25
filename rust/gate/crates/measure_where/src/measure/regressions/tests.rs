@@ -179,3 +179,35 @@ fn a_task_filed_as_a_file_is_a_filing() {
     assert_eq!(found[0].title, title);
     assert!(filed("2026-12-01T22:15:00Z").is_empty());
 }
+
+// Catches a standalone task's filing left out of the count, and a tag that names a standalone task looked for in the filing's feature.
+// Asserts NEW_TASKS_COUNTED_BY_KIND.regression_tagged.
+#[test]
+fn a_standalone_task_is_a_filing_and_a_regression_s_target() {
+    let dir = tempfile_dir();
+    let root = dir.path();
+    world(root);
+    let file = |state: &str, id: &str| format!("specs/{state}/standalone-tasks/{id}.md");
+    let text = |id: &str| format!("---\nid: {id}\ntitle: a slip\nregresses: S1\n---\n\nWhy.\n");
+    let files = [
+        (file("closed", "S1"), text("S1")),
+        (file("open", "S2"), text("S2")),
+    ];
+    let files = files.each_ref().map(|(f, t)| (f.as_str(), t.as_str()));
+    commit(root, "2026-12-01T22:10:00Z", &files);
+    let at = |t: &str| ts(t).unwrap();
+    let window = (at("2026-12-01T22:05:00Z"), at("2026-12-01T23:00:00Z"));
+    let found = filed_in(root, window, "standalone").unwrap();
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].id, "S2");
+    let landed = [("standalone-tasks".to_owned(), "S1".to_owned())];
+    for (landed, want) in [(&landed[..], Where::Inside), (&[], Where::Outside)] {
+        let task = |n: &str, id: &str| task_at(root, landed, (n, id));
+        assert_eq!(task("standalone", "S1"), want);
+        let r = classify(&found, &|_| Where::Nowhere, &|n, id| {
+            assert_eq!((n, id), ("standalone", "S1"));
+            task(n, id)
+        });
+        assert_eq!(r.filed, 1);
+    }
+}

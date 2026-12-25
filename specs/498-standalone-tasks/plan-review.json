@@ -288,6 +288,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T28 (the measurements and the history readers count a standalone task)": {
+   "sha256": "3f277849c5a52f9ebf0384dddde8261280115597f5283ca4de8d6c4d5cb5cef0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T28 Approach (checklist part A)": {
+   "sha256": "714a81e306b7b4a1cd718e127285dd508b99ef044c0d7a0c96b1b440e2831166",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2914,6 +2926,76 @@
      "summary": "Tests move a feature twice (flat, open, closed) with sections in plan.md, a part and a task's file, plus a tick found after a move, red on the old code first",
      "class": "within",
      "why": "Covers both moves the GM's layout makes and every form a section takes."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T28 (the measurements and the history readers count a standalone task)",
+    "### T28 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T28-key",
+     "summary": "Each reader the task line names takes S<n> beside T<n>, keyed by 'standalone' where a feature's number stands",
+     "class": "within",
+     "why": "It carries the GM's S118 id into the readers, and covers every site the task line lists."
+    },
+    {
+     "id": "T28-history",
+     "summary": "Git's history is read through as_lines and list_of over the open and closed standalone folders; a withdrawn file is no landing",
+     "class": "within",
+     "why": "Follows the open/closed layout the GM drew and FR-012's move at closing; a withdrawn task did not land, so counting it would be wrong."
+    },
+    {
+     "id": "T28-is_task",
+     "summary": "Ids are judged by py_text::is_task, so a late note's own box (T07a) is counted too",
+     "class": "within",
+     "why": "D1 allows an id with a letter after its number; this adds tasks that were missed and drops none."
+    },
+    {
+     "id": "T28-text-forms",
+     "summary": "In briefs, hand-ins and subjects 'standalone S2' or a subject opening 'S2: ' is read; in a claim's account 'standalone S2' or 'task S2'; in a process decision's files 'S2' alone",
+     "class": "within",
+     "why": "Neither the request nor the spec fixes a prose form; the GM's S118 example is of a header field. Each kind of text keeps a form by which a standalone task is counted."
+    },
+    {
+     "id": "T28-code-cites",
+     "summary": "In code that cites a decision, S<n> alone is read only where such a task is filed",
+     "class": "within",
+     "why": "Every filed standalone task is still read; what is passed over is text that names no task."
+    },
+    {
+     "id": "T28-reports",
+     "summary": "make feature-report and make where-time take F=standalone",
+     "class": "within",
+     "why": "Gives standalone tasks the reports a feature has; takes nothing away."
+    },
+    {
+     "id": "T28-more-sites",
+     "summary": "Sites beyond the task line with the same cause are changed here too, the rolled-up where-time ticks among them",
+     "class": "within",
+     "why": "Same cause and same purpose, that a task in a file of its own is counted; it leaves nothing asked for undone."
+    },
+    {
+     "id": "T28-left",
+     "summary": "research/prepass.rs, record.rs, task-move and make tick's closing split are left as they are",
+     "class": "within",
+     "why": "As the plan states them, the first two read text no task is worked by and the last two act on a feature's tasks alone; none is a count or report of tasks, and the task line names none of them."
+    },
+    {
+     "id": "T28-carry-open",
+     "summary": "A task that a claims carry opens in the standalone home is still refused; left to T33, before T12",
+     "class": "within",
+     "why": "T28 is about readers that count a task; this is a writer, whose fault reaches a feature's task too. It is refused aloud, not lost, and stays in this feature under a filed task that lands before standalone tasks become many: an order of work, not something dropped."
+    },
+    {
+     "id": "T28-order-done",
+     "summary": "Runs after T23 and T24 and before T12; done when each reader has a test with a standalone task beside a feature's and make feature-report F=standalone runs",
+     "class": "within",
+     "why": "Order and proof only; every reader is covered by the test."
     }
    ]
   }

@@ -244,3 +244,31 @@ fn a_bundle_carries_each_named_plan_decision_s_block() {
     assert!(!said.contains("not D3's"), "{said}");
     assert_eq!(said.matches("- 243 D1 ").count(), 1, "{said}");
 }
+
+// Catches a finished standalone task, or a feature's that is a file of its own, whose changed rule no entry weighs and no check names,
+// and one that an entry names by its id alone refused all the same.
+#[test]
+fn a_task_that_is_a_file_changing_a_rule_wants_its_entry_too() {
+    let root = repo("pi-capture-file");
+    new_ident(&root, "NEW_RULE");
+    history(&root);
+    let text =
+        |id: &str| format!("---\nid: {id}\ntitle: it changes `NEW_RULE.the_rule`\n---\n\nWhy.\n");
+    let alone = |state: &str, id: &str| format!("specs/{state}/standalone-tasks/{id}.md");
+    put(&root, &alone("open", "S1"), &text("S1"));
+    put(&root, &alone("closed", "S2"), &text("S2"));
+    let own = "specs/483-some-feature/tasks/closed/F483.T09.md";
+    put(&root, own, &text("F483.T09"));
+    let out = run(&root, &[]);
+    refused(&out, &format!("{}:1: standalone S2 changes NEW_RULE.the_rule, and docs/process/NEW_RULE/history.md names no standalone S2", alone("closed", "S2")));
+    refused(&out, &format!("{own}:1: 483 T09 changes NEW_RULE.the_rule"));
+    assert!(!out.stderr.contains("S1"), "{}", out.stderr);
+    let file = format!("{DIR}/NEW_RULE/history.md");
+    let was = std::fs::read_to_string(root.join(&file)).unwrap();
+    put(&root, &file, &was.replace("483 T11, T12", "483 T09, S2"));
+    assert_eq!(run(&root, &["--refs", "NEW_RULE"]).code, 0);
+    let out = run(&root, &[]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    let refs = std::fs::read_to_string(root.join(format!("{DIR}/NEW_RULE/refs.json"))).unwrap();
+    assert!(refs.contains("\"S2\""), "{refs}");
+}

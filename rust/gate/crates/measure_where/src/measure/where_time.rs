@@ -172,7 +172,7 @@ pub fn named_pattern(feature_no: &str) -> Regex {
         format!(r"\b{feature_no} |")
     };
     super::events::re(&format!(
-        r"(?:\bT=|\bTASK=|\btask |{lead}(?<=[a-z])-(?=T\d)|#{{2,3}} )(T\d{{2,}}[a-z]?)\b"
+        r"(?:\bT=|\bTASK=|\btask |{lead}(?<=[a-z])-(?=[ST]\d)|#{{2,3}} )(T\d{{2,}}[a-z]?|S\d+)\b"
     ))
 }
 
@@ -540,7 +540,7 @@ fn render_each(t: &Tables, order: &[String], each: bool) -> String {
 // A commit time that cannot be read.
 pub fn parse_ticks(log_p: &str) -> Result<Vec<(f64, String)>, Raised> {
     static TICK: std::sync::LazyLock<Regex> =
-        std::sync::LazyLock::new(|| super::events::re(r"^\+- \[x\] (T\d+[a-z]?)\b"));
+        std::sync::LazyLock::new(|| super::events::re(r"^\+- \[x\] ([ST]\d+[a-z]?)\b"));
     let mut out: Vec<(f64, String)> = Vec::new();
     let mut cur: Option<f64> = None;
     for line in py_lines(log_p) {
@@ -775,15 +775,13 @@ fn run(
             "--reverse".to_owned(),
             "--format=@@%cI".to_owned(),
             "-p".to_owned(),
+            "--no-renames".to_owned(),
             "--".to_owned(),
         ];
-        for home in super::events::homes(&root, &name) {
-            args.extend(
-                ["tasks.md", "tasks-done.md", "archive/tasks-done"].map(|f| format!("{home}/{f}")),
-            );
-        }
+        args.extend(super::events::ticked_in(&root, &name));
         let args: Vec<&str> = args.iter().map(String::as_str).collect();
-        let log_p = git(&root, &args)?;
+        // a task that is a file of its own is ticked by its file's move, read as its line's
+        let log_p = l7r_records::features::task_diff::as_lines(&git(&root, &args)?);
         let t0 = if since.is_empty() {
             let mut first: Option<f64> = None;
             for e in &events {

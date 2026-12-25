@@ -484,6 +484,17 @@ fn a_command_s_paths_are_its_crates_what_they_build_on_and_the_workspace() {
     assert!(both, "{d:?}");
 }
 
+// Catches a standalone task's kept-build runs counted under no task.
+#[test]
+fn a_standalone_task_s_run_carries_its_task() {
+    let text = transcript().replace("BUILDER-BRIEF 499 T7", "BUILDER-BRIEF standalone S2,S3");
+    let found = super::kept::runs("a", &text, (0.0, 1e12));
+    let all = found
+        .iter()
+        .all(|r| r.task.as_deref() == Some("standalone S2,S3"));
+    assert!(all && !found.is_empty(), "{found:?}");
+}
+
 // A builder's transcript: its brief, a make call whose result carries the `T66` line twice (counted once), a second call (no make)
 // carrying the `T65` line as a block list, a result before the window, a line that is no JSON and a message of no content.
 fn transcript() -> String {

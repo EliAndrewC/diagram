@@ -31,8 +31,10 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::names::STANDALONE;
 use l7r_check_rounds::checks::arbiter::epoch_iso;
 use l7r_gate_core::record::args::{parse, Spec};
+use l7r_records::features::task_diff;
 use serde_json::Value;
 
 use super::events::re;
@@ -55,9 +57,12 @@ pub const LAST: usize = 60;
 // The builder kinds, in the baseline's order.
 const KINDS: [&str; 5] = ["fix", "measurement", "build-half", "closing-half", "fixup"];
 
-static OPENS: LazyLock<Regex> = LazyLock::new(|| re(r"^[0-9]{3} T[0-9]+(?:[,-]T?[0-9]+)*"));
-static CLOSES: LazyLock<Regex> = LazyLock::new(|| re(r"\(([0-9]{3} T[0-9]+(?:[,-]T?[0-9]+)*)"));
-static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"^\+- \[ \] T[0-9]+"));
+// The tasks a subject opens with, `477 T1,T2` or `standalone S2`; a standalone task's id alone, `S2: `, names it too.
+static OPENS: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^(?:[0-9]{3} T|standalone S)[0-9]+(?:[,-][ST]?[0-9]+)*|^S[0-9]+(?=:)"));
+static CLOSES: LazyLock<Regex> =
+    LazyLock::new(|| re(r"\(((?:[0-9]{3} T|standalone S)[0-9]+(?:[,-][ST]?[0-9]+)*)"));
+static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"^\+- \[ \] [ST][0-9]+"));
 
 const USAGE: &str = "usage: l7r-gate measure pre-review --common <git common dir> [--until <ISO UTC>|now] [--hours 168] [--last 60] [--start <ISO UTC>] [--out <dir>]\n";
 
@@ -176,12 +181,13 @@ fn is(v: &Value, event: &str) -> bool {
     v["event"] == event
 }
 
-// `<feature> T<n>` of each task `named` (`477 T1,T2` or `477 T1,2`) names.
+// `<feature> T<n>` of each task `named` (`477 T1,T2` or `477 T1,2`) names, `standalone S<n>` of a standalone one.
 fn task_keys(named: &str) -> Vec<String> {
     let (feature, tasks) = named.split_once(' ').unwrap_or((named, ""));
+    let letter = if feature == STANDALONE { 'S' } else { 'T' };
     tasks
         .split(',')
-        .map(|t| format!("{feature} T{}", t.trim_start_matches('T')))
+        .map(|t| format!("{feature} {letter}{}", t.trim_start_matches(letter)))
         .collect()
 }
 
@@ -205,16 +211,19 @@ fn subject_and_boxes(root: &Path, sha: &str) -> (Option<String>, usize) {
             .arg("-C")
             .arg(root)
             // the whole diff: with a pathspec, git shows nothing at all of a commit that does not touch it, its subject included
-            .args(["show", "-U0", "--format=%s", sha]),
+            .args(["show", "-U0", "--no-renames", "--format=%s", sha]),
     )
-    .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+    .map(|o| task_diff::as_lines(&String::from_utf8_lossy(&o.stdout)))
     .unwrap_or_default();
     let subject = shown.lines().next().unwrap_or_default();
     let named = OPENS
         .find(subject)
         .ok()
         .flatten()
-        .map(|m| m.as_str().to_owned())
+        .map(|m| match m.as_str() {
+            id if id.starts_with('S') => format!("{STANDALONE} {id}"),
+            named => named.to_owned(),
+        })
         .or_else(|| {
             CLOSES
                 .captures_iter(subject)
@@ -222,14 +231,14 @@ fn subject_and_boxes(root: &Path, sha: &str) -> (Option<String>, usize) {
                 .last()
                 .map(|c| c[1].to_owned())
         });
-    // a file's section opens at its `diff --git` line; the file is a `tasks.md` of any feature, in either layout of `specs/`
+    // a file's section opens at its `diff --git` line; the file is a `tasks.md` of any feature, in either layout of `specs/`, or the
+    // list that a task's own file is read as
     let mut in_tasks = false;
     let mut boxes = 0;
     for l in shown.lines().skip(1) {
         if let Some(file) = l.strip_prefix("diff --git a/") {
             let file = file.split(" b/").next().unwrap_or_default();
-            in_tasks =
-                l7r_records::features::lookup::read(file).is_some_and(|r| r.file == "tasks.md");
+            in_tasks = task_diff::list_of(file).is_some_and(|(_, list)| list == "tasks.md");
         } else if in_tasks && BOX.is_match(l).unwrap_or(false) {
             boxes += 1;
         }

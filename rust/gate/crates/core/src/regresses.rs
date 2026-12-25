@@ -6,22 +6,24 @@
 // the `[bugfix]` lines that carry no tag but name a commit ([`shas`]).
 //
 // THE FORM: a commit's sha (7 to 40 hex digits, written lowercase), or a task - `T<n>` for one of the filing's own feature, else
-// `<feature number> T<n>` (also given as `<n>:T<n>`). It stands here and not beside the class tags in the guards' shared crate,
+// `<feature number> T<n>` (also given as `<n>:T<n>`), or `S<n>` for a standalone task. It stands here and not beside the class tags in the guards' shared crate,
 // because that crate is guard files and this is no guard.
+
+use l7r_base::names::STANDALONE;
 
 // The tag's opening; it closes at the next `]`.
 pub const OPEN: &str = "[regresses: ";
 
 // The form a refusal names.
 pub const FORM: &str =
-    "REGRESSES=<commit sha> or REGRESSES=\"<feature> T<n>\" (or T<n>, the filing's own feature)";
+    "REGRESSES=<commit sha> or REGRESSES=\"<feature> T<n>\" (or T<n>, the filing's own feature; S<n>, a standalone task)";
 
 // What a tag names.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Target {
     // A commit, its sha (or prefix) lowercase.
     Commit(String),
-    // A task: its feature's number, `None` for the filing's own, and its id `T<n>`.
+    // A task: its feature's number, `None` for the filing's own and for a standalone task's bare id, and its id.
     Task(Option<String>, String),
 }
 
@@ -42,10 +44,10 @@ fn hex(w: &str) -> bool {
     (7..=40).contains(&w.len()) && w.chars().all(|c| c.is_ascii_hexdigit())
 }
 
-// `T<n>` from `w` (either case), else `None`.
+// `T<n>`, or a standalone task's `S<n>`, from `w` (either case), else `None`.
 fn task_id(w: &str) -> Option<String> {
-    let n = w.strip_prefix(['T', 't'])?;
-    (!n.is_empty() && n.chars().all(|c| c.is_ascii_digit())).then(|| format!("T{n}"))
+    let n = w.strip_prefix(['T', 't', 'S', 's'])?;
+    (!n.is_empty() && n.chars().all(|c| c.is_ascii_digit())).then(|| w.to_ascii_uppercase())
 }
 
 // `given` read as a target.
@@ -62,7 +64,7 @@ pub fn parse(given: &str) -> Result<Target, String> {
             None if hex(one) => Ok(Target::Commit(one.to_ascii_lowercase())),
             None => Err(refused(given)),
         },
-        [f, id] if number(f) => task_id(id)
+        [f, id] if number(f) || *f == STANDALONE => task_id(id)
             .map(|id| Target::Task(Some((*f).to_owned()), id))
             .ok_or_else(|| refused(given)),
         _ => Err(refused(given)),
@@ -134,6 +136,8 @@ mod tests {
         assert_eq!(parse("T63"), Ok(task(None, "T63")));
         assert_eq!(parse(" 468 t63 "), Ok(task(Some("468"), "T63")));
         assert_eq!(parse("468:T63"), Ok(task(Some("468"), "T63")));
+        assert_eq!(parse("s12"), Ok(task(None, "S12")));
+        assert_eq!(parse("standalone S12"), Ok(task(Some("standalone"), "S12")));
         assert_eq!(parse("C44D9A1"), Ok(Target::Commit("c44d9a1".to_owned())));
         for bad in ["", "c44d9a", "landing", "x T3", "468 T", "468 T6 T7"] {
             let why = parse(bad).unwrap_err();

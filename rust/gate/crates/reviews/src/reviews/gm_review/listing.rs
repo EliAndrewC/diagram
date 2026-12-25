@@ -9,6 +9,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::layout;
+use l7r_base::names::STANDALONE;
 use l7r_base::py_text::{strip, SPACE_CLASS};
 use serde_json::{Map, Value};
 
@@ -153,10 +154,11 @@ type Open = Vec<(PathBuf, Vec<(usize, Value)>)>;
 // Rows sharing one reason: (the ruling, the why or the fix) and the rows.
 type Group<'a> = ((Value, Value), Vec<&'a (usize, Value)>);
 
-// Every feature directory, wherever its specs stand, in name order.
+// Every feature directory, wherever its specs stand, in name order, then the standalone tasks' home, which holds their rows.
 fn spec_dirs(root: &Path) -> Vec<PathBuf> {
     let mut out = l7r_gate_core::spec_dir::all(root);
     out.sort_by_key(|d| l7r_gate_core::spec_dir::name(d));
+    out.extend(Some(l7r_gate_core::spec_dir::dir(root, STANDALONE)).filter(|d| d.is_dir()));
     out
 }
 
@@ -573,7 +575,7 @@ fn happened(root: &Path, r: &Value) -> R<String> {
 }
 
 // The lines of one tooling fix and its fate.
-fn fix_lines(i: usize, fx: &Value, width: i128, f: i128) -> R<Vec<String>> {
+fn fix_lines(i: usize, fx: &Value, width: i128, f: &str) -> R<Vec<String>> {
     let kind = text(fx, "kind")?;
     let status = kind.strip_prefix("arbiter-fix-").unwrap_or(&kind);
     let mut out = vec![format!(
@@ -616,7 +618,7 @@ fn minute(r: &Value) -> R<String> {
 // A question row in full: its question, its status and how it is answered. It offers no overturn, since a question is no ruling. A
 // kept question is the GM's, answered with his words; an owed one is the session's to put to escalation-check first, though the GM
 // may answer it now.
-fn question_row(f: i128, i: usize, r: &Value, width: i128) -> R<Vec<String>> {
+fn question_row(f: &str, i: usize, r: &Value, width: i128) -> R<Vec<String>> {
     let kept = is(r, "status", "kept")?;
     let state = if kept {
         "kept for the GM".to_owned()
@@ -662,7 +664,7 @@ fn question_row(f: i128, i: usize, r: &Value, width: i128) -> R<Vec<String>> {
 
 fn explain_row(
     root: &Path,
-    f: i128,
+    f: &str,
     i: usize,
     r: &Value,
     fixes: &[(usize, Value)],
@@ -842,7 +844,7 @@ pub(super) fn explain(ctx: &Ctx, feat: &str, row: &str) -> R<String> {
         }
         if row.is_empty() || row == i.to_string() || mine.iter().any(|(j, _)| row == j.to_string())
         {
-            out.extend(explain_row(ctx.root, f()?, *i, r, &mine, width)?);
+            out.extend(explain_row(ctx.root, &f()?, *i, r, &mine, width)?);
         }
         shown.extend(mine.iter().map(|(j, _)| *j));
     }
@@ -854,7 +856,7 @@ pub(super) fn explain(ctx: &Ctx, feat: &str, row: &str) -> R<String> {
                 get(fx, "tooling_fix")?,
                 width,
             ));
-            out.extend(fix_lines(*j, fx, width, f()?)?);
+            out.extend(fix_lines(*j, fx, width, &f()?)?);
             out.push(String::new());
         }
     }

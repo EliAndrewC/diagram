@@ -359,12 +359,36 @@ pub fn homes(root: &Path, name: &str) -> Vec<String> {
     out
 }
 
-// The directory of the feature numbered `feature`, wherever under `specs/` it stands.
+// The paths from `root`, or git's pathspecs, whose history holds the ticks of the tasks of the feature `name`: its lists and the archive
+// of its finished tasks wherever it stood, and the files of its finished tasks; of the standalone tasks, their files in both folders.
+#[must_use]
+pub fn ticked_in(root: &Path, name: &str) -> Vec<String> {
+    if l7r_records::features::lookup::is_home(name) {
+        return l7r_records::features::task_diff::STANDALONE_FILES
+            .map(str::to_owned)
+            .to_vec();
+    }
+    let lists = [
+        "tasks.md",
+        "tasks-done.md",
+        "archive/tasks-done",
+        "tasks/closed",
+    ];
+    homes(root, name)
+        .iter()
+        .flat_map(|home| lists.map(|f| format!("{home}/{f}")))
+        .collect()
+}
+
+// The directory of the feature numbered `feature`, wherever under `specs/` it stands, or the standalone tasks' home by their word.
 //
 // # Errors
 //
 // `feature` is no whole number.
 pub fn spec_dir(root: &Path, feature: &str) -> Result<Option<PathBuf>, Raised> {
+    if l7r_records::features::lookup::is_home(feature) {
+        return Ok(l7r_records::features::lookup::dir_named(root, feature));
+    }
     let prefix = format!("{:03}-", py_int(feature)?);
     Ok(l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()

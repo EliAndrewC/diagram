@@ -9,6 +9,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
+use l7r_base::names::{key_for, STANDALONE};
 use l7r_records::features::{task_file, task_view};
 
 use super::index::{field, is, live_rows, owed, Cur, Index, INDEX};
@@ -26,11 +27,14 @@ pub const KNOWN_KIND: &str = "known-drift";
 pub const ACCEPTED: &str = "a known drift accepted by the round arbiter";
 const BY_ARBITER: &str = "accepted by the round arbiter";
 
-static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[( |x)\] (T\d+)\b(.*)$"));
+static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[( |x)\] ([ST]\d+)\b(.*)$"));
 static GM_BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[[ x]\] GM review\b"));
-static TASK_NAMED: LazyLock<Regex> = LazyLock::new(|| re(r"feature (\d{3}) (T\d+)"));
-static KNOWN_LINE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\Aknown: (.*) - a known drift \((\d{3}) (T\d+[a-z]?)\) to record"));
+// The task a claim's text names: a feature's, or a standalone one.
+static TASK_NAMED: LazyLock<Regex> =
+    LazyLock::new(|| re(r"feature (\d{3}) (T\d+)|\b(?:standalone|task) (S\d+)\b"));
+static KNOWN_LINE: LazyLock<Regex> = LazyLock::new(|| {
+    re(r"\Aknown: (.*) - a known drift \((\d{3}|standalone) ([ST]\d+[a-z]?)\) to record")
+});
 // This module's patterns, for the command's start to compile side by side ([`super::warm`]).
 pub(super) static WARM: [&LazyLock<Regex>; 4] = [&BOX, &GM_BOX, &TASK_NAMED, &KNOWN_LINE];
 
@@ -397,7 +401,15 @@ pub fn known_drifts(
             Some(row) if is(v, "verdict", "DRIFTED") => TASK_NAMED
                 .captures_iter(&row.claim.account)
                 .map_while(Result::ok)
-                .map(|c| (c[1].to_owned(), c[2].to_owned()))
+                .map(|c| {
+                    let group = |i: usize| c.get(i).map_or("", |m| m.as_str());
+                    let id = if group(3).is_empty() {
+                        group(2)
+                    } else {
+                        group(3)
+                    };
+                    (key_for(group(1), id).to_owned(), id.to_owned())
+                })
                 .collect(),
             _ => Vec::new(),
         };
@@ -424,7 +436,8 @@ pub fn known_drifts(
             let specs = spec_glob(root, &feat, Some("tasks.md"));
             let found = match specs.first() {
                 Some(p) => {
-                    read_text(p)?;
+                    // the standalone tasks' home has no list
+                    read_or_empty(p)?;
                     // read whole, a rolled-over tasks.md's parts too
                     let text =
                         l7r_records::features::task_view::open_tasks(p.parent().unwrap_or(p));
@@ -453,8 +466,12 @@ pub fn known_drifts(
 }
 
 // The directories of the features numbered `feat`, sorted, directly under `specs/` or under `specs/closed/features/`; with a
-// `leaf`, that file of each that has it.
+// `leaf`, that file of each that has it. The standalone tasks' home by their word, its file whether or not it is there.
 pub fn spec_glob(root: &Path, feat: &str, leaf: Option<&str>) -> Vec<PathBuf> {
+    if feat == STANDALONE {
+        let home = l7r_records::features::spec_dir::dir(root, feat);
+        return vec![leaf.map_or(home.clone(), |l| home.join(l))];
+    }
     let prefix = format!("{feat}-");
     let mut out: Vec<PathBuf> = l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
@@ -470,6 +487,7 @@ pub fn spec_glob(root: &Path, feat: &str, leaf: Option<&str>) -> Vec<PathBuf> {
 pub fn recorded_known(root: &Path) -> Result<HashSet<String>, Fail> {
     let mut files: Vec<PathBuf> = l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
+        .chain(spec_glob(root, STANDALONE, None))
         .map(|d| d.join("gm-review.jsonl"))
         .filter(|p| p.exists())
         .collect();
