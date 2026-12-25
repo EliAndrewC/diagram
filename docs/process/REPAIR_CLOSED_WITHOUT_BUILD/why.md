@@ -4,8 +4,8 @@ session's word alone, a change still missing would be ticked as landed.
 
 - `change_stands`: an ejected change and its revert are both in the branch's past; the lines still standing tell a restored change from a
   reverted one.
-  - Over the seven ejected changes there were, at least 88.5% of the lines stood once restored and at most 14.6% while reverted. 0.75 is a
-    GUESS between them.
+  - Over the seven ejected changes there were, at least 88.5% of the lines stood once restored and at most 14.6% while reverted
+    (the count of 2026-11-29 in `measurements.jsonl`). 0.75 is a GUESS between them.
   - A line reworded by later work counts, since the change it came from is still there. Work put back in other words after a revert is not
     credited, which errs toward refusing.
   - The lane's revert leaves the record in place (`specs/` and the review ledger), so for such files the patch is enough. A change that only

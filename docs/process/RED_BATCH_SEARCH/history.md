@@ -29,7 +29,9 @@
 - **Weighed**: charging the change the record names, or running the suite by name before it.
 - **Rejected**: the record alone: check-3378 ejected 496 T20 for touching a script whose suite a stale list had broken, a list 495 T77's
   close-out wrote.
-- **Taken**: `red_suite_run_on_prefix`, for promotion alone, as 499 T04's plan section settles.
+- **Taken**: `red_suite_run_on_prefix`, for promotion alone, as 499 T04's plan section settles. It has been idle since 2026-12-21, when
+  `check-tier-checks` was set to `rust-changed` alone, "hooks reds environmental, held until 501 T01 lands" (commit `5e4e6f5309`).
+  501 T01 is ticked; 528 T96 is filed to put the target back.
 - **Reopens**: a change ejected for a suite that was red before it.
 
 ## The carried batch too (2026-12-21, 499 T48)

@@ -43,6 +43,16 @@
 - **Reopens**: of the last 50 landed tasks (a GUESS), those built while the count was stepped down are no smaller a share held up by
   memory or a build wait than those built at the recorded count.
 
+## 2026-12-02: the build-slot waits' line goes from 3 to 6 minutes a tree-hour (470 T65, commit 5716f7d440)
+
+- **Weighed**: the line of 3 minutes that stood, against 6, a builder waiting a tenth of its time; or another reading.
+- **Rejected**: 3: with two trees held the reading's median was 3.9, over the line in 54% of 615 samples of 2026-12-02, 00:00 to 13:38Z
+  (470 T65's task line), so the count was held at two.
+- **Rejected**: counting the waits other builders caused alone: the sampler cannot see a hold still running. A line of 6.7, or no step
+  down on this reading: 6 keeps a guard on a day the slots are full (the commit's message).
+- **Taken**: 6, a GUESS, in `stepped_by_sampler`. Replayed on 2026-12-02 the mean count goes from 2.34 to 2.94 (the commit's subject).
+- **Reopens**: the count held at its floor by this reading again.
+
 ## 2026-12-02: the stepped count bounds the trees held, at the handout (470 T66)
 
 - **Weighed**: where a stepped count is enforced: at the handout, at each build, or by the pool's cap. Nothing held a handout to it:

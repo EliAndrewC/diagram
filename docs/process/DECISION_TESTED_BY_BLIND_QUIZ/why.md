@@ -17,8 +17,9 @@ what a session that has only the files takes from them. A reader who answers con
   - The limit: Read opens any path, and no check looks at what a reader opened, as one does for the writer. Only the reader's orders
     keep it to its copy. No source says what to do with a run whose reader read elsewhere.
   - The control without `history.md` shows what the history adds: over all runs it could not tell in 46 of 114 answers, the reader in 38 of
-    297. It is kept to first runs for its cost.
-  - The full-source control read 2.3 million tokens in its one run, against the reader's 0.3 million, so it is the pilot's alone.
+    297 (`measurements/results/2026-12-25T05-25-00Z/counts.tsv`). It is kept to first runs for its cost.
+  - The full-source control read 2.3 million tokens in its one run, against the reader's 0.3 million, so it is the pilot's alone
+    (`docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/tokens.tsv`).
 - `graded_on_key_alone`: "cannot tell" is a gap a session notices, and it goes and looks. A confident wrong answer is acted on, so it
   alone fails a run. The tool prints the bar and holds nothing on it.
   - No source says why the grader may not consult the decision's files or sources. That line too rests on its orders: its bundle holds

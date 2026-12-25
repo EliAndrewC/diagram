@@ -128,6 +128,7 @@
   ],
   "named_by": [
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
+    "docs/process/GM_REVIEW_AFTER_LANDING/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/history.md",
     "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/refs.json",
@@ -174,6 +175,10 @@
     "tests/hooks/test-review-gate.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
+      "name": "docs/records/review-ledger/2026-10-17.md"
+    },
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
       "name": "rust/guard/shared/base/src/session.rs"

@@ -9,7 +9,7 @@
   the other four checks left on their occasions. The reasons are in why.md.
 - **Measurements**: on 374, the long feature open then, 20 glyph checks were launched in 24.9 hours, 0.8 an hour, and 10 of the 28
   ledger rows were later rounds (observed 2026-10-13; 374's measurements, `sc034-375-a9-glyph-per-hour`). The figures before
-  it (375 research R8, `375-a9-glyph-passes`) count every clone over calendar days, so the two do not compare.
+  it, those why.md opens with (375 research R8, `375-a9-glyph-passes`), count every clone over calendar days, so the two do not compare.
 - **Reopens**: `GLYPH_DUE_OK` escapes above 5 of the last 50 landed tasks (10%, a GUESS, an upper bound: each escape taken as a task
   of its own); or a glyph defect the GM finds by eye that a check on its occasion would have met before he saw the map.
 
@@ -19,7 +19,9 @@
   push asks for passes `early_refused`.
 - **Rejected**: the closed feature's own clock: its event log is days old, so every small change would be due at once.
 - **Rejected**: the escape at each landing: the push would ask for a dispatch the guard then refuses.
-- **Taken**: `landing_due`, the push's refusal marking the work as landing and a clean push ending it.
+- **Taken**: `landing_due`, the push's refusal marking the work as landing and a clean push ending it. A feature reads as closed by its
+  status line, by its ticks, or with the GM's review alone open (375 D54), since most close by ticks alone (375 FR-042: 221 of 299,
+  counted 2026-10-12, in the row of its review in `docs/records/review-ledger/2026-10-17.md`).
 - **Reopens**: a unit due by its own refused push found waiting again. The mark is one for every tree, a fault filed as 522 T68.
 
 ## A reopened feature's hour (2026-10-12, 375 T59, T60)

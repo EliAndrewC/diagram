@@ -134,7 +134,8 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   No guard holds it either way.
 - **`reviewed_beside_work`: a wrong plan is found before it is built, and the builder does not sit waiting for the verdict.** The
   reviewer reads the section and never the code, so code written meanwhile reopens nothing. A BLOCKED mostly names a part, a
-  place or a case left out, which is added to what is built; work is thrown away only where the finding makes it wrong, and
+  place or a case left out, which is added to what is built (the GM's account, history.md; no count of what
+  they name is recorded); work is thrown away only where the finding makes it wrong, and
   where it says the task should not be done the builder stops and reports that. The hand-in still asks a CLEAR. It covers
   the two kinds that write a plan section and then change source, at review-tier `builder`, the one tier that asks a section.
   `start_not_held` is the same reason for a new feature's first task, whoever builds it. No guard holds it, and one place

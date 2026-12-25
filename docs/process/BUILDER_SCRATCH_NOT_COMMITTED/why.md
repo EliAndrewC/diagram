@@ -1,7 +1,9 @@
 The hand-in stages its tree whole, so a log redirected by a relative path, or a working file left in the tree, is committed with the
-task's work and lands. Neither the tests nor the lint sees it, and one such file was 27 MB.
+task's work and lands. Neither the tests nor the lint sees it, and one such file was 27 MB
+(history.md's entry on `.scratch/`).
 
-- `root_scratch_refused`: it refuses, so that the builder learns the redirect was wrong.
+- `root_scratch_refused`: a file left out silently would hide a log the builder meant to read (history.md). Why it is refused, and
+  not left out and named, is not recorded.
   - At the root a file is told by its name, since no project file there has such a name. Under the three directories it is
     told by the directory, since no tracked work stands in them. They are taken at the root alone because directories of
     the same names deeper in the tree hold tests' sources.

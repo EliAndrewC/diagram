@@ -188,7 +188,8 @@
   beside its review.
 - **Rejected**: after the work: of 67 reviews in 24 hours 61 were sent after the builder's checks had run, and in the 29 followed
   whole the builder waited a median of 1.0 minute each.
-- **Taken**: `reviewed_beside_work`, the GM's word (516's `request.md`, "the plan review beside the work").
+- **Taken**: `reviewed_beside_work`, the GM's word (516's `request.md`, "the plan review beside the work"). That a review mostly adds
+  edge cases or places not thought of, and seldom undoes the work, is his account there.
 - **Reopens**: second reviews of a changed section that cost more than the early verdicts save.
 
 ## Four rules the code carried and the card did not state (2026-12-25, 528 T58)

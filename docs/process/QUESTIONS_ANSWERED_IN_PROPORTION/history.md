@@ -18,7 +18,9 @@
 - **Rejected**: trials in batches of five as the general rule: the GM asked for them of the process decisions' overhaul alone (500's
   request, under 2026-12-22), and the list he signed later that day keeps one at a time; no further reason is recorded.
 - **Taken**: `shape_asked_once_a_phase`, for the overhaul and the changeover, and `overhaul_proven_before_rollout`, whose phases are the
-  GM's own account in 500's request, under 2026-12-21 (RN-227). Its stopping rule set beforehand comes of the trials' own record.
+  GM's own account in 500's request, under 2026-12-21 (RN-227). Its stopping rule set beforehand comes of the trials' own record
+  (`docs/process/question-lists/overhaul.md`, question 2). The 14 trials are RN-227's (`docs/process/reviewer-notes/part-18.md`); the
+  script is 495 T87's, its three faults and 35 minutes in question 4 of the same list.
 - **Reopens**: a second overhaul, the first these questions would be tried on that they were not written from.
 
 ## An ident of its own (2026-12-25, 528 T82)

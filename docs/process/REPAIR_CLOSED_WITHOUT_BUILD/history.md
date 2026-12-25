@@ -4,7 +4,7 @@
 - **Rejected**: the patch alone: each of the seven live ejected changes passed it, reverted or not.
 - **Rejected**: applying it again: all seven conflicted with later work, even where restored (the opening comment of `moot.rs` in 464 T97's
   commit, 12cc71dafa).
-- **Taken**: `change_stands`, its share 0.75.
+- **Taken**: `change_stands`, its share 0.75, a GUESS between the two shares 464 T97 counted (`measurements.jsonl`).
 - **Reopens**: a repair closed as standing whose change is ejected again, or one refused though its change stands whole.
 
 ## What the patch does not show (2026-11-30, 464 T114 and 462 T624)

@@ -4,7 +4,8 @@
 - **Taken**: `record_named` and `not_his_said`. The GM denied the rule on dry plots and asked for this; his words are in
   `specs/449-rust-codebase/request.md`, "2026-11-24, the GM never ruled that dry plots are rectangles", and
   `specs/451-time-retro-and-efficiency/request.md`, "2026-11-24: a ruling attributed to the GM names his recorded words (451 T233)".
-- **Taken**: `baseline_shrinks`, for the comments already standing.
+- **Taken**: `baseline_shrinks`, for the comments already standing: the audit of 2026-11-24 found 74 of 180 with no recorded words behind
+  them (451 T233's task line).
 - **Rejected**: a search of the record for the comment's own words: a comment paraphrases, so the search would refuse most correct
   pointers.
 - **Reopens**: a rule found under his name whose record does not hold it, past a review.

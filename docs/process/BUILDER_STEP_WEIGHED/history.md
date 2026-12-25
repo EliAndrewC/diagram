@@ -3,6 +3,10 @@
 - **Weighed**: the checklists that stood, which ask a task about its approach and none about a builder's time; a new question on one of
   them; or a list of the steps themselves, compared with what the tree runs. Where to ask it: in the builder, at the hand-in, at
   promotion or at validation. Who answers: the author, or another reader.
+- **Weighed**: two cases of a step's cost nobody had weighed. The line hand-ins wait in: 501 T91's audit entry stated
+  "three flock processes and one more commit a hand-in" and named no waiting, and its waits summed to about 55 hours in a day (RN-242's case, `docs/process/reviewer-notes/part-20.md`).
+  Lint: taken out by the GM's ruling in 462's `request.md` (2026-11-28), put back by 464 T123 on 2026-11-30, and taken out again by
+  464 T153 (RN-063's case, `docs/process/reviewer-notes/part-10.md`).
 - **Taken**: `row_judged`, `taken_out_stays_out`, `asked_at_promotion` and `day_told`, as the task line has them from the GM's message of
   2026-12-23 (516 `request.md`, RN-242). Why at promotion is in why.md's `asked_at_promotion`.
 - **Rejected**: a question alone, since the notes that said the same of coverage and of checks moved earlier (RN-210, RN-213) stood

@@ -32,4 +32,4 @@ cause, or read on the wrong one, it spends those runs and throws out sound work 
     hook changed or not.
   - Where a fix on `staging` mends the red meanwhile, the change is not spared.
   - It is idle while promotion's checks (`check-tier-checks`) hold no hook target. They have held none since 2026-12-21, set so over reds of
-    the environment; putting the target back is a filed task.
+    the environment (history.md); putting the target back is a filed task.

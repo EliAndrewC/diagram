@@ -1,7 +1,7 @@
 A glyph check costs the most of the review checks and is acted on the least: from 2026-09-26 to 2026-10-12 it took 9.29 hours;
 120 of its passes reported a finding and 46 of those were acted on, 5.0 an hour against 12 to 97 for the others. Of its 158 passes 124
-were a PASS and 46 a second round or later. On the hour, an element changed several times is checked once, on what it is by then, and the
-findings are fixed together.
+were a PASS and 46 a second round or later (history.md's first entry). On the hour, an element changed several times is checked
+once, on what it is by then, and the findings are fixed together.
 
 - `due_on_hour`: `GLYPH_HOUR_S`, 3,600 s, is the hour the GM named when he asked for a periodic check; it was not sized from a
   measurement. It is time by the clock: a wait for the GM or an idle stretch counts, and no source says why. A feature done inside its
@@ -9,8 +9,9 @@ findings are fixed together.
 - `hour_from_reopening`: the later of the two is taken because a reopening older than the first event would start the hour before any
   of the work here was done.
   - Closed means a closing status line, every box ticked, or every box but the GM's review ticked with nothing else owed. Ticks count
-    because most features close by them and never change the line. The GM's box may stand open because the work has landed by then and
-    only his review is left; a work task as the one open box is work in progress, so that feature is live.
+    because most features close by them and never change the line (history.md's entry on no live feature). The GM's box may stand open
+    because a feature lands with his review still to come (`GM_REVIEW_AFTER_LANDING`). A work task as the one open box leaves the
+    feature live; no source gives a reason for that.
   - The reopening is looked for `REOPEN_WALK` commits back, 200, a GUESS beside the 137 and 476 commits two features' directories
     held over their whole histories. One further back is not found, and the first event stands: that reopening is more than an hour old, so its
     hour is up either way.

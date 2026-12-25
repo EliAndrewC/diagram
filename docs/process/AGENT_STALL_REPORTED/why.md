@@ -1,5 +1,6 @@
 The harness tells a session when a background agent completes and says nothing when one hangs. A `source-reader` that hit a bad
-certificate wrote no further record, and its session took it to be running for ten hours, until the GM asked.
+certificate wrote no further record, and its session took it to be running for ten hours, until the GM asked
+(2026-08-28; the header of the script in commit 0eada3a01c).
 
 - `stall_shape`: the transcript is the only sign of life there is. An agent waiting for its next turn leaves a tool result last, or
   the `api-request` the harness writes as it asks the model; a finished one leaves its own reply.
@@ -12,9 +13,9 @@ certificate wrote no further record, and its session took it to be running for t
     never acknowledged.
 - `stall_reported`: a prompt is the first moment a hook can speak to a session that has ended its turn. Between prompts nothing is
   said unless a `Monitor` runs the watch. The report warns against foreground fetching because the session that found the first
-  stall tried it: one hung fetch blocked the whole turn, and the GM's message waited an hour behind it. A workflow's agents write in
-  `subagents/workflows/<run>/`, and that directory is read too. The report names the run, because the session cannot relaunch one of
-  its agents alone.
+  stall tried it: one hung fetch blocked the whole turn, and the GM's message waited an hour behind it (the same header). A
+  workflow's agents write in `subagents/workflows/<run>/`, and that directory is read too. The report names the run, because the session
+  cannot relaunch one of its agents alone.
 - `watched_midturn`: a long turn has no prompt in it, so the watch covers that time. Nothing starts it; the session chooses to. It
   says a stall once because each line it prints interrupts the session. No source gives a reason for the 30 s.
 - `ack_ends_it`: a handled stall's transcript can still end on a tool result, so the guard cannot always tell it from a new one.

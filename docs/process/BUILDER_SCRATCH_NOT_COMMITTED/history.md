@@ -21,7 +21,8 @@
 ## What stands in `.scratch/` set aside (2026-12-20, 497 T13)
 
 - **Weighed**: 17 files of `.scratch/` found on `staging` (497 T13's plan section: the 16 of its task line and one landed after it),
-  and the other names a month of hand-ins had committed: how the hand-in leaves them out.
+  and the other names a month of hand-ins had committed: how the hand-in leaves them out. The largest, 491 T03's
+  `.scratch/491-t03-branch.json`, was 27,075,031 bytes (497 T13's task line; commit `ae9eb07e10`).
 - **Rejected**: unstaging them after each staging: every place the hand-in stages at would need it (the same section names them).
 - **Rejected**: a rule for a root `.md` file such as the one `t.md` found: it would refuse project files, and that one came by a
   filing, not a hand-in (the same section; the filing is `a31f4e863f`).

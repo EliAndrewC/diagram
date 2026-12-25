@@ -10,7 +10,8 @@ runs it once for a batch. The price, accepted, is that some faults live on `deve
   its own source. A test that reads the whole tree declares it, and so is picked. Whether a builder step was weighed is no question of
   correctness; why it is asked there is that rule's own, in its decision's `why.md`.
   - The code falls short: `check-tier-checks` has named `rust-changed` alone since 2026-12-21, so no hook's suite runs at promotion. It was
-    held out until a fault in how promotion ran the suites was mended, and has not been put back since.
+    held out over reds laid to promotion's environment until a repair of them landed. It has landed, and the
+    suites have not been put back since (history.md).
 - **`dependents_at_validation`: no record showed them breaking often.** A dependent was seldom found broken by the change under it, and in
   a builder its tests cost as much building as the builder's own crates. How many of the reds they gave were a break the change itself
   caused is not known. What it lets through: a dependent's test, or a caller that no longer compiles, may be met first at validation, with

@@ -33,7 +33,8 @@ measured and recorded, and the figure itself is a setting.
   - The host's io (the share of time all work waits on it, over 5 minutes) is past its line after 10 minutes over 5%, and calm after 20
     under 3%.
   - The build-slot waits are past their line after 10 minutes over 6 minutes of waiting a tree-hour, a tenth of a builder's time,
-    and calm after 10 not over it. At two trees held the median was 3.9, so a line of 3 was too low.
+    and calm after 10 not over it. At two trees held the median was 3.9, so a line of 3 was too low
+    (history.md's entry on that line).
   - The process slots are past their line in any one sample over 0.7 of the container's limit, 1,433 of 2,048, and calm after 10 minutes
     under it. This GUESS is sized from a measurement: the largest burst seen, 548, still fits above the line.
   - The memory limit is lowered while it is under the 10 GiB every count was measured at. The first step answers the lowering alone and

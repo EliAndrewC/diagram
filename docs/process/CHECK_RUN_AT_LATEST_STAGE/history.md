@@ -82,7 +82,9 @@
   a change of comments among them.
 - **Rejected**: `COVERAGE_FLOOR_FULL`, which keeps its own `landing_tier_only`: its subject is the floor, coverage's place one part of it.
 - **Rejected**: `GATE_RUNS_WHOLE_SUITE`: it says the gate runs whole, not what runs before it.
-- **Taken**: this ident, each rule as the code has it; no behavior changed. The hook suites missing from promotion are filed as 528 T96.
+- **Taken**: this ident, each rule as the code has it; no behavior changed. The hook suites missing from promotion are filed as 528 T96:
+  taken out on 2026-12-21, "hooks reds environmental, held until 501 T01 lands" (the setting's logged reason, commit `5e4e6f5309`), and
+  501 T01 is ticked.
 - **Measurements**: the first run of its self-assessment.
   - `measurements/results/2026-12-25T05-17-34Z/` - over 2026-12-11 to 2026-12-24, promotion ran 1,722 times, 268 of them red, at a median of 2.0
     minutes; validation's 301 red attempts of 449 held lint in 111 and coverage in 103, a failing test or build in 16 and a guard suite
