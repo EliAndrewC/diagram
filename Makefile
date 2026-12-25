@@ -2163,7 +2163,7 @@ rust-compiles:    ## [project] the landing lane's compile check of a fix-up carr
 # PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing
 # PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in
 # THE HAND-IN'S DELTA CHECKS ARE ASKED HERE ALONE (516 T01; the GM, 2026-12-23: "why any testing is happening at hand-in at all"):
-# spec-lint, md-size, comment-form and process-idents, which writes the refs.json lists the tree moved; audit-register is the landing
+# spec-lint, md-size, comment-form, feature-sets and process-idents, which writes the refs.json lists the tree moved; audit-register is the landing
 # tier's (462 T592). The green is kept for exactly the files it read (scripts/gates/builder-green.sh), and make builder-done confirms it and
 # runs none. With no CRATE= they run alone and compile nothing: documents, a plan section written since the crates' green.
 # THEY RUN BESIDE THE TEST RUN'S OWN READING: it is started with them, reads the tree and picks its tests, then waits on fd 4 for their
@@ -2172,6 +2172,9 @@ rust-compiles:    ## [project] the landing lane's compile check of a fix-up carr
 # A STEP ADDED HERE IS PAID FOR BY EVERY BUILDER, many times a day: docs/process/builder-step-checklist.md first, and its row in
 # docs/settings/builder-steps.json, or the promotion refuses it.
 # PROCESS: BUILDER_STEP_WEIGHED.row_judged
+# A MANIFEST'S SECOND FEATURE SET IS TOLD BEFORE ANYTHING COMPILES (S1648), and asked only where a Cargo.toml under rust/ changed: the
+# promotion compiles the batch before make static's scan reads it, and every batch after pays for the second build until then.
+# PROCESS: RUST_BUILD_SETTINGS.one_feature_set
 # A CONFLICT WITH staging IS TOLD BEFORE ANYTHING COMPILES (the GM, 2026-12-23): of 74 hand-ins that day 18 were refused for one, after
 # their full checks, and 7 of those compiled and tested again. make rust-test and make crate-checks refuse it too, any
 # compile being one its resolution owes again (the GM, 2026-12-24), but in a tree that is resolving one already (scripts/gates/meets-staging.sh).
@@ -2194,6 +2197,7 @@ builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree 
 	elif [ $$c -ne 0 ] && { ! git -C "$$top" diff --quiet HEAD -- $(CHECKS_HELD) || [ -n "$$(git -C "$$top" ls-files -o --exclude-standard -- $(CHECKS_HELD))" ]; }; then \
 	  printf 'builder-checks: process-idents (above) does not count here - this tree edits that check, and the build that ran may lack the edit; mend what your change made, and promotion asks it of a fresh build\n' >&2; \
 	elif [ $$c -ne 0 ]; then rc=1; fi; \
+	[ -z "$$(git -C "$$top" diff --name-only "$${b:-HEAD}" -- 'rust/*Cargo.toml'; git -C "$$top" ls-files -o --exclude-standard -- 'rust/*Cargo.toml')" ] || q check feature-sets --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: feature-sets --delta skipped - this tree'"'"'s l7r-gate predates it (S1648)\n' || rc=1; }; \
 	q check comment-form --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: comment-form --delta skipped - this tree'"'"'s l7r-gate predates it (477 T576)\n' || rc=1; }; }; \
 	told() { [ $$rc -eq 0 ] || { [ "$$k" = comments ] || printf 'builder-checks: stopped before compiling - no test has run; mend every red above, then run this again (497 T36)\n' >&2; exit 1; }; }; \
 	case "$$k$(if $(strip $(CRATE)),,-none)" in comments*) quick; told ;; \

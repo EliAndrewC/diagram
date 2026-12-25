@@ -16,6 +16,10 @@
     {
       "kind": "tool",
       "what": "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs and outside_sets.rs, scans of l7r-gate check tree-scans, fail on a library with two feature sets"
+    },
+    {
+      "kind": "tool",
+      "what": "l7r-gate check feature-sets --delta, a step of make builder-checks where a manifest under rust/ changed, refuses a split the change makes"
     }
   ],
   "self_assessment": [

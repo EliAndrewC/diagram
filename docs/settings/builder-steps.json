@@ -134,6 +134,27 @@
       ]
     },
     {
+      "step": "builder-checks: check feature-sets",
+      "does": "where the work changes a Cargo.toml under rust/, reads every manifest there as it is and as it was at the base, and refuses a library the change gives a second feature set; anywhere else, two git questions and no program",
+      "catches": "a feature named in one crate's manifest that has a library, and every crate above it, compiled a second time in each test run after it",
+      "seen": "3 of the 123 commits that changed a manifest on develop from 2026-12-18 to 2026-12-25 split a library (5ff39574e0, 053eceb51a, ed1be910c2, all in the last two days, since more crates share the guard's libraries); the rule asked of each commit against its parent. All three reached develop and stood 19.4, 16.8 and 5.2 hours. Second builds of the last: 83 minutes in 11 runs; of the day and a half before: 190 minutes in 60 runs, most from the second (S1628's count, the build rows of l7r-events)",
+      "minutes_day": 5,
+      "gb_min_day": 0.1,
+      "waited": "not measured",
+      "measured": "2026-12-25, at a load of 36 on 22 cores: the two git questions 0.09 s (median of 15), times the 953 runs of builder-checks on 2026-12-24, 1.4 minutes; the check 2.0 s (median of 5, longest 2.5, its launcher included, 0.03 GB), times about 100 runs a day whose work changes a manifest (a GUESS: 23 such commits a day at 4 runs each), 3.4 minutes. No lock, line, build slot or tool built first: it is one more word of a program the runs beside it start already. It stands among the checks that run while the test run reads the tree",
+      "later": "promotion compiles the batch's crates with the split before any scan of it, so that batch pays, and so does each run of every builder and batch from develop until make static is read and somebody mends it: the three stood 41 hours in all. The mend, one line, is the builder's own while the manifest is in hand",
+      "approved": "nobody yet: S1648 adds it, for builder-step-check to judge",
+      "logged": [
+        "builder-checks:check:feature-sets"
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "a19b13285dac8af46",
+        "on": "2026-12-25",
+        "key": "3718bc891794ed33"
+      }
+    },
+    {
       "step": "builder-checks: rust test --reaching",
       "does": "builds and runs the changed crates' tests that reach the change",
       "catches": "a change that fails its own tests",

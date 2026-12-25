@@ -81,6 +81,8 @@
     "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/refs.json",
     "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/history.md",
     "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/refs.json",
+    "docs/process/RUST_BUILD_SETTINGS/history.md",
+    "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
     "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
     "docs/process/audits/builder-checks-comment-skip.md",
@@ -238,6 +240,10 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/CLAUDE.md",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     },
     {
       "file": "docs/process/audits/builder-checks-comment-skip.md",

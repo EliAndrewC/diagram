@@ -127,3 +127,20 @@
 - **Rejected**: a hunt for what is left: `review_ledger` and `held_git` each compile one package more after a
   joined build, 5 to 21 s a time; the line will say which (S1652).
 - **Reopens**: a `BUILT TWICE` line on a batch whose manifests the scan finds clean.
+
+## A split is asked of the change that makes it (2026-12-25, S1648)
+
+- **Weighed**: the scan asked in a builder's checks, at the hand-in, at promotion, or left to `make static`.
+- **Rejected**: `make static` alone: 3 of the 123 commits that changed a manifest from 2026-12-18 to 2026-12-25 split a library, and
+  all three reached `develop` and stood there 19.4, 16.8 and 5.2 hours (the rule asked of each commit against its parent).
+  The third stood because the scan itself let it off until S1628, so asked here on that day it would have passed; the first two would not.
+- **Rejected**: promotion: it compiles the batch, and a red there ejects a change whose mend is one line.
+- **Rejected**: the hand-in: it confirms a green and asks nothing of its own (`CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in`).
+- **Rejected**: every split refused there, as `make static` refuses it: one on `develop` would stop each builder who touches a manifest.
+- **Rejected**: the scan of outside libraries beside it: it asks `cargo metadata` offline, which fails on a dependency not yet fetched
+  and may write the lock file, and none of the three splits was an outside library's.
+- **Taken**: `one_feature_set` asked in `make builder-checks`, only where a manifest changed.
+- **Weighed**: its cost. The reader who adopted the step made it 6.4 minutes a day over all builders where its row says 5: about 149 runs on 2026-12-24
+  whose work changed a manifest, not the 100 guessed.
+- **Reopens**: a split of an outside library that reaches `develop`; the step past 10 minutes a day, or a month in which it refuses
+  nothing (both the reader's): it then moves to promotion, reported and ejecting nothing.

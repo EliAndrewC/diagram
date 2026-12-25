@@ -16,6 +16,8 @@ changed on a timed trial of both sides, the compile and the run.
   `test-env` of the guard's shared crates, one set within the guard's family alone and refused in any other crate's test build; and the
   outside libraries of the guard, `embed` and
   `mode_a`, not judged.
+  Where work changes a `Cargo.toml` under `rust/`, `make builder-checks` asks it of our own crates before anything compiles
+  (`l7r-gate check feature-sets --delta`), and refuses the splits that change makes, not one that stood before it.
   A test run says `BUILT TWICE` where a crate's own build compiles again what its family's joined build had made, naming the library and
   the features that differ. It is a line, never a red.
 - `first_build_shared`: a task's first wide build in its pool tree is served what other trees compiled at the same content, from one

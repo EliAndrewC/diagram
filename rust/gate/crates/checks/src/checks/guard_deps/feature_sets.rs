@@ -17,8 +17,15 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
+use l7r_gate_core::record::repo::git_show;
+
 use super::{manifests, uncommented};
 use crate::checks::documents::files_under;
+use crate::checks::{git_z, Outcome};
+
+// The name the runs of `cli` are recorded under in the `usage_log`.
+pub(in crate::checks) const USAGE_LOG_TOOL: &str = "check-feature-sets";
+const USAGE: &str = "usage: l7r-gate check feature-sets --delta ROOT\n";
 
 // PROCESS: RUST_BUILD_SETTINGS.one_feature_set
 // A feature that is NOT one set across the workspace, on purpose: the crate, the feature, and the directory whose crates alone are held
@@ -37,7 +44,7 @@ const APART: [(&str, &str, &str); 8] = [
 ];
 
 // What a manifest says of its crate.
-#[derive(Default)]
+#[derive(Clone, Default)]
 struct Crate {
     name: String,
     // Each feature with what it turns on.
@@ -280,19 +287,102 @@ pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
     let mut bad = problems(&crates);
     bad.extend(strays(&crates));
     bad.extend(asked_of_the_compiler(root));
-    // PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted
-    if crates.len() <= 30 {
-        bad.push(format!(
-            "only {} crates found under rust/ - the repository's root resolved wrong",
-            crates.len()
+    bad.extend(too_few(&crates));
+    bad
+}
+
+// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted
+// Too few crates to be the repository's.
+fn too_few(crates: &BTreeMap<String, Crate>) -> Option<String> {
+    let read = crates.len();
+    (read <= 30).then(|| {
+        format!("only {read} crates found under rust/ - the repository's root resolved wrong")
+    })
+}
+
+// Every manifest under `root/rust` that differs from the one at `base`, one new to git and one gone among them; None where git cannot say.
+fn changed(root: &Path, base: &str) -> Option<Vec<String>> {
+    let diff = [
+        "diff",
+        "--name-only",
+        "--no-renames",
+        "-z",
+        base,
+        "--",
+        "rust",
+    ];
+    let mut out = git_z(root, &diff)?;
+    out.extend(l7r_base::untracked::under(root, &["rust"]));
+    out.retain(|p| p.ends_with("/Cargo.toml"));
+    Some(out)
+}
+
+// `crates` as they stood at `base`: each of `changed` read there.
+fn before(
+    root: &Path,
+    base: &str,
+    changed: &[String],
+    crates: &BTreeMap<String, Crate>,
+) -> BTreeMap<String, Crate> {
+    let mut out = crates.clone();
+    for path in changed {
+        let dir = path.trim_end_matches("/Cargo.toml");
+        out.remove(dir);
+        let krate = git_show(root, base, path).map(|text| parse(dir, &text));
+        if let Some(krate) = krate.filter(|k| !k.name.is_empty()) {
+            out.insert(dir.to_owned(), krate);
+        }
+    }
+    out
+}
+
+// `l7r-gate check feature-sets --delta ROOT`, a step of `make builder-checks` where a manifest changed: the splits this change makes,
+// before anything compiles with them. The base is the hand-in's (`L7R_DELTA_BASE`), else the merge base with `develop`. A split that stood
+// at the base is another change's to mend, so it is counted and refuses nothing here; `make static` refuses each.
+// PROCESS: RUST_BUILD_SETTINGS.one_feature_set
+pub(in crate::checks) fn cli(args: &[String]) -> Outcome {
+    let root = match args {
+        [flag, root] if flag == "--delta" => Path::new(root),
+        _ => return Outcome::usage(USAGE),
+    };
+    let base = Some(l7r_gate_core::delta_base::of(root))
+        .filter(|b| !b.is_empty())
+        .unwrap_or_else(|| "HEAD".to_owned());
+    let Some(changed) = changed(root, &base) else {
+        return Outcome::refuse(format!(
+            "check-feature-sets: git could not say which manifests differ from {base}\n"
+        ));
+    };
+    if changed.is_empty() {
+        return Outcome::out("check-feature-sets: no manifest under rust/ changed\n".to_owned());
+    }
+    let judged = |crates: &BTreeMap<String, Crate>| [problems(crates), strays(crates)].concat();
+    let crates = read_all(root);
+    let stood: BTreeSet<String> = judged(&before(root, &base, &changed, &crates))
+        .into_iter()
+        .collect();
+    let (old, mut new): (Vec<String>, Vec<String>) =
+        judged(&crates).into_iter().partition(|p| stood.contains(p));
+    new.extend(too_few(&crates));
+    if new.is_empty() {
+        return Outcome::out(format!(
+            "check-feature-sets: {} manifest(s) changed, no library given a second feature set ({} crates read, {} split(s) stood before)\n",
+            changed.len(),
+            crates.len(),
+            old.len()
         ));
     }
-    bad
+    let lines: Vec<String> = new
+        .iter()
+        .map(|p| format!("check-feature-sets: {p}\n"))
+        .collect();
+    Outcome::refuse(lines.concat())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::checks::tests::{based, commit, put, repo};
 
     // A workspace of four: `low` and `mid` carry a test-only feature, `top` turns `mid`'s on, `other` does not.
     fn seeded() -> BTreeMap<String, Crate> {
@@ -445,5 +535,128 @@ mod tests {
             assert!(bad.iter().any(|b| b.starts_with(at) && b.contains(by)));
         }
         assert!(scan(&root).contains(&bad[0]));
+    }
+
+    fn asked(dir: &Path) -> Outcome {
+        cli(&["--delta".to_owned(), dir.to_string_lossy().into_owned()])
+    }
+
+    // The manifest of a crate on `low`, `features` in its dev-dependency on it.
+    fn on_low(name: &str, features: &str) -> String {
+        format!(
+            "[package]\nname = \"{name}\"\n[dependencies]\nlow = {{ path = \"../low\" }}\n[dev-dependencies]\n\
+             low = {{ path = \"../low\", features = [{features}] }}\n"
+        )
+    }
+
+    // A repository of 33 crates, `a` and `b` both on `low`, whose `kit` neither turns on; committed, and the delta's base.
+    fn workspace(tag: &str) -> l7r_base::tempdir::TempDir {
+        let dir = repo(tag);
+        put(&dir, "rust/Cargo.toml", "[workspace]\n");
+        let low = "[package]\nname = \"low\"\n[features]\nkit = []\n";
+        put(&dir, "rust/low/Cargo.toml", low);
+        for name in ["a", "b"] {
+            put(&dir, &format!("rust/{name}/Cargo.toml"), &on_low(name, ""));
+        }
+        for n in 0..30 {
+            let text = format!("[package]\nname = \"c{n}\"\n");
+            put(&dir, &format!("rust/c{n}/Cargo.toml"), &text);
+        }
+        commit(&dir);
+        based(&dir);
+        dir
+    }
+
+    // Would catch a change that splits a library passed, and one refused that touches a manifest and splits none.
+    // Asserts RUST_BUILD_SETTINGS.one_feature_set.
+    #[test]
+    fn a_change_that_splits_a_library_is_refused_and_one_near_it_passes() {
+        let dir = workspace("feature-sets-delta");
+        assert_eq!(
+            asked(&dir).stdout,
+            "check-feature-sets: no manifest under rust/ changed\n"
+        );
+        put(&dir, "rust/a/Cargo.toml", &on_low("a", "\"kit\""));
+        let got = asked(&dir);
+        assert_eq!((got.code, got.stdout.as_str()), (1, ""));
+        // `b` is told its line though the change is `a`'s, and so is `low` itself
+        assert_eq!(got.stderr.lines().count(), 2, "{}", got.stderr);
+        assert!(got.stderr.contains(
+            "check-feature-sets: rust/b/Cargo.toml: its test build compiles low without `kit`"
+        ));
+        // every crate that builds it given the feature, one of them new to git: one set
+        put(&dir, "rust/b/Cargo.toml", &on_low("b", "\"kit\""));
+        put(&dir, "rust/new/Cargo.toml", &on_low("new", "\"kit\""));
+        let low = "[package]\nname = \"low\"\n[features]\nkit = []\n[dev-dependencies]\nlow = { path = \".\", features = [\"kit\"] }\n";
+        put(&dir, "rust/low/Cargo.toml", low);
+        let got = asked(&dir);
+        assert_eq!((got.code, got.stderr.as_str()), (0, ""));
+        assert_eq!(got.stdout, "check-feature-sets: 4 manifest(s) changed, no library given a second feature set (34 crates read, 0 split(s) stood before)\n");
+    }
+
+    // The line of ed1be910c2 (2026-12-25): a gate crate naming a guard's shared library with `test-env`.
+    // Asserts RUST_BUILD_SETTINGS.one_feature_set.
+    #[test]
+    fn a_change_that_turns_on_a_feature_held_apart_is_refused() {
+        let dir = workspace("feature-sets-apart");
+        let facts = "[package]\nname = \"l7r_lane_facts\"\n[features]\ntest-env = []\n";
+        put(&dir, "rust/guard/shared/lane_facts/Cargo.toml", facts);
+        let sampler = |features: &str| {
+            format!("[package]\nname = \"sampler\"\n[dev-dependencies]\nl7r_lane_facts = {{ path = \"../guard/shared/lane_facts\"{features} }}\n")
+        };
+        put(&dir, "rust/sampler/Cargo.toml", &sampler(""));
+        commit(&dir);
+        based(&dir);
+        put(
+            &dir,
+            "rust/sampler/Cargo.toml",
+            &sampler(", features = [\"test-env\"]"),
+        );
+        let got = asked(&dir);
+        assert_eq!(got.code, 1);
+        assert!(got.stderr.contains(
+            "rust/sampler/Cargo.toml: its test build compiles l7r_lane_facts with `test-env`"
+        ));
+    }
+
+    // Would catch a builder refused for a split that stood before its change, a crate taken out read as one that stands, and a tree
+    // that is not the repository's called clean.
+    // Asserts RUST_BUILD_SETTINGS.one_feature_set.
+    // Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
+    #[test]
+    fn a_split_that_stood_before_is_counted_and_a_tree_with_too_few_crates_is_refused() {
+        let dir = workspace("feature-sets-stood");
+        put(&dir, "rust/a/Cargo.toml", &on_low("a", "\"kit\""));
+        commit(&dir);
+        based(&dir);
+        put(
+            &dir,
+            "rust/c0/Cargo.toml",
+            "[package]\nname = \"c0\"\nversion = \"0.2.0\"\n",
+        );
+        std::fs::remove_dir_all(dir.join("rust/c1")).unwrap();
+        let got = asked(&dir);
+        assert_eq!(got.stdout, "check-feature-sets: 2 manifest(s) changed, no library given a second feature set (32 crates read, 2 split(s) stood before)\n");
+        for n in 2..4 {
+            std::fs::remove_dir_all(dir.join(format!("rust/c{n}"))).unwrap();
+        }
+        let got = asked(&dir);
+        assert_eq!(got.stderr, "check-feature-sets: only 30 crates found under rust/ - the repository's root resolved wrong\n");
+    }
+
+    // Would catch a change git could not read passed as one that splits nothing.
+    // Asserts RUST_BUILD_SETTINGS.one_feature_set.
+    #[test]
+    fn a_base_git_does_not_know_is_refused_and_a_flag_and_a_root_are_asked() {
+        let dir = repo("feature-sets-no-base");
+        let got = asked(&dir);
+        assert_eq!(got.code, 1);
+        assert_eq!(
+            got.stderr,
+            "check-feature-sets: git could not say which manifests differ from HEAD\n"
+        );
+        let words = |list: &[&str]| list.iter().map(|w| (*w).to_owned()).collect::<Vec<_>>();
+        assert_eq!(cli(&words(&["--delta"])).code, 2);
+        assert_eq!(cli(&words(&["--all", "."])).code, 2);
     }
 }
