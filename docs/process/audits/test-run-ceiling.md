@@ -16,8 +16,8 @@ covers: STALL_S
 
 <!-- PROCESS: COMPILER_RUNS_SUPERVISED.overlong_run_killed -->
 461 T107 (`rust/gate/crates/rustc/src/rustc/alive.rs`, `rust/gate/crates/rustc/src/rustc/cover.rs`, `rust/gate/crates/lane_watch/src/wake.rs`):
-batch 461-4's gate ran the lane crate's coverage test binary for 4 h 51 min (06:42Z to 11:33Z 2026-11-28) with two test threads
-hung, and neither the lane nor the coordinator learned of it until the GM asked how it was going, the lane idle since 3am (2026-11-28; his words stand in `specs/461-landing-lane/request.md`, "The sketch the GM called "very sensible" (the session's words, 2026-11-27, not his)", its 2026-11-28 note on the hung test). Both knobs are GUESSes chosen by the task's builder: CEILING at 1.2
+batch 461-4's gate was held 4 h 51 min (290.5 min, 06:42Z to 11:33Z 2026-11-28), 4 h 33 min of it (16412.4 s) on the lane crate's
+coverage test binary with two test threads hung, and neither the lane nor the coordinator learned of it until the GM asked how it was going, the lane idle since 3am (2026-11-28; his words stand in `specs/461-landing-lane/request.md`, "The sketch the GM called "very sensible" (the session's words, 2026-11-27, not his)", its 2026-11-28 note on the hung test). Both knobs are GUESSes chosen by the task's builder: CEILING at 1.2
 times the slowest honest crate run, STALL_S at 1.6 times the slowest honest attempt, past the ceiling so a hung test is ended before
 the stall line would say it. The kill takes the process tree read from /proc, not a process group of its own: the run shares the
 gate's group, which make land-stop's TERM reaches.
