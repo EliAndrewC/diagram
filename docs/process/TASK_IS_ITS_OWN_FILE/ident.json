@@ -8,6 +8,10 @@
     {
       "kind": "event",
       "case": "the one move of the open tasks into files (498 T13), after which no task is a line; or a sound file refused for its header's length"
+    },
+    {
+      "kind": "date",
+      "due": "2027-01-08"
     }
   ],
   "enforcement": [
@@ -22,12 +26,20 @@
     {
       "kind": "tool",
       "what": "rust/gate/crates/task_add/src/task_add/compiler.rs refuses a filing that does not say what of it needs a compiler, or whose long documentation part is not filed apart"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/task_add/src/task_add/speed_up.rs refuses a filing that speaks of time, processor or memory and does not say whether it is a speed-up"
     }
   ],
   "self_assessment": [
     {
       "kind": "tool",
       "what": "the tasks built in a compiling builder's tree whose commit changed documents alone, by measurements/results/2026-12-25T18-30-00Z/docs-only.py, and the filings' answers by make guard-log GUARD=task-add, rules needs-compiler:*"
+    },
+    {
+      "kind": "tool",
+      "what": "how often a filing is asked whether it is a speed-up and how often the answer is no, by make guard-log GUARD=task-add SINCE=2026-12-26 FULL=1 read by measurements/results/2026-12-25T20-05-00Z/asked-answers.py"
     },
     {
       "kind": "tool",

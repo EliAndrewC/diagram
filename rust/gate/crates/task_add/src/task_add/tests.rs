@@ -600,6 +600,7 @@ mod questions;
 mod rank;
 mod regresses;
 mod released;
+mod speed_up;
 mod waits;
 mod wrote;
 

@@ -32,7 +32,7 @@ fn stood_at(root: &Path, rev: &str, feature: &str) -> String {
     }
 }
 
-// Whether [`Side::at`] reads the file `rel` of a feature: its plan, its tasks, their parts and archive, or its review's record.
+// Whether [`Side::at`] reads the file `rel` of a feature: its plan, its tasks, or their parts and archive.
 fn read_here(rel: &str) -> bool {
     let parts = [
         archive::plan_parts::DIR,
@@ -44,7 +44,6 @@ fn read_here(rel: &str) -> bool {
         archive::tasks_parts::SERIES.file,
         archive::PLAN_DONE,
         archive::TASKS_DONE,
-        RECORD,
     ];
     own.contains(&rel) || rel.split_once('/').is_some_and(|(d, _)| parts.contains(&d))
 }

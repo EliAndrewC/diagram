@@ -63,6 +63,9 @@ its own" in [`process-decisions/part-11.md`](../process-decisions/part-11.md).
 - **Would the part that needs none take tens of minutes?** `DOCS_MINUTES=<n>`, 0 where no part could be a task of its own. At 10 or more (a
   GUESS, the setting `docs-apart-min`) that part is a task of its own, filed first, with `WAITS=` only where one part needs the other.
 
+**Is it a speed-up?** Work that makes something faster or cheaper has the type Speed-up beside its others. Where the title or the benefit
+speaks of time, processor or memory and the types lack it, `make task-add` writes nothing until told: the type, or `SPEEDUP=no:"<why>"`.
+
 **Filing one.** `make task-add` gives the id, writes the file and warns of a field it takes for a misspelling. It is filed with `SORT=`, the sort of work, and the questions of its types' lists go into the file, to be answered there before `make decide` and the hand-in (`docs/process/question-lists/answering.md`). Never write one by hand.
 
 | | a feature's task | a standalone task |

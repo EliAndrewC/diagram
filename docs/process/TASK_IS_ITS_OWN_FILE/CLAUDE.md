@@ -9,8 +9,12 @@ A new task is a file of its own, named by its id alone, with a header that tools
   required; `type`, `waits-on` and `touches` are the other fields every tool knows. A field a tool does not know is ignored, and the
   filing warns of one that looks misspelled. A field that names a task or a feature says which: `S118`, `F123.T118` or `F123`.
 - `type_owed`: once the features stand in `specs/open/features/`, an open task's `type` is required too, one or more of the eleven in
-  `docs/process/question-lists/types.md`. A filing with no `TYPE=` is refused, with the types its line and `FILES=` suggest; one that gives some is told of any other they show, never refused. An open file with none, or
+  `docs/process/question-lists/types.md`. A filing with no `TYPE=` is refused, with the types its line and `FILES=` suggest; one that gives some is told of any other they show, and refused for none but
+  Speed-up (`speed_up_asked`). An open file with none, or
   with an unknown one, is malformed. A finished task owes none.
+- `speed_up_asked`: a filing whose title or benefit speaks of seconds, minutes, slow, faster, processor, memory, MB or GB, and whose types
+  lack Speed-up, is refused until it says which it is: the type added to `TYPE=`, or `SPEEDUP=no:"<why>"`. A line of `tasks.md`, a
+  `FOLD_INTO=` note and a tier review's finding are not asked.
 - `compiler_asked`: a filing says what of its task needs a compiler, and its kind is held to that answer and to the files it names:
   `LANDS_CODE="<what code>"` or `LANDS_CODE=none`, or `FILES=` alone. With neither it is refused. Where nothing needs one it is filed as
   `docs`; where answer and files disagree it keeps its kind and the reply says so. A `docs` task, a measurement or a conversion is asked
@@ -23,4 +27,4 @@ A new task is a file of its own, named by its id alone, with a header that tools
 - `line_still_read`: a task that is already a line of `tasks.md` is worked as a line until the one move turns it into a file. Every reader
   takes both forms. `FORM=line` still files a line; no case calls for it, and it goes after the move.
 
-The refusals have no escape: give the filing its `F=` or `FORM=file`, or its `TYPE=`, its `LANDS_CODE=` or its `DOCS_MINUTES=`, or mend the words it names.
+The refusals have no escape: give the filing its `F=` or `FORM=file`, or its `TYPE=`, its `SPEEDUP=`, its `LANDS_CODE=` or its `DOCS_MINUTES=`, or mend the words it names.

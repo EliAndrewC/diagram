@@ -142,7 +142,7 @@ pub(super) fn sorts(root: &Path, types: &str) -> Result<Option<String>, String> 
 }
 
 // What is said of the types the signs of `line` show and `types`, those the filer settled on, lack; "" where they lack none. A list that
-// `text`, the task's, carries already is not named. Told and never refused: over the 140 tasks read, 37 of the 213 types the signs gave were
+// `text`, the task's, carries already is not named. Told and never refused (a speed-up's words alone are asked about, [`super::speed_up`]): over the 140 tasks read, 37 of the 213 types the signs gave were
 // wrong (`types.md`).
 pub(super) fn also(line: &str, types: &str, text: &str) -> String {
     let has = |t: &str| types.split(',').any(|g| g.trim().eq_ignore_ascii_case(t));

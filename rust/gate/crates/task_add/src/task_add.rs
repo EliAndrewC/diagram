@@ -47,7 +47,7 @@ use parents::parents;
 pub use parents::{cli_wrote_by, PARENTS};
 
 // The usage line, said where `F=` is not one word or the title is empty.
-const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [KIND=<kind>/<domain>] [FIGURES= POPULATION= BEFORE=, asked of a measurement or docs task] [LANDS_CODE=<what needs a compiler, or none> DOCS_MINUTES=<n>, asked of any other] [FILES=\"<paths>\"] [TYPE=<type>] [WAITS=\"S118 F123.T118\"] [FOLD_INTO=T<n>]\n  the task is a file of its own (498 T33), its SECTION= a text or a draft with a header; a standalone task: FORM=file and no F=; a line of the feature's tasks.md: FORM=line\n";
+const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [KIND=<kind>/<domain>] [FIGURES= POPULATION= BEFORE=, asked of a measurement or docs task] [LANDS_CODE=<what needs a compiler, or none> DOCS_MINUTES=<n>, asked of any other] [FILES=\"<paths>\"] [TYPE=<type>] [SPEEDUP=no:<why>, asked where its words speak of time or memory] [WAITS=\"S118 F123.T118\"] [FOLD_INTO=T<n>]\n  the task is a file of its own (498 T33), its SECTION= a text or a draft with a header; a standalone task: FORM=file and no F=; a line of the feature's tasks.md: FORM=line\n";
 
 static CLOSE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^## T[0-9]+ - the close\b"));
 
@@ -903,6 +903,7 @@ mod questions;
 mod quick;
 mod rank;
 mod released;
+mod speed_up;
 pub mod task_move;
 pub mod trivial;
 mod waits;

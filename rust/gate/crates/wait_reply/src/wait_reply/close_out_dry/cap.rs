@@ -56,7 +56,7 @@ fn the_code_faults_of_one_file_are_filed_as_one_task() {
     let cmd = prompt_of(&calls, "runner drift1 code 1 file");
     has(
         &cmd,
-        "make task-add F=485 KIND=local/tooling DETECTION=1 PRIORITY=no LANDS_CODE=\"the code the decision's text corrects\" DOCS_MINUTES=0 TYPE=\"Rule text\" SORT=\"put right\" TITLE=\"X: ",
+        "make task-add F=485 KIND=local/tooling DETECTION=1 PRIORITY=no LANDS_CODE=\"the code the decision's text corrects\" DOCS_MINUTES=0 TYPE=\"Rule text\" SORT=\"put right\" SPEEDUP=\"no: a close-out's own filing\" TITLE=\"X: ",
     );
     // each fault is named to the second pass and in history.md with the one task, whose id the result gives once
     let judge = prompt_of(&calls, "process-drift drift2");
@@ -90,7 +90,7 @@ fn the_code_faults_of_one_file_are_filed_as_one_task() {
     let second = prompt_of(&calls, "runner drift1 code 2 file");
     has(
         &second,
-        "KIND=local/tooling BLOCKING=0 PRIORITY=no LANDS_CODE=\"the code the decision's text corrects\" DOCS_MINUTES=0 TYPE=\"Rule text\" SORT=\"put right\" TITLE=",
+        "KIND=local/tooling BLOCKING=0 PRIORITY=no LANDS_CODE=\"the code the decision's text corrects\" DOCS_MINUTES=0 TYPE=\"Rule text\" SORT=\"put right\" SPEEDUP=\"no: a close-out's own filing\" TITLE=",
     );
 }
 
@@ -213,7 +213,7 @@ fn a_fix_round_refused_at_the_cap_is_the_successor_s_to_the_end() {
     let (result, calls) = run(&filed, &json!({}));
     ends(&result, "; fallback none");
     let cmd = prompt_of(&calls, &format!("runner {again}"));
-    has(&cmd, "make task-add F=486 KIND=docs/tooling CLOSE_OUT=485:T136 TYPE=\"Rule text\" SORT=\"put right\" TITLE=\"X process-format fix round 1 of 485 T136: ");
+    has(&cmd, "make task-add F=486 KIND=docs/tooling CLOSE_OUT=485:T136 TYPE=\"Rule text\" SORT=\"put right\" SPEEDUP=\"no: a close-out's own filing\" TITLE=\"X process-format fix round 1 of 485 T136: ");
     let ask = "F=486 KIND=fix CLOSE_OUT=485:T136";
     has(&cmd, ask);
     let told = prompt_of(&calls, "builder process-format fix round 1");

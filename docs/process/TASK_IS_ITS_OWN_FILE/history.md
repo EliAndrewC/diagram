@@ -88,3 +88,16 @@
     of them commits that only file a note on a task.
 - **Reopens**: a sample of the tasks filed after it, read once, with over 1 in 10 of the wrong kind (a GUESS); or over 5 of the last 50
   light tasks turned back (a GUESS). The count of open documentation tasks does not judge it: 69 were given their kind by hand that day.
+
+## The filing asks whether a task about time or memory is a speed-up (2026-12-25, S1576)
+
+- **Weighed**: the GM's words that such tasks going unfiled as speed-ups "itself is a process problem we need to fix" (`S1576`), against
+  S1089's choice to tell of a type and never refuse.
+- **Taken**: `speed_up_asked`: this one type is asked about, because its questions change what the work aims at. The others are told as before.
+- **Rejected**: the type written by the tool where the words show it: most lines that speak of minutes tell what a fault cost.
+- **Measurements**: before the change.
+  - `measurements/results/2026-12-25T20-05-00Z/` - 134 of the 922 task files without the type would have been asked, about 1 in 7; 88 carry the
+    type.
+- **Reopens**: read on 2027-01-08 by that run's `asked-answers.py`: of the tasks asked and then answered, fewer than 1 in 10 filed as a
+  speed-up (a GUESS); or more noes that filers gave unasked than tasks asked (a GUESS), a no typed by habit. Then the question only annoys:
+  narrow its words, or take it out. A type given unasked and the close-out's own noes are left out, or they would hide the annoyance.

@@ -26,6 +26,10 @@ Tasks that share a list and a plan file conflict when two are filed at once, tho
     reader is given the command.
   - A line from a tree cut before the move, with no sign, lands without a type and is listed as malformed: refusing it would hold a
     landing with nobody to ask, and a guessed type would look right.
+- `speed_up_asked`: a speed-up is asked questions no other type is, what the work should take among them, and one filed as only a Hook or
+  a Check never meets them. The page of types said so already, but nothing showed it at the filing.
+  - It is asked and not guessed, since most lines that speak of minutes tell what a fault cost and are no speed-up.
+  - A program's filing cannot answer, so a close-out's filings carry their `SPEEDUP=no` with them.
 - `compiler_asked`: only a task whose line says so goes to a builder that compiles nothing, and the kind on the line was whatever its filer
   typed, so work on documents held a compiling builder's place.
   - On a disagreement the kind typed stands, since a task sent to a compiling builder without need costs a place, and one sent to a light

@@ -95,7 +95,7 @@ fn filed(command: &str, root: &std::path::Path) -> crate::Reply {
     let (mut words, mut env) = (Vec::new(), Vec::new());
     // the values of two words
     let mut head = head.to_owned();
-    for name in ["TYPE", "SORT", "LANDS_CODE"] {
+    for name in ["TYPE", "SORT", "LANDS_CODE", "SPEEDUP"] {
         if let Some((before, after)) = head.clone().split_once(&format!(" {name}=\"")) {
             let (value, rest) = after.split_once('"').unwrap();
             env.push((format!("TASK_{name}"), value.to_owned()));
@@ -125,10 +125,15 @@ fn every_filing_the_close_out_makes_passes_task_add_s_own_checks() {
         let ran = commands.iter().any(|c| site.is_match(c).unwrap());
         assert!(ran, "{site}: {commands:?}");
     }
+    // its no is told apart from a filer's where the answers are counted
+    let own = format!(" SPEEDUP=\"{}\" ", super::super::speed_up::CLOSE_OUT);
+    for command in &commands {
+        assert!(command.contains(&own), "{command}");
+    }
     // both ranks a code fault is filed with
     for rank in [
-        " BLOCKING=0 PRIORITY=no LANDS_CODE=\"the code the decision's text corrects\" DOCS_MINUTES=0 TYPE=\"Rule text\" SORT=\"put right\" TITLE=\"X: ",
-        " DETECTION=1 PRIORITY=no LANDS_CODE=\"the code the decision's text corrects\" DOCS_MINUTES=0 TYPE=\"Rule text\" SORT=\"put right\" TITLE=\"X: ",
+        " BLOCKING=0 PRIORITY=no LANDS_CODE=\"the code the decision's text corrects\" DOCS_MINUTES=0 TYPE=\"Rule text\" SORT=\"put right\" SPEEDUP=\"no: a close-out's own filing\" TITLE=\"X: ",
+        " DETECTION=1 PRIORITY=no LANDS_CODE=\"the code the decision's text corrects\" DOCS_MINUTES=0 TYPE=\"Rule text\" SORT=\"put right\" SPEEDUP=\"no: a close-out's own filing\" TITLE=\"X: ",
     ] {
         assert!(commands.iter().any(|c| c.contains(rank)), "{commands:?}");
     }
@@ -159,6 +164,10 @@ fn every_filing_the_close_out_makes_passes_task_add_s_own_checks() {
         assert_eq!(r.code, 0, "{command}: {}", r.stderr);
         let r = filed(&command.replace(" TYPE=\"Rule text\"", ""), &root);
         assert!(r.stderr.contains("give TYPE=, "), "{}", r.stderr);
+        // a verdict or a fault that speaks of time stops no close-out
+        let timed = command.replace(" TITLE=\"", " TITLE=\"a 5 minutes' wait, ");
+        let r = filed(&timed, &root);
+        assert_eq!(r.code, 0, "{timed}: {}", r.stderr);
         let r = filed(&command.replace(" SORT=\"put right\"", ""), &root);
         assert!(r.stderr.contains("give SORT=, "), "{}", r.stderr);
     }

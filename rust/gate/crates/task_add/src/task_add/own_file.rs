@@ -7,7 +7,7 @@
 // and `FILES=` are `type`, `waits-on` and `touches`; a feature's title may give its waits as a line does, `(waits: T07 lands)`, which goes
 // to `waits-on`; the research line is `research`. From the features' new layout on a filing must give its
 // type, in `TYPE=` or in the SECTION= file's header ([`typed`]), and the questions of its types go after its text
-// ([`super::questions`]). What a line's plan section would hold is the text under the header, with `{T}` for the id as a plan section writes it, `T06`: every reader of a section knows its headings by that bare
+// ([`super::questions`]), once one whose words speak of time or memory has said whether it is a speed-up ([`speed_up`]). What a line's plan section would hold is the text under the header, with `{T}` for the id as a plan section writes it, `T06`: every reader of a section knows its headings by that bare
 // id (`plan_text::leading_tasks`), so one opening `F498.T06` would be in no task's section (T34). A SECTION= file may open with a header of
 // its own, whose fields are added, `{T}` there the whole id.
 //
@@ -26,7 +26,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_base::py_text::strip;
-use l7r_gate_plan::plan::questions::FIELD;
+use l7r_gate_plan::plan::questions::{FIELD, SPEED};
 use l7r_records::features::archive::tasks_parts;
 use l7r_records::features::lookup::{self, At, Kind};
 use l7r_records::features::task_turned::{known, tags};
@@ -34,7 +34,7 @@ use l7r_records::features::{task_file, tasks, waits, work_type};
 
 use super::id::{free, next_id, next_standalone, release, reserve};
 use super::wrote::{Moved, Wrote};
-use super::{checked, flags, in_flight, lock, marked, Put, USAGE};
+use super::{checked, flags, in_flight, lock, marked, speed_up, Put, USAGE};
 use crate::insert::PHYSICAL;
 use crate::tick::{repo_root, Env};
 use crate::{raised, reply, Reply};
@@ -372,13 +372,20 @@ pub(super) fn cli(
     let files = env("TASK_FILES").unwrap_or_default();
     let shows = format!("{line} {}", super::one_line(&files));
     let (work, types) = typed(&home, (&shows, &text), (env, need_kind))?;
+    let speed =
+        speed_up::asked((&line, &title), &types, env, need_kind).map_err(|why| refusal(&why))?;
     let asked = super::questions::asked(&root, (&types, &text), (env, performance), need_kind);
     let asked = asked.map_err(|why| refusal(&why))?;
     text += &asked.blocks;
     if !asked.lists.is_empty() {
         tags.push((FIELD.to_owned(), asked.lists));
     }
-    let also = super::questions::also(&shows, &types, &text);
+    // a filer who has said that it is no speed-up is not told that it looks like one
+    let settled = match speed {
+        speed_up::Answer::No | speed_up::Answer::Program => format!("{types}, {SPEED}"),
+        _ => types.clone(),
+    };
+    let also = super::questions::also(&shows, &settled, &text);
     let said = Said {
         title,
         tags,
@@ -396,6 +403,7 @@ pub(super) fn cli(
     drop(tree);
     if done.code == 0 {
         done.stderr.insert_str(0, &also);
+        speed.counted(&said.title);
     }
     done.stderr.insert_str(0, &wrapped);
     let done = super::fold::told(&root, &home.d, &own, &line, env, done);

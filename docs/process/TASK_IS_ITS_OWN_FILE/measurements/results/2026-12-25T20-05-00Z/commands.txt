@@ -1,0 +1,2 @@
+python3 docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T20-05-00Z/speed-words.py
+make guard-log GUARD=task-add SINCE=2026-12-26 FULL=1 | python3 docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T20-05-00Z/asked-answers.py   # on 2027-01-08

@@ -345,7 +345,7 @@ fn a_record_only_opened_is_no_review() {
 #[test]
 fn a_feature_that_only_moved_is_not_judged() {
     let (root, dir) = world(repo());
-    std::fs::write(l7r_records::features::review_record::place(&dir), "{}").unwrap();
+    l7r_records::features::testkit::review(&dir, "{}");
     std::fs::create_dir_all(root.join("specs/closed/features")).unwrap();
     git(&root, &["mv", "specs/476-x", "specs/closed/features/476-x"]);
     git(&root, &["commit", "-qm", "closed"]);

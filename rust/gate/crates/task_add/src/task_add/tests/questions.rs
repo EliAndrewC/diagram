@@ -175,9 +175,15 @@ fn a_speed_task_is_asked_the_speed_up_list_and_never_the_old_checklist() {
     let (_dir, root) = laid("questions-speed");
     let gain = ("TASK_BENEFIT", "1 min/day, GUESS");
     let perf = &["--performance"][..];
-    let told = "task-add: its words also show Speed-up: where its work is on that too, add it to its file's `type`\n";
-    for (n, (words, types, sort, work, answers, warned)) in [
-        (perf, "Lane", "changed", "other work", 10, told),
+    for (n, (words, types, sort, work, answers, no)) in [
+        (
+            perf,
+            "Lane",
+            "changed",
+            "other work",
+            10,
+            "no: it only measures",
+        ),
         (perf, "Speed-up", "", "other work", 10, ""),
         (perf, "Map, Speed-up", "a claim alone", "map work", 12, ""),
         (&[][..], "Speed-up", "", "other work", 10, ""),
@@ -185,9 +191,10 @@ fn a_speed_task_is_asked_the_speed_up_list_and_never_the_old_checklist() {
     .into_iter()
     .enumerate()
     {
-        let env = [KIND, gain, ("TASK_TYPE", types), ("TASK_SORT", sort)];
+        let kinds = [("TASK_TYPE", types), ("TASK_SORT", sort)];
+        let env = [&[KIND, gain, ("TASK_SPEEDUP", no)][..], &kinds].concat();
         let (said, _) = file(&root, words, "t", &env);
-        assert_eq!((said.code, said.stderr.as_str()), (0, warned), "{types}");
+        assert_eq!((said.code, said.stderr.as_str()), (0, ""), "{types}");
         let filed = text(&root, &format!("S{}", n + 1));
         let heading = format!("Questions: Speed-up, {work} (");
         assert_eq!(filed.matches(&heading).count(), 1, "{filed}");
