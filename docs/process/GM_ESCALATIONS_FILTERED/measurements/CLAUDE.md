@@ -7,5 +7,6 @@
   held, right and wrong apart, its seconds and tokens.
 - `results/2026-12-25T11-10-00Z/` - the same reading on 755 messages of turns the GM did not start, with a prompt of their own: why those
   turns stay unread.
+- `results/2026-12-25T18-00-00Z/` - the small model asked of every unanswered sentence whether it is a lapse, not of the first alone.
 - `results/2026-12-25T10-30-00Z/` - a large model's reading of the same messages and 19 newer for a tool's or a process's fault with
   nothing that mends it.

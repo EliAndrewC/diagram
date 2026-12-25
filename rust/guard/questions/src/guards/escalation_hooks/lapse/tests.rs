@@ -103,6 +103,28 @@ fn an_admitted_lapse_with_no_fix_is_held_once() {
     assert!(logged("lapse-unmended"));
 }
 
+// Catches a lapse passed over because the message states another problem before it, and one held twice in the one hold.
+// Asserts GM_ESCALATIONS_FILTERED.lapse_mended.
+#[test]
+fn a_lapse_told_after_another_problem_is_held() {
+    let bare = |s: &str| json!({"sentence": s, "answer": "none"});
+    let read = &json!({"problems": [bare("a"), bare("b"), bare("c")]});
+    let ask = |lapses: &'static [&'static str]| {
+        judged(&move |_, system, prompt| {
+            if system == FIRST || system == every() {
+                return Some(read.clone());
+            }
+            let own =
+                system == SECOND && lapses.iter().any(|l| prompt.ends_with(&format!("\n{l}")));
+            let verdict = if own { "HOLD" } else { "PASS" };
+            Some(json!({"verdict": verdict, "whose": "session"}))
+        })
+    };
+    let lapse = |s: &str| (LAPSE, s.to_owned());
+    assert_eq!(ask(&["b"]), Ok(vec![lapse("b")]));
+    assert_eq!(ask(&["a", "c"]), Ok(vec![lapse("a"), lapse("c")]));
+}
+
 // Catches a tool's fault passed over, one held by the small model or on another sentence, or one logged as the session's own lapse.
 // Asserts GM_ESCALATIONS_FILTERED.lapse_mended.
 #[test]
@@ -146,7 +168,7 @@ fn every_unanswered_sentence_is_asked_of_the_large_model() {
     assert_eq!(held, Ok(vec![(FAULT, "b".to_owned())]));
 }
 
-// Catches a tool's fault beyond the three the first read lists going unread, and one asked again of the small model.
+// Catches a tool's fault beyond the three the first read lists going unread, and one only the longer list has asked of the small model.
 // Asserts GM_ESCALATIONS_FILTERED.lapse_mended.
 #[test]
 fn a_full_list_is_asked_for_whole() {
@@ -204,9 +226,18 @@ fn every_fault_held_is_named_in_the_one_hold() {
     let bare = |s: &str| json!({"sentence": s, "answer": "none"});
     let read = json!({"problems": [bare(SLOW), bare(jam)]}).to_string();
     let hold = second("HOLD", "session");
-    let _calls = model(vec![read, hold.clone(), hold.clone(), hold.clone(), hold]);
+    let tools = second("HOLD", "tooling");
+    let _calls = model(vec![
+        read,
+        hold.clone(),
+        hold,
+        tools.clone(),
+        tools.clone(),
+        tools,
+    ]);
     let said = unmended(&stop(&d, &words)).unwrap();
     assert!(said.contains(&format!("\n  {SLOW}\n  {jam}\n")), "{said}");
+    assert!(logged("lapse-unmended") && logged("fault-unmended"));
 }
 
 // Catches a hold where the readings do not all agree, or on a problem that is answered.

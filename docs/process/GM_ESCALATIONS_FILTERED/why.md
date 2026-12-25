@@ -81,7 +81,8 @@ escape is for a line that promises no change, as one describing a rule that stan
 
 `lapse_mended` reads with a model because a fault is admitted in any words. It speaks after the turn because a read takes some seconds
 and the GM has the message by then: what it buys is that the fix follows at once, unasked. On the session's own lapses
-7 of 11 holds were right over one week's 488 messages, and 4 of 5 over the 255 before (measured 2026-12-24). A fault of a tool or a
+7 of 11 holds were right over one week's 488 messages, and 4 of 5 over the 255 before (measured 2026-12-24). Every problem the first read
+finds unanswered is asked about, since a message may tell of two lapses: 9 of 11 holds beyond the first were right (measured 2026-12-25). A fault of a tool or a
 process is asked of a large model with a prompt of its own, since the small one's 3 holds on them were all wrong; the large one's 7
 were all right, 4 of them on messages the prompt was not written on (measured 2026-12-25). The models are told to pass a message
 where they doubt, and how many faults they pass was not measured. A read that fails holds nothing and leaves a

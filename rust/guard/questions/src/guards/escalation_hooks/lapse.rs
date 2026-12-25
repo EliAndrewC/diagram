@@ -4,13 +4,15 @@
 // It is asked from the Stop's background check (`l7r-guard --idle-check`), never at the Stop itself: a read takes some seconds, the
 // Stop's guards together have one (`timing::STOP_BUDGET_SECS`), and the message is before the GM by then either way.
 //
-// The readings must agree. The first lists each problem the message states with the words that answer it. Where one has none, the same
+// The readings must agree. The first lists each problem the message states with the words that answer it. Of each that has none, the same
 // small model is asked twice more whether that sentence stands and whose fault it is, and must say each time that it stands and that the
 // fault is the session's own. Of each such sentence that does not hold, a large model is asked twice whether it names a fault of a tool
 // or a process that nothing in the message answers: the small one held those wrongly. The first lists three problems
-// at most, so where it lists three it is asked again for them all, and the sentences that adds go to the large model alone. The prompts, `lapse/first.txt`,
+// at most, so where it lists three it is asked again for them all, and the sentences that adds go to the large model alone, since the small
+// one's holds on them were mostly wrong. The prompts, `lapse/first.txt`,
 // `lapse/second.txt` and `lapse/tooling.txt`, and the model each is given to are the measured ones, so a change to any is measured again
-// the same way (`docs/process/GM_ESCALATIONS_FILTERED/measurements/results/`, 2026-12-24T20-55-00Z and 2026-12-25T10-30-00Z).
+// the same way (`docs/process/GM_ESCALATIONS_FILTERED/measurements/results/`, 2026-12-24T20-55-00Z, 2026-12-25T10-30-00Z and
+// 2026-12-25T18-00-00Z).
 
 use std::path::Path;
 use std::time::Duration;
@@ -189,10 +191,10 @@ fn judge(
     let about = |s: &str| format!("{given}\n\nTHE SENTENCE:\n{s}");
     let first = read(SMALL, FIRST, &given).ok_or(FAILED)?;
     let mut bare = unanswered(&first);
-    // the session's own lapse is asked of the first sentence alone, as it was measured
-    if let Some(s) = bare.first().cloned() {
-        if twice(&|| read(SMALL, SECOND, &about(&s)), holds_own)? {
-            held.push((LAPSE, s));
+    // before the longer list adds to `bare`: the small model's holds on what that adds were mostly wrong
+    for s in &bare {
+        if twice(&|| read(SMALL, SECOND, &about(s)), holds_own)? {
+            held.push((LAPSE, s.clone()));
         }
     }
     // a list as long as the first read may make it can have left a tool's fault out

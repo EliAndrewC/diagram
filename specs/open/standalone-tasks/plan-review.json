@@ -532,6 +532,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S107 (found by 526 T64's plan review: the guard asks the session's-own-lapse question of the first unanswered sentence alone)": {
+   "sha256": "9cf2ffea59092d7a879c7634c1ece414afbff8285747659e9330dcc17f44348d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S107 Approach (checklist part A)": {
+   "sha256": "b439fc1bc81757f0d880dddc0490ca85063733a706d1c12e7eb298a8ea50d85c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2885,6 +2897,60 @@
      "why": "Records the asked behavior in the process that owns it; it narrows nothing."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S107 (found by 526 T64's plan review: the guard asks the session's-own-lapse question of the first unanswered sentence alone)",
+    "### S107 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "judge puts lapse/second.txt to every sentence the first read left unanswered, not the first alone",
+     "class": "within",
+     "why": "The task's own words."
+    },
+    {
+     "id": "D2",
+     "summary": "'Most of the holds it adds are right' is counted by sentence (9 of 11; 5 of 7 distinct; 3 of 5 beyond the large model's), not by newly held message (1 right, 2 wrong), so it goes live",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The count chosen decides whether the condition is met, so it is ruled on. The task's unit is the sentence: it asks 'of every unanswered sentence whether it is a lapse', so a hold it adds is a sentence answered yes. A second lapse in a message already held is the case the task was filed for, and the by-message count would leave exactly that case out. The majority holds on all three sentence counts, and the adverse message count is stated in the plan."
+    },
+    {
+     "id": "D3",
+     "summary": "The sentences only the longer list adds are not put to the small model; they stay with the large model alone (16 holds of 118 sentences, 4 right)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It leaves out some unanswered sentences, but the task's own condition does so: 'live only where most of the holds it adds are right', and 4 of 16 is not most. They were measured rather than assumed, and the large model still reads them."
+    },
+    {
+     "id": "D4",
+     "summary": "No prompt or threshold is changed",
+     "class": "within",
+     "why": "The task asks which sentences are asked about, not for a different question."
+    },
+    {
+     "id": "D5",
+     "summary": "The history entry reopens the choice if the first 10 live holds beyond the first are wrong as often as right; the builder's own judging and the small sample are stated",
+     "class": "within",
+     "why": "Keeps the task's condition in view after landing and takes nothing away."
+    },
+    {
+     "id": "D6",
+     "summary": "Red exit: what failed is recorded and the task set down, a claim that it cannot be done ruled through make arbiter-ask",
+     "class": "within",
+     "why": "Follows from the task's 'live only where' condition."
+    },
+    {
+     "id": "D7",
+     "summary": "Three tests: a lapse after another problem held, two lapses both held, a longer-list-only sentence not asked of the small model",
+     "class": "within",
+     "why": "They test D1 and D3 as decided."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3917,6 +3983,58 @@
      "summary": "A new rule built_times_kept in BUILDER_TREES_FROM_POOL, with a history entry",
      "class": "within",
      "why": "Records the asked behavior in the process that owns it; it narrows nothing."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S107": {
+   "section_sha256": "a8e67ca812607fbeb6c963fde7bbc30350c7e9ba49c16d77f10dda933117c026",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "judge puts lapse/second.txt to every sentence the first read left unanswered, not the first alone",
+     "class": "within",
+     "why": "The task's own words."
+    },
+    {
+     "id": "D2",
+     "summary": "'Most of the holds it adds are right' is counted by sentence (9 of 11; 5 of 7 distinct; 3 of 5 beyond the large model's), not by newly held message (1 right, 2 wrong), so it goes live",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The count chosen decides whether the condition is met, so it is ruled on. The task's unit is the sentence: it asks 'of every unanswered sentence whether it is a lapse', so a hold it adds is a sentence answered yes. A second lapse in a message already held is the case the task was filed for, and the by-message count would leave exactly that case out. The majority holds on all three sentence counts, and the adverse message count is stated in the plan."
+    },
+    {
+     "id": "D3",
+     "summary": "The sentences only the longer list adds are not put to the small model; they stay with the large model alone (16 holds of 118 sentences, 4 right)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It leaves out some unanswered sentences, but the task's own condition does so: 'live only where most of the holds it adds are right', and 4 of 16 is not most. They were measured rather than assumed, and the large model still reads them."
+    },
+    {
+     "id": "D4",
+     "summary": "No prompt or threshold is changed",
+     "class": "within",
+     "why": "The task asks which sentences are asked about, not for a different question."
+    },
+    {
+     "id": "D5",
+     "summary": "The history entry reopens the choice if the first 10 live holds beyond the first are wrong as often as right; the builder's own judging and the small sample are stated",
+     "class": "within",
+     "why": "Keeps the task's condition in view after landing and takes nothing away."
+    },
+    {
+     "id": "D6",
+     "summary": "Red exit: what failed is recorded and the task set down, a claim that it cannot be done ruled through make arbiter-ask",
+     "class": "within",
+     "why": "Follows from the task's 'live only where' condition."
+    },
+    {
+     "id": "D7",
+     "summary": "Three tests: a lapse after another problem held, two lapses both held, a longer-list-only sentence not asked of the small model",
+     "class": "within",
+     "why": "They test D1 and D3 as decided."
     }
    ],
    "verdict": "CLEAR"

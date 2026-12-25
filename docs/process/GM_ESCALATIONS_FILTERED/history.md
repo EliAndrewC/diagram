@@ -141,6 +141,17 @@
 - **Measurements**:
   - `measurements/results/2026-12-25T10-30-00Z/results.md`: 7 messages held in five runs over 768, all right, 4 of them blind.
 
+## Every unanswered sentence asked whether it is a lapse (2026-12-25, S107)
+
+- **Weighed**: the session's own lapse asked of the first unanswered sentence alone, as 526 T43 built it, against every sentence the first read
+  left unanswered, and against those only the longer list names too. It was to go live only where most of the holds it adds are right.
+- **Taken**: `lapse_mended` asks it of every sentence the first read left unanswered. 9 of 11 holds were right over seven first reads.
+- **Rejected**: the first alone, which left a second lapse of the same message unnamed; the longer list's own sentences, 4 of 16 holds right.
+- **Reopens**: `lapse-unmended` holds on a sentence after the first found wrong as often as right, read beside their messages, over the first
+  10 of them (a GUESS): so few were measured that 2 of the 5 no other read holds were wrong.
+- **Measurements**:
+  - `measurements/results/2026-12-25T18-00-00Z/results.md`: 768 messages, 7 distinct sentences held, 5 right.
+
 ## A question our own documents answer (2026-08-24, 516 T72)
 
 - **Weighed**: a ruling asked for whenever a session is in doubt, against the written answer followed unless there is a specific reason not to.

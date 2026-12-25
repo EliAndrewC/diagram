@@ -1,0 +1,6 @@
+# the messages and the saved first reads are those of ../2026-12-25T10-30-00Z/: 494 + 255 + 19 messages; the first two sets were read twice there
+# a fresh first read: as ../2026-12-24T20-55-00Z/commands.txt gives it, with lapse/first.txt, over all 768, made twice
+# each sentence after the first whose answer is "none", twice, the second only where the first held; the prompt is the first read's, then "THE SENTENCE:" and the sentence
+claude -p "<prompt>" --model haiku --effort medium --tools "" --setting-sources "" --settings '{"disableAllHooks":true}' --no-session-persistence --strict-mcp-config --output-format json --system-prompt "<lapse/second.txt>"
+# held: both replies say "verdict":"HOLD" and "whose":"session"
+# the same of each sentence that only the full list of ../2026-12-25T10-30-00Z/ named; on the saved reads the pair of asks was made twice
