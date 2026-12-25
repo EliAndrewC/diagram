@@ -446,6 +446,19 @@
     "format": "/diagram/.git/l7r-close-out/524-T56-format3.md",
     "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-light2/reply.md"
    }
+  },
+  "T58": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-25T03:36:47Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/524-T58-SHELL_COMMAND_CHECKED_FIRST-format-close-ruling.md",
+    "triage": "/diagram/.git/l7r-close-out/524-T58-triage3/reply.md",
+    "ruled": "ask:SHELL_COMMAND_CHECKED_FIRST-format-close",
+    "waived": [
+     "docs/generated/make-targets.html"
+    ]
+   }
   }
  },
  "blocks": {

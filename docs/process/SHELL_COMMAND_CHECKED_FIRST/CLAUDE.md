@@ -16,8 +16,9 @@ A Bash command that cannot work, or that parses into something its writer did no
   command of its own.
 - `sed_address`: a `sed -i` whose script opens on a variable or a `$(...)` that may be empty. Instead: `${n:?}`, a substitution's
   result assigned to `n` first.
-- `whole_disk`: a `find`, `bfs`, `du`, recursive `grep` or `rg` over `/`, and a `pkill -f` of a `find`. Instead: search the folder
-  that holds the file, or `/` to a depth of 2 with `find` or `rg`; list the walks with `pgrep -af '^bfs '` and `kill` your own.
+- `whole_disk`: a `find`, `bfs`, `du`, recursive `grep` or `rg` over `/`, or over `.` after a `cd /`, and a `pkill -f` of a `find`.
+  Instead: search the folder that holds the file, or `/` to a depth of 2 with `find` or `rg`; list the walks with
+  `pgrep -af '^bfs '` and `kill` your own.
 - `whole_history`: a `git log` with `-S` or `-G` over no path or over the whole tree, in a tree whose `Makefile` has `word-origin`.
   Instead: the `make word-origin WORD="<the word>"` the refusal prints, or the search with a path.
 
@@ -29,4 +30,4 @@ A Bash command that cannot work, or that parses into something its writer did no
 **Passed**:
 
 - `escape`: `<command>  # SHELL_CHECK_OK: <reason>` passes a command that is right as written, whichever rule holds it; not of use
-  for `heredoc_prompt`, where the comment can raise the prompt itself.
+  for `heredoc_prompt`.

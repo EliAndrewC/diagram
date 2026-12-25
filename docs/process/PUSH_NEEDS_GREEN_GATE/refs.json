@@ -278,6 +278,10 @@
       "rule": "PUSH_NEEDS_GREEN_GATE.hooks_test_skipped"
     },
     {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "PUSH_NEEDS_GREEN_GATE.hooks_test_skipped"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "PUSH_NEEDS_GREEN_GATE.comments_move_nothing"
     },
