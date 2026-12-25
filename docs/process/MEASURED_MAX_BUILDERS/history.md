@@ -1,3 +1,11 @@
+## 2026-11-26: the counts the measurements support are approved beforehand (451)
+
+- **Weighed**: asking the GM for each count and arrangement of builders, against setting what the measurements support unasked.
+- **Taken**: unasked, in `count_recorded`, on the GM's words of that day (`specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`,
+  "The parallel builders the measurements support are pre-approved (2026-11-26)").
+- **Rejected**: asking each time: the session had held an arrangement to be outside the approval, and the GM said it was not.
+- **Reopens**: the GM asks to rule on a count himself.
+
 ## 2026-11-27: the default goes from three to four (461, commit a3d89dce7a)
 
 - **Weighed**: three, the warm trees the session had run by hand, against four, which it had run by an environment variable for two
@@ -69,6 +77,15 @@
 - **Rejected**: the host's io line kept for all: over 43.5 hours the io was mostly this container's own, no builder was slower over the
   line, and the step-downs sampled did not lower it.
 - **Reopens**: builders' checks or tasks are measured slower while the host's io is high, or a step down is measured to lower it.
+
+## 2026-12-05: the host's io is reported and steps nothing (470 T119)
+
+- **Weighed**: the count, held at 2 by the host's io, against the GM's ask of that day that the line be shown a real and important
+  number (`specs/503-top-level-tidy/rulings-2026-12-05/part-2.md`, "The host's io is reported, not deciding; its owed steps given back (2026-12-05)").
+- **Taken**: the knob `host-io-report-only` set on, and in `stepped_by_sampler` a reading that tells nothing of the builders' speed only
+  reported, its owed steps given back.
+- **Rejected**: a higher line: no level of the reading went with a slower builder, so any line would be a GUESS standing in for one.
+- **Reopens**: as the entry above on the two readings says.
 
 ## 2026-12-16: memory steps the count only under a lowered limit (477 T631; 489 T76, 2026-12-18)
 
@@ -148,3 +165,14 @@
   refuse, and would stand unchanged at another count or with no step. `BUILDER_TREES_FROM_POOL`: it says where a tree comes from and
   which are dropped, by the recorded count. An ident of their own: one here fits.
 - **Reopens**: either behavior comes to rest on something other than what the machine carries.
+
+## 2026-12-24: a kill by the memory guard sends no count back (527 T16)
+
+- **Weighed**: `count_recorded`'s words that such a kill sends a new count back, written by 516 T80 from the bounds the session had set
+  on the trial of five builders and not from the GM's words, against his note RN-255 of 2026-12-24
+  (`specs/524-lane-builder-followups-15/request.md`, "2026-12-24: load that exposes a bug is kept on until the bug is found (RN-255)").
+- **Taken**: the words come out of `count_recorded`, and a kill no longer reopens the decision: the count stays up while what grew is
+  found and mended.
+- **Rejected**: the kill as an exception because it ends work under way: the one of that morning cost 30 seconds and no builder, and
+  the same load had shown three faults.
+- **Reopens**: kills by the memory guard are measured to cost more landed tasks than the higher count adds.

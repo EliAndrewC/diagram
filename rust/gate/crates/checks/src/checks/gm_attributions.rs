@@ -36,6 +36,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_records::features::lookup::PATTERN;
 use serde_json::{json, Value};
 
 use super::{git_text, Outcome};
@@ -63,7 +64,7 @@ pub(super) static NAMES: LazyLock<Regex> = LazyLock::new(|| {
 });
 static POINTER: LazyLock<Regex> = LazyLock::new(|| {
     compiled(
-        r"(?:specs/(?:(?:open|closed)/features/)?[A-Za-z0-9._-]+/|\bF\d{3}/)(?:(?:gm-)?request(?:/[A-Za-z0-9._-]+)?\.md|gm-review\.jsonl|rulings-\d{4}-\d{2}-\d{2}\.md)|docs/gm-rulings(?:/part-\d+)?\.md",
+        &["(?:", PATTERN, r"[A-Za-z0-9._-]+/|\bF\d{3}/)(?:(?:gm-)?request(?:/[A-Za-z0-9._-]+)?\.md|gm-review\.jsonl|rulings-\d{4}-\d{2}-\d{2}\.md)|docs/gm-rulings(?:/part-\d+)?\.md"].concat(),
     )
 });
 // The words by which a text says that no record of the GM's words backs it.

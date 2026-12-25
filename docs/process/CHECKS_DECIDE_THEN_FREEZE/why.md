@@ -23,8 +23,8 @@ where a round is wasted: at the dispatch, and at the edit.
 - Covers the ten checks that read a page or a pop-up, and an Edit, a Write or a MultiEdit of its file. `impl-drift` and `claims-triage`
   freeze nothing: what they judge is a claim in code or a procedure, not a page. That a shell command writing the page is not read, only
   `make apply-edits`, is a boundary no source explains.
-- The code reads only the first `make apply-edits` of a command, so a second one chained after it is not judged, here or under
-  `round_edits_alone`. A fault, filed.
+- Every `make apply-edits` of a command is judged, here and under `round_edits_alone`, and one refused holds the whole command. A reply
+  named through a shell variable is not read, so not judged. A fault, filed.
 - A dispatch not yet launched freezes the page for 120 s (`PENDING_S`), and one sent in a check wave for 30 minutes (`WAVE_PENDING_S`,
   a GUESS), since a long wave queues for its agents. No source gives the basis of the 120 s. Past either it counts for nothing. A wave
   a guard refused has its dispatches dropped at once, so none freezes a page.

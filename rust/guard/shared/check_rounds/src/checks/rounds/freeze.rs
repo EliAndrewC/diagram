@@ -9,8 +9,8 @@ use super::super::{load, save};
 use super::reply;
 use super::text;
 use super::{
-    dispatches, falsy, git_stdout, has_subject, open_round, running, subject_of_path, t_of, APPLY,
-    GEN, SIMILAR, STALE_S, WORD,
+    dispatches, falsy, git_stdout, has_subject, open_round, running, subject_of_path, t_of, GEN,
+    SIMILAR, STALE_S, WORD,
 };
 
 fn edits_of(state: &Value, subject: &str) -> Vec<(String, String, String)> {
@@ -81,23 +81,20 @@ pub fn edit_refusal(state: &Value, path: &str, old: &str, new: &str, now: f64) -
 
 // PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen
 // PROCESS: CHECKS_DECIDE_THEN_FREEZE.round_edits_alone
-// Why `make apply-edits FROM=<reply>` is refused now, or "".
+// Why a `make apply-edits FROM=<reply>` of `command` is refused now, or "": every such call's reply is judged, the first refused said.
 #[must_use]
 pub fn apply_refusal(state: &Value, command: &str, now: f64) -> String {
-    // Only a call that `l7r_base::make::invoked` reads is judged, never a mention in a heredoc, a task title or a substitution. `FROM=`
-    // is read with the heredocs taken out too, since their words belong to no call.
-    if !l7r_base::make::invoked(command)
+    // Only a call `l7r_base::make` reads is judged, never a mention in a heredoc, a task title or a substitution.
+    l7r_base::make::values(command, "apply-edits", "FROM")
         .iter()
-        .any(|t| t == "apply-edits")
-    {
-        return String::new();
-    }
-    let unheredoc = l7r_base::shape::strip_heredocs(command);
-    let Ok(Some(m)) = APPLY.captures(&unheredoc) else {
-        return String::new();
-    };
-    let from = m[1].trim_matches(|c| c == '\'' || c == '"').to_owned();
-    for (path, old, new) in reply::blocks(&reply::reply_file(&from)) {
+        .map(|from| reply_refusal(state, from, now))
+        .find(|refusal| !refusal.is_empty())
+        .unwrap_or_default()
+}
+
+// Why the blocks of the one reply `from` may not go in now, or "".
+fn reply_refusal(state: &Value, from: &str, now: f64) -> String {
+    for (path, old, new) in reply::blocks(&reply::reply_file(from)) {
         let s = subject_of_path(&path);
         if s.is_empty() || open_round(state, &s, now).is_empty() {
             continue;

@@ -73,6 +73,10 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "research/source-attempts.jsonl"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "scripts/gates/meets-staging.sh"
     },
     {

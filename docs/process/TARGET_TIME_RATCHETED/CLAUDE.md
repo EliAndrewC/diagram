@@ -15,5 +15,7 @@ A make target that gets slower fails at its ceiling, and its baseline moves only
   that writes the reason beside it.
 - `quick_net_of_load`: a `make quick` run at or over 15 s is divided by the host's measured slowdown, never below 1, before it is
   judged. Both times are printed.
+- `short_for_many`: `make done` is kept short enough that several sessions working at once can each rely on it. A change proposed to
+  the tooling is argued with its measured effect on that time. No number is set for it and nothing refuses: judge by the measurement.
 - `target_is_a_row`: a new target is a row of `docs/settings/ratchets.json`. A target with no row, or a row not armed, is not
   judged; `test-full` is not armed.

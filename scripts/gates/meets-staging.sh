@@ -4,9 +4,9 @@
 # ask it after (the GM, 2026-12-23: "that is the point at which we should check for a merge conflict"; 2026-12-24: "prior to running any
 # compilation within a builder"). A conflict exits 3, the one exit that stops the make. `refuse` is make builder-checks'; `compile`, make
 # rust-test's and make crate-checks', lets a tree by that is resolving a conflict already, so that its resolution can be tested.
-# The answer is rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs'. No build is made or waited for, and whatever is not that answer - no
-# build there is, one older than the question, git failing, the time below past - is one line, exit 0. Past its time, the line says what
-# the time went to: 101 asks of 2026-12-24 were given up with nothing said of why.
+# The answer is rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs'. No build is made or waited for, and what cannot be asked - no build
+# there is, one older than the question, git failing - is one line, exit 0. AN ANSWER THAT DOES NOT COME IN LIMIT IS A REFUSAL TOO (the
+# GM, 2026-12-24): it says what the time went to, for the coordinating session to mend. The limit is not to be raised.
 set -uo pipefail
 LIMIT=10  # PROCESS: GUESS - the seconds the answer is waited for
 here=$(cd "${BASH_SOURCE[0]%/*}" && pwd)
@@ -32,7 +32,12 @@ case $rc in
     # each step's seconds, from its line to the next one's
     went=$({ echo "$began starting the program"; cat "$steps"; echo "${EPOCHREALTIME/,/.} end"; } |
       LC_ALL=C awk '{ at = $1; $1 = ""; if (NR > 1) printf "%s%s %.1f s", (NR > 2 ? "," : ""), step, at - was; was = at; step = $0 }')
-    echo "meets-staging: not asked whether this work conflicts with staging: no answer in $LIMIT s, the checks go on. The time went to:$went" >&2
+    cat >&2 <<EOF
+meets-staging: refused before compiling - whether this work conflicts with staging was not answered in $LIMIT s. The time went to:$went
+The check is too slow, and not your work: put these two lines in your report, since the coordinating session must look at it.
+To compile first all the same: STAGING_CONFLICT_OK="<reason, two words or more>" on that make.
+EOF
+    exit 3
     ;;
   *) echo "meets-staging: not asked whether this work conflicts with staging (exit $rc), the checks go on: ${said%%$'\n'*}" >&2 ;;
 esac
