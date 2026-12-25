@@ -3575,6 +3575,50 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T65": {
+   "section_sha256": "9be398f243ddff6561a1b5acc82caa03b76387377b7a0b9a1a3f54e587d7b232",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "Findings of the group that belong to other standing idents (AGENT_SHARED_PROMPT_IN_FILE, REVIEWER_CALIBRATION) are written in this task; documents and comments alone.",
+     "class": "within",
+     "why": "FR-003 places each finding under the ident the placement checklist gives, so none is dropped; the GM asked for a documentation task and FR-006 limits it to documents and comments."
+    },
+    {
+     "id": "Constraint 2",
+     "summary": "A reason only from a source opened; the GM's words named and not quoted; no tool changes.",
+     "class": "within",
+     "why": "FR-004 and FR-006. Naming the ruling keeps the source findable, and the request asks for no quotations."
+    },
+    {
+     "id": "Decision 1",
+     "summary": "DISK_SWEPT_BY_AGE.pool_cap_kept_warm becomes a rule of its own, cited at `kept` in evict.rs and named by its tests; BUILDER_TREES_FROM_POOL.shed_past_count keeps the pool's cap.",
+     "class": "within",
+     "why": "A behavior in force that the card never stated is what the GM asked to have found, documented and annotated; the split from the neighboring rule answers his duplicates concern."
+    },
+    {
+     "id": "Decision 2",
+     "summary": "AGENT_SHARED_PROMPT_IN_FILE.unchanging_first becomes a rule of its own, cited at cache_flags and in process-decisions part-8; summary widened; why.md states the 470 T105 measurement.",
+     "class": "within",
+     "why": "A new rule under an existing decision, with a named source (FR-003, FR-004, FR-005). It moves a ruling out of a rule said not to reach it and leaves no part undocumented."
+    },
+    {
+     "id": "Decision 3a",
+     "summary": "REVIEWER_CALIBRATION.remeasured drops its hand count and says develop where it said origin/main, with the comments of owed.rs and landed.rs corrected.",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented; comments alone change in code (FR-006)."
+    },
+    {
+     "id": "Decision 3b",
+     "summary": "The counting itself is not cited here; it is left to the group DECISION_REMEASURED_AT_TRIGGER.",
+     "class": "within",
+     "why": "The citation is assigned to another group of the same feature, not dropped, and one home for a shared mechanism is what the GM's second message asks for."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -7527,6 +7571,51 @@
      "summary": "Comments and documents alone change; citations go at the sites and in the tests",
      "class": "within",
      "why": "FR-005 and FR-006, and the GM's 'do the annotation in the code and in the documentation'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T65 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "Findings of the group that belong to other standing idents (AGENT_SHARED_PROMPT_IN_FILE, REVIEWER_CALIBRATION) are written in this task; documents and comments alone.",
+     "class": "within",
+     "why": "FR-003 places each finding under the ident the placement checklist gives, so none is dropped; the GM asked for a documentation task and FR-006 limits it to documents and comments."
+    },
+    {
+     "id": "Constraint 2",
+     "summary": "A reason only from a source opened; the GM's words named and not quoted; no tool changes.",
+     "class": "within",
+     "why": "FR-004 and FR-006. Naming the ruling keeps the source findable, and the request asks for no quotations."
+    },
+    {
+     "id": "Decision 1",
+     "summary": "DISK_SWEPT_BY_AGE.pool_cap_kept_warm becomes a rule of its own, cited at `kept` in evict.rs and named by its tests; BUILDER_TREES_FROM_POOL.shed_past_count keeps the pool's cap.",
+     "class": "within",
+     "why": "A behavior in force that the card never stated is what the GM asked to have found, documented and annotated; the split from the neighboring rule answers his duplicates concern."
+    },
+    {
+     "id": "Decision 2",
+     "summary": "AGENT_SHARED_PROMPT_IN_FILE.unchanging_first becomes a rule of its own, cited at cache_flags and in process-decisions part-8; summary widened; why.md states the 470 T105 measurement.",
+     "class": "within",
+     "why": "A new rule under an existing decision, with a named source (FR-003, FR-004, FR-005). It moves a ruling out of a rule said not to reach it and leaves no part undocumented."
+    },
+    {
+     "id": "Decision 3a",
+     "summary": "REVIEWER_CALIBRATION.remeasured drops its hand count and says develop where it said origin/main, with the comments of owed.rs and landed.rs corrected.",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented; comments alone change in code (FR-006)."
+    },
+    {
+     "id": "Decision 3b",
+     "summary": "The counting itself is not cited here; it is left to the group DECISION_REMEASURED_AT_TRIGGER.",
+     "class": "within",
+     "why": "The citation is assigned to another group of the same feature, not dropped, and one home for a shared mechanism is what the GM's second message asks for."
     }
    ]
   }

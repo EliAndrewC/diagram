@@ -232,7 +232,7 @@ fn a_free_pool_tree_past_the_builder_count_has_its_profiles_taken() {
 }
 
 // Past the count, a held tree and a tree a live process works in are still never taken; at a count of four, the fourth is kept.
-// Asserts DISK_SWEPT_BY_AGE.idle_profiles.
+// Asserts DISK_SWEPT_BY_AGE.pool_cap_kept_warm.
 #[test]
 fn past_the_count_a_held_or_busy_tree_is_kept_and_the_knob_moves_the_line() {
     let (_base, c) = world();
@@ -258,7 +258,7 @@ fn past_the_count_a_held_or_busy_tree_is_kept_and_the_knob_moves_the_line() {
 
 // The recorded count (`make builders-set`, in the coordinator's tree's switch record) moves the
 // line: at a recorded two, the third tree is taken; with none recorded, the default count keeps the first four.
-// Asserts DISK_SWEPT_BY_AGE.idle_profiles.
+// Asserts DISK_SWEPT_BY_AGE.pool_cap_kept_warm.
 #[test]
 fn the_recorded_count_moves_the_line_and_none_recorded_is_the_default() {
     let (_base, c) = world();
@@ -285,7 +285,7 @@ fn the_recorded_count_moves_the_line_and_none_recorded_is_the_default() {
 // The spare trees the pool holds past the builder count, for repairs and fix-ups, keep their profiles past the budget as the builders'
 // own do - three by default, as many as the clone records, and three where its record does not read; the tree past them all is the
 // budget's.
-// Asserts DISK_SWEPT_BY_AGE.idle_profiles.
+// Asserts DISK_SWEPT_BY_AGE.pool_cap_kept_warm.
 #[test]
 fn the_pool_s_spare_trees_are_kept_warm_past_the_builder_count() {
     let (_base, c) = world();

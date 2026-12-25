@@ -16,10 +16,7 @@ Each task documents one group of the survey's findings, by `findings/how.md`.
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
-### T65 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
+<!-- plan-archive: T65 to T65 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
 ### T66 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.

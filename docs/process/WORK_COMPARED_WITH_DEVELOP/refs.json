@@ -82,6 +82,8 @@
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
     "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
+    "docs/process/REVIEWER_CALIBRATION/history.md",
+    "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/audits/start-base.md",
     "docs/process/hand-edit-checklist.md",
     "rust/gate/crates/checks/src/checks/main_refs.rs",

@@ -1,11 +1,11 @@
 // What an ident's triggers owe, that is, when a decision is due to be measured again:
 // - a `date` trigger is due on its day;
-// - a `landings` trigger is due once its count of tasks has landed on `origin/main` (`landed.rs`);
+// - a `landings` trigger is due once its count of tasks has landed on `develop` (`landed.rs`);
 // - a `figure` trigger's make target is run and its figure compared with its limit, only where a reader is handed in (by
 //   `make process-owed`, never by `make quick`, since running the target takes a run of its own);
 // - an `event` trigger is named there too, and never due by any tool.
 //
-// Once the decision is measured, a landings trigger counts the tasks in `<base>..origin/main`, where `base` is the commit that the last
+// Once the decision is measured, a landings trigger counts the tasks in `<base>..develop`, where `base` is the commit that the last
 // line of its ident's `measurements.jsonl` names. Counted by day, a decision measured again on its `since` day would still owe that
 // day's earlier landings. Its `since` day is used only before the first measurement, or where the last line names no base that
 // this clone holds.

@@ -124,6 +124,7 @@ pub fn send(
 // Where `home` holds no such file only the first two flags are given, since appending a missing file would fail the launch. A
 // builder's launch passes no `append`, so the user's file never reaches it, which keeps its prompt smaller; its agent's
 // definition already leaves out the root CLAUDE.md.
+// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.unchanging_first
 #[must_use]
 pub fn cache_flags(home: Option<&str>, tree: &Path, append: bool) -> Vec<String> {
     let mut flags = ["--disable-slash-commands", "--strict-mcp-config"]

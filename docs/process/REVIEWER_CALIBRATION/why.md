@@ -35,8 +35,8 @@ is a GUESS: no measurement has set one, and `ident.json` holds each with its `me
   listed by name; and the seeded-flaw test's record, not read.
 - **`remeasured`: read again as the work moves.** 100 landed tasks a measurement is a GUESS. The count starts at the last
   `measurements.jsonl` line's base commit, exact to the landing. `make process-owed` counts a landing by its box ticked on
-  `origin/main`, whatever the tick commit's subject (until 2026-12-21 it read only `ticked (make land)` subjects, which the
-  lane stopped writing on 2026-12-08, so the trigger was never owed).
+  `develop`, whatever the tick commit's subject: a box is ticked in several ways, each with a subject of its own, so a reader
+  of one subject would miss most landings.
 - **`acts_on_nothing`: a reading is reported, not acted on.** While every line is a GUESS, a reviewer sharpened or softened on
   a reading would be tuned on a guess; acting on nothing keeps a wrong line's cost to a misreading, not a mistuned reviewer. The
   first step that acts on a reading - an agent file's instructions changed on it - is declared on the card before it is taken.

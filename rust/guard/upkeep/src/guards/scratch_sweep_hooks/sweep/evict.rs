@@ -109,7 +109,7 @@ pub(super) fn choose(
 // The names of the pool trees whose build directories the budget never takes: in each registry ([`registries`]), a held tree, the
 // lane's tree, and the first of the rest that are on disk (a handout skips a tree gone from disk), in the registry's order, up to the
 // pool's cap. The builder count in that cap is the clone's own recorded one (`make builders-set`).
-// PROCESS: DISK_SWEPT_BY_AGE.idle_profiles
+// PROCESS: DISK_SWEPT_BY_AGE.pool_cap_kept_warm
 fn kept(c: &Config) -> Vec<String> {
     let mut out = Vec::new();
     for (clone, common) in registries(c) {

@@ -122,6 +122,7 @@ fn argv_of(log: &Path) -> Vec<String> {
     text.lines().map(str::to_owned).collect()
 }
 
+// Asserts AGENT_SHARED_PROMPT_IN_FILE.unchanging_first.
 #[test]
 fn the_tier_cycle_launch_carries_the_prompt_cache_s_flags() {
     // the user's CLAUDE.md is moved into the cached system prompt, and the skills list and claude.ai connectors are dropped
@@ -161,6 +162,7 @@ fn the_tier_cycle_launch_carries_the_prompt_cache_s_flags() {
     assert_eq!(settings["claudeMdExcludes"][0], user_s.as_str());
 }
 
+// Asserts AGENT_SHARED_PROMPT_IN_FILE.unchanging_first.
 #[test]
 fn the_cache_s_flags_trim_always_and_move_the_user_claude_md_only_where_it_is() {
     let trim = ["--disable-slash-commands", "--strict-mcp-config"];

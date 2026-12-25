@@ -180,3 +180,13 @@
 - **Rejected**: shortening `STALE_HOURS`, whose rule keeps each crate's newest whatever the age; and deleting scratch where it stands.
 - **Reopens**: builds slowed because a warm tree's units or incremental directories were taken; or the disk below the gate's floor with
   the hourly sweeps ending on time.
+
+## The pool's cap kept warm: a rule of its own (2026-12-25, 528 T65)
+
+- **Weighed**: which trees stay warm left inside `idle_profiles`, where 451 T526 and 499 T96 put it, against a rule of its own; and
+  `BUILDER_TREES_FROM_POOL`, whose `shed_past_count` reads the same cap, as its owner.
+- **Taken**: `pool_cap_kept_warm`, here: it bounds what `idle_profiles` may take, so the two are weighed together. What is kept
+  is unchanged. At the builder count alone a repair's spare tree lost its cache, and its first checks took 165.9 s in place of 5.9 s for
+  the guard and 197.8 s in place of 3.1 s for the measuring crate (measured 2026-11-27, 499 T96's line).
+- **Rejected**: `BUILDER_TREES_FROM_POOL`: it says how many trees there are, and would stand unchanged if this sweep took their caches.
+- **Reopens**: the pool's cap and the count kept here differ.
