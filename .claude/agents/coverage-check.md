@@ -16,6 +16,7 @@ marked `COVERED` names the decision (one or more idents) its author says speaks 
 
 <!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized -->
 <!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason -->
+<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->
 Run when the session asks, never as a gate on a landing (FR-005). `make coverage-bundle [IDS=<ids>]` writes the bundles, eight
 items each, and prints one dispatch line a bundle: one agent a bundle, at most three a message, since this is no job of the
 `check-wave` workflow and a fourth launch at once is refused (`WAVE_OK: <reason>` in a prompt sends them together). Opus at high effort (a GUESS: a

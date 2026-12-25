@@ -1660,6 +1660,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T78": {
+   "section_sha256": "ad59d2a9c783e9cededd12ff2cacbddfc00c9acc2ec8c68c6b6d5a4d9c26814d",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "A new process decision made of the group's 4 findings, each read again in the code and its sources; comments and documents alone",
+     "class": "within",
+     "why": "The GM asked for undocumented decisions to be found, documented in their current state and annotated; spec FR-003, FR-004 and FR-006 say the same."
+    },
+    {
+     "id": "D-T78a",
+     "summary": "Five rules, the check's findings stated between them in other words; the filing a rule of its own",
+     "class": "within",
+     "why": "How the findings divide into rules is the documentation work itself; all are kept and none is dropped."
+    },
+    {
+     "id": "D-T78b",
+     "summary": "A sixth rule, one_place_for_notes, from finding 23.1, with the card saying no tool holds it",
+     "class": "within",
+     "why": "Documents the current state, including that it is unenforced, as the request asks."
+    },
+    {
+     "id": "D-T78c",
+     "summary": "An ident of its own, after comparing the neighbouring idents",
+     "class": "within",
+     "why": "The GM's second message asks for a check whether another decision already holds it; four are named with why none does."
+    },
+    {
+     "id": "D-T78d",
+     "summary": "The sites that cite it; tests name the rule each asserts, the rest listed in ident.json with why; the BUNDLE_ITEMS row leaves the citation baseline",
+     "class": "within",
+     "why": "FR-005: the code and documents that carry the finding cite it. The rest, read as tests that assert no rule, are recorded with a reason, not left out silently."
+    },
+    {
+     "id": "D-T78e",
+     "summary": "A first measurement from the ledger's history; BUNDLE_ITEMS stays a GUESS",
+     "class": "within",
+     "why": "Records the current state with its date and method; claims no reason or tuning that no source gives."
+    },
+    {
+     "id": "Not-fixed-here",
+     "summary": "The bundle's wrong text for the last item of a notes part is not fixed here, but named in why.md and filed as 516 T20",
+     "class": "within",
+     "why": "The GM asked for a documentation task and spec FR-006 has only documentation and comments change; the fault is recorded and filed to land before T93, not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1755,6 +1805,18 @@
   },
   "### T06 Approach": {
    "sha256": "43f74a6596d7de60a5779ad91a8487c01f2f71326555bba867ce963a3d9af93e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T78 (REVIEWER_NOTE_NEVER_LOST: what keeps the notes for the process reviewer from being lost)": {
+   "sha256": "29a7d3da60a6f7c0f8728bc9b0596b0a06da5a2e293d2288c4869a16f5963c94",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T78 Approach (checklist part A)": {
+   "sha256": "d27c91e757302ddff66d67895cb131e6655d9deb3e28089412dbe2d04b2a8dc0",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -3375,6 +3437,58 @@
      "summary": "The hand-fix refusal living in one session's scripts is filed as 527 T78, not fixed here",
      "class": "within",
      "why": "FR-006: no tool's behavior changes and a fault found becomes a task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T78 (REVIEWER_NOTE_NEVER_LOST: what keeps the notes for the process reviewer from being lost)",
+    "### T78 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "A new process decision made of the group's 4 findings, each read again in the code and its sources; comments and documents alone",
+     "class": "within",
+     "why": "The GM asked for undocumented decisions to be found, documented in their current state and annotated; spec FR-003, FR-004 and FR-006 say the same."
+    },
+    {
+     "id": "D-T78a",
+     "summary": "Five rules, the check's findings stated between them in other words; the filing a rule of its own",
+     "class": "within",
+     "why": "How the findings divide into rules is the documentation work itself; all are kept and none is dropped."
+    },
+    {
+     "id": "D-T78b",
+     "summary": "A sixth rule, one_place_for_notes, from finding 23.1, with the card saying no tool holds it",
+     "class": "within",
+     "why": "Documents the current state, including that it is unenforced, as the request asks."
+    },
+    {
+     "id": "D-T78c",
+     "summary": "An ident of its own, after comparing the neighbouring idents",
+     "class": "within",
+     "why": "The GM's second message asks for a check whether another decision already holds it; four are named with why none does."
+    },
+    {
+     "id": "D-T78d",
+     "summary": "The sites that cite it; tests name the rule each asserts, the rest listed in ident.json with why; the BUNDLE_ITEMS row leaves the citation baseline",
+     "class": "within",
+     "why": "FR-005: the code and documents that carry the finding cite it. The rest, read as tests that assert no rule, are recorded with a reason, not left out silently."
+    },
+    {
+     "id": "D-T78e",
+     "summary": "A first measurement from the ledger's history; BUNDLE_ITEMS stays a GUESS",
+     "class": "within",
+     "why": "Records the current state with its date and method; claims no reason or tuning that no source gives."
+    },
+    {
+     "id": "Not-fixed-here",
+     "summary": "The bundle's wrong text for the last item of a notes part is not fixed here, but named in why.md and filed as 516 T20",
+     "class": "within",
+     "why": "The GM asked for a documentation task and spec FR-006 has only documentation and comments change; the fault is recorded and filed to land before T93, not dropped."
     }
    ]
   }

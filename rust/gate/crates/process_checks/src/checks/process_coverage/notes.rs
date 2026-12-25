@@ -118,6 +118,7 @@ fn is_block(kind: Kind) -> bool {
     matches!(kind, Kind::Open | Kind::Pointer | Kind::Malformed)
 }
 
+// PROCESS: REVIEWER_NOTE_NEVER_LOST.every_item_ledgered
 // The notes at `file`, `text` their content; `next` the id a new item takes, for the fixes; `read_file` a file's text by its path
 // from the root, for the pointers.
 pub(super) fn read(

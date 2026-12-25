@@ -1,0 +1,16 @@
+# 2026-12-25T06-38-00Z, develop at 7102bfd944
+python3 - <<'PY'
+import json, subprocess
+def git(*a): return subprocess.run(["git", *a], capture_output=True, text=True).stdout
+paths = ["docs/process/coverage.jsonl", "dev/process/coverage.jsonl"]   # moved on 2026-12-08
+runs = []
+for c in git("log", "--first-parent", "--reverse", "--format=%H", "develop", "--", *paths).split():
+    text = next(t for t in (git("show", f"{c}:{p}") for p in paths) if t)
+    runs.append({r["id"]: r["status"] for r in map(json.loads, filter(str.strip, text.splitlines()))})
+pairs = list(zip(runs, runs[1:]))
+print("commits", len(runs), "first", len(runs[0]), "last", len(runs[-1]))
+print("removed", sum(len(set(a) - set(b)) for a, b in pairs))
+print("changed", sum(a[i] != b[i] for a, b in pairs for i in a if i in b))
+print("uncovered", sum(s == "UNCOVERED" for s in runs[-1].values()))
+PY
+scripts/gates/l7r-gate.sh check process-coverage .

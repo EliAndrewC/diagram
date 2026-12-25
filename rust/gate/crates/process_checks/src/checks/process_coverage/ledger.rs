@@ -96,6 +96,7 @@ pub(super) fn rulings(text: Option<&str>) -> BTreeMap<String, Value> {
         .collect()
 }
 
+// PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_lost_with_reason
 // Why `parent`'s `split_ruling` does not hold, where it names one: the ruling must exist, rule this passage `PARTIAL`, and hold
 // each child's anchor among its `concerns`.
 pub(super) fn ruling_fault(
@@ -268,6 +269,7 @@ fn splits(
     }
 }
 
+// PROCESS: REVIEWER_NOTE_NEVER_LOST.every_item_ledgered
 // Every row's problems, and the notes' ids against the rows.
 pub(super) fn judge(
     rows: &[Row],

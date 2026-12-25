@@ -35,6 +35,7 @@ pub use words::Words;
 
 use crate::Reply;
 
+// PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked
 // Items a bundle. GUESS knob: eight items and their idents' files read well inside one agent's context; no other size was tried.
 pub const BUNDLE_ITEMS: usize = 8;
 // The ledger.

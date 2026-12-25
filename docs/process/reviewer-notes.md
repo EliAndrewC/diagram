@@ -16,6 +16,7 @@ item's id (503 T25; a day past the size bar takes `rulings-<YYYY-MM-DD>/part-<n>
 coverage-bundle` (`l7r_gate_core::quoted`), a pointer that finds no words refused. A new note's words go to their home first, and
 the note keeps the item's id line and a pointer line.
 
+<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.one_place_for_notes -->
 **Parts.** This file is split by its own headings into 21 parts, each within the 20,000-byte bar (484 T34); a message is read in the part that holds it. A new note goes at the end of the last part, or in a new part listed here once that one would pass the bar; its ledger row's `source` stays `docs/process/reviewer-notes.md`, whichever part holds it.
 
 - [part-1.md](reviewer-notes/part-1.md): What prompted it; His second message, the same evening (2026-11-26, about 01:00 UTC on the 27th); What the session found when it looked for the earlier version (2026-11-27); His third message (2026-11-27, about 02:00 UTC), after the tree-idle measurement

@@ -10,6 +10,7 @@ Part 1 of [process-idents.md](../process-idents.md), which lists every part; spl
   or a new one: `docs/process/placement-checklist.md`.
 - A checklist carries the ident of the process it encapsulates, and work done by a checklist cites that ident and any others
   relevant ("Checklists", below).
+<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.one_place_for_notes -->
 - A new note for the process reviewer is written in `docs/process/reviewer-notes.md` alone; any other file that needs it points at
   it there, never copies it.
 - `l7r-gate check process-idents`, in `make quick` and the push, holds the citations and the checklists' tags.

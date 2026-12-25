@@ -1,0 +1,19 @@
+Every note for the process reviewer keeps an id and a status until a process decision covers it or it is declined
+
+An item is a quoted passage of the GM's in the notes, or a section of them that quotes none. Its status is `UNCOVERED`, `COVERED` by
+named idents, or `DECLINED` with its reason.
+
+- `every_item_ledgered`: each item has an id written beside it and one row in `docs/process/coverage.jsonl`, a new one entering
+  `UNCOVERED`; its words stand there or behind a pointer that finds them. Otherwise `l7r-gate check process-coverage` refuses it, in
+  `make quick` and at the push.
+- `coverage_lost_with_reason`: an item goes back to `UNCOVERED` only with a dated reason added to its row's `returns`. One split into
+  an `UNCOVERED` part needs that, or a recorded ruling that it was covered only in part.
+- `row_never_removed`: a row is never taken out, nor a return once recorded. An item no longer wanted is `DECLINED` with its reason.
+- `asked_at_filing`: `make file-staged` asks the same check where a filing touches the notes, the ledger or what they point at. A
+  refusal stops the filing and `staging` does not move.
+- `one_place_for_notes`: a new note is written in `docs/process/reviewer-notes.md` or its parts alone, and other files point at it. No
+  tool holds this.
+- `coverage_judged_when_asked`: whether a decision speaks to the note it is said to cover is judged by the `coverage-check` agent, 8
+  items a bundle (`BUNDLE_ITEMS`, a GUESS), when someone asks; no landing waits for it.
+
+No refusal here has an escape: each names the line and its fix.

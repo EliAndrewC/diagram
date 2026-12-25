@@ -28,6 +28,7 @@ fn world(tag: &str) -> World {
     w
 }
 
+// Asserts REVIEWER_NOTE_NEVER_LOST.asked_at_filing.
 #[test]
 fn a_filing_of_the_notes_or_the_ledger_is_checked_and_a_refusal_stops_it() {
     let w = world("file-staged-coverage");
@@ -116,6 +117,7 @@ fn a_filing_of_the_notes_or_the_ledger_is_checked_and_a_refusal_stops_it() {
 
 // The notes are a head and its `reviewer-notes/part-<n>.md`: a filing that changes a part alone is of the session's own file and is checked
 // - a note appended there with no id stops it.
+// Asserts REVIEWER_NOTE_NEVER_LOST.asked_at_filing.
 #[test]
 fn a_filing_of_a_part_of_the_notes_is_checked() {
     let w = world("file-staged-coverage-part");
@@ -147,6 +149,7 @@ fn a_filing_of_a_part_of_the_notes_is_checked() {
 // A note whose pointer reaches a feature directory the filing holds back (a request.md whose spec is unreviewed): the notes and the ledger
 // are held back with the directory, the rest filed, and the next filing, its spec FAITHFUL, files both. Judged only on the merged commit,
 // which holds the directory, the note would pass and then point at nothing on `staging`.
+// Asserts REVIEWER_NOTE_NEVER_LOST.asked_at_filing.
 #[test]
 fn a_note_pointing_into_a_held_back_directory_is_held_back_with_it() {
     let w = world("file-staged-coverage-held");
@@ -211,6 +214,7 @@ fn a_note_pointing_into_a_held_back_directory_is_held_back_with_it() {
 // The commit `staging` takes with the notes held back is judged again: there the tip's own notes stand, and one of them may point at a file
 // the filing removes, which stops the filing, `staging` unmoved. And where the notes, ledger and directory are all the filing holds,
 // nothing new is filed.
+// Asserts REVIEWER_NOTE_NEVER_LOST.asked_at_filing.
 #[test]
 fn the_commit_with_the_notes_held_back_is_judged_again() {
     let w = world("file-staged-coverage-held-again");
@@ -266,6 +270,7 @@ fn the_commit_with_the_notes_held_back_is_judged_again() {
 
 // A notes part the filing changes is merged with itself by the carry's rule, note by note, and must come out as it went in: one holding an
 // id twice stops the filing, `staging` unmoved, naming the part; another path is never asked, and a part that ends in a blank line files.
+// Asserts REVIEWER_NOTE_NEVER_LOST.asked_at_filing.
 #[test]
 fn a_notes_part_the_carry_would_not_keep_as_it_stands_stops_the_filing() {
     const PART: &str = "docs/process/reviewer-notes/part-1.md";
@@ -304,12 +309,14 @@ fn a_notes_part_the_carry_would_not_keep_as_it_stands_stops_the_filing() {
 // The notes unchanged, a file one of them points at is edited: the quoted words gone from it stop the filing, and words that were gone
 // before it stop no later one. A ledger row naming no ident stops one too, by the whole tree's checks. The note names
 // the file by its path here, and by its feature's number in the next test.
+// Asserts REVIEWER_NOTE_NEVER_LOST.asked_at_filing.
 #[test]
 fn a_file_a_note_points_at_edited_out_of_its_words_stops_the_filing() {
     edited_out("file-staged-coverage-pointed", "specs/451-x/request.md");
 }
 
 // Catches a note that names the file by its feature's number read as naming none.
+// Asserts REVIEWER_NOTE_NEVER_LOST.asked_at_filing.
 #[test]
 fn a_file_a_note_names_by_its_feature_s_number_stops_the_filing_too() {
     edited_out("file-staged-coverage-numbered", "F451/request.md");

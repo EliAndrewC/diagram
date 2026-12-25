@@ -219,7 +219,6 @@
 {"file":"rust/gate/crates/research/src/verbatim/fetch.rs","name":"TIMEOUT","kind":"rust","init":"20"}
 {"file":"rust/gate/crates/research/src/verbatim/judge.rs","name":"NEAR","kind":"rust","init":"0.85"}
 {"file":"rust/gate/crates/reviews/src/reviews/checkpoint.rs","name":"READS","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
-{"file":"rust/gate/crates/reviews/src/reviews/coverage.rs","name":"BUNDLE_ITEMS","kind":"rust","init":"8"}
 {"file":"rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs","name":"TRIES","kind":"rust","init":"5"}
 {"file":"rust/gate/crates/reviews/src/reviews/tier_review/carrying.rs","name":"WAIT","kind":"rust","init":"30.0"}
 {"file":"rust/gate/crates/reviews/src/reviews/tier_review/carrying.rs","name":"LIVE","kind":"rust","init":"0.2"}
