@@ -25,6 +25,7 @@ This list is about whether the map comes out right. How a kind of thing, a rule 
 | 5 | Is a guess called a guess, and kept from becoming a target? | yes | if touched | yes |
 | 6 | Does it look right to a person? | yes | yes | no |
 
+<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less -->
 **A claim alone** is a change to what the code or a building procedure says about why, with nothing drawn differently. It is the small
 piece of map work, and has no lighter way of its own.
 

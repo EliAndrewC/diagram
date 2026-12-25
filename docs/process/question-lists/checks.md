@@ -25,6 +25,7 @@ you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. "Y
 | 9 | Does the test need the real thing, and does it always answer the same? | no | no | no | yes |
 | 10 | If it breaks or is cut off, can its own fix still land? | yes | if touched | no | no |
 
+<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less -->
 **A small change to a check** answers questions 1 and 5 and those the change touches, and names them. That is a GUESS at the right
 amount, taken from the lighter way the GM settled for a small change to a hook. Question 5 is added because a check that passes for the
 wrong reason looks just like one that works.

@@ -26,7 +26,15 @@
       "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase -->"
     },
     {
+      "file": "docs/process/question-lists/checks.md",
+      "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less -->"
+    },
+    {
       "file": "docs/process/question-lists/hooks.md",
+      "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less -->"
+    },
+    {
+      "file": "docs/process/question-lists/maps.md",
       "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less -->"
     },
     {
@@ -52,7 +60,9 @@
     "docs/process/TASK_APPROACH_ANSWERED/refs.json",
     "docs/process/question-lists/answering.md",
     "docs/process/question-lists/changeover.md",
+    "docs/process/question-lists/checks.md",
     "docs/process/question-lists/hooks.md",
+    "docs/process/question-lists/maps.md",
     "docs/process/question-lists/measurements.md",
     "docs/process/question-lists/overhaul.md",
     "docs/process/question-lists/shapes.md",
@@ -70,6 +80,26 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "name": "docs/process/reviewer-notes/part-18.md"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S1092"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S1094"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S1098"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S1102"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S1525"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
@@ -138,7 +168,15 @@
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase"
     },
     {
+      "file": "docs/process/question-lists/checks.md",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less"
+    },
+    {
       "file": "docs/process/question-lists/hooks.md",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less"
+    },
+    {
+      "file": "docs/process/question-lists/maps.md",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less"
     },
     {

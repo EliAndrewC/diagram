@@ -37,3 +37,14 @@
   - `measurements/results/2026-12-25T06-56-00Z/` - all 40 questions of the four lists hold both lines; no file of the tooling
     names the lists; the four tasks that would attach, check and try them are open.
 - **Reopens**: a rule on answering a list found in the tree that this card does not hold.
+
+## The lighter way of every list (2026-12-25, S1525)
+
+- **Weighed**: what `small_work_asked_less` says of the lists written after the sign-off (S1094 to
+  S1102), all nine pages read. One of them, `checks.md`, gives small work a lighter way; `maps.md` says it has none; the other seven
+  name none.
+- **Taken**: the card names the lighter way of `checks.md` as that page wrote it (S1098), still a GUESS, and says that no other list has
+  one.
+- **Rejected**: a lighter way made up here for the other eight: most of them already ask less of their smaller kinds of work, by a
+  column of their own, and no task has yet answered one of them.
+- **Reopens**: the trial of the first lists (S1092) finding that small work answers questions that change nothing.
