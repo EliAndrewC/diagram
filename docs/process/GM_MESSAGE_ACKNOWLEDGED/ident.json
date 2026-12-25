@@ -5,7 +5,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "the GM saying again that a message went unacknowledged; or a line following a told message no oftener than one the session was not told of"
+      "case": "the GM saying again that a message went unacknowledged; or messages told with no line in time coming to over 5% of the last 500 landed tasks, each such message taken as a task of its own (a bound; both figures a GUESS)"
     }
   ],
   "enforcement": [

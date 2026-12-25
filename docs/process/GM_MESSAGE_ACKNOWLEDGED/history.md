@@ -5,7 +5,7 @@
 - **Rejected**: only where no text followed: the message of 13:25Z that day had a line after 82 s, which was of progress, and its answer
   after 315 s.
 - **Rejected**: the time alone: the wording's review found that it does not say which message is meant.
-- **Taken**: `mid_turn_message_told` and `text_is_no_bar`. The same task cut some of the tool builds a message waited behind.
+- **Taken**: `mid_turn_message_told` and `text_is_no_bar`.
 - **Reopens**: the GM saying again that a message went unacknowledged.
 
 ## An ident of its own (2026-12-25, 528 T29)
@@ -19,7 +19,8 @@
 - **Rejected**: `GM_ESCALATIONS_FILTERED`: it holds back what the session puts to the GM, and an acknowledgement puts nothing to him.
 - **Rejected**: `FINISHED_RUN_REPORTED`: it too tells the session a thing once, but so that a run is not misreported.
 - **Taken**: this ident; no behavior changed. The notice lost with a refused call is filed as 527 T82.
-- **Reopens**: a line following a told message no oftener than one the session was not told of.
+- **Reopens**: messages told with no line in time coming to over 5% of the last 500 landed tasks, each such message taken as a task
+  of its own, which is a bound: the most tasks it can be. Both figures are a GUESS, set against the run's 38 of 202 messages told.
 - **Measurements**: the first run of its self-assessment.
   - `measurements/results/2026-12-25T06-46-00Z/` - from 2026-12-12 to 2026-12-25, a line came in time after 164 of 202 messages told, and
     after 48 of 69 in the two days when the guard took the coordinating session for another's child and told it nothing (mended by 502
