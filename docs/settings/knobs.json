@@ -309,6 +309,7 @@
   },
   "docs-apart-min": {
     "takes": "count",
+    "place": "general",
     "default": "10",
     "sets": "the minutes from which the part of a task that needs no compiler is filed as a documentation task of its own: make task-add refuses a filing whose DOCS_MINUTES= reaches it",
     "why": "A GUESS at the GM's \"tens of minutes or longer\" (2026-12-25): a shorter part stays with the builder that compiles the rest."
