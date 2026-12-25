@@ -6,8 +6,7 @@ disagree on what is owed. The push asks only the features its delta touches;
 no source gives the reason for that bound. A feature whose one open box is the GM's review, with no row waiting for
 him, reads closed only where the check passes. Read closed while it owed something, it would have had every push that touched it
 refused, for work that is the feature's own; owing, it reads in progress, and its state says what it owes. A status line turned
-to a closing word is asked at the hand-in and at the push, since writing the line runs no command. Asked at the push alone, it
-would be met by the promotion to main, with other finished work held behind it. `make file-staged` asks the same reasons before a push
+to a closing word is asked at the push, since writing the line runs no command. `make file-staged` asks the same reasons before a push
 can meet them: `docs/process/LANDING_TAKES_FINISHED_WORK/`, `filing_holds_back`.
 
 `report_stands`: every feature owes one, however small. The check asks that the file is there and reads nothing in it: the command
