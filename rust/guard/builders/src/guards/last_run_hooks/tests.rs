@@ -1,30 +1,21 @@
-// `last-run-hooks` on a real linked pool tree, its rewritten command run by a real shell with a counting Makefile.
+// `last-run-hooks`: what the guard makes of a call, on a pool tree whose repository is held in memory. What the stand-in it puts on the
+// call's PATH decides is `decisions`', and what the two do together, run by a real shell, `e2e`'s.
 
 use serde_json::{json, Value};
 
 use super::{decide, GUARD, SLOW};
-use crate::guards::builder_confine_hooks::tests::{put, real_world as world, World};
+use crate::guards::builder_confine_hooks::tests::{put, world, World};
 use l7r_base::session::Session;
+use l7r_event_log::guards::event_log_hooks::own_git_dir;
 use l7r_hooks::protocol::{Answer, Event};
 
 const CHECK: &str = "make builder-checks CRATE=a";
+const HAND: &str = "make builder-done T=T06 F=470 MSG='a subject'";
 
-// A pool tree holding the stand-in and a Makefile whose checks count their runs outside it and end red.
+// A pool tree whose stand-in is a file by its name alone, which is all the guard asks of it.
 fn built(tag: &str) -> World {
     let w = world(tag, &["T06"], "");
-    let here = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../scripts/gates");
-    for f in ["last-run.sh", "last-run/make"] {
-        let text = std::fs::read_to_string(here.join(f)).unwrap();
-        let to = w.tree.join("scripts/gates").join(f);
-        std::fs::create_dir_all(to.parent().unwrap()).unwrap();
-        l7r_base::testkit::write_executable(&to, &text);
-    }
-    let count = w.base.join("count");
-    let recipe = format!(
-        "builder-checks rust-test other:\n\t@echo ran >> {}; echo one; echo two FAILED >&2; exit 1\n",
-        count.display()
-    );
-    put(&w.tree.join("Makefile"), &recipe);
+    put(&w.tree.join("scripts/gates/last-run/make"), "");
     w
 }
 
@@ -52,39 +43,6 @@ fn left(w: &World, cmd: &str) -> String {
     }
     assert_eq!(ti["timeout"], json!(9));
     ti["command"].as_str().unwrap_or_default().to_owned()
-}
-
-// The knobs of the check these tests run in, which a tree's own call has none of: every name `last-run.sh` takes for one, so no
-// way these tests are started (`make rust-test` exports an empty `L7R_RUST_FRESH`) reads as a knob of theirs.
-fn knobs() -> Vec<String> {
-    const KINDS: [&str; 4] = ["BUILDER_", "L7R_RUST_", "L7R_TESTS_", "L7R_GATE_"];
-    let names = std::env::vars_os().filter_map(|(name, _)| name.into_string().ok());
-    names
-        .filter(|n| {
-            ["CRATE", "ONLY", "RUST_OWN", "DEFER_FORM_OK"].contains(&n.as_str())
-                || KINDS.iter().any(|kind| n.starts_with(kind))
-        })
-        .collect()
-}
-
-// `cmd` run as the guard leaves it: its standard output, and the runs counted since the world was made.
-fn shell(w: &World, cmd: &str) -> (String, usize) {
-    let mut call = std::process::Command::new("bash");
-    for name in knobs() {
-        call.env_remove(name);
-    }
-    let out = call
-        .args(["-c", &left(w, cmd)])
-        .current_dir(&w.tree)
-        .env_remove("GIT_DIR")
-        .env_remove("GIT_WORK_TREE")
-        .env_remove("MAKEFLAGS")
-        .env_remove("MAKELEVEL")
-        .output()
-        .unwrap();
-    let runs = std::fs::read_to_string(w.base.join("count")).unwrap_or_default();
-    let said = String::from_utf8_lossy(&out.stdout).trim().to_owned();
-    (said, runs.lines().count())
 }
 
 // Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
@@ -129,224 +87,74 @@ fn a_child_session_builder_s_check_is_given_the_stand_in() {
     assert!(shim, "{got}");
 }
 
-// A first filter that hides the red must not cost a second whole run to see it.
+// The stand-in is first on the call's PATH and told its id; the escape asks a new run, its words left as they were typed.
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
 #[test]
-fn a_second_grep_reads_the_first_run_s_output_and_the_session_is_told_once() {
-    let w = built("last-run-grep");
-    let first = shell(&w, &format!("{CHECK} 2>&1 | grep one"));
-    assert_eq!(first, ("one".to_owned(), 1));
-    assert!(ask(&w, "PostToolUse", "a1", CHECK).is_empty());
-    let again = shell(&w, &format!("{CHECK} 2>&1 | grep FAILED"));
-    assert_eq!(again, ("two FAILED".to_owned(), 1));
-    let told = format!("{:?}", ask(&w, "PostToolUse", "a1", CHECK));
-    assert!(told.contains("Notice") && told.contains("`make builder-checks` (exit 2, run 2"));
-    assert!(told.contains("/last-run/") && told.contains("LAST_RUN_OK="));
-    assert!(ask(&w, "PostToolUseFailure", "a1", CHECK).is_empty());
-    // the exit code is the run's own
-    let code = shell(&w, &format!("{CHECK} > o.log 2>&1; echo $?"));
-    assert_eq!(code, ("2".to_owned(), 1));
-}
-
-#[test]
-fn an_edit_other_words_or_the_escape_runs_it() {
-    let w = built("last-run-runs");
-    assert_eq!(shell(&w, CHECK).1, 1);
-    assert_eq!(shell(&w, "make builder-checks CRATE=b").1, 2);
-    put(&w.tree.join("rust/new.rs"), "fn x() {}\n");
-    assert_eq!(shell(&w, CHECK).1, 3);
-    assert_eq!(shell(&w, &format!("BUILDER_COVER=1 {CHECK}")).1, 4);
+fn a_builder_s_check_is_given_the_stand_in_and_an_escape_a_new_run() {
+    let w = built("last-run-given");
+    let shim = format!(
+        "export PATH=\"{}/scripts/gates/last-run:$PATH\" L7R_LAST_RUN=toolu_1",
+        w.tree.display()
+    );
+    for cmd in [CHECK, HAND, "timeout 170 make decide F=470 T=T06"] {
+        assert_eq!(left(&w, cmd), format!("{shim}; {cmd}"));
+    }
     let escaped = format!("{CHECK} # LAST_RUN_OK: a flaky test run again");
-    assert_eq!(shell(&w, &escaped).1, 5);
-    assert_eq!(shell(&w, CHECK).1, 5);
-    let fresh = "make rust-test FRESH=1; make rust-test FRESH=1";
-    assert_eq!(shell(&w, fresh).1, 7);
+    let again = format!("{shim} L7R_LAST_RUN_AGAIN=1; {escaped}");
+    assert_eq!(left(&w, &escaped), again);
 }
 
+// What a pipe hid of an answer from a kept output is said to the session, once.
 #[test]
-fn a_run_cut_or_whose_tree_moved_is_not_kept() {
-    let w = built("last-run-cut");
-    let recipe = format!(
-        "builder-checks:\n\t@echo ran >> {0}; echo x >> moved.rs\nrust-test:\n\t@echo ran >> {0}; kill -TERM $$$$\n",
-        w.base.join("count").display()
-    );
-    put(&w.tree.join("Makefile"), &recipe);
-    assert_eq!(shell(&w, "make rust-test").1, 1);
-    assert_eq!(shell(&w, "make rust-test").1, 2);
-    assert_eq!(shell(&w, CHECK).1, 3);
-    assert_eq!(shell(&w, CHECK).1, 4);
+fn an_answer_from_a_kept_output_is_told_once() {
+    let w = built("last-run-told");
+    assert!(ask(&w, "PostToolUse", "a1", CHECK).is_empty());
+    let line = "builder-checks\t2\t2026-01-02T03:04:05Z\t/x/last-run/k.log\ntorn\n";
+    put(&own_git_dir(&w.tree).join("last-run/said-toolu_1"), line);
+    let told = format!("{:?}", ask(&w, "PostToolUse", "a1", CHECK));
+    assert!(told.contains("Notice") && told.contains("LAST_RUN_OK="));
+    let run = "`make builder-checks` (exit 2, run 2026-01-02T03:04:05Z): /x/last-run/k.log";
+    assert!(told.contains(run), "{told}");
+    assert!(ask(&w, "PostToolUseFailure", "a1", CHECK).is_empty());
 }
 
-// A check that rewrites the code itself, as its format does, is kept for the code it left; one with an edit after that rewrite is not.
+// The hand-in's release takes the tree from the registry, and its next ask must still be told how it ended; a check there is no more
+// this builder's.
+// Asserts CHECK_OUTLIVES_ITS_CALL.hand_in_followed.
 #[test]
-fn a_run_its_own_format_moved_is_kept_for_the_code_it_left() {
-    let w = built("last-run-format");
-    // the checks' own rewrite as `l7r-gate rust format` says it (`own_writes.rs`), then, for `rust-test`, an edit after it
-    let own = "s=scripts/gates/last-run.sh; [ \"$$(bash $$s --state)\" = \"$$(cat $$L7R_LAST_RUN_STATE)\" ] && echo x >> made.rs && bash $$s --state > $$L7R_LAST_RUN_STATE";
-    let recipe = format!(
-        "builder-checks:\n\t@echo ran >> {0}; {own}; echo one\nrust-test:\n\t@echo ran >> {0}; {own}; echo y >> made.rs\n",
-        w.base.join("count").display()
-    );
-    put(&w.tree.join("Makefile"), &recipe);
-    assert_eq!(shell(&w, CHECK), ("one".to_owned(), 1));
-    assert_eq!(shell(&w, CHECK), ("one".to_owned(), 1));
-    assert_eq!(shell(&w, "make rust-test").1, 2);
-    assert_eq!(shell(&w, "make rust-test").1, 3);
+fn a_hand_in_that_freed_its_tree_is_given_the_stand_in_and_a_check_is_not() {
+    let w = built("last-run-freed");
+    let pool = json!({"trees": [{"tree": w.tree, "feature": "", "tasks": [], "since": ""}]});
+    put(&w.clone.join(".git/builder-pool.json"), &pool.to_string());
+    assert!(left(&w, HAND).contains("scripts/gates/last-run:$PATH"));
+    assert!(ask(&w, "PreToolUse", "a1", CHECK).is_empty());
 }
 
+// The guard reads the script a call runs. Catches a slow check in a file, or in one the same call writes, that make runs bare.
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
 #[test]
-fn a_revision_a_flag_and_two_checks_are_answered_too() {
-    let w = built("last-run-words");
-    let tree = w.tree.display();
-    let mut runs = 0;
-    for (cmd, each) in [
-        ("make rust-test RUST_OWN=HEAD".to_owned(), 1),
-        (format!("cd / && make -C {tree} rust-test"), 1),
-        (
-            format!("make -sk --no-print-directory --directory={tree} -j 2 rust-test"),
-            1,
-        ),
-        ("make -k rust-test builder-checks".to_owned(), 2),
+fn a_check_in_a_script_file_is_given_the_stand_in() {
+    let w = built("last-run-script");
+    let at = w.base.display();
+    let script = format!("cd {}\ntimeout 170 {CHECK}\n", w.tree.display());
+    put(&w.base.join("check.sh"), &script);
+    put(&w.base.join("plain"), "make other\n");
+    for cmd in [
+        format!("bash {at}/check.sh"),
+        format!("{at}/check.sh > {at}/log 2>&1"),
+        format!("cat > {at}/new <<'E'\n{HAND}\nE\nbash {at}/new"),
+        format!("if true; then . \"{at}/check.sh\"; fi"),
     ] {
-        runs += each;
-        assert_eq!(shell(&w, &cmd).1, runs, "{cmd}");
-        assert_eq!(shell(&w, &cmd).1, runs, "{cmd} again");
+        let got = left(&w, &cmd);
+        assert!(got.contains("scripts/gates/last-run:$PATH"), "{got}");
     }
-    // another goal beside it may write, and a flag that runs nothing or reads other rules is make's own
-    for cmd in ["make -k rust-test other", "make -f Makefile rust-test"] {
-        let before = shell(&w, cmd).1;
-        assert!(shell(&w, cmd).1 > before, "{cmd}");
+    for cmd in [
+        format!("bash {at}/plain"),
+        format!("bash {at}/gone; cat {at}/check"),
+        format!("bash -c 'echo {CHECK}'"),
+    ] {
+        assert!(ask(&w, "PreToolUse", "a1", &cmd).is_empty(), "{cmd}");
     }
-    let dry = shell(&w, "make -n rust-test");
-    assert!(dry.0.contains("echo one") && dry.1 == shell(&w, "make -n rust-test").1);
-}
-
-// A green asked again with its crates in another order, or one named twice, must not run whole again.
-// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
-#[test]
-fn the_same_crates_in_another_order_or_named_twice_are_the_same_check() {
-    let w = built("last-run-order");
-    assert_eq!(shell(&w, "make builder-checks CRATE=\"b a  c\"").1, 1);
-    for crates in ["a b c", "c b a b"] {
-        let cmd = format!("make builder-checks CRATE=\"{crates}\"");
-        let (text, runs) = shell(&w, &cmd);
-        assert!(text.contains("one") && runs == 1, "{crates}: {text}");
-    }
-    assert_eq!(shell(&w, "CRATE='b a' make builder-checks").1, 2);
-    assert_eq!(shell(&w, "CRATE='a b' make builder-checks").1, 2);
-    // named in the environment or in a word is one check too; a value make itself works out is read as it was typed
-    assert_eq!(shell(&w, "make builder-checks CRATE=\"a b\"").1, 2);
-    assert_eq!(shell(&w, "make rust-test 'CRATE=$(word 2,b a)'").1, 3);
-    assert_eq!(shell(&w, "make rust-test 'CRATE=$(word 2,a) b'").1, 4);
-}
-
-// A builder the runner starts carries the launcher's own names for its binary, which each `l7r-gate.sh` call sets anew: they differ from
-// one builder of a task to the next, and the check does not.
-#[test]
-fn the_launcher_s_own_variables_are_no_part_of_the_check() {
-    let w = built("last-run-launcher");
-    assert_eq!(shell(&w, &format!("L7R_GATE_BUILD=x {CHECK}")).1, 1);
-    let next = format!("L7R_GATE_BUILD=y L7R_GATE_FRESH=/b L7R_GATE_STARTED=/b {CHECK}");
-    assert_eq!(shell(&w, &next).1, 1);
-    assert_eq!(shell(&w, &format!("L7R_GATE_OWN_BUILD=1 {CHECK}")).1, 2);
-    // `make rust-test` exports its fresh-run knob empty to all it starts, where no new run was asked
-    let unasked = "L7R_RUST_FRESH='' make builder-checks CRATE";
-    assert_eq!(shell(&w, &format!("{unasked}=b")).1, 3);
-    assert_eq!(last(&w, "0")[5], "make builder-checks CRATE=b");
-    assert_eq!(shell(&w, &format!("{unasked}=a")).1, 3);
-    assert_eq!(shell(&w, &format!("L7R_RUST_FRESH=1 {CHECK}")).1, 4);
-}
-
-// What `last-run.sh --last <since>` says of the tree, its fields.
-fn last(w: &World, since: &str) -> Vec<String> {
-    let out = std::process::Command::new("bash")
-        .args(["scripts/gates/last-run.sh", "--last", since])
-        .current_dir(&w.tree)
-        .env_remove("GIT_DIR")
-        .env_remove("GIT_WORK_TREE")
-        .output()
-        .unwrap();
-    let said = String::from_utf8_lossy(&out.stdout);
-    said.trim_end().split('\t').map(str::to_owned).collect()
-}
-
-// Asserts CHECK_OUTLIVES_ITS_CALL.resumed_builder_told.
-#[test]
-fn the_last_kept_check_is_told_with_its_command_its_exit_and_whether_the_code_stands() {
-    let w = built("last-run-last");
-    assert_eq!(last(&w, "0"), [""]);
-    let recipe = "builder-checks:\n\t@echo two FAILED; exit 1\nrust-test:\n\t@exit $(or $(RC),0)\n";
-    put(&w.tree.join("Makefile"), recipe);
-    for name in ["a", "b", "c"] {
-        let manifest = format!("[package]\nname = \"{name}\"\n");
-        put(&w.tree.join(format!("rust/{name}/Cargo.toml")), &manifest);
-    }
-    shell(&w, "make rust-test ONLY=x");
-    let part = last(&w, "0");
-    assert_eq!(part[0], "rust-test");
-    assert_eq!(part[5], "make rust-test ONLY=x");
-    shell(&w, "BUILDER_COVER=1 make builder-checks CRATE=\"b a\"");
-    // a first tier's check stands before a later part of one that is green, never before a red
-    shell(&w, "make rust-test RC=1");
-    let red = last(&w, "0");
-    assert_eq!((red[0].as_str(), red[1].as_str()), ("rust-test", "2"));
-    let gone = std::path::Path::new(&red[4]);
-    std::fs::remove_file(gone.with_extension("rc")).unwrap();
-    shell(&w, "make rust-test ONLY=y");
-    let told = last(&w, "0");
-    assert_eq!(
-        [&told[0], &told[1], &told[3], &told[5]],
-        [
-            "builder-checks",
-            "2",
-            "stands",
-            "BUILDER_COVER=1 make builder-checks 'CRATE=b a'"
-        ]
-    );
-    assert!(told[2].ends_with('Z'));
-    let log = std::fs::read_to_string(&told[4]).unwrap();
-    assert!(log.contains("two FAILED"));
-    // its text moved, then a crate it did not read, then the code
-    put(&w.tree.join("specs/x/plan.md"), "a figure\n");
-    assert_eq!(last(&w, "0")[3], "beside");
-    let apart = w.tree.join("rust/c/src/lib.rs");
-    put(&apart, "fn x() {}\n");
-    assert_eq!(last(&w, "0")[3], "moved");
-    std::fs::remove_file(apart).unwrap();
-    assert_eq!(last(&w, "0")[3], "beside");
-    put(&w.tree.join("rust/new.rs"), "fn x() {}\n");
-    assert_eq!(last(&w, "0")[3], "moved");
-    // the tree's check from before its task took it is another's
-    assert_eq!(last(&w, "9999999999"), [""]);
-    // asked from another directory, it is asked there again
-    let away = format!("cd {}/specs && make -C .. rust-test", w.tree.display());
-    shell(&w, "cd specs && make -C .. rust-test");
-    assert_eq!(last(&w, "0")[0], "builder-checks");
-    let kept = l7r_event_log::guards::event_log_hooks::own_git_dir(&w.tree).join("last-run");
-    let ran = std::fs::read_dir(kept).unwrap().flatten();
-    let mut asked = ran
-        .filter(|f| f.path().extension().is_some_and(|e| e == "ran"))
-        .map(|f| std::fs::read_to_string(f.path()).unwrap());
-    assert!(asked.any(|t| t.contains(&away)), "{away}");
-}
-
-// Two trees' stand-ins on one PATH: a suite that runs this one in a fixture's tree, inside a call of a tree's own. A stand-in that took
-// out itself alone would find the other as its make, and follow the run it is in.
-// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
-#[test]
-fn another_tree_s_stand_in_on_the_path_is_no_make() {
-    let w = built("last-run-two");
-    let other = w.base.join("other/scripts/gates");
-    for f in ["last-run.sh", "last-run/make"] {
-        let text = std::fs::read_to_string(w.tree.join("scripts/gates").join(f)).unwrap();
-        std::fs::create_dir_all(other.join(f).parent().unwrap()).unwrap();
-        l7r_base::testkit::write_executable(&other.join(f), &text);
-    }
-    let path = format!(
-        "PATH=\"$PWD/scripts/gates/last-run:{}/last-run:$PATH\"",
-        other.display()
-    );
-    let (text, runs) = shell(&w, &format!("export {path}; timeout 60 {CHECK}; echo $?"));
-    assert_eq!((text.as_str(), runs), ("one\n2", 1));
 }
 
 // Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
@@ -360,7 +168,7 @@ fn every_other_call_is_left_alone() {
     let bare = ask(&w, "PreToolUse", "a1", &format!("{CHECK} # LAST_RUN_OK"));
     assert!(matches!(bare[..], [Answer::Refuse(_)]));
     // a torn line says nothing
-    let kept = l7r_event_log::guards::event_log_hooks::own_git_dir(&w.tree).join("last-run");
+    let kept = own_git_dir(&w.tree).join("last-run");
     put(&kept.join("said-toolu_1"), "torn\n");
     assert!(ask(&w, "PostToolUse", "a1", CHECK).is_empty());
     // a tree from before the stand-in
@@ -368,4 +176,5 @@ fn every_other_call_is_left_alone() {
     assert!(ask(&w, "PreToolUse", "a1", CHECK).is_empty());
 }
 
-mod detached;
+mod decisions;
+mod e2e;

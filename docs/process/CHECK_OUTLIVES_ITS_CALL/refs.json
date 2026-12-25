@@ -87,10 +87,8 @@
     "rust/gate/crates/rustc/src/rustc/tests/own_writes/e2e.rs",
     "rust/guard/builders/src/guards/last_run_hooks.rs",
     "rust/guard/builders/src/guards/last_run_hooks/tests.rs",
-    "rust/guard/builders/src/guards/last_run_hooks/tests/detached.rs",
-    "rust/guard/builders/src/guards/last_run_hooks/tests/detached/hand_in.rs",
-    "rust/guard/builders/src/guards/last_run_hooks/tests/detached/plan_review.rs",
-    "rust/guard/builders/src/guards/last_run_hooks/tests/detached/unread.rs",
+    "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",
+    "rust/guard/builders/src/guards/last_run_hooks/tests/e2e.rs",
     "scripts/container/builder/common.md",
     "scripts/gates/last-run.sh"
   ],
@@ -185,7 +183,7 @@
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
-      "name": "rust/guard/builders/src/guards/last_run_hooks/tests/detached.rs"
+      "name": "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs"
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
@@ -251,42 +249,50 @@
     },
     {
       "file": "rust/guard/builders/src/guards/last_run_hooks/tests.rs",
-      "rule": "CHECK_OUTLIVES_ITS_CALL.resumed_builder_told"
+      "rule": "CHECK_OUTLIVES_ITS_CALL.hand_in_followed"
     },
     {
       "file": "rust/guard/builders/src/guards/last_run_hooks/tests.rs",
       "rule": "CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted"
     },
     {
-      "file": "rust/guard/builders/src/guards/last_run_hooks/tests/detached.rs",
+      "file": "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",
       "rule": "CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone"
     },
     {
-      "file": "rust/guard/builders/src/guards/last_run_hooks/tests/detached.rs",
-      "rule": "CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted"
-    },
-    {
-      "file": "rust/guard/builders/src/guards/last_run_hooks/tests/detached.rs",
-      "rule": "CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run"
-    },
-    {
-      "file": "rust/guard/builders/src/guards/last_run_hooks/tests/detached/hand_in.rs",
+      "file": "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",
       "rule": "CHECK_OUTLIVES_ITS_CALL.hand_in_followed"
     },
     {
-      "file": "rust/guard/builders/src/guards/last_run_hooks/tests/detached/hand_in.rs",
+      "file": "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",
+      "rule": "CHECK_OUTLIVES_ITS_CALL.resumed_builder_told"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",
       "rule": "CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted"
     },
     {
-      "file": "rust/guard/builders/src/guards/last_run_hooks/tests/detached/plan_review.rs",
-      "rule": "CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted"
+      "file": "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",
+      "rule": "CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run"
     },
     {
-      "file": "rust/guard/builders/src/guards/last_run_hooks/tests/detached/unread.rs",
+      "file": "rust/guard/builders/src/guards/last_run_hooks/tests/e2e.rs",
       "rule": "CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone"
     },
     {
-      "file": "rust/guard/builders/src/guards/last_run_hooks/tests/detached/unread.rs",
+      "file": "rust/guard/builders/src/guards/last_run_hooks/tests/e2e.rs",
+      "rule": "CHECK_OUTLIVES_ITS_CALL.hand_in_followed"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/last_run_hooks/tests/e2e.rs",
+      "rule": "CHECK_OUTLIVES_ITS_CALL.resumed_builder_told"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/last_run_hooks/tests/e2e.rs",
+      "rule": "CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/last_run_hooks/tests/e2e.rs",
       "rule": "CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run"
     },
     {

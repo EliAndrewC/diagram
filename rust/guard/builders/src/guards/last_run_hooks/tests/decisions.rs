@@ -1,0 +1,577 @@
+// What `last-run.sh` decides, asked on values: one `bash` a test sources the real script, which then starts nothing, and calls its
+// decisions with the readings - the code, the locks, the pauses, git - given as shell functions of the test's own. What git and the
+// kernel really say is `e2e`'s.
+
+use l7r_base::tempdir::TempDir;
+
+// What `body` prints in an empty directory, the script sourced ahead of it. Its environment is a PATH alone, so no knob of the check
+// these tests run in is one of theirs.
+fn told(tag: &str, body: &str) -> String {
+    let dir = TempDir::new(&format!("last-run-{tag}"));
+    let script = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../scripts/gates/last-run.sh"
+    );
+    let out = std::process::Command::new("bash")
+        .args(["--norc", "-c", &format!("source '{script}'\n{body}")])
+        .current_dir(dir.path())
+        .env_clear()
+        .env("PATH", std::env::var_os("PATH").unwrap())
+        .output()
+        .unwrap();
+    let said = String::from_utf8(out.stdout).unwrap();
+    format!("{said}{}", String::from_utf8_lossy(&out.stderr))
+}
+
+// Each line `body` prints beside the line expected of it.
+fn check(tag: &str, body: &str, expected: &[&str]) {
+    let said = told(tag, body);
+    assert_eq!(said.lines().collect::<Vec<_>>(), expected);
+}
+
+// Catches a goal that may write, a flag that runs nothing or reads other rules, or a new run asked for by name, answered from an old
+// run; and a hand-in begun beside another goal, which would hold it to its call.
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
+// Asserts CHECK_OUTLIVES_ITS_CALL.hand_in_followed.
+#[test]
+fn the_words_say_what_is_kept_what_is_make_s_own_and_what_is_refused() {
+    check(
+        "words",
+        r#"
+        of() { read_words "$@"; echo "$how|$goals|$at|$own|$crates|$hand|$other"; }
+        of builder-checks CRATE='a b'
+        CRATE=c of rust-test RUST_OWN=HEAD
+        of -C /t rust-test
+        of -sk --no-print-directory --directory=/t -j 2 rust-test
+        of -C/t -j rust-test --jobs=3 -j4 --jobs 5
+        of -k rust-test builder-checks FRESH=
+        of builder-done T=T06 FRESH=1
+        for words in '' 'rust-test other' '-f Makefile rust-test' '-n rust-test' 'rust-test FRESH=1' '--file=x rust-test' 'CRATE=a'; do
+          read_words $words; echo "$how"
+        done
+        of builder-done builder-checks T=T06
+        of other builder-done T=T06
+        "#,
+        &[
+            "check|builder-checks|.||a b||",
+            "check|rust-test|.|HEAD|c||",
+            "check|rust-test|/t||||",
+            "check|rust-test|/t||||",
+            "check|rust-test|/t||||",
+            "check|rust-test builder-checks|.||||",
+            "check|builder-done|.|||1|",
+            "make",
+            "make",
+            "make",
+            "make",
+            "make",
+            "make",
+            "make",
+            "refused|builder-done|.|||1|builder-checks",
+            "refused||.|||1|other",
+        ],
+    );
+}
+
+// A green asked again with its crates in another order, or one named twice, must not run whole again; a value make itself works out is
+// read as it was typed.
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
+#[test]
+fn crates_in_another_order_or_named_twice_are_the_same_ask() {
+    check(
+        "order",
+        r#"
+        hand=''
+        for crates in 'b a  c' 'a b c' 'c b a b' '$(word 2,b a)'; do in_order "$crates"; echo; done
+        hand=1; in_order 'b a'; echo
+        hand=''
+        knobs() { [ -z "${CRATE:-}" ] || echo CRATE; }
+        PWD=/t
+        asked_as rust-test CRATE='b a'
+        CRATE='b a' asked_as rust-test
+        "#,
+        &[
+            "a b c",
+            "a b c",
+            "a b c",
+            "$(word 2,b a)",
+            "b a",
+            "/t",
+            "rust-test",
+            "CRATE=a\\ b",
+            "/t",
+            "rust-test",
+            "CRATE=a\\ b",
+        ],
+    );
+}
+
+// A builder the runner starts carries the launcher's own names for its binary, set anew at each `l7r-gate.sh` call, and `make
+// rust-test` exports its fresh-run knob empty: neither is another check. The escape the plan review's asks read is.
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
+#[test]
+fn the_launcher_s_own_variables_are_no_knob_of_a_check() {
+    check(
+        "knobs",
+        r#"
+        export L7R_GATE_BUILD=x L7R_GATE_FRESH=/b L7R_GATE_STARTED=/b L7R_GATE_TREE=t L7R_GATE_KEPT=k L7R_RUST_FRESH='' OTHER=1
+        knobs
+        export L7R_GATE_OWN_BUILD=1 L7R_RUST_FRESH=1 L7R_TESTS_X=1 BUILDER_COVER=1 DEFER_FORM_OK=why ONLY=x CRATE=a RUST_OWN=r
+        echo $(knobs)
+        "#,
+        &["BUILDER_COVER CRATE DEFER_FORM_OK L7R_GATE_OWN_BUILD L7R_RUST_FRESH L7R_TESTS_X ONLY RUST_OWN"],
+    );
+}
+
+// The brief of the next builder quotes it.
+// Asserts CHECK_OUTLIVES_ITS_CALL.resumed_builder_told.
+#[test]
+fn the_command_is_told_as_it_can_be_asked_again() {
+    check(
+        "command",
+        r#"
+        knobs() { [ -z "${BUILDER_COVER:-}" ] || echo BUILDER_COVER; }
+        git() { echo "$top"; }
+        top=$PWD
+        BUILDER_COVER=1 command_asked builder-checks 'CRATE=b a'
+        cd /
+        command_asked -C .. rust-test
+        "#,
+        &[
+            "BUILDER_COVER=1 make builder-checks 'CRATE=b a'",
+            "cd / && make -C .. rust-test",
+        ],
+    );
+}
+
+// The words of a hand-in are its own alone, a message exported among them: a knob another version of the script wrote is dropped.
+// Asserts CHECK_OUTLIVES_ITS_CALL.hand_in_followed.
+#[test]
+fn a_hand_in_s_words_hold_what_was_exported_for_it_and_no_knob_of_a_check() {
+    check(
+        "hand-words",
+        r#"
+        hand=1
+        export MSG=$'a\n\nDecisions: none' BUILDER_LINT=1 L7R_GATE_STARTED=1
+        PWD=/t
+        asked_as builder-done T=T06
+        printf 'T=T06\nL7R_GATE_STARTED=1\nCRATE=a\n' | hand_words
+        "#,
+        &[
+            "/t",
+            "builder-done",
+            "T=T06",
+            "MSG=a",
+            "",
+            "Decisions: none",
+            "T=T06",
+        ],
+    );
+}
+
+// The hand-in's apply onto staging may lay another version of the script in the tree, whose names differ: the next ask finds its run by
+// what it says, the newest of two, and one in other words is refused only while one is under way.
+// Asserts CHECK_OUTLIVES_ITS_CALL.hand_in_followed.
+#[test]
+fn a_hand_in_is_found_by_its_own_words_and_one_in_other_words_while_it_lives() {
+    check(
+        "hands",
+        r#"
+        lives() { [[ " $live " == *" ${1##*/} "* ]]; }
+        asked='T=T06' live=''
+        mkdir -p live/check live/old live/new live/other
+        own_hand_in live
+        printf 'T=T06\nL7R_GATE_STARTED=1\n' > live/old/hand
+        echo T=T06 > live/new/hand
+        echo T=T07 > live/other/hand
+        touch -d 2026-01-01 live/old/hand
+        own_hand_in live
+        other_hand_in live live/new
+        echo living
+        live='new other'
+        other_hand_in live live/new
+        "#,
+        &["live/none", "live/new", "living", "T=T07"],
+    );
+}
+
+// The code read as each of `codes` in turn, `red` a read that fails.
+const READINGS: &str = r#"
+    code() {
+      local now rest
+      { read -r now; mapfile -t rest; } < codes
+      printf '%s\n' "${rest[@]}" > codes
+      [ "$now" != red ] || return 1
+      echo "$now"
+    }
+    sleep() { slept=" after $1 s"; }
+"#;
+
+// A git call that fails on a busy machine must not pass for code that moved; a rewrite of the checks' own under way is looked at again;
+// and an ask that read the moved code once goes by it where no later look can.
+// Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
+#[test]
+fn a_run_s_code_has_moved_only_where_two_looks_or_the_ask_say_so() {
+    let body = r#"
+        mkdir run
+        of() {
+          echo "$1" > run/state; printf '%s\n' $2 > codes; slept=''
+          if stands run "${3:-}"; then echo "stands$slept"; else echo "moved$slept"; fi
+        }
+        of old old
+        of old 'new old'
+        of old 'new new'
+        of old 'red red'
+        of old 'new red'
+        of old 'red red' new
+        of old 'red old' new
+        of old 'red red' old
+        of unread new
+    "#;
+    check(
+        "stands",
+        &format!("{READINGS}{body}"),
+        &[
+            "stands",
+            "stands after 2 s",
+            "moved after 2 s",
+            "stands",
+            "stands after 2 s",
+            "moved after 2 s",
+            "stands after 2 s",
+            "stands",
+            "stands",
+        ],
+    );
+}
+
+// The checks say their own rewrite of the code once: a read that fails there is tried again, or it is not known what the run checks.
+// Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
+#[test]
+fn the_state_a_check_says_is_read_three_times_before_it_is_unread() {
+    let body = r#"
+        state() { code; }
+        for reads in 'x' 'red x' 'red red x' 'red red red x'; do
+          printf '%s\n' $reads > codes; slept=''
+          state_said; echo "$?$slept"
+        done
+    "#;
+    check(
+        "state",
+        &format!("{READINGS}{body}"),
+        &[
+            "x",
+            "0",
+            "x",
+            "0 after 1 s",
+            "x",
+            "0 after 1 s",
+            "1 after 1 s",
+        ],
+    );
+}
+
+// Catches a run started over though it stands, one answered though its code moved, one stopped under the call that reads it, and an end
+// told twice.
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
+// Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
+#[test]
+fn an_ask_follows_tells_leaves_stops_or_begins_by_how_the_last_run_stands() {
+    check(
+        "pick",
+        r#"
+        lives() { [[ $is == *live* ]]; }
+        followed() { [[ $is == *read-by-a-call* ]]; }
+        stands() { [[ $is != *moved* ]]; }
+        of() {
+          is=$1 again=${2:-} run=${1// /-}; echo code > "$run/state"
+          [[ $is != *ended* ]] || echo 2 > "$run/rc"
+          [[ $is != *given* ]] || : > "$run/given"
+          [[ $is != *unread* ]] || echo unread > "$run/state"
+          printf '%s: ' "$is${again:+, asked again}"; pick "$run" code
+        }
+        mkdir none live live-unread live-moved live-moved-read-by-a-call ended ended-moved ended-given ended-unread
+        of none
+        of live
+        of 'live unread'
+        of 'live moved'
+        of 'live moved read-by-a-call'
+        of ended
+        of 'ended moved'
+        of 'ended given'
+        of 'ended unread'
+        of ended 1
+        of live 1
+        "#,
+        &[
+            "none: new",
+            "live: follow",
+            "live unread: follow",
+            "live moved: stop",
+            "live moved read-by-a-call: left",
+            "ended: over",
+            "ended moved: stop",
+            "ended given: new",
+            "ended unread: new",
+            "ended, asked again: new",
+            "live, asked again: follow",
+        ],
+    );
+}
+
+// The run's own watch ends it only where no call follows it and its code moved, and never signals group 0 or 1.
+// Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
+#[test]
+fn a_run_is_stopped_only_unread_and_moved_and_by_its_own_group() {
+    check(
+        "stopped",
+        r#"
+        kill() { echo "kill $*"; }
+        [ "$(type -t kill)" = function ] || exit
+        mkdir run
+        flock() { return "$held"; }
+        lives() { [ -n "$live" ]; }
+        live=1 held=0
+        for pid in 0 1 -5 x ''; do echo "$pid" > run/pid; stopped run; done
+        echo 99999999 > run/pid
+        live=''; stopped run
+        live=1; echo ends; stopped run
+        held=1; echo holds on; stopped run
+        stopped() { echo stopped; }
+        followed() { return "$by"; }
+        stands() { return "$still"; }
+        echo looks
+        by=0 still=1; looked run
+        by=1 still=0; looked run
+        by=1 still=1; looked run
+        "#,
+        &[
+            "ends",
+            "kill -TERM -- -99999999",
+            "holds on",
+            "kill -TERM -- -99999999",
+            "kill -KILL -- -99999999",
+            "looks",
+            "stopped",
+        ],
+    );
+}
+
+// A green over text that moved is asked once more, since something in the check may read it; a red is told as it ended.
+// Asserts CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run.
+#[test]
+fn a_followed_end_is_told_by_what_moved_beside_its_code() {
+    check(
+        "told",
+        r#"
+        mkdir run; echo code > run/state; echo text > run/beside
+        side() { echo "$now"; }
+        now=text; told_as run 0; told_as run 2
+        now=other; told_as run 0; told_as run 2
+        echo unread > run/state; told_as run 0
+        "#,
+        &["whole", "whole", "green", "red", "unread"],
+    );
+}
+
+// A run cut, or one whose tree moved under it, must answer no later ask.
+#[test]
+fn a_run_is_kept_for_the_code_it_left_unless_it_was_cut_or_its_tree_moved() {
+    check(
+        "kept-by",
+        r#"
+        mkdir run; echo fine > run/part; echo code > run/state; echo text > run/beside
+        code() { echo "$c"; }
+        side() { echo "$s"; }
+        key() { printf '%s+%s' "$1" "$2"; }
+        hand='' c=code s=text
+        of() { printf '%s: ' "$1"; kept_by run "$2"; echo; }
+        of green 0; of red 2; of signal 143
+        c=new; of 'code moved' 0; c=code
+        s=new; of 'text moved' 0; s=text
+        hand=1; of hand-in 0; hand=''
+        echo 'make: *** [Makefile:2: x] Terminated' > run/part; of cut 2
+        echo fine > run/part; : > run/state; c=''; of 'no state' 0; c=code
+        echo code > run/state; rm run/beside; s=''; of 'nothing beside' 0
+        "#,
+        &[
+            "green: code+text",
+            "red: code+text",
+            "signal: ",
+            "code moved: ",
+            "text moved: ",
+            "hand-in: ",
+            "cut: ",
+            "no state: ",
+            "nothing beside: ",
+        ],
+    );
+}
+
+// The kept output is printed with its run's exit, and said to the guard once a call; the escape and a hand-in are never answered so.
+#[test]
+fn a_kept_output_answers_with_its_exit_and_leaves_the_guard_a_line() {
+    check(
+        "kept",
+        r#"
+        store=. k=K id=toolu_1 again='' hand='' goals=rust-test
+        (kept); echo "none: $?"
+        echo two FAILED > K.log; echo 2 > K.rc
+        touch -d 2026-01-02T03:04:05Z K.log
+        (kept); echo "$?"
+        cat said-toolu_1
+        again=1; (kept); echo "again: $?"
+        hand=1; said 2 K.log; mapfile -t lines < said-toolu_1; echo ${#lines[@]}
+        "#,
+        &[
+            "none: 0",
+            "two FAILED",
+            "2",
+            "rust-test\t2\t2026-01-02T03:04:05Z\t./K.log",
+            "again: 0",
+            "1",
+        ],
+    );
+}
+
+// `b` builds on `a` and `d`; `c` stands apart; `a/in` stands in a directory of its own under `a`. A check of `a` reads `b`, built on it,
+// and `d`, which `b` builds on; a `rust-test` of it reads `a` alone.
+// Asserts CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run.
+#[test]
+fn a_crate_the_check_neither_names_nor_builds_is_set_apart() {
+    check(
+        "apart",
+        r#"
+        mkdir -p rust/a/in rust/b rust/c rust/d
+        for name in a c d a/in; do printf '[package]\nname = "x"\n' > "rust/$name/Cargo.toml"; done
+        printf '[package]\nname = "b"\n[dependencies]\na = { path = "../a" }\nd = { path = "../d" }\n' > rust/b/Cargo.toml
+        printf '[workspace]\n' > rust/Cargo.toml
+        all=$(printf '%s\n' rust/Cargo.toml rust/a/Cargo.toml rust/a/in/Cargo.toml rust/b/Cargo.toml rust/c/Cargo.toml rust/d/Cargo.toml rust/gone/Cargo.toml)
+        of() { goals=$1 crates=$2; echo "$1 $2:"; apart_of <<< "$all"; }
+        of builder-checks a
+        of rust-test rust/a
+        of rust-test a/in
+        of builder-checks 'c gone'
+        of builder-checks ''
+        echo none; apart_of < /dev/null
+        "#,
+        &[
+            "builder-checks a:",
+            "rust/a/in",
+            "rust/c",
+            "rust-test rust/a:",
+            "rust/a/in",
+            "rust/b",
+            "rust/c",
+            "rust/d",
+            "rust-test a/in:",
+            "rust/b",
+            "rust/c",
+            "rust/d",
+            "builder-checks c gone:",
+            "builder-checks :",
+            "none",
+        ],
+    );
+}
+
+// What the checks read as text alone stands beside the code: a plan section, a process note, a crate's own notes. A setting does not,
+// nor does a file placed nowhere.
+// Asserts CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run.
+#[test]
+fn a_file_is_code_unless_it_is_placed_beside_it() {
+    check(
+        "among",
+        r#"
+        aside rust/c
+        files=$(printf '%s\n' specs/x/plan.md docs/process/x.md rust/a/CLAUDE.md rust/a/guide/1.md rust/c/src/lib.rs docs/settings/x.json rust/cc/lib.rs rust/a/x.md new Makefile)
+        echo beside:; among "${BESIDE[@]}" <<< "$files"
+        echo settings:; among docs/settings <<< "$files"
+        echo code:; among "${CODE[@]}" <<< "$files"
+        "#,
+        &[
+            "beside:",
+            "specs/x/plan.md",
+            "docs/process/x.md",
+            "rust/a/CLAUDE.md",
+            "rust/a/guide/1.md",
+            "rust/c/src/lib.rs",
+            "settings:",
+            "docs/settings/x.json",
+            "code:",
+            "rust/cc/lib.rs",
+            "rust/a/x.md",
+            "new",
+            "Makefile",
+        ],
+    );
+}
+
+// A first tier's check stands before a later part of one that is green, never before a red; one from before the time asked is another
+// task's, and one whose words were never written down is passed over.
+// Asserts CHECK_OUTLIVES_ITS_CALL.resumed_builder_told.
+#[test]
+fn the_last_kept_check_is_the_first_tier_s_or_a_later_red() {
+    check(
+        "last",
+        r#"
+        for run in 'part rust-test 0' 'whole builder-checks 2' 'later rust-test 0' 'red rust-test 2'; do
+          read -r name goal rc <<< "$run"
+          echo "$goal" > "$name.ran"; echo "$rc" > "$name.rc"
+        done
+        of() { last_of "$@"; echo "${found:-none}"; }
+        of 0
+        of 0 '1100.5 part.rc' '1101.5 torn.rc'
+        of 0 '1300.5 later.rc' '1100.5 part.rc' '1200.5 whole.rc'
+        of 0 '1300.5 later.rc' '1400.5 red.rc' '1200.5 whole.rc'
+        of 1201.9 '1300.5 later.rc' '1200.5 whole.rc'
+        "#,
+        &["none", "part.rc", "whole.rc", "red.rc", "later.rc"],
+    );
+}
+
+// The brief of the next builder rests on it: a check told as standing over code that moved would be handed in unchecked.
+// Asserts CHECK_OUTLIVES_ITS_CALL.resumed_builder_told.
+#[test]
+fn the_last_kept_check_is_told_with_its_exit_and_whether_the_code_stands() {
+    check(
+        "last-said",
+        r#"
+        state() { echo "$c"; }
+        beside() { echo "$s"; }
+        printf '%s\n' rust-test code text 'make rust-test ONLY=x' > a.ran
+        echo 1 > a.rc; touch -d 2026-01-02T00:00:01Z a.rc
+        c=code s=text; last_said a.rc
+        s=new; last_said a.rc
+        c=new; last_said a.rc
+        "#,
+        &[
+            "rust-test\t1\t2026-01-02T00:00:01Z\tstands\ta.log\tmake rust-test ONLY=x",
+            "rust-test\t1\t2026-01-02T00:00:01Z\tbeside\ta.log\tmake rust-test ONLY=x",
+            "rust-test\t1\t2026-01-02T00:00:01Z\tmoved\ta.log\tmake rust-test ONLY=x",
+        ],
+    );
+}
+
+// A stand-in that took itself alone off the PATH would find another tree's as its make, and follow the run it is in. The words a make was
+// started with are the hand-in's without its name and its -C, however that is spelled.
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
+#[test]
+fn every_tree_s_stand_in_leaves_the_path_and_a_make_s_words_leave_its_directory() {
+    check(
+        "path",
+        r#"
+        (PATH=/a/scripts/gates/last-run:/bin:/b/scripts/gates/last-run/:/c/last-run; bare_path; echo)
+        for given in 'make builder-done T=T06' 'make -C ../b10 builder-done T=T06' 'make --directory=x -Cy builder-done T=T06' 'make --directory x builder-done T=T06'; do
+          make_words $given; echo "${words[*]}"
+        done
+        "#,
+        &[
+            "/bin:/c/last-run",
+            "builder-done T=T06",
+            "builder-done T=T06",
+            "builder-done T=T06",
+            "builder-done T=T06",
+        ],
+    );
+}
