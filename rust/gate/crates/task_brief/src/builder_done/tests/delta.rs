@@ -82,6 +82,8 @@ fn a_new_file_under_a_root_scratch_directory_is_refused() {
         "tmp/a/b.json",
     ] {
         assert_eq!(strays(&[(" M", "scripts/a.py"), ("??", stray)]), [stray]);
+        // staged whole, and named to the index alone (`git add -N`), whose `A` is the second letter
+        assert_eq!(strays(&[("A ", stray), (" A", stray)]), [stray, stray]);
     }
     // a tracked scratch file's removal and a `tmp/` below the root are work
     let gone = (" D", "scratchpad/483-t54-done.log");

@@ -50,3 +50,12 @@
   - `measurements/results/2026-12-25T05-19-31Z/` - 23 scratch files added on `staging` since 2026-11-20, none of them since
     `scratch_set_aside` landed on 2026-12-20, and none standing.
 - **Reopens**: a rule on a builder's scratch at the hand-in that this card does not hold.
+
+## One staged by force too (2026-12-25, 527 T62)
+
+- **Weighed**: a file of `.scratch/` or a root `.out` put into the index by `git add -f`, which the set-aside, asking for untracked
+  files alone, left to be committed (528 T04's reading of the code; 527 T62's test showed it): set it aside or refuse it.
+- **Rejected**: refusing it: the same file untracked is set aside, and staging it does not make it work.
+- **Taken**: `scratch_set_aside` takes what the index holds and HEAD does not, and puts it back untracked; `root_scratch_refused`
+  takes a file named to the index alone (`git add -N`), which it had passed.
+- **Reopens**: a file that is work, new under one of these places.

@@ -116,7 +116,8 @@ pub(super) fn stray(changed: &[(String, String)]) -> Vec<String> {
     changed
         .iter()
         .filter(|(xy, path)| {
-            (xy == "??" || xy.starts_with('A'))
+            // ` A` is `git add -N`'s: named to the index, its content not yet there
+            (xy == "??" || xy.contains('A'))
                 && (!path.contains('/') && scratch(path)
                     || SCRATCH_DIRS.iter().any(|d| path.starts_with(d)))
         })

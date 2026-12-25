@@ -16,8 +16,8 @@ task's work and lands. Neither the tests nor the lint sees it, and one such file
 - `scratch_set_aside`: the files are moved away once for the whole run, so that one move covers every staging of it. They are put
   back because they are the builder's, who may still read them.
   - The move stands beside `.gitignore`, which names the same places, for a tree whose ignore file lacks them.
-  - The code falls short in one case: a file there that a builder staged by force (`git add -f`) is no longer untracked, so it
-    is not moved, and it is committed.
+  - A file there that a builder staged by force (`git add -f`, or `git add -N`) is taken out of the index too: staging it does not
+    make it work, and the hand-in would commit it. New is told against the tree's HEAD, so a file HEAD holds is work.
   - `.scratch/` and `.out` are the places builders were found to use that the refusal did not take. Why these are set aside where
     the other places are refused is not recorded, nor why `.scratch/` is taken at the root alone.
   - Only the root's `.out` files are taken: one below the root is work.

@@ -906,6 +906,68 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T62": {
+   "section_sha256": "2b545ba25da1ab7ba3df57706dd8c6bb00ed876c129746bee772463d4f578819",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The set-aside takes files the index holds and HEAD does not, beside the untracked ones, and takes them out of the index",
+     "class": "within",
+     "why": "This is the task line's own defect, a force-staged scratch file committed by the hand-in, fixed for both places it names."
+    },
+    {
+     "id": "D2",
+     "summary": "New staged files are found by comparing the index with HEAD, not by git diff --cached --diff-filter=A",
+     "class": "within",
+     "why": "A choice of method that covers more (git add -N too), and leaves out no case asked for."
+    },
+    {
+     "id": "D3",
+     "summary": "Files are moved first and the index changed after; a staged file gone from disk only leaves the index",
+     "class": "within",
+     "why": "Ordering that keeps a failed move reversible; the file is still kept out of the commit."
+    },
+    {
+     "id": "D4",
+     "summary": "A file HEAD holds, its change or its removal, stays work",
+     "class": "within",
+     "why": "Existing behavior the plan's constraints state; the task is about scratch a builder newly staged, not files already tracked."
+    },
+    {
+     "id": "D5",
+     "summary": "The printed line keeps its wording, its count now including staged files",
+     "class": "within",
+     "why": "The task asks nothing of the message, and the count stays true."
+    },
+    {
+     "id": "D6",
+     "summary": "root_scratch_refused also takes A in the second status place, so a git add -N log is refused",
+     "class": "within",
+     "why": "The same cause at the sibling reader; it widens the check and exempts nothing."
+    },
+    {
+     "id": "D7",
+     "summary": "A staged root .out with a task's prefix is set aside where it was refused",
+     "class": "within",
+     "why": "The task line asks that a forced root *.out not be committed; set aside, it is not, and it is treated as the same file untracked already is."
+    },
+    {
+     "id": "D8",
+     "summary": "Scratch in a commit made by hand is not read",
+     "class": "within",
+     "why": "The task line is about what the hand-in commits; the plan reports this limit as already stated in why.md and adds no new exemption."
+    },
+    {
+     "id": "D9",
+     "summary": "The rule's card, why.md and history.md are brought to the new behavior in the same commit, with tests for each case",
+     "class": "within",
+     "why": "Keeps the rule's text true to the code; narrows nothing."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1265,6 +1327,18 @@
   },
   "### T29 Approach (checklist part A)": {
    "sha256": "ac2d0cee328b634ae3925740af476b78cb00e5c6bb62028de4f7b50d11ab0696",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T62 (a scratch file staged by force is committed by its hand-in; 528 T04's reading of the code, 2026-12-25)": {
+   "sha256": "94bd3a8966f469ee3493311439de533a420267ad36b8ccbfdf102b98d8445647",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T62 Approach (checklist part A)": {
+   "sha256": "29bb661afd69fc2ad40f2ee01042c35b0c12f798df4dec6283d4679fe78b6f3b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -3330,6 +3404,70 @@
      "summary": "Faults 1 and 3 are shown failing on the old code first, correct commands tested beside each; order with T22 and T26 is free",
      "class": "within",
      "why": "How the work is shown; narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T62 (a scratch file staged by force is committed by its hand-in; 528 T04's reading of the code, 2026-12-25)",
+    "### T62 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The set-aside takes files the index holds and HEAD does not, beside the untracked ones, and takes them out of the index",
+     "class": "within",
+     "why": "This is the task line's own defect, a force-staged scratch file committed by the hand-in, fixed for both places it names."
+    },
+    {
+     "id": "D2",
+     "summary": "New staged files are found by comparing the index with HEAD, not by git diff --cached --diff-filter=A",
+     "class": "within",
+     "why": "A choice of method that covers more (git add -N too), and leaves out no case asked for."
+    },
+    {
+     "id": "D3",
+     "summary": "Files are moved first and the index changed after; a staged file gone from disk only leaves the index",
+     "class": "within",
+     "why": "Ordering that keeps a failed move reversible; the file is still kept out of the commit."
+    },
+    {
+     "id": "D4",
+     "summary": "A file HEAD holds, its change or its removal, stays work",
+     "class": "within",
+     "why": "Existing behavior the plan's constraints state; the task is about scratch a builder newly staged, not files already tracked."
+    },
+    {
+     "id": "D5",
+     "summary": "The printed line keeps its wording, its count now including staged files",
+     "class": "within",
+     "why": "The task asks nothing of the message, and the count stays true."
+    },
+    {
+     "id": "D6",
+     "summary": "root_scratch_refused also takes A in the second status place, so a git add -N log is refused",
+     "class": "within",
+     "why": "The same cause at the sibling reader; it widens the check and exempts nothing."
+    },
+    {
+     "id": "D7",
+     "summary": "A staged root .out with a task's prefix is set aside where it was refused",
+     "class": "within",
+     "why": "The task line asks that a forced root *.out not be committed; set aside, it is not, and it is treated as the same file untracked already is."
+    },
+    {
+     "id": "D8",
+     "summary": "Scratch in a commit made by hand is not read",
+     "class": "within",
+     "why": "The task line is about what the hand-in commits; the plan reports this limit as already stated in why.md and adds no new exemption."
+    },
+    {
+     "id": "D9",
+     "summary": "The rule's card, why.md and history.md are brought to the new behavior in the same commit, with tests for each case",
+     "class": "within",
+     "why": "Keeps the rule's text true to the code; narrows nothing."
     }
    ]
   }
