@@ -1070,6 +1070,19 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T23": {
+   "section_sha256": "47ed90662a88d616ff4313f4c4950224f7b523805f18118379d05bd21672f2e1",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:527-lane-builder-followups-17#T23@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T23's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1465,6 +1478,18 @@
   },
   "### T68 Approach (checklist part A)": {
    "sha256": "8e1ea4589dd7679a6c8db5b50f31f16f5d42b404b2cf8bec0cdaca79a2ac94fa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T23 (524 T58's process-drift finding: `cut_conflict` misses a merge behind a script's own word or `--config-env`)": {
+   "sha256": "2c3acbf1dc48b948941327596d560683b93829decfd02802f189fa001f16733b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T23 Approach (checklist part A)": {
+   "sha256": "4a0a942f756d57e9bc5ed59d6d314ff80daf98c10d076957141c22b6c80aac98",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -3701,6 +3726,133 @@
      "class": "within",
      "why": "The three cases that owe nothing are outside trigger_owes as the task line quotes it (re-reviewed after a CLEAR, changed by more than a typo)."
     }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T23 (524 T58's process-drift finding: `cut_conflict` misses a merge behind a script's own word or `--config-env`)",
+    "### T23 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T23-fix-words",
+     "summary": "conflict.rs steps over the leading script words of disk_walk.rs's KEYWORDS, then the wrappers, for the merge, the cutter and the later --diff-filter=U check alike",
+     "class": "within",
+     "why": "The task line names exactly this defect (then, do, else not stepped over); reading the later check the same way keeps correct work passing."
+    },
+    {
+     "id": "T23-fix-valued",
+     "summary": "conflict.rs reads the parent module's GIT_VALUED and drops its own list",
+     "class": "within",
+     "why": "The task line asks that --config-env be known as a valued option; one shared list does that."
+    },
+    {
+     "id": "T23-compound",
+     "summary": "A compound piped as a whole (loop or if closed by fi, done, esac, then | tail) is refused too",
+     "class": "within",
+     "why": "The decided text covers a merge piped into head, tail or grep that can hide its CONFLICT lines; this shape hides the same lines, so it is the rule applied, not an addition to it."
+    },
+    {
+     "id": "T24-whole-history",
+     "summary": "whole_history steps over --config-env <value>, built here as T24",
+     "class": "within",
+     "why": "The same missing option in a sister check of the same decision, fixed; nothing is reduced."
+    },
+    {
+     "id": "T23-near-misses",
+     "summary": "Still passed: --abort in an if, a merge in an earlier if with another command piped, a loop sent to a log file, the check after the merge inside an if",
+     "class": "within",
+     "why": "In none of these are the merge's CONFLICT lines cut away unseen, so the decided text does not reach them."
+    },
+    {
+     "id": "T23-left-other-checks",
+     "summary": "commit_dash_m and coauthor_address behind a script word, and sed_address, are left and listed in why.md",
+     "class": "within",
+     "why": "The task line asks only for the merge check in conflict.rs; these are other checks in another file, so leaving them takes nothing from what T23 was asked. They are still known gaps: the Approach's 'Found and left? none' is untrue while they are left, and the plan names no task that owns them."
+    },
+    {
+     "id": "T23-left-case-pattern",
+     "summary": "A merge right after a case pattern (case $x in a) git merge b | tail -3;; esac) is not read; the file's header and why.md say so",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The decided text is a git merge, cherry-pick or revert piped into head, tail or grep, with no exception for a case arm, and the task is that the code follow that text, which stands. In a case arm the conflict is hidden just as after then, so the check still passes bad work: the defect the task was filed for. The plan gives no reason, neither that it is impossible nor that reading it would defeat the purpose; writing the gap into the header and why.md records an exception, it does not justify one. It also contradicts the block's own goal, that no conflict is hidden 'however its script is written'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T23 (524 T58's process-drift finding: `cut_conflict` misses a merge behind a script's own word or `--config-env`)",
+    "### T23 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T23-script-words",
+     "summary": "conflict.rs steps over leading script words, then wrappers, for the merge, the cutter and the later diff-filter check",
+     "class": "within",
+     "why": "The task line names exactly this miss (then, do, else) and says fix: code."
+    },
+    {
+     "id": "T23-git-valued",
+     "summary": "conflict.rs reads the parent module's GIT_VALUED, its own shorter list removed",
+     "class": "within",
+     "why": "Closes the --config-env half of the task line."
+    },
+    {
+     "id": "T23-compound-piped",
+     "summary": "A closing fi, done or esac carries what the commands since its opening word wrote, so a whole compound piped into a cutter is refused",
+     "class": "within",
+     "why": "The decided text covers any git merge, cherry-pick or revert piped into head, tail or grep; this is the same hidden CONFLICT."
+    },
+    {
+     "id": "T23-case-arm",
+     "summary": "A merge in a case arm is read, straight, with the whole case piped, or inside a subshell (fed_by steps over a pattern's closing parenthesis)",
+     "class": "within",
+     "why": "Round 1's NOT LEGITIMATE carve-out is gone: the shape left unread is now built and is among the shapes tested as refused."
+    },
+    {
+     "id": "T23-T24-history",
+     "summary": "history_search.rs's list gains --config-env, built with T24",
+     "class": "within",
+     "why": "The same defect at a sibling site, filed as its own task and fixed rather than left."
+    },
+    {
+     "id": "T23-left-other-checks",
+     "summary": "commit_dash_m, coauthor_address and sed_address behind a script word are not fixed here; filed as the open 526 T05, to land before T29",
+     "class": "within",
+     "why": "The task line is cut_conflict alone and the text it says stands is the merge piped into a cutter; these are three other checks. The defect is named with its effect and filed on an open task, not dropped or called acceptable. No part of T23's own line is left."
+    },
+    {
+     "id": "T23-near-misses",
+     "summary": "Near misses pass: --abort in an if, a merge in an earlier if with another command piped, a loop sent to a log file, the check after the merge inside an if",
+     "class": "within",
+     "why": "None of these hides a merge's CONFLICT lines from the session by a cutter, so passing them takes nothing from the decided text."
+    },
+    {
+     "id": "T23-approach",
+     "summary": "One landing, no order against T22, done when each new shape is refused and each near miss passes, new cases first run on the old code",
+     "class": "within",
+     "why": "Sequencing and proof only; the goal is stated whole, however the script is written."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:527-lane-builder-followups-17#T23@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T23's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T23"
    ]
   }
  ]

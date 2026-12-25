@@ -51,6 +51,10 @@ fn a_search_of_the_whole_history_is_refused_with_its_own_word() {
             "for w in a b; do git log -S\"$w\"; done",
             "make word-origin WORD=\"$w\"`",
         ),
+        (
+            "git --config-env a=B log -Sx",
+            "make word-origin WORD=\"x\"`",
+        ),
         ("git log -S", "make word-origin WORD=\"\"`"),
         ("git log -Sx -- ':!specs'", "WORD=\"x\"`"),
         ("git log -Sx -- <T>", "WORD=\"x\"`"),

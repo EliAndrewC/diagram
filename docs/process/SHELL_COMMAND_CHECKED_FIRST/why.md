@@ -31,9 +31,9 @@ it. A message file of `MESSAGE_FILE_BYTES` (200,000 bytes, a GUESS) or more is n
 commit in a string given to another shell (`bash -c '...'`) is not judged. The escape is for a commit that truly has another author.
 
 **`cut_conflict`.** The cut can drop the `CONFLICT` lines, and a pipe's exit status is its last command's, so a failed merge reads as
-a success and the work goes on over it. A pipe through other stages, or out of a subshell or a brace group, hides the same lines
-and is read too. It stops where no conflict can be hidden: `--abort` and `--quit` merge nothing, `--ff-only` leaves no conflict,
-an output sent to a file keeps every line, and the check after the merge lists what the pipe hid. Only `head`, `tail` and `grep`
+a success and the work goes on over it. A pipe through other stages, or out of a subshell, a brace group, a loop or an `if`, hides the
+same lines and is read too. It stops where no conflict can be hidden: `--abort` and `--quit` merge nothing, `--ff-only` leaves no
+conflict, an output sent to a file keeps every line, and the check after the merge lists what the pipe hid. Only `head`, `tail` and `grep`
 (`egrep` and `fgrep` with it) count as cutting, the three its request named. The escape is for a merge whose conflict does not
 matter, as one made to be thrown away.
 
@@ -69,7 +69,4 @@ search that wants every commit that touched the word, or a pattern, which `word-
 
 **Where the code falls short of the card.** Each is a fault of the code; the rules stand as the card states them.
 
-- `commit_dash_m` and `sed_address` miss a command behind `then`, `do`, `else`, `{` or `(`, and `cut_conflict`
-  one behind the script words.
-- `cut_conflict` does not read past git's `--config-env <value>`, so it misses a merge behind it.
-- `whole_history` does not read past `--config-env <value>` either, so it misses a `git log -S` behind it.
+- `commit_dash_m` and `sed_address` miss a command behind `then`, `do`, `else`, `{` or `(`.

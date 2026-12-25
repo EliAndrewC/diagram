@@ -9,7 +9,7 @@ fn cut(cmd: &str) -> bool {
 // Asserts SHELL_COMMAND_CHECKED_FIRST.cut_conflict.
 #[test]
 fn a_merge_cherry_pick_or_revert_piped_into_a_cutter_is_refused() {
-    for cmd in [
+    let refused = [
         "git cherry-pick 54994cc07d d910852e54 2>&1 | tail -10",
         "cd /diagram/.worktrees/coordinator && git -C . merge --no-edit refs/heads/staging 2>&1 | tail -3",
         "git revert --no-edit abc123 | head -5",
@@ -26,9 +26,34 @@ fn a_merge_cherry_pick_or_revert_piped_into_a_cutter_is_refused() {
         "{ git merge x; echo done; } | sort | grep -v Auto",
         "(git status; (git revert y)) | tail",
         "(git merge x) 2>&1 | tail -3",
-    ] {
-        assert!(cut(cmd), "{cmd}");
-    }
+        // behind a script's own words
+        "if true; then git merge x 2>&1 | tail -3; fi",
+        "for b in x y; do git merge $b | tail -3; done",
+        "if a; then b; else git revert x | head; fi",
+        "if a; then b; elif git merge x | grep -q done; then c; fi",
+        "while ! git cherry-pick x | tail -1; do sleep 1; done",
+        "if a; then timeout 60 git merge x | tail; fi",
+        "if a; then { git merge x; } | tail; fi",
+        "if a; then (git merge x) | tail; fi",
+        // a compound's output
+        "if a; then git merge x; fi | tail -3",
+        "for b in x y; do git merge $b; done 2>&1 | tail -3",
+        "for b in x; do if a; then git merge $b; fi; done | sort | head",
+        "if git merge x; then echo ok; fi | tail",
+        // in a `case` arm
+        "case $x in a) git merge b | tail -3;; esac",
+        "case $x in\na)\n  git merge b | tail -3 ;;\nesac",
+        "case $x in (a) git merge b | tail -3;; esac",
+        "case $x in a|b) true;; *) git merge b | tail -3;; esac",
+        "case $x in a) git merge b;; esac | tail -3",
+        "case $x in a) true;; b) git merge b;; esac | tail -3",
+        "(case $x in a) git merge b;; esac) | tail -3",
+        // past git's own options
+        "git --config-env core.editor=E merge x | tail -3",
+        "git --config-env=core.editor=E merge x | tail -3",
+    ];
+    let missed: Vec<&str> = refused.into_iter().filter(|c| !cut(c)).collect();
+    assert!(missed.is_empty(), "{missed:#?}");
     let said = cut_conflict("git -C /t cherry-pick abc | tail").unwrap_or_default();
     let named = said.contains("`git cherry-pick` piped into `tail`");
     assert!(named, "{said}");
@@ -65,6 +90,13 @@ fn a_near_miss_passes() {
         "git merge x | tee m.log $(echo) | cat",
         "(git merge x) > /tmp/m.log | tail -3",
         "{ git merge x; } &>/tmp/m.log | head",
+        "if a; then git merge --abort | tail; fi",
+        "if a; then git merge x; fi; git status | head -2",
+        "git merge x; for b in y; do git status; done | tail",
+        "for b in x y; do git merge $b; done > /tmp/m.log | tail",
+        "if a; then git merge x | tail; fi; if b; then git diff --diff-filter=U; fi",
+        "git --config-env merge=E status | tail",
+        "done | tail",
     ] {
         assert!(!cut(cmd), "{cmd}");
     }

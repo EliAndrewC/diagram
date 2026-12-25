@@ -5,7 +5,6 @@
 - `plan/07-t19-to-t14.md`
 - `plan/08-t20.md`
 - `plan/09-t21-to-t31.md`
-- `plan/10-t32-to-t23.md`
 - `plan/11-t24-to-t26.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 

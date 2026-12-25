@@ -8,7 +8,10 @@
 // conflicts whatever the cut hid; `--abort` and `--quit`, which merge nothing; `--ff-only`, which fast-forwards or fails and never
 // leaves a conflict; a merge whose standard output goes to a file (`> log`), which sends the pipe nothing. A group's output is followed
 // too (`(git merge x) | tail`, `{ git merge x; } | head`): `tree::fed_by` gives each command every command whose output its pipe carries.
+// A compound's output is followed here, from its `if`, `for` or `case` to its `fi`, `done` or `esac` (`for b in x y; do git merge $b; done | tail`).
 
+use super::disk_walk::KEYWORDS;
+use super::GIT_VALUED;
 use l7r_base::spelled::{command_at, name_of, names};
 use l7r_tree_walk::tree::fed_by;
 
@@ -18,23 +21,51 @@ const VERBS: [&str; 3] = ["merge", "cherry-pick", "revert"];
 const CUTTERS: [&str; 5] = ["head", "tail", "grep", "egrep", "fgrep"];
 // The options with which such a command leaves no conflict.
 const NO_CONFLICT: [&str; 3] = ["--abort", "--quit", "--ff-only"];
-// git's own options that take the next word as their value.
-const VALUED: [&str; 5] = ["-C", "-c", "--git-dir", "--work-tree", "--namespace"];
+// The words that open a compound, and those that close one.
+const OPENERS: [&str; 6] = ["if", "while", "until", "for", "select", "case"];
+const CLOSERS: [&str; 3] = ["fi", "done", "esac"];
 
 // A command's words: the walk has stood in for its quoted strings, so a split at spaces reads them.
 fn words(seg: &str) -> Vec<String> {
     seg.split_whitespace().map(str::to_owned).collect()
 }
 
+// How many of the words lead the command in the script's own grammar (`then`, `do`, `else`).
+fn grammar(words: &[String]) -> usize {
+    words
+        .iter()
+        .take_while(|w| KEYWORDS.contains(&w.as_str()))
+        .count()
+}
+
+// The words from the program a command runs, past the script's own words and its wrappers.
+fn program(words: &[String]) -> &[String] {
+    let own = &words[grammar(words)..];
+    &own[command_at(own)..]
+}
+
+// How many compounds a command's first words open (`if`, `then for`).
+fn opened(words: &[String]) -> usize {
+    words
+        .iter()
+        .take(grammar(words) + 1)
+        .filter(|w| OPENERS.contains(&w.as_str()))
+        .count()
+}
+
 // A git command's subcommand and the words after it, past git's own options; None for another program.
 fn git_verb(words: &[String]) -> Option<(&str, &[String])> {
-    let at = command_at(words);
-    if !names(words.get(at)?, "git") {
+    let words = program(words);
+    if !names(words.first()?, "git") {
         return None;
     }
-    let mut i = at + 1;
+    let mut i = 1;
     while let Some(w) = words.get(i).filter(|w| w.starts_with('-')) {
-        i += if VALUED.contains(&w.as_str()) { 2 } else { 1 };
+        i += if GIT_VALUED.contains(&w.as_str()) {
+            2
+        } else {
+            1
+        };
     }
     let verb = words.get(i)?;
     Some((verb.as_str(), words.get(i + 1..).unwrap_or_default()))
@@ -57,7 +88,7 @@ fn merging(words: &[String]) -> Option<&'static str> {
 
 // The cutter a command runs, or None.
 fn cutter(words: &[String]) -> Option<&'static str> {
-    let name = name_of(words.get(command_at(words))?);
+    let name = name_of(program(words).first()?);
     CUTTERS.iter().find(|c| **c == name).copied()
 }
 
@@ -88,8 +119,16 @@ pub(super) fn cut_conflict(cmd: &str) -> Option<String> {
         .collect();
     // each command's merge verb whose output it writes on: its own, or one a pipe carried to it, unless it sends it to a file
     let mut carries: Vec<Option<&str>> = Vec::with_capacity(segs.len());
+    // where each open compound starts: its closing word writes what every command in it wrote
+    let mut open: Vec<usize> = Vec::new();
     for (i, (w, from)) in segs.iter().enumerate() {
-        let fed = from.iter().find_map(|&j| carries.get(j).copied().flatten());
+        open.extend(std::iter::repeat_n(i, opened(w)));
+        let closes = w.first().is_some_and(|c| CLOSERS.contains(&c.as_str()));
+        let held = closes.then(|| open.pop()).flatten();
+        let fed = from
+            .iter()
+            .find_map(|&j| carries.get(j).copied().flatten())
+            .or_else(|| carries[held.unwrap_or(i)..].iter().find_map(|c| *c));
         if let (Some(verb), Some(cut)) = (fed, cutter(w)) {
             if !segs[i + 1..].iter().any(|(later, _)| checks(later)) {
                 return Some(format!("BLOCKED: a `git {verb}` piped into `{cut}` can hide its CONFLICT lines, and the pipe's exit status is `{cut}`'s. Run it unpiped or into a log file, then `git diff --name-only --diff-filter=U` (that check after the {verb} in the same command passes). Escape: `<your command>  # SHELL_CHECK_OK: <reason, 2+ words>`"));

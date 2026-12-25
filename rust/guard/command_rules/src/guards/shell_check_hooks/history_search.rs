@@ -82,7 +82,9 @@ fn judged(words: &[String], here: &Path) -> Option<String> {
         match words.next()?.as_str() {
             "log" => break,
             "-C" => dir = dir.join(words.next()?),
-            "-c" | "--git-dir" | "--work-tree" | "--namespace" => drop(words.next()),
+            "-c" | "--git-dir" | "--work-tree" | "--namespace" | "--config-env" => {
+                drop(words.next())
+            }
             option if option.starts_with('-') => {}
             _ => return None,
         }

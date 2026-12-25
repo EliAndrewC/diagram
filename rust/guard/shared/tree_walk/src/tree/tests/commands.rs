@@ -187,6 +187,14 @@ fn a_pipe_carries_a_groups_whole_output() {
     assert_eq!(from("a | c $(b)"), [vec![], vec![], vec![0]]);
     assert_eq!(from(") | c"), [Vec::<usize>::new()]);
     assert_eq!(fed("{ a; } | c")[1].1, None);
+    // a `case` pattern's `)` closes no group, with its own `(` or without
+    let last = |cmd: &str| from(cmd).pop().unwrap_or_default();
+    assert_eq!(last("(case x in a) b;; esac) | c"), [0, 1, 2]);
+    assert_eq!(last("(case x in (a) b;; esac) | c"), [0, 1, 2, 3]);
+    assert_eq!(
+        last("(if y; then case x in a) (b);; esac; fi) | c"),
+        [0, 1, 2, 3, 4]
+    );
 }
 
 // The steps a shell takes: quotes kept, a subshell's opening and closing told, and the heredoc on a command's stdin held with it.
