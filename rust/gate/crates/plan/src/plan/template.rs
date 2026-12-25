@@ -42,6 +42,38 @@ pub const TEMPLATE: &str = concat!(r#"### {T} (<why: the finding or measurement 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 "#);
 
+// What stands in place of [`TEMPLATE`]'s numbered items in a tooling task's section: the questions the checklist marks `(tooling too)`,
+// under their own numbers.
+const TOOLING_ITEMS: &str = "1. **The goal, in the world.** <what will be so when this is done, and for whom>
+3. **Where each comes from.** <each constraint it holds to, and its source - G: the GM's words; R: a page; O: a measurement, or ours to move>
+9. **Done, measured.** <the measurement that says it is done>
+12. **Before any fix.** <what is actually wrong: the finding, check or tool it puts right; nothing: not a defect, restate the claim (docs/process/feature-work/part-2.md)>
+";
+
+// The section `make task-add` writes for a task whose line is `line`: a tooling task's asks what [`TOOLING_ITEMS`] holds, any other's all
+// twelve.
+// PROCESS: `TASK_APPROACH_ANSWERED.tooling_asked_less`
+#[must_use]
+pub fn section_for(line: &str) -> String {
+    if super::tooling_line(line) {
+        tooling_template()
+    } else {
+        TEMPLATE.to_owned()
+    }
+}
+
+// [`TEMPLATE`] with its numbered items, one line each, given over to [`TOOLING_ITEMS`].
+fn tooling_template() -> String {
+    let numbered = |l: &&str| l.starts_with(|c: char| c.is_ascii_digit());
+    let (before, after) = TEMPLATE.split_once("\n1. ").unwrap_or((TEMPLATE, ""));
+    let rest: String = after
+        .split_inclusive('\n')
+        .skip(1)
+        .skip_while(numbered)
+        .collect();
+    format!("{before}\n{TOOLING_ITEMS}{rest}")
+}
+
 // The rule item 12 of [`TEMPLATE`] names, and the rule it named in older stubs, which the open plans still hold and [`stubs`] must still
 // know.
 const RULE: &str = "(docs/process/feature-work/part-2.md)>";
@@ -81,21 +113,22 @@ const QUESTION_7: &str = "7. **What was decided, and where is it recorded?** <ad
 
 // The unfilled section `make task-add` writes for `task`, in its two forms: with the performance checklist (`PERF=1`), the longer and so
 // the first, and without. After them the same two in each older wording the plans still hold: with [`RULE_WAS`], then also without
-// [`DECIDED`] and [`QUESTION_7`], then also with [`FASTER_WAS`]. A stub is matched byte for byte, so a template changed without its old
+// [`DECIDED`] and [`QUESTION_7`], then also with [`FASTER_WAS`]; last a tooling task's two ([`section_for`]). A stub is matched byte for byte, so a template changed without its old
 // wording kept here would orphan every stub filed before the change.
 //
 // THE ONE STUB TEST: `make task-withdraw` removes a section only where it is one of these byte for byte, and the plan gate owes nothing for
 // a withdrawn task's removed block only where it was a block of one ([`stub_block`]) - a section somebody filled in is a decision, whatever
 // form its task's box takes.
 #[must_use]
-pub fn stubs(task: &str) -> [String; 8] {
-    // the eight wordings are made once a process: a gate reading a plan asks for them at every section in it
-    static WORDINGS: LazyLock<[String; 8]> = LazyLock::new(wordings);
+pub fn stubs(task: &str) -> [String; 10] {
+    // the ten wordings are made once a process: a gate reading a plan asks for them at every section in it
+    static WORDINGS: LazyLock<[String; 10]> = LazyLock::new(wordings);
     WORDINGS.each_ref().map(|t| t.replace("{T}", task))
 }
 
 // [`stubs`] of no task yet, `{T}` standing for its id.
-fn wordings() -> [String; 8] {
+fn wordings() -> [String; 10] {
+    let tooling = tooling_template();
     let cited = TEMPLATE.replace(RULE, RULE_WAS);
     let before = cited.replace(DECIDED, "");
     let checklist_before = PERFORMANCE.replace(QUESTION_7, "");
@@ -109,6 +142,8 @@ fn wordings() -> [String; 8] {
         before,
         format!("{was}{checklist_before}"),
         was,
+        format!("{tooling}{PERFORMANCE}"),
+        tooling,
     ]
 }
 
@@ -189,7 +224,7 @@ mod tests {
 
     #[test]
     fn a_stub_s_blocks_are_the_template_s_with_the_id_filled() {
-        let [perf, plain, cited_perf, cited, before_perf, before, was_perf, was_plain] =
+        let [perf, plain, cited_perf, cited, before_perf, before, was_perf, was_plain, ..] =
             stubs("T07");
         // item 12 names the file that holds its rule, and a stub that names the older rule is a stub still
         assert!(plain.contains("restate the claim (docs/process/feature-work/part-2.md)>"));
@@ -259,6 +294,39 @@ mod tests {
         assert!(!stub_block("T07", &format!("{filled}\n{marker}")));
         let amid = block.replacen('\n', &format!("\n{marker}"), 1);
         assert!(!stub_block("T07", &amid));
+    }
+
+    // A tooling task is asked four questions and a map or untagged one all twelve, nothing else of the section differing, and both are
+    // stubs `make task-withdraw` takes back.
+    // Asserts TASK_APPROACH_ANSWERED.tooling_asked_less.
+    #[test]
+    fn a_tooling_task_s_section_asks_four_questions_and_is_a_stub_too() {
+        let numbered = |text: &str| -> Vec<String> {
+            text.lines()
+                .filter(|l| l.starts_with(|c: char| c.is_ascii_digit()))
+                .map(|l| l.split('.').next().unwrap().to_owned())
+                .collect()
+        };
+        let tooling = super::section_for("- [ ] T07 [kind: mechanism/tooling] a check");
+        assert_eq!(numbered(&tooling), ["1", "3", "9", "12"]);
+        for other in ["- [ ] T07 [kind: local/map] a well", "- [ ] T07 untagged"] {
+            assert_eq!(super::section_for(other), TEMPLATE);
+        }
+        let bare = |text: &str| -> Vec<String> {
+            text.lines()
+                .filter(|l| !l.starts_with(|c: char| c.is_ascii_digit()))
+                .map(str::to_owned)
+                .collect()
+        };
+        assert_eq!(bare(&tooling), bare(TEMPLATE));
+        let filed = tooling.replace("{T}", "T07");
+        assert_eq!(without_stub(&filed, "T07"), Ok(Some(String::new())));
+        let timed = format!("{filed}{}", PERFORMANCE.replace("{T}", "T07"));
+        assert_eq!(without_stub(&timed, "T07"), Ok(Some(String::new())));
+        assert!(stub_block(
+            "T07",
+            &filed[filed.find("### T07 Approach").unwrap()..]
+        ));
     }
 
     // The one stub test, which `make task-withdraw` and the tick of a task built inside another both ask.

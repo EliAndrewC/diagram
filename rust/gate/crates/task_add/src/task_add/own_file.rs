@@ -359,7 +359,7 @@ pub(super) fn cli(
     let extra = format!("{}{list}", if performance { PERFORMANCE } else { "" });
     let stubless = super::stubless(&root, &section, &extra);
     let raise = |why: String| raised("task-add", String::new(), "", &why);
-    let base = super::base_text(stubless, &section, &section_path).map_err(raise)?;
+    let base = super::base_text(stubless, &title, &section, &section_path).map_err(raise)?;
     // the line it would have been, by which a hint and a list read it
     let line = title;
     let touches = super::procedure::touched(&line).unwrap_or_default();

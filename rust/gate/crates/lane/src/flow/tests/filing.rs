@@ -188,7 +188,9 @@ fn a_withdrawal_s_tick_archived_by_the_next_filing_reaches_develop_with_its_stub
     let [tasks_md, plan_md] = ["tasks.md", "plan.md"].map(|f| format!("{SPEC}/{f}"));
     let tasks = std::fs::read_to_string(c.join(&tasks_md)).unwrap();
     let plan = std::fs::read_to_string(c.join(&plan_md)).unwrap();
-    let stub = l7r_gate_plan::plan::template::stubs("T09")[1].clone();
+    // a tooling task's stub, its own four questions (S1103)
+    let line = "T09 [kind: local/tooling] cite a rule";
+    let stub = l7r_gate_plan::plan::template::section_for(line).replace("{T}", "T09");
     let commit = |files: &[(&str, &str)], msg: &str| {
         for (path, text) in files {
             put(c, path, text);
@@ -197,14 +199,14 @@ fn a_withdrawal_s_tick_archived_by_the_next_filing_reaches_develop_with_its_stub
         git(c, &["commit", "-qm", msg]);
         git(c, &["rev-parse", "HEAD"])
     };
-    let opened = format!("{tasks}- [ ] T09 cite a rule\n");
+    let opened = format!("{tasks}- [ ] {line}\n");
     let stubbed = format!("{plan}\n{stub}");
     let start = commit(&[(&tasks_md, &opened), (&plan_md, &stubbed)], "T09 filed");
     for r in [STAGING, DEVELOP] {
         git(&w.root, &["update-ref", r, &start]);
     }
     // what `make builder-done ALREADY_BUILT=` commits onto `staging`, the coordinator's tree moved there
-    let ticked = format!("{tasks}- [x] T09 cite a rule\n");
+    let ticked = format!("{tasks}- [x] {line}\n");
     let built = commit(
         &[(&tasks_md, &ticked), (&plan_md, &plan)],
         "withdrawn as already built: 900 T09",

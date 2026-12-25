@@ -25,7 +25,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_plan::plan::template::{PERFORMANCE, RED_EXIT, TEMPLATE};
+use l7r_gate_plan::plan::template::{section_for, PERFORMANCE, RED_EXIT};
 // `LANE_FEATURE`, below, is the feature named to someone who files under `F=main`, a lane repair's holder; the round arbiter uses the
 // same constant
 use l7r_base::escape::enough;
@@ -782,12 +782,12 @@ fn stubless(d: &Path, section: &str, extra: &str) -> bool {
     section.is_empty() && extra.is_empty() && !l7r_lane_facts::knobs::review_tier_at(d).at_builder()
 }
 
-// What a filing's section opens with: the SECTION= file's text, or the template where none is given.
-fn base_text(stubless: bool, section: &str, path: &Path) -> Result<String, String> {
+// What the section of a filing titled `title` opens with: the SECTION= file's text, or its kind's template where none is given.
+fn base_text(stubless: bool, title: &str, section: &str, path: &Path) -> Result<String, String> {
     if stubless {
         Ok(String::new())
     } else if section.is_empty() {
-        Ok(TEMPLATE.to_owned())
+        Ok(section_for(title))
     } else {
         read_strict(path)
     }
@@ -810,7 +810,8 @@ fn file<'a>(
     let mut err = String::new();
     let tier = l7r_lane_facts::knobs::review_tier_at(d);
     let stubless = stubless(d, section, extra);
-    let base = base_text(stubless, section, section_path).map_err(|why| (String::new(), why))?;
+    let base =
+        base_text(stubless, title, section, section_path).map_err(|why| (String::new(), why))?;
     let text = format!("{base}{extra}");
     if !section.is_empty() && lacks_red_exit(&text) {
         err = red_exit_note(section);

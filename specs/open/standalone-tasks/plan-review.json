@@ -658,6 +658,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S1103 (tooling work answers questions about drawing maps)": {
+   "sha256": "96ffe11a89606a0d9aa460a06900edec963236f9961c34e67cd157b3e6269d0b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1103 Approach (checklist part A)": {
+   "sha256": "72201db0cfa29d2312ea465bac6ca7ad2af6c4c1f0fd8554e4fe01ee92ff3491",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3962,6 +3974,66 @@
      "why": "Measures both items of the title; the waits W1, W3 and W4 are the 'any other', though the wording 'merges cleanly' does not say so."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1103 (tooling work answers questions about drawing maps)",
+    "### S1103 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "The task's own kind tag decides tooling or map; an untagged or unreadable tag is asked all twelve; each task of a bundle is judged by its own tag",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Untagged tooling work keeps the long list, so the cut does not reach it. But nothing in such a file says which kind it is, and the same request keeps all twelve for map work: cutting an unknown task could drop questions the request keeps. Every new filing carries the tag, and tagging an old one gives it the cut."
+    },
+    {
+     "id": "2",
+     "summary": "Tooling answers items 1, 3, 9 and 12, marked in the one checklist file; 12 owed outright for tooling; extra items are not refused; map work's item 12 rule stays as it is",
+     "class": "within",
+     "why": "The four are exactly the four the request names, and map work's twelve are unchanged."
+    },
+    {
+     "id": "3",
+     "summary": "make task-add writes tooling tasks the four, map and untagged tasks the twelve as before; older twelve-item stubs are still known as unfilled",
+     "class": "within",
+     "why": "Carries the cut into the stub. Leaving the map stub unchanged is what 'kept for map work' says, not an exactness standard on a port."
+    },
+    {
+     "id": "4",
+     "summary": "Part B charged to no tooling task, and an older charge no longer holds a tooling task's tick or set-down",
+     "class": "within",
+     "why": "The request: part B kept for map work and no longer owed by tooling work."
+    },
+    {
+     "id": "4b",
+     "summary": "An Approach owed again after a changed decision stays owed by tooling work, by the four; the round arbiter still rules on tooling work that resists",
+     "class": "within",
+     "why": "The request drops part B alone; re-answering part A and the arbiter are neither part B nor questions it cut."
+    },
+    {
+     "id": "5",
+     "summary": "make decide's lint reads item 6 (the exits) only where written; the approach gate still refuses a map task without it",
+     "class": "within",
+     "why": "Item 6 is not among tooling's four, so a lint demanding it would undo the cut. Map work still owes the item, refused at the approach gate."
+    },
+    {
+     "id": "L1",
+     "summary": "Part B's rename is left to S1069",
+     "class": "within",
+     "why": "This task asks who owes part B, not that its name be changed; the name is used in the task's words only to identify it, and an open task carries the rename."
+    },
+    {
+     "id": "L2",
+     "summary": "The cut lands before the types' own question lists are attached and checked (S1090), so until then tooling work is asked the four alone",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The request says the types' lists ask the rest, and this landing does not make them do so. The clause says where the other questions belong, not that this task builds them; the building is filed as open S1090. The cut itself is made whole, and holding it back or keeping the twelve meanwhile would withhold what was asked."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5647,6 +5719,64 @@
      "summary": "Done is measured on lane.jsonl: no check row for a specs-only filing that merges cleanly, no crate in rust-changed for any other.",
      "class": "within",
      "why": "Measures both items of the title; the waits W1, W3 and W4 are the 'any other', though the wording 'merges cleanly' does not say so."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S1103": {
+   "section_sha256": "75f49f246a5b63c98b3694470e47f0ae9d4b8eea6e00fff9c62360490f7827e5",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "The task's own kind tag decides tooling or map; an untagged or unreadable tag is asked all twelve; each task of a bundle is judged by its own tag",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Untagged tooling work keeps the long list, so the cut does not reach it. But nothing in such a file says which kind it is, and the same request keeps all twelve for map work: cutting an unknown task could drop questions the request keeps. Every new filing carries the tag, and tagging an old one gives it the cut."
+    },
+    {
+     "id": "2",
+     "summary": "Tooling answers items 1, 3, 9 and 12, marked in the one checklist file; 12 owed outright for tooling; extra items are not refused; map work's item 12 rule stays as it is",
+     "class": "within",
+     "why": "The four are exactly the four the request names, and map work's twelve are unchanged."
+    },
+    {
+     "id": "3",
+     "summary": "make task-add writes tooling tasks the four, map and untagged tasks the twelve as before; older twelve-item stubs are still known as unfilled",
+     "class": "within",
+     "why": "Carries the cut into the stub. Leaving the map stub unchanged is what 'kept for map work' says, not an exactness standard on a port."
+    },
+    {
+     "id": "4",
+     "summary": "Part B charged to no tooling task, and an older charge no longer holds a tooling task's tick or set-down",
+     "class": "within",
+     "why": "The request: part B kept for map work and no longer owed by tooling work."
+    },
+    {
+     "id": "4b",
+     "summary": "An Approach owed again after a changed decision stays owed by tooling work, by the four; the round arbiter still rules on tooling work that resists",
+     "class": "within",
+     "why": "The request drops part B alone; re-answering part A and the arbiter are neither part B nor questions it cut."
+    },
+    {
+     "id": "5",
+     "summary": "make decide's lint reads item 6 (the exits) only where written; the approach gate still refuses a map task without it",
+     "class": "within",
+     "why": "Item 6 is not among tooling's four, so a lint demanding it would undo the cut. Map work still owes the item, refused at the approach gate."
+    },
+    {
+     "id": "L1",
+     "summary": "Part B's rename is left to S1069",
+     "class": "within",
+     "why": "This task asks who owes part B, not that its name be changed; the name is used in the task's words only to identify it, and an open task carries the rename."
+    },
+    {
+     "id": "L2",
+     "summary": "The cut lands before the types' own question lists are attached and checked (S1090), so until then tooling work is asked the four alone",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The request says the types' lists ask the rest, and this landing does not make them do so. The clause says where the other questions belong, not that this task builds them; the building is filed as open S1090. The cut itself is made whole, and holding it back or keeping the twelve meanwhile would withhold what was asked."
     }
    ],
    "verdict": "CLEAR"

@@ -14,6 +14,7 @@
 // `make tick` and `make task-start` ask it in process (`l7r-gate tick`, `l7r-gate task-start`, the task gate's crate).
 
 mod approach;
+pub use approach::tooling_line;
 mod bundle;
 pub mod checklist;
 mod defer;

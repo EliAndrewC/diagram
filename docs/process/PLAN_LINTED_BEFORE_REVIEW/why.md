@@ -45,7 +45,8 @@ judgment.
 - **`red_exit_routed`: an author who cannot finish must not be the judge of that.** Item 6 says where a red result goes: recorded, the
   task set down, and a claim that it cannot be done put to the round arbiter. Reviews had blocked rounds on its absence, so
   `make task-add` writes it into each section. `make budget-change` passes too, since a work phase over its budget is rebuilt or its
-  budget raised, never set down. Only the command's name is looked for, in each `### T<n> Approach` block. No escape: instead, paste
+  budget raised, never set down. Only the command's name is looked for, in each `### T<n> Approach` block that writes an item 6:
+  tooling work is not asked it, and `TASK_APPROACH_ANSWERED` asks it of map work. No escape: instead, paste
   the sentence the refusal prints.
 - **`deferral_formed`: fixing is the default, and a deferral shows it was a choice.** An item of `**Found and left?**` passes when
   the answer is `none`, or when it says `fixed here` or `not a defect`. Any other item defers, and gives its reason after

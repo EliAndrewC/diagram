@@ -95,6 +95,9 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
     );
     let task = read(&root, &rel);
     assert_eq!(task.title, "a general improvement");
+    // Asserts TASK_APPROACH_ANSWERED.tooling_asked_less: its section asks tooling work's own items
+    let asked = ["**Done, measured.**", "**The search smell.**"].map(|q| task.text.contains(q));
+    assert_eq!(asked, [true, false]);
     assert_eq!(task.work_type.as_deref(), Some("mechanism"));
     assert_eq!(task.waits_on, ["S4", "F9001.T01"]);
     assert_eq!(task.touches, ["rust/a", "rust/b"]);

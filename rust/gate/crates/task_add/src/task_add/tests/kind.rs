@@ -64,6 +64,14 @@ fn kind_is_written_after_the_leading_tags_and_a_bad_form_is_refused() {
         "{}",
         tasks()
     );
+    // Asserts TASK_APPROACH_ANSWERED.tooling_asked_less.
+    // the section it writes asks tooling work its own items of the approach checklist, map work every one
+    let plan = std::fs::read_to_string(root.join("specs/9001-x/plan.md")).unwrap();
+    assert!(plan.contains("\n9. **Done, measured.**") && !plan.contains("**The search smell.**"));
+    let r = add(&["9001"], "the wells", &[("TASK_KIND", "local/map")]);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let plan = std::fs::read_to_string(root.join("specs/9001-x/plan.md")).unwrap();
+    assert_eq!(plan.matches("**The search smell.**").count(), 1);
 }
 
 #[test]

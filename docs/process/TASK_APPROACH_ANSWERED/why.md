@@ -2,15 +2,21 @@ Sessions spent hours defending numbers nobody had researched. The rule against i
 arbiter asked it, and he is asked after a cap or a tripwire has fired, when the hours are gone. No check can judge an approach. A refusal
 can make the session ask in time where each constraint comes from, and whether it describes the world there.
 
-- **`one_checklist`: one list serves every plan, since its questions hold for a task of any kind.** A tree without the file asks
+- **`one_checklist`: one list serves every plan, since the same questions come up in any feature.** A tree without the file asks
   nothing: there are no questions to read.
+- **`tooling_asked_less`: tooling work gave eight of the twelve questions nothing to answer.** Of 690 tasks that answered them in December
+  2026, nearly all tooling, 93% said "none" or the like of the search smell, and 97% of each of the items on moving a constant and
+  fitting things into room (measured 2026-12-19). Those are about drawing maps. The four kept ask what any change can get
+  wrong, so what is wrong is owed there whether or not the section writes its line; the question lists of the task's own types ask the
+  rest. Part B was never answered in that time, and proved itself on failing maps in October. A task with no kind tag may be map work,
+  so it is asked everything.
 - **`property_traced`: what the engine does looks like a rule, though it may be a side effect of how the code was written.** Work built on
   one is undone when the property is put right, and a reason thought up for it afterwards passes for research. The commonest sign is an
   extent taken from the canvas: the canvas is no fact about the world, and a thing's extent comes from something on the map. The question
   stands in the checklist's item on where each constraint comes from. No tool can tell whether it was asked, so nothing is refused.
 - **`map_work_questioned`: these are rules of map work that nothing in the code can hold.** Asked while the plan is written, they are met
   before the drawing is built. They are sorted by occasion, so a task reads only its own, and stand apart from the approach checklist,
-  whose items hold for a task of any kind. Each question cites the decision whose rule it asks, and that decision gives its reason.
+  whose items are asked of every map task. Each question cites the decision whose rule it asks, and that decision gives its reason.
 - **`where_section_owed`: the answers stand in the plan section, so a task that owes none is not asked.** Two owe none:
   - a task briefed past review-tier `builder`: the tier's batched review stands in the section's place (`PLAN_REVIEWED_BEFORE_TICK`);
   - a task whose procedure replaces the plan review: it is held on its close-out.

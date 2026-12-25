@@ -199,3 +199,10 @@
 - **Weighed**: a rule of a guide on the maps, against a rule beside the form a deferral takes.
 - **Taken**: `open_decision_sketched`, joined here because `deferral_formed` already asks why a thing is left and where it is filed.
 - **Reopens**: a follow-up that had to work out again what the sketch should have said.
+
+## 2026-12-25: a block with no item 6 is not asked for its red exit (S1103)
+
+- **Weighed**: item 6 asked by this lint of every block, against by the approach gate of the work that owes it.
+- **Taken**: `red_exit_routed` reads an item 6 where one is written. Tooling work is no longer asked the item
+  (`TASK_APPROACH_ANSWERED.tooling_asked_less`).
+- **Reopens**: a tooling task set down on its author's own word that it cannot be done.

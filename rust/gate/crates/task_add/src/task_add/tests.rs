@@ -93,6 +93,8 @@ fn a_task_takes_the_next_id_and_its_box_and_section_land_in_place() {
             && plan.ends_with("\n\n## T04 - the close\n")
     );
     assert!(plan.contains("### T08 Performance checklist"));
+    // a title that names no kind is asked every item of the approach checklist
+    assert!(plan.contains("\n7. **The search smell.**"));
     // a section of the caller's, its item 6 lacking the red exit: warned, filed
     // Asserts PLAN_LINTED_BEFORE_REVIEW.red_exit_routed.
     put(
@@ -180,7 +182,9 @@ fn the_box_and_the_section_go_at_the_end_with_no_anchor() {
     assert_eq!(add_section("a\n", "T02", "x"), "a\n\nx\n\n");
     assert_eq!(add_section("a\n\n", "T02", "x"), "a\n\nx\n\n");
     // Asserts PLAN_LINTED_BEFORE_REVIEW.red_exit_routed.
-    assert!(!lacks_red_exit(TEMPLATE) && lacks_red_exit("### {T} Approach\n\n1. no item six\n"));
+    assert!(
+        !lacks_red_exit(TEMPLATE) && lacks_red_exit("### {T} Approach\n\n6. **The exits.** none\n")
+    );
 }
 
 // Asserts PLAN_LINTED_BEFORE_REVIEW.red_exit_routed: `make task-add` reads item 6 as `make decide` and `make plan-delta` do - the
@@ -239,7 +243,11 @@ fn each_refusal_and_raise() {
         cli(&words(&["9001", "--section", "bad.md"]), &root, "t").code,
         1
     );
-    put(&root, "ok.md", "### {T} Approach\n");
+    put(
+        &root,
+        "ok.md",
+        "### {T} Approach\n\n6. **The exits.** Green: done.\n",
+    );
     std::fs::write(d.join("plan.md"), [0xff]).unwrap();
     let raised = cli(&words(&["9001", "--section", "ok.md"]), &root, "t");
     assert!(

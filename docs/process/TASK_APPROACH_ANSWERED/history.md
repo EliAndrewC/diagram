@@ -165,3 +165,14 @@
 - **Rejected**: the heading: it fills the task's stub, and the tick refuses a filled one.
 - **Rejected**: the CLEAR alone: the review may never have been told that the task had constraints of its own.
 - **Reopens**: Approaches are found to name the tasks built inside them in a word, their constraints questioned nowhere.
+
+## 2026-12-25: tooling work is asked four questions, and no part B (S1103)
+
+- **Weighed**: the same twelve questions for every task, against a list cut by the kind of work, in the table of checklists the GM signed
+  off on 2026-12-22 (`F495/question-lists/checklists-in-use.md`, "Approach" and "When work resists").
+- **Taken**: `tooling_asked_less`: the goal, where each constraint comes from, how it is known done and what is wrong. The kind tag tells
+  the work apart. A part B charged to tooling work before this holds neither its tick nor a set-down.
+- **Rejected**: a second checklist file for tooling: `one_checklist` keeps one, so an item is marked where it stands.
+- **Rejected**: the short list for a task with no kind tag: map work filed without one would lose its questions unseen.
+- **Reopens**: tooling tasks found reworked for a constraint, an exit or an order that one of the cut questions would have asked of, and
+  that their types' lists did not; the same tooling work failing again and again with nobody made to stop and look.

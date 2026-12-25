@@ -462,7 +462,7 @@ fn missing_red_exit(section: &str) -> String {
 }
 
 // Every task whose approach block's item 6 routes no red result through `make arbiter-ask` or `make budget-change`, with its block
-// heading's offset.
+// heading's offset. A block with no item 6 is not named: a tooling task is not asked it, and the approach gate asks it of any other.
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.red_exit_routed`
 fn missing_red_exits(section: &str) -> Vec<(usize, String)> {
     let mut out = Vec::new();
@@ -473,10 +473,10 @@ fn missing_red_exits(section: &str) -> Vec<(usize, String)> {
             .ok()
             .flatten()
             .map_or(rest, |n| &rest[..n.start()]);
-        let routed = ITEM6.find(block).ok().flatten().is_some_and(|m| {
-            m.as_str().contains("make arbiter-ask") || m.as_str().contains("make budget-change")
+        let unrouted = ITEM6.find(block).ok().flatten().is_some_and(|m| {
+            !m.as_str().contains("make arbiter-ask") && !m.as_str().contains("make budget-change")
         });
-        if !routed {
+        if unrouted {
             out.push((c.get(0).map_or(0, |g| g.start()), c[1].to_owned()));
         }
     }
