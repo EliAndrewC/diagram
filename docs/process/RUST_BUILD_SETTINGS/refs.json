@@ -14,6 +14,10 @@
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.one_feature_set"
     },
     {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/tests/record.rs",
+      "citation": "// PROCESS: RUST_BUILD_SETTINGS.one_feature_set"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/shared.rs",
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.first_build_shared"
     }
@@ -38,6 +42,7 @@
     "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs",
     "rust/gate/crates/checks/src/checks/guard_deps/outside_sets.rs",
     "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs",
+    "rust/gate/crates/measure_sampler/src/measure/sampler/tests/record.rs",
     "rust/gate/crates/review_worlds/Cargo.toml",
     "rust/gate/crates/rustc/src/rustc/lint/rewrite.rs",
     "rust/gate/crates/rustc/src/rustc/shared.rs",
@@ -748,6 +753,10 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs",
+      "rule": "RUST_BUILD_SETTINGS.one_feature_set"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/tests/record.rs",
       "rule": "RUST_BUILD_SETTINGS.one_feature_set"
     },
     {
