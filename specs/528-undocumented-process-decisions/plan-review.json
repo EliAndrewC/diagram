@@ -4471,6 +4471,83 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T71": {
+   "section_sha256": "858e88d357596c901d44607b21cf105386a6dbcd76b9bcd8900b2c6ebe218201",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:528-undocumented-process-decisions#T71@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T71's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR",
+   "accepted_over": {
+    "section_sha256": "8d1982cf274e056919094dbbd62f73244cad756c2a7687a4c3da4d663a1888bc",
+    "reviewed": "2026-12-25",
+    "declared": "spec-fidelity",
+    "decisions": [
+     {
+      "id": "Approach",
+      "summary": "A new ident PLAN_MERGED_BY_SECTION with four rules",
+      "class": "within",
+      "why": "FR-003: a finding not ruled out is documented under an ident; the GM asked for new decisions and new rules alike."
+     },
+     {
+      "id": "Placed",
+      "summary": "Three standing idents weighed and set aside in history.md; the section rule shared with make carry left to T60 and the stub lint to T58's group",
+      "class": "within",
+      "why": "Answers the GM's duplicate check of 11:58 PM; the two things left out are documented by other tasks of this feature, so nothing is dropped."
+     },
+     {
+      "id": "Cited",
+      "summary": "setup-dev-env.sh, pull_plan.rs, foresee.rs, the driver's tests and the setup suite's row cite the rules; comments and documents alone",
+      "class": "within",
+      "why": "FR-005 and FR-006."
+     },
+     {
+      "id": "Who ruled it",
+      "summary": "Labeled CONVENTION, since the source names no words of the GM's",
+      "class": "within",
+      "why": "FR-004: the reason comes from a named source and no ruling is claimed that is not recorded."
+     },
+     {
+      "id": "Measured",
+      "summary": "Plan merges replayed by the driver and by git's text merge, the figures kept in the run's results",
+      "class": "within",
+      "why": "Evidence for the documented reason; changes no behavior."
+     },
+     {
+      "id": "Not cited: the citation",
+      "summary": ".gitattributes, which names the driver for a plan's files, is left without a citation",
+      "class": "narrowing",
+      "ruling": "NOT LEGITIMATE",
+      "why": "FR-005 says the code and documents that carry a finding cite it, and the GM asked for the annotation in the code. .gitattributes is the line that puts the driver on a plan's files, and the text last judged CLEAR cited it. The reason given is that the hand-in reads its comment change as code: a tool's misreading, which makes the citation awkward and not impossible, and the plan does not say the hand-in cannot pass. The stated substitute does not hold: the card naming the file leads a reader from the card to the file, and nothing leads a reader of .gitattributes to the card, which is what the annotation is for. The citation is passed to a report with no task that owes it."
+     },
+     {
+      "id": "Not cited: the mend",
+      "summary": "The hand-in's misreading of .gitattributes comments goes to the coordinating session in a report and is filed as no task",
+      "class": "narrowing",
+      "ruling": "NOT LEGITIMATE",
+      "why": "FR-006: a fault found becomes a task. A cap on two features' lists says where the task cannot be filed, not that it need not exist; the plan names no task, no other feature and no one bound to file it, so the fault and the citation that waits on it can both be lost with the report."
+     },
+     {
+      "id": "Code against the rules",
+      "summary": "No code falls short of one of the four rules",
+      "class": "within",
+      "why": "A statement of what was found about the rules; it leaves no defect of the driver unfiled."
+     },
+     {
+      "id": "Approach 6",
+      "summary": "Documented as the code stands, green on builder-checks and a CLEAR review",
+      "class": "within",
+      "why": "FR-003's current state and FR-006's no change of behavior."
+     }
+    ],
+    "verdict": "BLOCKED"
+   }
   }
  },
  "blocks": {
@@ -4842,6 +4919,12 @@
   },
   "### T77 Approach (checklist part A)": {
    "sha256": "7b0a78c98873b409e93d887ea2996afe6cf6e30f4a09d79858cb34ac610c2d3c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T71 Approach": {
+   "sha256": "9f47badce6d98d24c691103b4e2de45863ae53dac697382579a3d59026f854ec",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -9671,6 +9754,151 @@
      "class": "within",
      "why": "FR-004 asks for a named source, and the attribution matches the request: the words are the session's, the approval the GM's."
     }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T71 (the survey of 2026-12-24 found the driver by which git merges a plan by section cited as a guess and held by no decision)",
+    "### T71 Approach"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "a new ident PLAN_MERGED_BY_SECTION with four rules: sections_kept_whole, rest_left_to_git, git_merge_alone, set_for_every_tree",
+     "class": "within",
+     "why": "The GM asked for a new ident or new rules for each undocumented decision, in its current state; FR-003 gives the same. The three rules beyond the finding's own describe the same driver as it stands and add no behavior."
+    },
+    {
+     "id": "Placed-idents",
+     "summary": "three standing idents weighed and the reason each does not fit written in history.md",
+     "class": "within",
+     "why": "It is the check whether another process decision already holds it that the GM named in his second message."
+    },
+    {
+     "id": "Placed-left-to-others",
+     "summary": "the section rule shared with make carry is left to T60 and the stub lint to SPEC_LINTED_BEFORE_REVIEW's group; neither is written here",
+     "class": "within",
+     "why": "Both are to be documented, each under one ident; writing them here too would make the duplicates the GM asked to avoid. T71's own line covers one finding, and nothing is dropped from the feature by the plan's account."
+    },
+    {
+     "id": "Cited",
+     "summary": "cited in .gitattributes, setup-dev-env.sh (in place of its GUESS), pull_plan.rs, foresee.rs, the driver's tests and the setup suite's row; comments and documents alone",
+     "class": "within",
+     "why": "FR-005 asks for the citation wherever the decision is carried and FR-006 holds the change to comments and documents; the GM asked for the annotation in code and documentation."
+    },
+    {
+     "id": "Who-ruled-it",
+     "summary": "labeled CONVENTION, since 501 T43 names no words of the GM's",
+     "class": "within",
+     "why": "FR-004: a reason or authority is not claimed without a named source."
+    },
+    {
+     "id": "Measured",
+     "summary": "a measurement script in the feature's folder merges past plan files again by the driver and by git's text merge, its run kept under results",
+     "class": "within",
+     "why": "It gives the documented reason a source (FR-004) and changes no tool's behavior (FR-006)."
+    },
+    {
+     "id": "Left",
+     "summary": "no fault is filed; the fallback held a second time in foresee.rs is cited, not changed",
+     "class": "within",
+     "why": "FR-006 files a fault only when one is found and forbids changing behavior here; a second copy that works is not a wrong outcome."
+    },
+    {
+     "id": "Approach-6",
+     "summary": "documented as the code stands; done on make builder-checks green and a CLEAR review, otherwise recorded and set down, with an impossibility claim ruled by the arbiter",
+     "class": "within",
+     "why": "The GM asked to document the current state; the stop condition drops nothing asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T71 (the survey of 2026-12-24 found the driver by which git merges a plan by section cited as a guess and held by no decision)",
+    "### T71 Approach"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "A new ident PLAN_MERGED_BY_SECTION with four rules",
+     "class": "within",
+     "why": "FR-003: a finding not ruled out is documented under an ident; the GM asked for new decisions and new rules alike."
+    },
+    {
+     "id": "Placed",
+     "summary": "Three standing idents weighed and set aside in history.md; the section rule shared with make carry left to T60 and the stub lint to T58's group",
+     "class": "within",
+     "why": "Answers the GM's duplicate check of 11:58 PM; the two things left out are documented by other tasks of this feature, so nothing is dropped."
+    },
+    {
+     "id": "Cited",
+     "summary": "setup-dev-env.sh, pull_plan.rs, foresee.rs, the driver's tests and the setup suite's row cite the rules; comments and documents alone",
+     "class": "within",
+     "why": "FR-005 and FR-006."
+    },
+    {
+     "id": "Who ruled it",
+     "summary": "Labeled CONVENTION, since the source names no words of the GM's",
+     "class": "within",
+     "why": "FR-004: the reason comes from a named source and no ruling is claimed that is not recorded."
+    },
+    {
+     "id": "Measured",
+     "summary": "Plan merges replayed by the driver and by git's text merge, the figures kept in the run's results",
+     "class": "within",
+     "why": "Evidence for the documented reason; changes no behavior."
+    },
+    {
+     "id": "Not cited: the citation",
+     "summary": ".gitattributes, which names the driver for a plan's files, is left without a citation",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-005 says the code and documents that carry a finding cite it, and the GM asked for the annotation in the code. .gitattributes is the line that puts the driver on a plan's files, and the text last judged CLEAR cited it. The reason given is that the hand-in reads its comment change as code: a tool's misreading, which makes the citation awkward and not impossible, and the plan does not say the hand-in cannot pass. The stated substitute does not hold: the card naming the file leads a reader from the card to the file, and nothing leads a reader of .gitattributes to the card, which is what the annotation is for. The citation is passed to a report with no task that owes it."
+    },
+    {
+     "id": "Not cited: the mend",
+     "summary": "The hand-in's misreading of .gitattributes comments goes to the coordinating session in a report and is filed as no task",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-006: a fault found becomes a task. A cap on two features' lists says where the task cannot be filed, not that it need not exist; the plan names no task, no other feature and no one bound to file it, so the fault and the citation that waits on it can both be lost with the report."
+    },
+    {
+     "id": "Code against the rules",
+     "summary": "No code falls short of one of the four rules",
+     "class": "within",
+     "why": "A statement of what was found about the rules; it leaves no defect of the driver unfiled."
+    },
+    {
+     "id": "Approach 6",
+     "summary": "Documented as the code stands, green on builder-checks and a CLEAR review",
+     "class": "within",
+     "why": "FR-003's current state and FR-006's no change of behavior."
+    }
+   ],
+   "tasks": [
+    "T71"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T71 (the survey of 2026-12-24 found the driver by which git merges a plan by section cited as a guess and held by no decision)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:528-undocumented-process-decisions#T71@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T71's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T71"
    ]
   }
  ]

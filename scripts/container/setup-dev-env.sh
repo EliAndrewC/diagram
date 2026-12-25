@@ -93,7 +93,7 @@ main_git_config() {
     # around their headings alone, and a hand keeping both sides leaves one body for two tasks. Set here and not on the pulls alone, since
     # it was a `git merge` run by hand that lost one. What the section rule does not settle, and a binary older than the verb, falls to
     # git's merge by the diff it takes itself (histogram), a conflict as before.
-    # PROCESS: GUESS
+    # PROCESS: PLAN_MERGED_BY_SECTION.set_for_every_tree
     driver='L7R_GATE_STALE_OK=1 scripts/gates/l7r-gate.sh land --merge-plan %O %A %B %P || git merge-file --diff-algorithm histogram %A %O %B'
     if [ "$(git -C "$MAIN" config --get merge.plan.driver || true)" != "$driver" ]; then
         git -C "$MAIN" config merge.plan.name "a feature's plan.md, by section (501 T43)"

@@ -1,0 +1,104 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/foresee.rs",
+      "citation": "// PROCESS: PLAN_MERGED_BY_SECTION.git_merge_alone"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/pull_plan.rs",
+      "citation": "// PROCESS: PLAN_MERGED_BY_SECTION.git_merge_alone"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/pull_plan.rs",
+      "citation": "// PROCESS: PLAN_MERGED_BY_SECTION.rest_left_to_git"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/pull_plan.rs",
+      "citation": "// PROCESS: PLAN_MERGED_BY_SECTION.sections_kept_whole"
+    },
+    {
+      "file": "scripts/container/setup-dev-env.sh",
+      "citation": "# PROCESS: PLAN_MERGED_BY_SECTION.set_for_every_tree"
+    }
+  ],
+  "named_by": [
+    "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
+    "docs/process/SPEC_LINTED_BEFORE_REVIEW/refs.json",
+    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
+    "rust/gate/crates/land_carry/src/carry/foresee.rs",
+    "rust/gate/crates/land_carry/src/carry/pull_plan.rs",
+    "rust/gate/crates/land_carry/src/carry/pull_plan/tests.rs",
+    "rust/gate/crates/land_carry/src/carry/pull_plan/tests/e2e.rs",
+    "scripts/container/setup-dev-env.sh",
+    "tests/hooks/test-setup-dev-env.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/PLAN_MERGED_BY_SECTION/CLAUDE.md",
+      "name": "rust/gate/crates/land_carry/src/carry/pull_plan.rs"
+    },
+    {
+      "file": "docs/process/PLAN_MERGED_BY_SECTION/history.md",
+      "name": "501 T43"
+    },
+    {
+      "file": "docs/process/PLAN_MERGED_BY_SECTION/history.md",
+      "name": "528 T71"
+    },
+    {
+      "file": "docs/process/PLAN_MERGED_BY_SECTION/ident.json",
+      "name": "rust/gate/crates/land_carry/src/carry/pull_plan.rs"
+    },
+    {
+      "file": "docs/process/PLAN_MERGED_BY_SECTION/ident.json",
+      "name": "scripts/container/setup-dev-env.sh"
+    },
+    {
+      "file": "docs/process/PLAN_MERGED_BY_SECTION/measurements/plan-merges.sh",
+      "name": "scripts/gates/l7r-gate.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/foresee.rs",
+      "rule": "PLAN_MERGED_BY_SECTION.git_merge_alone"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/pull_plan.rs",
+      "rule": "PLAN_MERGED_BY_SECTION.git_merge_alone"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/pull_plan.rs",
+      "rule": "PLAN_MERGED_BY_SECTION.rest_left_to_git"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/pull_plan.rs",
+      "rule": "PLAN_MERGED_BY_SECTION.sections_kept_whole"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/pull_plan/tests.rs",
+      "rule": "PLAN_MERGED_BY_SECTION.git_merge_alone"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/pull_plan/tests.rs",
+      "rule": "PLAN_MERGED_BY_SECTION.rest_left_to_git"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/pull_plan/tests/e2e.rs",
+      "rule": "PLAN_MERGED_BY_SECTION.git_merge_alone"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/pull_plan/tests/e2e.rs",
+      "rule": "PLAN_MERGED_BY_SECTION.sections_kept_whole"
+    },
+    {
+      "file": "scripts/container/setup-dev-env.sh",
+      "rule": "PLAN_MERGED_BY_SECTION.set_for_every_tree"
+    },
+    {
+      "file": "tests/hooks/test-setup-dev-env.sh",
+      "rule": "PLAN_MERGED_BY_SECTION.set_for_every_tree"
+    }
+  ]
+}

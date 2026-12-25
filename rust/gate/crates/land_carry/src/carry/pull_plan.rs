@@ -28,6 +28,7 @@ const HEAD: &str = "GITHEAD_";
 
 // `l7r-gate land --merge-plan %O %A %B %P` run in the work tree `root`, `env` the names in its environment: the merge written to `%A`,
 // exit 0; exit 1, `%A` untouched, where the file is left to git's merge; exit 2 for a wrong call.
+// PROCESS: PLAN_MERGED_BY_SECTION.sections_kept_whole
 pub fn driver(args: &[String], root: &Path, env: &mut dyn Iterator<Item = String>) -> Reply {
     let reply = |stderr: String, code| Reply {
         stdout: String::new(),
@@ -52,12 +53,14 @@ pub fn driver(args: &[String], root: &Path, env: &mut dyn Iterator<Item = String
 }
 
 // The plan file `path` merged from its three sides' files, `heads` the commits git names as merged in, or why it is left to git.
+// PROCESS: PLAN_MERGED_BY_SECTION.rest_left_to_git
 fn merged(
     root: &Path,
     files: [&String; 3],
     path: &str,
     heads: &[String],
 ) -> Result<String, String> {
+    // PROCESS: PLAN_MERGED_BY_SECTION.git_merge_alone
     let [theirs] = heads else {
         return Err(format!("git names {} commits merged in", heads.len()));
     };

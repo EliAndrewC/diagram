@@ -7,6 +7,7 @@ use l7r_gate_land_base::testkit::repo;
 
 use super::{drive, sides_in, stub, PLAN};
 
+// Asserts PLAN_MERGED_BY_SECTION.sections_kept_whole.
 #[test]
 fn git_s_own_merge_gives_two_stubs_one_body_and_the_driver_gives_each_its_own() {
     let base = format!("# Plan\n\n{}", stub("T30"));
@@ -38,6 +39,7 @@ fn git_s_own_merge_gives_two_stubs_one_body_and_the_driver_gives_each_its_own() 
     assert_eq!(after.trim_end(), want.trim_end());
 }
 
+// Asserts PLAN_MERGED_BY_SECTION.git_merge_alone.
 #[test]
 fn git_names_the_commit_merged_in_to_a_driver_of_its_merge_alone() {
     let base = format!("# Plan\n\n{}", stub("T30"));

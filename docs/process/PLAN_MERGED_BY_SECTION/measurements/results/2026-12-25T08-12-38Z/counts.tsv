@@ -1,0 +1,6 @@
+what	files	in conflict in the text merge
+plan files both sides of a merge changed	549	100
+settled by the driver	241	41
+left: two merge bases, or a conflict in the base	302	53
+left: one side archived a section the other changed	5	5
+left: both sides wrote one section	1	1

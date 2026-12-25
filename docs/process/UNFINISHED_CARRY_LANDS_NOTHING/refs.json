@@ -112,6 +112,8 @@
     "docs/process/HISTORY_NEVER_REWRITTEN/refs.json",
     "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/history.md",
     "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/refs.json",
+    "docs/process/PLAN_MERGED_BY_SECTION/history.md",
+    "docs/process/PLAN_MERGED_BY_SECTION/refs.json",
     "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
     "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
