@@ -2,7 +2,7 @@
 
 use serde_json::{json, Value};
 
-use super::{graph, judged, metadata, problems, resolved, Pkg};
+use super::{graph, judged, metadata, resolved, Pkg, FAMILIES};
 
 // A dependency entry: its package, kind (`null`, "dev", "build"), optional, default features, features, target, and whether the
 // lock's graph keeps it for the platform.
@@ -48,6 +48,11 @@ fn meta(pkgs: &[Package]) -> Value {
     }
     packages.push(json!({"id": "lost", "name": "lost", "source": "registry+x"}));
     json!({"packages": packages, "resolve": {"nodes": nodes}})
+}
+
+// What the scan says of the gate's family.
+fn problems(pkgs: &[Pkg]) -> Vec<String> {
+    super::problems(pkgs, &FAMILIES[0])
 }
 
 fn plain<'a>(to: &'a str, features: &'a [&'a str]) -> Entry<'a> {
@@ -295,7 +300,11 @@ fn an_unlisted_edge_is_passed_over_and_an_optional_dependencys_own_feature_turne
 #[test]
 fn a_graph_too_small_to_be_the_gate_s_is_named() {
     let said = judged(&json!({"packages": [], "resolve": {"nodes": []}}), "/top").join("\n");
-    for part in ["only 0 crates of the gate", "does not reach serde_json"] {
+    for part in [
+        "only 0 crates of the gate",
+        "only 0 crates of the guard",
+        "does not reach serde_json",
+    ] {
         assert!(said.contains(part), "{said}");
     }
 }
@@ -320,8 +329,73 @@ fn a_graph_whose_checks_crate_reaches_serde_json_is_not_told_the_resolver_fell_s
         ),
     ]);
     let said = judged(&m, "/top");
-    assert_eq!(said.len(), 1, "{said:?}");
+    assert_eq!(said.len(), 2, "{said:?}");
     assert!(said[0].starts_with("only 1 crates of the gate"));
+    assert!(said[1].starts_with("only 0 crates of the guard"));
+}
+
+// The first crate of the family names `mem` itself; `held` reaches it through `rx`, and through what `held_too` names.
+fn split_below_the_base(family: usize, held: &str, held_too: Vec<Entry<'static>>) -> Vec<String> {
+    let rx_mem = (
+        "mem",
+        Value::Null,
+        false,
+        false,
+        &["std"][..],
+        Value::Null,
+        true,
+    );
+    let mut held_deps = vec![plain("rx", &[])];
+    held_deps.extend(held_too);
+    let m = meta(&[
+        (
+            "mem",
+            None,
+            false,
+            &[("default", &["std"]), ("std", &[])],
+            vec![],
+        ),
+        ("rx", None, false, &[], vec![rx_mem]),
+        (
+            "base",
+            Some(["rust/gate", "rust/guard/shared/base"][family]),
+            false,
+            &[],
+            vec![plain("rx", &[]), plain("mem", &[])],
+        ),
+        ("held", Some(held), false, &[], held_deps),
+    ]);
+    super::problems(&graph(&m, "/top"), &FAMILIES[family])
+}
+
+// Would catch the guard's family left unjudged, as it was when a crate split out below the base compiled every library over `memchr` a
+// second time. The same split between the guard and a crate of another family is no fault: no run joins the two.
+// Asserts RUST_BUILD_SETTINGS.one_feature_set.
+#[test]
+fn a_guard_crate_split_out_below_the_base_is_told_and_its_mends_and_another_family_pass() {
+    let below = "rust/guard/shared/held";
+    let got = split_below_the_base(1, below, vec![]);
+    assert_eq!(got.len(), 1, "{got:#?}");
+    let told = "mem 1.0.0: the guard's test builds compile it with 2 feature sets - [default, std] for 1 (`guard/shared/base`); [std] for 1 \
+                (`guard/shared/held`)";
+    assert!(got[0].starts_with(told), "{got:#?}");
+    let dev = |to| (to, json!("dev"), false, true, &[][..], Value::Null, true);
+    for (dir, too) in [
+        (below, vec![dev("mem")]),
+        (below, vec![dev("base")]),
+        ("rust/gate/crates/held", vec![]),
+    ] {
+        assert_eq!(split_below_the_base(1, dir, too), Vec::<String>::new());
+    }
+}
+
+// Would catch the gate's programs passed over: a run joins them with the gate, and the scan once judged `rust/gate/crates` alone.
+// Asserts RUST_BUILD_SETTINGS.one_feature_set.
+#[test]
+fn a_program_of_the_gate_is_judged_with_it() {
+    let got = split_below_the_base(0, "rust/gate/programs/held", vec![]);
+    assert_eq!(got.len(), 1, "{got:#?}");
+    assert!(got[0].contains("[std] for 1 (`gate/programs/held`)"));
 }
 
 // `cargo metadata`'s words are read as JSON, and a run that failed says why.

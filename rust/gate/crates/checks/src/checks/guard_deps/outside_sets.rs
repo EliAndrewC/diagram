@@ -1,12 +1,16 @@
-// ONE FEATURE SET AN OUTSIDE LIBRARY ACROSS THE GATE'S TEST BUILDS. `feature_sets.rs` holds a workspace crate to one set, but an outside
+// ONE FEATURE SET AN OUTSIDE LIBRARY ACROSS A FAMILY'S TEST BUILDS. `feature_sets.rs` holds a workspace crate to one set, but an outside
 // crate's features come from the outside crates' own manifests too, which it does not read. One root that names `aho-corasick` with
 // `default`, where the others reach it through `regex-automata` with its features by name, is enough to have every library above it
 // compiled twice, and nothing else says so.
 //
 // PROCESS: RUST_BUILD_SETTINGS.one_feature_set
-// THE RULE: over the test build of each crate of the gate (`rust/gate` and `rust/gate/crates/*`), an outside library is compiled with
-// the same features whichever crate is the root. The guard's family (its `test-env`), `embed` and `mode_a` build sets of their own and
-// are not judged.
+// THE RULE: over the test build of each crate of the gate (`rust/gate` and all under it, its programs too), an outside library is
+// compiled with the same features whichever crate is the root; and so over the guard's (`rust/guard` and all under it). Each is a family
+// by itself, for a run joins its builds a family at a time (`rustc`'s `family`). `embed` and `mode_a` build sets of their own and are not judged.
+//
+// WHY THE GUARD: `l7r_base` names `memchr`, which turns its `default` on for every crate that builds on the base. A crate split out below
+// the base gets `memchr` through `regex` alone, without it, and its own test build compiled `serde_json`, `fancy-regex` and the crates
+// above them a second time, with nothing to say so.
 //
 // It reads `cargo metadata` (offline, nothing compiled): each package's features and dependencies, and the lock's graph resolved for
 // the host. Cargo's feature resolver (version 2) is followed for each root: a dev-dependency for the root alone, an optional
@@ -250,15 +254,39 @@ fn resolved(pkgs: &[Pkg], root: usize) -> BTreeMap<Unit, BTreeSet<String>> {
     }
 }
 
-// The roots judged: the gate's binary and its crates.
-fn of_the_gate(dir: &str) -> bool {
-    dir == "rust/gate" || dir.starts_with("rust/gate/crates/")
+// Crates whose test builds a run joins: the name a message gives them, the directory they stand in, and how many the metadata holds at
+// the least.
+struct Family {
+    name: &'static str,
+    dir: &'static str,
+    least: usize,
 }
 
-// Each outside library the gate's test builds compile with more than one feature set, with the sets, their roots and the mend.
-fn problems(pkgs: &[Pkg]) -> Vec<String> {
+impl Family {
+    fn holds(&self, pkg: &Pkg) -> bool {
+        Path::new(&pkg.dir).starts_with(self.dir)
+    }
+}
+
+// The families judged, each by itself.
+// PROCESS: RUST_BUILD_SETTINGS.one_feature_set
+const FAMILIES: [Family; 2] = [
+    Family {
+        name: "gate",
+        dir: "rust/gate",
+        least: 31,
+    },
+    Family {
+        name: "guard",
+        dir: "rust/guard",
+        least: 16,
+    },
+];
+
+// Each outside library the test builds of `family` compile with more than one feature set, with the sets, their roots and the mend.
+fn problems(pkgs: &[Pkg], family: &Family) -> Vec<String> {
     let mut sets: BTreeMap<Unit, BTreeMap<BTreeSet<String>, Vec<&str>>> = BTreeMap::new();
-    for (root, pkg) in pkgs.iter().enumerate().filter(|(_, p)| of_the_gate(&p.dir)) {
+    for (root, pkg) in pkgs.iter().enumerate().filter(|(_, p)| family.holds(p)) {
         for (unit, features) in resolved(pkgs, root)
             .into_iter()
             .filter(|(u, _)| pkgs[u.0].dir.is_empty())
@@ -294,12 +322,13 @@ fn problems(pkgs: &[Pkg]) -> Vec<String> {
             ""
         };
         out.push(format!(
-            "{}{host}: the gate's test builds compile it with {} feature sets - {} - so it and every library above it is built once a \
+            "{}{host}: the {}'s test builds compile it with {} feature sets - {} - so it and every library above it is built once a \
              set; make them one: where the sets differ by `default` alone, name its features in its place (`default-features = \
              false`, as aho-corasick's line in rust/Cargo.toml's [workspace.dependencies] does), else add `{name} = {{ workspace = \
              true }}`, the widest set named there, to the [dev-dependencies] of each root that gets fewer (one feature set an outside \
-             library across the gate's test builds, feature 497 T06)",
+             library across a family's test builds, feature 497 T06)",
             pkgs[at].label,
+            family.name,
             by.len(),
             told.join("; ")
         ));
@@ -323,15 +352,18 @@ fn metadata(root: &Path) -> Result<Value, String> {
     serde_json::from_slice(&out.stdout).map_err(|e| e.to_string())
 }
 
-// The rule over the workspace the metadata tells, at `top`, and that the graph read is the gate's: its crates are there, and the
+// The rule over the workspace the metadata tells, at `top`, and that the graph read is this repository's: each family's crates are there, and the
 // resolver reaches the outside ones (`checks` itself builds `serde_json` with the workspace's features).
 fn judged(meta: &Value, top: &str) -> Vec<String> {
     let pkgs = graph(meta, top);
-    let mut bad = problems(&pkgs);
-    let gate = pkgs.iter().filter(|p| of_the_gate(&p.dir)).count();
-    // PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted
-    if gate <= 30 {
-        bad.push(format!("only {gate} crates of the gate are in cargo's metadata - the repository's root resolved wrong"));
+    let mut bad = Vec::new();
+    for family in &FAMILIES {
+        bad.extend(problems(&pkgs, family));
+        let (name, held) = (family.name, pkgs.iter().filter(|p| family.holds(p)).count());
+        // PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted
+        if held < family.least {
+            bad.push(format!("only {held} crates of the {name} are in cargo's metadata - the repository's root resolved wrong"));
+        }
     }
     let checks = pkgs.iter().position(|p| p.dir == "rust/gate/crates/checks");
     let json = pkgs.iter().position(|p| p.label.starts_with("serde_json "));

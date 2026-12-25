@@ -144,3 +144,14 @@
   whose work changed a manifest, not the 100 guessed.
 - **Reopens**: a split of an outside library that reaches `develop`; the step past 10 minutes a day, or a month in which it refuses
   nothing (both the reader's): it then moves to promotion, reported and ejecting nothing.
+
+## The guard's outside libraries are judged as well (2026-12-25, S1652)
+
+- **Weighed**: one line in the manifest of the crate seen to build twice; or the scan judging the guard's family too.
+- **Rejected**: the line alone: the manifests here have no split. The two `held_git` rows came from a tree not handed in (S164), whose
+  crates below the base reach `memchr` without its `default`, and the scan passed over the guard.
+- **Taken**: the scan judges the gate and the guard, each within itself, in `one_feature_set`; and the gate's programs, which a run joins
+  with it and the scan had passed over as well. The eight `review_ledger` rows were the end of the split S1628 mended: an earlier
+  crate's own build had compiled the rest of the chain, so only `review_worlds` was left to it. In the first whole run after that mend
+  no gate or guard crate built twice.
+- **Reopens**: a `BUILT TWICE` line on a guard crate whose manifests the scan finds clean.

@@ -26,6 +26,10 @@
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.one_feature_set"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets.rs",
+      "citation": "// PROCESS: RUST_BUILD_SETTINGS.one_feature_set"
+    },
+    {
       "file": "rust/gate/crates/measure_sampler/src/measure/sampler/tests/record.rs",
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.one_feature_set"
     },
@@ -112,6 +116,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "S160"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S164"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",

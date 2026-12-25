@@ -25,7 +25,9 @@ seems to.
   - `test-env` makes the environment a test thread's own. The guard's tests need that, and the gate's read the process's environment.
     One gate crate that turned it on gave it to the gate's whole joined build, and each crate's own build then compiled the shared crates
     again: 83 minutes in 11 runs on 2026-12-25. So it is refused outside the guard.
-  - `embed` and `mode_a` each build a program of their own, sharing no build with a gate crate. The guard's family has its `test-env`.
+  - `embed` and `mode_a` each build a program of their own, sharing no build with a gate crate.
+  - The guard's outside libraries were not judged, until a crate split out below the guard's base lost a feature of `memchr` that the
+    base names, and each build of it alone compiled `serde_json` and `fancy-regex` another way. They are judged within the guard.
   - The scan of our own crates reads the manifests, so it does not see a feature named on the command line, as `counters` is. The run's
     own line goes by what cargo built, so it sees any split between those two builds.
 - `first_build_shared`: a build served so took 61% less CPU and one that found nothing 14% more, so it breaks even at 19%. A later build
