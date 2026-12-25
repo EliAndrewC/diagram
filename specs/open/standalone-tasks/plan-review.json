@@ -312,6 +312,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S156 (the measurement of 2026-12-25 into wide compiles: a builder waits most of a minute before its compile starts)": {
+   "sha256": "d38f7c8d4cbd5bf333161f73e481480f09d4a33d9cb9b834e454585417129a22",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S156 Approach (checklist part A)": {
+   "sha256": "d665aee15d8844fa0407a2f90af74b24d46f4a9419471e34a376083ac92b7459",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2302,6 +2314,80 @@
      "why": "An answer kept under an older formula still stands, so the speedup is not bought by dropping a check."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S156 (the measurement of 2026-12-25 into wide compiles: a builder waits most of a minute before its compile starts)",
+    "### S156 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1-one-idents-run",
+     "summary": "--delta judges and writes only a moved list the change touches; the recipe drops --refresh-work, which the hand-in, filings and file-staged keep",
+     "class": "within",
+     "why": "The title asks for process-idents to run once."
+    },
+    {
+     "id": "2-idents-reads-less",
+     "summary": "The judging run searches the changed files, the decisions' own files and those refs.json lists; every file where a list is missing or unparsable; a list wrong at the base is met at make quick and the landing",
+     "class": "within",
+     "why": "The title asks that each step read only what the change touches; every judgment is still asked, and the whole-tree reading stays at the later stages."
+    },
+    {
+     "id": "3-pick-reads-once",
+     "summary": "The test-reach pick still reads every source's identity, once instead of twice, where the title asks each step to read only what the change touches",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "What a change reaches, and a kept key made over sources, cannot be known without those sources' identities, so that one reading is what finds the change; the avoidable second reading goes. The table's 'the index and the changed crates' sources' is read as this same reading."
+    },
+    {
+     "id": "4-slot-after-checks-word",
+     "summary": "The pick, not the wait for a slot, starts beside the checks; the run lock and the slot are asked for only after the pick and the checks' green",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The pick says what to build, so it must precede the ask. Beyond that, an earlier ask gains nothing where a slot is free, since the compile still waits for green, and under contention only reorders builders while a slot granted early sits idle, which lengthens the waits the task exists to cut. Where the pick outlasts the checks nothing is lost at all."
+    },
+    {
+     "id": "5a-cover-run-sequential",
+     "summary": "With BUILDER_COVER=1 the checks run first and the slot is asked for after them",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from 4, as 'the pick must come first' does not cover it: there is no pick. The other ground does: nothing may compile before green, so an early slot is only held idle or moves one builder ahead of another. These runs still gain from 1 and 2."
+    },
+    {
+     "id": "5b-no-crate-or-comments-alone",
+     "summary": "With no CRATE= or a change of comments alone the checks run first as before",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "No picked test run exists to start beside the checks; any compile that did follow stands on 5a's ground."
+    },
+    {
+     "id": "6-older-kept-build",
+     "summary": "An older kept build ignores --after and compiles beside the checks until the tools are next built",
+     "class": "within",
+     "why": "A passing state while the tool is replaced, stated openly; it narrows nothing asked, and a red still ends the run red."
+    },
+    {
+     "id": "7-other-targets",
+     "summary": "make rust-test and make crate-checks gain only change 3",
+     "class": "within",
+     "why": "The title names make builder-checks alone."
+    },
+    {
+     "id": "8-steps-left",
+     "summary": "Base, comments, format, conflict, snapshot, spec-lint, md-size and comment-form stay as they are",
+     "class": "within",
+     "why": "The plan records each as timed and already reading the changed files alone, which is what the title asks of them."
+    },
+    {
+     "id": "9-logging-by-S135",
+     "summary": "The event-log line per step is taken as built by S135; this task times the steps before and after",
+     "class": "within",
+     "why": "The title's 'time each' is met by the landed lines and the plan's own table and report."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3047,6 +3133,78 @@
      "summary": "no process rule changes; older formulas still count, and no such pop-up means no git call",
      "class": "within",
      "why": "An answer kept under an older formula still stands, so the speedup is not bought by dropping a check."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S156": {
+   "section_sha256": "d804496a4d5af1eaa5365c95ea3e6a60e5cf1c976085d7258b581ac0991ebb3e",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1-one-idents-run",
+     "summary": "--delta judges and writes only a moved list the change touches; the recipe drops --refresh-work, which the hand-in, filings and file-staged keep",
+     "class": "within",
+     "why": "The title asks for process-idents to run once."
+    },
+    {
+     "id": "2-idents-reads-less",
+     "summary": "The judging run searches the changed files, the decisions' own files and those refs.json lists; every file where a list is missing or unparsable; a list wrong at the base is met at make quick and the landing",
+     "class": "within",
+     "why": "The title asks that each step read only what the change touches; every judgment is still asked, and the whole-tree reading stays at the later stages."
+    },
+    {
+     "id": "3-pick-reads-once",
+     "summary": "The test-reach pick still reads every source's identity, once instead of twice, where the title asks each step to read only what the change touches",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "What a change reaches, and a kept key made over sources, cannot be known without those sources' identities, so that one reading is what finds the change; the avoidable second reading goes. The table's 'the index and the changed crates' sources' is read as this same reading."
+    },
+    {
+     "id": "4-slot-after-checks-word",
+     "summary": "The pick, not the wait for a slot, starts beside the checks; the run lock and the slot are asked for only after the pick and the checks' green",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The pick says what to build, so it must precede the ask. Beyond that, an earlier ask gains nothing where a slot is free, since the compile still waits for green, and under contention only reorders builders while a slot granted early sits idle, which lengthens the waits the task exists to cut. Where the pick outlasts the checks nothing is lost at all."
+    },
+    {
+     "id": "5a-cover-run-sequential",
+     "summary": "With BUILDER_COVER=1 the checks run first and the slot is asked for after them",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from 4, as 'the pick must come first' does not cover it: there is no pick. The other ground does: nothing may compile before green, so an early slot is only held idle or moves one builder ahead of another. These runs still gain from 1 and 2."
+    },
+    {
+     "id": "5b-no-crate-or-comments-alone",
+     "summary": "With no CRATE= or a change of comments alone the checks run first as before",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "No picked test run exists to start beside the checks; any compile that did follow stands on 5a's ground."
+    },
+    {
+     "id": "6-older-kept-build",
+     "summary": "An older kept build ignores --after and compiles beside the checks until the tools are next built",
+     "class": "within",
+     "why": "A passing state while the tool is replaced, stated openly; it narrows nothing asked, and a red still ends the run red."
+    },
+    {
+     "id": "7-other-targets",
+     "summary": "make rust-test and make crate-checks gain only change 3",
+     "class": "within",
+     "why": "The title names make builder-checks alone."
+    },
+    {
+     "id": "8-steps-left",
+     "summary": "Base, comments, format, conflict, snapshot, spec-lint, md-size and comment-form stay as they are",
+     "class": "within",
+     "why": "The plan records each as timed and already reading the changed files alone, which is what the title asks of them."
+    },
+    {
+     "id": "9-logging-by-S135",
+     "summary": "The event-log line per step is taken as built by S135; this task times the steps before and after",
+     "class": "within",
+     "why": "The title's 'time each' is met by the landed lines and the plan's own table and report."
     }
    ],
    "verdict": "CLEAR"

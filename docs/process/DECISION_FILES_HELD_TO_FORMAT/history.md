@@ -107,3 +107,13 @@
   - `measurements/results/2026-12-25T05-28-18Z/` - 393 replies on 106 decisions, 294 with a finding, 1798 findings; of 19 third runs put to the
     arbiter, 8 of the first 10 ruled `continue` and 3 of the last 10.
 - **Reopens**: a rule of the format's review or of the list found in the code that this card does not hold.
+
+## A builder's check writes and judges the lists in one run (2026-12-25, S156)
+
+- **Weighed**: `make builder-checks` asking `check process-idents` twice, to write the lists and then to judge, each run searching the whole
+  tree, against one run that judges and writes only a list found to have moved.
+- **Taken**: one run, `touched_lists_alone` naming `make builder-checks` too. It searches the files that a stored list or the change holds, since no
+  other file can name a decision unless a stored list was wrong already.
+- **Rejected**: the same narrower search for the hand-in, the filings and the landing: no check compares every list, so these read the whole
+  tree, which mends a list that lacks a file.
+- **Reopens**: a fault named at the landing that a builder's narrower search passed over.

@@ -13,7 +13,7 @@
 
 use std::path::Path;
 
-use super::{format, judge_for, named, settings, Outcome, DIR};
+use super::{format, judge_for, named, settings, Outcome, Reach, DIR};
 
 // How much of the tree the judge reads for one ident.
 pub(super) struct Only<'a> {
@@ -35,7 +35,16 @@ pub(super) fn run(root: &Path, name: &str, whole: bool) -> Outcome {
         settings: files.iter().any(|f| settings::judged_from(f)),
     };
     let today = l7r_gate_core::record::bundle::today();
-    let verdict = judge_for(root, &today, None, (!whole).then_some(&only));
+    let verdict = judge_for(
+        root,
+        &today,
+        None,
+        if whole {
+            Reach::Tree
+        } else {
+            Reach::One(&only)
+        },
+    );
     let tests = l7r_gate_comments::test_files::of(root, &files);
     let stated = format::rule("tested_behaviors_stated");
     // the ident is its own even where the delta holds none of its files: an earlier round's edits may be filed already

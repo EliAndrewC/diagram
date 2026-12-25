@@ -237,3 +237,12 @@
 - **Rejected**: a part of `tree_still`: that has no escape and this has one.
 - **Rejected**: an ident of its own: it would repeat `tree_still`'s reason and `unseen_changes`' list.
 - **Reopens**: the guard refusing a write that the gate's tree check would pass.
+
+## The tests' own reading beside the cheap checks (2026-12-25, S156)
+
+- **Weighed**: the test run started after the cheap checks, as before, against started with them and held before its first compile, against
+  a build slot waited for beside them too.
+- **Taken**: started with them, `builder_checks_cheap_first` changed: it reads the tree and picks its tests, which compiles nothing, and goes on
+  at their green alone. Read one after the other, the two were most of a median 47 s before a compile.
+- **Rejected**: the slot taken beside them: a slot would stand idle for the checks, and the tests to build are known only after the pick.
+- **Reopens**: the cheap checks outlasting the pick by more than a slot's usual wait.

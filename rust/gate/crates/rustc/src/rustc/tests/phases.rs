@@ -318,12 +318,12 @@ fn a_builder_s_base_and_comment_test_are_timed() {
 }
 
 // What a run does before its first build is told has a line of its own each, so a builder's checks leave no stretch unnamed; under the
-// world's bar none is written, the lock's too.
+// world's bar none is written, the lock's too. Catches a picked run that reads the tree a second time: what its pick read is its own.
 #[test]
 fn the_pick_the_lock_and_the_kept_read_have_their_lines() {
     let (root, world) = shape();
     edit(&root, "rust/a/src/warm.rs", "    1\n", "    2\n");
-    let steps_at = |unsaid: Duration| {
+    let steps_at = |unsaid: Duration, words: &[&str]| {
         let here = || World {
             cargo: world.cargo.clone(),
             target: world.target.clone(),
@@ -332,18 +332,21 @@ fn the_pick_the_lock_and_the_kept_read_have_their_lines() {
         };
         let before = phases(&root).len();
         let taker = super::runlock::taker(std::process::id().into(), 60_000);
-        let args = own(&["test", "--reaching", "--crate", "rust/a"]);
-        crate::rustc::checks(&args, "test", &here, &taker);
+        crate::rustc::checks(&own(words), "test", &here, &taker);
         let new = phases(&root).split_off(before);
         let steps = new.iter().map(|p| p["step"].as_str().unwrap().to_owned());
         steps.collect::<Vec<_>>()
     };
-    let hour = steps_at(Duration::from_secs(3600));
+    let picks = ["test", "--reaching", "--crate", "rust/a"];
+    let hour = steps_at(Duration::from_secs(3600), &picks);
     let own_lines = ["reach-pick", "lock-wait", "kept-read"];
     assert!(
         !hour.iter().any(|s| own_lines.contains(&s.as_str())),
         "{hour:?}"
     );
-    let all = steps_at(Duration::ZERO);
-    assert_eq!(all[..3], own_lines, "{all:?}");
+    let all = steps_at(Duration::ZERO, &picks);
+    assert_eq!(all[..2], own_lines[..2], "{all:?}");
+    assert!(!all.contains(&"kept-read".to_owned()), "{all:?}");
+    let whole = steps_at(Duration::ZERO, &["test", "--crate", "rust/a"]);
+    assert_eq!(whole[..2], own_lines[1..], "{whole:?}");
 }

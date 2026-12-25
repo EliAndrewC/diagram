@@ -312,6 +312,7 @@ pub(super) fn part_of(root: &Path) -> impl Fn(Vec<String>) -> World + '_ {
         stay: crate::rustc::slot::stay::Stay::default(),
         own: None,
         cover_next: false,
+        read: None,
         tmpfs: super::super::tmpfs::Tmpfs::off(),
     }
 }
