@@ -8,8 +8,8 @@
 //   any green build of the family, and a crate's own build keeps its library's key too. It is tallied against what each build compiled.
 //
 // The telling leaves a crate's tests and notes out of its key. The replay counts them under both rules, so it tells some builds wide
-// that the telling would not. It does not see an edit never built, nor a unit the cache sweep dropped. A tree whose reflog is gone is
-// left out, and said.
+// that the telling would not; and it counts a comment of a manifest as a move of it, where the telling reads what a manifest says. It
+// does not see an edit never built, nor a unit the cache sweep dropped. A tree whose reflog is gone is left out, and said.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write as _;

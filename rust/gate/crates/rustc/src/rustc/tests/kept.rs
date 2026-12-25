@@ -471,6 +471,62 @@ fn a_failing_test_is_caught_by_the_covered_run_alone_and_a_green_one_answers_for
     );
 }
 
+// A comment in the workspace's manifest, cargo's configuration or a dependency's manifest moves no lint, test or coverage key, where a
+// word of it does; a key whose crate declares it reads the file keeps its whole text. A file holding a line of a form not read (an
+// escape, a string over many lines) has no such id and is keyed whole, where a `#` in it could be a string's.
+// Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
+#[test]
+fn a_comment_in_a_manifest_moves_no_key_but_of_a_crate_that_reads_it() {
+    let (root, a, b) = two_crates();
+    std::fs::write(&a, "[package]\n[dependencies]\nb = { path = \"../b\" }\n").unwrap();
+    let all = [a.clone(), b];
+    let files = ["rust/Cargo.toml", ".cargo/config.toml", "rust/b/Cargo.toml"];
+    std::fs::create_dir_all(root.join(".cargo")).unwrap();
+    let key = |cmd: &str, path: &str, text: &str| {
+        std::fs::write(root.join(path), text).unwrap();
+        // the file's whole text for its content id
+        let ids = BTreeMap::from([(path.to_owned(), text.to_owned())]);
+        let views = super::super::kept::code_ids(&root, &ids);
+        let reads = if cmd == "lint" {
+            Reads::Source
+        } else {
+            Reads::Tests
+        };
+        let views = Some((&views.0, &views.1, &views.2, &views.3));
+        super::super::kept::verdict_key_with(&root, &a, cmd, reads, &all, &ids, "c", views)
+    };
+    let (plain, commented) = (
+        "[package]\nx = \"#1\"\n",
+        "# why\n[package]\n\n  x = \"#1\" # how\n",
+    );
+    for path in files {
+        for cmd in ["lint", "test", "cover"] {
+            let one = key(cmd, path, plain);
+            assert_eq!(one, key(cmd, path, commented), "{cmd} {path}");
+            assert_ne!(
+                one,
+                key(cmd, path, "[package]\nx = \"#2\"\n"),
+                "{cmd} {path}"
+            );
+        }
+        for unread in ["x = \"\"\"\n# a\n\"\"\"\n", "x = \"\\\"\" # a\n"] {
+            let other = unread.replace("# a", "# b");
+            assert_ne!(
+                key("test", path, unread),
+                key("test", path, &other),
+                "{path}"
+            );
+        }
+    }
+    std::fs::write(
+        &a,
+        "[package]\n[package.metadata.l7r]\nreads = [\"rust/Cargo.toml\"]\n",
+    )
+    .unwrap();
+    let read = files[0];
+    assert_ne!(key("test", read, plain), key("test", read, commented));
+}
+
 // A comment-only edit moves no lint, test or coverage key, and moves format's and dead's, which read comments; a file the crate's
 // tests declare they read keeps its whole text in the key.
 // Asserts COVERAGE_FLOOR_FULL.clean_result_stands.

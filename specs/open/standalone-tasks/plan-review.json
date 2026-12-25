@@ -228,6 +228,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S150 (the slot tellings of 2026-12-25: commits that wrote only comments sent every crate's next build to a wide slot)": {
+   "sha256": "8f3b23ec972ed689833b8f363d0148d849a093345203b0277974e284094ed281",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S150 Approach (checklist part A)": {
+   "sha256": "d77462f4d248be177fe41aea3f13ab00316fccf400796d187aa6939f1f1b77f6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1782,6 +1794,85 @@
      "why": "None of them is the program a builder builds to run a changed check, and the plan changes nothing about them. The GM's quoted sentence stands in this task for the gate's build."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S150 (the slot tellings of 2026-12-25: commits that wrote only comments sent every crate's next build to a wide slot)",
+    "### S150 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The base keys rust/Cargo.toml and .cargo/config.toml by their text without comments, blank lines and white space about a line",
+     "class": "within",
+     "why": "The fix the task names, in its own words."
+    },
+    {
+     "id": "D2",
+     "summary": "The files' time is left out of the telling too, where cargo asks none",
+     "class": "within",
+     "why": "The same edit moves the time, so without this the comment would still void the record."
+    },
+    {
+     "id": "D3",
+     "summary": "A lint's telling keeps the time of rust/Cargo.toml, so a comment there still tells the next lint build as wide",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The trial shows cargo does check every unit again for that file, so the build is wide in fact and telling it alone would be false. The task asks to key on what matters to cargo and to say whether cargo compiles again; this follows from that answer. It is held to the one file and the one kind of build where the trial saw it."
+    },
+    {
+     "id": "D4",
+     "summary": "A crate with a build script keeps every file whole, with its time",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Cargo runs a script that names no input again for any file of its crate, so a comment there does cause a compile. No crate has one today, so nothing asked for is lost."
+    },
+    {
+     "id": "D5",
+     "summary": "A file with a line the reader cannot read (an escape, a string over many lines) keeps its whole text and time",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "There a comment cannot be told from a string's text by this reader, and stripping could key two files that say different things alike, against the task's own 'what the files say to cargo'. No manifest nor the configuration has such a line today, so both named files get the whole fix. The ruling rests on that emptiness, not on a fuller reader being harder."
+    },
+    {
+     "id": "D6",
+     "summary": "The same id is used for crate manifests and for the kept keys of lint, test and coverage",
+     "class": "within",
+     "why": "Reaches further than the two files named, for the same cause; takes nothing away."
+    },
+    {
+     "id": "D7",
+     "summary": "A crate that declares it reads the file keeps the whole text in its kept keys; format, dead and the built-binaries key keep it too",
+     "class": "within",
+     "why": "Bounds the plan's own extension (D6); the task asks only for the build record's base."
+    },
+    {
+     "id": "D8",
+     "summary": "clippy.toml, the lockfile and the toolchain files keep whole text and time",
+     "class": "within",
+     "why": "The task names the other two files only."
+    },
+    {
+     "id": "D9",
+     "summary": "The replay of old tellings still counts a comment as a move, and its header says so",
+     "class": "within",
+     "why": "A measuring tool over old tellings; it sends no build to a slot, and the task does not name it."
+    },
+    {
+     "id": "D10",
+     "summary": "Cost taken: a manifest changed, built red and put back may be told alone where cargo compiles more",
+     "class": "within",
+     "why": "A consequence of keying on what the file says, as asked; it leaves out no case the task names, and the plan states it openly."
+    },
+    {
+     "id": "D11",
+     "summary": "The shell's telling of a tool build, which judges by time alone, is left and filed as S161",
+     "class": "within",
+     "why": "The task is the crates' kept build record and its base; the shell's stamp holds neither, so the task's words do not reach it. A neighbor found on the way, filed with an order, not a part of the ask dropped."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2105,6 +2196,83 @@
      "summary": "Two answers unlike git's are mended (merge over staged work leaves with 2, check-ignore outside the repository with 128), each held by a step",
      "class": "within",
      "why": "A step held to the real git cannot pass while the crate answers otherwise, so the mend is part of giving the arm its step; known defects are fixed as found."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S150": {
+   "section_sha256": "f23ea9ef8923cd02faa77968c1e606e6d0ffa2e8d57a556ff3ccdad3d63697e4",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The base keys rust/Cargo.toml and .cargo/config.toml by their text without comments, blank lines and white space about a line",
+     "class": "within",
+     "why": "The fix the task names, in its own words."
+    },
+    {
+     "id": "D2",
+     "summary": "The files' time is left out of the telling too, where cargo asks none",
+     "class": "within",
+     "why": "The same edit moves the time, so without this the comment would still void the record."
+    },
+    {
+     "id": "D3",
+     "summary": "A lint's telling keeps the time of rust/Cargo.toml, so a comment there still tells the next lint build as wide",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The trial shows cargo does check every unit again for that file, so the build is wide in fact and telling it alone would be false. The task asks to key on what matters to cargo and to say whether cargo compiles again; this follows from that answer. It is held to the one file and the one kind of build where the trial saw it."
+    },
+    {
+     "id": "D4",
+     "summary": "A crate with a build script keeps every file whole, with its time",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Cargo runs a script that names no input again for any file of its crate, so a comment there does cause a compile. No crate has one today, so nothing asked for is lost."
+    },
+    {
+     "id": "D5",
+     "summary": "A file with a line the reader cannot read (an escape, a string over many lines) keeps its whole text and time",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "There a comment cannot be told from a string's text by this reader, and stripping could key two files that say different things alike, against the task's own 'what the files say to cargo'. No manifest nor the configuration has such a line today, so both named files get the whole fix. The ruling rests on that emptiness, not on a fuller reader being harder."
+    },
+    {
+     "id": "D6",
+     "summary": "The same id is used for crate manifests and for the kept keys of lint, test and coverage",
+     "class": "within",
+     "why": "Reaches further than the two files named, for the same cause; takes nothing away."
+    },
+    {
+     "id": "D7",
+     "summary": "A crate that declares it reads the file keeps the whole text in its kept keys; format, dead and the built-binaries key keep it too",
+     "class": "within",
+     "why": "Bounds the plan's own extension (D6); the task asks only for the build record's base."
+    },
+    {
+     "id": "D8",
+     "summary": "clippy.toml, the lockfile and the toolchain files keep whole text and time",
+     "class": "within",
+     "why": "The task names the other two files only."
+    },
+    {
+     "id": "D9",
+     "summary": "The replay of old tellings still counts a comment as a move, and its header says so",
+     "class": "within",
+     "why": "A measuring tool over old tellings; it sends no build to a slot, and the task does not name it."
+    },
+    {
+     "id": "D10",
+     "summary": "Cost taken: a manifest changed, built red and put back may be told alone where cargo compiles more",
+     "class": "within",
+     "why": "A consequence of keying on what the file says, as asked; it leaves out no case the task names, and the plan states it openly."
+    },
+    {
+     "id": "D11",
+     "summary": "The shell's telling of a tool build, which judges by time alone, is left and filed as S161",
+     "class": "within",
+     "why": "The task is the crates' kept build record and its base; the shell's stamp holds neither, so the task's words do not reach it. A neighbor found on the way, filed with an order, not a part of the ask dropped."
     }
    ],
    "verdict": "CLEAR"

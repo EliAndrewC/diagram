@@ -17,7 +17,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use super::super::cover::package_name;
-use super::super::kept::{git_z, WORKSPACE};
+use super::super::kept::{bare, git_z, WORKSPACE};
 
 const MANIFEST: &str = "rust/Cargo.toml";
 const LOCK: &str = "rust/Cargo.lock";
@@ -231,28 +231,6 @@ fn items(text: &str) -> Option<BTreeMap<(String, String), String>> {
         open = (depth > 0).then_some((at, depth));
     }
     open.is_none().then_some(found)
-}
-
-// `line` without its comment and the white space about it, and how many brackets it leaves open; none where a string is left open or
-// is a multi-line one.
-fn bare(line: &str) -> Option<(&str, i32)> {
-    let (mut quote, mut depth, mut end) = (None, 0, line.len());
-    for (at, c) in line.char_indices() {
-        match (quote, c) {
-            (Some(q), _) if q == c => quote = None,
-            (Some('"'), '\\') => return None,
-            (None, '"' | '\'') => quote = Some(c),
-            (None, '#') => {
-                end = at;
-                break;
-            }
-            (None, '[' | '{') => depth += 1,
-            (None, ']' | '}') => depth -= 1,
-            _ => {}
-        }
-    }
-    let multi = line.contains("\"\"\"") || line.contains("'''");
-    (quote.is_none() && !multi).then(|| (line[..end].trim(), depth))
 }
 
 // The packages whose shared entry or profile override differs between two manifests; none where something of every crate's does.

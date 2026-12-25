@@ -24,6 +24,7 @@ pub(super) mod part;
 mod reach;
 mod readers;
 mod run_key;
+mod said;
 pub(super) mod stood;
 mod test_files;
 use crate::Reply;
@@ -37,6 +38,7 @@ pub(super) use readers::{
 };
 pub(super) use run_key::Covered;
 use run_key::{keyed, run_key};
+pub(super) use said::bare;
 use stood::{keep_line, kept_lines, line_of, now, time_of};
 pub(super) use test_files::test_only;
 
@@ -279,7 +281,7 @@ pub(super) type AllViews = (
 const BY_CODE: [&str; 5] = ["lint", "test", "test-counters", "cover", "check"];
 
 // `verdict_key`, each Rust file of a check in `BY_CODE` keyed by its code (`code`, its text without its plain comments) where it is
-// given, but for a file the crate's tests declare they read, whose comments they may read.
+// given, and each manifest and cargo's configuration by what it says (`kept/said.rs`), but for a file the crate's tests declare they read, whose comments they may read.
 #[expect(
     clippy::too_many_arguments,
     reason = "verdict_key's seven, and the code ids beside them"
@@ -405,7 +407,8 @@ pub(super) fn comment_lints(root: &Path, ids: &BTreeMap<String, String>) -> bool
 }
 
 // COMMENT-INSENSITIVE KEYS: each Rust file's code id, its text without its plain comments (`code::code_text`), so a comment-only edit
-// moves no lint, test or coverage key and runs none of the checks whose verdict it cannot change. A run keeps the ids by content
+// moves no lint, test or coverage key and runs none of the checks whose verdict it cannot change; and so for a comment of a manifest or
+// of cargo's configuration (`kept/said.rs`). A run keeps the ids by content
 // ([`code_ids_kept`]); this is the tests' form, with nothing kept.
 #[cfg(test)]
 pub(super) fn code_ids(root: &Path, ids: &BTreeMap<String, String>) -> AllViews {
@@ -468,6 +471,18 @@ pub(super) fn code_ids_kept_by(
             modules.insert(p.clone(), views.modules().to_vec());
         }
         now.insert(at, views);
+    }
+    // a manifest and cargo's configuration by what they say, for a dependent's lint as for the crate
+    for p in ids
+        .iter()
+        .filter(|(p, id)| !id.is_empty() && said::read_so(p))
+        .map(|(p, _)| p)
+    {
+        let text = std::fs::read_to_string(root.join(p)).ok();
+        if let Some(id) = text.and_then(|t| said::id(&t)) {
+            code.insert(p.clone(), id.clone());
+            interface.insert(p.clone(), id);
+        }
     }
     if let Some(c) = cache.filter(|_| !same || now != kept) {
         let body: String = now.iter().map(|(at, v)| v.line(at)).collect();
@@ -632,7 +647,7 @@ pub(super) struct Kept {
     // The tree's own git directory (a worktree's, not the shared one), empty outside a repository: where its crates' kept results live.
     pub(super) git_dir: String,
     pub(super) ids: BTreeMap<String, String>,
-    // Each Rust file's code id, for the checks a comment cannot change.
+    // Each Rust file's code id, and the id of what each manifest says (`kept/said.rs`), for the checks a comment cannot change.
     pub(super) code: BTreeMap<String, String>,
     // Each Rust file's interface id, what a dependent's lint reads of it.
     pub(super) interface: BTreeMap<String, String>,

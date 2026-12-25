@@ -199,11 +199,9 @@ fn under_the_whole_tree_the_crate_s_own_files_and_the_manifests_run_it_whole() {
     assert_eq!(answer(&world, "test", &[], false).code, 0);
     std::fs::write(root.join("rust/Cargo.toml"), "[workspace]\n# moved\n").unwrap();
     assert_eq!(answer(&world, "test", &[], false).code, 0);
-    // a's runs: whole, its readers, whole on its own file, whole on the manifest (b runs whole on the manifest too)
-    assert_eq!(
-        exe_calls(&world),
-        [WHOLE, WHOLE, READERS, WHOLE, WHOLE, WHOLE]
-    );
+    // a's runs: whole, its readers, whole on its own file, whole on the manifest's comment (b, which reads
+    // no file of the tree, stands over it)
+    assert_eq!(exe_calls(&world), [WHOLE, WHOLE, READERS, WHOLE, WHOLE]);
 }
 
 // A helper whose callers in its own file are named tests, but which an unnamed test of another file also calls, is no helper of the

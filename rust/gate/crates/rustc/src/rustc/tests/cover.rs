@@ -401,7 +401,7 @@ fn an_instrumented_binary_that_passed_coverage_clean_runs_no_test() {
     assert_eq!(answer(&world, "cover", &[], false).code, 0);
     assert_eq!(runs(), 3);
     // an input no Rust source - the crate's manifest - runs it
-    std::fs::write(&a, "[package]\n# moved\n").unwrap();
+    std::fs::write(&a, "[package]\nlinks = \"a\"\n").unwrap();
     assert_eq!(
         answer(&world, "cover", &["rust/a".to_owned()], false).code,
         0

@@ -159,8 +159,8 @@ fn a_build_is_told_alone_only_while_its_key_stands_and_no_input_is_newer() {
     put(&root, "data/table.tsv", "two\n");
     assert!(!alone(&world, &a));
     put(&root, "data/table.tsv", "one\n");
-    // the workspace's manifest rewritten, and a lockfile
-    at(&root.join("rust/Cargo.toml"), SystemTime::now());
+    // what the workspace's manifest says, and a lockfile
+    put(&root, "rust/Cargo.toml", "[workspace]\nresolver = \"2\"\n");
     assert!(!alone(&world, &a));
     put(&root, "rust/Cargo.toml", "[workspace]\n");
     put(&root, "rust/Cargo.lock", "x\n");
@@ -489,4 +489,65 @@ fn a_healed_link_s_first_build_takes_the_lane_it_was_told_and_its_second_a_wide_
     );
     // the keys that called the dropped units fresh are gone with them
     assert!(!world.target.join(DIR).exists());
+}
+
+// A COMMENT IN A MANIFEST COMPILES NOTHING, so it sends no build to a wide slot: one written now into the workspace's manifest, cargo's
+// configuration or a dependency's manifest leaves the build with nothing to compile, where a word of any of them does not. A lint pass
+// keeps the time of the workspace's manifest, which clippy reads, and of no other.
+// Asserts COMPILER_PLACES_SHARED.short_builds_apart.
+#[test]
+fn a_comment_in_a_manifest_or_the_configuration_sends_no_build_to_a_wide_slot() {
+    let (root, a) = fixture();
+    let dir = scratch("alone-comment");
+    std::fs::create_dir_all(root.join(".cargo")).unwrap();
+    let files = [
+        ("rust/Cargo.toml", "[workspace]\n", "resolver = \"2\"\n"),
+        (".cargo/config.toml", "[build]\n", "jobs = 2\n"),
+        ("rust/b/Cargo.toml", "[package]\n", "links = \"b\"\n"),
+    ];
+    for (path, text, _) in files {
+        put(&root, path, text);
+    }
+    let world = lane_of(&root, passes, &dir);
+    let told = |cmd: &str| {
+        let kept = Kept::read(&world, "test", Reads::Tests, &[a.clone()]);
+        Told::of(&world, cmd, &a, &kept, &ARGS)
+    };
+    for cmd in ["test", "lint--all-targets"] {
+        assert_eq!(told(cmd).cargo(&world, &ARGS, &a).code, 0);
+        assert!(!told(cmd).compiles(), "{cmd}");
+    }
+    for (path, text, word) in files {
+        std::fs::write(root.join(path), format!("# why\n\n{text} # and how\n")).unwrap();
+        assert!(!told("test").compiles(), "{path}");
+        assert_eq!(
+            told("lint--all-targets").alone(),
+            path != "rust/Cargo.toml",
+            "{path}"
+        );
+        std::fs::write(root.join(path), format!("{text}{word}")).unwrap();
+        assert!(!told("test").alone(), "{path}");
+        put(&root, path, text);
+        assert!(!told("test").compiles(), "{path}");
+    }
+}
+
+// A CRATE WITH A BUILD SCRIPT IS KEYED BY EVERY FILE'S WHOLE TEXT AND TIME, its manifest's comments too: cargo runs a script that names
+// no input again when any file of its crate moves.
+// Asserts COMPILER_PLACES_SHARED.short_builds_apart.
+#[test]
+fn a_comment_in_the_manifest_of_a_crate_with_a_build_script_is_told_wide() {
+    let (root, a) = fixture();
+    let dir = scratch("alone-scripted");
+    put(&root, "rust/b/build.rs", "fn main() {}\n");
+    let world = lane_of(&root, passes, &dir);
+    let first = Told::of(&world, "test", &a, &kept(&world, &a), &ARGS);
+    assert_eq!(first.cargo(&world, &ARGS, &a).code, 0);
+    assert!(alone(&world, &a));
+    put(&root, "rust/b/Cargo.toml", "[package]\n# why\n");
+    assert!(!alone(&world, &a));
+    put(&root, "rust/b/Cargo.toml", "[package]\n");
+    assert!(alone(&world, &a));
+    at(&root.join("rust/b/Cargo.toml"), SystemTime::now());
+    assert!(!alone(&world, &a));
 }

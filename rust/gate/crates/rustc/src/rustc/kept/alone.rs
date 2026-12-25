@@ -15,6 +15,10 @@
 //    is not enough: cargo judges a path crate by its files' times, so a dependency's file put back by `git checkout` at its
 //    committed content is compiled again though no content id moved. A file at the key's own instant counts as newer.
 //
+// A manifest and `.cargo/config.toml` are keyed by what they say and asked no time: cargo judges them by that, so a comment written in
+// one compiles nothing (`said.rs`, and the one time a lint keeps). Such a file put back after a build of other words that failed may be
+// told alone where cargo compiles more: that costs a place in the lane, never a compile past the count.
+//
 // Where both hold, cargo finds every dependency's unit fresh. Anything else - a dependency edited or rewritten, a manifest, the
 // first build in a target directory, a fresh run or one outside a repository, which ask no binary key - is a wide slot.
 //
@@ -60,7 +64,7 @@ use std::time::SystemTime;
 use l7r_base::sha256;
 
 use super::super::{cargo, cargo_current, cargo_small, phase, shown, Ran, World};
-use super::{built_from, rel_dir, relative, Kept, WORKSPACE};
+use super::{built_from, rel_dir, relative, said, Kept, WORKSPACE};
 use serde_json::{json, Map};
 
 // The keys' directory, under the target directory a build writes.
@@ -153,6 +157,8 @@ pub(in crate::rustc) struct Told {
 struct Tree<'a> {
     root: &'a Path,
     kept: &'a Kept,
+    // The check whose build is told.
+    cmd: &'a str,
     // Each crate's files with their content ids, a path the crate's whose directory holds it most nearly.
     files: BTreeMap<String, Vec<(&'a str, &'a str)>>,
     // The crates each names by path, and each one's `Part`, read once.
@@ -161,7 +167,7 @@ struct Tree<'a> {
 }
 
 impl<'a> Tree<'a> {
-    fn of(root: &'a Path, kept: &'a Kept) -> Self {
+    fn of(root: &'a Path, kept: &'a Kept, cmd: &'a str) -> Self {
         let mut dirs: Vec<String> = kept.all.iter().map(|m| rel_dir(m, root)).collect();
         dirs.sort_by_key(|d| std::cmp::Reverse(d.len()));
         let mut files: BTreeMap<String, Vec<(&str, &str)>> = BTreeMap::new();
@@ -173,6 +179,7 @@ impl<'a> Tree<'a> {
         Self {
             root,
             kept,
+            cmd,
             files,
             edges: RefCell::default(),
             own: RefCell::default(),
@@ -180,8 +187,9 @@ impl<'a> Tree<'a> {
     }
 
     // The key and newest time of `files` and what those compile in. A file that is gone is in the key as gone and has no time; one
-    // the tree was read with that cannot be asked its time now is newer than any key.
-    fn part(&self, files: &[(&'a str, &'a str)]) -> Part {
+    // the tree was read with that cannot be asked its time now is newer than any key. A manifest and cargo's configuration are in it by
+    // what they say, their time left out where cargo compiles nothing for it (`said.rs`), but `whole` for a crate with a build script.
+    fn part(&self, files: &[(&'a str, &'a str)], whole: bool) -> Part {
         let mut all = files.to_vec();
         all.extend(
             files
@@ -196,8 +204,13 @@ impl<'a> Tree<'a> {
         let mut newest = SystemTime::UNIX_EPOCH;
         let unasked = SystemTime::now() + std::time::Duration::from_secs(86400);
         for (path, id) in all {
-            let _ = writeln!(text, "{path} {id}");
-            if !id.is_empty() {
+            let said = self
+                .kept
+                .code
+                .get(path)
+                .filter(|_| !whole && said::read_so(path));
+            let _ = writeln!(text, "{path} {}", said.map_or(id, String::as_str));
+            if !id.is_empty() && (said.is_none() || said::timed(self.cmd, path)) {
                 newest = newest.max(modified(&self.root.join(path)).unwrap_or(unasked));
             }
         }
@@ -216,7 +229,12 @@ impl<'a> Tree<'a> {
         }
         let dir = rel_dir(manifest, self.root);
         let files = self.files.get(&dir).map_or(&[][..], Vec::as_slice);
-        let part = self.part(&compiled(self.root, &dir, files, &self.kept.tests, tests));
+        let whole = scripted(self.root, &dir, files);
+        let part = if whole {
+            self.part(files, whole)
+        } else {
+            self.part(&compiled(&dir, files, &self.kept.tests, tests), whole)
+        };
         self.own.borrow_mut().insert(at, part.clone());
         part
     }
@@ -266,21 +284,14 @@ fn entries(manifest: &Path, dev: bool) -> BTreeSet<String> {
 // WHAT A BUILD COMPILES OF A CRATE: of `files`, the crate's under `dir`, its manifest and its Rust files - the files those compile in
 // are added by `Tree::part` - less those only its own tests compile (`kept.tests`, and its `tests/`, `benches/` and `examples/`) but
 // where `tests`. Its notes, guides and data files no rustc reads, and cargo judges a path crate by the files rustc read (its dep-info),
-// so an edit of one leaves it fresh, and a key that held them would send the crates built on it to a wide slot for nothing. A crate
-// with a build script (`build.rs`, or a `build =` the manifest names) keeps every file, which that script may read.
+// so an edit of one leaves it fresh, and a key that held them would send the crates built on it to a wide slot for nothing.
 fn compiled<'a>(
-    root: &Path,
     dir: &str,
     files: &[(&'a str, &'a str)],
     tests: &BTreeSet<String>,
     with_tests: bool,
 ) -> Vec<(&'a str, &'a str)> {
     let manifest = format!("{dir}Cargo.toml");
-    let scripted = files.iter().any(|(p, _)| *p == format!("{dir}build.rs"))
-        || std::fs::read_to_string(root.join(&manifest))
-            .unwrap_or_default()
-            .lines()
-            .any(|l| l.trim_start().starts_with("build ="));
     let test_target = |p: &str| {
         ["tests/", "benches/", "examples/"]
             .iter()
@@ -289,12 +300,21 @@ fn compiled<'a>(
     files
         .iter()
         .filter(|(p, _)| {
-            scripted
-                || *p == manifest
+            *p == manifest
                 || p.ends_with(".rs") && (with_tests || !tests.contains(*p) && !test_target(p))
         })
         .copied()
         .collect()
+}
+
+// Has the crate under `dir` a build script (`build.rs`, or a `build =` its manifest names)? Such a crate keeps every file in its key, by
+// its whole text and its time: the script may read any, and cargo runs one that names no input again when a file of the crate moves.
+fn scripted(root: &Path, dir: &str, files: &[(&str, &str)]) -> bool {
+    files.iter().any(|(p, _)| *p == format!("{dir}build.rs"))
+        || std::fs::read_to_string(root.join(format!("{dir}Cargo.toml")))
+            .unwrap_or_default()
+            .lines()
+            .any(|l| l.trim_start().starts_with("build ="))
 }
 
 fn modified(path: &Path) -> Option<SystemTime> {
@@ -314,7 +334,7 @@ fn base(world: &World, tree: &Tree<'_>, args: &[&str]) -> Part {
         .filter(|(p, _)| WORKSPACE.contains(&p.as_str()))
         .map(|(p, i)| (p.as_str(), i.as_str()))
         .collect();
-    Part::of(&text, &[&tree.part(&files)])
+    Part::of(&text, &[&tree.part(&files, false)])
 }
 
 impl Told {
@@ -348,7 +368,7 @@ impl Told {
         let name = |m: &Path| format!("{}-{cmd}", shown(world, m).replace('/', "_"));
         let dir = target.join(DIR);
         let at = dir.join(name(manifest));
-        let tree = Tree::of(&world.root, kept);
+        let tree = Tree::of(&world.root, kept, cmd);
         let base = base(world, &tree, args);
         let parts = |what: &str, of: &BTreeSet<PathBuf>| {
             let parts: Vec<Part> = of
