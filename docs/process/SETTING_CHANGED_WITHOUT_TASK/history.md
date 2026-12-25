@@ -64,3 +64,18 @@
   seven lines and waits, and its margin. `read_from_the_record` names the builds' files and `L7R_MEM_MARGIN_GIB` as its exceptions.
 - **Rejected**: the second command: two ways to set one record.
 - **Reopens**: a build found reading a count that differs from the record.
+
+## Every setting given a place (2026-12-25, 529 T09)
+
+- **Weighed**: one checklist for every setting's new value, or a sheet of figures for each setting that is tuned; and where the place of each
+  is written: its row of the list, or a page listing them all.
+- **Rejected**: the one checklist, except as the fallback `docs/settings/sheets/general.md`: it cannot say which commands give the figures of
+  one setting (the GM, 2026-12-25, 529's `request.md`).
+- **Rejected**: a page of its own for the places: a new setting would be added in one file and forgotten in the other.
+- **Rejected**: `MEASURED_MAX_BUILDERS` as the owner: it says what one count is judged on, and this says where every setting's answer stands.
+- **Taken**: `placed_when_added`. Of the 52 rows, 14 are `general` and 38 `never moved`. A setting is `general` where it was moved since
+  2026-12-01, or where the reason beside its default says it is to be moved. `builders`, `compiler-places`, `builders-light` and
+  `research-trees` turn to `sheet` as 529 T10 writes their pages, which the test then asks of them.
+- **Taken**: the sheet names the other settings that do affect a trial of it, each with the reason, and not settings that must stand still:
+  another setting may move meanwhile, and the trial is judged on whether that matters (the GM, 2026-12-25).
+- **Reopens**: a setting marked `never moved` that is moved, or a setting whose sheet nobody reads when it is set.

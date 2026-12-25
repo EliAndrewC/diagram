@@ -117,3 +117,42 @@ the titles).
 | T09 | FR-019, FR-020, FR-021 (the form), FR-024 (the general sheet) | T10 |
 | T10 | FR-021, FR-022, FR-025 | T11 needs a sheet to run |
 | T11 | FR-023, FR-024 (the word, the task for a sheet) | the feature's close |
+
+### T09 repair r721 (snapshot check-4025 red in rust/guard/shared/lane_facts test: one setting had no place)
+
+- **Approach**: T09 is handed in again as it stood, on a base where the row `docs-apart-min` of `docs/settings/knobs.json` says `general`.
+  **The cause**: S1539 added that setting to the list and T09 the test that every row has a place, each green in its own tree; the snapshot
+  was the first tree to hold both. The test was right: it named the one row with no place, and how to mend it.
+  **The fix**: the row's place, `general`, put on staging by 84c0e94ccc after the snapshot was cut, and kept here. It is `general` and not
+  `never moved` because its value is a GUESS nobody has tried, so it may well move. The count in the history entry of
+  `SETTING_CHANGED_WITHOUT_TASK` follows: 52 rows, 14 of them `general` (observed 2026-12-25, method: `jq` over the list).
+  **Every other site**: no other row lacks a place, and no builder's tree holds a setting this list does not (observed 2026-12-25, method:
+  `jq` over the list here and over the list of each tree in `.worktrees`). A setting added after this lands meets the test in its own tree.
+  **Its test**: `every_setting_has_its_place_and_every_sheet_its_setting`, the red one, unchanged.
+
+Questions taken out: Check - the repair changes no check; T09's answers stand in `tasks/closed/F529.T09.md`, handed in with it.
+Questions taken out: Rule text - the repair changes no rule; T09's answers stand in `tasks/closed/F529.T09.md`, handed in with it.
+
+### T09 Approach (repair r721, checklist part A)
+
+1. **The goal, in the world.** Whoever adds or moves a setting is told what its value is judged by, for every setting there is, and the
+   promotion to develop is no longer held by the one that had no place.
+2. **The constraints.** The test is not weakened, no value moves, and T09's work comes back whole.
+3. **Where each comes from.** O: the gate's output, `check-4025.log`, and the commits 26c2442500 (T09) and c03d1652d9 (S1539). The
+   constraint on the test is T09's own rule, `placed_when_added`.
+4. **Do they describe the world here?** Yes: every row of the list in this tree has a place.
+5. **The order.** Before 529 T10, which writes the first sheets and turns their rows to `sheet`.
+6. **The exits.** Green: the crate's tests pass and T09 is handed in. Red: what failed recorded and the task set down, a claim that it
+   cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One hand-in.
+9. **Done, measured.** `make builder-checks CRATE="rust/guard/shared/lane_facts"` green, the red test in it.
+10. **Before moving a constant.** n/a: no value moves.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The defect: the snapshot was red and T09 was taken off staging.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no

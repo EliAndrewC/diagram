@@ -14,7 +14,9 @@ use std::sync::Arc;
 use serde_json::{json, Map, Value};
 
 use l7r_lane_facts::knobs::list;
-use l7r_lane_facts::knobs::{clone_of, common_of, count, knob, record, value, Knobs, HAND_IN_BASE};
+use l7r_lane_facts::knobs::{
+    clone_of, common_of, count, knob, record, value, Knob, Knobs, HAND_IN_BASE,
+};
 use l7r_lane_facts::switches::FILE;
 
 // Where a builder's tree starts: [`Start`].
@@ -371,6 +373,11 @@ pub fn set(clone: &Path, name: &str, to: &str, by: By) -> Result<Change, String>
         return Err("a reason is required (REASON=...) - a reason someone will READ is a decision you have to defend".to_owned());
     }
     let knob = knob(clone, name)?;
+    if let Some(command) = &knob.set_by {
+        return Err(format!(
+            "{name} is a switch with a command of its own: {command}"
+        ));
+    }
     knob.takes(to)?;
     if let Some(why) = clash(clone, name, to) {
         return Err(why);
@@ -423,24 +430,42 @@ fn described(clone: &Path, all: &Map<String, Value>, knobs: &Knobs, name: &str) 
         ),
         None => "(default)".to_owned(),
     };
+    let gap = " ".repeat(21);
     let what = match knobs.knob(name) {
+        // a built-in row says no more than what it takes
         Ok(k) if k.sets.is_empty() => format!("takes {}", k.values()),
-        Ok(k) => format!("takes {}; sets {}", k.values(), k.sets),
+        Ok(k) => format!("takes {}; sets {}\n{gap}{}", k.values(), k.sets, k.placed()),
         Err(_) => format!("mend its row of {}", list::LIST),
     };
-    format!("  {name:<18} {state:<22} {since}\n  {:<18} {what}", "")
+    format!("  {name:<18} {state:<22} {since}\n{gap}{what}")
 }
 
-// The knobs of the clone's record as `make tiers` and `make switches` show them.
+// Every setting of the clone's record as `make tiers` shows it, each with its place.
 #[must_use]
 pub fn describe(clone: &Path) -> String {
+    described_where(clone, |_| true)
+}
+
+// [`describe`] without the switches that have a command of their own, which `make switches` shows above it.
+#[must_use]
+pub fn describe_knobs(clone: &Path) -> String {
+    described_where(clone, |knob| knob.set_by.is_none())
+}
+
+// The settings `shown` takes; a row that does not read is always shown, with its mend.
+fn described_where(clone: &Path, shown: impl Fn(&Knob) -> bool) -> String {
     let all = record(clone).unwrap_or_default();
     let mut out = vec![
         "tiers (the coordinator's tree's docs/settings/switches.json; make tiers SET=<knob>=<value> REASON=\"<why>\"):"
             .to_owned(),
     ];
     match Knobs::of(clone) {
-        Ok(knobs) => out.extend(knobs.names().map(|n| described(clone, &all, &knobs, n))),
+        Ok(knobs) => out.extend(
+            knobs
+                .names()
+                .filter(|n| knobs.knob(n).map_or(true, |k| shown(&k)))
+                .map(|n| described(clone, &all, &knobs, n)),
+        ),
         Err(why) => out.push(format!("  UNREADABLE - {why}")),
     }
     out.join("\n")

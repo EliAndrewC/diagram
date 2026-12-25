@@ -7,10 +7,10 @@ use serde_json::{json, Value};
 
 use super::{builders_at, whole, RUN_FOLLOW_CAP, RUN_FOLLOW_DEPTH};
 use super::{
-    describe, env_refusal, fixup_partial, hand_in_branch, host_io_report_only, runner_dispatches,
-    seconds, set, slot_wait_report_only, start_base, targets, By, Start, BUILDER_COUNT,
-    CHECK_TIER_CHECKS, CHECK_TIER_WAIT_S, HAND_IN_REF, HOST_IO_REPORT_ONLY, LAND_TIER_CHECKS,
-    LAND_TIER_WAIT_S, LANE_DISPATCH, SLOT_WAIT_REPORT_ONLY, START_BASE,
+    describe, describe_knobs, env_refusal, fixup_partial, hand_in_branch, host_io_report_only,
+    runner_dispatches, seconds, set, slot_wait_report_only, start_base, targets, By, Start,
+    BUILDER_COUNT, CHECK_TIER_CHECKS, CHECK_TIER_WAIT_S, HAND_IN_REF, HOST_IO_REPORT_ONLY,
+    LAND_TIER_CHECKS, LAND_TIER_WAIT_S, LANE_DISPATCH, SLOT_WAIT_REPORT_ONLY, START_BASE,
 };
 // the light builders' count
 use super::{lights, lights_at, BUILDERS_LIGHT};
@@ -645,7 +645,7 @@ fn a_knob_added_or_reworded_in_the_tree_s_list_alone_is_read_set_and_shown() {
         lines[2],
         "                     takes low, high; sets a later thing"
     );
-    assert!(lines[4].ends_with("; sets new words"));
+    assert!(lines[5].ends_with("; sets new words"));
     // a knob the list lacks is the built-in one
     assert_eq!(value(t.path(), HAND_IN_BASE), Ok("origin".to_owned()));
     let knobs = Knobs::of(t.path()).unwrap();
@@ -679,4 +679,32 @@ fn a_start_s_memory_figures_are_the_record_s_and_else_the_constants() {
         let (_repo, common) = recorded(&format!("tiers-start-{tag}"), &given);
         assert_eq!(start_room(&common), want, "{tag}");
     }
+}
+
+// What it would catch: a setting listed without its place, a switch of `make switches` set through the tiers, past what its own command
+// does, and that switch shown twice by `make switches`.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.placed_when_added.
+#[test]
+fn each_setting_is_shown_with_its_place_and_a_switch_is_left_to_its_own_command() {
+    let t = repo("tiers-places");
+    let row = |place: &str| json!({"takes": "whole", "default": "0", "sets": "x", "place": place});
+    let mut switch = row("never moved: his word");
+    switch["set-by"] = json!("make claims-clean");
+    let list = json!({"a": row("sheet"), "b": row("general"), "c": row(""), "claims": switch});
+    listed(&t, &list.to_string());
+    let shown = describe(t.path());
+    for line in [
+        "sets x\n                     judged by its own sheet, docs/settings/sheets/a.md\n",
+        "sets x\n                     no sheet of its own: judged by docs/settings/sheets/general.md\n",
+        "sets x\n                     NO PLACE: give its row of docs/settings/knobs.json a place",
+        "sets x\n                     never moved: his word\n",
+    ] {
+        assert!(shown.contains(line), "{shown}");
+    }
+    let knobs = describe_knobs(t.path());
+    assert!(knobs.contains("\n  b  ") && !knobs.contains("\n  claims  "));
+    assert_eq!(
+        set(t.path(), "claims", "1", BY).unwrap_err(),
+        "claims is a switch with a command of its own: make claims-clean"
+    );
 }

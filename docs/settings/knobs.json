@@ -6,7 +6,8 @@
       "staged"
     ],
     "default": "origin",
-    "sets": "where make builder-done applies a builder's work: the clone's HEAD, origin/main after a fetch, or staging's tip"
+    "sets": "where make builder-done applies a builder's work: the clone's HEAD, origin/main after a fetch, or staging's tip",
+    "place": "never moved: it says which branch work lands on, set once when the branches came in"
   },
   "start-base": {
     "takes": [
@@ -14,18 +15,21 @@
       "develop"
     ],
     "default": "origin",
-    "sets": "where make builder-tree starts a builder's tree: the clone's HEAD (held equal to origin/main), or develop's tip"
+    "sets": "where make builder-tree starts a builder's tree: the clone's HEAD (held equal to origin/main), or develop's tip",
+    "place": "never moved: it says which branch a builder's tree starts from, set once when the branches came in"
   },
   "check-tier-checks": {
     "takes": "targets",
     "default": "rust-changed lint-changed hooks-changed",
     "sets": "the make targets the correctness tier runs over staging before develop moves, in order",
-    "why": "lint-changed is clippy over the delta's own crates; its red is reported and ejects no change (`REPORTED` in `rust/gate/crates/lane_tier/src/snapshot.rs`)"
+    "why": "lint-changed is clippy over the delta's own crates; its red is reported and ejects no change (`REPORTED` in `rust/gate/crates/lane_tier/src/snapshot.rs`)",
+    "place": "general"
   },
   "check-tier-wait-s": {
     "takes": "seconds",
     "default": "0",
-    "sets": "the seconds the correctness tier waits, once staging has moved, before it takes its snapshot"
+    "sets": "the seconds the correctness tier waits, once staging has moved, before it takes its snapshot",
+    "place": "never moved: it has stood at its default since it came in, and no one has asked for another figure"
   },
   "land-tier-checks": {
     "takes": [
@@ -34,12 +38,14 @@
     ],
     "default": "full",
     "sets": "the landing tier's checks: the gate and the push checks whole on every attempt (full), or whole on the first and, on the attempt after a batch's fix-up over the same main, only what the fix-up's commit reaches - its crates and those built on them, the guard suites its paths select - every other check standing on the red attempt's green (fixup-partial)",
-    "why": "the default is the stricter of the two: the whole gate on every attempt"
+    "why": "the default is the stricter of the two: the whole gate on every attempt",
+    "place": "never moved: it was set once to bring this way of working in, and goes back only where that way is given up"
   },
   "land-tier-wait-s": {
     "takes": "seconds",
     "default": "0",
-    "sets": "the seconds the lane waits, idle with a hand-in waiting, before it forms a batch (LANE_WAIT_S)"
+    "sets": "the seconds the lane waits, idle with a hand-in waiting, before it forms a batch (LANE_WAIT_S)",
+    "place": "never moved: it has stood at its default since it came in, and no one has asked for another figure"
   },
   "review-tier": {
     "takes": [
@@ -48,25 +54,29 @@
       "develop-to-main"
     ],
     "default": "develop-to-main",
-    "sets": "where a task's review is asked: by each builder (plan section, make decide, plan review), or batched over the commits' Decisions lists at the correctness tier's snapshot (staged-to-develop, 483 T55) or the landing tier's run (develop-to-main)"
+    "sets": "where a task's review is asked: by each builder (plan section, make decide, plan review), or batched over the commits' Decisions lists at the correctness tier's snapshot (staged-to-develop, 483 T55) or the landing tier's run (develop-to-main)",
+    "place": "never moved: it says where a task's review is asked, a way of working that the GM's words choose"
   },
   "builders": {
     "takes": "count",
     "default": "4",
     "sets": "the builders at once: the count make builder-next and the pool-idle guard keep filled and, with tree-spare added, the trees the pool holds (its cap) and the cache sweep keeps warm (make builders-set N=)",
-    "why": "The count is recorded because a running session cannot raise an environment variable for its own hooks. The default is `builder_auto::BUILDERS` and `builder_pool::CAP`, which tests hold equal to it."
+    "why": "The count is recorded because a running session cannot raise an environment variable for its own hooks. The default is `builder_auto::BUILDERS` and `builder_pool::CAP`, which tests hold equal to it.",
+    "place": "general"
   },
   "tree-spare": {
     "takes": "whole",
     "default": "3",
     "sets": "the trees the pool holds past the builder count, for the repairs and fix-ups that run while every builder is at work: the pool's cap is builders plus this, and a free clean tree past it is dropped with its build cache at a release or the disk floor",
-    "why": "Three is two repairs and one fix-up running while every builder is at work. At a cap of the builder count alone their trees would stand over it, each dropped with its build cache at its first release and built cold again. The disk floor still frees trees."
+    "why": "Three is two repairs and one fix-up running while every builder is at work. At a cap of the builder count alone their trees would stand over it, each dropped with its build cache at its first release and built cold again. The disk floor still frees trees.",
+    "place": "never moved: it has stood at its default since it came in, and no one has asked for another figure"
   },
   "builders-light": {
     "takes": "whole",
     "default": "2",
     "sets": "the light builders at once, those of documents and measurements alone, each in a light tree that compiles nothing: counted beside the builders, never in their count; 0 gives no task a light tree",
-    "why": "511 T23: an environment variable before it, which a runner and a session each read differently. Its default is `builder_pool::LIGHT`, 2 - a test pins the two equal. A GUESS."
+    "why": "511 T23: an environment variable before it, which a runner and a session each read differently. Its default is `builder_pool::LIGHT`, 2 - a test pins the two equal. A GUESS.",
+    "place": "general"
   },
   "builder-reuse": {
     "takes": [
@@ -75,7 +85,8 @@
     ],
     "default": "fresh",
     "sets": "whether a builder ends at its report and the next task gets a fresh one (fresh), or the session sends the next task's brief to a builder that has reported, its cached context kept (warm); each brief's pool-log line records it and make task-time counts builder minutes, tokens and cache reads under each",
-    "why": "`fresh` is the rule of `scripts/container/builder-brief.md`, a builder ends at its report. A warm builder's cached context may make it the cheaper one, which `make task-time`'s builder-reuse table counts for each value (`docs/process/audits/builder-reuse.md`)."
+    "why": "`fresh` is the rule of `scripts/container/builder-brief.md`, a builder ends at its report. A warm builder's cached context may make it the cheaper one, which `make task-time`'s builder-reuse table counts for each value (`docs/process/audits/builder-reuse.md`).",
+    "place": "never moved: it says whether a builder ends at its report, a way of working that the GM's words choose"
   },
   "lane-dispatch": {
     "takes": [
@@ -84,7 +95,8 @@
     ],
     "default": "session",
     "sets": "who dispatches a batch's owed tier review, fix-up check or fix-up builder: the coordinating session, woken by the lane's owed line (session), or the lane's runner, which starts a headless claude -p --agent tier-cycle, or a headless builder in the pool tree make builder-brief takes, and wakes the session only where that agent ends without its reply recorded or its fix-up handed in (runner)",
-    "why": "The default starts no headless agent: one started by the runner was a kind of dispatch no live run had measured when it was set."
+    "why": "The default starts no headless agent: one started by the runner was a kind of dispatch no live run had measured when it was set.",
+    "place": "never moved: it was set once to bring this way of working in, and goes back only where that way is given up"
   },
   "slot-wait-report-only": {
     "takes": [
@@ -93,7 +105,8 @@
     ],
     "default": "off",
     "sets": "whether the sampler's build-slot wait reading steps the builder count (off), or is only reported - on each sample's row and in make sampler-report - stepping nothing down and holding nothing up, while memory, the process slots, the host's io and a busy container still step it (on)",
-    "why": "`on` is for a trial of the builder count judged by task throughput alone, in which slot waits are reported and decide nothing."
+    "why": "`on` is for a trial of the builder count judged by task throughput alone, in which slot waits are reported and decide nothing.",
+    "place": "never moved: it was set once to bring this way of working in, and goes back only where that way is given up"
   },
   "host-io-report-only": {
     "takes": [
@@ -102,13 +115,15 @@
     ],
     "default": "off",
     "sets": "whether the sampler's host io full avg300 reading steps the builder count (off), or is only reported - on each sample's row and in the step-up's words - stepping nothing down and holding nothing up, while memory, the process slots and a busy container still step it (on)",
-    "why": "`on` exists because the host's io line was measured to predict no slower builder, and a step-down not to lower it: the io is this container's own lane gate and tier."
+    "why": "`on` exists because the host's io line was measured to predict no slower builder, and a step-down not to lower it: the io is this container's own lane gate and tier.",
+    "place": "never moved: it was set once to bring this way of working in, and goes back only where that way is given up"
   },
   "step-up-builders": {
     "takes": "whole",
     "default": "0",
     "sets": "the most builders one step up of the sampler adds once what stepped the count down has cleared: 0 goes at once to the recorded count less the steps whose cause still stands, any other number adds at most that many a step, with the gap between steps; a step down is always one",
-    "why": "0, since a climb of one builder a gap left places empty for most of an hour after the cause had gone. A GUESS."
+    "why": "0, since a climb of one builder a gap left places empty for most of an hour after the cause had gone. A GUESS.",
+    "place": "never moved: it has stood at its default since it came in, and no one has asked for another figure"
   },
   "hand-in-ref": {
     "takes": [
@@ -116,17 +131,20 @@
       "branch"
     ],
     "default": "done-ref",
-    "sets": "where a hand-in's commit is kept: under refs/l7r/done/<feature>-<task>, one ref a task (done-ref), or on the task branch task/<feature>-<tasks> its handout made and checked its tree out on, the tree detached at its release (branch)"
+    "sets": "where a hand-in's commit is kept: under refs/l7r/done/<feature>-<task>, one ref a task (done-ref), or on the task branch task/<feature>-<tasks> its handout made and checked its tree out on, the tree detached at its release (branch)",
+    "place": "never moved: it was set once to bring this way of working in, and goes back only where that way is given up"
   },
   "run-follow-depth": {
     "takes": "whole",
     "default": "2",
-    "sets": "how many levels of a listed task's follow-ups join a make pool-run FOLLOW=1 list where the task has no kind tag (a tagged one takes its kind's): a follow-up joins while its parent's depth is above 0 and takes that depth less 1 (a task's own :<n> in the list over it)"
+    "sets": "how many levels of a listed task's follow-ups join a make pool-run FOLLOW=1 list where the task has no kind tag (a tagged one takes its kind's): a follow-up joins while its parent's depth is above 0 and takes that depth less 1 (a task's own :<n> in the list over it)",
+    "place": "never moved: it serves only the tasks with no kind tag, and each kind has its own depth"
   },
   "run-follow-cap": {
     "takes": "whole",
     "default": "10",
-    "sets": "how many follow-ups of the listed tasks with no kind tag may join a make pool-run FOLLOW=1 list before the next one is held (a tagged task's count against its kind's cap)"
+    "sets": "how many follow-ups of the listed tasks with no kind tag may join a make pool-run FOLLOW=1 list before the next one is held (a tagged task's count against its kind's cap)",
+    "place": "never moved: it serves only the tasks with no kind tag, and each kind has its own cap"
   },
   "run-dispatch": {
     "takes": [
@@ -135,22 +153,26 @@
     ],
     "default": "session",
     "sets": "who briefs and starts the run list's next task (make pool-run) as a pool tree frees: the coordinating session (session), or the lane's runner, which runs make builder-next's pick's make builder-brief with its tree, memory and count checks and starts a headless builder in that tree, waking the session only where the builder's report owes it something (a FOR THE SESSION item, no hand-in, no report), its brief is refused, and once when the whole run list is ticked on develop and once on origin/main (runner)",
-    "why": "The default is the one that starts no headless agent."
+    "why": "The default is the one that starts no headless agent.",
+    "place": "never moved: it was set once to bring this way of working in, and goes back only where that way is given up"
   },
   "restart-s": {
     "takes": "seconds",
     "default": "300",
-    "sets": "the seconds within which a dead lane or correctness-tier runner (its lock free, work waiting, its last line no stop by design) is started again by its supervisor; the supervisor's wait after a death is the lesser of LANE_DEAD_GRACE_S and this"
+    "sets": "the seconds within which a dead lane or correctness-tier runner (its lock free, work waiting, its last line no stop by design) is started again by its supervisor; the supervisor's wait after a death is the lesser of LANE_DEAD_GRACE_S and this",
+    "place": "never moved: it has stood at its default since it came in, and no one has asked for another figure"
   },
   "restart-max": {
     "takes": "whole",
     "default": "3",
-    "sets": "how many restarts of one runner within restart-window-s its supervisor makes before it writes one gave-up line, which wakes the session once, and restarts it no more"
+    "sets": "how many restarts of one runner within restart-window-s its supervisor makes before it writes one gave-up line, which wakes the session once, and restarts it no more",
+    "place": "never moved: it has stood at its default since it came in, and no one has asked for another figure"
   },
   "restart-window-s": {
     "takes": "seconds",
     "default": "3600",
-    "sets": "the seconds over which restart-max counts a runner's restarts (its restart lines on the lane's log)"
+    "sets": "the seconds over which restart-max counts a runner's restarts (its restart lines on the lane's log)",
+    "place": "never moved: it is only the window restart-max counts in"
   },
   "map-work": {
     "takes": [
@@ -158,7 +180,8 @@
       "off"
     ],
     "default": "on",
-    "sets": "whether the process checks build, test and run the map code (on), or leave out rust/mode_a and rust/phases - the Rust checks' crates, builder-checks' built-on compile, the lane's tiers - and skip make quick's mode-a building-programs --check, the work-budget review and render-sync's maps, each skip naming map-work (off)"
+    "sets": "whether the process checks build, test and run the map code (on), or leave out rust/mode_a and rust/phases - the Rust checks' crates, builder-checks' built-on compile, the lane's tiers - and skip make quick's mode-a building-programs --check, the work-budget review and render-sync's maps, each skip naming map-work (off)",
+    "place": "never moved: it is off while no map work is done and on again when that work resumes, on the GM's word"
   },
   "validation": {
     "takes": [
@@ -166,7 +189,8 @@
       "off"
     ],
     "default": "on",
-    "sets": "whether the landing tier validates (on), or forms no batch, runs no gate attempt and dispatches no fix-up, tier review or repair - an open batch parked as it stands, resumed once it is on again - while the lane's runner still starts the run list's builders and the correctness tier still promotes staging to develop (off)"
+    "sets": "whether the landing tier validates (on), or forms no batch, runs no gate attempt and dispatches no fix-up, tier review or repair - an open batch parked as it stands, resumed once it is on again - while the lane's runner still starts the run list's builders and the correctness tier still promotes staging to develop (off)",
+    "place": "general"
   },
   "session-restart": {
     "takes": [
@@ -175,13 +199,15 @@
     ],
     "default": "off",
     "sets": "whether the lane's runner restarts the coordinating session (claude respawn) onto an installed Claude Code update, one try an update, once its turn is over, no agent or workflow or make run of its own runs and the GM has written nothing for 10 minutes; a terminal attached to it closes, claude attach <id> opens it again (on), or never (off)",
-    "why": "Off by default, so that a session is restarted only where someone chose it."
+    "why": "Off by default, so that a session is restarted only where someone chose it.",
+    "place": "general"
   },
   "builder-read-bar": {
     "takes": "whole",
     "default": "8000",
     "sets": "the bytes of files one call of a pool builder may read, all its reads together (what its cat, nl, sed, head and tail print, or a Read, whole or by its offset and limit): over them the call is refused before it runs, naming each file's bytes and the ranged read that replaces it; a file its brief orders read whole (its Read first and REPORT lines) counts nothing; 0 refuses none",
-    "why": "8,000 bytes rests on an estimate for single whole reads: it would keep two in three of the sessions that reach the context cap under it, with half the cut read back, and a higher bar fewer. Held to a call's reads together it saves less (`docs/process/audits/builder-read-bar.md`)."
+    "why": "8,000 bytes rests on an estimate for single whole reads: it would keep two in three of the sessions that reach the context cap under it, with half the cut read back, and a higher bar fewer. Held to a call's reads together it saves less (`docs/process/audits/builder-read-bar.md`).",
+    "place": "never moved: it was set from an estimate of what whole reads cost, and moves only on a measurement"
   },
   "builder-account": {
     "takes": [
@@ -190,82 +216,96 @@
       "eli"
     ],
     "default": "inherit",
-    "sets": "the account the lane's runner starts a builder on: the logged-in account (inherit), or that person's API key and workspace from ~/.config/l7r/builder-keys.env, passed over for the other key once its month-to-date spend reaches its budget less the margin, and no builder started once every key's has (julie, eli)"
+    "sets": "the account the lane's runner starts a builder on: the logged-in account (inherit), or that person's API key and workspace from ~/.config/l7r/builder-keys.env, passed over for the other key once its month-to-date spend reaches its budget less the margin, and no builder started once every key's has (julie, eli)",
+    "place": "never moved: it names whose account pays for the builders, which is the GM's to say"
   },
   "embed-places": {
     "takes": "count",
     "default": "1",
     "sets": "the archive searches (make research-search, semantic-find, semantic-index) that hold the search model in memory at once on this machine, about 1.3 GB each; one past the count waits, naming who holds the place",
-    "why": "A loaded model holds 1.13 GB for a question and 1.34 GB for a batch of 8 passages, on 4 threads."
+    "why": "A loaded model holds 1.13 GB for a question and 1.34 GB for a batch of 8 passages, on 4 threads.",
+    "place": "never moved: it is what the search model's memory allows, and moves only if the model or the machine does"
   },
   "compiler-places": {
     "takes": "count",
     "default": "8",
     "sets": "the compiler places, the rustc at once over every build on this machine, 99 at most: a build that starts afterwards reads it, in any tree, and one already running keeps the count it began with. Two stay the critical path's and two the short builds', so a place added is an ordinary one. Raise it one or two at a time and watch: at 12 with 8 builders (2026-12-21) compiles took about twice as long, load 44 on 22 cores, so the processor bounds it and not memory alone; a memory limit under 10 GiB lowers it further, and 10 GiB itself holds 13",
-    "why": "Eight is a GUESS; `docs/process/audits/build-slot/part-8.md` holds the trials of other counts."
+    "why": "Eight is a GUESS; `docs/process/audits/build-slot/part-8.md` holds the trials of other counts.",
+    "place": "general"
   },
   "record-places": {
     "takes": "count",
     "default": "3",
-    "sets": "the record's heavy commands (make record, check-bundle, record-owed, apply-edits, modal-bundle, arbiter-bundle and the others measured past about 150 MB) that run at once on this machine; one past the count waits before it reads anything, naming who holds the places (a landing 15 minutes at most)"
+    "sets": "the record's heavy commands (make record, check-bundle, record-owed, apply-edits, modal-bundle, arbiter-bundle and the others measured past about 150 MB) that run at once on this machine; one past the count waits before it reads anything, naming who holds the places (a landing 15 minutes at most)",
+    "place": "never moved: it has stood at its default since it came in, and no one has asked for another figure"
   },
   "research-trees": {
     "takes": "count",
     "default": "3",
-    "sets": "the research sessions (make page-session, and one started by hand in a pages tree) that run at once, each in a pages tree of its own (pages, pages2 and so on), made as it is first taken; one past the count is refused. With run-dispatch at runner the lane's runner keeps them full while work waits, and the watchdog says where they stand empty 10 minutes"
+    "sets": "the research sessions (make page-session, and one started by hand in a pages tree) that run at once, each in a pages tree of its own (pages, pages2 and so on), made as it is first taken; one past the count is refused. With run-dispatch at runner the lane's runner keeps them full while work waits, and the watchdog says where they stand empty 10 minutes",
+    "place": "general"
   },
   "coordinator-foreground-s": {
     "takes": "seconds",
     "default": "5",
-    "sets": "the seconds a foreground Bash call of the coordinating session (never a builder's) may hold its turn before Claude Code moves it, still running, to the background and wakes the session at its end; 0 caps none (the known-slow make targets still start in the background)"
+    "sets": "the seconds a foreground Bash call of the coordinating session (never a builder's) may hold its turn before Claude Code moves it, still running, to the background and wakes the session at its end; 0 caps none (the known-slow make targets still start in the background)",
+    "place": "never moved: it keeps the coordinating session free to answer, whatever the load"
   },
   "start-room-mib": {
     "takes": "whole",
     "default": "2560",
     "sets": "the memory in MiB that must stand free under the container's limit, its file cache not counted, for the lane's runner to start a builder, a red promotion's repair too; short of it the start waits",
-    "why": "A GUESS (docs/process/audits/builder-count-auto/part-2.md), to be moved on the tasks finished before and after."
+    "why": "A GUESS (docs/process/audits/builder-count-auto/part-2.md), to be moved on the tasks finished before and after.",
+    "place": "general"
   },
   "start-stall-pct": {
     "takes": "whole",
     "default": "10",
     "sets": "the percent of the last minute every task of the container stood waiting on memory, past which the lane's runner starts no builder until it falls",
-    "why": "A GUESS (docs/process/audits/builder-count-auto/part-2.md), to be moved on the tasks finished before and after."
+    "why": "A GUESS (docs/process/audits/builder-count-auto/part-2.md), to be moved on the tasks finished before and after.",
+    "place": "general"
   },
   "builder-mem-gib": {
     "takes": "whole",
     "default": "3",
     "sets": "the GiB of memory one builder's tree may take before the memory sampler has its builder warned, at the end of its next Bash call; 0 warns nobody",
-    "why": "Measured 2026-12-24 over 668 tasks (docs/process/audits/builder-memory-cap.md): the 99th percentile task's peak was 3.24, and over the last 38 hours nobody passed 2.53."
+    "why": "Measured 2026-12-24 over 668 tasks (docs/process/audits/builder-memory-cap.md): the 99th percentile task's peak was 3.24, and over the last 38 hours nobody passed 2.53.",
+    "place": "never moved: it was set from a measurement of what builders take, and only warns"
   },
   "brief-jobs": {
     "takes": "count",
     "default": "3",
     "sets": "the most jobs one builder's brief holds (JOBS=): make builder-brief, the scheduling policy and the guard on a dispatch refuse more",
-    "why": "A GUESS set where the measured rate of builders that hand off unfinished steps up: 52% at four or more jobs, 16 to 22% at one to three."
+    "why": "A GUESS set where the measured rate of builders that hand off unfinished steps up: 52% at four or more jobs, 16 to 22% at one to three.",
+    "place": "never moved: it was set from the measured rate of builders that hand off unfinished, and moves only on another measurement"
   },
   "builder-context-cap": {
     "takes": "count",
     "default": "300000",
     "sets": "the context in tokens past which a builder's next tool call is refused but for its stop point's steps and its handoff; the wrap-up band runs 40,000 past it",
-    "why": "Measured: a call's speed does not change with the context, a builder takes about as long under any cap from 300k to 800k, and the tokens favor handing off sooner (docs/process/BUILDER_CONTEXT_CAP/)."
+    "why": "Measured: a call's speed does not change with the context, a builder takes about as long under any cap from 300k to 800k, and the tokens favor handing off sooner (docs/process/BUILDER_CONTEXT_CAP/).",
+    "place": "never moved: it was set from a measurement of builders under several caps, and moves only on another"
   },
   "build-wide": {
     "takes": "count",
     "default": "2",
     "sets": "the wide build slots at the full memory limit, the builds of more than one crate that run in counted slots, 99 at most: a build that starts afterwards reads it, from the file make tiers lays beside the compiler places; a lowered memory limit still scales it, and L7R_BUILD_SLOTS in a build's own environment stands over it",
-    "why": "Two cargos fill the cores and a third adds memory and no throughput (docs/process/COMPILER_PLACES_SHARED/)."
+    "why": "Two cargos fill the cores and a third adds memory and no throughput (docs/process/COMPILER_PLACES_SHARED/).",
+    "place": "never moved: two were measured to fill the cores; the compiler places are what is tuned"
   },
   "critical-places": {
     "takes": "whole",
     "default": "2",
     "sets": "how many of the compiler places only a build on the critical path takes, 99 at most and never the last place: read as build-wide is, L7R_BUILD_TOKENS_RESERVED over it",
-    "why": "UNRESEARCHED: a reserve of two, to be moved on the waits of the correctness tier's and the lane's builds."
+    "why": "UNRESEARCHED: a reserve of two, to be moved on the waits of the correctness tier's and the lane's builds.",
+    "place": "general"
   },
   "short-places": {
     "takes": "whole",
     "default": "2",
     "sets": "how many of the compiler places past the critical ones only a build of one crate, or a critical one, takes, 99 at most: read as build-wide is, L7R_BUILD_TOKENS_EXPRESS over it",
-    "why": "Measured by a replay of 12 hours: such builds wait 509 minutes at one, 64 at two and 2 at three, each place one fewer for the long builds (docs/process/audits/build-slot/part-4.md)."
+    "why": "Measured by a replay of 12 hours: such builds wait 509 minutes at one, 64 at two and 2 at three, each place one fewer for the long builds (docs/process/audits/build-slot/part-4.md).",
+    "place": "never moved: it was set from a replay of twelve hours of builds, and moves only on another"
   },
   "docs-apart-min": {
     "takes": "count",
@@ -278,48 +318,86 @@
     "takes": "number",
     "default": "2",
     "sets": "another container's CPU, in cores, past which the memory sampler reads it as busy and steps the builder count down by one; a changed figure is read from the next sample on",
-    "why": "A GUESS: a build uses many cores, a session at rest a fraction of one."
+    "why": "A GUESS: a build uses many cores, a session at rest a fraction of one.",
+    "place": "general"
   },
   "other-quiet-s": {
     "takes": "seconds",
     "default": "300",
     "sets": "the seconds no other container may be busy before the sampler steps the builder count back up",
-    "why": "The GM, 2026-12-21: five minutes in place of ten 'would be a good start'. One 2.06-core reading had held the count at 4 of 6 for over 20 minutes."
+    "why": "The GM, 2026-12-21: five minutes in place of ten 'would be a good start'. One 2.06-core reading had held the count at 4 of 6 for over 20 minutes.",
+    "place": "general"
   },
   "step-gap-s": {
     "takes": "seconds",
     "default": "300",
     "sets": "the fewest seconds between two steps of the builder count by the sampler, but for a step down after a step up and the first one a lowered memory limit takes",
-    "why": "The GM, 2026-12-21: five minutes in place of ten 'would be a good start'. A pressure average over 300 s needs about that long to show a step."
+    "why": "The GM, 2026-12-21: five minutes in place of ten 'would be a good start'. A pressure average over 300 s needs about that long to show a step.",
+    "place": "general"
   },
   "host-io-up-s": {
     "takes": "seconds",
     "default": "600",
     "sets": "the seconds the host's io full avg300 must stay under host-io-up-pct before the sampler steps the builder count back up",
-    "why": "The GM, 2026-12-21: half of the twenty minutes it was, with the other waits before a step up."
+    "why": "The GM, 2026-12-21: half of the twenty minutes it was, with the other waits before a step up.",
+    "place": "never moved: nothing is stepped by it while host-io-report-only is on"
   },
   "host-io-up-pct": {
     "takes": "number",
     "default": "3",
     "sets": "the host's io full avg300, in percent, under which the sampler may step the builder count back up",
-    "why": "A GUESS."
+    "why": "A GUESS.",
+    "place": "never moved: nothing is stepped by it while host-io-report-only is on"
   },
   "host-io-down-pct": {
     "takes": "number",
     "default": "5",
     "sets": "the host's io full avg300, in percent, over which the sampler steps the builder count down once it has stayed so for host-io-down-s (only reported while host-io-report-only is on)",
-    "why": "A GUESS."
+    "why": "A GUESS.",
+    "place": "never moved: nothing is stepped by it while host-io-report-only is on"
   },
   "host-io-down-s": {
     "takes": "seconds",
     "default": "600",
     "sets": "the seconds the host's io full avg300 must stay over host-io-down-pct before the sampler steps the builder count down",
-    "why": "A GUESS."
+    "why": "A GUESS.",
+    "place": "never moved: nothing is stepped by it while host-io-report-only is on"
   },
   "mem-margin-gib": {
     "takes": "number",
     "default": "0",
     "sets": "the GiB of memory in use over which make sampler-report counts a sample as over its margin; 0 is the memory limit less its headroom, and L7R_MEM_MARGIN_GIB on the command stands over it",
-    "why": "0, since the margin follows the limit as the limit moves."
+    "why": "0, since the margin follows the limit as the limit moves.",
+    "place": "never moved: at 0 it follows the memory limit by itself, and it only counts samples for a report"
+  },
+  "claims": {
+    "takes": [
+      "report",
+      "clean"
+    ],
+    "default": "report",
+    "sets": "whether an open claims finding is only reported (report), or refuses a landing until it is fixed (clean)",
+    "set-by": "make claims-report-only REASON=\"<why>\" or make claims-clean REASON=\"<why>\"",
+    "place": "never moved: it says whether a finding stops a landing, a way of working that the GM's words choose"
+  },
+  "port": {
+    "takes": [
+      "rust-only",
+      "integrated"
+    ],
+    "default": "rust-only",
+    "sets": "whether the Rust map stages are worked on alone (rust-only), or a landing also rolls the maps and the landing cohort (integrated)",
+    "set-by": "make port-rust-only REASON=\"<why>\" or make port-integrated REASON=\"<why>\"",
+    "place": "never moved: it follows how far the map stages' port has come, on the GM's word"
+  },
+  "research": {
+    "takes": [
+      "open",
+      "deferred"
+    ],
+    "default": "open",
+    "sets": "whether a search pass runs where a decision needs it (open), or none starts unasked and the decision is drawn UNRESEARCHED (deferred)",
+    "set-by": "make research-open REASON=\"<why>\" or make research-deferred REASON=\"<why>\"",
+    "place": "never moved: it says whether research runs unasked, a way of working that the GM's words choose"
   }
 }
