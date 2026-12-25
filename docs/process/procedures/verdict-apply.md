@@ -16,6 +16,8 @@ task-add` refuses one (485 T132).
 
 ## Opening check
 
+<!-- PROCESS: PROCEDURE_BY_TASK_KIND.close_out_replaces_review -->
+<!-- PROCESS: PROCEDURE_BY_TASK_KIND.opening_check_first -->
 replaces: plan review
 
 The verdict it applies and the ident's files, checked before the first edit by `make procedure-apply IDENT=<IDENT>

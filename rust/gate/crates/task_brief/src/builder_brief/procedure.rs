@@ -176,6 +176,9 @@ pub struct Of<'a> {
 // The procedure the brief's tasks run, after its opening check, and the notes it says on stderr; none for the default. The refusal,
 // before any tree is taken, where the bundle mixes procedures, a replacing one is briefed as another kind than a fix, its file
 // lacks a part, its opening check fails, or a task's tag is [`APPLY`], a step no builder is briefed.
+// PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named
+// PROCESS: PROCEDURE_BY_TASK_KIND.one_procedure_a_brief
+// PROCESS: PROCEDURE_BY_TASK_KIND.opening_check_first
 pub fn of(
     o: &Of,
     lines: &[(&String, String)],
@@ -299,6 +302,7 @@ fn refiled(o: &Of, task: &str, why: &str) -> String {
 
 // The conversion's opening check of `task` and its `line`: what the block says it found, or why it refuses; a stale path of its
 // queue entries is said in `notes`.
+// PROCESS: PROCEDURE_BY_TASK_KIND.one_decision_in_scope
 fn conversion(o: &Of, task: &str, line: &str, notes: &mut String) -> Result<String, String> {
     let ids = backticked(line);
     let [id] = ids[..] else {
@@ -342,6 +346,7 @@ fn conversion(o: &Of, task: &str, line: &str, notes: &mut String) -> Result<Stri
 // path in a feature's queue file (a task moved to another feature keeps its first listing's). Such a path went stale; any other was
 // put there as a wider scope, which the opening check refuses. The search is bounded ([`Search`]); one that gives no answer is said, and
 // never read as a path that was not held.
+// PROCESS: PROCEDURE_BY_TASK_KIND.one_decision_in_scope
 fn once_held(clone: &Path, base: &str, id: &str, file: &str) -> Result<bool, String> {
     let pick = format!("-S{file}");
     let queues = lookup::pathspecs(l7r_base::names::QUEUE_FILE);
@@ -477,6 +482,7 @@ fn counted(count: usize, word: &str) -> String {
 // the fix-up's block is near its 2,000 characters. No opening check runs: a fix-up mends the batch's reds in the files its tasks
 // already changed, so it declares no scope of its own, and refusing it would stall the batch the lane owes; the procedures'
 // close-outs stay the session's. Its block already asks none of the steps a procedure replaces.
+// PROCESS: PROCEDURE_BY_TASK_KIND.opening_check_first
 pub(super) fn fixup_line(clone: &Path, staged: bool, key: &str, tasks: &[String]) -> String {
     let mut runs: Vec<(String, Vec<String>)> = Vec::new();
     for t in tasks {

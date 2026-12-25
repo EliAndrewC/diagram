@@ -181,6 +181,8 @@
     "docs/process/POOL_TREES_KEPT_BUSY/history.md",
     "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/PROCEDURE_BY_TASK_KIND/history.md",
+    "docs/process/PROCEDURE_BY_TASK_KIND/refs.json",
     "docs/process/audits/citation-trials/502-T63.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",

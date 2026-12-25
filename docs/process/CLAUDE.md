@@ -31,6 +31,7 @@
 - `switches.md` - the iteration switches (`make switches`).
 - `diff-run.md` - comparing a port's output with the original's.
 - `work-budget-rubric.md` - deriving a hamlet stage's work budget.
+<!-- PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named -->
 - `procedures/` - a task whose line says `[procedure: <name>]` follows the file of that name.
 - `question-lists/` - the questions worth asking of each type of work (its own index): when you answer, attach or write one.
 - `conversion-*.md` - parts of the procedure `process-decision-conversion`, which names each at its step.

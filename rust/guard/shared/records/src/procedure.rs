@@ -27,14 +27,16 @@ pub const OPEN: &str = "[procedure: ";
 pub const DIR: &str = "docs/process/procedures";
 
 // The three parts, as the file's `## ` headings, in order.
+// PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named
 pub const PARTS: [&str; 3] = ["Opening check", "Working checklist", "Close-out"];
 
 // The command a `replaces: plan review` file's close-out names: it records the close-out as the plan review's verdict is recorded.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
+// PROCESS: PROCEDURE_BY_TASK_KIND.close_out_replaces_review
 pub const RECORDER: &str = "make procedure-close";
 
 // The kinds with no procedure file yet: a task tagged with one runs the default, its opening check the plan review.
-// PROCESS: NONE - the first list of kinds, which no process decision holds.
+// PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named
 pub const LISTED: [&str; 4] = ["research", "implementation", "tooling", "documentation"];
 
 // What a procedure's opening line says of the plan review.
@@ -84,6 +86,8 @@ pub fn of(line: &str) -> Option<Result<String, String>> {
 //
 // A part missing or out of order, a part with no step, no `replaces:` line under the first or one saying neither form, or a
 // `replaces: plan review` close-out naming no [`RECORDER`].
+// PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named
+// PROCESS: PROCEDURE_BY_TASK_KIND.close_out_replaces_review
 pub fn parse(name: &str, text: &str) -> Result<Procedure, String> {
     let mut heads: Vec<(String, String)> = Vec::new();
     let mut fenced = false;
@@ -151,6 +155,7 @@ pub fn parse(name: &str, text: &str) -> Result<Procedure, String> {
 // # Errors
 //
 // A name not written as one, a name with neither a file nor a place on [`LISTED`], or a file [`parse`] refuses.
+// PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named
 pub fn find(root: &Path, name: &str) -> Result<Option<Procedure>, String> {
     if !is_name(name) {
         return Err(format!(
@@ -236,6 +241,7 @@ pub const PROCESS_RECORDS: [&str; 6] = [
 // ([`crate::features::spec_dir::rel`]), as paths from the root; [`is_conversion_record`] knows them by the feature's name in either
 // layout. The brief's opening check and the close-out's diff check read this one list, so the two hold one scope. A directory of
 // [`FEATURE_RECORD_DIRS`] ends in `/`.
+// PROCESS: PROCEDURE_BY_TASK_KIND.one_decision_in_scope
 #[must_use]
 pub fn conversion_records(dir: &str) -> Vec<String> {
     FEATURE_RECORDS

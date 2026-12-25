@@ -12,6 +12,7 @@ fn add(t: &str, procedure: &str) -> [String; 10] {
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.queue_file.
+// Asserts PROCEDURE_BY_TASK_KIND.one_procedure_a_brief.
 #[test]
 fn the_line_s_procedure_is_copied_and_a_differing_procedure_is_refused() {
     let (_dir, root) = layout_world("queue-add-procedure");

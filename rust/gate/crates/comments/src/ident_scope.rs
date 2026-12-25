@@ -2,6 +2,7 @@
 // tests stating a rule of it in an `Asserts` line. It is built from a commit when it is asked - `make builder-brief`'s opening
 // check at the tree's base, the close-out's scope at the task's own commits - since a list written at filing would go stale.
 // The records the make targets write are `l7r_records::procedure::conversion_records`'s.
+// PROCESS: PROCEDURE_BY_TASK_KIND.one_decision_in_scope
 
 use std::path::Path;
 
@@ -92,6 +93,7 @@ mod tests {
 
     // Read at the commit asked, never the working tree: a citation as a whole word, the citing files' tests beside them, the
     // ident's own directory left out; a commit git cannot read brings none.
+    // Asserts PROCEDURE_BY_TASK_KIND.one_decision_in_scope.
     #[test]
     fn the_citing_files_and_their_tests_are_read_at_the_commit_asked() {
         let dir = scratch("ident-scope");

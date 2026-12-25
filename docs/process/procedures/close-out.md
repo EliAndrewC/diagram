@@ -13,6 +13,8 @@ light builder as any docs task, a fresh one, never the conversion's. The one han
 
 ## Opening check
 
+<!-- PROCESS: PROCEDURE_BY_TASK_KIND.close_out_replaces_review -->
+<!-- PROCESS: PROCEDURE_BY_TASK_KIND.opening_check_first -->
 replaces: plan review
 
 Run by `make builder-brief` before the tree is taken; a refusal names what stands in the way.

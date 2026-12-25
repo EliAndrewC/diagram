@@ -6,6 +6,7 @@ fn run(args: &[&str]) -> super::Outcome {
     cli(&args.iter().map(|a| (*a).to_owned()).collect::<Vec<_>>())
 }
 
+// Asserts PROCEDURE_BY_TASK_KIND.close_out_replaces_review.
 #[test]
 fn whole_files_pass_a_broken_one_is_refused_and_a_bad_form_is_usage() {
     let d = l7r_base::tempdir::TempDir::new("check-procedures");

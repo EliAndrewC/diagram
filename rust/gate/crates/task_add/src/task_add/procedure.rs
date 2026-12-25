@@ -29,6 +29,7 @@ fn refusal(why: &str) -> Reply {
 }
 
 // `title` with its procedure tag, the names read under the tree `root`, and the note that a conversion's ident was put in backticks.
+// PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named
 pub(super) fn written(title: &str, root: &Path, env: Env) -> Result<(String, String), Reply> {
     let given = env("TASK_PROCEDURE")
         .map(|w| strip(&w).to_owned())
@@ -65,6 +66,7 @@ pub(super) fn written(title: &str, root: &Path, env: Env) -> Result<(String, Str
 }
 
 // A conversion's `line` naming its one ident in backticks, with the note where a bare one was put in them; or what the line lacks.
+// PROCESS: PROCEDURE_BY_TASK_KIND.ident_held_at_filing
 fn idented(line: &str, root: &Path) -> Result<(String, String), String> {
     let dir = |id: &str| root.join("docs/process").join(id).is_dir();
     match backticked(line)[..] {
@@ -142,6 +144,7 @@ fn wrapped(line: &str, id: &str) -> String {
 
 // The directory of the ident that a conversion's `line` names, none for any other task: what its queue entry names, or its own file's
 // `touches`.
+// PROCESS: PROCEDURE_BY_TASK_KIND.queued_at_filing
 pub(super) fn touched(line: &str) -> Option<String> {
     let conversion = matches!(of(line), Some(Ok(name)) if name == CONVERSION);
     match &backticked(line)[..] {
@@ -157,6 +160,7 @@ pub(super) fn touched(line: &str) -> Option<String> {
 //
 // The text put into the queue goes into `wrote`, so that the coordinator's commit of the box takes it too: left uncommitted, it would
 // keep that tree from taking `staging`'s changes. `waits` (`make task-add WAITS=`) is the entry's `waits=`.
+// PROCESS: PROCEDURE_BY_TASK_KIND.queued_at_filing
 pub(super) fn queued(
     (root, d, feature): (&Path, &Path, &str),
     (tid, waits): (&str, &str),

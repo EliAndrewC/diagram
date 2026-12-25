@@ -64,6 +64,7 @@ one a line with its why, or `Decisions: none` - and writes no plan section, runs
 hand-in refuses a message with no list, and the tier's batched review reads the lists (461 T172). At `builder` every step in these
 files stands as written. The block's STOP POINT and HAND IN lines follow the setting.
 
+<!-- PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named -->
 THE PROCEDURE (485 T03, plan D3): a task line's `[procedure: <name>]` names `docs/process/procedures/<name>.md`, its opening
 check, working checklist and close-out. `make builder-brief` runs the opening check before the tree is taken (a refusal: the
 task runs the default, re-filed without the tag) and prints a `PROCEDURE` line. Where its opening check `replaces: plan review`,

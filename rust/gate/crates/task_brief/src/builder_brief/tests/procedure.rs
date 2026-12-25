@@ -56,6 +56,7 @@ fn refused(r: &l7r_gate_core::Reply, task: &str, why: &str) {
     );
 }
 
+// Asserts PROCEDURE_BY_TASK_KIND.own_procedure_named.
 #[test]
 fn a_conversion_s_brief_carries_its_procedure_and_a_default_task_s_is_unchanged() {
     // Asserts TESTS_WRITTEN_WITH_CODE.run_with_the_code.
@@ -99,6 +100,8 @@ fn a_conversion_s_brief_carries_its_procedure_and_a_default_task_s_is_unchanged(
     );
 }
 
+// Asserts PROCEDURE_BY_TASK_KIND.opening_check_first.
+// Asserts PROCEDURE_BY_TASK_KIND.one_decision_in_scope.
 #[test]
 fn the_opening_check_refuses_a_scope_past_one_decision_before_any_tree_is_taken() {
     let (dir, root) = world("brief-procedure-refused");
@@ -144,6 +147,7 @@ fn the_opening_check_refuses_a_scope_past_one_decision_before_any_tree_is_taken(
 }
 
 // A feature of the new layout has its records listed, in the refusal, where its directory stands, and takes a `files=` path written so.
+// Asserts PROCEDURE_BY_TASK_KIND.one_decision_in_scope.
 #[test]
 fn the_opening_check_lists_the_records_where_the_feature_stands() {
     let (dir, root) = world("brief-procedure-moved");
@@ -174,6 +178,9 @@ fn the_opening_check_lists_the_records_where_the_feature_stands() {
     assert_eq!(taken.code, 0, "{}", taken.stderr);
 }
 
+// Asserts PROCEDURE_BY_TASK_KIND.own_procedure_named.
+// Asserts PROCEDURE_BY_TASK_KIND.one_procedure_a_brief.
+// Asserts PROCEDURE_BY_TASK_KIND.close_out_replaces_review.
 #[test]
 fn a_tag_with_no_file_runs_the_default_and_a_mixed_bundle_or_another_kind_is_refused() {
     let (dir, root) = world("brief-procedure-kinds");
@@ -231,6 +238,7 @@ fn a_tag_with_no_file_runs_the_default_and_a_mixed_bundle_or_another_kind_is_ref
 }
 
 // At `staged` the procedure, the decision's directory and the cited files are read where the task's line is, on `staging`.
+// Asserts PROCEDURE_BY_TASK_KIND.one_decision_in_scope.
 #[test]
 fn at_staged_the_procedure_and_its_scope_are_read_on_staging() {
     let (dir, root) = world("brief-procedure-staged");
@@ -263,6 +271,7 @@ fn at_staged_the_procedure_and_its_scope_are_read_on_staging() {
 // A lane repair's brief of a tagged task carries the procedure as its first brief does, its opening check not run again: a repair
 // mends the task's own handed-in change, whose scope its first brief checked, and that change may have un-cited the very files its
 // queue entry names.
+// Asserts PROCEDURE_BY_TASK_KIND.opening_check_first.
 #[test]
 fn a_repair_of_a_conversion_carries_its_procedure() {
     let (dir, root) = world("brief-procedure-repair");
@@ -319,6 +328,7 @@ fn a_repair_of_a_conversion_carries_its_procedure() {
 
 // A batch's fix-up whose tasks run a procedure names it and its tasks, under the block's cap; a task of another feature with no
 // spec here and one whose tag has no file add nothing.
+// Asserts PROCEDURE_BY_TASK_KIND.opening_check_first.
 #[test]
 fn a_fix_up_of_a_batch_holding_a_conversion_names_its_procedure() {
     let (dir, root) = world("brief-procedure-fixup");
@@ -376,6 +386,7 @@ fn a_fix_up_of_a_batch_holding_a_conversion_names_its_procedure() {
 // The brief reads the tag and the file by `l7r_records::procedure`, the one reader `make task-add` and `make quick` read them by,
 // so a tag not written as a name, a name with neither a file nor a place among the listed kinds, and a file `make quick` refuses
 // (here, no `replaces:` line) are refused at the brief, before any tree is taken, and never run as the default.
+// Asserts PROCEDURE_BY_TASK_KIND.own_procedure_named.
 #[test]
 fn the_brief_reads_the_tag_and_the_file_by_the_shared_reader() {
     let (dir, root) = world("brief-procedure-shared");
@@ -733,6 +744,7 @@ fn a_verdict_apply_line_is_refused_as_no_builder_s_task() {
 // The conversion's scope is built when the brief is asked for, from what cites the ident then, and not taken from its queue entry's
 // `files=`, a list written at filing that a later change makes stale: a path in the scope when it was listed and no longer is said
 // and held to nothing, one never in it refused, and an entry with no `files=`, or none at all, briefed.
+// Asserts PROCEDURE_BY_TASK_KIND.one_decision_in_scope.
 #[test]
 fn a_conversion_s_scope_is_built_at_its_brief_whatever_its_queue_entry_lists() {
     let (dir, root) = world("brief-procedure-scope");
@@ -789,6 +801,7 @@ fn a_conversion_s_scope_is_built_at_its_brief_whatever_its_queue_entry_lists() {
 
 // A close-out's brief hands its builder the workflow's args and its own record step; its opening check refuses a line naming no
 // conversion, a conversion closed already or being closed in a paperwork tree, and two close-outs in one tree, before any is taken.
+// Asserts PROCEDURE_BY_TASK_KIND.opening_check_first.
 #[test]
 fn a_close_out_s_brief_carries_the_workflow_s_args() {
     let (dir, root) = world("brief-procedure-closing");

@@ -2569,6 +2569,68 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T35": {
+   "section_sha256": "dc3d31c4617aee6664556811825e4ca7c6e6db673749521a128661cf3b3b393f",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T35-approach",
+     "summary": "A new ident PROCEDURE_BY_TASK_KIND with seven rules, cited where each is carried and in the tests",
+     "class": "within",
+     "why": "The GM asked for a new ident or rule for each undocumented decision, documented in its current state and annotated in code and documents; FR-003 and FR-005 say the same."
+    },
+    {
+     "id": "T35-one-ident",
+     "summary": "Finding 12.50's TASK_KIND_HAS_PROCEDURE is taken as the same rule, under one ident",
+     "class": "within",
+     "why": "The GM's second message asks for a check for duplicates; the finding is still documented, under one name."
+    },
+    {
+     "id": "T35-not-plan-reviewed",
+     "summary": "Not placed under PLAN_REVIEWED_BEFORE_TICK, the nearest ident; why.md points to it",
+     "class": "within",
+     "why": "The check for an existing decision that the GM asked for was made and its reason given; placement is what FR-003 leaves to the task."
+    },
+    {
+     "id": "T35-left-to-close-out",
+     "summary": "Two matters, and the NONE lines that speak of them, are left to the group CLOSE_OUT_RUN_BY_SCRIPT",
+     "class": "within",
+     "why": "That group's findings hold them, so they are documented there and once; nothing is dropped."
+    },
+    {
+     "id": "T35-rule-past-findings",
+     "summary": "one_procedure_a_brief is documented though no finding names it",
+     "class": "within",
+     "why": "It is a rule built in the span and found in the code and 485's plan; the GM asked for all of them."
+    },
+    {
+     "id": "T35-reasons",
+     "summary": "Reasons are taken from 485's and 490's named sources",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "T35-help-text-filed",
+     "summary": "The out-of-date help text of make task-add is no longer mended here; it is filed as a note under T105, landing before T90",
+     "class": "within",
+     "why": "FR-006 and SC-004 limit the feature to documents and comments and make a fault found a task; the GM asked for a documentation task. The fault is filed with a landing point, not dropped."
+    },
+    {
+     "id": "T35-lane-repair-filed",
+     "summary": "The close-out opening check that would refuse a lane repair is stated in why.md and filed as T105, not fixed here",
+     "class": "within",
+     "why": "FR-006: no tool's behavior changes and a fault found becomes a task; it is filed with a landing point before T90."
+    },
+    {
+     "id": "T35-comments-only",
+     "summary": "Comments and documents alone change",
+     "class": "within",
+     "why": "FR-006 and SC-004 as written."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2772,6 +2834,12 @@
   },
   "### T36 Approach (checklist part A)": {
    "sha256": "818a226a779958c4008c5639dfc01a1f44d0def511b2e8a06189725760536455",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T35 Approach (checklist part A)": {
+   "sha256": "c7b27d405277a4e128c10765c6e49dcc874db484b58135c21248014bc7dd5358",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -5333,6 +5401,128 @@
      "summary": "The self-assessment counts standing damage by rule and snapshots held for a second task line, and states its bound that a refusal before a commit is logged by no rule",
      "class": "within",
      "why": "Part of documenting the decision's current state; the bound is stated, not hidden, and adding a log would be code, outside FR-006."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T35 (the survey's group PROCEDURE_BY_TASK_KIND: a kind of task runs its own written procedure, built by 485, that no card states)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T35-a",
+     "summary": "A new ident PROCEDURE_BY_TASK_KIND with seven rules, each cited where the code and documents carry it",
+     "class": "within",
+     "why": "The GM asked for undocumented choices to become a new ident or new rules, documented in their current state and annotated in code and documents; FR-003 and FR-005 say the same."
+    },
+    {
+     "id": "T35-b",
+     "summary": "Finding 12.50's TASK_KIND_HAS_PROCEDURE is folded into the same ident",
+     "class": "within",
+     "why": "The finding is still documented, under one name; the GM's second message asks that duplicates be checked for."
+    },
+    {
+     "id": "T35-c",
+     "summary": "Not placed under PLAN_REVIEWED_BEFORE_TICK; why.md points to it for the tick and the push",
+     "class": "within",
+     "why": "FR-003 leaves the ident to the placement checklist; the nearest card was compared and the overlap is pointed to rather than restated."
+    },
+    {
+     "id": "T35-d",
+     "summary": "A close-out being its own task, and a format verdict being no task, are left with their NONE lines to the group CLOSE_OUT_RUN_BY_SCRIPT",
+     "class": "within",
+     "why": "Moved to another group of the same feature whose findings the section says hold them, so nothing asked for is dropped; it also avoids documenting one choice twice."
+    },
+    {
+     "id": "T35-e",
+     "summary": "one_procedure_a_brief is added though no finding names it",
+     "class": "within",
+     "why": "The GM asked for all the undocumented rules; this one is in the code and has a named source, so it adds coverage and removes none."
+    },
+    {
+     "id": "T35-f",
+     "summary": "The stale help text of make task-add is corrected with its generated page",
+     "class": "within",
+     "why": "A help text is documentation, and documenting the current state is the request; no tool's behavior changes, so FR-006 holds."
+    },
+    {
+     "id": "T35-g",
+     "summary": "Reasons are taken from 485's and 490's named records",
+     "class": "within",
+     "why": "FR-004 asks for a named source for each reason."
+    },
+    {
+     "id": "T35-h",
+     "summary": "The close-out opening check that would refuse a lane repair is stated in why.md and filed as T105, not fixed here",
+     "class": "within",
+     "why": "FR-006 settles it: only documentation and comments change, and a fault found becomes a task. It is filed, with a landing order before T90."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T35 (the survey's group PROCEDURE_BY_TASK_KIND: a kind of task runs its own written procedure, built by 485, that no card states)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T35-approach",
+     "summary": "A new ident PROCEDURE_BY_TASK_KIND with seven rules, cited where each is carried and in the tests",
+     "class": "within",
+     "why": "The GM asked for a new ident or rule for each undocumented decision, documented in its current state and annotated in code and documents; FR-003 and FR-005 say the same."
+    },
+    {
+     "id": "T35-one-ident",
+     "summary": "Finding 12.50's TASK_KIND_HAS_PROCEDURE is taken as the same rule, under one ident",
+     "class": "within",
+     "why": "The GM's second message asks for a check for duplicates; the finding is still documented, under one name."
+    },
+    {
+     "id": "T35-not-plan-reviewed",
+     "summary": "Not placed under PLAN_REVIEWED_BEFORE_TICK, the nearest ident; why.md points to it",
+     "class": "within",
+     "why": "The check for an existing decision that the GM asked for was made and its reason given; placement is what FR-003 leaves to the task."
+    },
+    {
+     "id": "T35-left-to-close-out",
+     "summary": "Two matters, and the NONE lines that speak of them, are left to the group CLOSE_OUT_RUN_BY_SCRIPT",
+     "class": "within",
+     "why": "That group's findings hold them, so they are documented there and once; nothing is dropped."
+    },
+    {
+     "id": "T35-rule-past-findings",
+     "summary": "one_procedure_a_brief is documented though no finding names it",
+     "class": "within",
+     "why": "It is a rule built in the span and found in the code and 485's plan; the GM asked for all of them."
+    },
+    {
+     "id": "T35-reasons",
+     "summary": "Reasons are taken from 485's and 490's named sources",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "T35-help-text-filed",
+     "summary": "The out-of-date help text of make task-add is no longer mended here; it is filed as a note under T105, landing before T90",
+     "class": "within",
+     "why": "FR-006 and SC-004 limit the feature to documents and comments and make a fault found a task; the GM asked for a documentation task. The fault is filed with a landing point, not dropped."
+    },
+    {
+     "id": "T35-lane-repair-filed",
+     "summary": "The close-out opening check that would refuse a lane repair is stated in why.md and filed as T105, not fixed here",
+     "class": "within",
+     "why": "FR-006: no tool's behavior changes and a fault found becomes a task; it is filed with a landing point before T90."
+    },
+    {
+     "id": "T35-comments-only",
+     "summary": "Comments and documents alone change",
+     "class": "within",
+     "why": "FR-006 and SC-004 as written."
     }
    ]
   }

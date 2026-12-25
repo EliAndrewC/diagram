@@ -8,6 +8,7 @@ use super::{
 
 // A conversion's own records: the feature's in its directory, with the archive's `-done` files and the three directories the roll-over
 // and the archive write, and the two claims triages'.
+// Asserts PROCEDURE_BY_TASK_KIND.one_decision_in_scope.
 #[test]
 fn a_conversion_s_own_records_are_its_feature_s_and_the_two_triages() {
     assert_eq!(
@@ -41,6 +42,7 @@ fn a_conversion_s_own_records_are_its_feature_s_and_the_two_triages() {
 
 // A record is matched whole, a directory of records with every file under it, a closing `/` ignored; another feature's, a name merely
 // beginning with a record's, and the feature's other files are no record.
+// Asserts PROCEDURE_BY_TASK_KIND.one_decision_in_scope.
 #[test]
 fn a_file_under_a_records_directory_is_a_record() {
     for p in [
@@ -71,6 +73,7 @@ fn a_file_under_a_records_directory_is_a_record() {
 // under the steps of every part, the close-out's among them.
 const WHOLE: &str = "# The x procedure\n\nLoad this file when: ...\n\n<!-- PROCESS: GUESS -->\n\n## Opening check\n\nreplaces: plan review\n\nRun first.\n\n- The task line names one ident.\n  - A change past it is not of this kind.\n\n## Working checklist\n\n- Read each source once.\n  - Pitfall: reading took 30%.\n\nThe builder hands in.\n\n## Close-out\n\n<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE -->\n\n- process-format under its stopping rule.\n  - Pitfall: 27 of 31 findings fell on old text.\n- The record: `make procedure-close F=<feature> T=<task>`.\n";
 
+// Asserts PROCEDURE_BY_TASK_KIND.own_procedure_named.
 #[test]
 fn a_whole_file_is_read_into_its_three_parts_its_pitfalls_kept() {
     let p = parse("x", WHOLE).unwrap();
@@ -92,6 +95,7 @@ fn a_whole_file_is_read_into_its_three_parts_its_pitfalls_kept() {
     assert!(parse("x", &fenced).unwrap().parts[1].contains("## Not a part"));
 }
 
+// Asserts PROCEDURE_BY_TASK_KIND.close_out_replaces_review.
 #[test]
 fn each_part_missing_or_out_of_order_and_each_bad_replaces_line_is_refused() {
     let refused = |text: &str| parse("x", text).unwrap_err();
@@ -138,6 +142,7 @@ fn each_part_missing_or_out_of_order_and_each_bad_replaces_line_is_refused() {
     );
 }
 
+// Asserts PROCEDURE_BY_TASK_KIND.own_procedure_named.
 #[test]
 fn a_line_s_tag_is_read_and_written_after_its_leading_tags() {
     assert_eq!(of("- [ ] T01 [kind: docs/tooling] x"), None);
@@ -166,6 +171,7 @@ fn a_line_s_tag_is_read_and_written_after_its_leading_tags() {
     assert!(is_name("a-1") && !is_name("") && !is_name("CLAUDE") && !is_name("a_b"));
 }
 
+// Asserts PROCEDURE_BY_TASK_KIND.own_procedure_named.
 #[test]
 fn a_name_is_found_by_its_file_or_us3_s_list_and_refused_with_neither() {
     let d = l7r_base::tempdir::TempDir::new("guard-procedure-find");

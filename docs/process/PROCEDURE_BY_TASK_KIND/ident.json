@@ -1,0 +1,45 @@
+{
+  "label": "RULED",
+  "summary": "A kind of task whose steps are known runs its own written procedure in place of the general plan review and close",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "more than 5% of the last 50 tasks closed by a procedure mended later for a fault a plan review reads for (a GUESS); or a self-assessment run that finds a brief refused for a fault its filing should have held"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "make task-add and make queue-add hold the tag and a conversion's line, make builder-brief runs the opening check, and l7r-gate check procedures (make quick) refuses a broken procedure file"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the tasks carrying each procedure and the briefs an opening check refused, by task and cause, by the commands in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs::a_citation_task_on_an_ident_with_no_passing_process_format_verdict_is_refused",
+      "why": "the format review asked before a citation task, DECISION_FILES_HELD_TO_FORMAT.format_before_citations, asserted there"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs::a_passing_close_out_verdict_under_l7r_close_out_passes_the_format_first_check",
+      "why": "the format review asked before a citation task, DECISION_FILES_HELD_TO_FORMAT.format_before_citations, asserted there"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs::a_third_run_s_new_ground_findings_pass_once_their_fix_is_committed",
+      "why": "the format review asked before a citation task, DECISION_FILES_HELD_TO_FORMAT.format_before_citations, asserted there"
+    },
+    {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs::a_verdict_apply_line_is_refused_as_no_builder_s_task",
+      "why": "that applying a format verdict is a step and no task, left to the decision made of 528's group CLOSE_OUT_RUN_BY_SCRIPT"
+    },
+    {
+      "tests": "rust/gate/crates/task_add/src/task_add/tests/procedure.rs::a_verdict_apply_filing_is_refused_as_no_task",
+      "why": "that applying a format verdict is a step and no task, left to the decision made of 528's group CLOSE_OUT_RUN_BY_SCRIPT"
+    }
+  ]
+}
