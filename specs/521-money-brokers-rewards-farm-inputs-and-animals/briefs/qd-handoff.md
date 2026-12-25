@@ -11,12 +11,12 @@
 - Q2 sen per egg, Japan (0586#egg-japan): before 1603 SILENT; 1600s ATTESTED ONLY FOR the English at Hirado, January 1616 (0.06 monme, about 8 to a laborer's day); 1700s no price in a source read (second-hand 1720 and a tax rate of 1727 go to the continuation); 1800-1868 ATTESTED: 7-8 mon Asakawa 1820, 12.96 Edo 1854 in bulk, 18-20 Shimoda 1856-57 to a foreigner, about 20 boiled in Edo.
 - Q2 sen per hen, Japan (0586#hen-japan): a LAYING hen SILENT; a fowl ATTESTED ONLY FOR supply to foreigners, 3.5 monme Edo 1854 and 672 mon Shimoda 1856.
 - Q2 who ate eggs (0586#who-ate-eggs): ATTESTED for officials, street buyers in Edo, the English and their guests, the customers of Hakata's egg shops; how often a commoner did SILENT.
-- Q2 China (0586#hen-egg-china): egg, Ming SILENT, Qing ATTESTED (Jiading 1690s 2.3-2.5 cash; Beijing 1736 official 0.001 tael; Yunnan 1894; Shanghai 1909); chicken ATTESTED (Beijing before 1593, 0.03-0.07 tael; Jiading 25-100 cash), sex unstated; a hen's birds only in a historian's budget from a manual.
+- Q2 China (0586#hen-egg-china): egg, Ming SILENT, Qing ATTESTED (Jiading 1690s 2.3-2.5 cash; Beijing 1736 official 0.001 tael; Yunnan 1894; Shanghai 1909); chicken ATTESTED (Beijing before 1593, 0.03-0.07 tael; Jiading 25-100 cash), sex unstated. A farm manual near Huzhou, last years of the Ming (`ihns-bunongshu`): a duck's 180 eggs a year worth 0.7 tael, its barley 0.25; no price of a hen or a hen's egg.
 - Q3 lapdog, Japan (0587#lapdog-japan): ATTESTED ONLY FOR 30-40 ryo ASKED of foreigners, Osaka 1861. China (0587#dog-china): ATTESTED, Beijing 1861, 2.5 dollars paid, 20 asked.
-- Q3 hunting dog (0587#hunting-dog-japan): price SILENT, Japan and China; keep ATTESTED ONLY FOR Kaga's hawking dogs, 1724, 5 go of rice a day.
+- Q3 hunting dog (0587#hunting-dog-japan): price SILENT, Japan and China; keep ATTESTED ONLY FOR two lords' hawking dogs: Kaga 1724, 5 go of rice a day; Takamatsu 1787, 4 go, their leader 5 koku and 3 rations.
 - Q3 guard dog (0587#guard-dog-japan): price SILENT, Japan and China; the nearest is Aizu's set value of a dog for hawk feed, 1655, about 22-25 monme. Boarding of the shogunate's shelter dogs, 2 bu of gold a year (0587#dog-keep-japan).
-- Q4 sen per hawk (0588#hawk-price-japan): a wild goshawk ATTESTED, Matsumae 1717, 10-30 ryo; a nestling ATTESTED ONLY FOR a finder's reward, Aizu 1595, 800-2,000 mon; a once-moulted goshawk 4,500 mon there; moulted goshawks at Akita 1617, 20 ryo each or 40 for seven, the thesis printing both. "Trained" SILENT; a falcon SILENT.
-- Q4 keeper's wage (0588#hawk-keeper-japan): ATTESTED, Sanuki 1633 and 1787, mostly 5-8.5 koku with 2-5 rations.
+- Q4 sen per hawk (0588#hawk-price-japan): a wild goshawk ATTESTED, Matsumae 1717, 10-30 ryo; a nestling ATTESTED ONLY FOR a reward handed to the lord's falconer, Aizu 1595, 800-2,000 mon; a once-moulted goshawk 4,500 mon there; moulted goshawks at Akita 1617, 20 ryo each or 40 for seven, the thesis printing both. "Trained": no document calls the bird it prices so, though the thesis supposes the Aizu one was; a falcon SILENT.
+- Q4 keeper's wage (0588#hawk-keeper-japan): ATTESTED, Sanuki 1633 and 1787, mostly 5 to a little over 8 koku with 2-5 rations.
 - Q4 feed (0588#hawk-feed-japan): ATTESTED ONLY FOR a whole mews: the shogunate's plan of 1,820 ryo for 1723; Kaga's 346 small birds a day. ONE hawk's year of keep SILENT, and must not be made by dividing either by a guess.
 - Q4 who might hunt (0588#who-might-hawk-japan): ATTESTED, 808, 1687 with the revival after 1716, Kaga 1729.
 - Q4 China (0588#hawk-china): market price SILENT, Ming and Qing. Keeper, feed and who might hunt NOT YET WRITTEN: the continuation's.
@@ -50,6 +50,15 @@
 - The Ikoma rolls are 1633 and 1639.
 - The complaint of peasants flying hawks is the order of 773, quoted in that of 808.
 - New find, not in the pass: Kaga's dog feed of 1724 (booklet p. 9).
+- The pass's Huzhou "hens at 0.035 and 0.15 tael" (Adachi 1978, p. 62) are GOSLINGS hatched under four hens, by the manual itself; dropped, and the manual cited instead.
+- Aizu's rewards of 1595 went to the falconer Asari Kinsuke, not to villagers.
+- Asakawa's receipts are signed by the headmen on duty, not by dealers.
+
+### Checks
+- source-reader, four agents over 14 bundles, 2026-12-24: 38 claims, 35 READ, 3 CONTRADICTED (adachi-hen, aizu-hawks, ikoma-falconers), every finding applied in one pass. The passages added from its findings (shen-fowl, takamatsu-dogs, aizu-horses, frame 84 in asakawa-2, p. 281 in akita-hawks-2, Kunshan in king-egg) it quoted itself, and S6 read each on its page image or text.
+- jiading-*, wanping-* and gao-egg: no bundle could be made (two entries are behind develop's); S6 read zhang p. 100 on the image and the rest in the text. OWED: source-reader on those notes once develop is taken in.
+- OWED, the checks session's: quote-check, record-format, intro-check, source-applicability on the ten new write-ups, translation-check.
+- NOT-CHECKED by quote-verbatim, to be read on images: the scans of 2562335 frames 83, 84, 87; 2548137 frames 77, 79, 82; 3432458 frames 87, 89, 119; 1213869 frame 152; and the vertical PDF text of `yamana-chusei-takagari` (PDF p. = printed + 3), `nesaki-2005-inu` (PDF pp. 8-9), `kanazawa-lib-buke-to-tori` (PDF pp. 6-8, 10), `shogun-hawks-bird-dealers` (PDF p. 16), `mizobuchi-2025-sanuki-takagari` (PDF pp. 4, 13, 16), `zhang-wenqin-2010-jiading` (p. 100, PDF p. 8). Archived copies are found by `make archive-find KEY=`.
 
 FOR THE MERGE:
 - `zhang-wenqin-2010-jiading` (other queues hold it): READ adds "2026-12-24 (feature 521 S6): p. 100, on the page image"; Used for adds "what chickens, ducks and eggs cost there".
