@@ -6,9 +6,7 @@ use l7r_gate_task_tree::told;
 use l7r_lane::lane_log::HandIn;
 use serde_json::{json, Value};
 
-use super::{
-    memory, period, read, said, stalls, tier_red, Bounds, Lane, Red, HAND_IN, QUEUED, TIER_RED,
-};
+use super::{period, read, said, stalls, tier_red, Bounds, Lane, Red, HAND_IN, QUEUED, TIER_RED};
 
 fn at(utc: &str) -> f64 {
     l7r_base::iso::parse(utc).unwrap()
@@ -190,7 +188,6 @@ fn validation_queued_with_no_batch_and_main_unmoved_wakes_with_what_it_waits_on(
         waiting: vec![hand_in("485", "T151", "bbbb", "2026-12-16T12:50:00Z")],
         unmoved: Some((stall.to_owned(), now - 35.0 * 60.0)),
         repairs: vec!["r570".to_owned(), "r571".to_owned()],
-        memory: Some("memory: a handout refused".to_owned()),
         ..Lane::default()
     };
     let b = Bounds {
@@ -203,7 +200,7 @@ fn validation_queued_with_no_batch_and_main_unmoved_wakes_with_what_it_waits_on(
     let text = &found[0].line;
     assert!(text.starts_with("watchdog: validation has 1 hand-in(s) queued and no batch open"));
     let parts = [
-        "the correctness tier red since 2026-12-16T11:31:27Z (check-2898); open repair(s) r570, r571; memory: a handout refused",
+        "the correctness tier red since 2026-12-16T11:31:27Z (check-2898); open repair(s) r570, r571",
         "make lane shows its state",
     ];
     assert_eq!(lacks(text, &parts), [""; 0]);
@@ -230,28 +227,7 @@ fn validation_queued_with_no_batch_and_main_unmoved_wakes_with_what_it_waits_on(
         ..Lane::default()
     };
     assert!(stalls(&empty, &[], now, &b).is_empty());
-}
-
-// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
-#[test]
-fn a_recent_memory_refusal_is_said_and_a_knob_no_number_is_refused() {
-    let line = json!({"utc": "2026-12-16T12:37:13Z", "event": "memory-refused", "detail": "485 T151",
-        "mem_use": {"used": 6_082_301_952_u64, "line": 5_576_192_768_u64}});
-    let pool = [
-        json!({"event": "brief"}),
-        line,
-        json!({"event": "memory-refused", "utc": "soon"}),
-    ];
-    let said = memory(&pool, at("2026-12-16T12:40:00Z")).unwrap();
-    assert_eq!(
-        said,
-        "memory: a handout (485 T151) refused at 5.7 GiB in use against its line of 5.2 GiB at 2026-12-16T12:37:13Z"
-    );
-    assert_eq!(memory(&pool, at("2026-12-16T12:47:13Z")), None);
-    let bare = [json!({"event": "memory-refused", "utc": "2026-12-16T12:37:13Z"})];
-    assert!(memory(&bare, at("2026-12-16T12:38:00Z"))
-        .unwrap()
-        .contains("(?) refused at ? GiB"));
+    // a knob whose value is no number is refused
     assert!(Bounds::of(&|k| (k == super::QUEUED_KNOB).then(|| "half".to_owned())).is_err());
 }
 
@@ -272,7 +248,7 @@ fn the_live_reading_reads_the_tier_s_lines() {
     let lane = read(common, at("2026-12-16T13:00:00Z"), 1800.0);
     assert_eq!(lane.tier.len(), tier().len());
     assert!(lane.waiting.is_empty() && lane.unmoved.is_none() && lane.repairs.is_empty());
-    assert!(!lane.batch_open && lane.memory.is_none());
+    assert!(!lane.batch_open);
 }
 
 // The live reading over a clone whose `develop` lacks a waiting hand-in, with repair r1 open: the hand-in waiting, the stall's

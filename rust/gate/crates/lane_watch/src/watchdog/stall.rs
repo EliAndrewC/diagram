@@ -10,7 +10,7 @@
 //   ago or more.
 // - The queue unmoved ([`QUEUED`]): hand-ins wait, no batch is open, and the lane's work has been kept from `develop` for
 //   [`QUEUED_S`] by the heartbeat's own reading (`heartbeat::stall_in`). That reading's line is said whole, and beside it what
-//   the lane waits on: the tier red, the open repairs, a handout that the memory refused within [`MEMORY_S`].
+//   the lane waits on: the tier red and the open repairs.
 //
 // Each is said once and then hourly. Its key is its clock's start and the number of times [`AGAIN_S`] has passed since its bound
 // ([`period`]), so a wake line of the watchdog's log with that kind and key keeps it quiet until the next hour ([`said`]).
@@ -41,10 +41,6 @@ pub const QUEUED_KNOB: &str = "LANE_WATCHDOG_QUEUED_S";
 // PROCESS: COORDINATOR_KEPT_AWAKE.lane_stall_said
 pub const AGAIN_S: f64 = 60.0 * 60.0;
 pub const AGAIN_KNOB: &str = "LANE_WATCHDOG_AGAIN_S";
-// GUESS: how recent a handout's refusal for memory (`memory-refused` in the pool's log) must be to be named as what the queue
-// waits on. The run list tries a handout again every minute, so ten minutes is several tries.
-// PROCESS: GUESS
-pub const MEMORY_S: f64 = 10.0 * 60.0;
 
 // The findings' kinds in the watchdog's log.
 pub const TIER_RED: &str = "tier-red";
@@ -90,8 +86,6 @@ pub struct Lane {
     pub repairs: Vec<String>,
     // The texts that can place the tier's red ([`placed::placings`]), read only while a red stands.
     pub placed: Vec<String>,
-    // A handout that the memory refused within [`MEMORY_S`], in a few words.
-    pub memory: Option<String>,
 }
 
 // A red the tier stands in: since when (seconds), its snapshot and the attempt file that holds its output.
@@ -253,7 +247,6 @@ pub fn stalls(lane: &Lane, log: &[Value], now: f64, b: &Bounds) -> Vec<Finding> 
         if !lane.repairs.is_empty() {
             on.push(format!("open repair(s) {}", lane.repairs.join(", ")));
         }
-        on.extend(lane.memory.clone());
         if on.is_empty() {
             on.push("nothing the watchdog can name".to_owned());
         }
@@ -271,33 +264,6 @@ pub fn stalls(lane: &Lane, log: &[Value], now: f64, b: &Bounds) -> Vec<Finding> 
         );
     }
     out
-}
-
-// The newest `memory-refused` line of the pool's log `pool` within [`MEMORY_S`] of `now`, said in a few words.
-#[must_use]
-pub fn memory(pool: &[Value], now: f64) -> Option<String> {
-    let gib = |v: &Value| {
-        v.as_f64().map_or_else(
-            || "?".to_owned(),
-            |b| format!("{:.1}", b / f64::from(1u32 << 30)),
-        )
-    };
-    pool.iter()
-        .rev()
-        .filter(|l| l["event"] == "memory-refused")
-        .find_map(|l| {
-            let at = l7r_base::iso::parse(l["utc"].as_str()?)?;
-            (now - at < MEMORY_S).then(|| {
-                let m = &l["mem_use"];
-                format!(
-                    "memory: a handout ({}) refused at {} GiB in use against its line of {} GiB at {}",
-                    l["detail"].as_str().unwrap_or("?"),
-                    gib(&m["used"]),
-                    gib(&m["line"]),
-                    super::stamp(at)
-                )
-            })
-        })
 }
 
 // The lane's records under `common` at `now`, with `queued_s` the bound at which the heartbeat's stall is read.
@@ -320,7 +286,6 @@ pub fn read(common: &Path, now: f64, queued_s: f64) -> Lane {
         .cloned()
         .collect();
     let unmoved = heartbeat::stall_in(&r, now, queued_s).map(|s| (s.line(), s.quiet.since));
-    let pool = crate::log::pool_holding(common, &["\"memory-refused\""]);
     let placed = if tier_red(&tier).is_some() {
         placed::placings(&l7r_base::layout::Layout::from_common(common).coordinator())
     } else {
@@ -339,7 +304,6 @@ pub fn read(common: &Path, now: f64, queued_s: f64) -> Lane {
             .map(|x| x.id.clone())
             .collect(),
         placed,
-        memory: memory(&pool, now),
     }
 }
 
