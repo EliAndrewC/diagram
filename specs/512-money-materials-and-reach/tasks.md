@@ -10,10 +10,10 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T01 [kind: docs/map] S1+C1, queue A: what stone cost at the quarry and what masons earned (diagram#46 Q1), how far stone and other heavy goods went (diagram#47 Q2) (D1, D2, D5-D7; FR-001 to FR-011) - briefs/s1-write.md, then briefs/c1-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
+- [x] T01 [kind: docs/map] S1+C1, queue A: what stone cost at the quarry and what masons earned (diagram#46 Q1), how far stone and other heavy goods went (diagram#47 Q2) (D1, D2, D5-D7; FR-001 to FR-011) - briefs/s1-write.md, then briefs/c1-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
       research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places and kinds
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0458, 0459 and 0464 on staging, their checks in briefs/c1-checks.md; what they left for a correction at c60489e572 (briefs/f1-handoff.md); make record passes, 2026-12-24. 512a-2's meaning search is owed, so 0459's silences stay provisional
 - [ ] T02 [kind: docs/map] S2+C2, queue B: bricks and roof tiles, lime with plaster and clay, timber (diagram#46 Q2-Q4) (D1, D3, D5-D7; FR-001 to FR-011) - briefs/s2-write.md, then briefs/c2-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
