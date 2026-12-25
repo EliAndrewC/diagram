@@ -5,7 +5,7 @@ checks crate's `derived_quick.rs`.
 
 - `cheap_first`: `make done` runs the probe refusal, the derived files, the record and its pointers, `make quick`; the first
   failure stops the gate (`GATE FAILED: preflight`) before any expensive phase.
-- `builder_checks_cheap_first`: `make builder-checks` runs every check that compiles nothing right after the format, prints all their
+- `builder_checks_cheap_first`: `make builder-checks` runs those of its checks that compile nothing right after the format, prints all their
   reds together, and on any red ends there, before a test or a compile. No escape: mend each red, run it again.
 - `verified_skips`: where `state verified-done` holds and `FULL` is unset, the preflight stands aside and the gate reuses.
 - `derived_in_quick`: each file `cheap_first` regenerates has its check line in `make quick` and its row in `CHECKED`.

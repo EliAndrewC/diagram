@@ -98,12 +98,15 @@
     "docs/process/BUILDER_SCHEDULING_POLICY/why.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
+    "docs/process/BUILDER_TREES_FROM_POOL/CLAUDE.md",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/BUILDER_TREES_FROM_POOL/why.md",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/why.md",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/why.md",
+    "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/CLAUDE.md",
+    "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/refs.json",
     "docs/process/CONFLICT_MARKERS_NEVER_STAGED/refs.json",
     "docs/process/CONFLICT_MARKERS_NEVER_STAGED/why.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/CLAUDE.md",
@@ -111,8 +114,14 @@
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/CLAUDE.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+    "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/CLAUDE.md",
+    "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/refs.json",
     "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/refs.json",
     "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/why.md",
+    "docs/process/ESTIMATE_LISTS_WHAT_REMAINS/CLAUDE.md",
+    "docs/process/ESTIMATE_LISTS_WHAT_REMAINS/refs.json",
+    "docs/process/EXPEDITE_BYPASSES_FULL_GATE/CLAUDE.md",
+    "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/why.md",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
@@ -199,6 +208,7 @@
     "docs/records/measurements/2026-12-24/citation-trials/NO_LOCAL_BRANCHES.md",
     "docs/records/measurements/2026-12-24/citation-trials/UNCOMMITTED_WORK_NOT_DISCARDED.md",
     "docs/records/review-ledger/2026-12-108.md",
+    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/core/src/logs/usage.rs",
     "rust/gate/crates/core/src/logs/usage/tests.rs",
     "rust/gate/crates/measure/src/measure/audit.rs",
@@ -362,6 +372,14 @@
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/CLAUDE.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/CLAUDE.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/CLAUDE.md",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
@@ -371,6 +389,18 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/CLAUDE.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/ESTIMATE_LISTS_WHAT_REMAINS/CLAUDE.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/CLAUDE.md",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {

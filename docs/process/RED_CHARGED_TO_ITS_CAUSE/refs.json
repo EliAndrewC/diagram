@@ -98,6 +98,7 @@
     "docs/process/DEPENDENT_WAITS_FOR_REPAIR/refs.json",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
+    "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
     "rust/gate/crates/lane/src/flow/tests/rows_again.rs",
     "rust/gate/crates/lane_base/src/attribute/afresh.rs",

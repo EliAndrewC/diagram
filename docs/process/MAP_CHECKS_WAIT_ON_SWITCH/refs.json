@@ -40,7 +40,10 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
+    "docs/process/COVERAGE_FLOOR_FULL/CLAUDE.md",
+    "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
     "rust/gate/crates/ci/src/ci/switches.rs",
     "rust/gate/crates/ci/src/ci/switches/tests.rs",
@@ -112,6 +115,14 @@
     {
       "file": "Makefile",
       "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
+      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/CLAUDE.md",
+      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out"
     },
     {
       "file": "rust/gate/crates/ci/src/ci/switches.rs",

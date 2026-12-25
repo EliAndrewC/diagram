@@ -14,5 +14,5 @@ A builder's work that conflicts with `staging`, or gets no answer whether it doe
 - `unaskable_goes_on`: where the question cannot be asked at all (git fails, no build of the tool stands, or one too old to know the
   question), one line says so and the make goes on.
 
-**Escape**: `STAGING_CONFLICT_OK="<reason, two words or more>"` on the make, for a compile wanted before the conflict is resolved or the
-check mended. It passes `conflict_refused` and `silence_refused`, and is logged.
+**Escape**: `STAGING_CONFLICT_OK="<reason>"` on the make, the reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks, for a compile
+wanted before the conflict is resolved or the check mended. It passes `conflict_refused` and `silence_refused`, and is logged.

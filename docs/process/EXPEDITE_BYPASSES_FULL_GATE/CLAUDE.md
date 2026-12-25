@@ -14,5 +14,6 @@ An urgent fix goes ahead of the queue on its own tests, onto `main` or, where pr
 - `develop_tests_first`: the fix alone, on `develop`, passes the tests of the crates named, run afresh, and every check promotion runs. A
   red moves nothing: mend the fix, hand it in and run the command again.
 
-**Escape**: `EXPEDITE_OK="<reason>"`, two words or more, on the push. It is what opens `gate_excused`; one word opens nothing. No check
-holds the other three rules for `main`. The two for `develop` have no escape: a fix they refuse waits for its promotion.
+**Escape**: `EXPEDITE_OK="<reason>"` on the push, the reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks. It is what opens
+`gate_excused`; one word opens nothing. No check holds the other three rules for `main`. The two for `develop` have no escape: a fix they
+refuse waits for its promotion.

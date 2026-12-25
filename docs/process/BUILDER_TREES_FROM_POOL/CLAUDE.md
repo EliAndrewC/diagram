@@ -22,7 +22,8 @@ A builder's worktree comes from the standing pool alone, so its cache is warm, a
 
 - `working_tree_not_released`: `make builder-tree-release` is refused while a process stands in the tree or a running agent's brief of
   the asking session names it. Instead: wait for the builder's report. It passes where the asker itself stands in the tree, so a builder
-  frees its own. Where the builder is gone though it reads as at work: `RELEASE_OK="<why, two words or more>"`.
+  frees its own. Where the builder is gone though it reads as at work: `RELEASE_OK="<why>"`, the reason as
+  `GUARD_ESCAPE_STATES_REASON.reason_floor` asks.
 - `freed_work_held_again`: a tree freed by hand with changes or a process still in it goes back, as it stands, to the tasks that held
   it when they ask for a tree, past the gates on memory and the builder count. No escape.
 - `ended_builders_tree_freed`: the watchdog frees, waking nobody, a held tree with no live builder that carries no work, where the

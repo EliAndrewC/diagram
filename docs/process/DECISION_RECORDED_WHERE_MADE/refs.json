@@ -66,6 +66,8 @@
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/history.md",
     "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/refs.json",
+    "docs/process/SETTING_CITES_ITS_DECISION/CLAUDE.md",
+    "docs/process/SETTING_CITES_ITS_DECISION/refs.json",
     "docs/process/claims-blocks.json",
     "docs/process/performance-checklist.md",
     "docs/process/process-format.md",
@@ -143,6 +145,10 @@
     {
       "file": "docs/guidance/research/research-doctrine.md",
       "rule": "DECISION_RECORDED_WHERE_MADE.accepted_limit_recorded"
+    },
+    {
+      "file": "docs/process/SETTING_CITES_ITS_DECISION/CLAUDE.md",
+      "rule": "DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule"
     },
     {
       "file": "docs/process/performance-checklist.md",

@@ -1,6 +1,6 @@
 {
   "label": "CONVENTION",
-  "summary": "A hand-in built on a change thrown out of promotion waits for its repair, and is never thrown out for its absence",
+  "summary": "A hand-in built on an ejected change, if the revert leaves it standing, waits for the repair and is not ejected itself",
   "triggers": [
     {
       "kind": "event",

@@ -12,5 +12,6 @@ A crucial defect of the lane or the tools is put ahead of the other work, or the
 The final message alone is read, its quoted words and code blocks left out. A builder's or another agent's message is not read, nor that
 of a session the lane's runner or another session started.
 
-**Escape**: a line of the final message starting `DEFER_OK: <why it is not blocking>`, two words or more, for a defect that costs no
-session anything while it waits. It passes `deferral_held` for that message, and is logged; with no reason it is refused.
+**Escape**: a line of the final message starting `DEFER_OK: <why it is not blocking>`, the reason as
+`GUARD_ESCAPE_STATES_REASON.reason_floor` asks, for a defect that costs no session anything while it waits. It passes `deferral_held` for
+that message, and is logged; with no reason it is refused.

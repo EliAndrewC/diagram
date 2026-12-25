@@ -25,4 +25,5 @@ set by running prefixes of it.
 - `hand_eject_on_ruling_alone`: `make lane-eject` puts one change out of an open batch only where a round arbiter's ruling names the batch and
   asks that task ejected. It is refused otherwise, with no escape: ask for the ruling with `make arbiter-ask`.
 
-Work built on an ejected change is `DEPENDENT_WAITS_FOR_REPAIR`'s; a refusal naming no change, `FOREIGN_RED_EJECTS_NOTHING`'s.
+Work built on an ejected change is `DEPENDENT_WAITS_FOR_REPAIR`'s; a refusal naming no change, `FOREIGN_RED_EJECTS_NOTHING`'s; a red
+naming no unit, `RED_BATCH_SEARCH.unnamed_red_not_split`'s.

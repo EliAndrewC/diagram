@@ -543,6 +543,7 @@
     "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/refs.json",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
+    "docs/process/GM_ESCALATIONS_FILTERED/CLAUDE.md",
     "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/why.md",
@@ -597,6 +598,7 @@
     "docs/records/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
     "docs/records/measurements/2026-12-25/citation-trials/SESSION_SET_DOWN_CHECKED.md",
     "docs/records/measurements/2026-12-25/citation-trials/STALLED_SESSION_MARKED.md",
+    "docs/records/review-ledger/2026-12-146.md",
     "docs/records/review-ledger/2026-12-33.md",
     "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/lane_batch/src/run/declines.rs",
@@ -1451,6 +1453,10 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/why.md",
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/CLAUDE.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",

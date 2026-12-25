@@ -148,7 +148,7 @@ default `${NAME:-<number>}` or `${NAME-<number>}` with an upper-case NAME, one s
 is read. A number has at most one decimal part, so a version is none.
 
 <!-- PROCESS: SETTING_CITES_ITS_DECISION.new_setting_cites -->
-A setting added or changed carries `PROCESS: <IDENT>`, `PROCESS: GUESS` or `PROCESS: NONE`: for a Rust item in its doc comment, on
+A setting added or changed carries `PROCESS: <IDENT>.<rule>`, `PROCESS: GUESS` or `PROCESS: NONE`: for a Rust item in its doc comment, on
 its own lines, or in the comments and attributes just above it (a module's header, its top comment block - `//!` lines in the old form - does not count); for a knob or a default, a `#`
 comment on its line or a comment line just above, at any one place its key is read. One marker carries every setting on its line.
 

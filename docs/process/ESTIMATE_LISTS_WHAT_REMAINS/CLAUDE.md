@@ -10,5 +10,6 @@ An estimate in hours of the work left lists the pieces that remain
 The final message alone is read, its quoted words and code left out. A builder's or another agent's message is not read, nor that of a
 session the lane's runner or another session started.
 
-**Escape**: a line of the final message starting `ESTIMATE_OK: <reason>`, two words or more, for a range that is not of work left, or
-where the GM asked for the range alone. It passes `hour_range_held` for that message, and is logged; with no reason it is refused.
+**Escape**: a line of the final message starting `ESTIMATE_OK: <reason>`, the reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks,
+for a range that is not of work left, or where the GM asked for the range alone. It passes `hour_range_held` for that message, and is
+logged; with no reason it is refused.

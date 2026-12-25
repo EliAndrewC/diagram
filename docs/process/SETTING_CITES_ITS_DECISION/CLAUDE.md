@@ -2,8 +2,9 @@ A number set in the tooling names the process decision it follows, and the value
 
 Held by `l7r-gate check process-idents`, in `make quick` and at the push.
 
-- `new_setting_cites`: a numeric setting of the tooling, added or changed, carries a comment `PROCESS: <IDENT>`, or `PROCESS: GUESS` where no
-  decision stands for it yet, or `PROCESS: NONE` where no decision lies behind it. One with no marker is refused. The marker opens a
+- `new_setting_cites`: a numeric setting of the tooling, added or changed, carries a comment `PROCESS: <IDENT>.<rule>`
+  (`DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule` refuses the bare ident), or `PROCESS: GUESS` where no decision stands for it
+  yet, or `PROCESS: NONE` where no decision lies behind it. One with no marker is refused. The marker opens a
   comment line of its own just above the setting, or a comment on its line.
   - A setting is a `const` or `static` holding a number in `rust/gate/` or `rust/guard/`, tests apart, and in the `Makefile` or under
     `scripts/` a whole line `NAME=<number>` or a default `${NAME:-<number>}`.

@@ -38,6 +38,8 @@
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
+    "docs/process/RED_CHARGED_TO_ITS_CAUSE/CLAUDE.md",
+    "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
     "rust/gate/crates/lane/src/flow/tests/bisect.rs",
     "rust/gate/crates/lane_batch/src/run/red.rs",
     "rust/gate/crates/lane_batch/src/run/red/tests.rs",
@@ -166,6 +168,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/CLAUDE.md",
+      "rule": "RED_BATCH_SEARCH.unnamed_red_not_split"
+    },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/bisect.rs",
       "rule": "RED_BATCH_SEARCH.chain_red_read_on_repair"

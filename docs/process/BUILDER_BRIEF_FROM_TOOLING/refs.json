@@ -228,6 +228,7 @@
     "docs/records/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
     "docs/records/measurements/2026-12-23/citation-trials/AGENT_MODEL_BY_WORK_KIND.md",
     "docs/records/measurements/2026-12-23/citation-trials/BUILDER_BRIEF_FROM_TOOLING.md",
+    "docs/records/review-ledger/2026-12-146.md",
     "docs/records/review-ledger/2026-12-61.md",
     "rust/gate/crates/task_base/src/run_held.rs",
     "rust/gate/crates/task_base/src/run_held/held_tests.rs",

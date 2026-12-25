@@ -114,6 +114,7 @@
     "docs/process/claims-blocks.json",
     "docs/process/process-decisions/part-2.md",
     "docs/records/measurements/2026-12-24/citation-trials/HOOK_SUITES_RUN_BY_CHANGE.md",
+    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/checks/Cargo.toml",
     "rust/gate/crates/lane_batch/src/run/fixup/across.rs",
     "rust/gate/crates/lane_batch/src/run/fixup/across/tests.rs",

@@ -135,6 +135,10 @@
       "rule": "BUILDER_STEP_WEIGHED.row_judged"
     },
     {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
+      "rule": "BUILDER_STEP_WEIGHED.asked_at_promotion"
+    },
+    {
       "file": "docs/process/builder-step-checklist.md",
       "rule": "BUILDER_STEP_WEIGHED.row_judged"
     },

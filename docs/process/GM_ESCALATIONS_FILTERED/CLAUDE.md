@@ -15,11 +15,12 @@ Findings, questions and offers reach the GM only after an independent check has 
   the session carries it out. No escape.
 - `answered_question_cut`: the filter cuts a question that our documentation or history already answers; the session does as they
   say. Where it has a specific reason not to, the departure and its reason are the item, judged as any other. No escape.
-- `one_off_owed`: a turn that puts a one-off off (`I'll file X once it lands`) is held until `make owe NOTE= WHEN=` has it on the
-  owed list. It passes where something of the session's carries the work: a background job or agent, a hand session it started, a
-  task filed that turn. Already done: `make stop-pass RULE=owed WHY=`, for the lines the hold named alone. An item
-  past its date holds a Stop, at most once an hour (GUESS), until `make owed-done ID=`; no escape. One that cannot be done yet is
-  left open: the next Stop passes, and it is named again an hour on.
+- `one_off_owed`: a turn that puts a one-off off (`I'll amend X once it lands`) is held until `make owe NOTE= WHEN=` has it on the owed
+  list. It passes where something of the session's carries the work: a background job or agent, a hand session it started, a task
+  filed that turn. Already done: `make stop-pass RULE=owed WHY=`, for the lines the hold named alone. An item past its date
+  holds a Stop, at most once an hour (GUESS), until `make owed-done ID=`; no escape. One that cannot be done yet is left open: the
+  next Stop passes, and it is named again an hour on. A filing is no such one-off: it is run now
+  (`COORDINATOR_KEPT_AWAKE.wait_for_conditions`).
 - `standing_change_ruled`: a promised change in how the session works (`from now on I ...`) is held until `escalation-check`
   (`MODE: PROMISE`) has ruled it and `make promise-ruled` recorded that, one recorded ruling ending the hold for every
   promise then open; ruled NOT ENFORCED, the message says it is an intention and no guarantee. No such change in

@@ -150,6 +150,7 @@
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
     "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/history.md",
     "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/refs.json",
+    "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/refs.json",
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/history.md",
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/refs.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",

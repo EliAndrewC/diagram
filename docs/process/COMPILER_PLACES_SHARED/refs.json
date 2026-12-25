@@ -275,6 +275,7 @@
     "docs/process/audits/build-slot.md",
     "docs/process/audits/builder-cpu-priority.md",
     "docs/process/container.md",
+    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/measure_lane/src/measure/crate_split/build.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/limit.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/limit.rs",

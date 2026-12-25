@@ -1,7 +1,8 @@
-A hand-in built on a change thrown out of promotion waits for its repair, and is never thrown out for its absence
+A hand-in built on an ejected change, if the revert leaves it standing, waits for the repair and is not ejected itself
 
 - `held_where_it_stands`: the hand-in stays on `staging` as it is and needs no builder. It waits where the ejected change was reverted
-  and the hand-in's base did not hold the revert too.
+  and the hand-in's base did not hold the revert too. One whose lines stopped the revert is
+  `RED_CHANGE_TAKEN_OFF_STAGING.later_work_carried_back`'s.
 - `read_from_its_base`: what a hand-in is built on is what its tree's base held, as its `done` line says, never what its task line names.
 - `nothing_passes_it`: promotion stops at the commit before the waiting hand-in, and before the ejected change or its revert where
   `develop` still lacks them. Everything behind waits too. A batch that lands hand-ins straight on `main` is cut the same way.
