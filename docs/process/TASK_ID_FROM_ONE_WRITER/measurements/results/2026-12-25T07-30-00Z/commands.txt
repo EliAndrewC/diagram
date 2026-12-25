@@ -1,0 +1,6 @@
+# 2026-12-25T07:30Z, in a tree of the repository; census.sh is beside this file
+bash census.sh . develop    # the task lines, and each id on two lines of its feature
+wc -l < "$(git rev-parse --git-common-dir)/task-ids.txt"    # the reservations
+sort "$(git rev-parse --git-common-dir)/task-ids.txt" | uniq -d | wc -l    # those given twice
+find ~/.claude/projects -name '*.jsonl' -newermt 2026-12-21 -print0 | xargs -0 -P 8 -n 40 grep --line-buffered -lE '"command":"[^"]*make task-add' > files.txt
+python3 -I hold.py < files.txt    # the seconds of a filing's call, and the filings refused at the lock's wait

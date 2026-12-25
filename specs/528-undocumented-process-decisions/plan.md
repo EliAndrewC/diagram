@@ -8,11 +8,8 @@ Each task documents one group of the survey's findings, by `findings/how.md`.
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 <!-- plan-archive: T14 to T39 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-### T40 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
 <!-- plan-archive: T41 to T41 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
+
 ### T44 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -151,26 +148,29 @@ Each task documents one group of the survey's findings, by `findings/how.md`.
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
-<!-- plan-archive: T17 to T54 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-### T54 Approach (checklist part A)
+<!-- plan-archive: T17 to T40 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
+### T40 Approach (checklist part A)
 
-1. **The goal, in the world.** Someone changing how the session files a task, holds its turn, ends an agent or places a document agent finds
-   what was chosen, and why, on a card.
-2. **The constraints.** No tool's behavior changes (FR-006); a reason comes from a source that is named, or is said not to be recorded
-   (FR-004); each finding has an outcome (FR-002).
-3. **Where each comes from.** G: the GM, 2026-12-24, 528's `request.md`. O: the code, and the tasks and rulings `history.md` names.
-4. **Do they describe the world here?** Yes: each rule was read in the code and its tests as they stand on this tree's base.
-5. **The order.** Nothing waits on it, and it waits on nothing.
-6. **The exits.** Green: `make builder-checks` and the plan review. Red: what failed recorded and the task set down, a claim that it cannot be done
-   ruled through `make arbiter-ask`.
+1. **The goal, in the world.** Someone changing how a task is numbered, or what a small filing is told, finds at the site which rule it
+   carries and why.
+2. **The constraints.** The folder's `how.md`: no tool changes, a reason only from a source opened, the GM's words named and not quoted.
+3. **Where each comes from.** O: feature 528's `findings/how.md` and `docs/process/process-format.md`.
+4. **Do they describe the world here?** Yes: each site was read in this tree on 2026-12-25.
+5. **The order.** After 528 T21, which made `FEATURE_TASK_CAP` over the same ids; nothing waits for it.
+6. **The exits.** Green: `make builder-checks` finds no problem in the delta. Red: what failed recorded and the task set down, a claim that
+   it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** None.
-8. **The budget.** One hand-in.
-9. **Done, measured.** `check process-idents` passes, each rule cited where it is carried, and no finding of the group without an outcome.
-10. **Before moving a constant.** n/a: none is moved.
+8. **The budget.** One landing.
+9. **Done, measured.** Each line of the group's file has an outcome, and `check process-idents` passes both folders and their citations.
+10. **Before moving a constant.** n/a.
 11. **Before fitting things into room.** n/a.
-12. **Before any fix.** n/a: no fault is fixed.
+12. **Before any fix.** n/a: no behavior changes.
 
-**Found and left?** none
+**Found and left?**
+- The wait for the filing lock (`LOCK_WAIT_S`, a GUESS) refuses filings while others are still working. Not fixed here: feature 528 changes
+  documents and comments alone (FR-006). Filed as 527 T85; lands before 527 T24.
 
 **Performance work?** no
+
+**Decided by a measurement?** no
 

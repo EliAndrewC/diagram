@@ -19,6 +19,7 @@ use crate::Reply;
 
 // The most open tasks one hint names (a GUESS, a knob). More than a brief's three jobs is already too many to fold together, and a line
 // naming a common crate would otherwise list a feature's whole backlog.
+// PROCESS: SMALL_FILING_TOLD_TO_FOLD.told_never_refused
 const MOST: usize = 5;
 
 // The paths a filing names: those [`named_in`] reads in its title and in each word of `FILES=`. A word in which it finds none
@@ -94,6 +95,7 @@ fn sharing(
 }
 
 // `said` with the hint after it, for the filing `tid` of `title`; unchanged for a filing not kept or one naming no open task's files.
+// PROCESS: SMALL_FILING_TOLD_TO_FOLD.told_never_refused
 pub(super) fn told(
     root: &Path,
     d: &Path,

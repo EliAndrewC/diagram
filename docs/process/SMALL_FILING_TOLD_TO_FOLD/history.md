@@ -1,0 +1,36 @@
+## Told which task a filing could ride on (2026-12-06, 477 T25)
+
+- **Weighed**: each small fix a task of its own; folding left to the filer, who is told; or folding required or made the default (RN-094,
+  RN-182).
+- **Rejected**: each its own, with nothing said: in one feature's run of 33 filings the smallest took about 3 minutes to build and still
+  cost a builder 80,000 to 120,000 tokens.
+- **Taken**: `told_never_refused`. The GM asked that the process review settle when to require folding, so nothing is required yet.
+- **Reopens**: that review's answer (RN-118).
+
+## The note written by the tool (2026-12-06, 477 T26)
+
+- **Weighed**: the filer withdrawing the task and writing the note by hand, or a filing that writes it.
+- **Rejected**: by hand: the note would miss what a filing has, the lock, the checks and the way onto `staging`.
+- **Taken**: `note_adds_no_task`.
+- **Reopens**: a task given more notes than its builder can build in one brief.
+
+## A note its builder never saw (2026-12-06, 477 T37)
+
+- **Weighed**: a note under a task being worked left to that task's tick, or kept open past it.
+- **Rejected**: left to the tick: it was archived with the task, marked done and never built.
+- **Taken**: `late_note_kept_open`.
+- **Reopens**: a note found archived with its task and not built.
+
+## An ident of its own (2026-12-25, 528 T40)
+
+- **Weighed**: `TASK_ID_FROM_ONE_WRITER`, `BUILDER_BRIEF_FROM_TOOLING`, `BUILDER_SCHEDULING_POLICY`, `EDGE_FINDING_CARRIED_AS_TASK`, or an ident
+  of its own.
+- **Rejected**: `TASK_ID_FROM_ONE_WRITER`, whose survey group held this finding: they share a command and no reason.
+- **Rejected**: `BUILDER_BRIEF_FROM_TOOLING`: its three jobs bound how much is folded, not whether a filer is told.
+- **Rejected**: `BUILDER_SCHEDULING_POLICY`: it orders tasks already filed.
+- **Rejected**: `EDGE_FINDING_CARRIED_AS_TASK`: it says that a review's finding does not hold up a batch.
+- **Taken**: this ident, each rule as the code and its sources have it; no behavior changed.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T07-30-00Z/` - 45 notes folded since the rule was made, beside 3,476 task lines added on `develop` in
+    the same days; 8 late notes were kept open as tasks.
+- **Reopens**: a rule of the folding found in the code that this card does not hold.

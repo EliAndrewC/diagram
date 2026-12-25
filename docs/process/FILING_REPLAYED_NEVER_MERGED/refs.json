@@ -92,6 +92,8 @@
     "docs/process/FILING_STRAIGHT_TO_DEVELOP/history.md",
     "docs/process/FILING_STRAIGHT_TO_DEVELOP/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
+    "docs/process/TASK_ID_FROM_ONE_WRITER/history.md",
+    "docs/process/TASK_ID_FROM_ONE_WRITER/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/audits/merge-stops.md",
     "rust/gate/crates/land_carry/src/carry/taken/filed.rs",

@@ -1,3 +1,4 @@
+// PROCESS: SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open
 // A late note kept open at its task's tick. `make task-add FOLD_INTO=T<n>` marks a note late where T<n> had a builder at work when it was
 // filed (`l7r_gate_plan::plan::folded::LATE`): that builder took its tree and read its plan section before the note was there, so its
 // hand-in may not hold it. The archive moves T<n>'s whole block to tasks-done.md, and such a note would go with it unbuilt.

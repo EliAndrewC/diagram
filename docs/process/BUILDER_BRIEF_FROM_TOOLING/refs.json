@@ -208,6 +208,9 @@
     "docs/process/PROCEDURE_BY_TASK_KIND/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/SMALL_FILING_TOLD_TO_FOLD/history.md",
+    "docs/process/SMALL_FILING_TOLD_TO_FOLD/refs.json",
+    "docs/process/SMALL_FILING_TOLD_TO_FOLD/why.md",
     "docs/process/audits/citation-trials/502-T63.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -1853,6 +1856,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.sized_first"
+    },
+    {
+      "file": "docs/process/SMALL_FILING_TOLD_TO_FOLD/why.md",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.sized_first"
     },
     {

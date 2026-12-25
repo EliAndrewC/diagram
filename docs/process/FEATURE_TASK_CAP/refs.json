@@ -73,6 +73,8 @@
     "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/why.md",
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/process/PLAN_READ_BY_SECTION/refs.json",
+    "docs/process/TASK_ID_FROM_ONE_WRITER/history.md",
+    "docs/process/TASK_ID_FROM_ONE_WRITER/refs.json",
     "docs/process/audits/feature-task-cap.md",
     "rust/gate/crates/task_add/src/task_add/cap.rs",
     "rust/gate/crates/task_add/src/task_add/closed.rs",

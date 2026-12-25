@@ -21,6 +21,7 @@ fn kept_open(root: &std::path::Path, slip: &str, gone: &str) {
     assert!(l7r_records::features::tasks::archived(&all, "T01"), "{all}");
 }
 
+// Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
 #[test]
 fn a_late_note_the_tree_held_is_handed_in_unmarked_and_one_it_did_not_keeps_its_mark() {
     let (_dir, root, tree) = pool("hand-in-late");
@@ -41,6 +42,7 @@ fn a_late_note_the_tree_held_is_handed_in_unmarked_and_one_it_did_not_keeps_its_
 // A hand-in that stopped on a conflict and resumed after its base moved commits its scratch again on the old base. That base's tasks.md
 // holds a late note filed before the first attempt, which the builder never saw. The note keeps its mark, because across the resume the
 // comparison reads the first scratch commit, the tree as the builder held it.
+// Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
 #[test]
 fn a_late_note_the_base_held_keeps_its_mark_across_a_resume_whose_base_moved() {
     let (_dir, root, tree) = pool("hand-in-late-moved");
@@ -76,6 +78,7 @@ fn a_late_note_the_base_held_keeps_its_mark_across_a_resume_whose_base_moved() {
 
 // A lost swap carries the hand-in's commit, the base and the work, onto the new tip and asks of its notes again. That commit's tasks.md
 // holds a late note the base held, which the builder never saw, and the note keeps its mark.
+// Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
 #[test]
 fn a_late_note_the_base_held_keeps_its_mark_across_a_lost_swap_s_carry() {
     let (_dir, root, t01, t02) = super::staged::two("hand-in-late-carried");
@@ -126,6 +129,7 @@ fn a_stop_with_no_held_file_resumes_from_its_scratch_commit() {
 }
 
 // The same of a task that is a file of its own: the note its tree held goes with it to `tasks/closed/`, and the one filed later is a file.
+// Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
 #[test]
 fn a_late_note_in_a_task_s_own_file_is_unmarked_where_the_tree_held_it() {
     let (_dir, root, tree) = pool("hand-in-late-file");

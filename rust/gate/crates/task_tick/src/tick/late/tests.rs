@@ -13,6 +13,7 @@ fn split(root: &Path, d: &Path, text: &str, task: &str) -> (String, Vec<String>)
     (done.text, done.said)
 }
 
+// Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
 #[test]
 fn a_late_note_is_kept_open_as_a_lettered_box_and_a_plain_one_rides() {
     let dir = l7r_base::tempdir::TempDir::new("task-late-split");
@@ -44,6 +45,7 @@ fn a_late_note_is_kept_open_as_a_lettered_box_and_a_plain_one_rides() {
     assert!(out.contains("- [ ] T02b x"), "{out}");
 }
 
+// Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
 #[test]
 fn a_late_note_no_letter_is_left_for_stays_under_its_task_and_is_said() {
     let dir = l7r_base::tempdir::TempDir::new("task-late-full");
@@ -58,6 +60,7 @@ fn a_late_note_no_letter_is_left_for_stays_under_its_task_and_is_said() {
 
 // The task's last hand-in is read from the pool's log, another feature's or task's line passed over. A commit git cannot show, or one
 // holding no open box of the task, leaves the text as it is; one holding the box marks the note it lacks late.
+// Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
 #[test]
 fn a_note_is_marked_late_only_against_a_hand_in_s_commit_that_holds_the_box() {
     use l7r_gate_core::ci::fixtures::git;
@@ -96,6 +99,7 @@ fn a_note_is_marked_late_only_against_a_hand_in_s_commit_that_holds_the_box() {
 
 // A task that is a file of its own: its late notes become files beside it, its plain note stays in it, and each new task's line is in the
 // text, so that the tick counts it open. Nothing is on the disk before `write`, since the tick may still be refused.
+// Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
 #[test]
 fn a_late_note_of_a_task_that_is_a_file_becomes_a_file_beside_it() {
     let dir = l7r_base::tempdir::TempDir::new("task-late-file");

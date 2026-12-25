@@ -3115,6 +3115,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T40": {
+   "section_sha256": "797cdf2c8833cc3a8432e1d2ff18bc642255d22d4bc5d208bd56cdf644e38c4a",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Make two new idents, TASK_ID_FROM_ONE_WRITER and SMALL_FILING_TOLD_TO_FOLD, taking finding 11.25 out of the group's ident",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules as each finding warrants; both findings are documented, and FR-003 leaves the ident to the placement checklist."
+    },
+    {
+     "id": "D2",
+     "summary": "Seven standing idents weighed and none found to hold these rules already",
+     "class": "within",
+     "why": "This is the check the GM's second message asks for: whether another process decision already holds it."
+    },
+    {
+     "id": "D3",
+     "summary": "The card states what the code does (only a filing its checks refused gives its id back) where the finding says otherwise",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented; FR-003 says the same."
+    },
+    {
+     "id": "D4",
+     "summary": "Two rules the finding does not state, note_adds_no_task and late_note_kept_open, are written too",
+     "class": "within",
+     "why": "They are rules of the same work carried in the code; the request is to find and document such rules, so this leaves nothing out."
+    },
+    {
+     "id": "D5",
+     "summary": "Whether folding should be required is recorded as open",
+     "class": "within",
+     "why": "The block says the GM left it to the process review; a documentation task records that and does not settle it."
+    },
+    {
+     "id": "D6",
+     "summary": "Sites cited: the filing code, the late-note code in the tick and hand-in tools, their tests, and the audit entry, which is updated to name staging and develop",
+     "class": "within",
+     "why": "The GM asked for the annotation in the code and the documentation; FR-005. Comments and documents alone, FR-006."
+    },
+    {
+     "id": "D7",
+     "summary": "Why main is not asked for a standing id is said to be unrecorded, and the 120 s wait and the 5 tasks named are said to be guesses",
+     "class": "within",
+     "why": "FR-004: where no source records a reason, the files say so."
+    },
+    {
+     "id": "D8",
+     "summary": "The filing lock's wait, which refuses filings while others still work, is not changed here and is filed as 527 T85, before 527 T24",
+     "class": "within",
+     "why": "The request is a documentation task, and FR-006 says a fault found becomes a task; it is filed and given an order, not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -3360,6 +3416,12 @@
   },
   "### T54 Approach (checklist part A)": {
    "sha256": "f10bdc2814aceee863d6e9bd92275c3ae567b521150a4c7b36fefc14eb245acc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T40 Approach (checklist part A)": {
+   "sha256": "5f86ebe5eb512a952668cd48a69f9d8c685615747f0143d2764c57f5f082f509",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -6543,6 +6605,64 @@
      "summary": "Comments and documents alone; nine named tests cite the new rules",
      "class": "within",
      "why": "FR-005 and FR-006: the annotation in the code the GM asked for, with no behavior change."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T40 (the survey's findings on how a task's id is given, and on a small filing told what it could be folded into: their rules stood in tasks, one audit entry and code comments alone)",
+    "### T40 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Make two new idents, TASK_ID_FROM_ONE_WRITER and SMALL_FILING_TOLD_TO_FOLD, taking finding 11.25 out of the group's ident",
+     "class": "within",
+     "why": "The GM asked for new idents or new rules as each finding warrants; both findings are documented, and FR-003 leaves the ident to the placement checklist."
+    },
+    {
+     "id": "D2",
+     "summary": "Seven standing idents weighed and none found to hold these rules already",
+     "class": "within",
+     "why": "This is the check the GM's second message asks for: whether another process decision already holds it."
+    },
+    {
+     "id": "D3",
+     "summary": "The card states what the code does (only a filing its checks refused gives its id back) where the finding says otherwise",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented; FR-003 says the same."
+    },
+    {
+     "id": "D4",
+     "summary": "Two rules the finding does not state, note_adds_no_task and late_note_kept_open, are written too",
+     "class": "within",
+     "why": "They are rules of the same work carried in the code; the request is to find and document such rules, so this leaves nothing out."
+    },
+    {
+     "id": "D5",
+     "summary": "Whether folding should be required is recorded as open",
+     "class": "within",
+     "why": "The block says the GM left it to the process review; a documentation task records that and does not settle it."
+    },
+    {
+     "id": "D6",
+     "summary": "Sites cited: the filing code, the late-note code in the tick and hand-in tools, their tests, and the audit entry, which is updated to name staging and develop",
+     "class": "within",
+     "why": "The GM asked for the annotation in the code and the documentation; FR-005. Comments and documents alone, FR-006."
+    },
+    {
+     "id": "D7",
+     "summary": "Why main is not asked for a standing id is said to be unrecorded, and the 120 s wait and the 5 tasks named are said to be guesses",
+     "class": "within",
+     "why": "FR-004: where no source records a reason, the files say so."
+    },
+    {
+     "id": "D8",
+     "summary": "The filing lock's wait, which refuses filings while others still work, is not changed here and is filed as 527 T85, before 527 T24",
+     "class": "within",
+     "why": "The request is a documentation task, and FR-006 says a fault found becomes a task; it is filed and given an order, not dropped."
     }
    ]
   }

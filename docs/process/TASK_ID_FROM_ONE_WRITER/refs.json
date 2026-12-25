@@ -1,0 +1,166 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/audits/task-numbers-one-writer.md",
+      "citation": "<!-- PROCESS: TASK_ID_FROM_ONE_WRITER.id_past_every_branch -->"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add.rs",
+      "citation": "// PROCESS: TASK_ID_FROM_ONE_WRITER.one_filing_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add.rs",
+      "citation": "// PROCESS: TASK_ID_FROM_ONE_WRITER.one_filing_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/id.rs",
+      "citation": "// PROCESS: TASK_ID_FROM_ONE_WRITER.id_past_every_branch"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/id.rs",
+      "citation": "// PROCESS: TASK_ID_FROM_ONE_WRITER.id_past_every_branch"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/id.rs",
+      "citation": "// PROCESS: TASK_ID_FROM_ONE_WRITER.id_past_every_branch"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/id.rs",
+      "citation": "// PROCESS: TASK_ID_FROM_ONE_WRITER.reserved_before_written"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/id.rs",
+      "citation": "// PROCESS: TASK_ID_FROM_ONE_WRITER.standing_id_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/id.rs",
+      "citation": "// PROCESS: TASK_ID_FROM_ONE_WRITER.unfiled_id_given_back"
+    }
+  ],
+  "named_by": [
+    "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/refs.json",
+    "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/refs.json",
+    "docs/process/FEATURE_TASK_CAP/refs.json",
+    "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
+    "docs/process/SMALL_FILING_TOLD_TO_FOLD/history.md",
+    "docs/process/SMALL_FILING_TOLD_TO_FOLD/refs.json",
+    "docs/process/audits/task-numbers-one-writer.md",
+    "rust/gate/crates/task_add/src/task_add.rs",
+    "rust/gate/crates/task_add/src/task_add/id.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/concurrent.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/e2e.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/TASK_ID_FROM_ONE_WRITER/history.md",
+      "name": "147 T10"
+    },
+    {
+      "file": "docs/process/TASK_ID_FROM_ONE_WRITER/history.md",
+      "name": "451 T84"
+    },
+    {
+      "file": "docs/process/TASK_ID_FROM_ONE_WRITER/history.md",
+      "name": "451 T255"
+    },
+    {
+      "file": "docs/process/TASK_ID_FROM_ONE_WRITER/history.md",
+      "name": "477 T355"
+    },
+    {
+      "file": "docs/process/TASK_ID_FROM_ONE_WRITER/history.md",
+      "name": "477 T393"
+    },
+    {
+      "file": "docs/process/TASK_ID_FROM_ONE_WRITER/history.md",
+      "name": "498 T06"
+    },
+    {
+      "file": "docs/process/TASK_ID_FROM_ONE_WRITER/history.md",
+      "name": "527 T85"
+    },
+    {
+      "file": "docs/process/TASK_ID_FROM_ONE_WRITER/history.md",
+      "name": "528 T40"
+    },
+    {
+      "file": "docs/process/TASK_ID_FROM_ONE_WRITER/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add.rs"
+    },
+    {
+      "file": "docs/process/TASK_ID_FROM_ONE_WRITER/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/id.rs"
+    },
+    {
+      "file": "docs/process/TASK_ID_FROM_ONE_WRITER/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/tests"
+    },
+    {
+      "file": "docs/process/TASK_ID_FROM_ONE_WRITER/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/tests.rs"
+    },
+    {
+      "file": "docs/process/TASK_ID_FROM_ONE_WRITER/ident.json",
+      "name": "527 T85"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/audits/task-numbers-one-writer.md",
+      "rule": "TASK_ID_FROM_ONE_WRITER.id_past_every_branch"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add.rs",
+      "rule": "TASK_ID_FROM_ONE_WRITER.one_filing_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/id.rs",
+      "rule": "TASK_ID_FROM_ONE_WRITER.id_past_every_branch"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/id.rs",
+      "rule": "TASK_ID_FROM_ONE_WRITER.reserved_before_written"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/id.rs",
+      "rule": "TASK_ID_FROM_ONE_WRITER.standing_id_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/id.rs",
+      "rule": "TASK_ID_FROM_ONE_WRITER.unfiled_id_given_back"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/concurrent.rs",
+      "rule": "TASK_ID_FROM_ONE_WRITER.id_past_every_branch"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/concurrent.rs",
+      "rule": "TASK_ID_FROM_ONE_WRITER.one_filing_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/concurrent.rs",
+      "rule": "TASK_ID_FROM_ONE_WRITER.reserved_before_written"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/concurrent.rs",
+      "rule": "TASK_ID_FROM_ONE_WRITER.unfiled_id_given_back"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/e2e.rs",
+      "rule": "TASK_ID_FROM_ONE_WRITER.id_past_every_branch"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/e2e.rs",
+      "rule": "TASK_ID_FROM_ONE_WRITER.one_filing_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/e2e.rs",
+      "rule": "TASK_ID_FROM_ONE_WRITER.reserved_before_written"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/e2e.rs",
+      "rule": "TASK_ID_FROM_ONE_WRITER.standing_id_refused"
+    }
+  ]
+}

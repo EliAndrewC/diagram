@@ -1,3 +1,4 @@
+// PROCESS: SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open
 // A late note the builder's tree held is handed in unmarked. `make task-add FOLD_INTO=T<n>` marks a note late where T<n> was in
 // flight when it was filed (`l7r_gate_plan::plan::folded::LATE`), and the tick of T<n> keeps each late note open as a box of its
 // own. That is right where the builder never saw the note, and wrong where its own tree held it: `make plan-section` printed it

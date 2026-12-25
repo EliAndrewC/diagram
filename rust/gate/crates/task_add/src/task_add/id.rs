@@ -30,6 +30,7 @@ static ID: LazyLock<Regex> = LazyLock::new(|| {
 // every id on [`REFS`], read as they stand with no fetch under the lock, and past every id [`RESERVED`] records for the feature: a file
 // in the git common directory, written under the filing lock before the box goes in ([`reserve`]). A withdrawn filing gives its id back
 // ([`release`]).
+// PROCESS: TASK_ID_FROM_ONE_WRITER.id_past_every_branch
 pub(super) fn next_id(d: &Path) -> Result<String, String> {
     let (digits, reserved) = held(d)?;
     let top = digits
@@ -151,6 +152,7 @@ fn filed(root: &Path, name: Option<&str>) -> Vec<String> {
 
 // The next standalone id: one past every one that stands, open or closed, in the tree `root` or on [`REFS`], and past those
 // [`RESERVED`] holds for `d`, the folder they are written in.
+// PROCESS: TASK_ID_FROM_ONE_WRITER.id_past_every_branch
 pub(super) fn next_standalone(root: &Path, d: &Path) -> String {
     let stand = filed(root, None);
     let top = stand
@@ -164,6 +166,7 @@ pub(super) fn next_standalone(root: &Path, d: &Path) -> String {
 
 // Whether `id` (`S12`, `F498.T06`) is free: refused where a task already stands under it, as a file or a line, in the tree `root` or on
 // `develop` or `staging`, since an id is never given twice.
+// PROCESS: TASK_ID_FROM_ONE_WRITER.standing_id_refused
 pub(super) fn free(root: &Path, id: &str) -> Result<(), String> {
     let refs = ["refs/heads/develop", "refs/heads/staging"].map(|r| At::Rev(root, r));
     for at in std::iter::once(At::Tree(root)).chain(refs) {
@@ -181,7 +184,7 @@ pub(super) fn free(root: &Path, id: &str) -> Result<(), String> {
 
 // The refs whose files' ids are taken beside the tree's own: `main` and `origin/main` as last fetched, and the lane's `staging` and
 // `develop`, which hold ids that builders handed in and the filing tree has not merged yet. Each is read where the clone has it.
-// PROCESS: NONE - the refs a filed id can already stand on (the lane's branches, `docs/process/worktrees.md`), no decision's choice.
+// PROCESS: TASK_ID_FROM_ONE_WRITER.id_past_every_branch
 const REFS: [&str; 4] = [
     "main",
     "origin/main",
@@ -198,6 +201,7 @@ const FILES: [&str; 4] = [
 ];
 
 // `tid` recorded as handed out for `d`'s feature, under the filing lock.
+// PROCESS: TASK_ID_FROM_ONE_WRITER.reserved_before_written
 pub(super) fn reserve(d: &Path, tid: &str) -> Result<(), String> {
     use std::io::Write as _;
     let Some(path) = reserved_path(d) else {
@@ -213,6 +217,7 @@ pub(super) fn reserve(d: &Path, tid: &str) -> Result<(), String> {
 }
 
 // `tid` given back, so that a withdrawn filing's id is the next filing's. A file that cannot be rewritten leaves a gap, never a clash.
+// PROCESS: TASK_ID_FROM_ONE_WRITER.unfiled_id_given_back
 pub(super) fn release(d: &Path, tid: &str) {
     let Some(path) = reserved_path(d) else {
         return;
