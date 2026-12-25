@@ -115,7 +115,11 @@ fn url_logs_a_dead_attempt_and_each_failure() {
 #[test]
 fn backfill_report_and_the_gms_copies_and_each_refusal() {
     let w = World::new("cli-more");
-    std::fs::remove_file(w.research().join("sources/010-works-cited/0030-grok.html")).unwrap();
+    std::fs::remove_file(
+        w.research()
+            .join("sources/010-works-cited/00000/0030-grok.html"),
+    )
+    .unwrap();
     let (r, _, _) = run(&w, &["report"], &browser, "");
     assert_eq!(r.code, 1);
     assert!(r.stdout.starts_with("archive coverage: "));

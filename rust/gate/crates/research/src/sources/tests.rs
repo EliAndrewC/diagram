@@ -120,7 +120,7 @@ fn the_record_read_for_its_readers() {
     put(&dir, "sources/_tail.html", "\n</body>\n</html>\n");
     put(
         &dir,
-        "sources/010-works-cited/0040-src-a.html",
+        "sources/010-works-cited/00000/0040-src-a.html",
         "<h3 id=\"work-src-a\">again</h3>\n<p>Again</p>\n",
     );
     let again = Reader::new(&dir).registry_entries().unwrap();

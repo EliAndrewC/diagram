@@ -246,15 +246,17 @@ pub fn cite(root: &Path, key: &str) -> Result<PathBuf> {
             ),
         ));
     };
-    let dest = base(root)
-        .join(SOURCES)
-        .join("010-works-cited")
-        .join(name_of(from));
+    let works = base(root).join(SOURCES).join("010-works-cited");
+    let dest = l7r_base::number_ranges::new_file(&works, &name_of(from));
     let text = read_text(from)?;
     let text = match text.rfind("<!-- tags:") {
         Some(i) => format!("{}{USED_FOR_PLACEHOLDER}{}", &text[..i], &text[i..]),
         None => text + USED_FOR_PLACEHOLDER,
     };
+    if let Some(folder) = dest.parent().filter(|f| *f != works) {
+        // it may stand already; where it cannot be made, the write below says so
+        let _ = std::fs::create_dir(folder);
+    }
     write_text(&dest, &text)?;
     crate::remove_file(from)?;
     Ok(dest)

@@ -3,10 +3,12 @@
 // page assembled from the fragments in `sources/`: its front matter, its groups and their entries, and its closing. Nothing here guesses:
 // a file it does not recognize is a refusal, never skipped.
 
-use std::path::Path;
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
+use l7r_base::number_ranges;
 
 use crate::record::fragments as frag;
 use crate::record::notes::{notes_of, Notes};
@@ -142,14 +144,29 @@ fn entries(place: &str, root: &Path, section_name: &str) -> Result<Vec<Entry>> {
     if !path.is_dir() {
         return Ok(Vec::new());
     }
+    let held = number_ranges::listed(&path);
+    if let Some(at) = held.iter().find(|f| number_ranges::misplaced(f)) {
+        return Err(refused(format!(
+            "{place}/{sub}/{}: lies in another range's folder - its place is {place}/{sub}/{}",
+            shown(at, &path),
+            shown(
+                &number_ranges::place(&path, &number_ranges::name_of(at)),
+                &path
+            )
+        )));
+    }
+    let names: Vec<String> = held.iter().map(|f| number_ranges::name_of(f)).collect();
+    let at: HashMap<&String, &PathBuf> = names.iter().zip(&held).collect();
     let mut out = Vec::new();
-    for name in ordered_sections(&format!("{place}/{sub}"), &path, &listdir(&path))? {
-        let text = read(&path.join(&name));
+    for name in ordered_sections(&format!("{place}/{sub}"), &path, &names)? {
+        let file = at[&name];
+        let text = read(file);
         let heading = heading_id(&text, 0)?;
         let named = id_of(&name);
         if frag::key_of(&heading) != frag::key_of(&named) {
             return Err(refused(format!(
-                "{place}/{sub}/{name}: its filename says `{}` and its heading registers `{}` - one of the two is wrong",
+                "{place}/{sub}/{}: its filename says `{}` and its heading registers `{}` - one of the two is wrong",
+                shown(file, &path),
                 frag::key_of(&named),
                 frag::key_of(&heading)
             )));
@@ -157,6 +174,11 @@ fn entries(place: &str, root: &Path, section_name: &str) -> Result<Vec<Entry>> {
         out.push(Entry { id: heading, text });
     }
     Ok(out)
+}
+
+// A path as it reads from `dir`.
+fn shown(path: &Path, dir: &Path) -> String {
+    path.strip_prefix(dir).unwrap_or(path).display().to_string()
 }
 
 // The heading id a fragment's name carries: `010-how-deep.html` is `how-deep`.

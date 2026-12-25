@@ -268,7 +268,7 @@ pub fn numbered_html(name: &str) -> bool {
 pub fn registry_files(root: &Path) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = entries(&base(root).join(SOURCES))
         .into_iter()
-        .flat_map(|d| entries(&d))
+        .flat_map(|d| l7r_base::number_ranges::listed(&d))
         .filter(|f| numbered_html(&name_of(f)))
         .collect();
     out.sort();
@@ -295,13 +295,15 @@ pub fn registry_keys(root: &Path) -> std::collections::BTreeSet<String> {
         .collect()
 }
 
-// The files of `dir` whose whole key is `key`, in path order: `0100-a-b.html` is not a file of the key `b`.
+// The files of `dir`, its number folders' among them, whose whole key is `key`, in path order: `0100-a-b.html` is not a file of the key `b`.
 #[must_use]
 pub fn entry_files(dir: &Path, key: &str) -> Vec<PathBuf> {
-    entries(dir)
+    let mut out: Vec<PathBuf> = l7r_base::number_ranges::listed(dir)
         .into_iter()
         .filter(|f| key_of(&name_of(f)) == Some(key))
-        .collect()
+        .collect();
+    out.sort();
+    out
 }
 
 #[cfg(test)]

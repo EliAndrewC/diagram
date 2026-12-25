@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::number_ranges;
 use serde_json::{Map, Value};
 
 use crate::{re, Error, Result};
@@ -68,6 +69,14 @@ pub fn term_of(name: &str) -> Result<String> {
 // The prefix's number, read as Python's `int()` reads any decimal digits.
 fn number(prefix: &str) -> u64 {
     crate::record::questions::digits_value(prefix)
+}
+
+// A path as it reads from `base`.
+fn relpath_of(path: &Path, base: &Path) -> String {
+    path.strip_prefix(base)
+        .unwrap_or(path)
+        .display()
+        .to_string()
 }
 
 fn order(name: &str) -> (i128, &str) {
@@ -153,12 +162,20 @@ pub fn write_term_files(base: &Path) -> Result<Vec<String>> {
     let raw = read(&source_of(base))?;
     let here = base.join(TERMS);
     io(std::fs::create_dir_all(&here), &here)?;
+    let filed = number_ranges::is_split(&here);
     let mut written = Vec::new();
     for (position, entry) in (1..).zip(split(&raw)?) {
         let name = file_name(position, &term_text(&entry)?);
         let text = l7r_base::pyjson::dumps(&Value::Object(entry), Some(1), false) + "\n";
-        write(&here.join(&name), &text)?;
-        written.push(format!("{TERMS}/{name}"));
+        let at = if filed {
+            number_ranges::place(&here, &name)
+        } else {
+            here.join(&name)
+        };
+        let folder = at.parent().unwrap_or(&here);
+        io(std::fs::create_dir_all(folder), folder)?;
+        write(&at, &text)?;
+        written.push(relpath_of(&at, base));
     }
     let rebuilt = assemble(&term_files(base)?)?;
     if rebuilt != raw {
@@ -181,21 +198,29 @@ pub fn term_files(base: &Path) -> Result<Vec<Map<String, Value>>> {
             "{TERMS}/: no term files - run `make glossary SPLIT=1`"
         )));
     }
-    let mut names: Vec<String> = io(std::fs::read_dir(&here), &here)?
-        .flatten()
-        .map(|e| e.file_name().to_string_lossy().into_owned())
+    // the listing itself reads a folder it cannot open as empty
+    io(std::fs::read_dir(&here), &here)?;
+    let mut held: Vec<(String, PathBuf)> = number_ranges::listed(&here)
+        .into_iter()
+        .map(|p| (number_ranges::name_of(&p), p))
         .collect();
-    names.sort_by(|a, b| order(a).cmp(&order(b)));
+    held.sort_by(|a, b| order(&a.0).cmp(&order(&b.0)));
     let mut seen: Vec<(u64, String)> = Vec::new();
     let mut out = Vec::new();
-    for name in names {
+    for (name, path) in held {
         term_of(&name)?;
+        if number_ranges::misplaced(&path) {
+            return Err(refused(format!(
+                "{}: lies in another range's folder - its place is {}",
+                relpath_of(&path, base),
+                relpath_of(&number_ranges::place(&here, &name), base)
+            )));
+        }
         let at = named(&name).map_or(0, |(p, _)| number(&p));
         if let Some((_, first)) = seen.iter().find(|(p, _)| *p == at) {
             return Err(refused(format!("{TERMS}/: {first} and {name} both claim prefix {at:0DIGITS$} - the assembly will not choose between them")));
         }
         seen.push((at, name.clone()));
-        let path = here.join(&name);
         let entry = crate::json(&read(&path)?).map_err(|e| Error::new("JSONDecodeError", e))?;
         let Value::Object(entry) = entry else {
             return Err(Error::new(
@@ -211,7 +236,7 @@ pub fn term_files(base: &Path) -> Result<Vec<Map<String, Value>>> {
             .get("term")
             .map_or_else(|| "None".to_owned(), l7r_base::pyjson::py_str);
         if name != format!("{at:0DIGITS$}-{}.json", encode(&said)) {
-            return Err(refused(format!("{TERMS}/{name}: its filename says `{}` and its content says `{said}` - one of the two is wrong", term_of(&name)?)));
+            return Err(refused(format!("{}: its filename says `{}` and its content says `{said}` - one of the two is wrong", relpath_of(&path, base), term_of(&name)?)));
         }
         out.push(entry);
     }

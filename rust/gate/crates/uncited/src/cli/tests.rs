@@ -225,12 +225,12 @@ fn the_entries_and_the_imported_copies() {
     w.uncited("0100-k1.html", "<p>https://k.org/1</p>\n<!-- tags: a -->\n");
     w.uncited("0110-k2.html", "<p>https://k.org/2</p>");
     w.put(
-        "research/sources/010-works-cited/0500-dead.html",
+        "research/sources/010-works-cited/00000/0500-dead.html",
         "<p>https://dead.org/x</p>",
     );
     assert_eq!(
         ok(&w, &["cite", "k1"]),
-        "uncited: k1 moved to research/sources/010-works-cited/0100-k1.html - write its Used for: line (the build refuses the placeholder), \
+        "uncited: k1 moved to research/sources/010-works-cited/00000/0100-k1.html - write its Used for: line (the build refuses the placeholder), \
          then `git add -A` the move\n"
     );
     assert_eq!(ok(&w, &["merge", "k2", "src-a"]), "uncited: k2 retired (0110-k2.html) as a duplicate of src-a; its page is on the not-kept list\n");
@@ -270,7 +270,7 @@ fn the_entries_and_the_imported_copies() {
     );
     w.page("https://h.org/k", "x", "fetch");
     w.put(
-        "research/sources/010-works-cited/0600-h.html",
+        "research/sources/010-works-cited/00000/0600-h.html",
         "<p>https://h.org/k?x</p>",
     );
     w.lines(
@@ -306,7 +306,7 @@ fn the_entries_and_the_imported_copies() {
         .collect::<Vec<_>>()
         .join(" ");
     w.put(
-        "research/sources/010-works-cited/0700-s-cited.html",
+        "research/sources/010-works-cited/00000/0700-s-cited.html",
         "<p>https://s.org/c1</p>",
     );
     w.page("https://s.org/c1", &body, "fetch");

@@ -14,6 +14,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::number_ranges;
 use l7r_base::py_text::{fmt_g, repr, strip};
 use l7r_base::pyjson::{dumps, py_str};
 use l7r_base::tooling_home;
@@ -23,7 +24,7 @@ use l7r_gate_research::resolve;
 use l7r_records::consulted;
 use serde_json::{json, Value};
 
-// Each kind's directory under the clone, the kinds in alphabetical order.
+// Each kind's directory under the clone, the kinds in alphabetical order. The glossary's and the registry's files may be in number folders.
 pub const DIRS: [(&str, &str); 4] = [
     ("glossary", "l7r/diagram/interactive/assets/glossary"),
     ("question", "research/questions"),
@@ -104,6 +105,17 @@ fn names(d: &Path) -> Vec<(PathBuf, String)> {
         .collect()
 }
 
+// [`names`], its number folders' files in place of the folders.
+fn numbered(d: &Path) -> Vec<(PathBuf, String)> {
+    number_ranges::listed(d)
+        .into_iter()
+        .map(|p| {
+            let name = number_ranges::name_of(&p);
+            (p, name)
+        })
+        .collect()
+}
+
 // Every tree under the mirror's `.worktrees/`, sorted.
 fn trees(mirror: &Path) -> Vec<PathBuf> {
     let mut all: Vec<PathBuf> = names(&mirror.join(l7r_base::layout::WORKTREES))
@@ -118,7 +130,7 @@ fn trees(mirror: &Path) -> Vec<PathBuf> {
 #[must_use]
 pub fn holding(d: &Path, kind: &str, key: &str) -> Vec<PathBuf> {
     let name = name_for(kind, key);
-    names(d)
+    numbered(d)
         .into_iter()
         .filter(|(_, n)| {
             n.strip_suffix(&format!("-{name}")).is_some_and(|head| {
@@ -133,7 +145,7 @@ pub fn holding(d: &Path, kind: &str, key: &str) -> Vec<PathBuf> {
 }
 
 fn prefixes_in(d: &Path) -> Vec<u64> {
-    names(d)
+    numbered(d)
         .into_iter()
         .filter_map(|(_, n)| NUMBERED.captures(&n).ok().flatten().map(|c| int_of(&c[1])))
         .collect()
@@ -422,7 +434,12 @@ pub fn reserve(ask: &Ask<'_>) -> Result<PathBuf, Refused> {
     let step = if kind == "question" { 1 } else { 10 };
     let prefix = (highest(kind, root, &mirror)?.div_euclid(step) + 1) * step;
     let d = root.join(dir_of(kind));
-    let path = d.join(format!("{prefix:04}-{}", name_for(kind, key)));
+    let name = format!("{prefix:04}-{}", name_for(kind, key));
+    let path = if matches!(kind, "glossary" | "registry") {
+        number_ranges::new_file(&d, &name)
+    } else {
+        d.join(name)
+    };
     let stub = stub.unwrap_or_else(|| match kind {
         "question" => question_stub(key),
         _ => {
@@ -433,7 +450,7 @@ pub fn reserve(ask: &Ask<'_>) -> Result<PathBuf, Refused> {
             ) + "\n"
         }
     });
-    std::fs::create_dir_all(&d).map_err(os_error)?;
+    std::fs::create_dir_all(path.parent().unwrap_or(&d)).map_err(os_error)?;
     std::fs::write(&path, stub).map_err(os_error)?;
     let row = json!({"kind": kind, "key": key, "prefix": prefix, "clone": root.to_string_lossy(), "session": (ask.var)("L7R_PAGE_SESSION"), "utc": consulted::now()});
     std::fs::OpenOptions::new()

@@ -116,7 +116,7 @@ fn the_rule_rules_what_needs_no_agent() {
     assert!(rule(w.root(), &["https://x.org/one".to_owned()]).is_err());
     std::fs::write(
         w.root()
-            .join("research/sources/010-works-cited/0040-bad.html"),
+            .join("research/sources/010-works-cited/00000/0040-bad.html"),
         [0xff],
     )
     .unwrap();

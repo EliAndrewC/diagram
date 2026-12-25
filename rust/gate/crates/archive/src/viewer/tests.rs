@@ -127,7 +127,7 @@ fn a_row_that_calls_a_viewer_a_copy_is_owed_until_the_picture_is_in() {
     let w = World::new("viewer-owed");
     l7r_gate_research::fixture::put(
         &w.research(),
-        "sources/010-works-cited/0900-viewer.html",
+        "sources/010-works-cited/00000/0900-viewer.html",
         &format!("<h3 id=\"viewer\">V</h3>\n<p>{PAGE} {WORK}</p>\n"),
     );
     let waiting = |w: &World| {

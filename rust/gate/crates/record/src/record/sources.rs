@@ -15,6 +15,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_base::blocked::Fault;
 use l7r_base::html_text::unescape;
+use l7r_base::number_ranges;
 use l7r_base::py_text::repr;
 use l7r_base::pyjson::{dumps, loads, py_str, truthy};
 use l7r_gate_research::pages::{cached, put, Stored};
@@ -88,24 +89,18 @@ fn read_utf8(path: &Path) -> Result<String, Fault> {
 
 // The registry's entries in file-name order: (key, text).
 fn entries(root: &Path) -> Result<Vec<(Option<String>, String)>, Fault> {
-    let mut found: Vec<PathBuf> = std::fs::read_dir(root.join(REGISTRY))
+    let mut found: Vec<PathBuf> = number_ranges::listed(&root.join(REGISTRY))
         .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path())
         .filter(|p| {
             // a digit, then a hyphen somewhere before the `.html` that ends it
-            let n = p
-                .file_name()
-                .map(|n| n.to_string_lossy().into_owned())
-                .unwrap_or_default();
+            let n = number_ranges::name_of(p);
             n.starts_with(|c: char| c.is_ascii_digit())
                 && l7r_gate_research::has_ext(&n, "html")
                 && n.get(1..n.len().saturating_sub(5))
                     .is_some_and(|mid| mid.contains('-'))
         })
         .collect();
-    found.sort();
+    found.sort_by_key(|p| number_ranges::name_of(p));
     let mut out = Vec::new();
     for f in found {
         let name = f

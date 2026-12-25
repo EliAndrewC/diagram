@@ -89,7 +89,7 @@ fn a_record_that_will_not_read_is_refused() {
     assert_eq!(judged(w.root()).unwrap_err().kind, "KeyError");
     std::fs::write(
         w.root()
-            .join("research/sources/010-works-cited/0040-bad.html"),
+            .join("research/sources/010-works-cited/00000/0040-bad.html"),
         [0xff],
     )
     .unwrap();

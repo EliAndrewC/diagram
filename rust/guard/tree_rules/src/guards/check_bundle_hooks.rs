@@ -68,7 +68,7 @@ static REPO_PATHS: LazyLock<Regex> = LazyLock::new(|| {
 });
 static QUESTION: LazyLock<Regex> = LazyLock::new(|| re(r"research/questions/(\d{4})-[^/]*\.html$"));
 static WORK_CITED: LazyLock<Regex> =
-    LazyLock::new(|| re(r"research/sources/010-works-cited/\d+-([a-z0-9-]+)\.html$"));
+    LazyLock::new(|| re(r"research/sources/010-works-cited/(?:\d+/)?\d+-([a-z0-9-]+)\.html$"));
 
 fn fire(
     event: &Event,

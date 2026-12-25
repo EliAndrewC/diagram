@@ -119,6 +119,12 @@ fn the_attempts_log_a_fetch_writes_is_no_code() {
     // that path alone: another record a tool reads is code still
     assert!(lands_code("research/not-kept.jsonl"));
     assert!(lands_code("rust/research/source-attempts.jsonl"));
+    // a glossary entry is none, in its number folder too
+    for term in ["w.json", "20000/20700-w.json"] {
+        assert!(!lands_code(&format!(
+            "l7r/diagram/interactive/assets/glossary/{term}"
+        )));
+    }
 }
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.

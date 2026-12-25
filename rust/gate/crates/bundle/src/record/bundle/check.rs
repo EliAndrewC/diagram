@@ -11,6 +11,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::html_text::unescape;
+use l7r_base::number_ranges;
 use l7r_base::py_text::collapse;
 use l7r_base::pyjson;
 use l7r_check_rounds::checks::pages::read_page;
@@ -107,15 +108,12 @@ pub fn registry_entry(root: &Path, key: &str) -> Option<PathBuf> {
     let exact = pyre(&format!(r"^\d+-{}\.html\z", fancy_regex::escape(key)));
     let tail = format!("{key}.html");
     [REGISTRY, UNCITED].iter().find_map(|d| {
-        let mut names: Vec<String> = std::fs::read_dir(root.join(d))
+        number_ranges::listed(&root.join(d))
             .into_iter()
-            .flatten()
-            .flatten()
-            .map(|e| e.file_name().to_string_lossy().into_owned())
-            .filter(|n| n.ends_with(&tail) && hit(&exact, n))
-            .collect();
-        names.sort();
-        names.first().map(|n| root.join(d).join(n))
+            .map(|p| (number_ranges::name_of(&p), p))
+            .filter(|(n, _)| n.ends_with(&tail) && hit(&exact, n))
+            .min()
+            .map(|(_, p)| p)
     })
 }
 

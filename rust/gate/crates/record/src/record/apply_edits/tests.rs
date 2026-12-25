@@ -234,7 +234,7 @@ fn a_glossary_block_reserves_its_file() {
     let root = record("apply-edits-terms");
     put(
         &root,
-        "l7r/diagram/interactive/assets/glossary/0010-kiln.json",
+        "l7r/diagram/interactive/assets/glossary/00000/0010-kiln.json",
         "{\"term\": \"Kiln\"}",
     );
     let said = run(&root, "record-format: 0094\nGLOSSARY kiln | | already\nGLOSSARY new term | new terms, new term | a def\n", &[]);
@@ -257,7 +257,7 @@ fn a_glossary_block_reserves_its_file() {
     std::fs::create_dir_all(root.join(".tooling")).unwrap();
     std::fs::write(root.join(".tooling/prefixes.jsonl"), "[1]\n").unwrap();
     std::fs::write(
-        root.join("l7r/diagram/interactive/assets/glossary/0030-bad.json"),
+        root.join("l7r/diagram/interactive/assets/glossary/00000/0030-bad.json"),
         "{",
     )
     .unwrap();
@@ -309,7 +309,7 @@ pub(super) fn assemblable(root: &Path) {
     put(root, "research/sources/_tail.html", "\n");
     put(
         root,
-        "research/sources/010-works-cited/0001-key-a.html",
+        "research/sources/010-works-cited/00000/0001-key-a.html",
         "<h3 id=\"key-a\"><code>key-a</code></h3>\n<p>Write-up A.</p>\n",
     );
     let _ = std::fs::remove_file(root.join("research/sources/010-works-cited/README.md"));

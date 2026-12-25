@@ -15,6 +15,7 @@ use crate::guards::finished_run_hooks::runs::realpath;
 use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::layout::Layout;
 use l7r_base::log;
+use l7r_base::number_ranges;
 use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
@@ -69,7 +70,7 @@ fn kind_of_path(path: &str) -> Option<&'static str> {
         .map(|(_, k)| *k)
 }
 
-// How many directories below the repository a kind's files sit.
+// How many directories below the repository a kind's own directory is.
 fn depth(kind: &str) -> usize {
     match kind {
         "glossary" => 5,
@@ -220,7 +221,8 @@ fn unreserved(target: Target, base: &Path) -> Option<(&'static str, String)> {
     }
     let root = path
         .as_deref()
-        .and_then(|p| p.ancestors().nth(depth(kind) + 1))
+        .and_then(number_ranges::home)
+        .and_then(|d| d.ancestors().nth(depth(kind)))
         .unwrap_or(base);
     let plain = key.replace("%2F", "/").replace("%25", "%");
     (!reserved(kind, prefix, &mirror_of(top(root)), &plain)).then_some((kind, plain))

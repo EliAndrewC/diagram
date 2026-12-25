@@ -72,7 +72,7 @@ fn a_dispatch_into_the_repository_is_refused_with_its_command() {
     gate(&d, |_| says(0, ""));
     let at = Some(d.path());
     let q = "research/questions/0087-road.html";
-    let s = "research/sources/010-works-cited/4220-edo-enwiki.html";
+    let s = "research/sources/010-works-cited/00000/4220-edo-enwiki.html";
     assert!(call(&event("Bash", at, "quote-check", q), &d, &d).is_empty());
     assert!(refused(
         &call(&event("Agent", at, "record-format", q), &d, &d),

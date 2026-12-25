@@ -117,7 +117,7 @@ fn fill(root: &Path) {
     );
     put(
         root,
-        "research/sources/010-works-cited/0001-key-a.html",
+        "research/sources/010-works-cited/00000/0001-key-a.html",
         "<p>Write-up A.</p>\n",
     );
     put(
@@ -168,7 +168,7 @@ pub fn edit_everything(root: &Path) {
     );
     put(
         root,
-        "research/sources/010-works-cited/0001-key-a.html",
+        "research/sources/010-works-cited/00000/0001-key-a.html",
         "<p>Write-up A, revised.</p>\n",
     );
     put(

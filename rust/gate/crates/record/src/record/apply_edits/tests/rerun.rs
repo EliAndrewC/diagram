@@ -234,7 +234,7 @@ fn a_re_run_s_factual_edit_on_a_research_page_applies() {
     assert!(text(&root, PAGE).contains("A claim, reworded."));
     // a record-format re-run's EDIT on a write-up under research/sources/ names no question: applied
     let (root, _) = rerun_on("apply-edits-rerun-source", "record-format", "0094");
-    let src = "research/sources/010-works-cited/0001-key-a.html";
+    let src = "research/sources/010-works-cited/00000/0001-key-a.html";
     let said = run(
         &root,
         &format!(

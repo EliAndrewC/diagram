@@ -69,6 +69,11 @@ fn a_write_creating_an_unreserved_file_is_named() {
         write(&format!("{at}/{QUESTIONS}/0244-new.html"), &at),
         Some(hit("question", "new"))
     );
+    // in its number folder, where the repository is one directory further up
+    assert_eq!(
+        write(&format!("{at}/{GLOSSARY}/00000/0200-towpath.json"), &at),
+        Some(hit("glossary", "towpath"))
+    );
     assert_eq!(
         write(&format!("{at}/{REGISTRY}/0150-other.html"), &at),
         Some(hit("registry", "other"))

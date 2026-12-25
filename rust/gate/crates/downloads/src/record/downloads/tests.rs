@@ -418,7 +418,7 @@ fn the_report_names_what_happened() {
     };
     put(
         &root,
-        "research/sources/010-works-cited/0010-key-one.html",
+        "research/sources/010-works-cited/00000/0010-key-one.html",
         "<h3 id=\"key-one\">x</h3>\n",
     );
     put(&root, PART, &entry_text("1", "`key-one`", "- body"));

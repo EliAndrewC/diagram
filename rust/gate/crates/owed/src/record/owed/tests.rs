@@ -618,7 +618,7 @@ fn a_revision_read_and_a_failing_read() {
     assert_eq!(run(&root, &[]).code, 1);
     std::fs::remove_file(root.join("research/questions/0094-bad.html")).unwrap();
     std::fs::write(
-        root.join("research/sources/010-works-cited/0002-bad.html"),
+        root.join("research/sources/010-works-cited/00000/0002-bad.html"),
         [0xff],
     )
     .unwrap();

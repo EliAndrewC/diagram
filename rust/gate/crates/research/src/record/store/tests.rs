@@ -52,12 +52,13 @@ fn the_registry_assembles_from_its_fragments() {
 
 #[test]
 fn every_registry_refusal() {
-    let cases: [(&str, &str, &str); 6] = [
+    let cases: [(&str, &str, &str); 7] = [
         ("sources/notes.txt", "x", "sources/notes.txt: not a fragment name. A page directory holds _front.html, _tail.html and <prefix>-<heading id>.html, and nothing else"),
         ("sources/010-again.html", "<h2 id=\"again\">x</h2>", "sources/: 010-again.html and 010-works-cited.html both claim prefix 010 - the assembly will not choose between them"),
-        ("sources/010-works-cited/0001-aaa.html", "<h3 id=\"work-bbb\">x</h3>", "sources/010-works-cited/0001-aaa.html: its filename says `aaa` and its heading registers `bbb` - one of the two is wrong"),
-        ("sources/010-works-cited/0001-ccc.html", "<h3>x</h3>", "a heading with no id at offset 0: '<h3>' - the record's anchors are heading ids, and a fragment is named for one"),
+        ("sources/010-works-cited/00000/0001-aaa.html", "<h3 id=\"work-bbb\">x</h3>", "sources/010-works-cited/00000/0001-aaa.html: its filename says `aaa` and its heading registers `bbb` - one of the two is wrong"),
+        ("sources/010-works-cited/00000/0001-ccc.html", "<h3>x</h3>", "a heading with no id at offset 0: '<h3>' - the record's anchors are heading ids, and a fragment is named for one"),
         ("sources/_front.html", "", ""),
+        ("sources/010-works-cited/10000/0001-ddd.html", "<h3 id=\"work-ddd\">x</h3>", "sources/010-works-cited/10000/0001-ddd.html: lies in another range's folder - its place is sources/010-works-cited/00000/0001-ddd.html"),
         ("sources/010-works-cited/zzz.html", "x", "sources/010-works-cited/zzz.html: not a fragment name. A page directory holds _front.html, _tail.html and <prefix>-<heading id>.html, and nothing else"),
     ];
     for (rel, text, want) in cases {

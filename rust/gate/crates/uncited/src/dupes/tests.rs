@@ -32,7 +32,7 @@ fn changed() -> String {
 fn world(tag: &str) -> W {
     let w = W::new(tag);
     w.put(
-        "research/sources/010-works-cited/0050-t-cited.html",
+        "research/sources/010-works-cited/00000/0050-t-cited.html",
         "<p>https://h.org/c1 and (https://h.org/c2). and https://zh.wikipedia.org/wiki/x</p>",
     );
     w.page("https://h.org/c1", &words("alpha", 400), "fetch");
@@ -128,7 +128,7 @@ fn a_kept_list_that_will_not_read_is_refused() {
     assert!(dedupe(w.root(), true).is_err());
     std::fs::write(
         w.root()
-            .join("research/sources/010-works-cited/0040-bad.html"),
+            .join("research/sources/010-works-cited/00000/0040-bad.html"),
         [0xff],
     )
     .unwrap();

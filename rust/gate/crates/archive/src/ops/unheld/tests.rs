@@ -13,7 +13,9 @@ fn a_run_is_told_the_sources_it_cited_and_holds_no_copy_of() {
     let w = World::new("unheld");
     let since = w.commit("the run's start");
     assert_eq!(unheld(&w.root, &since).unwrap(), Vec::<String>::new());
-    let entry = w.research().join("sources/010-works-cited/0990-new.html");
+    let entry = w
+        .research()
+        .join("sources/010-works-cited/00000/0990-new.html");
     std::fs::write(
         &entry,
         "<h3 id=\"work-new\">New</h3>\n<p>https://n.org/none https://n.org/refused https://n.org/held</p>\n",

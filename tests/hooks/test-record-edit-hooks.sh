@@ -17,13 +17,13 @@ PASS=0; FAIL=0
 T=$(mktemp -d); trap 'rm -rf "$GUARD_LOG_ROOT" "$T"' EXIT
 
 FIX="$T/clone"; R="$FIX/research"; Q="$R/questions"
-mkdir -p "$Q" "$R/sources/010-works-cited" "$R/site/q" "$R/site/sources"
+mkdir -p "$Q" "$R/sources/010-works-cited/00000" "$R/site/q" "$R/site/sources"
 git -C "$FIX" init -q 2>/dev/null
 printf '<h2 id="x">X</h2>\nthe deck lands ten feet past the bank\n' > "$Q/0010-x.html"
 printf '<li data-note="ritter">bearing area at beam reactions</li>\n' > "$Q/0010-x.notes.html"
 printf '<h2 id="y">Y</h2>\na shared sentence\n' > "$Q/0020-y.html"
 printf '<h2 id="z">Z</h2>\na shared sentence\n' > "$Q/0030-z.html"
-printf '<h3 id="fei-1939"><code>fei-1939</code></h3>\n<p>Fei, a book on the village</p>\n' > "$R/sources/010-works-cited/0010-fei-1939.html"
+printf '<h3 id="fei-1939"><code>fei-1939</code></h3>\n<p>Fei, a book on the village</p>\n' > "$R/sources/010-works-cited/00000/0010-fei-1939.html"
 printf 'the deck lands ten feet past the bank\n' > "$R/site/q/x.html"; cp "$R/site/q/x.html" "$R/site/all.html"
 printf 'bearing area at beam reactions\n' > "$R/site/q/x-notes.html"
 printf 'Fei, a book on the village\n' > "$R/site/sources/fei-1939.html"
@@ -49,7 +49,7 @@ edit Edit "$R/site/q/x-notes.html" "bearing area at beam reactions"
 [ "$(rc)" = 0 ] && [ "$(rewrote_to)" = "$Q/0010-x.notes.html" ] && ok "a note shown on the site -> the notes file beside its question" \
   || no "a note shown on the site -> the notes file" "to=$(rewrote_to)"
 edit Edit "$R/site/sources/fei-1939.html" "Fei, a book on the village"
-[ "$(rewrote_to)" = "$R/sources/010-works-cited/0010-fei-1939.html" ] && ok "a registry entry's page -> its registry fragment" \
+[ "$(rewrote_to)" = "$R/sources/010-works-cited/00000/0010-fei-1939.html" ] && ok "a registry entry's page -> its registry fragment" \
   || no "a registry entry's page -> its registry fragment" "to=$(rewrote_to)"
 edit Edit "$R/site/all.html" "ten feet past the bank"
 [ "$(rewrote_to)" = "$Q/0010-x.html" ] && ok "the single page -> the one fragment holding it, the site itself never a holder" \
@@ -74,7 +74,7 @@ logged text-in-several-fragments && ok "the refusal is recorded by its rule" || 
 echo "3. what it does NOT touch"
 edit Edit "$Q/0010-x.html" "ten feet past the bank"
 [ "$(rc)" = 0 ] && [ -z "$(rewrote_to)" ] && ok "an edit already aimed at a question file passes" || no "an edit aimed at a question file passes"
-edit Edit "$R/sources/010-works-cited/0010-fei-1939.html" "Fei"
+edit Edit "$R/sources/010-works-cited/00000/0010-fei-1939.html" "Fei"
 [ "$(rc)" = 0 ] && [ -z "$(rewrote_to)" ] && ok "an edit aimed at a registry fragment passes" || no "an edit aimed at a registry fragment passes"
 edit Edit "$FIX/docs/guards.md" "anything"
 [ "$(rc)" = 0 ] && [ -z "$(rewrote_to)" ] && ok "a file outside the record passes" || no "a file outside the record passes"

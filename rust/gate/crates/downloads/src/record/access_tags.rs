@@ -20,6 +20,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::number_ranges;
 use serde_json::{json, Map, Value};
 
 use super::downloads::parse::{entries, parse, strip, words, Entry, Marks, RECORDED};
@@ -171,14 +172,11 @@ fn named_keys(
     found
 }
 
-// The files of `dir` with this extension, the hidden ones left out, in no order.
+// The files of `dir` and its number folders with this extension, the hidden ones left out, in no order.
 fn listed(dir: &Path, ext: &str) -> Vec<PathBuf> {
-    std::fs::read_dir(dir)
+    number_ranges::listed(dir)
         .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|e| !e.file_name().to_string_lossy().starts_with('.'))
-        .map(|e| e.path())
+        .filter(|p| !number_ranges::name_of(p).starts_with('.'))
         .filter(|p| p.extension().is_some_and(|x| x == ext))
         .collect()
 }

@@ -28,7 +28,13 @@ fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     std::fs::create_dir_all(d.join("m/.tooling")).unwrap();
     let mirror = std::fs::canonicalize(d.join("m")).unwrap();
     let root = crate::layout_world::tree(&mirror, "c");
-    std::fs::create_dir_all(root.join("research/sources/010-works-cited")).unwrap();
+    // both directories split into number folders
+    for dir in [
+        "research/sources/010-works-cited",
+        "l7r/diagram/interactive/assets/glossary",
+    ] {
+        std::fs::create_dir_all(root.join(dir).join("00000")).unwrap();
+    }
     std::fs::write(root.join("research/source-tags.json"), VOCAB).unwrap();
     std::fs::write(root.join("research/blocked-domains.json"), LIST).unwrap();
     (d, mirror, root)
@@ -73,7 +79,7 @@ fn each_kind_takes_the_next_prefix_and_writes_its_stub() {
     let (_d, mirror, root) = world("reserve-kinds");
     let none = |_: &str| String::new();
     let g = reserve(&ask("glossary", "a/b%c", &root, &none)).unwrap();
-    assert_eq!(g.file_name().unwrap(), "0010-a%2Fb%25c.json");
+    assert!(g.ends_with("assets/glossary/00000/0010-a%2Fb%25c.json"));
     assert_eq!(
         std::fs::read_to_string(&g).unwrap(),
         "{\n \"term\": \"a/b%c\",\n \"def\": \"\",\n \"variants\": [\n  \"a/b%c\"\n ]\n}\n"
@@ -87,7 +93,7 @@ fn each_kind_takes_the_next_prefix_and_writes_its_stub() {
     r.url = "https://e.org/x";
     r.tags = "period=premodern; region=japan; kind=primary";
     let entry = reserve(&r).unwrap();
-    assert_eq!(entry.file_name().unwrap(), "0010-k-enwiki.html");
+    assert!(entry.ends_with("010-works-cited/00000/0010-k-enwiki.html"));
     assert_eq!(
         std::fs::read_to_string(&entry).unwrap(),
         "<h3 id=\"k-enwiki\"><code>k-enwiki</code></h3>\n<p>(https://e.org/x)</p>\n<!-- tags: period=premodern; region=japan; kind=primary -->\n"
@@ -95,7 +101,7 @@ fn each_kind_takes_the_next_prefix_and_writes_its_stub() {
     let ledger = std::fs::read_to_string(mirror.join(".tooling/sources-consulted.jsonl")).unwrap();
     assert!(ledger.contains("\"outcome\": \"cited:k-enwiki\""));
     let u = reserve(&ask("uncited", "u-key", &root, &none)).unwrap();
-    assert_eq!(u.file_name().unwrap(), "0020-u-key.html");
+    assert!(u.ends_with("040-uncited-works/0020-u-key.html"));
     assert!(std::fs::read_to_string(&u)
         .unwrap()
         .ends_with(&format!("{TAGS_PLACEHOLDER}\n")));
@@ -107,6 +113,16 @@ fn each_kind_takes_the_next_prefix_and_writes_its_stub() {
     assert!(!reserved("registry", 10, &root, None).unwrap());
     assert_eq!(prefix_of_name("0010-k.html"), Some(10));
     assert_eq!(prefix_of_name("k.html"), None);
+}
+
+// Catches a new file that splits a directory not yet split, where a gate built before the split would not see it.
+#[test]
+fn a_directory_not_yet_split_takes_its_new_file_directly() {
+    let (_d, _mirror, root) = world("reserve-flat");
+    std::fs::remove_dir(root.join("research/sources/010-works-cited/00000")).unwrap();
+    let none = |_: &str| String::new();
+    let entry = reserve(&ask("registry", "k", &root, &none)).unwrap();
+    assert!(entry.ends_with("research/sources/010-works-cited/0010-k.html"));
 }
 
 #[test]
@@ -127,11 +143,11 @@ fn what_a_reservation_refuses() {
     a.tags = "period=medieval; region=japan; kind=primary";
     assert!(refusal(reserve(&a)).contains("medieval"));
     std::fs::write(
-        root.join("research/sources/010-works-cited/0100-held.html"),
+        root.join("research/sources/010-works-cited/00000/0100-held.html"),
         "x",
     )
     .unwrap();
-    assert_eq!(refusal(reserve(&ask("registry", "held", &root, &none))), "research/sources/010-works-cited/0100-held.html already holds 'held' - edit it rather than reserving another");
+    assert_eq!(refusal(reserve(&ask("registry", "held", &root, &none))), "research/sources/010-works-cited/00000/0100-held.html already holds 'held' - edit it rather than reserving another");
     std::fs::create_dir_all(mirror.join(".worktrees/other/research/sources/040-uncited-works"))
         .unwrap();
     std::fs::write(

@@ -16,6 +16,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::env::Rooted;
+use l7r_base::number_ranges;
 use l7r_base::py_text::{repr, strip};
 use l7r_base::pyjson::{dumps, py_str};
 use l7r_gate_research::prepass::prepass_words;
@@ -309,13 +310,9 @@ fn apply_term(root: &Path, b: &Term, dry: bool) -> Result<String, String> {
         ..
     } = b;
     let mut have = HashSet::new();
-    for e in std::fs::read_dir(root.join(TERMS))
-        .into_iter()
-        .flatten()
-        .flatten()
-    {
-        if e.path().extension().is_some_and(|x| x == "json") {
-            let data: Value = l7r_base::pyjson::loads(&read(&e.path())?)
+    for path in number_ranges::listed(&root.join(TERMS)) {
+        if path.extension().is_some_and(|x| x == "json") {
+            let data: Value = l7r_base::pyjson::loads(&read(&path)?)
                 .map_err(|e| format!("JSONDecodeError: {e}"))?;
             let t = data.get("term").map_or_else(String::new, |v| {
                 v.as_str().map(str::to_lowercase).unwrap_or_default()

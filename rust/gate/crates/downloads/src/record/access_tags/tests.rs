@@ -37,7 +37,7 @@ fn key_file(root: &Path, key: &str, reads: &[&str]) {
     let notes = lines.concat();
     put(
         root,
-        &format!("research/sources/010-works-cited/0010-{key}.html"),
+        &format!("research/sources/010-works-cited/00000/0010-{key}.html"),
         &format!("<h3 id=\"{key}\">x</h3>\n{notes}"),
     );
 }
@@ -296,7 +296,7 @@ fn every_lists_sorted_keys_then_the_keyless_once() {
     );
     put(
         &root,
-        "research/sources/010-works-cited/0020-nohead.html",
+        "research/sources/010-works-cited/00000/0020-nohead.html",
         "no heading",
     );
     put(

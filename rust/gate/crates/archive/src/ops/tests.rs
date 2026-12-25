@@ -574,7 +574,7 @@ fn the_cited_pages_read_are_archived_with_one_browser() {
     // a page that the record cites is archived with who cites it
     put(
         &w,
-        "sources/010-works-cited/0060-k.html",
+        "sources/010-works-cited/00000/0060-k.html",
         "<h3 id=\"k\"><code>k</code></h3>\n<p>https://k.org/1</p>\n",
     );
     let mut err = String::new();

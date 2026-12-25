@@ -188,7 +188,8 @@ fn unheld_and_its_refusals() {
     assert_eq!((none.code, none.stdout.as_str()), (0, ""));
     let entry = "<h3 id=\"work-n\">N</h3>\n<p>https://n.org/1</p>\n";
     std::fs::write(
-        w.research().join("sources/010-works-cited/0990-n.html"),
+        w.research()
+            .join("sources/010-works-cited/00000/0990-n.html"),
         entry,
     )
     .unwrap();

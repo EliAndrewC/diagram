@@ -2,8 +2,8 @@
  "split": [
   "ok",
   [
-   "assets/glossary/0010-b%2Fc.json",
-   "assets/glossary/0020-a%25.json"
+   "assets/glossary/00000/0010-b%2Fc.json",
+   "assets/glossary/00000/0020-a%25.json"
   ]
  ],
  "names": [
@@ -68,21 +68,21 @@
   "prefix": [
    [
     "GlossaryError",
-    "assets/glossary/00010-b.json: its filename says `b` and its content says `b` - one of the two is wrong"
+    "assets/glossary/00000/00010-b.json: its filename says `b` and its content says `b` - one of the two is wrong"
    ],
    [
     "GlossaryError",
-    "assets/glossary/00010-b.json: its filename says `b` and its content says `b` - one of the two is wrong"
+    "assets/glossary/00000/00010-b.json: its filename says `b` and its content says `b` - one of the two is wrong"
    ]
   ],
   "mismatch": [
    [
     "GlossaryError",
-    "assets/glossary/0010-a.json: its filename says `a` and its content says `z` - one of the two is wrong"
+    "assets/glossary/00000/0010-a.json: its filename says `a` and its content says `z` - one of the two is wrong"
    ],
    [
     "GlossaryError",
-    "assets/glossary/0010-a.json: its filename says `a` and its content says `z` - one of the two is wrong"
+    "assets/glossary/00000/0010-a.json: its filename says `a` and its content says `z` - one of the two is wrong"
    ]
   ],
   "no term": [

@@ -121,7 +121,7 @@ fn a_registry_entry_and_a_fresh_directory() {
     );
     assert_eq!(
         registry_entry(&root, "key-a"),
-        Some(root.join("research/sources/010-works-cited/0001-key-a.html"))
+        Some(root.join("research/sources/010-works-cited/00000/0001-key-a.html"))
     );
     assert_eq!(registry_entry(&root, "none"), None);
     let out = root.join("o");

@@ -22,7 +22,7 @@ dispatch() { # dispatch <subagent_type> <prompt> -> rc in $T/rc, stderr in $T/er
 rc() { cat "$T/rc"; }
 logged() { grep -rlq "$1" "$GUARD_LOG_ROOT" 2>/dev/null; }
 Q=/diagram/.worktrees/x/research/questions/0087-road-bridges-over-rivers-and-canals-hashi.html
-S=/diagram/research/sources/010-works-cited/4220-edo-enwiki.html
+S=/diagram/research/sources/010-works-cited/00000/4220-edo-enwiki.html
 # GUARD_EDIT_OK: feature 311 - the bundles the suite names are its own, written here with the owed section a bundle carries
 mkdir -p "$T/q-0087" "$T/q-old"
 printf '# Check bundle - question 0087\n\n## Owed (feature 311)\n\nowed-checks: record-format\nunit: record-format:0087 abc\n' > "$T/q-0087/MANIFEST.md"

@@ -38,11 +38,16 @@ fn answer<T: Into<Value>>(r: crate::Result<T>) -> Value {
 #[test]
 fn the_split_and_the_assembly_are_the_pythons() {
     let e = expected();
+    // a directory not yet split takes the term files directly, a split one in their number folders
+    let (_flat, base) = tree(&[("assets/glossary.json", G)]);
+    write_term_files(&base).unwrap();
+    assert!(base.join("assets/glossary/0010-b%2Fc.json").is_file());
     let (d, base) = tree(&[("assets/glossary.json", G)]);
+    std::fs::create_dir_all(base.join("assets/glossary/00000")).unwrap();
     assert_eq!(answer(write_term_files(&base)), e["split"]);
     for (name, text) in e["files"].as_object().unwrap() {
         assert_eq!(
-            &std::fs::read_to_string(base.join("assets/glossary").join(name)).unwrap(),
+            &std::fs::read_to_string(base.join("assets/glossary/00000").join(name)).unwrap(),
             text.as_str().unwrap()
         );
     }
@@ -75,37 +80,37 @@ fn every_refusal_is_the_pythons() {
         (
             "prefix",
             vec![
-                ("assets/glossary/0010-a.json", a),
-                ("assets/glossary/00010-b.json", b),
+                ("assets/glossary/00000/0010-a.json", a),
+                ("assets/glossary/00000/00010-b.json", b),
             ],
         ),
         (
             "mismatch",
             vec![(
-                "assets/glossary/0010-a.json",
+                "assets/glossary/00000/0010-a.json",
                 "{\"term\": \"z\", \"variants\": []}",
             )],
         ),
         (
             "no term",
-            vec![("assets/glossary/0010-None.json", "{\"variants\": []}")],
+            vec![("assets/glossary/00000/0010-None.json", "{\"variants\": []}")],
         ),
         (
             "twice",
             vec![
-                ("assets/glossary/0010-a.json", a),
-                ("assets/glossary/0020-a.json", a),
+                ("assets/glossary/00000/0010-a.json", a),
+                ("assets/glossary/00000/0020-a.json", a),
             ],
         ),
         (
             "five digits",
             vec![
                 (
-                    "assets/glossary/10020-b.json",
+                    "assets/glossary/10000/10020-b.json",
                     "{\"term\": \"b\", \"variants\": [\"B\"]}",
                 ),
                 (
-                    "assets/glossary/1290-a.json",
+                    "assets/glossary/00000/1290-a.json",
                     "{\"term\": \"a\", \"variants\": [\"A\"]}",
                 ),
             ],
@@ -121,6 +126,14 @@ fn every_refusal_is_the_pythons() {
         );
         assert_eq!(answer(check(&base)), want[1], "{name}");
     }
+    let (_d, base) = tree(&[("assets/glossary/10000/0010-a.json", a)]);
+    assert_eq!(term_files(&base).unwrap_err().message, "assets/glossary/10000/0010-a.json: lies in another range's folder - its place is assets/glossary/00000/0010-a.json");
+    // a branch cut before the split may bring a file lying directly in the directory
+    let (_d, base) = tree(&[
+        ("assets/glossary/0010-a.json", a),
+        ("assets/glossary/00000/0020-b.json", b),
+    ]);
+    assert_eq!(term_files(&base).unwrap().len(), 2);
     let (_d, base) = tree(&[(
         "assets/glossary.json",
         "{\"a\": {\"variants\": [\"x\"]}, \"b\": {\"variants\": [\"x\"]}}\n",
@@ -146,17 +159,17 @@ fn the_reads_that_are_not_a_glossary_are_refused() {
     let (_d, base) = tree(&[]);
     assert_eq!(write_term_files(&base).unwrap_err().kind, "OSError");
     for (file, kind) in [("{bad", "JSONDecodeError"), ("[1]", "AttributeError")] {
-        let (_d, base) = tree(&[("assets/glossary/0010-a.json", file)]);
+        let (_d, base) = tree(&[("assets/glossary/00000/0010-a.json", file)]);
         assert_eq!(term_files(&base).unwrap_err().kind, kind);
     }
     let (_d, base) = tree(&[
-        ("assets/glossary/0010-a.json", "{\"term\": \"a\"}"),
+        ("assets/glossary/00000/0010-a.json", "{\"term\": \"a\"}"),
         ("assets/glossary.json", G),
     ]);
     assert_eq!(check(&base).unwrap_err().message, "'variants'");
     let (_d, base) = tree(&[
         (
-            "assets/glossary/0010-a.json",
+            "assets/glossary/00000/0010-a.json",
             "{\"term\": \"a\", \"variants\": [1]}",
         ),
         ("assets/glossary.json", G),
@@ -164,7 +177,7 @@ fn the_reads_that_are_not_a_glossary_are_refused() {
     assert_eq!(check(&base).unwrap_err().kind, "AttributeError");
     let (d, base) = tree(&[
         (
-            "assets/glossary/0010-a.json",
+            "assets/glossary/00000/0010-a.json",
             "{\"term\": \"a\", \"variants\": []}",
         ),
         ("assets/glossary.json", G),
@@ -176,10 +189,10 @@ fn the_reads_that_are_not_a_glossary_are_refused() {
     assert_eq!(write_term_files(&base).unwrap_err().kind, "OSError");
     let (_d, base) = tree(&[
         ("assets/glossary.json", "{\"a/b\": {}}"),
-        ("assets/glossary/0010-a", ""),
+        ("assets/glossary/00000/0010-a", ""),
     ]);
-    std::fs::remove_file(base.join("assets/glossary/0010-a")).unwrap();
-    std::fs::create_dir_all(base.join("assets/glossary/0010-a%2Fb.json")).unwrap();
+    std::fs::remove_file(base.join("assets/glossary/00000/0010-a")).unwrap();
+    std::fs::create_dir_all(base.join("assets/glossary/00000/0010-a%2Fb.json")).unwrap();
     assert_eq!(write_term_files(&base).unwrap_err().kind, "OSError");
 }
 
@@ -202,11 +215,11 @@ fn names_and_paths() {
     assert_eq!(relpath(Path::new("a"), Path::new("a")), ".");
     let (_d, base) = tree(&[
         (
-            "assets/glossary/0010-a.json",
+            "assets/glossary/00000/0010-a.json",
             "{\"term\": \"a\", \"variants\": []}",
         ),
         (
-            "assets/glossary/0010-b.json",
+            "assets/glossary/00000/0010-b.json",
             "{\"term\": \"b\", \"variants\": []}",
         ),
     ]);

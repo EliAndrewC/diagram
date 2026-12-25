@@ -35,7 +35,7 @@ fn a_url_is_blocked_banned_or_neither() {
     );
     put(
         &dir,
-        "sources/010-works-cited/0040-ban.html",
+        "sources/010-works-cited/00000/0040-ban.html",
         "<h3 id=\"work-ban\"><code>ban</code></h3>\n<p>https://banned.example.org/q</p>\n",
     );
     assert!(refusals(&dir).unwrap()[1].starts_with("banned citation: https://banned.example.org/q (work-ban) is on banned-citations.json (banned\\.example\\.org/ - forbidden)"));

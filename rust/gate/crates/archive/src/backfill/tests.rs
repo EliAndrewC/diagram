@@ -104,7 +104,11 @@ fn a_lane_archives_its_urls_recycles_its_browser_and_pushes_past_the_limit() {
 fn the_backfill_runs_its_lanes_pushes_settles_and_reports() {
     let w = World::new("backfill-all");
     // the fixture's source on a blocked domain is taken out, because it would end its lane with an error
-    std::fs::remove_file(w.research().join("sources/010-works-cited/0030-grok.html")).unwrap();
+    std::fs::remove_file(
+        w.research()
+            .join("sources/010-works-cited/00000/0030-grok.html"),
+    )
+    .unwrap();
     let store = w.store();
     let said = Mutex::new(Vec::new());
     let start =
@@ -126,7 +130,7 @@ fn the_backfill_runs_its_lanes_pushes_settles_and_reports() {
     );
     l7r_gate_research::fixture::put(
         &w.research(),
-        "sources/010-works-cited/0040-more.html",
+        "sources/010-works-cited/00000/0040-more.html",
         "<h3 id=\"more\"><code>more</code></h3>\n<p>https://e.org/more</p>\n",
     );
     assert_eq!(
@@ -139,7 +143,7 @@ fn the_backfill_runs_its_lanes_pushes_settles_and_reports() {
     };
     l7r_gate_research::fixture::put(
         &w.research(),
-        "sources/010-works-cited/0050-again.html",
+        "sources/010-works-cited/00000/0050-again.html",
         "<h3 id=\"again\"><code>again</code></h3>\n<p>https://e.org/again</p>\n",
     );
     assert_eq!(

@@ -83,7 +83,7 @@ fn the_feature_s_records_and_a_glossary_entry_change_nothing_that_runs() {
     commit_at(&root, "specs/9001-x/notes.md", "n\n");
     commit_at(
         &root,
-        "l7r/diagram/interactive/assets/glossary/w.json",
+        "l7r/diagram/interactive/assets/glossary/20000/20700-w.json",
         "{}\n",
     );
     assert_eq!(ask(Some(SECTION)), "");

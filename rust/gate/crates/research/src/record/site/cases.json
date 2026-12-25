@@ -50,7 +50,7 @@
     "<p><a href=\"../assets/record.css#a\">asset</a> <img alt=\"x\" src=\"../assets/x.png\"> <a href=\"../contents.json#coin\">section</a> <a href=\"../SOURCES.html#l7r-notes\">entry</a> <a href=\"../SOURCES.html\">registry</a> <a href=\"#coins\">top</a> <a href=\"0001-paddies.drawing.html\">drawn</a> <a href=\"https://example.org/x\">out</a> <a href=\"//example.org/y\">proto</a> <a  title=\"t\"\nhref=\"#coins\">nl</a> <abbr title=\"x\" href=\"#nowhere\">abbr</abbr> <a href=\"\">empty</a> see https://example.org/bare and <script>https://example.org/in</script> <style>x</style> <!--c--> <a href=\"https://x.org\">unclosed</p>\n"
    ],
    [
-    "research/sources/010-works-cited/0010-src-a.html",
+    "research/sources/010-works-cited/00000/0010-src-a.html",
     "replace",
     "<p><em>What it is:</em>",
     "<p id=\"src-a-more\"><a href=\"SOURCES.html#unc-a\">u</a> <a href=\"SOURCES.html\">reg</a> <a href=\"contents.json#land\">land</a> <a href=\"assets/record.css\">css</a> <a href=\"#src-a\">me</a> <a href=\"questions/0002-coins.html#coins\">q</a></p>\n<p><em>What it is:</em>"
@@ -155,7 +155,7 @@
     "\"kind\": \"comparative\""
    ],
    [
-    "research/sources/010-works-cited/0040-bare.html",
+    "research/sources/010-works-cited/00000/0040-bare.html",
     "replace",
     "kind=web",
     "kind=comparative"
@@ -189,13 +189,13 @@
     "\"kind\": \"comparative\""
    ],
    [
-    "research/sources/010-works-cited/0040-bare.html",
+    "research/sources/010-works-cited/00000/0040-bare.html",
     "replace",
     "Bare, URL: none - a work no page shows",
     "Bare (https://e.org/a)<!-- READ 2026-10-01 -->"
    ],
    [
-    "research/sources/010-works-cited/0040-bare.html",
+    "research/sources/010-works-cited/00000/0040-bare.html",
     "replace",
     "kind=web",
     "kind=comparative"
@@ -213,7 +213,7 @@
     "subject=money,comparative;"
    ],
    [
-    "research/sources/010-works-cited/0040-bare.html",
+    "research/sources/010-works-cited/00000/0040-bare.html",
     "append",
     "<p><em>What it is:</em> w</p>\n<p><em>Why it applies, and its limits:</em> y</p>\n"
    ],
@@ -267,7 +267,7 @@
     "<h3 id=\"canon-u\"><code>canon-u</code></h3>\n<p>The GM's l7r.md notes. URL: none - a fixture entry</p>\n"
    ],
    [
-    "research/sources/010-works-cited/0050-untagged.html",
+    "research/sources/010-works-cited/00000/0050-untagged.html",
     "write",
     "<h3 id=\"untagged\"><code>untagged</code></h3>\n<p>No tags. URL: none - a fixture entry</p>\n"
    ]
@@ -645,7 +645,7 @@
  "entry twice in a group": {
   "edits": [
    [
-    "research/sources/010-works-cited/0011-src-a.html",
+    "research/sources/010-works-cited/00000/0011-src-a.html",
     "write",
     "<h3 id=\"src-a\"><code>src-a</code></h3>\n<p>Again. (https://e.org/a)<!-- READ 2026-10-01 --></p>\n<p><em>What it is:</em> w</p>\n<p><em>Why it applies, and its limits:</em> y</p>\n<!-- tags: period=modern; region=china; kind=web -->\n"
    ]
@@ -694,7 +694,7 @@
  "listed": {
   "edits": [
    [
-    "research/sources/010-works-cited/0060-grok.html",
+    "research/sources/010-works-cited/00000/0060-grok.html",
     "write",
     "<h3 id=\"grok\"><code>grok</code></h3>\n<p>https://grokipedia.com/page/X and https://banned.example.org/p (https://e.org/unarchived)</p>\n<p><em>What it is:</em> x</p>\n<p><em>Why it applies, and its limits:</em> y</p>\n<!-- tags: period=modern; region=japan; kind=book -->\n"
    ]

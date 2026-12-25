@@ -15,6 +15,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::number_ranges;
 use l7r_base::py_text::split;
 use serde_json::{json, Value};
 
@@ -187,9 +188,10 @@ fn read_at_in(
             files.insert(name, text);
         }
         for d in SOURCE_DIRS {
-            for name in html_files(&root.join(d)) {
-                if wanted(&name) {
-                    let text = read_text(&root.join(d).join(&name))?;
+            for path in number_ranges::listed(&root.join(d)) {
+                let name = number_ranges::name_of(&path);
+                if path.extension().is_some_and(|x| x == "html") && wanted(&name) {
+                    let text = read_text(&path)?;
                     write_ups.push((name, text));
                 }
             }

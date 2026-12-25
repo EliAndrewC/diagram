@@ -34,7 +34,7 @@ fn the_glossary_is_checked_assembled_and_written() {
         .starts_with("// DERIVED FILE"));
     put(
         &t,
-        "l7r/diagram/interactive/assets/glossary/0030-dike.json",
+        "l7r/diagram/interactive/assets/glossary/00000/0030-dike.json",
         "{\n \"term\": \"dike\",\n \"def\": \"A wall.\",\n \"variants\": [\n  \"dike\"\n ]\n}\n",
     );
     let r = check(&t).unwrap();

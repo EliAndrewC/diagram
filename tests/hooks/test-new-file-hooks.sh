@@ -18,7 +18,7 @@ no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 . "$HERE/layout-world.sh"; layout_world "$T" || exit 1
 M="$LW_MAIN"; C="$LW_COORD"
 G="$C/l7r/diagram/interactive/assets/glossary"; R="$C/research/sources/010-works-cited"
-mkdir -p "$G" "$R" "$M/.tooling"
+mkdir -p "$G" "$R/00000" "$M/.tooling"   # the registry split into number folders, the glossary not yet
 echo '{}' > "$G/0100-old.json"; : > "$R/0100-old-key.html"
 # the reservation through the gate's own verb (feature 449 T145: `reserve-prefix.py` is `l7r-gate record reserve` for make and the shell)
 "$HERE/../../scripts/gates/l7r-gate.sh" record reserve registry reserved-key --root "$C" --mirror "$M" >/dev/null
@@ -32,22 +32,22 @@ echo "1. a new prefixed file with no reservation is refused, with the command"
 call Write "{\"file_path\":\"$G/0200-hitoyado.json\",\"content\":\"{}\"}"
 [ "$(rc)" -eq 2 ] && ok "a Write creating an unreserved glossary file" || no "allowed" "(rc=$(rc))"
 grep -q 'make reserve KIND=glossary KEY="hitoyado"' "$T/err" && ok "...the message names make reserve for it" || no "no command" "$(cat "$T/err")"
-call Write "{\"file_path\":\"$R/0200-suzhou-enwiki.html\",\"content\":\"x\"}"
+call Write "{\"file_path\":\"$R/00000/0200-suzhou-enwiki.html\",\"content\":\"x\"}"
 [ "$(rc)" -eq 2 ] && grep -q 'KIND=registry KEY="suzhou-enwiki"' "$T/err" && ok "a Write creating an unreserved registry entry" || no "allowed" "(rc=$(rc))"
-call Bash '{"command":"G=l7r/diagram/interactive/assets/glossary && cat > \"$G/0300-wakato.json\" <<EOF\n{}\nEOF"}'
+call Bash '{"command":"G=l7r/diagram/interactive/assets/glossary && cat > \"$G/00000/0300-wakato.json\" <<EOF\n{}\nEOF"}'
 [ "$(rc)" -eq 2 ] && ok "a heredoc redirect into a new glossary file through a shell variable" || no "allowed" "(rc=$(rc))"
 
 echo "2. what passes"
 call Write "{\"file_path\":\"$G/0100-old.json\",\"content\":\"{}\"}"
 [ "$(rc)" -eq 0 ] && ok "rewriting a file that already exists" || no "refused" "(rc=$(rc))"
-f=$(ls "$R" | grep reserved-key)
+f=$(cd "$R" && ls */*-reserved-key.html)
 call Write "{\"file_path\":\"$R/$f\",\"content\":\"x\"}"
 [ "$(rc)" -eq 0 ] && ok "writing the stub make reserve created" || no "refused" "(rc=$(rc))"
 rm -f "$R/$f"
 call Write "{\"file_path\":\"$R/$f\",\"content\":\"x\"}"
 [ "$(rc)" -eq 0 ] && ok "a reserved prefix whose stub was removed (the ledger holds it)" || no "refused" "(rc=$(rc))"
 # GUARD_EDIT_OK: feature 265 FR-010 - the plan review's collision: another key on a reserved prefix is refused
-pfx=${f%%-*}
+pfx=${f%%-*}   # its number folder with it: `00000/0110`
 call Write "{\"file_path\":\"$R/$pfx-a-different-key.html\",\"content\":\"x\"}"
 [ "$(rc)" -eq 2 ] && ok "a DIFFERENT key on a reserved prefix is refused (a number taken by hand that collides)" || no "the colliding key was allowed" "(rc=$(rc))"
 call Write "{\"file_path\":\"$C/research/fields/0300-q.html\",\"content\":\"x\"}"

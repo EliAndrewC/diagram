@@ -25,6 +25,7 @@ pub mod listed;
 pub mod log;
 pub mod make;
 pub mod names;
+pub mod number_ranges;
 pub mod once;
 pub mod os_lock;
 pub mod pids;

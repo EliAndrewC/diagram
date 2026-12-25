@@ -37,12 +37,12 @@ fn an_unconfirmed_footnote_on_an_unreadable_source_is_refused_each_once() {
     );
     put(
         &root,
-        "research/sources/010-works-cited/0010-alpha.html",
+        "research/sources/010-works-cited/00000/0010-alpha.html",
         "<h3 id=\"alpha\">x</h3>",
     );
     put(
         &root,
-        "research/sources/010-works-cited/0020-beta.html",
+        "research/sources/010-works-cited/00000/0020-beta.html",
         "<h3 id=\"beta\">x</h3>",
     );
     put(&root, "research/questions/0001-a.notes.html", "<li data-note=\"n1\"><code>alpha</code> and <code>alpha</code>\n<code>beta</code> <code>unknown</code></li>");

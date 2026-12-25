@@ -249,11 +249,11 @@ fn retire_cited_leaves_the_works_cited_with_its_state() {
         r#"{"states": [{"id": "gone"}, {"id": "down"}], "recorded": {}}"#,
     );
     w.put(
-        "research/sources/010-works-cited/0500-dead.html",
+        "research/sources/010-works-cited/00000/0500-dead.html",
         "<p>(https://dead.org/x).</p>",
     );
     w.put(
-        "research/sources/010-works-cited/0510-nourl.html",
+        "research/sources/010-works-cited/00000/0510-nourl.html",
         "<p>none</p>",
     );
     let gone = retire_cited(w.root(), "dead", "gone", "read: it is gone").unwrap();
@@ -296,7 +296,7 @@ fn retire_cited_leaves_the_works_cited_with_its_state() {
     );
     w.put("research/source-access.json", "not json");
     w.put(
-        "research/sources/010-works-cited/0520-dead2.html",
+        "research/sources/010-works-cited/00000/0520-dead2.html",
         "<p>https://dead2.org/x</p>",
     );
     let e = retire_cited(w.root(), "dead2", "gone", "read: it is gone").unwrap_err();

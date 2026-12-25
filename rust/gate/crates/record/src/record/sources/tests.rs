@@ -17,10 +17,10 @@ fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let checkout = std::fs::canonicalize(d.join("m")).unwrap();
     let root = crate::layout_world::tree(&checkout, "c");
     let reg = root.join("research/sources/010-works-cited");
-    std::fs::create_dir_all(&reg).unwrap();
+    std::fs::create_dir_all(reg.join("00000")).unwrap();
     std::fs::write(root.join("research/blocked-domains.json"), LIST).unwrap();
     std::fs::write(
-        reg.join("0010-a-key.html"),
+        reg.join("00000/0010-a-key.html"),
         "<p>(https://a.org/a)</p>\n<p>also https://b.org/b</p>",
     )
     .unwrap();
@@ -53,13 +53,13 @@ fn the_registry_is_marked_cited_once() {
         "sources-consulted: 0 filled registry entries marked cited\n"
     );
     std::fs::write(
-        root.join("research/sources/010-works-cited/0030-grok.html"),
+        root.join("research/sources/010-works-cited/00000/0030-grok.html"),
         "<p>(https://bad.example/x)</p>",
     )
     .unwrap();
     assert_eq!(cli(&a(&["mark-filled"]), &root).code, 1);
     std::fs::write(
-        root.join("research/sources/010-works-cited/0040-bad.html"),
+        root.join("research/sources/010-works-cited/00000/0040-bad.html"),
         [0xff],
     )
     .unwrap();
@@ -365,13 +365,13 @@ fn an_odd_registry_and_the_archive_switch() {
         Some("Error")
     );
     std::fs::set_permissions(
-        reg.join("0010-a-key.html"),
+        reg.join("00000/0010-a-key.html"),
         std::fs::Permissions::from_mode(0o000),
     )
     .unwrap();
     assert_eq!(registry(&root).unwrap_err().kind, "OSError");
     std::fs::set_permissions(
-        reg.join("0010-a-key.html"),
+        reg.join("00000/0010-a-key.html"),
         std::fs::Permissions::from_mode(0o644),
     )
     .unwrap();

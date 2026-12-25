@@ -481,7 +481,7 @@ fn quote_verbatim_checks_a_canon_note_against_the_gms_notes() {
     let (d, root) = world("helpers-quote-canon");
     let research = root.join("research");
     std::fs::write(
-        research.join("sources/010-works-cited/0020-l7r-notes.html"),
+        research.join("sources/010-works-cited/00000/0020-l7r-notes.html"),
         "<h3 id=\"l7r-notes\"><code>l7r-notes</code></h3>\n<p>The GM's campaign notes, <code>l7r.md</code>, \"Paddies\" (https://github.com/EliAndrewC/l7r/blob/master/setting/l7r.md#paddies)</p>\n",
     )
     .unwrap();

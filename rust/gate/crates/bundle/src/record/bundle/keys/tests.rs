@@ -21,7 +21,7 @@ fn key_record(tag: &str) -> l7r_base::tempdir::TempDir {
     let root = scratch(tag);
     put(
         &root,
-        "research/sources/010-works-cited/0001-key-a.html",
+        "research/sources/010-works-cited/00000/0001-key-a.html",
         "<p>Write-up A (https://e.org/a).</p>\n",
     );
     put(&root, "research/questions/citations/0001-key.notes.html", "<li data-note=\"key-a-2\">\u{300c}a quoted passage of twenty letters\u{300d} - and \u{300c}short\u{300d} (translated; original: \u{300c}an original long enough to keep\u{300d}) \u{300c}https://example.org/a/long/link\u{300d} <!-- \u{300c}a session note of some length\u{300d} --></li><li data-note=\"key-ab\">x</li>");
@@ -36,7 +36,7 @@ fn key_record_edited(tag: &str) -> l7r_base::tempdir::TempDir {
     edit_everything(&root);
     put(
         &root,
-        "research/sources/010-works-cited/0002-key-b.html",
+        "research/sources/010-works-cited/00000/0002-key-b.html",
         "<p>B (https://e.org/b)</p>\n",
     );
     let reply = root.join("r.md");
@@ -167,7 +167,7 @@ fn a_source_bundle_whose_key_has_no_pointer() {
     let o = root.join("out").to_string_lossy().into_owned();
     put(
         &root,
-        "research/sources/010-works-cited/0003-key-n.html",
+        "research/sources/010-works-cited/00000/0003-key-n.html",
         "<p>no pointer</p>\n",
     );
     assert_eq!(
