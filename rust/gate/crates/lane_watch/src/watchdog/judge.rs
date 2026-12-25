@@ -40,9 +40,10 @@ fn filings(common: &Path, since: f64, until: f64) -> Vec<f64> {
         "staging",
         "--",
     ]);
-    // the `tasks.md` and the task files of every feature, in either layout of the spec directories
+    // the `tasks.md` and the task files of every feature, in either layout of the spec directories, and the standalone tasks' files
     git.args(l7r_gate_core::spec_dir::pathspecs("tasks.md"));
     git.args(l7r_gate_core::spec_dir::pathspecs(task_diff::FILES[0]));
+    git.arg(task_diff::STANDALONE_FILES[0]);
     let out = l7r_base::spawn::output(&mut git)
         .map(|o| task_diff::as_lines(&String::from_utf8_lossy(&o.stdout)))
         .unwrap_or_default();
@@ -51,7 +52,7 @@ fn filings(common: &Path, since: f64, until: f64) -> Vec<f64> {
     for l in out.lines() {
         if let Some(t) = l.strip_prefix("commit-at ") {
             at = t.parse().unwrap_or_default();
-        } else if l.starts_with("+- [ ] T") {
+        } else if l.starts_with("+- [ ] T") || l.starts_with("+- [ ] S") {
             found.push(at);
         }
     }

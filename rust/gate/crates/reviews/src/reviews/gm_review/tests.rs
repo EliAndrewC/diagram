@@ -800,3 +800,21 @@ mod e2e {
         assert_eq!(run(&bare, &["owed-check"]).code, 0);
     }
 }
+
+// Catches a row in the standalone tasks' home that the GM's queue does not show, or that its lack of a number makes a failure.
+#[test]
+fn the_standalone_tasks_rows_are_listed_and_reviewed() {
+    let d = dir("gm-review-standalone");
+    let rows = "specs/open/standalone-tasks/gm-review.jsonl";
+    put(
+        &d,
+        rows,
+        &jl(&[json!({"kind": "known-drift", "claim": "a#b", "task": "S2", "finding": "departs"})]),
+    );
+    let listed = run(&d, &["list"]);
+    assert_eq!(listed.code, 0, "{}", listed.stderr);
+    assert!(listed.stdout.contains("standalone"), "{}", listed.stdout);
+    let got = run(&d, &["reviewed", "standalone"]);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    assert!(read(&d, rows).contains("reviewed"), "{}", got.stdout);
+}

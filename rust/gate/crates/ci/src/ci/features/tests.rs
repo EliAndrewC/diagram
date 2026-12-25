@@ -111,3 +111,18 @@ fn the_merge_and_the_review_gate_read_one_verdict() {
         assert_eq!(feature_status(&dir, Some("9-x")).faithful, want,);
     }
 }
+
+// Catches the standalone tasks' home read as a feature that is not there, since it has no `tasks.md`, and a held task whose id is not
+// `T` and digits alone passed over.
+#[test]
+fn the_standalone_home_is_there_and_a_late_notes_box_holds() {
+    let dir = held_repo("held-standalone");
+    let text = "---\nid: S2\ntitle: two\n---\n\nWhy.\n";
+    put(&dir, "specs/open/standalone-tasks/S2.md", text);
+    assert!(feature_status(&dir, Some("standalone-tasks")).exists);
+    put(&dir, "specs/9-x/tasks.md", "- [ ] T01a a late note\n");
+    let mark = r#"{"feature": "9-x", "task": "T01a"}"#;
+    put(&dir, ".git/active-task", mark);
+    let st = feature_status(&dir, Some("9-x"));
+    assert_eq!(st.open_tasks, ["T01a a late note"]);
+}

@@ -331,6 +331,23 @@ fn a_trigger_charges_every_task_in_flight_not_only_the_last_started() {
     assert_eq!(in_flight(&root, &dir, "T02"), ["T02"]);
 }
 
+// A feature's last tick is found after its directory moved to another folder of the spec root, by a commit that ticks nothing.
+// Asserts TASK_APPROACH_ANSWERED.every_task_in_flight.
+#[test]
+fn a_tick_before_the_feature_moved_is_its_last_tick_still() {
+    let (root, dir) = feature();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "999-x: T00 ticked (make land)"]);
+    let ticked = super::last_tick(&root, &dir);
+    assert!(ticked > 0);
+    let moved = root.join("specs/closed/features/999-x");
+    std::fs::create_dir_all(moved.parent().unwrap()).unwrap();
+    std::fs::rename(&dir, &moved).unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "999-x closed"]);
+    assert_eq!(super::last_tick(&root, &moved), ticked);
+}
+
 #[test]
 fn a_part_named_otherwise_is_shown_as_it_is() {
     assert_eq!((super::heads("C"), super::part_title("C")), ("C", "C"));

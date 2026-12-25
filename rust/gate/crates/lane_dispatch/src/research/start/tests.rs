@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::{git, put};
 use serde_json::{json, Value};
 
 use super::super::tests::{commit, Site};
@@ -93,7 +93,7 @@ fn a_free_place_is_given_the_first_work_one_start_a_sweep_until_the_places_are_f
     );
     assert_eq!(
         std::fs::read_to_string(brief).unwrap(),
-        "The general brief.\n\nYOUR WORK: item 1, the finished work in pages that staging lacks\n"
+        "The general brief.\n\nYOUR WORK: item 1, the finished work in pages that staging lacks. Read first why its last filing stopped: the `filed` line of the newest log in /diagram/.git/page-sessions/ whose first line names pages.md; mend that\n"
     );
     r.site.session(1, "pages");
     // the next place takes a task, in a tree not made yet, its claim written over what that tree's sessions before had claimed
@@ -189,6 +189,9 @@ fn an_end_wakes_the_session_only_where_it_owes_something_and_work_is_given_up_af
     let (line, info) = head(&made);
     assert!(line.contains("it wrote no report at") && !info, "{line}");
     r.report("pages", "LEFT the sources\nGITHUB: 33 /r/33.md\n");
+    // a further commit, as each session makes, is no new work
+    std::fs::write(pages.join("page.html"), "a second session's\n").unwrap();
+    git(&pages, &["commit", "-qam", "a page again"]);
     // the tree is given up, and the one place, with no other tree, takes no task
     let made = r.sweep(LATER);
     assert_eq!(moves(&made), [ENDED, LEFT]);

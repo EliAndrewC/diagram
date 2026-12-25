@@ -164,3 +164,11 @@
 - **Taken**: the text stands, decided before the conversion ("`make check-closed` closes only a check silent past 90 minutes, logged"), and the code is to follow, filed as 519 T98.
 - **Rejected**: the text brought to the code: it would accept what the faults do: an audit of the guard log finds no check closed by hand, nor its reason.
 - **Reopens**: audits of hand-closed checks are shown to read the reason from the check's own record or `checks-ended.jsonl`, so that record is the log the rule means (519 T98).
+
+## 2026-12-24: every held text a call changed is put back (522 T45)
+
+- **Weighed**: with two plan reviews running in one tree, a call that changed both sections had the first put back and named, the other
+  left changed and unnamed.
+- **Taken**: `held_text_restored`: each is written back and the call is told of each. The rule's text is unchanged; the code now does it.
+- **Reopens**: a verdict refused as changed under review after a call's end named another section alone.
+- **Measurements**: none of its own; found by process-drift in 519 T86's close-out.

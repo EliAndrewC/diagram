@@ -49,9 +49,9 @@ pub(super) const SPECS: &str = "specs/";
 // The four lists, in the file's order.
 const LISTS: [&str; 4] = ["citations", "named_by", "names", "rules"];
 
-// A feature and task id, `461 T148`.
+// A feature and task id, `461 T148`, or a standalone task's, `S12`.
 pub(super) static ID: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"\b(\d{3}) T(\d+)\b").unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(r"\b(?:(\d{3}) T|S)(\d+)\b").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // One reference an ident's own file names: a path, or a feature and task id sorted by its numbers, `461 T9` before `461 T10`,
@@ -283,8 +283,13 @@ fn names(text: &str, paths: &BTreeSet<String>, own: &str) -> BTreeSet<Named> {
         .collect();
     for caps in ID.captures_iter(text).map_while(Result::ok) {
         let num = |i: usize| caps.get(i).and_then(|m| m.as_str().parse().ok());
-        if let (Some(feature), Some(task), Some(all)) = (num(1), num(2), caps.get(0)) {
-            out.insert(Named::Id(feature, task, all.as_str().to_owned()));
+        // a standalone task is of no feature, and stands before them all
+        if let (Some(task), Some(all)) = (num(2), caps.get(0)) {
+            out.insert(Named::Id(
+                num(1).unwrap_or(0),
+                task,
+                all.as_str().to_owned(),
+            ));
         }
     }
     out

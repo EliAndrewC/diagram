@@ -106,6 +106,30 @@ fn a_write_back_is_refused_on_the_post_call() {
         .contains("before"));
 }
 
+// Two reviews' sections changed by one call are named in one refusal, a line each: the longest form of the message its reader meets.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
+#[test]
+fn two_held_sections_are_named_in_one_refusal() {
+    let root = clone_at("after-two");
+    std::fs::create_dir_all(root.join("specs/900-a")).unwrap();
+    let plan = root.join("specs/900-a/plan.md");
+    std::fs::write(&plan, "# p\n\n## T01 x\n\nnow\n\n## T02 y\n\nnow\n").unwrap();
+    std::fs::write(
+        root.join(".git/plan-holds.json"),
+        json!({"plan_holds": {"h": {"feature": "900-a", "task": "T01", "t": 1.0, "state": "running", "aid": "ag"}, "i": {"feature": "900-a", "task": "T02", "t": 1.0, "state": "running", "aid": "ah"}}, "plan_snaps": {"e": {"h": ["## T01 x\n\nbefore\n\n"], "i": ["## T02 y\n\nbefore\n"]}}}).to_string(),
+    )
+    .unwrap();
+    let got = run(
+        "PostToolUse",
+        &json!({"cwd": root, "tool_name": "Bash", "tool_use_id": "e", "tool_input": {"command": "x"}}),
+    );
+    assert!(
+        matches!(&got[..], [Answer::Refuse(t)] if t.contains("T01's section") && t.contains("T02's section"))
+    );
+    let text = std::fs::read_to_string(&plan).unwrap();
+    assert_eq!(text, "# p\n\n## T01 x\n\nbefore\n\n## T02 y\n\nbefore\n");
+}
+
 // A call that changes held text and then fails is written back too: a Bash command that exits non-zero fires `PostToolUseFailure`, not
 // `PostToolUse`, so the hook's own event filter is what this drives. A failed Agent or `TaskStop` call launched and stopped nothing: its
 // hold keeps its state.

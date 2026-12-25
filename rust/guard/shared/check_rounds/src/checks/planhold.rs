@@ -447,9 +447,10 @@ fn moved(now: &[String], before: &[String]) -> bool {
 }
 
 // PROCESS: CHECKS_DECIDE_THEN_FREEZE.held_text_restored
-// After the write: any held text it changed is written back and the change refused, naming the review; or "". A snapshot under the call's
-// own id is read first ([`snapshot`] writes none, but a state kept by an earlier build may hold one), then its tree's kept text. After a
-// write-back the tree's kept text is retaken, so a place no write-back could find is named once, not at every later call.
+// After the write: every held text it changed is written back and the change refused, naming each review, one a line; or "". A snapshot
+// under the call's own id is read first ([`snapshot`] writes none, but a state kept by an earlier build may hold one), then its tree's
+// kept text, a hold both name answered once. After the last write-back the tree's kept text is retaken, so a place no write-back could
+// find is named once, not at every later call.
 pub fn restore(state: &mut Value, root: Option<&Path>, tid: &str) -> String {
     let own = state
         .get_mut("plan_snaps")
@@ -462,6 +463,8 @@ pub fn restore(state: &mut Value, root: Option<&Path>, tid: &str) -> String {
     let key = tree_key(root);
     let kept = state.get("plan_snaps").and_then(|m| m.get(&key)).cloned();
     let holds = state.get("plan_holds").cloned().unwrap_or(Value::Null);
+    let mut answered: BTreeSet<&String> = BTreeSet::new();
+    let mut said = Vec::new();
     for (hid, before) in own
         .iter()
         .chain(&kept)
@@ -473,23 +476,31 @@ pub fn restore(state: &mut Value, root: Option<&Path>, tid: &str) -> String {
             continue;
         };
         let before = texts(before);
-        if !moved(&held_places(root, h), &before) {
+        if answered.contains(hid) || !moved(&held_places(root, h), &before) {
             continue;
         }
         if let Some(msg) = write_back(root, h, &before) {
-            let after = json!(held_places(root, h));
-            if let Some(k) = state
-                .get_mut("plan_snaps")
-                .and_then(|m| m.get_mut(&key))
-                .and_then(Value::as_object_mut)
-                .filter(|k| k.contains_key(hid))
-            {
-                k.insert(hid.clone(), after);
-            }
-            return msg;
+            answered.insert(hid);
+            said.push(msg);
         }
     }
-    String::new()
+    retake(state, root, &key, &answered);
+    said.join("\n")
+}
+
+// The tree's kept text of each hold `answered`, taken again as it stands once every write-back is done: one review's write-back may move
+// text another holds.
+fn retake(state: &mut Value, root: &Path, key: &str, answered: &BTreeSet<&String>) {
+    let holds = state.get("plan_holds").cloned().unwrap_or(Value::Null);
+    let kept = state
+        .get_mut("plan_snaps")
+        .and_then(|m| m.get_mut(key))
+        .and_then(Value::as_object_mut);
+    for (hid, before) in kept.into_iter().flatten() {
+        if answered.contains(hid) {
+            *before = json!(held_places(root, &holds[hid.as_str()]));
+        }
+    }
 }
 
 // Whether the held places `spans` of `body` would change under an Edit of the plan with `old`: the edit's text overlaps a place, both ends

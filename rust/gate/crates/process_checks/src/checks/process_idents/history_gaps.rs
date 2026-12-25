@@ -14,6 +14,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
+use l7r_base::names::STANDALONE;
 use serde_json::Value;
 
 use super::capture::{features, ids, task_line};
@@ -111,9 +112,12 @@ pub(super) fn run(root: &Path, name: &str) -> Outcome {
     // each id once by feature and number, in first-named order, with the files naming it
     let mut named: Vec<(String, u32, String)> = Vec::new();
     let mut by: BTreeMap<(String, u32), Vec<String>> = BTreeMap::new();
+    let dirs = features(root);
+    // `S2` stands for other things in code, so it is a standalone task's id only where one is filed
+    let filed = |f: &str, n: u32| f != STANDALONE || task_line(root, &dirs, f, n).is_some();
     for file in &read {
         let text = std::fs::read_to_string(root.join(file)).unwrap_or_default();
-        for (feature, n, id) in ids(&text) {
+        for (feature, n, id) in ids(&text).into_iter().filter(|(f, n, _)| filed(f, *n)) {
             let files = by.entry((feature.clone(), n)).or_default();
             if files.is_empty() {
                 named.push((feature, n, id));
@@ -141,7 +145,6 @@ pub(super) fn run(root: &Path, name: &str) -> Outcome {
         read.len(),
         skipped.len()
     );
-    let dirs = features(root);
     for (feature, n, id) in gaps {
         let files = by
             .get(&(feature.clone(), *n))

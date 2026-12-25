@@ -3,6 +3,8 @@
 
 use std::path::Path;
 
+use l7r_base::py_text::is_task;
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct FeatureStatus {
     pub name: Option<String>,
@@ -86,9 +88,7 @@ pub fn feature_status(root: &Path, name: Option<&str>) -> FeatureStatus {
     let dir = l7r_gate_core::spec_dir::dir(root, name);
     let owned = Some(name.to_owned());
     // read whole, the parts of a rolled-over tasks.md too
-    let tasks = dir
-        .join("tasks.md")
-        .is_file()
+    let tasks = l7r_records::features::spec_dir::has_tasks(&dir)
         .then(|| l7r_records::features::tasks::open_text(&dir).ok())
         .flatten();
     let Some(tasks) = tasks else {
@@ -104,7 +104,7 @@ pub fn feature_status(root: &Path, name: Option<&str>) -> FeatureStatus {
         .filter_map(|l| {
             l.trim_start()
                 .strip_prefix("- [ ] ")
-                .filter(|t| t.starts_with('T') && t[1..].starts_with(|c: char| c.is_ascii_digit()))
+                .filter(|t| t.split_whitespace().next().is_some_and(is_task))
         })
         .map(str::trim)
         .filter(|t| held.iter().any(|h| h.starts_with(t)))

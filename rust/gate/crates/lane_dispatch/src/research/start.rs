@@ -9,8 +9,8 @@
 //   research tasks on API keys").
 // - None starts without room in memory (`dispatch::run::room`), as no builder does, nor under a wind-down. It takes no builder tree and
 //   no compile place.
-// - The same work is started [`TRIES`] times, an unfiled tree's counted at one commit; past that the session is told once and the next work
-//   is taken.
+// - The same work is started [`TRIES`] times, an unfiled tree's counted whatever commit it stands at, since each session makes one; past that
+//   the session is told once and the next work is taken.
 // - The end is read from the tree: once nobody is in it, its report is. The session is woken only where the report holds a reply for GitHub,
 //   says that something was left, or is missing.
 
@@ -112,7 +112,7 @@ fn start(common: &Path, shell: &str, now: &str, proc: &Path) -> Vec<Value> {
     for work in &found.work {
         let key = key(work);
         let same = |l: &&Value| l["work"] == key.as_str();
-        if of(&lines, STARTED).filter(same).count() < TRIES {
+        if tries(&lines, work, &key) < TRIES {
             made.extend(started(
                 common,
                 shell,
@@ -140,6 +140,25 @@ fn start(common: &Path, shell: &str, now: &str, proc: &Path) -> Vec<Value> {
         ));
     }
     made
+}
+
+// How many sessions `work`, known by `key`, was given: a task's by its name; an unfiled tree's by the tree, back to the last task it was given,
+// for which it stood filed.
+fn tries(lines: &[Value], work: &Work, key: &str) -> usize {
+    let Work::Unfiled(tree) = work else {
+        return of(lines, STARTED).filter(|l| l["work"] == key).count();
+    };
+    let at = tree.to_string_lossy();
+    let finishing = format!("{} at ", name(tree));
+    of(lines, STARTED)
+        .rev()
+        .filter(|l| l["tree"] == at.as_ref())
+        .take_while(|l| {
+            l["work"]
+                .as_str()
+                .is_some_and(|w| w.starts_with(&finishing))
+        })
+        .count()
 }
 
 // What one piece of work is known by in the log: the task's name, or the unfiled tree's and the commit it stands at.
@@ -187,7 +206,7 @@ fn brief(common: &Path, now: &str, work: &Work, tree: &Path) -> Result<PathBuf, 
         .map_err(|e| format!("no brief at {}: {e}", general.display()))?;
     let at = name(tree);
     let own = match work {
-        Work::Unfiled(_) => format!("item 1, the finished work in {at} that staging lacks"),
+        Work::Unfiled(_) => format!("item 1, the finished work in {at} that staging lacks. Read first why its last filing stopped: the `filed` line of the newest log in /diagram/.git/page-sessions/ whose first line names {at}.md; mend that"),
         Work::Task(t) => {
             claim(&lane, t, &at, now).map_err(said)?;
             format!("item 2, the task {t}, in {at}")

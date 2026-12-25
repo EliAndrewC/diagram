@@ -249,6 +249,11 @@ const KNOWN_TASKS: &str = "# Tasks\n\n- [ ] T01 fix `reach` [lands-open]\n- [x] 
 
 // Every claim recorded on `origin/main`, then `reach` named for the claims feature's T01 in a commit of its own.
 fn pushed(tag: &str) -> l7r_base::tempdir::TempDir {
+    pushed_naming(tag, "feature 405 T01")
+}
+
+// [`pushed`] with `task` named in that task's place.
+fn pushed_naming(tag: &str, task: &str) -> l7r_base::tempdir::TempDir {
     let root = crate::claims::tests::fixture(tag);
     feature(&root);
     // the recording written as `record_all` writes it, pinned by `the_recorded_rust_units_are_what_record_all_writes`: a real
@@ -258,7 +263,7 @@ fn pushed(tag: &str) -> l7r_base::tempdir::TempDir {
     let lib = std::fs::read_to_string(root.join("rust/phases/src/lib.rs")).unwrap();
     std::fs::write(
         root.join("rust/phases/src/lib.rs"),
-        lib.replace("within GAP", "within GAP (feature 405 T01)"),
+        lib.replace("within GAP", &format!("within GAP ({task})")),
     )
     .unwrap();
     git(&root, &["commit", "-qam", "named its task"]);
@@ -267,7 +272,12 @@ fn pushed(tag: &str) -> l7r_base::tempdir::TempDir {
 
 // [`pushed`] with `reach` checked DRIFTED and `GAP` recorded a DRIFTED finding outside the change.
 fn drifted(tag: &str) -> l7r_base::tempdir::TempDir {
-    let root = pushed(tag);
+    drifted_naming(tag, "feature 405 T01")
+}
+
+// [`drifted`] with `task` named in the claims feature's task's place.
+fn drifted_naming(tag: &str, task: &str) -> l7r_base::tempdir::TempDir {
+    let root = pushed_naming(tag, task);
     let o = root.join("b").to_string_lossy().into_owned();
     claims(&root, &["bundle", "--units", REACH, "--out", &o]);
     let r = root.join("r.txt");
@@ -326,6 +336,26 @@ fn a_drift_the_change_names_is_known_and_one_outside_it_a_carry() {
     assert_eq!(got.code, 0, "{}", got.stdout);
     assert!(got.stdout.contains("claims-gate: carry: DRIFTED        rust/phases/src/lib.rs::GAP#gap - a carry - a finding on code the change left unchanged: file it with `make claims-carry F=406`"), "{}", got.stdout);
     assert!(got.stdout.contains("claims-gate: known: DRIFTED        rust/phases/src/lib.rs::reach#reach - departs; fix: code - a known drift (405 T01) to record for the GM"), "{}", got.stdout);
+}
+
+// Catches a drift whose text names a standalone task held as unknown, or its row written where no reader of the queue looks.
+// Asserts RESEARCH_CLAIMS_CHECKED.known_drift_recorded.
+#[test]
+fn a_drift_that_names_a_standalone_task_is_known_and_recorded() {
+    let root = drifted_naming("claims-carry-gate-standalone", "standalone S2");
+    put(
+        &root,
+        "docs/settings/switches.json",
+        "{\"claims\": {\"state\": \"clean\"}}",
+    );
+    let own = "---\nid: S2\ntitle: fix `reach`\n---\n\nWhy.\n";
+    put(&root, "specs/open/standalone-tasks/S2.md", own);
+    let got = claims(&root, &["known"]);
+    assert_eq!(
+        got.stdout,
+        "claims-known: recorded standalone-tasks S2: rust/phases/src/lib.rs::reach#reach\n",
+    );
+    assert!(recorded_known(&root).unwrap().contains(REACH));
 }
 
 #[test]

@@ -48,3 +48,10 @@
 - **Measurements**:
   - `measurements/results/2026-12-24T17-30-49Z/`: three gates ask the one function and none reads the verdict itself; of 440 specs, 345
     pass on a line and 7 on a ruling alone; 25 pass on a line though their last recorded verdict asks for changes.
+
+## Where the code and the text disagreed at the close-out (524 T59, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `FAITHFUL_NOT` in `arbiter.rs` (527 T08): `NOT\s+\**FAITHFUL` wants whitespace directly after NOT, so a line `round 2: **NOT** FAITHFUL` is not seen as negated and counts as a verdict.
+- **Taken**: the text stands, decided before the conversion ("a FAITHFUL line naming its review (no NOT, no mere mention)"), and the code is to follow, filed as 527 T08.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes, by a rejected spec whose reviewer's NOT is bolded on its own being read as FAITHFUL at the push, the merge and the filing.
+- **Reopens**: a spec its reviewer passed is refused because its FAITHFUL round line also bolds a NOT that negates something other than the verdict (527 T08).

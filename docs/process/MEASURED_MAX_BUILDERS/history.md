@@ -52,6 +52,15 @@
 - **Rejected**: the all-calm step up alone: the readings are seldom calm together, and a step could stand for good.
 - **Reopens**: a step owed is still held an hour after its own reading cleared, no other reading holding the count down.
 
+## 2026-12-04: a new count is judged on the tasks landed alone (470 T106)
+
+- **Weighed**: a fifth builder judged on tasks landed an hour alone, or on that beside memory, build-slot waits and step-downs, as
+  the count of four had been held by a bar on peak memory.
+- **Taken**: the tasks landed alone, in `count_recorded`, on the GM's words of that day (`specs/503-top-level-tidy/rulings-2026-12-04.md`,
+  "The 5-builder trial, judged on task throughput alone (2026-12-04)"). `why.md` has the reason.
+- **Rejected**: the other readings as votes: a trial could show more tasks landed and still end at the old count.
+- **Reopens**: a count that landed more tasks an hour is measured to cost more later, in repairs or lost work, than it gained.
+
 ## 2026-12-04: two readings may be reported and step nothing (470 T106, T119)
 
 - **Weighed**: whether the build-slot waits and the host's io go on stepping the count, for a trial of five builders judged on task

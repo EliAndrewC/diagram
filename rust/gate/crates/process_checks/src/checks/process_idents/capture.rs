@@ -15,12 +15,15 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::names::STANDALONE;
+use l7r_records::features::task_view;
 
 use super::{format, review, DIR};
 
-// A feature and its task ids, `481 T10, T20` - a bare id after a comma continuing the feature before it.
+// A feature and its task ids, `481 T10, T20` - a bare id after a comma continuing the feature before it - or a standalone task's, `S12`.
 static IDS: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"\b(\d{3}) (T\d+(?:, T\d+)*)\b").unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(r"\b(\d{3}) (T\d+(?:, T\d+)*)\b|\b(S\d+)\b")
+        .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // A round arbiter's ruling named by its trigger, `ask:lane-ejects-develop-ticks`, its capitals and underscores its own
@@ -39,16 +42,25 @@ static MARKER: LazyLock<Regex> = LazyLock::new(|| {
 // One id `ids` reads: the feature, the number and the id as written.
 type HistoryRow = (String, u32, String);
 
+// What `IDS` found, as the feature and its list of ids: a standalone task's feature is the word `standalone`.
+fn found<'t>(c: &fancy_regex::Captures<'t>) -> (&'t str, &'t str) {
+    let group = |i: usize| c.get(i).map(|m| m.as_str());
+    match group(3) {
+        Some(id) => (STANDALONE, id),
+        None => (group(1).unwrap_or_default(), group(2).unwrap_or_default()),
+    }
+}
+
 // Each `<feature> T<n>` id of `text`, in order, each once by its number: the feature, the number and the id as written
-// (`483 T06`).
+// (`483 T06`); a standalone task's `S12` as `standalone S12`.
 pub(super) fn ids(text: &str) -> Vec<HistoryRow> {
     let mut out: Vec<HistoryRow> = Vec::new();
     for c in IDS.captures_iter(text).map_while(Result::ok) {
-        let group = |i: usize| c.get(i).map_or("", |m| m.as_str());
-        for t in group(2).split(", ") {
+        let (feature, list) = found(&c);
+        for t in list.split(", ") {
             let n = t.get(1..).and_then(|d| d.parse().ok()).unwrap_or(0);
-            if !out.iter().any(|(f, m, _)| f == group(1) && *m == n) {
-                out.push((group(1).to_owned(), n, format!("{} {t}", group(1))));
+            if !out.iter().any(|(f, m, _)| f == feature && *m == n) {
+                out.push((feature.to_owned(), n, format!("{feature} {t}")));
             }
         }
     }
@@ -58,10 +70,11 @@ pub(super) fn ids(text: &str) -> Vec<HistoryRow> {
 // The last `<feature> T<n>` id of `text`: the feature and the task, of a list its last.
 pub(super) fn last_id(text: &str) -> Option<(&str, &str)> {
     let c = IDS.captures_iter(text).map_while(Result::ok).last()?;
-    Some((c.get(1)?.as_str(), c.get(2)?.as_str().rsplit(", ").next()?))
+    let (feature, list) = found(&c);
+    Some((feature, list.rsplit(", ").next()?))
 }
 
-// The task number of a task box `- [ ] T<n> ...`, whether it is ticked, and its `T<n>` as written.
+// The task number of a task box `- [ ] T<n> ...`, or a standalone task's `S<n>`, whether it is ticked, and its id as written.
 fn task_box(line: &str) -> Option<(u32, bool, String)> {
     let rest = line.strip_prefix("- [")?;
     let mut chars = rest.chars();
@@ -70,16 +83,18 @@ fn task_box(line: &str) -> Option<(u32, bool, String)> {
         'x' | 'X' => true,
         _ => return None,
     };
-    let digits = chars.as_str().strip_prefix("] T")?;
+    let id = chars.as_str().strip_prefix("] ")?;
+    let digits = id.strip_prefix(['S', 'T'])?;
     let n: String = digits.chars().take_while(char::is_ascii_digit).collect();
     let after = digits[n.len()..].chars().next();
     if n.is_empty() || after.is_some_and(|c| c.is_ascii_alphanumeric()) {
         return None;
     }
-    Some((n.parse().ok()?, ticked, format!("T{n}")))
+    Some((n.parse().ok()?, ticked, id[..=n.len()].to_owned()))
 }
 
-// Every feature directory, in either layout of `specs/`, sorted, with its feature number: its path from `root`.
+// Every feature directory, in either layout of `specs/`, sorted, with its feature number: its path from `root`; the standalone tasks'
+// home last, by their word.
 pub(super) fn features(root: &Path) -> Vec<(String, String)> {
     let mut dirs: Vec<(String, String)> = l7r_records::features::feature_dirs(&root.join("specs"))
         .iter()
@@ -97,12 +112,30 @@ pub(super) fn features(root: &Path) -> Vec<(String, String)> {
         })
         .collect();
     dirs.sort();
+    let home = l7r_records::features::spec_dir::rel(root, STANDALONE);
+    dirs.push((STANDALONE.to_owned(), home));
     dirs
 }
 
-// A feature directory's task files, as paths from `root`: `tasks.md`, `tasks-done.md`, the open tasks' parts under `tasks/` (where
-// a split feature's open boxes stand), then the archive's parts in order.
-fn task_files(root: &Path, dir: &str) -> Vec<String> {
+// A feature directory's task files, as paths from `root`, each with its text: `tasks.md`, `tasks-done.md`, the open tasks' parts under
+// `tasks/` (where a split feature's open boxes stand), the archive's parts in order, then each task that is a file of its own, its
+// text the line a list would hold. Read as asked, since a reader mostly finds its line early.
+fn task_files<'r>(root: &'r Path, dir: &str) -> impl Iterator<Item = (String, String)> + 'r {
+    let own = task_view::of_dir(&root.join(dir));
+    list_files(root, dir)
+        .into_iter()
+        .map(|file| {
+            let text = std::fs::read_to_string(root.join(&file)).unwrap_or_default();
+            (file, text)
+        })
+        .chain(own.into_iter().map(|f| {
+            let line = task_view::line(&f);
+            (f.path, line)
+        }))
+}
+
+// The lists among them.
+fn list_files(root: &Path, dir: &str) -> Vec<String> {
     let mut out: Vec<String> = ["tasks.md", "tasks-done.md"]
         .iter()
         .map(|f| format!("{dir}/{f}"))
@@ -135,8 +168,7 @@ pub(super) fn md_files(root: &Path, sub: &str) -> Vec<String> {
 pub(super) fn check(root: &Path, problems: &mut Vec<String>) {
     let mut histories: BTreeMap<String, Option<Vec<HistoryRow>>> = BTreeMap::new();
     for (feature, dir) in features(root) {
-        for file in task_files(root, &dir) {
-            let text = std::fs::read_to_string(root.join(&file)).unwrap_or_default();
+        for (file, text) in task_files(root, &dir) {
             if !text.contains("changes ") {
                 continue;
             }
@@ -178,8 +210,7 @@ pub(super) fn task_line(
     n: u32,
 ) -> Option<(String, String)> {
     for (_, dir) in dirs.iter().filter(|(f, _)| f == feature) {
-        for file in task_files(root, dir) {
-            let text = std::fs::read_to_string(root.join(&file)).unwrap_or_default();
+        for (file, text) in task_files(root, dir) {
             let mut lines = text
                 .lines()
                 .skip_while(|l| task_box(l).is_none_or(|(t, ..)| t != n));

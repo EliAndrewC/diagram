@@ -2,6 +2,8 @@ The number of builders at once is a recorded setting, moved on what the machine 
 
 - `count_recorded`: the builder count is the setting `builders`, 4 where none is recorded (a GUESS). Every reader takes it from the
   record; no environment variable stands over it. To change it: `make builders-set N=<count> REASON="<why>"`.
+  A new count is judged on the tasks landed an hour alone; a kill by the memory guard also sends it back, and every other reading is
+  reported and sends no count back.
 - `filled_to_count`: free builder trees are filled up to the count and none past it. The count kept filled is the recorded one,
   lowered while the sampler steps it down, never raised past it.
 - `stepped_by_sampler`: the sampler steps the count kept filled down by one while another container is busy, while the host's io,

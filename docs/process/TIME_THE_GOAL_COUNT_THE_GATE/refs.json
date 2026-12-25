@@ -1,6 +1,19 @@
 {
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
-  "citations": [],
+  "citations": [
+    {
+      "file": "docs/process/performance-checklist.md",
+      "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.count_refuses -->"
+    },
+    {
+      "file": "docs/process/performance-checklist.md",
+      "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.time_is_the_goal -->"
+    },
+    {
+      "file": "docs/process/performance-checklist.md",
+      "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.timing_two_sided -->"
+    }
+  ],
   "named_by": [
     "docs/guidance/engine/performance.md",
     "docs/process/PERF_BOOKENDS_REQUIRED/CLAUDE.md",
@@ -8,7 +21,9 @@
     "docs/process/PERF_CALL_COUNTS_GATED/CLAUDE.md",
     "docs/process/PERF_CALL_COUNTS_GATED/history.md",
     "docs/process/PERF_CALL_COUNTS_GATED/ident.json",
-    "docs/process/PERF_CALL_COUNTS_GATED/refs.json"
+    "docs/process/PERF_CALL_COUNTS_GATED/refs.json",
+    "docs/process/performance-checklist.md",
+    "l7r/diagram/CLAUDE.md"
   ],
   "names": [
     {
@@ -28,5 +43,34 @@
       "name": "docs/settings/work-budget.json"
     }
   ],
-  "rules": []
+  "rules": [
+    {
+      "file": "docs/process/performance-checklist.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.count_refuses"
+    },
+    {
+      "file": "docs/process/performance-checklist.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.time_is_the_goal"
+    },
+    {
+      "file": "docs/process/performance-checklist.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.timing_two_sided"
+    },
+    {
+      "file": "l7r/diagram/CLAUDE.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered"
+    },
+    {
+      "file": "l7r/diagram/CLAUDE.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.count_refuses"
+    },
+    {
+      "file": "l7r/diagram/CLAUDE.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.time_is_the_goal"
+    },
+    {
+      "file": "l7r/diagram/CLAUDE.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.timing_two_sided"
+    }
+  ]
 }

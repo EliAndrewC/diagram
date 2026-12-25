@@ -1,20 +1,27 @@
 // A TASK FILE'S FILING AND TICK IN GIT'S HISTORY, read as its line's. The tools that ask history when a task was filed or ticked read
 // `git log -p` for the box lines that came or went in a feature's `tasks.md` and its archive. A task that is a file of its own is filed
 // by a file added and ticked by one moved to `closed/`, so [`as_lines`] rewrites such a diff to the lines a list would have shown, and
-// each reader keeps its own rules over one form.
+// each reader keeps its own rules over one form. A standalone task's file is filed and ticked the same way, between the two folders of
+// standalone tasks, and reads as a line of a list in their home ([`list_of`]).
 //
 // A file only edited shows no line: an edit of its header or its text is neither a filing nor a tick.
 //
 // THE LOG IS READ WITH `--no-renames`: a tick shown as a rename adds and removes no file.
 
 use super::archive::tasks_parts;
-use super::lookup::{read, task_file, Folder, Unit};
+use super::lookup::{read, standalone_home, task_file, Folder, Unit};
 use super::task_file::{self as file, Listed};
 use super::task_view::line;
 use super::tasks::{DONE, OPEN};
 
 // A feature's task files from its directory, for the pathspecs of a log read for them: the open ones, then the finished.
 pub const FILES: [&str; 2] = ["tasks/F*.md", "tasks/closed/F*.md"];
+
+// Git's pathspecs for the files of the standalone tasks, the open ones, then the finished: beside a feature's in a log read for both.
+pub const STANDALONE_FILES: [&str; 2] = [
+    ":(glob)specs/open/standalone-tasks/S*.md",
+    ":(glob)specs/closed/standalone-tasks/S*.md",
+];
 
 // How each line of one file's diff opens before its first hunk, and in a hunk.
 const HEADER: [&str; 8] = [
@@ -30,9 +37,13 @@ const HEADER: [&str; 8] = [
 const HUNK: &str = "@@ -";
 const BODY: [&str; 5] = ["+", "-", " ", "\\", HUNK];
 
-// The directory of the feature `path` is a task file of, and whether that task is open; none for any other path.
-fn home(path: &str) -> Option<(&str, bool)> {
+// The directory of the feature `path` is a task file of, or the standalone tasks' home where it is one's, and whether that task is open;
+// none for any other path.
+fn home(path: &str) -> Option<(String, bool)> {
     let read = read(path)?;
+    if matches!(read.unit, Unit::Standalone(_)) {
+        return Some((standalone_home().path, read.folder == Some(Folder::Open)));
+    }
     let rel = read
         .file
         .strip_prefix(tasks_parts::DIR)?
@@ -40,9 +51,28 @@ fn home(path: &str) -> Option<(&str, bool)> {
     let closed = rel
         .strip_prefix(Folder::Closed.name())
         .and_then(|r| r.strip_prefix('/'));
-    task_file(closed.unwrap_or(rel))
-        .filter(|_| matches!(read.unit, Unit::Feature(_)))
-        .map(|_| (read.home, closed.is_none()))
+    task_file(closed.unwrap_or(rel)).map(|_| (read.home.to_owned(), closed.is_none()))
+}
+
+// The feature that a file named in a log [`as_lines`] gave belongs to, by its directory's name, and the file inside it; a list of the
+// standalone tasks' belongs to their home, `standalone-tasks`. None for a path in no feature, or a feature's directory alone.
+#[must_use]
+pub fn list_of(path: &str) -> Option<(String, String)> {
+    let home = standalone_home();
+    if let Some(list) = path
+        .strip_prefix(&home.path)
+        .and_then(|rest| rest.strip_prefix('/'))
+        .filter(|list| [OPEN, DONE].contains(list))
+    {
+        return Some((home.name, list.to_owned()));
+    }
+    let read = read(path)?;
+    match read.unit {
+        Unit::Feature(name) if !read.file.is_empty() => {
+            Some((name.to_owned(), read.file.to_owned()))
+        }
+        _ => None,
+    }
 }
 
 // `log`, the output of a `git log -p`, with the diff of each task file that was added or removed as the diff of its line, added to or
@@ -83,11 +113,11 @@ pub fn as_lines(log: &str) -> String {
         let list = if open { OPEN } else { DONE };
         out.extend([
             "diff --git a/",
-            home,
+            &home,
             "/",
             list,
             " b/",
-            home,
+            &home,
             "/",
             list,
             "\n",

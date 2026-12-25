@@ -43,7 +43,7 @@ moved them (the last column); T64 does the research pages, and the source stays 
 | WHAT GOES TO THE GM, AND WHAT DOES NOT (2026-09-12) | work | `rulings-2026-09-12.md` | `GM_ESCALATIONS_FILTERED`, converted since; its rule `review_filtered` | moved by 516 T72: same; applied |
 | Built the same day, off the shelf (T28) (2026-08-26) | work | `rulings-2026-08-26.md` | NEW `CHECKS_RERUN_ONLY_WHAT_CHANGED`; the tool then adopted, `pytest-testmon`, went with the Python engine | moved: same; applied |
 | The quick tests in their own folder (2026-08-26) | work | `rulings-2026-08-26.md` | `docs/process/iteration-loop/part-1.md`; a question answered by measurement, and the Python tests it was about are gone: no rule | moved: same; the document names the file |
-| A task clock is read, never estimated - second incident (2026-08-27) | work | `rulings-2026-08-27.md` | `GATE_TIME_ATTRIBUTED`, waits | held, no words moved: 516 T76 |
+| A task clock is read, never estimated - second incident (2026-08-27) | work | `rulings-2026-08-27.md` | `GATE_TIME_ATTRIBUTED`, converted; its rule `clock_read` | moved by 516 T76: same; applied |
 | An inner function that is hard to test gets lifted out (2026-08-28) | work | `rulings-2026-08-28.md` | `COVERAGE_FLOOR_FULL`, converted; its rule `nothing_marked_out` | moved: same; applied |
 | The status line segment that disappears for a few seconds (2026-12-06) | work | `rulings-2026-12-06.md` | NEW `STATUS_SEGMENT_KEPT`; `docs/process/audits/status-segment-kept.md` is its audit | moved: same; applied |
 | The builder agent exists to control what each subagent loads (2026-12-04) | work | `rulings-2026-12-04.md` | NEW `AGENT_OMITS_ROOT_CLAUDE_MD`; `docs/process/audits/builder-agent.md` is its audit | moved: same; applied |
@@ -72,11 +72,11 @@ moved them (the last column); T64 does the research pages, and the source stays 
 | A homestead is given all it has before the next is placed (2026-09-12) | maps | `rulings-2026-09-12.md` | NEW `HOMESTEAD_PLACED_WHOLE` | moved: same; applied |
 | The tooling's overall size is not a concern; it will be extracted as its own project (2026-12-09) | work | held: `specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md` | `CLAUDE.md`; its line on the tooling's size, which names the old folder and is to name the request | in place before T43: same; applied |
 | THE GM STARTS WORK AND LEAVES (2026-08-23) | work | `rulings-2026-08-23.md` | NEW `FEATURE_RUN_UNATTENDED`; `GM_ESCALATIONS_FILTERED` keeps such a question from him | moved: same; applied |
-| A README is written by a human, for a human (2026-08-24) | work | `rulings-2026-08-24.md` | `README_WRITTEN_BY_GM`, waits | held, no words moved: 516 T78 |
+| A README is written by a human, for a human (2026-08-24) | work | `rulings-2026-08-24.md` | `README_WRITTEN_BY_GM`, converted; its rule `readme_refused` | moved by 516 T78: same; applied |
 | Upkeep of a governing document needs no new version (2026-09-06) | work | `rulings-2026-09-06.md` | nothing: the document it speaks of was retired by feature 496 | moved: same; nothing to apply it |
 | The held follow-ups: the fixes, the defects, the trial and the measurements released (2026-12-03) | work | `rulings-2026-12-03.md` | `docs/process/process-decisions/part-8.md`; ONE ACT, done | moved: same; one act, the record names the file |
 | Every launch puts what never changes first and what changes last, for the prompt cache (2026-12-04) | work | `rulings-2026-12-04.md` | `AGENT_SHARED_PROMPT_IN_FILE`, converted since | moved: same; applied |
-| The 5-builder trial, judged on task throughput alone (2026-12-04) | work | `rulings-2026-12-04.md` | `MEASURED_MAX_BUILDERS`, waits | held, no words moved: 516 T80 |
+| The 5-builder trial, judged on task throughput alone (2026-12-04) | work | `rulings-2026-12-04.md` | `MEASURED_MAX_BUILDERS`, converted; its rule `count_recorded` | moved by 516 T80: same; applied |
 | How a shakedown run is measured (2026-12-05) | work | `rulings-2026-12-05/part-2.md` | `docs/process/process-decisions/part-9.md`; a description of a kind of run; nothing holds it, so no decision | moved: same; the document names the file |
 | Validation skips the hook tests when no hook changed (2026-12-05) | work | `rulings-2026-12-05/part-2.md` | `HOOK_SUITES_RUN_BY_CHANGE`, waits | held, no words moved: 516 T82 |
 | Validation re-runs only what the fix-up touched (2026-12-05) | work | held: `rulings-2026-12-05/part-1.md` | NEW `CHECKS_RERUN_ONLY_WHAT_CHANGED` | in place before T43: same; applied |

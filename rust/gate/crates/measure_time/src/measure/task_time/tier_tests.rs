@@ -575,6 +575,7 @@ fn a_carry_is_the_task_whose_done_row_it_names() {
         ("from", "make carry FROM=/x/pool-t1"),
         ("sha", "make carry COMMIT=CCCC2222"),
         ("ref", "make carry COMMIT=refs/l7r/done/451-T7"),
+        ("alone", "make carry COMMIT=refs/l7r/done/standalone-S2"),
         ("branch", "make carry COMMIT=task/451-T3+T4"),
         ("cross", "make carry COMMIT=refs/heads/task/451-T6+464-T82"),
         ("late", "make carry FROM=/x/pool-t3/"),
@@ -601,7 +602,7 @@ fn a_carry_is_the_task_whose_done_row_it_names() {
     };
     let runs = Runs {
         runs: [
-            "from", "sha", "ref", "branch", "cross", "late", "none", "short",
+            "from", "sha", "ref", "alone", "branch", "cross", "late", "none", "short",
         ]
         .map(run)
         .to_vec(),
@@ -615,6 +616,7 @@ fn a_carry_is_the_task_whose_done_row_it_names() {
         ("from", "451 T1"),
         ("sha", "451 T5"),
         ("ref", "451 T7"),
+        ("alone", "standalone S2"),
         ("branch", "451 T3,T4"),
         ("cross", "451 T6,464:T82"),
         ("late", "451 T9"),
