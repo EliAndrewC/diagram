@@ -161,3 +161,10 @@ The rule stands in `build-slot.sh` (`_build_slot_busy`, `_build_slot_turn`) and 
 
 Price: two or three more lock looks at each poll. Falsifier: a cargo that has compiled nothing for minutes, waiting on a `.cargo-lock`, with a
 token held by its launcher; or a build that waits on a turn nobody compiles under.
+
+## The critical slot, measured after a week (494 T06, 2026-12-25)
+
+The slot kept for promotion (477 T676) stays. It ended the waits of the tier's checks for a slot, and the memory in use is only 0.06 GiB higher
+with it held at the same compilers and trees. The tier still waits 13.2% of its runs' time (675 of 5,119 minutes, 12-20 to 12-24; 12.9% before the
+slot), now for a compiler place. No log says who held the two critical places, so no lever is taken yet: S130 has a wait name them first. The
+figures: `docs/records/measurements/2026-12-25/494-t06-critical-slot/results.md`.
