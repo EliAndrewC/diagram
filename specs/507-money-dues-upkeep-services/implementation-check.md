@@ -1,3 +1,5 @@
+- 0256: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'hinoki bark|shingle roof|tannin|red ocher|bengara' l7r pool (hits: glossary entries only, most of them on tanning)
+- 0268: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'kagura hall|sanctuary cost|carving price|roof cost|finish cost' l7r pool (no hits)
 - 0403: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'tegata|sekisho|toll' l7r pool
 - 0404: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'lawsuit|kujiyado|litigant' l7r pool
 - 0405: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'guild share|kabu|license fee' l7r pool

@@ -25082,7 +25082,7 @@
   ]
  },
  "surety": {
-  "def": "A person who promises to answer for another's debt if the debtor does not pay. To stand surety is to make that promise.",
+  "def": "A person who promises to answer for another, by paying a debt the other does not pay or by taking the blame for the other's conduct. To stand surety is to make that promise.",
   "variants": [
    "surety",
    "sureties"
@@ -27702,6 +27702,13 @@
   "def": "One of the twelve two-hour divisions of the old Japanese day, about 7 to 9 in the morning.",
   "variants": [
    "hour of the dragon"
+  ]
+ },
+ "bailer": {
+  "def": "A laborer who lifts out the water that seeps into a mine, so that the digging can go on.",
+  "variants": [
+   "bailer",
+   "bailers"
   ]
  }
 }

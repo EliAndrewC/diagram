@@ -252,6 +252,8 @@ bag net	bag net
 bag nets	bag net
 baidie	bodie
 baidu baike	Baidu Baike
+bailer	bailer
+bailers	bailer
 bailey	bailey
 baileys	bailey
 bailiff	bailiff
