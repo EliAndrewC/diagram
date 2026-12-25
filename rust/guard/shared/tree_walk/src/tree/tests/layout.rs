@@ -52,12 +52,11 @@ fn a_cd_into_a_layout_tree_is_left_and_a_write_there_allowed() {
         &m,
         Some(&c),
         "/home/u",
-        true,
     );
     assert_eq!((v.verdict, v.reason), ("allow", "no-write-in-main"));
     // a write standing in the mirror goes to the layout tree, and a cd into a layout tree in the same command is left as written
     let cmd = format!("cd {m}/.worktrees/b1 && ls; cd {m} && touch b");
-    let v = judge(&input(&cmd, "/tmp"), &m, Some(&c), "/home/u", true);
+    let v = judge(&input(&cmd, "/tmp"), &m, Some(&c), "/home/u");
     assert_eq!((v.verdict, v.reason), ("rewrite", "moved-to-clone"));
     assert_eq!(
         v.command.as_deref(),
@@ -69,7 +68,6 @@ fn a_cd_into_a_layout_tree_is_left_and_a_write_there_allowed() {
         &m,
         Some(&c),
         "/home/u",
-        true,
     );
     assert_eq!((v.verdict, v.prepended), ("rewrite", Some(true)));
     assert_eq!(

@@ -10,7 +10,7 @@
 // The word table is a file of its own, `house_style_words.tsv`, because the push's delta check reads it too, so that the two never
 // disagree on a word.
 
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
@@ -19,6 +19,7 @@ use serde_json::Value;
 use crate::protocol::{Answer, Event, Guard};
 use l7r_base::escape::drop_search_segments;
 use l7r_base::log;
+use l7r_base::regex::Lazy;
 use l7r_base::session::Session;
 use l7r_base::shape::quoted_spans;
 use l7r_base::state::field;
@@ -45,6 +46,10 @@ fn found(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
+fn has_dash(text: &str) -> bool {
+    text.contains(['\u{2014}', '\u{2013}'])
+}
+
 // (the spelling corrected, the house form), in the table's order.
 // PROCESS: HOUSE_STYLE_CORRECTED.american_spellings
 static PAIRS: LazyLock<Vec<(&'static str, &'static str)>> = LazyLock::new(|| {
@@ -53,20 +58,46 @@ static PAIRS: LazyLock<Vec<(&'static str, &'static str)>> = LazyLock::new(|| {
         .filter_map(|l| l.split_once('\t'))
         .collect()
 });
-// Each pair's whole-word pattern, in the table's order.
-static PAIR_PATTERNS: LazyLock<Vec<(Regex, &'static str, &'static str)>> = LazyLock::new(|| {
+// Each whole word of a text, and each forbidden dash. The table is asked of a word read here, never a pattern a pair: a pattern with a
+// word boundary is built as many engines (`l7r_base::regex`), and the table's own took most of a corrected call (491 T78).
+static WORD: LazyLock<Regex> = LazyLock::new(|| re(&format!(r"\w+|[{DASHES}]")));
+
+// The table's row for a word, its case ignored: its place in the table and its house form.
+fn listed(word: &str) -> Option<(usize, &'static str)> {
     PAIRS
         .iter()
-        .map(|(b, a)| (re(&format!(r"(?i)\b{}\b", fancy_regex::escape(b))), *b, *a))
+        .enumerate()
+        .find(|(_, (british, _))| word.eq_ignore_ascii_case(british))
+        .map(|(row, (_, amer))| (row, *amer))
+}
+
+// Every whole word and forbidden dash of `text`, with where it starts.
+fn words(text: &str) -> impl Iterator<Item = (usize, &str)> {
+    WORD.find_iter(text)
+        .map_while(Result::ok)
+        .map(|m| (m.start(), m.as_str()))
+}
+
+// The table's rows that `text` holds a word of, in the table's order.
+fn rows(text: &str) -> BTreeSet<usize> {
+    words(text)
+        .filter_map(|(_, w)| listed(w).map(|(row, _)| row))
         .collect()
-});
-pub static WORDS: LazyLock<Regex> = LazyLock::new(|| {
-    let list: Vec<String> = PAIRS
-        .iter()
-        .map(|(b, _)| fancy_regex::escape(b).into_owned())
-        .collect();
-    re(&format!(r"(?i)\b({})\b|[{DASHES}]", list.join("|")))
-});
+}
+
+// Every word of the table and every forbidden dash in `text`, in order, as written.
+fn marks(text: &str) -> impl Iterator<Item = &str> {
+    words(text)
+        .map(|(_, w)| w)
+        .filter(|w| [EM, EN].contains(w) || listed(w).is_some())
+}
+
+// Whether `text` holds a word of the table or a forbidden dash.
+#[must_use]
+pub fn has_mark(text: &str) -> bool {
+    marks(text).next().is_some()
+}
+
 // git by its name however it is spelled, with a closing quote: `\git grep` and `$(/usr/bin/git grep ...)` are searches too, and
 // their patterns must not be corrected.
 // PROCESS: HOUSE_STYLE_CORRECTED.names_left
@@ -79,41 +110,67 @@ static LEAD: LazyLock<Regex> = LazyLock::new(|| {
     ))
 });
 // PROCESS: HOUSE_STYLE_CORRECTED.names_left
-static HELD_SHAPES: LazyLock<Vec<Regex>> = LazyLock::new(|| {
-    vec![
-        re(&format!(
-            r"\$\(\s*(?:{}|{}\s+)*(?:{SEARCHERS})\b[^)]*\)",
-            l7r_base::spelled::WRAPPER_WORDS,
-            *GIT
-        )),
-        re(r"[\w\\.?*+-]+(?:\\?\|[\w\\.?*+-]+)+"),
+// Each is built only for a command holding what every match of it holds: the search in `$(...)` alone took 28.7 ms
+// to build, unoptimized (measured 2026-12-25, a probe timing each build, 491 T78).
+static HELD_SHAPES: [Lazy; 6] = [
+    Lazy::new(
+        |c| c.contains("$("),
+        || {
+            re(&format!(
+                r"\$\(\s*(?:{}|{}\s+)*(?:{SEARCHERS})\b[^)]*\)",
+                l7r_base::spelled::WRAPPER_WORDS,
+                *GIT
+            ))
+        },
+    ),
+    Lazy::new(
+        |c| c.contains('|'),
+        || re(r"[\w\\.?*+-]+(?:\\?\|[\w\\.?*+-]+)+"),
+    ),
+    Lazy::new(has_dash, || {
         re(&format!(
             r"\[[^\]\n]*[{DASHES}][^\]\n]*\]|\$'[^'\n]*[{DASHES}][^'\n]*'"
-        )),
-        re(&format!(r#"(['"])[{DASHES}]\1"#)),
-        re(
-            r"[\w.~$-]*/[\w./~$-]+|[\w-]+\.(?:md|py|sh|html|json|jsonl|txt|toml|js|css|ya?ml|csv)\b",
-        ),
-        re(r#"(['"])[\w\\.?*+()\[\]{}|-]{1,40}\1"#),
-    ]
-});
+        ))
+    }),
+    Lazy::new(has_dash, || re(&format!(r#"(['"])[{DASHES}]\1"#))),
+    Lazy::new(
+        |c| c.contains(['/', '.']),
+        || {
+            re(
+                r"[\w.~$-]*/[\w./~$-]+|[\w-]+\.(?:md|py|sh|html|json|jsonl|txt|toml|js|css|ya?ml|csv)\b",
+            )
+        },
+    ),
+    Lazy::new(
+        |c| c.contains(['\'', '"']),
+        || re(r#"(['"])[\w\\.?*+()\[\]{}|-]{1,40}\1"#),
+    ),
+];
 // A Python `re` call up to the opening quote of its pattern argument. The argument itself is read by a scan (`re_call_patterns`),
 // because a pattern that matches a quoted string backtracks: on a quote that nothing closes, followed by a long run of escapes, it
 // ran for more than 30 seconds.
-static RE_CALL: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r#"re\.(?:compile|search|match|fullmatch|split|sub|subn|findall|finditer)\(\s*[rbuf]{0,2}['"]"#,
-    )
-});
-static HEREDOC_BODY: LazyLock<Regex> =
-    LazyLock::new(|| re(r#"(?s)<<-?\s*(['"]?)(\w+)\1[^\n]*\n(.*?)\n[ \t]*\2\b"#));
+static RE_CALL: Lazy = Lazy::new(
+    |c| c.contains("re."),
+    || {
+        re(
+            r#"re\.(?:compile|search|match|fullmatch|split|sub|subn|findall|finditer)\(\s*[rbuf]{0,2}['"]"#,
+        )
+    },
+);
+static HEREDOC_BODY: Lazy = Lazy::new(
+    |c| c.contains("<<"),
+    || re(r#"(?s)<<-?\s*(['"]?)(\w+)\1[^\n]*\n(.*?)\n[ \t]*\2\b"#),
+);
 static SEPARATOR: LazyLock<Regex> = LazyLock::new(|| re(r"&&|\|\||;|\||\n"));
 static SED_EXEC: LazyLock<Regex> = LazyLock::new(|| re(r"-exec\s+sed\b"));
-static HEREDOC_TO: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r#"(?:\b(?:cat|tee)\s+(?:-a\s+)?(?:>>?\s*)?(?P<p1>/\S+)\s*<<-?\s*(?P<q1>['"]?)(?P<t1>\w+)\k<q1>|\bcat\s*<<-?\s*(?P<q2>['"]?)(?P<t2>\w+)\k<q2>\s*>>?\s*(?P<p2>/\S+))[^\n]*\n"#,
-    )
-});
+static HEREDOC_TO: Lazy = Lazy::new(
+    |c| c.contains("<<"),
+    || {
+        re(
+            r#"(?:\b(?:cat|tee)\s+(?:-a\s+)?(?:>>?\s*)?(?P<p1>/\S+)\s*<<-?\s*(?P<q1>['"]?)(?P<t1>\w+)\k<q1>|\bcat\s*<<-?\s*(?P<q2>['"]?)(?P<t2>\w+)\k<q2>\s*>>?\s*(?P<p2>/\S+))[^\n]*\n"#,
+        )
+    },
+);
 // A name is a file, never a directory on the way to one: in `/tmp/t42/run.py8Q/diagram/...` the letters `.py` are part of a
 // temporary directory's random name, and reading `/tmp/t42/run.py` as the file would judge a write to the project as one outside it.
 // The extension takes the word characters after it (`.jsonl`, `.pyc`), so that a longer extension is still read as a file's.
@@ -188,15 +245,18 @@ fn correct_plain(text: &str) -> (String, Vec<String>) {
             notes.push(format!("{name} -> hyphen"));
         }
     }
-    for (pattern, brit, amer) in PAIR_PATTERNS.iter() {
-        if found(pattern, &text) {
-            text = sub_all(pattern, &text, &|m| cased(m, amer));
-            // each word in a code span, which names it: a notice that quoted a British word bare would put it into every record that
-            // keeps the notice (`docs/records/guard-messages.tsv`), and the push's delta check reads those
-            notes.push(format!("`{brit}` -> `{amer}`"));
-        }
+    // each word in a code span, which names it: a notice that quoted a British word bare would put it into every record that
+    // keeps the notice (`docs/records/guard-messages.tsv`), and the push's delta check reads those
+    let rows = rows(&text);
+    if rows.is_empty() {
+        return (text, notes);
     }
-    (text, notes)
+    notes.extend(rows.into_iter().map(|row| {
+        let (brit, amer) = PAIRS[row];
+        format!("`{brit}` -> `{amer}`")
+    }));
+    let house = |w: &str| listed(w).map_or_else(|| w.to_owned(), |(_, amer)| cased(w, amer));
+    (sub_all(&WORD, &text, &house), notes)
 }
 
 // The corrected text and what was corrected, the spans exactly as they are.
@@ -259,18 +319,10 @@ pub fn british_outside_quotes(text: &str, prose: bool) -> Vec<(usize, String, St
         .chain(SOURCE_BLOCK.find_iter(text).map_while(Result::ok))
         .map(|m| (m.start(), m.end()))
         .collect();
-    let mut out: Vec<(usize, String, String)> = PAIR_PATTERNS
-        .iter()
-        .flat_map(|(p, _, amer)| {
-            p.find_iter(text)
-                .map_while(Result::ok)
-                .map(|m| (m.start(), m.as_str().to_owned(), cased(m.as_str(), amer)))
-        })
+    words(text)
+        .filter_map(|(at, w)| listed(w).map(|(_, amer)| (at, w.to_owned(), cased(w, amer))))
         .filter(|(at, _, _)| !held.iter().any(|(a, b)| a <= at && at < b))
-        .collect();
-    out.sort();
-    out.dedup();
-    out
+        .collect()
 }
 
 // Text a recorder writes into a JSON record, in the house style: as [`americanize`], but a straight-quoted span is corrected too. The
@@ -404,7 +456,10 @@ fn held_ranges(cmd: &str) -> Vec<Held> {
 // closes holds nothing, and the search goes on just past the start of that call.
 fn re_call_patterns(cmd: &str) -> Vec<Held> {
     let (mut out, mut from) = (Vec::new(), 0);
-    while let Ok(Some(m)) = RE_CALL.find_from_pos(cmd, from) {
+    let Some(call) = RE_CALL.on(cmd) else {
+        return out;
+    };
+    while let Ok(Some(m)) = call.find_from_pos(cmd, from) {
         let quote = m.end() - 1;
         if let Some(&(0, close)) = quoted_spans(&cmd[quote..]).first() {
             out.push((m.start(), quote + close + 1, Kind::Mention));
@@ -443,15 +498,14 @@ fn unique(items: Vec<String>) -> Vec<String> {
 // (the command to run, the corrections made, the words warned on and left as typed).
 // PROCESS: HOUSE_STYLE_CORRECTED.fix_warned
 fn plan(cmd: &str, spans: &Regex) -> (String, Vec<String>, Vec<String>) {
-    if !found(&WORDS, cmd) {
+    if !has_mark(cmd) {
         return (cmd.to_owned(), Vec::new(), Vec::new());
     }
     // Both spellings in one command make it a fix however it is written, as a `sed` is, and correcting a fix could make it do nothing.
+    let typed: HashSet<String> = words(cmd).map(|(_, w)| w.to_ascii_lowercase()).collect();
     let mut both: Vec<String> = PAIRS
         .iter()
-        .filter(|(w, a)| {
-            found(&re(&format!(r"(?i)\b{w}\b")), cmd) && found(&re(&format!(r"(?i)\b{a}\b")), cmd)
-        })
+        .filter(|(w, a)| typed.contains(*w) && typed.contains(*a))
         .map(|(w, _)| (*w).to_owned())
         .collect();
     if !both.is_empty() {
@@ -469,7 +523,7 @@ fn plan(cmd: &str, spans: &Regex) -> (String, Vec<String>, Vec<String>) {
     let (mut out, mut notes, mut warned, mut last) = (String::new(), Vec::new(), Vec::new(), 0);
     for (a, b, kind) in ranges {
         let piece = &cmd[last..a];
-        if found(&WORDS, piece) {
+        if has_mark(piece) {
             let (fixed, got) = correct_plain(piece);
             out += &fixed;
             notes.extend(got);
@@ -477,12 +531,7 @@ fn plan(cmd: &str, spans: &Regex) -> (String, Vec<String>, Vec<String>) {
             out += piece;
         }
         if kind == Kind::Warn {
-            warned.extend(
-                WORDS
-                    .find_iter(&cmd[a..b])
-                    .map_while(Result::ok)
-                    .map(|m| m.as_str().to_lowercase()),
-            );
+            warned.extend(marks(&cmd[a..b]).map(str::to_ascii_lowercase));
         }
         out += &cmd[a..b];
         last = b;
@@ -569,19 +618,13 @@ fn word_hits(visible: &str) -> Vec<String> {
     if visible.contains(EN) {
         hits.push("en-dash (U+2013)".to_owned());
     }
-    hits.extend(
-        PAIR_PATTERNS
-            .iter()
-            .filter(|(p, _, _)| found(p, visible))
-            .map(|(_, b, _)| (*b).to_owned()),
-    );
+    hits.extend(rows(visible).into_iter().map(|row| PAIRS[row].0.to_owned()));
     hits
 }
 
 // Whether lower-cased input text holds a word of the table or a forbidden dash at all.
 fn can_hit(text: &str) -> bool {
-    text.contains(['\u{2014}', '\u{2013}'])
-        || PAIRS.iter().any(|(british, _)| text.contains(british))
+    has_dash(text) || PAIRS.iter().any(|(british, _)| text.contains(british))
 }
 
 // The keys a non-Bash call carries its text in: an Edit's, a Write's and a NotebookEdit cell's.

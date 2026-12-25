@@ -13,7 +13,7 @@ use serde_json::{json, Value};
 use crate::suite_tools::deps::tool_root;
 use l7r_base::session::Session;
 use l7r_base::tool::ask;
-use l7r_hooks::guards::house_style_hooks::WORDS;
+use l7r_hooks::guards::house_style_hooks::has_mark;
 use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
 use l7r_tree_walk::tree::walk;
 
@@ -116,7 +116,7 @@ pub fn window_commands(days: f64, projects: &Path, now: SystemTime) -> Vec<Strin
         let text = String::from_utf8_lossy(&std::fs::read(path).unwrap_or_default()).into_owned();
         for line in text.lines().filter(|l| l.contains("\"Bash\"")) {
             for command in commands_in(line) {
-                if WORDS.is_match(&command).unwrap_or(false) && seen.insert(command.clone()) {
+                if has_mark(&command) && seen.insert(command.clone()) {
                     out.push(command);
                 }
             }

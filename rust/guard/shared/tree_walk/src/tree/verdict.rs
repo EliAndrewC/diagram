@@ -69,14 +69,14 @@ fn lands_in_main(t: &Target) -> bool {
     t.class == "main" && t.how != "read"
 }
 
-// The verdict for one hook input; `resolved` says the caller already tried to find the clone.
+// The verdict for one hook input. `clone` finds the session's clone and is asked only of a write that lands in main by where the shell
+// stands, once the command is walked: asked by a second call, as it was, it walked every such command twice (491 T78).
 #[must_use]
 pub fn judge(
     input: &Value,
     main: &str,
-    clone: Option<&str>,
+    clone: impl FnOnce() -> Option<String>,
     home: &str,
-    resolved: bool,
 ) -> Verdict {
     let ti = input.get("tool_input").cloned().unwrap_or(Value::Null);
     let cmd = ti.get("command").and_then(Value::as_str).unwrap_or("");
@@ -100,36 +100,36 @@ pub fn judge(
         cause: "",
         cwd: start.map(str::to_owned),
         walk: w.clone(),
-        clone: clone.map(str::to_owned),
+        clone: None,
         prepended: None,
         command: None,
     };
-    let mut out = |verdict, reason, cause| {
-        (v.verdict, v.reason, v.cause) = (verdict, reason, cause);
-        v.clone()
+    let out = |v: Verdict, verdict, reason, cause| Verdict {
+        verdict,
+        reason,
+        cause,
+        ..v
     };
     // PROCESS: SESSION_WRITES_IN_OWN_TREE.named_refused
     if named {
-        return out("refuse", "named-main", "named");
+        return out(v, "refuse", "named-main", "named");
     }
     // PROCESS: SESSION_WRITES_IN_OWN_TREE.landing_judged
     if !shell {
-        return out("allow", "no-write-in-main", "");
+        return out(v, "allow", "no-write-in-main", "");
     }
     let cause = if w.cd_into_main { "cd" } else { "standing" };
     // PROCESS: SESSION_WRITES_IN_OWN_TREE.unmovable_refused
-    let Some(clone) = clone else {
-        return out(
-            if resolved { "refuse" } else { "needs-clone" },
-            "clone-unresolved",
-            cause,
-        );
+    v.clone = clone();
+    let Some(clone) = v.clone.clone() else {
+        return out(v, "refuse", "clone-unresolved", cause);
     };
+    let clone = clone.as_str();
     if !Path::new(clone).join(".git").exists() {
-        return out("refuse", "clone-missing", cause);
+        return out(v, "refuse", "clone-missing", cause);
     }
     if FUNCTION_DEF.is_match(cmd) {
-        return out("refuse", "shape", cause);
+        return out(v, "refuse", "shape", cause);
     }
     // PROCESS: SESSION_WRITES_IN_OWN_TREE.write_moved
     let mut new = rewrite_cds(cmd, main, clone);
@@ -150,7 +150,7 @@ pub fn judge(
         w2 = walk_judged(&new, start, main, home);
     }
     if w2.targets.iter().any(lands_in_main) {
-        return out("refuse", "shape", cause); // the rewrite still lands in main: never return it
+        return out(v, "refuse", "shape", cause); // the rewrite still lands in main: never return it
     }
     v.prepended = Some(prepended);
     v.command = Some(new);

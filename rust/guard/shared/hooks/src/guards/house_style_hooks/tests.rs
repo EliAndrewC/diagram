@@ -271,6 +271,62 @@ fn case_is_kept() {
     assert!(exempt("a/house_style_words.tsv") && !exempt("a/other.rs"));
 }
 
+// The table is asked of whole words read by one pattern. Catches a row that is no plain lower-case word, which no word read would ever
+// equal; a house form that is itself a row, which one pass over the text would leave; and a pattern built for a row, 43 of which took
+// most of a corrected call (491 T78).
+#[test]
+fn the_table_is_asked_of_whole_words_and_builds_no_pattern_a_row() {
+    // Asserts HOUSE_STYLE_CORRECTED.american_spellings.
+    for (british, american) in super::PAIRS.iter() {
+        assert!(british.bytes().all(|b| b.is_ascii_lowercase()), "{british}");
+        assert_eq!(super::listed(american), None, "{american}");
+        let upper = british.to_uppercase();
+        let text = format!("a {british}, x{british} {british}_y \u{e9}{british} ({upper}-z)");
+        let want = format!(
+            "a {american}, x{british} {british}_y \u{e9}{british} ({}-z)",
+            american.to_uppercase()
+        );
+        assert_eq!(super::americanize(&text), want);
+        assert_eq!(
+            run(&format!("echo '{british} {american}' > a.md")).2,
+            [*british]
+        );
+    }
+    let built = l7r_base::regex::BUILT.lock().unwrap().clone();
+    let a_row = |p: &&String| super::PAIRS.iter().any(|(b, _)| p.contains(b));
+    assert_eq!(built.iter().find(a_row), None);
+}
+
+// Catches a held shape built for a command that could hold no match of it (the `$(...)` search takes longest of all to build), and one
+// skipped for a command that does hold it.
+#[test]
+fn a_held_shape_is_built_only_for_a_command_that_could_hold_it() {
+    // Asserts HOUSE_STYLE_CORRECTED.names_left.
+    let holding = [
+        "$(grep -l x)",
+        "a|b",
+        "[a\u{2014}]",
+        "'\u{2013}'",
+        "a/b.md",
+        "'x'",
+    ];
+    for (shape, text) in super::HELD_SHAPES.iter().zip(holding) {
+        assert!(shape.on("echo x").is_none(), "{text}");
+        assert!(shape.is_match(text), "{text}");
+    }
+}
+
+// Catches notes in the text's order where they stand in the table's, and a word found twice told twice.
+#[test]
+fn the_notes_stand_in_the_table_s_order_each_once() {
+    // Asserts HOUSE_STYLE_CORRECTED.american_spellings.
+    let ((first, a), (second, b)) = (super::PAIRS[0], super::PAIRS[2]);
+    let (text, notes) = super::correct_plain(&format!("{second} {first} {second}"));
+    assert_eq!(text, format!("{b} {a} {b}"));
+    let note = |w: &str, h: &str| format!("`{w}` -> `{h}`");
+    assert_eq!(notes, [note(first, a), note(second, b)]);
+}
+
 #[test]
 fn a_dash_takes_the_whitespace_python_counts_around_it() {
     // Asserts HOUSE_STYLE_CORRECTED.hyphens_only.

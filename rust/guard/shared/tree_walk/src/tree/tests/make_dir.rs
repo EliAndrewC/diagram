@@ -2,8 +2,8 @@
 // D` and an unambiguous prefix of it (`--di=D`). Each is relative to the one before (`-C a -C b` is `a/b`), and an absolute one
 // starts afresh. They are read anywhere among the goals (`x -C a`) and inside a cluster (`-sC a`, `-sCa`), but not past `--`.
 
-use super::super::{judge, walk};
-use super::{input, mirror};
+use super::super::walk;
+use super::{input, judge, mirror};
 
 #[test]
 fn a_make_runs_where_its_own_directory_options_say() {
@@ -79,7 +79,6 @@ fn a_make_runs_where_its_own_directory_options_say() {
         &main,
         Some(&clone),
         home,
-        true,
     );
     assert_eq!((named.verdict, named.reason), ("refuse", "named-main"));
     let locked = judge(
@@ -90,7 +89,6 @@ fn a_make_runs_where_its_own_directory_options_say() {
         &main,
         Some(&clone),
         home,
-        true,
     );
     assert_eq!((locked.verdict, locked.reason), ("refuse", "named-main"));
     let away = judge(
@@ -98,7 +96,6 @@ fn a_make_runs_where_its_own_directory_options_say() {
         &main,
         Some(&clone),
         home,
-        true,
     );
     assert_eq!((away.verdict, away.reason), ("allow", "no-write-in-main"));
 }

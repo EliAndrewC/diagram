@@ -1320,6 +1320,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T78 (491 T58's timing: the guard tests that start no process and stayed slow)": {
+   "sha256": "0619bbc0838d93bfb79bccddde84db31239dcef01186f5e7e2e17f52cb4476b7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T78 Approach (checklist part A)": {
+   "sha256": "0c2064a8c7e926adf865a1981c3d76e39edca889819c19b581b8f6540ffa4c7d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T78 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "b73ac4c6498133b8baf1502cbd9f3b484f33550de4a80cd352eda901ad72286d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -9249,6 +9267,130 @@
      "why": "Drops no test from the work and keeps FR-006's before and after."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T78 (491 T58's timing: the guard tests that start no process and stayed slow)",
+    "### T78 Approach (checklist part A)",
+    "### T78 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "House style reads the words of a text once and looks each up in the table, in place of a pattern per word",
+     "class": "within",
+     "why": "Removes the repeated work the task line asks to find; the same words are corrected."
+    },
+    {
+     "id": "D2",
+     "summary": "A word typed with the long s or the Kelvin sign is no longer taken for the table's",
+     "class": "within",
+     "why": "A difference no one would see, not a defect; no exactness standard applies."
+    },
+    {
+     "id": "D3",
+     "summary": "The held shapes, heredoc patterns and re. call are built lazily, only for a command holding what every match holds",
+     "class": "within",
+     "why": "Removes work; a test holds each shape built for a command it matches."
+    },
+    {
+     "id": "D4",
+     "summary": "The stdin test reads its rows copied to a fixture, each naming its corpus and number; the assertions stand",
+     "class": "within",
+     "why": "The same rows and assertions, without parsing whole corpora."
+    },
+    {
+     "id": "D5",
+     "summary": "Every other site was searched and no other guard changed",
+     "class": "within",
+     "why": "The search was done and its result and method stated; nothing left out."
+    },
+    {
+     "id": "D6",
+     "summary": "The stdin test is called done: the task line's figures, scaled by the shares, 'come inside the bar too, the stdin test by little' (checklist part A item 9)",
+     "class": "narrowing",
+     "why": "The arithmetic is wrong: 194 ms x 38/64 = 115 ms, over 100 ms (house style is 174 x 56/109 = 89 ms, inside). The GM: 'definitely fixing anything over 100ms'. This test was already 64 ms on this host before the change, so 38 ms here does not show that the 194 ms the task was filed on comes under the bar.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "D7",
+     "summary": "Both tests stop at 56 and 38 ms, the bar taken as 100 ms, with 'Found and left? none' and no word on 10 ms",
+     "class": "narrowing",
+     "why": "The GM: 'definitely fixing anything over 100ms and probably anything over 10ms if that seems doable'. His own condition is doability, and the plan never says whether going further is doable or where the remaining time goes. The bar is also credited to FR-001, which is about running no git or make subprocess and names no time; 100 ms is the task line's, the session's words.",
+     "ruling": "NOT LEGITIMATE"
+    }
+   ],
+   "tasks": [
+    "T78"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T78 (491 T58's timing: the guard tests that start no process and stayed slow)",
+    "### T78 Approach (checklist part A)",
+    "### T78 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "House style: one word reader and a table lookup replace a pattern per table word; a word typed with the long s or Kelvin sign is no longer taken for the table's",
+     "why": "Removes the repeated work the task names; the same words are corrected. The odd-letter difference is a difference, not a wrong outcome.",
+     "class": "within"
+    },
+    {
+     "id": "D2",
+     "summary": "The six held shapes, the heredoc patterns and the re. call are built lazily, only for a command holding what every match of them holds",
+     "why": "Same matches, built only when they can match, with a test each way.",
+     "class": "within"
+    },
+    {
+     "id": "D3",
+     "summary": "Main-tree's judge takes the finder of the session's clone and asks it only where needed, after one walk; the needs-clone answer is removed",
+     "why": "Takes out the second walk, which is judging repeated, what the task line asks to find; verdicts, reasons and words stand and the clone question is tested both ways.",
+     "class": "within"
+    },
+    {
+     "id": "D4",
+     "summary": "The from-import pattern ends in (?:\\W|$) in place of a word boundary",
+     "why": "An equivalent ending that builds as one engine; no case given up.",
+     "class": "within"
+    },
+    {
+     "id": "D5",
+     "summary": "The stdin test's rows are copied to a small fixture naming corpus and number, in place of parsing whole corpora per row",
+     "why": "The rows and the assertions stand; only the parsing goes.",
+     "class": "within"
+    },
+    {
+     "id": "D6",
+     "summary": "Both tests are called done under the 100 ms bar: 82 and 61 ms at load 53, and the task line's own figures scaled to 66 and about 95 ms",
+     "why": "Answers round 1's D6: the guard's second walk is now removed, the shares are instruction counts, and both the measured times and the scaled figures are under 100 ms. 194 x 0.49 is 95, not the 94 written (94.7 from the unrounded share); the conclusion is unchanged.",
+     "class": "within"
+    },
+    {
+     "id": "D7",
+     "summary": "Both tests stop above 10 ms, the plan answering that the lower bar is not doable by a change of this size",
+     "why": "The GM's words carry the condition: 'definitely fixing anything over 100ms and probably anything over 10ms if that seems doable?' (2026-12-21). The plan now asks it openly and answers from measurement: 80% of house style's instructions are first-time builds of patterns its cases exist to try, and stdin's rest is mostly the one walk of its commands. The process start alone is about 12 ms of each figure, so no change to either guard brings the test, run alone, under 10 ms. The exception is implied by his own words, and the bar he called definite is met.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "D8",
+     "summary": "No other site is changed: a search found no other guard building a pattern per table row, and the other corpus tests load each corpus once and replay all of it",
+     "why": "The task is two named tests; the search looks for the same causes elsewhere and finds none.",
+     "class": "within"
+    },
+    {
+     "id": "D9",
+     "summary": "The goal and constraints cite the GM's words on slow tests in place of FR-001",
+     "why": "FR-001 sets no time bar; the GM's words do, and they are stated with both bars.",
+     "class": "within"
+    }
+   ]
   }
  ],
  "tasks": {
@@ -13321,6 +13463,69 @@
      "summary": "One hand-in; on red the failure is recorded and the task set down, a claim that it cannot be done going to the arbiter; the after timing is taken by the census's command when built",
      "class": "within",
      "why": "Drops no test from the work and keeps FR-006's before and after."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T78": {
+   "section_sha256": "217cb5f45e475bc04d8a19bf122b73e6bad7a4c20206ba34c3edd7e64fc3d9df",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "House style: one word reader and a table lookup replace a pattern per table word; a word typed with the long s or Kelvin sign is no longer taken for the table's",
+     "why": "Removes the repeated work the task names; the same words are corrected. The odd-letter difference is a difference, not a wrong outcome.",
+     "class": "within"
+    },
+    {
+     "id": "D2",
+     "summary": "The six held shapes, the heredoc patterns and the re. call are built lazily, only for a command holding what every match of them holds",
+     "why": "Same matches, built only when they can match, with a test each way.",
+     "class": "within"
+    },
+    {
+     "id": "D3",
+     "summary": "Main-tree's judge takes the finder of the session's clone and asks it only where needed, after one walk; the needs-clone answer is removed",
+     "why": "Takes out the second walk, which is judging repeated, what the task line asks to find; verdicts, reasons and words stand and the clone question is tested both ways.",
+     "class": "within"
+    },
+    {
+     "id": "D4",
+     "summary": "The from-import pattern ends in (?:\\W|$) in place of a word boundary",
+     "why": "An equivalent ending that builds as one engine; no case given up.",
+     "class": "within"
+    },
+    {
+     "id": "D5",
+     "summary": "The stdin test's rows are copied to a small fixture naming corpus and number, in place of parsing whole corpora per row",
+     "why": "The rows and the assertions stand; only the parsing goes.",
+     "class": "within"
+    },
+    {
+     "id": "D6",
+     "summary": "Both tests are called done under the 100 ms bar: 82 and 61 ms at load 53, and the task line's own figures scaled to 66 and about 95 ms",
+     "why": "Answers round 1's D6: the guard's second walk is now removed, the shares are instruction counts, and both the measured times and the scaled figures are under 100 ms. 194 x 0.49 is 95, not the 94 written (94.7 from the unrounded share); the conclusion is unchanged.",
+     "class": "within"
+    },
+    {
+     "id": "D7",
+     "summary": "Both tests stop above 10 ms, the plan answering that the lower bar is not doable by a change of this size",
+     "why": "The GM's words carry the condition: 'definitely fixing anything over 100ms and probably anything over 10ms if that seems doable?' (2026-12-21). The plan now asks it openly and answers from measurement: 80% of house style's instructions are first-time builds of patterns its cases exist to try, and stdin's rest is mostly the one walk of its commands. The process start alone is about 12 ms of each figure, so no change to either guard brings the test, run alone, under 10 ms. The exception is implied by his own words, and the bar he called definite is met.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "D8",
+     "summary": "No other site is changed: a search found no other guard building a pattern per table row, and the other corpus tests load each corpus once and replay all of it",
+     "why": "The task is two named tests; the search looks for the same causes elsewhere and finds none.",
+     "class": "within"
+    },
+    {
+     "id": "D9",
+     "summary": "The goal and constraints cite the GM's words on slow tests in place of FR-001",
+     "why": "FR-001 sets no time bar; the GM's words do, and they are stated with both bars.",
+     "class": "within"
     }
    ],
    "verdict": "CLEAR"

@@ -132,7 +132,7 @@ static IMPORT: Lazy = Lazy::new(
 );
 static FROM: Lazy = Lazy::new(
     |t| t.contains("from"),
-    || re(r"(?m)(?:^|[;:])\s*from\s+(\S+)\s+import\b"),
+    || re(r"(?m)(?:^|[;:])\s*from\s+(\S+)\s+import(?:\W|$)"),
 );
 // What follows an unescaped `$` that the shell expands inside double quotes: a name, a brace, a digit or a special parameter.
 static EXPANDS: Lazy = Lazy::new(|_| true, || re(r"^[A-Za-z_{0-9@*#?!$-]"));

@@ -29,7 +29,7 @@ fn a_simple_command_builds_none_of_the_walk_s_patterns() {
         let cmd = cmd.to_string_lossy();
         let _ = walk_judged(&cmd, Some("/w"), "", "/home/u");
         let mine = Some("/diagram/.worktrees/mine");
-        let _ = judge(&input(&cmd, "/w"), "/diagram", mine, "/home/u", true);
+        let _ = judge(&input(&cmd, "/w"), "/diagram", mine, "/home/u");
         let built = l7r_base::regex::BUILT.lock().unwrap().clone();
         println!("T97 built {}", serde_json::to_string(&built).unwrap());
         return;

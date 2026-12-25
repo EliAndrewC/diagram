@@ -143,24 +143,23 @@ fn a_python_read_standing_in_the_mirror_is_not_a_write_and_a_python_write_still_
     }
 }
 
-// One corpus row's command (`tests/hooks/fixtures`), the mirror's path `/diagram` made `main`'s as the replays make it.
-fn corpus_row(file: &str, n: usize, main: &Path) -> (String, Option<String>) {
-    let dir = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../tests/hooks/fixtures/"
-    );
-    let v: serde_json::Value =
-        serde_json::from_str(&std::fs::read_to_string(format!("{dir}{file}")).unwrap()).unwrap();
-    let swap = |s: &str| {
-        l7r_base::regex::build(r#"(?<![\w./-])/diagram(?=/|[\s"';&|):]|$)"#)
-            .unwrap()
-            .replace_all(s, main.to_string_lossy().as_ref())
-            .into_owned()
-    };
-    let row = v.get("rows").or_else(|| v.get("commands")).unwrap()[n].clone();
-    let cmd = row.get("command").map_or(row.clone(), Clone::clone);
-    let at = row.get("cwd").and_then(|c| c.as_str()).map(swap);
-    (swap(cmd.as_str().unwrap()), at)
+// The rows of `tests/hooks/fixtures/python-stdin-rows.json`: each one's corpus and number, its command and where it was typed,
+// `@MIRROR@` made `main`'s path as the replays make `/diagram`.
+fn corpus_rows(main: &Path) -> Vec<(String, String, Option<String>)> {
+    let kept = include_str!("../../../../../../tests/hooks/fixtures/python-stdin-rows.json");
+    let v: serde_json::Value = serde_json::from_str(kept).unwrap();
+    let main = main.to_string_lossy();
+    let swap = |s: &str| s.replace("@MIRROR@", &main);
+    v["rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|row| {
+            let text = |k: &str| row[k].as_str();
+            let from = text("from").unwrap().to_owned();
+            (from, swap(text("command").unwrap()), text("cwd").map(swap))
+        })
+        .collect()
 }
 
 // A Python program run from stdin is judged by its body as a `-c` program is: the three corpus rows here, each a `-c` read beside a
@@ -170,24 +169,18 @@ fn corpus_row(file: &str, n: usize, main: &Path) -> (String, Option<String>) {
 fn a_python_program_run_from_stdin_is_judged_by_its_body() {
     let (m, _c) = tree("pystdin");
     let refused = |c: &str| matches!(&run(c, &m, &m, "")[..], [Answer::Refuse(_)]);
-    for (file, n) in [
-        ("main-tree-refusals-2026-09.json", 147),
-        ("command-window-2026-09-13.json", 339),
-        ("command-window-2026-09-13.json", 361),
-    ] {
-        let (cmd, at) = corpus_row(file, n, &m);
-        let here = at.map_or(m.clone(), std::path::PathBuf::from);
+    let rows = corpus_rows(&m);
+    let (reads, writes) = rows.split_at(3);
+    for (from, cmd, at) in reads {
+        let here = at.clone().map_or(m.clone(), std::path::PathBuf::from);
         std::fs::create_dir_all(&here).unwrap();
-        let ran = run(&cmd, &here, &m, "").is_empty();
-        assert!(ran, "{file}#{n} refused");
+        let ran = run(cmd, &here, &m, "").is_empty();
+        assert!(ran, "{from} refused");
     }
     let ms = m.to_string_lossy().into_owned();
-    for (file, n) in [
-        ("bash-parse-corpus-2026-09.json", 72),
-        ("command-window-2026-09-13.json", 61),
-    ] {
-        let (cmd, _) = corpus_row(file, n, &m);
-        let w = l7r_tree_walk::tree::walk_judged(&cmd, Some(ms.as_str()), &ms, "/h");
+    assert_eq!(writes.len(), 2);
+    for (from, cmd, _) in writes {
+        let w = l7r_tree_walk::tree::walk_judged(cmd, Some(ms.as_str()), &ms, "/h");
         let by: Vec<&str> = w
             .targets
             .iter()
@@ -198,8 +191,8 @@ fn a_python_program_run_from_stdin_is_judged_by_its_body() {
             && by
                 .iter()
                 .all(|s| s.starts_with("python3 -") && s.contains("<<BODY"));
-        assert!(heredocs, "{file}#{n}: {by:?}");
-        assert!(refused(&cmd), "{file}#{n}");
+        assert!(heredocs, "{from}: {by:?}");
+        assert!(refused(cmd), "{from}");
     }
     // heredocs that write with no `-c` beside them: refused by their own bodies
     for write in [

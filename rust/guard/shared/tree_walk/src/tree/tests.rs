@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use serde_json::json;
 
 use super::{
-    classify, context_line, explain, join, judge, normpath, realpath, relpath, walk, walk_judged,
+    classify, context_line, explain, join, normpath, realpath, relpath, walk, walk_judged,
 };
 
 // A mirror with a tree under its `.worktrees/`, the tree's `.git` a worktree's file naming the mirror's common directory.
@@ -350,6 +350,11 @@ fn a_branch_is_written_by_its_flags_or_a_new_name_alone() {
     );
 }
 
+// The verdict with the session's clone already known, or known to be missing.
+fn judge(input: &serde_json::Value, main: &str, clone: Option<&str>, home: &str) -> super::Verdict {
+    super::judge(input, main, || clone.map(str::to_owned), home)
+}
+
 // Asserts SESSION_WRITES_IN_OWN_TREE.named_refused.
 // Asserts SESSION_WRITES_IN_OWN_TREE.unmovable_refused.
 #[test]
@@ -361,7 +366,6 @@ fn each_verdict_and_its_words() {
         &m,
         Some(&c),
         h,
-        false,
     );
     assert_eq!(
         (named.verdict, named.reason, named.cause),
@@ -371,20 +375,27 @@ fn each_verdict_and_its_words() {
         explain(&named, &m).contains(&format!("Named: {m}"))
             && explain(&named, &m).contains("Do it in your clone instead")
     );
-    assert_eq!(judge(&input("ls", &m), &m, None, h, false).verdict, "allow");
-    assert_eq!(
-        judge(&input("git commit", &m), &m, None, h, false).verdict,
-        "needs-clone"
-    );
-    let unresolved = judge(&input("git commit", &m), &m, None, h, true);
+    assert_eq!(judge(&input("ls", &m), &m, None, h).verdict, "allow");
+    // the clone is asked for once, and only of a write standing in main: never of a read or of a write that names the mirror
+    let asked = std::cell::Cell::new(0);
+    let find = || {
+        asked.set(asked.get() + 1);
+        None
+    };
+    let _ = super::judge(&input("ls", &m), &m, find, h);
+    let _ = super::judge(&input(&format!("git -C {m} commit"), "/tmp"), &m, find, h);
+    assert_eq!(asked.get(), 0);
+    let _ = super::judge(&input("git commit", &m), &m, find, h);
+    assert_eq!(asked.get(), 1);
+    let unresolved = judge(&input("git commit", &m), &m, None, h);
     assert!(
         unresolved.verdict == "refuse"
             && explain(&unresolved, &m).contains("cannot be resolved")
             && explain(&unresolved, &m).contains("standing in")
     );
-    let missing = judge(&input("git commit", &m), &m, Some("/nowhere"), h, true);
+    let missing = judge(&input("git commit", &m), &m, Some("/nowhere"), h);
     assert!(missing.reason == "clone-missing" && explain(&missing, &m).contains("git clone"));
-    let shape = judge(&input("f() { git commit; }; f", &m), &m, Some(&c), h, true);
+    let shape = judge(&input("f() { git commit; }; f", &m), &m, Some(&c), h);
     assert!(
         shape.reason == "shape" && explain(&shape, &m).contains("could not be rewritten safely")
     );
@@ -401,10 +412,9 @@ fn a_git_c_place_the_walk_cannot_resolve_is_judged_by_what_it_knows() {
         &m,
         Some(&c),
         "/h",
-        true,
     );
     assert_eq!((unnamed.verdict, unnamed.reason), ("refuse", "named-main"));
-    let scratch = judge(&input("git -C /x/$U commit", &m), &m, Some(&c), "/h", true);
+    let scratch = judge(&input("git -C /x/$U commit", &m), &m, Some(&c), "/h");
     assert_eq!(
         (scratch.verdict, scratch.reason),
         ("allow", "no-write-in-main")
@@ -421,7 +431,6 @@ fn a_rewrite_moves_the_write_and_is_re_judged() {
         &m,
         Some(&c),
         h,
-        true,
     );
     assert_eq!(
         (cd.verdict, cd.cause, cd.command.as_deref()),
@@ -435,13 +444,7 @@ fn a_rewrite_moves_the_write_and_is_re_judged() {
         context_line(&cd, &m).contains("cd'd into")
             && cd.context()["context"]["prepended"] == false
     );
-    let stand = judge(
-        &input("git commit", &format!("{m}/sub")),
-        &m,
-        Some(&c),
-        h,
-        true,
-    );
+    let stand = judge(&input("git commit", &format!("{m}/sub")), &m, Some(&c), h);
     assert_eq!(
         stand.command.as_deref(),
         Some(
@@ -460,7 +463,7 @@ fn a_rewrite_moves_the_write_and_is_re_judged() {
         let line = context_line(v, &m);
         assert!(line.contains("(CLAUDE.md, 'Worktrees')") && !line.contains("Session clones"));
     }
-    let top = judge(&input("git commit", &m), &m, Some(&c), h, true);
+    let top = judge(&input("git commit", &m), &m, Some(&c), h);
     assert_eq!(
         top.command.as_deref(),
         Some(format!("cd {c} && git commit").as_str())
@@ -477,14 +480,12 @@ fn a_rewrite_s_explanation_names_the_shape_the_clone_and_the_target() {
         &m,
         Some(&c),
         h,
-        false,
     );
     let via = judge(
         &input(&format!("D={m}; cd $D && git commit"), "/tmp"),
         &m,
         Some(&c),
         h,
-        true,
     );
     assert!(via.reason == "shape" && explain(&via, &m).contains("cds into"));
     let none = super::Verdict {
@@ -513,7 +514,7 @@ fn a_rewrite_s_explanation_names_the_shape_the_clone_and_the_target() {
         ..named
     };
     assert!(explain(&nopath, &m).contains("a target this cannot resolve, in `seg`"));
-    let blank = judge(&json!({}), &m, None, h, false);
+    let blank = judge(&json!({}), &m, None, h);
     assert!(
         blank.verdict == "allow"
             && blank.cwd.is_none()

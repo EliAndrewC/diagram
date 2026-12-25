@@ -89,13 +89,12 @@ pub(crate) fn judge(
     };
     let main = main.to_string_lossy().into_owned();
     // PROCESS: SESSION_WRITES_IN_OWN_TREE.landing_judged
-    let mut v: Verdict = tree_judge(&event.input, &main, None, home, false);
-    if v.verdict == "needs-clone" {
-        let clone = session
+    let clone = || {
+        session
             .clone_dir()
-            .map(|c| c.to_string_lossy().into_owned());
-        v = tree_judge(&event.input, &main, clone.as_deref(), home, true);
-    }
+            .map(|c| c.to_string_lossy().into_owned())
+    };
+    let v: Verdict = tree_judge(&event.input, &main, clone, home);
     let note = |kind: &str, rule: &str| {
         let _ = log::write(&log::Entry {
             guard: "main-tree",
