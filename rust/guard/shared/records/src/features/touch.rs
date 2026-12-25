@@ -188,6 +188,11 @@ fn git(dir: &Path, args: &[&str]) -> Option<String> {
 
 // The delta of the tree holding `d` since it left the branch work is compared with (`l7r_base::work_base`), the feature at `rel`;
 // none where git cannot say.
+//
+// A LANDING IS READ AGAINST `develop` TOO, never main: what `develop` holds came by a hand-in or a filing, which took finished work
+// from the tree that made it, so the lane's landing of `develop`'s own tip has an empty delta and another tree's started task does
+// not hold it. A commit past `develop` was handed in by nobody, and is judged. Read against main, a task still at work would hold
+// the lane for another task's landed commit of a file it is editing.
 #[must_use]
 pub fn delta_of(d: &Path, rel: &str) -> Option<Delta> {
     let against = l7r_base::work_base::of(d);

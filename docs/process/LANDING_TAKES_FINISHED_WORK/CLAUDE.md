@@ -2,7 +2,7 @@ A push lands only a feature's finished work, and a filing puts on `staging` only
 
 - `active_task_holds`: a push touching an open feature (a `specs/<feature>/` the delta touches, or the one `.tooling/feature.json`
   names) is refused while a started task of it (`make task-start`), or a box nested under it, is open: this tree's own whatever
-  the delta carries, another tree's only where the delta carries its edits. A task nobody started, a mark of a tree gone and the GM-review box hold nothing;
+  the delta carries, another tree's only where the commits past `develop` carry its edits, so never the lane's landing of `develop`'s own tip. A task nobody started, a mark of a tree gone and the GM-review box hold nothing;
   a feature its status line closes passes. The standalone tasks are held as one feature's are, whichever of their files the delta touches. An error refuses the push; the CI merge reads it as holding nothing. Asked at the
   push, by `make land` and by the CI merge. No escape: hand the task in (`make builder-done F=<n> T=<id> MSG=`), or move the
   unrelated change to another tree.

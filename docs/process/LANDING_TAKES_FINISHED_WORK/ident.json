@@ -46,6 +46,10 @@
       "why": "the open-features report, tags, Affects check and state views, the command's other answers beside --holding"
     },
     {
+      "tests": "rust/gate/crates/lane/src/flow/tests/standalone.rs",
+      "why": "a standalone task's hand-in, ejection and plan review through the flow, other decisions' rules beside its two holds"
+    },
+    {
       "tests": "rust/gate/crates/land_filing/src/file_staged/held/tests.rs",
       "why": "the hold-back's plumbing: a write's or a git call's failure said, the fast track's tip, the size rows kept"
     },

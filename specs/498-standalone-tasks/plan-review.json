@@ -342,6 +342,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T38 (a task started in another tree does not hold the lane's landing: chosen, and tested)": {
+   "sha256": "50f130086a26b477644229aff2629185f2eff2154ea8792b9c0514fa79fe3937",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T38 Approach (checklist part A)": {
+   "sha256": "2c9f2f407ba2d4d7a19666f7e48758124c8234f901f1d076cd62b9509d071bd6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3314,6 +3326,53 @@
      "why": "A real defect, but one the shared hold already had for every feature. T35 asks for parity, which is delivered; neither the request nor the spec asks for more of the hold. It is disclosed and scheduled before the move, not dropped. This rests on T38 being filed with that order."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T38 (a task started in another tree does not hold the lane's landing: chosen, and tested)",
+    "### T38 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "At the lane's landing the started-task delta stays against develop, so a task started in another tree does not hold what develop already holds; stated as a named exception to 'a landing is judged against main'.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It excepts the lane's landing from the rule as its text stood, so it is judged as an exception. The request and the spec say nothing on this hold, and the task line leaves the question open. The rule is for keeping half-done work out of a landing; the replay the plan records (250 pushes, 2026-12-24) found 8 that reading against main would refuse, none carrying half-done work, each a finished task's landed commit sharing a file with a started one. The literal reading would stop finished work and add no catch seen. Half-done work stays in its own tree, a commit past develop is still judged, no push refused today passes after this, and what reopens the choice is written down."
+    },
+    {
+     "id": "D2",
+     "summary": "This tree's own started task holds whatever the delta carries, and a commit past develop is judged as before; no refusal's condition or wording moves.",
+     "class": "within",
+     "why": "Keeps the existing protection whole."
+    },
+    {
+     "id": "D3",
+     "summary": "The push, make land's first pass and the CI merge all read the delta alike through holding_for, with no separate reading for any of them.",
+     "class": "within",
+     "why": "One rule for the three callers; nothing asked for differs between them."
+    },
+    {
+     "id": "D4",
+     "summary": "The ready ruling is left as it is: it reads from main, is asked only of a landing already held, and answers ready when given no tasks.",
+     "class": "within",
+     "why": "The task line raises it as something to weigh, not as a fix ordered. On the plan's account no wrong landing follows: the lane's tree never has an own mark, and the push asks the hold again."
+    },
+    {
+     "id": "D5",
+     "summary": "The choice is stated in delta_of's comment, work_base's header and the process decision's card, why.md and history.md, with what reopens it.",
+     "class": "within",
+     "why": "Brings the rule's text and its code into agreement, which is the defect the task names."
+    },
+    {
+     "id": "D6",
+     "summary": "Tests: another tree's edit holds past develop and not once develop holds it, main lacking it both times; and a flow test of a landing going with S3 started elsewhere.",
+     "class": "within",
+     "why": "Pins both sides of the choice; red with the delta read against main."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4012,6 +4071,51 @@
      "summary": "Done is SC-004's third search finding none of the eleven; the hits left are the lookup's own code (lookup.rs, numbered.rs) and tests",
      "class": "within",
      "why": "SC-003 says of this same search that the rest is the lookup itself and tests; numbered.rs, which takes a path to its number, is part of what FR-006 gives the lookup. The remaining hits are listed openly, not carved out of the task's eleven."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T38": {
+   "section_sha256": "42997d40702777adccfbb728b31f2e225822d36e79d690f8a47049d6e0781489",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "At the lane's landing the started-task delta stays against develop, so a task started in another tree does not hold what develop already holds; stated as a named exception to 'a landing is judged against main'.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It excepts the lane's landing from the rule as its text stood, so it is judged as an exception. The request and the spec say nothing on this hold, and the task line leaves the question open. The rule is for keeping half-done work out of a landing; the replay the plan records (250 pushes, 2026-12-24) found 8 that reading against main would refuse, none carrying half-done work, each a finished task's landed commit sharing a file with a started one. The literal reading would stop finished work and add no catch seen. Half-done work stays in its own tree, a commit past develop is still judged, no push refused today passes after this, and what reopens the choice is written down."
+    },
+    {
+     "id": "D2",
+     "summary": "This tree's own started task holds whatever the delta carries, and a commit past develop is judged as before; no refusal's condition or wording moves.",
+     "class": "within",
+     "why": "Keeps the existing protection whole."
+    },
+    {
+     "id": "D3",
+     "summary": "The push, make land's first pass and the CI merge all read the delta alike through holding_for, with no separate reading for any of them.",
+     "class": "within",
+     "why": "One rule for the three callers; nothing asked for differs between them."
+    },
+    {
+     "id": "D4",
+     "summary": "The ready ruling is left as it is: it reads from main, is asked only of a landing already held, and answers ready when given no tasks.",
+     "class": "within",
+     "why": "The task line raises it as something to weigh, not as a fix ordered. On the plan's account no wrong landing follows: the lane's tree never has an own mark, and the push asks the hold again."
+    },
+    {
+     "id": "D5",
+     "summary": "The choice is stated in delta_of's comment, work_base's header and the process decision's card, why.md and history.md, with what reopens it.",
+     "class": "within",
+     "why": "Brings the rule's text and its code into agreement, which is the defect the task names."
+    },
+    {
+     "id": "D6",
+     "summary": "Tests: another tree's edit holds past develop and not once develop holds it, main lacking it both times; and a flow test of a landing going with S3 started elsewhere.",
+     "class": "within",
+     "why": "Pins both sides of the choice; red with the delta read against main."
     }
    ],
    "verdict": "CLEAR"

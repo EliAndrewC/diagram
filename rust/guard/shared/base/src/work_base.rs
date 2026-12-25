@@ -4,7 +4,8 @@
 // done reads as not done.
 //
 // A landing alone is judged against main. A gate's check asks `l7r_gate_core::delta_base`, which knows a landing by the empty base it is
-// handed and asks here otherwise. The files that may name main themselves are listed, each with its reason, in the gate's scan
+// handed and asks here otherwise. The hold of a started task is the exception: at a landing too it asks
+// here (`l7r_records::features::touch::delta_of` says why). The files that may name main themselves are listed, each with its reason, in the gate's scan
 // `rust/gate/crates/checks/src/checks/main_refs.rs`.
 
 use std::path::Path;

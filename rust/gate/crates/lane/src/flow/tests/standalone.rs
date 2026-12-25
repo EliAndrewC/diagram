@@ -152,10 +152,11 @@ fn a_standalone_task_s_hand_in_asks_its_own_plan_review() {
 }
 
 // Catches a landing that passes over a started standalone task, their home having no `tasks.md`: S3, started in the lane's tree, refuses T01's
-// landing, whose delta touches the home, as another feature's started task would, and no more once S3 is not started. S2's own landing goes, S3 beside it, its home's open
-// tasks read from their files.
+// landing, whose delta touches the home, as another feature's started task would, and no more once S3 is started in another tree alone, though main lacks a commit of a file it is
+// editing. S2's own landing goes, S3 beside it, its home's open tasks read from their files.
 #[test]
 fn a_started_standalone_task_holds_another_s_landing_that_touches_their_home() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.active_task_holds.
     const HOME: &str = "specs/open/standalone-tasks";
     let w = World::new("flow-standalone-held");
     handed(&w.hand_in());
@@ -184,6 +185,14 @@ fn a_started_standalone_task_holds_another_s_landing_that_touches_their_home() {
     assert_eq!(w.tip("origin/main"), main);
     // S3 alone held it
     l7r_records::features::marks::remove(&w.common, KEY, &["S3".to_owned()]);
+    // started in another tree instead, its edit of the file S2's commit carries logged: what `develop` holds was handed in, so T01's goes
+    l7r_records::features::marks::write(&w.common, &filing, started.clone(), utc).unwrap();
+    let at = git(&w.root, &["log", "-1", "--format=%ct", DEVELOP, "--", WORK]);
+    let edited = l7r_base::iso::utc(at.trim().parse().unwrap()).replace('Z', ".500Z");
+    let edit = serde_json::json!({"ev": "PostToolUse", "cat": "edit", "task": "S3", "t": edited,
+        "path": filing.join(WORK).to_string_lossy()});
+    let log = "l7r-events/standalone-tasks.jsonl";
+    put(&w.common, log, &format!("{edit}\n"));
     let said = w.land();
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     assert_ne!(w.tip("origin/main"), main);

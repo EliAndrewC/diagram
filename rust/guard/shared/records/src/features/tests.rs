@@ -790,3 +790,31 @@ fn a_spec_s_text_closes_by_its_status_line_s_first_word() {
     assert!(!closed_text(&spec("in progress")));
     assert!(!closed_text("# A feature\n"));
 }
+
+// Catches the hold read against main: another tree's started task, its edit in a commit `develop` holds, does not hold the landing of
+// `develop`'s own tip, though main lacks that commit. The same edit in a commit past `develop` holds.
+#[test]
+fn another_tree_s_edit_holds_past_develop_and_not_on_it() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.active_task_holds.
+    let (_d, at) = repo("holding-landing");
+    let d = at.join("specs/007-x");
+    std::fs::create_dir_all(&d).unwrap();
+    put(&d, "tasks.md", "- [ ] T7709 another tree's\n");
+    git(&at, &["add", "-A"]);
+    commit_all(&at, "base");
+    git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    git(&at, &["update-ref", "refs/heads/develop", "HEAD"]);
+    let other = at.join("other");
+    let there = other.to_string_lossy().into_owned();
+    git(&at, &["worktree", "add", "-q", "--detach", &there]);
+    mark(&at, &other, "007-x", "T7709", "2026-12-24T11:00:00Z");
+    put(&at, "b.rs", "fn b() {}\n");
+    git(&at, &["add", "b.rs"]);
+    commit_all(&at, "carried");
+    edited(&at, &other, "007-x", "T7709", "b.rs");
+    let held = holding(&d).unwrap();
+    assert_eq!(held.len(), 1, "{held:?}");
+    assert!(held[0].contains("its edit of b.rs in this push"));
+    git(&at, &["update-ref", "refs/heads/develop", "HEAD"]);
+    assert!(holding(&d).unwrap().is_empty());
+}

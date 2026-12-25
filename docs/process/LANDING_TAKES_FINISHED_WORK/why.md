@@ -6,7 +6,10 @@ half-done commits, so a box nobody has started is just a box. A box nested under
 part of that task, so while one is open the task is not done and holds as its own box does. This tree's own started task holds
 whatever the delta carries, since the delta is that tree's work; another tree's started task holds only where the push carries its
 edits, because with builders in parallel trees (2026-11-25) one builder's start refused another's push of an unrelated task. That
-reach is what the event log's edit lines show: an edit of another tree the log does not record holds nothing. A mark whose tree no
+reach is what the event log's edit lines show: an edit of another tree the log does not record holds nothing. The delta is read
+against `develop` at a landing too: what stands there came by a hand-in or a filing, so half-done work is not on it, and a started
+task's edits stay in its own tree. Read against `main`, the hold would have refused 8 of the last 250 pushes to 2026-12-21, each for
+another task's own commit of a file the started task was editing. A mark whose tree no
 longer exists is no start, since its task can then be neither unstarted nor withdrawn from that tree. An error or no answer counts
 as holding at the push, so a misread fails closed there; why the CI merge reads one as holding nothing is unexplained. A feature
 whose status line closes it (Done, Superseded by, Withdrawn) holds nothing whatever its boxes. Why the GM-review box holds nothing

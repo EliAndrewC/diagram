@@ -120,6 +120,7 @@
     "rust/gate/crates/land_run/src/ready.rs",
     "rust/gate/crates/land_run/src/ready/tests.rs",
     "rust/gate/crates/land_run/src/ticks.rs",
+    "rust/gate/crates/lane/src/flow/tests/standalone.rs",
     "rust/gate/crates/task_tick/src/tick/refusal.rs",
     "rust/gate/crates/task_tick/src/tick/refusal/tests.rs",
     "rust/guard/shared/records/src/features.rs",
@@ -128,6 +129,10 @@
     "tests/hooks/sync-with-main-cases.land.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "docs/records/measurements/2026-12-24/498-t38-lane-hold/results.md"
+    },
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
       "name": "specs/405-engine-findings-from-385/landing-analysis.md"
@@ -198,6 +203,10 @@
     },
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "498 T38"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
       "name": "501 T32"
     },
     {
@@ -239,6 +248,10 @@
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
       "name": "rust/gate/crates/land_run/src/ready/tests.rs"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
+      "name": "rust/gate/crates/lane/src/flow/tests/standalone.rs"
     },
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
@@ -373,6 +386,10 @@
     {
       "file": "rust/gate/crates/land_run/src/ticks.rs",
       "rule": "LANDING_TAKES_FINISHED_WORK.landing_own_tasks"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/standalone.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.active_task_holds"
     },
     {
       "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",

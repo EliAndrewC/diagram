@@ -116,3 +116,13 @@
 - **Rejected**: leaving it, since a push could carry a started standalone task's half-done edits; a rule of the home's own, since its
   tasks are worked and handed in as a feature's are.
 - **Taken**: `active_task_holds` over the home too, for a delta that touches any standalone task's file, open or closed.
+
+## 2026-12-24: the lane's landing is not held by another tree's started task (498 T38)
+
+- **Weighed**: at a landing, the delta of `active_task_holds` read against `main`, since the lane lands `develop`'s own tip and against
+  `develop` that delta is empty, or left against `develop`; and against `main` by an edit's changed lines alone.
+- **Rejected**: against `main`: of the last 250 pushes it would have refused 8, none of them carrying half-done work, and each would have
+  stopped the lane until a builder still at work handed in. By lines alone: one of the 8 was held by its lines, as falsely
+  (`docs/records/measurements/2026-12-24/498-t38-lane-hold/results.md`).
+- **Taken**: `active_task_holds` says which commits it reads: those past `develop`. The behavior is as it was, now chosen and tested.
+- **Reopens**: a landing found carrying a started task's half-done work, which came onto `develop` by a hand-in or a filing.
