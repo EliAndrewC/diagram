@@ -192,6 +192,30 @@ fn a_fix_up_s_tree_knows_what_the_lane_s_lint_refused_by_the_batch_it_stands_at(
     assert_eq!(held(&root).0, 0);
 }
 
+// The files as they stood at the base are read by one git however many the change touches, each text its own file's: one git a file
+// would be thousands of starts where a tree has merged. A file the base lacks comes first, since its answer has no text to step over.
+#[test]
+fn the_files_at_the_base_are_read_from_one_git() {
+    // Asserts FUNCTION_SPLIT_BY_STEPS.refusal_remembered.
+    let (_dir, root) = world("s1606-one-git", &of("bundle", 0..106));
+    hold(&root, "S1606", "t1");
+    std::fs::write(root.join("rust/c/src/early.rs"), of("early", 0..3)).unwrap();
+    commit(&root, "a file the base lacks");
+    put(&root, &of("bundle", 0..91));
+    let reads = fakes::reads();
+    let (code, said) = held(&root);
+    assert_eq!(code, 1, "{said}");
+    assert!(said.contains("fn bundle: 91 lines"), "{said}");
+    let reads = reads.borrow();
+    assert_eq!(reads.len(), 1, "{reads:?}");
+    let asked: Vec<&str> = reads[0]
+        .lines()
+        .filter_map(|l| l.split_once(':'))
+        .map(|(_, path)| path)
+        .collect();
+    assert_eq!(asked, ["rust/c/src/early.rs", LIB]);
+}
+
 // `make lint-fix` is the lane's head start too, in a tree no builder holds: there the ask judges nothing.
 #[test]
 fn the_held_ask_is_silent_in_a_tree_no_builder_holds() {

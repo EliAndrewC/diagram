@@ -13,6 +13,7 @@ use std::process::{Command, Stdio};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_gate_core::record::repo::cat_blobs;
 
 use super::{assertline, own_writes, phase, re, World};
 use crate::Reply;
@@ -229,17 +230,11 @@ fn changed_files(root: &Path, crates: &[String]) -> Vec<String> {
     files
 }
 
-// `named` as the tree's HEAD holds it, or empty where HEAD has no such file (or git cannot say).
-fn head_text(root: &Path, named: &str) -> String {
-    let mut git = Command::new("git");
-    git.arg("-C")
-        .arg(root)
-        .args(["show", &format!("HEAD:{named}")]);
-    let done = l7r_base::spawn::output(&mut git);
-    match done {
-        Ok(o) if o.status.success() => String::from_utf8_lossy(&o.stdout).into_owned(),
-        _ => String::new(),
-    }
+// Each of `files` as the tree's HEAD holds it, or empty where HEAD has no such file (or git cannot say), all from one git: a tree
+// that merged can hold thousands of changed files, and a git each would cost seconds.
+fn head_texts(root: &Path, files: &[String]) -> Vec<String> {
+    let objects: Vec<String> = files.iter().map(|named| format!("HEAD:{named}")).collect();
+    cat_blobs(root, &objects)
 }
 
 // `l7r-gate rust format --changed --crate DIR...`: a builder's checks format before they check, so that no builder pays a red and a
@@ -265,9 +260,8 @@ pub(super) fn format_changed(world: &World, args: &[String]) -> Reply {
     let files = changed_files(&world.root, &crates);
     let (mut rewrote, mut stderr) = (Vec::new(), String::new());
     own_writes::own(world, || {
-        for named in &files {
-            // the file as HEAD holds it, empty where HEAD has none: a message HEAD already had is no message this tree wrote
-            let head = head_text(&world.root, named);
+        // against the file as HEAD holds it: a message HEAD already had is no message this tree wrote
+        for (named, head) in files.iter().zip(head_texts(&world.root, &files)) {
             match one(world, named, false, Some(&head)) {
                 Err(why) => {
                     stderr.push_str(&["rust-checks: format FAILED on ", &why, "\n"].concat());

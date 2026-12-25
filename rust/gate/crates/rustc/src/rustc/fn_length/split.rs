@@ -16,6 +16,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
+use l7r_gate_core::record::repo::cat_blobs;
 use serde_json::{json, Value};
 
 use super::{functions, Fun, BAR};
@@ -132,9 +133,10 @@ impl Memory {
             "--",
             "*.rs",
         ];
-        for path in crate::rustc::kept::git_z(root, &moved) {
-            let then = format!("{base}:{path}");
-            let text = crate::rustc::kept::git_z(root, &["show", &then]).concat();
+        let paths = crate::rustc::kept::git_z(root, &moved);
+        // read by one git: a tree that merged can have moved thousands of files
+        let then: Vec<String> = paths.iter().map(|path| format!("{base}:{path}")).collect();
+        for (path, text) in paths.into_iter().zip(cat_blobs(root, &then)) {
             for f in functions(&text) {
                 if f.lines > BAR && !refused.iter().any(|r| r.is(&path, &f)) {
                     refused.push(Refused::of(&path, &f));

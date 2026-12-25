@@ -3,6 +3,7 @@
 // (`l7r_held_git`). A run of the checks starts a dozen or two of them, and on a loaded host those starts were nearly all of a test's time.
 // The `e2e` modules hold both to the real thing.
 
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Write as _;
 use std::os::unix::process::ExitStatusExt as _;
@@ -337,6 +338,21 @@ fn answered(root: &Path) {
 pub(super) fn held(root: &Path) {
     answered(root);
     l7r_held_git::run(&root.to_string_lossy(), &["init", "-q"]);
+}
+
+// What this thread's git is asked from here on to read of files at a commit, a run of git each: what it was given on its input. The
+// answers stay those given before ([`held`]).
+pub(super) fn reads() -> Rc<RefCell<Vec<String>>> {
+    let reads = Rc::new(RefCell::new(Vec::new()));
+    let (seen, inner) = (Rc::clone(&reads), l7r_base::spawn::answering(None).unwrap());
+    let answers = move |cmd: &Command, input: &str| {
+        if cmd.get_args().any(|w| w == "show" || w == "cat-file") {
+            seen.borrow_mut().push(input.to_owned());
+        }
+        inner(cmd, input)
+    };
+    l7r_base::spawn::answering(Some(Rc::new(answers)));
+    reads
 }
 
 // `git <words>` in `root` as the test's own committer, in memory where `root` is held so: its output.

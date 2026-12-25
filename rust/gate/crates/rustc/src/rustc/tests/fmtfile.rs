@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
-use super::fakes::{commit, held, rustfmt};
+use super::fakes::{commit, held, reads, rustfmt};
 use super::{dispatch, two_crates, world_with};
 use crate::rustc::World;
 
@@ -363,4 +363,42 @@ fn a_changed_run_names_an_assert_message_written_on_a_line_of_its_own_though_alr
     );
     assert_eq!((done.code, done.stderr.as_str()), (1, want.as_str()));
     assert_eq!(read(&root, "rust/a/src/k.rs"), new);
+}
+
+// The changed files as HEAD holds them are read by one git however many they are, each file set against its own text: one git a file
+// would be thousands of starts where a tree has merged, and an answer read out of turn would name a message HEAD already had, or
+// miss a new one. The file HEAD does not hold stands between the two it does, since its answer has no text to step over.
+#[test]
+fn a_changed_run_reads_every_file_at_head_from_one_git_and_sets_each_against_its_own() {
+    let (root, ..) = two_crates();
+    unformatted(&root);
+    let with =
+        |message: &str| format!("fn k() {{\nassert_eq!(\ngot,\nwant,\n\"{message}\"\n);\n}}\n");
+    std::fs::write(root.join("rust/a/src/k.rs"), with("old message")).unwrap();
+    std::fs::write(root.join("rust/a/src/m.rs"), "fn m() {}\n").unwrap();
+    held(&root);
+    commit(&root, "base");
+    let edited = with("old message") + "fn more() {}\n";
+    std::fs::write(root.join("rust/a/src/k.rs"), edited).unwrap();
+    std::fs::write(root.join("rust/a/src/l.rs"), "fn l() {}\n").unwrap();
+    std::fs::write(root.join("rust/a/src/m.rs"), with("new message")).unwrap();
+    let world = world_with(&root, "exit 0");
+    rustfmt(&world);
+    let reads = reads();
+    let done = dispatch(
+        &world,
+        &words(&["format", "--changed", "--crate", "rust/a"]),
+    );
+    assert_eq!(done.code, 1);
+    assert!(
+        done.stderr
+            .contains("rust/a/src/m.rs:5: assert_eq! message \"new message\""),
+        "{}",
+        done.stderr
+    );
+    assert!(!done.stderr.contains("rust/a/src/k.rs"), "{}", done.stderr);
+    assert_eq!(
+        *reads.borrow(),
+        ["HEAD:rust/a/src/k.rs\nHEAD:rust/a/src/l.rs\nHEAD:rust/a/src/m.rs\n"]
+    );
 }
