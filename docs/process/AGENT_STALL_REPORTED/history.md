@@ -120,3 +120,13 @@
 - **Rejected**: `BUILDER_BRIEF_FROM_TOOLING`: it refuses a second builder a tree, for which a live one is only a fact it reads.
 - **Rejected**: `WAIT_BOUNDED_BY_PRODUCER`: it says when a waiter's producer is dead, and the probe only prints that.
 - **Reopens**: the probe reads a builder's state otherwise than the idle check does.
+
+## 2026-12-25: a prompt looks at a settled transcript in its turn (S1560)
+
+- **Weighed**: over 27 hours 24 prompts waited a second or more for this guard and 6 waited over 3, the longest 11.8 s (the rows of
+  `stop-timing.tsv`). The coordinating session had 1,397 transcripts, 1,006 of them past the 2 days. The guard run alone read
+  360 KB from the disk the first time (0.03 s) and nothing the second: it waits for the disk, for file times it mostly has no use for.
+- **Taken**: `settled_in_turn`. Given up: an agent woken after it ended, that then stalls, is named up to 8 prompts later.
+- **Rejected**: leaving out every transcript past the 2 days for good, since one can be woken.
+- **Rejected**: asking the times from many threads at once: the same reads, in a shorter wait, on a disk that is already behind.
+- **Reopens**: a stall found by hand that a prompt had passed over, or this guard at a prompt past 3 s again.

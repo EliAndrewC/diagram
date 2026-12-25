@@ -14,6 +14,9 @@ A background agent that stalls is reported to its session, never assumed to be r
 - `pending_listed`: `scripts/hooks/agent-stall-hooks.sh pending <subagents dir>` lists each agent, a workflow's among them, whose
   transcript ends on a record that waits for a reply, whatever its age.
 - `moved_alone_read`: a prompt reads the last record alone, and only of a stale transcript that moved since it was last read.
+- `settled_in_turn`: a prompt looks once in 8 prompts (`SHARES`, a GUESS) at a settled transcript: one past the 2 days, or one that
+  waits for nothing and has not moved for 2 hours (`SETTLED_SECS`, a GUESS). An agent woken from it that stalls is named within
+  those 8. The watch and the scans run by hand look at every one.
 - `stalled_builder_named`: the idle check after a Stop names each builder the session dispatched that reads as running but has no
   live work - no run or sub-agent of its own, and not itself on the harness's list - and has written nothing for 600 s
   (`STALL_SECS`, a GUESS), while its task is in progress. It is said once while its line is unchanged. Wake it with the

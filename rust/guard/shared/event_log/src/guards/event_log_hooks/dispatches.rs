@@ -39,7 +39,7 @@ pub(super) fn plain(name: &str) -> bool {
 }
 
 // The session's file of calls, beside `events`; None where the session's id cannot be a file name.
-fn path(events: &Path, sid: &str) -> Option<PathBuf> {
+pub(super) fn path(events: &Path, sid: &str) -> Option<PathBuf> {
     if !plain(sid) {
         return None;
     }

@@ -6,7 +6,9 @@ use std::time::{Duration, SystemTime};
 
 use serde_json::{json, Value};
 
-use super::{cli, decide, judge, last_line, last_type, report, scan, Limits};
+use super::{
+    cli, decide, judge, last_line, last_type, next_turn, report, scan, Limits, Look, SHARES,
+};
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::session::Session;
 
@@ -61,14 +63,14 @@ fn only_a_transcript_ending_on_a_user_record_and_standing_still_is_stalled() {
     agent(&d, "live", "user", 0);
     agent(&d, "old", "user", 259_200);
     std::fs::write(d.join("notes.txt"), "").unwrap();
-    let got = report(&d, &limits(), None);
+    let got = report(&d, &limits(), Look::All, None);
     assert!(
         got.len() == 1
             && got[0].contains("STALLED stall:")
             && got[0].contains("TaskStop")
             && got[0].ends_with(&format!("ack {} stall", d.display()))
     );
-    assert!(report(Path::new("/no/such/dir"), &limits(), None).is_empty());
+    assert!(report(Path::new("/no/such/dir"), &limits(), Look::All, None).is_empty());
 }
 
 // An agent a workflow launched writes under `workflows/<run>/`: its stall is reported with its run, listed and acknowledged as the
@@ -86,7 +88,7 @@ fn a_stalled_agent_of_a_workflow_is_reported() {
     agent(&d, "own", "user", 600);
     agent(&run, "hung", "user", 600);
     agent(&run, "live", "user", 0);
-    let got = report(&d, &limits(), None);
+    let got = report(&d, &limits(), Look::All, None);
     assert_eq!(got.len(), 2);
     assert!(got[0].contains("STALLED hung:") && got[0].contains("resumeFromRunId wf_1"));
     assert!(got[0].ends_with(&format!("ack {} hung", d.display())));
@@ -94,7 +96,7 @@ fn a_stalled_agent_of_a_workflow_is_reported() {
     let at = d.to_str().unwrap();
     assert_eq!(cli(&args(&["pending", at])).stdout, "hung\nlive\nown\n");
     assert_eq!(cli(&args(&["ack", at, "hung"])).code, 0);
-    assert_eq!(report(&d, &limits(), None).len(), 1);
+    assert_eq!(report(&d, &limits(), Look::All, None).len(), 1);
 }
 
 // A `user` record that ends its agent's work is no stall: a structured answer taken, or the last word of an agent that was stopped.
@@ -115,10 +117,10 @@ fn a_stall_is_a_record_that_waits_for_a_reply() {
             json!({"type": "user", "message": {"content": [{"type": "text", "text": text}]}});
         ending(&d, id, &said, 600);
     }
-    assert!(report(&d, &limits(), None).is_empty());
+    assert!(report(&d, &limits(), Look::All, None).is_empty());
     ending(&d, "waiting", &answer(false), 600);
     agent(&d, "asked", "api-request", 600);
-    let got = report(&d, &limits(), None);
+    let got = report(&d, &limits(), Look::All, None);
     assert!(got.len() == 2 && got[0].contains("STALLED asked:"));
 }
 
@@ -129,14 +131,14 @@ fn an_acked_stall_is_silent_and_a_watch_says_each_stall_once() {
     let d = dir("once");
     agent(&d, "a", "user", 600);
     let mut seen = HashSet::new();
-    assert_eq!(report(&d, &limits(), Some(&mut seen)).len(), 1);
-    assert!(report(&d, &limits(), Some(&mut seen)).is_empty());
+    assert_eq!(report(&d, &limits(), Look::All, Some(&mut seen)).len(), 1);
+    assert!(report(&d, &limits(), Look::All, Some(&mut seen)).is_empty());
     agent(&d, "a", "user", 0);
-    assert!(report(&d, &limits(), Some(&mut seen)).is_empty() && seen.is_empty());
+    assert!(report(&d, &limits(), Look::All, Some(&mut seen)).is_empty() && seen.is_empty());
     agent(&d, "a", "user", 600);
-    assert_eq!(report(&d, &limits(), Some(&mut seen)).len(), 1);
+    assert_eq!(report(&d, &limits(), Look::All, Some(&mut seen)).len(), 1);
     assert_eq!(cli(&args(&["ack", d.to_str().unwrap(), "a"])).code, 0);
-    assert!(report(&d, &limits(), None).is_empty());
+    assert!(report(&d, &limits(), Look::All, None).is_empty());
 }
 
 // Asserts AGENT_STALL_REPORTED.moved_alone_read.
@@ -167,7 +169,7 @@ fn the_last_record_is_read_whole_from_the_end() {
     let folder = d.join("agent-folder.jsonl");
     std::fs::create_dir(&folder).unwrap();
     assert_eq!(last_type(&folder), None);
-    assert!(scan(&d, 0, u64::MAX)
+    assert!(scan(&d, 0, u64::MAX, Look::All)
         .iter()
         .any(|s| s.id == "folder" && s.kind == "-"));
 }
@@ -238,7 +240,7 @@ fn a_short_last_record_is_read_in_a_few_kilobytes() {
 fn a_stale_transcript_is_read_again_only_when_it_moves() {
     let d = dir("kept");
     agent(&d, "a", "user", 600);
-    let kind = |d: &Path| scan(d, 300, u64::MAX)[0].kind.clone();
+    let kind = |d: &Path| scan(d, 300, u64::MAX, Look::All)[0].kind.clone();
     assert_eq!(kind(&d), "user");
     let p = d.join("agent-a.jsonl");
     let at = std::fs::metadata(&p).unwrap().modified().unwrap();
@@ -250,4 +252,52 @@ fn a_stale_transcript_is_read_again_only_when_it_moves() {
     assert_eq!(kind(&d), "assistant", "moved: read again");
     std::fs::write(d.join("../stall-types.json"), "not json").unwrap();
     assert_eq!(kind(&d), "assistant");
+}
+
+// A prompt asks a settled transcript's time once in [`SHARES`] prompts, so an agent that ended, or one past the two days, and was
+// sent a new message is named within that many. One that ended lately, or still waits, is looked at every time, and so is every one
+// by a scan run by hand.
+// Asserts AGENT_STALL_REPORTED.settled_in_turn.
+#[test]
+fn a_settled_transcript_is_looked_at_in_its_turn_alone() {
+    let d = dir("turn");
+    let shares = 0..SHARES;
+    for (id, age) in [("done", 10_000), ("old", 259_200), ("lately", 600)] {
+        agent(&d, id, "assistant", age);
+    }
+    agent(&d, "waits", "user", 10_000);
+    let named = |look: Look| {
+        report(&d, &limits(), look, None)
+            .iter()
+            .map(|l| l.split(':').next().unwrap().replace("STALLED ", ""))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(named(Look::Share(0)), ["waits"]);
+    for id in ["done", "old", "lately"] {
+        agent(&d, id, "user", 600);
+    }
+    let kept = std::fs::read(d.join("../stall-types.json")).unwrap();
+    let turns: Vec<Vec<String>> = shares
+        .map(|t| {
+            std::fs::write(d.join("../stall-types.json"), &kept).unwrap();
+            named(Look::Share(t))
+        })
+        .collect();
+    let times = |id: &str| turns.iter().filter(|t| t.iter().any(|n| n == id)).count();
+    assert_eq!(
+        (times("done"), times("old"), times("lately"), times("waits")),
+        (1, 1, 8, 8)
+    );
+    std::fs::write(d.join("../stall-types.json"), &kept).unwrap();
+    assert_eq!(named(Look::All), ["done", "lately", "old", "waits"]);
+}
+
+// Each prompt takes the next turn; a turn that cannot be read begins again.
+// Asserts AGENT_STALL_REPORTED.settled_in_turn.
+#[test]
+fn each_prompt_takes_the_next_turn() {
+    let d = dir("next");
+    assert_eq!([next_turn(&d), next_turn(&d), next_turn(&d)], [0, 1, 2]);
+    std::fs::write(d.join("../stall-turn"), "no number").unwrap();
+    assert_eq!(next_turn(&d), 0);
 }

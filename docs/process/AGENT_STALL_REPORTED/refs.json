@@ -27,6 +27,10 @@
     },
     {
       "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
+      "citation": "// PROCESS: AGENT_STALL_REPORTED.settled_in_turn"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
       "citation": "// PROCESS: AGENT_STALL_REPORTED.stall_reported"
     },
     {
@@ -157,6 +161,10 @@
     {
       "file": "docs/process/AGENT_STALL_REPORTED/history.md",
       "name": "S1410"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "S1560"
     },
     {
       "file": "docs/process/AGENT_STALL_REPORTED/history.md",
@@ -298,6 +306,10 @@
     },
     {
       "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
+      "rule": "AGENT_STALL_REPORTED.settled_in_turn"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
       "rule": "AGENT_STALL_REPORTED.stall_reported"
     },
     {
@@ -319,6 +331,10 @@
     {
       "file": "rust/guard/run_state/src/guards/agent_stall_hooks/tests.rs",
       "rule": "AGENT_STALL_REPORTED.pending_listed"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/agent_stall_hooks/tests.rs",
+      "rule": "AGENT_STALL_REPORTED.settled_in_turn"
     },
     {
       "file": "rust/guard/run_state/src/guards/agent_stall_hooks/tests.rs",

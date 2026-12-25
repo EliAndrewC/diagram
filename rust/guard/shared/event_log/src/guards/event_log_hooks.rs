@@ -622,6 +622,7 @@ pub fn append(
     // a main session's turn begins or ends: the soft cap's stop and raise are read then (`soft_cap.rs`)
     let edge = matches!(text_of(row.get("ev")).as_str(), "Stop" | "UserPromptSubmit");
     let written = write_line(&path, row)?;
+    launch::keep(&base, payload, &written);
     if edge && !payload.get("agent_id").is_some_and(truthy) {
         soft_cap::note(&written, &text_of(Some(&sid)), env);
     }
@@ -651,10 +652,10 @@ fn bg_end(
     let id = text_of(end.get("id"));
     let mut row = Map::new();
     row.insert("t".into(), Value::from(t));
-    row.insert("sid".into(), sid);
+    row.insert("sid".into(), sid.clone());
     row.insert("ev".into(), Value::from("BgEnd"));
     row.append(&mut end);
-    let to = match launch::launch_line(logs, &id, SystemTime::now()) {
+    let to = match launch::launch_line(logs, &text_of(Some(&sid)), &id, SystemTime::now()) {
         Some((_, launch)) if launch.get("tool") == Some(&Value::from("Agent")) => return,
         Some((log, launch)) => {
             for key in ["make", "cat", "task", "fallback"] {

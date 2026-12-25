@@ -179,22 +179,80 @@ struct Seen {
     kind: String,
 }
 
+// Which of a session's settled transcripts ([`settled`]) one scan looks at.
+#[derive(Clone, Copy)]
+enum Look {
+    // Every one: a scan run by hand, and the watch.
+    All,
+    // One share of [`SHARES`], this turn's: a prompt, which the user waits for.
+    Share(u64),
+}
+
+// How many prompts pass between two looks at a settled transcript. A long session has over a thousand, and asking each one's time
+// at every prompt read hundreds of blocks from a disk that is often busy.
+// PROCESS: GUESS - a knob: a woken agent that hangs is still named within a few prompts.
+const SHARES: u64 = 8;
+
+// How long a transcript that waits for nothing must stand still to be settled. An agent whose last record is its own call may only
+// be running a long command.
+// PROCESS: GUESS - a knob: the two hours at which the harness stops a shell's background run.
+const SETTLED_SECS: u64 = 7_200;
+
+// The kind kept for a transcript older than the scan's `recent`, which is not read.
+const OLD: &str = "old";
+
+// Whether a transcript kept as `v` is settled at `now`: too old to count, or ended on a record that waits for nothing and unmoved
+// for [`SETTLED_SECS`]. Only an agent that is sent a new message moves it again. One that could not be read (`-`) is not settled.
+fn settled(v: &Value, now: SystemTime) -> bool {
+    let still = stamp(now, 0)
+        .0
+        .saturating_sub(v[0].as_u64().unwrap_or(u64::MAX));
+    still >= SETTLED_SECS * 1_000_000_000 && v[2].as_str().is_some_and(|k| k != WAITING && k != "-")
+}
+
+impl Look {
+    // Whether this scan leaves the settled transcript `id` alone.
+    fn passes(self, id: &str) -> bool {
+        match self {
+            Look::All => false,
+            Look::Share(turn) => id.bytes().map(u64::from).sum::<u64>() % SHARES != turn % SHARES,
+        }
+    }
+}
+
+// This prompt's turn, one more than the last prompt's, kept beside `stall-ack`; 0 where none can be read.
+fn next_turn(dir: &Path) -> u64 {
+    let at = dir.join("../stall-turn");
+    let turn = std::fs::read_to_string(&at)
+        .ok()
+        .and_then(|t| t.trim().parse::<u64>().ok())
+        .map_or(0, |t| t.wrapping_add(1));
+    let _ = std::fs::write(&at, turn.to_string());
+    turn
+}
+
 // Each transcript no older than `recent`, with the kind of its last record ([`kind_of`]). The kind is `-` where the transcript
 // is younger than `stale`, and so not read, or where none can be read. A stale transcript is read only when it has moved since it
-// was last read ([`kept`]).
+// was last read ([`kept`]). A settled one that `look` passes over is left out, its time not asked.
 // PROCESS: AGENT_STALL_REPORTED.stall_shape
-fn scan(dir: &Path, stale: u64, recent: u64) -> Vec<Seen> {
+// PROCESS: AGENT_STALL_REPORTED.settled_in_turn
+fn scan(dir: &Path, stale: u64, recent: u64, look: Look) -> Vec<Seen> {
     let now = SystemTime::now();
     let old = known(dir);
     let mut new = Known::new();
     let mut out = Vec::new();
     for Transcript { id, run, entry } in transcripts(dir) {
+        if let Some(v) = old.get(&id).filter(|v| settled(v, now) && look.passes(&id)) {
+            new.insert(id, v.clone());
+            continue;
+        }
         let meta = entry.metadata().ok();
         let at = meta.as_ref().and_then(|m| m.modified().ok());
         let age = at
             .and_then(|at| now.duration_since(at).ok())
             .map_or(0, |d| d.as_secs());
         if age > recent {
+            new.insert(id, serde_json::json!([0, 0, OLD]));
             continue;
         }
         let kind = if age >= stale {
@@ -214,7 +272,8 @@ fn scan(dir: &Path, stale: u64, recent: u64) -> Vec<Seen> {
 }
 
 // Each stale transcript's last kind as it was read, by id: `[modified (ns since the epoch), size, kind]`. A stale transcript does
-// not move, so this spares each prompt reading the last record of every one again, hundreds in a long session.
+// not move, so this spares each prompt reading the last record of every one again, hundreds in a long session. One past the scan's
+// `recent` is `[0, 0, "old"]`, which no file's time and size match, so that it is read once it moves.
 type Known = serde_json::Map<String, Value>;
 
 // Where [`Known`] is kept: the session's directory, beside `stall-ack`.
@@ -257,9 +316,14 @@ fn kept(old: &Known, new: &mut Known, id: &str, at: Option<(u64, u64)>, f: &Path
 // The line for each stalled transcript; with `seen`, each stall once until its transcript moves again.
 // PROCESS: AGENT_STALL_REPORTED.stall_shape
 // PROCESS: AGENT_STALL_REPORTED.ack_ends_it
-fn report(dir: &Path, l: &Limits, mut seen: Option<&mut HashSet<String>>) -> Vec<String> {
+fn report(
+    dir: &Path,
+    l: &Limits,
+    look: Look,
+    mut seen: Option<&mut HashSet<String>>,
+) -> Vec<String> {
     let mut out = Vec::new();
-    for Seen { id, run, age, kind } in scan(dir, l.stale, l.recent) {
+    for Seen { id, run, age, kind } in scan(dir, l.stale, l.recent, look) {
         if dir.join("../stall-ack").join(&id).exists() {
             continue;
         }
@@ -305,7 +369,7 @@ pub(crate) fn judge(event: &Event, session: &Session, l: &Limits) -> Vec<Answer>
         "{}/subagents",
         transcript.strip_suffix(".jsonl").unwrap_or(transcript)
     ));
-    let lines = report(&dir, l, None).join("\n");
+    let lines = report(&dir, l, Look::Share(next_turn(&dir)), None).join("\n");
     if lines.is_empty() {
         return Vec::new();
     }
@@ -325,7 +389,7 @@ fn watch(dir: &Path, l: &Limits) {
     let mut seen = HashSet::new();
     let mut done = 0;
     while l.ticks.is_none_or(|t| done < t) {
-        for line in report(dir, l, Some(&mut seen)) {
+        for line in report(dir, l, Look::All, Some(&mut seen)) {
             println!("{line}");
         }
         std::thread::sleep(Duration::from_secs_f64(l.tick));
@@ -347,10 +411,10 @@ pub fn cli(args: &[String]) -> Reply {
     let l = Limits::read();
     let block = |lines: Vec<String>| lines.into_iter().map(|x| x + "\n").collect::<String>();
     match (arg(0), arg(1).is_empty()) {
-        ("check", false) => say(block(report(dir, &l, None)), 0),
+        ("check", false) => say(block(report(dir, &l, Look::All, None)), 0),
         // PROCESS: AGENT_STALL_REPORTED.pending_listed
         ("pending", false) => {
-            let waiting = scan(dir, 0, u64::MAX).into_iter().filter(|s| s.kind == WAITING).map(|s| s.id).collect();
+            let waiting = scan(dir, 0, u64::MAX, Look::All).into_iter().filter(|s| s.kind == WAITING).map(|s| s.id).collect();
             say(block(waiting), 0)
         }
         // PROCESS: AGENT_STALL_REPORTED.ack_ends_it

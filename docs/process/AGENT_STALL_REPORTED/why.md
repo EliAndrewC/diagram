@@ -31,6 +31,10 @@ certificate wrote no further record, and its session took it to be running for t
   back from the file's end, 4 KiB first and each further step twice the last, up to 64 KiB a step, until the line is whole. Both
   step sizes are GUESSes: 4 KiB is about two of the median last line (2.1 KB, measured 2026-12-09), and 64 KiB is the fixed step
   used before (`history.md`, 2026-12-21).
+- `settled_in_turn`: a long session keeps every transcript it ever had, and only asking each one's time read enough from a busy disk to
+  hold a prompt for seconds (`history.md`, 2026-12-25). An ended agent moves again only when it is sent a message. The 2 hours are those
+  at which the harness stops a shell's background run, so an agent inside a long command is still looked at every time. Both figures
+  are GUESSes.
 - `stalled_builder_named`: a watch can end without its notice reaching the builder that started it. The builder has ended its turn,
   so its transcript ends on its own reply and `stall_shape` takes it for finished; only its live work tells the two apart. The
   session gets no prompt while it waits, so the check that runs after its Stop is what speaks.

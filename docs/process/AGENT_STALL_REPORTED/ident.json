@@ -5,6 +5,8 @@
     {"name": "AGENT_STALE_S", "value": 300, "date": "2026-08-28", "measurement": null, "at": "rust/guard/run_state/src/guards/agent_stall_hooks.rs:Limits.from_env"},
     {"name": "AGENT_RECENT_S", "value": 172800, "date": "2026-08-28", "measurement": null, "at": "rust/guard/run_state/src/guards/agent_stall_hooks.rs:Limits.from_env"},
     {"name": "AGENT_TICK_S", "value": 30, "date": "2026-08-28", "measurement": null, "at": "rust/guard/run_state/src/guards/agent_stall_hooks.rs:Limits.from_env"},
+    {"name": "SHARES", "value": 8, "date": "2026-12-25", "measurement": null, "at": "rust/guard/run_state/src/guards/agent_stall_hooks.rs:SHARES"},
+    {"name": "SETTLED_SECS", "value": 7200, "date": "2026-12-25", "measurement": null, "at": "rust/guard/run_state/src/guards/agent_stall_hooks.rs:SETTLED_SECS"},
     {"name": "STALL_SECS", "value": 600, "date": "2026-11-23", "measurement": 1, "at": "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs:STALL_SECS"},
     {"name": "RECHECK_SECS", "value": 60, "date": "2026-11-23", "measurement": null, "at": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs:RECHECK_SECS"},
     {"name": "WAIT_SECS", "value": 2400, "date": "2026-11-23", "measurement": null, "at": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs:WAIT_SECS"}
