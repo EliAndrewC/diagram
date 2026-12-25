@@ -42,6 +42,7 @@ fn numbers(block: &str) -> Vec<usize> {
 fn each_sort_of_work_gets_the_questions_its_page_asks_of_it() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing, QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less.
     let all: Vec<usize> = (1..=10).collect();
+    let compared: Vec<usize> = (1..=11).collect();
     for (name, sorts, asked) in [
         ("Hook", &["New"][..], vec![1, 2, 3, 4, 5, 6, 7, 9, 10]),
         ("Hook", &["changed"], all.clone()),
@@ -51,10 +52,11 @@ fn each_sort_of_work_gets_the_questions_its_page_asks_of_it() {
         (
             "Measurement",
             &["one figure"],
-            vec![1, 2, 3, 4, 5, 7, 8, 9, 10],
+            vec![1, 2, 3, 4, 5, 7, 8, 9, 10, 11],
         ),
-        ("Measurement", &["two compared"], all),
+        ("Measurement", &["two compared"], compared),
         ("Measurement", &["quick count"], vec![1, 3, 4, 10]),
+        ("Measurement", &["quick count: 11"], vec![1, 3, 4, 10, 11]),
         ("Check", &["changed"], vec![1, 2, 5]),
         ("Check", &["changed: 4 6"], vec![1, 2, 4, 5, 6]),
         ("Check", &["small change 3"], vec![1, 3, 5]),
@@ -94,7 +96,7 @@ fn each_sort_of_work_gets_the_questions_its_page_asks_of_it() {
     );
     says(
         "Measurement",
-        "**A quick count** answers questions 1, 3, 4 and 10 alone",
+        "**A quick count** answers questions 1, 3, 4 and 10 alone, and 11 as well where it reports a cost",
     );
     says(
         "Check",
@@ -110,7 +112,7 @@ fn each_sort_of_work_gets_the_questions_its_page_asks_of_it() {
     assert!(!bare.contains(TRIAL) && !bare.contains(COST));
 }
 
-// Would catch: a word that is no sort taken for one, a quick count that names more questions, a small change that names none there is, and
+// Would catch: a word that is no sort taken for one, a quick count that names a question there is not, a small change that names none there is, and
 // one list's sort given to another.
 #[test]
 fn a_list_takes_its_own_sorts_and_no_other_word() {
@@ -128,7 +130,7 @@ fn a_list_takes_its_own_sorts_and_no_other_word() {
         ("Hook", "small change ten"),
         ("Hook", "changed 4"),
         ("Hook", "Check: changed"),
-        ("Measurement", "quick count 5"),
+        ("Measurement", "quick count 12"),
     ] {
         assert_eq!(takes(name, &[sort]), [], "{sort}");
     }
@@ -156,21 +158,25 @@ fn a_list_takes_its_own_sorts_and_no_other_word() {
 }
 
 // The Speed-up list goes by the types: a task of the maps is asked two questions more, and no sort is asked for or taken.
-// Would catch: a tooling speed-up asked how its work grows with a settlement, a map one not asked it, and a comment of the page written
+// Would catch: a tooling speed-up asked how its work grows with a settlement, a map one not asked it, either not asked what it should take, and a comment of the page written
 // into a task.
 #[test]
 fn a_speed_up_is_asked_by_its_types_whether_or_not_it_is_map_work() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
     let speed = of("Speed-up");
-    for (types, sort, last) in [
-        ("Lane, Speed-up", "other work", 9),
-        ("", "other work", 9),
-        ("map,Speed-up", "map work", 11),
+    let other: Vec<usize> = (1..=9).chain([12]).collect();
+    for (types, sort, asked) in [
+        ("Lane, Speed-up", "other work", other.clone()),
+        ("", "other work", other),
+        ("map,Speed-up", "map work", (1..=12).collect()),
     ] {
         let block = speed
             .attached(&root(), (types, &["map work"]), false)
             .unwrap();
-        assert_eq!(numbers(&block), (1..=last).collect::<Vec<_>>(), "{types}");
+        assert_eq!(numbers(&block), asked, "{types}");
+        let should =
+            "\n12. **What should the work take, and how far from that is it?** (when: both)\n";
+        assert!(block.contains(should), "{block}");
         let heading = format!(
             "### {{T}} Questions: Speed-up, {sort} (docs/process/question-lists/speed-ups.md)"
         );

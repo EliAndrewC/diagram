@@ -19,8 +19,11 @@ use l7r_records::features::task_view;
 
 use super::super::{once, sections::re};
 use super::{
-    has, headed, titled, AFTER, ANSWER, BOTH, COST, FIELD, LATER, LISTS, NOT_SAID, RULES, TRIAL,
+    has, headed, titled, AFTER, ANSWER, BOTH, COST, FIELD, LATER, LISTS, NOT_SAID, RULES, SPEED,
+    TRIAL,
 };
+
+mod unfinished;
 
 // What an answer names that can be looked up: code in backquotes, a link, a path, a file, a task, a ruling, a decision or a requirement by
 // its id, a commit, a date, a make target, a quotation, or the question whose answer serves this one.
@@ -172,12 +175,15 @@ fn noted(said: &str) -> bool {
     !said.trim().starts_with('<') && said.split(';').filter(|p| says(p)).count() >= 2
 }
 
+// What stands in the place `place` of a question, "" where it has none.
+fn said_in<'t>(text: &'t str, q: &Asked, place: &str) -> &'t str {
+    let found = q.places.iter().find(|(p, _)| *p == place);
+    found.map_or("", |(_, at)| &text[at.clone()])
+}
+
 // The faults of a question's places in `text`: those due now, or with `done` all of them; `trial` where its list has the trial's notes.
 fn faults(text: &str, q: &Asked, done: bool, trial: bool) -> Vec<&'static str> {
-    let of = |place: &str| {
-        let found = q.places.iter().find(|(p, _)| *p == place);
-        found.map_or("", |(_, at)| &text[at.clone()])
-    };
+    let of = |place: &str| said_in(text, q, place);
     let mut out = Vec::new();
     if done || !q.title.contains(LATER) {
         out.extend(fault(of(ANSWER)));
@@ -194,8 +200,8 @@ fn faults(text: &str, q: &Asked, done: bool, trial: bool) -> Vec<&'static str> {
     out
 }
 
-// What is wrong with `block` of `text`, each fault with the questions it is of; "" where nothing is.
-fn judged(text: &str, block: &Block, done: bool) -> String {
+// What is wrong with `block` of `text`, a list of `task`, each fault with the questions it is of; "" where nothing is.
+fn judged(text: &str, block: &Block, task: &str, done: bool) -> String {
     let of = block.of;
     if block.sort == NOT_SAID {
         return format!("{of}: its heading still says `{NOT_SAID}` - write the sort of work there, one its questions say they are asked of");
@@ -225,6 +231,12 @@ fn judged(text: &str, block: &Block, done: bool) -> String {
     for q in asked {
         for why in faults(text, q, done, trial) {
             add(why, q.n);
+        }
+        let after = said_in(text, q, AFTER);
+        if done && of == SPEED && q.n == unfinished::SHOULD_TAKE && fault(after).is_none() {
+            unfinished::missing(after, task)
+                .into_iter()
+                .for_each(|why| add(why, q.n));
         }
     }
     let mut said: Vec<String> = found
@@ -287,7 +299,10 @@ pub fn refusal(dir: &Path, task: &str, host: Option<&str>, done: bool) -> Option
     let whose = host.map(|_| task);
     let blocks = read(section);
     let here: Vec<&Block> = blocks.iter().filter(|b| b.whose == whose).collect();
-    let mut whys: Vec<String> = here.iter().map(|b| judged(section, b, done)).collect();
+    let mut whys: Vec<String> = here
+        .iter()
+        .map(|b| judged(section, b, task, done))
+        .collect();
     whys.retain(|w| !w.is_empty());
     let header = filed_with(dir, task);
     let in_own = read(own);

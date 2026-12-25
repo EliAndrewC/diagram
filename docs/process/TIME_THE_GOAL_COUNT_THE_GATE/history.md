@@ -29,3 +29,19 @@
 - **Taken**: `checklist_answered` says that a question of the list left unanswered is refused, with the rest of the lists.
 - **Rejected**: speed tasks excused: they would be the one type whose list could be left empty.
 - **Reopens**: the trial of the lists (S1092) finding the check too much for a speed task.
+
+## What the work should take, or a gain over the old figure (2026-12-25, S1546)
+
+- **Weighed**: whether planned speed work is judged by its gain or by what the work should take; which decision holds that rule; and
+  whether the answer is only asked for, or held at the hand-in. The GM asked for it that day, after RN-258.
+- **Taken**: `should_take_worked_out`, in this decision: it says what a speed change is judged by, and owns the list that asks it.
+  `HAND_EDIT_CHECKLIST_ANSWERED.judged_by_what_it_should_take` points here.
+- **Taken**: `unfinished_names_next`, for the Speed-up list alone.
+- **Rejected**: the gain as the measure: S128 aimed at 300 MB, a guess, where about 40 should do.
+- **Rejected**: `HAND_EDIT_CHECKLIST_ANSWERED` as its home: it speaks of fixes made with no task.
+- **Rejected**: `QUESTIONS_ANSWERED_IN_PROPORTION` as its home: it says how a list is answered, not what good speed work is.
+- **Rejected**: a refusal of the whole hand-in until the work is near its floor: the GM wants a partial gain landed.
+- **Rejected**: the figure as the gate: the GM's ruling of 2026-10-27 that no timing is one (`F435/request.md`) stands.
+- **Rejected**: the Measurement type owed by every tool that reads logs: nine more questions for one. Their own lists ask it in a sentence.
+- **Rejected**: the same refusal for a measurement: work measured far above its floor is a finding, not a fault of the measuring.
+- **Reopens**: over the two weeks after, speed-ups handed in without the arithmetic, or one reopened for the same slowness.

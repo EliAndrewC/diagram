@@ -8,8 +8,9 @@ page. `make task-add` writes its questions into each new task of the type Speed-
 from this page, and `make decide` and the hand-in ask for the answers (S1090). The trial of the first lists (S1092) will tune it.
 
 A speed-up is work that leaves the outcome as it was and changes only the time, the tokens or the memory it takes
-([types.md](types.md)). There are nine questions, and two more for map work. The first five are asked before the work starts,
+([types.md](types.md)). There are ten questions, and two more for map work. The first five, and 12, are asked before the work starts,
 because the answer may be not to do it: if 1 says it can be avoided, or 2 that nothing waits for it and nothing else is saved, stop there.
+Question 12 came last (S1546), and the others kept their numbers, since tasks already filed hold them.
 
 Each has two lines. **SETTLED BY** is the cheap look that answers it in the common case: do that, write one or two sentences naming what
 you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. The rules are in [answering.md](answering.md). A bar
@@ -28,19 +29,22 @@ marked GUESS has not been measured.
 | 9 | What was decided, and where is it written? | after | yes | yes |
 | 10 | How does the work grow with the settlement? | both | no | yes |
 | 11 | Did any map move, and does it still keep the research? | both | no | yes |
+| 12 | What should the work take, and how far from that is it? | both | yes | yes |
 
 **Work of two types is not asked the same thing twice.** One answer serves both lists: question 1 here is question 1 of
-[hooks.md](hooks.md) for a hook made faster, and question 8 here is questions 6 and 8 of [measurements.md](measurements.md). A task
-whose types name both Map and Speed-up is map work, and answers two more, at the end of the list; any other answers the first nine.
+[hooks.md](hooks.md) for a hook made faster, and questions 8 and 12 here are 6 and 8, and 11, of [measurements.md](measurements.md). A task
+whose types name both Map and Speed-up is map work, and answers two more, 10 and 11; any other answers the rest.
 
 # The questions
 
 ## 1. Is this what holds everything up now, and can it be avoided?
 
 - **SETTLED BY**: the whole it is part of (a task, a landing, a turn), how long that takes, and this step's share of it, from a report
-  or a log you name. Then one sentence on what would go wrong if the step were not done at all.
-- **DEEPER WHEN**: another step takes more of the same whole, or nothing would go wrong without this one. Then say why this step
-  comes first, or make the task its removal.
+  or a log you name. Then one sentence on what would go wrong if the step were not done at all, and one on another way to the same
+  outcome: one that does without the slow tool altogether (no git call, no new process, no whole file read), or that asks once for all
+  and not once for each file.
+- **DEEPER WHEN**: another step takes more of the same whole, nothing would go wrong without this one, or there is such another way.
+  Then say why this step comes first, make the task its removal, or take the other way or say what rules it out.
 - **What happened**: the session named the fixed cost of a task as the main problem. It was 11 to 16% of the time.
 - **It would have caught**: that claim, when it was made.
 - **From**: RN-021, RN-023, RN-042, RN-044, RN-046, RN-121, RN-140, RN-212, RN-217; the performance checklist's first question.
@@ -147,6 +151,20 @@ another step, at another time, or under another name.
 - **It would have caught**: little by itself. It is what lets question 4 find anything.
 - **From**: RN-001, RN-002, RN-013, RN-015, RN-020, RN-029, RN-136, RN-216; the performance checklist's seventh question.
 
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->
+
+## 12. What should the work take, and how far from that is it?
+
+- **SETTLED BY**: before, the time, the memory and the processor time it should take, each with its arithmetic, from what the task must
+  read, keep and print, and never from the old figure. After, for each, `<n> times above` (what it takes now, divided by what it should),
+  and what accounts for the rest. A rest nobody can explain is written `not accounted for`.
+- **DEEPER WHEN**: it stands ten times or more above, or a rest is not accounted for. Then it is not finished. Go on, or hand it in as a
+  part and write `goes on in <id>`, the task that takes the rest, filed before the hand-in. The hand-in refuses it with neither.
+- **What happened**: a check whose git command takes 0.012 seconds was to come under 2 (RN-258). And a report's memory was to come
+  under 300 MB, a guess, where about 40 should do (S128, S1543).
+- **It would have caught**: both aims, before the work.
+- **From**: RN-258; the hand-edit checklist's first question.
+
 # Two more, for map work alone
 
 A task that is both Map and Speed-up answers these as well. They are the performance checklist's fourth and sixth questions. None of
@@ -177,6 +195,8 @@ filed before that day with the seven answers those, and not this list as well: n
 | 5. What did the before and after show, and under what conditions? | 8 |
 | 6. Did any map move, and does it still keep the research? | 11 |
 | 7. What was decided, and where is it recorded? | 9 |
+
+Question 12 is none of the seven: none of them asked it.
 
 The rest of that page is no list of questions, and stayed: how time and counted work are weighed, the shapes of slow code to look for,
 and the commands.

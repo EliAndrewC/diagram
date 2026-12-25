@@ -6,10 +6,8 @@ it is made in haste, on what is holding up everyone else.
   - The refusal counts nine lines, numbered 1 to 9, of 15 characters or more, and reads none of them: whether an answer is true is not
     checked, nor whether it came before the edit. Why 15 is not recorded.
   - Those scripts are one session's own, outside the repository. A hand fix filed any other way meets no refusal: a gap.
-- **`judged_by_what_it_should_take`: a gain over the old time hides work that is still broken.** Ten times is the GM's measure, his "order
-  of magnitude", and no measurement set it.
-  - It reaches hand fixes alone. `docs/process/question-lists/speed-ups.md`, which planned speed work answers, does not ask it yet: he left the
-    wider cure to the process review.
+- **`judged_by_what_it_should_take`: the reason is the rule's it points to.** It is asked of every hand fix, since one that is not for speed
+  can still leave slow work standing.
 - **`kept_exception_told_to_gm`: a rule he laid down and the session agreed to was found, weeks later, unapplied in many places**, spoken of
   as known exceptions. Where the reason for one is real, it is one he may not have weighed, so he hears it. The checks that keep
   needless questions from him are not meant to stop this one.

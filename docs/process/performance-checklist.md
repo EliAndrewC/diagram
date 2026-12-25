@@ -16,7 +16,8 @@ any before-and-after wall time, read with the host's load beside it. The Tools t
 
 <!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.time_is_the_goal -->
 - **Time is the goal of every performance change, and never a gate.** Nothing refuses on a timing - not a push, not a task's
-  close. A timing depends on the host's load and on which core runs it (not every core here runs at one speed), and waiting
+  close. A speed-up that says itself that it stands ten times above what it should take is closed as a part, naming the task that goes on
+  (`TIME_THE_GOAL_COUNT_THE_GATE.unfinished_names_next`): what is refused there is the missing name, whatever the figure. A timing depends on the host's load and on which core runs it (not every core here runs at one speed), and waiting
   for a quiet host to measure costs the time the work is meant to save.
 <!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.count_refuses -->
 - **Counted work is the deterministic measure.** It does not move with load, so it finds where work multiplies (`make

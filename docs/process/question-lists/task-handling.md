@@ -53,12 +53,16 @@ puts right something that did not do what it was meant to, and changes no rule. 
 - **It would have caught**: the next proposal to join them, unless something has changed.
 - **From**: RN-010, RN-029, RN-063, RN-118, RN-182; reversed: pool-idle-queue.
 
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->
+
 ## 3. What does it add to each task, beside the work itself?
 
 Count the minutes and tokens of filing, briefing, reviewing and closing. Every task pays them, however small it is.
 
 - **SETTLED BY**: the minutes the step takes on one ordinary task, beside that whole task's minutes (`make task-time`), and the kinds
-  of task that will pay it. For each kind, one sentence on what the step would find there.
+  of task that will pay it. For each kind, one sentence on what the step would find there. A new one that reads logs or transcripts also says what it should
+  take, worked out from what it must read, keep and print, and how many times above that its first version stands
+  (question 11 of `measurements.md`).
 - **DEEPER WHEN**: a kind of task would pay for a step that finds nothing in it, or the step takes more than a tenth of a small task
   (GUESS). Then say what that kind could do in its place, or which step could go. Look at five recent tasks of that kind, no more.
 - **What happened**: writing one process decision took 3.7 of 50.5 minutes. The plan reviews and the hand-in took 6.6, though other

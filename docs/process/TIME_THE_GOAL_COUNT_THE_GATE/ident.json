@@ -3,6 +3,14 @@
   "summary": "A speed change aims at time, and the count of work is what refuses",
   "triggers": [
     {
+      "kind": "date",
+      "due": "2027-01-08"
+    },
+    {
+      "kind": "event",
+      "case": "a speed-up closed after 2026-12-25 reopened for the same slowness"
+    },
+    {
       "kind": "event",
       "case": "a speed change landed that lowered the count and not the time"
     }
@@ -15,9 +23,17 @@
     {
       "kind": "checklist",
       "what": "docs/process/question-lists/speed-ups.md, attached by make task-add"
+    },
+    {
+      "kind": "tool",
+      "what": "the hand-in and the tick refuse a speed-up left ten times above what it should take with no task that goes on"
     }
   ],
   "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "of the speed-ups closed since 2026-12-25, read by their question 12 in specs/closed: how many state the arithmetic, how many stood ten times above and name the next task, how many were reopened for the same slowness"
+    },
     {
       "kind": "tool",
       "what": "the hamlet stages held to a count, counted by the search in a run's commands.txt"

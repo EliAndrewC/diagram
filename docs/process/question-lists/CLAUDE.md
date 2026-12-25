@@ -8,7 +8,7 @@ A list written since then (`speed-ups.md`) says so at its head.
 
 - `answering.md` - the four rules for whoever answers a list, and what counts as an answer.
 - `hooks.md` - the ten questions for a new, changed or standing hook, and which of them a small change answers.
-- `measurements.md` - the ten questions for a measurement or a measuring tool, and which a quick count or a message to the GM answers.
+- `measurements.md` - the eleven questions for a measurement or a measuring tool, and which a quick count or a message to the GM answers.
 - `task-handling.md` - the ten questions for work on how tasks are filed, kept, ranked and given to a builder, by the kind of change;
   written after the sign-off (S1095), so the GM has not read it yet.
 - `lane.md` - the ten questions for the lane, and which of them a new, a changed, a mended or a standing part of it answers. Written on
@@ -19,7 +19,7 @@ A list written since then (`speed-ups.md`) says so at its head.
 - `rule-text.md` - the nine questions for a page someone will act on, by whether it is new, changed, put right or standing. Not yet gone through by the GM.
 - `reviews.md` - the ten questions for work on the agents that judge: a new review, what one is told, when it is owed, or a standing one.
   Written on 2026-12-25 (S1099), after the sign-off: the GM has not read it. It is not 495's `review.md`, named below.
-- `speed-ups.md` - the nine questions for work that only makes something faster or cheaper, and two more where that work is on the maps;
+- `speed-ups.md` - the ten questions for work that only makes something faster or cheaper, and two more where that work is on the maps;
   they took the place of the performance checklist's seven.
 - `research.md` - the eight questions for work on the research record, by the kind of work: a finding, a correction or a tool. Written on
   2026-12-25 (S1101), after the sign-off: the GM has not read it yet.

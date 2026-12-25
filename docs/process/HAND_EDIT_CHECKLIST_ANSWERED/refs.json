@@ -15,7 +15,7 @@
     },
     {
       "file": "docs/process/hand-edit-checklist.md",
-      "citation": "<!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.judged_by_what_it_should_take -->"
+      "citation": "<!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.judged_by_what_it_should_take, TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->"
     },
     {
       "file": "docs/process/hand-edit-checklist.md",
@@ -38,6 +38,7 @@
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/TASK_APPROACH_ANSWERED/refs.json",
+    "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/approach-checklist.md",
     "docs/process/hand-edit-checklist.md",
@@ -54,18 +55,26 @@
     },
     {
       "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
+      "name": "S1546"
+    },
+    {
+      "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
       "name": "528 T25"
     },
     {
       "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/ident.json",
       "name": "docs/process/hand-edit-checklist.md"
-    },
-    {
-      "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/why.md",
-      "name": "docs/process/question-lists/speed-ups.md"
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "rule": "HAND_EDIT_CHECKLIST_ANSWERED.judged_by_what_it_should_take"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
+      "rule": "HAND_EDIT_CHECKLIST_ANSWERED.judged_by_what_it_should_take"
+    },
     {
       "file": "docs/process/approach-checklist.md",
       "rule": "HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit"

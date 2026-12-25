@@ -113,6 +113,25 @@ fn a_task_with_an_open_question_is_not_handed_in_until_it_is_answered() {
     assert_eq!(files(&w, &w.tip(STAGING)), [CLOSED]);
 }
 
+// Would catch: a speed-up handed in far above what it should take with no task that goes on, or its part refused once it names one.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked.
+#[test]
+fn a_speed_up_left_far_above_its_floor_is_handed_in_with_the_task_that_goes_on() {
+    let w = World::new("flow-standalone-speed");
+    let was = filed(&w);
+    let list = "### S2 Questions: Speed-up, other work (docs/process/question-lists/speed-ups.md)\n\n12. **What should it take?** (when: both)\n   - **Answer**: 40 MB: 7 days of rows, `x.log`\n   - **After the work**: 11 times above, `x.log`";
+    put(&w.tree, WORK, "the standalone task's work\n");
+    put(&w.tree, OPEN, &format!("{OWN}\n{list}\n"));
+    let said = hand_in_as(&w, "S2: the flow's work\n\nDecisions: none");
+    assert_ne!(said.code, 0, "{}", said.stdout);
+    let why = "S2's questions are not all answered - Speed-up: 12 stands ten times or more above";
+    assert!(said.stderr.contains(why), "{}", said.stderr);
+    assert_eq!(w.tip(STAGING), was);
+    put(&w.tree, OPEN, &format!("{OWN}\n{list}; goes on in S3\n"));
+    handed(&hand_in_as(&w, "S2: the flow's work\n\nDecisions: none"));
+    assert_eq!(files(&w, &w.tip(STAGING)), [CLOSED]);
+}
+
 // Would catch: a ruling recorded on S2 while its builder writes its plan section stopping the hand-in, or either one lost.
 #[test]
 fn a_ruling_filed_on_a_task_being_worked_is_handed_in_with_its_plan() {

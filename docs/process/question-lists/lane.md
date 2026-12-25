@@ -126,11 +126,15 @@ It may not need to be stopped at all: a small finding can be a task of its own. 
 - **From**: RN-036, RN-047, RN-048, RN-051, RN-065, RN-080, RN-090, RN-104, RN-105, RN-106, RN-113, RN-127, RN-157, RN-164, RN-167,
   RN-174, RN-175, RN-210, RN-213; reversed: review-tier.
 
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->
+
 ## 9. What does it add to the time a change takes to land?
 
 - **SETTLED BY**: the usual time and the slowest tenth of the stage it is in, from last week's lines of the lane's log, beside the same
   two figures a month ago; and what it adds to them. Also anything shared that it holds, such as a tree or a place to build, and
-  whether it is using it all that time.
+  whether it is using it all that time. A new one that reads logs or transcripts also says what it should
+  take, worked out from what it must read, keep and print, and how many times above that its first version stands
+  (question 11 of `measurements.md`).
 - **DEEPER WHEN**: the time has grown by a fifth (GUESS) in the month; the change adds more than a minute (GUESS); or it holds something
   while only waiting. Then read the five slowest runs step by step, and name the step that grew.
 - **What happened**: landings went from a few minutes to as many as 36 and nobody noticed. Later promotion had grown to 20 to 40 minutes,

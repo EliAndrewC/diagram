@@ -97,7 +97,7 @@ pub const LISTS: [List; 11] = [
         light: Some(Light {
             name: "quick count",
             asks: &[1, 3, 4, 10],
-            touches: false,
+            touches: true,
         }),
         shown: None,
     },

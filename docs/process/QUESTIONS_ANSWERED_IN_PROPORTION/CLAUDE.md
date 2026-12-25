@@ -11,7 +11,7 @@ The lists stand in `docs/process/question-lists/`. Each question has a `SETTLED 
   is missing. The reviewer decides.
 - `small_work_asked_less`: a small change to a hook answers question 1 of `hooks.md` and those it touches, and names them; a small
   change to a check answers 1 and 5 of `checks.md` and those it touches, and names them (a GUESS); a quick count, one figure with
-  nothing compared and no tool made or changed, answers 1, 3, 4 and 10 of `measurements.md`; a figure told to the GM in a message is
+  nothing compared and no tool made or changed, answers 1, 3, 4 and 10 of `measurements.md`, and 11 where it reports a cost; a figure told to the GM in a message is
   asked question 3 of that list alone. No other list has a lighter way: small work there answers all the list asks of its kind.
 - `attached_at_filing`: `make task-add` writes the questions of each of a task's types into its file: the title of each question that the
   list's table and its lighter way ask of the sort of work `SORT=` names, over a place for the answer. `SORT="changed"` serves every list
@@ -23,7 +23,8 @@ The lists stand in `docs/process/question-lists/`. Each question has a `SETTLED 
 - `answers_checked`: `make decide` refuses a section while a question due before the work has no answer, and the tick, the hand-in's own
   among them, while any has none: one whose list marks it `after`, and the second place of one marked `both`, are due then. Refused too:
   an answer that names nothing to look up, "not settled" with nothing missing, a trial note left empty, a question or a list taken out.
-  A list the work turned out not to need goes by a line `Questions taken out: <list> - <why>`, its reason held as an answer is. A task built inside another's section has
+  What more a speed-up's question 12 must say is
+  `TIME_THE_GOAL_COUNT_THE_GATE.unfinished_names_next`. A list the work turned out not to need goes by a line `Questions taken out: <list> - <why>`, its reason held as an answer is. A task built inside another's section has
   its lists copied and answered there. There is no escape.
 - `reviewer_judges`: where the task has a plan review, its reviewer judges the answers and opens what one or two of them name; an
   answer that is not borne out blocks. No agent is started for it.

@@ -33,11 +33,15 @@ wrong reason looks just like one that works.
 
 # The questions
 
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->
+
 ## 1. What real fault does it catch, and is that worth its time?
 
 - **SETTLED BY**: for a new check, the fault it is for, with the date it last got through, what it cost, and what else already watches
   for it; and its entry in the audit register, with the figure that would mean "take it out" and the date someone looks. For one in use,
-  its last red that was a real fault, beside the time of one run and how many runs there are in a day.
+  its last red that was a real fault, beside the time of one run and how many runs there are in a day. A new one that reads logs or transcripts also says what it should
+  take, worked out from what it must read, keep and print, and how many times above that its first version stands
+  (question 11 of `measurements.md`).
 - **DEEPER WHEN**: the fault has never got through; something else is known to catch it; or no real fault turns up in the last 30 days
   (GUESS). Then count its reds over those days and sort them: a real fault, a small point of wording, or the check's own mistake. The
   logs of the lane's runs are in `l7r-lane/attempts/` under the git common directory. One that has caught nothing is judged on what it

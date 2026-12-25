@@ -15,7 +15,14 @@ count (40 households, the old engine and the new by turns, 2026-10-27; `F435/req
     its spec's FR-022).
   - A make target's time is judged and an engine stage's is not by two rulings of the GM, of 2026-08-30 and 2026-10-27. The load moves
     both times, and no source says why the first ruling stands for a target all the same.
+- **`should_take_worked_out`: a gain over the old figure hides work that is still broken.** A naive first version makes any improvement look
+  large, so the measure is the work itself. Ten times is the GM's "orders of magnitude" read as one; no measurement set it.
+- **`unfinished_names_next`: a part may land, since a partial gain is worth having at once**, and the id keeps the rest from being
+  forgotten. No time is a gate by it: the figure is the author's
+  own, no load of the machine can turn it red, and any figure lands once the next task is named. A measurement is asked and not refused: it
+  may have nothing to mend.
 - **`timing_two_sided`: a time from last week was taken on another load**, so only a pair says what the change did.
 - **`checklist_answered`: the questions keep the goal in sight from one speed task to the next.** The GM asked for a checklist that helps
-  a session not to forget a step and is not itself the goal, so nothing refuses over it. It is asked where speed is the goal, since the
+  a session not to forget a step and is not itself the goal, so no answer is refused for its figure: an empty one is, and one that leaves work
+  far above what it should take with no task to go on. It is asked where speed is the goal, since the
   trap is a speed change that saves no time. Why a change that only affects speed is not asked is unexplained.

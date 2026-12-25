@@ -12,7 +12,7 @@ const SAW: &str = "the test `lane::x` holds it";
 const NOTE: &str = "cheap look settled it: yes; changed what was done: no";
 
 // A repository of standalone tasks in the new layout: its directory, and their home.
-fn home(tag: &str) -> (TempDir, PathBuf) {
+pub(super) fn home(tag: &str) -> (TempDir, PathBuf) {
     let dir = TempDir::new(tag);
     let home = dir.path().join("specs/open/standalone-tasks");
     std::fs::create_dir_all(&home).unwrap();
@@ -22,7 +22,7 @@ fn home(tag: &str) -> (TempDir, PathBuf) {
 }
 
 // The file of task `id` with `text`, filed with the lists `lists`.
-fn put(home: &Path, id: &str, lists: &str, text: &str) {
+pub(super) fn put(home: &Path, id: &str, lists: &str, text: &str) {
     let text = text.replace("T07", id);
     let file = format!(
         "---\nid: {id}\ntitle: a task\ntype: Hook\nquestions: {lists}\n---\n\n### {id} (a task)\n\nx\n{text}"
@@ -31,14 +31,14 @@ fn put(home: &Path, id: &str, lists: &str, text: &str) {
 }
 
 // Why S1 with `text`, filed with the list Measurement, is refused, "" where it is not. Each case is a home of its own.
-fn why(text: &str, done: bool) -> String {
+pub(super) fn why(text: &str, done: bool) -> String {
     let (_dir, home) = home("answers");
     put(&home, "S1", "Measurement", text);
     refusal(&home, "S1", None, done).unwrap_or_default()
 }
 
 // `text` with every answer, note and cost written.
-fn answered(text: &str) -> String {
+pub(super) fn answered(text: &str) -> String {
     text.replace(PROMPT, SAW)
         .replace(AFTER_PROMPT, "unchanged, `x.log`")
         .replace(TRIAL_PROMPT, NOTE)
@@ -84,7 +84,7 @@ fn each_question_is_due_when_its_list_asks_it() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked, QUESTIONS_ANSWERED_IN_PROPORTION.first_tasks_noted.
     let filed = block("Measurement", &["two compared"]);
     let before = why(&filed, false);
-    // its page marks 1, 2 and 3 `before`, 4 and 6 `both`, the rest `after`
+    // its page marks 1 and 2 `before`, 4, 6 and 11 `both`, the rest `after`
     let opens = "S1's questions due before the work are not all answered - Measurement: ";
     assert!(before.starts_with(opens), "{before}");
     let due = |said: &str| {
@@ -108,13 +108,13 @@ fn each_question_is_due_when_its_list_asks_it() {
     };
     assert_eq!(due(&before), marked("before|both").join(", "));
     let all = why(&filed, true);
-    assert_eq!(due(&all), "1, 2, 3, 4, 5, 6, 7, 8, 9, 10");
+    assert_eq!(due(&all), "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11");
     let both = format!(
         "{} not answered for after the work",
         marked("both").join(", ")
     );
     assert!(all.contains(&both), "{all}");
-    assert!(all.contains("1, 2, 3, 4, 5, 6, 7, 8, 9, 10 its trial note not filled in"));
+    assert!(all.contains("1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 its trial note not filled in"));
     assert!(all.contains("; what the list cost not said, in minutes and tokens. An answer names"));
 
     let whole = answered(&filed);
@@ -191,7 +191,7 @@ fn a_list_filed_with_no_sort_says_it_and_answers_that_sort_s_questions() {
     let open = "Measurement: 1, 3, 4, 10 not answered;";
     assert!(quick.contains(open), "{quick}");
     let both = why(&as_sort("Quick count and a tool"), true);
-    let open = "Measurement: 1, 2, 3, 4, 5, 9, 10 not answered;";
+    let open = "Measurement: 1, 2, 3, 4, 5, 9, 10, 11 not answered;";
     assert!(both.contains(open), "{both}");
     let hook = block("Hook", &[]).replacen("sort not said (", "small change: 5 (", 1);
     let (_dir, home) = home("answers-touched");

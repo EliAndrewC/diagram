@@ -4,7 +4,8 @@ The GM signed this list off on 2026-12-22 (495 T43), with the additions to quest
 task-add` writes its questions into each new task of the type Measurement (S1089), read from this page; `make decide` and the hand-in ask for the answers (S1090).
 
 A measurement is work whose result is a figure someone will rely on, or a change to a tool that produces such figures
-([types.md](types.md)). There are ten questions. The first two are asked before the work starts, because the answer may be not to do it.
+([types.md](types.md)). There are eleven questions. The first two are asked before the work starts, because the answer may be not to do
+it. The eleventh was added on 2026-12-25 (S1546), after the sign-off.
 
 Each has two lines. **SETTLED BY** is the cheap look that answers it in the common case: do that, write one or two sentences naming what
 you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. "Yes" or "no" alone is not an answer, and neither is a
@@ -22,9 +23,11 @@ review nobody asked for. The rules are in [answering.md](answering.md). A bar ma
 | 8 | Could one odd case or chance explain it, and how much of the whole is it? | after | yes | yes | no |
 | 9 | Can someone else get the same figure, and has anyone checked it? | after | yes | yes | yes |
 | 10 | Is everything that was asked answered, and the rest written down? | after | yes | yes | yes |
+| 11 | What should it take, and how far from that is it? | both | yes | yes | yes |
 
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less -->
-**A quick count** answers questions 1, 3, 4 and 10 alone. It is one figure, with nothing compared and no tool made or changed.
+**A quick count** answers questions 1, 3, 4 and 10 alone, and 11 as well where it reports a cost (`SORT="quick count: 11"`). It is one
+figure, with nothing compared and no tool made or changed.
 
 **A figure the session tells the GM in a message** belongs to no task, and is asked one question, 3: does the name still say what was
 counted?
@@ -140,6 +143,22 @@ counted?
   dropped, with no record until the GM asked.
 - **It would have caught**: all five.
 - **From**: 461 T83 and T148 (`scripts/container/builder/measurement.md`); RN-136; the filing checklist's first and fourth items.
+
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->
+
+## 11. What should it take, and how far from that is it?
+
+This is asked where the figure is a cost, in time, memory or processor time, and of a tool that reads logs or transcripts. The first is
+asked it of the work measured, the second of the tool itself.
+
+- **SETTLED BY**: before, what it should take, with the arithmetic, from what the work must read, keep and print, and never from an old
+  figure. After, what it does take, how many times above that it stands, and what accounts for the rest. Where the figure is no cost and
+  the tool reads no logs, one line naming what is reported or read instead.
+- **DEEPER WHEN**: it stands ten times or more above, or a rest is not accounted for. A tool made here is then mended before it lands, or
+  the task that goes on is named; for work only measured, that gap is one of the findings.
+- **What happened**: a report on the tasks' time kept about a million lines in memory to print totals (S1543).
+- **It would have caught**: the first version of that report, before it landed.
+- **From**: RN-258.
 
 # What becomes of the filing checklist
 

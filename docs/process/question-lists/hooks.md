@@ -70,13 +70,17 @@ Could a clearer instruction do, or a tool that does the work itself? Could it ru
 - **It would have caught**: the second hook, before it was built.
 - **From**: RN-010, RN-029, RN-063; reversed: pool-idle-queue.
 
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->
+
 ## 4. What does it cost on an ordinary day?
 
 Count seconds, extra turns and tokens, on the days when nothing is wrong. Those are nearly all days.
 
 - **SETTLED BY**: the usual time, the slowest tenth and the slowest of all, and the length of its message times how often it
   appears. `~/.claude/guard-log/stop-timing.tsv` has the times of every hook that runs when a session stops, and of the others
-  only when they take over a second. For those, time a few runs by hand.
+  only when they take over a second. For those, time a few runs by hand. A new one that reads logs or transcripts also says what it should
+  take, worked out from what it must read, keep and print, and how many times above that its first version stands
+  (question 11 of `measurements.md`).
 - **DEEPER WHEN**: it runs at every message, command or stop and its slowest run is over a second (GUESS); or it starts a build or
   waits for something. Then time it while the machine is busy, and count the extra turns it causes in an hour.
 - **What happened**: the usual wait each time the session stopped went from 0.13 to 10.2 seconds in a month.

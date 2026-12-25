@@ -81,3 +81,11 @@
 - **Taken**: the notes run until twenty tasks with the Hook or the Measurement list are filed, not twenty with any list: the trial counts
   those two.
 - **Reopens**: the trial (S1092) reporting; or an answer refused that did name something.
+
+## A quick count of a cost is asked one question more (2026-12-25, S1546)
+
+- **Weighed**: whether a quick count is asked what the thing it measures should take, as the other measurements are.
+- **Taken**: `small_work_asked_less`: question 11 where the figure is a cost, named by whoever files it.
+- **Rejected**: question 11 for every quick count: the GM signed off four questions, and most counts are of no cost.
+- **Rejected**: none for a quick count: a cost found far above its floor would be told with nothing beside it.
+- **Reopens**: quick counts of a cost found filed without it.

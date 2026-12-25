@@ -7,12 +7,21 @@ A speed change aims at time, and the count of work is what refuses
   `make budget-change`. No timing of an engine stage refuses anything. A make target's time is judged by
   `docs/process/TARGET_TIME_RATCHETED/`.
 
+**Refused** at the hand-in and at the tick, with no escape:
+
+- `unfinished_names_next`: a speed-up whose question 12 does not say how many times above it stands; or that stands ten times or more
+  above, or has a rest not accounted for, and names no other task that goes on. Instead: go on, or file that task and write
+  `goes on in <id>`: the part done may then land. That the id is an open task is not checked.
+
 **Asked, not refused**, so there is no escape:
 
 - `time_is_the_goal`: a change whose goal is speed, to the engine, a make target, a hook or the gate, is planned and judged by the time
   it saves. A lower count with the same time is no gain: it is a finding that changes what is tried next.
 - `timing_two_sided`: a time is taken as evidence from both versions, one after the other by turns, on the same machine. A time of one
   version alone shows nothing.
+- `should_take_worked_out`: whoever makes something faster, reports a cost, or makes a tool that reads logs or transcripts works out first
+  what the work should take in time, memory and processor time, from what it must read, keep and print, never from the old figure. Done, they say how
+  many times above that it stands and what accounts for the rest. Ten times or more above, or a rest nobody can account for, is not finished.
 - `checklist_answered`: whoever plans a task whose goal is speed answers `docs/process/question-lists/speed-ups.md` in the task's plan
   section, where `make task-add` writes its questions for `PERF=1` or `TYPE="Speed-up"`. A task filed with the older performance checklist
   answers that one instead, never both. A task handed in with one of the list's questions unanswered is refused

@@ -5,9 +5,9 @@ Load this file when: fixing something by hand, on the expedited route, with no b
 `approach-checklist.md`'s questions, which a task answers in its plan; these stand in their place. The GM asked for it on 2026-12-24
 (RN-260). Answer each in a line before the first edit; the fix is not filed without the answers.
 
-<!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.judged_by_what_it_should_take -->
-1. **What should this take?** The bare work timed alone, or its operations counted. Say how far above that it stands today. More than
-   ten times above when the fix is done is not done: say so, and say what is left (RN-258).
+<!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.judged_by_what_it_should_take, TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->
+1. **What should this take?** The bare work timed alone, or its operations counted, never the old figure. Say how far above that it stands today. Ten
+   times or more above when the fix is done is not done: say so, and say what is left (RN-258).
 <!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.cause_and_sites_named -->
 2. **What is the cause, and how is it known?** A measurement or the line of code. A suspect is named a suspect.
 <!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.limit_not_raised -->

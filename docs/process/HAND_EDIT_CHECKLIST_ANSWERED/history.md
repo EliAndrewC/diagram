@@ -40,3 +40,10 @@
 - **Measurements**: the first run of its self-assessment.
   - `measurements/results/2026-12-25T06-33-33Z/` - 31 files of answers in the session's folder, no two the same: 29 with all nine
     lines as the filing scripts count them, 2 with one answer under 15 characters
+
+## The rule on what work should take, here or in one place (2026-12-25, S1546)
+
+- **Weighed**: whether the hand fixes keep their own wording, now that planned speed work is asked the same.
+- **Taken**: `judged_by_what_it_should_take` points to `TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out`.
+- **Rejected**: the rule written out in both: the list for speed work, written a day after this checklist, had already left it out.
+- **Reopens**: a hand fix that the wider rule does not fit.

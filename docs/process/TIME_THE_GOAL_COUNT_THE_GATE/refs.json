@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/process/hand-edit-checklist.md",
+      "citation": "<!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.judged_by_what_it_should_take, TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->"
+    },
+    {
       "file": "docs/process/performance-checklist.md",
       "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.count_refuses -->"
     },
@@ -14,14 +18,55 @@
       "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.timing_two_sided -->"
     },
     {
+      "file": "docs/process/question-lists/checks.md",
+      "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->"
+    },
+    {
+      "file": "docs/process/question-lists/hooks.md",
+      "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->"
+    },
+    {
+      "file": "docs/process/question-lists/lane.md",
+      "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->"
+    },
+    {
+      "file": "docs/process/question-lists/measurements.md",
+      "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->"
+    },
+    {
       "file": "docs/process/question-lists/speed-ups.md",
       "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered -->"
+    },
+    {
+      "file": "docs/process/question-lists/speed-ups.md",
+      "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->"
+    },
+    {
+      "file": "docs/process/question-lists/task-handling.md",
+      "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/unfinished.rs",
+      "citation": "// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/unfinished.rs",
+      "citation": "// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.unfinished_names_next"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/unfinished.rs",
+      "citation": "// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.unfinished_names_next"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/unfinished.rs",
+      "citation": "// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.unfinished_names_next"
     }
   ],
   "named_by": [
     "docs/guidance/engine/performance.md",
     "docs/process/GATE_TIME_ATTRIBUTED/history.md",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
+    "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/CLAUDE.md",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
     "docs/process/PERF_BOOKENDS_REQUIRED/CLAUDE.md",
@@ -30,14 +75,23 @@
     "docs/process/PERF_CALL_COUNTS_GATED/history.md",
     "docs/process/PERF_CALL_COUNTS_GATED/ident.json",
     "docs/process/PERF_CALL_COUNTS_GATED/refs.json",
+    "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
     "docs/process/STOP_HOOKS_TIME_BUDGET/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
+    "docs/process/hand-edit-checklist.md",
     "docs/process/performance-checklist.md",
+    "docs/process/question-lists/checks.md",
+    "docs/process/question-lists/hooks.md",
+    "docs/process/question-lists/lane.md",
+    "docs/process/question-lists/measurements.md",
     "docs/process/question-lists/speed-ups.md",
+    "docs/process/question-lists/task-handling.md",
     "docs/records/review-ledger/2026-12-147.md",
-    "l7r/diagram/CLAUDE.md"
+    "l7r/diagram/CLAUDE.md",
+    "rust/gate/crates/plan/src/plan/questions/answers/unfinished.rs",
+    "rust/gate/crates/plan/src/plan/questions/answers/unfinished/tests.rs"
   ],
   "names": [
     {
@@ -47,6 +101,10 @@
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/CLAUDE.md",
       "name": "docs/process/question-lists/speed-ups.md"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S128"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
@@ -70,11 +128,19 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S1546"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "427 T03"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
       "name": "docs/process/question-lists/speed-ups.md"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
+      "name": "specs/closed"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/results/2026-12-23T18-22-17Z/commands.txt",
@@ -83,6 +149,26 @@
   ],
   "rules": [
     {
+      "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/CLAUDE.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"
+    },
+    {
+      "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"
+    },
+    {
+      "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.unfinished_names_next"
+    },
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"
+    },
+    {
       "file": "docs/process/performance-checklist.md",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.count_refuses"
     },
@@ -93,12 +179,40 @@
     {
       "file": "docs/process/performance-checklist.md",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.timing_two_sided"
+    },
+    {
+      "file": "docs/process/performance-checklist.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.unfinished_names_next"
+    },
+    {
+      "file": "docs/process/question-lists/checks.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"
+    },
+    {
+      "file": "docs/process/question-lists/hooks.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"
+    },
+    {
+      "file": "docs/process/question-lists/lane.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"
+    },
+    {
+      "file": "docs/process/question-lists/measurements.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"
     },
     {
       "file": "docs/process/question-lists/speed-ups.md",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered"
     },
     {
+      "file": "docs/process/question-lists/speed-ups.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"
+    },
+    {
+      "file": "docs/process/question-lists/task-handling.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"
+    },
+    {
       "file": "l7r/diagram/CLAUDE.md",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered"
     },
@@ -113,6 +227,18 @@
     {
       "file": "l7r/diagram/CLAUDE.md",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.timing_two_sided"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/unfinished.rs",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/unfinished.rs",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.unfinished_names_next"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/unfinished/tests.rs",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.unfinished_names_next"
     }
   ]
 }
