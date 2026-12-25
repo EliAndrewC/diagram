@@ -5,8 +5,9 @@
 //
 // An Edit is made on the file's text in memory and the blocks compared, since one whose anchor begins outside a block can run into it. A
 // Bash command that may change the standing text of a file holding a block (`l7r_tree_walk::tree::written::changes`: any write but an
-// append or a git discard) is refused, whatever it means to change, since its result is not known before it runs. Not seen: a file named
-// by a substitution or by `xargs`, and what a `make` target or a script file writes.
+// append or a git discard) is refused, whatever it means to change, since its result is not known before it runs. A git
+// write that names a directory, a stash or a patch is judged by the files git says it takes ([`under`]). Not seen: a file named by a
+// substitution or by `xargs`, and what a `make` target or a script file writes.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -21,6 +22,8 @@ use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_tree_walk::tree::glob_is;
 use l7r_tree_walk::tree::written::changes;
+
+mod under;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -210,19 +213,39 @@ fn shell(cmd: &str, cwd: &str) -> Option<String> {
         })
 }
 
+// What a git write of `cmd` over a directory, or of a stash or a patch, would do to a file holding a block, or None.
+// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused
+fn git_wide(cmd: &str, cwd: &str) -> Option<String> {
+    let home = l7r_base::env::opt("HOME").unwrap_or_default();
+    under::held_under(cmd, cwd, &home)
+        .map(|f| format!("a git write that may change {f}, which holds a SOURCE block"))
+}
+
+// The way to the session's own work past a refused shell write, and past a git write that names no file.
+const SHELL_WAY: &str =
+    "To change your own text in this file, use the Edit tool; an append (`>>`) passes.";
+const GIT_WAY: &str = "To bring the other files alone, name them: `git checkout <rev or stash> -- <files>`. For a patch, write its path
+out, in a command after the one that makes it.";
+
 const NO_REASON: &str = "BLOCKED: SOURCE_EDIT_OK with no reason given.
 
 Only the GM may change their own writing. Say in the edit what they told you, in two words or more and eight characters:
 
     SOURCE_EDIT_OK: <what the GM asked for, in their words>";
 
-// The refusal of `what`, `instead` the way to change the session's own text in the file and `escape` the token's form in this tool.
-fn refusal(what: &str, instead: &str, escape: &str) -> String {
+// The edits the GM's words tempt a session to, named where the call may be one of them; a git write over a directory is none.
+const TEMPTING: &str = ": no spelling fix, no rewrap, no update to match l7r.md";
+
+// The refusal of `what`, `tempting` the edits it may be ([`TEMPTING`] or nothing), `instead` the way to change the session's own text in
+// the file and `escape` the token's form in this tool.
+// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.blocks_kept
+// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused
+fn refusal(what: &str, tempting: &str, instead: &str, escape: &str) -> String {
     format!(
         "BLOCKED: {what}.
 
 Text between <!-- SOURCE: GM NOTES --> and <!-- END SOURCE --> is the GM's own writing, and only the GM
-edits it: no spelling fix, no rewrap, no update to match l7r.md.
+edits it{tempting}.
 
 {instead}
 If the GM told you to change the block: {escape}"
@@ -237,7 +260,11 @@ fn decide_shell(event: &Event, session: &Session, cmd: &str) -> Vec<Answer> {
         let detail: String = detail.chars().take(200).collect();
         log::fire("source-block", what, &detail, rule, &event.input, session);
     };
-    let Some(what) = shell(cmd, field(&event.input, "cwd")) else {
+    let cwd = field(&event.input, "cwd");
+    let found = shell(cmd, cwd).map(|what| (what, TEMPTING, SHELL_WAY));
+    let Some((what, tempting, way)) =
+        found.or_else(|| git_wide(cmd, cwd).map(|what| (what, "", GIT_WAY)))
+    else {
         return Vec::new();
     };
     match escape_or_refuse(cmd, TOKEN) {
@@ -253,7 +280,8 @@ fn decide_shell(event: &Event, session: &Session, cmd: &str) -> Vec<Answer> {
             fire("blocked", cmd, "gm-source-block-shell");
             vec![Answer::Refuse(refusal(
                 &what,
-                "To change your own text in this file, use the Edit tool; an append (`>>`) passes.",
+                tempting,
+                way,
                 &format!("{TOKEN}=\"<the GM's instruction>\" before the command."),
             ))]
         }
@@ -306,6 +334,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     );
     vec![Answer::Refuse(refusal(
         &what,
+        TEMPTING,
         "To edit your own text beside a block, keep the block byte for byte.",
         &format!("{TOKEN}: <the GM's instruction> in the new text."),
     ))]

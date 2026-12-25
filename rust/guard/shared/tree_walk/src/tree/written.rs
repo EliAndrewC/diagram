@@ -22,8 +22,10 @@
 use std::path::Path;
 
 mod acts;
+mod git_writes;
 
 pub use acts::{acts, Act};
+pub use git_writes::{git_writes, GitWrite};
 
 // A git command's subcommand and its words past it, from a walk target's `head`: its global options (`-C <dir>`, `-c <x>`, any flag)
 // read past, its redirects left out; None where the head runs no git.
@@ -259,12 +261,39 @@ fn patched(text: &str, strip: usize) -> Vec<String> {
         .collect()
 }
 
+// The revision a `restore` takes its files from (`-s <rev>`, `-s<rev>`, `--source <rev>`, `--source=<rev>`), the last where it names more.
+#[must_use]
+pub fn source_of(args: &[String]) -> Option<&str> {
+    let mut source = None;
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        if a == "-s" || a == "--source" {
+            source = it.next().map(String::as_str);
+        } else if let Some(v) = a.strip_prefix("--source=").or_else(|| {
+            a.strip_prefix("-s")
+                .filter(|v| !v.is_empty() && !a.starts_with("--"))
+        }) {
+            source = Some(v);
+        }
+    }
+    source
+}
+
+// Whether a `checkout`'s or a `restore`'s words take a side of a conflict, or write the conflict out again, for the files they name.
+#[must_use]
+pub fn conflict_side(args: &[String]) -> bool {
+    let sides = ["--ours", "--theirs", "-m", "--merge", "--conflict"];
+    args.iter()
+        .take_while(|a| *a != "--")
+        .any(|a| sides.contains(&a.split('=').next().unwrap_or(a)))
+}
+
 // Whether a git write puts back the committed text: `checkout [HEAD] -- <paths>`, a sole `checkout <path>`, `restore` from no source or
-// HEAD - not a revision's text, a conflict's side (`--ours`, `--theirs`, `-m`) or a patch.
+// HEAD - not a revision's text, a conflict's side ([`conflict_side`]) or a patch.
 fn discard(sub: &str, args: &[String]) -> bool {
-    let named = |f: &[&str]| args.iter().any(|a| f.contains(&a.as_str()));
     match sub {
-        "checkout" if !named(&["--ours", "--theirs", "-m", "--merge", "--conflict"]) => {
+        _ if conflict_side(args) => false,
+        "checkout" => {
             let before = args
                 .iter()
                 .position(|a| a == "--")
@@ -278,21 +307,7 @@ fn discard(sub: &str, args: &[String]) -> bool {
                 _ => false,
             }
         }
-        "restore" => {
-            let mut source = None;
-            let mut it = args.iter();
-            while let Some(a) = it.next() {
-                if a == "-s" || a == "--source" {
-                    source = it.next().map(String::as_str);
-                } else if let Some(v) = a.strip_prefix("--source=").or_else(|| {
-                    a.strip_prefix("-s")
-                        .filter(|v| !v.is_empty() && !a.starts_with("--"))
-                }) {
-                    source = Some(v);
-                }
-            }
-            source.is_none_or(|s| s == "HEAD")
-        }
+        "restore" => source_of(args).is_none_or(|s| s == "HEAD"),
         _ => false,
     }
 }
@@ -829,6 +844,8 @@ mod tests {
             "git checkout --theirs a.md",
             "git checkout -m -- a.md",
             "git restore --source=staging a.md",
+            "git restore --theirs a.md",
+            "git checkout --conflict=diff3 -- a.md",
             "git restore -s HEAD~1 a.md",
             "git restore -sstaging a.md",
             "git checkout -- a.md; echo y >> a.md",

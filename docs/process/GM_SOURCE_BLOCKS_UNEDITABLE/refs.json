@@ -10,12 +10,20 @@
       "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
     },
     {
+      "file": "rust/guard/shared/tree_walk/src/tree/written/git_writes.rs",
+      "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
+    },
+    {
       "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
       "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.block_bounds"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
       "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.block_bounds"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
+      "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.blocks_kept"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
@@ -55,7 +63,19 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
+      "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
+      "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
       "citation": "// PROCESS: `GM_SOURCE_BLOCKS_UNEDITABLE`"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks/under.rs",
+      "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
     }
   ],
   "named_by": [
@@ -76,8 +96,11 @@
     "docs/records/review-ledger/2026-12-108.md",
     "rust/guard/shared/base/src/escape/edit.rs",
     "rust/guard/shared/tree_walk/src/tree/written.rs",
+    "rust/guard/shared/tree_walk/src/tree/written/git_writes.rs",
     "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
-    "rust/guard/tree_rules/src/guards/source_block_hooks/tests.rs"
+    "rust/guard/tree_rules/src/guards/source_block_hooks/tests.rs",
+    "rust/guard/tree_rules/src/guards/source_block_hooks/under.rs",
+    "rust/guard/tree_rules/src/guards/source_block_hooks/under/tests.rs"
   ],
   "names": [
     {
@@ -187,6 +210,10 @@
       "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
     },
     {
+      "file": "rust/guard/shared/tree_walk/src/tree/written/git_writes.rs",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
+    },
+    {
       "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
       "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.block_bounds"
     },
@@ -224,6 +251,14 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/source_block_hooks/tests.rs",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks/under.rs",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks/under/tests.rs",
       "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
     }
   ]

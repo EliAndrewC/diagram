@@ -16,9 +16,14 @@ glob is found. A file named by a substitution or by `xargs`, and what a `make` t
 source gives a reason for stopping there beyond that the command's words do not show the file. Also not seen are a patch on stdin and
 git's `pull`, `reset`, `revert`, `clean` and whole-tree `checkout`, none of which was found to write a held file in real use. A
 merge or a cherry-pick is left to the coordinator guard, which judges it as a carry. A file tool's target that is a directory
-(`rm -r <dir>`) is not seen either, and no source gives a reason for that. A git write that names only a directory
-(`git checkout <old rev> -- <dir>`), or a `git stash pop`, also passes today. That is a fault of the code and no boundary of the
-rule: such a write can change a block in a file under that directory.
+(`rm -r <dir>`) is not seen either, and no source gives a reason for that.
+
+A git write that names a directory (`git checkout <old rev> -- <dir>`), a stash or a patch does not say which files it takes, so git
+is asked before it runs, and it is refused where one of them holds a block. To judge by the directory alone would refuse every
+`git stash pop` in this repository, which always holds blocks somewhere. Where git cannot say, as with a patch a variable names
+or a revision fetched on the same line, every file the write can reach counts, since it may change any of them. Paths git reads from
+a file (`--pathspec-from-file`) are not seen. A bare `git stash pop` after a stash of the same command is judged
+by the stash that stood before: its own stash brings back what was there, but one that took nothing leaves the older to be popped.
 
 `block_bounds`: rules and code name the marker in prose, in code spans and in strings, always further along a line, while each real
 block opens at a line's start. A block left open is its opening line and the quoted lines after it, since his quoted lines are what

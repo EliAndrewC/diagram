@@ -67,3 +67,13 @@
 - **Taken**: both, by one shared reader (`edit_reason`): under `gm_instruction_escape`, a `SOURCE_EDIT_OK` the replaced text held word
   for word is the instruction for an earlier change, and a new change to the block states its own.
 - **Reopens**: one instruction of the GM's covering several edits of a block, the second refused for repeating the same words.
+
+## 2026-12-24: a git write that names no file is judged by the files it takes (523 T37)
+
+- **Weighed**: refusing by the directory a git write names or runs in, against asking git which files the write takes; and, where git
+  cannot say, letting it pass against holding it by every file it can reach.
+- **Taken**: git is asked, and held by what it can reach where git cannot say, under `shell_write_refused`; the code now follows the
+  text the close-out let stand. `restore --ours` and its like are read as the conflict's side they take, no discard.
+- **Rejected**: the directory alone, which would refuse every `git stash pop` at the repository's top; and letting an unread patch pass,
+  since the rule is of what a command may change.
+- **Reopens**: as under "Where the code and the text disagreed at the close-out", counting a refused stash or patch too.

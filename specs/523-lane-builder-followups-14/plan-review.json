@@ -639,6 +639,19 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T37": {
+   "section_sha256": "4d017fac0fc54995549646ea18432696181a5e3507980ff043f1305fe98b2b73",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:523-lane-builder-followups-14#T37@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T37's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -815,6 +828,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T37 (522 T09's close-out, process-drift: a git write that names a directory passes unjudged)": {
+   "sha256": "626b7e88684e2056cb050eb1337b28a4c706feb3f0ea0a7dedafb19a9ec5f46a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter"
+  },
+  "### T37 Approach (checklist part A)": {
+   "sha256": "319a21018d06300052e3f19827dc06620683fb701306b7bb53354c36dfcba71c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -1849,6 +1874,173 @@
      "class": "within",
      "why": "FR-012 puts the box on a feature so that it cannot read done with rows waiting; the home is no feature and never closes, and its rows are still shown."
     }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T37 (522 T09's close-out, process-drift: a git write that names a directory passes unjudged)",
+    "### T37 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T37-class",
+     "summary": "The fault is taken as every git write reported as a directory, not only the two commands the task line names",
+     "class": "within",
+     "why": "The task line's fault is the dropped directory path; these are its members."
+    },
+    {
+     "id": "T37-D1",
+     "summary": "Git is asked which files under the directory the write takes; one that holds a block is refused",
+     "class": "within",
+     "why": "The rule reaches a command that may change a block-holding file's text; a file git says the write does not take is not one."
+    },
+    {
+     "id": "T37-D2",
+     "summary": "Where git cannot say, the write is refused if any tracked file it can reach holds a block",
+     "class": "within",
+     "why": "Follows the rule's 'may change'; it widens the refusal and leaves a way through."
+    },
+    {
+     "id": "T37-D3a",
+     "summary": "A stash then a pop naming no stash, in one command, passes where the first stash takes something",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The pop restores the stash just taken, so the text standing after is the text standing before; the rule's purpose, no block changed unseen, is kept. Confirmed in a scratch repository."
+    },
+    {
+     "id": "T37-D3b",
+     "summary": "The same pass where the pop names its stash by a variable",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The reason given, that it brings back what stood before the command, is untrue of a variable holding an older stash: in a scratch repository, git stash then git stash apply \"$old\" rewrote the block. That is the task's own named effect, and D2 refuses a stash named by a variable for this reason. All 7 commands found being harmless does not make the case safe."
+    },
+    {
+     "id": "T37-D3c",
+     "summary": "A stash then a bare pop passes unless the tree is clean, though a stash can take nothing on a tree that is not clean",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "With only untracked files, or with a path-limited stash whose path is unchanged, the stash saved nothing and the bare pop took an older stash and rewrote the block, in a scratch repository. The condition must be that the stash may take nothing, not that the tree is clean."
+    },
+    {
+     "id": "T37-D4",
+     "summary": "restore --ours/--theirs/-m/--merge/--conflict is read as a write, not a discard, for both rules that use the reading",
+     "class": "within",
+     "why": "A conflict's side is a write that may change a block; the second rule moves in line with its own comment, as the plan states."
+    },
+    {
+     "id": "T37-D5a",
+     "summary": "why.md loses the two sentences recording the fault and says how a directory is judged; history entry; card rule unchanged",
+     "class": "within",
+     "why": "Records the fix; the decision's text stands as the task says."
+    },
+    {
+     "id": "T37-D5b",
+     "summary": "A file tool's directory target (rm -r <dir>) stays unseen",
+     "class": "within",
+     "why": "The task is a git write that names a directory; a file tool is outside it. The plan's 'as decided' cites no ruling, so that decision was not confirmed from the bundle."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T37 (522 T09's close-out, process-drift: a git write that names a directory passes unjudged)",
+    "### T37 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T37-A",
+     "summary": "The fault is taken as the whole class, a git write reported as a directory, a glob matching one included",
+     "class": "within",
+     "why": "The task line names two of the members as effects; the class is what it describes."
+    },
+    {
+     "id": "T37-D1a",
+     "summary": "Git is asked which files a revision, a conflict's side or a stash writes, and one holding a block is refused",
+     "class": "within",
+     "why": "A file the write leaves as it stands is not changed, so the decision's own words do not reach it."
+    },
+    {
+     "id": "T37-D1b",
+     "summary": "The files a checked-out revision lacks are left out, except under --no-overlay",
+     "class": "within",
+     "why": "A checkout leaves them standing; --no-overlay, which removes them, is held."
+    },
+    {
+     "id": "T37-D1c",
+     "summary": "Git's answer from before the command is taken as final though an earlier git command in the same one changes it: a bare pop after ONE drop or pop, a conflict's side after a merge in the same command, a ref git already knows that the same command fetches",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Run in a scratch repository on git 2.53.0, 2026-12-24: with a block-like file in the second-newest stash, `stash drop && stash pop` and `stash pop && stash pop` rewrote it while `stash show` beforehand named only another file (D3 holds a bare pop on every stash only after MORE than one such command); `merge side; checkout --theirs docs` rewrote it while no file was unmerged beforehand; `fetch && checkout origin/main -- docs` rewrote it while the diff against the known, stale ref was empty (D2 reaches a ref git does not know). Each may change standing text and passes, which is the fault this task is to end. Nothing makes it impossible: D2 already holds the case where git cannot say. Fix: where an earlier git command in the same command can change git's answer, the write falls to D2, or for a stash to every stash standing."
+    },
+    {
+     "id": "T37-D1d",
+     "summary": "checkout -m <dir> is judged on the unmerged files alone",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Run the same way: after a conflict is resolved and added, `checkout -m -- docs` writes the conflict markers back into the resolved file, and ls-files -u beforehand is empty, so it passes. Fix: for -m, take the resolved conflicts too (git ls-files --resolve-undo)."
+    },
+    {
+     "id": "T37-D2",
+     "summary": "Where git cannot say, the write is refused where any tracked file it can reach holds a block",
+     "class": "within",
+     "why": "It follows 'may change' and narrows nothing."
+    },
+    {
+     "id": "T37-D3a",
+     "summary": "A bare pop after the command's own stash is judged on the stash newest before the command, and passes where none stands",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The pop brings back what the first stash took, which leaves the text as it stood, or the older stash, which is judged. Round 1's D3c is answered."
+    },
+    {
+     "id": "T37-D3b",
+     "summary": "A stash named by a variable falls to D2 with no exception; one named by number after a command that moves the numbers is judged on every stash standing",
+     "class": "within",
+     "why": "Round 1's D3b is answered: the pass is gone."
+    },
+    {
+     "id": "T37-D4",
+     "summary": "restore with a conflict's side is no discard, and is no longer free under the coordinator's rule",
+     "class": "within",
+     "why": "It widens what is judged, as the code's own comment has it."
+    },
+    {
+     "id": "T37-D5a",
+     "summary": "A file tool's directory target (rm -r <dir>) stays unseen",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The arbiter's accept of 2026-12-24 gives it as one of two ways, with why.md saying no source gives a reason; the task is on git writes."
+    },
+    {
+     "id": "T37-D5b",
+     "summary": "A patch on stdin stays unseen",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task is the writes reported as a directory and this one is not reported; the arbiter's ruling keeps the sentence for a patch on stdin."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T37 (522 T09's close-out, process-drift: a git write that names a directory passes unjudged)",
+    "### T37 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:523-lane-builder-followups-14#T37@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T37's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T37"
    ]
   }
  ]

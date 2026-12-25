@@ -284,6 +284,7 @@ key	verdict	chars	guard	kind	by	over	head
 7ed31c97deee405a	PASS	557	workflow-hooks	refuse	af2a3c05966af4e2f		BLOCKED: `?` runs through the check-wave workflow, not a script of its
 7f1008d6c5a732db	BASELINE	607	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): a make or cargo run is started under nohup or
 7fbbc208981224b1	PASS	516	check-bundle-hooks	refuse	message-check a2a03b47944cb58bb		BLOCKED: a tripwire is owed its ruling first: make arbiter-bundle TRIGGER="reversal:<path>", dispatch
+7ffb1b5bcf455023	PASS	448	source-block-hooks	refuse	ad71b8fd9c5a682d3		BLOCKED: a git write that may change doc.md, which holds a SOURCE
 804b4282daec41de	BASELINE	436	guard-file-hooks	notice	unreviewed - stood before 451 T170		This is the root Makefile, a GUARD file. It takes no GUARD_EDIT_OK
 80a63ae8a587e631	BASELINE	98	check-bundle-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: CHECK_BUNDLE_OK needs a REASON - two words and eight characters -
 80b5180e13d3a7ce	PASS	221	finished-run-hooks	notice	a255b5c3c054f2da4		A WAITER IS SPINNING ON A DEAD PRODUCER (nothing writes its file

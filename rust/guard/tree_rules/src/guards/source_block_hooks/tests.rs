@@ -279,3 +279,30 @@ fn a_shell_write_is_refused_and_its_escape_needs_a_reason() {
     assert!(refused(&bash(&bare), "SOURCE_EDIT_OK with no reason"));
     assert!(bash("cat doc.md").is_empty());
 }
+
+// A git write that names a directory is refused by the file it reaches, with the way to the other files, and its escape passes.
+// Asserts GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused.
+#[test]
+fn a_git_write_over_a_directory_is_refused_and_says_the_way_past() {
+    let path = file("git-wide", &format!("{BLOCK}\n"));
+    let dir = path.trim_end_matches("/doc.md");
+    for args in [&["init", "-q"][..], &["add", "doc.md"]] {
+        let mut git = std::process::Command::new("git");
+        let done = l7r_base::spawn::output(git.args(args).current_dir(dir)).unwrap();
+        assert!(done.status.success());
+    }
+    let bash = |cmd: &str| {
+        let e = Event {
+            name: "PreToolUse".to_owned(),
+            input: json!({"tool_name": "Bash", "cwd": dir, "tool_input": {"command": cmd}}),
+        };
+        decide(&e, &Session::from_input(&e.input))
+    };
+    let said = bash("git checkout old -- .");
+    assert!(refused(
+        &said,
+        "a git write that may change doc.md, which holds"
+    ));
+    assert!(refused(&said, "git checkout <rev or stash> -- <files>"));
+    assert!(bash("SOURCE_EDIT_OK=\"the GM asked for it\" git checkout old -- .").is_empty());
+}

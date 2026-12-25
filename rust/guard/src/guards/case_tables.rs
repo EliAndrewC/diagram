@@ -215,6 +215,13 @@ fn source_block_cases_of_the_two_open_routes() {
     let block = format!("intro\n{open}\n{held}\n<!-- END SOURCE -->\n");
     std::fs::write(&doc, format!("{block}ours: the color is gray.\n")).unwrap();
     std::fs::write(&none, "no blocks here\n").unwrap();
+    // a repository tracking both, for the git writes that name no file
+    for args in [&["init", "-q"][..], &["add", "doc.md", "none.md"]] {
+        let mut git = std::process::Command::new("git");
+        let done = l7r_base::spawn::output(git.args(args).current_dir(dir.path())).unwrap();
+        assert!(done.status.success());
+    }
+    let at = dir.path().display();
     let path = doc.to_str().unwrap();
     let token = super::source_block_hooks::TOKEN;
     replay(
@@ -268,6 +275,16 @@ fn source_block_cases_of_the_two_open_routes() {
             (
                 "sed -i on a file with no block",
                 cmd(&format!("sed -i s/x/y/ {}", none.display())),
+                "ok",
+            ),
+            (
+                "another revision's text over a directory with a block under it",
+                cmd(&format!("cd {at} && git checkout old -- .")),
+                "blocked",
+            ),
+            (
+                "the committed text put back over that directory",
+                cmd(&format!("cd {at} && git checkout -- .")),
                 "ok",
             ),
             (
