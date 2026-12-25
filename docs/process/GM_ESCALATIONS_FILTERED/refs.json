@@ -102,6 +102,10 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.lapse_mended"
     },
     {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/lapse.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.lapse_mended"
+    },
+    {
       "file": "rust/guard/questions/src/guards/escalation_hooks/owed.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed"
     },
@@ -429,6 +433,14 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/results/2026-12-24T20-55-00Z/results.md",
       "name": "526 T81"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/results/2026-12-25T10-30-00Z/results.md",
+      "name": "526 T43"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/results/2026-12-25T10-30-00Z/results.md",
+      "name": "526 T64"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/results/2026-12-25T11-10-00Z/results.md",

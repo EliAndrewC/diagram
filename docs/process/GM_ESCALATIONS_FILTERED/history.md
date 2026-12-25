@@ -192,6 +192,20 @@
 - **Measurements**:
   - `measurements/results/2026-12-25T11-10-00Z/results.md`: 3 held of 700 drawn at random, none right; 3 of the 87 that admit a fault, 1 right.
 
+## A tool's fault named with nothing that mends it (2026-12-25, 526 T64)
+
+- **Weighed**: the faults of tools and processes left alone, as 526 T43 left them after 3 wrong holds, against a prompt of their own; Haiku,
+  Sonnet or Opus to read it.
+- **Taken**: `lapse_mended` holds them too. Opus is asked twice of each sentence the first read left unanswered, after the session's own half,
+  which is unchanged; where that read lists three problems, its limit, it is asked again for them all. One hold names every fault held.
+  Its holds are logged as `fault-unmended`, the other half's as `lapse-unmended`.
+- **Rejected**: the first read's three problems alone, which left out 1 fault in 768 messages; Haiku, which held none of the
+  week's twice over; Sonnet, which held 1 of the week's 2; one prompt for both kinds of fault, whose holds on tools were wrong when 526 T43 measured it.
+- **Reopens**: `fault-unmended` holds found wrong, read beside their messages, in the span of more than 10% of the last 50 landed tasks
+  (a GUESS; a bound, each hold taken as a task of its own).
+- **Measurements**:
+  - `measurements/results/2026-12-25T10-30-00Z/results.md`: 7 messages held in five runs over 768, all right, 4 of them blind.
+
 ## A question our own documents answer (2026-08-24, 516 T72)
 
 - **Weighed**: a ruling asked for whenever a session is in doubt, against the written answer followed unless there is a specific reason not to.

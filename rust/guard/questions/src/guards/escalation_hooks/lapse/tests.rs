@@ -6,7 +6,10 @@ use std::rc::Rc;
 
 use serde_json::{json, Value};
 
-use super::{asked_by_gm, judged, marker, object, shown, unmended, FIRST, SECOND};
+use super::{
+    asked_by_gm, every, judge, marker, object, shown, unanswered, unmended, Reader, FAULT, FIRST,
+    LAPSE, SECOND, TOOLING,
+};
 use l7r_base::tempdir::TempDir;
 use l7r_base::testkit;
 
@@ -61,6 +64,14 @@ fn model(answers: Vec<String>) -> Rc<RefCell<Vec<Vec<String>>>> {
     calls
 }
 
+type Held = Vec<(&'static str, String)>;
+
+// What `judge` holds the message "m" for, or why a read failed.
+fn judged(read: Reader) -> Result<Held, &'static str> {
+    let mut held = Vec::new();
+    judge("q", "m", read, &mut held).map(|()| held)
+}
+
 // Whether the tests' guard log names `words`.
 fn logged(words: &str) -> bool {
     let files = std::fs::read_dir(l7r_base::log::dir()).unwrap();
@@ -79,7 +90,7 @@ fn an_admitted_lapse_with_no_fix_is_held_once() {
     let calls = model(vec![first(SLOW, "None."), hold.clone(), hold]);
     let input = stop(&d, &format!("{words}\n\nOWED_OK: a rerun runs"));
     let said = unmended(&input).unwrap();
-    assert!(said.starts_with("LAPSE, NO FIX NAMED"), "{said}");
+    assert!(said.starts_with("NO FIX NAMED"), "{said}");
     assert!(said.contains(&format!("\n  {SLOW}\n")), "{said}");
     assert_eq!(unmended(&input), None);
     let calls = calls.borrow();
@@ -92,29 +103,141 @@ fn an_admitted_lapse_with_no_fix_is_held_once() {
     assert!(logged("lapse-unmended"));
 }
 
-// Catches a hold where the readings do not all agree, on a tool's fault, or on a problem that is answered.
+// Catches a tool's fault passed over, one held by the small model or on another sentence, or one logged as the session's own lapse.
+// Asserts GM_ESCALATIONS_FILTERED.lapse_mended.
+#[test]
+fn a_tools_fault_with_no_fix_is_held_by_the_large_model() {
+    let (words, jam) = (
+        "Fine. The line jammed for an hour.",
+        "The line jammed for an hour.",
+    );
+    let d = world(&[typed("how is it?"), ended(words)]);
+    let hold = second("HOLD", "tooling");
+    let calls = model(vec![first(jam, "none"), hold.clone(), hold.clone(), hold]);
+    let said = unmended(&stop(&d, words)).unwrap();
+    assert!(said.contains(&format!("\n  {jam}\n")), "{said}");
+    let calls = calls.borrow();
+    let asked: Vec<(&str, &str)> = calls
+        .iter()
+        .map(|c| (c[3].as_str(), c.last().unwrap().as_str()))
+        .collect();
+    let (small, large) = (("haiku", SECOND), ("opus", TOOLING));
+    assert_eq!(asked, [("haiku", FIRST), small, large, large]);
+    assert!(calls[3][1].ends_with(&format!("\n\nTHE SENTENCE:\n{jam}")));
+    assert!(logged("fault-unmended"));
+}
+
+// Catches a later sentence of a message never asked about, and one listed twice asked about twice.
+// Asserts GM_ESCALATIONS_FILTERED.lapse_mended.
+#[test]
+fn every_unanswered_sentence_is_asked_of_the_large_model() {
+    let bare = |s: &str| json!({"sentence": s, "answer": "none"});
+    let read = json!({"problems": [bare("a"), bare("a"), bare("b")]});
+    assert_eq!(unanswered(&read), ["a", "b"]);
+    let held = judged(&|_, system, prompt| {
+        let hold = system == TOOLING && prompt.ends_with("\nb");
+        let verdict = if hold { "HOLD" } else { "PASS" };
+        Some(if system == FIRST {
+            read.clone()
+        } else {
+            json!({ "verdict": verdict })
+        })
+    });
+    assert_eq!(held, Ok(vec![(FAULT, "b".to_owned())]));
+}
+
+// Catches a tool's fault beyond the three the first read lists going unread, and one asked again of the small model.
+// Asserts GM_ESCALATIONS_FILTERED.lapse_mended.
+#[test]
+fn a_full_list_is_asked_for_whole() {
+    assert_ne!(every(), FIRST);
+    let bare = |s: &str| json!({"sentence": s, "answer": "none"});
+    let done = |s: &str| json!({"sentence": s, "answer": "mended"});
+    let full = json!({"problems": [done("a"), done("b"), bare("c")]});
+    let whole = json!({"problems": [done("a"), done("b"), bare("c"), bare("d")]});
+    let asked = RefCell::new(Vec::new());
+    let held = judged(&|_, system, prompt| {
+        if system == FIRST {
+            return Some(full.clone());
+        }
+        if system == every() {
+            return Some(whole.clone());
+        }
+        asked
+            .borrow_mut()
+            .push((system == TOOLING, prompt[prompt.len() - 1..].to_owned()));
+        let hold = system == TOOLING && prompt.ends_with("\nd");
+        Some(json!({"verdict": if hold { "HOLD" } else { "PASS" }}))
+    });
+    assert_eq!(held, Ok(vec![(FAULT, "d".to_owned())]));
+    let one = |large, s: &str| (large, s.to_owned());
+    let want = [
+        one(false, "c"),
+        one(true, "c"),
+        one(true, "d"),
+        one(true, "d"),
+    ];
+    assert_eq!(*asked.borrow(), want);
+}
+
+// Catches a fault already held being lost to a read that fails after it.
+// Asserts GM_ESCALATIONS_FILTERED.lapse_mended.
+#[test]
+fn a_late_failure_keeps_what_was_held() {
+    let words = format!("{SLOW} The line jammed.");
+    let d = world(&[typed("how is it?"), ended(&words)]);
+    let bare = |s: &str| json!({"sentence": s, "answer": "none"});
+    let read = json!({"problems": [bare(SLOW), bare("The line jammed.")]}).to_string();
+    let hold = second("HOLD", "session");
+    let _calls = model(vec![read, hold.clone(), hold]);
+    let said = unmended(&stop(&d, &words)).unwrap();
+    assert!(said.contains(&format!("\n  {SLOW}\nTell him")), "{said}");
+    assert!(logged("a read failed or gave no JSON"));
+}
+
+// Catches a message that states a lapse and a tool's fault held for the first alone.
+// Asserts GM_ESCALATIONS_FILTERED.lapse_mended.
+#[test]
+fn every_fault_held_is_named_in_the_one_hold() {
+    let (words, jam) = (format!("{SLOW} The line jammed."), "The line jammed.");
+    let d = world(&[typed("how is it?"), ended(&words)]);
+    let bare = |s: &str| json!({"sentence": s, "answer": "none"});
+    let read = json!({"problems": [bare(SLOW), bare(jam)]}).to_string();
+    let hold = second("HOLD", "session");
+    let _calls = model(vec![read, hold.clone(), hold.clone(), hold.clone(), hold]);
+    let said = unmended(&stop(&d, &words)).unwrap();
+    assert!(said.contains(&format!("\n  {SLOW}\n  {jam}\n")), "{said}");
+}
+
+// Catches a hold where the readings do not all agree, or on a problem that is answered.
 // Asserts GM_ESCALATIONS_FILTERED.lapse_mended.
 #[test]
 fn a_hold_needs_every_reading_to_agree() {
     let hold = || second("HOLD", "session");
+    let pass = || second("PASS", "session");
     let none = || first(SLOW, "none");
     let ask = |answers: Vec<String>| {
         let left = RefCell::new(answers.into_iter());
-        judged("q", "m", &|_, _| object(&left.borrow_mut().next()?))
+        judged(&|_, _, _| object(&left.borrow_mut().next()?))
     };
-    assert_eq!(ask(vec![none(), hold(), hold()]), Ok(Some(SLOW.to_owned())));
+    assert_eq!(
+        ask(vec![none(), hold(), hold()]),
+        Ok(vec![(LAPSE, SLOW.to_owned())])
+    );
     let passed = [
-        vec![none(), hold(), second("PASS", "session")],
-        vec![none(), second("HOLD", "tooling")],
+        vec![none(), hold(), pass(), pass()],
+        vec![none(), second("HOLD", "tooling"), pass()],
+        vec![none(), pass(), hold(), pass()],
         vec![first(SLOW, "filed as T9")],
         vec![first(" ", "none")],
         vec!["```json\n{\"problems\":[]}\n```".to_owned()],
         vec!["{}".to_owned()],
     ];
     for answers in passed {
-        assert_eq!(ask(answers.clone()), Ok(None), "{answers:?}");
+        assert_eq!(ask(answers.clone()), Ok(vec![]), "{answers:?}");
     }
     assert!(ask(vec![none(), "no json".to_owned()]).is_err());
+    assert!(ask(vec![none(), pass(), hold()]).is_err());
     assert!(ask(vec![]).is_err());
 }
 

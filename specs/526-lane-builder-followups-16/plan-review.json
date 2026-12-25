@@ -1418,6 +1418,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T64 (a tool's or a process's fault named with nothing that mends it is held too; T43's measurement held 3, all wrong)": {
+   "sha256": "d47c99320a7e15fa746943a203ce7dd54a558cced8bb75b47b03803bed9c27c1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T64 Approach (checklist part A)": {
+   "sha256": "36a2dadb3582ad91055d34f8f992ad4aabea84aa751e776a55a54949d3be179b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3899,6 +3911,148 @@
      "summary": "The code is fixed to the decisions' text, and the two decisions' notes calling this a fault of the code are then updated",
      "class": "within",
      "why": "The task's line says fix: code, the decision's text standing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T64 (a tool's or a process's fault named with nothing that mends it is held too; T43's measurement held 3, all wrong)",
+    "### T64 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The tools' half goes live",
+     "class": "within",
+     "why": "RN-262 asks whether the check needs widening; the task's bar (most holds right, measured as T43 was) is met on the plan's own runs, including messages the prompt was not written on."
+    },
+    {
+     "id": "D2",
+     "summary": "Opus asks the new question, not Haiku or Sonnet",
+     "class": "within",
+     "why": "A choice of means, made on a comparison; the other two held fewer."
+    },
+    {
+     "id": "D3",
+     "summary": "Two reads must agree before a hold",
+     "class": "within",
+     "why": "Serves the bar that most holds are right, and is the session half's own rule."
+    },
+    {
+     "id": "D4",
+     "summary": "The session half's prompts, model and order are not touched",
+     "class": "within",
+     "why": "Leaves the landed half as it is; what its going first does to the tools' half is U2."
+    },
+    {
+     "id": "D5",
+     "summary": "One wake wording for both halves, two guard-log names",
+     "class": "within",
+     "why": "The answer owed is the same: the fix."
+    },
+    {
+     "id": "D6",
+     "summary": "A failed read holds nothing and leaves a failed-open row",
+     "class": "within",
+     "why": "No judgment exists to hold on, and the failure is recorded."
+    },
+    {
+     "id": "U1",
+     "summary": "Unlabeled: only up to three of the sentences the first read left unanswered are put to the tools' question",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "RN-262 is that a problem the session names comes with its fix. A fault in a fourth bare sentence is never judged and reaches the GM with nothing about it. The plan gives no reason for the cap and does not list it as a decision; judging them all is possible and, by its own figures, cheap (82 sentences in 494 messages, 1.9 s a read at the median). Nothing says whether the cap ever cut a sentence in the runs."
+    },
+    {
+     "id": "U2",
+     "summary": "Unlabeled: one fault a message - the tools' half is asked only where the session half holds nothing, and a hold names one sentence",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Where a message names a lapse of the session's and a separate broken tool, the session is woken for the lapse alone and the tool's fault is never judged; where two tool faults hold, the wake names one. That is the outcome the plan's own goal rules out. 'Once a message' limits the number of wakes, not the faults one wake may name, so it does not require this, and the plan gives no other reason."
+    },
+    {
+     "id": "U3",
+     "summary": "Unlabeled: messages of turns the GM did not start are left to T81",
+     "class": "within",
+     "why": "Not dropped: a filed task of this feature, ordered next."
+    },
+    {
+     "id": "U4",
+     "summary": "Unlabeled: the prompt says what is no fault (a cost, wait or cause told as an explanation), takes words near the fault for an answer, and holds only where the GM would have to ask what is being done",
+     "class": "within",
+     "why": "Read with the plan's definition of right (nothing in the message mends it, files it or says why none is owed), this is the task line's 'no fix, task or reason'; a wait told as a fault is still held, as the 2026-12-23 example shows."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T64 (a tool's or a process's fault named with nothing that mends it is held too; T43's measurement held 3, all wrong)",
+    "### T64 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T64-D1",
+     "summary": "The tools' half goes live on the measurement",
+     "class": "within",
+     "why": "The task's bar is that most holds are right, measured as T43 was; the block reports every hold right, including on messages the prompt was not written on."
+    },
+    {
+     "id": "T64-D2",
+     "summary": "Opus reads, not Haiku or Sonnet",
+     "class": "within",
+     "why": "A choice of instrument; it is the model that held the most right faults, so nothing asked for is given up."
+    },
+    {
+     "id": "T64-D3",
+     "summary": "A hold needs two reads that agree",
+     "class": "within",
+     "why": "The way T43's holds were measured, and it serves the task's bar that most holds are right."
+    },
+    {
+     "id": "T64-D4",
+     "summary": "The session half keeps its prompts, model and order, asked of the first sentence of the first list alone",
+     "class": "within",
+     "why": "T43's built and measured half; T64's line adds the tools' half and does not ask for the other to change. The limit is T43's, not one this block introduces."
+    },
+    {
+     "id": "T64-D5",
+     "summary": "Every unanswered sentence is asked, no cap; a first list of three is asked again for them all",
+     "class": "within",
+     "why": "Mends round 1's U1: the cap of three is gone, and the added sentences go to the same reader."
+    },
+    {
+     "id": "T64-D6",
+     "summary": "One wake a message names every fault held, from both halves; a late failed read keeps earlier holds",
+     "class": "within",
+     "why": "Mends round 1's U2: the tools' half is asked whether or not the session half held, and every held fault is named."
+    },
+    {
+     "id": "T64-D7",
+     "summary": "One wording for both halves, kept apart in the guard log",
+     "class": "within",
+     "why": "The answer owed, a fix, a task or a reason, is the same under RN-262."
+    },
+    {
+     "id": "T64-D8",
+     "summary": "A failed read holds nothing of its own and leaves a failed-open row",
+     "class": "within",
+     "why": "With no answer there is no hold to make; the failure is recorded, and other holds stand."
+    },
+    {
+     "id": "T64-U3",
+     "summary": "Unlabeled: turns the GM did not start are left to T81",
+     "class": "within",
+     "why": "Filed as a task of its own and ordered straight after this one, so it is sequenced and not dropped."
+    },
+    {
+     "id": "T64-U4",
+     "summary": "Unlabeled: the new prompt asks of a tool's or process's fault alone and takes any words near it for an answer",
+     "class": "within",
+     "why": "The task line's own scope is a fault named with no fix, task or reason; RN-262's complaint is that there was no proposed fix or anything."
     }
    ]
   }

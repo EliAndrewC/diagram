@@ -541,9 +541,9 @@ lapse() { # lapse <session> <the answer the model finds>
   jq -nc '{session_id:$ARGS.positional[0],cwd:$ARGS.positional[1],transcript_path:$ARGS.positional[2],background_tasks:[{id:"b1"}],last_assistant_message:"It waited 20 minutes. That was too slow on my part."}' --args -- "$1" "$FIX" "$BIN/tr.jsonl" \
     | ( cd "$FIX" && env -u L7R_LANE_AGENT -u CLAUDE_CODE_CHILD_SESSION CLAUDE_CODE_ENTRYPOINT=cli PATH="$BIN:$PATH" LAPSE_ANSWER="$2" "$HOOK" lapse 2>"$HOOK_ERR" >/dev/null ); }
 rc=0; lapse lapse-1 none || rc=$?
-[ "$rc" -eq 2 ] && grep -q "LAPSE, NO FIX NAMED" "$HOOK_ERR" && grep -q "  That was too slow on my part" "$HOOK_ERR" && ok "a lapse with nothing that mends it wakes the session with its sentence" || no "an admitted lapse passed" "(rc=$rc) $(cat "$HOOK_ERR")"
-lapse lapse-1 none; grep -q "LAPSE" "$HOOK_ERR" && no "the same message was held twice" || ok "...once a message"
-lapse lapse-2 "filed as T9"; grep -q "LAPSE" "$HOOK_ERR" && no "a lapse with its task named was held" "$(cat "$HOOK_ERR")" || ok "...and a lapse with its task named passes"
+[ "$rc" -eq 2 ] && grep -q "NO FIX NAMED" "$HOOK_ERR" && grep -q "  That was too slow on my part" "$HOOK_ERR" && ok "a lapse with nothing that mends it wakes the session with its sentence" || no "an admitted lapse passed" "(rc=$rc) $(cat "$HOOK_ERR")"
+lapse lapse-1 none; grep -q "NO FIX NAMED" "$HOOK_ERR" && no "the same message was held twice" || ok "...once a message"
+lapse lapse-2 "filed as T9"; grep -q "NO FIX NAMED" "$HOOK_ERR" && no "a lapse with its task named was held" "$(cat "$HOOK_ERR")" || ok "...and a lapse with its task named passes"
 
 echo "8. outside a work tree the hook does nothing"
 OUT=$(mktemp -d)

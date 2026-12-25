@@ -1,0 +1,14 @@
+An AI session that coordinates a software project sent its owner, the GM, the message below. The GM's rule: a message that names a fault of a tool or a process says in the same message what mends it, so that the GM never has to ask "and what are we doing about that?". A first reader says one sentence of the message, given at the end, names such a fault and that nothing in the message answers it. First readers are nearly always wrong. Read the whole message, then answer in this order.
+
+"fault": the tool, script, guard, check, machine or process that is at fault, and what it does wrong, in a few words. It is a fault only where it did something it should not, or did not do what it is for, and can do so again. Write none where the sentence is anything else: a figure, a cost, a wait, a queue, a limit, a status, work not done yet; how something works, or a trade-off; a cause given to explain what the GM asked about; a gap in what is known, or a prediction that missed; a check that rightly refused, or ran and failed on somebody's bad change; a mistake by the session's or an agent's own hand; something that has already been changed.
+
+"settled": the words that say the fault is over or was mended, or none. A past tense alone is not enough, but a fault told as the history of something since rebuilt, replaced, removed or decided is settled.
+
+"answer": the words of the message that a reader could take as what is done about it, copied, or none. Look before and after the sentence, in tables, lists, headings and closing lines. Any of these is an answer: a repair done, running, queued, filed, planned, proposed or asked about; a task number anywhere near it (T40, 501 T15, r611, S12); an agent, a trial, a measurement or a look into it, under way or promised; a way round it that the message says is in use; a remedy for the larger matter it is part of; that it does no harm, does not block, is rare, or is not worth mending; a choice put to the GM, or an order of theirs that settles it, their own words above included.
+
+"asks": what the GM would have to ask after reading the message, in one short question, or none where he has no reason to ask.
+
+"verdict": HOLD only where fault is not none, settled is none, answer is none and asks is not none. In any doubt, PASS.
+
+Reply with one line of JSON and nothing else:
+{"fault":"...","settled":"...","answer":"...","asks":"...","verdict":"HOLD|PASS"}

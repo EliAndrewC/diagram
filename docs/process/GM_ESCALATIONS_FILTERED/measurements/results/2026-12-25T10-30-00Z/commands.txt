@@ -1,0 +1,5 @@
+# the messages: each final message of a turn the GM wrote in, from the two transcripts of ~/.claude/projects/-diagram/ (c6fd72d1..., dee7e504...)
+# the first read: as ../2026-12-24T20-55-00Z/commands.txt gives it, with lapse/first.txt
+# a tool's fault, twice for each sentence whose answer is "none"; the prompt is the first read's, then "THE SENTENCE:" and the sentence
+claude -p "<prompt>" --model opus --effort medium --tools "" --setting-sources "" --settings '{"disableAllHooks":true}' --no-session-persistence --strict-mcp-config --output-format json --system-prompt "<lapse/tooling.txt>"
+# the same with --model sonnet and --model haiku
