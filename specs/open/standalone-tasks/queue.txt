@@ -2,3 +2,5 @@ S834 fix crates=- files=- waits=session
 S835 fix crates=- files=- note=built inside 477 T424 (262bfe9789); tick it with 477 T424's landing, never brief it; waits on 477 T424 dropped: done at the move
 S1010 fix crates=- files=- procedure=process-decision-conversion
 S1360 fix crates=- files=- waits=S1334
+S1738 fix crates=- files=- waits=GM:449#8 note=(449 T437) the GM 2026-11-21: Stop before homesteads, and talk first (docs/gm-rulings.md); he declined the talk for now 2026-12-01
+S1740 fix crates=- files=- waits=GM:449#8 note=(449 T438) the GM 2026-11-21: Stop before homesteads, and talk first (docs/gm-rulings.md); he declined the talk for now 2026-12-01

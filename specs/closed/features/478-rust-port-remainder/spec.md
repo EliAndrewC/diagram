@@ -4,7 +4,9 @@
 
 **Created**: 2026-12-06
 
-**Status**: Open - a container for feature 449's three open tasks, filed at the GM's asking (2026-12-06)
+**Status**: Done (2026-12-25) - closed at the GM's word, "sounds good dothat thanks", to the coordinating session's "I'd close 478 and keep the talk and
+the groves as standalone tasks" (S1735). T01, the last Python deleted, is done and ticked as S1742; T02, the talk before the port resumes, is
+S1738; T03, the groves, is S1740. The hamlet stages still to build get a feature of their own, its shape settled in that talk.
 
 **Affects**: tooling, interactive page, hamlet
 

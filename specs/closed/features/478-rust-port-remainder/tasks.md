@@ -8,6 +8,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 
 T02 (449 T437) is the talk the GM asked for before the port resumes, not a build task. Its material is in 449's directory, left there: `F449/port-talk-agenda.md`, which its line names, and `F449/port-talk-gm-goal.md`, the GM's goal for how development runs (his words, 2026-11-26) with the process reviewer's notes, which other features' records point to.
 
+**Closed 2026-12-25** (S1735): the three left as standalone tasks, T01 as S1742 (done), T02 as S1738, T03 as S1740.
+
 Every task is `research: rendering`. Every task writes prose or code: American spellings, hyphens only.
 
 ## Occasions

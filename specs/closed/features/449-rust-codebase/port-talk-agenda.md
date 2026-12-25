@@ -231,6 +231,8 @@ Items 1-4 share one root: one writable clone per session (docs/session-clones.md
     Decided (the builders' report format): 2026-11-26, adopted on its measurement - shorter (55% to 98% of fourteen reports'
     length) with no used item lost; the saving is small, under 1% of the session's input (`docs/process-decisions.md`).
 
+15. The shape of a new feature for stages 6 to 23 of a hamlet (S1735): `port-talk-agenda-hamlet-stages.md`.
+
 ## How each item closes (the GM, 2026-11-25) - its decision is recorded in `docs/process-decisions.md`
 
 Every item above is decided in the talk and its decision captured with its logic, its reasoning and the numbers that support
@@ -239,5 +241,4 @@ decisions, not only for this specific item, but for also all of the other 9 item
 with the GM's words, the measurements it rested on (each dated, with its method), and what follows - a task filed (its
 number), a rule changed (where), or nothing, and why.
 
-Once an item is decided, its entry (question, decision, reasoning, numbers and what followed) is written into
-`docs/process-decisions.md`, the one place a later session looks; this agenda keeps a line pointing at it.
+Each decision's entry goes into `docs/process-decisions.md`; this agenda keeps a line pointing at it.
