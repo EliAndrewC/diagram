@@ -13,8 +13,8 @@
 - **Taken**: `scratch_by_age`'s 24 h for scratch a tool names, `landed_scratch`, `dead_directory` on proof, `idle_profiles`' 100 GB
   budget, a session's first prompt sweeping (`swept_at_prompt`), and a crate's newest 16 variants kept in place of 4, since one
   landing's gate touched 13 of one crate's and keeping 4 took live ones. `make cache-clean` took those past the 16 once idle 12 h
-  (a GUESS, past any one builder's run), where the day's sweep waited 3 days; past the budget, either took them at any age. No source
-  is recorded here for the 13, the live variants taken or the 12 h.
+  (a GUESS, past any one builder's run), where the day's sweep waited 3 days; past the budget, either took them at any age. All three
+  are in 451 T158's plan section, the 13 measured 2026-11-22.
 - **Rejected**: a missing worktree's name as proof that a build directory is dead, since a plain scratch clone builds under its own name.
 - **Reopens**: a build directory taken that a live tree still built into.
 
@@ -181,7 +181,10 @@
   recorded for either.
 - **Taken**: `swept_hourly` and its rules, beside the sweeps at a prompt. `old_versions` changes the earlier choice that no unit goes by
   age while the disk is not short (494 T97, 501 T89): it needs a later build of the same thing as well as the day. Commit b1534d8382
-  (2026-12-24) made it; neither 523 T49 nor 516 T34 asks for it, and no ruling that allows it is recorded.
+  (2026-12-24) made it; neither 523 T49 nor 516 T34 asks for it, and no ruling that allows it is recorded. The same commit had
+  `busy_incremental` take at 6 h what `incremental_by_age` keeps for 48 h, with no ruling recorded either. Looked for again on
+  2026-12-25 (S1568): the `request.md` of 523 and of 527 each say they hold no words of the GM's. His nearest are in 501 T89, that the
+  cleanup must work for active builders and that performance comes before space; they name no age. The code was left as it is.
 - **Taken**: the hourly sweep's exception to `dead_directory`, which had asked for proof since 2026-11-22: a directory naming no tree goes
   once idle 24 h. The case was the output of removed trees that nothing cleared, 24 folders of about 17 GB (523 T49). The 24 h is
   `old_versions`' knob, taken for a reason not recorded.

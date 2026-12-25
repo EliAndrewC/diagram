@@ -13,8 +13,9 @@ goes only when space is short.
 - **`swept_at_prompt`: the prompt starts it, detached.** The prompt itself only reads a stamp, so a walk of gigabytes delays no one.
   The day between sweeps (`period`) is a GUESS. The stamp is written before the walk, so a sweep that dies is not tried again at
   every prompt. A session's first prompt sweeps whatever the day's stamp says, to clear what a crash left. A second sweep finds the lock held and does nothing.
-- **`scratch_by_age`: three ages.** The 24 h (`TMP_HOURS`, a GUESS) is for names a tool makes; a builder back at a trial after a night
-  still finds it. The 3 days (`SCRATCH_SWEEP_DAYS`, a GUESS) is for
+- **`scratch_by_age`: three ages.** The hourly sweep moves most `/tmp` scratch first, at 6 h (`scratch_moved`); the 24 h and the 3
+  days apply to what it leaves, and to all of it where no hourly sweep runs. A builder looks for a moved trial in
+  `.git/l7r-tmp-kept/top`, within 3 days of the move. The 24 h (`TMP_HOURS`, a GUESS) is for names a tool makes. The 3 days (`SCRATCH_SWEEP_DAYS`, a GUESS) is for
   everything whose use no name tells: a finished session's directory or scratchpad entries, other `/tmp` entries, dead `.gencache`
   stores and hand-made copies of an event log. It stops at the `/tmp` names a later step reads (the list `READ_LATER` in
   `sweep/tmp.rs`), and at a worktree with uncommitted work, a commit no ref holds or a row in the pool's registry, since taking one
@@ -47,9 +48,10 @@ goes only when space is short.
   proof. An incremental directory tied to no unit is left to `incremental_by_age`. A prompt starts it after a `Cargo.lock` or a `Cargo.toml` moves, at most
   every 10 minutes (`RETRY`, a GUESS), because a profile in use is left for the next start.
 - **`incremental_by_age`: only what is written at every compile can be judged by age.** The cache's disk records no reads, so a library
-  every build reads looks as old as one nobody uses; a unit is therefore never taken by age alone. An incremental directory is written at
-  each compile of its crate, and one wrongly taken costs one compile. The 48 h (`STALE_HOURS`, a GUESS) is counted back from the
-  profile's last build, so a tree left alone keeps its set whole. A crate's newest directory stays while the tree still names the crate.
+  every build reads looks as old as one nobody uses; a unit is therefore never taken by age alone. An incremental directory is written
+  at each compile of its crate, and one wrongly taken costs one compile. In the sweeps at a prompt, the 48 h (`STALE_HOURS`, a GUESS) is
+  counted back from the profile's last build, so those sweeps leave a resting tree's set whole, and a crate's newest directory stays
+  while the tree still names the crate. The hourly sweep takes these directories at 6 h by the clock (`busy_incremental`).
 - **`idle_profiles`: idle trees' profiles first, the least recently built first within each group.** A tree is idle when its `HEAD`
   has not moved for 12 h and no live process works in it; a build directory whose tree is gone, or that the test suites build into,
   counts as an idle tree's. An active tree's idle profiles go only after all of those, however cold, so a tree in use keeps its
@@ -65,7 +67,8 @@ goes only when space is short.
   trees kept may pass the 100 GB by themselves, and `variants_last` and the ages still reach inside them.
 - **`variants_last`: these may be in use, so they go last.** They stand in profiles built that day, where an idle profile has been left
   for half a day. The 16 (`KEPT`) is above the 13 one landing's gate was seen to touch; coverage directories build one feature set, and
-  keeping 4 (`KEPT_COVER`) there cost no build time when measured. A unit goes whole, since cargo rebuilds it once any part is gone.
+  keeping 4 (`KEPT_COVER`) there cost no build time when measured: the same 27 units compiled after an edit as at 16. A unit goes whole,
+  since cargo rebuilds it once any part is gone.
 - **`low_disk`: a share of the disk, because the budget cannot see what others write.** The 20% (`FREE_PCT`, a GUESS) was set on a disk of
   461 GB, where it was 92 GB, room for two cold full coverage builds. The cache's disk is now one of 317 GB, where it is 63 GB, and
   the share has not been weighed again. The hour between starts (`EVERY`, a GUESS) keeps a disk with nothing to give up from being
@@ -85,29 +88,32 @@ goes only when space is short.
   GB (`FALL_GB`) less free than 3 sweeps before (`PASSES`). It names the largest folders passed over and why. These thresholds, the 5
   folders named (`LISTED`) and the 2 minutes they are sized in (`SIZING_SECS`) are GUESSES. Only such a sweep sizes them, since the sizes
   cost a walk of every folder.
-  It waits for the lock the sweeps share because the sessions' own sweeps held that lock 43% of 11 hours on 2026-12-25 (171 sweeps, the
-  longest 338 s): a sweep that waited one second found it held and ended with nothing said, which is how the one of 6:47 PM ET on
-  2026-12-24 was most likely lost. The 10 minutes (`LOCK_SECS`) are a GUESS past that longest. A start is recorded before the wait, so a
-  sweep that dies anywhere leaves a trace, and with it the most the sweep may take: the wait, its 15 minutes, the sizing and 5 minutes
+  It waits for the lock the sweeps share, because the sessions' own sweeps often hold it. The 10 minutes (`LOCK_SECS`) are a GUESS past
+  the longest hold measured, 338 s. A start is recorded before the wait, and then the end or why the sweep gave up, so a
+  sweep that dies anywhere leaves a trace. With the start goes the most the sweep may take: the wait, its 15 minutes, the sizing and 5 minutes
   more (`SLACK_SECS`, a GUESS) for the removal under way as its time runs out.
 - **`busy_incremental`: the shorter age, by the clock.** `incremental_by_age` counts back from the profile's last build and keeps each
   crate's newest, so a tree at rest keeps gigabytes for good. The 6 h (`INCREMENTAL_HOURS`, a GUESS) outlasts a builder's pause; one
-  wrongly taken costs one compile of its crate.
+  wrongly taken costs one compile of its crate. The code does this with no ruling found: the age recorded before it was `STALE_HOURS`' 48 h
+  alone (`history.md`, 2026-12-24).
 - **`old_versions`: replaced, not merely old.** An age alone would take the libraries every build reads. A later build of the same
   package, features, target, profile and flags shows this one replaced, but does not prove it: two commands that give a dependency
   different features keep two builds in use. Hence the day (`OLD_HOURS`, a GUESS), and the test that nothing kept was built on it. One
-  wrongly taken is built again.
+  wrongly taken is built again. The code does this with no ruling found: the rule recorded before it was that no unit goes by age while
+  the disk is not short (`history.md`, 2026-12-24).
 - **`builder_tools`: a builder's tree runs the shared tools.** What it builds of its own goes to another folder, so its `tool/` holds
   builds from before that. A builder's tree is one of the pool's registry that is held for no tool's role. The coordinator's, the lane's, the
   correctness tier's, the review, page and tooling trees and the main checkout are left out, since only a builder's tree is kept to the
   shared tools; why the coordinator's own old `tool/` stays is not recorded. A `tool/` written within the 6 h
   (`INCREMENTAL_HOURS`, the knob of `busy_incremental`) is left, since something built it. The programs stay, as the launcher may run them.
-- **`scratch_moved`: moved first, so that a mistake can be undone.** `/tmp` is on another disk, the smaller one. The 6 h (`SCRATCH_HOURS`)
-  is the age the moves by hand used, and the 3 days (`KEPT_DAYS`) are counted from the move; both are GUESSES. A small loose file at the
-  top of `/tmp` (under 1 MB, `LOOSE`, a GUESS) stays for `scratch_by_age`, since it may be a lock or a stamp. The stops of
-  `scratch_by_age` hold here too: another user's entry, a name in `READ_LATER`, a socket or a pipe, and an entry holding a registered worktree, clean or not. One gives
-  way: the folders inside `l7r-check` and `l7r-pass`, both in `READ_LATER`, are moved one by one, because they were half of what filled
-  `/tmp`: 7.0 and 3.9 GB of 21.8 on 2026-12-23 (`history.md`, 2026-12-24); what may still read an old one is not recorded. Nothing is moved
-  onto a disk it would bring below the gate's floor (`low_disk`).
+- **`scratch_moved`: moved first, so that a mistake can be undone.** `/tmp` is on another disk, the smaller one. The 6 h
+  (`SCRATCH_HOURS`) is the age the moves by hand used, and the 3 days (`KEPT_DAYS`) are counted from the move; both are GUESSES. A small
+  loose file at the top of `/tmp` (under 1 MB, `LOOSE`, a GUESS) stays for `scratch_by_age`, since it may be a lock or a stamp. The
+  stops of `scratch_by_age` hold here too: another user's entry, a name in `READ_LATER`, a socket or a pipe, and an entry holding a
+  registered worktree, clean or not. One gives way: the folders inside `l7r-check` and `l7r-pass`, both in `READ_LATER`, are moved one
+  by one, because they were half of what filled `/tmp`; what may still read an old one is not recorded. Nothing is moved onto a disk it
+  would bring below the gate's floor (15 GB, a GUESS, `GATE_ASKS_FREE_DISK.asked_first`'s); it stays in `/tmp`.
 - **`only_under_root`: it deletes with nobody watching.** An empty name in a path built from parts, or a link, could turn one entry's
-  removal into its root's or another folder's.
+  removal into its root's or another folder's. The roots are three: the build cache (`~/.cache/l7r-cargo-target`), `/tmp`, which scratch is
+  moved out of, and `.git/l7r-tmp-kept`, which it is moved into and later deleted from. A path that fails the test is left where it
+  stands and not counted. The sweeps at a prompt run with nobody watching too; why the rule covers the hourly one alone is not recorded.

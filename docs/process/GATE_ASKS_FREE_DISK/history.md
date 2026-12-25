@@ -1,16 +1,18 @@
 ## 2026-11-22: a floor before the gate (451 T158)
 
 - **Weighed**: the disk at 100%, every builder's coverage run failing on it, and what a gate writes: 4.56 GB for a warm landing gate,
-  31 GB for a cold build of every crate's test, coverage and tool sets.
+  31 GB for a cold build of every crate's test, coverage and tool sets (both measured 2026-11-22, 451 T158's plan section).
 - **Taken**: `asked_first` at 15 GB, with `refusal_says_what_to_clear` and `unread_disk_passes`; a cold build is left to what the listing frees.
-- **Reopens**: a gate that passed the floor fails for want of space, or over 2% of the last 500 landed tasks (a GUESS) took `DISK_OK`.
+- **Reopens**: a gate that passed the floor fails for want of space, or the `DISK_OK` escapes in the
+  span of the last 500 landed tasks pass 2% of them (a GUESS; a bound from above, each escape taken as a task of its own).
 
 ## 2026-11-27: the floor waits for its guard (451 T286)
 
 - **Weighed**: a new tree's first closing checks died twice at the floor, its guard's build past the hook's 45 s at load 56 (seen 2026-11-26),
   and took four calls to finish.
 - **Taken**: `floor_waits_for_guard`, for the floor's own call alone.
-- **Rejected**: a longer wait for the hooks too, whose build stays bounded and never waited on.
+- **Rejected**: the same wait for a hook's call (451 T286's plan section, its constraints): a hook killed by its own timeout records
+  nothing, so it waits 45 s at most for a build it starts and not at all for one another call is making.
 - **Reopens**: a gate dies at the floor with its guard still building after the 600 s.
 
 ## 2026-12-19: what is freed before a refusal (494 T61, 494 T97)

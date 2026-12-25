@@ -139,6 +139,9 @@
     "docs/process/FUNCTION_SPLIT_BY_STEPS/CLAUDE.md",
     "docs/process/FUNCTION_SPLIT_BY_STEPS/history.md",
     "docs/process/FUNCTION_SPLIT_BY_STEPS/refs.json",
+    "docs/process/GATE_ASKS_FREE_DISK/CLAUDE.md",
+    "docs/process/GATE_ASKS_FREE_DISK/refs.json",
+    "docs/process/GATE_ASKS_FREE_DISK/why.md",
     "docs/process/GATE_RUNS_WHOLE_SUITE/CLAUDE.md",
     "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
     "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
@@ -427,6 +430,14 @@
     },
     {
       "file": "docs/process/FUNCTION_SPLIT_BY_STEPS/CLAUDE.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/GATE_ASKS_FREE_DISK/CLAUDE.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/GATE_ASKS_FREE_DISK/why.md",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {
