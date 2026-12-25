@@ -912,6 +912,7 @@ mod copied;
 mod decisions;
 mod direct;
 mod fixup;
+mod formatted;
 pub use fixup::lane_pass;
 pub mod foreseen;
 mod generated;

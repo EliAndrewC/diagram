@@ -21,7 +21,7 @@
     {"tests": "rust/gate/crates/cohort/src/push/tests.rs", "why": "the push's table of checks run side by side and its kept passes; the ledger-owed row's own refusal is asserted in tests/hooks/sync-with-main-cases.land.sh section 17 and ledger_passes/tests.rs"},
     {"tests": "rust/gate/crates/land_run/src/cheap/tests.rs", "why": "the landing's first pass, its other checks and records; its ledger refusal is asserted in cheap/tests/hand_in.rs and cheap/tests/push_parity.rs"},
     {"tests": "rust/gate/crates/land_filing/src/file_staged/plan_rows/tests.rs::a_write_that_cannot_run_is_said", "why": "plumbing: the words said of a write that failed, which refuses nothing"},
-    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/rows/tests.rs::a_write_that_cannot_run_is_said_for_each_write", "why": "plumbing: the words said of a write that failed, which refuses nothing"},
+    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/rows/tests.rs::a_write_that_cannot_run_is_said", "why": "plumbing: the words said of a write that failed, which refuses nothing"},
     {"tests": "rust/gate/crates/land_hand_in/src/hand_in/rows/tests.rs::a_commit_whose_rows_were_written_carries_the_mark_on_its_trailers", "why": "the trailer a hand-in's commit carries, a seam the landing's filing and make procedure-close read"},
     {"tests": "rust/gate/crates/land_run/src/cheap/tests/hand_in.rs::an_owed_claim_with_a_round_in_flight_is_the_lane_s_at_hand_in", "why": "the hand-in's first pass on its claims, records and delta, none of them the ledger's"},
     {"tests": "rust/gate/crates/land_run/src/cheap/tests/hand_in.rs::the_lane_s_checks_are_quiet_at_hand_in", "why": "the hand-in's first pass on its claims, records and delta, none of them the ledger's"},

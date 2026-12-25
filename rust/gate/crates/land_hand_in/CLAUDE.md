@@ -33,6 +33,7 @@ In `src/hand_in/`:
 
 **What it writes into the commit**
 
+- `formatted.rs`: whether a redone commit skips the formatting hook.
 - `own_tick.rs`: the task's tick. `section_built.rs`: the tasks built inside it.
 - `plan.rs`, `plan/stubs.rs`: long files cut into parts, and empty plan stubs dropped.
 - `generated.rs`, `page.rs`: `refs.json`, the claims' moved rows, the make-targets page. `own_check.rs`: whose

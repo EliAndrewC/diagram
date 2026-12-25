@@ -319,6 +319,7 @@ fn the_wave_transcripts_are_listed_once_a_run() {
 // The transcript of an agent the costing has found is answered with no wave listed for it.
 #[test]
 fn a_transcript_the_costing_found_lists_no_wave() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
     let (_d, env) = world("settle-known", &[]);
     let root = Path::new(&env.home).join("known");
     let at = "p/s/subagents/agent-h1.jsonl";
