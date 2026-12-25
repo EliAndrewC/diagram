@@ -30,3 +30,17 @@
   - `measurements/results/2026-12-25T07-03-48Z/` - of 1,115 reports, 88 have words on an early run and 1,010 say none; 16 passed over the kept case (528 T104).
     One task line since tells of a test that tests nothing, a test older than the rule.
 - **Reopens**: the order of the runs coming to be weighed with what the tests must cover.
+
+## A fault only read in the code (2026-12-25, 528 T104)
+
+- **Weighed**: whether builders are told that reading a fault in the code is not seeing it happen, or are let off the early run there.
+  The first count of the run passed over was 16; a 17th report (498 T29) was found here.
+- **Rejected**: letting a fault read in the code go. `why.md` has the case that weighs against it (498 T19), 1 of
+  the 88 reports with words on an early run. Those 88 take in faults seen in a log or a run too, so how often the run tells something of a
+  fault only read in the code is not known. No task or commit found names a fix among the 17 that failed to mend its fault, but none was
+  looked for by running one, and the run saved is about 3 a day.
+- **Rejected**: a check of the report's `RED-FIRST` words at the hand-in: the report is written after it, and every builder would pay.
+- **Taken**: `unseen_fault_shown_first` as it stood, said outright where builders read it, `scripts/container/builder/common.md` and
+  `fix.md`, which had left it to be inferred. No step is added: about 60 bytes over the two files, no command.
+- **Reopens**: 1 in 100 of the reports with a `RED-FIRST` field, over the last 1,000, still passing the run over (a GUESS; 1.5 in 100
+  before the words), or 100 early runs of faults only read in the code with none that passed on the old code (a GUESS).

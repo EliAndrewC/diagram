@@ -33,8 +33,8 @@ without the root CLAUDE.md (`docs/process/audits/builder-agent.md`). What it nee
 <!-- PROCESS: TESTS_WRITTEN_WITH_CODE.says_what_it_catches, TESTS_WRITTEN_WITH_CODE.no_logic_covered_only -->
 - Code: write the tests with the code and run both together, with no run of the new tests before the code (494 T94, the GM
   2026-12-19; `docs/process/audits/red-first-dropped.md`). THE ONE CASE KEPT: a bug fix whose fault you have not seen happen, in a
-  log, a transcript or a run, shows its test failing on the old code first. A test still states what it would catch. A task line
-  that asks "Red-first" is read by this rule. Code with no logic (an accessor, a plain data type, a plain copy from one form to
+  log, a transcript or a run (reading it in the code is not seeing it), shows its test failing on the old code first. A test still
+  states what it would catch. A task line that asks "Red-first" is read by this rule. Code with no logic (an accessor, a plain data type, a plain copy from one form to
   another) needs only its coverage. How the Rust is written:
   `docs/guidance/engine/rust-code.md`. No Python is left; new Rust code owes 100% line coverage from its own tests. Everything runs through `make`. Edit with
   `Edit`; batch the reads you know you need. A check that fails in a known way prints the concrete fix, pinned by a test.

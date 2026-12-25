@@ -4923,6 +4923,45 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T104": {
+   "section_sha256": "94c67b2cc819ddf3c9664b12964a39545da56927b63f520d03dcc6aa6d114078",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The kept early run stays for a fault only read in the code, rather than letting a read fault go without it.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words of 2026-12-19 (494) would skip the initial run for every builder where it brings no benefit, so any run kept is a carve-out. His own test implies this one: the run earns its place where a test that does not fail shows something was wrong. For a fault only read in the code nothing else has shown the fault exists, so the result is not foregone, and 498 T19 is a case where the new test passed on the old code. The plan adds no exception: it keeps the standing one of 494 T94 at its present width, at about 3 runs a day. The 1 in 88 is over all reports with words on an early run, not over read faults alone, so it does not give the rate for this case; history.md records what reopens the choice."
+    },
+    {
+     "id": "D2",
+     "summary": "common.md and fix.md say outright that reading a fault in the code is not seeing it happen; no command and no step added.",
+     "class": "within",
+     "why": "The first of the two outcomes the task line puts, and wording in documents only (FR-006)."
+    },
+    {
+     "id": "D3",
+     "summary": "The report format's RED-FIRST line and the brief's STOP POINT line are left as they are.",
+     "class": "within",
+     "why": "Both reach a builder beside common.md, which carries the rule; the STOP POINT line is code, which FR-006 and SC-004 leave alone."
+    },
+    {
+     "id": "D4",
+     "summary": "No row of the builder-step checklist is judged again, as the growth is under the list's allowance.",
+     "class": "within",
+     "why": "The rule is already owed and is only said more plainly; nothing asked is left out."
+    },
+    {
+     "id": "D5",
+     "summary": "why.md, history.md and ident.json take the reason, the count, the choice and its reopening trigger; the card does not change.",
+     "class": "within",
+     "why": "Documents the current state of the decision as the GM asked (FR-003, FR-004); the block says the card already states the rule."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -5342,6 +5381,18 @@
   },
   "### T107 Approach (checklist part A)": {
    "sha256": "ef4bad87ca5d516edf07dbfc10531835a3a6c2b9e58d08308943841ea35fb050",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T104 (a builder who has only read a fault in the code passes over the one early run kept: 16 of 1,098 reports, filed by T47)": {
+   "sha256": "795cfa0d3b3f263d39ac6922b07315616aabf12c89c06e182d4450c53b4dd268",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T104 Approach (checklist part A)": {
+   "sha256": "0ab35b85eaacc52f510d714d11b5a89622412b5731934e24859018dcc4948bcd",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -10692,6 +10743,47 @@
      "summary": "Documents and comments alone, no behavior changed",
      "class": "within",
      "why": "FR-006, and the GM's 'as a documentation task'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T104 (a builder who has only read a fault in the code passes over the one early run kept: 16 of 1,098 reports, filed by T47)",
+    "### T104 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The kept early run stays for a fault only read in the code, rather than letting a read fault go without it.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words of 2026-12-19 (494) would skip the initial run for every builder where it brings no benefit, so any run kept is a carve-out. His own test implies this one: the run earns its place where a test that does not fail shows something was wrong. For a fault only read in the code nothing else has shown the fault exists, so the result is not foregone, and 498 T19 is a case where the new test passed on the old code. The plan adds no exception: it keeps the standing one of 494 T94 at its present width, at about 3 runs a day. The 1 in 88 is over all reports with words on an early run, not over read faults alone, so it does not give the rate for this case; history.md records what reopens the choice."
+    },
+    {
+     "id": "D2",
+     "summary": "common.md and fix.md say outright that reading a fault in the code is not seeing it happen; no command and no step added.",
+     "class": "within",
+     "why": "The first of the two outcomes the task line puts, and wording in documents only (FR-006)."
+    },
+    {
+     "id": "D3",
+     "summary": "The report format's RED-FIRST line and the brief's STOP POINT line are left as they are.",
+     "class": "within",
+     "why": "Both reach a builder beside common.md, which carries the rule; the STOP POINT line is code, which FR-006 and SC-004 leave alone."
+    },
+    {
+     "id": "D4",
+     "summary": "No row of the builder-step checklist is judged again, as the growth is under the list's allowance.",
+     "class": "within",
+     "why": "The rule is already owed and is only said more plainly; nothing asked is left out."
+    },
+    {
+     "id": "D5",
+     "summary": "why.md, history.md and ident.json take the reason, the count, the choice and its reopening trigger; the card does not change.",
+     "class": "within",
+     "why": "Documents the current state of the decision as the GM asked (FR-003, FR-004); the block says the card already states the rule."
     }
    ]
   }

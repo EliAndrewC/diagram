@@ -6,6 +6,10 @@
     {
       "kind": "event",
       "case": "2 in 100 landed code tasks with no early run whose tests are found to test nothing, or whose fix did not mend its fault (a GUESS)"
+    },
+    {
+      "kind": "event",
+      "case": "1 in 100 of the reports with a RED-FIRST field, over the last 1,000, passing over the early run of a fault only read in the code (a GUESS), or 100 such early runs with none that passed on the old code (a GUESS)"
     }
   ],
   "enforcement": [

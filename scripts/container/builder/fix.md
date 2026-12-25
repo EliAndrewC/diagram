@@ -6,8 +6,8 @@ it.
 `fix` - its own plan section and review first, the work with its tests beside them (at review-tier `builder`; past it, the
 `Decisions:` list of `common.md`'s REVIEW TIER in their place). It stops at the FIRST TIER's checks and hands itself in (`common-end.md`).
 <!-- PROCESS: TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first -->
-A bug's fix holds a test that reproduces the bug, written and run with the fix. Where you have not seen the fault happen, in a log, a
-transcript or a run, show that test failing on the old code first (`common.md`, Code; 494 T94).
+A bug's fix holds a test that reproduces the bug, written and run with the fix. Where you have only read the fault in the
+code, not seen it in a log, a transcript or a run, show that test failing on the old code first (`common.md`, Code; 494 T94).
 Work that lands NO CODE (documents and records alone) takes a filing checklist in place of the plan review: `make task-add` asked its first three items of a docs task, and `make decide` prints it where the section has none (489 T89).
 
 <!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work -->
