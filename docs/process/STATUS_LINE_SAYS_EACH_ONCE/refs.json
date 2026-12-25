@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "Makefile",
+      "citation": "# PROCESS: STATUS_LINE_SAYS_EACH_ONCE.busy_day_said"
+    },
+    {
       "file": "docs/process/audits/status-builders-active.md",
       "citation": "<!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed -->"
     },
@@ -62,11 +66,20 @@
       "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.words_in_template"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/turns.rs",
+      "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.busy_day_said"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/turns.rs",
+      "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.busy_day_said"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/queued.rs",
       "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held"
     }
   ],
   "named_by": [
+    "Makefile",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
@@ -82,6 +95,7 @@
     "rust/gate/crates/lane/src/segment/format.rs",
     "rust/gate/crates/lane/src/segment/format/tests.rs",
     "rust/gate/crates/lane/src/segment/format/tests/tracked.rs",
+    "rust/gate/crates/lane/src/segment/tests.rs",
     "rust/gate/crates/lane/src/segment/tests/active.rs",
     "rust/gate/crates/lane/src/segment/tests/entered.rs",
     "rust/gate/crates/lane/src/segment/tests/format.rs",
@@ -90,6 +104,8 @@
     "rust/gate/crates/lane/src/segment/tests/queued.rs",
     "rust/gate/crates/lane/src/segment/tests/slots.rs",
     "rust/gate/crates/lane/src/segment/tests/tree_hold.rs",
+    "rust/gate/crates/lane_watch/src/turns.rs",
+    "rust/gate/crates/lane_watch/src/turns/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/queued.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/queued.rs"
   ],
@@ -121,6 +137,10 @@
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
       "name": "specs/502-lane-builder-followups-9/request.md"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "specs/524-lane-builder-followups-15/request.md"
     },
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
@@ -169,6 +189,10 @@
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
       "name": "502 T02"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "524 T13"
     },
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
@@ -224,6 +248,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "Makefile",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.busy_day_said"
+    },
     {
       "file": "docs/process/audits/status-builders-active.md",
       "rule": "STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed"
@@ -301,6 +329,10 @@
       "rule": "STATUS_LINE_SAYS_EACH_ONCE.words_in_template"
     },
     {
+      "file": "rust/gate/crates/lane/src/segment/tests.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.busy_day_said"
+    },
+    {
       "file": "rust/gate/crates/lane/src/segment/tests/active.rs",
       "rule": "STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed"
     },
@@ -335,6 +367,14 @@
     {
       "file": "rust/gate/crates/lane/src/segment/tests/tree_hold.rs",
       "rule": "STATUS_LINE_SAYS_EACH_ONCE.said_once"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/turns.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.busy_day_said"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/turns/tests.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.busy_day_said"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/queued.rs",

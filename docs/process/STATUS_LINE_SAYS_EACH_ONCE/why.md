@@ -35,3 +35,11 @@ he found it saying a thing twice, or counting work that was not at that stage or
 - `since_first_entry`: a red run is followed by a new snapshot of nearly the same changes, and its own time made work that had waited for
   hours look new. An ejected change left the stage, so the time it comes back is its entry.
   - Where no entry stands for any change of the set, the set's own time is given.
+- `busy_day_said`: each turn reads the session's whole context again, and nothing counted the turns, so the GM found the session "really
+  chatty" by scrolling (2026-12-24).
+  - 300 parts the days: by this count 2026-12-18 to 12-22 took 233, 280, 286, 246 and 255 turns, and the two days before he spoke 529 and
+    654. The busiest ordinary day is 14 under it, so an ordinary day may pass it now and then.
+  - It wakes nobody, because each wake would be one more turn.
+  - A turn is whatever starts the model: a message, the end of a command or an agent, a hook's notice, a Stop held and sent back,
+    another session's message, or the session's own scheduled check. A notice taken in while a turn runs starts none.
+  - A day is the machine's local day. With no watchdog running the count stands still, and catches up when one starts.

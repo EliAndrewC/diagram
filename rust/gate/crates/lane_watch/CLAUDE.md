@@ -21,3 +21,4 @@
 |  | `watchdog/stray.rs`: old code still run from a tree behind `develop`; tools built into a folder nobody owns |  |
 |  | `watchdog/guard.rs`: the watchdog's guard gone (the guard itself is `l7r_lane::lane_wake::watchdog::guard`); `restart.rs` `make watchdog-restart` |  |
 |  | `watchdog/judge.rs`: `make watchdog-report` |  |
+|  | `turns.rs`: the session's turns counted by day and cause, `make session-turns` and the status line's day past the bar |  |

@@ -1162,6 +1162,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T13 (the GM, 2026-12-24: \"this orchestrator session has gotten really chatty\"; nothing counted its turns)": {
+   "sha256": "2b7a2d2a82ee31f393c44ff90e037322f7ef754b470e538b0a6ef95ae970870e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T13 Approach (checklist part A)": {
+   "sha256": "dc9a539d865ec92db5ec731bec281f6c9515a41ceb0a3e86d4eae29c8a475225",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2511,6 +2523,64 @@
      "summary": "An escaped fragment, one in a command meant to run, a mend, a move and an edit elsewhere pass",
      "class": "within",
      "why": "None leaves a running comment the Edit added; refusing them would refuse good work."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T13 (the GM, 2026-12-24: \"this orchestrator session has gotten really chatty\"; nothing counted its turns)",
+    "### T13 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T13-D1",
+     "summary": "Turns are counted per local day by cause, with tokens read, by a watchdog child read into turns.json; make session-turns prints the table",
+     "class": "within",
+     "why": "It is the count of turns per day by cause the GM agreed to; where it is kept is implementation."
+    },
+    {
+     "id": "T13-D2",
+     "summary": "What a turn is: any main-session record that starts the model; tool results, compaction summaries, local command output, mid-turn notices and subagent records start none",
+     "class": "within",
+     "why": "The GM's complaint is of messages that cost a turn; the excluded records start none. Every waking cause is counted and an unknown one falls under other, so nothing is dropped."
+    },
+    {
+     "id": "T13-D3",
+     "summary": "Own scheduled checks and other are added as causes the task line does not list",
+     "class": "within",
+     "why": "Widens the count so that the causes add up."
+    },
+    {
+     "id": "T13-D4",
+     "summary": "The bar is 300, a constant labeled a guess",
+     "class": "within",
+     "why": "The task sets the bar from the ordinary days against 12-23; on the plan's counts 300 is above all five ordinary days (at most 294) and below both days complained of (529, 654)."
+    },
+    {
+     "id": "T13-D5",
+     "summary": "The status line says it, past the bar only and with the three largest causes; neither the step-back nor a watchdog finding is used",
+     "class": "within",
+     "why": "The task line offers the status line or the step-back; what was agreed is a warning past a limit, and a finding would itself cost a turn."
+    },
+    {
+     "id": "T13-D6",
+     "summary": "The length cap is built in make stop-pass (a WHY of 100 characters or more refused, the two Stop messages asking for under 100), since OWED_OK and UNFILED_OK lines are now refused in a message",
+     "class": "within",
+     "why": "The cap follows the same two reasons to the one place that still takes them, and refuses where the task line only asks."
+    },
+    {
+     "id": "T13-D7",
+     "summary": "The other escapes of a final message are not capped",
+     "class": "within",
+     "why": "The GM named owed okay and unfiled okay, and the agreed cap was on those lines; no other escape was asked about."
+    },
+    {
+     "id": "T13-D8",
+     "summary": "Making the wakes fewer is left to 526 T20; this task counts and says",
+     "class": "within",
+     "why": "The item agreed as a task was the count, the warning and the cap; the task line asks for no reduction, and the plan names where that work is filed."
     }
    ]
   }

@@ -16,5 +16,8 @@ The status line says each fact once, counts only work under way or sure to start
   fields with plain values. A template that does not read gives way to the last one that did, and the line says so.
 - `since_first_entry`: `since` is the earliest entry of any change still in the stage. A snapshot or batch cut again does not reset it; a
   change's own ejection drops that change's entry.
+- `busy_day_said`: the line ends with the coordinating session's turns today and their three largest causes, once they pass 300 (GUESS).
+  The watchdog counts them from the session's transcript each minute. `make session-turns` prints each day's turns by cause, with the
+  tokens read.
 
 Nothing is refused, so there is no escape. When the line is redrawn, and when a held tree reads as empty, is `STATUS_SEGMENT_KEPT`.

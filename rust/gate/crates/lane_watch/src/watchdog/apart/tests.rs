@@ -12,7 +12,7 @@ use serde_json::{json, Value};
 use super::super::{line, said, stall, Finding};
 use super::{
     answer, child, cli, Asked, HandIn, Open, BUILDS, DISPATCH, FAILS, HEARTBEAT, IDLE, KIND, LINE,
-    OFFER, PICK, STALLS, UNHELD, WAITING,
+    OFFER, PICK, STALLS, TURNS, UNHELD, WAITING,
 };
 
 // [`child`]'s answer where the program it starts ends with `code` (a wait status) and prints `out` and `err`; and the command it started.
@@ -192,6 +192,34 @@ fn a_heartbeat_due_is_answered_with_its_fields() {
     assert!(said.contains("staging 1 commit(s) ahead of develop"));
 }
 
+// The count of the session's turns finds nothing and keeps the counts, of the transcript the environment names; with none, it keeps none.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn the_count_of_the_turns_is_kept_by_a_child() {
+    let t = told::repo("lane-watchdog-apart-turns");
+    let common = &t.path().join(".git");
+    std::fs::create_dir_all(l7r_base::names::lane_dir(common)).unwrap();
+    let counts = l7r_base::names::lane_dir(common).join(crate::turns::FILE);
+    assert_eq!(answer(common, &|_| None, &shown, TURNS), Ok(json!([])));
+    assert!(!counts.exists());
+    let of = t.path().join(".claude/projects/x");
+    std::fs::create_dir_all(&of).unwrap();
+    let typed = json!({"type": "user", "timestamp": "2026-12-24T12:00:00Z", "origin": {"kind": "human"}, "message": {"content": "Go on"}});
+    std::fs::write(of.join("s1.jsonl"), format!("{typed}\n")).unwrap();
+    let env = |n: &str| match n {
+        "HOME" => Some(t.path().display().to_string()),
+        "CLAUDE_CODE_SESSION_ID" => Some("s1".to_owned()),
+        _ => None,
+    };
+    assert_eq!(answer(common, &env, &shown, TURNS), Ok(json!([])));
+    assert!(std::fs::read_to_string(&counts)
+        .unwrap()
+        .contains("\"gm\":1"));
+    std::fs::remove_file(&counts).unwrap();
+    std::fs::create_dir(&counts).unwrap();
+    assert!(answer(common, &env, &shown, TURNS).is_err());
+}
+
 // A whole watch asks each of these reads of its child and makes none itself. Would catch the ranking, or a log parsed whole, back in the
 // process that lives for days.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
@@ -218,6 +246,6 @@ fn a_watch_makes_none_of_these_reads_itself() {
     asked.dedup();
     assert_eq!(
         asked,
-        [DISPATCH, HEARTBEAT, IDLE, LINE, OFFER, PICK, STALLS, UNHELD, WAITING]
+        [DISPATCH, HEARTBEAT, IDLE, LINE, OFFER, PICK, STALLS, TURNS, UNHELD, WAITING]
     );
 }

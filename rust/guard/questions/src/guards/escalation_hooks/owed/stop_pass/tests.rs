@@ -3,7 +3,7 @@
 use super::{given, pass};
 use crate::guards::escalation_hooks::write_fields;
 
-// A pass is refused for another rule, for a reason of one word, where nothing was held and where it cannot be written; given, it stands
+// A pass is refused for another rule, for a reason of one word or of 100 characters, where nothing was held and where it cannot be written; given, it stands
 // for the lines the rule last held over and for no others.
 // Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
 #[test]
@@ -24,6 +24,10 @@ fn a_pass_is_one_hold_s() {
         "no Stop has been held by the owed",
     );
     write_fields(&d, &[("owed_seen", "k1".to_owned())]);
+    let long = format!("done {}", "x".repeat(95));
+    no("owed", &long, "WHY is 100 characters; say it in under 100");
+    write_fields(&d, &[("unfiled_seen", "k3".to_owned())]);
+    assert_eq!(pass(&d, "unfiled", &long[..99]).code, 0);
     let said = pass(&d, "owed", "done this turn");
     assert_eq!(
         (said.code, given(&d, "owed", "k1").as_deref()),

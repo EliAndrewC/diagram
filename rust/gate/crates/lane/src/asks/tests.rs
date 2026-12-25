@@ -294,6 +294,9 @@ pub(crate) fn dated(utc: &str, format: &str) -> Option<String> {
     if format == "+%-I:%M" {
         return Some(clock);
     }
+    if format == "+%F" {
+        return Some(l7r_base::iso::utc(secs)[..10].to_owned());
+    }
     assert_eq!(format, "+%a %-I:%M %p");
     let day = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"][(secs / 86_400 % 7) as usize];
     let half = if hour < 12 { "AM" } else { "PM" };

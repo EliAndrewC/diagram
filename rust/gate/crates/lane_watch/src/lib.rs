@@ -1,6 +1,7 @@
 // What wakes the coordinating session: `make lane-wait` ([`wake`]) and the coordinator's watchdog ([`watchdog`]).
 
 mod real;
+pub mod turns;
 pub mod wake;
 pub mod watchdog;
 

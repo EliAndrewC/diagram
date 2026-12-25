@@ -489,7 +489,7 @@ fn owed_rule(
                 &event.input,
                 session,
             );
-            return Some(format!("PROMISED FOR LATER, NOT OWED: this turn puts {} one-off(s) off and the owed list holds {written} written this turn:\n{}\nOne each, even while a gate runs: make owe NOTE=\"<what>\" WHEN=\"<its trigger>\"\nAlready done? make stop-pass RULE=owed WHY=\"<2+ words>\", nothing of it in the message.", mine.len(), listed(&mine)));
+            return Some(format!("PROMISED FOR LATER, NOT OWED: this turn puts {} one-off(s) off and the owed list holds {written} written this turn:\n{}\nOne each, even while a gate runs: make owe NOTE=\"<what>\" WHEN=\"<its trigger>\"\nAlready done? make stop-pass RULE=owed WHY=\"<2+ words, under 100 characters>\", nothing of it in the message.", mine.len(), listed(&mine)));
         }
     }
     let late = owed::remind(clone, owed::now(), field(&event.input, "transcript_path"));

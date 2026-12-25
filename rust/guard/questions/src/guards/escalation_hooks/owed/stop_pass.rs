@@ -15,6 +15,11 @@ use serde_json::json;
 use super::{dir, no, now, ok, record, rows, stamp, write_rows};
 use crate::guards::escalation_hooks::{get, read_state};
 
+// A reason is under this many characters. The reasons given on the lines this command replaced were half of all the session wrote on
+// 2026-12-24.
+// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
+const LONGEST: usize = 100;
+
 // The rules a pass answers.
 pub(crate) const RULES: [&str; 2] = ["owed", "unfiled"];
 
@@ -37,6 +42,12 @@ pub(super) fn pass(clone: &Path, rule: &str, why: &str) -> Reply {
         return no(&format!(
             "make stop-pass: RULE= is one of {} and WHY=\"<reason>\" is two words or more",
             RULES.join(", ")
+        ));
+    }
+    let long = why.trim().chars().count();
+    if long >= LONGEST {
+        return no(&format!(
+            "make stop-pass: WHY is {long} characters; say it in under {LONGEST}"
         ));
     }
     let key = get(&read_state(clone), &format!("{rule}_seen"));

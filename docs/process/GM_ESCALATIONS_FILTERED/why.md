@@ -60,7 +60,9 @@ hand, but is read of a plan's section or a note. The verbs of the work in hand (
 since the lane's rule at the Stop and the watchdog's wakes cover that step; nor is what waits on the GM's word, since his reply opens
 the turn that does it. Each line put off owes an item of its own, unless an open item already holds it: named by its id, or sharing 3
 significant words (a GUESS; one promise and its item shared five). `I'll file X` followed in that turn by its filing owes nothing; the
-other verbs have no command that shows them done, so `make stop-pass` is their answer, for the lines the hold named and no others. A
+other verbs have no command that shows them done, so `make stop-pass` is their answer, for the lines the hold named and no others. Its
+reason is under 100 characters, a GUESS: the reasons once given on those lines were about half of all the session wrote on
+2026-12-24, where two words answer the check. A
 message with a line that starts `OWED_OK:` or `UNFILED_OK:`, which once answered these holds, is refused once a session: leave the
 line out, and answer a hold that still stands by the command it names. A job, agent or hand session that runs passes the hold, because
 its end opens a turn; a shell that only watches (`make watchdog`) does not. Only a due item is named, since nothing can be done yet

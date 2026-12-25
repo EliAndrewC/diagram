@@ -115,3 +115,13 @@
 - **Measurements**: the first run of its self-assessment.
   - `measurements/results/2026-12-25T07-03-46Z/` - the line and `make lane` agreed on the hand-ins waiting, 28 for promotion and 698 for
     validation beside a parked batch of 118; of the 10 commits that changed the template since it became Jinja, 9 changed code too.
+
+## The session's turns on the line (2026-12-25, 524 T13)
+
+- **Weighed**: where a day of too many turns is said: the status line, the hourly step-back, or a wake of the watchdog. The GM's words
+  are in `specs/524-lane-builder-followups-15/request.md`.
+- **Rejected**: the step-back: it is switched off.
+- **Rejected**: a wake: it would be one more turn.
+- **Rejected**: counting in the status line's refresh: it does not know which transcript is the coordinating session's.
+- **Taken**: `busy_day_said`, for the reasons `why.md` gives under it.
+- **Reopens**: the line naming three ordinary days in a week (a GUESS), or a day the GM calls chatty that it did not name.

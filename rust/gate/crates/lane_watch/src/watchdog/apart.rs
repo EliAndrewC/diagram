@@ -23,11 +23,11 @@ use super::{find, idle, line, reply, stall, Finding};
 use crate::dispatch::run::refused;
 use crate::wake::promotion::{unheld_of, Open};
 use crate::wake::quiet;
-use crate::{locks, offer, real};
+use crate::{locks, offer, real, turns};
 
 // The reads, as the command line names them: the findings of a free tree with work offered, of promotion idle, of the lane's stalls and of
 // the status line's faults, and the dispatch owed; and what the wait asks, the pool's offer, the repairs no builder holds, the hand-ins
-// waiting, whether a builder lives and the heartbeat's line where one is due.
+// waiting, whether a builder lives and the heartbeat's line where one is due. And the count of the session's turns, which finds nothing.
 pub const PICK: &str = "pick";
 pub const IDLE: &str = "idle";
 pub const STALLS: &str = "stalls";
@@ -38,6 +38,7 @@ pub const UNHELD: &str = "unheld";
 pub const WAITING: &str = "waiting";
 pub const BUILDS: &str = "builds";
 pub const HEARTBEAT: &str = "heartbeat";
+pub const TURNS: &str = "turns";
 
 // The finding's kind where a read goes on failing.
 pub const KIND: &str = "read-failed";
@@ -252,6 +253,12 @@ pub fn answer(
             };
             let owed = live.dispatch().into_iter().flat_map(<[String; 2]>::from);
             return Ok(owed.map(Value::String).collect());
+        }
+        TURNS => {
+            if let Some(t) = super::own_transcript(env) {
+                turns::count(common, &t, &turns::local_day)?;
+            }
+            Vec::new()
         }
         PICK => {
             let free_s = locks::knob(env, refused::FREE_KNOB, refused::FREE_S)?;

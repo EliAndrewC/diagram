@@ -84,8 +84,10 @@ impl Kind {
 //   day and time; `validation_stuck`, `validation_stuck_repair`, `validation_stuck_state` the main conflict that validation waits
 //   for; `validation_rebuilding`, `_since`, `_minutes` its runner's rebuild, or a hold of the lane's tree;
 // - `watchdog_down` the H:MM since when the coordinator's watchdog has been down while the lane runs, or `watchdog_stopped` that
-//   of the `make watchdog-stop` that stands.
-pub(super) const NAMES: [(&str, Kind); 50] = [
+//   of the `make watchdog-stop` that stands;
+// - `turns_today` the coordinating session's turns, set only on a day past the bar, `turns_bar` the bar, and `turns_causes` its three
+//   largest causes, a list ([`crate::turns`]).
+pub(super) const NAMES: [(&str, Kind); 53] = [
     ("builders", Kind::Number),
     ("doc", Kind::Number),
     ("fix", Kind::Number),
@@ -136,6 +138,9 @@ pub(super) const NAMES: [(&str, Kind); 50] = [
     ("validation_rebuilding_minutes", Kind::Number),
     ("watchdog_down", Kind::Text),
     ("watchdog_stopped", Kind::Text),
+    ("turns_today", Kind::Number),
+    ("turns_bar", Kind::Number),
+    ("turns_causes", Kind::List),
 ];
 
 // The fields' values, every name of [`NAMES`] in it.

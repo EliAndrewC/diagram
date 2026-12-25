@@ -65,7 +65,7 @@ use serde_json::Value;
 
 use crate::asks::{Asks, Programs};
 use crate::lines::gate_runs;
-use crate::{hold, log};
+use crate::{hold, log, turns};
 use format::{Fields, Value as Field};
 
 // What joins the line's parts in the built-in format.
@@ -256,6 +256,12 @@ fn fields(common: &Path, cwd: &Path, asks: &dyn Asks) -> Fields {
         if let Some(at) = clock(asks, &crate::watchdog::stamp(t)) {
             f.set(name, at);
         }
+    }
+    let today = asks.date(&crate::watchdog::stamp(hold::now()), "+%F");
+    if let Some(b) = today.and_then(|day| turns::busy(common, &day)) {
+        f.set("turns_today", b.turns);
+        f.set("turns_bar", turns::BAR);
+        f.set("turns_causes", b.causes);
     }
     // the head comes last, because it leaves out the builders that the phrases name
     head((&logs, asks), cwd, &said, &mut f);

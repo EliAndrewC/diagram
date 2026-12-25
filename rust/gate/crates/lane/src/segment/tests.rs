@@ -113,6 +113,25 @@ fn a_watchdog_down_while_the_lane_runs_is_shown() {
     assert!(!segment(dir.path()).contains("watchdog"));
 }
 
+// The line ends with today's turns where they are past the bar, and says nothing of them at it.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.busy_day_said.
+#[test]
+fn a_day_of_too_many_turns_is_said() {
+    let dir = repo("lane-segment-turns");
+    let now = crate::watchdog::stamp(crate::hold::now());
+    let today = crate::asks::tests::dated(&now, "+%F").unwrap();
+    let with = |commands: u64| {
+        let day = json!({"turns": {"command": commands, "gm": 50}, "tokens": 9});
+        let state = json!({"days": {today.as_str(): day}});
+        put(dir.path(), ".git/l7r-lane/turns.json", &state.to_string());
+        segment(dir.path())
+    };
+    assert!(!with(250).contains("turns"));
+    let said = with(251);
+    let want = " · 301 turns today, over 300: 251 commands, 50 GM\n";
+    assert!(said.ends_with(want), "{said}");
+}
+
 #[test]
 fn a_promotion_and_an_open_batch_in_review_read_their_counts_and_starts_and_no_builder_count() {
     let dir = repo("lane-segment-full");

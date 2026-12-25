@@ -35,7 +35,7 @@ use l7r_lane::lane_wake::watchdog as state;
 use serde_json::{json, Value};
 
 use crate::dispatch::run::refused;
-use crate::{locks, real};
+use crate::{locks, real, turns};
 
 pub mod apart;
 pub mod disk;
@@ -286,7 +286,7 @@ pub const INFO_HEAD: &str = "lane: meanwhile, owing nothing: ";
 // A wake's last line, which tells the session what to do next.
 pub const RESTART: &str = "watchdog: act on it - this turn's end starts it again (the Stop's watchdog entry); or, rightly idle, make watchdog-stop REASON=\"<why, two words or more>\" FOR=<minutes>";
 
-fn reply(stdout: String, stderr: String, code: i32) -> Reply {
+pub(crate) fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     Reply {
         stdout,
         stderr,
@@ -542,6 +542,8 @@ fn watched(
                     found.extend(guard::gone(common, &guarded, now(), active));
                     found
                 };
+                // it finds nothing: the counts it keeps are the status line's
+                found.extend(asked.findings(apart::TURNS));
                 found.extend(asked.failed(&lines(common), now()));
                 found
             },
@@ -631,6 +633,19 @@ pub fn report_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: f64)
         }
         Err(e) => reply(String::new(), e, 2),
     }
+}
+
+// `l7r-gate lane watchdog turns` (`make session-turns [DAYS=<n>]`): the coordinating session's turns, a row a day ([`turns::cli`]).
+#[must_use]
+pub fn turns_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
+    let transcript = own_transcript(env);
+    let days = env("DAYS");
+    turns::cli(
+        common,
+        transcript.as_deref(),
+        days.as_deref(),
+        &turns::local_day,
+    )
 }
 
 #[cfg(test)]

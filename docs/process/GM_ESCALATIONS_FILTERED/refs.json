@@ -134,6 +134,10 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed"
     },
     {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/owed/stop_pass.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed"
+    },
+    {
       "file": "rust/guard/questions/src/guards/escalation_hooks/promise.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed"
     },
@@ -232,14 +236,6 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "specs/429-memory-rules-as-guards/plan-done.md"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "specs/429-memory-rules-as-guards/research.md"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "specs/461-landing-lane/archive/plan-done/012-T35-T153.md"
     },
     {
@@ -256,15 +252,7 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "specs/503-top-level-tidy/rulings-2026-09-12.md"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "451 T183"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "451 T235"
+      "name": "specs/524-lane-builder-followups-15/request.md"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -289,10 +277,6 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "468 T106"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "470 T99"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -336,6 +320,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "524 T13"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "526 T43"
     },
     {
@@ -345,6 +333,30 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "526 T81"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/01.md",
+      "name": "specs/429-memory-rules-as-guards/plan-done.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/01.md",
+      "name": "specs/429-memory-rules-as-guards/research.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/01.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-09-12.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/01.md",
+      "name": "451 T183"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/01.md",
+      "name": "451 T235"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/01.md",
+      "name": "470 T99"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",

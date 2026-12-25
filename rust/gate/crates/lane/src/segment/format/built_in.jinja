@@ -50,3 +50,4 @@
 {% endif %}
 {% if watchdog_down %}· watchdog down since {{ watchdog_down }}{% endif %}
 {% if watchdog_stopped %}· watchdog stopped on purpose since {{ watchdog_stopped }}{% endif %}
+{% if turns_today %}· {{ turns_today }} turns today, over {{ turns_bar }}: {{ turns_causes | join(", ") }}{% endif %}
