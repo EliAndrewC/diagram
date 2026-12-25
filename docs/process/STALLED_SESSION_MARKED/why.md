@@ -1,5 +1,4 @@
-Nothing inside a session can report that the session has stopped. A headless session once sat two and a half hours with its checks
-returned, and a timed check set inside a session dies with it. So the watch stands outside all of them.
+Nothing inside a session can report that the session has stopped, so the watch stands outside all of them.
 
 - **`loop_outside_sessions`: the loop belongs to no session.** The container has no `crontab`, so the prompt hook starts the loop when
   its pid file names no live process, and a lock keeps it to one; it also comes back that way after a restart. Each pass is a
@@ -14,15 +13,17 @@ returned, and a timed check set inside a session dies with it. So the watch stan
   - A session with nothing unfinished has ended, not stalled. The tree is the one the session claimed, else the one it stands in.
     The main checkout never counts, since no session works there. Whether `main` holds the HEAD is asked of the main checkout,
     because a tree's own copy of `main` is only as fresh as its last fetch.
-  - Its limit: in the branch layout a tree on `develop` is ahead of `main` between promotions, so there the HEAD alone makes a
-    tree read as unfinished.
+  - The code departs from the rule here: it asks whether `staging` holds the HEAD, `develop` where there is no `staging`,
+    and `main` only in a repository with neither. So a tree whose commits are on
+    `staging` but not on `main` does not read as unfinished by its HEAD. Asked of `main`, as the rule says, a tree on `develop`
+    would read as unfinished between promotions by its HEAD alone; whether the rule should change is open.
 - **`retry_wait_exempt`: the queue resumes its sessions by itself.** The exemption holds only while the queue's runner lives and
   the last line of its log is a retry line no older than the wait it states plus 5 minutes (`RETRY_SLACK`, a GUESS, for the
-  runner's delay in resuming). A dead queue leaves its last retry line behind, so the line alone proves nothing: three trees
-  carried a stale one on the day the rule was made. Another queue's session in the same tree is judged as any other.
+  runner's delay in resuming). A dead queue leaves its last retry line behind, so a live runner is asked for too.
+  Another queue's session in the same tree is judged as any other.
 - **`own_lane_wait_exempt`: the coordinating session ends its turn on that wait by design.** A nudge would wake it for nothing, at
   540,000 to 966,000 tokens a wake (measured 2026-11-27). It stops at the session that started the wait, told by the process's
-  parents: an exemption for the whole tree would hide another session's stall there. It ends with the wait or the runner. It covers
+  parents, since only that session is known to be waiting. It ends with the wait or the runner. It covers
   `make lane-wait` alone; no source says whether a session idle on `make watchdog` or `make wait-for` should pass too.
 - **`tab_marked`: the tab is where the GM looks.** The title is written again at each pass because the idle time moves. The bell
   rings once, since a repeated bell says nothing new. A session's next event restores its own title. A stall is known by the time of the
@@ -33,12 +34,15 @@ returned, and a timed check set inside a session dies with it. So the watch stan
 - **`host_tab_marked`: a stall with no pane must still be seen.** The host is the session that dispatched it, else the one that parked
   it, else an interactive session of the same tree. Nothing is typed there, because the host has not stalled. A headless session's
   record names the pane it was started from, which is someone else's: it counts neither as its own pane nor as a host's.
-- **`long_make_told`: a session that answers is not silent, so a stuck check beside it is no stall.** One check spun for 4 hours and
-  10 minutes that way. The bound, 30 minutes, is a convention: of 1,052 recorded gate runs, 1,051 ended within 1,300 s
+- **`long_make_told`: a session that answers is not silent, so a stuck check beside it is no stall.**
+  The bound, 30 minutes, is a convention: of 1,052 recorded gate runs, 1,051 ended within 1,300 s
   (`measurements.jsonl`). It is told by the tab, the bell and one nudge in the session's own pane; where that pane's input line
-  holds text, all of it waits for a later pass, and a session with no pane is marked as `host_tab_marked` says. It only tells,
-  since the session alone knows whether the run is meant to be long. `make lane-wait`, `make watchdog`, `make wait-for` and
+  holds text, all of it waits for a later pass, and a session with no pane is marked as `host_tab_marked` says. It only tells;
+  it never ends the make. `make lane-wait`, `make watchdog`, `make wait-for` and
   `make owe` are passed over: each runs until it has something to say. Any other long make beside them is told.
+  The code falls short here: it reads only the oldest long make of a tree, so a second one goes untold until the first ends.
+  A long run whose own program is not `make`, a bare `cargo` or a script, is not told. Why the line is drawn at `make` is
+  unexplained.
 - **`leak_named`: a process left behind makes a finished agent look busy.** A shell's pipeline held one so for 20 hours, and a
   test's stand-in lived over 3 days.
   - Six hours is past the 2 hours at which the harness ends a background run and past every gate run but one, and well under those two ages.
@@ -46,6 +50,10 @@ returned, and a timed check set inside a session dies with it. So the watch stan
     scratch directory is `/l7r-tmp/`.
   - Only the coordinating session's `make watchdog` and the hook entries that run it and its guard are passed over, with what
     runs under them and the shell above them, since they run by design until they have something to tell. Every other wait is
-    named: both leaks found were waits for something that could not come, and naming a healthy one costs one log line.
-- **`lane_watchdog_watched`: this loop is where that rule can run, since it outlives every session.** The bounds, the stand-in, the stop that stands
-  and their reasons are in `docs/process/COORDINATOR_KEPT_AWAKE/`.
+    named: naming a healthy one costs one log line. No source says who acts on the line.
+- **`lane_watchdog_watched`: this loop is where that rule can run, since it outlives every session.** Both figures, 10 minutes
+  down and the hourly repeat, are conventions, taken from the line of the task that added the rule. A session's turn after a wake
+  runs with the watchdog down by design, and 16 of 725 such gaps ran past 10 minutes (measured 2026-12-22), so a long turn is told
+  about twice a day at most. A runner is validation's or promotion's. The condition that one lives comes from the same task line
+  ("down over 10 min while the lane runs"); why a watchdog down with no runner alive goes unsaid is unexplained. The
+  reasons for the stand-in and for the stop that stands are in `docs/process/COORDINATOR_KEPT_AWAKE/`.

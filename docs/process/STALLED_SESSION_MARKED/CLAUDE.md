@@ -17,5 +17,7 @@ No rule here refuses anything, so none has an escape.
 - `long_make_told`: a `make` running over 30 minutes (`STALL_LONG_RUN`) in a session's tree is told to that session, once a
   make, whatever the session is doing. Kill it by its pid if stuck, else say why it is long.
 - `leak_named`: a process over 6 hours old (`STALL_LEAK_AGE`, a GUESS) under a session's shell or the tests' scratch directory is
-  named in the log, once. Nothing is killed.
-- `lane_watchdog_watched`: each pass also asks whether the lane's watchdog runs, as `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` rules.
+  named in the log, once. The line is a record only: no session is told, and nothing is killed.
+- `lane_watchdog_watched`: each pass asks whether the lane's watchdog runs, and acts when it has been down over 10 minutes while a
+  runner of the lane lives: an `owed` line of the lane's log and a line of this loop's log say so, once and then hourly, and a
+  stand-in is started. Over a `make watchdog-stop` that stands nothing is started, and the line names the stop and its time.

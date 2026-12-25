@@ -117,10 +117,6 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "GM_ASSISTANT_TREE_UNWRITTEN.git_writes_left"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "GM_ASSISTANT_TREE_UNWRITTEN.judged_by_landing"
     },
     {

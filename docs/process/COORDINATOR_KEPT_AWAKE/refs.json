@@ -439,7 +439,6 @@
     "docs/process/POOL_TREES_KEPT_BUSY/why.md",
     "docs/process/SESSION_SET_DOWN_CHECKED/refs.json",
     "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
-    "docs/process/STALLED_SESSION_MARKED/CLAUDE.md",
     "docs/process/STALLED_SESSION_MARKED/history.md",
     "docs/process/STALLED_SESSION_MARKED/refs.json",
     "docs/process/STALLED_SESSION_MARKED/why.md",
@@ -455,6 +454,7 @@
     "docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
     "docs/records/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
     "docs/records/measurements/2026-12-25/citation-trials/SESSION_SET_DOWN_CHECKED.md",
+    "docs/records/measurements/2026-12-25/citation-trials/STALLED_SESSION_MARKED.md",
     "docs/records/review-ledger/2026-12-33.md",
     "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/lane_dispatch/src/dispatch/respawn.rs",
@@ -1299,10 +1299,6 @@
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {
-      "file": "docs/process/STALLED_SESSION_MARKED/CLAUDE.md",
-      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
-    },
-    {
       "file": "docs/process/STALLED_SESSION_MARKED/history.md",
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
@@ -1365,6 +1361,10 @@
     {
       "file": "docs/records/measurements/2026-12-25/citation-trials/SESSION_SET_DOWN_CHECKED.md",
       "rule": "COORDINATOR_KEPT_AWAKE.coordinator_alone"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-25/citation-trials/STALLED_SESSION_MARKED.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/respawn.rs",

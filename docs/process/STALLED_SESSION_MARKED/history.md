@@ -1,6 +1,7 @@
 ## 2026-09-30: a loop outside every session marks a stall (feature 295 item 4)
 
-- **Weighed**: how a stall reaches the GM, and whether the loop may type into a session. Both were put to him and are answered in the
+- **Weighed**: a headless session once sat two and a half hours with its checks returned. The questions were how a stall reaches
+  the GM, and whether the loop may type into a session. Both were put to him and are answered in the
   spec's clarifications (`specs/295-hook-misfires-and-silent-stalls/spec.md`). That file is a session's, not a record of his
   words, so the label is `CONVENTION`.
 - **Taken**: the tab's title and the bell (`tab_marked`), and one nudge a stall on an empty input line (`nudged_in_own_pane`). The hour of
@@ -33,7 +34,8 @@
 - **Rejected**:
   A live runner alone, which would exempt every session of the tree (461 T12's first plan review).
   Any wait in the tree, since nothing ties it to the session judged (its second).
-  Leaving out the whole long-make check during a wait: a long `make static` beside it would go unseen (461 T47).
+  Leaving out the whole long-make check during a wait: a long `make static` beside it would go unseen for as long as a wait
+  is armed (461 T47's plan, Decision 1, `specs/461-landing-lane/archive/plan-done/005-T11-T73.md`).
 - **Reopens**: a session that waited on the lane and had in truth stopped.
 
 ## 2026-12-03: a lane wait is never told as a long make (468 T137)
@@ -41,8 +43,9 @@
 - **Weighed**: `make lane-wait` had come to outlive an idle lane, so the condition of a live runner made the warning fire on a healthy
   wait, at 44 minutes and at 1 hour 9 minutes on that day.
 - **Taken**: `long_make_told` always passes over it.
-- **Rejected**: judging the wait by the age of the lane's last event. It was the longer route, and the wait itself reports a dead
-  runner over an open batch.
+- **Rejected**: judging the wait by the age of the lane's last event. The commit, ba69e7d799, gives both
+  reasons: passing over the wait always was the easier route, and since 468 T129 the wait itself wakes on a dead runner over an
+  open batch, so a warning with the runner gone was redundant.
 - **Reopens**: a lane wait that hung and was found by hand.
 
 ## 2026-12-12: two more makes that wait by design (477 T397, 477 T398)
@@ -56,8 +59,10 @@
 
 - **Weighed**: a builder's stall retitled the GM's own tab, because the builder's record named the pane it was started from.
 - **Taken**: `host_tab_marked` reads that pane as nobody's: not the session's own, and not a host's.
-- **Rejected**: marking a headless session nowhere. Where a host rule holds, the tab found is that of a session it works for,
-  which the design of feature 295 means to mark.
+- **Rejected**: marking a headless session nowhere. T509's line asked for that: a session with no pane of its own never marked
+  on another's pane, its stall logged. The host's tab was kept instead, and T509's plan review ruled the departure legitimate:
+  feature 295's FR-005c makes the mark on the host's tab the notice for a session with no pane, and the line taken literally
+  would reverse that design (`specs/477-lane-builder-followups/plan-review.json`, T509-2).
 - **Reopens**: a tab marked for a session its reader has nothing to do with.
 
 ## 2026-12-17: a process nobody reaps is named (477 T753)
@@ -79,7 +84,9 @@
 ## 2026-12-23: a workflow's agents count as the session's (502 T62)
 
 - **Weighed**: a workflow's agents write one directory deeper than others, so a session silent for an hour while its workflow
-  wrote was judged stalled and nudged.
+  wrote was judged stalled and nudged. T62's task line is about another guard, which never saw a workflow's agents; its plan
+  found this loop to be another site of the same cause and records the false stall
+  (`specs/502-lane-builder-followups-9/archive/plan-done/041-T61-T62.md`).
 - **Taken**: `stall_shape` reads those transcripts too.
 - **Rejected**: reading the session's direct agents alone, for that false stall.
 - **Reopens**: a session at work marked as stalled.
@@ -91,3 +98,10 @@
 - **Taken**: `leak_named` passes over the two entries as it does `make watchdog`.
 - **Rejected**: naming them, since they run by design until they have something to tell.
 - **Reopens**: one of them found left behind by a session that had ended.
+
+## Where the code and the text disagreed at the close-out (526 T49, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `unfinished` in `pass.rs` (526 T61): decided: "a HEAD the mirror's `main` does not hold". `long_run` in `pass.rs` (527 T38): decided: "a `make` running over 30 minutes in a session's clone, whatever the session is doing, is told to that session the same way, once per make".
+- **Taken**: the text stands, decided before the conversion ("a HEAD the mirror's `main` does not hold"; a `make` running over 30 minutes in a session's tree, whatever the session is doing, is told to that session the same way, once per make), and the code is to follow for `long_run` alone (527 T38). 526 T61 is an open question, whether `stall_shape` should ask `develop` too; the rule stands until it is decided.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a silent session whose commits are on staging but not on main, with nothing else unfinished, is not marked or nudged (`unfinished` asks `staging` since commit 6a439af962, 2026-12-24; 526 T61's line describes the code before it, which asked `main`); a stuck make beside an older, already told one is not reported until the older one ends.
+- **Reopens**: a session whose commits are all on staging, only awaiting promotion to main, is marked stalled and nudged with nothing left for it to do (526 T61); a session is told of a second long make in its tree and that make proves to be only a child of the one it was already told of (527 T38).

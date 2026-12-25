@@ -6237,7 +6237,7 @@
      "1cacb07da80751a9",
      "6f91c90c750dc77c",
      "6550dbba5856ea0c",
-     "af6a87f04a6ce33e",
+     "d7fed237e147f952",
      "43068c4df977a1ae",
      "be5c0d0c2d284bb7",
      "11374f77ad408de3",
@@ -6246,7 +6246,7 @@
     "ident": "06a77da1e7f0d325"
    }
   },
-  "research": "2f6c6445e559eea8",
+  "research": "6864aa7c44e722ba",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -6571,7 +6571,7 @@
      "d1799f46899211dc",
      "c58eabb3cdceef88",
      "4df5b01ca9584fa9",
-     "dada2453dd1e5ba5",
+     "c4eb7c5dacc20b52",
      "7abe304f447ab91a",
      "dff0729d3e83a0c3",
      "ab329e194d597068",
@@ -6599,7 +6599,7 @@
     "ident": "f0de8a0b792c24e5"
    }
   },
-  "research": "8d7f3c93e6693bcc",
+  "research": "f14457c58ddc9635",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -8644,12 +8644,12 @@
    "GUARD_CRATE_NOT_DEPENDED_ON": {
     "blocks": [
      "4394efbfc5c8c832",
-     "3f1d7430b7ef9750",
+     "ea7fe7ec36fd6c70",
      "5e5dee4361cf0dd6",
      "d85273ba95a79de2",
      "3332734f044ac0ec",
      "07432b4fc6c9440f",
-     "82097faa2e831c2a",
+     "6d60934b98d407ba",
      "21636271114bb16c",
      "be0bf279ed942590",
      "6e11cde6b2594f61"
@@ -8657,7 +8657,7 @@
     "ident": "10a32465524ace96"
    }
   },
-  "research": "cf2cfce70bb01af4",
+  "research": "c3051c979c9dc757",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -9478,7 +9478,7 @@
      "1cacb07da80751a9",
      "6f91c90c750dc77c",
      "6550dbba5856ea0c",
-     "af6a87f04a6ce33e",
+     "d7fed237e147f952",
      "43068c4df977a1ae",
      "be5c0d0c2d284bb7",
      "11374f77ad408de3",
@@ -9487,7 +9487,7 @@
     "ident": "06a77da1e7f0d325"
    }
   },
-  "research": "2f6c6445e559eea8",
+  "research": "6864aa7c44e722ba",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -9575,7 +9575,7 @@
      "1cacb07da80751a9",
      "6f91c90c750dc77c",
      "6550dbba5856ea0c",
-     "af6a87f04a6ce33e",
+     "d7fed237e147f952",
      "43068c4df977a1ae",
      "be5c0d0c2d284bb7",
      "11374f77ad408de3",
@@ -9584,7 +9584,7 @@
     "ident": "06a77da1e7f0d325"
    }
   },
-  "research": "2f6c6445e559eea8",
+  "research": "6864aa7c44e722ba",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -16735,7 +16735,7 @@
      "d1799f46899211dc",
      "c58eabb3cdceef88",
      "4df5b01ca9584fa9",
-     "dada2453dd1e5ba5",
+     "c4eb7c5dacc20b52",
      "7abe304f447ab91a",
      "dff0729d3e83a0c3",
      "ab329e194d597068",
@@ -16763,7 +16763,7 @@
     "ident": "f0de8a0b792c24e5"
    }
   },
-  "research": "8d7f3c93e6693bcc",
+  "research": "f14457c58ddc9635",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -18414,7 +18414,7 @@
      "1cacb07da80751a9",
      "6f91c90c750dc77c",
      "6550dbba5856ea0c",
-     "af6a87f04a6ce33e",
+     "d7fed237e147f952",
      "43068c4df977a1ae",
      "be5c0d0c2d284bb7",
      "11374f77ad408de3",
@@ -18423,7 +18423,7 @@
     "ident": "06a77da1e7f0d325"
    }
   },
-  "research": "2f6c6445e559eea8",
+  "research": "6864aa7c44e722ba",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -18444,7 +18444,7 @@
      "1cacb07da80751a9",
      "6f91c90c750dc77c",
      "6550dbba5856ea0c",
-     "af6a87f04a6ce33e",
+     "d7fed237e147f952",
      "43068c4df977a1ae",
      "be5c0d0c2d284bb7",
      "11374f77ad408de3",
@@ -18453,7 +18453,7 @@
     "ident": "06a77da1e7f0d325"
    }
   },
-  "research": "2f6c6445e559eea8",
+  "research": "6864aa7c44e722ba",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -18474,7 +18474,7 @@
      "1cacb07da80751a9",
      "6f91c90c750dc77c",
      "6550dbba5856ea0c",
-     "af6a87f04a6ce33e",
+     "d7fed237e147f952",
      "43068c4df977a1ae",
      "be5c0d0c2d284bb7",
      "11374f77ad408de3",
@@ -18483,7 +18483,7 @@
     "ident": "06a77da1e7f0d325"
    }
   },
-  "research": "2f6c6445e559eea8",
+  "research": "6864aa7c44e722ba",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -18504,7 +18504,7 @@
      "1cacb07da80751a9",
      "6f91c90c750dc77c",
      "6550dbba5856ea0c",
-     "af6a87f04a6ce33e",
+     "d7fed237e147f952",
      "43068c4df977a1ae",
      "be5c0d0c2d284bb7",
      "11374f77ad408de3",
@@ -18513,7 +18513,7 @@
     "ident": "06a77da1e7f0d325"
    }
   },
-  "research": "2f6c6445e559eea8",
+  "research": "6864aa7c44e722ba",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -18534,7 +18534,7 @@
      "1cacb07da80751a9",
      "6f91c90c750dc77c",
      "6550dbba5856ea0c",
-     "af6a87f04a6ce33e",
+     "d7fed237e147f952",
      "43068c4df977a1ae",
      "be5c0d0c2d284bb7",
      "11374f77ad408de3",
@@ -18543,7 +18543,7 @@
     "ident": "06a77da1e7f0d325"
    }
   },
-  "research": "2f6c6445e559eea8",
+  "research": "6864aa7c44e722ba",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -18564,7 +18564,7 @@
      "1cacb07da80751a9",
      "6f91c90c750dc77c",
      "6550dbba5856ea0c",
-     "af6a87f04a6ce33e",
+     "d7fed237e147f952",
      "43068c4df977a1ae",
      "be5c0d0c2d284bb7",
      "11374f77ad408de3",
@@ -18573,7 +18573,7 @@
     "ident": "06a77da1e7f0d325"
    }
   },
-  "research": "2f6c6445e559eea8",
+  "research": "6864aa7c44e722ba",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -18653,7 +18653,7 @@
      "1cacb07da80751a9",
      "6f91c90c750dc77c",
      "6550dbba5856ea0c",
-     "af6a87f04a6ce33e",
+     "d7fed237e147f952",
      "43068c4df977a1ae",
      "be5c0d0c2d284bb7",
      "11374f77ad408de3",
@@ -18662,7 +18662,7 @@
     "ident": "06a77da1e7f0d325"
    }
   },
-  "research": "2f6c6445e559eea8",
+  "research": "6864aa7c44e722ba",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -18744,6 +18744,7 @@
    }
   },
   "research": "cf2cfce70bb01af4",
+  "triage": "touched",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -18833,12 +18834,12 @@
    "GUARD_CRATE_NOT_DEPENDED_ON": {
     "blocks": [
      "4394efbfc5c8c832",
-     "3f1d7430b7ef9750",
+     "ea7fe7ec36fd6c70",
      "5e5dee4361cf0dd6",
      "d85273ba95a79de2",
      "3332734f044ac0ec",
      "07432b4fc6c9440f",
-     "82097faa2e831c2a",
+     "6d60934b98d407ba",
      "21636271114bb16c",
      "be0bf279ed942590",
      "6e11cde6b2594f61"
@@ -18846,7 +18847,7 @@
     "ident": "10a32465524ace96"
    }
   },
-  "research": "cf2cfce70bb01af4",
+  "research": "c3051c979c9dc757",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -18859,12 +18860,12 @@
    "GUARD_CRATE_NOT_DEPENDED_ON": {
     "blocks": [
      "4394efbfc5c8c832",
-     "3f1d7430b7ef9750",
+     "ea7fe7ec36fd6c70",
      "5e5dee4361cf0dd6",
      "d85273ba95a79de2",
      "3332734f044ac0ec",
      "07432b4fc6c9440f",
-     "82097faa2e831c2a",
+     "6d60934b98d407ba",
      "21636271114bb16c",
      "be0bf279ed942590",
      "6e11cde6b2594f61"
@@ -18872,7 +18873,7 @@
     "ident": "10a32465524ace96"
    }
   },
-  "research": "cf2cfce70bb01af4",
+  "research": "c3051c979c9dc757",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -18885,12 +18886,12 @@
    "GUARD_CRATE_NOT_DEPENDED_ON": {
     "blocks": [
      "4394efbfc5c8c832",
-     "3f1d7430b7ef9750",
+     "ea7fe7ec36fd6c70",
      "5e5dee4361cf0dd6",
      "d85273ba95a79de2",
      "3332734f044ac0ec",
      "07432b4fc6c9440f",
-     "82097faa2e831c2a",
+     "6d60934b98d407ba",
      "21636271114bb16c",
      "be0bf279ed942590",
      "6e11cde6b2594f61"
@@ -18898,7 +18899,7 @@
     "ident": "10a32465524ace96"
    }
   },
-  "research": "cf2cfce70bb01af4",
+  "research": "c3051c979c9dc757",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -27591,12 +27592,12 @@
    "GUARD_CRATE_NOT_DEPENDED_ON": {
     "blocks": [
      "4394efbfc5c8c832",
-     "3f1d7430b7ef9750",
+     "ea7fe7ec36fd6c70",
      "5e5dee4361cf0dd6",
      "d85273ba95a79de2",
      "3332734f044ac0ec",
      "07432b4fc6c9440f",
-     "82097faa2e831c2a",
+     "6d60934b98d407ba",
      "21636271114bb16c",
      "be0bf279ed942590",
      "6e11cde6b2594f61"
@@ -27604,7 +27605,7 @@
     "ident": "10a32465524ace96"
    }
   },
-  "research": "cf2cfce70bb01af4",
+  "research": "c3051c979c9dc757",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -33439,7 +33440,7 @@
      "d1799f46899211dc",
      "c58eabb3cdceef88",
      "4df5b01ca9584fa9",
-     "dada2453dd1e5ba5",
+     "c4eb7c5dacc20b52",
      "7abe304f447ab91a",
      "dff0729d3e83a0c3",
      "ab329e194d597068",
@@ -33467,7 +33468,7 @@
     "ident": "f0de8a0b792c24e5"
    }
   },
-  "research": "8d7f3c93e6693bcc",
+  "research": "f14457c58ddc9635",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -43529,12 +43530,12 @@
    "GUARD_CRATE_NOT_DEPENDED_ON": {
     "blocks": [
      "4394efbfc5c8c832",
-     "3f1d7430b7ef9750",
+     "ea7fe7ec36fd6c70",
      "5e5dee4361cf0dd6",
      "d85273ba95a79de2",
      "3332734f044ac0ec",
      "07432b4fc6c9440f",
-     "82097faa2e831c2a",
+     "6d60934b98d407ba",
      "21636271114bb16c",
      "be0bf279ed942590",
      "6e11cde6b2594f61"
@@ -43542,7 +43543,7 @@
     "ident": "10a32465524ace96"
    }
   },
-  "research": "cf2cfce70bb01af4",
+  "research": "c3051c979c9dc757",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -51839,47 +51840,6 @@
   "triaged": "2026-12-19",
   "verdict": "DRIFTED"
  },
- "rust/guard/run_state/src/guards/finished_run_hooks.rs::hold#WAIT_BOUNDED_BY_PRODUCER": {
-  "build": {
-   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
-   "dirty": {
-    "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
-    "rust/guard/command_rules/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb",
-    "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
-    "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
-    "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
-    "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef"
-   }
-  },
-  "checked": "2026-12-15",
-  "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`",
-  "code": "0affff4135e6a26c",
-  "note": "reports only when no live run of the tree is going, scoped to the clone, does not hold the turn",
-  "pages": {
-   "WAIT_BOUNDED_BY_PRODUCER": {
-    "blocks": [
-     "3416eab59c958636",
-     "ba6b0ee550584733",
-     "26a2ac331fa84b74",
-     "4d09cd09659c1e47",
-     "c16c3738b8021c3a",
-     "06a90d7a91f9ed7a",
-     "12801c6f98699c70",
-     "18ee6b01520a3502",
-     "728a9a7e54620648",
-     "b7743abaeee250a6",
-     "df07d11d53f05b32",
-     "1fe1da2b5e269222",
-     "4698830b41fd26cc"
-    ],
-    "ident": "e1e0ba91e6121298"
-   }
-  },
-  "research": "48045f4f63601c9a",
-  "triaged": "2026-12-15",
-  "verdict": "IN-STEP"
- },
  "rust/guard/run_state/src/guards/finished_run_hooks.rs::judge#FINISHED_RUN_REPORTED": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: FINISHED_RUN_REPORTED.told_once",
@@ -53537,7 +53497,7 @@
      "d1799f46899211dc",
      "c58eabb3cdceef88",
      "4df5b01ca9584fa9",
-     "dada2453dd1e5ba5",
+     "c4eb7c5dacc20b52",
      "7abe304f447ab91a",
      "dff0729d3e83a0c3",
      "ab329e194d597068",
@@ -53565,7 +53525,7 @@
     "ident": "f0de8a0b792c24e5"
    }
   },
-  "research": "8d7f3c93e6693bcc",
+  "research": "f14457c58ddc9635",
   "triaged": "2026-12-24",
   "verdict": "DRIFTED"
  },
@@ -54408,6 +54368,1197 @@
    }
   },
   "research": "7cfb0c7dcacc0a2a",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks.rs::(file)#STALLED_SESSION_MARKED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED`",
+  "code": "15c1bd3b086e1964",
+  "note": "detached loop outside every session, 300 s period",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks.rs::judge#STALLED_SESSION_MARKED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED.loop_outside_sessions`",
+  "code": "55270854c149bd82",
+  "note": "a prompt starts the loop when the pid file names no live process",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks.rs::run#STALLED_SESSION_MARKED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED.loop_outside_sessions`",
+  "code": "daf2331d8c98fd29",
+  "note": "one loop by the lock, a fresh process each pass",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs::LONG_RUN#STALLED_SESSION_MARKED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED.long_make_told`",
+  "code": "dda992098278f0d7",
+  "note": "1800 s as decided",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs::RETRY_SLACK#STALLED_SESSION_MARKED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED.retry_wait_exempt`",
+  "code": "e339f29e69734729",
+  "note": "300 s as recorded",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs::act#STALLED_SESSION_MARKED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED.tab_marked`",
+  "code": "5a115f6d933f001b",
+  "note": "retitled each pass, bell once a stall",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs::act#STALLED_SESSION_MARKED@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED.nudged_in_own_pane`",
+  "code": "5a115f6d933f001b",
+  "note": "one nudge a stall, own pane and empty input only",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs::asking_gm#STALLED_SESSION_MARKED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED.stall_shape`",
+  "code": "140ead066337070c",
+  "note": "a pending AskUserQuestion counts as waiting",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs::clone_of#STALLED_SESSION_MARKED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED.stall_shape`",
+  "code": "833452087faf52cc",
+  "note": "claimed tree, else the cwd's, never the mirror",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs::headless#STALLED_SESSION_MARKED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED.host_tab_marked`",
+  "code": "00c8a501df4c0dd9",
+  "note": "an inherited pane is not its own",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs::host_pane#STALLED_SESSION_MARKED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED.host_tab_marked`",
+  "code": "210a55eacd5c7215",
+  "note": "dispatcher, then parker, then interactive session of the tree",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs::in_retry_wait#STALLED_SESSION_MARKED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED.retry_wait_exempt`",
+  "code": "3675dc29ff7b1e24",
+  "note": "own queue, live runner, current retry line",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs::input_empty#STALLED_SESSION_MARKED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED.nudged_in_own_pane`",
+  "code": "78c53f1ba4ad6d87",
+  "note": "bare prompt mark between the last two rules",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs::judge#STALLED_SESSION_MARKED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED.stall_shape`",
+  "code": "2aceee968e71ffde",
+  "note": "silent, not waiting, unfinished, with both exemptions",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs::lane_works#STALLED_SESSION_MARKED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED.own_lane_wait_exempt`",
+  "code": "b77303c72479f2fc",
+  "note": "live runner and the session's own lane wait",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs::long_run#STALLED_SESSION_MARKED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED.long_make_told`",
+  "code": "977d7922417b61d5",
+  "note": "known (527 T38): decided: \"a `make` running over 30 minutes in a session's clone, whatever the session is doing, is told to that session the same way, once per make\" (old history.md); `.max_by_key(|r| r.seconds)` returns only the clone's oldest long make, and no reason is recorded; fix: code; effect: a stuck make beside an older, already told one is not reported until the older one ends; reopens: a session is told of a second long make in its tree and that make proves to be only a child of the one it was already told of",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs::mark#STALLED_SESSION_MARKED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED.tab_marked`",
+  "code": "2c5a796c78b9e2a0",
+  "note": "the decided title, bell when asked",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs::resume_command#STALLED_SESSION_MARKED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED.host_tab_marked`",
+  "code": "fb1b9e8fbfb3f381",
+  "note": "gives the command that resumes it",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs::transcripts#STALLED_SESSION_MARKED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED.stall_shape`",
+  "code": "14420d06d3915f38",
+  "note": "the session's, its agents' and its workflows' transcripts",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs::unfinished#STALLED_SESSION_MARKED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED.stall_shape`",
+  "code": "4030e5e88f287799",
+  "note": "known (526 T61): decided: \"a HEAD the mirror's `main` does not hold\" (old decision.md; the new text says the same); the code tests HEAD against `work_base::handed_in(&p.mirror)`, `staging` by its comment, and `main` only in a repository with no tiers; fix: code; effect: a silent session whose commits are on staging but not on main, with nothing else unfinished, is not marked or nudged; reopens: a session whose commits are all on staging, only awaiting promotion to main, is marked stalled and nudged with nothing left for it to do",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs::warn_long#STALLED_SESSION_MARKED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED.long_make_told`",
+  "code": "9dfb90280fe1acad",
+  "note": "told once for the make it is given, held while the input line has text",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch.rs::line#STALLED_SESSION_MARKED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED.lane_watchdog_watched`",
+  "code": "c0056607519278ae",
+  "note": "asked each pass, said in both logs once and then at the repeat interval",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch.rs::start#STALLED_SESSION_MARKED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED.lane_watchdog_watched`",
+  "code": "fcb78001aa090724",
+  "note": "starts the detached stand-in",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/leaked.rs::by_design#STALLED_SESSION_MARKED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED.leak_named`",
+  "code": "3cc7505f1e7536c2",
+  "note": "only make watchdog and its two hook entries",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/leaked.rs::leak_lines#STALLED_SESSION_MARKED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED.leak_named`",
+  "code": "b2456b5e0111fdec",
+  "note": "each leak named once in the log, nothing killed",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/leaked.rs::leaks#STALLED_SESSION_MARKED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `STALLED_SESSION_MARKED.leak_named`",
+  "code": "f92e4dcbe5afb62e",
+  "note": "past the age bound, under a session's shell or the scratch directory",
+  "pages": {
+   "STALLED_SESSION_MARKED": {
+    "blocks": [
+     "2784e7c8ebf59d3a",
+     "f868d55191381389",
+     "fa9da41314c19400",
+     "09fbde911c3ab897",
+     "2e7958e49c214294",
+     "c244ef8d577bc6d6",
+     "b32ec7b104378148",
+     "27b470e829079d69",
+     "5606d363f0cf3124",
+     "751372c592f2784d",
+     "a0f3ce2ee1848231",
+     "abc85cb02ff615e9",
+     "8a435d054f090d31",
+     "bfb1bbb99d561651",
+     "f45abe7582be4b4e",
+     "1c6885d2ace90425",
+     "846e5db4bee7ab81",
+     "a3ca896fced87524",
+     "475fa8b450313f9a",
+     "f86b5f815e222771",
+     "79fa8a68d5f7640d",
+     "7fc37c2616eef879",
+     "aa2c436b6a057ce2",
+     "7a420d46522714a2",
+     "6ac9d45605bc62e8",
+     "ccc8f15252bf09e1",
+     "ff355bcc2eebb532",
+     "53aa3535891b62d3",
+     "67e51b04b1581504",
+     "69d0f68c4e4348f1"
+    ],
+    "ident": "5a8b5b42f968cd14"
+   }
+  },
+  "research": "a93a8e95b42ea0f8",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -61389,7 +62540,7 @@
      "d1799f46899211dc",
      "c58eabb3cdceef88",
      "4df5b01ca9584fa9",
-     "dada2453dd1e5ba5",
+     "c4eb7c5dacc20b52",
      "7abe304f447ab91a",
      "dff0729d3e83a0c3",
      "ab329e194d597068",
@@ -61417,7 +62568,7 @@
     "ident": "f0de8a0b792c24e5"
    }
   },
-  "research": "8d7f3c93e6693bcc",
+  "research": "f14457c58ddc9635",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -61447,7 +62598,7 @@
      "d1799f46899211dc",
      "c58eabb3cdceef88",
      "4df5b01ca9584fa9",
-     "dada2453dd1e5ba5",
+     "c4eb7c5dacc20b52",
      "7abe304f447ab91a",
      "dff0729d3e83a0c3",
      "ab329e194d597068",
@@ -61475,7 +62626,7 @@
     "ident": "f0de8a0b792c24e5"
    }
   },
-  "research": "8d7f3c93e6693bcc",
+  "research": "f14457c58ddc9635",
   "triaged": "2026-12-24",
   "verdict": "DRIFTED"
  },
@@ -61623,7 +62774,7 @@
      "d1799f46899211dc",
      "c58eabb3cdceef88",
      "4df5b01ca9584fa9",
-     "dada2453dd1e5ba5",
+     "c4eb7c5dacc20b52",
      "7abe304f447ab91a",
      "dff0729d3e83a0c3",
      "ab329e194d597068",
@@ -61651,7 +62802,7 @@
     "ident": "f0de8a0b792c24e5"
    }
   },
-  "research": "8d7f3c93e6693bcc",
+  "research": "f14457c58ddc9635",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -61681,7 +62832,7 @@
      "d1799f46899211dc",
      "c58eabb3cdceef88",
      "4df5b01ca9584fa9",
-     "dada2453dd1e5ba5",
+     "c4eb7c5dacc20b52",
      "7abe304f447ab91a",
      "dff0729d3e83a0c3",
      "ab329e194d597068",
@@ -61709,7 +62860,7 @@
     "ident": "f0de8a0b792c24e5"
    }
   },
-  "research": "8d7f3c93e6693bcc",
+  "research": "f14457c58ddc9635",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -61739,7 +62890,7 @@
      "d1799f46899211dc",
      "c58eabb3cdceef88",
      "4df5b01ca9584fa9",
-     "dada2453dd1e5ba5",
+     "c4eb7c5dacc20b52",
      "7abe304f447ab91a",
      "dff0729d3e83a0c3",
      "ab329e194d597068",
@@ -61767,7 +62918,7 @@
     "ident": "f0de8a0b792c24e5"
    }
   },
-  "research": "8d7f3c93e6693bcc",
+  "research": "f14457c58ddc9635",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -61797,7 +62948,7 @@
      "d1799f46899211dc",
      "c58eabb3cdceef88",
      "4df5b01ca9584fa9",
-     "dada2453dd1e5ba5",
+     "c4eb7c5dacc20b52",
      "7abe304f447ab91a",
      "dff0729d3e83a0c3",
      "ab329e194d597068",
@@ -61825,7 +62976,7 @@
     "ident": "f0de8a0b792c24e5"
    }
   },
-  "research": "8d7f3c93e6693bcc",
+  "research": "f14457c58ddc9635",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -61873,7 +63024,7 @@
      "cc5c4ed3a205d872",
      "23e129c9d5b19d11",
      "243425431c852365",
-     "be39d6fe28e96804",
+     "7ad49741019153e0",
      "ec241df5dd8deaf0",
      "6fe0b9b035eb2a61",
      "a11760f556803510",
@@ -61883,7 +63034,8 @@
     "ident": "f0de8a0b792c24e5"
    }
   },
-  "research": "8d7f3c93e6693bcc",
+  "research": "cd83af696b0b853a",
+  "triage": "touched",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -61970,7 +63122,7 @@
      "d1799f46899211dc",
      "c58eabb3cdceef88",
      "4df5b01ca9584fa9",
-     "dada2453dd1e5ba5",
+     "c4eb7c5dacc20b52",
      "7abe304f447ab91a",
      "dff0729d3e83a0c3",
      "ab329e194d597068",
@@ -61998,7 +63150,7 @@
     "ident": "f0de8a0b792c24e5"
    }
   },
-  "research": "8d7f3c93e6693bcc",
+  "research": "f14457c58ddc9635",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -62028,7 +63180,7 @@
      "d1799f46899211dc",
      "c58eabb3cdceef88",
      "4df5b01ca9584fa9",
-     "dada2453dd1e5ba5",
+     "c4eb7c5dacc20b52",
      "7abe304f447ab91a",
      "dff0729d3e83a0c3",
      "ab329e194d597068",
@@ -62056,7 +63208,7 @@
     "ident": "f0de8a0b792c24e5"
    }
   },
-  "research": "8d7f3c93e6693bcc",
+  "research": "f14457c58ddc9635",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -62086,7 +63238,7 @@
      "d1799f46899211dc",
      "c58eabb3cdceef88",
      "4df5b01ca9584fa9",
-     "dada2453dd1e5ba5",
+     "c4eb7c5dacc20b52",
      "7abe304f447ab91a",
      "dff0729d3e83a0c3",
      "ab329e194d597068",
@@ -62114,7 +63266,7 @@
     "ident": "f0de8a0b792c24e5"
    }
   },
-  "research": "8d7f3c93e6693bcc",
+  "research": "f14457c58ddc9635",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -62180,7 +63332,7 @@
      "d1799f46899211dc",
      "c58eabb3cdceef88",
      "4df5b01ca9584fa9",
-     "dada2453dd1e5ba5",
+     "c4eb7c5dacc20b52",
      "7abe304f447ab91a",
      "dff0729d3e83a0c3",
      "ab329e194d597068",
@@ -62208,7 +63360,7 @@
     "ident": "f0de8a0b792c24e5"
    }
   },
-  "research": "8d7f3c93e6693bcc",
+  "research": "f14457c58ddc9635",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -62274,7 +63426,7 @@
      "d1799f46899211dc",
      "c58eabb3cdceef88",
      "4df5b01ca9584fa9",
-     "dada2453dd1e5ba5",
+     "c4eb7c5dacc20b52",
      "7abe304f447ab91a",
      "dff0729d3e83a0c3",
      "ab329e194d597068",
@@ -62302,7 +63454,7 @@
     "ident": "f0de8a0b792c24e5"
    }
   },
-  "research": "8d7f3c93e6693bcc",
+  "research": "f14457c58ddc9635",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -62600,7 +63752,7 @@
      "d1799f46899211dc",
      "c58eabb3cdceef88",
      "4df5b01ca9584fa9",
-     "dada2453dd1e5ba5",
+     "c4eb7c5dacc20b52",
      "7abe304f447ab91a",
      "dff0729d3e83a0c3",
      "ab329e194d597068",
@@ -62628,7 +63780,7 @@
     "ident": "f0de8a0b792c24e5"
    }
   },
-  "research": "8d7f3c93e6693bcc",
+  "research": "f14457c58ddc9635",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -71857,7 +73009,7 @@
      "d1799f46899211dc",
      "c58eabb3cdceef88",
      "4df5b01ca9584fa9",
-     "dada2453dd1e5ba5",
+     "c4eb7c5dacc20b52",
      "7abe304f447ab91a",
      "dff0729d3e83a0c3",
      "ab329e194d597068",
@@ -71885,7 +73037,7 @@
     "ident": "f0de8a0b792c24e5"
    }
   },
-  "research": "8d7f3c93e6693bcc",
+  "research": "f14457c58ddc9635",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -72851,6 +74003,7 @@
    }
   },
   "research": "25946985b85abc2c",
+  "triage": "touched",
   "verdict": "IN-STEP"
  },
  "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs::judge#GM_ASSISTANT_TREE_UNWRITTEN": {
@@ -72866,24 +74019,24 @@
      "cde50844540ae728",
      "b8f54c31c9c750ca",
      "b2cfb5070f71cf29",
-     "43309acfb49f2a51",
+     "c49bd35bb37dad94",
      "48c46e53dfc1f2cb",
      "fc08ff8fb9d08026",
      "05b2dde659dc6c68",
-     "d5a8810211b7e5c1",
      "e16fba9976a9dcfe",
      "3c63552285b25ee8",
      "735d577cbeb14b75",
      "923ca0970c0488a8",
      "8a1c0720ada80ee4",
      "0442c894c3b8bb8b",
-     "f054e44c42f3a2e2",
+     "843b85dff53dd82c",
      "fbc4c51136064c66"
     ],
     "ident": "307e5d8c75d1acd6"
    }
   },
-  "research": "25946985b85abc2c",
+  "research": "63b0489df0bd81b5",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs::judge#GM_ASSISTANT_TREE_UNWRITTEN@2": {
@@ -72899,24 +74052,24 @@
      "cde50844540ae728",
      "b8f54c31c9c750ca",
      "b2cfb5070f71cf29",
-     "43309acfb49f2a51",
+     "c49bd35bb37dad94",
      "48c46e53dfc1f2cb",
      "fc08ff8fb9d08026",
      "05b2dde659dc6c68",
-     "d5a8810211b7e5c1",
      "e16fba9976a9dcfe",
      "3c63552285b25ee8",
      "735d577cbeb14b75",
      "923ca0970c0488a8",
      "8a1c0720ada80ee4",
      "0442c894c3b8bb8b",
-     "f054e44c42f3a2e2",
+     "843b85dff53dd82c",
      "fbc4c51136064c66"
     ],
     "ident": "307e5d8c75d1acd6"
    }
   },
-  "research": "25946985b85abc2c",
+  "research": "63b0489df0bd81b5",
+  "triaged": "2026-12-24",
   "verdict": "DRIFTED"
  },
  "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs::offending#GM_ASSISTANT_TREE_UNWRITTEN": {
@@ -72984,39 +74137,6 @@
   },
   "research": "25946985b85abc2c",
   "verdict": "IN-STEP"
- },
- "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs::offending#GM_ASSISTANT_TREE_UNWRITTEN@3": {
-  "checked": "2026-12-24",
-  "claim": "// PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.git_writes_left",
-  "code": "588eebff7f7a9108",
-  "note": "`program_of(&t.head) != \"git\"` (line 51) drops every target of a git command, the shell's redirect file included, though only git's own writes are left to the other guard; decided: \"a Bash write found by the main-tree interpreter (`l7r_records::tree`: redirections, tee, sed -i, cp/mv destinations), is refused\"; fix: code; effect: a wrong write passes: `git show HEAD:a.md > /host-l7r-repo/gm-assistant/a.md` leaves the main tree dirty, and the git-write guard refuses only git's writing verbs; reopens: the git-write guard is found already refusing a git command's shell redirect into gm-assistant's main tree, so that a refusal here only repeats it",
-  "pages": {
-   "GM_ASSISTANT_TREE_UNWRITTEN": {
-    "blocks": [
-     "1dd976fb7bea32f6",
-     "e047b6e815429d4d",
-     "cde50844540ae728",
-     "b8f54c31c9c750ca",
-     "b2cfb5070f71cf29",
-     "43309acfb49f2a51",
-     "48c46e53dfc1f2cb",
-     "fc08ff8fb9d08026",
-     "05b2dde659dc6c68",
-     "d5a8810211b7e5c1",
-     "e16fba9976a9dcfe",
-     "3c63552285b25ee8",
-     "735d577cbeb14b75",
-     "923ca0970c0488a8",
-     "8a1c0720ada80ee4",
-     "0442c894c3b8bb8b",
-     "f054e44c42f3a2e2",
-     "fbc4c51136064c66"
-    ],
-    "ident": "307e5d8c75d1acd6"
-   }
-  },
-  "research": "25946985b85abc2c",
-  "verdict": "DRIFTED"
  },
  "rust/guard/tree_rules/src/guards/ledger_hooks.rs::judge#CHECK_PASS_OWES_LEDGER_ROW": {
   "checked": "2026-12-22",
@@ -73503,7 +74623,7 @@
      "cc5c4ed3a205d872",
      "23e129c9d5b19d11",
      "243425431c852365",
-     "be39d6fe28e96804",
+     "7ad49741019153e0",
      "ec241df5dd8deaf0",
      "6fe0b9b035eb2a61",
      "a11760f556803510",
@@ -73513,7 +74633,8 @@
     "ident": "f0de8a0b792c24e5"
    }
   },
-  "research": "8d7f3c93e6693bcc",
+  "research": "cd83af696b0b853a",
+  "triage": "touched",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -73561,7 +74682,7 @@
      "cc5c4ed3a205d872",
      "23e129c9d5b19d11",
      "243425431c852365",
-     "be39d6fe28e96804",
+     "7ad49741019153e0",
      "ec241df5dd8deaf0",
      "6fe0b9b035eb2a61",
      "a11760f556803510",
@@ -73571,7 +74692,8 @@
     "ident": "f0de8a0b792c24e5"
    }
   },
-  "research": "8d7f3c93e6693bcc",
+  "research": "cd83af696b0b853a",
+  "triage": "touched",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -73619,7 +74741,7 @@
      "cc5c4ed3a205d872",
      "23e129c9d5b19d11",
      "243425431c852365",
-     "be39d6fe28e96804",
+     "7ad49741019153e0",
      "ec241df5dd8deaf0",
      "6fe0b9b035eb2a61",
      "a11760f556803510",
@@ -73629,7 +74751,8 @@
     "ident": "f0de8a0b792c24e5"
    }
   },
-  "research": "8d7f3c93e6693bcc",
+  "research": "cd83af696b0b853a",
+  "triage": "touched",
   "triaged": "2026-12-24",
   "verdict": "DRIFTED"
  },

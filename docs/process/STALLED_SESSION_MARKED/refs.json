@@ -113,12 +113,16 @@
     "docs/process/HEADLESS_SESSION_RESUMED/history.md",
     "docs/process/HEADLESS_SESSION_RESUMED/refs.json",
     "docs/process/HEADLESS_SESSION_RESUMED/why.md",
+    "docs/process/audits/citation-trials/526-T49.md",
     "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-25/citation-trials/STALLED_SESSION_MARKED.md",
+    "docs/records/review-ledger/2026-12-131.md",
     "rust/guard/run_state/src/guards/stall_watchdog_hooks.rs",
     "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
     "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch.rs",
@@ -140,6 +144,18 @@
     },
     {
       "file": "docs/process/STALLED_SESSION_MARKED/history.md",
+      "name": "specs/461-landing-lane/archive/plan-done/005-T11-T73.md"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
+      "name": "specs/477-lane-builder-followups/plan-review.json"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
+      "name": "specs/502-lane-builder-followups-9/archive/plan-done/041-T61-T62.md"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
       "name": "449 T067"
     },
     {
@@ -149,6 +165,10 @@
     {
       "file": "docs/process/STALLED_SESSION_MARKED/history.md",
       "name": "461 T47"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
+      "name": "468 T129"
     },
     {
       "file": "docs/process/STALLED_SESSION_MARKED/history.md",
@@ -177,6 +197,18 @@
     {
       "file": "docs/process/STALLED_SESSION_MARKED/history.md",
       "name": "502 T62"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
+      "name": "526 T49"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
+      "name": "526 T61"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
+      "name": "527 T38"
     },
     {
       "file": "docs/process/STALLED_SESSION_MARKED/ident.json",
@@ -212,6 +244,46 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "STALLED_SESSION_MARKED.host_tab_marked"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "STALLED_SESSION_MARKED.lane_watchdog_watched"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "STALLED_SESSION_MARKED.leak_named"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "STALLED_SESSION_MARKED.long_make_told"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "STALLED_SESSION_MARKED.loop_outside_sessions"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "STALLED_SESSION_MARKED.nudged_in_own_pane"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "STALLED_SESSION_MARKED.own_lane_wait_exempt"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "STALLED_SESSION_MARKED.retry_wait_exempt"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "STALLED_SESSION_MARKED.stall_shape"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "STALLED_SESSION_MARKED.tab_marked"
+    },
     {
       "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks.rs",
       "rule": "STALLED_SESSION_MARKED.loop_outside_sessions"
