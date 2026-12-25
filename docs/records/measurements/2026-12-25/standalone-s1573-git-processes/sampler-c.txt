@@ -1,0 +1,59 @@
+#define _GNU_SOURCE
+// Every process this container starts, for SECONDS, from /proc alone (S1573).
+// A catcher thread wakes every 0.2 ms, and at each exec of git (inotify on its two files, which counts every git run),
+// reads the last pid given out (/proc/loadavg) and opens each pid since: a pid gone by then is "missed".
+// A process still there is read again until it ends: its words (an exec changes them) and its processor time.
+// Output, tab-separated: S = there before the start, P = a process seen, E = the totals.
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <time.h>
+#include <dirent.h>
+#include <pthread.h>
+#include <sys/inotify.h>
+#include <poll.h>
+typedef struct { int pid, ppid; double first, last, next; char comm[20], cmd[420], cwd[160]; double cpu; int execs, thr; } P;
+static P *t; static int n, cap;
+static double now(void){ struct timespec s; clock_gettime(CLOCK_MONOTONIC,&s); return s.tv_sec+s.tv_nsec/1e9; }
+static int slurp(const char*p,char*b,int m){ int f=open(p,O_RDONLY); if(f<0) return -1; int r=read(f,b,m-1); close(f); if(r<0) return -1; b[r]=0; return r; }
+static void words(P*p){ char f[64],b[420]; snprintf(f,64,"/proc/%d/cmdline",p->pid); int r=slurp(f,b,420); if(r<=0) return;
+  for(int i=0;i<r;i++) if((unsigned char)b[i]<32) b[i]=' ';
+  if(strcmp(b,p->cmd)){ if(p->cmd[0]) p->execs++; strcpy(p->cmd,b); }
+  snprintf(f,64,"/proc/%d/cwd",p->pid); r=readlink(f,b,159); if(r>0){ b[r]=0; strcpy(p->cwd,b);} }
+static int look(P*p,double T){ char f[64],b[1024]; snprintf(f,64,"/proc/%d/stat",p->pid); if(slurp(f,b,1024)<=0) return 0;
+  char*o=strchr(b,'('),*c=strrchr(b,')'); if(!o||!c) return 0; *c=0; char st; int pp; unsigned long u,s; long th;
+  if(sscanf(c+2,"%c %d %*d %*d %*d %*d %*u %*u %*u %*u %*u %lu %lu %*d %*d %*d %*d %ld",&st,&pp,&u,&s,&th)!=5) return 0;
+  double cpu=(u+s)/100.0; int young=T-p->first<0.03;
+  if(st!='Z'){ int ch=strncmp(p->comm,o+1,19); if(ch){ strncpy(p->comm,o+1,19); }
+    if(ch||(young&&!strcmp(p->comm,"git"))) words(p);
+    snprintf(f,64,"/proc/%d/schedstat",p->pid); char q[128]; if(slurp(f,q,128)>0){ double x=atof(q)/1e9; if(x>cpu) cpu=x; } }
+  if(cpu>p->cpu) p->cpu=cpu; if(th>p->thr) p->thr=th; if(!p->ppid) p->ppid=pp;
+  p->last=T; double a=T-p->first; p->next=T+(a<0.1?0:a<1?0.005:a<10?0.05:0.5); return st!='Z'; }
+static void out(const char*k,P*p,double z){ printf("%s\t%d\t%d\t%.4f\t%.4f\t%.4f\t%d\t%d\t%s\t%s\t%s\n",k,p->pid,p->ppid,p->first-z,p->last-p->first,p->cpu,p->execs,p->thr,p->comm,p->cwd,p->cmd); }
+static int lastpid(void){ char b[128]; slurp("/proc/loadavg",b,128); return atoi(strrchr(b,' ')+1); }
+static long forks(void){ static char b[65536]; slurp("/proc/stat",b,65536); char*q=strstr(b,"\nprocesses "); return q?atol(q+11):0; }
+static P ring[1<<16]; static volatile unsigned head,tail; static volatile int stop; static volatile long opens,overflow;
+static long pids,missed,threads,seen,ticks; static double worst;
+static void*catcher(void*a){ int in=inotify_init1(IN_NONBLOCK); int w1=inotify_add_watch(in,"/usr/bin/git",IN_OPEN|IN_CLOSE_NOWRITE), w2=inotify_add_watch(in,"/usr/lib/git-core/git",IN_OPEN|IN_CLOSE_NOWRITE);
+  if(w1<0||w2<0) fprintf(stderr,"no inotify\n"); int prev=lastpid(); double lt=now(); static char ib[65536];
+  while(!stop){ struct pollfd pf={in,POLLIN,0}; struct timespec w={0,200000}; ppoll(&pf,1,&w,0); double T=now(); if(T-lt>worst) worst=T-lt; lt=T; ticks++;
+    int lp=lastpid(); if(lp<prev) prev=300;
+    for(int i=prev+1;i<=lp;i++){ pids++; char f[64],b[2048]; P p={0}; p.pid=i; p.first=p.last=now(); 
+      snprintf(f,64,"/proc/%d/status",i); if(slurp(f,b,2048)<=0){missed++;continue;}
+      char*g=strstr(b,"\nTgid:"),*q=strstr(b,"\nPPid:"); if(!g){missed++;continue;} if(atoi(g+6)!=i){threads++;continue;}
+      sscanf(b,"Name:\t%19[^\n]",p.comm); p.ppid=q?atoi(q+6):0; words(&p); seen++; if(head-tail<(1<<16)-1){ ring[head&0xffff]=p; __sync_synchronize(); head++; } }
+    prev=lp; int r; while((r=read(in,ib,65536))>0) for(char*x=ib;x<ib+r;){ struct inotify_event*e=(void*)x; if(e->mask&IN_OPEN) opens++; if(e->mask&IN_Q_OVERFLOW) overflow++; x+=sizeof*e+e->len; } }
+  return 0; }
+int main(int c,char**v){ double secs=atof(v[1]); cap=20000; t=calloc(cap,sizeof(P)); double z=now(); long f0=forks();
+  pthread_t th; pthread_create(&th,0,catcher,0);
+  DIR*d=opendir("/proc"); struct dirent*e; while((e=readdir(d))){ int i=atoi(e->d_name); if(i>0){ P p={0}; p.pid=i; p.first=z; if(look(&p,z)) out("S",&p,z);} } closedir(d);
+  while(1){ double T=now(); if(T-z>=secs) break;
+    while(tail!=head){ if(n==cap){ cap*=2; t=realloc(t,cap*sizeof(P)); } t[n++]=ring[tail&0xffff]; __sync_synchronize(); tail++; }
+    for(int i=0;i<n;){ if(t[i].next<=T){ if(!look(&t[i],now())){ out("P",&t[i],z); t[i]=t[--n]; continue; } } i++; }
+    double r=0.001-(now()-T); if(r>0) usleep(r*1e6); }
+  stop=1; pthread_join(th,0); for(int i=0;i<n;i++) out("P",&t[i],z);
+  struct timespec s; clock_gettime(CLOCK_PROCESS_CPUTIME_ID,&s);
+  printf("E\tsecs=%.1f pids=%ld seen=%ld threads=%ld missed=%ld hostforks=%ld gitopens=%ld overflow=%ld ticks=%ld worst_gap=%.4f self_cpu=%.1f\n",secs,pids,seen,threads,missed,forks()-f0,opens,overflow,ticks,worst,s.tv_sec+s.tv_nsec/1e9);
+}

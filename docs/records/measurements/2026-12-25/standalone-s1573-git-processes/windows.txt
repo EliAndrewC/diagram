@@ -1,0 +1,36 @@
+window 1: 2026-12-25T19:36:31Z to 2026-12-25T19:46:31Z; load 52.71 51.24 48.41 32/2384 1633456 then 35.63 42.11 45.18 14/2343 2142566
+E	secs=600.0 pids=509085 seen=231442 threads=241663 missed=35980 hostforks=547291 gitopens=132749 overflow=0 ticks=1661434 worst_gap=0.1441 self_cpu=214.5
+window 2: 2026-12-25T19:48:31Z to 2026-12-25T19:58:31Z; load 65.23 55.21 49.83 20/2276 2351029 then 32.09 42.61 46.46 28/2346 2844400
+E	secs=600.0 pids=493197 seen=201352 threads=240866 missed=50979 hostforks=530029 gitopens=109284 overflow=0 ticks=1646614 worst_gap=0.1562 self_cpu=192.6
+window 3: 2026-12-25T20:00:31Z to 2026-12-25T20:10:32Z; load 46.48 44.70 46.76 2/2373 2974183 then 44.00 44.43 45.68 18/2577 3510006
+E	secs=600.0 pids=535744 seen=229922 threads=208915 missed=96907 hostforks=573463 gitopens=138618 overflow=0 ticks=1772555 worst_gap=0.2538 self_cpu=160.7
+350149 {'threads of others': 127280, 'threads of git': 220926}
+  85421  24.4%     193 cpu-s  again  63%  windows [4641, 23812, 56968]  tests' own runs
+  69411  19.8%     873 cpu-s  again  54%  windows [41393, 19804, 8214]  scripts a session wrote
+  52849  15.1%     336 cpu-s  again  93%  windows [12059, 16896, 23894]  lane worker (lane --work)
+  26903   7.7%     573 cpu-s  again  64%  windows [20946, 4721, 1236]  make file-staged
+  17454   5.0%     676 cpu-s  again   3%  windows [8678, 5428, 3348]  the checks' follower (last-run.sh)
+  15772   4.5%     190 cpu-s  again  68%  windows [8882, 4798, 2092]  make builder-brief
+  15460   4.4%     417 cpu-s  again  33%  windows [6601, 4498, 4361]  l7r-gate.sh and what it starts
+  14649   4.2%     853 cpu-s  again  20%  windows [4716, 4604, 5329]  the rest
+  14403   4.1%     285 cpu-s  again  36%  windows [5145, 3138, 6120]  make builder-done (land --hand-in)
+  10843   3.1%     193 cpu-s  again  40%  windows [3584, 3583, 3676]  lane watchdog
+   7239   2.1%      30 cpu-s  again   0%  windows [1751, 3195, 2293]  builder-checks' format
+   6159   1.8%     172 cpu-s  again  36%  windows [2007, 3480, 672]  make task-add
+   5781   1.7%     663 cpu-s  again  57%  windows [3354, 1341, 1086]  claude itself and its sessions' own commands
+   2825   0.8%      72 cpu-s  again   0%  windows [1154, 1671, 0]  make impl-check
+   2513   0.7%     153 cpu-s  again  38%  windows [810, 894, 809]  process-idents check
+   2467   0.7%      42 cpu-s  again  18%  windows [675, 876, 916]  hooks (l7r-guard)
+42296 ("the queue's look at a branch", 'lane worker (lane --work)')
+7708 ("the queue's look at a branch", 'make builder-brief')
+3357 ("the queue's look at a branch", "tests' own runs")
+3200 ("the queue's look at a branch", 'l7r-gate.sh and what it starts')
+3167 ("the queue's look at a branch", 'lane watchdog')
+477 ("the queue's look at a branch", "the checks' follower (last-run.sh)")
+383 ("the queue's look at a branch", 'the rest')
+313 ("the queue's look at a branch", 'make task-add')
+269 ("the queue's look at a branch", 'hooks (l7r-guard)')
+128 ("the queue's look at a branch", 'make builder-done (land --hand-in)')
+119 ("the queue's look at a branch", 'make file-staged')
+38 ("the queue's look at a branch", "claude itself and its sessions' own commands")
+61479 {"the queue's look at a branch": 105.2945999999986}
