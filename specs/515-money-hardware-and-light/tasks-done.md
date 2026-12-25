@@ -22,3 +22,6 @@
 - [x] T06 [kind: docs/map] The reply on diagram#53, after T02 and T05: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, sizes, kinds and grades found and empty, the hours of light and what they rest on, and what is still open, the canon beside (D1, D3, D4, D6; FR-001, FR-002, FR-006 to FR-012)
       research: rendering
       verify: DONE. the reply posted on diagram#53 on 2026-12-24 (issuecomment-8021029365), taken in by gm-assistant; more findings the same day (issuecomment-8045334260)
+- [x] T07 [kind: docs/map] The close, once both queues, T03 and T05 have landed, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the two handoffs' lines, and make impl-check F=515 reports nothing missing (D1, D6; FR-005)
+      research: rendering
+      verify: DONE. on staging 11a3c122cb: implementation-check.md joined, make impl-check F=515 reports nothing missing; the word half of 515a-1 to 515b-2 run and read, the meaning half not run (the session was barred from it); finds in 0492, 0507, 0514 and 0515; past their round caps and read by the session instead: 0492, 0507, 0514, 0515 (briefs/f1-handoff.md, Session T07)

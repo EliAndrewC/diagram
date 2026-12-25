@@ -450,6 +450,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T33": {
+   "section_sha256": "d54252f84206f36e321885986fd67f7da36f8a23ccdb2ca71db23e744ced1939",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "BINARIES reads l7r-gate(?:-[a-z]+)? and names l7r-pool; both BINARY (path or name) and BOUND (bound name) use it",
+     "class": "within",
+     "why": "Covers every program the task line lists: the l7r-gate-<area> programs and l7r-pool, in each form of a run."
+    },
+    {
+     "id": "D2",
+     "summary": "The wrappers (l7r-gate.sh, l7r-guard.sh, l7r-hook) and a mention still pass",
+     "class": "within",
+     "why": "Existing behavior under the same process decision (mention_passes and the wrappers), not a new carve-out; the task names only programs run outside make."
+    },
+    {
+     "id": "D3",
+     "summary": "The refusal's wording is not changed",
+     "class": "within",
+     "why": "The task asks that the programs be refused, and says nothing of the wording."
+    },
+    {
+     "id": "D4",
+     "summary": "A new test reads every program from the tracked manifests and asserts each is refused by path, by name and by a bound name",
+     "class": "within",
+     "why": "Serves the task's own cause, a list kept by hand; it widens the protection past the programs named."
+    },
+    {
+     "id": "D5",
+     "summary": "The test is re-run through rust/Cargo.lock, so a second [[bin]] in an existing crate is caught at the next run of the crate's tests, not at once",
+     "class": "within",
+     "why": "A stated limit on when a future omission is noticed, in a test the task did not ask for. Every program the task names, and every one built today, is refused; nothing asked for is left out."
+    },
+    {
+     "id": "D6",
+     "summary": "No other site is changed: a search of rust/guard found no other list of binaries to refuse",
+     "class": "within",
+     "why": "The task names this one list; the search looks past it and leaves no known fault."
+    },
+    {
+     "id": "D7",
+     "summary": "why.md and history.md of the process decision are updated, the card's rule kept as written",
+     "class": "within",
+     "why": "The rule is kept and the code brought to it; the rule is not relaxed."
+    },
+    {
+     "id": "D8",
+     "summary": "Built on staging's tip after 491 T86, one pattern with no lookaround; 522 T34 and T88 keep their own rules",
+     "class": "within",
+     "why": "Order and form of the work; the other tasks are filed separately and nothing of T33 is moved to them."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -485,6 +541,18 @@
   },
   "### T36 Approach (checklist part A)": {
    "sha256": "fae771e6c6867d0646a33f50b30fa93a4f745bc4d972c61010f0c8ee98aff1d7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T33 (the make-only guard let the gate's area programs and `l7r-pool` run outside make)": {
+   "sha256": "41b51d51b81a85a751cb9ec2864c30921fd6b21fe132cef1f72e7f625dad368e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T33 Approach (checklist part A)": {
+   "sha256": "183887e8d7cc0129b3dda4895823d760b041d10329fd0fb05935b42f34a4bc36",
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
@@ -684,6 +752,64 @@
      "summary": "The push table's other rows stay the promotion's at staged",
      "class": "within",
      "why": "The task is about the closing row alone; the other rows keep their present place."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T33 (the make-only guard let the gate's area programs and `l7r-pool` run outside make)",
+    "### T33 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "BINARIES reads l7r-gate(?:-[a-z]+)? and names l7r-pool; both BINARY (path or name) and BOUND (bound name) use it",
+     "class": "within",
+     "why": "Covers every program the task line lists: the l7r-gate-<area> programs and l7r-pool, in each form of a run."
+    },
+    {
+     "id": "D2",
+     "summary": "The wrappers (l7r-gate.sh, l7r-guard.sh, l7r-hook) and a mention still pass",
+     "class": "within",
+     "why": "Existing behavior under the same process decision (mention_passes and the wrappers), not a new carve-out; the task names only programs run outside make."
+    },
+    {
+     "id": "D3",
+     "summary": "The refusal's wording is not changed",
+     "class": "within",
+     "why": "The task asks that the programs be refused, and says nothing of the wording."
+    },
+    {
+     "id": "D4",
+     "summary": "A new test reads every program from the tracked manifests and asserts each is refused by path, by name and by a bound name",
+     "class": "within",
+     "why": "Serves the task's own cause, a list kept by hand; it widens the protection past the programs named."
+    },
+    {
+     "id": "D5",
+     "summary": "The test is re-run through rust/Cargo.lock, so a second [[bin]] in an existing crate is caught at the next run of the crate's tests, not at once",
+     "class": "within",
+     "why": "A stated limit on when a future omission is noticed, in a test the task did not ask for. Every program the task names, and every one built today, is refused; nothing asked for is left out."
+    },
+    {
+     "id": "D6",
+     "summary": "No other site is changed: a search of rust/guard found no other list of binaries to refuse",
+     "class": "within",
+     "why": "The task names this one list; the search looks past it and leaves no known fault."
+    },
+    {
+     "id": "D7",
+     "summary": "why.md and history.md of the process decision are updated, the card's rule kept as written",
+     "class": "within",
+     "why": "The rule is kept and the code brought to it; the rule is not relaxed."
+    },
+    {
+     "id": "D8",
+     "summary": "Built on staging's tip after 491 T86, one pattern with no lookaround; 522 T34 and T88 keep their own rules",
+     "class": "within",
+     "why": "Order and form of the work; the other tasks are filed separately and nothing of T33 is moved to them."
     }
    ]
   }

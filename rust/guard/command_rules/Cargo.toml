@@ -10,11 +10,13 @@ publish = false
 
 # What the tests read of the tree at run time (feature 449 T93): a change there runs them again.
 [package.metadata.l7r]
-reads = ["tests/hooks/", "Makefile"]
+# `rust/Cargo.lock` moves with every crate added, and so with a new program's: the make-only guard's list is held to them (522 T33).
+reads = ["tests/hooks/", "Makefile", "rust/Cargo.lock"]
 # The tests that read them (477 T246, `rustc/kept/readers.rs`): a test that names the tree outside them is refused by `make rust-test`
 # until it is named here.
 readers = [
   "guards::guard_file_hooks::tests::no_recipe_comment_in_the_repository_would_run",
+  "guards::make_only_hooks::tests::programs::every_program_the_workspace_builds_is_refused",
   "guards::no_poll_hooks::tests::the_frozen_corpora_replayed",
   "guards::no_poll_hooks::tests::the_frozen_corpora_through_the_pace_check",
 ]

@@ -28,7 +28,6 @@ In `src/hand_in/`:
 - `light.rs`: code from a documentation tree.
 - `process_exits.rs`: a changed refusal or setting with no answer for its process decision.
 - `decisions.rs`, `completes.rs`, `record.rs`: what a commit message or a measurement lacks.
-- `closes.rs`: at `staged`, what closing owes of each closed feature the work touches.
 - `procedure.rs`, `review_again.rs`, `wording.rs`: what a procedure's task, a repair or a wording-only section owes.
 
 **What it writes into the commit**

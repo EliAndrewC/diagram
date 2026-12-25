@@ -17,7 +17,7 @@ use std::process::Command;
 
 use l7r_gate_core::spawn;
 
-use super::super::unfinished::{git, git_apart, lines};
+use super::super::unfinished::{git, git_apart, lines, merge_tree};
 use super::super::{common_dir, io};
 use super::ledger::NO_UNION;
 use super::{claims_rows, feature_dir, ident_json, refs_ident, resolve_all, Form, NO_DRIVER, PAGE};
@@ -37,32 +37,16 @@ pub fn stops(root: &Path, sha: &str, onto: &str) -> Result<Vec<String>, String> 
     let sha = &*super::relaid::onto(root, sha, onto)?;
     let dir = l7r_base::tempdir::TempDir::new("l7r-foresee");
     let tree = scratch(root, dir.path(), onto)?;
-    let base = format!("--merge-base={sha}^");
-    let args = [
-        "-c",
-        NO_DRIVER,
-        "-c",
-        NO_UNION,
-        "-c",
-        PLAN_AS_TEXT,
-        "-c",
-        "core.quotePath=false",
-        "merge-tree",
-        "--write-tree",
-        "--no-messages",
-        &base,
-        onto,
-        sha,
-    ];
-    // stdout alone is the stages: a merge driver's words are on stderr
-    let (rc, out, err) = git_apart(&tree, &args)?;
-    if rc == 0 {
+    let config = [NO_DRIVER, NO_UNION, PLAN_AS_TEXT, "core.quotePath=false"];
+    let merge = merge_tree(&tree, &config, Some(&format!("{sha}^")), [onto, sha])?;
+    if merge.rc == 0 {
         return Ok(Vec::new());
     }
-    if rc != 1 {
-        return Err(format!("git merge-tree said: {}", lines(&err).join(" | ")));
+    if merge.rc != 1 {
+        let said = lines(&merge.said).join(" | ");
+        return Err(format!("git merge-tree said: {said}"));
     }
-    let (merged, stages) = out.split_once('\n').unwrap_or_default();
+    let (merged, stages) = (&*merge.tree, &*merge.stages);
     let mut paths: Vec<String> = stages
         .lines()
         .filter_map(|l| Some(l.split_once('\t')?.1.to_owned()))

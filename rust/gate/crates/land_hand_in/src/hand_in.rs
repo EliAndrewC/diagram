@@ -329,8 +329,6 @@ pub fn pass(land: &Land, asked: &Asked) -> Vec<String> {
     // a section that claims a change of wording alone, which the tick would refuse over the tree's changed paths
     if asked.staged {
         reasons.extend(wording::refusals(asked, &d));
-        // a feature whose status line this work closes, which no command has asked
-        reasons.extend(closes::refusals(asked));
     }
     // which rule of its process decision a changed refusal or setting adds or changes
     reasons.extend(process_exits::refusals(asked));
@@ -886,7 +884,6 @@ mod already_built;
 use already_built::{built, Close};
 mod based;
 mod claims_owed;
-mod closes;
 mod closing;
 pub use based::followed_base;
 #[cfg(test)]

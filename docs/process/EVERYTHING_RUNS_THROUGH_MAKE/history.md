@@ -108,3 +108,13 @@
 - **Taken**: the text stands, as the card has it, and the code is to follow: `run_under_make` (522 T34), `binary_refused` (522 T33), `entry_point_rewritten` (part-3.md's wording, 522 T86), `makefile_own` and `cargo_refused` (522 T88). The cargo fault is the one the conversion entry files as 522 T83; 522 T88 files it again, beside the fault of `makefile_own`.
 - **Rejected**: the text brought to the code: it would accept what the faults do: any other gate verb started through the wrapper or by a script runs with no make above it and is not refused; the gate's per-area programs and `l7r-pool` run directly, unrefused; a reader expects a refusal where the command runs as its target; a foreign makefile runs unrefused when its option follows a target or a directory; another cargo subcommand compiles or edits outside make's lints and shared target directory.
 - **Reopens**: a gate verb other than ci and switches is found to need a caller with no make above it, such as a hook or the container's launcher, and asking `refusal` there stops that caller's correct work (522 T34); a per-area gate program or `l7r-pool` is found to have a correct use from a session's shell that neither its make target nor its wrapper script can start (522 T33); a wrapped entry point such as `python3 -m l7r.diagram.switches show` is found refused, not rewritten to `make switches` (522 T86); refusing `-f` after a target or after `-C <dir>` is found to stop correct make calls whose later `-f` is another program's option or a target's own argument (522 T88); sessions are found to need a cargo subcommand outside the nine, such as `cargo tree` or `cargo metadata`, for correct work that no make target does (522 T88).
+
+## The programs added since are refused too (2026-12-24, 522 T33)
+
+- **Weighed**: naming the gate's area programs and `l7r-pool` one by one, against reading the area programs by the form of their
+  names; and whether anything tells when a later program is missed.
+- **Taken**: the form, `l7r-gate-<area>`, with `l7r-pool` named, `binary_refused`; and a test that reads every program from the
+  workspace's manifests and runs each past the guard.
+- **Rejected**: names alone, which had already fallen behind the split of the gate into its area programs (499 T38); any name that
+  opens `l7r-`, which would refuse the launchers.
+- **Reopens**: a program of the project whose correct use from a session's shell neither a target nor a wrapper can start.

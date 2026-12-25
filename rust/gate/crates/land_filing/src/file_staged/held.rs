@@ -28,7 +28,7 @@ use l7r_gate_cohort::open_features::affects_problem;
 use l7r_records::features::archive::size_row;
 use l7r_records::features::{feature, vocabulary, AFFECTS};
 
-use super::super::unfinished::git;
+use super::super::unfinished::{git, merge_tree};
 use super::{must, must_raw};
 
 // A path a filing holds back: a feature directory `specs/<feature>`, or a file of the reviewer notes or their ledger whose pointer
@@ -380,12 +380,9 @@ pub fn kept(
     filed: &str,
     own: &str,
 ) -> Result<String, String> {
-    let (rc, out) = git(tree, &["merge-tree", "--write-tree", merged, filed])?;
-    let (of, beside) = if rc == 0 {
-        (
-            out.lines().next().unwrap_or_default().trim().to_owned(),
-            filed,
-        )
+    let merge = merge_tree(tree, &[], None, [merged, filed])?;
+    let (of, beside) = if merge.rc == 0 {
+        (merge.tree, filed)
     } else {
         (format!("{merged}^{{tree}}"), own)
     };

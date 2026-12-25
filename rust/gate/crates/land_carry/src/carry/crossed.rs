@@ -13,7 +13,7 @@
 
 use std::path::Path;
 
-use super::super::unfinished::{git, lines};
+use super::super::unfinished::{git, git_dir, lines};
 
 // The rule's name for a checks brief taken at its appended side.
 pub(super) const APPENDED: &str = "the checks brief its session appended to";
@@ -82,7 +82,7 @@ pub(super) fn by_real_bases(
     sides: &[String],
     rule: &dyn Fn(Vec<String>) -> Result<(String, &'static str), String>,
 ) -> Result<Bases, String> {
-    if git(root, &["rev-parse", "-q", "--verify", "MERGE_HEAD"])?.0 != 0 {
+    if !git_dir(root)?.join("MERGE_HEAD").exists() {
         return Ok(Bases::One);
     }
     let bases = lines(&git(root, &["merge-base", "--all", "HEAD", "MERGE_HEAD"])?.1);
