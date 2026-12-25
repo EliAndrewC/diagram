@@ -107,15 +107,8 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   coordinating session. A tree a live builder works takes no second launch, from the run list or a fix-up. A run builder's end wakes
   the session only where its report owes it something (a FOR THE SESSION item, no hand-in, no report), once; a report older
   than its builder's start counts as none, and a repair's second end with its entry still open wakes the session naming `make
-  repair-moot`. A run builder that is finished, or whose output holds its final message with no report, and which
-  lives on past the grace (`LANE_AGENT_REAP_S`, 900 s after the later of its report's write and its output's last, a GUESS knob) is
-  ended by the runner, its end's line saying so. It is finished where its task was handed in from its tree since its dispatch, or
-  its report says it stops and why, with its checks and its commit not left open: any other report is a draft, written by a builder
-  still at work. A live `make` of its own holds that end until the `make` has run an hour and a half (`CHECKING_S`, 5,400 s, a GUESS
-  from a week of the builders' checks: one of 1,638 ran longer); past that the builder is ended with its check, draft or not. Any builder the runner started whose final message stands in its transcript is
-  ended half a minute on (`LANE_FINAL_REAP_S`, 30 s, a GUESS: three times the longest a Stop hook took to send one back to work),
-  whatever its process still waits on, unless a hand-in runs under it; and the ends, with what follows a
-  repair builder's, are read apart from the briefs and the batch's step, so none waits for either. A refused brief is held back a minute (`LANE_RUN_RETRY_S`, 60 s, a GUESS:
+  repair-moot`. The runner itself ends a builder that outlives its work or goes silent (`LANE_AGENT_ENDED_BY_RUNNER`), and
+  the ends, with what follows a repair builder's, are read apart from the briefs and the batch's step, so none waits for either. A refused brief is held back a minute (`LANE_RUN_RETRY_S`, 60 s, a GUESS:
   twelve polls, well inside a builder's minutes, so a refusal for the count is asked again soon) or until `staging` or the coordinator's `HEAD` moves, the walk
   going on to the next listed task; only its first refusal under that list wakes the session. A run builder that stopped short
   with its work uncommitted in the tree its task still holds is briefed again there from its report or handoff, its end then

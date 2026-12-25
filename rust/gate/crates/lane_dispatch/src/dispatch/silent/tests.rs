@@ -23,6 +23,7 @@ fn dispatch(common: &Path, task: &str, pid: u32, out: &str) {
 // Would catch the runner reading only a builder's end, which a builder cut off from its API never reaches. A live run-list
 // builder silent past the bound is ended, its move's `why` [`SILENT`] and keyed by its output; within the bound, or with its
 // transcript written since, it is left.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.silent_ended.
 #[test]
 fn a_run_list_builder_silent_past_its_bound_is_ended() {
     let t = stand::dir("t515-reap");
@@ -42,6 +43,7 @@ fn a_run_list_builder_silent_past_its_bound_is_ended() {
 }
 
 // A fix-up builder silent past its bound is ended too, its moves keyed by its batch.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.silent_ended.
 #[test]
 fn a_fix_up_builder_silent_past_its_bound_is_ended_keyed_by_its_batch() {
     let t = stand::dir("t515-reap-fixup");
@@ -82,6 +84,7 @@ fn a_fix_up_builder_silent_past_its_bound_is_ended_keyed_by_its_batch() {
 
 // The end of a run-list builder the runner ended for its silence says so, and not that it outlived its report. With no report it
 // owes the session, so the resume briefs it again.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.silent_ended.
 #[test]
 fn a_silent_end_says_the_runner_ended_it_for_its_silence() {
     let t = stand::dir("t515-ended");
@@ -107,6 +110,7 @@ fn a_silent_end_says_the_runner_ended_it_for_its_silence() {
 
 // A stranded fix-up builder ended for its silence is started again on its repair's line, the line saying why; one ended
 // otherwise, or with no brief recorded, is left to the wake.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.silent_work_briefed_again.
 #[test]
 fn a_silent_fix_up_builder_s_repair_is_briefed_again() {
     let t = stand::dir("t515-restart");
@@ -150,6 +154,7 @@ fn a_silent_fix_up_builder_s_repair_is_briefed_again() {
 
 // A hand-in under the builder adds [`super::HANDING_IN_S`] to the bound, never an exemption from it, another `make` adds
 // [`l7r_lane::lane_wake::silent::MAKING_S`], and nothing adds none; read from described processes.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.silent_ended.
 #[test]
 fn a_hand_in_or_a_make_under_a_silent_builder_grows_its_bound_by_a_bounded_knob() {
     let t = stand::dir("t515-extra");

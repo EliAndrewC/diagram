@@ -318,6 +318,7 @@ pub const HANDED_IN: &str = "its hand-in is in";
 // its output's last write, its moves keyed by its `repair`. The lane's own reap never reads these builders, because their lines
 // name no batch of the lane. Swept by the lane's runner (`crate::moves`) and the tier's own (`lane_runner/src/runner/check.rs`).
 // Returns the move lines written.
+// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it
 #[must_use]
 pub fn reap(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value> {
     let Some(clock) = l7r_base::iso::parse(now) else {

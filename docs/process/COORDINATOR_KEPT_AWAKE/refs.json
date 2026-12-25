@@ -427,6 +427,8 @@
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/why.md",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
+    "docs/process/LANE_AGENT_ENDED_BY_RUNNER/ident.json",
+    "docs/process/LANE_AGENT_ENDED_BY_RUNNER/refs.json",
     "docs/process/LANE_HOLD_RELEASED/CLAUDE.md",
     "docs/process/LANE_HOLD_RELEASED/history.md",
     "docs/process/LANE_HOLD_RELEASED/ident.json",

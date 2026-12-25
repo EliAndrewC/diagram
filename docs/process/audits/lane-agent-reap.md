@@ -17,6 +17,8 @@ covers: TERM_S
 covers: FINAL_S
 covers: CHECKING_S
 ---
+<!-- PROCESS: LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it -->
+<!-- PROCESS: LANE_AGENT_ENDED_BY_RUNNER.term_then_kill -->
 `dispatch/reap.rs` (477 T05) ends each agent the runner started that still lives after its work is done - its reply recorded,
 its fix-up commit at the batch's ref, or its batch ended - once its work and its output file have both stood still for
 `REAP_S` = 900 s (`LANE_AGENT_REAP_S`), a GUESS: a builder writes its report and final message after its hand-in, and an agent
@@ -30,11 +32,13 @@ waiter cannot be told from a builder's own `make` by its command line).
 the session stops (`make run-stop`, `dispatch/run/stop.rs`): shorter than `KILL_S` because the session waits on the command, where
 the reap's next sweep sends its KILL.
 
+<!-- PROCESS: LANE_AGENT_ENDED_BY_RUNNER.final_message_is_its_end -->
 `FINAL_S` = 30 s (`LANE_FINAL_REAP_S`, 494 T90), a GUESS, is the grace of a builder whose final message stands in its transcript
 (`dispatch/finished.rs`): nothing of its work comes after it, so the 900 s, which wait for that message, do not apply. Of 555 builder
 sessions from 2026-12-15 to 12-19 a Stop hook sent 15 back to work after a final message, the last 10.1 s on; of the 527 that ended
 on one, 520 were gone within 6 s and the host's `memwatch` Stop hook held 7 for 783 to 1,128 s.
 
+<!-- PROCESS: LANE_AGENT_ENDED_BY_RUNNER.own_make_holds_end -->
 `CHECKING_S` = 5,400 s (497 T22), a GUESS, is how long a live `make` of a run-list builder's own holds its end
 (`dispatch/run/report.rs`). Of the 1,638 `make builder-checks` runs read to their end in the builders' transcripts of 2026-12-12 to
 12-19 (first call to last result, build-slot waits included), the median took 58 s, 99% at most 1,637 s, six over 3,600 s and one

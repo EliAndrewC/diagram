@@ -1,0 +1,118 @@
+{
+  "label": "GUESS",
+  "summary": "An agent the lane's runner started is ended by it once its work is done, or once it has stood silent at it",
+  "values": [
+    {
+      "name": "FINAL_S",
+      "value": 30,
+      "date": "2026-12-19",
+      "measurement": 1,
+      "at": "rust/gate/crates/lane_dispatch/src/dispatch/finished.rs:FINAL_S"
+    },
+    {
+      "name": "REAP_S",
+      "value": 15,
+      "date": "2026-12-06",
+      "measurement": null,
+      "at": "rust/gate/crates/lane_dispatch/src/dispatch/reap.rs:REAP_S#1"
+    },
+    {
+      "name": "KILL_S",
+      "value": 60,
+      "date": "2026-12-06",
+      "measurement": null,
+      "at": "rust/gate/crates/lane_dispatch/src/dispatch/reap.rs:KILL_S"
+    },
+    {
+      "name": "CHECKING_S",
+      "value": 5400,
+      "date": "2026-12-19",
+      "measurement": 2,
+      "at": "rust/gate/crates/lane_dispatch/src/dispatch/run/report.rs:CHECKING_S"
+    },
+    {
+      "name": "SILENT_S",
+      "value": 600,
+      "date": "2026-12-14",
+      "measurement": null,
+      "at": "rust/guard/shared/lane/src/lane_wake/silent.rs:SILENT_S"
+    },
+    {
+      "name": "MAKING_S",
+      "value": 600,
+      "date": "2026-12-14",
+      "measurement": null,
+      "at": "rust/guard/shared/lane/src/lane_wake/silent.rs:MAKING_S"
+    },
+    {
+      "name": "HANDING_IN_S",
+      "value": 1800,
+      "date": "2026-12-14",
+      "measurement": null,
+      "at": "rust/gate/crates/lane_dispatch/src/dispatch/silent.rs:HANDING_IN_S"
+    },
+    {
+      "name": "RESTARTS",
+      "value": 2,
+      "date": "2026-12-14",
+      "measurement": null,
+      "at": "rust/gate/crates/lane_dispatch/src/dispatch/silent.rs:RESTARTS"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "date",
+      "due": "2027-01-24"
+    },
+    {
+      "kind": "event",
+      "case": "an agent ended with its report unwritten, its output cut in the middle of a message, or a draft on file and its check inside the bound; more than 1 in 200 of the last 500 builders ended silent while at work (GUESS); or a builder hung past an hour"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_dispatch/src/dispatch/finished.rs ends a builder on its final message"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_dispatch/src/dispatch/reap.rs ends an agent whose work is done, and sends every end's signals"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_dispatch/src/dispatch/run/report.rs tells a finished report from a draft, and a live check inside its bound"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_dispatch/src/dispatch/silent.rs ends a silent builder and starts a fix-up's again"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the reap moves of the lane's log by their reason, against the run-list builders' ends, and each silent end's last transcript line, read as measurements/CLAUDE.md says and recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/",
+      "why": "the run list's briefs, launches, resumes and wakes, POOL_TREES_KEPT_BUSY's and COORDINATOR_KEPT_AWAKE's; the tests that assert a rule of this card name it"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests.rs",
+      "why": "the run list's pick, brief and wakes, POOL_TREES_KEPT_BUSY's and COORDINATOR_KEPT_AWAKE's; the two that assert a rule of this card name it"
+    },
+    {
+      "tests": "rust/guard/shared/lane/src/lane_wake/silent/tests.rs",
+      "why": "how the stall line names a silent builder, and the lane's log read for a repair's dispatch; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs",
+      "why": "the correctness tier's repair builder started, joined, restarted and handed in; the three that assert done_work_ends_it name it"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/reap/tests.rs::a_now_that_is_no_time_reaps_nothing",
+      "why": "a time that does not read, the parser's corner; no rule of this card"
+    }
+  ]
+}

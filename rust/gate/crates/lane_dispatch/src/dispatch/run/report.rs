@@ -1,3 +1,4 @@
+// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it
 // WHETHER A RUN-LIST BUILDER IS FINISHED, read from its report, the pool's log and its own `make`s, for the reap of one that
 // outlives its report ([`super::outlived`]). A report on file is not enough: some builders write a draft while their checks still
 // run, and ending one then throws its work away.
@@ -24,7 +25,7 @@ use crate::moves;
 
 // GUESS knob: the seconds a live `make` of the builder's holds its end. Of 1,638 `make builder-checks` runs, waits for build
 // slots included, the median took 58 s and 99% at most 1,637 s; six took over an hour and one (5,692 s) longer than this bound.
-// PROCESS: GUESS
+// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.own_make_holds_end
 pub const CHECKING_S: f64 = 5400.0;
 // The `why` of the `reap` move of a builder whose report is a draft and whose check is past [`CHECKING_S`].
 pub const OVERDUE: &str = "its check runs past its bound";

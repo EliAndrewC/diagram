@@ -83,7 +83,7 @@ fn check(tree: &Path, mark: &str) -> u32 {
     stand::standing(&[&make, &make], mark, tree)
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it.
 #[test]
 fn a_draft_is_no_end_with_a_live_check_or_with_none() {
     let w = World::new("t22-draft", DRAFT);
@@ -102,7 +102,7 @@ fn a_draft_is_no_end_with_a_live_check_or_with_none() {
     assert_eq!(made[0]["why"], REPORTED);
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it.
 #[test]
 fn a_report_that_says_it_stops_is_an_end() {
     let w = World::new("t22-stops", STOPPED);
@@ -115,7 +115,7 @@ fn a_report_that_says_it_stops_is_an_end() {
     );
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.own_make_holds_end.
 #[test]
 fn a_finished_report_waits_for_a_live_check_up_to_its_bound() {
     let w = World::new("t22-bound", HANDED);
@@ -131,7 +131,7 @@ fn a_finished_report_waits_for_a_live_check_up_to_its_bound() {
     assert!(!stand::lives(check, MARK) && stand::lives(other, "run-497-T99"));
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.own_make_holds_end.
 #[test]
 fn a_draft_whose_check_runs_past_its_bound_is_ended_and_its_end_says_so() {
     let w = World::new("t22-overdue", DRAFT);
@@ -152,7 +152,7 @@ fn a_draft_whose_check_runs_past_its_bound_is_ended_and_its_end_says_so() {
 }
 
 // A `make` whose start can no longer be read, as one that ends while it is asked of, holds nothing.
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.own_make_holds_end.
 #[test]
 fn a_make_that_ended_as_it_was_read_is_no_live_check() {
     let t = TempDir::new("t22-vanished");
@@ -176,7 +176,7 @@ fn a_make_that_ended_as_it_was_read_is_no_live_check() {
 
 // Reports that real builders left when the runner ended them, cut to what is read: the drafts among them each say so in words of
 // their own.
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it.
 #[test]
 fn a_report_s_own_words_tell_a_stop_from_a_draft() {
     for text in [

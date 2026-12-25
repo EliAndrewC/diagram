@@ -567,6 +567,7 @@ mod account;
 
 // A run-list builder whose report is unwritten but whose output holds its final message (`reap::ran_out`, its stderr file beside
 // it) is ended past the grace too, its move saying that its run ended.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it.
 #[test]
 fn a_run_builder_whose_output_holds_its_final_message_is_ended_as_run_out() {
     let (t, common) = repo("t509-ran-out");
@@ -588,6 +589,7 @@ fn a_run_builder_whose_output_holds_its_final_message_is_ended_as_run_out() {
 // Would catch a builder that a Stop hook's waiter keeps alive after its report holding its tree, its end never read. A run-list
 // builder whose report is written and whose process outlives it past the grace is ended by the runner (`reap` moves, keyed by its
 // output), and its end's line says so; one whose report is unwritten, or written within the grace, is left.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it.
 #[test]
 fn a_run_builder_that_outlives_its_report_is_ended_and_its_end_says_so() {
     let (t, common) = repo("t509-outlived");

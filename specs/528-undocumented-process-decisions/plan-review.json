@@ -1380,6 +1380,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T24": {
+   "section_sha256": "31faa977fd96d910dbb4bd342f558e0926b8d9f24b229dcbc8a6fe8b29e3c887",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The group becomes one new ident, LANE_AGENT_ENDED_BY_RUNNER, with six rules cited in the code that carries them and in its tests",
+     "class": "within",
+     "why": "The GM asked that undocumented decisions get a new ident or new rules, documented as they stand and annotated in the code; FR-003 and FR-005 say the same."
+    },
+    {
+     "id": "D2",
+     "summary": "The ident has another name than the survey's FINISHED_BUILDER_PROCESS_ENDED, because the group also holds a silent builder",
+     "class": "within",
+     "why": "The survey's name is the session's working label, not the GM's words; FR-003 leaves the ident to the placement checklist. All of the group's findings stay covered."
+    },
+    {
+     "id": "D3",
+     "summary": "One ident for the finished and the silent builder, not two",
+     "class": "within",
+     "why": "How rules are grouped under idents is left open by the request and the spec; nothing goes undocumented by it."
+    },
+    {
+     "id": "D4",
+     "summary": "The silent builder is not placed under HEADLESS_SESSION_RESUMED, where the survey put it",
+     "class": "within",
+     "why": "This is the check against existing decisions the GM asked for on 2026-12-24, with its reason stated: resuming a session and ending one for good are different decisions. The finding is still documented."
+    },
+    {
+     "id": "D5",
+     "summary": "Two rules past the findings, done_work_ends_it and own_make_holds_end, are stated here, and their passage moves from POOL_TREES_KEPT_BUSY's why.md, leaving a pointer and its history",
+     "class": "within",
+     "why": "They are choices no card states, which is what the GM asked to have found and documented; moving the passage and leaving a pointer avoids the duplicates the GM named."
+    },
+    {
+     "id": "D6",
+     "summary": "Reasons come from named commits, task lines and plan sections; where none is given, why.md says so",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "D7",
+     "summary": "Comments and documents alone change; no tool's behavior does",
+     "class": "within",
+     "why": "FR-006 and SC-004 as written; the GM called it a documentation task."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1445,6 +1495,12 @@
   },
   "### T22 Approach (checklist part A)": {
    "sha256": "cc0cf6e71fea2ceec72dd7bbdaaa923f96120dd3972fd2dc485c74f889bd4329",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T24 Approach (checklist part A)": {
+   "sha256": "e16332330c91d0fc09c0a75430de90c22dd355a9dceaea14475c7b0251a4e4be",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -2775,6 +2831,58 @@
      "summary": "Comments and documents alone; no tool's behavior changes",
      "class": "within",
      "why": "FR-006 and SC-004; the GM called it a documentation task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T24 (the survey's group FINISHED_BUILDER_PROCESS_ENDED: the runner's ends of a finished and of a silent builder, built by 494 T90 and 477 T515, that no card states)",
+    "### T24 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The group becomes one new ident, LANE_AGENT_ENDED_BY_RUNNER, with six rules cited in the code that carries them and in its tests",
+     "class": "within",
+     "why": "The GM asked that undocumented decisions get a new ident or new rules, documented as they stand and annotated in the code; FR-003 and FR-005 say the same."
+    },
+    {
+     "id": "D2",
+     "summary": "The ident has another name than the survey's FINISHED_BUILDER_PROCESS_ENDED, because the group also holds a silent builder",
+     "class": "within",
+     "why": "The survey's name is the session's working label, not the GM's words; FR-003 leaves the ident to the placement checklist. All of the group's findings stay covered."
+    },
+    {
+     "id": "D3",
+     "summary": "One ident for the finished and the silent builder, not two",
+     "class": "within",
+     "why": "How rules are grouped under idents is left open by the request and the spec; nothing goes undocumented by it."
+    },
+    {
+     "id": "D4",
+     "summary": "The silent builder is not placed under HEADLESS_SESSION_RESUMED, where the survey put it",
+     "class": "within",
+     "why": "This is the check against existing decisions the GM asked for on 2026-12-24, with its reason stated: resuming a session and ending one for good are different decisions. The finding is still documented."
+    },
+    {
+     "id": "D5",
+     "summary": "Two rules past the findings, done_work_ends_it and own_make_holds_end, are stated here, and their passage moves from POOL_TREES_KEPT_BUSY's why.md, leaving a pointer and its history",
+     "class": "within",
+     "why": "They are choices no card states, which is what the GM asked to have found and documented; moving the passage and leaving a pointer avoids the duplicates the GM named."
+    },
+    {
+     "id": "D6",
+     "summary": "Reasons come from named commits, task lines and plan sections; where none is given, why.md says so",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "D7",
+     "summary": "Comments and documents alone change; no tool's behavior does",
+     "class": "within",
+     "why": "FR-006 and SC-004 as written; the GM called it a documentation task."
     }
    ]
   }

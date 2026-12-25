@@ -119,11 +119,11 @@
     },
     {
       "tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests.rs::a_run_builder_that_outlives_its_report_is_ended_and_its_end_says_so",
-      "why": "the run builder's process ended past its report; plumbing under runner_dispatches"
+      "why": "when the runner ends a builder, LANE_AGENT_ENDED_BY_RUNNER's (done_work_ends_it)"
     },
     {
       "tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests.rs::a_run_builder_whose_output_holds_its_final_message_is_ended_as_run_out",
-      "why": "the run builder's process ended once its message is out; plumbing under runner_dispatches"
+      "why": "when the runner ends a builder, LANE_AGENT_ENDED_BY_RUNNER's (done_work_ends_it)"
     },
     {
       "tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/dry.rs",
@@ -264,6 +264,18 @@
     {
       "tests": "rust/gate/crates/task_brief/src/builder_done/tests/whole.rs",
       "why": "the hand-in's own steps (the commit, the refs, the marks and the release); builder_done.rs cites this card for its NEXT line alone, which tests.rs asserts of a builder the runner started"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/draft.rs",
+      "why": "when the runner ends a builder, LANE_AGENT_ENDED_BY_RUNNER's"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/withdrawn.rs",
+      "why": "when the runner ends a builder, LANE_AGENT_ENDED_BY_RUNNER's"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/finished.rs",
+      "why": "when the runner ends a builder, LANE_AGENT_ENDED_BY_RUNNER's; the one that asserts runner_dispatches says so in its comment"
     }
   ]
 }

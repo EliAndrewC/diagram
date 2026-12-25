@@ -20,13 +20,13 @@ use crate::lane_log::{Batch, BatchState};
 // silent - twice the agent-stall guard's stale bound for a session's sub-agent (`AGENT_STALE_S`). A builder's longest quiet at work
 // is one foreground call: the harness moves it to the background at 180 s, and a guard-held `make` runs at most 600 s ([`MAKING_S`]
 // is added where a `make` runs under it).
-// PROCESS: GUESS
+// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.silent_ended
 pub const SILENT_S: f64 = 600.0;
 // The knob's variable.
 pub const KNOB: &str = "LANE_RUN_SILENT_S";
 // GUESS knob (unresearched): the seconds added to the bound while a `make` runs under the builder - the 600,000 ms a guard lets a
 // builder's foreground check run (`builder_confine_hooks/background.rs`), during which its transcript is not written.
-// PROCESS: GUESS
+// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.silent_ended
 pub const MAKING_S: f64 = 600.0;
 // The move a run-list dispatch logs (the `lane_dispatch` crate's `dispatch::run::DISPATCHED`).
 pub const RUN_DISPATCHED: &str = "run-dispatch";

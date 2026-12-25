@@ -67,6 +67,7 @@ fn reviewed(id: &str) -> Value {
     json!({"utc": "2026-12-06T04:30:00Z", "event": "reviewed", "batch": id})
 }
 
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it.
 #[test]
 fn the_grace_is_the_knob_else_fifteen_minutes() {
     let none = |_: &str| None;
@@ -85,6 +86,7 @@ fn a_now_that_is_no_time_reaps_nothing() {
     assert!(reap(&t.path().join(".git"), "later", &proc(), 0.0).is_empty());
 }
 
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it.
 #[test]
 fn a_review_whose_reply_is_recorded_is_reaped_past_its_grace_and_not_before() {
     let t = stand::dir("t05-reap-review");
@@ -113,6 +115,7 @@ fn a_review_whose_reply_is_recorded_is_reaped_past_its_grace_and_not_before() {
     assert_eq!(log::read(&common).to_vec().last(), Some(r));
 }
 
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it.
 #[test]
 fn a_review_with_no_reply_in_an_open_batch_is_left() {
     let t = stand::dir("t05-reap-open");
@@ -127,6 +130,7 @@ fn a_review_with_no_reply_in_an_open_batch_is_left() {
     assert!(a.alive());
 }
 
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it.
 #[test]
 fn an_agent_whose_output_was_written_within_its_grace_is_left() {
     let t = stand::dir("t05-reap-written");
@@ -149,6 +153,7 @@ fn an_agent_whose_output_was_written_within_its_grace_is_left() {
     assert!(!a.alive());
 }
 
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it.
 #[test]
 fn a_fix_up_check_is_reaped_once_its_own_commit_is_answered() {
     let t = stand::dir("t05-reap-check");
@@ -167,6 +172,7 @@ fn a_fix_up_check_is_reaped_once_its_own_commit_is_answered() {
     assert!(!a.alive());
 }
 
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it.
 #[test]
 fn an_agent_of_an_ended_batch_is_reaped_whatever_it_was() {
     let t = stand::dir("t05-reap-ended");
@@ -180,6 +186,7 @@ fn an_agent_of_an_ended_batch_is_reaped_whatever_it_was() {
     assert!(!a.alive());
 }
 
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it.
 #[test]
 fn a_fix_up_builder_is_reaped_once_its_commit_arrives_and_left_before() {
     let (t, common) = stand::repo("t05-reap-builder");
@@ -211,6 +218,7 @@ fn a_fix_up_builder_is_reaped_once_its_commit_arrives_and_left_before() {
     assert!(reap(&common, &now(), &proc(), 0.0).is_empty());
 }
 
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it.
 #[test]
 fn a_fix_up_builder_whose_ref_is_unreadable_is_left() {
     let t = stand::dir("t05-reap-noref");
@@ -225,6 +233,7 @@ fn a_fix_up_builder_whose_ref_is_unreadable_is_left() {
     assert!(a.alive());
 }
 
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.term_then_kill.
 #[test]
 fn an_agent_that_ignores_term_is_killed_a_minute_on_and_then_left() {
     let t = stand::dir("t05-reap-kill");
@@ -251,6 +260,7 @@ fn an_agent_that_ignores_term_is_killed_a_minute_on_and_then_left() {
     assert!(reap(&common, "2026-12-06T16:00:00Z", &proc(), REAP_S).is_empty());
 }
 
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.term_then_kill.
 #[test]
 fn an_agent_still_alive_after_its_kill_is_sent_nothing_more() {
     let t = stand::dir("t05-reap-after-kill");
@@ -271,6 +281,7 @@ fn ended_builder(id: &str, repair: &str, pid: u32, out: &str) -> [Value; 3] {
     ]
 }
 
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it.
 #[test]
 fn a_fix_up_builder_of_an_ended_batch_is_left_until_its_repair_is_answered() {
     // a builder still at work after its batch ended may hand in yet, so it is not reaped
@@ -303,6 +314,7 @@ fn a_fix_up_builder_of_an_ended_batch_is_left_until_its_repair_is_answered() {
     assert!(!a.alive());
 }
 
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it.
 #[test]
 fn a_fix_up_builder_of_an_ended_batch_whose_repair_is_moot_is_reaped() {
     let t = stand::dir("477-t11-reap-moot");
@@ -322,6 +334,7 @@ fn a_fix_up_builder_of_an_ended_batch_whose_repair_is_moot_is_reaped() {
     assert!(!a.alive());
 }
 
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it.
 #[test]
 fn an_agent_whose_run_ended_with_no_reply_is_reaped_past_its_grace() {
     // `claude -p` writes its output only at its end, so an output that holds its final message while the process lives means only
@@ -348,6 +361,7 @@ fn an_agent_whose_run_ended_with_no_reply_is_reaped_past_its_grace() {
     assert!(!a.alive());
 }
 
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it.
 #[test]
 fn a_fix_up_builder_whose_run_ended_with_nothing_handed_in_is_reaped() {
     // a builder's case: its batch open, its commit never arrived, its run ended
@@ -370,6 +384,7 @@ fn a_fix_up_builder_whose_run_ended_with_nothing_handed_in_is_reaped() {
     assert!(!a.alive());
 }
 
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it.
 #[test]
 fn a_fix_up_builder_of_an_ended_batch_at_work_past_the_grace_is_left() {
     // its repair unanswered, `recorded` says nothing, so `done` falls to `ran_out`; a startup stderr line written longer ago than
@@ -387,6 +402,7 @@ fn a_fix_up_builder_of_an_ended_batch_at_work_past_the_grace_is_left() {
     assert!(a.alive());
 }
 
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it.
 #[test]
 fn an_agent_whose_stderr_shares_its_output_is_not_read_as_ended() {
     // an agent with no `.err` file may hold its startup line in its output, so that output says nothing of its end

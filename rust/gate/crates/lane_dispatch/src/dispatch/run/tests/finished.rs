@@ -68,7 +68,7 @@ fn reaps(made: &[Value]) -> Vec<&Value> {
     made.iter().filter(|l| l["move"] == REAP).collect()
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.final_message_is_its_end.
 #[test]
 fn a_builder_whose_final_message_stands_is_ended_and_read_within_the_minute() {
     let c = Clone::new("t90-final");
@@ -105,7 +105,7 @@ fn a_builder_whose_final_message_stands_is_ended_and_read_within_the_minute() {
 
 // A builder whose last words name no STATE but whose handoff is on file is ended as well; with no handoff its closed turn is no
 // end.
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.final_message_is_its_end.
 #[test]
 fn a_builder_whose_turn_closed_after_its_handoff_is_ended() {
     let c = Clone::new("t90-handoff");
@@ -128,7 +128,7 @@ fn a_builder_whose_turn_closed_after_its_handoff_is_ended() {
 
 // What is no end: a Stop hook's words after the final message (the latest seen came 10.1 s after it), a turn not closed, a line
 // half written, a message older than the dispatch (from the builder before it in the tree), no transcript, a hand-in under it.
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.final_message_is_its_end.
 #[test]
 fn a_builder_still_at_work_is_left() {
     let c = Clone::new("t90-left");
@@ -155,7 +155,7 @@ fn a_builder_still_at_work_is_left() {
 
 // A builder's launch is timed by its prompt file's write, not by its dispatch line's earlier time: a final message that the
 // builder ahead of it in the tree said between the two is no end of its own, and one said after its launch is.
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.final_message_is_its_end.
 #[test]
 fn a_final_message_older_than_the_launch_is_the_builder_s_before_it() {
     let c = Clone::new("t90-launch");
@@ -177,7 +177,7 @@ fn a_final_message_older_than_the_launch_is_the_builder_s_before_it() {
     assert_eq!(reaps(&made).len(), 1, "{made:?}");
 }
 
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.final_message_is_its_end.
 #[test]
 fn a_builder_whose_hand_in_still_runs_under_it_is_left() {
     let c = Clone::new("t90-hand-in");
@@ -197,7 +197,7 @@ fn a_builder_whose_hand_in_still_runs_under_it_is_left() {
 }
 
 // A batch's fix-up builder is ended the same way, its moves keyed by its batch.
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.final_message_is_its_end.
 #[test]
 fn a_fix_up_builder_whose_final_message_stands_is_ended_keyed_by_its_batch() {
     let c = Clone::new("t90-fixup");

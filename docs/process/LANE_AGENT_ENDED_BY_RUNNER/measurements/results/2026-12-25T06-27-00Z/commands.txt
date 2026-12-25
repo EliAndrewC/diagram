@@ -1,0 +1,5 @@
+# at ed9aa7b5ee, 2026-12-25T06:27Z; L=/diagram/.git/l7r-lane/lane.jsonl
+jq -rc 'select(.event=="move" and .move=="run-ended" and .utc>="2026-12-13")|.utc' $L | wc -l
+jq -rc 'select(.event=="move" and .move=="reap" and .utc>="2026-12-13")|[.why,.signal]|@tsv' $L | sort | uniq -c
+# the same two from 2026-12-19T21:00, after 494 T90 was handed in
+python3 -I last_turns.py "its transcript stood silent" "its final message stands"

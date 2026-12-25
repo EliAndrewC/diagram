@@ -1,0 +1,322 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/audits/lane-agent-reap.md",
+      "citation": "<!-- PROCESS: LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it -->"
+    },
+    {
+      "file": "docs/process/audits/lane-agent-reap.md",
+      "citation": "<!-- PROCESS: LANE_AGENT_ENDED_BY_RUNNER.final_message_is_its_end -->"
+    },
+    {
+      "file": "docs/process/audits/lane-agent-reap.md",
+      "citation": "<!-- PROCESS: LANE_AGENT_ENDED_BY_RUNNER.own_make_holds_end -->"
+    },
+    {
+      "file": "docs/process/audits/lane-agent-reap.md",
+      "citation": "<!-- PROCESS: LANE_AGENT_ENDED_BY_RUNNER.term_then_kill -->"
+    },
+    {
+      "file": "docs/process/audits/silent-builder.md",
+      "citation": "<!-- PROCESS: LANE_AGENT_ENDED_BY_RUNNER.silent_ended -->"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier.rs",
+      "citation": "// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/finished.rs",
+      "citation": "// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.final_message_is_its_end"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/finished.rs",
+      "citation": "// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.final_message_is_its_end"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/finished.rs",
+      "citation": "// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.final_message_is_its_end"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/reap.rs",
+      "citation": "// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/reap.rs",
+      "citation": "// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/reap.rs",
+      "citation": "// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.term_then_kill"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/reap.rs",
+      "citation": "// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.term_then_kill"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run.rs",
+      "citation": "// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/report.rs",
+      "citation": "// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/report.rs",
+      "citation": "// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.own_make_holds_end"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/silent.rs",
+      "citation": "// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.silent_ended"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/silent.rs",
+      "citation": "// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.silent_ended"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/silent.rs",
+      "citation": "// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.silent_work_briefed_again"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/silent.rs",
+      "citation": "// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.silent_work_briefed_again"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/lane_wake/silent.rs",
+      "citation": "// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.silent_ended"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/lane_wake/silent.rs",
+      "citation": "// PROCESS: LANE_AGENT_ENDED_BY_RUNNER.silent_ended"
+    }
+  ],
+  "named_by": [
+    "docs/process/AGENT_STALL_REPORTED/refs.json",
+    "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/HEADLESS_SESSION_RESUMED/refs.json",
+    "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
+    "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+    "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+    "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/POOL_TREES_KEPT_BUSY/why.md",
+    "docs/process/STALLED_SESSION_MARKED/refs.json",
+    "docs/process/audits/lane-agent-reap.md",
+    "docs/process/audits/silent-builder.md",
+    "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/finished.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/finished/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/reap.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/reap/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/report.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/draft.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/finished.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/withdrawn.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/silent.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/silent/tests.rs",
+    "rust/guard/shared/lane/src/lane_wake/silent.rs",
+    "rust/guard/shared/lane/src/lane_wake/silent/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/LANE_AGENT_ENDED_BY_RUNNER/history.md",
+      "name": "477 T05"
+    },
+    {
+      "file": "docs/process/LANE_AGENT_ENDED_BY_RUNNER/history.md",
+      "name": "477 T12"
+    },
+    {
+      "file": "docs/process/LANE_AGENT_ENDED_BY_RUNNER/history.md",
+      "name": "477 T509"
+    },
+    {
+      "file": "docs/process/LANE_AGENT_ENDED_BY_RUNNER/history.md",
+      "name": "477 T515"
+    },
+    {
+      "file": "docs/process/LANE_AGENT_ENDED_BY_RUNNER/history.md",
+      "name": "477 T693"
+    },
+    {
+      "file": "docs/process/LANE_AGENT_ENDED_BY_RUNNER/history.md",
+      "name": "494 T83"
+    },
+    {
+      "file": "docs/process/LANE_AGENT_ENDED_BY_RUNNER/history.md",
+      "name": "494 T90"
+    },
+    {
+      "file": "docs/process/LANE_AGENT_ENDED_BY_RUNNER/history.md",
+      "name": "497 T22"
+    },
+    {
+      "file": "docs/process/LANE_AGENT_ENDED_BY_RUNNER/history.md",
+      "name": "528 T24"
+    },
+    {
+      "file": "docs/process/LANE_AGENT_ENDED_BY_RUNNER/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs"
+    },
+    {
+      "file": "docs/process/LANE_AGENT_ENDED_BY_RUNNER/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/finished.rs"
+    },
+    {
+      "file": "docs/process/LANE_AGENT_ENDED_BY_RUNNER/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/reap.rs"
+    },
+    {
+      "file": "docs/process/LANE_AGENT_ENDED_BY_RUNNER/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/reap/tests.rs"
+    },
+    {
+      "file": "docs/process/LANE_AGENT_ENDED_BY_RUNNER/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/report.rs"
+    },
+    {
+      "file": "docs/process/LANE_AGENT_ENDED_BY_RUNNER/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests"
+    },
+    {
+      "file": "docs/process/LANE_AGENT_ENDED_BY_RUNNER/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests.rs"
+    },
+    {
+      "file": "docs/process/LANE_AGENT_ENDED_BY_RUNNER/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/silent.rs"
+    },
+    {
+      "file": "docs/process/LANE_AGENT_ENDED_BY_RUNNER/ident.json",
+      "name": "rust/guard/shared/lane/src/lane_wake/silent.rs"
+    },
+    {
+      "file": "docs/process/LANE_AGENT_ENDED_BY_RUNNER/ident.json",
+      "name": "rust/guard/shared/lane/src/lane_wake/silent/tests.rs"
+    },
+    {
+      "file": "docs/process/LANE_AGENT_ENDED_BY_RUNNER/measurements.jsonl",
+      "name": "494 T90"
+    },
+    {
+      "file": "docs/process/LANE_AGENT_ENDED_BY_RUNNER/measurements.jsonl",
+      "name": "497 T22"
+    },
+    {
+      "file": "docs/process/LANE_AGENT_ENDED_BY_RUNNER/measurements/results/2026-12-25T06-27-00Z/commands.txt",
+      "name": "494 T90"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/audits/lane-agent-reap.md",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it"
+    },
+    {
+      "file": "docs/process/audits/lane-agent-reap.md",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.final_message_is_its_end"
+    },
+    {
+      "file": "docs/process/audits/lane-agent-reap.md",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.own_make_holds_end"
+    },
+    {
+      "file": "docs/process/audits/lane-agent-reap.md",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.term_then_kill"
+    },
+    {
+      "file": "docs/process/audits/silent-builder.md",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.silent_ended"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier.rs",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/finished.rs",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.final_message_is_its_end"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/finished/tests.rs",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.final_message_is_its_end"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/reap.rs",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/reap.rs",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.term_then_kill"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/reap/tests.rs",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/reap/tests.rs",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.term_then_kill"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run.rs",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/report.rs",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/report.rs",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.own_make_holds_end"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests.rs",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/draft.rs",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/draft.rs",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.own_make_holds_end"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/finished.rs",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.final_message_is_its_end"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/withdrawn.rs",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/silent.rs",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.silent_ended"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/silent.rs",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.silent_work_briefed_again"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/silent/tests.rs",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.silent_ended"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/silent/tests.rs",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.silent_work_briefed_again"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/lane_wake/silent.rs",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.silent_ended"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/lane_wake/silent/tests.rs",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.silent_ended"
+    }
+  ]
+}

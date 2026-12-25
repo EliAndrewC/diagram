@@ -72,6 +72,7 @@ fn log(run_pid: u32, fix_pid: u32) -> Vec<Value> {
 
 const DISPATCHED: f64 = 1_797_220_800.0;
 
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.silent_ended.
 #[test]
 fn the_bound_is_the_knob_s_or_six_hundred_seconds() {
     assert!((bound(&|_| None) - SILENT_S).abs() < f64::EPSILON);
@@ -103,6 +104,7 @@ fn the_builders_are_the_open_run_dispatches_and_the_fixing_batch_s_moved_builder
     assert_eq!(builders(&lines, &batches(&lines)).len(), 1);
 }
 
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.silent_ended.
 #[test]
 fn a_tree_s_transcripts_are_read_three_levels_down() {
     let d = TempDir::new("t515-transcripts");
@@ -120,6 +122,7 @@ fn a_tree_s_transcripts_are_read_three_levels_down() {
 
 // A live builder whose tree's transcripts stand unwritten past the bound reads silent, its silence counted from the later of the
 // newest write and its dispatch; one written within the bound, or gone, does not.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.silent_ended.
 #[test]
 fn a_live_builder_whose_transcript_stands_unwritten_past_the_bound_reads_silent() {
     let d = TempDir::new("t515-silent");
