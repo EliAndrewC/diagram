@@ -14,6 +14,7 @@ use crate::record::bundle::py_repr;
 use crate::reviews::git;
 use l7r_gate_core::difflib::ratio;
 use l7r_gate_core::spec_dir;
+use l7r_records::features::stood::Stood;
 
 // a line with nothing after its colon is read too, so `- placement-changed:` is refused with its form, never passed over
 static OCCASION: LazyLock<Regex> =
@@ -23,15 +24,29 @@ static SECTION: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?ms)^## Occasions\s*$(?P<body>.*?)(?=^## |\z)"));
 static COMMIT_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"^Occasion:\s*(.*)$"));
 
-// The files at the base, each read by one git call and kept, since a lookup asks for one feature's `tasks.md` several times.
+// The files at the base, each read by one git call and kept, since a lookup asks for one feature's `tasks.md` several times. A file of a
+// feature is asked for by its path now and read where the feature stood there ([`Stood`]): read by the path now, every declaration of a
+// feature that the change moved to another folder would be new, and owe its reviews again.
 struct Shown<'a> {
     root: &'a Path,
     base: &'a str,
+    stood: Stood,
     seen: BTreeMap<String, Option<String>>,
 }
 
-impl Shown<'_> {
+impl<'a> Shown<'a> {
+    fn new(root: &'a Path, base: &'a str) -> Self {
+        Shown {
+            root,
+            base,
+            stood: Stood::at(root, base),
+            seen: BTreeMap::new(),
+        }
+    }
+
     fn get(&mut self, path: &str) -> Option<String> {
+        let was = self.stood.path(path);
+        let path = was.as_deref().unwrap_or(path);
         let (root, base) = (self.root, self.base);
         self.seen
             .entry(path.to_owned())
@@ -55,10 +70,11 @@ fn boxes_strict(dir: &Path) -> String {
 // Feature `spec`'s open tasks at the base (`spec` its directory from the root), a rolled-over tasks.md's parts too.
 fn boxes_at(shown: &mut Shown, spec: &str) -> String {
     let (root, base) = (shown.root, shown.base);
+    let home = shown.stood.dir(spec).to_owned();
     let cell = std::cell::RefCell::new(shown);
     let at = |rel: &str| cell.borrow_mut().get(&format!("{spec}/{rel}"));
     // and its tasks that are files of their own (498 T07)
-    l7r_records::features::task_view::open_tasks_at(&at, root, base, spec)
+    l7r_records::features::task_view::open_tasks_at(&at, root, base, &home)
 }
 
 // The bundle `make verify` judges: its feature's directory from the root and the task it starts. It is carried in by
@@ -664,11 +680,7 @@ pub(super) struct Forms {
 }
 
 pub(super) fn forms(root: &Path, base: &str, started: Option<&Started>) -> Forms {
-    let mut shown = Shown {
-        root,
-        base,
-        seen: BTreeMap::new(),
-    };
+    let mut shown = Shown::new(root, base);
     let features = active_features(root, base, &mut shown, started);
     let sources = sources(root, base, &features, &mut shown);
     let mut pool = Pool { root, names: None };
@@ -711,11 +723,7 @@ fn answers_drawn(tree: &Tree, kind: &str, arg: &str) -> bool {
 // PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared
 #[must_use]
 pub fn declared(tree: &Tree, base: &str) -> Declared {
-    let mut shown = Shown {
-        root: tree.root,
-        base,
-        seen: BTreeMap::new(),
-    };
+    let mut shown = Shown::new(tree.root, base);
     let features = active_features(tree.root, base, &mut shown, None);
     let sources = sources(tree.root, base, &features, &mut shown);
     let mut pool = Pool {

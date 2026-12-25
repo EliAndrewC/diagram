@@ -318,7 +318,11 @@ fn filed(
     let mut file = turned(&num, task, ids);
     let said = queued.cloned().unwrap_or_default();
     for paths in [&named_in(line, &with.crates), &said.files] {
-        let paths: Vec<String> = paths.iter().map(|p| with.numbered(p)).collect();
+        let paths = paths.iter().map(|p| with.numbered(p));
+        // a list of features cut short in the prose (`specs/492-, 493- and 494-`) leaves a word that names no file
+        let paths: Vec<String> = paths
+            .filter(|p| !(p.starts_with("specs/") && p.ends_with('-')))
+            .collect();
         file.list("touches", &paths);
     }
     file.list("waits-on", &said.waits);

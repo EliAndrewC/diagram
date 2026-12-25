@@ -652,3 +652,43 @@ fn a_row_by_its_feature_s_number_holds_wherever_the_feature_stands() {
     let raised = run(&dir).stderr;
     assert!(raised.contains("raises or adds"), "{raised}");
 }
+
+// A feature's part that was past the bar already is no merge's overflow when its feature moves, though the change rewrites it so far that
+// git pairs it with no old path, as git pairs none in a change past its rename limit.
+// Asserts MARKDOWN_SIZE_CAPPED.merge_passes_once.
+#[test]
+fn a_moved_feature_s_part_is_judged_against_the_folder_it_left() {
+    let rows = "{\"file\":\"F1/plan/*.md\",\"rolls\":true,\"task\":\"1 T01\"}\n";
+    let old = "specs/1-a/plan/01-x.md";
+    let dir = at_base(
+        "feature-moved",
+        &[(old, &bytes(CAP + 400)), (ROLLING, rows)],
+    );
+    std::fs::remove_dir_all(dir.join("specs/1-a")).unwrap();
+    let new = "specs/closed/features/1-a/plan/01-x.md";
+    put(&dir, new, &"y".repeat(CAP + 500));
+    git(&dir, &["add", "-A"]);
+    let said = run(&dir).stderr;
+    assert!(said.contains(&format!("{new} is 20,500 bytes")), "{said}");
+}
+
+// A feature's part past the bar moves with its feature at the size it had, and is refused where the feature stayed and the part alone
+// took another name.
+// Asserts MARKDOWN_SIZE_CAPPED.moved_part_not_grown.
+#[test]
+fn a_part_past_the_bar_moves_with_its_feature_where_it_does_not_grow() {
+    let rows = "{\"file\":\"F1/plan/*.md\",\"rolls\":true,\"task\":\"1 T01\"}\n";
+    let old = "specs/1-a/plan/01-x.md";
+    let held: &[(&str, &str)] = &[(old, &bytes(CAP + 400)), (ROLLING, rows)];
+    for (new, refused) in [
+        ("specs/closed/features/1-a/plan/01-x.md", false),
+        ("specs/1-a/plan/02-x.md", true),
+    ] {
+        let dir = at_base("part-moved", held);
+        std::fs::remove_dir_all(dir.join("specs/1-a")).unwrap();
+        put(&dir, new, &bytes(CAP + 400));
+        git(&dir, &["add", "-A"]);
+        let said = run(&dir).stderr;
+        assert_eq!(said.contains("over the 20,000-byte bar"), refused, "{said}");
+    }
+}

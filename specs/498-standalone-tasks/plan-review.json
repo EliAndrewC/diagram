@@ -408,6 +408,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T40 (a moved feature is judged against the folder it left, and the move writes the process idents' lists)": {
+   "sha256": "142827c94ae7c8e8686012d00bc427abc83555a8d70ebe692c89e8a1b40a8612",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T40 Approach (checklist part A)": {
+   "sha256": "8a22914247c38c6a486bc525d3416f44270adfff2fe8aaa9777bf193126ec5b8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4049,6 +4061,110 @@
      "why": "FR-010: the work lands with no hand edit and FR-002's type survives it."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T40 (a moved feature is judged against the folder it left, and the move writes the process idents' lists)",
+    "### T40 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "shared-reader",
+     "summary": "The checks find a feature at the base through one shared reader, Stood, and three sites (spec_lint, md_size, reviews/owed/declared) use it",
+     "class": "within",
+     "why": "The task line asks that a moved file be judged against its old path in spec-lint's delta and each check that reads one the same way; it is the means of doing that."
+    },
+    {
+     "id": "read-and-left",
+     "summary": "Readers that ask by name or number already, house_style_delta, process_idents and checks reading no specs/ file are left as they are",
+     "class": "within",
+     "why": "Each is left for a stated reason that it does not misread a moved feature, so no known defect is left; process_idents is met by the lists item."
+    },
+    {
+     "id": "by-name",
+     "summary": "The feature is matched by its directory name, not its number",
+     "class": "within",
+     "why": "FR-008 keeps each directory name through the move, so every moved feature is found; it keeps two features sharing number 196 apart."
+    },
+    {
+     "id": "no-rename-limit",
+     "summary": "Git's rename limit is not raised",
+     "class": "within",
+     "why": "A choice of means; the outcome asked, judgment against the old path, is reached by name."
+    },
+    {
+     "id": "recipe-writes-lists",
+     "summary": "The make specs-move recipe, not the move's own code, refreshes and stages the refs.json lists; a failed write leaves the move staged and the recipe red",
+     "class": "within",
+     "why": "The task line asks that the refs be written with the move, and they are, in the same command; a failure is reported and can be finished by rerunning the check."
+    },
+    {
+     "id": "real-move-only",
+     "summary": "The lists are written only after a real move that did not stop; a dry run writes none",
+     "class": "within",
+     "why": "A dry run or a stopped move has no finished move whose lists would be stale."
+    },
+    {
+     "id": "new-faults-still-found",
+     "summary": "Each site's test moves a feature, finds nothing new, then adds one fault and finds it; no rule loosened for a feature that stays",
+     "class": "within",
+     "why": "Keeps the checks doing their job on moved features, as asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T40 (a moved feature is judged against the folder it left, and the move writes the process idents' lists)",
+    "### T40 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A part already over the size bar passes at the size it had when its feature changed folder; one that grew, or was renamed where its feature stayed, is still refused",
+     "class": "within",
+     "why": "It is the task line's 'a moved file is judged against its old path' applied to size. FR-009 leaves archives and closed features' text as written, and FR-012 wants closing to move the feature with no step to remember, which a refusal here would break. Features that stay are judged as before."
+    },
+    {
+     "id": "D2",
+     "summary": "The move leaves a path cut short in prose ('specs/492-') out of a task's touches, the prose left as it is",
+     "class": "within",
+     "why": "FR-009 covers specs/NNN-<name> and the pattern forms; the stump has no name and points at no file, so no path is left to go stale, and the feature's number still stands in the prose. A stump in touches names nothing and is refused by spec-paths."
+    },
+    {
+     "id": "D3",
+     "summary": "A feature is found at the base by its name, not by its number alone",
+     "class": "within",
+     "why": "Two features can hold one number; FR-008 keeps the directory name through the move, so the name finds the same feature. References by number (FR-006) are untouched."
+    },
+    {
+     "id": "D4",
+     "summary": "One shared reader, Stood, used at three sites; the rename limit is not raised",
+     "class": "within",
+     "why": "How the task line's old-path judgment is built; nothing asked is left out."
+    },
+    {
+     "id": "D5",
+     "summary": "Readers listed as 'read and left' are not changed",
+     "class": "within",
+     "why": "Each is left with a stated reason it does not take a moved feature for a new one, so the task line's 'each check that reads one the same way' is covered."
+    },
+    {
+     "id": "D6",
+     "summary": "The make recipe writes and stages the refs.json lists after a real move; a dry run writes none; a failed writing leaves the move staged and the recipe red",
+     "class": "within",
+     "why": "The refs are written with the move, as the task line asks; a failure is shown, not hidden."
+    },
+    {
+     "id": "D7",
+     "summary": "Done is a test for each site plus the checks run on a scratch clone the move was made in; lands after T12 and before T13",
+     "class": "within",
+     "why": "Matches the task line's order and tests the landing it exists for."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4880,6 +4996,56 @@
      "summary": "A standalone file changed in an old-layout tree is laid over the tip's field by field, so the tip's type is kept",
      "class": "within",
      "why": "FR-010: the work lands with no hand edit and FR-002's type survives it."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T40": {
+   "section_sha256": "2b0531fe8114b64898b31522f2181235b0963e57437ae69439ed012855751a00",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "shared-reader",
+     "summary": "The checks find a feature at the base through one shared reader, Stood, and three sites (spec_lint, md_size, reviews/owed/declared) use it",
+     "class": "within",
+     "why": "The task line asks that a moved file be judged against its old path in spec-lint's delta and each check that reads one the same way; it is the means of doing that."
+    },
+    {
+     "id": "read-and-left",
+     "summary": "Readers that ask by name or number already, house_style_delta, process_idents and checks reading no specs/ file are left as they are",
+     "class": "within",
+     "why": "Each is left for a stated reason that it does not misread a moved feature, so no known defect is left; process_idents is met by the lists item."
+    },
+    {
+     "id": "by-name",
+     "summary": "The feature is matched by its directory name, not its number",
+     "class": "within",
+     "why": "FR-008 keeps each directory name through the move, so every moved feature is found; it keeps two features sharing number 196 apart."
+    },
+    {
+     "id": "no-rename-limit",
+     "summary": "Git's rename limit is not raised",
+     "class": "within",
+     "why": "A choice of means; the outcome asked, judgment against the old path, is reached by name."
+    },
+    {
+     "id": "recipe-writes-lists",
+     "summary": "The make specs-move recipe, not the move's own code, refreshes and stages the refs.json lists; a failed write leaves the move staged and the recipe red",
+     "class": "within",
+     "why": "The task line asks that the refs be written with the move, and they are, in the same command; a failure is reported and can be finished by rerunning the check."
+    },
+    {
+     "id": "real-move-only",
+     "summary": "The lists are written only after a real move that did not stop; a dry run writes none",
+     "class": "within",
+     "why": "A dry run or a stopped move has no finished move whose lists would be stale."
+    },
+    {
+     "id": "new-faults-still-found",
+     "summary": "Each site's test moves a feature, finds nothing new, then adds one fault and finds it; no rule loosened for a feature that stays",
+     "class": "within",
+     "why": "Keeps the checks doing their job on moved features, as asked."
     }
    ],
    "verdict": "CLEAR"

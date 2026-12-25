@@ -371,6 +371,28 @@ fn a_task_ticked_in_a_split_archive_at_the_base_answers_nothing() {
     );
 }
 
+// A feature that the change moves to another folder brings none of its old declarations with it: its line naming a map that has left the
+// pool, refused where it is new, is the base's at the old path. A line added with the move is still read.
+// Asserts REVIEW_OWED_ON_OCCASION.occasion_declared.
+#[test]
+fn a_moved_feature_s_declarations_are_the_base_s() {
+    let r = repo("t40-moved");
+    let old = "- [ ] T236 the reed strip\n\n## Occasions\n\n- new-form: nowhere - T234: landed\n";
+    feature(&r, "449-r", old);
+    commit(&r, "base");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
+    std::fs::create_dir_all(r.join("specs/open/features")).unwrap();
+    let new = "specs/open/features/449-r";
+    std::fs::rename(r.join("specs/449-r"), r.join(new)).unwrap();
+    gits(&r, "git add -A");
+    assert_eq!(check_declared(&r), None);
+    let more = format!("{old}- new-form: elsewhere - T236: new\n");
+    put(&r, &format!("{new}/tasks.md"), &more);
+    let refusal = check_declared(&r).unwrap();
+    assert!(refusal.contains("`elsewhere`"), "{refusal}");
+    assert!(!refusal.contains("`nowhere`"), "{refusal}");
+}
+
 // A declaration naming a map that is no pool map or sheet (`well on nowhere`) would be a unit on no map. A map's NAME is checkable with
 // no redraw (the pool walk alone), so it is refused with its form, naming the pool's closest maps, and owes no unit; a tweak's commit
 // line so formed is a problem line, never refused. An element not drawn on a real map is not refused here: it may be new to the map, its

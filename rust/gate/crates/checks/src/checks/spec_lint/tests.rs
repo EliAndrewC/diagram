@@ -913,3 +913,42 @@ fn check_2_reaches_the_whole_tree_from_the_new_layout() {
     let found = checks_one_to_four(&dir).join("\n");
     assert!(found.contains("docs/outside.md"), "{found}");
 }
+
+// A feature moved to another folder of `specs/` is judged on what the change adds to it, not on what it held at its old path: nothing
+// where it only moved, and the one new finding where the change adds one. The withdrawn text of a file that moved too is the base's.
+// Asserts SPEC_LINTED_BEFORE_REVIEW.landed_spec_delta and SPEC_LINTED_BEFORE_REVIEW.touched_files_whole.
+#[test]
+fn a_moved_feature_is_judged_against_the_folder_it_left() {
+    let root = scratch("spec-lint-moved");
+    let spec = "# x\n\n## Functional requirements\n\n**FR-001** A thing.\n\n**FR-002** Old, named by nothing.\n";
+    put(&root, "specs/200-ours/spec.md", spec);
+    put(&root, "specs/200-ours/tasks.md", TASK);
+    let withdrawn = "# R\n\nWITHDRAWN: the 22 ft clearance\n";
+    put(&root, "specs/200-ours/research.md", withdrawn);
+    put(&root, "specs/201-other/notes.md", "the 22 ft clearance\n");
+    git(&root, &["init", "-q", "-b", "main"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "landed"]);
+    git(&root, &["update-ref", "refs/heads/develop", "HEAD"]);
+    std::fs::create_dir_all(root.join("specs/closed/features")).unwrap();
+    for n in ["200-ours", "201-other"] {
+        let to = root.join("specs/closed/features").join(n);
+        std::fs::rename(root.join("specs").join(n), to).unwrap();
+    }
+    git(&root, &["add", "-A"]);
+    let top = root.display().to_string();
+    let ours = "specs/closed/features/200-ours";
+    let whole = checks_one_to_four(&root.join(ours)).join("\n");
+    assert!(whole.contains("FR-002") && whole.contains("still standing"));
+    for asked in ["--delta", "--touched"] {
+        let done = cli(&owned(&[asked, &top]));
+        assert_eq!(done.code, 0, "{asked}: {}", done.stdout);
+    }
+    let more = format!("{spec}\n**FR-003** New, named by nothing.\n");
+    put(&root, &format!("{ours}/spec.md"), &more);
+    for asked in ["--delta", "--touched"] {
+        let done = cli(&owned(&[asked, &top])).stdout;
+        assert!(done.contains("FR-003 is named by no"), "{asked}: {done}");
+        assert!(done.contains("spec-lint: 1 finding(s)"), "{asked}: {done}");
+    }
+}

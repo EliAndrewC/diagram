@@ -130,3 +130,12 @@
   lint runs and what it sets aside, for their checks as for its own.
 - **Rejected**: rules here: those files are damaged by merges and hand edits at any time, not found by a spec review.
 - **Reopens**: a check of the lint that no decision's card holds.
+
+## 2026-12-25: a moved feature is judged against the folder it left (498 T40)
+
+- **Weighed**: how `landed_spec_delta` finds a feature at the base once it changes its folder. The base was asked for the new path and held
+  nothing there, so the feature was judged whole: 3,725 lines of findings on a scratch clone after `make specs-move`, observed 2026-12-25,
+  method: `check spec-lint --delta` on that clone (498 T12's report).
+- **Taken**: the feature found at the base by its name, and the base's copy laid at the new path, so both runs name a file alike.
+- **Rejected**: git's own pairing of renamed files. It pairs no edited file once a change passes `diff.renameLimit`, as this one does.
+- **Reopens**: a finding a change did not add, refused in a feature that moved.

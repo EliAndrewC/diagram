@@ -838,6 +838,10 @@
     },
     {
       "file": "rust/gate/crates/reviews/src/reviews/owed/tests/declared.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.occasion_declared"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/tests/declared.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.undeclared_refused"
     },
     {

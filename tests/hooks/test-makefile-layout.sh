@@ -255,7 +255,8 @@ cat > "$N/scripts/gates/l7r-gate.sh" <<EOF
 #!/usr/bin/env bash
 case "\$1" in
   find) [ "\$2" = 140 ] || { echo "find: no feature \$2" >&2; exit 3; }; echo specs/open/features/140-x ;;
-  record) echo "\$*" >> "$T/calls" ;;
+  record | check) echo "\$*" >> "$T/calls" ;;
+  specs-move) echo "\$*" >> "$T/calls"; [ ! -e "$T/stops" ] ;;
 esac
 EOF
 chmod +x "$N/scripts/gates/l7r-gate.sh"; g init -q "$N"
@@ -271,6 +272,17 @@ for t in found-list "found-close ROWS=3 TASK=T61" use-feature; do
   ok "$t of a number no feature has: refused with the lookup's words" '[ "$RC" != 0 ] && [ ! -e "$T/calls" ] && case $OUT in *"find: no feature 141"*) true ;; *) false ;; esac'
 done
 ok "...the pointer left as it was" 'cmp -s "$N/.tooling/feature.json" "$T/pointer"'
+
+echo "case: make specs-move writes the refs.json its moved files change (498 T40), a dry run and a move that stopped none"
+mkdir -p "$N/docs/process/X"; echo "{}" > "$N/docs/process/X/refs.json"
+rm -f "$T/calls"; run "$N" specs-move
+ok "after the move, against the commit it began from" '[ "$RC" = 0 ] && [ "$(cat "$T/calls")" = "specs-move
+check process-idents --refresh-work HEAD $N" ]'
+ok "...and staged with it" '[ "$(git -C "$N" diff --cached --name-only 2>/dev/null)" = docs/process/X/refs.json ]'
+rm -f "$T/calls"; run "$N" specs-move DRY=1
+ok "a dry run writes none" '[ "$RC" = 0 ] && [ "$(cat "$T/calls")" = "specs-move --dry-run" ]'
+rm -f "$T/calls"; touch "$T/stops"; run "$N" specs-move
+ok "nor does a move that stopped" '[ "$RC" != 0 ] && [ "$(cat "$T/calls")" = "specs-move" ]'
 
 echo
 echo "$PASS passed, $FAIL failed"

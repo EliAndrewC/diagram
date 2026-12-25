@@ -19,6 +19,7 @@ No tracked Markdown file grows past 20,000 bytes, and one that a tool appends to
 - `ledger_rolled_at_merge`: a carry's merge, or a filing onto `staging`, that leaves a part of the review ledger past the bar moves the
   newest rows into the month's last part or a new one. A pull's merge does not.
 - `merge_passes_once`: a part of a rolling series passes up to 40,000 bytes where the base's copy was within the bar or there is none.
+- `moved_part_not_grown`: a part over the bar passes when its feature changes folder in `specs/` and the part is no larger than it was there.
 
 No rule has an escape. By hand: `make plan-split F=<feature>`, `make request-split F=<feature>`. A feature's finished records are
 cut by `docs/process/PLAN_READ_BY_SECTION/`.

@@ -23,6 +23,10 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/md_size.rs",
+      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.moved_part_not_grown"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/md_size.rs",
       "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.one_writer_rolls"
     },
     {
@@ -200,6 +204,10 @@
     },
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
+      "name": "498 T40"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
       "name": "500 T45"
     },
     {
@@ -346,6 +354,10 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/md_size.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.moved_part_not_grown"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/md_size.rs",
       "rule": "MARKDOWN_SIZE_CAPPED.one_writer_rolls"
     },
     {
@@ -363,6 +375,10 @@
     {
       "file": "rust/gate/crates/checks/src/checks/md_size/tests.rs",
       "rule": "MARKDOWN_SIZE_CAPPED.merge_passes_once"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/md_size/tests.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.moved_part_not_grown"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/md_size/tests.rs",

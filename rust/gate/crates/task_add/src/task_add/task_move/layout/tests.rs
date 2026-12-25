@@ -47,7 +47,7 @@ fn world(dir: &TempDir) -> std::path::PathBuf {
         "# Plan\n\n### T01 (why)\n\nAs T02 says, in specs/498-real/spec.md.\n",
     );
     put(&root, "specs/498-real/spec.md", SPEC);
-    put(&root, "specs/498-real/tasks.md", "# Tasks\n\nWhat is no task.\n\n- [ ] T04 a hook read by specs/498-real/plan.md\n      research: rendering\n- [ ] T05 a lint\n- [x] T06 ticked by hand\n- [x] T07 Withdrawn: folded into T05\n");
+    put(&root, "specs/498-real/tasks.md", "# Tasks\n\nWhat is no task.\n\n- [ ] T04 a hook read by specs/498-real/plan.md\n      research: rendering\n- [ ] T05 a lint\n- [x] T06 ticked by hand, in specs/499-, 498- and docs/a.md\n- [x] T07 Withdrawn: folded into T05\n");
     let plan = "# Plan\n\n**D1 - a decision**.\n\n### T04 (why)\n\nA step.\n";
     put(&root, "specs/498-real/plan.md", plan);
     let sha = sha256::hex(task_sections(plan)["T04"].as_bytes());
@@ -167,6 +167,8 @@ fn a_repository_is_moved_whole_and_its_dry_run_says_the_same_and_writes_nothing(
     // a ticked box with no verify line is a closed task, not an open one in the wrong folder
     let shut = |t: &str| read(&root, &format!("{real}/tasks/closed/F498.{t}.md"));
     has(&shut("T06"), "\nverify: closed before the move");
+    // a path the prose cut short names no file, so it is no file the task touches
+    has(&shut("T06"), "\ntouches: docs/a.md\n");
     has(&shut("T07"), "\nwithdrawn: closed before the move");
     assert!(task_view::of_dir(&root.join(real))
         .iter()

@@ -12,7 +12,7 @@ meant to read had passed 4 MB before anyone looked.
 - `appender_rolls`: whoever runs a tool did not choose the length of its file, so refusing them teaches nothing; the tool has to
   start the next part. The declaration tells the check which advice to print.
 - `units_moved_whole`: the parts are read by section and edited in place, and the request holds the GM's words, so no unit is cut or
-  reworded, even where that leaves a part over the bar. The check then names that part, and `merge_passes_once` alone lets it by.
+  reworded, even where that leaves a part over the bar. The check then names that part, and `merge_passes_once` lets it by.
   - After a roll-over the file keeps at most half the bar, `KEEP`, and a part is packed to half, `FILL`, each 10,000 bytes and a
     GUESS: room for filings before the next one, and for a builder to fill in a section. The request's parts are packed to the bar,
     since nobody edits them. The newest unit always stays, except in a request, where every section moves.
@@ -33,6 +33,8 @@ meant to read had passed 4 MB before anyone looked.
   the next part before they leave the first, so a write that fails loses none. A pull's merge is left out because git gives a merge
   driver one path to write, and a second part would be in no commit; the next filing rolls that part over. Why the newest rows
   are the ones moved is not recorded.
+- `moved_part_not_grown`: a move adds nothing to a part, and a feature moves each time that it closes. A part let by once, or of one long
+  unit, would stop that move until someone cut a finished record.
 - `merge_passes_once`: two sides that each append within the bar can merge into a part over it, by nobody's fault. Two copies
   within the bar hold at most twice the bar, `MERGED`, 40,000 bytes: arithmetic, not a measurement. The next change that touches the part
   finds it over the bar at its base, and is refused unless it brings the part back within.

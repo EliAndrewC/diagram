@@ -27,6 +27,7 @@ use l7r_base::layout::WORKTREES;
 use l7r_hooks::guards::feature_approval_hooks::{
     form_problem, FIRST as APPROVAL_FIRST, FORM as APPROVAL_FORM,
 };
+use l7r_records::features::stood::Stood;
 use serde_json::Value;
 
 use super::spec_figures::{check_measured_figures, figure_source, is_check5, FIGURE};
@@ -641,7 +642,8 @@ pub fn introduced(now: Vec<String>, before: &[String]) -> Vec<String> {
 }
 
 // The findings on a spec directory as it stood at `base`, or None when it did not exist there. A push that changes a landed spec is
-// judged on what it introduces, not on rules added after that spec landed.
+// judged on what it introduces, not on rules added after that spec landed. The feature is found there by its name
+// (`features::stood`), so one the change moved to another folder is judged against the folder it left.
 // PROCESS: SPEC_LINTED_BEFORE_REVIEW.landed_spec_delta
 fn at_base(root: &Path, base: &str, spec_dir: &Path) -> Option<Vec<String>> {
     let top = std::fs::canonicalize(root).unwrap_or_default();
@@ -651,7 +653,9 @@ fn at_base(root: &Path, base: &str, spec_dir: &Path) -> Option<Vec<String>> {
         .unwrap_or(&full)
         .to_string_lossy()
         .into_owned();
-    let listing = git_text(root, &["ls-tree", "-r", "--name-only", base, "--", &rel]);
+    let stood = Stood::at(root, base);
+    let old = stood.dir(&rel);
+    let listing = git_text(root, &["ls-tree", "-r", "--name-only", base, "--", old]);
     if listing.trim().is_empty() {
         return None;
     }
@@ -663,19 +667,22 @@ fn at_base(root: &Path, base: &str, spec_dir: &Path) -> Option<Vec<String>> {
                 .arg(root)
                 .args(["show", &format!("{base}:{name}")]),
         );
-        let dest = dir.join(name);
+        // laid where the feature stands now, so that both runs name one file by one path
+        let within = name.strip_prefix(old).unwrap_or(name);
+        let dest = dir.join(&rel).join(within.trim_start_matches('/'));
         let _ = std::fs::create_dir_all(dest.parent().unwrap_or(&dir));
         let _ = std::fs::write(dest, shown.map(|o| o.stdout).unwrap_or_default());
     }
     // check 2 reads the base's tree, so withdrawn text the change itself puts back is not counted as held at base
-    let own = format!("{}/research.md", rel.trim_end_matches('/'));
+    let own = format!("{}/research.md", old);
     let found = lint_in(&dir.join(&rel), &Tree::At { root, base, own });
     let _ = std::fs::remove_dir_all(&dir);
     Some(found)
 }
 
 // Every file under `specs/` the delta against the merge base touches, untracked ones too, relative to the tree's top; at a hand-in,
-// the delta against the base it names (`l7r_gate_core::delta_base`).
+// the delta against the base it names (`l7r_gate_core::delta_base`). A moved file is there by both its paths, so that what the base
+// held at the old one is counted for the new.
 fn touched_spec_files(root: &Path) -> (PathBuf, Vec<String>) {
     let top = std::fs::canonicalize(root).unwrap_or_default();
     let base = l7r_gate_core::delta_base::of(&top);
@@ -684,7 +691,7 @@ fn touched_spec_files(root: &Path) -> (PathBuf, Vec<String>) {
     } else {
         base.trim()
     };
-    let mut names = git_text(&top, &["diff", "--name-only", base]);
+    let mut names = git_text(&top, &["diff", "--no-renames", "--name-only", base]);
     names += &l7r_base::untracked::lines(&top);
     let files = names
         .split_whitespace()

@@ -10,7 +10,7 @@
 // A file moved by `git mv` keeps its row, the row's path changed in the same change. The baseline only shrinks against the change's base,
 // as `docs/settings/process-citation-baseline.jsonl` does. `--report` lists every tracked .md over the bar, judging nothing.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
@@ -25,8 +25,9 @@ pub(super) const USAGE_LOG_TOOL: &str = "check-md-size";
 use super::MD_SIZE_CAP as CAP;
 // One row `{"file","bytes"}` per .md that was over the bar when the check began.
 pub(super) use l7r_records::features::archive::size_row::BASELINE;
-use l7r_records::features::lookup::{features, At, Feature, Which};
+use l7r_records::features::lookup::{features, read, At, Feature, Which};
 use l7r_records::features::spec_dir::placed;
+use l7r_records::features::stood::Stood;
 // One row `{"file","rolls","task"}` per file or series a tool appends to, `file` a path or a glob (`*` crosses `/`).
 // PROCESS: MARKDOWN_SIZE_CAPPED.appender_rolls
 pub(super) const ROLLING: &str = "docs/settings/md-rolling.jsonl";
@@ -110,7 +111,8 @@ fn baseline(homes: &[Feature], text: &str, bad: &mut String) -> BTreeMap<String,
         .collect()
 }
 
-// Each .md the change adds or edits since `base`, with the path a rename moved it from.
+// Each .md the change adds or edits since `base`, with the path a move took it from: a feature's file by where
+// its feature stood ([`Stood`]), which a move too large for git to pair needs, any other as git pairs it.
 fn touched(root: &Path, base: &str) -> Vec<(String, Option<String>)> {
     let diffed = git_z(
         root,
@@ -131,6 +133,15 @@ fn touched(root: &Path, base: &str) -> Vec<(String, Option<String>)> {
     let new = l7r_base::untracked::under(root, &["*.md"]);
     out.extend(new.into_iter().map(|n| (n, None)));
     out.retain(|(n, _)| root.join(n).is_file());
+    let stood = Stood::at(root, base);
+    let moved: Vec<Option<String>> = out.iter().map(|(n, _)| stood.path(n)).collect();
+    if moved.iter().any(Option::is_some) {
+        let names = ["ls-tree", "-r", "-z", "--name-only", "--full-tree", base];
+        let held: BTreeSet<String> = git_z(root, &names).into_iter().flatten().collect();
+        for ((_, from), old) in out.iter_mut().zip(moved) {
+            *from = old.filter(|o| held.contains(o)).or(from.take());
+        }
+    }
     out
 }
 
@@ -218,8 +229,11 @@ fn judge(
         if r.rolls {
             // a merge's overflow, let through once ([`MERGED`]), for a part the base lacks too
             let merged = was.is_none_or(|w| w <= CAP) && n <= MERGED;
-            // a part already over the bar when the check began holds to its baseline row, as any baseline file does
-            let held = row.is_some_and(|b| n <= b);
+            // PROCESS: MARKDOWN_SIZE_CAPPED.moved_part_not_grown
+            // a part already over the bar when the check began holds to its baseline row, as any baseline file does, and one whose
+            // feature moved to the size it had there: a move adds nothing to it
+            let held = row.is_some_and(|b| n <= b)
+                || from.is_some_and(|o| feature_moved(o, file)) && was.is_some_and(|w| n <= w);
             return (n > CAP && !merged && !held).then(|| format!("md-size: {file} is {bytes} bytes, over the {}-byte bar, a file of the rolling series {} whose tool rolls over - start its next file at the bar, as its tool does, and write the rest there{}.\n", with_commas(CAP), r.file, by_hand(file)));
         }
         let limit = row.unwrap_or(CAP);
@@ -238,6 +252,12 @@ fn judge(
         return Some(format!("md-size: {file} was moved from {old}, whose {BASELINE} row still names {old} - change the row's path to {file} in this change.\n"));
     }
     Some(format!("md-size: {file} is {bytes} bytes, over the {}-byte bar - {}.\n", with_commas(CAP), split(file, &format!("split it into files each within the bar, by topic or by date; a file a tool appends to rolls over instead: declare it in {ROLLING} with its roll-over task"))))
+}
+
+// Whether `new` is the file `old` of the same feature, in the folder of `specs/` the feature moved to.
+fn feature_moved(old: &str, new: &str) -> bool {
+    let named = |p| read(p).map(|r| (r.unit.name().to_owned(), r.file.to_owned()));
+    old != new && named(new).is_some_and(|n| named(old) == Some(n))
 }
 
 // The baseline's rows the base's copy lacks or holds lower, a moved file's row matched to its old path's.
@@ -360,20 +380,20 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
             Outcome::refuse(err)
         };
     }
-    let changed = touched(root, if base.is_empty() { "HEAD" } else { &base });
+    let since = if base.is_empty() { "HEAD" } else { &base };
+    let changed = touched(root, since);
     for (file, from) in &changed {
+        let bytes = size(root, file);
+        // asked for a file past the bar alone, the one kind it decides: a change can touch thousands
+        let was = (bytes > CAP).then(|| base_size(root, since, from.as_ref().unwrap_or(file)));
         err.extend(judge(
             file,
-            size(root, file),
+            bytes,
             &listed,
             &rolling,
             from.as_deref(),
             // a moved file is asked of the base by its old path, so that one already past the bar is not taken for a part the base lacks
-            base_size(
-                root,
-                if base.is_empty() { "HEAD" } else { &base },
-                from.as_ref().unwrap_or(file),
-            ),
+            was.flatten(),
         ));
     }
     let moved: BTreeMap<&str, &str> = changed

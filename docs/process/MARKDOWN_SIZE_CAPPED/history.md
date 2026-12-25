@@ -70,3 +70,13 @@
 - **Taken**: this one, as weighed together: each exists to keep a file within the bar.
 - **Rejected**: `CHECK_PASS_OWES_LEDGER_ROW`: it says which rows are owed and what they hold, not which file they stand in.
 - **Reopens**: a roll-over changed for a reason other than the bar.
+
+## 2026-12-25: a part over the bar moves with its feature (498 T40)
+
+- **Weighed**: what a move of a feature to another folder of `specs/` owes for a part that was over the bar already, with no baseline row.
+  On a scratch clone where `make specs-move` ran, two archived plan parts were refused, of 24,890 and 37,072 bytes, each unchanged, observed
+  2026-12-25, method: `check md-size` against the commit before the move.
+- **Taken**: `moved_part_not_grown`.
+- **Rejected**: a baseline row for each. No row is ever added, and the next merge makes another such part.
+- **Rejected**: the two parts split by hand. It mends those two alone, and each feature that closes can bring another.
+- **Reopens**: a part that grew passed as moved.
