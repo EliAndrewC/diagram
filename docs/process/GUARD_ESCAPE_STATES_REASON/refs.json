@@ -159,6 +159,8 @@
     "docs/process/SESSION_WRITES_IN_OWN_TREE/why.md",
     "docs/process/SHELL_COMMAND_CHECKED_FIRST/refs.json",
     "docs/process/SHELL_COMMAND_CHECKED_FIRST/why.md",
+    "docs/process/STALE_TERMS_SEARCHED/refs.json",
+    "docs/process/STALE_TERMS_SEARCHED/why.md",
     "docs/process/STATIC_RUNS_PER_TASK/refs.json",
     "docs/process/STATIC_RUNS_PER_TASK/why.md",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",

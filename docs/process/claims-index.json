@@ -3653,6 +3653,45 @@
   "triaged": "2026-12-20",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/spec-amend.md::Draft (the first message)#STALE_TERMS_SEARCHED": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: STALE_TERMS_SEARCHED.searched_by_hand -->",
+  "code": "6642788e8eb51411",
+  "note": "runs the search on a changed value before the commit step",
+  "pages": {
+   "STALE_TERMS_SEARCHED": {
+    "blocks": [
+     "81c1c1cb1f76d5ca",
+     "16842272642f547f",
+     "fed97f60933beef9",
+     "4f080f513058ef60",
+     "466f9dcd87242900",
+     "1852056c3b3e666c",
+     "0d230e9738c9e25c",
+     "539dfc32086fc827",
+     "6e826a2b9f2389b2",
+     "c10414e7e2d6ab46",
+     "ba1bb1c3b64317cf",
+     "98c01267fc2b2165",
+     "fa538318af3a551c",
+     "90ca7bd62abbb550",
+     "ebd2aed199d7690b",
+     "eb1bc5bd12caee01",
+     "f4385e293d918dba",
+     "8bc0daa870c86be7",
+     "8cb6fe76b8b9b391",
+     "8ea9b15c94fc7462",
+     "1ca38ad98bd889b2",
+     "ee9e37fe3d7f1903",
+     "9c52a521fee3c9d0"
+    ],
+    "ident": "6b12d703a159495e"
+   }
+  },
+  "research": "24625fdf59e2c98b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/spec-amend.md::Draft (the first message)#WHO_MAY_WRITE_WHERE": {
   "checked": "2026-12-18",
   "claim": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature -->",
@@ -8763,6 +8802,45 @@
    }
   },
   "research": "4697da6b35a15bf1",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::stale-terms#STALE_TERMS_SEARCHED": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: STALE_TERMS_SEARCHED.searched_by_hand",
+  "code": "198ec208dcbc2d34",
+  "note": "F and AGAINST as stated; candidates do not fail the target",
+  "pages": {
+   "STALE_TERMS_SEARCHED": {
+    "blocks": [
+     "81c1c1cb1f76d5ca",
+     "16842272642f547f",
+     "fed97f60933beef9",
+     "4f080f513058ef60",
+     "466f9dcd87242900",
+     "1852056c3b3e666c",
+     "0d230e9738c9e25c",
+     "539dfc32086fc827",
+     "6e826a2b9f2389b2",
+     "c10414e7e2d6ab46",
+     "ba1bb1c3b64317cf",
+     "98c01267fc2b2165",
+     "fa538318af3a551c",
+     "90ca7bd62abbb550",
+     "ebd2aed199d7690b",
+     "eb1bc5bd12caee01",
+     "f4385e293d918dba",
+     "8bc0daa870c86be7",
+     "8cb6fe76b8b9b391",
+     "8ea9b15c94fc7462",
+     "1ca38ad98bd889b2",
+     "ee9e37fe3d7f1903",
+     "9c52a521fee3c9d0"
+    ],
+    "ident": "6b12d703a159495e"
+   }
+  },
+  "research": "24625fdf59e2c98b",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -34977,6 +35055,239 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/record/src/record/stale_terms.rs::(file)#STALE_TERMS_SEARCHED": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: `STALE_TERMS_SEARCHED`",
+  "code": "2129f0fd0387fbd6",
+  "note": "the search the decision describes; the one fault inside it is ruled at `rewritten_from",
+  "pages": {
+   "STALE_TERMS_SEARCHED": {
+    "blocks": [
+     "81c1c1cb1f76d5ca",
+     "16842272642f547f",
+     "fed97f60933beef9",
+     "4f080f513058ef60",
+     "466f9dcd87242900",
+     "1852056c3b3e666c",
+     "0d230e9738c9e25c",
+     "539dfc32086fc827",
+     "6e826a2b9f2389b2",
+     "c10414e7e2d6ab46",
+     "ba1bb1c3b64317cf",
+     "98c01267fc2b2165",
+     "fa538318af3a551c",
+     "90ca7bd62abbb550",
+     "ebd2aed199d7690b",
+     "eb1bc5bd12caee01",
+     "f4385e293d918dba",
+     "8bc0daa870c86be7",
+     "8cb6fe76b8b9b391",
+     "8ea9b15c94fc7462",
+     "1ca38ad98bd889b2",
+     "ee9e37fe3d7f1903",
+     "9c52a521fee3c9d0"
+    ],
+    "ident": "6b12d703a159495e"
+   }
+  },
+  "research": "24625fdf59e2c98b",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/record/src/record/stale_terms.rs::SKIP_NAMES#STALE_TERMS_SEARCHED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: STALE_TERMS_SEARCHED.records_not_searched",
+  "code": "9a440382fc521660",
+  "note": "the named records",
+  "pages": {
+   "STALE_TERMS_SEARCHED": {
+    "blocks": [
+     "81c1c1cb1f76d5ca",
+     "16842272642f547f",
+     "fed97f60933beef9",
+     "4f080f513058ef60",
+     "466f9dcd87242900",
+     "1852056c3b3e666c",
+     "0d230e9738c9e25c",
+     "539dfc32086fc827",
+     "6e826a2b9f2389b2",
+     "c10414e7e2d6ab46",
+     "ba1bb1c3b64317cf",
+     "98c01267fc2b2165",
+     "fa538318af3a551c",
+     "90ca7bd62abbb550",
+     "ebd2aed199d7690b",
+     "eb1bc5bd12caee01",
+     "f4385e293d918dba",
+     "8bc0daa870c86be7",
+     "8cb6fe76b8b9b391",
+     "8ea9b15c94fc7462",
+     "1ca38ad98bd889b2",
+     "ee9e37fe3d7f1903",
+     "9c52a521fee3c9d0"
+    ],
+    "ident": "6b12d703a159495e"
+   }
+  },
+  "research": "24625fdf59e2c98b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/record/src/record/stale_terms.rs::cli#STALE_TERMS_SEARCHED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: STALE_TERMS_SEARCHED.searched_by_hand",
+  "code": "0745fcf0ecae0795",
+  "note": "snapshot or ref, every candidate printed",
+  "pages": {
+   "STALE_TERMS_SEARCHED": {
+    "blocks": [
+     "81c1c1cb1f76d5ca",
+     "16842272642f547f",
+     "fed97f60933beef9",
+     "4f080f513058ef60",
+     "466f9dcd87242900",
+     "1852056c3b3e666c",
+     "0d230e9738c9e25c",
+     "539dfc32086fc827",
+     "6e826a2b9f2389b2",
+     "c10414e7e2d6ab46",
+     "ba1bb1c3b64317cf",
+     "98c01267fc2b2165",
+     "fa538318af3a551c",
+     "90ca7bd62abbb550",
+     "ebd2aed199d7690b",
+     "eb1bc5bd12caee01",
+     "f4385e293d918dba",
+     "8bc0daa870c86be7",
+     "8cb6fe76b8b9b391",
+     "8ea9b15c94fc7462",
+     "1ca38ad98bd889b2",
+     "ee9e37fe3d7f1903",
+     "9c52a521fee3c9d0"
+    ],
+    "ident": "6b12d703a159495e"
+   }
+  },
+  "research": "24625fdf59e2c98b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/record/src/record/stale_terms.rs::criteria_left_behind#STALE_TERMS_SEARCHED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: STALE_TERMS_SEARCHED.criterion_left_behind",
+  "code": "9219ff06a7558174",
+  "note": "cited requirement rewritten, criterion untouched",
+  "pages": {
+   "STALE_TERMS_SEARCHED": {
+    "blocks": [
+     "81c1c1cb1f76d5ca",
+     "16842272642f547f",
+     "fed97f60933beef9",
+     "4f080f513058ef60",
+     "466f9dcd87242900",
+     "1852056c3b3e666c",
+     "0d230e9738c9e25c",
+     "539dfc32086fc827",
+     "6e826a2b9f2389b2",
+     "c10414e7e2d6ab46",
+     "ba1bb1c3b64317cf",
+     "98c01267fc2b2165",
+     "fa538318af3a551c",
+     "90ca7bd62abbb550",
+     "ebd2aed199d7690b",
+     "eb1bc5bd12caee01",
+     "f4385e293d918dba",
+     "8bc0daa870c86be7",
+     "8cb6fe76b8b9b391",
+     "8ea9b15c94fc7462",
+     "1ca38ad98bd889b2",
+     "ee9e37fe3d7f1903",
+     "9c52a521fee3c9d0"
+    ],
+    "ident": "6b12d703a159495e"
+   }
+  },
+  "research": "24625fdf59e2c98b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/record/src/record/stale_terms.rs::dirs_cli#STALE_TERMS_SEARCHED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: STALE_TERMS_SEARCHED.searched_before_sent",
+  "code": "bea6e26e44c8c3d1",
+  "note": "gives the guard the count and candidates against the snapshot",
+  "pages": {
+   "STALE_TERMS_SEARCHED": {
+    "blocks": [
+     "81c1c1cb1f76d5ca",
+     "16842272642f547f",
+     "fed97f60933beef9",
+     "4f080f513058ef60",
+     "466f9dcd87242900",
+     "1852056c3b3e666c",
+     "0d230e9738c9e25c",
+     "539dfc32086fc827",
+     "6e826a2b9f2389b2",
+     "c10414e7e2d6ab46",
+     "ba1bb1c3b64317cf",
+     "98c01267fc2b2165",
+     "fa538318af3a551c",
+     "90ca7bd62abbb550",
+     "ebd2aed199d7690b",
+     "eb1bc5bd12caee01",
+     "f4385e293d918dba",
+     "8bc0daa870c86be7",
+     "8cb6fe76b8b9b391",
+     "8ea9b15c94fc7462",
+     "1ca38ad98bd889b2",
+     "ee9e37fe3d7f1903",
+     "9c52a521fee3c9d0"
+    ],
+    "ident": "6b12d703a159495e"
+   }
+  },
+  "research": "24625fdf59e2c98b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/record/src/record/stale_terms.rs::names#STALE_TERMS_SEARCHED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: STALE_TERMS_SEARCHED.subject_in_its_sense",
+  "code": "13c60e3d75eceed8",
+  "note": "plain word as code span only, other terms never inside a longer word",
+  "pages": {
+   "STALE_TERMS_SEARCHED": {
+    "blocks": [
+     "81c1c1cb1f76d5ca",
+     "16842272642f547f",
+     "fed97f60933beef9",
+     "4f080f513058ef60",
+     "466f9dcd87242900",
+     "1852056c3b3e666c",
+     "0d230e9738c9e25c",
+     "539dfc32086fc827",
+     "6e826a2b9f2389b2",
+     "c10414e7e2d6ab46",
+     "ba1bb1c3b64317cf",
+     "98c01267fc2b2165",
+     "fa538318af3a551c",
+     "90ca7bd62abbb550",
+     "ebd2aed199d7690b",
+     "eb1bc5bd12caee01",
+     "f4385e293d918dba",
+     "8bc0daa870c86be7",
+     "8cb6fe76b8b9b391",
+     "8ea9b15c94fc7462",
+     "1ca38ad98bd889b2",
+     "ee9e37fe3d7f1903",
+     "9c52a521fee3c9d0"
+    ],
+    "ident": "6b12d703a159495e"
+   }
+  },
+  "research": "24625fdf59e2c98b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/record/src/record/stale_terms.rs::render#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
@@ -35000,6 +35311,198 @@
    }
   },
   "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/record/src/record/stale_terms.rs::rewritten_from#STALE_TERMS_SEARCHED": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: STALE_TERMS_SEARCHED.rewritten_line_spared",
+  "code": "d3d2934dd2fcbe3e",
+  "note": "`a[i1..i2].join` gives every new line of a replaced passage the whole old block, so a line rewritten from one that never named the subject is spared because a neighbor did (why.md owns this as a shortfall and says it is filed, but it is not among the filed tasks this dispatch named); decided: \"a line the same diff rewrote from one already about the subject is not named\"; fix: code; effect: a wrong write passes, a stale line rewritten beside one that named the subject is not listed and the round goes out over it; reopens: a line the search names after a passage was rewrapped to a different number of lines proves to have come from the subject's own old line, so it was already revisited on purpose",
+  "pages": {
+   "STALE_TERMS_SEARCHED": {
+    "blocks": [
+     "81c1c1cb1f76d5ca",
+     "16842272642f547f",
+     "fed97f60933beef9",
+     "4f080f513058ef60",
+     "466f9dcd87242900",
+     "1852056c3b3e666c",
+     "0d230e9738c9e25c",
+     "539dfc32086fc827",
+     "6e826a2b9f2389b2",
+     "c10414e7e2d6ab46",
+     "ba1bb1c3b64317cf",
+     "98c01267fc2b2165",
+     "fa538318af3a551c",
+     "90ca7bd62abbb550",
+     "ebd2aed199d7690b",
+     "eb1bc5bd12caee01",
+     "f4385e293d918dba",
+     "8bc0daa870c86be7",
+     "8cb6fe76b8b9b391",
+     "8ea9b15c94fc7462",
+     "1ca38ad98bd889b2",
+     "ee9e37fe3d7f1903",
+     "9c52a521fee3c9d0"
+    ],
+    "ident": "6b12d703a159495e"
+   }
+  },
+  "research": "24625fdf59e2c98b",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/record/src/record/stale_terms.rs::skipped#STALE_TERMS_SEARCHED": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: STALE_TERMS_SEARCHED.records_not_searched",
+  "code": "8e90503390172554",
+  "note": "the files and directories the decision leaves out, no others",
+  "pages": {
+   "STALE_TERMS_SEARCHED": {
+    "blocks": [
+     "81c1c1cb1f76d5ca",
+     "16842272642f547f",
+     "fed97f60933beef9",
+     "4f080f513058ef60",
+     "466f9dcd87242900",
+     "1852056c3b3e666c",
+     "0d230e9738c9e25c",
+     "539dfc32086fc827",
+     "6e826a2b9f2389b2",
+     "c10414e7e2d6ab46",
+     "ba1bb1c3b64317cf",
+     "98c01267fc2b2165",
+     "fa538318af3a551c",
+     "90ca7bd62abbb550",
+     "ebd2aed199d7690b",
+     "eb1bc5bd12caee01",
+     "f4385e293d918dba",
+     "8bc0daa870c86be7",
+     "8cb6fe76b8b9b391",
+     "8ea9b15c94fc7462",
+     "1ca38ad98bd889b2",
+     "ee9e37fe3d7f1903",
+     "9c52a521fee3c9d0"
+    ],
+    "ident": "6b12d703a159495e"
+   }
+  },
+  "research": "24625fdf59e2c98b",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/record/src/record/stale_terms.rs::stale_candidates#STALE_TERMS_SEARCHED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: STALE_TERMS_SEARCHED.old_value_beside_subject",
+  "code": "23d19b0e0cf0a853",
+  "note": "shared backticked subject plus a dropped word on another line",
+  "pages": {
+   "STALE_TERMS_SEARCHED": {
+    "blocks": [
+     "81c1c1cb1f76d5ca",
+     "16842272642f547f",
+     "fed97f60933beef9",
+     "4f080f513058ef60",
+     "466f9dcd87242900",
+     "1852056c3b3e666c",
+     "0d230e9738c9e25c",
+     "539dfc32086fc827",
+     "6e826a2b9f2389b2",
+     "c10414e7e2d6ab46",
+     "ba1bb1c3b64317cf",
+     "98c01267fc2b2165",
+     "fa538318af3a551c",
+     "90ca7bd62abbb550",
+     "ebd2aed199d7690b",
+     "eb1bc5bd12caee01",
+     "f4385e293d918dba",
+     "8bc0daa870c86be7",
+     "8cb6fe76b8b9b391",
+     "8ea9b15c94fc7462",
+     "1ca38ad98bd889b2",
+     "ee9e37fe3d7f1903",
+     "9c52a521fee3c9d0"
+    ],
+    "ident": "6b12d703a159495e"
+   }
+  },
+  "research": "24625fdf59e2c98b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/record/src/record/stale_terms.rs::touched#STALE_TERMS_SEARCHED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: STALE_TERMS_SEARCHED.touched_words_alone",
+  "code": "67c7e1f2356d5029",
+  "note": "a word kept with both neighbors is untouched, ends count as kept",
+  "pages": {
+   "STALE_TERMS_SEARCHED": {
+    "blocks": [
+     "81c1c1cb1f76d5ca",
+     "16842272642f547f",
+     "fed97f60933beef9",
+     "4f080f513058ef60",
+     "466f9dcd87242900",
+     "1852056c3b3e666c",
+     "0d230e9738c9e25c",
+     "539dfc32086fc827",
+     "6e826a2b9f2389b2",
+     "c10414e7e2d6ab46",
+     "ba1bb1c3b64317cf",
+     "98c01267fc2b2165",
+     "fa538318af3a551c",
+     "90ca7bd62abbb550",
+     "ebd2aed199d7690b",
+     "eb1bc5bd12caee01",
+     "f4385e293d918dba",
+     "8bc0daa870c86be7",
+     "8cb6fe76b8b9b391",
+     "8ea9b15c94fc7462",
+     "1ca38ad98bd889b2",
+     "ee9e37fe3d7f1903",
+     "9c52a521fee3c9d0"
+    ],
+    "ident": "6b12d703a159495e"
+   }
+  },
+  "research": "24625fdf59e2c98b",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/record/src/record/stale_terms.rs::watched_lines#STALE_TERMS_SEARCHED": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: STALE_TERMS_SEARCHED.records_not_searched",
+  "code": "cca7981131b8fbd0",
+  "note": "Review history and `verify:` lines left out",
+  "pages": {
+   "STALE_TERMS_SEARCHED": {
+    "blocks": [
+     "81c1c1cb1f76d5ca",
+     "16842272642f547f",
+     "fed97f60933beef9",
+     "4f080f513058ef60",
+     "466f9dcd87242900",
+     "1852056c3b3e666c",
+     "0d230e9738c9e25c",
+     "539dfc32086fc827",
+     "6e826a2b9f2389b2",
+     "c10414e7e2d6ab46",
+     "ba1bb1c3b64317cf",
+     "98c01267fc2b2165",
+     "fa538318af3a551c",
+     "90ca7bd62abbb550",
+     "ebd2aed199d7690b",
+     "eb1bc5bd12caee01",
+     "f4385e293d918dba",
+     "8bc0daa870c86be7",
+     "8cb6fe76b8b9b391",
+     "8ea9b15c94fc7462",
+     "1ca38ad98bd889b2",
+     "ee9e37fe3d7f1903",
+     "9c52a521fee3c9d0"
+    ],
+    "ident": "6b12d703a159495e"
+   }
+  },
+  "research": "24625fdf59e2c98b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/registry/src/headings.rs::SILENT#MODAL_ENTRY_DRIFT_CHECKED": {
@@ -61492,10 +61995,10 @@
   "verdict": "IN-STEP"
  },
  "rust/guard/session/src/guards/review_round_hooks.rs::(file)#LATER_ROUND_READS_DIFF+STALE_TERMS_SEARCHED": {
-  "checked": "2026-12-24",
+  "checked": "2026-12-25",
   "claim": "// PROCESS: `LATER_ROUND_READS_DIFF`, `STALE_TERMS_SEARCHED`",
-  "code": "7c7c38bb24ebc01a",
-  "note": "rewrites and routes later rounds, searching for old values first on that branch",
+  "code": "4d8a76f7c2cd84ef",
+  "note": "known (527 T48): `verdict` returns `escaped(...)` on REVIEW_ROUND_OK before `later_round` calls `stale_check`, so a later round sent for a full reading is never searched, and no reason is recorded in the code; decided: \"Before a later spec-fidelity round is dispatched, the feature directory is searched for the old value of whatever the change replaced\"; fix: code; effect: a full-reading round is spent on stale text the search would have named; reopens: a round sent on REVIEW_ROUND_OK for a restructured spec is refused over old values that its full re-read was dispatched to judge, and the session must add STALE_TERMS_OK to get that reading",
   "pages": {
    "LATER_ROUND_READS_DIFF": {
     "blocks": [
@@ -61527,23 +62030,35 @@
    },
    "STALE_TERMS_SEARCHED": {
     "blocks": [
-     "a26601944ba45964",
-     "ec98463069007347",
-     "303828a9453ac9b1",
-     "090dba3995415652",
-     "eac5b8fd5ce3df4e",
-     "4e0cbeb134d9069f",
-     "cc81ecf58612f7a4",
-     "2d007aaec22aa4de",
-     "80793647b7404f65",
-     "2d05f43ee83bf31d"
+     "81c1c1cb1f76d5ca",
+     "16842272642f547f",
+     "fed97f60933beef9",
+     "4f080f513058ef60",
+     "466f9dcd87242900",
+     "1852056c3b3e666c",
+     "0d230e9738c9e25c",
+     "539dfc32086fc827",
+     "6e826a2b9f2389b2",
+     "c10414e7e2d6ab46",
+     "ba1bb1c3b64317cf",
+     "98c01267fc2b2165",
+     "fa538318af3a551c",
+     "90ca7bd62abbb550",
+     "ebd2aed199d7690b",
+     "eb1bc5bd12caee01",
+     "f4385e293d918dba",
+     "8bc0daa870c86be7",
+     "8cb6fe76b8b9b391",
+     "8ea9b15c94fc7462",
+     "1ca38ad98bd889b2",
+     "ee9e37fe3d7f1903",
+     "9c52a521fee3c9d0"
     ],
-    "ident": "14f4fdb2d61351b0"
+    "ident": "6b12d703a159495e"
    }
   },
-  "research": "633cf9d8317301ce",
-  "triaged": "2026-12-24",
-  "verdict": "IN-STEP"
+  "research": "76384a394bd8c4fa",
+  "verdict": "DRIFTED"
  },
  "rust/guard/session/src/guards/review_round_hooks.rs::PLAN_ROUND_CAP#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
@@ -62029,6 +62544,83 @@
    }
   },
   "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/review_round_hooks.rs::stale_check#STALE_TERMS_SEARCHED": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: STALE_TERMS_SEARCHED.searched_before_sent",
+  "code": "c147b545765bc11c",
+  "note": "`stale_check` reads only `said.out` and never the exit code, so a search that failed prints nothing and returns `Ok`, the same as no candidate, with no reason stated in the code (why.md owns it as a shortfall); decided: \"Before a later spec-fidelity round is dispatched, the feature directory is searched for the old value of whatever the change replaced\"; fix: code; effect: a later round goes out unsearched and nobody is told; reopens: a broken or unbuilt search binary holds up later spec rounds whose feature directories carried no old value at all",
+  "pages": {
+   "STALE_TERMS_SEARCHED": {
+    "blocks": [
+     "81c1c1cb1f76d5ca",
+     "16842272642f547f",
+     "fed97f60933beef9",
+     "4f080f513058ef60",
+     "466f9dcd87242900",
+     "1852056c3b3e666c",
+     "0d230e9738c9e25c",
+     "539dfc32086fc827",
+     "6e826a2b9f2389b2",
+     "c10414e7e2d6ab46",
+     "ba1bb1c3b64317cf",
+     "98c01267fc2b2165",
+     "fa538318af3a551c",
+     "90ca7bd62abbb550",
+     "ebd2aed199d7690b",
+     "eb1bc5bd12caee01",
+     "f4385e293d918dba",
+     "8bc0daa870c86be7",
+     "8cb6fe76b8b9b391",
+     "8ea9b15c94fc7462",
+     "1ca38ad98bd889b2",
+     "ee9e37fe3d7f1903",
+     "9c52a521fee3c9d0"
+    ],
+    "ident": "6b12d703a159495e"
+   }
+  },
+  "research": "24625fdf59e2c98b",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/session/src/guards/review_round_hooks.rs::stale_check#STALE_TERMS_SEARCHED@2": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: STALE_TERMS_SEARCHED.reason_passes",
+  "code": "c147b545765bc11c",
+  "note": "STALE_TERMS_OK with a reason passes and is recorded, without one is refused",
+  "pages": {
+   "STALE_TERMS_SEARCHED": {
+    "blocks": [
+     "81c1c1cb1f76d5ca",
+     "16842272642f547f",
+     "fed97f60933beef9",
+     "4f080f513058ef60",
+     "466f9dcd87242900",
+     "1852056c3b3e666c",
+     "0d230e9738c9e25c",
+     "539dfc32086fc827",
+     "6e826a2b9f2389b2",
+     "c10414e7e2d6ab46",
+     "ba1bb1c3b64317cf",
+     "98c01267fc2b2165",
+     "fa538318af3a551c",
+     "90ca7bd62abbb550",
+     "ebd2aed199d7690b",
+     "eb1bc5bd12caee01",
+     "f4385e293d918dba",
+     "8bc0daa870c86be7",
+     "8cb6fe76b8b9b391",
+     "8ea9b15c94fc7462",
+     "1ca38ad98bd889b2",
+     "ee9e37fe3d7f1903",
+     "9c52a521fee3c9d0"
+    ],
+    "ident": "6b12d703a159495e"
+   }
+  },
+  "research": "24625fdf59e2c98b",
   "verdict": "IN-STEP"
  },
  "rust/guard/session/src/guards/review_round_hooks/closed.rs::backed#LATER_ROUND_READS_DIFF": {
