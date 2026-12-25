@@ -42,6 +42,7 @@
     "docs/process/DISAGREEING_DOCUMENTS_SETTLED/refs.json",
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
+    "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
     "docs/process/measurement.md",
     "docs/process/measurement/part-3.md",
@@ -78,6 +79,10 @@
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+      "name": "477 T703"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
       "name": "479 T32"
     },
     {
@@ -91,6 +96,14 @@
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
       "name": "479 T35"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+      "name": "494 T35"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+      "name": "501 T56"
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",

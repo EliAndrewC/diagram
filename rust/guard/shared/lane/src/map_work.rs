@@ -21,6 +21,7 @@ pub const MAP_CRATES: [&str; 2] = ["rust/mode_a", "rust/phases"];
 
 // Is the map work switched off for the tree holding `path`: its clone's record reads `map-work` `off`. No git directory, or a
 // record that does not read, is `on` - every check whole.
+// PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.no_record_is_on
 #[must_use]
 pub fn off_at(path: &Path) -> bool {
     knobs::common_of(path).is_some_and(|common| {

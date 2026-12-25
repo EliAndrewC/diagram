@@ -62,6 +62,7 @@
     "docs/process/DEPENDENT_WAITS_FOR_REPAIR/CLAUDE.md",
     "docs/process/DEPENDENT_WAITS_FOR_REPAIR/refs.json",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
+    "docs/process/EJECTED_COMMITS_ONE_REPAIR/why.md",
     "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/history.md",
     "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/refs.json",
     "docs/process/HISTORY_NEVER_REWRITTEN/refs.json",
@@ -174,6 +175,10 @@
     {
       "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/CLAUDE.md",
       "rule": "RED_CHANGE_TAKEN_OFF_STAGING.later_work_carried_back"
+    },
+    {
+      "file": "docs/process/EJECTED_COMMITS_ONE_REPAIR/why.md",
+      "rule": "RED_CHANGE_TAKEN_OFF_STAGING.stopped_revert_repaired"
     },
     {
       "file": "rust/gate/crates/land_carry/src/eject_revert.rs",

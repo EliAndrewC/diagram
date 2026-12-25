@@ -3,13 +3,13 @@
 - **Weighed**: the account left where it was, spread over the code and the records; a primer for readers outside the project; or one document
   for every reader. The GM's words are in 479 request.md, "Amendment 4: one measurement document (2026-12-07)", where he approved the shape.
 - **Rejected**: leaving it spread: the GM held that this served the project's own sessions no better than an outside reader.
-- **Rejected**: a primer for outside readers alone: later sessions and the process reviewer need the same account.
+- **Rejected**: a primer for outside readers alone: it would serve one of the three readers.
 - **Rejected**: the recipe's pattern as the only test of a measurement (479 D29): it misses reports such as `make review-census`, which run
   another subcommand of the gate.
 - **Rejected**: the ruled-out targets marked in the Makefile, or listed in a section of the document (479 D29): the Makefile is a guarded file,
   and the check would have to tell that section's `make <target>` from the rest of the document's.
 - **Taken**: `one_document`, `report_named`, `module_named`, `others_ruled_out`, `lists_kept_true` and `asked_late`; 47 targets and 38 modules
-  were named and 241 targets ruled out when it landed.
+  were named and 241 targets ruled out when it landed (724468ebce; 479 D29 had counted 240 before).
 - **Reopens**: a run past 2 s on the real tree, or one wrong refusal, both GUESSES of `docs/process/audits/measurement-doc.md`.
 
 ## Which trees the check judges (2026-12-07, 479 T33)
@@ -18,17 +18,25 @@
   the files the check reads.
 - **Rejected**: every tree judged: it refused the push of every repository the hook suites build, 44 red cases of one suite.
 - **Rejected**: a tree with no document passed: the project's own tree would pass with its document lost.
-- **Rejected**: the files given to those repositories: each would carry a Makefile, a document, a list and modules for a check it does not test.
-- **Taken**: `measured_tree_only`, on the round arbiter's ruling `ask:lane-479-T33`.
+- **Rejected**: the files given to those repositories: each would carry a Makefile, a document, a list and modules for a check it does not test
+  (commit 724468ebce).
+- **Taken**: `measured_tree_only`. The round arbiter's ruling `ask:lane-479-T33` allowed this or the files given, and the first was taken.
 - **Reopens**: the measure crate renamed or merged into another.
 
 ## Who is told of it, and what wins over it (2026-12-07, 479 T34, 479 T35)
 
 - **Weighed**: how the process reviewer, not yet built, is to know how a figure was measured (479 D30); and which side is mended where a
   reading finds the document and the code apart (479 D31).
-- **Rejected**: the document's text put into each bundle, for the reason `why.md` gives under `bundles_name_it`.
-- **Taken**: `bundles_name_it`, a self-assessment run being where measured values are judged today; and `code_is_right`.
+- **Rejected**: the document's text put into each bundle: it would enlarge each with parts the agent does not need.
+- **Taken**: `bundles_name_it` and `code_is_right`.
 - **Reopens**: the process reviewer built, which is to be told of the document as those agents are.
+
+## The crates split off the measure crate (2026-12-17, 477 T703; 494 T35, 501 T56)
+
+- **Weighed**: whether the modules moved to a new crate are still asked for, when the measure crate was first cut in two.
+- **Rejected**: the one directory read as before: a module of the new crate missing from the document would have passed.
+- **Taken**: `module_named` over both crates. 494 T35 and 501 T56 cut them further, and each added its new crates to the list.
+- **Reopens**: a crate split off one of these and left out of the list.
 
 ## An ident of its own (2026-12-25, 528 T87)
 
@@ -39,7 +47,7 @@
 - **Rejected**: `DOCS_IN_ONE_TREE_BY_KIND`: it says in which folder a document stands, not that a subject has only one.
 - **Rejected**: `DISAGREEING_DOCUMENTS_SETTLED`: it settles two documents, and `code_is_right` a document and the code.
 - **Rejected**: `GATE_TIME_ATTRIBUTED`: it says how a feature's time is booked, one of the measurements the document describes.
-- **Taken**: this ident. No behavior of the check changed; two targets it was refusing, `develop-fix` and `stop-pass`, were ruled out.
+- **Taken**: this ident. No behavior of the check changed.
 - **Measurements**: the first run of its self-assessment.
   - `measurements/results/2026-12-25T07-48-43Z/` - of 341 make targets 61 are measurements, 278 are ruled out and 2 stood in no set; the document names all 61 and
     all 47 modules; 210 of the 278 ruled-out lines share one reason.

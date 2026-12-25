@@ -1,17 +1,18 @@
-## The map code switched off (2026-12-16, 477 T651, 477 T697; the GM in 477 request.md, "the map code switched off ...")
+## The map code switched off (2026-12-16, 477 T651, 477 T697; the GM in 489 request.md, "the map code switched off ...", copied into 477's)
 
 - **Weighed**: keeping the maps' checks up with every process change; switching them off for a while; or moving the process tools out
   to a project of their own now.
 - **Rejected**: keeping them up: the GM judged one pass of repairs, when the maps are taken up, easier than the upkeep.
 - **Rejected**: moving the tools out now: the GM would rather have the process working first.
 - **Taken**: `map_crates_left_out`, `map_paths_skipped`, `shared_crates_kept`, `map_text_still_checked` and `skip_named`, as 477 T651's
-  inventory of what is map-only drew the line. He asked that no note go to the process reviewer.
+  inventory of what is map-only drew the line; and `no_record_is_on`, as 477 T697 built it.
 - **Reopens**: the GM taking up the maps; a process command that fails because a map crate was skipped; or a check that builds or tests
   a map crate while the switch is off.
 
 ## An ident of its own (2026-12-25, 528 T33)
 
-- **Weighed**: which decision owns the switch: `RESEARCH_WAITS_ON_SWITCH`, `CHECK_RUN_AT_LATEST_STAGE`, or an ident of its own.
+- **Weighed**: which decision owns the switch: `RESEARCH_WAITS_ON_SWITCH`, `CHECK_RUN_AT_LATEST_STAGE`, or an ident of its own. The task's line
+  names `VALIDATION_STOPS_APART` alone; its plan section holds this decision beside that one, with the reasons below.
 - **Rejected**: `RESEARCH_WAITS_ON_SWITCH`: it refuses a session's start of research, where this leaves crates out of a check; either
   switch may be thrown without weighing the other.
 - **Rejected**: `CHECK_RUN_AT_LATEST_STAGE`: it says at which stage a check runs, and these run at none for a while.

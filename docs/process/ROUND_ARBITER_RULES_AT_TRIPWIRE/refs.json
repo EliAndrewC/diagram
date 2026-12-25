@@ -272,6 +272,8 @@
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
     "docs/process/DECISION_SELF_ASSESSED/refs.json",
     "docs/process/DECISION_SELF_ASSESSED/why.md",
+    "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
+    "docs/process/EJECTED_COMMITS_ONE_REPAIR/why.md",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/CLAUDE.md",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",

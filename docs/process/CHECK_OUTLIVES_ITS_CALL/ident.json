@@ -7,7 +7,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "a cut check or hand-in started from its beginning with its code unmoved, an answer given for code it did not read, or more than one waiting cut in twenty going to another run with the code unmoved (a GUESS)"
+      "case": "a cut check or hand-in started from its beginning with its code unmoved, an answer given for code it did not read, or, over the last 100 landed tasks, more than 1 in 20 with a cut whose next ask went to another run with the code unmoved (a GUESS; where the transcripts name no task each such cut counts as a task of its own, so the share is a bound from above)"
     }
   ],
   "enforcement": [

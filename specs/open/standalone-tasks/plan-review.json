@@ -72,6 +72,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S48 (four format verdicts of 2026-12-25 applied: 528 SC-003, group 15)": {
+   "sha256": "9ff98591f147819ae6488486df4be520a23a611127b696e7e5a02a625e97c4fb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S48 Approach (checklist part A)": {
+   "sha256": "5b1ddc2f2885165bbdb4086ff23edf345bb5a621c60cbb006e6ca8e3f0a8159f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -722,6 +734,46 @@
      "why": "How the work is shown to be right; it narrows nothing asked."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S48 (four format verdicts of 2026-12-25 applied: 528 SC-003, group 15)",
+    "### S48 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Each BROKEN finding's passage is edited as its FIX says, in the decision's own folder; a finding lacking a fact has its source read, and the text names it or says none is recorded",
+     "class": "within",
+     "why": "This is the task line's own instruction: verdicts applied to their files, each reason and figure given its source or said to have none. Step 9 holds the task to every finding applied or answered."
+    },
+    {
+     "id": "D2",
+     "summary": "Four findings found wrong or partly wrong on reading the source are answered by naming the source in the text instead of applying the FIX as written",
+     "class": "within",
+     "why": "The task's purpose, and SC-003's, is that no reason stands unsourced. Each of the four ends with its source named in the text and is listed openly in the plan; applying a mistaken FIX would put a wrong figure or source in the document."
+    },
+    {
+     "id": "D3",
+     "summary": "The trigger of CHECK_OUTLIVES_ITS_CALL is restated as a share of the last 100 landed tasks, still 1 in 20, marked a GUESS",
+     "class": "within",
+     "why": "The ratio is kept and its lack of a source is stated, which is what the task asks for a figure that has none."
+    },
+    {
+     "id": "D4",
+     "summary": "The existing behavior no_record_is_on is named as a rule, with a citation comment and its test's line; no code changes",
+     "class": "within",
+     "why": "It documents what the switch already does, by the plan's account, and changes no behavior."
+    },
+    {
+     "id": "D5",
+     "summary": "Only documents and citation comments change; two code defects found on the way are filed as S72 (lands before S74) and S74 (lands before S16)",
+     "class": "within",
+     "why": "The task asks for verdicts applied to four decisions' files. Both defects are in tool code, outside that ask, and each is filed with a landing order, so nothing asked for is dropped."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -848,6 +900,44 @@
      "summary": "Tests for each new part, the existing foreseen cases holding the answer, and no run on the old code since the fault was seen in the transcripts.",
      "class": "within",
      "why": "How the work is shown to be right; it narrows nothing asked."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S48": {
+   "section_sha256": "7c1949b8efe870cd7c4ef16e1427ffbd280b46bd9a840c833239bcd3685be269",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Each BROKEN finding's passage is edited as its FIX says, in the decision's own folder; a finding lacking a fact has its source read, and the text names it or says none is recorded",
+     "class": "within",
+     "why": "This is the task line's own instruction: verdicts applied to their files, each reason and figure given its source or said to have none. Step 9 holds the task to every finding applied or answered."
+    },
+    {
+     "id": "D2",
+     "summary": "Four findings found wrong or partly wrong on reading the source are answered by naming the source in the text instead of applying the FIX as written",
+     "class": "within",
+     "why": "The task's purpose, and SC-003's, is that no reason stands unsourced. Each of the four ends with its source named in the text and is listed openly in the plan; applying a mistaken FIX would put a wrong figure or source in the document."
+    },
+    {
+     "id": "D3",
+     "summary": "The trigger of CHECK_OUTLIVES_ITS_CALL is restated as a share of the last 100 landed tasks, still 1 in 20, marked a GUESS",
+     "class": "within",
+     "why": "The ratio is kept and its lack of a source is stated, which is what the task asks for a figure that has none."
+    },
+    {
+     "id": "D4",
+     "summary": "The existing behavior no_record_is_on is named as a rule, with a citation comment and its test's line; no code changes",
+     "class": "within",
+     "why": "It documents what the switch already does, by the plan's account, and changes no behavior."
+    },
+    {
+     "id": "D5",
+     "summary": "Only documents and citation comments change; two code defects found on the way are filed as S72 (lands before S74) and S74 (lands before S16)",
+     "class": "within",
+     "why": "The task asks for verdicts applied to four decisions' files. Both defects are in tool code, outside that ask, and each is filed with a landing order, so nothing asked for is dropped."
     }
    ],
    "verdict": "CLEAR"

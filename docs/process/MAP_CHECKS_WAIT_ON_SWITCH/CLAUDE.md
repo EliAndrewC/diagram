@@ -1,7 +1,8 @@
 While the map work is on hold, the checks of the process work neither build, test nor run the code that only draws maps
 
-The switch is the knob `map-work`, `on` or `off`, `on` where the record gives none. It has stood at `off` since 2026-12-17.
+The switch is the knob `map-work`, `on` or `off`. It has stood at `off` since 2026-12-17.
 
+- `no_record_is_on`: where the record does not give the knob, or cannot be read, it counts as `on`.
 - `map_crates_left_out`: at `off`, every run of the Rust checks (format, lint, dead code, tests, coverage) leaves out `rust/mode_a` and
   `rust/phases`, named in `CRATE=` or not: a builder's, promotion's and validation's.
 - `map_paths_skipped`: at `off`, the steps of the process that run those crates' programs are skipped: the building programs' page check

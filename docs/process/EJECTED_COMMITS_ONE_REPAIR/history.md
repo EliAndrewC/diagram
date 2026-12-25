@@ -6,14 +6,17 @@
 - **Taken**: `later_joins`, `task_by_task`, `open_whether_running` and `others_apart`. The GM ruled it:
   `specs/503-top-level-tidy/rulings-2026-12-05/part-2.md`. None of the three holds: each task keeps its own commit, and a late one
   joins.
-- **Rejected**: joining only a repair whose builder is running, which leaves out one that has not been started.
+- **Rejected**: joining only a repair whose builder is running, which leaves out one that has not been started. 468 T200's own line asked for this
+  narrower condition; its builder took the wider one, as the commit that built it says (a0f337f65c).
 - **Reopens**: a joined repair thrown out again because its two fixes were tied together, or one that outgrew its builder, in more than
   1 of the last 10 joined (a GUESS).
 
 ## A decision in a long document, or one of its own (2026-12-23, 503 T43)
 
-- **Weighed**: the ruling left in `docs/process/process-decisions/part-9.md`, against a decision the code cites.
-- **Taken**: a decision (503 request.md, 2026-12-22).
+- **Weighed**: the ruling left in `docs/process/process-decisions/part-9.md`, against a decision the code cites. The
+  GM's words stood in part 12 of the old rulings files, which 503 T43 moved.
+- **Rejected**: left there: the GM saw no reason to keep rulings outside the way every other decision's source, reasons and history are kept.
+- **Taken**: a decision (503 request.md, 2026-12-22, "docs/gm-rulings.md goes, its rulings process decisions").
 - **Reopens**: promotion giving up ejection.
 - **Measurements**: how often a repair is joined
   - `2026-12-23T17-31-51Z`: of 72 repairs that promotion's red changes made since the rule was built, 5 took more than one, the largest
@@ -23,7 +26,8 @@
 
 - **Weighed**: a plain brief of such a task let through, given its `REPAIR=` by the tool, or refused.
 - **Rejected**: let through: one repair's tick was refused because its tree had been briefed again without the repair's name.
-- **Rejected**: given it by the tool: the brief then in hand named another task too, and would only have been refused later.
+- **Rejected**: given it by the tool: the brief then in hand named another task too, and would only have been refused later (499 T77's plan
+  section, Decisions).
 - **Taken**: `briefed_as_its_repair`, with no escape: the task asks that such a brief carry its repair.
 - **Reopens**: a task of an open repair that must be worked apart from it.
 

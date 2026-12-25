@@ -12,7 +12,7 @@
 
 - **Weighed**: any file of the tree moves a run, or only what the check builds from; and what then becomes of its answer.
 - **Rejected**: any file: a builder's plan section, written beside its check, started the check over.
-- **Taken**: `unread_edit_stops_no_run`, the green asked once more because parts of a check do read those files; and, for
+- **Taken**: `unread_edit_stops_no_run`, the green asked once more; and, for
   `run_followed_not_restarted`, an end no call read given once, and one wait, `timeout 170 make ...` repeated.
 - **Reopens**: a check started over within a day with nothing it reads changed, or an old answer given for changed code.
 
@@ -22,8 +22,7 @@
   pass rewrote anything; or its own crate's sources, once it has its slot.
 - **Rejected**: all: a repair was given the old red for code it had mended while the pass waited.
 - **Rejected**: none: a cut `crate-checks` would start over after each of clippy's own fixes.
-- **Taken**: the crate's own sources, in `ended_on_moved_code_alone`. An edit to those while the pass compiles is still taken as the pass's,
-  since the steps after it read the file as it then stands.
+- **Taken**: the crate's own sources, in `ended_on_moved_code_alone`.
 - **Reopens**: a red or a green shown for code it did not read.
 
 ## The hand-in is followed as a check is (2026-12-20, 497 T14)
@@ -39,8 +38,7 @@
 - **Weighed**: a failed reading and a moved merge base taken as moved code, or not.
 - **Rejected**: taken as moved: two checks were ended so, their files unchanged. For the first a failed git call is the likely cause, not a
   proved one.
-- **Taken**: `ended_on_moved_code_alone` as it stands, and the merge base in `unread_edit_stops_no_run`: the checks read the tree's change
-  from it, so it is not left out.
+- **Taken**: `ended_on_moved_code_alone` as it stands, and the merge base in `unread_edit_stops_no_run`.
 - **Reopens**: as 494 T95's entry.
 
 ## A check outlives its builder too (2026-12-20, 497 T38 and 497 T66)
@@ -48,9 +46,9 @@
 - **Weighed**: crates in another order as another check or the same; and the next builder left to find the last green or told of it, in the
   runner's prompt or in the brief's own block.
 - **Rejected**: another check: a third builder ran the second's green whole again, 130 minutes.
-- **Rejected**: the brief's own block: it stands close to its 2,000-character cap.
+- **Rejected**: the brief's own block: its longest kind stands close to the block's 2,000-character cap (497 T38's plan section, D6).
 - **Taken**: the sorted crates of `run_followed_not_restarted`, and `resumed_builder_told`; then, by 497 T66, `hand in next` only where
-  nothing says work is open, a resumed builder having been told it over work left undone.
+  nothing says work is open.
 - **Reopens**: a resumed builder that runs a check whole where the tree keeps its green, or one told to hand in over open work.
 
 ## A hand-in is known by its words (2026-12-20, 497 T55)
@@ -73,16 +71,18 @@
 
 - **Weighed**: the guard reading the call's words alone, or the script a call runs as well; and the hold put in every target's recipe or in the
   hand-in's alone.
-- **Rejected**: the call's words alone: three hand-ins run from a script file were killed with their call.
+- **Rejected**: the call's words alone: hand-ins of three builders (498 T06, 500 T58, 500 T59), run from a script file, were killed with
+  their call.
 - **Rejected**: every recipe: the lane and the tiers run the checks too and must always run; the hand-in has no such caller.
 - **Taken**: the script read, for `run_followed_not_restarted`, and the hand-in's own recipe, for `hand_in_followed`; `process-refs` held too, 6
-  of 57 calls of it having taken 165 s or more.
+  of the 57 calls that ran it alone from 2026-12-19 to 22 having taken 165 s or more (500 T89's plan section).
 - **Reopens**: a hand-in killed with its call, or a held check run from a script file that starts again with its code unmoved.
 
 ## Git's longer names are no moved code (2026-12-23, 511 T84)
 
 - **Weighed**: a longer wait between two looks, or a reading that does not change while the repository is repacked.
-- **Rejected**: the longer wait: that stretch lasted minutes, and a run over code that did move should end soon.
+- **Rejected**: the longer wait: the names stood longer for minutes, and a run over code that did move should end soon. 511 T84's plan section holds
+  the cause: the longer names were seen in that hour's transcripts and the effect reproduced, the repack itself inferred.
 - **Taken**: whole object names, in `ended_on_moved_code_alone`.
 - **Reopens**: as 494 T95's entry.
 

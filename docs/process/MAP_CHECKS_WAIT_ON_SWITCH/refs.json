@@ -27,6 +27,10 @@
     },
     {
       "file": "rust/guard/shared/lane/src/map_work.rs",
+      "citation": "// PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.no_record_is_on"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/map_work.rs",
       "citation": "// PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.shared_crates_kept"
     },
     {
@@ -45,6 +49,7 @@
     "docs/process/COVERAGE_FLOOR_FULL/CLAUDE.md",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
+    "docs/process/VALIDATION_STOPS_APART/refs.json",
     "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/ci/src/ci/switches.rs",
     "rust/gate/crates/ci/src/ci/switches/tests.rs",
@@ -147,6 +152,10 @@
     },
     {
       "file": "rust/guard/shared/lane/src/map_work.rs",
+      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.no_record_is_on"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/map_work.rs",
       "rule": "MAP_CHECKS_WAIT_ON_SWITCH.shared_crates_kept"
     },
     {
@@ -156,6 +165,10 @@
     {
       "file": "rust/guard/shared/lane/src/map_work/tests.rs",
       "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/map_work/tests.rs",
+      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.no_record_is_on"
     },
     {
       "file": "rust/guard/shared/lane/src/map_work/tests.rs",

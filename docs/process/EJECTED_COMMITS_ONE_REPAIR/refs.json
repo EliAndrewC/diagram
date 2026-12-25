@@ -47,6 +47,7 @@
     "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/refs.json",
     "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
     "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/process-decisions/part-9.md",
     "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/lane_tier/src/snapshot/red.rs",
@@ -55,6 +56,10 @@
     "rust/gate/crates/task_brief/src/builder_done/tests/e2e.rs"
   ],
   "names": [
+    {
+      "file": "docs/process/EJECTED_COMMITS_ONE_REPAIR/history.md",
+      "name": "docs/gm-rulings.md"
+    },
     {
       "file": "docs/process/EJECTED_COMMITS_ONE_REPAIR/history.md",
       "name": "docs/process/process-decisions/part-9.md"

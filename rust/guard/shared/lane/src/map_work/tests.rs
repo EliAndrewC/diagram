@@ -16,6 +16,7 @@ fn clone(state: Option<&str>) -> TempDir {
 }
 
 // Asserts MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out.
+// Asserts MAP_CHECKS_WAIT_ON_SWITCH.no_record_is_on.
 #[test]
 fn the_switch_is_off_only_where_the_record_says_off() {
     assert!(off_at(&clone(Some("off"))));

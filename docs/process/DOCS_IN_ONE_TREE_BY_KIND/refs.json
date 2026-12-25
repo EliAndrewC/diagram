@@ -33,6 +33,7 @@
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
     "docs/process/MEASURING_DESCRIBED_ONCE/refs.json",
+    "docs/process/MEASURING_DESCRIBED_ONCE/why.md",
     "docs/process/measurement/part-3.md",
     "docs/process/process-idents/part-1.md",
     "docs/records/CLAUDE.md",
@@ -108,6 +109,10 @@
     {
       "file": "docs/CLAUDE.md",
       "rule": "DOCS_IN_ONE_TREE_BY_KIND.one_tree_nested_by_kind"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/why.md",
+      "rule": "DOCS_IN_ONE_TREE_BY_KIND.measurement_with_its_decision"
     },
     {
       "file": "docs/process/measurement/part-3.md",
