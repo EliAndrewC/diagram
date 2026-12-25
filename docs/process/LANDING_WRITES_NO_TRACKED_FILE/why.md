@@ -2,8 +2,9 @@ Main used to gain commits that only the landing had made: ticks, ledger rows, re
 until main was merged back, and there they met the same lines written by somebody else. Each such record had two writers, and the
 conflicts were settled by hand. With one way in, main holds a record wherever it holds the work.
 
-- `push_adds_nothing`: it reaches every record and not the ledger's rows alone, because the GM's words were about all state: any one record with
-  two writers brings the same conflicts. Why `make land-tooling` keeps rows of its own: it is work arriving by another route, and it carries them as a hand-in does.
+- `push_adds_nothing`: it reaches every record and not the ledger's rows alone, because the GM's words were about all state: any one
+  record with two writers brings the same conflicts. Why `make land-tooling` keeps rows of its own: it is work arriving by another
+  route, and it carries them as a hand-in does.
 - `compared_file_by_hand_in`: a file left to a later writer is stale until that writer comes, and the check that compares it is red for
   every session meanwhile. The change that moved the input is there to be asked, so only what it touches is written: a scan of every ident
   at each check would be slow.
@@ -15,9 +16,14 @@ conflicts were settled by hand. With one way in, main holds a record wherever it
     and never merged, being output.
   - The commit is made at `staging`'s tip so that a new task takes the next id there, not the next id in the landing's older tree.
   - The filing's own steps are used so that the ref has one mover, with its stops and its retries.
+  - While the claims switch is at `report`, the gate only warns and no carry or drift is filed.
+  - A hand-in makes a commit of its own that goes onto `staging`, so its carries and drifts ride there with the work and need no
+    filing; it writes its own ledger rows into the same commit.
 - `landing_tree_put_back`: a file left changed would ride in the push, or stop it as uncommitted work. It is put back after a stopped
-  filing too, because main is the wrong place for it all the same, and nothing is lost: each record is made
-  again or asked for again. A part held back was once said as filed, and was lost with the scratch tree.
+  filing too, because main is the wrong place for it all the same, and nothing is lost: an unfiled
+  carry, drift or ledger row is refused by its own check, and the next gate writes `pool/` again. The owed ledger rows are never written
+  in the landing's own tree. A held part said as filed would leave nobody knowing it is still owed.
 - `filed_claims_row_answers`: the landing asks the claims gate again after it files. Reading its own tree alone, it would refuse
   the carry it had just filed. A repository with no `staging` has nothing to read there.
-  - While the claims switch is at `report`, the gate only warns and no carry or drift is filed.
+  - A carry counts only while its task is open there, as in the landing's own tree: the open task is what holds the finding
+    (`RESEARCH_CLAIMS_CHECKED.carried_filed`), and once it is closed nothing does.

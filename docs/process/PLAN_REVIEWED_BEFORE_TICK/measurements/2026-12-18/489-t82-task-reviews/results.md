@@ -1,5 +1,3 @@
-# 489 T82: what the task reviews cost and what they catch, by kind of task
-
 Measured 2026-12-18 by 489 T82 over 2026-12-08 00:00Z to 2026-12-18 18:00Z: 622 changes landed, naming 596 tasks. No source was changed.
 The plan review is the one a builder's plan section gets (spec-fidelity MODE 4 PLAN REVIEW); the batch review is the one
 validation ran over a whole lane batch.

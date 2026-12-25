@@ -10,15 +10,17 @@ over it: the code gone, and the box still saying done.
   - The lane no longer makes such an eject: a change `develop` holds is mended on top of `staging`. This hold stands
     behind that.
   - The limit: it knows a revert by the lane's own subject. Work that a hand-written revert, or a hand-in under any
-    other subject, takes off `staging` is not seen.
-- `edited_file_read_by_lines`: compared whole, a reverted file that anyone touched afterward would match neither the revert nor `develop`,
-  and would pass with the work still missing. Missing blank lines are passed over, and a removed run is looked for together with the line on
-  each side of it; why is not recorded.
+    other subject, takes off `staging` is not seen. The rule was made for the lane's ejects; why no other revert is
+    read is not recorded.
+- `edited_file_read_by_lines`: the hand-in's own lines show whether its work is there, whatever else in the file was edited since.
+  Missing blank lines are passed over, and a removed run is looked for together with the line on each side of it; why is not recorded.
 - `later_repair_cancels`: a repair seldom puts the work back letter for letter, since it mends what was red. Read by its lines it looks
-  like work undone, and promotion stood still behind a repair that was already in.
+  like work undone.
+  - A repair of one task cancels an eject that reverted several, so the others' work can leave `develop` with it. The task asked only that a
+    repair of the reverted task cancel; why one of several is enough is unexplained.
   - The repair is known by its subject, the form hand-ins give it: all 60 repair subjects among `staging`'s last 3,000 commits had it
     (measured 2026-12-15). One without the form cancels nothing, so a misread holds `develop` and never moves it.
   - The difference is written down for a reader and judged by nobody.
-- `said_once_a_state`: every hand-in makes a new snapshot, each held for the same files, and each woke the session: ten times in 32
-  minutes on 2026-12-16. The repair's progress is counted from the lines of the builders' log that name it, so that its brief and its
+- `said_once_a_state`: every hand-in makes a new snapshot, each held for the same files, and a line for each would wake the session with
+  nothing new. The repair's progress is counted from the lines of the builders' log that name it, so that its brief and its
   hand-in are each said without a list of event names to keep up. The hour is a GUESS, taken from the lane's other stall lines.

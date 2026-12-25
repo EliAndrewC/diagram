@@ -5,7 +5,9 @@
 - **Rejected**: 451 T84's scope: other builders' sections, written in parallel, staled it, so check-2132 refused 477 T308's
   tick on 3 blocks though T308's own section was CLEAR in round 1 (477 T311), and every push of a busy feature was held on
   blocks no landing task touched, 477's plan.md 33 KB (477 T317).
-- **Taken**: `tick_scope` and `push_scope`, the rest named and left to `make plan-delta`.
+- **Taken**: `tick_scope` and `push_scope`, the rest named and left to `make plan-delta`. The narrowing of
+  451 T84's scope was ruled LEGITIMATE by the plan review of T311 (its `T311-scope` in 477's `plan-review.json`), and T317's
+  (`T317-D1`) no narrowing beyond the task's line.
 - **Reopens**: a shared block's narrowing that lands because no tick cites it and no push changes it.
 
 ## The builder-stop hold and the deferral form: in this decision, or not (2026-12-12, 483 T40)
@@ -24,7 +26,7 @@
   holding it there at the builder's stop or the hand-in, against at the tick, the push and the landing's first pass alone.
 - **Rejected**: a CLEAR verdict: such a task writes no plan section and asks no `make decide`, so the plan review would hold
   every one of its ticks on a stub nobody reviews.
-- **Rejected**: a hold at the builder's stop or the hand-in: the close-out's process-format runs and quiz are dispatches the
+- **Rejected**: a hold at the builder's stop or the hand-in: the close-out's process-format runs and claims triage are dispatches the
   session makes after the hand-in, which a builder may not make, so the hold would wait on what cannot yet run (485 plan D5,
   citing 483 T36's line).
 - **Taken**: the close-out row in `tick_held`, `push_held` and `reviewer_records`, as why.md's procedure-task bullet gives it.
@@ -52,13 +54,15 @@
 
 ## A close-out's format verdict from the round arbiter: its accept alone, or any ruling (2026-12-15, 485 T29)
 
+- **Weighed**: the close-out's scope read against the branch's tip, against the point where the task's branch left it.
+- **Rejected**: the tip: another lane's newer files were counted against 485 T24, which stood on an older base (485 T29's line, (a)).
 - **Weighed**: `make procedure-close` taking only an `accept` on the format trigger as the format verdict, against taking any
   ruling on it (`accept`, `continue` or `process-fault`), as process-format's `old_text_to_arbiter` binds each.
 - **Rejected**: the accept alone: the arbiter ruled `continue` on a third run's findings (`ask:gpf-format-run3`: no fourth
   run, the fixes made), a binding ruling the close-out could not take (485 T29's line, `ask:t24-procedure-close`'s tooling
   fix (b)).
-- **Taken**: any ruling, in `reviewer_records`; an hour's `change-route`, or a reply with no ruling, is none (commit
-  94910df472, its test `any_arbiter_ruling_on_the_format_trigger_is_the_format_verdict`).
+- **Taken**: the point where the branch left, and any ruling, in `reviewer_records`; an hour's `change-route`, or a reply with no
+  ruling, is none (commit 94910df472, its test `any_arbiter_ruling_on_the_format_trigger_is_the_format_verdict`).
 - **Reopens**: a close-out passed on a `continue` whose ordered fixes were never made.
 
 ## A leftover stub removed after a CLEAR: reviewed again, or cleared by the tool (2026-12-18, 489 T90)
@@ -79,8 +83,8 @@
   text alone, and both BLOCKED measurements had left a checklist question open
   (`docs/records/measurements/2026-12-18/489-t82-task-reviews/results.md`).
 - **Rejected**: the measurement tag alone as the test: 477 T703 carried it and landed a fix, so the files the work changes decide.
-- **Rejected**: a checklist the builder alone answers, at the end: the GM approved it "at filing", and a sample or an order
-  settled after the work is settled too late.
+- **Rejected**: a checklist the builder alone answers, at the end: the GM's yes was to a checklist answered when the task is
+  filed (489's `request.md`), and a sample or an order settled after the work is settled too late.
 - **Taken**: the checklist, in `blocks_judged`, asked by `make task-add` as why.md gives it, on the GM's yes (2026-12-18, 489's
   `request.md`, "the audit's answers").
 - **Reopens**: tasks under a checklist reopened or repaired more often than reviewed ones, or code landed under one.
@@ -91,7 +95,7 @@
   it has no start.
 - **Rejected**: the start alone: no brief names it, and 496 T33's documents were refused at their hand-in for want of it.
 - **Rejected**: a start written by the brief: the landing, the stall check and the time breakdown would read a start nobody
-  made (451 T332).
+  made (494 T73's plan section, decision 1).
 - **Taken**: the time of the task's last brief, in `blocks_judged`; the task's own start is read first.
 - **Reopens**: code landed under a checklist that a start of the task's own would have caught.
 
@@ -101,7 +105,8 @@
   where the push ticks a task of it or changes a section of its plan.
 - **Rejected**: every feature touched: 494 T60 reworded one open task's line of feature 476, never reviewed, and lane-624's 30
   changes were refused for it (2026-12-20T08:21Z).
-- **Taken**: the narrower ask, in `push_scope`, text compared wherever it stands, so a roll-over asks nothing.
+- **Taken**: the narrower ask, in `push_scope`, text compared wherever it stands, so a roll-over asks nothing. Ruled CLEAR
+  by the plan review of 497 T71 (its D1, D2 and D3 in 497's `plan-review.json`, 2026-12-20).
 - **Reopens**: a decision landed in a feature with no review that the push passed as unchanged.
 
 ## A repair of an ejected change with its section unchanged: the verdict kept, or owed again (2026-12-20, 490 T45)
@@ -137,15 +142,18 @@
 - **Taken**: `start_not_held`: of 69 blocked reviews that could be read, 5 undid built work, so the wait costs more than it saves. The GM
   raised it and approved it on its measurement: `specs/503-top-level-tidy/rulings-2026-11-25.md`.
 - **Rejected**: the same for the spec's review, which would need the GM's own word and a measurement of first spec reviews.
-- **Reopens**: more than one blocked review in five undoing built work.
+- **Reopens**: a BLOCKED review undoing built work in more than 1 in 5 of the last 20 new features' first tasks, the share and the 20
+  a GUESS.
 
 ## A withdrawn task's tick in a feature with no plan review: held, or passed (2026-12-21, 501 T32)
 
 - **Weighed**: a withdrawal read as any tick, the filing holding it until the feature has a review, against a withdrawal
   asking none.
 - **Rejected**: holding it: a withdrawal decides nothing for a review to read, and one held back still reaches `develop` by the
-  promotion, where the gate refused eight batches in a row for 501's withdrawn T10 (lane-635 to lane-642).
-- **Taken**: `push_scope` leaves a withdrawn task out; a written section removed beside one still asks its review.
+  promotion, where the gate refused eight batches in a row for 501's withdrawn T10 (lane-635 to lane-642, 2026-12-21,
+  counted in the attempt logs by 501 T32's plan section).
+- **Taken**: `push_scope` leaves a withdrawn task out; a written section removed beside one still asks its review. Ruled
+  CLEAR by the plan review of 501 T32 (its D1 in 501's `plan-review.json`, 2026-12-24).
 - **Reopens**: a built task ticked in the withdrawal's form to pass the gate.
 
 ## A sibling's verdicts that stand on staging: judged again, or read there (2026-12-12, 477 T425)
@@ -161,7 +169,7 @@
 - **Weighed**: a bundle holding its own feature's `request.md` alone, against one that adds each other request a block or a task
   line cites.
 - **Rejected**: its own alone: 477 T407's review could not read the 483 request its section cites, as its reviewer said, and 13
-  such citations stood in the plans and tasks.
+  such citations stood in the plans and tasks (477 T414's plan section, a grep of 2026-12-12).
 - **Rejected**: the cited part alone: a citation names no part. Whole, 483's was 44,821 bytes, which the reviewer searches.
 - **Taken**: `cited_request_in_bundle`.
 - **Reopens**: a review that ran out of room on a request it was carried.
@@ -180,8 +188,7 @@
   beside its review.
 - **Rejected**: after the work: of 67 reviews in 24 hours 61 were sent after the builder's checks had run, and in the 29 followed
   whole the builder waited a median of 1.0 minute each.
-- **Taken**: `reviewed_beside_work`, the GM's word (516's `request.md`, "the plan review beside the work"). 516 T28 stays open for the
-  brief's STOP POINT line and for a comparison of the share BLOCKED and the rework after it.
+- **Taken**: `reviewed_beside_work`, the GM's word (516's `request.md`, "the plan review beside the work").
 - **Reopens**: second reviews of a changed section that cost more than the early verdicts save.
 
 ## Four rules the code carried and the card did not state (2026-12-25, 528 T58)

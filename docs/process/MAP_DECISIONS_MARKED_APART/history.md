@@ -17,7 +17,7 @@
 - **Rejected**: `DECISION_FILES_HELD_TO_FORMAT`: it says how a decision's files are written and reviewed. The mark sorts decisions for the
   move of the tooling, and would go with that plan while the format stood.
 - **Rejected**: `MAPS_DRAWN_TRUE_SIZE`, the first decision marked: it settles how maps are drawn, and carries the mark as the others do.
-- **Taken**: this ident, unmarked itself, since it sorts records and draws nothing. No behavior changed.
+- **Taken**: this ident, itself unmarked by `unmarked_is_tooling`. No behavior changed.
 - **Measurements**: the first run of its self-assessment.
   - `measurements/results/2026-12-25T07-29-31Z/` - of 180 decisions 23 carry the mark and 157 do not, none with another value; 3 unmarked
     ones name a map in their summary, and each is about a check or a review.

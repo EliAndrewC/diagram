@@ -1,5 +1,3 @@
-# 489 T90: what changed in the plan reviews asked again after a CLEAR
-
 Measured 2026-12-18 by 489 T90 over the 32 passes 489 T82 found (`../489-t82-task-reviews/results.md`): a builder's plan review asked
 again after its last one for the same task was CLEAR, 2026-12-12 to 12-18. All 32 were CLEAR.
 

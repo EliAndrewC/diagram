@@ -4,6 +4,8 @@
   hand-in and a filing onto `staging`. The GM's words of 2026-12-13 (`specs/486-one-writer-one-home/request.md`) put all state through
   `staging`.
 - **Rejected**: the landing's own commits: they were a second writer of the same records, met again as conflicts.
+- **Rejected**: every record written by the hand-in: what the gate regenerates under `pool/` is made at the landing, and no check compares
+  it before the next gate writes it again, so it is filed (486 D7).
 - **Rejected**: `refs.json` regenerated at landing, the GM's answer of 2026-12-12 to 483 T09: his later words reach all state. What
   he had kept then, only the idents a change touches, stands.
 - **Taken**: `push_adds_nothing`, `compared_file_by_hand_in`, and `rest_filed_to_staging` for `pool/` and the owed ledger rows.
@@ -13,7 +15,7 @@
 
 - **Weighed**: the last two commits a landing still made, left as they were or filed as `pool/` is.
 - **Rejected**: left as they were: 486 FR-008 allows a landing no tracked file.
-- **Taken**: `rest_filed_to_staging` for both, and `filed_claims_row_answers`, without which the wait would meet its own refusal.
+- **Taken**: `rest_filed_to_staging` for both, and `filed_claims_row_answers`, each for its reason in `why.md`.
 - **Reopens**: a landing refused on a carry or a drift that stands on `staging`.
 
 ## A part held back is a stop (2026-12-14, 486 T26)

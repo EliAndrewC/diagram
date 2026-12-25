@@ -216,6 +216,7 @@
     "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/03.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",

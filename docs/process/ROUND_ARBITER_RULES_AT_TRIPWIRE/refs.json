@@ -294,6 +294,7 @@
     "docs/process/LATER_ROUND_READS_DIFF/why.md",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/why.md",
     "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/history.md",
     "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/refs.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
@@ -987,6 +988,10 @@
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/why.md",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/ident.json",

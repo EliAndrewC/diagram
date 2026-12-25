@@ -478,10 +478,6 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "451 T332"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "461 T136"
     },
     {
@@ -634,7 +630,19 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/02.md",
+      "name": "385 T16"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/02.md",
+      "name": "385 T17"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/02.md",
       "name": "483 T45"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/03.md",
+      "name": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-11-26/plan-review-rounds/t308-results.md"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/03.md",
@@ -1579,6 +1587,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/why.md",
       "name": "research/source-attempts.jsonl"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/why.md",
+      "name": "rust/guard/shared/records/src/procedure.rs"
     }
   ],
   "rules": [
