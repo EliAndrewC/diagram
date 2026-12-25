@@ -81,7 +81,8 @@ fn run_of(root: &Path, ident: &str, date: Option<&str>) -> Result<Run, String> {
     let dir = ident_dir(root, ident)?.join("assessments");
     let date = match date {
         Some(d) => d.to_owned(),
-        // PROCESS: GUESS - no DATE= reads the latest run, never a seeded one, which is named by date too
+        // PROCESS: DECISION_SELF_ASSESSED.assessor_tested_by_seeded_flaw
+        // no DATE= reads the latest run, never a seeded one, which is named by date too
         None => std::fs::read_dir(&dir)
             .into_iter()
             .flatten()
@@ -144,6 +145,7 @@ fn amended(ident: &str, run: &Run) -> String {
     )
 }
 
+// PROCESS: DECISION_SELF_ASSESSED.author_first_assessor_blind
 // Refuses a run unless `bundled.json` is committed, the commit that wrote it left `author.md` alone, and no commit after it changed
 // either. WHY: `bundled.json` sits beside `author.md` in the author's own tree, so an author who saw `assessor.md` could rewrite both
 // and match them; only git's history shows the amend.
@@ -271,6 +273,7 @@ fn default_out(root: &Path, ident: &str, run: &Run, role: Role) -> Result<PathBu
     Ok(out)
 }
 
+// PROCESS: DECISION_SELF_ASSESSED.measurer_apart_from_assessor
 // The items the assessor left NEEDS-MEASUREMENT, by their words; none where there is no `assessor.md`.
 fn returned(run: &Run) -> Vec<String> {
     let text = std::fs::read_to_string(run.dir.join("assessor.md")).unwrap_or_default();
@@ -288,6 +291,7 @@ const MEASUREMENT_DOC: &str = "docs/process/measurement.md";
 // Its parts, split by its headings to stay within the size bar for a document: both bundles name them beside its head.
 const MEASUREMENT_PARTS: &str = "docs/process/measurement/part-N.md";
 
+// PROCESS: DECISION_SELF_ASSESSED.measurer_apart_from_assessor
 // The measurer's bundle: the recorded commands and each item's evidence requirement - no value, no verdict.
 fn measurer(ident: &str, dir: &Path, run: &Run) -> String {
     let checklist = std::fs::read_to_string(dir.join("self-assessment.md")).unwrap_or_default();
@@ -338,6 +342,7 @@ fn measurer(ident: &str, dir: &Path, run: &Run) -> String {
     )
 }
 
+// PROCESS: DECISION_SELF_ASSESSED.measurer_apart_from_assessor, DECISION_SELF_ASSESSED.author_first_assessor_blind
 // The assessor's bundle, refused until `author.md` is committed and complete and `figures.md` is written.
 fn assessor(root: &Path, ident: &str, dir: &Path, run: &Run, out: &Path) -> Result<(), String> {
     let author = format!("{}/author.md", run.rel);
@@ -395,6 +400,7 @@ fn assessor(root: &Path, ident: &str, dir: &Path, run: &Run, out: &Path) -> Resu
     Ok(())
 }
 
+// PROCESS: DECISION_SELF_ASSESSED.author_first_assessor_blind
 // `bundled.json` committed alone as it is written: the record's commit comes before the assessor is dispatched, so no author can
 // amend `author.md`, commit it and rewrite the record to match before the record's first commit - a history the close could not
 // tell from an honest one. A record that cannot be committed is taken back, so the next bundle writes it again.
@@ -492,6 +498,7 @@ fn open_answers(text: &str) -> Vec<String> {
     answers
 }
 
+// PROCESS: DECISION_SELF_ASSESSED.author_first_assessor_blind, DECISION_SELF_ASSESSED.measurer_apart_from_assessor
 // `make self-assessment-close IDENT=`: each item the two copies' verdicts differ on and each open-question answer a line of
 // `findings.jsonl`; held while the assessor leaves an item NEEDS-MEASUREMENT.
 pub(super) fn close(root: &Path, ident: &str, date: Option<&str>) -> Result<String, String> {

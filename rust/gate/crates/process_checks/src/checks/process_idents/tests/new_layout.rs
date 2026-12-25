@@ -55,6 +55,7 @@ fn a_new_layout_ident_with_no_run_under_results_is_refused() {
     assert_eq!(run(&root, &[]).code, 0);
 }
 
+// Asserts DECISION_SELF_ASSESSED.declared_apart.
 #[test]
 fn a_new_layout_ident_whose_self_assessment_is_none_is_refused() {
     let root = repo("pi-new-none");

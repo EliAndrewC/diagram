@@ -80,12 +80,14 @@ fn refused(text: &str, says: &str) {
     assert!(out.stderr.contains(says), "{}", out.stderr);
 }
 
+// Asserts DECISION_SELF_ASSESSED.checklist_is_answer_form.
 #[test]
 fn a_checklist_with_each_item_s_evidence_and_origin_and_the_question_last_passes() {
     assert_eq!(idents_problems(FORM), Vec::<String>::new());
     assert!(form(FORM).is_empty());
 }
 
+// Asserts DECISION_SELF_ASSESSED.checklist_is_answer_form.
 #[test]
 fn a_checklist_item_lacking_its_evidence_or_the_question_not_last_fails_the_idents_check() {
     let no_evidence = FORM.replace("  evidence: make pool-waits' longest wait\n", "");
@@ -115,6 +117,7 @@ fn a_checklist_item_lacking_its_evidence_or_the_question_not_last_fails_the_iden
     assert_eq!(form(none)[0].0, 0);
 }
 
+// Asserts DECISION_SELF_ASSESSED.checklist_is_answer_form.
 #[test]
 fn a_complete_reply_passes_whatever_its_verdicts_needs_measurement_included() {
     let out = run(REPLY);
@@ -138,6 +141,7 @@ fn a_complete_reply_passes_whatever_its_verdicts_needs_measurement_included() {
     assert_eq!(run(&all_short).code, 0, "{}", run(&all_short).stderr);
 }
 
+// Asserts DECISION_SELF_ASSESSED.checklist_is_answer_form.
 #[test]
 fn an_item_with_no_verdict_or_a_word_outside_the_four_fails() {
     refused(
@@ -166,6 +170,7 @@ fn an_item_with_no_verdict_or_a_word_outside_the_four_fails() {
     );
 }
 
+// Asserts DECISION_SELF_ASSESSED.checklist_is_answer_form.
 #[test]
 fn a_met_with_no_evidence_an_n_a_with_no_why_or_a_not_met_with_no_short_fails() {
     // the requirement's evidence: above the verdict is not the answer's
@@ -200,6 +205,7 @@ fn a_met_with_no_evidence_an_n_a_with_no_why_or_a_not_met_with_no_short_fails() 
     assert!(out.stderr.contains("1 problem(s)"), "{}", out.stderr);
 }
 
+// Asserts DECISION_SELF_ASSESSED.checklist_is_answer_form.
 #[test]
 fn an_item_naming_no_origin_is_listed_as_a_pruning_candidate_and_never_fails() {
     let out = run(&REPLY

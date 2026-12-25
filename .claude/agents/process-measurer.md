@@ -42,6 +42,7 @@ say so on the first line and stop.
 
    A figure you could not get is written as `figure: NOT MEASURED` with `method:` saying what was tried and why it failed - never
    an estimate in its place; an estimate the evidence allows is labeled `GUESS` with its basis.
+<!-- PROCESS: DECISION_SELF_ASSESSED.measurer_apart_from_assessor -->
 4. Rule on nothing. Never write MET, NOT MET, N/A or NEEDS-MEASUREMENT, never say whether a figure is good or bad, close or far:
    what a figure means is the assessor's. Commit nothing; the session commits the run.
 

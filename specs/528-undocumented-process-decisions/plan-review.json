@@ -4599,6 +4599,68 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T74": {
+   "section_sha256": "6e6b93c0cd8d18449ae17c0b34cdd80a66829289b50f1ee55d4107e7569e9f83",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One new ident, DECISION_SELF_ASSESSED, with five rules made of the group's five findings, documented as the code stands",
+     "class": "within",
+     "why": "The GM asked that undocumented decisions get a new ident and their current state documented; FR-003 and the task line say the same, and the rules match 479's amendments 1 to 3."
+    },
+    {
+     "id": "D2",
+     "summary": "An ident of its own rather than rules under DECISION_FILES_HELD_TO_FORMAT, DECISION_TESTED_BY_BLIND_QUIZ or REVIEWER_CALIBRATION",
+     "class": "within",
+     "why": "The section compares it with each near ident and says why none holds it, which is the already-exists check the GM asked for in his second message."
+    },
+    {
+     "id": "D3",
+     "summary": "The sites cited: the checks, the two agents, both parts of process-idents.md and the tests asserting a rule; two GUESS marks take the rule that answers them",
+     "class": "within",
+     "why": "FR-005: the code and documents that carry a finding cite it. 479 D25 records the seeded run's naming that the two GUESS marks stood for."
+    },
+    {
+     "id": "D4",
+     "summary": "The cap on a dispute's rounds is left to T52 (its GUESS standing) and a reviewer's criteria in its bundle to T75",
+     "class": "within",
+     "why": "Each is assigned to another ident's task of the same feature, so nothing is dropped, and documenting it here too would make the duplicates the GM warned of."
+    },
+    {
+     "id": "D5",
+     "summary": "The card says that four of the five rules are unused on a real decision and that nothing refuses the assessor opening the author's copy",
+     "class": "within",
+     "why": "Documents the current state, as asked; enforcing the blindness would change a tool's behavior, which FR-006 excludes."
+    },
+    {
+     "id": "D6",
+     "summary": "REVIEWER_CALIBRATION/why.md corrected to give 479 D25's reason for leaving the seeded test out of its measure",
+     "class": "within",
+     "why": "D25 does give that reason, so FR-004 is served; a stale card is one of FR-002's kinds of finding."
+    },
+    {
+     "id": "D7",
+     "summary": "A measurement run counts the declarations, checklists, runs and agent launches",
+     "class": "within",
+     "why": "Supports the statement of the decision's current state; it leaves out nothing asked."
+    },
+    {
+     "id": "D8",
+     "summary": "The measurer's bundle fault (commands kept with a run are reported as none) is not fixed here and is folded into 516 T36",
+     "class": "within",
+     "why": "FR-006 says exactly this: no tool's behavior changes and a fault found becomes a task. It is filed with a named task and an order."
+    },
+    {
+     "id": "D9",
+     "summary": "Comments and documents alone change",
+     "class": "within",
+     "why": "The GM called it a documentation task with annotation in code and documents; FR-006 and SC-004."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -4988,6 +5050,12 @@
   },
   "### T81 Approach (checklist part A)": {
    "sha256": "7deac3e2c4673fef765af742f631ef27e98ac3350e10bfa5f3a56bd690b40f1b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T74 Approach (checklist part A)": {
+   "sha256": "e49da9305d41063f37cf8f4fe81089d11abb51335d0b455e174cc507763c355c",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -10014,6 +10082,70 @@
      "summary": "A first self-assessment run by measurements/scan.sh, dated 2026-12-25",
      "class": "within",
      "why": "A measurement for the card; it changes no tool's behavior. The figures carry date and method."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T74 (the survey's group DECISION_SELF_ASSESSED: how a process decision is itself judged, built by 479, that no card states)",
+    "### T74 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One new ident, DECISION_SELF_ASSESSED, with five rules made of the group's five findings, documented as the code stands",
+     "class": "within",
+     "why": "The GM asked that undocumented decisions get a new ident and their current state documented; FR-003 and the task line say the same, and the rules match 479's amendments 1 to 3."
+    },
+    {
+     "id": "D2",
+     "summary": "An ident of its own rather than rules under DECISION_FILES_HELD_TO_FORMAT, DECISION_TESTED_BY_BLIND_QUIZ or REVIEWER_CALIBRATION",
+     "class": "within",
+     "why": "The section compares it with each near ident and says why none holds it, which is the already-exists check the GM asked for in his second message."
+    },
+    {
+     "id": "D3",
+     "summary": "The sites cited: the checks, the two agents, both parts of process-idents.md and the tests asserting a rule; two GUESS marks take the rule that answers them",
+     "class": "within",
+     "why": "FR-005: the code and documents that carry a finding cite it. 479 D25 records the seeded run's naming that the two GUESS marks stood for."
+    },
+    {
+     "id": "D4",
+     "summary": "The cap on a dispute's rounds is left to T52 (its GUESS standing) and a reviewer's criteria in its bundle to T75",
+     "class": "within",
+     "why": "Each is assigned to another ident's task of the same feature, so nothing is dropped, and documenting it here too would make the duplicates the GM warned of."
+    },
+    {
+     "id": "D5",
+     "summary": "The card says that four of the five rules are unused on a real decision and that nothing refuses the assessor opening the author's copy",
+     "class": "within",
+     "why": "Documents the current state, as asked; enforcing the blindness would change a tool's behavior, which FR-006 excludes."
+    },
+    {
+     "id": "D6",
+     "summary": "REVIEWER_CALIBRATION/why.md corrected to give 479 D25's reason for leaving the seeded test out of its measure",
+     "class": "within",
+     "why": "D25 does give that reason, so FR-004 is served; a stale card is one of FR-002's kinds of finding."
+    },
+    {
+     "id": "D7",
+     "summary": "A measurement run counts the declarations, checklists, runs and agent launches",
+     "class": "within",
+     "why": "Supports the statement of the decision's current state; it leaves out nothing asked."
+    },
+    {
+     "id": "D8",
+     "summary": "The measurer's bundle fault (commands kept with a run are reported as none) is not fixed here and is folded into 516 T36",
+     "class": "within",
+     "why": "FR-006 says exactly this: no tool's behavior changes and a fault found becomes a task. It is filed with a named task and an order."
+    },
+    {
+     "id": "D9",
+     "summary": "Comments and documents alone change",
+     "class": "within",
+     "why": "The GM called it a documentation task with annotation in code and documents; FR-006 and SC-004."
     }
    ]
   }

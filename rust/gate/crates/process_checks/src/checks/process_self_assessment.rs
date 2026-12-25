@@ -18,8 +18,10 @@ use super::Outcome;
 pub mod run;
 
 pub const USAGE_LOG_TOOL: &str = "check-process-self-assessment";
+// PROCESS: DECISION_SELF_ASSESSED.checklist_is_answer_form
 // The open question every checklist ends in: a heading of its own, after every item.
 pub const QUESTION: &str = "What is wrong that no item covers?";
+// PROCESS: DECISION_SELF_ASSESSED.checklist_is_answer_form
 // The four verdicts.
 const VERDICTS: [&str; 4] = ["MET", "NOT MET", "N/A", "NEEDS-MEASUREMENT"];
 // An item's field names.
@@ -156,6 +158,7 @@ pub struct Reply {
     pub answers: Vec<Answer>,
 }
 
+// PROCESS: DECISION_SELF_ASSESSED.checklist_is_answer_form
 // A filled checklist read for completeness, its items those before the open question (the answers under it are proposed items).
 #[must_use]
 pub fn reply(text: &str) -> Reply {

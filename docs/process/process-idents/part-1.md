@@ -133,6 +133,7 @@ ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and t
 <!-- PROCESS: IDENT_SPLIT_WHEN_OVERGROWN.first_case_writes_procedure -->
   - `{"kind": "event", "case": "<the case in words>"}`: never due by any tool. A meta-ident with no procedure yet has
     "the first case that arises".
+<!-- PROCESS: DECISION_SELF_ASSESSED.declared_apart -->
 - `enforcement` and `self_assessment`, two fields kept apart (plan D16; spec FR-018, FR-019). Each is either a list of `{kind, what}`,
   `kind` one of `tool`, `checklist` or `reviewer`, or `{"none": "<why>"}`.
   - `enforcement` says how the process itself is carried: a tool (the mechanically detectable), a checklist step (a judgment at a
@@ -155,6 +156,7 @@ ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and t
 
 ## The self-assessment checklist (plan D19)
 
+<!-- PROCESS: DECISION_SELF_ASSESSED.checklist_is_answer_form -->
 Spec FR-021, FR-022, FR-024, FR-025. The GM, 2026-12-07: a self-assessment's checklist has the reviewer actually consider each item and check it off, not merely be told to consider them (`specs/479-process-idents/request.md`, "Amendment 2: how a self-assessment is run (2026-12-07)"). So `self-assessment.md`
 is the form the reviewer answers on, not its brief:
 

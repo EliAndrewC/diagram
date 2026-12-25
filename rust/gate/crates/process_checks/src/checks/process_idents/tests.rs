@@ -197,6 +197,7 @@ fn an_unknown_label_is_refused_and_measured_needs_its_measurements() {
     );
 }
 
+// Asserts DECISION_SELF_ASSESSED.declared_apart.
 #[test]
 fn the_two_declarations_are_each_required_and_checked_apart() {
     refused_for(
@@ -254,6 +255,7 @@ fn checklist() -> String {
     format!("# SOME_RULE: self-assessment\n<!-- {}: SOME_RULE -->\n\n- [ ] The rule held.\n  evidence: a figure\n  origin: CR-1\n\n## What is wrong that no item covers?\n", "PROCESS")
 }
 
+// Asserts DECISION_SELF_ASSESSED.declared_apart.
 #[test]
 fn a_self_assessment_checklist_declared_wants_its_file() {
     let declares = |kinds: &str| with("self_assessment", kinds);

@@ -1,0 +1,280 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/process-assessor.md",
+      "citation": "<!-- PROCESS: DECISION_SELF_ASSESSED.author_first_assessor_blind -->"
+    },
+    {
+      "file": ".claude/agents/process-assessor.md",
+      "citation": "<!-- PROCESS: DECISION_SELF_ASSESSED.checklist_is_answer_form -->"
+    },
+    {
+      "file": ".claude/agents/process-assessor.md",
+      "citation": "<!-- PROCESS: DECISION_SELF_ASSESSED.measurer_apart_from_assessor -->"
+    },
+    {
+      "file": ".claude/agents/process-measurer.md",
+      "citation": "<!-- PROCESS: DECISION_SELF_ASSESSED.measurer_apart_from_assessor -->"
+    },
+    {
+      "file": "docs/process/process-idents/part-1.md",
+      "citation": "<!-- PROCESS: DECISION_SELF_ASSESSED.checklist_is_answer_form -->"
+    },
+    {
+      "file": "docs/process/process-idents/part-1.md",
+      "citation": "<!-- PROCESS: DECISION_SELF_ASSESSED.declared_apart -->"
+    },
+    {
+      "file": "docs/process/process-idents/part-2.md",
+      "citation": "<!-- PROCESS: DECISION_SELF_ASSESSED.assessor_tested_by_seeded_flaw -->"
+    },
+    {
+      "file": "docs/process/process-idents/part-2.md",
+      "citation": "<!-- PROCESS: DECISION_SELF_ASSESSED.author_first_assessor_blind -->"
+    },
+    {
+      "file": "docs/process/process-idents/part-2.md",
+      "citation": "<!-- PROCESS: DECISION_SELF_ASSESSED.measurer_apart_from_assessor -->"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs",
+      "citation": "// PROCESS: DECISION_SELF_ASSESSED.declared_apart"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs",
+      "citation": "// PROCESS: DECISION_SELF_ASSESSED.declared_apart"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment.rs",
+      "citation": "// PROCESS: DECISION_SELF_ASSESSED.checklist_is_answer_form"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment.rs",
+      "citation": "// PROCESS: DECISION_SELF_ASSESSED.checklist_is_answer_form"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment.rs",
+      "citation": "// PROCESS: DECISION_SELF_ASSESSED.checklist_is_answer_form"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run.rs",
+      "citation": "// PROCESS: DECISION_SELF_ASSESSED.assessor_tested_by_seeded_flaw"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run.rs",
+      "citation": "// PROCESS: DECISION_SELF_ASSESSED.author_first_assessor_blind"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run.rs",
+      "citation": "// PROCESS: DECISION_SELF_ASSESSED.author_first_assessor_blind"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run.rs",
+      "citation": "// PROCESS: DECISION_SELF_ASSESSED.author_first_assessor_blind, DECISION_SELF_ASSESSED.measurer_apart_from_assessor"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run.rs",
+      "citation": "// PROCESS: DECISION_SELF_ASSESSED.measurer_apart_from_assessor"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run.rs",
+      "citation": "// PROCESS: DECISION_SELF_ASSESSED.measurer_apart_from_assessor"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run.rs",
+      "citation": "// PROCESS: DECISION_SELF_ASSESSED.measurer_apart_from_assessor, DECISION_SELF_ASSESSED.author_first_assessor_blind"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/seed.rs",
+      "citation": "// PROCESS: DECISION_SELF_ASSESSED.assessor_tested_by_seeded_flaw"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/seed.rs",
+      "citation": "// PROCESS: DECISION_SELF_ASSESSED.assessor_tested_by_seeded_flaw"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/seed.rs",
+      "citation": "// PROCESS: DECISION_SELF_ASSESSED.assessor_tested_by_seeded_flaw"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/seed.rs",
+      "citation": "// PROCESS: DECISION_SELF_ASSESSED.assessor_tested_by_seeded_flaw"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/process-assessor.md",
+    ".claude/agents/process-measurer.md",
+    "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
+    "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/refs.json",
+    "docs/process/REVIEWER_CALIBRATION/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/process-idents/part-1.md",
+    "docs/process/process-idents/part-2.md",
+    "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/new_layout.rs",
+    "rust/gate/crates/process_checks/src/checks/process_self_assessment.rs",
+    "rust/gate/crates/process_checks/src/checks/process_self_assessment/run.rs",
+    "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/seed.rs",
+    "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/seed/tests.rs",
+    "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/tests.rs",
+    "rust/gate/crates/process_checks/src/checks/process_self_assessment/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/DECISION_SELF_ASSESSED/CLAUDE.md",
+      "name": "docs/process/process-idents/part-2.md"
+    },
+    {
+      "file": "docs/process/DECISION_SELF_ASSESSED/history.md",
+      "name": "docs/process/audits/process-self-assessment-agents.md"
+    },
+    {
+      "file": "docs/process/DECISION_SELF_ASSESSED/history.md",
+      "name": "479 T14"
+    },
+    {
+      "file": "docs/process/DECISION_SELF_ASSESSED/history.md",
+      "name": "479 T27"
+    },
+    {
+      "file": "docs/process/DECISION_SELF_ASSESSED/history.md",
+      "name": "479 T28"
+    },
+    {
+      "file": "docs/process/DECISION_SELF_ASSESSED/history.md",
+      "name": "479 T36"
+    },
+    {
+      "file": "docs/process/DECISION_SELF_ASSESSED/history.md",
+      "name": "528 T74"
+    },
+    {
+      "file": "docs/process/DECISION_SELF_ASSESSED/ident.json",
+      "name": "docs/process/process-format.md"
+    },
+    {
+      "file": "docs/process/DECISION_SELF_ASSESSED/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs"
+    },
+    {
+      "file": "docs/process/DECISION_SELF_ASSESSED/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs"
+    },
+    {
+      "file": "docs/process/DECISION_SELF_ASSESSED/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests/new_layout.rs"
+    },
+    {
+      "file": "docs/process/DECISION_SELF_ASSESSED/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_self_assessment.rs"
+    },
+    {
+      "file": "docs/process/DECISION_SELF_ASSESSED/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/seed/tests.rs"
+    },
+    {
+      "file": "docs/process/DECISION_SELF_ASSESSED/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/tests.rs"
+    },
+    {
+      "file": "docs/process/DECISION_SELF_ASSESSED/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_self_assessment/tests.rs"
+    },
+    {
+      "file": "docs/process/DECISION_SELF_ASSESSED/measurements/results/2026-12-25T08-06-43Z/commands.txt",
+      "name": "docs/process"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/process-assessor.md",
+      "rule": "DECISION_SELF_ASSESSED.author_first_assessor_blind"
+    },
+    {
+      "file": ".claude/agents/process-assessor.md",
+      "rule": "DECISION_SELF_ASSESSED.checklist_is_answer_form"
+    },
+    {
+      "file": ".claude/agents/process-assessor.md",
+      "rule": "DECISION_SELF_ASSESSED.measurer_apart_from_assessor"
+    },
+    {
+      "file": ".claude/agents/process-measurer.md",
+      "rule": "DECISION_SELF_ASSESSED.measurer_apart_from_assessor"
+    },
+    {
+      "file": "docs/process/process-idents/part-1.md",
+      "rule": "DECISION_SELF_ASSESSED.checklist_is_answer_form"
+    },
+    {
+      "file": "docs/process/process-idents/part-1.md",
+      "rule": "DECISION_SELF_ASSESSED.declared_apart"
+    },
+    {
+      "file": "docs/process/process-idents/part-2.md",
+      "rule": "DECISION_SELF_ASSESSED.assessor_tested_by_seeded_flaw"
+    },
+    {
+      "file": "docs/process/process-idents/part-2.md",
+      "rule": "DECISION_SELF_ASSESSED.author_first_assessor_blind"
+    },
+    {
+      "file": "docs/process/process-idents/part-2.md",
+      "rule": "DECISION_SELF_ASSESSED.measurer_apart_from_assessor"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs",
+      "rule": "DECISION_SELF_ASSESSED.declared_apart"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs",
+      "rule": "DECISION_SELF_ASSESSED.declared_apart"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/new_layout.rs",
+      "rule": "DECISION_SELF_ASSESSED.declared_apart"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment.rs",
+      "rule": "DECISION_SELF_ASSESSED.checklist_is_answer_form"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run.rs",
+      "rule": "DECISION_SELF_ASSESSED.assessor_tested_by_seeded_flaw"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run.rs",
+      "rule": "DECISION_SELF_ASSESSED.author_first_assessor_blind"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run.rs",
+      "rule": "DECISION_SELF_ASSESSED.measurer_apart_from_assessor"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/seed.rs",
+      "rule": "DECISION_SELF_ASSESSED.assessor_tested_by_seeded_flaw"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/seed/tests.rs",
+      "rule": "DECISION_SELF_ASSESSED.assessor_tested_by_seeded_flaw"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/tests.rs",
+      "rule": "DECISION_SELF_ASSESSED.author_first_assessor_blind"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/tests.rs",
+      "rule": "DECISION_SELF_ASSESSED.checklist_is_answer_form"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/tests.rs",
+      "rule": "DECISION_SELF_ASSESSED.measurer_apart_from_assessor"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_self_assessment/tests.rs",
+      "rule": "DECISION_SELF_ASSESSED.checklist_is_answer_form"
+    }
+  ]
+}

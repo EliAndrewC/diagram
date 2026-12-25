@@ -53,6 +53,7 @@ fn key_of(root: &Path, ident: &str, date: &str) -> Option<PathBuf> {
     keys(root, ident).map(|k| k.join(format!("{date}.json")))
 }
 
+// PROCESS: DECISION_SELF_ASSESSED.assessor_tested_by_seeded_flaw
 // The seeded runs, each by its [`mark`], one a line: committed, so a clone without the keys (or a rebuilt common directory)
 // still tells a seeded run from an ordinary one. It stands beside the idents' directories, never in one, so no assessor's bundle
 // copies it, and it holds no path, date or item, so no search for a run's path or date finds it.
@@ -136,6 +137,7 @@ fn entries(lines: &[&str]) -> Vec<Entry> {
     out
 }
 
+// PROCESS: DECISION_SELF_ASSESSED.assessor_tested_by_seeded_flaw
 // `make self-assessment-seed`: the run of `date` copied into a run named as an ordinary one is, the figure planted, its key written
 // under the git common directory.
 pub(super) fn seed(
@@ -177,7 +179,8 @@ pub(super) fn seed(
             run.rel
         ));
     }
-    // PROCESS: GUESS - the seeded run named as an ordinary run is, the first day before its copied run's no run or key holds,
+    // PROCESS: DECISION_SELF_ASSESSED.assessor_tested_by_seeded_flaw
+    // the seeded run is named as an ordinary run is, the first day before its copied run's no run or key holds,
     // so the assessor cannot tell it by its name and a bare bundle or close, which reads the latest run, never sorts to it
     let free = |d: &String| !run.dir.with_file_name(d).exists() && !seeded(root, ident, d);
     let Some(name) = std::iter::successors(day_before(date), |d| day_before(d)).find(free) else {
@@ -346,6 +349,7 @@ fn tier(root: &Path) -> String {
     }
 }
 
+// PROCESS: DECISION_SELF_ASSESSED.assessor_tested_by_seeded_flaw
 // A seeded run's close: the assessor's verdict on the seeded item against the key, one line of [`LOG`].
 pub(super) fn close(root: &Path, ident: &str, run: &Run, today: &str) -> Result<String, String> {
     let at = key_of(root, ident, &run.date).unwrap_or_default();

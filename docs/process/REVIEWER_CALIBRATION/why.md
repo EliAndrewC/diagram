@@ -8,7 +8,8 @@ is a GUESS: no measurement has set one, and `ident.json` holds each with its `me
   the same way for every reviewer, so this ident records every reviewer's and the command reads every reviewer the ledger's
   `check` column or a round ruling names. It stops at the reviewers those records name, since it reads nothing else: an agent
   whose runs write no ledger row is not read. The seeded-flaw test, which gives a self-assessment's assessor a
-  known flaw, is not read either; why it is kept out of this measure, no source says.
+  known flaw, is not read either: the GM asked for that test to be built before
+  there was a use for it, and reading its outcomes here would be a use he had not asked for.
 - **`too_harsh`: findings that change nothing, or that the arbiter overturns.** A wording-only fix is a ledger row of class
   `paperwork` (the ledger's class for a wording or record finding, against `geometric` and `judgment`) whose `acted on` says it
   was fixed, by its words (`fix`, `fixed`, `rewritten`, `reworded`, `amended`, `applied`, `relabeled`, `corrected`,

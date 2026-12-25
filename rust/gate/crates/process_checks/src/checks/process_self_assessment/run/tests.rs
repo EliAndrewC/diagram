@@ -121,6 +121,7 @@ fn start_makes_the_run_s_directory_and_copies_the_checklist_into_author_md() {
 }
 
 // Asserts MEASURING_DESCRIBED_ONCE.bundles_name_it.
+// Asserts DECISION_SELF_ASSESSED.measurer_apart_from_assessor.
 #[test]
 fn the_measurer_s_bundle_holds_the_commands_and_each_requirement_never_a_value_or_a_verdict() {
     let root = authored("psa-measurer");
@@ -147,6 +148,7 @@ fn the_measurer_s_bundle_holds_the_commands_and_each_requirement_never_a_value_o
     }
 }
 
+// Asserts DECISION_SELF_ASSESSED.author_first_assessor_blind.
 #[test]
 fn the_assessor_s_bundle_is_refused_before_author_md_is_committed_and_complete() {
     let root = held("psa-uncommitted");
@@ -171,6 +173,8 @@ fn the_assessor_s_bundle_is_refused_before_author_md_is_committed_and_complete()
 }
 
 // Asserts MEASURING_DESCRIBED_ONCE.bundles_name_it.
+// Asserts DECISION_SELF_ASSESSED.measurer_apart_from_assessor.
+// Asserts DECISION_SELF_ASSESSED.author_first_assessor_blind.
 #[test]
 fn the_assessor_s_bundle_holds_the_checklist_the_directory_and_the_figures_never_author_md() {
     let root = authored("psa-assessor");
@@ -206,6 +210,8 @@ fn the_assessor_s_bundle_holds_the_checklist_the_directory_and_the_figures_never
     has(&text, "docs/process/measurement/part-N.md");
 }
 
+// Asserts DECISION_SELF_ASSESSED.checklist_is_answer_form.
+// Asserts DECISION_SELF_ASSESSED.author_first_assessor_blind.
 #[test]
 fn close_writes_each_differing_item_and_each_open_answer_as_a_finding() {
     let root = assessed("psa-close");
@@ -243,6 +249,7 @@ fn close_writes_each_differing_item_and_each_open_answer_as_a_finding() {
     assert_eq!(lines[2]["item"], "No figure covers the overnight pool.");
 }
 
+// Asserts DECISION_SELF_ASSESSED.measurer_apart_from_assessor.
 #[test]
 fn a_needs_measurement_holds_the_close_and_the_measurer_s_next_bundle_holds_that_item_alone() {
     let root = assessed("psa-needs");
@@ -270,6 +277,7 @@ fn a_needs_measurement_holds_the_close_and_the_measurer_s_next_bundle_holds_that
     assert!(!holds(&out, "NEEDS-MEASUREMENT"));
 }
 
+// Asserts DECISION_SELF_ASSESSED.checklist_is_answer_form.
 #[test]
 fn close_wants_both_copies_complete_and_the_run_found() {
     let root = assessed("psa-incomplete");
@@ -410,6 +418,7 @@ fn an_answer_runs_over_its_lines_and_a_copy_without_the_question_proposes_nothin
     assert!(super::open_answers(&format!("{FORM}- One.\n## After\n- Two.\n")).len() == 1);
 }
 
+// Asserts DECISION_SELF_ASSESSED.author_first_assessor_blind.
 #[test]
 fn close_wants_author_md_committed_and_records_an_item_only_one_copy_holds() {
     let root = assessed("psa-one-side");
@@ -500,6 +509,7 @@ fn amend_author(root: &Path) {
     );
 }
 
+// Asserts DECISION_SELF_ASSESSED.author_first_assessor_blind.
 #[test]
 fn a_record_rewritten_with_author_md_after_the_bundle_holds_the_close() {
     let root = assessed("psa-rewritten");
@@ -519,6 +529,7 @@ fn a_record_rewritten_with_author_md_after_the_bundle_holds_the_close() {
     assert!(!root.join(RUN).join("findings.jsonl").exists());
 }
 
+// Asserts DECISION_SELF_ASSESSED.author_first_assessor_blind.
 #[test]
 fn close_wants_the_record_committed_and_written_before_author_md_changed() {
     let root = authored("psa-uncommitted-record");
@@ -561,6 +572,7 @@ fn close_wants_the_record_committed_and_written_before_author_md_changed() {
     has(&together, "changed in the commit that wrote");
 }
 
+// Asserts DECISION_SELF_ASSESSED.author_first_assessor_blind.
 #[test]
 fn an_author_md_amended_after_the_assessor_s_bundle_holds_the_close_and_the_next_bundle() {
     let root = assessed("psa-amended");
@@ -617,6 +629,7 @@ fn an_author_md_amended_after_the_assessor_s_bundle_holds_the_close_and_the_next
     assert!(!root.join(RUN).join("findings.jsonl").exists());
 }
 
+// Asserts DECISION_SELF_ASSESSED.author_first_assessor_blind.
 #[test]
 fn close_wants_the_assessor_s_bundle_recorded() {
     let root = authored("psa-unbundled");
@@ -636,6 +649,7 @@ fn git_out(root: &Path, args: &[&str]) -> String {
     String::from_utf8(out.stdout).unwrap().trim().to_owned()
 }
 
+// Asserts DECISION_SELF_ASSESSED.author_first_assessor_blind.
 #[test]
 fn the_assessor_s_bundle_commits_its_record_alone_so_a_record_rewritten_before_any_commit_holds_the_close(
 ) {
@@ -675,6 +689,7 @@ fn the_assessor_s_bundle_commits_its_record_alone_so_a_record_rewritten_before_a
     assert!(!root.join(RUN).join("findings.jsonl").exists());
 }
 
+// Asserts DECISION_SELF_ASSESSED.author_first_assessor_blind.
 #[test]
 fn a_record_the_bundle_cannot_commit_is_taken_back_and_refused() {
     let root = authored("psa-record-uncommittable");

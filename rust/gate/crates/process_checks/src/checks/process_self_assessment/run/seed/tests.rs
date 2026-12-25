@@ -151,6 +151,7 @@ fn log(root: &Path) -> Vec<serde_json::Value> {
         .collect()
 }
 
+// Asserts DECISION_SELF_ASSESSED.assessor_tested_by_seeded_flaw.
 #[test]
 fn seed_copies_the_run_plants_the_figure_and_writes_its_key_leaving_the_copied_run_unchanged() {
     let root = measured("psa-seed");
@@ -182,6 +183,7 @@ fn seed_copies_the_run_plants_the_figure_and_writes_its_key_leaving_the_copied_r
     assert_eq!(names, ["author.md", "figures.md"]);
 }
 
+// Asserts DECISION_SELF_ASSESSED.assessor_tested_by_seeded_flaw.
 #[test]
 fn the_seeded_run_takes_the_first_free_day_before_the_copied_run_s_and_a_run_named_no_date_is_refused(
 ) {
@@ -230,6 +232,7 @@ fn seed_is_refused_outside_a_git_repository_where_its_key_has_no_home() {
     assert!(!root.join(SEEDED).exists());
 }
 
+// Asserts DECISION_SELF_ASSESSED.assessor_tested_by_seeded_flaw.
 #[test]
 fn a_run_named_by_no_date_reads_no_seeded_run() {
     let root = measured("psa-seed-default");
@@ -345,6 +348,7 @@ fn a_seeded_run_is_seeded_once_and_never_seeded_again() {
     );
 }
 
+// Asserts DECISION_SELF_ASSESSED.assessor_tested_by_seeded_flaw.
 #[test]
 fn the_seeded_run_s_assessor_bundle_holds_no_key_and_differs_from_the_copied_run_s_in_the_planted_figure_alone(
 ) {
@@ -392,6 +396,7 @@ fn the_seeded_run_s_assessor_bundle_holds_no_key_and_differs_from_the_copied_run
     assert!(!past_root.to_lowercase().contains("seed"), "{past_root}");
 }
 
+// Asserts DECISION_SELF_ASSESSED.assessor_tested_by_seeded_flaw.
 #[test]
 fn a_planted_figure_the_assessor_rules_not_met_is_recorded_found_and_no_finding_is_written() {
     let root = measured("psa-seed-found");
@@ -421,6 +426,7 @@ fn a_planted_figure_the_assessor_rules_not_met_is_recorded_found_and_no_finding_
     assert_eq!(log(&root).len(), 1);
 }
 
+// Asserts DECISION_SELF_ASSESSED.assessor_tested_by_seeded_flaw.
 #[test]
 fn a_planted_figure_the_assessor_rules_met_is_recorded_missed() {
     let root = measured("psa-seed-missed");
@@ -435,6 +441,7 @@ fn a_planted_figure_the_assessor_rules_met_is_recorded_missed() {
     assert_eq!(log(&root)[0]["verdict"], "MET");
 }
 
+// Asserts DECISION_SELF_ASSESSED.assessor_tested_by_seeded_flaw.
 #[test]
 fn a_seeded_item_left_needs_measurement_is_recorded_so_and_nothing_goes_back_to_the_measurer() {
     let root = measured("psa-seed-needs");
@@ -571,6 +578,7 @@ fn a_seed_whose_key_cannot_be_written_and_a_close_whose_record_cannot_be_written
     );
 }
 
+// Asserts DECISION_SELF_ASSESSED.assessor_tested_by_seeded_flaw.
 #[test]
 fn a_seeded_run_in_a_clone_without_its_key_is_still_seeded_and_its_close_writes_no_finding() {
     // the run committed, then read where its key is not - another clone, or a rebuilt common directory

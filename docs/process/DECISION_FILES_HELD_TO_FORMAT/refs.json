@@ -93,6 +93,8 @@
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
+    "docs/process/DECISION_SELF_ASSESSED/history.md",
+    "docs/process/DECISION_SELF_ASSESSED/refs.json",
     "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
     "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/refs.json",
     "docs/process/LATER_ROUND_READS_DIFF/refs.json",

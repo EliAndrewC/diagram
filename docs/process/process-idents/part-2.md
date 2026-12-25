@@ -16,8 +16,10 @@ figure is measured and its known limits, by its path (479 T35, plan D30):
 | `bundled.json` | `make self-assessment-bundle ROLE=assessor`, which commits it alone as it writes it | `{"author_md": "<blob>"}`, `author.md`'s committed blob as the assessor's bundle was written |
 | `findings.jsonl` | `make self-assessment-close` | each item the two verdicts differ on, `{"kind": "differs", "item", "author", "assessor"}` (a verdict `null` where a copy lacks the item), and each open-question answer, `{"kind": "proposed", "by", "item"}` |
 
+<!-- PROCESS: DECISION_SELF_ASSESSED.author_first_assessor_blind -->
 1. `make self-assessment-start IDENT=` makes today's run (refused where one stands) and copies `self-assessment.md` into
    `author.md`. The author fills it, passes `make self-assessment-check FILE=` and commits it.
+<!-- PROCESS: DECISION_SELF_ASSESSED.measurer_apart_from_assessor -->
 2. `make self-assessment-bundle IDENT= ROLE=measurer` writes the measurer's bundle: each `command` of `measurements.jsonl` with its
    date, and each item's words with its `evidence:` requirement - no value of `ident.json` or a measurement's line, no verdict, no
    answer of either copy. The measurer writes `figures.md`.
@@ -47,6 +49,7 @@ figure is measured and its known limits, by its path (479 T35, plan D30):
    author's, `process-fault` none - and the item takes no answer after the ask. A close is refused once a dispute has begun (it
    writes `findings.jsonl` whole).
 
+<!-- PROCESS: DECISION_SELF_ASSESSED.assessor_tested_by_seeded_flaw -->
 6. THE SEEDED-FLAW CALIBRATION TEST (479 T14; spec FR-029, SC-022; plan D25), run by hand: whether the assessor finds a flaw
    known to be there. `make self-assessment-seed IDENT= RUN=<date> ITEM="<the item's words>" FIGURE="<words of its evidence
    requirement>" VALUE="<the planted value>"` copies the run's `author.md` and `figures.md` into a run of its own, named by a

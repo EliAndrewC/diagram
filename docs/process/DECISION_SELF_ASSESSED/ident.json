@@ -1,0 +1,34 @@
+{
+  "label": "RULED",
+  "summary": "How a process decision is judged is declared apart from how it is enforced, and no one hand both measures and judges it",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a decision that declares a self-assessment checklist, the first use of the run, the two agents and the seeded test"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs refuses a declaration missing, or a new-layout self-assessment of none"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/process_checks/src/checks/process_self_assessment.rs, with run.rs and run/seed.rs under it, checks a filled checklist, writes each agent's bundle, closes a run and plants a flaw"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "every ident.json read by jq for its two declarations by kind, beside the checklists, runs and seeded runs there are and the launches of process-measurer and process-assessor, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs", "why": "the check's other rules on an ident's files, its label, values, triggers, retirement and citations, and the command line, not its two declarations"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/new_layout.rs", "why": "that a run is kept and that the card opens with the summary, the format's rules (docs/process/process-format.md), not the two declarations"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_self_assessment/tests.rs", "why": "how a checklist's lines are read and the command line, plumbing no card rule states"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/tests.rs", "why": "how a run is started, found and written, a dispute's hold on the close and the command line, which no card rule states"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/seed/tests.rs", "why": "what a seed or its close refuses when it is given a wrong name, a run already seeded or a place it cannot write, and the command line, which no card rule states"}
+  ]
+}

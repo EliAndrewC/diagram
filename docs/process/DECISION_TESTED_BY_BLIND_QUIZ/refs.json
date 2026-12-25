@@ -113,6 +113,8 @@
     "docs/process/CHECK_PROVEN_TO_FIRE/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
+    "docs/process/DECISION_SELF_ASSESSED/history.md",
+    "docs/process/DECISION_SELF_ASSESSED/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/procedures/process-decision-conversion.md",

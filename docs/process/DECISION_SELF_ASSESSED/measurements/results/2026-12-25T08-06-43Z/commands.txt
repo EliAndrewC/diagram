@@ -1,0 +1,9 @@
+# at d02eff062e, 2026-12-25T08Z, before this decision's own files were written; run at the tree's root in bash
+D=docs/process
+jq -r '[(.retired!=null), (.enforcement|if type=="object" then "none" else (map(.kind)|unique|join("+")) end), (.self_assessment|if type=="object" then "none" else (map(.kind)|unique|join("+")) end)]|@tsv' $D/*/ident.json | sort | uniq -c    # retired, enforcement, self-assessment
+ls $D/*/self-assessment.md $D/seeded-runs.txt $D/seeded-flaws.jsonl; ls -d $D/*/assessments    # none of them there
+git log --format='%h %cs' --name-status --diff-filter=AD -- '*process/*/self-assessment.md'    # the checklists there once were
+for i in $D/*/; do [ -f $i/ident.json ] && [ ! -f $i/measurements.jsonl ] && jq -e '.retired|not' $i/ident.json >/dev/null && echo $i; done | wc -l
+find ~/.claude/projects -name '*.meta.json' | wc -l    # the launches of agents whose record this container keeps, the oldest file's date 2026-12-12
+find ~/.claude/projects -name '*.meta.json' -print0 | xargs -0 grep -lE '"agentType": ?"process-(measurer|assessor)"' | wc -l
+git log --format='%h %cs %s' --all -- '*process/*/assessments' '*seeded-runs.txt' '*seeded-flaws.jsonl'    # a run or a seeded run ever committed

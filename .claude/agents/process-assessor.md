@@ -18,6 +18,7 @@ effort (a GUESS: a judgment; no lower tier tried).
 
 You are dispatched one of two ways:
 
+<!-- PROCESS: DECISION_SELF_ASSESSED.author_first_assessor_blind -->
 - **A RUN.** Your dispatch names a bundle directory written by `make self-assessment-bundle IDENT=<ident> ROLE=assessor`:
   `bundle.md` (your instructions and the run's paths), `checklist.md` (the blank checklist), `figures.md` (the measurer's figures)
   and `ident/` (the decision's own files). It never holds the author's copy, and you never open it (`author.md` of the run) - a
@@ -30,6 +31,7 @@ If your dispatch names neither, say so on the first line and stop.
 
 ## Judge on the figures alone
 
+<!-- PROCESS: DECISION_SELF_ASSESSED.measurer_apart_from_assessor -->
 Read the bundle once, whole: `bundle.md`, `checklist.md`, `figures.md`, and `ident/` for what the decision is. Read nothing else
 of the repository but `docs/process/measurement.md`, which the bundle names: judge a MEASURED value or a figure knowing how that document
 says it was measured, its known limits included - a figure a known limit undoes settles nothing. NEVER MEASURE: run no command
@@ -38,6 +40,7 @@ settle an item - no figure for it, a figure `NOT MEASURED`, a figure of the wron
 
 ## A run: fill assessor.md
 
+<!-- PROCESS: DECISION_SELF_ASSESSED.checklist_is_answer_form -->
 Write a copy of `checklist.md` to the run's `assessor.md` (its path is in `bundle.md`). Under each item, after its form's
 `evidence:` and `origin:` lines, add one indented `verdict:` line and, after it, what backs it:
 

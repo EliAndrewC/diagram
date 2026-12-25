@@ -245,6 +245,7 @@ fn files(name: &str, dir: &Path, problems: &mut Vec<String>) -> bool {
     new
 }
 
+// PROCESS: DECISION_SELF_ASSESSED.declared_apart
 // A new-layout ident is measured: its `self_assessment` names its measure, never `{"none": ...}`, and `measurements/results/` holds a
 // run of it, a directory of its own. An old-layout ident is asked neither: it may declare none, and keeps its runs elsewhere.
 fn measured_by_runs(name: &str, v: &Value, dir: &Path, problems: &mut Vec<String>) {
@@ -362,6 +363,7 @@ fn triggers(name: &str, v: &Value, problems: &mut Vec<String>) {
     }
 }
 
+// PROCESS: DECISION_SELF_ASSESSED.declared_apart
 // One declaration: a list of `{kind, what}`, `kind` one of three, or `{"none": "<why>"}`.
 fn declared(name: &str, key: &str, v: Option<&Value>, problems: &mut Vec<String>) {
     let form = "a list of {\"kind\": \"tool\" | \"checklist\" | \"reviewer\", \"what\": \"...\"}, or {\"none\": \"<why>\"} (plan D16)";
