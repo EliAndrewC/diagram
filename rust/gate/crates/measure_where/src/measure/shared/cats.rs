@@ -67,9 +67,7 @@ pub fn review_cat(kind: &str) -> Option<&'static str> {
         "modal-triage" | "source-filter" | "size-exception" => RECORD,
         "escalation-check" => "the GM's filter: agents (escalation-check)",
         "research-pass" => PAGES,
-        "work-budget" | "message-check" | "perf-audit" => {
-            "other review agents (work-budget, message-check)"
-        }
+        "work-budget" | "message-check" => "other review agents (work-budget, message-check)",
         _ => match agent_category(kind, "") {
             "claims check" => "claims round: agents",
             "record check" => RECORD,

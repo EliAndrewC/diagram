@@ -18,10 +18,6 @@
       "citation": "# PROCESS: GATE_ASKS_FREE_DISK.asked_first, GATE_ASKS_FREE_DISK.floor_waits_for_guard"
     },
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: GATE_ASKS_FREE_DISK.asked_first, GATE_ASKS_FREE_DISK.floor_waits_for_guard"
-    },
-    {
       "file": "rust/gate/crates/lane_batch/src/run/disk_floor.rs",
       "citation": "// PROCESS: GATE_ASKS_FREE_DISK.runner_frees_or_stops"
     },

@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": ".claude/agents/entry-drift.md",
-      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->"
-    },
-    {
       "file": ".claude/agents/impl-drift.md",
       "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->"
     },
@@ -271,7 +267,6 @@
     }
   ],
   "named_by": [
-    ".claude/agents/entry-drift.md",
     ".claude/agents/impl-drift.md",
     ".claude/agents/intro-check.md",
     ".claude/agents/modal-depiction.md",
@@ -300,7 +295,6 @@
     "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
     "docs/process/MODAL_ENTRY_DRIFT_CHECKED/ident.json",
     "docs/process/MODAL_ENTRY_DRIFT_CHECKED/refs.json",
-    "docs/process/MODAL_ENTRY_DRIFT_CHECKED/why.md",
     "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/CLAUDE.md",
     "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/history.md",
     "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/refs.json",
@@ -574,10 +568,6 @@
     }
   ],
   "rules": [
-    {
-      "file": ".claude/agents/entry-drift.md",
-      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
-    },
     {
       "file": ".claude/agents/impl-drift.md",
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"

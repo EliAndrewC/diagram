@@ -266,31 +266,13 @@ fn style_bundles(root: &Path, checks: &[(&str, &str)]) {
     }
 }
 
-// An entry-drift bundle names its kind, and a bundle carries the images it is given.
+// A bundle carries the images it is given.
 #[test]
-fn a_question_bundle_with_a_kind_or_images() {
+fn a_question_bundle_with_images() {
     let root = scratch("bundle-check-q-kind");
     edit_everything(&root);
     let out = root.join("out");
     let o = out.to_string_lossy().into_owned();
-    let drift = bundle(
-        &root,
-        &[
-            "0094",
-            "--for",
-            "entry-drift",
-            "--kind",
-            "water_and_ways.Well",
-            "--not-owed-ok",
-            "an audit asked",
-            "--out",
-            &format!("{o}/k"),
-        ],
-    );
-    assert_eq!(drift.code, 0);
-    assert!(std::fs::read_to_string(out.join("k/kind.txt"))
-        .unwrap()
-        .starts_with("class water_and_ways.Well  ("));
     let images = root.join("imgs");
     put(&root, "imgs/p1.png", "one");
     let _im = bundle(
@@ -321,44 +303,6 @@ fn the_refusals_of_a_question_bundle() {
     assert_eq!(bundle(&root, &[]).code, 2);
     assert_eq!(bundle(&root, &["--for", "bogus", "0094"]).code, 2);
     assert_eq!(bundle(&root, &["--bogus"]).code, 2);
-}
-
-// An entry-drift bundle not owed, or of a kind that is not there, is refused.
-#[test]
-fn an_entry_drift_bundle_not_owed_or_of_no_kind_is_refused() {
-    let root = scratch("bundle-check-refused-drift");
-    let o = root.join("out").to_string_lossy().into_owned();
-    assert_eq!(
-        bundle(
-            &root,
-            &[
-                "0094",
-                "--for",
-                "entry-drift",
-                "--kind",
-                "Well",
-                "--out",
-                &o
-            ]
-        )
-        .code,
-        3
-    );
-    let none = bundle(
-        &root,
-        &[
-            "0094",
-            "--for",
-            "entry-drift",
-            "--kind",
-            "Nope",
-            "--not-owed-ok",
-            "an audit asked",
-            "--out",
-            &o,
-        ],
-    );
-    assert!(none.stderr.contains("no modal class 'Nope'") && none.code == 2);
 }
 
 // An out directory that is not a bundle is refused, and the notes are printed.
@@ -578,7 +522,7 @@ fn notes_citing_key_a(root: &Path) {
     put(root, "research/questions/0094-trade.notes.html", "<li data-note=\"k\"><a href=\"x\"><code>key-a</code></a> again <a href=\"y\"><code>key-a</code></a></li><li data-note=\"j\"><a href=\"z\"><code>key-a</code></a></li>");
 }
 
-// A question that is not there, a batch of notes, and the kind rows of an entry-drift.
+// A question that is not there and a batch of notes.
 #[test]
 fn the_rare_paths_of_an_entry_bundle_and_a_batch() {
     let root = scratch("bundle-check-rare-batch");
@@ -589,7 +533,6 @@ fn the_rare_paths_of_an_entry_bundle_and_a_batch() {
         out: root.join("e"),
         extra: &[],
         quotes: false,
-        kind: "",
         notes: HashSet::new(),
         for_: "all",
         owed: String::new(),
@@ -609,7 +552,6 @@ fn the_rare_paths_of_an_entry_bundle_and_a_batch() {
         out,
         extra: &[],
         quotes: false,
-        kind: "",
         notes,
         for_: "quote-check",
         owed,
@@ -631,21 +573,6 @@ fn the_rare_paths_of_an_entry_bundle_and_a_batch() {
         0
     );
     assert!(run.out.contains("2 batches"));
-    let owed = vec![Unit {
-        slug: "entry-drift:barn".to_owned(),
-        occasion: String::new(),
-        fingerprint: String::new(),
-        reading: String::new(),
-        links: None,
-    }];
-    assert!(kind_rows(&root, "Well", &owed, "")
-        .unwrap()
-        .1
-        .contains("no entry-drift is owed on the modal 'Well'"));
-    assert_eq!(
-        kind_rows(&root, "Well", &owed, "an audit asked").unwrap(),
-        (Vec::new(), String::new())
-    );
 }
 
 // The quote-verbatim helper alone failing fails a quote-check bundle with its code.

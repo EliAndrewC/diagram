@@ -7,7 +7,7 @@ use crate::checks::TempDir;
 
 // The record's verbs that hold no place, each with why: its peak in MB, measured 2026-12-23 on the whole record (`/usr/bin/time`), or
 // what it reads where it was not run for this list.
-const LIGHT: [(&str, &str); 29] = [
+const LIGHT: [(&str, &str); 28] = [
     ("access-tags", "33"),
     ("americanize", "not measured: the text it is given"),
     (
@@ -18,7 +18,6 @@ const LIGHT: [(&str, &str); 29] = [
     ("canon", "9"),
     ("downloads", "11"),
     ("edit-route", "not measured: one edit"),
-    ("entry-owed", "36"),
     ("footnote-census", "25"),
     ("found", "8"),
     ("fragment-move", "20"),

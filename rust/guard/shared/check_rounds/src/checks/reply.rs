@@ -312,7 +312,6 @@ mod tests {
         naming.sort();
         naming.dedup();
         for check in [
-            "entry-drift.md",
             "intro-check.md",
             "modal-depiction.md",
             "modal-form.md",

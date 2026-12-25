@@ -47,11 +47,10 @@ pub const GUARD: Guard = Guard {
 // `rust/gate/crates/checks/src/checks/documents/agent_waves.rs` holds the two equal. Spec-fidelity is not among them: its round
 // hook rewrites the prompt, which a workflow cannot carry.
 // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized
-pub(crate) const WAVE_JOBS: [&str; 17] = [
+pub(crate) const WAVE_JOBS: [&str; 16] = [
     "source-applicability",
     "quote-check",
     "settlement-review",
-    "entry-drift",
     "modal-depiction",
     "record-format",
     "impl-drift",

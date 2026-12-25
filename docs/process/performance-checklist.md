@@ -44,6 +44,14 @@ run spread of up to 1.2 s (an alternating best-of-3 A/B, measured 2026-10-27): m
 `min`, `max`, `abs`, `len`, `hypot` and `dict.get` with inline code. That lowers what a profiler counts and barely touches
 the time, and it costs readability. Combining functions to lower the count is pointless.
 
+## A cause is tested, not read off a profile
+
+A profile says where the time went, never why. Before you write that a change or a rule is the cause of a slowdown, run the same subject
+with that cause removed or disabled, and compare. Feature 230 first wrote that a map's own shape had slowed its web stage, because none of
+the new passes showed in the profile; with the suspected rule switched off, the stage fell from 4.70 s to 2.56 s against 1.34 s before, so
+most of the growth was the code (`F240/research.md`, R2). Run both legs in worktrees: one lacks the caches and rendered maps the
+coordinator's tree holds, so a leg there and a leg here are not alike.
+
 ## Shapes to look for
 
 Each cost a pass over a slow stage to learn. What a check or a placer owes its scans is `docs/process/OVERLAP_SCAN_INDEXED_ONCE/`.

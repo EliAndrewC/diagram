@@ -803,15 +803,6 @@ fn owed_row(
     Ok(rows)
 }
 
-// The keys of every About-form modal.
-//
-// # Errors
-//
-// Where what it reads, writes or runs fails: the error says which and why.
-pub fn about_keys(root: &Path) -> Result<HashSet<String>, Fail> {
-    Ok(modals_now(root, true)?.into_iter().map(|m| m.key).collect())
-}
-
 // Every modal by uid, sorted, with its class, key, file and the three fingerprints its checks' answers are kept under: what a change to
 // how the modals are listed must leave alone, or every answer kept is lost.
 //

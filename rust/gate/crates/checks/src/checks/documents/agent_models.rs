@@ -30,11 +30,10 @@ const MODELS: [&str; 2] = ["opus", "sonnet"];
 const EFFORTS: [&str; 5] = ["low", "medium", "high", "xhigh", "max"];
 
 // agent, model, effort. A tier marked GUESS has not been measured; where it was taken from another check, the row names it.
-const TIERS: [(&str, &str, &str); 44] = [
+const TIERS: [(&str, &str, &str); 42] = [
     ("record-format", "opus", "medium"), // Sonnet missed known findings at medium and at high
     ("source-reader", "opus", "high"),   // Sonnet missed known findings
     ("quote-check", "opus", "medium"),
-    ("entry-drift", "opus", "medium"),
     ("record-style", "opus", "high"),
     ("translation-check", "opus", "medium"), // a judgment of meaning; no lower tier tried
     ("intro-check", "opus", "medium"),       // a judgment about a reader; no lower tier tried
@@ -54,9 +53,8 @@ const TIERS: [(&str, &str, &str); 44] = [
     ("settlement-review", "sonnet", "high"), // Sonnet found the seeded fault in every run, as Opus did
     ("glyph-check", "opus", "high"),         // Sonnet missed known findings
     ("fix-check", "sonnet", "high"), // Sonnet found the seeded fault in every run, as Opus did
-    ("perf-audit", "opus", "high"),
     ("claims-triage", "opus", "medium"), // impl-drift's question pre-sorted, a judgment
-    ("modal-triage", "opus", "medium"),  // the pop-up checks' question pre-sorted, a judgment
+    ("modal-triage", "opus", "medium"), // the pop-up checks' question pre-sorted, a judgment
     ("research-pass", "opus", "medium"), // judges what a source attests
     ("source-filter", "opus", "medium"), // judges a source with no question in hand
     ("work-budget", "opus", "high"), // judges a budget's arithmetic, and the landed code against it

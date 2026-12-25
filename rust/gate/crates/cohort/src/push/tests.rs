@@ -79,7 +79,7 @@ fn each_gate_judges_every_path_its_own_constants_name() {
         covered("claims", "docs/guidance/maps/buildings/part-2.md")
             && covered("claims", "docs/guidance/maps/building-programs/part-1.md")
     );
-    // what the entry-drift report reads (`l7r_gate_owed::record::entry`): the questions and the registry's modal files
+    // what the record gate judges: the questions and the registry's modal files
     for p in [
         crate::record::units::QUESTIONS.rsplit_once('/').unwrap().0,
         "l7r/diagram/interactive/assets/modals",

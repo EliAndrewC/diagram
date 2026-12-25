@@ -24,7 +24,6 @@ use super::{
 };
 use crate::record::args::{parse_with, Parsed, Spec};
 use crate::record::leaves::fragments_for;
-use crate::record::modals;
 use crate::record::owed::merge_base;
 use crate::record::repo::{cat_blobs, fail, read_text, universal, Fail};
 use crate::record::units::{read_notes, Unit};
@@ -34,7 +33,6 @@ const REGISTRY: &str = "research/sources/010-works-cited";
 // The uncited sources' write-ups, bundled for `source-applicability` as a cited work's are.
 const UNCITED: &str = "research/sources/040-uncited-works";
 pub const VARIANTS: &str = "research/assets/glossary-variants.txt";
-const KINDS: &str = "rust/gate/crates/registry/src/kinds.rs";
 // The style guide `record-style` judges against.
 pub const STYLE: &str = "research/STYLE.md";
 // A quote-check bundled for a question's whole notes, none of them named or owed by itself, is split into BATCHES of at most this many
@@ -64,17 +62,15 @@ pub fn parts(for_: &str) -> &'static [&'static str] {
     match for_ {
         "quote-check" => &["quote", "notes"],
         "record-format" => &["prepass", "variants", "notes"],
-        "entry-drift" => &["kind"],
         "record-style" => &["style", "styleprepass", "variants"],
         "translation-check" => &["translations"],
         "intro-check" => &["intro"],
-        _ => &["quote", "prepass", "variants", "registry", "kind", "notes"],
+        _ => &["quote", "prepass", "variants", "registry", "notes"],
     }
 }
 
-const FORS: [&str; 7] = [
+const FORS: [&str; 6] = [
     "all",
-    "entry-drift",
     "intro-check",
     "quote-check",
     "record-format",
@@ -115,26 +111,6 @@ pub fn registry_entry(root: &Path, key: &str) -> Option<PathBuf> {
             .min()
             .map(|(_, p)| p)
     })
-}
-
-fn modal_named<'a>(found: &'a [modals::Modal], name: &str) -> Option<&'a modals::Modal> {
-    let (module, cls) = name.rsplit_once('.').unwrap_or(("", name));
-    found.iter().find(|m| {
-        let (mod_, here) = m.cls.split_once('.').unwrap_or((m.cls.as_str(), ""));
-        here == cls && (module.is_empty() || mod_ == module)
-    })
-}
-
-// (origin, docstring) of one modal class - what `entry-drift` compares with its section.
-fn kind_docstring(root: &Path, name: &str) -> Result<Option<(String, String)>, Fail> {
-    let found = modals::modals_now(root, false)?;
-    Ok(modal_named(&found, name).map(|m| (m.origin.clone(), m.doc.clone())))
-}
-
-// The page key of one modal class, or "".
-fn kind_key(root: &Path, name: &str) -> Result<String, Fail> {
-    let found = modals::modals_now(root, false)?;
-    Ok(modal_named(&found, name).map_or_else(String::new, |m| m.key.clone()))
 }
 
 // (start, end, whole, own) of each block; a list item holding a nested list is one block, judged by its OWN words.
@@ -390,7 +366,6 @@ pub struct Entry<'a> {
     pub out: PathBuf,
     pub extra: &'a [String],
     pub quotes: bool,
-    pub kind: &'a str,
     pub notes: HashSet<String>,
     pub for_: &'a str,
     pub owed: String,
@@ -491,31 +466,8 @@ pub fn entry_bundle(run: &mut Run, root: &Path, e: &Entry<'_>) -> Result<i32, Fa
         run.warn(&format!("check-bundle: Q={} names no question - name one by its number, e.g. make check-bundle Q=0041", super::py_repr(q)));
         return Ok(2);
     }
-    let found_kind = if e.kind.is_empty() {
-        None
-    } else {
-        kind_docstring(root, e.kind)?
-    };
-    if !e.kind.is_empty() && found_kind.is_none() {
-        run.warn(&format!("check-bundle: no modal class {} in the registry ({KINDS}) - KIND is the modal's class name as the registry writes it, case and all (KIND=Stables, or household.Well when two modules share a name)", super::py_repr(e.kind)));
-        return Ok(2);
-    }
     fresh(&e.out)?;
     let (mut rows, mut keys): (Rows, Vec<String>) = (Vec::new(), Vec::new());
-    if let Some((origin, doc)) = &found_kind {
-        write(
-            &e.out.join("kind.txt"),
-            &format!("class {}  ({origin})\n\n{doc}\n", e.kind),
-        )?;
-        rows.push((
-            "kind.txt".to_owned(),
-            origin.clone(),
-            format!(
-                "for entry-drift: the modal `{}` - its docstring, which IS what the map says",
-                e.kind
-            ),
-        ));
-    }
     copies(root, e, &fragments, &mut rows, &mut keys)?;
     if let Some(code) = super::parts::helper_parts(run, root, e, &mut rows, &keys)? {
         return Ok(code);
@@ -626,7 +578,7 @@ fn note_batches(root: &Path, q: &str) -> Result<Vec<Vec<String>>, Fail> {
     Ok(batches.into_iter().filter(|b| !b.is_empty()).collect())
 }
 
-fn specs() -> [Spec; 16] {
+fn specs() -> [Spec; 15] {
     [
         Spec::value("--key"),
         Spec::value("--keys"),
@@ -637,7 +589,6 @@ fn specs() -> [Spec; 16] {
         Spec::value("--notes"),
         Spec::flag("--print-notes"),
         Spec::value("--for"),
-        Spec::value("--kind"),
         Spec::flag("--no-quotes"),
         Spec::list("--images"),
         Spec::value("--root"),
@@ -789,26 +740,6 @@ fn batched<'a>(
     Ok(codes.into_iter().max().unwrap_or(0))
 }
 
-// ONE modal's entry-drift units, and the refusal where none is owed and no reason is given.
-fn kind_rows(
-    root: &Path,
-    kind: &str,
-    rows: &[Unit],
-    not_owed_ok: &str,
-) -> Result<(Vec<Unit>, String), Fail> {
-    let kept = bo::kind_units(rows, &kind_key(root, kind)?);
-    let refused = kept.is_empty() && not_owed_ok.is_empty();
-    let why = if refused {
-        format!(
-            "no entry-drift is owed on the modal {} by this delta",
-            super::py_repr(kind)
-        )
-    } else {
-        String::new()
-    };
-    Ok((kept, why))
-}
-
 fn main(run: &mut Run, root: &Path, p: &Parsed) -> Result<i32, Fail> {
     if let Some(code) = source_main(run, root, p)? {
         return Ok(code);
@@ -835,11 +766,7 @@ fn main(run: &mut Run, root: &Path, p: &Parsed) -> Result<i32, Fail> {
         run.warn(&format!("check-bundle: Q={} names no question - name one by its number, e.g. make check-bundle Q=0041", super::py_repr(q)));
         return Ok(2);
     }
-    let (mut rows, checks, mut refusal) = bo::owed_for_question(root, q, for_, not_owed_ok, None)?;
-    let kind = p.text("--kind", "");
-    if refusal.is_empty() && for_ == "entry-drift" && !kind.is_empty() {
-        (rows, refusal) = kind_rows(root, kind, &rows, not_owed_ok)?;
-    }
+    let (rows, checks, refusal) = bo::owed_for_question(root, q, for_, not_owed_ok, None)?;
     if !refusal.is_empty() {
         run.warn(&format!("check-bundle: REFUSED - {refusal}"));
         return Ok(3);
@@ -871,7 +798,6 @@ fn main(run: &mut Run, root: &Path, p: &Parsed) -> Result<i32, Fail> {
         out,
         extra: p.list("--extra"),
         quotes: !p.on("--no-quotes"),
-        kind,
         notes,
         for_,
         owed,

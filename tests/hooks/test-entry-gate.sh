@@ -91,7 +91,6 @@ fixture
 # 1. a tree with no record change is quiet - the guard must not fire on correct work
 ( cd "$ROOT" && "$GATE" >/dev/null 2>&1 ); ok $? 0 "no record change is quiet"
 
-# Asserts MODAL_ENTRY_DRIFT_CHECKED.findings_compared.
 # Asserts RECORD_CHECKS_OWED_BY_WORDS.words_compared.
 # 2. a comment and a re-wrap change no words, so they owe nothing
 edit "<p>Where two powers" "<p><!-- probe -->Where  two powers"
@@ -116,8 +115,12 @@ ok "$r" 0 "the refusal names the unit and its bundle command"
 ( cd "$ROOT" && ENTRY_DRIFT_OK=x "$GATE" >/dev/null 2>&1 ); ok $? 1 "a bare ENTRY_DRIFT_OK is refused"
 
 # Asserts MODAL_ENTRY_DRIFT_CHECKED.reason_covers_sweep.
-# 6. ENTRY_DRIFT_OK discharges the entry-drift units only: the quote-check units still refuse
-( cd "$ROOT" && ENTRY_DRIFT_OK="a probe moved no finding" "$GATE" >/dev/null 2>&1 ); ok $? 1 "ENTRY_DRIFT_OK leaves the other units owed"
+# 6. ENTRY_DRIFT_OK discharges every unit of a modal and no other: case 3's refusal named one, this one names none and still refuses
+case "$out" in *modal-accuracy:*) r=0 ;; *) r=1 ;; esac
+ok "$r" 0 "a reworded page owes its modals their checks"
+out="$( cd "$ROOT" && ENTRY_DRIFT_OK="a probe moved no finding" "$GATE" 2>&1 )"; ok $? 1 "ENTRY_DRIFT_OK leaves the other units owed"
+case "$out" in *modal-accuracy:*|*modal-form:*) r=1 ;; *quote-check:0094#*) r=0 ;; *) r=1 ;; esac
+ok "$r" 0 "ENTRY_DRIFT_OK discharges the modals' units"
 
 # Asserts RECORD_CHECKS_OWED_BY_WORDS.push_refuses.
 # 7. a real RECORD_CHECKS_OK reason discharges every unit AND lands in the clone's bypass records (.git/l7r-records)

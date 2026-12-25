@@ -13,11 +13,10 @@ use super::{re, read};
 // The jobs the GM approved for a wave. The authorization may name these, and the agents that replaced a wave of general-purpose ones
 // (`REPLACED_GP`); any other needs the GM's approval first.
 // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized
-const DRAFT_JOBS: [&str; 15] = [
+const DRAFT_JOBS: [&str; 14] = [
     "source-applicability",
     "quote-check",
     "settlement-review",
-    "entry-drift",
     "modal-depiction",
     "record-format",
     "impl-drift",

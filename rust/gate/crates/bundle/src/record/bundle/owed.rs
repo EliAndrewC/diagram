@@ -17,12 +17,11 @@ use crate::record::repo::{read_text, Fail};
 use crate::record::units::{self, fingerprint, link_pair, re, Unit, QUESTIONS};
 
 // The checks a question bundle is owed for; `record-style` is owed by a declared sweep, never by a delta.
-pub const GATED: [&str; 5] = [
+pub const GATED: [&str; 4] = [
     "intro-check",
     "record-format",
     "quote-check",
     "translation-check",
-    "entry-drift",
 ];
 const NEEDS_REASON: &str =
     "needs a REASON - two words and eight characters - so the audit says why";
@@ -78,22 +77,20 @@ pub fn owed_for_question(
         return Ok((Vec::new(), "record-style".to_owned(), String::new()));
     }
     let qn = question_of(q);
-    let drift = matches!(for_, "entry-drift" | "all");
     let scoped = if let Some(rows) = every {
         rows.to_vec()
     } else {
         // a check's own family alone: a quote-check's bundle read every translated pair of the record twice over (511 T04)
         let families: &[&str] = match for_ {
-            "entry-drift" => &["entry-drift"],
             "translation-check" => &["translation"],
-            "all" => &["record", "translation", "entry-drift"],
+            "all" => &["record", "translation"],
             _ => &["record"],
         };
         units_asked(root, families, &HashSet::from([qn.clone()]))?
     };
     let mut rows: Vec<Unit> = scoped
         .into_iter()
-        .filter(|u| units::question(u.subject()) == qn || (u.check() == "entry-drift" && drift))
+        .filter(|u| units::question(u.subject()) == qn)
         .collect();
     if q.ends_with(".html") {
         let drawing = q.contains(".drawing.");
@@ -122,7 +119,7 @@ pub fn owed_for_question(
             ));
         }
         let checks: Vec<&str> = if for_ == "all" {
-            GATED[..4].to_vec()
+            GATED.to_vec()
         } else {
             vec![for_]
         };
@@ -153,7 +150,7 @@ pub fn owed_for_question(
 }
 
 // The units a `NOT_OWED_OK` bundle carries, at today's content: every intro-check, record-format and quote-check unit on the question, of
-// the checks asked. A translation-check or an entry-drift bundled this way carries none.
+// the checks asked. A translation-check bundled this way carries none.
 fn tree_units(root: &Path, q: &str, checks: &[&str]) -> Result<Vec<Unit>, Fail> {
     let rec = read_questions(root, None, &HashSet::from([q.to_owned()]))?;
     let mut slugs: Vec<String> = Vec::new();
@@ -293,15 +290,6 @@ fn note_of(u: &Unit) -> &str {
 pub(crate) fn batch_units(rows: &[Unit], batch: &HashSet<String>, first: bool) -> Vec<Unit> {
     rows.iter()
         .filter(|u| batch.contains(note_of(u)) || (first && note_of(u) == "unfootnoted"))
-        .cloned()
-        .collect()
-}
-
-// The owed units with every other modal's entry-drift taken out: what ONE modal's bundle can answer.
-#[must_use]
-pub fn kind_units(rows: &[Unit], key: &str) -> Vec<Unit> {
-    rows.iter()
-        .filter(|u| u.check() != "entry-drift" || u.subject() == key)
         .cloned()
         .collect()
 }

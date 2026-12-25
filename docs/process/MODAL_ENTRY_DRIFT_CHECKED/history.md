@@ -111,3 +111,14 @@
 - **Taken**: the text stands, decided before the conversion ("is named by `rust/gate/crates/owed/src/record/owed.rs` from the WORDS that changed"; "`RECORD_CHECKS_OK` discharges all, `ENTRY_DRIFT_OK` the modal units"; "a move or a merge owes nothing"), and the code is to follow, filed as 524 T14, 524 T15, 524 T16.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a session reading it expects or dispatches a modal-form check that nothing owes; a session on a maintenance sweep is sent to the escape that discharges every other record check too; a pop-up is sent to the triage, and perhaps its checks, for text that only moved; with every modal in the About form, `ENTRY_DRIFT_OK` discharges nothing and the push still refuses a maintenance sweep, leaving a triage or `RECORD_CHECKS_OK`, which waives every other record check too.
 - **Reopens**: a moved Entry page is found to have left an unedited modal breaking a form rule that only modal-form would have caught (524 T14); a sweep reason given for About-form modals is found to have covered a modal whose page's finding had really moved (524 T14); a block moved with no pointer left behind is found to have cut a modal's reader off from the text it rests on (524 T15); one `ENTRY_DRIFT_OK` sentence, once it answers About-form units, lands a modal contradicting its moved page that the triage would have named (524 T16).
+
+## The older form's half goes, and the escape reaches the About form (2026-12-25, 503 T72)
+
+- **Weighed**: what the older form's rules still act on. All 299 modal files are in the About form, the registry refuses a file without
+  `About:` text, and no `entry-drift` pass has run since 2026-10-11 (503's `sorting/agents-a.md`).
+- **Rejected**: the agent and its report kept for a modal written in the older form again: none can be.
+- **Taken**: the rules `moved_modal_named`, `findings_compared`, `explanation_compared` and `agent_judges` leave the card with the agent,
+  its report and its bundle. `about_form_checks` says what every modal owes. `reason_covers_sweep` is now what the code does:
+  `ENTRY_DRIFT_OK` answers each modal unit of the delta, where it had answered the older form's alone and so nothing (the fault filed as
+  524 T16, then S1385).
+- **Reopens**: a modal form other than the About form.

@@ -9,21 +9,19 @@
     }
   ],
   "enforcement": [
-    {"kind": "tool", "what": "rust/gate/crates/owed/src/record/entry.rs names each older-form modal whose section's findings moved"},
-    {"kind": "tool", "what": "rust/gate/crates/owed/src/record/modals.rs owes an About-form modal its checks, and triage.rs the triage before them"},
+    {"kind": "tool", "what": "rust/gate/crates/owed/src/record/modals.rs owes a modal its checks, and triage.rs the triage before them"},
     {"kind": "tool", "what": "scripts/gates/entry-gate.sh refuses the push while a unit is unanswered"},
     {"kind": "tool", "what": "rust/gate/crates/registry/src/headings.rs refuses an `Entry:` that names no question, as a row of the push"}
   ],
   "self_assessment": [
     {
       "kind": "tool",
-      "what": "the modals still in the older form, the `ENTRY_DRIFT_OK` escapes with their reasons, the record gate's refusals and the modal checks' ledger rows, recorded under measurements/results/"
+      "what": "the `ENTRY_DRIFT_OK` escapes with their reasons, the record gate's refusals and the modal checks' ledger rows, recorded under measurements/results/"
     }
   ],
   "untested_by_design": [
     {"tests": "rust/gate/crates/bundle/src/record/bundle/modal/tests.rs", "why": "what a modal's bundle holds, its order of checks and its command line, not the triage that comes before it"},
     {"tests": "rust/gate/crates/cohort/src/push/tests.rs", "why": "the push's gates, their stored passes and its table of checks as a whole, not the two rows of the `Entry:` check"},
-    {"tests": "rust/gate/crates/owed/src/record/entry/tests.rs", "why": "the report's base where there is no origin/main, its loading and its command line"},
     {"tests": "rust/gate/crates/owed/src/record/modals/tests.rs", "why": "how a modal's file is read, its ids and the command line, not what a moved page owes"},
     {"tests": "rust/gate/crates/owed/src/record/owed/tests.rs", "why": "another decision's rules on the record checks (RECORD_CHECKS_OWED_BY_WORDS: what is owed, how it is answered, kept and listed), not when a modal is named"},
     {"tests": "rust/gate/crates/owed/src/record/owed/tests/", "why": "another decision's rules on the record checks (RECORD_CHECKS_OWED_BY_WORDS: what is owed, how it is answered, kept and listed), not when a modal is named"},

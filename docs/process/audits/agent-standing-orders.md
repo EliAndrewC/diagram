@@ -11,12 +11,12 @@ threshold: a trial on ten bundles where dropping the order loses no acted-on fin
 cost: each order's reading and output tokens on every dispatch of every agent that holds it; the opus tier's price over sonnet on 29 of the 32 files
 last-audited: never
 cadence-days: 30
-covers: standing order: a bundle read once and nothing in the repository (modal-depiction, modal-form, modal-research, modal-triage, claims-triage, impl-drift, record-format, record-style, intro-check, translation-check, entry-drift, source-applicability, source-filter, round-arbiter, message-check, work-budget, and spec-fidelity on a bundle)
-covers: standing order: the earlier rounds and the change-since-round pairs read before the artifact (modal-depiction, modal-form, modal-research, intro-check, translation-check, record-format, record-style, quote-check, source-reader, entry-drift)
-covers: standing order: the reply opens with a counts line, a passed item one line (modal-depiction, modal-form, modal-research, intro-check, translation-check, record-format, record-style, quote-check, source-reader, source-applicability, entry-drift, impl-drift)
-covers: standing order: each rewording finding ends with an EDIT block for make apply-edits, or EDIT: none with its why (modal-depiction, modal-form, modal-research, intro-check, translation-check, record-format, record-style, quote-check, source-reader, source-applicability, entry-drift)
+covers: standing order: a bundle read once and nothing in the repository (modal-depiction, modal-form, modal-research, modal-triage, claims-triage, impl-drift, record-format, record-style, intro-check, translation-check, source-applicability, source-filter, round-arbiter, message-check, work-budget, and spec-fidelity on a bundle)
+covers: standing order: the earlier rounds and the change-since-round pairs read before the artifact (modal-depiction, modal-form, modal-research, intro-check, translation-check, record-format, record-style, quote-check, source-reader)
+covers: standing order: the reply opens with a counts line, a passed item one line (modal-depiction, modal-form, modal-research, intro-check, translation-check, record-format, record-style, quote-check, source-reader, source-applicability, impl-drift)
+covers: standing order: each rewording finding ends with an EDIT block for make apply-edits, or EDIT: none with its why (modal-depiction, modal-form, modal-research, intro-check, translation-check, record-format, record-style, quote-check, source-reader, source-applicability)
 covers: standing order: a finding outside the change is filed under OUTSIDE THE CHANGE with its effect, or NOTED, NOT FILED (modal-depiction, intro-check, translation-check, record-format, record-style, quote-check, impl-drift)
-covers: standing order: every known read, grep and fetch sent in one message (spec-fidelity, spec-fidelity-verify, escalation-check, round-arbiter, impl-drift, source-reader, building-review, entry-drift, spec-amend, perf-audit)
+covers: standing order: every known read, grep and fetch sent in one message (spec-fidelity, spec-fidelity-verify, escalation-check, round-arbiter, impl-drift, source-reader, building-review, spec-amend)
 covers: standing order: the paired gate printed green first and re-run before the verdict, else NOT-REVIEWABLE (building-review, settlement-review, glyph-check, size-audit, fix-check)
 covers: standing order: the agent records its own verdict (make review-verdict, make claims-checked, make claims-triaged, make modal-triaged, make arbiter-ruled, make guard-messages, make plan-verdict, make tier-review DO=record)
 covers: standing order: the archive or the cached pages before the web, one try a host (quote-check, source-reader and source-applicability; research-pass the archive first)
@@ -27,5 +27,4 @@ covers: standing order: the opus tier pinned in the front matter on 29 of the 32
 
 474 T24, written 2026-12-02 (agenda item 13's second source: the agent files' standing orders, which T04 wrote from each
 file's description line). The lists of agents in each line are the readers' findings for that order; an order one agent holds
-alone is in that agent's own covers: line, not here. `perf-audit` is dormant: its file still orders its deleted method, which
-`agents-research-and-dormant.md`'s first audit weighs for deletion.
+alone is in that agent's own covers: line, not here.

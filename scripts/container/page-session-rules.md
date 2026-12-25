@@ -100,7 +100,7 @@ on. The research record's own `CLAUDE.md` still loads when you touch `research/`
 
 <!-- PROCESS: HEADLESS_SESSION_RESUMED.returned_resumed_early -->
 <!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->
-- The defined checks (`source-reader`, `quote-check`, `record-format`, `source-applicability`, `entry-drift`,
+- The defined checks (`source-reader`, `quote-check`, `record-format`, `source-applicability`,
   `intro-check`) run on their pinned tiers; dispatch them in ONE message in the FOREGROUND, each naming its bundle's
   MANIFEST - several Agent calls in one message still run side by side. A page session is headless, and a headless session
   is never woken by a background agent's notification: a background dispatch sits idle until the runner's 5-minute stall

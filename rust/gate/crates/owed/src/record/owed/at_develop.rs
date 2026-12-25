@@ -6,7 +6,7 @@
 // and the lane's runner reads that line to end the batch (`rust/gate/crates/lane_batch/src/run/unowned.rs`). Each such unit is marked as
 // well.
 //
-// Only the record family's units are looked for, never a pop-up's, a translation's or the entry-drift report's, and only at `develop`, the
+// Only the record family's units are looked for, never a pop-up's or a translation's, and only at `develop`, the
 // branch a batch is frozen from and forms again on: an answer at any other revision, or at a tree's uncommitted content, is not looked for.
 // A unit of a write-up is marked, but its file is not named.
 

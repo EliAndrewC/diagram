@@ -25,7 +25,7 @@ assembled `assets/glossary.json` is written by `make glossary`, and the site's `
 is hand-edited.
 
 **Checking** (feature 250). `make check-bundle Q=<NNNN>` (a question's number - both its pages - or one page's file
-name; `KEY=<k>` for a registry entry; `KIND=<class>` for `entry-drift`; `NOTES=<key,key>` to re-check only those)
+name; `KEY=<k>` for a registry entry; `NOTES=<key,key>` to re-check only those)
 copies what ONE check reads out of the repository into one `MANIFEST.md`; dispatch the check naming that MANIFEST and
 nothing under `/diagram`; four or more of one check go as one `check-wave` workflow where it takes the type, a unit per MANIFEST
 ([`docs/process/reviews.md`](../docs/process/reviews.md)). `make notes Q= KEYS=` prints a few notes and the paragraphs carrying them; `IN=<section or

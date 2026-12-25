@@ -6,10 +6,6 @@
       "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
     },
     {
-      "file": ".claude/agents/entry-drift.md",
-      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
-    },
-    {
       "file": ".claude/agents/escalation-check.md",
       "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
     },
@@ -27,10 +23,6 @@
     },
     {
       "file": ".claude/agents/impl-drift.md",
-      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
-    },
-    {
-      "file": ".claude/agents/perf-audit.md",
       "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
     },
     {
@@ -144,13 +136,11 @@
   ],
   "named_by": [
     ".claude/agents/building-review.md",
-    ".claude/agents/entry-drift.md",
     ".claude/agents/escalation-check.md",
     ".claude/agents/fix-check.md",
     ".claude/agents/fix-reader.md",
     ".claude/agents/glyph-check.md",
     ".claude/agents/impl-drift.md",
-    ".claude/agents/perf-audit.md",
     ".claude/agents/settlement-review.md",
     ".claude/agents/size-audit.md",
     ".claude/agents/source-reader.md",
@@ -264,10 +254,6 @@
       "rule": "TOOL_CALLS_BATCHED.lookups_together"
     },
     {
-      "file": ".claude/agents/entry-drift.md",
-      "rule": "TOOL_CALLS_BATCHED.lookups_together"
-    },
-    {
       "file": ".claude/agents/escalation-check.md",
       "rule": "TOOL_CALLS_BATCHED.lookups_together"
     },
@@ -285,10 +271,6 @@
     },
     {
       "file": ".claude/agents/impl-drift.md",
-      "rule": "TOOL_CALLS_BATCHED.lookups_together"
-    },
-    {
-      "file": ".claude/agents/perf-audit.md",
       "rule": "TOOL_CALLS_BATCHED.lookups_together"
     },
     {

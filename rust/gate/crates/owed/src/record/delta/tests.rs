@@ -44,7 +44,7 @@ fn the_shared_diff_prints_what_each_narrow_diff_printed() {
     for specs in [
         &["research/questions"][..],
         &crate::record::units::SOURCE_DIRS[..],
-        &crate::record::owed::ENTRY_READS[..],
+        &Delta::WATCHED[..],
     ] {
         assert_eq!(
             delta.changed(base, None, specs).unwrap(),
@@ -82,7 +82,6 @@ fn the_revisions_the_listing_and_the_blobs_are_read_once() {
     let head = git(&root, &["rev-parse", "HEAD"]).trim().to_owned();
     let mut delta = Delta::new(&root);
     assert_eq!(delta.merge_base(), head);
-    assert_eq!(delta.entry_base(), head);
     assert_eq!(delta.translation_base(), head);
     assert!(delta.git_dir().ends_with(".git"));
     git(&root, &["update-ref", "-d", "refs/remotes/origin/main"]);

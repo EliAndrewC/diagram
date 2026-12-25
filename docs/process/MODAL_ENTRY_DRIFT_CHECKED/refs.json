@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": ".claude/agents/entry-drift.md",
-      "citation": "<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.agent_judges -->"
-    },
-    {
       "file": ".claude/agents/modal-form.md",
       "citation": "<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.about_form_checks -->"
     },
@@ -62,22 +58,6 @@
       "citation": "// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.selftest_first"
     },
     {
-      "file": "rust/gate/crates/owed/src/record/entry.rs",
-      "citation": "// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.explanation_compared"
-    },
-    {
-      "file": "rust/gate/crates/owed/src/record/entry.rs",
-      "citation": "// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.findings_compared"
-    },
-    {
-      "file": "rust/gate/crates/owed/src/record/entry.rs",
-      "citation": "// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.moved_modal_named"
-    },
-    {
-      "file": "rust/gate/crates/owed/src/record/entry.rs",
-      "citation": "// PROCESS: `MODAL_ENTRY_DRIFT_CHECKED`"
-    },
-    {
       "file": "rust/gate/crates/owed/src/record/modals.rs",
       "citation": "// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.about_form_checks"
     },
@@ -87,11 +67,11 @@
     },
     {
       "file": "rust/gate/crates/owed/src/record/owed.rs",
-      "citation": "// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.about_form_checks"
+      "citation": "// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.moved_page_triaged"
     },
     {
       "file": "rust/gate/crates/owed/src/record/owed.rs",
-      "citation": "// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.moved_page_triaged"
+      "citation": "// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.reason_covers_sweep"
     },
     {
       "file": "rust/gate/crates/owed/src/record/triage.rs",
@@ -135,7 +115,6 @@
     }
   ],
   "named_by": [
-    ".claude/agents/entry-drift.md",
     ".claude/agents/modal-form.md",
     ".claude/agents/modal-research.md",
     ".claude/agents/modal-triage.md",
@@ -168,8 +147,6 @@
     "rust/gate/crates/bundle/src/record/bundle/modal/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/cohort/src/push/tests.rs",
-    "rust/gate/crates/owed/src/record/entry.rs",
-    "rust/gate/crates/owed/src/record/entry/tests.rs",
     "rust/gate/crates/owed/src/record/modals.rs",
     "rust/gate/crates/owed/src/record/modals/labeled.rs",
     "rust/gate/crates/owed/src/record/modals/labeled/tests.rs",
@@ -201,6 +178,10 @@
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
       "name": "rust/gate/crates/owed/src/record/owed.rs"
+    },
+    {
+      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
+      "name": "S1385"
     },
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
@@ -240,6 +221,10 @@
     },
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
+      "name": "503 T72"
+    },
+    {
+      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
       "name": "523 T10"
     },
     {
@@ -265,14 +250,6 @@
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/ident.json",
       "name": "rust/gate/crates/cohort/src/push/tests.rs"
-    },
-    {
-      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/ident.json",
-      "name": "rust/gate/crates/owed/src/record/entry.rs"
-    },
-    {
-      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/ident.json",
-      "name": "rust/gate/crates/owed/src/record/entry/tests.rs"
     },
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/ident.json",
@@ -325,10 +302,6 @@
   ],
   "rules": [
     {
-      "file": ".claude/agents/entry-drift.md",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.agent_judges"
-    },
-    {
       "file": ".claude/agents/modal-form.md",
       "rule": "MODAL_ENTRY_DRIFT_CHECKED.about_form_checks"
     },
@@ -378,23 +351,7 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.agent_judges"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "MODAL_ENTRY_DRIFT_CHECKED.entry_resolves"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.explanation_compared"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.findings_compared"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.moved_modal_named"
     },
     {
       "file": "docs/process/claims-index.json",
@@ -469,30 +426,6 @@
       "rule": "MODAL_ENTRY_DRIFT_CHECKED.selftest_first"
     },
     {
-      "file": "rust/gate/crates/owed/src/record/entry.rs",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.explanation_compared"
-    },
-    {
-      "file": "rust/gate/crates/owed/src/record/entry.rs",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.findings_compared"
-    },
-    {
-      "file": "rust/gate/crates/owed/src/record/entry.rs",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.moved_modal_named"
-    },
-    {
-      "file": "rust/gate/crates/owed/src/record/entry/tests.rs",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.explanation_compared"
-    },
-    {
-      "file": "rust/gate/crates/owed/src/record/entry/tests.rs",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.findings_compared"
-    },
-    {
-      "file": "rust/gate/crates/owed/src/record/entry/tests.rs",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.moved_modal_named"
-    },
-    {
       "file": "rust/gate/crates/owed/src/record/modals.rs",
       "rule": "MODAL_ENTRY_DRIFT_CHECKED.about_form_checks"
     },
@@ -514,15 +447,15 @@
     },
     {
       "file": "rust/gate/crates/owed/src/record/owed.rs",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.about_form_checks"
-    },
-    {
-      "file": "rust/gate/crates/owed/src/record/owed.rs",
       "rule": "MODAL_ENTRY_DRIFT_CHECKED.moved_page_triaged"
     },
     {
+      "file": "rust/gate/crates/owed/src/record/owed.rs",
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.reason_covers_sweep"
+    },
+    {
       "file": "rust/gate/crates/owed/src/record/owed/tests.rs",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.about_form_checks"
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.reason_covers_sweep"
     },
     {
       "file": "rust/gate/crates/owed/src/record/triage.rs",
@@ -579,10 +512,6 @@
     {
       "file": "scripts/gates/entry-gate.sh",
       "rule": "MODAL_ENTRY_DRIFT_CHECKED.reason_covers_sweep"
-    },
-    {
-      "file": "tests/hooks/test-entry-gate.sh",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.findings_compared"
     },
     {
       "file": "tests/hooks/test-entry-gate.sh",

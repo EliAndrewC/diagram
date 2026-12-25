@@ -52,7 +52,7 @@ that the cap not count the notes, since its point is to conserve tokens: `F292/r
 and every editing session reads a question's prose whole; only the quote-check reads its notes whole, so the notes are
 bounded where that check reads them - in batches of at most 12,000 bytes (`rust/gate/crates/bundle/src/record/bundle/check.rs`, `NOTES_BUDGET`: with its
 excerpt of the prose, a batch stays within what the old 20,000-byte cap on prose and notes let one check read) - and the
-checks that judge prose (`record-style`, `entry-drift`) are not handed the notes at all. Merged topics may therefore
+check that judges prose (`record-style`) is not handed the notes at all. Merged topics may therefore
 carry the notes their findings need. On 2026-09-29, with the notes uncounted, no question in the record was over the
 cap; the prose-only number is to be tuned from what the restyle produces.
 

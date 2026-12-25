@@ -296,7 +296,6 @@ key	verdict	chars	guard	kind	by	over	head
 7c69582df7a5b860	PASS	961	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: this builder's context is N tokens, past the cap of N:
 7d05da583094338a	PASS	706	blocked-fetch-hooks	notice	message-check a02a48f6090388186		attempts: https:/<path> - N earlier attempt(s) (date Q question: outcome - what
 7d3463e52cbf857f	PASS	377	escalation-hooks	refuse	a0c6918ce77a0ff82		PROMISED FOR LATER, NOT OWED: this turn puts N one-off(s) off and
-7e5cca44b8b7b40f	PASS	330	workflow-hooks	refuse	ab962942d51204135		BLOCKED: `escalation-check` is not an authorized wave job (source-applicability, quote-check, settlement-review, entry-drift,
 7ed31c97deee405a	PASS	557	workflow-hooks	refuse	af2a3c05966af4e2f		BLOCKED: `?` runs through the check-wave workflow, not a script of its
 7f1008d6c5a732db	BASELINE	607	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): a make or cargo run is started under nohup or
 7f4fa8f98276b46a	PASS	316	pair-hooks	refuse	a5fda6902d5b83a52		BLOCKED: a glyph-check with no green gate for this content. A gate
@@ -385,6 +384,7 @@ a4979a18bae19276	PASS	614	coordinator-hooks	refuse	a572e6506b6b06e14		BLOCKED: <
 a4e71aa2ab3bee5b	PASS	115	coordinator-hooks	notice	ac6b6809f1e7408f7		A small doc edit, the session's own: file it onto staging with
 a524f50e9bcbba0d	BASELINE	603	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: <path> is the old code of `field`, and N-x TN rebuilds
 a596cb56f4d33f90	PASS	367	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: an engine entry point run outside make - no make target
+a747e7f1e910ff33	PASS	317	workflow-hooks	refuse	name alone, from 7e5cca44b8b7b40f, 317 characters: the wave list with entry-drift -> without it		BLOCKED: `escalation-check` is not an authorized wave job (source-applicability, quote-check, settlement-review, modal-depiction,
 a753b71ce70644c9	PASS	718	main-tree-hooks	notice	af2a3c05966af4e2f		This command cd'd into <path> - the MIRROR, main's tree, never a
 a78ef9d38a701cfb	PASS	619	review-round-hooks	refuse	ab27eab0ddbc290ad		BLOCKED: round N of TN's plan review. Nothing was dispatched. a tripwire
 a7dad60238465419	PASS	255	shell-check-hooks	refuse	a91821e2ff311758a		BLOCKED: `sed -i` with the script `"${n}<path> <path>"` opens on a variable:

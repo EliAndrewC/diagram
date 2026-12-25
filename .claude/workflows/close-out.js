@@ -7,8 +7,8 @@ export const meta = {
 // PROCESS: COORDINATOR_ONLY_ORCHESTRATES
 // PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.order_is_code
 // WHY A SCRIPT (485 T133; the GM 2026-12-16: "scripting the close-out sequence since making things mechanical is almost always a
-// win"): the close-out-cycle agent's own turns were 25% of five close-outs' cost (7.4M of 29.2M weighted, 85-142 turns each,
-// scratchpad closeout-cost.md) though its order is fixed. Here the order is code: each judgment is an agent call of its defined type
+// win"): the close-out-cycle agent's own turns were 25% of five close-outs' cost (7.4M of 29.2M weighted, 85-142 turns each)
+// though its order is fixed. Here the order is code: each judgment is an agent call of its defined type
 // returning a structured verdict, every branch a condition on that verdict, and each `make` a close-out-runner step, since a script
 // reaches no shell. The Workflow guard lets this file alone dispatch these types (workflow_hooks.rs, CLOSE_OUT_TYPES).
 // THE STEPS are the procedure's `## Close-out` (docs/process/procedures/process-decision-conversion.md) in its order: the task
@@ -321,7 +321,7 @@ const closeIn = feature => (feature === F ? T : `${F}:${T}`)
 // runner briefed it first, so this brief was refused and the close-out stopped (490 T02's, 2026-12-18). The brief lifts the hold; a
 // brief refused leaves it, so the stop names the command that takes the task.
 // A BRIEF REFUSED FOR A TREE WAITS FOR ONE (485 T156): the handout's memory line refused a brief while memory in use was past it
-// ("no tree handed out", builder_tree/memuse.rs, retired by 477 T631; the count's and the process slots' refusals say it too), and its own words say to wait for a running compile to end and ask again - so the
+// ("no tree handed out", retired by 477 T631; the count's and the process slots' refusals say it too), and its own words say to wait for a running compile to end and ask again - so the
 // task is filed once and its brief asked again, each ask after a wait on one running compile (none running, no wait), at most BRIEF_ASKS times;
 // T136's round 2 (T152) was refused so and the close-out stopped, the session briefing it by hand. Any other refusal stops.
 // A ROUND IS FILED ONCE (490 T77): a filing whose brief is refused stops at its brief, so the resume keeps the filing's cached reply, the

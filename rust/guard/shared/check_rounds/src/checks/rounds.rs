@@ -19,14 +19,13 @@ use l7r_text::pyjson::falsy;
 
 // PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen
 // The checks whose subject is a question page or a pop-up, and so freeze it while they run.
-pub const PAGE_CHECKS: [&str; 10] = [
+pub const PAGE_CHECKS: [&str; 9] = [
     "quote-check",
     "record-format",
     "source-reader",
     "intro-check",
     "record-style",
     "translation-check",
-    "entry-drift",
     "modal-form",
     "modal-research",
     "modal-depiction",

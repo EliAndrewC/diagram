@@ -11,7 +11,6 @@ use std::sync::Arc;
 
 use super::history::{touching, Touch};
 use super::modals::MODALS;
-use super::owed::ENTRY_READS;
 use super::repo::{cat_blobs, git, git_show, universal, Fail};
 use super::units::{Index, QUESTIONS, SOURCE_DIRS};
 
@@ -92,9 +91,9 @@ fn filtered(text: &str, specs: &[&str]) -> String {
 }
 
 impl Delta {
-    // Every path a diff or untracked listing is asked about. The entry-drift report's reads hold the record's directories and the pop-ups'
-    // (`research/`, `l7r/diagram/interactive/`), so one listing over them answers every family.
-    pub const WATCHED: [&str; 4] = ENTRY_READS;
+    // Every path a diff or untracked listing is asked about. They hold the record's directories and the pop-ups', so one
+    // listing over them answers every family.
+    pub const WATCHED: [&str; 2] = ["l7r/diagram/interactive/", "research/"];
 
     // Every directory a revision's files are read from: the questions', the write-ups' and the pop-ups'.
     pub const LISTED: [&str; 4] = [QUESTIONS, SOURCE_DIRS[0], SOURCE_DIRS[1], MODALS];
@@ -184,15 +183,6 @@ impl Delta {
                 .verify(l7r_gate_core::delta_base::against(&self.root))
                 .is_empty()
         {
-            return self.head();
-        }
-        merge
-    }
-
-    // The base the entry-drift report diffs against: the merge base where there is one, else HEAD.
-    pub fn entry_base(&mut self) -> String {
-        let merge = self.merge();
-        if merge.is_empty() {
             return self.head();
         }
         merge

@@ -2,26 +2,14 @@ What a modal says is written from the research sections its `Entry:` names. When
 modal still said the old thing: the page's own checks pass, the modal's words are unchanged, and only the two together are wrong. A
 session told to update one modal would not have looked at the others.
 
-**`moved_modal_named`** - It reads the working tree against the merge base with `develop`, or against the base a hand-in names, so
-that a hand-in answers for its own work and not for the batches staged below it. The unit is the section, since a large page is edited
-often and most of its modals do not rest on the edited part. A modal or a page new in the delta is not named, and neither is a deleted
-page: there is no earlier text to have drifted from. A page renumbered by `make fragment-move` is compared with the one it was. It sees
-movement alone, so a section and a modal wrong in the same way are never named; that limit is accepted, since no script can compare the
-record with the drawing.
+The check reads the working tree against the merge base with `develop`, or against the base a hand-in names, so that a hand-in answers
+for its own work and not for the batches staged below it. It sees movement alone, so a page and a modal wrong in the same way are never
+named; that limit is accepted, since no script can compare the record with the drawing.
 
-**`findings_compared`** - It is nearly as wide as any change of words, on purpose. Whether a page now says something different or was only
-maintained is a judgment about meaning, and no narrower key tells them apart. The intro is left out because it says why the question is
-asked and holds no finding a modal could be written from.
-
-**`explanation_compared`** - The data tags are the ones the registry's `DATA_TAGS` lists. Were they counted, a corrected pointer would
-silence the check while the words a reader sees stood unchanged.
-
-**`about_form_checks`** - A modal is in the About form when it holds `About:` and `Guesses:` text; any other is in the older form. A modal
-in the About form is held to its pages, to its form, to the exact set of its references and to what it leaves unanswered. There an edit of
-the modal's own text clears nothing, because the new words need checking as much as the old. Every modal file is in the About form today,
-so `moved_modal_named`, `findings_compared`, `explanation_compared` and `agent_judges` bear on a modal only if one is written in the older
-form again. An About-form modal has no exception for an intro: an edit of one owes it the triage, as any changed block of a page it names
-does. The escape for its moved unit is `reason_covers_sweep`'s.
+**`about_form_checks`** - Every modal is written in the About form, and the registry refuses a file with no `About:` text. The modal is held
+to its pages, to its form, to the exact set of its references and to what it leaves unanswered. An edit of its own text clears nothing,
+because the new words need checking as much as the old. There is no exception for an intro: an edit of one owes the triage, as any changed
+block of a page the modal names does.
 
 **`moved_page_triaged`** - Most edits of a page do not bear on most of the modals that name it, so the triage reads the changed blocks
 against each modal once. It stops at a modal whose own words changed: that one owes its checks outright, since the question is then the
@@ -42,23 +30,18 @@ tab. The rule was asked for GUESS and DEVIATION items; its reach to UNRESEARCHED
 already there owes nothing, for the reader is told nothing new, and neither does an item the Guesses tab references, because that bullet
 is filled from the item. An attested item is outside it: it is no guess.
 
-**`agent_judges`** - A script can say that the words moved, not that the modal is now wrong. The agent reads and never edits, so that the
-check is not its own author. A CANNOT-TELL is an answer: the session settles it.
-
 **`other_checks_no_answer`** - Both read a research page and never open a modal.
 
 **`page_check_reports`** - A session in the middle of its edit has not finished what the report is about, so it is told there and stopped
 only at the push. The code falls short: `make page-check` now writes its two stamps and prints no modal. Until that is mended, `make
-record-owed` gives the list, and `l7r-gate record entry-owed` the older form's.
+record-owed` gives the list.
 
 **`push_refuses`** - It asks that each modal was answered, never that the answer was good, which a script cannot judge. An answer stands
-for the words it was given on: a later edit of them owes it again. The older form's unit also goes when the modal's prose is rewritten.
+for the words it was given on: a later edit of them owes it again.
 The push is where it stands because a research-only change runs no gate.
 
 **`reason_covers_sweep`** - It is for upkeep: a sweep over the record's pages moves the words under dozens of modals and changes no
-finding, and one written sentence answers it better than a dispatch for each. It leaves every other check of the delta owed. The code
-falls short: it answers only `entry-drift` units, and not an About-form modal's. Until that is mended such a unit passes by
-`RECORD_CHECKS_OK`, the escape of `RECORD_CHECKS_OWED_BY_WORDS` for everything the push asks beside the modals.
+finding, and one written sentence answers it better than a dispatch for each. It leaves every other check of the delta owed.
 
 **`entry_resolves`** - An `Entry:` that leads nowhere is never right, so unlike a moved section it needs no judgment and has no escape. It
 also shows nowhere else: the page draws an empty reference list and gives no error. The check looks up each question's file too, beside

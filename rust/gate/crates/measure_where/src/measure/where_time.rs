@@ -77,7 +77,7 @@ const BUCKET: [(&str, &str); 32] = [
     (WAIT_GM, WAIT_GM),
     (GM_AWAY, GM_AWAY),
 ];
-const RECORD: [&str; 9] = [
+const RECORD: [&str; 8] = [
     "quote-check",
     "record-format",
     "source-reader",
@@ -85,7 +85,6 @@ const RECORD: [&str; 9] = [
     "translation-check",
     "intro-check",
     "modal-",
-    "entry-drift",
     "research-pass",
 ];
 const COLUMNS: [&str; 24] = [

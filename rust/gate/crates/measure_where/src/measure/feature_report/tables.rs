@@ -23,7 +23,7 @@ pub const DECISION_AGENTS: [&str; 3] = ["spec-fidelity", "spec-fidelity-verify",
 
 static SUBJECT: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"/(?:l7r-check|[^/]+)/([^/]+?)(?:-(?:quote-check|record-format|source-reader|source-applicability|intro-check|translation-check|record-style|entry-drift|modal-[a-z]+))?/MANIFEST\.md$",
+        r"/(?:l7r-check|[^/]+)/([^/]+?)(?:-(?:quote-check|record-format|source-reader|source-applicability|intro-check|translation-check|record-style|modal-[a-z]+))?/MANIFEST\.md$",
     )
 });
 static TOKENS: LazyLock<Regex> =

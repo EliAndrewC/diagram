@@ -16,8 +16,7 @@ research finding shows"*. Every function, type and constant of the code that gen
 the building-map procedures for the magistrate's manor and the country shrine, carries CLAIMS: one line each, `<label> - <backing>`,
 in the `Research:` part of its comment (or a `<!-- Research: ... -->` comment in a procedure). You are given a BUNDLE of units whose
 claims are owed a check - new, or their code or the research they cite moved since the last check - and you judge each claim.
-Use whenever `make claims-owed` names claims, at the push's refusal, and for the feature-316 audit. Opus at medium effort
-(`entry-drift`'s tier: the same comparison, code against research). You never edit; you report.
+Use whenever `make claims-owed` names claims, at the push's refusal, and for the feature-316 audit. Opus at medium effort. You never edit; you report.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250). -->
 

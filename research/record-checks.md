@@ -1,7 +1,7 @@
 # Which record check is owed, and when it is answered
 
 **Load this file when:** a change to the record is about to be pushed and you need to know which checks it owes, how to
-record a check's answer, or why the push refused it (`entry-gate.sh`, `claims-gate.sh`, `l7r-gate record entry-owed`).
+record a check's answer, or why the push refused it (`entry-gate.sh`, `claims-gate.sh`).
 
 How a check is dispatched (on a bundle, `make check-bundle`) is in [`editing-the-record.md`](editing-the-record.md), "Checking"; why each rule
 holds is in [`../docs/guidance/research/research-record-rules.md`](../docs/guidance/research/research-record-rules.md).
@@ -29,7 +29,7 @@ against main:
 | new unmarked prose | `quote-check`'s unfootnoted reading |
 | a registry write-up | `source-applicability` |
 | a translated pair | `translation-check` (`make translation-owed`) |
-| a section a modal was written from | `entry-drift` (below) |
+| a question page a modal names under `Entry:` | `modal-research`, after `make modal-triage` (below) |
 | a labeled item (GUESS, UNRESEARCHED, DEVIATION, CONVENTION) new or relabeled, in new words, on a drawing page a pop-up's `Drawing:` names, that its Guesses tab does not reference | that pop-up's `modal-form`, after `make modal-triage` (its rule (D)); the form bundle's `drawing-items.md` shows the item (451 T226) |
 
 Only WORDS count: a comment, a tag marker, markup or a re-wrap owes nothing, and a move or a merge owes nothing either.

@@ -18,8 +18,7 @@ l7r_os = { path = "../../../guard/shared/os" }
 serde_json = { workspace = true }
 
 [features]
-# every kind's modal file written minimal into a scratch tree, for the crates whose tests load the whole registry (the `owed` crate's
-# entry-drift tests)
+# every kind's modal file written minimal into a scratch tree, for the crates whose tests load the whole registry (`mode_a`'s)
 testkit = []
 
 [dev-dependencies]

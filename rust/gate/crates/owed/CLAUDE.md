@@ -13,5 +13,4 @@ Paths are under `src/`.
 | `record/triage.rs` | `make modal-triage` |
 | `record/translation.rs`, `translation/answered.rs` | `make translation-owed` |
 | `record/history.rs` | the commits that touched some files, in one walk |
-| `record/entry.rs` | `record entry-owed`: the pop-ups whose research section moved |
 | `record/leaves.rs` | `record edit-route`, `moved-only`, `americanize` |

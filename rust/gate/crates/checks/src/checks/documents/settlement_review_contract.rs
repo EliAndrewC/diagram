@@ -10,12 +10,11 @@ use std::path::Path;
 use super::{re, read};
 
 const CHECKS: [&str; 3] = ["settlement-review", "fix-check", "glyph-check"];
-// The files that must stand: the three contracts, `perf-audit`'s and the Makefile, whose targets the contracts name.
-const READ: [&str; 5] = [
+// The files that must stand: the three contracts and the Makefile, whose targets the contracts name.
+const READ: [&str; 4] = [
     ".claude/agents/settlement-review.md",
     ".claude/agents/fix-check.md",
     ".claude/agents/glyph-check.md",
-    ".claude/agents/perf-audit.md",
     "Makefile",
 ];
 
@@ -188,12 +187,9 @@ mod tests {
         crate::checks::tests::put(&dir, "Makefile", "review-verdict:\n");
         let (texts, gone) = load(&dir);
         assert_eq!(
-        gone,
-        [
-            ".claude/agents/fix-check.md is gone - the review contract lives there; restore it",
-            ".claude/agents/perf-audit.md is gone - the review contract lives there; restore it"
-        ]
-    );
+            gone,
+            [".claude/agents/fix-check.md is gone - the review contract lives there; restore it"]
+        );
         let order = first_stage_first(&texts);
         assert!(
             order[0].starts_with("settlement-review.md: '## First stage' must come before")

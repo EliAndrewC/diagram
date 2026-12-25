@@ -17,7 +17,6 @@ covers: docs/process/reviews/record-checks-dispatch.md
 covers: .claude/agents/record-style.md
 covers: .claude/agents/intro-check.md
 covers: .claude/agents/translation-check.md
-covers: .claude/agents/entry-drift.md
 covers: .claude/agents/size-exception.md
 covers: .claude/agents/source-applicability.md
 covers: .claude/agents/source-filter.md
@@ -27,7 +26,6 @@ covers: standing orders of .claude/agents/record-format.md: the bundle read once
 covers: standing orders of .claude/agents/record-style.md: the bundle alone read; every lead line the prepass lists ruled; the section judged on research/STYLE.md rules 1 to 12; a merge's lost items audited; the glossary variants grepped before a tooltip call; an EDIT block a finding; the earlier rounds first; an OUTSIDE THE CHANGE section
 covers: standing orders of .claude/agents/intro-check.md: the bundle alone read; the earlier rounds first; NEEDS-INTRO and INTRO-FIX findings only, each with an EDIT block or EDIT: none; an OUTSIDE THE CHANGE section
 covers: standing orders of .claude/agents/translation-check.md: the bundle and translations.txt alone read; each pair judged; both texts quoted with a proposed rendering; an EDIT block or EDIT: none a finding; the earlier rounds first; an OUTSIDE THE CHANGE section
-covers: standing orders of .claude/agents/entry-drift.md: the bundle read once; a verdict a pair; the Note and Caveat clauses checked for a moved finding; an EDIT block a DRIFTED finding; the earlier rounds first; reads batched in one message
 covers: standing orders of .claude/agents/size-exception.md: the prose file read whole, its notes only where a split needs them; every split along the topics and every lossless cut tried; the proposed limit checked as the present size plus a modest margin; the fixed reply form
 covers: standing orders of .claude/agents/source-applicability.md: the bundle read once, the variant index and saved pages grepped; each source opened on the web, one try a host, its kind, authors, date, place, era, scale and method established; a verdict for each use; the write-ups and tags judged; an EDIT block a write-up fix; a fixed order and a summary table with the refused hosts
 covers: standing orders of .claude/agents/source-filter.md: every file the MANIFEST names read whole, in order; four threshold tests a page; verdicts.jsonl written with a line for every id; a one-line reply; no web fetch

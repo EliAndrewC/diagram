@@ -41,9 +41,6 @@ pub const TAGS: [&str; 9] = [
     "Form",
 ];
 
-// The data tags: what is not a modal's explanation prose.
-pub const DATA_TAGS: [&str; 6] = ["Name", "Covers", "Sources", "Entry", "Drawing", "Form"];
-
 // Tags no longer in use, still recognized so that a file carrying one is refused by name. Dropped from the pattern, a `Why:` line would
 // silently join the About text above it.
 const RETIRED: [&str; 5] = ["What", "Why", "Note", "Caveat", "Label"];

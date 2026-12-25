@@ -336,7 +336,8 @@ fn the_attempts_commands() {
             "attempts: every ledger row has an attempt line - nothing written\n"
         )
     );
-    std::fs::write(root.join("research/source-attempts.jsonl"), "[1]\n").unwrap();
+    // `seen` parses the lines that name its URL alone, so the broken line names it
+    std::fs::write(root.join("research/source-attempts.jsonl"), "[\"u\"]\n").unwrap();
     assert_eq!(show(&["show", "--q", "x"]).code, 1);
     assert_eq!(attempts_cli(&a(&["seed"]), &root).code, 1);
     assert_eq!(

@@ -29,15 +29,13 @@ use super::delta::Delta;
 use super::modals;
 use super::repo::{cat_blobs, git, read_text, Fail};
 use super::translation;
-use super::units::{
-    self, digest, question, re, stem_of, Keyed, Record, Unit, QUESTIONS, SOURCE_DIRS,
-};
+use super::units::{self, question, re, Keyed, Record, Unit, QUESTIONS, SOURCE_DIRS};
 use crate::Reply;
 
 static SOURCE_FILE: LazyLock<Regex> = LazyLock::new(|| re(r"^\d+-([a-z0-9-]+)\.html$"));
 
 // The families of owed units, each computed by its own reader.
-pub const FAMILIES: [&str; 4] = ["record", "translation", "entry-drift", "modal"];
+pub const FAMILIES: [&str; 3] = ["record", "translation", "modal"];
 
 fn usage(line: &str) -> Reply {
     Reply {
@@ -237,94 +235,6 @@ fn translation_units(rows: Vec<translation::Row>, now: &Record) -> Vec<Unit> {
     found.iter().map(|(_, u)| u.clone()).collect()
 }
 
-// What the entry-drift report (`entry.rs`) reads: the record's question pages, the registry's modal files and sibling table under
-// `l7r/diagram/interactive/`, and the gate's own sources and wrapper, which build the binary that answers it. A change to any of them
-// starts the report.
-pub(crate) const ENTRY_READS: [&str; 4] = [
-    "l7r/diagram/interactive/",
-    "research/",
-    "scripts/gates/l7r-gate.sh",
-    "rust/gate/",
-];
-
-// Whether the entry-drift report must run for this delta: a file it reads changed against the base, untracked files included, or the tree
-// holds no modal files, a tree without the engine, whose report then fails and says so.
-fn entry_drift_owed(delta: &mut Delta) -> Result<bool, Fail> {
-    let base = delta.entry_base();
-    if base.is_empty() {
-        return Ok(false);
-    }
-    let moved =
-        !delta.touched(&base, &ENTRY_READS)?.is_empty() || !delta.others(&ENTRY_READS).is_empty();
-    Ok(moved || !delta.root().join(modals::MODALS).is_dir())
-}
-
-// The report's lines, each a key and the pages on which its findings moved; an error where the tree holds no modal files.
-fn entry_report(delta: &mut Delta) -> Result<Vec<String>, Fail> {
-    let root = delta.root();
-    if !root.join(modals::MODALS).is_dir() {
-        return Err(format!(
-            "ImportError: no engine here - {} holds no {} (the import the Python made of it failed)",
-            root.display(),
-            modals::MODALS
-        ));
-    }
-    entry_lines(delta)
-}
-
-// The entry-drift report's lines. A program's are the report's own. The tests of this crate and of the crates above it see others: their
-// scratch records hold a few modals and not the whole registry, on which the real report would fail. A scratch record names its lines in
-// `entry-lines.json`, or asks for the real report with a file `entry-real`; else there are none. `entry.rs` tests the report itself.
-fn entry_lines(delta: &mut Delta) -> Result<Vec<String>, Fail> {
-    if l7r_gate_core::program::real() || delta.root().join("entry-real").exists() {
-        return super::entry::owed_in(delta);
-    }
-    match std::fs::read_to_string(delta.root().join("entry-lines.json")) {
-        Ok(text) => serde_json::from_str(&text).map_err(|e| e.to_string()),
-        Err(_) => Ok(Vec::new()),
-    }
-}
-
-// The pages an entry-drift line names, in what follows its key.
-fn hits_of(rest: &str) -> Vec<&str> {
-    split(rest.split(" - ").next().unwrap_or(""))
-}
-
-// The entry-drift units of the report's lines: a key that is an About-form modal owes the modal checks instead, and is left out.
-// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.about_form_checks
-fn entry_units_of(root: &Path, now: &Record, lines: Vec<String>) -> Result<Vec<Unit>, Fail> {
-    let about = modals::about_keys(root)?;
-    let mut out = Vec::new();
-    for line in lines {
-        let (key, rest) = line.split_once(" - ").unwrap_or((line.as_str(), ""));
-        if about.contains(key) {
-            continue;
-        }
-        let hits = hits_of(rest);
-        let mut parts: Vec<&str> = vec![key];
-        for h in &hits {
-            if let Some((s, _)) = stem_of(h) {
-                if let Some(p) = now.pages.get(&s) {
-                    parts.extend(
-                        p.blocks
-                            .iter()
-                            .filter(|b| !b.intro)
-                            .map(|b| b.words.as_str()),
-                    );
-                }
-            }
-        }
-        out.push(Unit {
-            slug: format!("entry-drift:{key}"),
-            occasion: format!("its section's findings moved ({})", hits.join(" ")),
-            fingerprint: digest(&parts),
-            reading: String::new(),
-            links: None,
-        });
-    }
-    Ok(out)
-}
-
 // Every owed unit, against the merge base and the working tree, or between two revisions; `families` limits it, and `uid` limits the
 // pop-ups' units to one pop-up.
 //
@@ -409,18 +319,12 @@ fn touched_questions(
     Some(out)
 }
 
-// The questions whose words the translation rows' and the entry-drift lines' units are fingerprinted on.
-fn named_questions(rows: &[translation::Row], lines: &[String]) -> HashSet<String> {
-    let of_rows = rows
-        .iter()
+// The questions whose words the translation rows' units are fingerprinted on.
+fn named_questions(rows: &[translation::Row]) -> HashSet<String> {
+    rows.iter()
         .filter_map(|r| translation::unit_of(&r.0, &r.1))
-        .map(|(stem, _)| question(&stem));
-    let of_lines = lines.iter().flat_map(|l| {
-        hits_of(l.split_once(" - ").map_or("", |p| p.1))
-            .into_iter()
-            .filter_map(|h| stem_of(h).map(|(s, _)| question(&s)))
-    });
-    of_rows.chain(of_lines).collect()
+        .map(|(stem, _)| question(&stem))
+        .collect()
 }
 
 // The record family's units: `now` against the base, whose touched questions are read whole and the rest as marks alone.
@@ -548,8 +452,7 @@ fn units_of(
     } else {
         Some(changed_sources(delta, &base, head)?)
     };
-    let entry = head.is_none() && has("entry-drift") && entry_drift_owed(delta)?;
-    let words = has("record") || (head.is_none() && has("translation")) || entry;
+    let words = has("record") || (head.is_none() && has("translation"));
     let mut only = if base.is_empty() || !words {
         None
     } else {
@@ -559,19 +462,14 @@ fn units_of(
         let asked = (has("record"), has("translation"), has("modal"));
         prefetch(delta, &base, (touched.as_ref(), only.as_ref()), asked);
     }
-    // The translation's and the entry-drift's units are fingerprinted on their questions' words, whether this delta touched them or not.
+    // The translation's units are fingerprinted on their questions' words, whether this delta touched them or not.
     let rows = if head.is_none() && has("translation") {
         translation::owed_in(delta)?
     } else {
         Vec::new()
     };
-    let lines = if entry {
-        entry_report(delta)?
-    } else {
-        Vec::new()
-    };
     if let Some(only) = only.as_mut() {
-        only.extend(named_questions(&rows, &lines));
+        only.extend(named_questions(&rows));
     }
     if words {
         let now = read_at_in(delta, head, touched.as_ref(), only.as_ref())?;
@@ -579,9 +477,6 @@ fn units_of(
             out = record_units(delta, &base, (&now, touched.as_ref()), only.as_ref())?;
         }
         out.extend(translation_units(rows, &now));
-        if entry {
-            out.extend(entry_units_of(delta.root(), &now, lines)?);
-        }
     }
     if head.is_none() {
         if has("modal") {
@@ -620,25 +515,12 @@ pub fn fingerprints_at(delta: &mut Delta, rev: &str) -> Result<HashMap<String, S
     Ok(out.into_iter().map(|u| (u.slug, u.fingerprint)).collect())
 }
 
-// The modal class or classes whose key is this one, as `make check-bundle KIND=` takes them: a hamlet's kind and a building map's may
-// share a key, as the two `well`s do, and are then told apart as `module.Class`.
-fn modal_classes(key: &str) -> Vec<String> {
-    let hits: Vec<(&str, &str)> = l7r_gate_registry::kinds::REGISTRIES
-        .iter()
-        .flat_map(l7r_gate_registry::kinds::by_file)
-        .filter(|(_, k)| k.key == key)
-        .map(|(m, k)| (m, k.class))
-        .collect();
-    let many = hits.len() > 1;
-    hits.into_iter()
-        .map(|(m, c)| {
-            if many {
-                format!("{m}.{c}")
-            } else {
-                c.to_owned()
-            }
-        })
-        .collect()
+// Whether `--skip-check` leaves a check's units out: the check it names, or each check of the family it names (`modal`: the pop-ups').
+// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.reason_covers_sweep
+fn skipped(check: &str, skip: &str) -> bool {
+    check
+        .strip_prefix(skip)
+        .is_some_and(|rest| rest.is_empty() || rest.starts_with('-'))
 }
 
 // Whether a unit is owed only by a moved page and the triage has not yet sent it on at its fingerprint.
@@ -689,23 +571,6 @@ fn command(u: &Unit, now: &Record, triaged: &HashMap<String, String>) -> String 
         };
         return format!(
             "make modal-bundle KIND=\"{}\" FOR={agent}  then  make record-checked CHECK={check} BUNDLE=<its bundle> RESULT=...",
-            u.subject()
-        );
-    }
-    if check == "entry-drift" {
-        static FOUND: LazyLock<Regex> = LazyLock::new(|| re(r"\b(\d{4})-"));
-        let qq = FOUND
-            .captures(&u.occasion)
-            .ok()
-            .flatten()
-            .map_or_else(|| "<its section>".to_owned(), |c| c[1].to_owned());
-        let mut classes = modal_classes(u.subject());
-        if classes.is_empty() {
-            classes.push(format!("<the class of {}>", u.subject()));
-        }
-        return format!(
-            "{}  then  make record-checked CHECK=entry-drift KIND=\"{}\" BUNDLE=<its bundle> RESULT=<verdict>",
-            classes.iter().map(|k| format!("make check-bundle Q={qq} FOR=entry-drift KIND=\"{k}\"")).collect::<Vec<_>>().join(" ; "),
             u.subject()
         );
     }
@@ -892,7 +757,7 @@ pub fn listing(root: &Path, parsed: &Parsed) -> Result<Reply, Fail> {
     }
     let skip = parsed.text("--skip-check", "");
     if !skip.is_empty() {
-        rows.retain(|u| u.check() != skip);
+        rows.retain(|u| !skipped(u.check(), skip));
     }
     // A unit answered only at develop's content is said to be so, in the listing the record gate asks for.
     let elsewhere = if between.is_none() && parsed.on("--unanswered") {

@@ -1,8 +1,8 @@
 // The pop-ups: their text, their fingerprints and what their words or pages owe.
 
 use super::{
-    about_keys, agent_units, choice_modal, cli, depiction_owed_by, earlier_units, find,
-    fingerprints, modals_at, modals_now, owed, parse_tags, Modal, RevReader,
+    agent_units, choice_modal, cli, depiction_owed_by, earlier_units, find, fingerprints,
+    modals_at, modals_now, owed, parse_tags, Modal, RevReader,
 };
 use crate::record::testkit::{commit, git, held, put, DRAWING, PAGE, WELL};
 
@@ -110,7 +110,6 @@ fn modals_now_and_at_a_revision_and_what_they_owe() {
             && find(&now, "sheet/well").is_some()
             && find(&now, "nope").is_none()
     );
-    assert_eq!(about_keys(&root).unwrap().len(), 3);
     let base = git(&root, &["rev-parse", "HEAD"]);
     assert_eq!(modals_at(&root, &base, true).unwrap().iter().count(), 4);
     assert!(owed(&root, &base, "").unwrap().is_empty());

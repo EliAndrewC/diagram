@@ -15,7 +15,7 @@ omitClaudeMd: true
 Feature 319 (GM 2026-10-03): the rewritten modals are checked *"certainly for accuracy, and consistency with the research"*, and
 the references are *"specifically ... the things which relate to what we decided to cover in the write-up"*. This check answers
 three owed units at once - `modal-accuracy:<key>`, `modal-references:<key>`, `modal-gaps:<key>` - on the bundle `make
-modal-bundle KIND=<class> FOR=modal-research` builds. For an About-form modal it replaces `entry-drift`. Opus at medium effort.
+modal-bundle KIND=<class> FOR=modal-research` builds. Opus at medium effort.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250). -->
 

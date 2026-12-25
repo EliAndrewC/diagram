@@ -147,11 +147,9 @@ What a map's modal says about a feature is its modal file (`interactive/assets/m
 question that closed the gap - told to update the pigsty write-up, *"if I hadn't said that ... then
 would you have done it?"*
 
-**What is owed.** `l7r-gate record entry-owed` (`rust/gate/crates/owed/src/record/entry.rs`, feature 449 T149) names every class whose section's BODY changed while its own
-explanation prose did not. `make page-check` prints that list and does not block. **The push REFUSES**
-until each named pair is answered: dispatch the `entry-drift` agent at it, rewrite the prose it calls
-DRIFTED - or, where the sections moved without any FINDING moving, discharge the lot with one recorded
-line, `ENTRY_DRIFT_OK="<what moved, and why no modal is now wrong>"`, which `make audit` lists.
+**What is owed.** `make record-owed` names every modal whose `Entry:` page changed its words. **The push REFUSES** until each is
+answered: `make modal-triage`, then `modal-research` on those it sends on - or, where the pages moved without any FINDING moving,
+one recorded line for the lot, `ENTRY_DRIFT_OK="<what moved, and why no modal is now wrong>"`, which `make audit` lists.
 
 It is enforced rather than expected, on the GM's ruling, `F234/request.md`, "The GM's request, as written". Narrowing the key so it would fire less was
 priced first and does not work - firing only on what a reader SEES takes 28 of 30 research-only commits to 27 of 30 (`F234/research.md` R5), because separating "this

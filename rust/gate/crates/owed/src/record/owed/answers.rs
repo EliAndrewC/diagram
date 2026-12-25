@@ -56,20 +56,18 @@ pub const SETTLED: &str = "settled - only its round's own EDIT blocks were appli
 // The result recorded where a quotation's note changed only by another check's fix, outside the quotation and its claim.
 pub const FIXED: &str = "settled - another check's fix outside the quotation and its claim";
 // The checks a reply's counts line may name.
-const BATCH_CHECKS: [&str; 7] = [
+const BATCH_CHECKS: [&str; 6] = [
     "modal-depiction",
     "modal-form",
     "modal-research",
     "quote-check",
     "record-format",
     "intro-check",
-    "entry-drift",
 ];
 
 // The checks whose finding a hand fix may be declared to answer (`FIXED_BY=`): every check of the record but quote-check, whose own finding
 // owes its confirming pass.
-const OTHER_CHECKS: [&str; 10] = [
-    "entry-drift",
+const OTHER_CHECKS: [&str; 9] = [
     "intro-check",
     "modal-depiction",
     "modal-form",

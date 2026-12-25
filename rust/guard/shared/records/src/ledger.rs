@@ -21,11 +21,12 @@ use l7r_text::py_text::{repr, strip};
 
 // The measured table's heading: the rows under it, up to the next `## `, are the ones a script totals.
 pub const MEASURED_HEADING: &str = "## Review checks, measured (feature 294 on)";
+// The checks whose agent is deleted: the rows of their past passes stand, and no new pass is theirs.
+const DELETED: [&str; 2] = ["entry-drift", "perf-audit"];
 // The checks a row may name: each agent whose every return owes a row in this ledger.
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.return_logged
-pub const CHECKS: [&str; 26] = [
+pub const CHECKS: [&str; 24] = [
     "building-review",
-    "entry-drift",
     "escalation-check",
     "fix-check",
     "glyph-check",
@@ -36,7 +37,6 @@ pub const CHECKS: [&str; 26] = [
     "modal-depiction",
     "modal-form",
     "modal-research",
-    "perf-audit",
     // a process citation judged against its decision, impl-drift's twin, so a close-out's drift dispatch owes its row
     "process-drift",
     // a process ident of the new layout against the standards of `docs/process/process-format.md`, each finding a row
@@ -202,7 +202,7 @@ pub fn problems(text: &str) -> Vec<String> {
             continue;
         }
         let at = |c: &str| cell(&cells, c);
-        if !CHECKS.contains(&at("check")) {
+        if !CHECKS.contains(&at("check")) && !DELETED.contains(&at("check")) {
             out.push(format!(
                 "line {n}: check {} is none of the checks this ledger logs",
                 repr(at("check"))

@@ -409,7 +409,6 @@ pub fn cli(args: &[String]) -> Reply {
             leaves::cli(verb, rest, &mut std::io::stdin(), &current_dir())
         }
         Some("record-owed") => owed::cli(rest),
-        Some("entry-owed") => l7r_gate_owed::record::entry::cli(rest),
         Some("open-questions") => l7r_gate_registry::open_questions::cli(rest),
         Some("modal-owed") => modals::cli(rest),
         Some("translation-owed") => translation::cli(rest),

@@ -91,7 +91,7 @@ auto-loads when a session edits the record; the archive and the download list ar
   edit a built page; footnote numbers are allocated at build and are typed nowhere.
 - Reading and checking are dispatched to agents, in the background: `source-reader` (read what you
   cite), `quote-check`, `record-format`, `source-applicability` (judged BEFORE a source's numbers
-  reach a map or a rule), `entry-drift`. What is mechanical runs FIRST, as a script, and its output goes
+  reach a map or a rule). What is mechanical runs FIRST, as a script, and its output goes
   in the agent's prompt: `make source-pages OUT=<dir> URL=<u>` before `source-reader` (the page itself, saved
   to grep, where a fetch gives an extract), `make quote-verbatim Q=<NNNN> [NOTES=<ids>]` before `quote-check` (is the
   passage on the page, character for character), `make record-prepass Q=<NNNN>` (or `IN=<section>`) before

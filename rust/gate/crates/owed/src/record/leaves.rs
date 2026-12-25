@@ -1,6 +1,6 @@
 // The record's small tools, each reached through a verb: `record edit-route`, which routes an edit aimed at an assembled page to the
 // fragment it is built from; `record moved-only` (`checks/moves.rs` does the work); and `record americanize`, which puts the strings of a
-// JSON value in the guard's house style. The listing of a question's fragments, which the entry-drift report asks for, is here as well.
+// JSON value in the guard's house style. The listing of a question's fragments is here as well.
 
 use std::io::Read;
 use std::path::{Component, Path};

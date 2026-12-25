@@ -10,12 +10,7 @@ use super::answers::{
     write_answer, Named,
 };
 use super::answers::{keep_parts, store_given};
-use super::{cli, command, entry_report, entry_units_of, modal_classes, read_at, units, FAMILIES};
-use crate::record::delta::Delta;
-
-fn entry_base(root: &Path) -> String {
-    Delta::new(root).entry_base()
-}
+use super::{cli, read_at, units, FAMILIES};
 
 use crate::record::modals;
 use crate::record::testkit::{
@@ -38,7 +33,7 @@ fn none() -> Named<'static> {
     }
 }
 
-// The scratch record with every kind of edit the listing reads, a hamlet well's text changed and the entry-drift seam's lines. Each of
+// The scratch record with every kind of edit the listing reads, a hamlet well's text changed. Each of
 // the listing's tests builds it anew: a test is held to a tenth of a second, which one record answering every listing in turn ran
 // past.
 fn listed(tag: &str) -> crate::checks::TempDir {
@@ -51,7 +46,6 @@ fn listed(tag: &str) -> crate::checks::TempDir {
 fn listed_edits(root: &Path) {
     edit_everything(root);
     put(root, WELL, "Name: Well\nAbout: Changed too.\nEntry: research/questions/0094-trade.html\nDrawing: research/questions/0094-trade.drawing.html\n");
-    put(root, "entry-lines.json", "[\"notakind - 0094-trade.html 0094-trade.drawing.html x.html - prose at x\\n      read: a\", \"privy - 0095-other.html - prose\", \"well - 0094-trade.html - prose\", \"nodash\"]");
 }
 
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.listing_marks_answered.
@@ -72,9 +66,6 @@ fn the_listing_names_each_unit_and_its_command() {
         "make check-bundle Q=0094 FOR=quote-check",
         "make modal-bundle KIND=\"sheet/well\" FOR=modal-research",
         "make modal-triage  then",
-        "make check-bundle Q=0094 FOR=entry-drift KIND=\"<the class of notakind>\"",
-        "make check-bundle Q=0095 FOR=entry-drift KIND=\"Privy\"",
-        "make check-bundle Q=<its section> FOR=entry-drift KIND=\"<the class of nodash>\"",
         "batched: make modal-bundle KIND=\"hamlet/well sheet/well\" FOR=modal-form",
         "translation-check:0094#gloss",
     ] {
@@ -103,6 +94,22 @@ fn the_listing_s_slugs_and_its_unanswered_units() {
     assert!(run(&root, &["--unanswered"])
         .stdout
         .starts_with("record-owed: "));
+}
+
+// Were a family's name matched whole, or as bare letters, `ENTRY_DRIFT_OK` would leave the pop-ups owed or waive another check.
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.reason_covers_sweep.
+#[test]
+fn a_skipped_family_takes_out_its_checks_and_no_other() {
+    let root = listed("owed-listing-skip");
+    let all = run(&root, &["--slugs"]).stdout;
+    let left = run(&root, &["--slugs", "--skip-check", "modal"]).stdout;
+    let others: String = all
+        .split_inclusive('\n')
+        .filter(|l| !l.starts_with("modal-"))
+        .collect();
+    assert!(all.contains("modal-form:") && all.contains("modal-accuracy:"));
+    assert_eq!(left, others);
+    assert_eq!(run(&root, &["--slugs", "--skip-check", "mod"]).stdout, all);
 }
 
 #[test]
@@ -469,137 +476,6 @@ fn an_answer_naming_no_owed_unit_answers_none() {
         .is_empty());
 }
 
-// Asserts MODAL_ENTRY_DRIFT_CHECKED.about_form_checks.
-#[test]
-fn the_entry_drift_units_and_their_commands() {
-    let root = held("owed-entry");
-    let now = read_at(&root, None, None).unwrap();
-    let lines: Vec<String> = [
-        "notakind - 0094-trade.html 0094-trade.drawing.html x.html - prose at x\n      read: a",
-        "privy - 0095-other.html - prose",
-        "well - 0094-trade.html - prose",
-        "nodash",
-    ]
-    .map(str::to_owned)
-    .to_vec();
-    let got = entry_units_of(&root, &now, lines).unwrap();
-    let slugs: Vec<&str> = got.iter().map(|u| u.slug.as_str()).collect();
-    // `well` is an About-form modal, owed the modal checks instead
-    assert_eq!(
-        slugs,
-        [
-            "entry-drift:notakind",
-            "entry-drift:privy",
-            "entry-drift:nodash"
-        ]
-    );
-    let none = std::collections::HashMap::new();
-    let said: Vec<String> = got.iter().map(|u| command(u, &now, &none)).collect();
-    assert!(said[0]
-        .starts_with("make check-bundle Q=0094 FOR=entry-drift KIND=\"<the class of notakind>\""));
-    assert!(said[1].starts_with("make check-bundle Q=0095 FOR=entry-drift KIND=\"Privy\""));
-    assert!(said[2].starts_with(
-        "make check-bundle Q=<its section> FOR=entry-drift KIND=\"<the class of nodash>\""
-    ));
-    // a key both registries hold names each class by its module
-    assert_eq!(
-        modal_classes("well"),
-        ["water_and_ways.Well", "household.Well"]
-    );
-    assert!(modal_classes("nope").is_empty());
-}
-
-#[test]
-fn the_entry_drift_report_runs_in_process() {
-    let root = held("owed-entry-run");
-    put(&root, "entry-real", "");
-    // nothing moved: nothing named, and the registry is not loaded
-    assert!(entry_report(&mut Delta::new(&root)).unwrap().is_empty());
-    assert!(units(&root, None, None, &["entry-drift"], "")
-        .unwrap()
-        .is_empty());
-    // the tests' seam: lines named, or none
-    put(&root, "entry-lines.json", "not json");
-    std::fs::remove_file(root.join("entry-real")).unwrap();
-    assert!(entry_report(&mut Delta::new(&root)).is_err());
-    std::fs::remove_file(root.join("entry-lines.json")).unwrap();
-    assert!(entry_report(&mut Delta::new(&root)).unwrap().is_empty());
-    // a program asks the report itself, whatever the record names
-    put(&root, "entry-lines.json", "[\"named\"]");
-    let asked = || entry_report(&mut Delta::new(&root)).unwrap();
-    assert_eq!(
-        (
-            asked().len(),
-            l7r_gate_core::program::as_program(asked).len()
-        ),
-        (1, 0)
-    );
-    // a tree with no modal files is a tree with no engine: refused
-    put(&root, "entry-real", "");
-    std::fs::remove_dir_all(root.join(crate::record::modals::MODALS)).unwrap();
-    assert!(entry_report(&mut Delta::new(&root)).is_err());
-    assert!(units(&root, None, None, &["entry-drift"], "").is_err());
-    let fresh = crate::checks::scratch("owed-entry-empty");
-    git_held(&fresh);
-    assert!(units(&fresh, None, None, &["entry-drift"], "")
-        .unwrap()
-        .is_empty());
-}
-
-#[test]
-fn the_entry_drift_report_loads_the_registry_when_a_page_moved() {
-    let root = held("owed-entry-moved");
-    put(&root, "entry-real", "");
-    let now = read_at(&root, None, None).unwrap();
-    // a page's findings moved: the registry loads, and fails, since the scratch tree holds only a few of its kinds' files
-    put(
-        &root,
-        PAGE,
-        "<h2 id=\"t\">Trade</h2>\n<p>A new finding.</p>\n",
-    );
-    assert!(entry_report(&mut Delta::new(&root)).is_err());
-    // every kind's file, written in the working tree (no commit, to save the test's time): the registry loads and the report runs, and
-    // every kind it names is About-form, owed the modal checks instead
-    l7r_gate_registry::testkit::modals(&root, "research/questions/0094-trade.html");
-    put(
-        &root,
-        PAGE,
-        "<h2 id=\"t\">Trade</h2>\n<p>Another finding.</p>\n",
-    );
-    let lines = entry_report(&mut Delta::new(&root)).unwrap();
-    assert!(entry_units_of(&root, &now, lines).unwrap().is_empty());
-}
-
-#[test]
-fn a_file_entry_owed_reads_starts_it_with_no_page_changed() {
-    let root = held("owed-entry-reads");
-    let started = |root: &Path| super::entry_drift_owed(&mut Delta::new(root)).unwrap();
-    // nothing it reads changed: not started
-    assert!(!started(&root));
-    // a modal file of the registry, edited in the working tree: started
-    put(&root, WELL, "Name: Well\nAbout: Changed.\n");
-    assert!(started(&root));
-    git(&root, &["checkout", "--", WELL]);
-    // a new file under the engine's interactive package, untracked: started too
-    put(
-        &root,
-        "l7r/diagram/interactive/assets/siblings.json",
-        "{}\n",
-    );
-    assert!(started(&root));
-    std::fs::remove_file(root.join("l7r/diagram/interactive/assets/siblings.json")).unwrap();
-    // a file elsewhere in the record it reads: started
-    put(&root, "research/tags.json", "{}\n");
-    assert!(started(&root));
-    std::fs::remove_file(root.join("research/tags.json")).unwrap();
-    // a file it never reads, alone: not started
-    put(&root, "docs/notes.md", "x\n");
-    assert!(!started(&root));
-    // no modal files at all: the tree with no engine, started so its refusal is seen
-    std::fs::remove_dir_all(root.join(crate::record::modals::MODALS)).unwrap();
-    assert!(started(&root));
-}
-
 #[test]
 fn a_revision_read_and_a_failing_read() {
     let root = held("owed-read");
@@ -644,14 +520,6 @@ fn the_store_with_the_test_variable_given() {
     );
     let unnamed = l7r_text::env::Rooted::with(&*root, &[]);
     assert!(super::answers::store_in(&unnamed).ends_with(".git/record-checks"));
-    let main = checkout_at(&top.join("main"));
-    assert_eq!(entry_base(&main), git(&main, &["rev-parse", "HEAD"]));
-    git(&main, &["update-ref", "-d", "refs/remotes/origin/main"]);
-    assert_eq!(entry_base(&main), git(&main, &["rev-parse", "HEAD"]));
-    let empty = top.join("empty");
-    std::fs::create_dir_all(&empty).unwrap();
-    git_held(&empty);
-    assert_eq!(entry_base(&empty), "");
 }
 
 #[test]

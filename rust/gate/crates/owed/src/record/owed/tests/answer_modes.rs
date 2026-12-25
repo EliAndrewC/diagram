@@ -355,8 +355,8 @@ fn a_fix_of_quote_check_s_own_finding_is_refused() {
         ("quote-check: round 2, the date", "owes its confirming pass"),
         ("Quote-check round 2: the date", "owes its confirming pass"),
         ("record-format, quote-check: x", "owes its confirming pass"),
-        ("the gloss: x", "one of entry-drift, intro-check"),
-        (": x", "one of entry-drift, intro-check"),
+        ("the gloss: x", "one of intro-check, modal-depiction"),
+        (": x", "one of intro-check, modal-depiction"),
     ] {
         let got = declare(by);
         assert!(got.code == 2 && got.stderr.contains(why), "{by}");

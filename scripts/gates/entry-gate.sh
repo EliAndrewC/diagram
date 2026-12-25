@@ -4,11 +4,10 @@
 #
 # GUARD_EDIT_OK: feature 311 - THE GATE NOW HOLDS EVERY RECORD CHECK (GM 2026-10-02: *"not just do the correct thing, to
 # kind of enforce us doing the correct thing"*). `l7r-gate record record-owed --unanswered` names each unit the delta owes -
-# intro-check, record-format, source-reader, quote-check, source-applicability, translation-check, entry-drift - that has
+# intro-check, record-format, source-reader, quote-check, source-applicability, translation-check, a modal's own checks - that has
 # no answer record at the content being pushed (`make record-checked` writes one when a check returns). Before this,
-# quote-check and record-format were doctrine with no mechanism at the push. Nothing is loosened: the entry-drift units
-# are the ones `entry_owed.py` named before, less the intro and comment edits that moved no finding (spec FR-004), and
-# ENTRY_DRIFT_OK still discharges exactly them. RECORD_CHECKS_OK discharges every unit, with a reason, to the bypass log.
+# quote-check and record-format were doctrine with no mechanism at the push. ENTRY_DRIFT_OK
+# discharges the modals' units alone. RECORD_CHECKS_OK discharges every unit, with a reason, to the bypass log.
 #
 #
 # WHY IT REFUSES AT ALL (feature 234, GM 2026-09-12). What a modal says about a feature IS the docstring
@@ -27,12 +26,12 @@
 #
 # SO THE SESSION SUPPLIES THE JUDGMENT, IN WRITING. This is the shape the repository already uses for
 # every rule whose compliant action only a session can give - `guard-write`, `guard-file`,
-# `FILE_SIZE_OK`, `PAIR_OK`: refuse, take a reason, record it. Discharge a named pair by rewriting the
-# modal's prose, or by ENTRY_DRIFT_OK with a reason - ONE reason may cover a whole maintenance sweep,
+# `FILE_SIZE_OK`, `PAIR_OK`: refuse, take a reason, record it. Discharge a named modal by its checks'
+# answers, or by ENTRY_DRIFT_OK with a reason - ONE reason may cover a whole maintenance sweep,
 # because the obligation is per pair whose section's FINDING moved, not per pair named.
 #
 # It is deliberately coarse, like review-gate.sh: it checks that the pair was ANSWERED, never that the
-# answer was good. A script cannot judge prose; `entry-drift` can, and the refusal says to dispatch it.
+# answer was good. A script cannot judge prose; `modal-research` can, and the refusal says to dispatch it.
 set -uo pipefail
 
 ROOT="$(git rev-parse --show-toplevel)"
@@ -69,7 +68,7 @@ SKIP=""
 # PROCESS: MODAL_ENTRY_DRIFT_CHECKED.reason_covers_sweep
 if [ -n "${ENTRY_DRIFT_OK:-}" ]; then
   record_bypass ENTRY_DRIFT_OK "$ENTRY_DRIFT_OK" || exit 1
-  SKIP="--skip-check entry-drift"
+  SKIP="--skip-check modal"
 fi
 
 # shellcheck disable=SC2086
@@ -91,6 +90,6 @@ printf '\n\033[1mRECORD GATE: the delta owes record checks that have no answer a
 printf '%s\n' "$OWED" | sed 's/^/  /' >&2
 printf '\nEach unit is owed because the words its check reads changed (`make record-owed` says why). Build the bundle the\n' >&2
 printf 'line names, dispatch the check on its MANIFEST, then `make record-checked CHECK=<check> BUNDLE=<dir> RESULT="<counts>"`.\n' >&2
-printf 'A modal'"'"'s entry-drift is also answered by rewriting its prose. If a section moved without any FINDING moving,\n' >&2
-printf 'ENTRY_DRIFT_OK="<why no modal is now wrong>" discharges the entry-drift units; RECORD_CHECKS_OK="<why>" every unit.\n\n' >&2
+printf 'If research moved without any FINDING moving,\n' >&2
+printf 'ENTRY_DRIFT_OK="<why no modal is now wrong>" discharges the modal units; RECORD_CHECKS_OK="<why>" every unit.\n\n' >&2
 exit 1

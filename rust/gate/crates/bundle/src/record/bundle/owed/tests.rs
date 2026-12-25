@@ -40,7 +40,7 @@ fn a_question_bundle_is_owed_refused_or_escaped() {
     assert!(why.starts_with("NOT_OWED_OK needs a REASON"));
 }
 
-// A question bundle escaped with a reason is owed every check but entry-drift. The owed computations of this file are spread over many
+// A question bundle escaped with a reason is owed every check. The owed computations of this file are spread over many
 // tests, each on a scratch record of its own, because a test may take a tenth of a second at most and a few of them together take longer.
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused.
 #[test]
@@ -79,7 +79,7 @@ fn an_edited_question_is_owed_and_another_refused() {
     assert!(refused.contains("What IS owed:\n    "));
 }
 
-// A drawing page's own units, and an entry-drift asked of rows already in hand.
+// A drawing page's own units, and a check asked of rows already in hand.
 #[test]
 fn a_drawing_page_is_owed_its_own_units() {
     let root = scratch("bundle-owed-q-page");
@@ -90,15 +90,15 @@ fn a_drawing_page_is_owed_its_own_units() {
     assert!(page
         .iter()
         .all(|u| !u.subject().contains('#') || u.subject().contains(".drawing")));
-    let drift = owed_for_question(
+    let held = owed_for_question(
         &root,
         "0094",
-        "entry-drift",
+        "quote-check",
         "an audit asked",
-        Some(&[unit("entry-drift:well", "o")]),
+        Some(&[unit("quote-check:0094#k", "o")]),
     )
     .unwrap();
-    assert_eq!(drift.0.len(), 1);
+    assert_eq!(held.0.len(), 1);
 }
 
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused.
@@ -143,8 +143,8 @@ fn the_lines_and_cuts_a_bundle_carries() {
     let rows = vec![
         unit("quote-check:0094#k", "a note changed"),
         unit("quote-check:0094#unfootnoted", ""),
-        unit("entry-drift:well", "o"),
-        unit("entry-drift:barn", ""),
+        unit("record-format:0094", "o"),
+        unit("intro-check:0094", ""),
     ];
     let text = manifest_lines(&rows, "quote-check", "a reason given");
     assert!(
@@ -161,7 +161,6 @@ fn the_lines_and_cuts_a_bundle_carries() {
     let batch: HashSet<String> = ["k".to_owned()].into();
     assert_eq!(batch_units(&rows, &batch, true).len(), 2);
     assert_eq!(batch_units(&rows, &HashSet::new(), false).len(), 0);
-    assert_eq!(kind_units(&rows, "well").len(), 3);
     assert!(unfootnoted_owed(&rows) && !unfootnoted_owed(&rows[2..]));
     assert_eq!(owed_notes(&rows), ["k".to_owned()].into());
 }
