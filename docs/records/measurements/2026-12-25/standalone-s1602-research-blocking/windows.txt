@@ -1,0 +1,37 @@
+== make task-time, 2026-11-24, its opening and the rows used
+# The task time breakdown, 2026-11-24T00:00:00Z to 2026-11-25T00:00:00Z UTC (56 tasks landed)
+
+minutes 2726.5 (machine, overlapping), blocking 1985.0 (by task and dependency: each task's own turns and what its next step waited on, summed over tasks, so it passes the clock where tasks ran side by side, in one session or across clones; the landed tasks' 993.2)
+
+Waiting on the GM: 744.1 min blocking, 37.5% of the window's blocking; waiting on the soft cap (471 T15): 0.0 min blocking, 0.0% of it. Both are left out of every other percentage: the GM's rows are percentages of the whole (the task's, the window's), every other row's - minutes and blocking, of the task and of the window - of its own side's working time, the GM's less (451 T510: the two sides' denominators are apart): the tasks' side 2643.6 min, 1191.3 min blocking (0.0 of it a task waiting on a landing), the landings' side (every batch landing and every carry) 77.5 min, 49.6 min blocking.
+
+Waited on, blocking no task (a page session or research pass whose brief names none, work whose clue is `Blocks: none`): -0.0 min.
+
+Working at once (main sessions in their own turns and runs, agents, page sessions), minutes of the window: none 454.3, one 437.6, two 374.4, three or more 173.7.
+| category | minutes | % of the tasks' | blocking | % of the tasks' |
+| record and pop-up checks: agents | 108.0 | 4.1% | 19.2 | 1.6% |
+| record and pop-up checks: commands | 11.6 | 0.4% | 7.2 | 0.6% |
+| research and page sessions | 395.2 | 14.9% | 0.0 | 0.0% |
+| the tasks' side, working (all but waiting on the GM or the soft cap) | 2643.6 | 100.0% | 1191.3 | 100.0% |
+| category | minutes | % of the landings' | blocking | % of the landings' |
+| record and pop-up checks: agents | 0.0 | 0.0% | 2.0 | 4.0% |
+| record and pop-up checks: commands | 0.7 | 0.9% | 1.3 | 2.7% |
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 6:59.31
+	Maximum resident set size (kbytes): 461164
+== make task-time, 2026-12-23, its opening and the rows used
+# The task time breakdown, 2026-12-23T00:00:00Z to 2026-12-24T00:00:00Z UTC (234 tasks landed)
+
+minutes 58414.8 (machine, overlapping), blocking 22720.9 (by task and dependency: each task's own turns and what its next step waited on, summed over tasks, so it passes the clock where tasks ran side by side, in one session or across clones; the landed tasks' 17374.7)
+
+Waiting on the GM: 881.1 min blocking, 3.9% of the window's blocking; waiting on the soft cap (471 T15): 0.0 min blocking, 0.0% of it. Both are left out of every other percentage: the GM's rows are percentages of the whole (the task's, the window's), every other row's - minutes and blocking, of the task and of the window - of its own side's working time, the GM's less (451 T510: the two sides' denominators are apart): the tasks' side 57353.7 min, 21839.5 min blocking (0.0 of it a task waiting on a landing), the landings' side (every batch landing and every carry) 1051.3 min, 0.3 min blocking.
+
+Waited on, blocking no task (a page session or research pass whose brief names none, work whose clue is `Blocks: none`): 82.9 min - wait loops (held open, no work) 42.7 - waiting: nothing in flight - a page session running, no monitor on it 40.2.
+
+Working at once (main sessions in their own turns and runs, agents, page sessions), minutes of the window: none 0.0, one 0.1, two 0.0, three or more 1439.9.
+| category | minutes | % of the tasks' | blocking | % of the tasks' |
+| record and pop-up checks: commands | 232.9 | 0.4% | 16.3 | 0.1% |
+| record and pop-up checks: agents | 2213.5 | 3.9% | 1.4 | 0.0% |
+| research and page sessions | 10051.7 | 17.5% | 0.0 | 0.0% |
+| the tasks' side, working (all but waiting on the GM or the soft cap) | 57353.7 | 100.0% | 21839.5 | 100.0% |
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 8:28.14
+	Maximum resident set size (kbytes): 456604
