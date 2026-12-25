@@ -180,6 +180,21 @@ impl World {
         self.root.join("research")
     }
 
+    // The repository's whole tree committed, in a repository made at the first call; the commit's id.
+    pub fn commit(&self, said: &str) -> String {
+        if !self.root.join(".git").is_dir() {
+            std::fs::remove_file(self.root.join(".git")).unwrap();
+            let at = self.root.to_string_lossy();
+            let made = l7r_base::testkit::git::run(&at, &["init", "-q", "-b", "main"]);
+            assert_eq!(made.code, 0);
+            git(&self.root, &["config", "user.name", "a run"]);
+            git(&self.root, &["config", "user.email", "run@example.org"]);
+        }
+        git(&self.root, &["add", "-A"]);
+        git(&self.root, &["commit", "-q", "-m", said]);
+        git(&self.root, &["rev-parse", "HEAD"]).trim().to_owned()
+    }
+
     // The archive's commit subjects, newest first.
     pub fn subjects(&self) -> Vec<String> {
         git(&self.home.join("source-archive"), &["log", "--format=%s"])

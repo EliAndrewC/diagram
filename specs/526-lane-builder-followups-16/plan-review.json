@@ -926,6 +926,92 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T33": {
+   "section_sha256": "d3be02b14efa11a0ad32f21da06209f6ef2d674fb57471b489478d91842e3a2b",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "A 403 or 406 is asked once more under the archive's own name; 401, 429 and 451 are not",
+     "class": "within",
+     "why": "A means of getting the real copy; the task asks for no particular retry, and codes not retried still fall to the stand-ins and to unreachable."
+    },
+    {
+     "id": "2a",
+     "summary": "The body of a response of status 400 or more is never a capture's file: partial with the page cache's text, else unreachable",
+     "class": "within",
+     "why": "This is the task's refusal of an error page as a copy, read from the served status."
+    },
+    {
+     "id": "2b",
+     "summary": "A page served with 200 that showed no text keeps its file, as today",
+     "class": "within",
+     "why": "Not an error page by its status; the task speaks of error pages alone."
+    },
+    {
+     "id": "2c",
+     "summary": "A Wayback snapshot answered with 400 or more is a copy only where the page rendered with text, kept without the error page; else the next stand-in is tried",
+     "class": "within",
+     "why": "Widens the fix to a third place of the same fault; what is kept is the source's rendered page, not the error page."
+    },
+    {
+     "id": "2d",
+     "summary": "A page that cannot be had again keeps the good copy its row already names",
+     "class": "within",
+     "why": "Serves the goal that a cited source has a readable copy; drops nothing asked."
+    },
+    {
+     "id": "3a",
+     "summary": "The build refuses a partial row whose reason is a bare HTTP code, naming make archive",
+     "class": "within",
+     "why": "The task's refusal at the record's check; the snapshot kind is stopped at capture (2c) and its existing rows are mended (6)."
+    },
+    {
+     "id": "3b",
+     "summary": "An entry whose only copy is the GM's links that copy alone",
+     "class": "within",
+     "why": "Removes the link to an error page beside a good copy."
+    },
+    {
+     "id": "4",
+     "summary": "make archive URL= FILE= archives a session's downloaded file where the site does not serve the page, before any snapshot, labeled as a session's file; missing, empty and error-titled files refused",
+     "class": "within",
+     "why": "The task's third part, that the file the run downloaded can be archived for a site that refuses the fetch."
+    },
+    {
+     "id": "5a",
+     "summary": "The runner checks the URLs its run's research pages added and still cite, since its starting HEAD, and names each without a copy",
+     "class": "within",
+     "why": "The task asks this of the run's own pages before ALL DONE."
+    },
+    {
+     "id": "5b",
+     "summary": "The last line reads ALL DONE - NOT ARCHIVED: why, joined with NOT FILED, and the pages are filed all the same",
+     "class": "within",
+     "why": "The task asks that the run say so and name a failed filing, not that the filing be held."
+    },
+    {
+     "id": "6",
+     "summary": "Existing rows holding nothing of the source become unreachable, two get their good copy back, error-page links are blanked; no fetch or push here, the refetch is S81",
+     "class": "within",
+     "why": "The task is the tooling's fault; the rows are made truthful in it and the refetch needs the landed code and is filed."
+    },
+    {
+     "id": "bound",
+     "summary": "An unreachable row still passes the build; the runner's last line tells the session",
+     "class": "within",
+     "why": "Existing behavior of a word meaning no copy could be archived; the task asks that an error page not count as a copy, which holds."
+    },
+    {
+     "id": "rule",
+     "summary": "PAGES_TREE_FILED_AT_QUEUE_END.outcome_in_last_line gains the NOT ARCHIVED words, card and history",
+     "class": "within",
+     "why": "Keeps the process card in line with the runner's new last line."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1225,6 +1311,18 @@
   },
   "### T40 Approach (checklist part A)": {
    "sha256": "033481af43ecd4213f3520488e32e4ef7dbb7b241a8685f850620e2b86ae5962",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T33 A cited source is not archived by an error page, and a research run says which of its sources have no copy": {
+   "sha256": "1dfae5ce831e0996d8309104b7e591862bd1f207300a8906327d4f7447da2c91",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T33 Approach (checklist part A)": {
+   "sha256": "b0e6bd1a6f5b8cf3aedc573e756c7234333d42bc406be9218c7857da24c8059e",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -3261,6 +3359,170 @@
      "summary": "plan_text_held and held_text_restored stand, dead_hold_dropped gains one case, HOLD_MAX_S and PENDING_S are unchanged",
      "class": "within",
      "why": "The task asks why a return did not drop the hold, not for another limit or for the hold's rules to change."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T33 A cited source is not archived by an error page, and a research run says which of its sources have no copy",
+    "### T33 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "A1-retry",
+     "summary": "A 403 or 406 is asked once more under the archive's own name; 401, 429 and 451 are not; the first answer stands where the second is no better",
+     "class": "within",
+     "why": "The task asks that an error page not count as a copy and that a refusing site be provided for; the retry adds a way to a real copy and drops nothing. The codes not retried still fall to step 2's refusal and step 4's file."
+    },
+    {
+     "id": "A2-capture",
+     "summary": "The body of a response of status 400 or more is never a capture's file: partial with the page cache's text alone, else unreachable",
+     "class": "within",
+     "why": "This is the task's own ask, the served status read and an error page refused as a copy."
+    },
+    {
+     "id": "A2-status-200",
+     "summary": "A page served with status 200 that showed no text keeps its file, as today",
+     "class": "within",
+     "why": "The task refuses error pages; a page the site served without readable text is not one, and it stays marked partial."
+    },
+    {
+     "id": "A3-build",
+     "summary": "The build refuses a partial row whose reason is a bare HTTP code, naming make archive; an entry whose only copy is the GM's links that copy alone",
+     "class": "within",
+     "why": "Carries the refusal to the rows already written and to rows old code writes in an unsynced tree."
+    },
+    {
+     "id": "A4-file",
+     "summary": "make archive URL= FILE= archives the session's downloaded file before any snapshot, with its origin stated; a missing or empty file and an HTML file titled as an error are refused",
+     "class": "within",
+     "why": "The task asks that the file the run already downloaded can be archived for a site that refuses the fetch; the refusals keep an error page from entering this way."
+    },
+    {
+     "id": "A5-scope",
+     "summary": "The runner's end asks about the URLs the run's pages added since its starting HEAD and still cite, by record archive unheld",
+     "class": "within",
+     "why": "The task asks this of the run's own pages. It names more than the build refuses, an unreachable source and a pending upload included; an uncovered URL cited before the run is still the build's to refuse."
+    },
+    {
+     "id": "A5-last-line",
+     "summary": "The last line reads ALL DONE - NOT ARCHIVED: <why>, joined with NOT FILED, and the pages are filed all the same",
+     "class": "within",
+     "why": "The task asks that the archive be asked before ALL DONE and that what failed be named; it does not ask that filing be held back."
+    },
+    {
+     "id": "A6-rows",
+     "summary": "The 50 rows become unreachable, the 7 say they hold the page cache's text, and every link to an error page is blanked, the GM-copy rows' too",
+     "class": "within",
+     "why": "Applies the rule to every row found, not only the two the task names."
+    },
+    {
+     "id": "A6-no-fetch",
+     "summary": "No fetch or push to the archive in this task; the emptied sources are fetched again in standalone task S81 after landing",
+     "class": "within",
+     "why": "The task's line asks for the check, the runner's end and the file route, not for a refetch; the follow-on is filed as a task and not dropped."
+    },
+    {
+     "id": "Bound",
+     "summary": "An unreachable row still passes the build; the runner's last line tells the session",
+     "class": "within",
+     "why": "The task asks that an error page not count as a copy, not that a source without a copy fail the build. The row now says there is no copy, and the run names it."
+    },
+    {
+     "id": "Rule",
+     "summary": "PAGES_TREE_FILED_AT_QUEUE_END.outcome_in_last_line gains the NOT ARCHIVED words, card and history",
+     "class": "within",
+     "why": "Keeps the process rule in step with the runner's new last line."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T33 A cited source is not archived by an error page, and a research run says which of its sources have no copy",
+    "### T33 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "A 403 or 406 is asked once more under the archive's own name; 401, 429 and 451 are not",
+     "class": "within",
+     "why": "A means of getting the real copy; the task asks for no particular retry, and codes not retried still fall to the stand-ins and to unreachable."
+    },
+    {
+     "id": "2a",
+     "summary": "The body of a response of status 400 or more is never a capture's file: partial with the page cache's text, else unreachable",
+     "class": "within",
+     "why": "This is the task's refusal of an error page as a copy, read from the served status."
+    },
+    {
+     "id": "2b",
+     "summary": "A page served with 200 that showed no text keeps its file, as today",
+     "class": "within",
+     "why": "Not an error page by its status; the task speaks of error pages alone."
+    },
+    {
+     "id": "2c",
+     "summary": "A Wayback snapshot answered with 400 or more is a copy only where the page rendered with text, kept without the error page; else the next stand-in is tried",
+     "class": "within",
+     "why": "Widens the fix to a third place of the same fault; what is kept is the source's rendered page, not the error page."
+    },
+    {
+     "id": "2d",
+     "summary": "A page that cannot be had again keeps the good copy its row already names",
+     "class": "within",
+     "why": "Serves the goal that a cited source has a readable copy; drops nothing asked."
+    },
+    {
+     "id": "3a",
+     "summary": "The build refuses a partial row whose reason is a bare HTTP code, naming make archive",
+     "class": "within",
+     "why": "The task's refusal at the record's check; the snapshot kind is stopped at capture (2c) and its existing rows are mended (6)."
+    },
+    {
+     "id": "3b",
+     "summary": "An entry whose only copy is the GM's links that copy alone",
+     "class": "within",
+     "why": "Removes the link to an error page beside a good copy."
+    },
+    {
+     "id": "4",
+     "summary": "make archive URL= FILE= archives a session's downloaded file where the site does not serve the page, before any snapshot, labeled as a session's file; missing, empty and error-titled files refused",
+     "class": "within",
+     "why": "The task's third part, that the file the run downloaded can be archived for a site that refuses the fetch."
+    },
+    {
+     "id": "5a",
+     "summary": "The runner checks the URLs its run's research pages added and still cite, since its starting HEAD, and names each without a copy",
+     "class": "within",
+     "why": "The task asks this of the run's own pages before ALL DONE."
+    },
+    {
+     "id": "5b",
+     "summary": "The last line reads ALL DONE - NOT ARCHIVED: why, joined with NOT FILED, and the pages are filed all the same",
+     "class": "within",
+     "why": "The task asks that the run say so and name a failed filing, not that the filing be held."
+    },
+    {
+     "id": "6",
+     "summary": "Existing rows holding nothing of the source become unreachable, two get their good copy back, error-page links are blanked; no fetch or push here, the refetch is S81",
+     "class": "within",
+     "why": "The task is the tooling's fault; the rows are made truthful in it and the refetch needs the landed code and is filed."
+    },
+    {
+     "id": "bound",
+     "summary": "An unreachable row still passes the build; the runner's last line tells the session",
+     "class": "within",
+     "why": "Existing behavior of a word meaning no copy could be archived; the task asks that an error page not count as a copy, which holds."
+    },
+    {
+     "id": "rule",
+     "summary": "PAGES_TREE_FILED_AT_QUEUE_END.outcome_in_last_line gains the NOT ARCHIVED words, card and history",
+     "class": "within",
+     "why": "Keeps the process card in line with the runner's new last line."
     }
    ]
   }

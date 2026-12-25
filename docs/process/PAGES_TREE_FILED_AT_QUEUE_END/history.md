@@ -84,3 +84,11 @@
     `glossary.json` in 7, a feature's list of pages in 7, the glossary's variant index in 3, archive rows in 2 and works-cited entries
     in 2. Of the 2 trees that had taken neither in, one stopped on a ledger part and one on a `tasks.md`.
 - **Reopens**: an end stopped, once S42 and S44 have landed, on a file those rules name.
+
+## The last line names a source with no copy (2026-12-25, F526.T33)
+
+- **Weighed**: what a queue's end says of a source its pages cite and the archive holds no copy of.
+- **Rejected**: holding the filing back until each source has a copy: a paywalled page may never have one, and the pages would wait on it.
+- **Taken**: before the filing the runner asks `record archive unheld` of the commit the queue started on, and the last line says `NOT
+  ARCHIVED`. Two cited PDFs had stood in a session's downloads alone, the archive holding the site's error page, under a plain `ALL DONE`.
+- **Reopens**: a queue whose last line named a source that had a copy, or missed one that had none.

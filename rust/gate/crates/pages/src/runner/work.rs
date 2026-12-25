@@ -398,6 +398,8 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
     let began_at = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0.0, |d| d.as_secs_f64());
+    // and the commit it starts on, from which the sources it cited are read
+    let began_on = head(run);
     // PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held
     // THE QUEUE MARKED RUNNING: held to its end, finished or raised, so a hand filing of the tree is refused meanwhile
     let _held = l7r_gate_core::page_queue::hold(
@@ -480,8 +482,55 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
     }
     ruled(run, &mut log, began_at)?;
     rows_committed(run);
-    let end = filed(run, &mut log)?;
-    say(&mut log, &end)
+    let no_copy = unheld(run, &mut log, &began_on)?;
+    let not_filed = filed(run, &mut log)?;
+    let owed: Vec<String> = [no_copy, not_filed].into_iter().flatten().collect();
+    say(
+        &mut log,
+        &if owed.is_empty() {
+            "ALL DONE".to_owned()
+        } else {
+            format!("ALL DONE - {}", owed.join("; "))
+        },
+    )
+}
+
+// The commit the tree stands on; empty where it is no repository.
+fn head(run: &Run) -> String {
+    let mut cmd = Command::new("git");
+    cmd.args(["-C", run.ctx.root.as_str(), "rev-parse", "HEAD"])
+        .env_clear()
+        .envs(run.environ.iter().map(|(k, v)| (k, v)))
+        .stdin(Stdio::null());
+    cmd.output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map_or_else(String::new, |o| {
+            String::from_utf8_lossy(&o.stdout).trim().to_owned()
+        })
+}
+
+// THE SOURCES THE QUEUE CITED AND HOLDS NO COPY OF: the gate's `record archive unheld --since <the queue's first commit>`, asked before the
+// filing moves the tree. Where there is one, its words go on one `unheld rc=<code>` line, and the log's last line repeats their start. The pages
+// are filed all the same. WHY: two cited PDFs stood in a session's downloads alone, which are removed after some days, while the archive
+// held their site's error page and the queue said `ALL DONE` (2026-12-24).
+// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.outcome_in_last_line
+fn unheld(run: &Run, log: &mut File, began_on: &str) -> Result<Option<String>, String> {
+    if began_on.is_empty() {
+        return Ok(None);
+    }
+    let args = ["record", "archive", "unheld", "--since", began_on];
+    let (line, went) = gate_line(run, &args, "unheld", false);
+    if went {
+        return Ok(None);
+    }
+    say(log, &line)?;
+    Ok(Some(format!("NOT ARCHIVED: {}", opening(&line))))
+}
+
+// The start of a line that the log's last line repeats.
+fn opening(line: &str) -> String {
+    line.chars().take(WHY_CHARS).collect()
 }
 
 // PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.current_build_at_end
@@ -536,21 +585,20 @@ fn rows_committed(run: &Run) {
 // PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.outcome_in_last_line
 // THE QUEUE'S END FILES ITS TREE: once its last session has ended, the gate's `land --file-pages` is run in the tree - its commits filed
 // onto `staging`, the tree synced to `staging`'s tip for the next queue - and its words, both streams, said on one `filed rc=<code>` line
-// before the log's last; a gate that cannot start is said too, and the queue ends either way. The last line is returned: `ALL DONE`, and
-// after it, where the filing did not go through, that and why, for a reader of that line alone. WHY: a queue's commits would otherwise sit in
+// before the log's last; a gate that cannot start is said too, and the queue ends either way. Where the filing did not go through, that and
+// why are returned, for the log's last line and a reader of that line alone. WHY: a queue's commits would otherwise sit in
 // the pages tree alone, since `make file-staged` refuses that tree. The end, not a hand filing: no session runs in the tree then, and a
 // filing moves its checkout.
-fn filed(run: &Run, log: &mut File) -> Result<String, String> {
+fn filed(run: &Run, log: &mut File) -> Result<Option<String>, String> {
     let (line, went) = gate_line(run, &["land", "--file-pages"], "filed", true);
     say(log, &line)?;
     if went {
-        return Ok("ALL DONE".to_owned());
+        return Ok(None);
     }
-    let why: String = line.chars().take(WHY_CHARS).collect();
-    Ok(format!("ALL DONE - NOT FILED: {why}"))
+    Ok(Some(format!("NOT FILED: {}", opening(&line))))
 }
 
-// The most characters of the `filed` line that the log's last line repeats: its code and a refusal's first clause. The number is a guess.
+// The most characters of the `unheld` or the `filed` line that the log's last line repeats: its code and a refusal's first clause. The number is a guess.
 // PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.outcome_in_last_line
 const WHY_CHARS: usize = 200;
 

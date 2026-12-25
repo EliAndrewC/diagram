@@ -257,3 +257,42 @@ fn the_wayback_machine_names_its_newest_snapshot_or_none() {
         ["NoneType", "bool", "float", "int", "dict"]
     );
 }
+
+// What a session downloaded is read by its first bytes, then by its name; a file that is no copy of the source is refused.
+#[test]
+fn a_session_s_file_is_read_by_its_kind_and_an_error_page_is_refused() {
+    let dir = l7r_base::tempdir::TempDir::new("archive-session-file");
+    let file = |name: &str, body: &[u8]| {
+        let at = dir.path().join(name);
+        std::fs::write(&at, body).unwrap();
+        super::session_file("https://e.org/x", &at)
+    };
+    for (name, body, kind, text) in [
+        ("webfetch-1.bin", PDF, "application/pdf", "Hello PDF"),
+        (
+            "a.HTM",
+            &b"<title>1406 in Kyoto</title><p>words"[..],
+            "text/html",
+            "words",
+        ),
+        ("a.txt", b"plain", "text/plain", "plain"),
+        ("a.doc", b"no real document", "application/msword", ""),
+        ("noname", b"\x00\x01", "application/octet-stream", ""),
+    ] {
+        let got = file(name, body).unwrap();
+        assert_eq!(
+            (got.content_type.as_str(), got.url.as_str()),
+            (kind, "https://e.org/x")
+        );
+        assert!(got.text.contains(text), "{name}: {}", got.text);
+    }
+    let said = |name: &str, body: &[u8]| file(name, body).unwrap_err().message;
+    assert!(said("none.pdf", b"").ends_with("none.pdf' is empty: no copy of https://e.org/x"));
+    for title in ["406 Not Acceptable", "Error 503"] {
+        let page = format!("<html><title>{title}</title></html>");
+        let why = said("e.html", page.as_bytes());
+        assert!(why.contains("' is an error page: "), "{why}");
+    }
+    let missing = super::session_file("https://e.org/x", &dir.path().join("missing"));
+    assert_eq!(missing.unwrap_err().kind, "OSError");
+}

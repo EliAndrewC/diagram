@@ -32,6 +32,7 @@ use crate::{Error, Result};
 
 pub mod find;
 pub mod relayout;
+pub mod unheld;
 
 // The GM's own notes in the inbox, never archived: they list what to fetch and are no sources.
 pub const GM_LISTS: [&str; 2] = ["TO-DOWNLOAD.md", "for-the-gm-fetch-list.md"];

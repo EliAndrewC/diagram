@@ -1,7 +1,7 @@
 {
  "captured": "2026-10-02T12:41:22+00:00",
  "final_url": "https://www.sciencedirect.com/science/article/abs/pii/S0006320711000450",
- "first": "7f/7f816c1d8d54/20261002T124122Z",
+ "first": "",
  "gm_copies": [
   "gm-copies/S0006320711000450"
  ],
@@ -14,7 +14,7 @@
   "0072-shelter-belts-on-a-villages-windward-side-bofurin.notes.html"
  ],
  "outcome": "archived-gm-copy",
- "path": "7f/7f816c1d8d54/20261002T124122Z",
+ "path": "",
  "reason": "HTTP 403",
  "revision": "",
  "sha256": "754900018f245bd569ffb1d4f4abcd449f4477d10b994bd002679960199264a3",

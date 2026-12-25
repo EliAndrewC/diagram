@@ -13,8 +13,8 @@ use l7r_base::pyjson::{dumps, py_str, sorted, truthy};
 use l7r_gate_research::record::archive::{self as rec, Cited};
 use serde_json::{json, Map, Value};
 
-use crate::capture::{capture, split_large, PART};
-use crate::fetch::{pdf_text, Client};
+use crate::capture::{capture, split_large, Held, PART};
+use crate::fetch::{pdf_text, Client, Fetched};
 use crate::store::Archive;
 use crate::{Error, Result};
 
@@ -337,6 +337,22 @@ pub fn archive_url(
     store: &Archive,
     push: bool,
 ) -> Result<Map<String, Value>> {
+    archive_from(root, url, who, client, store, push, None)
+}
+
+// [`archive_url`] with the file a session downloaded of the page, archived where the site does not serve it.
+//
+// # Errors
+// As [`archive_url`].
+pub fn archive_from(
+    root: &Path,
+    url: &str,
+    who: &Cited,
+    client: &mut dyn Client,
+    store: &Archive,
+    push: bool,
+    file: Option<&Fetched>,
+) -> Result<Map<String, Value>> {
     let url = rec::clean(url);
     let record_dir = research(root);
     // PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_never_stored
@@ -357,8 +373,11 @@ pub fn archive_url(
     let mut got = capture(
         client,
         &url,
-        !mine.is_empty(),
-        cache.as_ref().map_or("", |c| c.text.as_str()),
+        &Held {
+            gm_copy: !mine.is_empty(),
+            cache_text: cache.as_ref().map_or("", |c| c.text.as_str()),
+            file,
+        },
         &record_dir,
     )?;
     let (files, parts) = split_large(std::mem::take(&mut got.files), PART);
@@ -395,12 +414,26 @@ pub fn archive_url(
         }
     };
     let old = read_row(root, &url).unwrap_or_default();
+    let had = |k: &str| old.get(k).map_or_else(String::new, py_str);
+    // an earlier copy stands when the page cannot be had again
+    let stands = got.outcome == "unreachable"
+        && rec::ARCHIVED.contains(&had("outcome").as_str())
+        && !had("path").is_empty();
+    if stands {
+        (got.outcome, got.reason) = (had("outcome"), had("reason"));
+        for k in ["sha256", "revision", "final_url"] {
+            got.record.insert(k.into(), json!(had(k)));
+        }
+    }
     let landed = Landed {
-        rel: (!files.is_empty()).then_some(rel.as_str()),
+        rel: (!files.is_empty() && !stands).then_some(rel.as_str()),
         gm_paths,
         failure: &failure,
     };
-    let row = row_of(&url, who, &got, &landed, &old);
+    let mut row = row_of(&url, who, &got, &landed, &old);
+    if stands {
+        row.insert("captured".into(), json!(had("captured")));
+    }
     write_row(root, &url, &Value::Object(row.clone()))?;
     Ok(row)
 }

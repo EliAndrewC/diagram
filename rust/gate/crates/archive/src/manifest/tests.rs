@@ -262,7 +262,7 @@ fn one_url_archived_its_capture_committed_its_gms_copies_placed_and_its_row_writ
         (again["path"].as_str(), again["first"].as_str()),
         (Some(path.as_str()), Some(path.as_str()))
     );
-    assert_eq!(again["held"], "unreachable");
+    assert_eq!(again["held"], "archived");
     assert_eq!(again["outcome"], "pending-upload");
     assert!(again["reason"]
         .as_str()
@@ -469,4 +469,33 @@ fn the_held_rows_settled_and_the_coverage_reported() {
     assert!(report(&w.root, &mut String::new()).is_err());
     assert!(owed(&w.root).is_err());
     assert!(settle(&w.root).is_err());
+}
+
+// A page archived once and gone since keeps its copy: a later capture that brings nothing takes no copy away.
+#[test]
+fn an_earlier_copy_stands_when_the_page_cannot_be_had_again() {
+    let w = World::new("manifest-kept");
+    let url = "https://e.org/gone";
+    let had = json!({"url": url, "keys": [], "outcome": "archived", "path": "e1/x/t", "reason": "", "captured": "2026-11-01"});
+    write_row(&w.root, url, &had).unwrap();
+    let who = Cited {
+        keys: vec!["src-g".into()],
+        notes: Vec::new(),
+    };
+    let row = archive_url(&w.root, url, &who, &mut Fake::default(), &w.store(), false).unwrap();
+    assert_eq!(
+        [
+            &row["outcome"],
+            &row["path"],
+            &row["keys"],
+            &row["captured"]
+        ],
+        [
+            &json!("archived"),
+            &json!("e1/x/t"),
+            &json!(["src-g"]),
+            &json!("2026-11-01")
+        ]
+    );
+    assert_eq!(read_row(&w.root, url).unwrap(), row);
 }

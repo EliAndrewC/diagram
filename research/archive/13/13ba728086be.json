@@ -1,7 +1,7 @@
 {
  "captured": "2026-10-02T18:08:39+00:00",
  "final_url": "https://www.sciencedirect.com/science/article/abs/pii/S1642359314000706",
- "first": "13/13ba728086be/20261002T124204Z",
+ "first": "",
  "gm_copies": [
   "gm-copies/Hydrological influences on the distribution of vegetation and tree height of Alnus japonica (Thunb.) Steud. in the Kushiro Mire, Japan - ScienceDirect.html",
   "gm-copies/Hydrological influences on the distribution of vegetation and tree height of Alnus japonica (Thunb.) Steud. in the Kushiro Mire, Japan - ScienceDirect_files"
@@ -11,7 +11,7 @@
  ],
  "notes": [],
  "outcome": "archived-gm-copy",
- "path": "13/13ba728086be/20261002T180838Z",
+ "path": "",
  "reason": "HTTP 403",
  "revision": "",
  "sha256": "420696756f0f570938a6ff15f70f9e15856cdd1fa90cd00837a461f459d48b1c",

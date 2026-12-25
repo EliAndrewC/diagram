@@ -9,7 +9,7 @@
  "notes": [],
  "outcome": "partial",
  "path": "26/261c73ae280b/20261207T034547Z",
- "reason": "HTTP 403",
+ "reason": "HTTP 403: the page cache's text is kept",
  "revision": "",
  "sha256": "ab768623070128ccef048c88def86155dbe776c3d8db423cc8fa89432673d8a8",
  "url": "https://scholarbank.nus.edu.sg/server/api/core/bitstreams/ad667aaa-8801-4f49-af7e-5ddc54a6a987/content"

@@ -2,8 +2,8 @@
 
 use serde_json::json;
 
-use super::{capture, files_of, from_snapshot, merged, record_of, split_large, with};
-use crate::fetch::Fetched;
+use super::{capture, files_of, from_snapshot, merged, record_of, split_large, with, Held};
+use crate::fetch::{session_file, Fetched};
 use crate::testkit::{Fake, World};
 
 const WAY: &str = "https://archive.org/wayback/available?url=";
@@ -40,13 +40,13 @@ fn a_live_page_is_archived_whole_or_partial() {
     );
     fake.renders
         .insert("http://h/p".into(), ("M".into(), "text".into()));
-    let got = capture(&mut fake, "http://h/p", false, "", &r).unwrap();
+    let got = capture(&mut fake, "http://h/p", &Held::default(), &r).unwrap();
     assert_eq!(got.outcome, "archived");
     assert_eq!(names(&got.files), ["served.html", "page.mhtml", "text.txt"]);
     assert_eq!(got.record["revision"], "7");
     assert_eq!(got.record["whole_page"], true);
     fake.serve("http://h/q", 200, "text/html", b"<p>shown</p>");
-    let partial = capture(&mut fake, "http://h/q", false, "", &r).unwrap();
+    let partial = capture(&mut fake, "http://h/q", &Held::default(), &r).unwrap();
     assert_eq!(partial.outcome, "partial");
     assert_eq!(
         partial.reason,
@@ -66,7 +66,17 @@ fn a_dead_page_takes_a_snapshot_then_the_gms_copy_else_is_unreachable() {
         "https://web.archive.org/web/20200101000000/x".into(),
         ("M".into(), String::new()),
     );
-    let snap = capture(&mut fake, "http://h/snap", true, "cached", &r).unwrap();
+    let snap = capture(
+        &mut fake,
+        "http://h/snap",
+        &Held {
+            gm_copy: true,
+            cache_text: "cached",
+            ..Held::default()
+        },
+        &r,
+    )
+    .unwrap();
     assert_eq!(snap.outcome, "archived-earlier-snapshot");
     assert_eq!(snap.record["origin"], "wayback 20200101000000");
     assert_eq!(
@@ -78,23 +88,42 @@ fn a_dead_page_takes_a_snapshot_then_the_gms_copy_else_is_unreachable() {
         ["served.html", "page.mhtml", "text.txt"]
     );
     assert_eq!(snap.files[2].1, b"old");
-    let gm = capture(&mut fake, "http://h/nosnap", true, "cached", &r).unwrap();
+    let gm = capture(
+        &mut fake,
+        "http://h/nosnap",
+        &Held {
+            gm_copy: true,
+            cache_text: "cached",
+            ..Held::default()
+        },
+        &r,
+    )
+    .unwrap();
     assert_eq!(gm.outcome, "archived-gm-copy");
     assert!(gm.files.is_empty());
     assert_eq!(gm.record, json!({"url": "http://h/nosnap", "live_failure": "APIRequestContext.get: connect ECONNREFUSED", "origin": "the GM's downloaded copy"}).as_object().unwrap().clone());
-    let none = capture(&mut fake, "http://h/nosnap", false, "cached", &r).unwrap();
+    let none = capture(
+        &mut fake,
+        "http://h/nosnap",
+        &Held {
+            cache_text: "cached",
+            ..Held::default()
+        },
+        &r,
+    )
+    .unwrap();
     assert_eq!(
         (none.outcome.as_str(), names(&none.files)),
         ("unreachable", vec!["page-cache-text.txt"])
     );
-    assert!(capture(&mut fake, "http://h/nosnap", false, "", &r)
+    assert!(capture(&mut fake, "http://h/nosnap", &Held::default(), &r)
         .unwrap()
         .files
         .is_empty());
     // a snapshot that will not fetch counts as none
     snapshot(&mut fake, "http://h/snapdown", 404);
     assert_eq!(
-        capture(&mut fake, "http://h/snapdown", false, "", &r)
+        capture(&mut fake, "http://h/snapdown", &Held::default(), &r)
             .unwrap()
             .outcome,
         "unreachable"
@@ -126,36 +155,167 @@ fn a_dead_page_takes_a_snapshot_then_the_gms_copy_else_is_unreachable() {
 }
 
 #[test]
-fn a_refused_page_takes_the_gms_copy_then_a_snapshot_else_is_partial() {
+fn a_refused_page_takes_the_gms_copy_then_a_snapshot_then_the_held_text() {
     let w = World::new("capture-refused");
     let r = w.research();
     let mut fake = Fake::default();
     fake.serve("http://h/wall", 403, "text/html", b"<p>no bots</p>");
-    let gm = capture(&mut fake, "http://h/wall", true, "", &r).unwrap();
+    let gm = capture(
+        &mut fake,
+        "http://h/wall",
+        &Held {
+            gm_copy: true,
+            ..Held::default()
+        },
+        &r,
+    )
+    .unwrap();
     assert_eq!(gm.outcome, "archived-gm-copy");
     assert_eq!(gm.record["origin"], "the GM's downloaded copy");
     assert_eq!(gm.record["status"], 403);
-    assert_eq!(names(&gm.files), ["served.html"]);
+    // the refusal the site served is no copy of the page
+    assert!(gm.files.is_empty());
     snapshot(&mut fake, "http://h/wall", 200);
     assert_eq!(
-        capture(&mut fake, "http://h/wall", false, "", &r)
+        capture(&mut fake, "http://h/wall", &Held::default(), &r)
             .unwrap()
             .outcome,
         "archived-earlier-snapshot"
     );
     fake.serve("http://h/wall2", 403, "text/html", b"<p>no bots</p>");
-    let partial = capture(&mut fake, "http://h/wall2", false, "cached", &r).unwrap();
+    let partial = capture(
+        &mut fake,
+        "http://h/wall2",
+        &Held {
+            cache_text: "cached",
+            ..Held::default()
+        },
+        &r,
+    )
+    .unwrap();
     assert_eq!(
         (partial.outcome.as_str(), names(&partial.files)),
-        ("partial", vec!["served.html", "page-cache-text.txt"])
+        ("partial", vec!["page-cache-text.txt"])
     );
-    assert_eq!(partial.reason, "HTTP 403");
+    assert_eq!(partial.reason, "HTTP 403: the page cache's text is kept");
+    let nothing = capture(&mut fake, "http://h/wall2", &Held::default(), &r).unwrap();
     assert_eq!(
-        capture(&mut fake, "https://grokipedia.com/x", false, "", &r)
+        (
+            nothing.outcome.as_str(),
+            nothing.reason.as_str(),
+            nothing.files.len()
+        ),
+        ("unreachable", "HTTP 403", 0)
+    );
+    // a page that came and showed no text is the source's own, and is kept
+    fake.serve("http://h/blank", 200, "text/html", b"<script></script>");
+    fake.renders
+        .insert("http://h/blank".into(), ("M".into(), String::new()));
+    let blank = capture(&mut fake, "http://h/blank", &Held::default(), &r).unwrap();
+    assert_eq!(
+        (
+            blank.outcome.as_str(),
+            blank.reason.as_str(),
+            names(&blank.files)
+        ),
+        (
+            "partial",
+            "the page showed no text",
+            vec!["served.html", "page.mhtml"]
+        )
+    );
+    assert_eq!(
+        capture(&mut fake, "https://grokipedia.com/x", &Held::default(), &r)
             .unwrap_err()
             .kind,
         "Blocked"
     );
+}
+
+// The Wayback Machine's own refusal is no copy: its snapshot is kept by the page it rendered, and by nothing else.
+#[test]
+fn a_snapshot_the_wayback_machine_refused_is_kept_only_as_it_rendered() {
+    let w = World::new("capture-snapshot-refused");
+    let r = w.research();
+    let mut fake = Fake::default();
+    snapshot(&mut fake, "http://h/busy", 429);
+    assert_eq!(
+        from_snapshot(&mut fake, "http://h/busy", "why", &r),
+        Ok(None)
+    );
+    for said in [
+        "Too Many Requests\nslow down",
+        "429 Too Many",
+        "HTTP Error 503",
+    ] {
+        fake.renders.insert(
+            "https://web.archive.org/web/20200101000000/x".into(),
+            ("M".into(), said.into()),
+        );
+        let got = from_snapshot(&mut fake, "http://h/busy", "why", &r);
+        assert_eq!(got, Ok(None), "{said}");
+    }
+    fake.renders.insert(
+        "https://web.archive.org/web/20200101000000/x".into(),
+        ("M".into(), "rendered old".into()),
+    );
+    let got = from_snapshot(&mut fake, "http://h/busy", "why", &r)
+        .unwrap()
+        .unwrap();
+    assert_eq!(names(&got.files), ["page.mhtml", "text.txt"]);
+}
+
+// What a session read of a page its site refuses is the copy kept, before a snapshot or the GM's; a page that is served is kept itself.
+#[test]
+fn a_session_s_file_stands_in_for_a_page_that_is_not_served() {
+    let w = World::new("capture-file");
+    let r = w.research();
+    let mut fake = Fake::default();
+    fake.serve("http://h/a.pdf", 406, "text/html", b"<h1>406</h1>");
+    snapshot(&mut fake, "http://h/a.pdf", 200);
+    let at = w.dir.path().join("a.pdf");
+    std::fs::write(&at, crate::testkit::PDF).unwrap();
+    let file = session_file("http://h/a.pdf", &at).unwrap();
+    let held = Held {
+        gm_copy: true,
+        cache_text: "cached",
+        file: Some(&file),
+    };
+    let got = capture(&mut fake, "http://h/a.pdf", &held, &r).unwrap();
+    assert_eq!(
+        (got.outcome.as_str(), names(&got.files)),
+        ("archived", vec!["served.pdf", "text.txt"])
+    );
+    assert_eq!(
+        got.reason,
+        "HTTP 406: the file a session downloaded is kept"
+    );
+    assert_eq!(
+        (&got.record["origin"], &got.record["live_failure"]),
+        (&json!("a file a session downloaded"), &json!("HTTP 406"))
+    );
+    fake.serve(
+        "http://h/a.pdf",
+        200,
+        "application/pdf",
+        crate::testkit::PDF,
+    );
+    let live = capture(&mut fake, "http://h/a.pdf", &held, &r).unwrap();
+    assert_eq!(live.record["origin"], "live");
+}
+
+#[test]
+fn a_signed_link_is_recorded_without_its_signature() {
+    let landed = |to: &str| {
+        let got = Fetched {
+            url: "http://h/a".into(),
+            final_url: to.into(),
+            ..Fetched::default()
+        };
+        record_of("http://h/a", &got, "live")["final_url"].clone()
+    };
+    assert_eq!(landed("http://s/x?a=1&X-Amz-Signature=f0"), "http://s/x");
+    assert_eq!(landed("http://s/x?a=1"), "http://s/x?a=1");
 }
 
 #[test]

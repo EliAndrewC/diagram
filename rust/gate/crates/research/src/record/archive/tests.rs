@@ -50,6 +50,18 @@ fn what_the_record_cites_and_what_the_archive_holds() {
     want.insert(0, "archive: https://e.org/a (work-src-a) has its upload pending since 2026-11-01 - `make archive URL='https://e.org/a'` archives it (feature 309)".to_owned());
     assert_eq!(refusals(&dir, Some("2026-11-20")).unwrap(), want);
     assert_eq!(refusals(&dir, Some("2026-11-02")).unwrap().len(), 3);
+    put(
+        &dir,
+        &format!("archive/{}/{uid}.json", &uid[..2]),
+        "{\"outcome\": \"partial\", \"reason\": \"HTTP 406\", \"captured\": \"2026-11-01T00:00:00Z\"}",
+    );
+    assert!(refusals(&dir, Some("2026-11-02")).unwrap()[0]
+        .starts_with("archive: https://e.org/a (work-src-a) has only the site's error page archived - `make archive URL="));
+    put(
+        &dir,
+        &format!("archive/{}/{uid}.json", &uid[..2]),
+        "{\"outcome\": \"archived\"}",
+    );
     // a URL only a footnote links is named by its notes file
     put(
         &dir,
@@ -86,6 +98,11 @@ fn a_row_covers_its_url_and_names_its_copy() {
     assert!(!covered(&pending, "2026-11-09").unwrap());
     assert!(!covered(&json!({"outcome": "weird"}), "2026-01-01").unwrap());
     assert!(covered(&json!({"outcome": "partial"}), "2026-01-01").unwrap());
+    let held = json!({"outcome": "partial", "reason": "HTTP 403: the page cache's text is kept"});
+    assert!(covered(&held, "2026-01-01").unwrap());
+    // an error page is no copy of the source
+    let error = json!({"outcome": "partial", "reason": "HTTP 406"});
+    assert!(!covered(&error, "2026-01-01").unwrap());
     assert_eq!(
         covered(&json!({"outcome": "pending-upload"}), "2026-01-01")
             .unwrap_err()
@@ -122,6 +139,13 @@ fn a_row_covers_its_url_and_names_its_copy() {
         "<p class=\"archived\"><em>Archived:</em> no copy could be archived (unreachable, 2026-10-02); <a href=\"https://github.com/EliAndrewC/diagram-research/blob/main/g/1.pdf\" target=\"_blank\" rel=\"noopener\">the GM's downloaded copy</a>; <a href=\"https://github.com/EliAndrewC/diagram-research/tree/main/p/q\" target=\"_blank\" rel=\"noopener\">archived partial copy, 2026-10-03</a>; <a href=\"https://github.com/EliAndrewC/diagram-research/tree/main/a&amp;b\" target=\"_blank\" rel=\"noopener\">archived copy, 2026-10-04</a> (private)</p>\n"
     );
     assert_eq!(entry_line("no urls", &rows), "");
+    let gm_alone = [(url_id("https://g.org/d"), json!({"outcome": "archived-gm-copy", "path": "", "reason": "HTTP 406", "gm_copies": ["g/2.pdf"]}))]
+        .into_iter()
+        .collect();
+    assert_eq!(
+        entry_line("https://g.org/d", &gm_alone),
+        "<p class=\"archived\"><em>Archived:</em> <a href=\"https://github.com/EliAndrewC/diagram-research/blob/main/g/2.pdf\" target=\"_blank\" rel=\"noopener\">the GM's downloaded copy</a> (private)</p>\n"
+    );
     assert_eq!(
         copy_link(&json!({"path": "p"})),
         "https://github.com/EliAndrewC/diagram-research/tree/main/p"

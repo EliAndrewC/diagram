@@ -1,7 +1,7 @@
 {
  "captured": "2026-10-02T14:57:58+00:00",
  "final_url": "https://web.archive.org/web/20240917160146id_/https://repository.dl.itc.u-tokyo.ac.jp/record/25282/files/esrh117003.pdf",
- "first": "a2/a22fdce5795d/20261002T145758Z",
+ "first": "",
  "gm_copies": [],
  "keys": [
   "fujita-2007-shaso-slopes"
@@ -10,9 +10,9 @@
   "0223-shrine-woods-and-fences-chinju-no-mori-tamagaki.drawing.notes.html",
   "0223-shrine-woods-and-fences-chinju-no-mori-tamagaki.notes.html"
  ],
- "outcome": "archived-earlier-snapshot",
- "path": "a2/a22fdce5795d/20261002T145758Z",
- "reason": "HTTP 406",
+ "outcome": "unreachable",
+ "path": "",
+ "reason": "HTTP 406: its Wayback snapshot answered HTTP 429",
  "revision": "",
  "sha256": "e859c18f0c0cc71ffed35c4e7ebc87cbb4f136116156f2de1588aeb71449533e",
  "url": "https://repository.dl.itc.u-tokyo.ac.jp/record/25282/files/esrh117003.pdf"

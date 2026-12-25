@@ -14,7 +14,7 @@ use crate::fetch::Client;
 // Set in the environment of the second copy of this binary, which knows by it that it is the stand-in.
 const MARKER: &str = "L7R_TEST_SERVE_STAND_IN";
 
-// The stand-in answers by a word in the URL: `slow` is 429 and then 200, `boom` a failure, `fail` a page that will not render, `junk` an
+// The stand-in answers by a word in the URL: `slow` is 429 and then 200, `shy` a 406 but to the archive's own name, `shut` a 403 to every name, `boom` a failure, `fail` a page that will not render, `junk` an
 // answer that is no JSON, and at `die` it ends without an answer. It writes to fd 3, which the launcher joins to the stdout the client
 // reads. This binary's own stdout, which carries the test harness's lines, the launcher sends to `/dev/null`.
 #[test]
@@ -54,6 +54,10 @@ fn the_stand_in_server() {
             }
             let status = if url.contains("slow") && *count == 1 {
                 429
+            } else if url.contains("shy") && !m["headers"].to_string().contains(super::OWN_UA) {
+                406
+            } else if url.contains("shut") {
+                403
             } else {
                 200
             };
@@ -112,6 +116,9 @@ fn a_request_and_a_render_through_the_browser_retried_and_spaced() {
     let start = Instant::now();
     assert_eq!(p.get("http://h/slow").status, Some(200));
     assert!(start.elapsed() >= GAP * 9 / 10);
+    // a site that turns the browser's name away is asked again under the archive's own; one that refuses both keeps its first answer
+    assert_eq!(p.get("http://h/shy").status, Some(200));
+    assert_eq!(p.get("http://h/shut").status, Some(403));
     assert_eq!(p.get("http://h/boom").error, "APIRequestContext.get: boom");
     assert_eq!(
         p.render("http://g/r"),

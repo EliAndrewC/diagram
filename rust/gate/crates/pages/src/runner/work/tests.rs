@@ -686,6 +686,51 @@ fn the_queue_s_end_files_its_tree_and_says_how_it_went() {
     assert!(named, "{text}");
 }
 
+// A queue that cited a source and holds no copy of it says so in its last line, asked of the commit it started on and before the filing;
+// the filing runs all the same, and one that fails too is said after it.
+// Asserts PAGES_TREE_FILED_AT_QUEUE_END.outcome_in_last_line.
+#[test]
+fn the_queue_s_end_names_the_sources_it_holds_no_copy_of() {
+    let w = world("work-no-copy");
+    let esc = escape_log::Env {
+        var: &unset_var,
+        cwd: PathBuf::from(&w.root),
+        command: String::new(),
+    };
+    let c = ctx(&w.root, &esc);
+    // git is the stub's too: the tree stands on one commit
+    executable(&w.stub.join("bin/git"), "#!/bin/sh\necho abc123\n");
+    let gate = w.stub.join("no-copy");
+    executable(
+        &gate,
+        "#!/bin/sh\necho \"$*\" >> \"$STUB/gate-calls\"\ncase \"$*\" in *\" unheld \"*) echo 'archive: https://e.org/x has no copy'; exit 1;; *file-pages*) [ ! -e \"$STUB/refuse\" ] || { echo stopped; exit 2; };; esac\n",
+    );
+    let run = Run {
+        ctx: &c,
+        environ: environ(&w, &stub_path(&w)),
+        home: w.home.clone(),
+        proc: w.stub.join("proc"),
+        times: quick(),
+        gate,
+        session: &to_its_end,
+    };
+    let log = Path::new(&w.root).join("run.log");
+    let at = log.to_string_lossy().into_owned();
+    work(&run, Vec::new(), &at).unwrap();
+    let said = "unheld rc=1: archive: https://e.org/x has no copy";
+    assert_eq!(
+        std::fs::read_to_string(&log).unwrap(),
+        format!("ruled rc=0\n{said}\nfiled rc=0\nALL DONE - NOT ARCHIVED: {said}\n")
+    );
+    let calls = std::fs::read_to_string(w.stub.join("gate-calls")).unwrap();
+    assert!(calls.ends_with("record archive unheld --since abc123\nland --file-pages\n"));
+    put(&w.stub.join("refuse"), "");
+    std::fs::remove_file(&log).unwrap();
+    work(&run, Vec::new(), &at).unwrap();
+    let last = format!("ALL DONE - NOT ARCHIVED: {said}; NOT FILED: filed rc=2: stopped\n");
+    assert!(std::fs::read_to_string(&log).unwrap().ends_with(&last));
+}
+
 // The end of a queue hours long must not run the binary its runner started on, a kept build removed or old by then: whichever program
 // of the gate that is, its tree's launcher is run in its place. A stand-in is itself.
 // Asserts PAGES_TREE_FILED_AT_QUEUE_END.current_build_at_end.

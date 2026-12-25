@@ -1,6 +1,7 @@
 // `l7r-gate record archive <command>`, which the Makefile's recipes run:
 //
-// - `url <u> [--key K]`: archives one URL now (`make archive URL=`). `make reserve` calls [`archive_one`] itself.
+// - `url <u> [--key K] [--file F]`: archives one URL now (`make archive URL=`), from the file a session downloaded where the site does not
+//   serve it. `make reserve` calls [`archive_one`] itself.
 // - `backfill [--workers N]`: archives every cited URL still owed a copy, and can be stopped and run again (`make archive-sources`).
 // - `report`: the coverage table; fetches nothing (`make archive-sources REPORT=1`).
 // - `gm-copies`: copies the GM's matched files in and names them in their rows (`make archive-sources GM=1`).
@@ -13,6 +14,7 @@
 //   CONSULTED=1`).
 // - `find [--url U] [--key K] [--terms "a|b"]`: says what the archive holds (`make archive-find`).
 // - `urls <u> ...`: archives those of the pages that have no row. `make source-outcome` calls [`crate::ops::archive_urls`] itself.
+// - `unheld --since <commit>`: the URLs the pages added since then that have no copy; the page runner asks it at a queue's end.
 // - `relayout`: moves captures from the archive's first layout to the present one.
 
 use std::fmt::Write as _;
@@ -24,8 +26,8 @@ use l7r_gate_research::record::archive::{self as rec, Cited};
 use serde_json::Value;
 
 use crate::backfill::backfill;
-use crate::fetch::Client;
-use crate::manifest::{archive_url, report, sync_gm_copies};
+use crate::fetch::{session_file, Client, Fetched};
+use crate::manifest::{archive_from, report, sync_gm_copies};
 use crate::store::Archive;
 use crate::{Error, Reply, Result};
 
@@ -74,6 +76,21 @@ pub fn archive_one(
     store: &dyn Fn(&Path) -> Archive,
     out: &mut String,
 ) -> Result<()> {
+    archive_one_from(root, url, key, None, (start, store), out)
+}
+
+// [`archive_one`] with the file a session downloaded of the page, and the browser's start and the working copy as one.
+fn archive_one_from(
+    root: &Path,
+    url: &str,
+    key: &str,
+    file: Option<&Fetched>,
+    (start, store): (
+        &dyn Fn(&Path) -> Result<Box<dyn Client>>,
+        &dyn Fn(&Path) -> Archive,
+    ),
+    out: &mut String,
+) -> Result<()> {
     let research = root.join("research");
     let cleaned = rec::clean(url);
     let mut who: Cited = rec::cited(&research)?
@@ -86,7 +103,7 @@ pub fn archive_one(
     }
     let row = {
         let mut client = start(root)?;
-        archive_url(root, url, &who, client.as_mut(), &store(root), true)?
+        archive_from(root, url, &who, client.as_mut(), &store(root), true, file)?
     };
     let sought = format!(
         "archived{} (make archive)",
@@ -175,18 +192,26 @@ pub fn cli_with(args: &[String], cwd: &Path, reach: &Reach<'_>) -> Reply {
     let start = reach.start;
     match args.first().map(String::as_str) {
         Some("url") => {
-            let p = match parse_with(rest, &[Spec::value("--key")], 1) {
+            let p = match parse_with(rest, &[Spec::value("--key"), Spec::value("--file")], 1) {
                 Ok(p) if p.positional.len() == 1 => p,
                 Ok(_) => return usage("the following arguments are required: url"),
                 Err(e) => return usage(&e),
             };
             let mut out = String::new();
-            match archive_one(
+            let url = &p.positional[0];
+            let file = match p.text("--file", "") {
+                "" => None,
+                at => match session_file(&rec::clean(url), Path::new(at)) {
+                    Ok(f) => Some(f),
+                    Err(e) => return raised(out, &e),
+                },
+            };
+            match archive_one_from(
                 &root,
-                &p.positional[0],
+                url,
                 p.text("--key", ""),
-                start,
-                reach.store,
+                file.as_ref(),
+                (start, reach.store),
                 &mut out,
             ) {
                 Ok(()) => reply(out, String::new(), 0),
@@ -231,11 +256,11 @@ pub fn cli_with(args: &[String], cwd: &Path, reach: &Reach<'_>) -> Reply {
         Some("report" | "gm-copies") => {
             usage(&format!("unrecognized arguments: {}", rest.join(" ")))
         }
-        Some(verb @ ("inbox" | "consulted" | "find" | "urls" | "relayout")) => {
+        Some(verb @ ("inbox" | "consulted" | "find" | "urls" | "unheld" | "relayout")) => {
             ops::cli(verb, rest, &root, reach)
         }
         _ => usage(
-            "argument cmd: invalid choice (choose from 'url', 'backfill', 'report', 'gm-copies', 'inbox', 'consulted', 'find', 'urls', 'relayout')",
+            "argument cmd: invalid choice (choose from 'url', 'backfill', 'report', 'gm-copies', 'inbox', 'consulted', 'find', 'urls', 'unheld', 'relayout')",
         ),
     }
 }

@@ -9,7 +9,7 @@
  "notes": [],
  "outcome": "partial",
  "path": "f8/f870efc8a19e/20261003T013004Z",
- "reason": "HTTP 403",
+ "reason": "HTTP 403: the page cache's text is kept",
  "revision": "",
  "sha256": "3e5424edf2de4387251b15ac1a8c8eff462c3a91612e366a60c60e501df3d067",
  "url": "https://chiculture.org.hk/sc/china-five-thousand-years/693"

@@ -269,6 +269,69 @@ pub fn fetch(client: &mut dyn Client, url: &str, record_dir: &Path) -> Result<Fe
     Ok(got)
 }
 
+static ERROR_TEXT: LazyLock<Regex> = LazyLock::new(|| {
+    crate::re(r"(?i)^[ \t\r\n]*((http[ \t]+)?(error[ \t]+)?[45][0-9]{2}\b|too many requests)")
+});
+
+// A page's text opens as a site's error page does, by a 4xx or 5xx status or `Too Many Requests`.
+#[must_use]
+pub fn error_text(text: &str) -> bool {
+    ERROR_TEXT.is_match(text).unwrap_or(false)
+}
+
+static ERROR_TITLE: LazyLock<Regex> =
+    LazyLock::new(|| crate::re(r"(?i)<title[^>]*>[ \t\r\n]*(error[ \t]+)?[45][0-9]{2}\b"));
+
+// The file at `path` that a session downloaded of `url`, as the fetch that would have brought it: a PDF by its first bytes, anything else
+// by its name.
+//
+// # Errors
+// `OSError` for a file that will not read, `ValueError` for one that is empty or is an error page: neither is a copy of the source.
+pub fn session_file(url: &str, path: &Path) -> Result<Fetched> {
+    let body = std::fs::read(path)
+        .map_err(|e| Error::new("OSError", format!("{e}: '{}'", path.display())))?;
+    let refused = |why: &str| {
+        Err(Error::new(
+            "ValueError",
+            format!("'{}' {why}: no copy of {url}", path.display()),
+        ))
+    };
+    if body.is_empty() {
+        return refused("is empty");
+    }
+    let suffix = suffix(&path.to_string_lossy()).to_lowercase();
+    let content_type = if body.starts_with(b"%PDF-") {
+        "application/pdf"
+    } else if matches!(suffix.as_str(), ".html" | ".htm") {
+        "text/html"
+    } else {
+        MIME.iter()
+            .find(|(_, ext)| *ext == suffix)
+            .map_or("application/octet-stream", |(t, _)| *t)
+    };
+    let text = match content_type {
+        "application/pdf" => pdf_text(&body),
+        "text/html" => served_text(&body),
+        "application/msword" => doc_text(&body),
+        t if t.starts_with("text/") => String::from_utf8_lossy(&body).into_owned(),
+        _ => String::new(),
+    };
+    if content_type == "text/html"
+        && ERROR_TITLE
+            .is_match(&String::from_utf8_lossy(&body))
+            .unwrap_or(false)
+    {
+        return refused("is an error page");
+    }
+    Ok(Fetched {
+        url: url.to_owned(),
+        content_type: content_type.to_owned(),
+        body,
+        text,
+        ..Fetched::default()
+    })
+}
+
 pub const WAYBACK: &str = "https://archive.org/wayback/available?url=";
 
 // The newest snapshot the Wayback Machine holds of `url`, as its URL and its 14-digit time; none where it holds none or gives no answer.

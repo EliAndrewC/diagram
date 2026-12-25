@@ -27,7 +27,9 @@ links has a copy - served bytes, the whole page as MHTML, its text - in the PRIV
 `research/archive/<id[:2]>/<id>.json`. `make reserve KIND=registry ... URL=<u>` and `make source-outcome
 OUTCOME=cited:<key>` archive their URLs themselves (a page read and not cited is on the ledger, not in the archive); a URL
 cited any other way (a footnote's direct link, a URL added to an entry) is archived with `make archive URL=<u>`, and `make
-record` refuses a cited URL with no row, naming that command. `make archive-sources REPORT=1` prints the coverage. Never
+record` refuses a cited URL with no row, or with only the site's error page archived, naming that command. Where the site
+refuses the fetch, `make archive URL=<u> FILE=<path>` archives the file the session downloaded: do it in that session, since
+its downloads are removed after some days. `make archive-sources REPORT=1` prints the coverage. Never
 link or copy the archive anywhere public: much of it is copyrighted.
 
 ## A source only the GM can fetch

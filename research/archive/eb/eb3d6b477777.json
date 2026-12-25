@@ -9,7 +9,7 @@
  "notes": [],
  "outcome": "partial",
  "path": "eb/eb3d6b477777/20261003T014537Z",
- "reason": "HTTP 403",
+ "reason": "HTTP 403: the page cache's text is kept",
  "revision": "",
  "sha256": "0300525db7a6e1502f49ede8381caa1a82aa7dc58d9734d0f7a615fbc814d4e9",
  "url": "https://journals.sagepub.com/doi/full/10.1177/13540661221133206"

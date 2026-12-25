@@ -1,15 +1,15 @@
 {
  "captured": "2026-10-26T13:37:12+00:00",
  "final_url": "https://web.archive.org/web/20240907092234id_/https://kokubunken.repo.nii.ac.jp/record/843/files/KA1064.pdf",
- "first": "19/19572f5b28e7/20261026T133710Z",
+ "first": "",
  "gm_copies": [],
  "keys": [
   "park-2014-village-rest-days"
  ],
  "notes": [],
- "outcome": "archived-earlier-snapshot",
- "path": "19/19572f5b28e7/20261026T133710Z",
- "reason": "HTTP 406",
+ "outcome": "unreachable",
+ "path": "",
+ "reason": "HTTP 406: its Wayback snapshot answered HTTP 429",
  "revision": "",
  "sha256": "e859c18f0c0cc71ffed35c4e7ebc87cbb4f136116156f2de1588aeb71449533e",
  "url": "https://kokubunken.repo.nii.ac.jp/record/843/files/KA1064.pdf"

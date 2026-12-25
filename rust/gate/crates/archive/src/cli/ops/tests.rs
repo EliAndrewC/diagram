@@ -176,3 +176,26 @@ fn relayout_and_its_refusals() {
     assert_eq!(run(&w, &["relayout"], &browser).0.code, 1);
     assert_eq!(run(&w, &["relayout", "--x"], &browser).0.code, 2);
 }
+
+#[test]
+fn unheld_and_its_refusals() {
+    let w = world("cli-ops-unheld");
+    let since = w.commit("start");
+    let ask = |args: &[&str]| run(&w, args, &no_browser).0;
+    assert_eq!(ask(&["unheld"]).code, 2);
+    assert_eq!(ask(&["unheld", "--since", "nosuchcommit"]).code, 1);
+    let none = ask(&["unheld", "--since", &since]);
+    assert_eq!((none.code, none.stdout.as_str()), (0, ""));
+    let entry = "<h3 id=\"work-n\">N</h3>\n<p>https://n.org/1</p>\n";
+    std::fs::write(
+        w.research().join("sources/010-works-cited/0990-n.html"),
+        entry,
+    )
+    .unwrap();
+    w.commit("the run's page");
+    let one = ask(&["unheld", "--since", &since]);
+    assert_eq!(one.code, 1);
+    assert!(one
+        .stdout
+        .starts_with("archive: https://n.org/1 (work-n) has no copy - never archived: "));
+}

@@ -8,8 +8,10 @@ and so on). The sessions commit their own work; these rules say how those commit
   whose runner fails files nothing.
 - `current_build_at_end`: that filing, and the step before it that answers the round arbiter's rulings, run on the tools' build that
   stands then, not on the one the queue started with.
-- `outcome_in_last_line`: the run log ends `ALL DONE`, or `ALL DONE - NOT FILED: ` and the first 200 characters (a GUESS) of what the
-  filing said. The queue ends either way.
+- `outcome_in_last_line`: the run log ends `ALL DONE`, or `ALL DONE - ` and what did not go through: `NOT ARCHIVED: ` for a source the
+  queue's pages cite and the archive holds no copy of, `NOT FILED: ` for the filing, each with the first 200 characters (a GUESS) of
+  what was said, `; ` between them. The queue ends and files either way. For a source: `make archive URL=<u>`, with
+  `FILE=<the file the session downloaded>` where the site refuses.
 - `synced_for_next_queue`: a tree whose commits `staging` holds is then moved to `staging`'s tip, its uncommitted edits carried.
 - `running_queue_held`: any other filing of the tree is refused, nothing done, while its queue runs. Instead: wait for the run log's
   `ALL DONE`, then run `make file-pages`. A mark left by a runner that was killed holds nothing.

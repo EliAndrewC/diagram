@@ -69,6 +69,18 @@ pub struct Cited {
     pub notes: Vec<String>,
 }
 
+impl Cited {
+    // Where the URL is cited, as a refusal names it: its registry keys, else its notes files.
+    #[must_use]
+    pub fn place(&self) -> String {
+        if self.keys.is_empty() {
+            self.notes.join(", ")
+        } else {
+            self.keys.join(", ")
+        }
+    }
+}
+
 // Each registry entry's key and body. The body runs past the heading's whitespace to the next `<h3 id=`, `<h2 id=` or `</main>`, or to the
 // registry's end where nothing follows: with `to_end` such an entry is taken, without it it is left out.
 pub(crate) fn entry_bodies(registry: &str, to_end: bool) -> Vec<(String, &str)> {
@@ -262,16 +274,31 @@ fn first10(v: &Value) -> String {
     py_str(v).chars().take(10).collect()
 }
 
-// A row answers for its URL: any outcome of [`OUTCOMES`], a pending upload only for `PENDING_DAYS`; `today` is `YYYY-MM-DD`.
+static BARE_STATUS: LazyLock<Regex> = LazyLock::new(|| re(r"^HTTP [0-9]{3}$"));
+
+// The row's capture holds the site's error page and nothing of the source: a `partial` whose whole reason is the status of a refusal. The
+// `archive` crate wrote such rows until 526 T33; it now stores no error page, and says in the reason what a partial copy does hold.
+#[must_use]
+pub fn error_page(row: &Value) -> bool {
+    row.get("outcome").and_then(Value::as_str) == Some("partial")
+        && row
+            .get("reason")
+            .and_then(Value::as_str)
+            .is_some_and(|r| BARE_STATUS.is_match(r).unwrap_or(false))
+}
+
+// A row answers for its URL: any outcome of [`OUTCOMES`], a pending upload only for `PENDING_DAYS`, an [`error_page`] never; `today` is
+// `YYYY-MM-DD`.
 //
 // # Errors
 // A pending row with no capture date, or a date that does not parse.
 pub fn covered(row: &Value, today: &str) -> Result<bool> {
     let outcome = row.get("outcome");
     if outcome != Some(&Value::from("pending-upload")) {
-        return Ok(outcome
-            .and_then(Value::as_str)
-            .is_some_and(|o| OUTCOMES.contains(&o)));
+        return Ok(!error_page(row)
+            && outcome
+                .and_then(Value::as_str)
+                .is_some_and(|o| OUTCOMES.contains(&o)));
     }
     let captured = row
         .get("captured")
@@ -300,14 +327,13 @@ pub fn refusals(research_dir: &Path, today: Option<&str>) -> Result<Vec<String>>
         if fine {
             continue;
         }
-        let place = if who.keys.is_empty() {
-            who.notes.join(", ")
-        } else {
-            who.keys.join(", ")
-        };
+        let place = who.place();
         let state = row.map_or_else(
             || "no archived copy".to_owned(),
             |r| {
+                if error_page(r) {
+                    return "only the site's error page archived".to_owned();
+                }
                 format!(
                     "its upload pending since {}",
                     r.get("captured").map_or_else(String::new, first10)
@@ -354,7 +380,8 @@ pub fn entry_line(entry: &str, rows: &Map<String, Value>) -> String {
                 r#"<a href="{}" target="_blank" rel="noopener">archived {label}, {date}</a>"#,
                 escape(&copy_link(row), true)
             ));
-        } else {
+        } else if outcome != "archived-gm-copy" {
+            // (a source had from the GM's copy alone is linked by that copy, below)
             let reason = row
                 .get("reason")
                 .map_or_else(|| "unreachable".to_owned(), py_str);

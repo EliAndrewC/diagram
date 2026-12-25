@@ -1,15 +1,20 @@
 // One capture: the outcome for a cited URL, and the files that go in the archive for it.
 //
 // The live page is fetched first. One that came but would not render is `partial`, with its served HTML and text. Where the fetch failed,
-// the order of what stands in for the page depends on how. A dead page takes a Wayback snapshot, then the GM's downloaded copy, else it
-// is `unreachable`. A page that refused an automated reader takes the GM's copy first, then a snapshot, else it is `partial`.
+// the file a session downloaded, where one is given, is archived in its place. Else the order of what stands in for the page depends on
+// how it failed. A dead page takes a Wayback snapshot, then the GM's downloaded copy, else it is `unreachable`. A page that refused an
+// automated reader takes the GM's copy first, then a snapshot, then what text of it is held, as `partial`, else it is `unreachable`.
+//
+// The body of an answer of status 400 or more is never kept: it is the site's error page and no copy of the source.
 
 use std::path::Path;
 
 use l7r_base::sha256;
 use serde_json::{json, Map, Value};
 
-use crate::fetch::{ext_of, failure, fetch, revision, snapshot_raw, wayback, Client, Fetched};
+use crate::fetch::{
+    error_text, ext_of, failure, fetch, revision, snapshot_raw, wayback, Client, Fetched,
+};
 use crate::Result;
 
 // The files of a capture by name, in the order they are written.
@@ -45,7 +50,12 @@ pub fn record_of(url: &str, got: &Fetched, origin: &str) -> Map<String, Value> {
     let mut m = Map::new();
     m.insert("url".into(), json!(url));
     m.insert("fetched_url".into(), json!(got.url));
-    m.insert("final_url".into(), json!(got.landed()));
+    // a signed link to a site's store is good for a minute, and its signature is nothing to keep
+    let landed = match got.landed().split_once('?') {
+        Some((at, query)) if query.contains("X-Amz-Signature=") => at,
+        _ => got.landed(),
+    };
+    m.insert("final_url".into(), json!(landed));
     m.insert(
         "status".into(),
         got.status.map_or(Value::Null, |s| json!(s)),
@@ -74,6 +84,8 @@ pub fn with(mut a: Map<String, Value>, k: &str, v: Value) -> Map<String, Value> 
 }
 
 // A capture made from the newest Wayback snapshot of `url`; none where there is no snapshot, or the snapshot itself is dead ([`failure`]).
+// One that the Wayback Machine refused to serve (it answers a busy hour with HTTP 429) is taken only where the page then rendered with
+// text, and without the refusal's own page.
 //
 // # Errors
 // As [`fetch`] and [`wayback`].
@@ -97,9 +109,16 @@ pub fn from_snapshot(
             old.text = shown;
         }
     }
+    let mut files = files_of(&old);
+    if old.status.is_none_or(|s| s >= 400) {
+        if old.mhtml.is_empty() || old.text.is_empty() || error_text(&old.text) {
+            return Ok(None);
+        }
+        files.retain(|(name, _)| !name.starts_with("served"));
+    }
     Ok(Some(Capture {
         outcome: "archived-earlier-snapshot".to_owned(),
-        files: files_of(&old),
+        files,
         record: with(
             record_of(url, &old, &format!("wayback {when}")),
             "live_failure",
@@ -109,6 +128,18 @@ pub fn from_snapshot(
     }))
 }
 
+// What stands in for a page that could not be fetched: whether the GM's copy is held, the page cache's text (empty where none), and the
+// file a session downloaded ([`crate::fetch::session_file`]).
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Held<'a> {
+    pub gm_copy: bool,
+    pub cache_text: &'a str,
+    pub file: Option<&'a Fetched>,
+}
+
+// What a `partial` row says it holds where the site answered with an error page.
+pub const CACHE_KEPT: &str = "the page cache's text is kept";
+
 // Captures one cited URL, in the order the module's comment gives.
 //
 // # Errors
@@ -116,8 +147,7 @@ pub fn from_snapshot(
 pub fn capture(
     client: &mut dyn Client,
     url: &str,
-    has_gm_copy: bool,
-    cache_text: &str,
+    held: &Held<'_>,
     record_dir: &Path,
 ) -> Result<Capture> {
     let live = fetch(client, url, record_dir)?;
@@ -138,17 +168,31 @@ pub fn capture(
             reason: String::new(),
         });
     }
-    let served = if live.body.is_empty() {
+    if let Some(file) = held.file {
+        let kept = format!("{reason}: the file a session downloaded is kept");
+        return Ok(Capture {
+            outcome: "archived".to_owned(),
+            files: files_of(file),
+            record: with(
+                record_of(url, file, "a file a session downloaded"),
+                "live_failure",
+                json!(reason),
+            ),
+            reason: kept,
+        });
+    }
+    let error_page = live.status.is_none_or(|s| s >= 400);
+    let served = if error_page || live.body.is_empty() {
         Vec::new()
     } else {
         files_of(&live)
     };
-    let cached: Vec<(String, Vec<u8>)> = if cache_text.is_empty() {
+    let cached: Vec<(String, Vec<u8>)> = if held.cache_text.is_empty() {
         Vec::new()
     } else {
         vec![(
             "page-cache-text.txt".to_owned(),
-            cache_text.as_bytes().to_vec(),
+            held.cache_text.as_bytes().to_vec(),
         )]
     };
     let base = if live.body.is_empty() {
@@ -159,7 +203,7 @@ pub fn capture(
     } else {
         with(record_of(url, &live, "live"), "live_failure", json!(reason))
     };
-    let gm = has_gm_copy.then(|| Capture {
+    let gm = held.gm_copy.then(|| Capture {
         outcome: "archived-gm-copy".to_owned(),
         files: served.clone(),
         record: with(base.clone(), "origin", json!("the GM's downloaded copy")),
@@ -176,7 +220,17 @@ pub fn capture(
             return Ok(gm);
         }
         let found = from_snapshot(client, url, &reason, record_dir)?;
-        return Ok(found.unwrap_or_else(|| otherwise("partial", merged(served, cached))));
+        return Ok(found.unwrap_or_else(|| {
+            let kept = merged(served, cached);
+            if kept.is_empty() {
+                return otherwise("unreachable", kept);
+            }
+            let mut partial = otherwise("partial", kept);
+            if error_page {
+                partial.reason = format!("{reason}: {CACHE_KEPT}");
+            }
+            partial
+        }));
     }
     let found = from_snapshot(client, url, &reason, record_dir)?;
     Ok(found

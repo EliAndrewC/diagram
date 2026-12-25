@@ -2,7 +2,7 @@
 // building the gate never compiles a browser.
 //
 // The politeness and the retries are here. One browser asks a host for one thing at a time, [`HOST_GAP`] apart. A 429 or 503 is
-// asked again once, after [`RETRY_WAIT`]. A page that will not render is tried a second time, because under load a few pages in a
+// asked again once, after [`RETRY_WAIT`]. A 403 or 406 is asked again once under the archive's own name ([`OWN_UA`]). A page that will not render is tried a second time, because under load a few pages in a
 // thousand fail to render and then render at once when tried again.
 
 use std::collections::HashMap;
@@ -25,6 +25,12 @@ pub const RETRY_WAIT: Duration = Duration::from_secs(30);
 pub const WHOLE: Duration = Duration::from_secs(1_800);
 pub const UA: &str =
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
+// The archive's own name, given to a site that turned the browser's away with one of [`UA_REFUSED`]. WHY: the repositories on `repo.nii.ac.jp`
+// answer [`UA`] with HTTP 406 and serve the same PDF to a client that says what it is (2026-12-25); 44 cited sources had no copy for it.
+pub const OWN_UA: &str = "l7r-source-archive/1.0";
+// The statuses that can be a refusal of the client's name. A 401 asks for a login, a 429 for less traffic, and a 451 is the law's.
+// PROCESS: NONE
+const UA_REFUSED: [i64; 2] = [403, 406];
 // The headers sent with each request, beside the user agent.
 const HEADERS: [(&str, &str); 2] = [
     ("Accept", "*/*"),
@@ -165,12 +171,17 @@ impl Process {
             .unwrap_or_else(|_| json!({"error": "the browser answered no JSON"}))
     }
 
-    // One request, with no gap and no retry.
-    pub fn get_once(&mut self, url: &str) -> Fetched {
+    // One request, with no gap and no retry, under the browser's name or the archive's `own`.
+    pub fn get_once(&mut self, url: &str, own: bool) -> Fetched {
+        let mut headers = HEADERS.to_vec();
+        if own {
+            // curl sends a `User-Agent` header it is given in place of the browser's
+            headers.push(("User-Agent", OWN_UA));
+        }
         self.asked += 1;
         let out = self.scratch.join(format!("body-{}", self.asked));
         let got = self.ask(
-            &json!({"op": "get", "url": url, "headers": HEADERS, "timeout_ms": 60_000,
+            &json!({"op": "get", "url": url, "headers": headers, "timeout_ms": 60_000,
                                    "whole_ms": WHOLE.as_millis(), "max_redirects": 10, "out": out}),
         );
         let body = std::fs::read(&out).unwrap_or_default();
@@ -237,11 +248,18 @@ impl Client for Process {
         let mut first = true;
         loop {
             self.polite.wait(url);
-            let got = self.get_once(url);
+            let got = self.get_once(url, false);
             if first && matches!(got.status, Some(429 | 503)) {
                 first = false;
                 std::thread::sleep(self.retry_wait);
                 continue;
+            }
+            if got.status.is_some_and(|s| UA_REFUSED.contains(&s)) {
+                self.polite.wait(url);
+                let own = self.get_once(url, true);
+                if own.error.is_empty() && own.status.is_some_and(|s| s < 400) {
+                    return own;
+                }
             }
             return got;
         }

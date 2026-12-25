@@ -9,7 +9,7 @@
  "notes": [],
  "outcome": "partial",
  "path": "fd/fda49aca7646/20261003T014709Z",
- "reason": "HTTP 403",
+ "reason": "HTTP 403: the page cache's text is kept",
  "revision": "",
  "sha256": "4be75094572924281fd6e99459f0e900147df24946e7258c56010c76d3837b25",
  "url": "https://mdpi.com/2073-445x/11/9/1494"

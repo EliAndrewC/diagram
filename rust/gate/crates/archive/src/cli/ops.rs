@@ -1,11 +1,12 @@
-// The commands of `l7r-gate record archive` that [`crate::ops`] carries out: `inbox`, `consulted`, `find`, `urls` and `relayout`.
+// The commands of `l7r-gate record archive` that [`crate::ops`] carries out: `inbox`, `consulted`, `find`, `urls`, `unheld` and
+// `relayout`.
 
 use std::path::Path;
 
 use l7r_gate_core::record::args::{parse, parse_with, Spec};
 
 use super::{raised, reply, usage, Reach};
-use crate::ops::{self, find::find, py_int, relayout::relayout};
+use crate::ops::{self, find::find, py_int, relayout::relayout, unheld::unheld};
 use crate::Reply;
 
 // The value of a flag that takes a whole number, or the refusal where it is none.
@@ -31,6 +32,7 @@ pub fn cli(verb: &str, rest: &[String], root: &Path, reach: &Reach<'_>) -> Reply
             Spec::value("--key"),
             Spec::value("--terms"),
         ],
+        "unheld" => &[Spec::value("--since")],
         _ => &[],
     };
     let p = match if verb == "urls" {
@@ -89,6 +91,12 @@ pub fn cli(verb: &str, rest: &[String], root: &Path, reach: &Reach<'_>) -> Reply
                 Err(e) => raised(out, &e),
             }
         }
+        "unheld" if !p.has("--since") => usage("the following arguments are required: --since"),
+        "unheld" => match unheld(root, p.text("--since", "")) {
+            Ok(none) if none.is_empty() => reply(String::new(), String::new(), 0),
+            Ok(lines) => reply(lines.join("\n") + "\n", String::new(), 1),
+            Err(e) => raised(String::new(), &e),
+        },
         "urls" if p.positional.is_empty() => usage("the following arguments are required: urls"),
         "urls" => {
             let mut err = String::new();

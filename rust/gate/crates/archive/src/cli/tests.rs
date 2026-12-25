@@ -168,3 +168,20 @@ fn the_doors_are_all_retired() {
         assert_eq!(run(&w, &[gone], &browser, "").0.code, 2, "{gone}");
     }
 }
+
+// A site that serves nothing: the file the session read is archived in its place, and an empty one is refused before any fetch.
+#[test]
+fn url_archives_the_file_a_session_downloaded_where_the_site_does_not_serve_it() {
+    let w = World::new("cli-url-file");
+    let at = w.dir.path().join("read.pdf");
+    std::fs::write(&at, crate::testkit::PDF).unwrap();
+    let at = at.to_string_lossy();
+    let args = ["url", "https://e.org/dead", "--key", "k", "--file", &at];
+    let (r, _, _) = run(&w, &args, &browser, "");
+    let want = "archive: archived - https://e.org/dead (APIRequestContext.get: connect ECONNREFUSED: the file a session downloaded is kept)\n";
+    assert!(r.stdout.starts_with(want), "{}{}", r.stdout, r.stderr);
+    std::fs::write(&*at, "").unwrap();
+    let (r, _, _) = run(&w, &args, &no_browser, "");
+    assert_eq!(r.code, 1);
+    assert!(r.stderr.contains("is empty: no copy of"), "{}", r.stderr);
+}
