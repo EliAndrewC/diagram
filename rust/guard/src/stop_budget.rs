@@ -7,6 +7,7 @@
 // The run is held under `timing::STOP_BUDGET_SECS` by its CPU seconds and its seconds spent not computing (a sleep, a lock, a child
 // process) together, so that a wait fails it as a heavy read does: a bar on the CPU alone would let a sleeping guard through, and a bar
 // on each would let twice the budget through. Both figures are said on a red. The user-level hooks' share of the budget is not held here.
+// PROCESS: STOP_HOOKS_TIME_BUDGET.stop_under_a_second
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -117,6 +118,7 @@ fn spawn(input: &Path, clone: &Path, log: &Path) -> (f64, f64) {
 // The Stop's guards together, a process of their own, after a first Stop of the same session (what wakeup-hooks keeps of the
 // transcript is a turn end's normal state), take under the budget's seconds, computing and waiting together. It is ignored in the plain
 // run because a debug build on a loaded machine takes several times what a live Stop does, and a red there stops every promotion.
+// Asserts STOP_HOOKS_TIME_BUDGET.stop_under_a_second.
 #[test]
 #[ignore = "477 T711: a load-sensitive time bar, kept off the tier's path"]
 fn the_stop_s_guards_together_take_under_the_budget() {

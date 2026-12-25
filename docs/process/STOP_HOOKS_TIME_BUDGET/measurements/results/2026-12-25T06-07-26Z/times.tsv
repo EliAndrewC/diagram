@@ -1,0 +1,30 @@
+event	totals	median_s	p95_s	over_1s	share_over
+Stop	1831	0.856	8.609	879	0.480
+SubagentStop	5243	0.263	2.193	723	0.138
+UserPromptSubmit	4405	0.104	2.307	749	0.170
+
+event	guard at or past 1 s	rows	seconds
+PreToolUse	check-bundle-hooks	1364	12016
+PostToolUse	checks-hooks	1225	6068
+PreToolUse	blocked-fetch-hooks	2785	5090
+PreToolUse	batching-hooks	1068	2336
+Stop	escalation-hooks	663	2275
+PostToolUse	batching-hooks	900	2041
+PreToolUse	conflict-marker-hooks	495	1900
+PreToolUse	event-log-hooks	695	1604
+PreToolUse	builder-confine-hooks	336	1053
+SubagentStop	checks-hooks	382	1003
+PostToolUse	event-log-hooks	467	965
+UserPromptSubmit	escalation-hooks	495	920
+PreToolUse	clone-sync-hooks	160	590
+PreToolUse	pair-hooks	250	586
+PreToolUse	last-run-hooks	50	580
+PreToolUse	spec-commit-hooks	209	503
+PreToolUse	ledger-hooks	127	419
+SubagentStop	event-log-hooks	157	386
+PreToolUse	feature-approval-hooks	70	385
+PreToolUse	static-runs-hooks	214	364
+
+file	bytes	first row	last row
+stop-timing.1.tsv	4195872	2026-12-24T02:21:40Z	2026-12-24T16:06:35Z
+stop-timing.tsv	4059552	2026-12-24T16:06:37Z	2026-12-25T06:07:14Z

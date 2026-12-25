@@ -340,6 +340,7 @@ fn stop_guard(name: &'static str, decide: fn(&Event, &Session) -> Vec<Answer>) -
 
 // Each guard that decides a Stop leaves a timing row - when, the event, the guard, its seconds, the session and its directory. A
 // fast guard of another event leaves none, nor does a suite's run (a message corpus named).
+// Asserts STOP_HOOKS_TIME_BUDGET.guard_seconds_kept.
 #[test]
 fn each_guard_of_a_stop_leaves_a_timing_row() {
     let d = l7r_base::tempdir::TempDir::new("protocol-timing");

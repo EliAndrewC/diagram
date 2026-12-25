@@ -22,7 +22,8 @@ use crate::kept_file::fnv;
 use crate::kept_file::tail_of;
 
 // The bytes folded a step, so that the whole first reading of a transcript of hundreds of megabytes is never held at once.
-// PROCESS: GUESS - as `transcript::backward`'s step, it serves the bar of a fraction of a second in total for a hook, which no ident holds yet
+// As `transcript::backward`'s step, its size is unmeasured.
+// PROCESS: STOP_HOOKS_TIME_BUDGET.other_hook_asked_why
 const CHUNK: usize = 1 << 20;
 
 // The facts a reading folds and keeps: written as lines and read back from them.

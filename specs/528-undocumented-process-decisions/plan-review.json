@@ -987,6 +987,68 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T30": {
+   "section_sha256": "b832a293abae15c358898049fa1191f55682e7dc5d145787eb89cc0366f064c6",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-own-ident",
+     "summary": "The findings become a new ident, STOP_HOOKS_TIME_BUDGET, after the four nearest decisions were checked and found to hold neither the rule nor its reason",
+     "class": "within",
+     "why": "The GM asked for new idents or rules, and for a check whether another process decision already holds it; FR-003 sends placement through the checklist, and the check is recorded in history.md."
+    },
+    {
+     "id": "D2-rules",
+     "summary": "Five rules: stop_under_a_second, llm_check_apart, other_hook_asked_why, guard_seconds_kept, whole_time_kept, each with a named source",
+     "class": "within",
+     "why": "The GM asked for decisions and their rules to be documented; FR-004 asks for a named source and each rule has one. How the group's findings divide into rules is authoring."
+    },
+    {
+     "id": "D3-test-stated-as-is",
+     "summary": "The card and why.md say the test of the second is ignored in ordinary runs and run by hand alone, so nothing holds the second today, although the findings call it a hold",
+     "class": "within",
+     "why": "The GM asked to document the current state of it; this corrects the finding to the code as it stands."
+    },
+    {
+     "id": "D4-citations",
+     "summary": "Cite in timing.rs, stop_budget.rs and the two transcript readers' CHUNK in place of GUESS or NONE; tests of the rows and the second name their rule; the readers' own tests listed as untested by design",
+     "class": "within",
+     "why": "The annotation in the code the GM asked for, and FR-005. The readers' tests are declared in the ident's files, not dropped silently."
+    },
+    {
+     "id": "D5-guide-corrected",
+     "summary": "rust/guard/guide/01-crate.md now says the second is computing and waiting together, not CPU alone",
+     "class": "within",
+     "why": "Documentation brought to the current state, as the GM asked; no behavior changes."
+    },
+    {
+     "id": "D6-self-assessment-script",
+     "summary": "The ident's self-assessment is a script over the guard log's rows (measurements/stop-times.sh), with a first run recorded",
+     "class": "within",
+     "why": "A read-only measurement kept with the ident's documentation; it changes no tool and takes nothing from what was asked."
+    },
+    {
+     "id": "D7-words-named-not-quoted",
+     "summary": "The GM's words are named by source and date, never quoted, in the ident's files",
+     "class": "within",
+     "why": "FR-004 asks that a reason come from a named source, which naming the request file and date does; the request asks for no quotation."
+    },
+    {
+     "id": "D8-slow-stop-guards-filed",
+     "summary": "The Stop's guards running past their second are not fixed here but filed as 527 T69, before 494 T20",
+     "class": "within",
+     "why": "The GM asked for a documentation task and FR-006 limits it to documentation and comments; a behavior fix is outside the request, and the defect is filed with an order."
+    },
+    {
+     "id": "D9-tool-events-and-rows-filed",
+     "summary": "The tool events' slow guards and the short life of the rows' file are not fixed here but filed as 527 T70",
+     "class": "within",
+     "why": "Same as D8: a behavior change is outside a documentation task, and it is filed rather than left unsaid."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1957,6 +2019,70 @@
      "summary": "Take the rules and reasons from the code, its tests, the plan sections of the 477 tasks and the lane's log, replacing a citation that was a GUESS",
      "class": "within",
      "why": "FR-004: reasons come from named sources."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T30 (how long a hook may take was decided and cited nowhere: the findings of STOP_HOOKS_TIME_BUDGET.jsonl)",
+    "### T30 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-own-ident",
+     "summary": "The findings become a new ident, STOP_HOOKS_TIME_BUDGET, after the four nearest decisions were checked and found to hold neither the rule nor its reason",
+     "class": "within",
+     "why": "The GM asked for new idents or rules, and for a check whether another process decision already holds it; FR-003 sends placement through the checklist, and the check is recorded in history.md."
+    },
+    {
+     "id": "D2-rules",
+     "summary": "Five rules: stop_under_a_second, llm_check_apart, other_hook_asked_why, guard_seconds_kept, whole_time_kept, each with a named source",
+     "class": "within",
+     "why": "The GM asked for decisions and their rules to be documented; FR-004 asks for a named source and each rule has one. How the group's findings divide into rules is authoring."
+    },
+    {
+     "id": "D3-test-stated-as-is",
+     "summary": "The card and why.md say the test of the second is ignored in ordinary runs and run by hand alone, so nothing holds the second today, although the findings call it a hold",
+     "class": "within",
+     "why": "The GM asked to document the current state of it; this corrects the finding to the code as it stands."
+    },
+    {
+     "id": "D4-citations",
+     "summary": "Cite in timing.rs, stop_budget.rs and the two transcript readers' CHUNK in place of GUESS or NONE; tests of the rows and the second name their rule; the readers' own tests listed as untested by design",
+     "class": "within",
+     "why": "The annotation in the code the GM asked for, and FR-005. The readers' tests are declared in the ident's files, not dropped silently."
+    },
+    {
+     "id": "D5-guide-corrected",
+     "summary": "rust/guard/guide/01-crate.md now says the second is computing and waiting together, not CPU alone",
+     "class": "within",
+     "why": "Documentation brought to the current state, as the GM asked; no behavior changes."
+    },
+    {
+     "id": "D6-self-assessment-script",
+     "summary": "The ident's self-assessment is a script over the guard log's rows (measurements/stop-times.sh), with a first run recorded",
+     "class": "within",
+     "why": "A read-only measurement kept with the ident's documentation; it changes no tool and takes nothing from what was asked."
+    },
+    {
+     "id": "D7-words-named-not-quoted",
+     "summary": "The GM's words are named by source and date, never quoted, in the ident's files",
+     "class": "within",
+     "why": "FR-004 asks that a reason come from a named source, which naming the request file and date does; the request asks for no quotation."
+    },
+    {
+     "id": "D8-slow-stop-guards-filed",
+     "summary": "The Stop's guards running past their second are not fixed here but filed as 527 T69, before 494 T20",
+     "class": "within",
+     "why": "The GM asked for a documentation task and FR-006 limits it to documentation and comments; a behavior fix is outside the request, and the defect is filed with an order."
+    },
+    {
+     "id": "D9-tool-events-and-rows-filed",
+     "summary": "The tool events' slow guards and the short life of the rows' file are not fixed here but filed as 527 T70",
+     "class": "within",
+     "why": "Same as D8: a behavior change is outside a documentation task, and it is filed rather than left unsaid."
     }
    ]
   }
