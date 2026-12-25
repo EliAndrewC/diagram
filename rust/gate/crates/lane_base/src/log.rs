@@ -83,8 +83,10 @@ pub fn pool_lean(common: &Path) -> Vec<Value> {
 }
 
 // The commits of `hand_ins` that have landed on `rev`: those `rev` holds, and those whose every task `rev` ticks, whether it
-// carries their commit or not. Without the second kind, a task landed from another commit would have its first pass refused as
-// `already ticked`, and the lane would take that for the change's own red and file a repair with nothing to repair.
+// carries their commit or not. The second kind is a task that landed from another commit. Read as waiting, it would be batched: its
+// carry onto a tree that has the work already may stop in conflict, for which the lane ejects it and files a repair with nothing to
+// repair. The landing does not stop that: it drops a ticked task from its tasks (`rust/gate/crates/land_run/src/ticked.rs`), but
+// only after the carry.
 //
 // Those the lane's log (`log`) reads as ejected are left out: a change reverted on a shared branch is still in its history, and
 // must neither read as landed nor have its done ref deleted.
