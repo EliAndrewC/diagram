@@ -45,7 +45,28 @@ stopgap until then, and this change removes it. The change waits until the tools
 
 **D4 - the order**. New tasks of a feature are files once T07 stands, before the move, so this part does not wait for the GM's
 review of the types of work (495 T43), which holds T13. The open lines of real features become files in the move itself (T12, T13), and
-the tools read a feature's tasks in both forms, line and file, until the old layout's reading goes (T14); the archives of tasks closed
-before the move are still read after it.
+the tools read a feature's tasks in both forms, line and file, until the old layout's reading goes (T14), once no work in flight lacks
+the move, c719257a49 (FR-010, SC-006): once these two commands, which only read, each print nothing and exit 0. They are run in bash
+from the root of a worktree, after `set -o pipefail`, so that a list that cannot be read is no pass.
+
+The trees tasks hold now, from the pool's own list, `builder-pool.json` in the git common directory, which `make builder-trees` shows.
+An entry with no feature is a free tree, or the coordinator's, the lane's or the correctness tier's own, and no task holds it:
+
+```bash
+jq -r '.trees[] | select(.feature != "" and .tasks != []) | "\(.tree) \(.feature) \(.tasks | join(","))"' "$(git rev-parse --git-common-dir)/builder-pool.json" | while read -r t who; do git merge-base --is-ancestor c719257a49 "$(git -C "$t" rev-parse HEAD)" || echo "$t $who"; done
+```
+
+The hand-ins, from `make lane`'s rows waiting or in a batch, those whose commit `staging` or `develop` holds left out:
+
+```bash
+make -s lane | sed -nE 's/^  (.*)  ([0-9a-f]{10})  (waiting|in batch) .*/\2 \1/p' | while read -r h who; do git merge-base --is-ancestor c719257a49 "$h" || git merge-base --is-ancestor "$h" staging || git merge-base --is-ancestor "$h" develop || echo "$h $who"; done
+```
+
+After that no tool need read a closed feature's archive of tasks closed before the move. The GM, 2026-12-25: "The closed ones if those
+stay in the old format, I don't care", and "if that means that we can't use all of our tools for all time to look at all features,
+that's okay, 'cause we can look at old features by hand". That reading goes where dropping it takes out code and may stay where keeping
+it is easier ("whatever's easier is fine"). No closed feature's file is changed for it ("legacy stuff ... probably shouldn't be updated
+every time we make a change"). His words name closed features alone, so an open feature's archive of such tasks is still read, until its
+old files are gone (S1536) (a choice).
 
 ## Task sections

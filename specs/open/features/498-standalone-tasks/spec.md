@@ -11,7 +11,8 @@
 **Approved**: the GM, 2026-12-19, "yes, I do want you to file that feature"
 
 **Input**: `request.md` as it stood at c0414ff3a1, every section of 2026-12-19, and the two sections added since, as of
-3c336e469e; and, for FR-014, that of 2026-12-25. Each requirement says which of these it rests on:
+3c336e469e; and those of 2026-12-25, for FR-014 and for closed features' old tasks (FR-008). Each requirement says which of these
+it rests on:
 
 - **His words**: the quoted passages, of 2026-12-19 unless dated.
 - **The proposal**: the section "The session's proposal he answered", and the session's summary in the first section. The session's
@@ -66,7 +67,8 @@ Out:
 **Acceptance Scenarios**:
 
 1. **Given** a feature's number, a feature's task (`F494.T12`, or `494 T12`) or a standalone task's id (`S123`), **When** a tool is
-   given it, **Then** it finds the files whether they are open or closed, in the old layout or the new.
+   given it, **Then** it finds the files whether they are open or closed, in the old layout, while it is read (FR-010), or
+   the new.
 2. **Given** a path written before the move, in an old record or a command, **When** a tool is given it, **Then** it reads the number
    in it and finds the file where it is now.
 3. **Given** a change that adds a reference by path to a feature or a task, **When** the check runs, **Then** it refuses the line
@@ -146,7 +148,7 @@ Out:
   moves everything there once, at a quiet moment (the proposal): each feature by its state, its directory name kept with its words
   (a choice: he is "ambivalent"), and the open tasks of the general features, the follow-up and procedure ones, which become
   standalone tasks, labeled with their type. A real feature's open tasks stay in it, each turned into its file (the dispatch) and
-  labeled too; tasks closed before the move stay as written in the feature's archive, where the lookup finds them (choices). The
+  labeled too; tasks closed before the move stay as written in the feature's archive (choices; which are still read, plan D4). The
   plan lists which features are which. A moved or turned task keeps its plan section, review record, place in the order, holds and
   waits, and its old reference goes on working (a choice, as 489's move did); its waits are written in FR-002's forms. The script
   turns the references by path in its line and plan section into numbers, the GM's quoted words aside. `closed/standalone-tasks/`
@@ -165,9 +167,10 @@ Out:
   - A tree cut before the move works on in the old layout. When its work lands, the landing puts what it changed or added in the new
     layout, a task's line, plan section and tick in its file, and turns the references by path in the lines it changed into numbers,
     FR-009's exceptions aside, with no hand edit.
-  - The lookup reads the old layout until the move is in every working tree, with the task branch it stands on, and in every hand-in
-    still waiting to land; then that reading is removed (SC-006 gives the commands). Parked and ended refs do not count: work taken
-    up from one later first goes through the same conversion. An old path written in a text is still taken by its number (FR-006).
+  - The lookup reads the old layout until no work in flight lacks the move; then that reading is removed (SC-006, by plan D4's commands).
+    In flight are the working tree of each task held now, with the branch it stands on, and each hand-in waiting or in a batch whose
+    commit neither `staging` nor `develop` holds. Trees no task holds, and parked and ended refs, do not count: work kept in one and
+    taken up later first goes through the same conversion. An old path written in a text is still taken by its number (FR-006).
 - **FR-011**: The order. No task of this feature is worked before 495 T45 is done (his words: "before we work that feature, we should
   fix our reference assembly code"). Then the format, the lookup and the check; then the move, after the GM has reviewed the types of
   work, 495 T43 (the dispatch for the labels; that the whole move waits, so that each task moves once and labeled, is a choice resting
@@ -200,9 +203,9 @@ Out:
   filing, and that each kind of malformed file, a bare number in `id` and in `waits-on` and a lone `T118` in `waits-on` among them,
   is listed with its fault.
 - **SC-003** (FR-006): the same commands, given the same numbers, find the same features and tasks before the move, after it and
-  after a close; `git grep -nE '"([^"]*/)?specs[/"]' -- rust scripts Makefile` and SC-004's third search find no tool that looks in
-  `specs/` but through the lookup, the rest being the lookup itself, tests, `task-map.tsv` and the sparse-checkout pattern SC-004
-  names.
+  after a close, but the closed features' old tasks plan D4 leaves to be read by hand;
+  `git grep -nE '"([^"]*/)?specs[/"]' -- rust scripts Makefile` and SC-004's third search find no tool that looks in `specs/` but
+  through the lookup, the rest being the lookup itself, tests, `task-map.tsv` and the sparse-checkout pattern SC-004 names.
 - **SC-004** (FR-007, FR-008, FR-009): after the move these three searches find only FR-007's and FR-009's exceptions
   and the sparse-checkout pattern in `scripts/take-tip.sh`, which names no feature; a test line adding either form, each spelling of
   the pattern form among them, is refused:
@@ -215,9 +218,8 @@ Out:
   `task-map.tsv` stands in `specs/`, and neither `standalone-tasks/` folder holds a subfolder.
 - **SC-006** (FR-010): a test lands a tree cut before the move that edited a task list, filled a plan section, ticked a task and added
   a file to a feature: all arrive in the new layout. Every tree in flight at the real move lands or is withdrawn with nothing lost.
-  The old layout's reading is removed only once, with `<move>` the move's commit, this prints nothing:
-  `git worktree list --porcelain | sed -n 's/^HEAD //p' | while read h; do git merge-base --is-ancestor <move> $h || echo $h; done`
-  and the same `merge-base` test passes for each hand-in `make lane` shows waiting or in a batch.
+  The old layout's reading is removed only once plan D4's two commands, one for the trees tasks hold and one for the hand-ins, each
+  print nothing and exit 0.
 - **SC-007** (FR-011): 495 T45's tick comes before any task of this feature is started, and 495 T43's before the move.
 - **SC-008** (FR-012): after a close and after a reopen, a feature's task among them, the file stands in the folder of its state,
   and the change edited no reference.
@@ -231,8 +233,4 @@ Out:
 
 ## Review history
 
-The rounds of 2026-12-19 in full: `spec-history.md`.
-
-- 2026-12-19, a feature's task as a file, round 2: FAITHFUL.
-- 2026-12-25, edits onto `develop` (FR-014), round 1: CHANGES REQUIRED, 3 items (edits' ground; no tests; plan D3), applied.
-- 2026-12-25, edits onto `develop` (FR-014), round 2: FAITHFUL.
+The rounds before this amendment: `spec-history.md`.
