@@ -758,6 +758,8 @@ chancellors'	chancellor
 chang'an	Chang'an
 chang-chou	Zhangzhou
 changlu	Changlu
+changsha	Changsha
+changsha's	Changsha
 changsui	changsui
 chao	chao
 chaoguan	chaoguan
@@ -4417,6 +4419,8 @@ nanbu domain	Tohoku
 nanbu kelp	Nanbu kelp
 nanbu magariya	Tohoku
 nanbu region	Tohoku
+nanchang	Nanchang
+nanchang's	Nanchang
 nando	nando
 nando-gamae	nando-gamae
 nanhai	Nanhai
