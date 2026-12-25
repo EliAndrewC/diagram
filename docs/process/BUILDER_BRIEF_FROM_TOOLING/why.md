@@ -66,8 +66,10 @@ rules and prints the standing block, and the guard asks only that the block's ma
   words (`fix`, `fixes`, `implement`, `patch`, `build it`, `red-first`), a GUESS; a numbered form `(n)` is not read (the
   2026-12-01 entry). It reads the prompt alone, so a brief sent as a pointer to a file is not checked by it. That
   gap was left on a week's count: all 66 dispatches from 2026-12-01T20:08Z on carried their brief so, none of them a measurement, and the
-  rule had caught none of the 31 measurements before. `BUILDER_BRIEF_OK` is for a line that holds one of the words only to name the
-  thing measured. The coverage note's escape, `COVERAGE_ASK_OK`, does not open it. Instead: send the measurement alone, then a `fix` brief.
+  rule had caught none of the 31 measurements before (the 2026-12-01 entry's week,
+  `docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-01/470-t10-brief-sizing-week/results.md`).
+  `BUILDER_BRIEF_OK` is for a line that holds one of the words only to name the thing measured. The coverage note's
+  escape, `COVERAGE_ASK_OK`, does not open it. Instead: send the measurement alone, then a `fix` brief.
 - `no_build_on`: a builder told to build on another task's commits moved its tree's HEAD, and its hand-in met that task's changes as its
   own. The hand-in carries `staging` forward itself. Only an order is to be read, never a line that names a task or reports a
   merge, nor the command's own line on an integrate repair. A `git` command is an order by where it stands in its line, in words that are

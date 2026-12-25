@@ -3,7 +3,8 @@
 - **Weighed**: `make static` used as the edit loop, 30.8 of a window's tool minutes (451 research R1); the GM approved a crate-scoped
   check while iterating with `make static` once at the end (451's request.md). Where the count starts, and what a run is, were open.
 - **Taken**: `third_run_refused` with `STATIC_RUNS_A_TASK` at 2, a GUESS; `whole_task_counted`; `count_from_landing`; and, of
-  `reached_runs_counted`, that a call must have run.
+  `reached_runs_counted`, that a call must have run. The use of `STATIC_OK` that `why.md` tells of is 449 T435's, let stand by the round
+  arbiter on 2026-11-25 (`ask:449-T435-two-reds`).
 - **Rejected**: a count from the last `make task-start`: 48 of 498 started tasks had more than one, so a second start would zero
   the count with no record. Counting every call logged: a call another guard refused would spend a run.
 - **Reopens**: the count's refusals and escapes, each taken as a task of its own, pass 2% of the last 500 landed tasks (a GUESS).

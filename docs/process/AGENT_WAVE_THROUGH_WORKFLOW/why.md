@@ -6,8 +6,9 @@ turn. So the saving is about 0.2 wakes a wave, real but small.
 
 - **`wave_through_check_wave`: four, because that is where the recommendation the GM adopted put it.** No measurement separates
   four from three. The saved workflow names the type on every call, so an agent loads its own small file (about 6k tokens at its
-  first request) and not the default subagent's 35k. It covers agents of one type: a batch of mixed types is no wave, and no
-  source explains that boundary.
+  first request) and not the default subagent's 35k (a probe of 2026-10-17,
+  `specs/383-tooling-caches-and-hourly-step-back/research.md`, R20 and R21). It covers agents of one type: a batch
+  of mixed types is no wave, and no source explains that boundary.
 - **`fourth_launch_refused`: a burst is what a wave looks like to a hook.** The guard sees one launch at a time, so it counts those
   of the type that passed in the last 10 seconds. It counts by the session's id, which a subagent's call carries too, so a
   subagent's launches count with its session's and another session's do not; no source explains that boundary. The window is a
@@ -41,7 +42,8 @@ turn. So the saving is about 0.2 wakes a wave, real but small.
   on its list since a fix round's builder has no `Agent` tool inside a workflow. `builder` passes in any script because it is the
   one defined type with no check guards (bundle, owed, round caps) that a script would skip; its model is
   `docs/process/AGENT_MODEL_BY_WORK_KIND/`'s `scripts_held_alike`, and its brief `docs/process/BUILDER_BRIEF_FROM_TOOLING/`'s.
-- **`untyped_call_refused`: the default subagent loads every `CLAUDE.md` and every tool**, about 35k tokens written at its first request.
+- **`untyped_call_refused`: the default subagent loads every `CLAUDE.md` and every tool**, about 35k tokens written at its first request
+  (the probe named under `wave_through_check_wave`).
   The escape is for a stage no agent file fits. Such a stage only reads, because nobody measured which model the default
   subagent runs on; the model it must name is `docs/process/AGENT_MODEL_BY_WORK_KIND/`'s `scripts_held_alike`.
   Its reason's floor is `wave_ok_with_reason`'s. The code falls short in one way more, a fault: the pattern of `GP_OK` crosses line

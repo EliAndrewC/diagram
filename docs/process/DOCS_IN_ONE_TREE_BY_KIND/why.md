@@ -12,11 +12,13 @@ files were still used.
 - `record_placed_by_who_cites_it`: a reviewer who follows a citation must find the record at the commit under review, so a cited one is
   versioned with what cites it. An uncited log only grows, and in the repository it is carried by every tree and read by nobody. The store
   is copied to the private tooling-state repository, so it is not lost with the machine.
+  - These reasons are this decision's own reading: the request that asked for the tree holds the rule, and no source gives a reason for it.
   - A log that gains a citation, or a record that loses its last one, is moved by hand: `make docs-audit` names the paths under `docs/`
     that nothing live cites. It counts no citation from a closed task, a feature's archive or another record: those are history. That line
     is the tool's; no source gives a reason for it.
 - `measurement_with_its_decision`: the figures, how they were got and what was decided on them are then read in one place, and a decision
   measured again has its last run beside it.
-  - The files fall short of this rule: 14 units that a decision's files name still stand in `docs/records/measurements/` (2026-12-25).
+  - The files fall short of this rule: 14 units that a decision's files name still stand in `docs/records/measurements/`
+    (2026-12-25, after 19 were moved that day: history.md's last entry).
     Four of them stay, as several decisions rest on each; why such a unit is not put in one decision's folder is unexplained, no source
     giving a reason. The other ten are named by one decision and wait to be moved, which is filed as a task.

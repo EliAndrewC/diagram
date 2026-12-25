@@ -36,4 +36,6 @@
 - **Measurements**: the first run of its self-assessment.
   - `measurements/results/2026-12-25T07-31-32Z/` - `docs/` holds five folders and there is no `dev/`; 24 units that a decision's files name are still
     in the records and 40 stand in a decision's folder; 7 more are named at a path they have left.
+  - 528 T108, later that day: `units.py` then listed 33 in the records, more decisions having been written; 19 were moved and 14 stay, four for
+    good and ten filed as S56.
 - **Reopens**: a rule on where a document stands that this card does not hold.

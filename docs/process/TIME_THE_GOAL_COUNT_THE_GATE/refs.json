@@ -65,6 +65,14 @@
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/results/2026-12-23T18-22-17Z/commands.txt",
       "name": "docs/settings/work-budget.json"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/why.md",
+      "name": "specs/387-scale-the-placement-loops/report.md"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/why.md",
+      "name": "specs/435-speed-aims-at-time/request.md"
     }
   ],
   "rules": [

@@ -47,7 +47,7 @@
 ## Our own crates unoptimized (2026-12-17, 477 T691)
 
 - **Weighed**: opt-level 0, 1 or 2 for the workspace's crates, in the trials of 477 T655 and 477 T661.
-- **Rejected**: 2 everywhere, set on 2026-11-07 for the map crates: the process crates paid for it at each clean build.
+- **Rejected**: 2 everywhere, set on 2026-11-07 for the map crates (444 T34): the process crates paid for it at each clean build.
 - **Rejected**: 1: it cut the crates' compile time by 3% (`docs/records/measurements/2026-12-16/rust-compile-time/results.md`, 477 T655's).
 - **Taken**: `own_crates_unoptimized`, the map crates its one exception then.
 - **Reopens**: 489 T49, open: the crates the guard shares with the gate at 2, on the figures of 477 T735. It names `l7r_shared`, which

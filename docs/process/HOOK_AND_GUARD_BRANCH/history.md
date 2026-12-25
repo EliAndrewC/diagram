@@ -28,13 +28,15 @@
   standing.
 - **Rejected**: the launcher running the guard with no script between: a change to the dispatcher on `develop` would then
   reach no session.
-- **Rejected**: `bash` for the kept dispatcher: a hook call then took 10.8 ms of CPU against 10.3 before the change.
+- **Rejected**: `bash` for the kept dispatcher: a hook call then took 10.8 ms of CPU against 10.3 before the change
+  (`docs/process/process-decisions/part-10.md`, its Cost line, 2026-12-24).
 - **Reopens**: a kept script that passes its check and still locks sessions out, or the review that the first entry names.
 
 ## One copy for every call (2026-12-24)
 
 - **Weighed**: each tree that is no builder's compiling the tools where its code differs from `develop`'s, as it had, against `develop`'s
-  copy for all of them. The coordinator's tree alone had built 46 times, 246 minutes, in 36 hours.
+  copy for all of them. The coordinator's tree alone had built 46 times, 246 minutes, in 36 hours
+  (`docs/process/audits/build-slot/part-8.md`, 2026-12-24; no source says how it was counted).
 - **Taken**: `guard_from_develop` for every call and for the gate's tools, on the GM's words of 2026-11-29 to 2026-12-24, which stand in
   the comment on `tools_which` in `scripts/hooks/lib/tool-source.sh` and in commit `49f94c5abc`; no feature or task records them. Those for a
   builder's tree are in `specs/503-top-level-tidy/rulings-2026-12-23.md`. A copy older than the code of the tree it runs in says so in one line.
@@ -62,9 +64,11 @@
 ## A command the kept copy does not know, in promotion (2026-12-24)
 
 - **Weighed**: the check tree building its own tool for such a command, as commit `a209f79190` had left it; a red; or the command left out
-  and counted. In the 36 hours before that commit the check tree had made 60 builds, 156 minutes.
+  and counted. In the 36 hours before that commit the check tree had made 60 builds, 156 minutes
+  (that commit's message; no source says how it was counted).
 - **Taken**: left out, named in one line and counted (`guard_from_develop`), on the GM's word that promotion has no compile check (commit
-  `2995c0a386`; no feature or task records it). No such command had come up since `a209f79190`.
+  `2995c0a386`; no feature or task records it). No such command had come up since `a209f79190`, by the message of
+  `2995c0a386`.
 - **Rejected**: the build: it is a second place that compiles.
 - **Rejected**: a red: no source gives a reason.
 - **Reopens**: a fault validation finds in a command that promotion left out.

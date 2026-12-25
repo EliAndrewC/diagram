@@ -19,7 +19,8 @@ sum. A guard that grows slow says nothing of it, and for a long time only a hand
 - `guard_seconds_kept`: a Stop has few guards, and a row of each shows which one moved. A tool event's rows are there to name a
   slow guard, so a fast one leaves none.
   - A part's row says which of a guard's several reads spent the time.
-  - One second is a GUESS, low enough to name a guard before its wait is long: a plain Bash call's whole hook took 0.1 to 0.4 s. A guard
+  - One second is a GUESS, low enough to name a guard before its wait is long: a plain Bash call's whole hook took 0.1 to 0.4 s
+    (2026-12-09, in this decision's `measurements.jsonl`). A guard
     between a fraction of a second and one second is therefore asked about only when someone times it.
   - 4 MiB is a GUESS at enough rows to compare a guard over days. One file held about 14 hours of
     rows when measured on 2026-12-25, so with the file before it a little over a day.

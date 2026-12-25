@@ -1,8 +1,10 @@
-One round of work cut the calls of a roll by 38% to 44% and its time by nothing to 6%, because it had been aimed at the count.
+One round of work cut the calls of a roll by 38% to 44% and its time by nothing to 6%, because it had been aimed at the
+count (40 households, the old engine and the new by turns, 2026-10-27; `specs/435-speed-aims-at-time/request.md`).
 
 - **`time_is_the_goal`: writing a helper out in place lowers the count and saves nothing.** A profiler inflates small calls, so a
   loop that looks large in it can be a small part of the stage: one round's counts fell five to twenty times over and its seconds
-  by a tenth. It reaches every change made for speed, since the GM named "any performance improvement ticket", and stops at a change with
+  by a tenth (2026-10-18; `specs/387-scale-the-placement-loops/report.md`, "For the GM"). It reaches
+  every change made for speed, since the GM named "any performance improvement ticket", and stops at a change with
   another goal, which he did not speak of.
 - **`count_refuses`: the count is the same on every run**, so a refusal says that the code changed and not the machine. It covers the
   hamlet's accepted stages, and the stages of the building and compound maps. A hamlet stage is held only once accepted, because until

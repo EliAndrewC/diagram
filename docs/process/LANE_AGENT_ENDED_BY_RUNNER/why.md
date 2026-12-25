@@ -22,7 +22,8 @@ and is not changed from here, so the runner that started the agent ends it.
     The code waits for the builder's own report all the same, which falls short of the end at once that was
     asked for; no source gives a reason. Until then the tree is safe, since a handout passes over one whose builder lives.
 - `own_make_holds_end`: a check waiting for a build slot is work, however long the machine is busy, and a hung one would hold the tree for
-  good. `CHECKING_S`, 5,400 s, is a GUESS set beside a measurement: of 1,638 checks one ran longer. The check is ended with its builder,
+  good. `CHECKING_S`, 5,400 s, is a GUESS set beside a measurement: of 1,638 checks one ran longer (the runs of
+  2026-12-12 to 12-19, in this decision's `measurements.jsonl`). The check is ended with its builder,
   because the next builder's same command would wait on the same hung run.
   - It covers run-list builders alone, because theirs is the end read from a report. A fix-up builder's is read from its commit or its
     answered hand-in, so its report brings no end to hold.

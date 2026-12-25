@@ -3,7 +3,8 @@ seems to.
 
 - `own_crates_unoptimized`: the lane, land and task crates' clean test build took 792 s at opt-level 2 and 159 s at 0, and their suites,
   which mostly wait on git, ran no slower (1.02, 1.02 and 1.09 times as long). An outside library is compiled once and then kept.
-  - The map crates are at 2 because their tests are geometry: unoptimized, the hamlet stages' tests took about 17.6 minutes. Neither
+  - The map crates are at 2 because their tests are geometry: unoptimized, the hamlet stages' tests took about 17.6 minutes
+    (1,058 s, and 7 s at 2 with their slowest loops mended too: 2026-11-07, commit `3ea80f0113`). Neither
     trial of level 0 measured them.
   - The guard's crates are at 2 because a test holds the guards run at a session's stop to one second: at 0 they took 1.6 to 4.0 s.
   - `minijinja` is at 0 because the status line's template alone runs in it, once a refresh, so its compile is what it costs.

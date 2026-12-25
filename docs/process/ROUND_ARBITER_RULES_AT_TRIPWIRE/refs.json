@@ -960,6 +960,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements.jsonl",
       "name": "451 T459"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/why.md",
+      "name": "specs/375-enforced-wave-process/spec.md"
     }
   ],
   "rules": [

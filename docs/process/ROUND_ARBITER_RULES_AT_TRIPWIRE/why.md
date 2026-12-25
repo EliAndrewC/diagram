@@ -2,9 +2,10 @@ A check that keeps coming back on one page, and an edit that keeps undoing itsel
 see, and a round cap that waited on the GM's waiver stopped the work until he answered. So each such pattern trips the moment
 it appears, holds only what would feed the loop, and goes to the round arbiter, an agent that judges the process (whether
 another round is worth its cost, whether what stands is good enough, or whether the loop is itself the fault), never the work.
-The feature goes on elsewhere meanwhile. In the match-the-research feature's waves, one page went through about four full
-rounds of five to seven checks and 0100 about three; the tripwires were set to fire on both third rounds and on the bath
-bullet's return.
+The feature goes on elsewhere meanwhile. In the match-the-research feature's waves, page 0105 went through about four full
+rounds of five to seven checks (wave 108) and 0100 about three (wave 106); the tripwires were set to fire on both third rounds and
+on the bath bullet's return (`specs/375-enforced-wave-process/spec.md`, its table of loops measured and SC-006; the replay,
+`sc006-replay` in that feature's `measurements.json`).
 
 - **`round_capped`: a capped check goes to the arbiter, not on to a third round (a spec review's, a sixth).** A record
   check's count follows the unit whatever feature is active, since counted per feature a unit's rounds spread over several would

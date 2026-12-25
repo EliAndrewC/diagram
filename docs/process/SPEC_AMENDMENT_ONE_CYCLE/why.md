@@ -15,7 +15,8 @@ a widened ask or a stop for a ruling nobody needed. The cycle holds the handover
   - A draft the session wrote has no drafter to resume: in the cycles where that happened, its first verdict went to a fresh one.
   - The reviewer is not resumed because the guard sends a later round to another agent.
 - `earlier_reply_skipped`: the resumed agent's transcript still ends in its last reply until the message lands, up to 19.3 s after it is
-  sent, and that old reply would be saved as the new one.
+  sent, and that old reply would be saved as the new one. The figure is the longest of 130 resumes, median 0.2 s
+  (`docs/process/audits/review-cycle-agents.md`).
   - It is safe for the drafter, whose every report names a new commit. An agent that truly answers the same words twice would be waited on
     for good; a task is open on it.
 - `open_items_ruled_in_round`: a stop costs a fresh dispatch, and a ruling that only restates the record needs no session. What the GM's

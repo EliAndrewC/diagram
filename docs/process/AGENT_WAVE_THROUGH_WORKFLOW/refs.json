@@ -329,6 +329,10 @@
     {
       "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/why.md",
       "name": "docs/process/GUARD_ESCAPE_STATES_REASON"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/why.md",
+      "name": "specs/383-tooling-caches-and-hourly-step-back/research.md"
     }
   ],
   "rules": [
