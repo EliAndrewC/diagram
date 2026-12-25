@@ -144,6 +144,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S13 (the watchdog's false alarm of 2026-12-25T08:11Z over the shared tools' own side store)": {
+   "sha256": "861868357d60d77244f2f1097b013305248ef60701956fd9dc173f1e34cf36b9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S13 Approach (checklist part A)": {
+   "sha256": "bf6e0f88b1158ab56e364485f52ba66d737c9d361a6f6ef691fb529839fec688",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1220,6 +1232,52 @@
      "summary": "Phrases of COORDINATOR_KEPT_AWAKE/why.md that its card or the text beside them already says are cut to stay under the file bar",
      "class": "within",
      "why": "Only repeated wording goes, so no decision or reason is lost."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S13 (the watchdog's false alarm of 2026-12-25T08:11Z over the shared tools' own side store)",
+    "### S13 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "S13-D1",
+     "summary": "The shared tools' build places become a list, SOURCES (src, side/src), which owned reads",
+     "class": "within",
+     "why": "It is the ask itself: the side store counts as the shared tools'."
+    },
+    {
+     "id": "S13-D2",
+     "summary": "Only the side store's checkout side/src is listed, not the whole side folder",
+     "class": "within",
+     "why": "The request speaks of the side store as the place tool-refresh.sh builds the two programs; the plan states that every logged build of them names side/src, so the whole reported false alarm is covered and none of what was asked is left out."
+    },
+    {
+     "id": "S13-D3",
+     "summary": "The rest of $TOOLS is not owned: staging/src is still said",
+     "class": "within",
+     "why": "The request asks only for the side store; it never asked for all of $TOOLS, and the finding keeps its purpose."
+    },
+    {
+     "id": "S13-D4",
+     "summary": "The bound of 3 an hour, every other finding and the rule's wording stay",
+     "class": "within",
+     "why": "The request calls the alarm over the side store false and asks nothing of the bound, the other findings or the rule."
+    },
+    {
+     "id": "S13-D5",
+     "summary": "The test collects every src= the script sets and wants exactly the listed two, so a third checkout fails it",
+     "class": "within",
+     "why": "It guards the same false alarm against returning; it takes nothing from the request."
+    },
+    {
+     "id": "S13-D6",
+     "summary": "No run of the new test on the old code; the fault was seen in the log",
+     "class": "within",
+     "why": "How the fix is shown, which the request does not speak to; done is still measured by the side/src and staging/src cases."
     }
    ]
   }

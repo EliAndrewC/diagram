@@ -278,6 +278,10 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.stray_code_said`"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/stray.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.stray_code_said`"
+    },
+    {
       "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.coordinator_alone`"
     },

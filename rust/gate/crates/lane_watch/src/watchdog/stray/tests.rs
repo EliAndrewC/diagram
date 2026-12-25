@@ -71,7 +71,14 @@ fn world(tag: &str) -> World {
         held("coordinator", builder_pool::COORDINATOR),
     ];
     builder_pool::write(&common, &pool).unwrap();
-    for d in ["src", "store", "staging/src", "staging/target/tool"] {
+    for d in [
+        "src",
+        "store",
+        "side/src",
+        "side/target",
+        "staging/src",
+        "staging/target/tool",
+    ] {
         std::fs::create_dir_all(dir.path().join("tools").join(d)).unwrap();
     }
     std::fs::create_dir_all(dir.path().join("proc")).unwrap();
@@ -304,6 +311,8 @@ fn binaries_are_strays_only_where_nobody_owns_their_tree() {
     let tools = w.tools();
     assert!(w.found(&[], w.now).is_empty());
     w.built(&tools.join("src"), 9, "-");
+    // the case of 2026-12-25T08:11Z: three builds of the search and browser programs in 33 minutes, said as a stray's
+    w.built(&tools.join("side/src"), 3, "-");
     w.built(&w.land, 9, "-");
     w.built(&w.dir.path().join("gone"), 9, "-");
     let staging = tools.join("staging/src");
@@ -325,12 +334,20 @@ fn binaries_are_strays_only_where_nobody_owns_their_tree() {
     assert!(w.found(&[woke(w.now, &found)], w.now).is_empty());
 }
 
-// The shared tools' own folder is the one `tool-refresh.sh` builds from: a second one, or its move, has to be told to `owned`.
+// The shared tools' own folders are those `tool-refresh.sh` checks its sources out into: one more, or a move, has to be told to `SOURCES`.
 // Asserts COORDINATOR_KEPT_AWAKE.stray_code_said.
 #[test]
-fn the_shared_tools_are_built_from_the_one_folder_the_scripts_name() {
+fn the_shared_tools_are_built_from_the_folders_the_scripts_name() {
     let refresh = include_str!("../../../../../../../scripts/hooks/lib/tool-refresh.sh");
-    assert!(refresh.contains("src=\"$TOOLS/src\""));
+    // each checkout as the script sets it: `src="$TOOLS/src"`, and `src=$dir/src` under `dir=$TOOLS/side`
+    let set: Vec<&str> = refresh
+        .split_whitespace()
+        .filter_map(|w| w.strip_prefix("src="))
+        .collect();
+    assert_eq!(set, ["\"$TOOLS/src\"", "$dir/src"]);
+    let (_, side) = refresh.split_once("tools_side_build() {").unwrap();
+    assert!(side.contains("dir=$TOOLS/side "));
+    assert_eq!(SOURCES, ["src", "side/src"]);
     let home = |k: &str| (k == "HOME").then(|| "/h".to_owned());
     let named = |k: &str| (k == "L7R_TOOLS_DIR").then(|| "/t".to_owned());
     assert_eq!(tools(&home), Path::new("/h/.cache/l7r-tools"));

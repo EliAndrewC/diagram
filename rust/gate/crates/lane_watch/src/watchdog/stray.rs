@@ -50,6 +50,11 @@ const SHOWN: (usize, usize) = (160, 3);
 pub const BEHIND: &str = "launcher-behind";
 pub const BUILDS: &str = "stray-builds";
 
+// Where `tool-refresh.sh` checks out what the shared tools are built from, under their directory: `src` the tools every hook needs,
+// `side/src` the search and browser programs (`tools_side_build`). A test holds these to the script's own.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.stray_code_said`
+const SOURCES: [&str; 2] = ["src", "side/src"];
+
 // What a tree's launcher is made of: the scripts that decide which tool is built and run.
 const LAUNCHES: [&str; 2] = ["scripts/gates/l7r-gate.sh", "scripts/hooks/lib"];
 
@@ -339,10 +344,12 @@ fn unowned(tools: &Path, now: f64, least: f64) -> Vec<Built> {
         .collect()
 }
 
-// Whether somebody owns the source tree `tree`: it is the one place the shared tools are built from today
-// (`tool-refresh.sh`'s `$TOOLS/src`) or a worktree, a builder's among them. One that is gone can be built into no more.
+// Whether somebody owns the source tree `tree`: it is a place the shared tools are built from today ([`SOURCES`]) or a worktree, a
+// builder's among them. One that is gone can be built into no more.
 fn owned(tools: &Path, tree: &Path) -> bool {
-    tree == tools.join("src") || !tree.is_dir() || l7r_base::layout::settled_git_dir(tree).is_some()
+    SOURCES.iter().any(|s| tree == tools.join(s))
+        || !tree.is_dir()
+        || l7r_base::layout::settled_git_dir(tree).is_some()
 }
 
 // The last [`TAIL`] bytes of `file`; its first line may be a part of one.
