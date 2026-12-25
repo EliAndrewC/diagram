@@ -8,6 +8,10 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. 0533, 0534, 0544, 0545 and 0557 on staging; two check rounds closed by ask:518b-c2-r3-own-edits (briefs/c2-checks.md); record-owed names no unit of them, 2026-12-24
+- [x] T03 [kind: docs/map] P3+S5+S6+C3, queue C, gambling, courtesans' fees by rank, buying out a contract, indenture (diagram#58 Q1-Q4) (D1, D4, D5-D7; FR-001, FR-003 to FR-011, FR-014) - briefs/p3-search.md, briefs/s5-write.md, briefs/s6-write.md, then briefs/c3-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0529, 0530, 0546 and 0547 on staging, their checks closed by ask:518c-c3-r3-own-edits (briefs/c3-checks.md); make record-owed names none of them, 2026-12-24; what waited is T08
 - [x] T06 [kind: docs/map] What of diagram#57 waited, after T02: each `WAITS ON:` line of queue B's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
