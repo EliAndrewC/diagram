@@ -189,38 +189,35 @@ N/A: no generator change.
 
 **Decided by a measurement?** no
 
-### T14 (<why: the finding or measurement that files it>)
+### T14 (queue C's corrections to standing pages, listed in its handoffs and checks file, owned by no task)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
+- **Approach**: each of the five pages is edited where its words are now short of what queue C found; the sources are read already, their pages named in briefs/qc-handoff.md, briefs/qc-handoff-2.md and briefs/c3-checks.md. No new search.
 
 ### T14 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** The five pages say what the record now holds: a petition's sums, an ox's price in China, a horse by the day, an ox's working years, and what a town's night soil brought.
+2. **The constraints.** The record's own rules (research/CLAUDE.md): a footnote quotes its passage, and a changed finding is rewritten in place.
+3. **Where each comes from.** R: 0581, 0582 and 0584, and the source pages the handoffs name.
+4. **Do they describe the world here?** N/A: no map or rule changes.
+5. **The order.** After T03; before the close, T13.
+6. **The exits.** Green: `make record CHECK=1` passes and `make record-owed` names no unit of the five pages. Red: what failed is recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (docs/process/feature-work/part-2.md)>
+9. **Done, measured.** `make record-owed` names no unit of the five pages.
+10. **Before moving a constant.** N/A.
+11. **Before fitting things into room.** N/A.
+12. **Before any fix.** A reader of 0369 is told no price of a farm ox in China was found, where 0582 gives several.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Decided by a measurement?** no
 
 ### T14 Filing checklist (in place of the plan review)
 
 1. **Every figure the line names.** the 1789-90 petition's sums in 0174; the 32 monme of 1843 in 0260; the ox's five or six years in 0372; the pointers to 0582 in 0369 and 0372, and to 0581 and 0584 in 0101 and 0174: each in its own page's text and footnote
 2. **The population and the share sampled.** five pages, all those the three FOR A CORRECTION TASK lists of queue C name; the lists were read whole, the pages not yet corrected
 3. **What it must run before.** nothing waits for it; it waited for 0581, 0582 and 0584, which T03 wrote
-4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>
+4. **What is left and where filed.** Nothing left.
 
