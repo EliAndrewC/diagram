@@ -26,6 +26,9 @@ The coordinating session never ends a turn with work owed and nothing set to wak
 - `promotion_idle`: the watchdog also says, then each 10 minutes (GUESS), that changes wait on `staging` with no batch in test for
   3 minutes (GUESS) from the later of the last batch's end and the oldest change's arrival, and what the runner does. A
   lane hold that stopped the tier, or a repair in work, is named as held on purpose, once. No other alarm says it; no escape.
+- `research_idle`: the watchdog also says, once, a research place (the knob `research-trees`) empty for 10 minutes (GUESS) while a pages
+  tree holds work `staging` lacks or an open research task can start, with the command that starts it. No escape: `make pool-hold`
+  the task, or lower the knob.
 - `watchdog_guarded`: a second waiter of the coordinator's hooks, one by its lock, wakes the session once no watchdog has run
   for 3 minutes, whatever the reason, then every 10, till one runs; after a wake, counted from the session's last write.
   A stop is quiet for its `FOR=<minutes>` alone: 10 by default (GUESS), 120 at most (GUESS). The watchdog says where that

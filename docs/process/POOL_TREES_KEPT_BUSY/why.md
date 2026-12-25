@@ -89,9 +89,9 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   list set again before it lands keeps that landing's saying owed.
 - **`runner_dispatches`: a builder's finish need not wake the coordinator to fill its tree.** At the `staged` base the runner is
   promotion's, since validation can be held or off for days (the GM, 2026-12-23); elsewhere it is validation's. With no run list
-  it works the ranking, no list having to be kept filled: it leaves a documentation task or tree, whose builder is started
-  apart with its scripts' memory capped, and hands no refused task to the session, but waits longer after each refusal past the third,
-  ten minutes at most (GUESSes). None is started within 2,560 MiB of the container's limit or past a 10% stall (GUESSes, the settings
+  it works the ranking, no list having to be kept filled: it starts the builders of documents and measurements too, their
+  scripts' memory capped (`dispatch/capped.rs`), leaves research to the places below, and hands no refused task to the session, but
+  waits longer after each refusal past the third, ten minutes at most (GUESSes). None is started within 2,560 MiB of the container's limit or past a 10% stall (GUESSes, the settings
   `start-room-mib` and `start-stall-pct`). An end that owes something is left unread till there is room, since it is read once, and a red
   promotion's repair waits as the runner's own and is briefed first; one restarted for a joined ejection asks none. With the knob `run-dispatch` at
   `runner` (`make tiers SET=`, with its reason) the lane's runner briefs the run list's next task as a tree frees, and the
@@ -101,7 +101,10 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   no runner alive would start nothing, so `make pool-run` starts the runner where the lane serves hand-ins. At `session`, the
   default (a missing or unreadable record reads it), the coordinator briefs them itself: the default is the rule before the
   knob, since a runner-started run-list builder is a kind of dispatch no live run had measured, and `runner` is set for a
-  measured trial. A tree a live builder works takes no second launch, from the run list or a fix-up. A run builder's end wakes
+  measured trial. The research places are filled in the same sweep, one session at a time (the GM, 2026-12-24, of research started by
+  hand: "a thing that you have to remember to do"): a pages tree with unfiled work first, since only a session finishes it, then the open
+  research tasks, on the logged-in account alone and within the same memory line; one piece of work gets two sessions (GUESS), then the
+  coordinating session. A tree a live builder works takes no second launch, from the run list or a fix-up. A run builder's end wakes
   the session only where its report owes it something (a FOR THE SESSION item, no hand-in, no report), once; a report older
   than its builder's start counts as none, and a repair's second end with its entry still open wakes the session naming `make
   repair-moot`. A run builder that is finished, or whose output holds its final message with no report, and which

@@ -194,3 +194,93 @@ fn the_standalone_tasks_are_read_from_their_home_and_closed_out_of_it() {
         Vec::<String>::new()
     );
 }
+
+const NOTES: &str = "      folded in: mend one\n      folded in: mend two\n";
+
+// Catches a note lost from its task's line, one put after a verify line, one that changes the section a plan review judged, and a
+// file's text changed by the notes put into it or taken out.
+#[test]
+fn folded_notes_stand_under_the_line_and_outside_the_section() {
+    let noted = with_notes(OPEN, NOTES).unwrap();
+    assert!(noted.ends_with(&format!("---\n\n{NOTES}\nWhy it is.\n")));
+    assert_eq!(with_notes(&noted, "").unwrap(), OPEN);
+    let bare = "---\nid: F498.T10\ntitle: bare\nverify: DONE. x\n---\n";
+    let only = with_notes(bare, NOTES).unwrap();
+    assert_eq!(notes_of(only.split_once("---\n\n").unwrap().1), (NOTES, ""));
+    assert!(with_notes("no header\n", NOTES).is_err());
+
+    let t = tree("specs/498-x");
+    let d = t.path().join("specs/498-x");
+    let write = |name: &str, text: &str| std::fs::write(d.join(name), text).unwrap();
+    write("tasks/F498.T06.md", &noted);
+    write("tasks/F498.T10.md", &only);
+    let files = of_dir(&d);
+    let of = |task: &str| holding(&files, task).unwrap();
+    assert_eq!(line(of("T6")), format!("{LINE}{NOTES}"));
+    assert_eq!(section(of("T06")), "### T06 (the parser)\n\nWhy it is.\n");
+    assert_eq!(
+        line(of("T10")),
+        format!("- [ ] T10 [touches: none] bare\n{NOTES}      verify: DONE. x\n")
+    );
+    assert_eq!(section(of("T10")), "");
+}
+
+#[test]
+fn a_task_s_file_is_found_on_the_disk_and_given_a_field() {
+    let t = tree("specs/498-x");
+    let d = t.path().join("specs/498-x");
+    let open = d.join("tasks/F498.T06.md");
+    assert_eq!(file_of(&d, "T6"), Some((open.clone(), true)));
+    let closed = d.join("tasks/closed/F498.T03.md");
+    assert_eq!(file_of(&d, "T03"), Some((closed, false)));
+    assert_eq!(file_of(&d, "T01"), None);
+    set_field(&open, "bugfix", "yes").unwrap();
+    set_field(&open, "blocking", "yes").unwrap();
+    let text = std::fs::read_to_string(&open).unwrap();
+    assert!(text.contains("bugfix: yes\nresearch: rendering\nblocking: yes\n---\n"));
+    let headless = set_field(&d.join("tasks/F498.T09.md"), "a", "b").unwrap_err();
+    assert!(headless.ends_with("F498.T09.md: its first line is not `---`"));
+    assert!(set_field(&d.join("none.md"), "a", "b").is_err());
+    assert!(set_field(&d, "a", "b").is_err());
+}
+
+// Catches a finding in a file's section placed at a line of plan.md, or at a wrong line of the file.
+#[test]
+fn a_place_in_a_file_s_section_is_its_line_there() {
+    let t = tree("specs/498-x");
+    let d = t.path().join("specs/498-x");
+    std::fs::write(
+        d.join("tasks/F498.T06.md"),
+        with_notes(OPEN, NOTES).unwrap(),
+    )
+    .unwrap();
+    std::fs::write(
+        d.join("tasks/F498.T10.md"),
+        "---\nid: F498.T10\ntitle: bare\n---\n\n### T10 (own)\n\nBy it.\n",
+    )
+    .unwrap();
+    let files = of_dir(&d);
+    let plan = plan_parts::SERIES.full(&d);
+    let whole = plan_parts::full(&d);
+    let read = |rel: &str| std::fs::read_to_string(t.path().join(rel)).unwrap();
+    let at = |words: &str| place_in(&plan, &files, whole.find(words).unwrap(), read);
+    assert_eq!(at("By hand."), None);
+    let t06 = |line| Some(("tasks/F498.T06.md".to_owned(), line));
+    // a heading the file does not have is its title's line
+    assert_eq!(at("### T06"), t06(3));
+    assert_eq!(at("Why it is."), t06(14));
+    assert_eq!(at("By it."), Some(("tasks/F498.T10.md".to_owned(), 8)));
+    assert_eq!(place_in(&plan, &files, whole.len(), read), None);
+
+    // the standalone tasks' home has no `tasks/`: its file is named alone
+    let home = "specs/open/standalone-tasks";
+    let s2 = "---\nid: S2\ntitle: alone\n---\n\nWhy.\n";
+    std::fs::create_dir_all(t.path().join(home)).unwrap();
+    std::fs::write(t.path().join(home).join("S2.md"), s2).unwrap();
+    let files = of_dir(&t.path().join(home));
+    let end = with_sections(String::new(), &files, true).len() - 2;
+    assert_eq!(
+        place_in("", &files, end, read),
+        Some(("S2.md".to_owned(), 6))
+    );
+}

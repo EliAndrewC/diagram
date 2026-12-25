@@ -8,8 +8,7 @@
 // Passed over here: a task past the restart limit (`make builder-next` tells the session of it), one held back after a refused
 // brief ([`super::held_back`]), one whose dispatch's end is not read yet, one with no place at the recorded builder count
 // ([`super::places`]), and every task while the runner works no list and no stand-in for one (`l7r_lane::pool_hold::run::dispatching`)
-// or the pool is paused for it. Under the stand-in a light tree is passed over too: its builder was started apart from the runner, with
-// its scripts' memory capped, and the runner's launch would start the next one with no cap.
+// or the pool is paused for it.
 
 use std::path::Path;
 
@@ -66,7 +65,7 @@ fn due_at(common: &Path, now: f64, retry_s: f64) -> Vec<Stopped> {
     };
     let at = std::time::UNIX_EPOCH + std::time::Duration::from_secs_f64(now.max(0.0));
     let mut out = l7r_queue::handout::idle::stopped::stopped(common, &crate::dispatch::proc(), at);
-    out.retain(|s| !s.over() && !(run.stands_in() && s.tree.light()));
+    out.retain(|s| !s.over());
     if !out.is_empty() {
         let mut back = held_back(&log::read(common), &run.utc, now, retry_s, &heads(common));
         back.extend(unread(common));

@@ -282,11 +282,11 @@ fn no_builder_is_started_past_the_recorded_count_nor_two_stopped_ones_in_one_pla
 }
 
 // Catches a task started twice while a launcher beside the runner starts builders by hand: it briefs, waits, and only then starts its
-// builder, whose tree has no process in it meanwhile. And a documentation builder's tree, stopped, is not the runner's: it would start the
-// next one with its scripts' memory uncapped.
+// builder, whose tree has no process in it meanwhile. And catches a documentation builder's tree, stopped,
+// that nothing briefs again: its scripts' memory is capped by the launch (`dispatch::capped`), so it is the runner's as any other.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
-fn a_task_just_briefed_by_hand_and_a_stopped_light_tree_are_left_alone() {
+fn a_task_just_briefed_by_hand_is_left_alone_and_a_stopped_light_tree_is_briefed_again() {
     let p = Promoting::new("flow-promo-apart");
     let now = utc_now();
     p.trees(&[("T01", &now), ("", "")]);
@@ -313,5 +313,5 @@ fn a_task_just_briefed_by_hand_and_a_stopped_light_tree_are_left_alone() {
     let stopped = l7r_queue::handout::idle::stopped::stopped(&p.w.common, proc, at);
     assert_eq!(stopped.len(), 2, "both stopped");
     p.handouts();
-    assert_eq!(p.moved(DISPATCHED), ["900 T02"]);
+    assert_eq!(p.moved(DISPATCHED), ["900 T01", "900 T02"]);
 }

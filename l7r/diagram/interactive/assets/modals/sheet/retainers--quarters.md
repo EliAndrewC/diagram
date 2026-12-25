@@ -17,6 +17,8 @@ Guesses:
   quarters and a storehouse keepers' rowhouse there, and an intendant governed with about ten retainers of the shogunate and a few local hires, but no source says who else lived inside, and at one such office, Omori, a mid-ranking official lived in a house of their own in the town; at Sano, a domain's distant office, the staff lived in the town as a rule though rowhouses stood on its grounds.
 - That a few men share each dwelling, and so how many bays the rowhouse runs to: the cases found run from one man to a dwelling, at a town magistracy, to three retainers to a
   dwelling.
+- How long the rowhouse is drawn, from about 45 ft to at most about 145 ft: rows of about 270 to 300 ft are recorded at a castle and at a town magistracy,
+  and no measured row of staff dwellings as short as 45 ft was found. No page read gives the length of such a row at an intendant's office.
 
 Depiction: The plan draws the quarters as a rowhouse, long and narrow, never a square block, divided into dwellings, each with a door of its
 own, and draws nothing in it as a bunk or a bunk room.

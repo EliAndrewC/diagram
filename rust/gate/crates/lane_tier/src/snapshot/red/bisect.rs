@@ -29,8 +29,8 @@ use super::known::{Known, Runs};
 use super::named;
 use super::stray::{self, Stray};
 use super::{
-    ejectable, git, hand_ins, inside, is_merge, one, spans, stuck, tip, Repair, Snap, Span, Tier,
-    REPORTED, REPORTED_STEPS,
+    ejectable, git, hand_ins, inside, is_merge, one, owe_develop, spans, stands, stuck, tip, Own,
+    Repair, Snap, Span, Tier, REPORTED, REPORTED_STEPS,
 };
 use crate::attribute::{self, cases};
 use crate::log;
@@ -51,11 +51,12 @@ impl From<String> for End {
 
 // What a search found: the chain index of the first red prefix's last commit, with the repair or cure charged in its place, or a
 // prefix red on another case of the snapshot's suite (`stray.rs`), or the chain indexes of the changes one or more of which brought the red,
-// where no run tells which (`bisect/brought.rs`).
+// where no run tells which (`bisect/brought.rs`), or a red that `develop` holds itself (`bisect/base.rs`).
 enum Found {
     Red(usize, Option<String>),
     Stray(Stray),
     Untold(Range<usize>),
+    Develops(Own),
 }
 
 // The repairs the prefix ending at chain index `last` lacks while holding their dependents (step 2b).
@@ -118,6 +119,7 @@ pub(super) fn bisect(
             let d = develop.tip.as_str();
             return hand_ins::untold(t, snap, hand_ins, (units, among, d)).map(|()| false);
         }
+        Ok(Found::Develops(own)) => return owe_develop(t, snap, &own).map(|()| false),
         Err(End::Fixed(f)) => return fixed::said(t, snap, &f).map(|()| false),
         Err(End::Failed(e)) => return Err(e),
     };
@@ -142,6 +144,9 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
     // the snapshot's failing cases, against which each red prefix's are read
     let first = cases(&std::fs::read_to_string(snap.attempt).unwrap_or_default());
     let mut strayed = None;
+    if let Some(own) = base::standing(t, snap, with)? {
+        return Ok(Found::Develops(own));
+    }
     let found = crate::bisect::first_red(snap.chain.len(), &mut |k| {
         // asked between prefixes, since it takes the tier's tree
         if let Some(f) = tip::mends(t, snap)? {
@@ -189,6 +194,9 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
     }
     if let Some(f) = tip::mends(t, snap)? {
         return Err(End::Fixed(f));
+    }
+    if let Some(own) = base::under(t, snap, with, found)? {
+        return Ok(Found::Develops(own));
     }
     if let Some(repair) = red_repair(t, snap, with, found, &repaired_at)? {
         return Ok(Found::Red(found, Some(repair.clone())));
@@ -694,6 +702,7 @@ fn within(spans: &[Span], k: usize) -> Vec<&Span> {
     k.checked_sub(1).map_or_else(Vec::new, |l| inside(spans, l))
 }
 
+mod base;
 pub(super) mod beyond;
 mod brought;
 

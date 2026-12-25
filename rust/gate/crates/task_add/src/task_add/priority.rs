@@ -10,7 +10,7 @@
 //
 // Not asked: a filing that is not `make task-add`'s own (`need` false, as the lane's carry is), and a close-out's fix round
 // (`CLOSE_OUT=`), which its close-out alone briefs and which so takes no place. A note under another box (`FOLD_INTO=`) is asked, and the
-// place is that box's. A task filed as a file of its own takes no place ([`none_for_a_file`]).
+// place is that box's.
 
 use std::sync::LazyLock;
 
@@ -91,14 +91,6 @@ pub(super) fn asked(title: &str, env: Env, need: bool) -> Result<Place, Reply> {
     }
 }
 
-// The refusal of a `place` for a task filed as a file of its own: no list holds one yet.
-pub(super) fn none_for_a_file(place: &Place) -> Result<(), Reply> {
-    match place {
-        Place::First | Place::Last(_) => Err(refusal("a task's own file takes no place on the priority's list yet: file it as a line (no FORM=file), or PRIORITY=no")),
-        Place::No | Place::Unasked => Ok(()),
-    }
-}
-
 // `said`, a filing's end, with the task `tid` (its box `title`, or the box a note was folded into) of the feature directory `d` given its
 // `place` and that said. Where it cannot be written that is said too, and the filing stands.
 pub(super) fn put(
@@ -121,7 +113,7 @@ pub(super) fn put(
         Place::Unasked => return said,
     };
     let dir = d.file_name().unwrap_or_default().to_string_lossy();
-    let number: String = dir.chars().take_while(char::is_ascii_digit).collect();
+    let number = l7r_base::names::key_of(&dir);
     let put = prioritize::filed(root, (&number, tid, title), last, &utc_now());
     if put.code == 0 {
         said.stdout

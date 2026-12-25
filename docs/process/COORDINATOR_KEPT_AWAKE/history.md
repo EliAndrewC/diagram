@@ -204,3 +204,12 @@
 - **Weighed**: a lane hold silencing it, as `deliberate_stop` silences the stalls, against naming the hold only where it stopped the tier.
 - **Rejected**: silencing it: the hold of 2026-12-22 stopped validation alone and silenced promotion's alarm for two days.
 - **Reopens**: a freeze the GM finds before the line, or the line over a batch in test.
+
+## A research place empty with work waiting (2026-12-24, the GM's ask of 3:46 PM ET, in no task; the commit that adds this entry)
+
+- **Weighed**: a count of its own beside `research-trees`, against that knob; and the ranking of `make builder-next` asked, against a reading
+  of the open tasks alone.
+- **Rejected**: a second count: `make page-session` refuses past the first, so the two could disagree. The ranking: 52 s a call, for a look
+  made each minute.
+- **Taken**: `research_idle`, with the runner's own hand-out.
+- **Reopens**: a research place the GM finds empty before the line, or a line naming work that could not start.

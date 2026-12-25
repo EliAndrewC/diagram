@@ -172,6 +172,7 @@ const SCRIPT: &[Step] = &[
     Git("merge -q --no-ff --no-edit -s ours main"),
     Git("show --name-only --format= -m --first-parent HEAD"),
     Git("show --name-only --format= -m --first-parent HEAD^"),
+    Git("log --no-walk=unsorted -m --first-parent --diff-filter=d --no-renames --name-only --format=%s HEAD HEAD^ HEAD~2 HEAD~3"),
     // a second repository
     Git("clone -q --bare . .git/other.git"),
     Git("remote add origin .git/other.git"),

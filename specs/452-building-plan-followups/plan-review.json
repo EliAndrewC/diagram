@@ -156,6 +156,66 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-24",
    "declared": "spec-fidelity"
+  },
+  "### T24 (<why: the finding or measurement that files it>)": {
+   "sha256": "8c296cb61d29561767bd907bb3876642c117283e74a2593add2441d8fbf9683c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T24 Approach (checklist part A)": {
+   "sha256": "38cba4dd5ee189d3e58e145c5a7e60adf55496c827bb5349f5d72b3ca0e68a4c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T26 (page session P7's cascade, 2026-11-24: two new guesses of 0097 reached no pop-up, and one pop-up sentence had no source)": {
+   "sha256": "5b9bb58cdffab5a88c2f7071f3bc595ae30baefca200cdde9266fe0ae4a223a0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Approach (checklist part A)": {
+   "sha256": "84c20eaddac5cb35faee10e4cd3df3f6eb2e241858098a1ca88088903a9e8eda",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T27 (<why: the finding or measurement that files it>)": {
+   "sha256": "75fdb11595d7a218fbb7a0745ef66616dcae6fc88946c542e8886f8973f72b30",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Approach (checklist part A)": {
+   "sha256": "28c45d716969700d1c2e793ad455c085586114188571848d6a9f4909dc451882",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T28 (<why: the finding or measurement that files it>)": {
+   "sha256": "4217e53c61d48afa3e4b676593fbf1dfd800da34bc7e26f9ef27f711d50e7bd8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T28 Approach (checklist part A)": {
+   "sha256": "f78678b560d057a710bda3aa23ead96d91342f1f497ebebe33a0f8b86d16dc13",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T29 (<why: the finding or measurement that files it>)": {
+   "sha256": "4ce389c06d1f034e94eb371e4d477c0bf70428469527cd9f7254f3f37866236e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T29 Approach (checklist part A)": {
+   "sha256": "e44332eed32a1c6cbb323ecc6514707d284c090f03842f2bef72de9e7af16517",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -657,6 +717,66 @@
      "summary": "Audit readings that did not hold recorded; service-gate citation of the pass dropped; 0218's silence on form/material left with the claim carrying the GUESS",
      "class": "within",
      "why": "Each is either fixed here within FR-004's files or found not to be a defect (the claim already says what the page holds)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T24 (<why: the finding or measurement that files it>)",
+    "### T24 Approach (checklist part A)",
+    "### T26 (page session P7's cascade, 2026-11-24: two new guesses of 0097 reached no pop-up, and one pop-up sentence had no source)",
+    "### T26 Approach (checklist part A)",
+    "### T27 (<why: the finding or measurement that files it>)",
+    "### T27 Approach (checklist part A)",
+    "### T28 (<why: the finding or measurement that files it>)",
+    "### T28 Approach (checklist part A)",
+    "### T29 (<why: the finding or measurement that files it>)",
+    "### T29 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T26-1",
+     "block": "### T26 (page session P7's cascade, 2026-11-24: two new guesses of 0097 reached no pop-up, and one pop-up sentence had no source)",
+     "summary": "Words only: no map moves.",
+     "class": "within",
+     "why": "The task line asks for pop-up words and a source; FR-006 forbids moving a Mode B map, and nothing in the line asks for a redrawn sheet."
+    },
+    {
+     "id": "T26-2",
+     "block": "### T26 (page session P7's cascade, 2026-11-24: two new guesses of 0097 reached no pop-up, and one pop-up sentence had no source)",
+     "summary": "The guess on a row's length, both ends (longest and shortest drawn), goes on the retainers' quarters pop-up.",
+     "class": "within",
+     "why": "The task line names that pop-up and both guesses; both are carried."
+    },
+    {
+     "id": "T26-3",
+     "block": "### T26 (page session P7's cascade, 2026-11-24: two new guesses of 0097 reached no pop-up, and one pop-up sentence had no source)",
+     "summary": "sheet/barracks already holds the longest length; it gets no shortest-length bullet here.",
+     "class": "within",
+     "why": "The longest end is there as asked. The shortest end on this pop-up is T29's own open line in this same feature (reword row-of-48-ft, then add it back to sheet/barracks), so it is sequenced and not dropped; block item 5 names T29."
+    },
+    {
+     "id": "T26-4",
+     "block": "### T26 (page session P7's cascade, 2026-11-24: two new guesses of 0097 reached no pop-up, and one pop-up sentence had no source)",
+     "summary": "sheet/karo-s-house owes neither guess, because its Drawing names 0106's page and not 0097's.",
+     "class": "within",
+     "why": "The task line's own condition: each guess goes on 'the pop-up whose Drawing: names 0097's drawing page'. The condition decides it, not a carve-out by the plan."
+    },
+    {
+     "id": "T26-5",
+     "block": "### T26 (page session P7's cascade, 2026-11-24: two new guesses of 0097 reached no pop-up, and one pop-up sentence had no source)",
+     "summary": "sheet/guest-quarters keeps its alcove sentence, backed by a new finding in 0104 citing two sources.",
+     "class": "within",
+     "why": "The task line offers a source or an inference label; the plan takes the first."
+    },
+    {
+     "id": "T26-6",
+     "block": "### T26 Approach (checklist part A)",
+     "summary": "The new bullet is written out and refers to no item of 0097, so it does not depend on T29's rewording.",
+     "class": "within",
+     "why": "How the bullet is written is the plan's to choose; the reader is told the same guess."
     }
    ]
   }

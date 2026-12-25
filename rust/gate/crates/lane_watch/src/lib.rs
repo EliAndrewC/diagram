@@ -7,4 +7,4 @@ pub mod watchdog;
 use l7r_gate_lane_base::{
     ask, batch_ref, git, hold, lines, locks, log, repairs, supervised, tier, waiting,
 };
-use l7r_gate_lane_dispatch::{dispatch, moves, offer};
+use l7r_gate_lane_dispatch::{dispatch, moves, offer, research};

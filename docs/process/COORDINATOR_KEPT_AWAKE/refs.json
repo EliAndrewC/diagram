@@ -122,6 +122,10 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/research.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.research_idle`"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/watchdog/restart.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_guarded`"
     },
@@ -420,6 +424,7 @@
     "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/lane_dispatch/src/dispatch/respawn.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/respawn/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/research/tests.rs",
     "rust/gate/crates/lane_watch/src/wake.rs",
     "rust/gate/crates/lane_watch/src/wake/step.rs",
     "rust/gate/crates/lane_watch/src/watchdog.rs",
@@ -439,6 +444,7 @@
     "rust/gate/crates/lane_watch/src/watchdog/progress.rs",
     "rust/gate/crates/lane_watch/src/watchdog/progress/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/progress/tests/live.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/research.rs",
     "rust/gate/crates/lane_watch/src/watchdog/restart.rs",
     "rust/gate/crates/lane_watch/src/watchdog/restart/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/stall.rs",
@@ -1314,6 +1320,10 @@
       "rule": "COORDINATOR_KEPT_AWAKE.restart_on_update"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/research/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.research_idle"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/wake.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.deliberate_stop"
     },
@@ -1379,6 +1389,10 @@
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/line/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.research_idle"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/line/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {
@@ -1408,6 +1422,10 @@
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/progress/tests/live.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/research.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.research_idle"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/restart.rs",

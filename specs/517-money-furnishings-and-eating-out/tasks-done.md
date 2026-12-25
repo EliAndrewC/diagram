@@ -1,5 +1,9 @@
 # 517-money-furnishings-and-eating-out - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
 
+- [x] T03 [kind: docs/map] S3+S4+C3, queue C: noodle shops and eating houses, ordinary restaurants, fine restaurants, a banquet with entertainers (diagram#55 Q1-Q4) (D1, D4-D7; FR-001, FR-003 to FR-011, FR-013) - briefs/s3-write.md, briefs/s4-write.md, then briefs/c3-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0526, 0527 and 0535 to 0538 are on staging (d214f6350a and before), two check rounds and the arbiter's rulings in briefs/c3-checks.md; record-owed names no new unit but 0537's translations, past their cap; the reply is on diagram#55
 - [x] T04 [kind: docs/map] What of diagram#54 waited, after T01 and T02: each `WAITS ON:` line of queue A's and queue B's handoffs (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited

@@ -352,7 +352,7 @@ fn the_session_s_walk_passes_the_runner_s_picks_over_and_the_runner_s_walk_names
 }
 
 // Catches a session that briefs by hand what promotion's runner is about to start, with no run list standing: the whole ranking is that
-// runner's, and a task it was refused is not handed back, save a light task, whose builder it does not start.
+// runner's, and a task it was refused is not handed back, save a research task, which its walk leaves to the research places.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_refusal_with_no_run_list_gives_nothing_back_to_the_session() {
@@ -396,14 +396,17 @@ fn a_refusal_with_no_run_list_gives_nothing_back_to_the_session() {
     };
     refused(pool_run::STAND_IN);
     assert_eq!(asked(), (Vec::new(), named));
-    // a documentation task is the session's: the runner starts no light builder of its own accord. Its line is read in the coordinator's
-    // tree
+    // a documentation task is the runner's as any other; a research task is none of its walk's. Its line is read in the coordinator's tree
     let own = "specs/462-efficiency-backlog/tasks.md";
     let text = std::fs::read_to_string(clone.join(own)).unwrap();
-    let tagged = text.replace("- [ ] T533 disk", "- [ ] T533 [kind: docs/tooling] disk");
     let tree = l7r_base::layout::Layout::from_common(&common).coordinator();
-    put(&tree.join(own), &tagged);
-    assert_eq!(asked().0, ["462 T533"]);
+    let tagged = |kind: &str| {
+        let line = format!("- [ ] T533 [kind: docs/{kind}] disk");
+        put(&tree.join(own), &text.replace("- [ ] T533 disk", &line));
+        asked().0
+    };
+    assert_eq!(tagged("tooling"), Vec::<String>::new());
+    assert_eq!(tagged("map"), ["462 T533"]);
     assert!(l7r_base::tool::flock(&held, "-u"));
 }
 
