@@ -937,6 +937,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T20": {
+   "section_sha256": "6fc3e0992c5598e8925bf5d9b7395263eb725570f6bc9db4afb3182172d2cf0a",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Document the hold as a new ident, DEVELOP_KEEPS_TICKED_WORK, of four rules, rather than as rules of TASK_TICK_BRANCH or NO_KNOWN_REGRESSION_LANDS",
+     "class": "within",
+     "why": "The GM asked that undocumented decisions result in a new ident or new rules, and to check whether each already exists in another decision; the plan makes that check against two neighbors and gives the distinction."
+    },
+    {
+     "id": "D2",
+     "summary": "Document two choices beyond the finding: edited_file_read_by_lines and said_once_a_state",
+     "class": "within",
+     "why": "The request is to find all of the undocumented decisions and rules and document them; these are standing choices in the same file with no card."
+    },
+    {
+     "id": "D3",
+     "summary": "Leave 'an eject reverts nothing develop holds' to RED_CHANGE_TAKEN_OFF_STAGING, T38",
+     "class": "within",
+     "why": "It stays in the feature under a named task, and documenting it here too would make the duplicate the GM warned of on 2026-12-24."
+    },
+    {
+     "id": "D4",
+     "summary": "Record that a hand-written revert is not seen by the hold, in why.md, and file nothing",
+     "class": "within",
+     "why": "The request is to document the current state and FR-006 permits documentation and comments only; the limit is stated openly and the building task asked for the lane's own ejects."
+    },
+    {
+     "id": "D5",
+     "summary": "Cite reverts.rs at each rule and its tests; name the caller snapshot.rs in ident.json without a citation",
+     "class": "within",
+     "why": "FR-005 asks for citations in the code that carries the finding. The plan places every one of the four rules in reverts.rs and cites each there; snapshot.rs only calls it and is still named in the ident's record."
+    },
+    {
+     "id": "D6",
+     "summary": "Change documents and comments alone, no tool's behavior",
+     "class": "within",
+     "why": "FR-006, and the GM's 'as a documentation task'."
+    },
+    {
+     "id": "D7",
+     "summary": "Take the rules and reasons from the code, its tests, the plan sections of the 477 tasks and the lane's log, replacing a citation that was a GUESS",
+     "class": "within",
+     "why": "FR-004: reasons come from named sources."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1855,6 +1905,58 @@
      "summary": "Comments and documents alone; the open memory-line defect stays with 493 T49",
      "class": "within",
      "why": "FR-006: no tool's behavior changes, and a fault is a task, which this one already is."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T20 (the survey's finding 02.10: promotion's hold for a reverted, promoted change is documented by no process decision)",
+    "### T20 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Document the hold as a new ident, DEVELOP_KEEPS_TICKED_WORK, of four rules, rather than as rules of TASK_TICK_BRANCH or NO_KNOWN_REGRESSION_LANDS",
+     "class": "within",
+     "why": "The GM asked that undocumented decisions result in a new ident or new rules, and to check whether each already exists in another decision; the plan makes that check against two neighbors and gives the distinction."
+    },
+    {
+     "id": "D2",
+     "summary": "Document two choices beyond the finding: edited_file_read_by_lines and said_once_a_state",
+     "class": "within",
+     "why": "The request is to find all of the undocumented decisions and rules and document them; these are standing choices in the same file with no card."
+    },
+    {
+     "id": "D3",
+     "summary": "Leave 'an eject reverts nothing develop holds' to RED_CHANGE_TAKEN_OFF_STAGING, T38",
+     "class": "within",
+     "why": "It stays in the feature under a named task, and documenting it here too would make the duplicate the GM warned of on 2026-12-24."
+    },
+    {
+     "id": "D4",
+     "summary": "Record that a hand-written revert is not seen by the hold, in why.md, and file nothing",
+     "class": "within",
+     "why": "The request is to document the current state and FR-006 permits documentation and comments only; the limit is stated openly and the building task asked for the lane's own ejects."
+    },
+    {
+     "id": "D5",
+     "summary": "Cite reverts.rs at each rule and its tests; name the caller snapshot.rs in ident.json without a citation",
+     "class": "within",
+     "why": "FR-005 asks for citations in the code that carries the finding. The plan places every one of the four rules in reverts.rs and cites each there; snapshot.rs only calls it and is still named in the ident's record."
+    },
+    {
+     "id": "D6",
+     "summary": "Change documents and comments alone, no tool's behavior",
+     "class": "within",
+     "why": "FR-006, and the GM's 'as a documentation task'."
+    },
+    {
+     "id": "D7",
+     "summary": "Take the rules and reasons from the code, its tests, the plan sections of the 477 tasks and the lane's log, replacing a citation that was a GUESS",
+     "class": "within",
+     "why": "FR-004: reasons come from named sources."
     }
    ]
   }

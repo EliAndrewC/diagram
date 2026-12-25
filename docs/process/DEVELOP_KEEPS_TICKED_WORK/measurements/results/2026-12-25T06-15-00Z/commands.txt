@@ -1,0 +1,7 @@
+# 2026-12-25T06:15Z, L=<git common dir>/l7r-lane; the log opens 2026-11-28
+jq -c 'select(.tier=="check" and .event=="run")' $L/lane.jsonl | wc -l
+jq -r 'select(.tier=="check" and .event=="run" and ((.red//[])|index("reverts-develop")))|.utc[0:10]' $L/lane.jsonl | sort | uniq -c
+jq -r 'select(.event=="owed" and .why=="reverts-develop")|.utc[0:10]' $L/lane.jsonl | sort | uniq -c
+jq -r 'select(.event=="owed" and .why=="reverts-develop")|.line' $L/lane.jsonl | grep -oE '[^ ;]+ [TS][0-9A-Z, ]*, ejected by [0-9a-f]+' | sort | uniq -c
+grep -l 'cancelled by a repair (information)' $L/attempts/check-* | wc -l
+git log staging --format='%h %cI' --grep='^477 T644'

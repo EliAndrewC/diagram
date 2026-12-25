@@ -1,0 +1,25 @@
+{
+  "label": "CONVENTION",
+  "summary": "Promotion does not move `develop` onto a `staging` where an eject has reverted work that `develop` holds",
+  "values": [
+    {"name": "AGAIN_S", "value": 60, "date": "2026-12-17", "measurement": null, "at": "rust/gate/crates/lane_tier/src/snapshot/reverts.rs:AGAIN_S#1"}
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a snapshot held for a standing revert, or a ticked task's work found missing from develop"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_tier/src/snapshot/reverts.rs reads the standing reverts of a snapshot, and snapshot.rs beside it holds develop for them"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "promotion's runs held for a standing revert, the lines said and the ejects they name, counted from the lane's log by the commands in a run's commands.txt"
+    }
+  ]
+}

@@ -21,6 +21,8 @@
   "named_by": [
     "docs/process/DEPENDENT_WAITS_FOR_REPAIR/history.md",
     "docs/process/DEPENDENT_WAITS_FOR_REPAIR/refs.json",
+    "docs/process/DEVELOP_KEEPS_TICKED_WORK/history.md",
+    "docs/process/DEVELOP_KEEPS_TICKED_WORK/refs.json",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
     "docs/process/process-decisions/part-9.md",
