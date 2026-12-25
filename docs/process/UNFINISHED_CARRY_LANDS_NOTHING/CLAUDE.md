@@ -10,16 +10,14 @@ Nothing lands over an unfinished carry-over, and a carry, hand-in or tool merge 
 - `carried_by_command`: a builder's commit reaches the tree that carries it by `make carry FROM=<worktree> [COMMIT=<sha>]`, never by
   a hand `git cherry-pick`.
 - `conflict_ruled_or_stopped`: the carry keeps both sides where each only added a `specs/*/tasks.md` list line or a
-  `plan-review.json` entry, and stops on any other conflict but the one `archived_section_wins` settles: the pick
-  is left standing, and the files and the next command are printed.
+  `plan-review.json` entry, and stops on any other conflict but the one `archived_section_wins` settles, printing the next command.
 - `carry_verified`: a carry ends by checking that nothing is in progress, unmerged or staged and that each non-spec file of the
-  commit is held; a failed check exits 1. A hand-in's form, which commits nothing, is not asked for staged paths.
+  commit is held; a failed check exits 1. A hand-in is not asked for staged paths.
 - `dropped_change_named`: a hand-in that dropped its change to a file outside `specs/` is refused until its next run names why:
   `MOVED="<file>=<the file it moved to>"`, `REVERTED="<the base's revert>"` or `RULED="<the round arbiter's trigger>"`. A name that
-  does not hold is refused. A change dropped for any other reason is put back in its file.
+  does not hold is refused.
 - `archived_section_wins`: where one side of a merge archived a plan section and the other edited it, the section leaves the open plan
   and the edit goes into its archive part; the merge does not stop for it.
 - `branch_merges_ruled_alike`: a tool's merge of `staging` and `develop` merges `specs/*/tasks.md` by task block and `specs/*/plan.md` by
   section, and lays a task block both sides hold once, also where git reports no conflict. Where the two copies of a block differ, or
-  no rule covers a conflicted path, the merge is not made. What follows is `FILING_STRAIGHT_TO_DEVELOP`'s: `conflict_laid_as_addition`
-  for a filing, `green_promoted_over_filings` for a promotion.
+  no rule covers a conflicted path, the merge is not made.

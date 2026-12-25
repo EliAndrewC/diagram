@@ -10,18 +10,21 @@
 - **Weighed**: who holds the close-out's fixed order: the main session, one defined agent (485 T56), one Rust command, the wave workflow,
   or a workflow of its own.
 - **Rejected**: the main session: one close-out took it about 25 turns.
-- **Rejected**: the defined agent, `close-out-cycle`: 85 to 142 turns a close-out spent on an order that never changes.
-- **Rejected**: one Rust command: each step's prompt is built from the replies before it, so the script would still call a shell each step.
-- **Rejected**: the wave workflow: its units are known before the run, and a close-out's are not.
+- **Rejected**: the defined agent, `close-out-cycle`: 85 to 142 turns a close-out spent on an order that never changes, 25% of five
+  close-outs' cost, 7.4M of 29.2M weighted tokens (485 T133).
+- **Rejected**: one Rust command: each step's prompt is built from the replies before it, so the script would still call a shell each step
+  (`docs/process/audits/close-out.md`).
+- **Rejected**: the wave workflow: its units are known before the run, and a close-out's are not (the same audit).
 - **Taken**: `order_is_code`.
 - **Reopens**: `close-out-runner` taking over half of the tokens in more than half of the last 20 close-outs (a GUESS).
 
 ## A text fix applied, not built (2026-12-16 to 2026-12-19, 485 T132, 490 T68, T91)
 
-- **Weighed**: a whole builder for each fix round, a builder with a slimmer brief, the agent running the close-out editing the text
-  itself, or one agent applying the verdict.
+- **Weighed**: a whole builder for each fix round, a builder with a slimmer brief, or one agent applying the verdict.
+- **Rejected**: a whole builder: each round took 14 to 59 turns and 220k to 1,142k weighted tokens, 35% of five close-outs' cost, to read the
+  builder's rules, write a plan section and pass its reviews (485 T132). A round for facts the code states cost 2.2M tokens; `fix-reader` and
+  a second apply settled six such findings, the apply in 62 seconds (`docs/process/procedures/verdict-apply.md`).
 - **Rejected**: the slimmer brief: the plan gates, the brief and the hand-in were themselves the cost.
-- **Rejected**: the agent running the close-out: its context and its model are its dispatcher's.
 - **Taken**: `text_fix_applied`; the set-aside facts read once by `fix-reader` (490 T68); a drift finding on the text sent the same way,
   since two such builder rounds took 45% of one close-out's minutes and 48% of its tokens (490 T91).
 - **Reopens**: over half of the findings set aside in more than half of the last 20 close-outs (a GUESS).
@@ -29,7 +32,8 @@
 ## Code faults filed, not fixed (2026-12-18 to 2026-12-24, 490 T80, 494 T62, 500 T87, 522 T92)
 
 - **Weighed**: fixing a code fault in the close-out that finds it, filing one task a fault, or one task a source file.
-- **Rejected**: fixing it there: 490 T73's two took 6.2 of its close-out's 11.5M tokens as well as most of its minutes.
+- **Rejected**: fixing it there: 490 T73's two took 6.2 of its close-out's 11.5M tokens and 86 of its 140 active minutes, and the new code then
+  drifted from the decision again.
 - **Rejected**: one task a fault: 490 T92's five faults of one file stopped its close-out at the feature's task cap.
 - **Rejected**: matching a fault to an open task by its key: a builder names it in other words, so 500 T77, T82 and T83 repeated open
   tasks.
@@ -40,15 +44,17 @@
 ## The scope asked before the hand-in (2026-12-19, 495 T60)
 
 - **Weighed**: asking a conversion's scope at the close-out's record alone, in the hand-in's first pass, or before the hand-in acts.
-- **Rejected**: the record alone: 495 T46 and T52 each stopped there with every review passed, and each needed the round arbiter.
-- **Rejected**: the first pass: the commit built by then holds the file, so a builder who took it out would be refused again.
+- **Rejected**: the record alone: 495 T46 and T52 each stopped there with every review passed, after 30 to 45 agents had run, and each needed
+  the round arbiter.
+- **Rejected**: the first pass: the commit built by then holds the file, so a builder who took it out would be refused again (495 T60's
+  plan section).
 - **Taken**: `scope_asked_at_hand_in`.
 - **Reopens**: a file the hand-in passed and the close-out's record refused.
 
-## A close-out made a task (2026-12-22, 500 T62; the GM's words in 500 request.md, "close-outs their own type of task")
+## A close-out made a task (2026-12-22, 500 T62; the GM's words in 500 request.md)
 
 - **Weighed**: a coordinator's script starting headless helpers in the coordinator's tree, or a docs task of the conversion's feature.
-- **Rejected**: the script: it ran outside the scheduler, in a tree the coordinator needed.
+- **Rejected**: the script: it ran in the coordinator's own tree, outside the scheduler's count of builders.
 - **Taken**: `own_docs_task`.
 - **Reopens**: conversions waiting on their close-outs while light trees stand free.
 
@@ -65,18 +71,22 @@
 
 - **Weighed**: stopping on any red of the tree, or on the close-out's own.
 - **Rejected**: any red: 500 T33's close-out stopped on a setting that `staging` held red, which `verdict-apply` had passed over twice.
-- **Taken**: `own_reds_stop`, one rule for every step.
+- **Weighed**: the whole tree checked after each small edit, or once before the filing.
+- **Rejected**: after each edit: the four checks together took a median of 113 s over 126 calls, and each edit's own filing 96 s over 87 (measured
+  2026-12-23, 500 T46's plan section).
+- **Taken**: `own_reds_stop`, one rule for every step, the whole tree judged once.
 - **Reopens**: a red passed over that the close-out had caused.
 
 ## The same text read at once (2026-12-24, no task; the GM's question and the choice in `docs/process/audits/close-out.md`)
 
 - **Weighed**: one agent at a time throughout; the reviews of one text at once; the second claims pass beside the second format run too; or
   the drift review split over several judges.
-- **Rejected**: one at a time: 24 close-outs took a median of 41 minutes.
+- **Rejected**: one at a time: 24 close-outs took a median of 41 minutes (that audit).
 - **Rejected**: the second claims pass beside the second format run: that run's fixes would leave a claim no fix round.
 - **Rejected**: several judges: one reads a whole bundle in 0.7 minutes.
 - **Taken**: `same_text_read_at_once`.
-- **Reopens**: a verdict recorded on text a later fix moved, or a median not 4 minutes lower over the next 20 close-outs (a GUESS).
+- **Reopens**: a verdict recorded on text a later fix moved, or more than half of the last 20 close-outs taking over 37 minutes (a GUESS: 4 under
+  the median of 41).
 
 ## An ident of its own (2026-12-25, 528 T12)
 

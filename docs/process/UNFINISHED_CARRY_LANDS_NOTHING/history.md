@@ -4,7 +4,6 @@
   refuse; where to ask; whether to give an escape.
 - **Taken**: `unfinished_refused` for an operation in progress, an unmerged path and a staged change; `asked_first`, before and apart
   from the first pass; `finishing_command`, with no escape. `why.md` gives the reasons.
-  Past 6 paths the code prints a command that does not run, a fault filed as 526 T65.
 - **Rejected**: no other option is recorded.
 - **Reopens**: more than 1 in 50 of the last 50 landed tasks had a landing refused over work that was not unfinished, as sessions
   report it (a GUESS), or one more landing lacks its task's code.
@@ -113,8 +112,9 @@
   unregistered, and lane-474 to lane-478 landed nothing.
 - **Taken**: `dropped_change_named`, one name for each case, each checked, for the reasons `why.md` gives.
 - **Rejected**: finding a moved change by reading the lines: of the three lines one hand-in had moved, one stood alike in its new file, so a
-  rule that guessed would pass a careless drop (477 T90).
-- **Rejected**: a list of waived files given by the builder: the ruling was scoped to two files, and a list could go past it (477 T537).
+  rule that guessed would pass a careless drop (477 T90's commit, 001f62b6e5).
+- **Rejected**: a list of waived files given by the builder: the ruling was scoped to two files (`ask:t515-hand-in`), and a list could go past it
+  (477 T537's plan section, T537-D1).
 - **Reopens**: more than 1 in 50 of the last 50 landed tasks had its hand-in committed onto `staging` by hand past a dropped change
   (a GUESS).
 
@@ -123,8 +123,9 @@
 - **Weighed**: `develop` had archived the plan sections of 477 T457 and 483 T58 at their ticks while `main` held them open and edited, so
   every handout's merge of the two stopped and landing froze.
 - **Taken**: `archived_section_wins`, as 477 T501's line rules, in the carry too, so `conflict_ruled_or_stopped` names it as its one
-  exception. Where both sides changed the same words the open side's are taken (477 T501's plan section).
-- **Rejected**: no other option is recorded.
+  exception.
+- **Rejected**: telling which side archived from the merge base: a pick's resolve has no base commit at hand, and the count of copies tells a
+  reopened task's second copy from the older one both sides hold (477 T501's plan section, decision (a)).
 - **Reopens**: an edit carried into an archive part loses words a person has to put back.
 
 ## The branches' own merges go by block and by section (2026-12-08, 477 T221, T224, T231, T233, T234 and T235)
@@ -134,15 +135,17 @@
 - **Taken**: `branch_merges_ruled_alike`, in the merge under `staging`, a filing's lay and the promotion's merge alike. Tried on six shapes
   of a block both sides hold, the old merges laid it twice in three, with no conflict reported (477 T233 and T234).
 - **Rejected**: making the tick again on `staging`'s tip: every check of the tick would run twice, on a tip whose own state can refuse
-  it, and a retry would meet the same conflict (477 T224).
+  it, and a retry would meet the same conflict (477 T224's commit, 0e5101e943; its task line proposed the option).
 - **Reopens**: a task block is laid twice or lost by a merge of the two branches.
 
 ## Where these three rules stand (2026-12-25, 528 T60)
 
-- **Weighed**: this decision, `ROUND_ARBITER_RULES_AT_TRIPWIRE`, `FILING_REPLAYED_NEVER_MERGED` and `TASK_TICK_BRANCH`, by
+- **Weighed**: where the three rules of the entries above, `dropped_change_named`, `archived_section_wins` and `branch_merges_ruled_alike`,
+  belong: this decision, `ROUND_ARBITER_RULES_AT_TRIPWIRE`, `FILING_REPLAYED_NEVER_MERGED` and `TASK_TICK_BRANCH`, by
   `docs/process/placement-checklist.md`. The hand-in's account of its tasks, surveyed with them, was weighed too.
 - **Taken**: this decision for the three: each says when work brought over is whole and when it stops, so changing one means weighing
   `carry_verified` or `conflict_ruled_or_stopped` again. The account of the tasks went to `TASK_TICK_BRANCH.hand_in_accounts_for_tasks`.
 - **Rejected**: `ROUND_ARBITER_RULES_AT_TRIPWIRE`, which says what a ruling binds, and only one of the three names rests on a ruling;
   `FILING_REPLAYED_NEVER_MERGED`, which covers a filing's own commits on `staging` and leaves the promotion's merges out.
+- **Rejected**: `TASK_TICK_BRANCH`, for the three: no reason is recorded.
 - **Reopens**: one of the three is changed for a reason that weighs neither of those two rules.

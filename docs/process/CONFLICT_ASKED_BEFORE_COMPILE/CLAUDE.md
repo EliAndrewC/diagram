@@ -8,8 +8,10 @@ A builder's work that conflicts with `staging`, or gets no answer whether it doe
 - `handed_in_trees_asked`: only a tree a builder holds and hands in onto `staging` is asked. A tree no task holds, a build half, a batch's
   fix-up and an integrate repair are not.
 - `resolution_tested`: a tree already resolving a conflict is told of a new one in one line by `make rust-test` and `make crate-checks`,
-  which go on. `make builder-checks` refuses there too.
-- `silence_refused`: no answer in `LIMIT`, 10 s (a GUESS), refuses as a conflict does, saying what the time went to. Instead: the
+  which go on. `make builder-checks` refuses there too. A tree is resolving from the stop of its `make builder-done`, `ONTO_STAGING=1` or
+  not, until a later run of it ends: the conflicts resolved, or even staged, do not end it.
+- `silence_refused`: no answer in `LIMIT`, 10 s (a GUESS), refuses all three makes, in a tree already resolving a conflict too, saying what
+  the time went to. Instead: the
   builder reports those lines, and the coordinating session mends what is slow. The limit is not raised.
 - `unaskable_goes_on`: where the question cannot be asked at all (git fails, no build of the tool stands, or one too old to know the
   question), one line says so and the make goes on.

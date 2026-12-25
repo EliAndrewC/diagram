@@ -5,10 +5,14 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
   coordinator's tree, which records the value, the reason, who and when, and commits it. No task is filed for the change; one is filed
   to make a setting of a number still fixed in the code. `make tiers` lists the settings.
 - `read_from_the_record`: every reader takes the value from the one record, `docs/settings/switches.json` of the coordinator's tree,
-  as it runs: never from its own tree's copy, nor from an environment variable. One exception: `L7R_BUILD_TOKENS` in a build's own
-  environment stands over `compiler-places` for that build.
+  as it runs: never from its own tree's copy, nor from an environment variable. `HAND_IN_BASE=` on a command is refused, naming the
+  set to run instead. Any other setting's variable is ignored where the record is read, and nothing says so. One exception: a build reads
+  `compiler-places` from the file the set writes beside the compiler tokens, and `L7R_BUILD_TOKENS` in its own environment stands over
+  that. No tool refuses a reader that takes its value
+  elsewhere: that is left to review.
 - `row_not_a_constant`: a new setting is a row of `docs/settings/knobs.json` (what it takes, its default, what it sets), and its
   reader names it as text. It has a row in the compiled `built_in.json` too only where the shared crates' own code names it.
+  No tool refuses a count written as a constant, or a built-in row nothing there names: both are left to review.
 
 **Refused** by `make tiers SET=`, nothing written: no reason, a tree other than the coordinator's, a name not on the list, a value the
 setting does not take or already has, and a pair of values another decision bars (`WORK_COMPARED_WITH_DEVELOP.starts_at_develop`). No escape: give what the

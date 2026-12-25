@@ -20,8 +20,9 @@ code, while its task can already be ticked, so a landing puts the tick on main w
   `HISTORY_NEVER_REWRITTEN` owns the pass its guard gives the rebase's command. The code falls short in one case: a refusal
   names at most 6 paths (a GUESS) and then "and <n> more", and those words stand inside the printed `git add` or `git restore`
   command too, so past 6 paths it does not run as printed. Name every path by hand there.
-- `filing_spares_tick`: a tick stages the archive files it writes, so without the pass every filing after a tick was refused and
-  the session had to commit by hand first. The pass stops at the archive files and the roll-over because neither is a commit
+- `filing_spares_tick`: a tick stages the archive files it writes, so a filing after a tick would otherwise be refused for the
+  project's own writes. An archive file is known by its path alone: a feature's `plan-done.md`, its `tasks-done.md` or anything under its
+  `archive/`, so one staged by hand passes too. The pass stops at the archive files and the roll-over because neither is a commit
   somebody began: the archive files are the tick's own writes, and a roll-over changes no byte of its file as it reads. Any other
   staged path is refused as at a landing. In the landing and the push nothing is spared; no source says why.
 - `carried_by_command`: a hand cherry-pick that stops on a task list conflict can be left unfinished. The rule covers a commit
@@ -43,7 +44,8 @@ code, while its task can already be ticked, so a landing puts the tick on main w
   a builder's commit is kept under is not deleted. There is no escape. Where `make land` ran the carry, it stops before anything
   lands and says the step: finish by hand what the carry names, run `make carry COMMIT=<sha>`, then land again. A `make carry` run
   by hand names what failed and prints no step. A file counts as held where HEAD already has the commit's change to it, or where
-  the base deleted it and the resolution kept it deleted, since neither loses work. Spec files are left out of the question; no
+  the base deleted it and the resolution kept it deleted, since neither loses work. A file the work moved is followed back to the path the
+  base deleted, and is held where its copy changed only paths; with any other change it is refused. Spec files are left out of the question; no
   source says why. A hand-in's apply leaves its own paths staged by design.
 - `dropped_change_named`: `carry_verified` reads a file whose change is missing as dropped, and a right resolution can look the same
   as a careless one that took the base's side whole. No reading of the lines tells them apart, so the one who resolved it names the
@@ -55,10 +57,12 @@ code, while its task can already be ticked, so a landing puts the tick on main w
     of the code it belongs to.
   - `RULED=` is for a change the base already holds in a form of its own. The round arbiter's ruling must be `continue` or `accept`,
     and only the files its own words name are waived, by their path or its last two components or more: the waiver is the arbiter's, not
-    the builder's. The commit's message names the ruling.
+    the builder's. A bare file name waives nothing, being too loose to scope a waiver; two is the form the first such ruling wrote, a
+    choice and not a measurement. The commit's message names the ruling.
 
   Every other check of the hand-in still runs. Without these ways through, such work could only be committed onto `staging` by hand,
-  past all of those checks. `make carry` takes none of the three. Files under `specs/` are left out as `carry_verified` leaves them out.
+  past all of those checks. `make carry` takes none of the three; no source says why. Files
+  under `specs/` are left out as `carry_verified` leaves them out.
 - `archived_section_wins`: a tick archives a finished section on one branch while the other still holds it open, which is ordinary,
   and a stop there holds every later merge of the two until a person settles it. The edit is kept where the section now stands.
   It covers every merge of a plan by section: the carry, the hand-in, the filing, the promotion and the pull of `main`. The side whose
@@ -72,5 +76,6 @@ code, while its task can already be ticked, so a landing puts the tick on main w
   no rule can choose between two edits. It covers the merge under `staging` of what goes onto `develop`, a filing's lay onto
   `develop` and the promotion's merge with the filings `develop` took meanwhile. A few other record files have a rule there (the
   archive's index and parts, a `refs.json`, words or lines one side only added); code has none, and no source weighs one for it. An id that
-  a side already held twice is not this merge's doing and is left standing. There is no escape, and nothing needs
+  a side already held twice is not this merge's doing and is left standing. What follows a merge not made is `FILING_STRAIGHT_TO_DEVELOP`'s:
+  `conflict_laid_as_addition` for a filing, `green_promoted_over_filings` for a promotion. There is no escape, and nothing needs
   doing: the refusal names the path, and the work is taken up again without anyone's step.

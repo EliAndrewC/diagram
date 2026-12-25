@@ -7,7 +7,8 @@
 - **Rejected**: `staging` merged into the tree unasked: the builder would not know its tree had moved.
 - **Taken**: `conflict_refused` in `make builder-checks` alone, with its escape; `hand_in_question`, `handed_in_trees_asked` and
   `unaskable_goes_on`. An ask past 10 s was given up and the make went on.
-- **Reopens**: a hand-in that passed where this refused, or `STAGING_CONFLICT_OK` taken in more than 5 of the last 50 landed tasks (a GUESS).
+- **Reopens**: a hand-in that passed where this refused, or `STAGING_CONFLICT_OK` taken in more than 5 of the last 50 landed tasks (a GUESS;
+  a bound, as `measurements/CLAUDE.md` says).
 - **Measurements**: of 74 hand-ins from 19:58Z on 2026-12-23 to 00:23Z, 18 were refused for a conflict, in 13 of 40 tasks; 7 of those
   compiled and tested again (the coordinating session's count).
 

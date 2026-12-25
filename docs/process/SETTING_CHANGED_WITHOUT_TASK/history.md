@@ -1,7 +1,8 @@
 ## The branches' knobs read from one record (2026-11-28, 461 T130)
 
 - **Weighed**: the hand-in's base given as a variable on a command, or kept in one record that every tree reads.
-- **Rejected**: the variable: the hand-in would move to another base while the Stop rule and the handout kept the old one.
+- **Rejected**: the variable: the hand-in would move to another base while the Stop rule and the handout kept the old one (461 T130's plan section,
+  which gives it as plan D19's reason).
 - **Taken**: `read_from_the_record`, for the three branches' knobs alone; `HAND_IN_BASE=` on a command is refused, naming the set.
 - **Reopens**: a reader that must hold a value of its own, which the record cannot give it.
 
@@ -9,21 +10,26 @@
 
 - **Weighed**: a task for each change of a number, as 499 T80 was filed to raise the light builders from 2 to 4, or a setting that the
   coordinating session changes itself.
-- **Rejected**: a task for each: the GM's word on it is in `specs/499-lane-builder-followups-7/request.md`, under RN-222.
+- **Rejected**: a task for each: a number moved often cost a filed, built and landed task every time (the GM's ruling, RN-222, in
+  `specs/499-lane-builder-followups-7/request.md`).
 - **Taken**: `set_without_a_task`, as a general rule for the settings of every process decision. The rows still wanted are 499 T83's.
 - **Reopens**: the GM's word, or a setting moved by mistake that a review would have stopped.
 
 ## The list of settings is a file (2026-12-23, 519 T27, on 519 T23's measurement)
 
 - **Weighed**: the list kept as a constant of the lane's shared crate, moved to a crate fewer others are built on, or read from a file.
-- **Rejected**: the constant, for its compiles; and the move, which saved 3.07M recompiled lines where the file saved 4.38M.
+- **Rejected**: the constant: a new setting, or a better word about an old one, recompiled 63 crates, and 10 of that file's 12 commits in three
+  days did only that (measured 2026-12-23).
+- **Rejected**: the move, which saved 3.07M recompiled lines where the file saved 4.38M
+  (`docs/records/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md`).
 - **Taken**: `row_not_a_constant`, with the built-in rows for a tree that has no list or an older one.
 - **Reopens**: a build found to read a setting wrongly because the list and the built-in rows disagree.
 
 ## The compiler places set for every build at once (2026-12-23, commit 0c081e57d2, 499 T83)
 
 - **Weighed**: `L7R_BUILD_TOKENS` handed by the lane's runner to each builder it starts, or a recorded setting.
-- **Rejected**: the variable as the way to set the count: a new count meant a restart of the runner.
+- **Rejected**: the variable as the way to set the count: a new count meant a restart of the runner
+  (`docs/process/audits/build-slot/part-8.md`).
 - **Taken**: the setting `compiler-places`, and with it the one exception of `read_from_the_record`.
 - **Reopens**: builds that share the pool are found counting it differently.
 
