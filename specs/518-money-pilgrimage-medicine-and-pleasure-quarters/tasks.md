@@ -10,9 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [x] T10 [kind: docs/map] The close, once the three queues, T04, T06 and T08 have landed, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the handoffs' lines, and make impl-check F=518 reports nothing missing (D1, D7; FR-005)
-      research: rendering
-      verify: DONE. `implementation-check.md` written, 26 lines, and `make impl-check F=518` reports nothing missing (2026-12-24); all twelve archive searches ran, and 518a-2's unread tail was covered by its words alone (briefs/f1-handoff.md, Session T10)
 - [ ] GM review (make gm-reviewed F=518) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
