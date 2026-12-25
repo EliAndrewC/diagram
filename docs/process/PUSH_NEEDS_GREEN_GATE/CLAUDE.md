@@ -2,6 +2,11 @@ A push to main carries only code that a green gate has seen
 
 - `stamped_on_green`: a gate that goes green keeps a stamp of what it ran over, an area at a time. A red one keeps none,
   nor does a `make hooks-test` whose hook paths changed while it ran: run it again.
+- `too_fast_refused`: `make done` records no green, and stamps nothing it did not find verified, where it is a dry run (`make -n`) or
+  ended too soon to have done its work: under 5 s, or, for a run that reuses no result, under 10% of its pinned baseline. No escape:
+  run the gate for real.
+- `floor_tried_on_record`: `make static` fails where that floor would pass either of the two dry runs once recorded green, or where
+  any other green run on record that reused nothing took under 2% of its day's median. Look at the run it names.
 - `unstamped_refused`: the push refuses each area whose files changed since `origin/main` with no stamp of their content. Run the gate
   it names, then push again: `make done` for engine code, `make hooks-test` for the guards and their tools, `make page-check` for
   the page's assets.

@@ -14,7 +14,7 @@ const DRY_RUNS: [&str; 2] = ["2026-09-05T18:01:45", "2026-09-05T18:07:40"];
 // PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted
 const RUNS_LEAST: usize = 100;
 // A run under this share of its day's median is implausible.
-// PROCESS: GUESS - no process decision owns this scan yet.
+// PROCESS: PUSH_NEEDS_GREEN_GATE.floor_tried_on_record
 const SHARE: f64 = 0.02;
 
 // Every JSON file at any depth under `dir`.
@@ -122,6 +122,7 @@ mod tests {
 
     // Would catch a floor that no longer refuses the known dry runs, a new run as fast as they were, and a store with no record in it.
     // Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
+    // Asserts PUSH_NEEDS_GREEN_GATE.floor_tried_on_record.
     #[test]
     fn the_known_dry_runs_are_refused_and_a_new_one_or_a_low_floor_is_named() {
         let dir = tree(400);

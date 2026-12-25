@@ -11,6 +11,8 @@ use super::Outcome;
 
 // The name its runs are recorded under in the `usage_log`.
 pub(super) const USAGE_LOG_TOOL: &str = "check-run-plausible";
+// No gate does its work in fewer seconds than this.
+// PROCESS: PUSH_NEEDS_GREEN_GATE.too_fast_refused
 const ABSOLUTE_MIN: u64 = 5;
 
 // The pinned baseline the ratchet table keeps for this target.
@@ -19,6 +21,7 @@ fn baseline(root: &Path, target: &str) -> Option<u64> {
     u64::try_from(b).ok().filter(|b| *b > 0)
 }
 
+// PROCESS: PUSH_NEEDS_GREEN_GATE.too_fast_refused
 fn floor_for(root: &Path, target: &str) -> Option<u64> {
     baseline(root, target).map(|b| ABSOLUTE_MIN.max(b / 10))
 }

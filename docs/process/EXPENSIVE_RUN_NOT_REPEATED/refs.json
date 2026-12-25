@@ -116,6 +116,7 @@
     "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
     "docs/process/ONE_AGENT_PER_JOB/history.md",
     "docs/process/ONE_AGENT_PER_JOB/refs.json",
+    "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",

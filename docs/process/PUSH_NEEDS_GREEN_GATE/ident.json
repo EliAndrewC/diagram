@@ -8,9 +8,27 @@
       "date": "2026-12-07",
       "measurement": 1,
       "at": "rust/gate/crates/tree/src/stamp.rs:STAMP_KEEP"
+    },
+    {
+      "name": "ABSOLUTE_MIN",
+      "value": 5,
+      "date": "2026-12-25",
+      "measurement": 2,
+      "at": "rust/gate/crates/checks/src/checks/run_plausible.rs:ABSOLUTE_MIN"
+    },
+    {
+      "name": "SHARE",
+      "value": 0.02,
+      "date": "2026-12-25",
+      "measurement": 3,
+      "at": "rust/gate/crates/checks/src/checks/run_plausible/history.rs:SHARE"
     }
   ],
   "triggers": [
+    {
+      "kind": "event",
+      "case": "a gate that did no work is recorded green, or a true green gate is refused as too fast"
+    },
     {
       "kind": "event",
       "case": "code that no green gate saw reaches main with no GATE_STAMP_OK in the guard log"
@@ -35,6 +53,10 @@
     },
     {
       "kind": "tool",
+      "what": "rust/gate/crates/checks/src/checks/run_plausible.rs, asked by the Makefile's done before it records a green, and its history.rs, a scan of make static"
+    },
+    {
+      "kind": "tool",
       "what": "the push's table (rust/gate/crates/cohort/src/push.rs), run by scripts/sync-with-main.sh, refuses; make land (rust/gate/crates/land_run/src/long_runs.rs) runs the gates named"
     }
   ],
@@ -45,6 +67,10 @@
     }
   ],
   "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/checks/src/checks/run_plausible/history.rs::the_records_are_read_at_every_depth_of_the_store",
+      "why": "how the store's files are read"
+    },
     {
       "tests": "rust/gate/crates/cohort/src/push/tests.rs",
       "why": "how the push runs its table of checks, keeps its passes and words a refusal; the stamp's two rows only call the command tested in the tree crate"

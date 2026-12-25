@@ -15,6 +15,7 @@ fn ask(dir: &std::path::Path, flags: &str, words: &[&str]) -> super::Outcome {
     cli(&owned, dir, flags)
 }
 
+// Asserts PUSH_NEEDS_GREEN_GATE.too_fast_refused.
 #[test]
 fn a_dry_run_may_not_record_and_only_the_flag_word_says_so() {
     assert!(check(&root(), "done", 320.0, "n", "full")
@@ -26,6 +27,7 @@ fn a_dry_run_may_not_record_and_only_the_flag_word_says_so() {
     );
 }
 
+// Asserts PUSH_NEEDS_GREEN_GATE.too_fast_refused.
 #[test]
 fn a_run_below_the_floor_may_not_record_and_an_incremental_run_has_the_absolute_floor() {
     let dir = root();
@@ -38,6 +40,7 @@ fn a_run_below_the_floor_may_not_record_and_an_incremental_run_has_the_absolute_
     assert_eq!(check(&dir, "no-such-target", 0.0, "", "full"), None);
 }
 
+// Asserts PUSH_NEEDS_GREEN_GATE.too_fast_refused.
 #[test]
 fn the_floor_is_derived_from_the_pinned_ratchet_baseline() {
     let dir = root();
@@ -49,6 +52,7 @@ fn the_floor_is_derived_from_the_pinned_ratchet_baseline() {
     assert_eq!(baseline(&scratch("no-ratchet"), "done"), None);
 }
 
+// Asserts PUSH_NEEDS_GREEN_GATE.too_fast_refused.
 #[test]
 fn the_reuse_path_is_guarded_too_and_the_command_line_says_how_to_use_it() {
     let dir = root();

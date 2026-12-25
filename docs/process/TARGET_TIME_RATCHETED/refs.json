@@ -81,6 +81,8 @@
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/refs.json",
     "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
     "docs/process/MEMORY_BOUGHT_WITH_TIME/refs.json",
+    "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+    "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
     "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/measurements/results/2026-12-24T15-04-19Z/found.txt",
     "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/refs.json",
     "docs/process/STALE_TERMS_SEARCHED/history.md",

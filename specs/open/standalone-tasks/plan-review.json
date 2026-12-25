@@ -12,6 +12,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "round-arbiter"
+  },
+  "### S14 (the floor under a gate's time had no process decision)": {
+   "sha256": "68eedd36f86cdcaca9cd00572ce9b38e399e3f46257d4c29be4074d929e8474c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S14 Approach (checklist part A)": {
+   "sha256": "4f13eaf44da1f58a074b689fcc71605905bc7e6b7ad1077855a180b8f0f017e1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -212,6 +224,58 @@
    ],
    "tasks": [
     "S5"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S14 (the floor under a gate's time had no process decision)",
+    "### S14 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "S14-D1",
+     "summary": "Both the floor and the scan are placed under PUSH_NEEDS_GREEN_GATE, as rules too_fast_refused and floor_tried_on_record, not a new ident",
+     "class": "within",
+     "why": "The task asks that SHARE be placed with the floor of run_plausible.rs by the placement checklist; this does it, both together, with the idents weighed recorded in history.md."
+    },
+    {
+     "id": "S14-D2",
+     "summary": "ABSOLUTE_MIN is cited too and its baseline line pruned",
+     "class": "within",
+     "why": "It is the floor the task says to place SHARE with; this widens nothing beyond the named concern and narrows nothing."
+    },
+    {
+     "id": "S14-D3",
+     "summary": "RUNS_LEAST stays under CHECK_PROVEN_TO_FIRE",
+     "class": "within",
+     "why": "It already has a decision; the task names only the setting that has none."
+    },
+    {
+     "id": "S14-D4",
+     "summary": "SHARE 0.02 and ABSOLUTE_MIN 5 s keep their values; documents and comments alone, no code",
+     "class": "within",
+     "why": "The task asks for a placement, not a new value; the plan gives the measured gap each number stands in, with date and method."
+    },
+    {
+     "id": "S14-D5",
+     "summary": "The floor by baseline meets no run of today, since every make done is recorded incremental; written in why.md, not changed",
+     "class": "within",
+     "why": "The task asks for no change of behavior, and on the plan's own account no wrong outcome is left: the known dry runs took 3 s and 4 s, under the 5 s absolute floor, while the fastest real incremental run took 7 s, under what 0.02 of the day's median comes to (about 8 s from the same figures), so extending the baseline floor to such runs would refuse real work."
+    },
+    {
+     "id": "S14-D6",
+     "summary": "Other sites of the cause are looked for in the same concern alone",
+     "class": "within",
+     "why": "The task names one setting; a sweep of every GUESS setting without an ident is not asked for."
+    },
+    {
+     "id": "S14-D7",
+     "summary": "Done means no setting of the check is marked GUESS or stands in the citation baseline, with make builder-checks clean",
+     "class": "within",
+     "why": "It covers the setting named and the floor beside it, and is no less than the task's words."
+    }
    ]
   }
  ],

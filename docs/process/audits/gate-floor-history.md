@@ -15,4 +15,5 @@ covers: RUNS_LEAST
 ---
 
 `RUNS_LEAST` = 100. The refusal names its cure: `make records-move` or `make state-restore` fills the store. The share under which a run
-is implausible beside its day's median (`SHARE`, 0.02, a GUESS) stands beside it in the same file.
+is implausible beside its day's median (`SHARE`, 0.02) stands beside it in the same file
+and is `docs/process/PUSH_NEEDS_GREEN_GATE/`'s.

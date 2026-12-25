@@ -55,6 +55,16 @@
 - **Reopens**: 524 T32's choice between giving `make page-check` its tests and dropping the area, and 524 T33's between deleting the
   browser stamp and giving it a reader. `why.md` tells the faults, under `stamped_on_green` and `skip_key_never_owed`.
 
+## A gate too fast to have worked (2026-09-05, commit 584243a492; 449 T070)
+
+- **Weighed**: a dry run of `make done` had recorded itself green, which was all a push then asked. How to tell a run that did no work:
+  the flag, the time, or both; and against what the time is held.
+- **Taken**: `too_fast_refused`, by flag and time, and `floor_tried_on_record`. Once every gate reused results, 449 T070 held `make done`
+  to `ABSOLUTE_MIN` alone: the 40 s floor had refused true green runs of 13 to 22 s.
+- **Rejected**: one fixed floor for a full run, wrong in both directions as the gate's time moves; a search for `n` anywhere in make's
+  flags, which would refuse a run for a letter in its `REASON=`.
+- **Reopens**: a run that did no work recorded green, or a true one refused.
+
 ## The landing runs the gates named (2026-10-20, 405 T33)
 
 - **Weighed**: one command for one task or several, with every cheap refusal first and together, then the gates whose records do not
@@ -128,3 +138,17 @@
 - **Rejected**: every kept suite run again before the push, which undoes the keep; the push let by on the kept suites' own marks, a
   second reading of what a stamp says.
 - **Reopens**: a landing refused beside kept suites, its gate and its push told of different attempts.
+
+## Where the floor under a gate's time belongs (2026-12-25, S14)
+
+- **Weighed**: `PUSH_NEEDS_GREEN_GATE`, `CHECK_PROVEN_TO_FIRE`, `TARGET_TIME_RATCHETED`, `GATE_PREFLIGHT_FIRST`,
+  `EXPENSIVE_RUN_NOT_REPEATED` and an ident of its own, for the floor and for the scan that tries it on the runs on record. And whether
+  `SHARE` and `ABSOLUTE_MIN`, both a GUESS, stand where the runs on record would put them.
+- **Taken**: this decision, for both. The floor is the same rule: a green that no work stands behind is no green. The scan is weighed
+  together with it: move the floor, and what the scan must catch moves. Both numbers stay, `SHARE` in the gap between 1.0% and 9.0%,
+  `ABSOLUTE_MIN` in the one between 4 s and 7 s, as measured on that day (`measurements.jsonl`).
+- **Rejected**: `CHECK_PROVEN_TO_FIRE`, whose rule of known cases the scan applies, but for a reason that says nothing of how fast a gate
+  may be; it keeps the scan's count of runs. `TARGET_TIME_RATCHETED`, which lends the baseline and asks whether a gate got slower, not
+  whether it ran. `GATE_PREFLIGHT_FIRST`, on the order of the checks and a tree that moved. `EXPENSIVE_RUN_NOT_REPEATED`, on when a gate
+  may be skipped. An ident of its own, since this one fits.
+- **Reopens**: a true green gate under 5 s, or a run that reused nothing between 1% and 9% of its day's median.

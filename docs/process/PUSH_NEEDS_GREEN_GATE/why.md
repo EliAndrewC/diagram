@@ -18,6 +18,27 @@ That no work lands on a red gate was already the rule, but the push never knew w
   its end. The run stays green, since no suite failed, and says that it wrote no stamp. An edit put back before the suites end is not seen.
 - It has no escape of its own.
 
+## `too_fast_refused`
+
+- `make` runs the `$(MAKE)` lines of a recipe even under `-n`, so a dry run of `make done` reaches the lines that record it green with no
+  work done. Two did, in 3 s and 4 s, and each later gate found the tree verified and renewed the record.
+- The flag alone would miss any other way to do nothing, so the time is asked too. 5 s stands between the two dry runs and the fastest
+  green gate that reused results, 7 s among 822. It was a GUESS when set.
+- 10% of the baseline (a GUESS) follows the gate as it slows or quickens, where one number would soon be wrong: its daily median had run
+  from 21 s to 587 s in two weeks. Every `make done` now reuses what it can, so 5 s is the only floor it meets.
+- A gate that finds its tree verified takes no time and rightly so: there the flag alone is asked. The engine's stamp is written just before
+  that question, of content already verified.
+- It shows that something ran, not that the right things did.
+
+## `floor_tried_on_record`
+
+- The floor hangs on a baseline that people move, and one set too low would let a dry run through in silence. The two known dry runs try
+  it at each `make static`.
+- Under 2% of the day's median, a run is taken for a dry run nobody has seen. The two known stood at 0.8% and 1.0%, and the next fastest
+  of the 843 runs at 9.0%. It was a GUESS when set.
+- It judges only runs that reused nothing, and none has been recorded since 2026-11-10: a new dry run is `too_fast_refused`'s to stop.
+- A true run that it names joins the known ones in `rust/gate/crates/checks/src/checks/run_plausible/history.rs`.
+
 ## `unstamped_refused`
 
 - Each area is judged alone, since each has its own gate: a green `make hooks-test` says nothing of the engine. A change to a guard's

@@ -22,6 +22,18 @@
       "citation": "<!-- PROCESS: PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing -->"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/run_plausible.rs",
+      "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.too_fast_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/run_plausible.rs",
+      "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.too_fast_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/run_plausible/history.rs",
+      "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.floor_tried_on_record"
+    },
+    {
       "file": "rust/gate/crates/cohort/src/push.rs",
       "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.hash_tested_first"
     },
@@ -92,11 +104,13 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/CHECK_PROVEN_TO_FIRE/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/ident.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/why.md",
     "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
+    "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/CLAUDE.md",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -104,7 +118,9 @@
     "docs/process/NO_KNOWN_REGRESSION_LANDS/CLAUDE.md",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/refs.json",
     "docs/process/REVIEW_ON_GREEN_GATE/refs.json",
+    "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/audits/citation-trials/523-T83.md",
+    "docs/process/audits/gate-floor-history.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/iteration-loop.md",
@@ -118,6 +134,9 @@
     "docs/records/measurements/2026-12-24/citation-trials/PUSH_NEEDS_GREEN_GATE.md",
     "docs/records/review-ledger/2026-12-120.md",
     "l7r/diagram/interactive/CLAUDE.md",
+    "rust/gate/crates/checks/src/checks/run_plausible.rs",
+    "rust/gate/crates/checks/src/checks/run_plausible/history.rs",
+    "rust/gate/crates/checks/src/checks/run_plausible/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/land_run/src/long_runs.rs",
     "rust/gate/crates/land_run/src/long_runs/tests.rs",
@@ -138,11 +157,19 @@
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "S14"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
       "name": "405 T33"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
       "name": "444 T19"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "449 T070"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
@@ -214,6 +241,14 @@
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/run_plausible.rs"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/run_plausible/history.rs"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
       "name": "rust/gate/crates/cohort/src/push.rs"
     },
     {
@@ -259,6 +294,10 @@
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
       "name": "l7r/diagram/interactive/assets"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
+      "name": "rust/gate/crates/checks/src/checks/run_plausible/history.rs"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
@@ -345,6 +384,18 @@
     {
       "file": "l7r/diagram/interactive/CLAUDE.md",
       "rule": "PUSH_NEEDS_GREEN_GATE.unstamped_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/run_plausible.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.too_fast_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/run_plausible/history.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.floor_tried_on_record"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/run_plausible/tests.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.too_fast_refused"
     },
     {
       "file": "rust/gate/crates/cohort/src/push.rs",
