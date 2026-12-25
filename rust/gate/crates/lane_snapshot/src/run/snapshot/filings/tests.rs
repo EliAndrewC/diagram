@@ -156,3 +156,23 @@ fn a_filings_batch_pushed_ends_owing_the_session_nothing_its_mirror_s_refresh_sa
         assert_eq!(owed["info"], true);
     }
 }
+
+// An engine file `develop` moves out of the engine is an engine path it changes.
+#[test]
+fn an_engine_file_moved_out_of_the_engine_is_named() {
+    let dir = l7r_base::tempdir::TempDir::new("filings-moved");
+    let git = |args: &[&str]| {
+        let said = l7r_base::testkit::git::run(&dir.to_string_lossy(), args);
+        assert!(said.ok(), "{args:?}: {}", said.err);
+    };
+    git(&["init", "-q", "-b", "main"]);
+    std::fs::create_dir_all(dir.join("rust")).unwrap();
+    std::fs::create_dir_all(dir.join("docs")).unwrap();
+    std::fs::write(dir.join("rust/a.rs"), "fn f() {}\n").unwrap();
+    git(&["add", "-A"]);
+    git(&["commit", "-qm", "base"]);
+    git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    git(&["mv", "rust/a.rs", "docs/a.rs"]);
+    git(&["commit", "-qm", "moved"]);
+    assert_eq!(super::engine(&dir, "HEAD"), ["rust/a.rs"]);
+}

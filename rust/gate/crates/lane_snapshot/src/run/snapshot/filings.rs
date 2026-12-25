@@ -59,14 +59,17 @@ fn ran(lane: &[Value], d: &str) -> bool {
     })
 }
 
-// The engine paths `d` changes against `origin/main`.
+// The engine paths `d` changes against `origin/main`, one it moves out of the engine among them.
 fn engine(dir: &Path, d: &str) -> Vec<String> {
-    git(dir, &["diff", "--name-only", "origin/main", d])
-        .1
-        .lines()
-        .filter(|p| l7r_gate_tree::delta::is_engine(p))
-        .map(str::to_owned)
-        .collect()
+    git(
+        dir,
+        &["diff", "--no-renames", "--name-only", "origin/main", d],
+    )
+    .1
+    .lines()
+    .filter(|p| l7r_gate_tree::delta::is_engine(p))
+    .map(str::to_owned)
+    .collect()
 }
 
 // The `owed` line [`HELD`] of tip `d`, `batch` the batch that ended on it where one did.

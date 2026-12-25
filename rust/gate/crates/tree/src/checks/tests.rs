@@ -110,6 +110,18 @@ fn a_rust_only_change_starts_none_of_the_python_checks() {
     assert_eq!(needs("function-cap", &repo("needs-base")), 0);
 }
 
+// A file a check reads, moved to where it reads nothing, still starts the check: what it read is gone.
+#[test]
+fn a_file_moved_out_of_what_a_check_reads_starts_it() {
+    let dir = repo("needs-moved");
+    put(&dir, "scripts/a.py", "x = 1\n");
+    put(&dir, "docs/a.md", "a\n");
+    commit(&dir);
+    based(&dir);
+    git(&dir, &["mv", "scripts/a.py", "docs/a.py"]);
+    assert_eq!(needs("function-cap", &dir), 0);
+}
+
 #[test]
 fn needs_run_is_needs_exit_zero() {
     let dir = repo("needs-run");

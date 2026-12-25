@@ -94,13 +94,13 @@ pub fn landed(
     (sha, tick_only): (&str, &[String]),
     run: Route,
 ) -> Result<Option<String>, String> {
-    let files: Vec<String> = super::lines(&must(
-        tree,
-        &["diff", "--name-only", &format!("{sha}^"), sha],
-    )?)
-    .into_iter()
-    .filter(|p| !tick_only.contains(p))
-    .collect();
+    let parent = format!("{sha}^");
+    // a moved file by both its paths: code moved into `scripts/` is not tooling alone
+    let of = ["diff", "--no-renames", "--name-only", &parent, sha];
+    let files: Vec<String> = super::lines(&must(tree, &of)?)
+        .into_iter()
+        .filter(|p| !tick_only.contains(p))
+        .collect();
     if !tooling(&files) || !blocking(tree, sha, f) {
         return Ok(None);
     }

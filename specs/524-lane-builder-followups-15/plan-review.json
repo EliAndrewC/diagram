@@ -935,6 +935,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T12 (524 T12: process-drift in 523 T14's close-out found the route's delta blind to a moved engine file)": {
+   "sha256": "111940d59a4768240855f46af55c61c9047a87a5e8a6bfe71ae7496aaf9a56ad",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T12 Approach (checklist part A)": {
+   "sha256": "fb40a61ad40578c83baf498ffda458b800ac730873aefaa94032f4ff09ef70bd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1675,6 +1687,115 @@
      "summary": "The refusal's words stay; why.md loses the two faults and history.md takes the entry",
      "class": "within",
      "why": "The line asks for the limit in why.md to be cut with the fix."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T12 (524 T12: process-drift in 523 T14's close-out found the route's delta blind to a moved engine file)",
+    "### T12 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T12-1",
+     "summary": "compute_delta's git diff takes --no-renames, so a moved engine file's old path is listed and the push is GATED",
+     "class": "within",
+     "why": "It is the task line's own fix: code at the site it names, for the effect it names; route_by_delta's text stands."
+    },
+    {
+     "id": "T12-2",
+     "summary": "The same flag at seven sibling sites that decide from a changed-path list what is owed (stamp, checks, push, land_run, carry, filings, direct)",
+     "class": "within",
+     "why": "Widens the fix to the rest of one cause and drops nothing asked; the goal, no engine change reaching main without its gate, needs those lists right too."
+    },
+    {
+     "id": "T12-3",
+     "summary": "Pathspec-limited diffs, git diff-tree, --diff-filter=U lists, present-text readers and -M sites are left as they are",
+     "class": "within",
+     "why": "The task line names compute_delta alone, and by the stated git behavior each of these either shows the old path already or has no use for it, so no wrong outcome is left."
+    },
+    {
+     "id": "T12-4",
+     "summary": "static_runs_hooks.rs delta_crates is left: it only names crates in a hint",
+     "class": "within",
+     "why": "Outside the task line; a hint that routes and gates nothing, so the named effect (an ungated landing) cannot come of it."
+    },
+    {
+     "id": "T12-5",
+     "summary": "The BEHIND MAIN notice (clone_sync_hooks.rs ENGINE_PATH lists no rust/ path, its diff lacks the flag) is not fixed here but filed as 527 T46, to land before 527 T36",
+     "class": "within",
+     "why": "A separate fault, a wrong path list in another file, which the task line does not ask for; it decides no route, so T12's effect is closed without it, and it is disclosed and filed with an order, not dropped."
+    },
+    {
+     "id": "T12-6",
+     "summary": "A move test at each fixed site, bytes unchanged, run on the old code first",
+     "class": "within",
+     "why": "Shows each fixed site catches what it is meant to catch."
+    },
+    {
+     "id": "T12-7",
+     "summary": "No card and no guard wording changes; the code comes to the decision",
+     "class": "within",
+     "why": "The task line: the decision's text stands, fix: code."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T12 (524 T12: process-drift in 523 T14's close-out found the route's delta blind to a moved engine file)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T12-a",
+     "summary": "compute_delta's diff takes --no-renames, so a moved engine file's old path is listed and the push is GATED",
+     "class": "within",
+     "why": "It is the task line's stated fault and its fix: code."
+    },
+    {
+     "id": "T12-b",
+     "summary": "The same flag at the seven other sites that decide from a changed-path list what is owed",
+     "class": "within",
+     "why": "Same cause, each fix only makes a check see more; nothing asked for is dropped."
+    },
+    {
+     "id": "T12-c",
+     "summary": "own_tick.rs in_commit takes the flag too, so a file the tick archives does not show its old path as the work's",
+     "class": "within",
+     "why": "Keeps the existing leave-out of the tick's own paths consistent with the list it is subtracted from; without it the flag would refuse a tooling-only [blocking] hand-in its route. It exempts no engine path the work changed."
+    },
+    {
+     "id": "T12-d",
+     "summary": "in_commit is read against the index as the work staged it, in place of HEAD",
+     "class": "within",
+     "why": "It attributes to the tick only what the tick wrote after the work was staged, so an engine file the work moved stays in the judged list. This closes a gap T12-c would open; it carves out nothing."
+    },
+    {
+     "id": "T12-e",
+     "summary": "Sites left as they are: pathspec-limited diffs, diff-tree, --diff-filter=U, present-text lists, -M sites",
+     "class": "within",
+     "why": "By the stated reasons none of them loses an old path it decides from, so the fault does not exist there."
+    },
+    {
+     "id": "T12-f",
+     "summary": "static_runs_hooks.rs delta_crates left: it only names crates in a hint",
+     "class": "within",
+     "why": "It routes and gates nothing, and the parent module's edit names the crate; no wrong outcome is left."
+    },
+    {
+     "id": "T12-g",
+     "summary": "Tests move a file out with unchanged bytes at each fixed site and are run on the old code first",
+     "class": "within",
+     "why": "Shows the fault and its fix at every site; omits none of the fixed ones."
+    },
+    {
+     "id": "T12-h",
+     "summary": "route_by_delta stands as written; no card changes",
+     "class": "within",
+     "why": "The task line says the decision's text stands and the code is what is fixed."
     }
    ]
   }

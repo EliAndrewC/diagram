@@ -187,14 +187,18 @@ impl Delta {
 }
 
 // PROCESS: PAID_CI_RUN_CONDITIONS.route_by_delta
-// What our own commits changed since we diverged from `base_ref`.
+// What our own commits changed since we diverged from `base_ref`. A moved file is listed by both its paths (`--no-renames`): by its new
+// one alone, engine code moved to `docs/` would leave the delta with no engine path and land with no gate.
 //
 // # Errors
 //
 // Where what it reads, writes or runs fails: the error says which and why.
 pub fn compute_delta(root: &Path, base_ref: &str) -> Result<Delta, String> {
     let base = merge_base(root, base_ref)?;
-    let listed = git(root, &["diff", "--name-only", &base, "HEAD"])?;
+    let listed = git(
+        root,
+        &["diff", "--no-renames", "--name-only", &base, "HEAD"],
+    )?;
     let mut files: Vec<String> = listed
         .lines()
         .filter(|f| !f.trim().is_empty())

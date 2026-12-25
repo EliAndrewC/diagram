@@ -120,6 +120,41 @@ fn a_hand_in_not_tagged_blocking_or_not_tooling_only_never_runs_the_route() {
     assert!(seam.0.borrow().is_empty());
 }
 
+// Code moved into `scripts/` is not tooling only: the hand-in takes the code away from where it stood.
+#[test]
+fn a_blocking_hand_in_that_moves_code_into_tooling_never_runs_the_route() {
+    let (_dir, root, tree) = world("direct-moved", "[blocking] a fix");
+    commit(&root, "the code", &[("rust/x.rs", "fn f() {}\n")]);
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    handed_out(&root, &tree);
+    std::fs::remove_file(tree.join("rust/x.rs")).unwrap();
+    put(&tree, "scripts/x.rs", "fn f() {}\n");
+    let seam = Seam::set(Ok(String::new()));
+    landed(&handed(&tree, "staged", &clear));
+    assert!(seam.0.borrow().is_empty());
+}
+
+// The task's own file the tick moves to the archive is the tick's by both its paths, and the hand-in is still tooling only.
+#[test]
+fn a_file_the_tick_moved_keeps_a_blocking_tooling_hand_in_on_the_route() {
+    let (_dir, root, tree) = world("direct-tick-moves", "[blocking] a fix");
+    let own = "---\nid: F9001.T01\ntitle: a fix\nkind: local/tooling\nblocking: yes\n---\n";
+    let index = "# Tasks\n\n- [ ] T02 [blocking] another's\n";
+    let files = [
+        ("specs/9001-x/tasks.md", index),
+        ("specs/9001-x/tasks/F9001.T01.md", own),
+    ];
+    commit(&root, "the task in a file of its own", &files);
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    handed_out(&root, &tree);
+    put(&tree, "scripts/x.sh", "fixed\n");
+    let seam = Seam::set(Ok(String::new()));
+    landed(&handed(&tree, "staged", &clear));
+    let gone = ["show", "--no-renames", "--format=", "--name-only", DONE];
+    has(&git(&root, &gone), "specs/9001-x/tasks/F9001.T01.md");
+    assert_eq!(seam.0.borrow()[0].1, ["scripts/x.sh"]);
+}
+
 #[test]
 fn the_production_route_runs_the_script_in_the_coordinator_s_tree_with_the_commit() {
     let dir = TempDir::new("direct-route");

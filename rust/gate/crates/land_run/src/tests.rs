@@ -578,3 +578,18 @@ fn a_landing_waits_with_freed_memory_given_back() {
         fx.land.run(&["sh", "-c", script], &[]).unwrap().1
     }));
 }
+
+// A map moved out of the pool is an engine delta, its old path named beside its new one.
+#[test]
+fn a_map_moved_out_of_the_pool_is_an_engine_delta() {
+    let fx = fx("long-moved");
+    fx.in_delta("pool/a.json", "{\"a\": 1}\n");
+    git(&fx.root, &["push", "-q", "origin", "HEAD:main"]);
+    std::fs::remove_file(fx.root.join("pool/a.json")).unwrap();
+    fx.in_delta("docs/a.json", "{\"a\": 1}\n");
+    assert_eq!(
+        fx.land.delta_names().unwrap(),
+        ["docs/a.json", "pool/a.json"]
+    );
+    assert_eq!(fx.land.engine_delta(), Ok(true));
+}

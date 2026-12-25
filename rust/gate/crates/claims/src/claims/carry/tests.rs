@@ -186,6 +186,18 @@ fn a_delta_with_engine_code_files_into_the_active_feature() {
         .contains("filed into 406-other T02"));
 }
 
+// A module moved out of the engine is a change of the engine, though its new path is none of it.
+#[test]
+fn a_module_moved_out_of_the_engine_is_engine_code() {
+    let root = crate::claims::tests::fixture_with("claims-carry-moved", &|r| {
+        put(r, "rust/phases/src/m.rs", "pub const GAP: u32 = 12;\n");
+    });
+    commit_as_origin(&root, "a module");
+    std::fs::create_dir_all(root.join("docs")).unwrap();
+    git(&root, &["mv", "rust/phases/src/m.rs", "docs/m.rs"]);
+    assert!(touches_engine(&root));
+}
+
 #[test]
 fn a_comment_or_an_added_module_is_engine_code_and_a_python_file_is_not() {
     // Asserts RESEARCH_CLAIMS_CHECKED.carried_filed.

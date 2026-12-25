@@ -6,7 +6,7 @@ module; a file's first lines say what its case shows. A case that crosses two st
 
 | the step | the cases, in `tests/` |
 |---|---|
-| the hand-in | `hand_in.rs` first; `hand_in_green.rs` the builder's green confirmed, `cut_call.rs` a call cut at its time limit, `onto_staging.rs` a tree brought onto `staging` and no further, `archive_rollover.rs` the base's archive rolled over meanwhile, `fix.rs` an arbiter's tooling fix, ejected again once promoted, `claims_owed.rs` a check owed, `closing.rs` a conversion with its close-out, `last_check.rs` a green check not run again |
+| the hand-in | `hand_in.rs` first; `hand_in_green.rs` the builder's green confirmed, `cut_call.rs` a call cut at its time limit, `onto_staging.rs` a tree brought onto `staging` and no further, `archive_rollover.rs` the base's archive rolled over meanwhile, `direct.rs` a [blocking] one that moves code into tooling, held for the promotion, `fix.rs` an arbiter's tooling fix, ejected again once promoted, `claims_owed.rs` a check owed, `closing.rs` a conversion with its close-out, `last_check.rs` a green check not run again |
 | a filing | `filing.rs` first; `replay.rs` two writers of `staging`, `moved.rs` a task named by its old feature, `priority.rs` one put first as it is filed |
 | the coordinator's tick | `tick.rs` |
 | promotion | `promotion.rs` first; `develop_fix.rs` a fix put onto `develop` ahead of the change before it, `lock_wait.rs` a wait on a lock, `stray.rs` a prefix red on another case of its suite |
