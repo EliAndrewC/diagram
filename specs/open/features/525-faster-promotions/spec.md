@@ -128,7 +128,8 @@ is validation's alone.
   check-3863.
 - check-4001: the same three tests, but `develop` passed. The cause of both was the machine: another `awk` had been installed at 16:50Z, and
   was mended by hand between the batch's run and `develop`'s (the session's account). `develop`'s code was
-  the same in both answers. A pass on `develop` is read as the batch's fault. Only a mend that reached `staging` in time ended the search for a culprit.
+  the same in both answers. A pass on `develop` is read as the batch's fault. Only a mend that
+  reached `staging` in time ended the search for a culprit.
 - check-4003 was no such case. The failing test came with the batch's last change, so `develop` does not hold it and its pass said nothing;
   the record named the right change. Point 1 answers it.
 
@@ -196,7 +197,7 @@ task or the word that it is left.
   check added with no place given runs before the compiling where it takes seconds.
 - **SC-005** (FR-009): a table made wrong, its crate unchanged, is told while the compiling still goes on.
 - **SC-006** (FR-010, FR-011): check-4000 and check-4001, replayed, charge nobody and are promoted; check-4003 is promoted by FR-001.
-- **SC-007** (FR-012): for each failure the log says who or what is at fault, or that a search has begun, within 10 minutes (GUESS) of the failed
+- **SC-007** (FR-012): for each failure the log says who or what is at fault, or that a search has begun, within ten minutes (GUESS) of the failed
   test in 19 of 20.
 - **SC-008** (FR-013, FR-014, FR-015): the gap of 2026-12-25 is accounted for to the minute, and each fix filed names the part of the result it
   rests on.
