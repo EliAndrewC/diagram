@@ -27,6 +27,7 @@ const CARRIED: &str = "claims-carried.jsonl";
 impl Land {
     // The rows the carry or the known drifts wrote into `paths` (relative to the root), filed onto `staging` under `message` and the
     // tree put back to its HEAD for `paths`; at a hand-in left in the tree for its commit.
+    // PROCESS: LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging
     pub(super) fn file_records(&self, paths: &[String], message: &str) -> Result<(), String> {
         if self.hand_in.borrow().is_some() {
             return Ok(());
@@ -83,6 +84,7 @@ impl Land {
     }
 
     // Each of `paths` put back as HEAD holds it, removed where HEAD lacks it.
+    // PROCESS: LANDING_WRITES_NO_TRACKED_FILE.landing_tree_put_back
     fn put_back(&self, paths: &[String]) -> Result<(), String> {
         for rel in paths {
             if self.at_head(rel)?.is_some() {

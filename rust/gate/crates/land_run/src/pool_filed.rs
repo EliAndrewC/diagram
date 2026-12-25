@@ -19,6 +19,7 @@ const POOL: &str = "pool/";
 impl Land {
     // What a gate run (`why`: `gate`, `cohort`) regenerated under `pool/`, filed onto `staging` and put back in the landing's tree;
     // a line said where any was.
+    // PROCESS: LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging
     pub(super) fn file_regenerated(&self, why: &str) -> Result<(), String> {
         let status = [
             "git",
@@ -51,6 +52,7 @@ impl Land {
         } else {
             Some("no staging to file onto".to_owned())
         };
+        // PROCESS: LANDING_WRITES_NO_TRACKED_FILE.landing_tree_put_back
         self.run(&["git", "checkout", "-q", "HEAD", "--", POOL], &[])?;
         self.run(&["git", "clean", "-fdq", "--", POOL], &[])?;
         let named = paths.join(", ");

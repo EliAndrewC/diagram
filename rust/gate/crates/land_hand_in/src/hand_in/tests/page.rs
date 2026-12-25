@@ -26,6 +26,7 @@ fn with_page(
     (dir, root, tree)
 }
 
+// Asserts LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in.
 #[test]
 fn a_hand_in_that_changes_the_makefile_commits_its_page_regenerated() {
     let (_dir, root, tree) = with_page("hand-in-page");
@@ -56,6 +57,7 @@ fn a_hand_in_that_changes_the_makefile_commits_its_page_regenerated() {
     );
 }
 
+// Asserts LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in.
 #[test]
 fn a_hand_in_that_leaves_the_makefile_alone_leaves_the_page_alone() {
     let (_dir, root, tree) = with_page("hand-in-page-alone");

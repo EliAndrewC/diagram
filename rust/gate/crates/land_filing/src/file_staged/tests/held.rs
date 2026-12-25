@@ -531,6 +531,7 @@ fn a_held_filing_counts_only_the_commits_whose_change_staging_lacks() {
 // A landing's filing (`file_rows`, which `rows_filed.rs`, `pool_filed.rs` and `carry_filed.rs` of `rust/gate/crates/land_run/src/` file by)
 // that holds a directory back is a stop naming it, never `None` (filed): `staging` took nothing of it, and the scratch tree that holds it
 // is removed with its kept ref.
+// Asserts LANDING_WRITES_NO_TRACKED_FILE.landing_tree_put_back.
 #[test]
 fn a_landing_s_filing_that_holds_a_directory_back_is_a_stop_naming_it() {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.

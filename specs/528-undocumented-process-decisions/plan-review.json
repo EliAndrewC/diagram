@@ -1105,6 +1105,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T31": {
+   "section_sha256": "3b66e22fa6805ea21199b03ffe3e81c25f0842e0f50fc6a6a59e3cdec4f3834f",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "new-ident",
+     "summary": "A new ident of its own, LANDING_WRITES_NO_TRACKED_FILE, after weighing four neighbouring idents",
+     "class": "within",
+     "why": "The request asks for new idents where the work is effectively a new process decision and for a check against existing ones; the section makes that check and points to the neighbors for their own parts (FR-003)."
+    },
+    {
+     "id": "five-rules",
+     "summary": "Five rules: push_adds_nothing, compared_file_by_hand_in, rest_filed_to_staging, landing_tree_put_back, filed_claims_row_answers",
+     "class": "within",
+     "why": "Documents the current state as the code stands, which the request and FR-003 ask for; 486 D7 as quoted carries the split."
+    },
+    {
+     "id": "two-findings-one-decision",
+     "summary": "Both findings are documented as one decision, and neither is dropped",
+     "class": "within",
+     "why": "Both come from 486 D7 and each still gets its outcome (FR-002)."
+    },
+    {
+     "id": "name-not-taken",
+     "summary": "The name STATE_WRITTEN_BY_ITS_HAND_IN is not used, since part of the records is filed and not handed in",
+     "class": "within",
+     "why": "A naming choice the request leaves open."
+    },
+    {
+     "id": "rules-beyond-findings",
+     "summary": "States two rules the findings leave out: the claims gate reads the filed rows, and a filing held back is never said as filed",
+     "class": "within",
+     "why": "FR-003 asks for the current state of the decision, so rules the code already holds belong on the card."
+    },
+    {
+     "id": "citations",
+     "summary": "Cited in comments in the named files of land_run, land_hand_in, land_filing and claims, and each test names its rule",
+     "class": "within",
+     "why": "The annotation in the code the request asks for (FR-005)."
+    },
+    {
+     "id": "reasons",
+     "summary": "Reasons from 486's request, D3, D7, its tasks' plan sections and code comments; why.md says the compared/not-compared split is the plan's choice with no measurement",
+     "class": "within",
+     "why": "FR-004: a named source, and an unmeasured reason said to be so. D7 itself calls the rule the plan's choice."
+    },
+    {
+     "id": "comments-only",
+     "summary": "No tool's behavior changes; comments and documents alone",
+     "class": "within",
+     "why": "FR-006, and the request calls it a documentation task."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2203,6 +2259,64 @@
      "summary": "Done is process-idents green, each finding with an outcome, and a code diff of comments alone; a red run is recorded and the task set down, a cannot-be-done claim going to the arbiter",
      "class": "within",
      "why": "Matches SC-001, SC-002 and SC-004. It does not waive SC-003, which the spec still owes."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T31 (the survey's group LANDING_WRITES_NO_TRACKED_FILE: where a landing's records go, built by 486 T09, T10, T25 and T26, that no card states)",
+    "### T31 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "new-ident",
+     "summary": "A new ident of its own, LANDING_WRITES_NO_TRACKED_FILE, after weighing four neighbouring idents",
+     "class": "within",
+     "why": "The request asks for new idents where the work is effectively a new process decision and for a check against existing ones; the section makes that check and points to the neighbors for their own parts (FR-003)."
+    },
+    {
+     "id": "five-rules",
+     "summary": "Five rules: push_adds_nothing, compared_file_by_hand_in, rest_filed_to_staging, landing_tree_put_back, filed_claims_row_answers",
+     "class": "within",
+     "why": "Documents the current state as the code stands, which the request and FR-003 ask for; 486 D7 as quoted carries the split."
+    },
+    {
+     "id": "two-findings-one-decision",
+     "summary": "Both findings are documented as one decision, and neither is dropped",
+     "class": "within",
+     "why": "Both come from 486 D7 and each still gets its outcome (FR-002)."
+    },
+    {
+     "id": "name-not-taken",
+     "summary": "The name STATE_WRITTEN_BY_ITS_HAND_IN is not used, since part of the records is filed and not handed in",
+     "class": "within",
+     "why": "A naming choice the request leaves open."
+    },
+    {
+     "id": "rules-beyond-findings",
+     "summary": "States two rules the findings leave out: the claims gate reads the filed rows, and a filing held back is never said as filed",
+     "class": "within",
+     "why": "FR-003 asks for the current state of the decision, so rules the code already holds belong on the card."
+    },
+    {
+     "id": "citations",
+     "summary": "Cited in comments in the named files of land_run, land_hand_in, land_filing and claims, and each test names its rule",
+     "class": "within",
+     "why": "The annotation in the code the request asks for (FR-005)."
+    },
+    {
+     "id": "reasons",
+     "summary": "Reasons from 486's request, D3, D7, its tasks' plan sections and code comments; why.md says the compared/not-compared split is the plan's choice with no measurement",
+     "class": "within",
+     "why": "FR-004: a named source, and an unmeasured reason said to be so. D7 itself calls the rule the plan's choice."
+    },
+    {
+     "id": "comments-only",
+     "summary": "No tool's behavior changes; comments and documents alone",
+     "class": "within",
+     "why": "FR-006, and the request calls it a documentation task."
     }
    ]
   }

@@ -1,0 +1,73 @@
+{
+  "label": "RULED",
+  "summary": "A landing writes no tracked file onto main: its records reach main through `staging`, in a hand-in or as a filing",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a commit on main made by a landing itself, or a generated file that a check compares found stale on main after a landing"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_run/src/pool_filed.rs, carry_filed.rs and rows_filed.rs file what the landing records onto staging and leave its own tree as HEAD has it"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_hand_in/src/hand_in/generated.rs and page.rs write the compared files into the hand-in's commit"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/claims/src/claims/carry/staged.rs reads staging's carries and known drifts for the claims gate"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "measurements/landing-commits.sh counts, by month, the commits on origin/main that a landing made itself, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/land_filing/src/file_staged/tests/held.rs",
+      "why": "what a filing holds back and how it is said to a session, LANDING_TAKES_FINISHED_WORK's rule, and no landing's filing"
+    },
+    {
+      "tests": "rust/gate/crates/land_filing/src/file_staged/plan_rows/tests.rs",
+      "why": "the session's own plan-review rows written at its filing, which CHECK_PASS_OWES_LEDGER_ROW owns, and no landing's filing"
+    },
+    {
+      "tests": "rust/gate/crates/land_filing/src/process_refs.rs",
+      "why": "a failed copy named and a hand-in that touches no ident, plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/land_hand_in/src/hand_in/generated.rs",
+      "why": "which program writes the lists and what a lost swap's carry writes again, the speed and the safety of the write and not whose it is"
+    },
+    {
+      "tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/page.rs",
+      "why": "a page that cannot be read from its Makefile, left to the checks that read the page"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/carry_filed/tests.rs",
+      "why": "rows that are none, and files that cannot be read or removed, plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/pool_filed/tests.rs",
+      "why": "nothing to file, and a scratch tree or a commit that fails, plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/rows_filed/tests.rs",
+      "why": "nothing to file, staging moved meanwhile, and a scratch tree or a ledger file that fails, plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/cheap/tests.rs",
+      "why": "the first pass's refusals, each another decision's rule, and not what it writes"
+    },
+    {
+      "tests": "rust/gate/crates/land_run/src/cheap/tests/",
+      "why": "the first pass's refusals at a hand-in and beside the push's own, each another decision's rule, and not what it writes"
+    }
+  ]
+}

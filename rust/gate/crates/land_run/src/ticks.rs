@@ -13,6 +13,7 @@ use super::{groups, name_of, Group, Land, MERGED};
 impl Land {
     // The push, after the writer's check: its exit code. A writer that arrived during the gate refuses it before anything is
     // pushed.
+    // PROCESS: LANDING_WRITES_NO_TRACKED_FILE.push_adds_nothing
     pub fn push(&self, groups: &[Group]) -> Result<i32, String> {
         let (named, plain) = (groups::named(groups), groups::plain(groups));
         // A writer that arrived during the gate is met here, before anything is pushed: the push would refuse its dirty clone. The

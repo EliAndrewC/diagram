@@ -37,6 +37,7 @@ fn a_row_that_is_no_json_is_an_error() {
     assert!(err.starts_with("land: specs/449-x/claims-carried.jsonl: "));
 }
 
+// Asserts LANDING_WRITES_NO_TRACKED_FILE.landing_tree_put_back.
 #[test]
 fn a_row_carrying_no_key_files_nothing_and_its_file_is_put_back() {
     let fx = staged("carry-filed-empty");
@@ -53,6 +54,7 @@ fn a_row_carrying_no_key_files_nothing_and_its_file_is_put_back() {
         .contains("land: m - its rows in specs/449-x/claims-carried.jsonl filed onto staging"));
 }
 
+// Asserts LANDING_WRITES_NO_TRACKED_FILE.landing_tree_put_back.
 #[test]
 fn a_feature_staging_lacks_is_a_stop() {
     let fx = staged("carry-filed-no-feature");
@@ -65,6 +67,7 @@ fn a_feature_staging_lacks_is_a_stop() {
 }
 
 // Catches a row for the GM refused because its feature, which staging holds, has no tasks.md yet.
+// Asserts LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging.
 #[test]
 fn a_gm_row_of_a_feature_with_no_tasks_is_filed_with_its_box() {
     let fx = fx("carry-filed-no-tasks");
@@ -165,6 +168,7 @@ fn a_written_file_that_cannot_be_removed_is_an_error() {
 }
 
 // Catches a row beside the standalone tasks' home refused as "staging holds no tasks.md", which that home never has.
+// Asserts LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging.
 #[test]
 fn a_row_of_the_standalone_tasks_is_filed() {
     let fx = staged("carry-filed-standalone");

@@ -9,6 +9,9 @@ fn tip(fx: &super::super::tests::Fx, r: &str) -> String {
     git(&fx.root, &["rev-parse", r])
 }
 
+// Asserts LANDING_WRITES_NO_TRACKED_FILE.push_adds_nothing.
+// Asserts LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging.
+// Asserts LANDING_WRITES_NO_TRACKED_FILE.landing_tree_put_back.
 #[test]
 fn the_regenerated_pool_goes_onto_staging_and_the_landing_s_tree_is_put_back() {
     let fx = fx("pool-filed");
@@ -44,6 +47,7 @@ fn the_regenerated_pool_goes_onto_staging_and_the_landing_s_tree_is_put_back() {
     assert!(!fx.root.join(".git/l7r-pool-filed").exists());
 }
 
+// Asserts LANDING_WRITES_NO_TRACKED_FILE.landing_tree_put_back.
 #[test]
 fn nothing_regenerated_files_nothing_and_no_staging_puts_it_back() {
     let fx = fx("pool-filed-none");
