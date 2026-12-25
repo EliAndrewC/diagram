@@ -199,6 +199,10 @@ echo "the kept guard" | tee "$K/l7r-guard" > "$K/l7r-gate"; chmod +x "$K"/l7r-*;
 ok "a guard kept: the suites' own copy of it, landed" '[ "$rc" -eq 0 ] && [ "$(cat "$T/ran")" = "the kept guard
 $(cd "$K" && pwd -P)/l7r-gate" ]'
 ok "it is newer than the sources, the kept one's time left alone, and no launcher was asked to build" '[ -n "$(find "$T/gt/l7r-guard.good" -mmin -60)" ] && [ -z "$(find "$K/l7r-guard" -mmin -60)" ] && [ ! -e "$T/compiled" ]'
+setup; mkdir -p "$C/scripts/hooks/lib" "$T/own"; printf '#!/bin/sh\n' > "$C/scripts/hooks/l7r-guard.sh"; echo "main's own" | tee "$T/own/l7r-guard" > "$T/own/l7r-gate"; chmod +x "$T"/own/* "$C/scripts/hooks/l7r-guard.sh"
+printf '[ "$1 $3 $4" = "kept-at l7r-guard HEAD" ] && echo "%s/own/l7r-guard"\n' "$T" > "$C/scripts/hooks/lib/tool-source.sh"
+git -C "$C" add -A; git -C "$C" commit -qm "a launcher"; kept_land; rc=$?
+ok "a kept guard of the landed tree's own sources: that one, before develop's newest" '[ "$rc" -eq 0 ] && [ "$(head -n 1 "$T/ran")" = "main'"'"'s own" ] && grep -qx ".*/own/l7r-gate" "$T/ran"'
 setup
 LAND_TOOLING_CHECKS=false land scripts/a.sh; rc=$?
 ok "a failed check lands nothing" '[ "$rc" -ne 0 ] && grep -q "checks failed" "$T/out" && [ "$(on_main scripts/a.sh | tail -1)" = "two" ]'

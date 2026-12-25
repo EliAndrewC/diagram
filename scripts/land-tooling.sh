@@ -242,10 +242,13 @@ if [ "$(cat "$log.lint.rc")" = 0 ]; then
   # THE SUITES RUN DEVELOP'S KEPT GUARD AND GATE, and none is compiled for a landing (the GM, 2026-12-24): what lands here is no Rust source, so a
   # guard of the worktree's own would be main's. The worktree's launcher takes that kept copy itself; one from before 2026-12-24, which
   # main may still hold, builds unless its target holds a guard newer than the sources, so a copy is laid there (a copy, never a link: the
-  # launcher's time is set on it, and one kept program may be shared by several builds)
+  # launcher's time is set on it, and one kept program may be shared by several builds). THE KEPT BUILD OF THE WORKTREE'S OWN TOOL
+  # SOURCES GOES FIRST, where there is one: its suites were written with it. Develop's newest over a main three days behind it had 11 of
+  # the first 30 suites red, on wording and rules main had not taken (2026-12-24)
   # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
   kept=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}/good/l7r-guard target=${L7R_GUARD_TARGET:-$HOME/.cache/l7r-cargo-target/${WT##*/}}
   if [ -z "${LAND_TOOLING_CHECKS:-}" ] && [ -x "$WT/scripts/hooks/l7r-guard.sh" ]; then
+    own=$(bash "$ROOT/scripts/hooks/lib/tool-source.sh" kept-at "$WT" l7r-guard HEAD 2>/dev/null) && [ -x "$own" ] && kept=$own
     [ -x "$kept" ] && mkdir -p "$target" && cp "$kept" "$target/l7r-guard.good.new" && touch "$target/l7r-guard.good.new" \
       && mv -f "$target/l7r-guard.good.new" "$target/l7r-guard.good" || die "develop's kept guard is not at $kept, and none is compiled here - its refresh makes it (its log: ${kept%/good/*}/build.log)"
     # and its gate, by its own folder, which a launcher of any age runs as the run's fresh one
