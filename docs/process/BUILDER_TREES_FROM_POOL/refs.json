@@ -3,6 +3,10 @@
   "citations": [
     {
       "file": "Makefile",
+      "citation": "# PROCESS: BUILDER_TREES_FROM_POOL.close_out_holds_tree"
+    },
+    {
+      "file": "Makefile",
       "citation": "# PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool"
     },
     {
@@ -26,6 +30,14 @@
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/heal.rs",
+      "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.ended_builders_tree_freed"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/heal.rs",
+      "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.ended_builders_tree_freed"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool"
     },
@@ -35,11 +47,31 @@
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree.rs",
+      "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.close_out_holds_tree"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree.rs",
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/close_out.rs",
+      "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.close_out_holds_tree"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/close_out.rs",
+      "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.close_out_holds_tree"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/cold.rs",
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/occupied.rs",
+      "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.working_tree_not_released"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/rehold.rs",
+      "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.freed_work_held_again"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/shed.rs",
@@ -66,6 +98,10 @@
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
+      "file": "rust/guard/shared/base/src/builder_pool.rs",
+      "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.shed_past_count"
+    },
+    {
       "file": "scripts/container/builder-brief.md",
       "citation": "<!-- PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool -->"
     },
@@ -82,6 +118,7 @@
     "Makefile",
     "docs/process/CONFLICT_MARKERS_NEVER_STAGED/refs.json",
     "docs/process/CONTAINER_KILL_REFUSED/refs.json",
+    "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source-2.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/DISK_SWEPT_BY_AGE/refs.json",
@@ -102,6 +139,8 @@
     "docs/process/POOL_TREE_PREWARMED/refs.json",
     "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
     "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
+    "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/history.md",
+    "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
     "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
@@ -127,9 +166,14 @@
     "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/comments/src/comment_form/only/tests.rs",
     "rust/gate/crates/land_run/src/parity.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/heal.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/heal/tests.rs",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
     "rust/gate/crates/task_tree/src/builder_tree.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/close_out.rs",
     "rust/gate/crates/task_tree/src/builder_tree/cold.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/occupied.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/rehold.rs",
     "rust/gate/crates/task_tree/src/builder_tree/shed.rs",
     "rust/gate/crates/task_tree/src/builder_tree/standing.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests.rs",
@@ -138,6 +182,7 @@
     "rust/gate/crates/task_tree/src/builder_tree/tests/count.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/lane.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/light.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/tests/occupied.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/shed.rs",
     "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/drift.rs",
     "rust/guard/run_state/src/guards/builder_pool_hooks.rs",
@@ -211,7 +256,23 @@
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "477 T547"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "477 T554"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "477 T582"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "481 T09"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "486 T17"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
@@ -242,6 +303,30 @@
       "name": "494 T61"
     },
     {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "495 T97"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "499 T89"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "500 T04"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "500 T06"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "528 T56"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
+      "name": "rust/gate/crates/lane_watch/src/watchdog/heal.rs"
+    },
+    {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
       "name": "rust/gate/crates/task_brief/src/builder_brief/tests"
     },
@@ -256,6 +341,10 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
       "name": "rust/gate/crates/task_tree/src/builder_tree.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
+      "name": "rust/gate/crates/task_tree/src/builder_tree/occupied.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
@@ -340,10 +429,6 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
       "name": "rust/gate/crates/task_tree/src/builder_tree/tests/memuse.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/occupied.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
@@ -469,6 +554,10 @@
   "rules": [
     {
       "file": "Makefile",
+      "rule": "BUILDER_TREES_FROM_POOL.close_out_holds_tree"
+    },
+    {
+      "file": "Makefile",
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
     },
     {
@@ -512,6 +601,14 @@
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/heal.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.ended_builders_tree_freed"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/heal/tests.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.ended_builders_tree_freed"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
     },
@@ -521,11 +618,27 @@
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.close_out_holds_tree"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree.rs",
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/close_out.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.close_out_holds_tree"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/cold.rs",
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/occupied.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.working_tree_not_released"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/rehold.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.freed_work_held_again"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/shed.rs",
@@ -549,7 +662,7 @@
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/tests/close_out.rs",
-      "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
+      "rule": "BUILDER_TREES_FROM_POOL.close_out_holds_tree"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/tests/close_out.rs",
@@ -566,6 +679,14 @@
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/tests/light.rs",
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/occupied.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.freed_work_held_again"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/occupied.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.working_tree_not_released"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/tests/shed.rs",
@@ -598,6 +719,10 @@
     {
       "file": "rust/guard/shared/base/src/builder_pool.rs",
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
+    },
+    {
+      "file": "rust/guard/shared/base/src/builder_pool.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.shed_past_count"
     },
     {
       "file": "scripts/container/builder-brief.md",

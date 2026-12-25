@@ -75,6 +75,8 @@
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/history.md",
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/history.md",
+    "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
     "rust/gate/crates/lane/src/flow/tests/cut_call.rs",
     "rust/gate/crates/lane/src/flow/tests/last_check.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/resume/last_check.rs",

@@ -41,7 +41,7 @@ fn events(root: &Path) -> Vec<String> {
         .collect()
 }
 
-// Asserts BUILDER_TREES_FROM_POOL.made_by_pool.
+// Asserts BUILDER_TREES_FROM_POOL.close_out_holds_tree.
 #[test]
 fn a_free_tree_a_close_out_holds_is_passed_over_till_its_free() {
     let (dir, root) = layout_world("pool-close-out");
@@ -112,7 +112,7 @@ fn a_close_out_s_hold_that_cannot_be_written_is_said_and_holds_nothing() {
     assert!(ask("close-out").stdout.contains("already"));
 }
 
-// Asserts BUILDER_TREES_FROM_POOL.made_by_pool.
+// Asserts BUILDER_TREES_FROM_POOL.close_out_holds_tree.
 #[test]
 fn a_landing_of_the_task_holding_a_close_out_s_tree_leaves_it_where_it_stands() {
     let (dir, root) = layout_world("pool-close-out-landed");
@@ -172,7 +172,7 @@ fn the_shed_keeps_a_close_out_s_tree_past_the_count() {
 }
 
 // A tree held for the conversion's own close-out task takes no second hold, which the hand-in's release would leave standing.
-// Asserts BUILDER_TREES_FROM_POOL.made_by_pool.
+// Asserts BUILDER_TREES_FROM_POOL.close_out_holds_tree.
 #[test]
 fn a_tree_held_for_the_close_out_task_itself_takes_no_second_hold() {
     let (dir, root) = layout_world("pool-close-out-own");

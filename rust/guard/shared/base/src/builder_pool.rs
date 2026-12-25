@@ -29,9 +29,9 @@ pub const CAP: usize = 4;
 // The trees past the builder count, where the clone records no `tree-spare` (`l7r_lane::tiers::TREE_SPARE`): room for two repairs
 // and one fix-up while every builder is at work. At a cap of the builder count alone, a repair's or fix-up's tree stands past it,
 // and `rust/gate/crates/task_tree/src/builder_tree/shed.rs` drops it with its build cache at its first release, which costs the
-// next one 14 to 30 minutes of compiling. The three is unmeasured; the disk floor (`L7R_DISK_FLOOR_GB`) is what guards the space
-// the caches take.
-// PROCESS: GUESS
+// next one 14 to 30 minutes of compiling. The three is the GM's figure, unmeasured; the disk floor (`L7R_DISK_FLOOR_GB`) is what
+// guards the space the caches take.
+// PROCESS: BUILDER_TREES_FROM_POOL.shed_past_count
 pub const SPARE: usize = 3;
 
 // The pool's cap: the builder count `recorded` in the clone (`make builders-set`; else [`CAP`]) plus the `spare` trees it records
@@ -782,7 +782,7 @@ mod tests {
     }
 
     // The cap is the builder count plus the spare trees, each the recorded one else its default.
-    // Asserts MEASURED_MAX_BUILDERS.cap_follows_count.
+    // Asserts MEASURED_MAX_BUILDERS.cap_follows_count and BUILDER_TREES_FROM_POOL.shed_past_count.
     #[test]
     fn the_cap_is_the_recorded_count_and_spare_trees_else_the_defaults() {
         assert_eq!(cap(Some(2), None), 2 + SPARE);

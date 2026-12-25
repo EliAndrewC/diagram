@@ -34,6 +34,22 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
   or launched builder in it, the longest idle first; no source gives a reason for these limits.
   The reason is written to the pool's log, and the runner asks the floor again, and stops only if it still fails. The price is a
   cold tree for the next builder that needs one past the cap, 14 to 30 minutes of its first checks.
+- **`working_tree_not_released`: a builder whose tree is freed under it cannot hand in**, since a hand-in needs a held tree, and the
+  next handout may take the tree in use. A builder is at work by the watchdog's own test: a process whose directory is in the tree, or
+  a brief naming it. Only the asking session's agents are read, so another session's builder is seen by its process alone. A hand-in's
+  and a landing's own release are not asked, as the work is over by then.
+- **`freed_work_held_again`: a builder still running needs no new place.** The gates ask whether one more builder fits, and a plain
+  handout would move the tree under the work. The pool's log must name these tasks in its last line on who held the tree, a release by
+  hand; a tree clean and empty takes the ordinary handout.
+- **`ended_builders_tree_freed`: such a tree needs nobody, and a wake costs the session a turn.** Left held, it keeps waiting work out
+  of the pool. "Carries no work" means git lists no change, new files included, or only a fix-up's stopped merge into `staging`, which
+  the release puts back; a tree git cannot read counts as carrying work. The watchdog looks only at a tree held ten minutes (a GUESS),
+  `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`'s figure. Where the builder's end owed the session something, the lane's log has said so
+  already and nothing more is said; any other tree with no live builder is that rule's finding.
+- **`close_out_holds_tree`: a tree that reads free would be handed out under its close-out**, whose record is not yet committed. The
+  hold stands in a file beside the registry, `close-out-holds.json`, because the task being closed may land meanwhile, and a landing
+  frees the trees its tasks hold. A tree already held by a task whose own work is that close-out takes no second hold, and a tool's
+  tree or one outside the pool takes none, as neither is handed out.
 - **`removed_by_pool`'s exception: the layout migration's rollback.** `make layout-restore STEP=trees` removes pool trees by
   design, warm or not, since it puts back the layout from before them. It is no way to give a tree's disk back: that is the
   drop.

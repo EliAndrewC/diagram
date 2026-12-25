@@ -148,6 +148,7 @@ pub(super) fn at_work(env: &Env, tree: &Path, briefs: &[String]) -> String {
 // The hand release of the trees `tasks` of `feature` hold: refused while one's builder is at work ([`at_work`]) unless
 // `env.release_ok` gives a reason; else [`super::release`], each freed tree's `hand-release` line written with its hold's recorded
 // start.
+// PROCESS: BUILDER_TREES_FROM_POOL.working_tree_not_released
 #[must_use]
 pub fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> Reply {
     // taken before the tree's builder is looked for: a builder the lane's runner is starting there at this moment is then found,

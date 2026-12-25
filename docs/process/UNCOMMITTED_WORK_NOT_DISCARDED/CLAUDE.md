@@ -1,4 +1,4 @@
-A git command that would throw uncommitted work away is refused until the session says it means it
+Uncommitted work is not lost: a git command that would discard it is refused, and a hand-in commits it first
 
 - `discard_refused`: a `git checkout` or `git restore` that would discard uncommitted changes in a tracked file is refused, the files
   named: `git checkout -- <path>`, `git checkout <path>`, `git restore <path>`, `.` for the whole tree, or a forced
@@ -13,5 +13,8 @@ A git command that would throw uncommitted work away is refused until the sessio
 - `tree_removal_refused`: `git worktree remove`, forced or not, of a worktree holding modified, staged or untracked files is refused,
   with the command that commits them. A clean tree passes, and so does one holding only ignored files.
 - `any_spelling_read`: git named by its path, behind a backslash or behind a wrapper such as `env` or `command` is git.
-- `escape_with_reason`: `DISCARD_OK="<why>"` in the command lets any of these refusals through, for work that is truly to be thrown
+- `hand_in_work_kept`: `make builder-done` first commits the whole tree as its builder left it, new files too, to
+  `refs/l7r/hand-in-work/<feature>-<task>`, leaving the tree, its index and its branch as they were. A hand-in that stops says where that
+  commit is; one that ends deletes it. Where the commit cannot be made the hand-in is refused with nothing done. No escape.
+- `escape_with_reason`: `DISCARD_OK="<why>"` in the command lets any of the git refusals through, for work that is truly to be thrown
   away. A bare token is refused.

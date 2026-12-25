@@ -490,6 +490,7 @@ fn passed_over(
         let _ = writeln!(notes, "builder-tree: {} is in the pool and gone from disk - make builder-tree-drop TREE={} REASON=\"<why>\"", t.tree.display(), t.tree.display());
         return true;
     }
+    // PROCESS: BUILDER_TREES_FROM_POOL.close_out_holds_tree
     if let Some(h) = close_out::holding(&p.common, &t.tree) {
         let _ = writeln!(
             notes,

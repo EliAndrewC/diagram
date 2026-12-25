@@ -31,6 +31,7 @@ fn refs(f: &Found) -> impl Iterator<Item = String> + '_ {
 }
 
 // The tree's work committed and kept: its commit, none where there is nothing to keep.
+// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.hand_in_work_kept
 pub(super) fn keep(f: &Found) -> Result<Option<String>, String> {
     let tree = f.tree();
     if !must(tree, &["ls-files", "-u"])?.is_empty()

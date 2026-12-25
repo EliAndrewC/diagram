@@ -3003,6 +3003,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T56": {
+   "section_sha256": "5727e740dcf98f32c414b78f324ae3e332965bf53eccabd7e89ff63172f2fd01",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The five findings bring the ident's card, why.md and history.md up to date; documents and comments alone change",
+     "class": "within",
+     "why": "The GM asked for a documentation task that documents the current state and annotates the code; FR-003, FR-005 and FR-006 say the same."
+    },
+    {
+     "id": "D1",
+     "summary": "Findings 03.18, 03.19 and 08.27 are placed under BUILDER_TREES_FROM_POOL, the other idents weighed recorded with why not",
+     "class": "within",
+     "why": "FR-003 places a finding by the placement checklist, and weighing other idents is the GM's check whether it already exists in another decision."
+    },
+    {
+     "id": "D2",
+     "summary": "Three rules under the survey's names plus freed_work_held_again split from the first",
+     "class": "within",
+     "why": "All of the found behavior is documented as rules; the split adds a rule and leaves nothing out."
+    },
+    {
+     "id": "D3",
+     "summary": "Finding 09.24 goes to the existing rule UNCOMMITTED_WORK_NOT_DISCARDED.hand_in_work_kept, its summary widened, the reason taken from the code's opening comment",
+     "class": "within",
+     "why": "Joining an existing rule with the same reason avoids the duplicate the GM warned of, the finding keeps an outcome (FR-002), and the reason has a named source (FR-004)."
+    },
+    {
+     "id": "D4",
+     "summary": "Finding 12.26 owes a citation: SPARE cites shed_past_count in place of GUESS, sourced to 499 T89's line, still said to be unmeasured, with a history entry added",
+     "class": "within",
+     "why": "The rule already exists, so citing it is its outcome (FR-002, FR-005); the source is named and the lack of a measurement stays stated (FR-004); the value is not moved (FR-006)."
+    },
+    {
+     "id": "D5",
+     "summary": "Tests name the rule they assert; hand-release tests leave the untested-by-design list; one kept_work test is listed as stating no rule",
+     "class": "within",
+     "why": "Annotation of the code that carries the rules, which the GM asked for; no test behavior changes, and a test of a quicker way to write a git tree asserts no process decision."
+    },
+    {
+     "id": "D6",
+     "summary": "The Reopens shares are guesses and are written as such",
+     "class": "within",
+     "why": "FR-004: what no source records is said not to be recorded."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -6315,6 +6365,58 @@
      "summary": "No tool's behavior changes; nothing found that the code does otherwise than decided",
      "class": "within",
      "why": "The GM called it a documentation task; FR-006 and SC-004."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T56 (the survey's findings of one subject, 2026-12-24: when a pool tree is held or free, and what keeps a hand-in's work)",
+    "### T56 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The five findings bring the ident's card, why.md and history.md up to date; documents and comments alone change",
+     "class": "within",
+     "why": "The GM asked for a documentation task that documents the current state and annotates the code; FR-003, FR-005 and FR-006 say the same."
+    },
+    {
+     "id": "D1",
+     "summary": "Findings 03.18, 03.19 and 08.27 are placed under BUILDER_TREES_FROM_POOL, the other idents weighed recorded with why not",
+     "class": "within",
+     "why": "FR-003 places a finding by the placement checklist, and weighing other idents is the GM's check whether it already exists in another decision."
+    },
+    {
+     "id": "D2",
+     "summary": "Three rules under the survey's names plus freed_work_held_again split from the first",
+     "class": "within",
+     "why": "All of the found behavior is documented as rules; the split adds a rule and leaves nothing out."
+    },
+    {
+     "id": "D3",
+     "summary": "Finding 09.24 goes to the existing rule UNCOMMITTED_WORK_NOT_DISCARDED.hand_in_work_kept, its summary widened, the reason taken from the code's opening comment",
+     "class": "within",
+     "why": "Joining an existing rule with the same reason avoids the duplicate the GM warned of, the finding keeps an outcome (FR-002), and the reason has a named source (FR-004)."
+    },
+    {
+     "id": "D4",
+     "summary": "Finding 12.26 owes a citation: SPARE cites shed_past_count in place of GUESS, sourced to 499 T89's line, still said to be unmeasured, with a history entry added",
+     "class": "within",
+     "why": "The rule already exists, so citing it is its outcome (FR-002, FR-005); the source is named and the lack of a measurement stays stated (FR-004); the value is not moved (FR-006)."
+    },
+    {
+     "id": "D5",
+     "summary": "Tests name the rule they assert; hand-release tests leave the untested-by-design list; one kept_work test is listed as stating no rule",
+     "class": "within",
+     "why": "Annotation of the code that carries the rules, which the GM asked for; no test behavior changes, and a test of a quicker way to write a git tree asserts no process decision."
+    },
+    {
+     "id": "D6",
+     "summary": "The Reopens shares are guesses and are written as such",
+     "class": "within",
+     "why": "FR-004: what no source records is said not to be recorded."
     }
    ]
   }

@@ -120,6 +120,7 @@
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/history.md",
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/refs.json",
+    "docs/process/BUILDER_TREES_FROM_POOL/history.md",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",

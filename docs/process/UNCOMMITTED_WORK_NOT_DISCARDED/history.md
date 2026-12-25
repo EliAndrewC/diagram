@@ -67,3 +67,23 @@
   name with a changed file refused, though git would have kept the edits (509 T49); a command let through as a mere mention (519
   T62), or as a `-S` unstage (509 T49), that overwrote a working file's edits; a side-choosing checkout refused in a merge for a
   file not in conflict, whose edits were only leftover conflict text already settled (519 T62).
+
+## A finished builder's work, uncommitted until the last step (2026-12-22, 501 T91)
+
+- **Weighed**: the work left in the tree until `staging` takes it, a commit on the task branch at the hand-in's start, as 501 T91's line
+  asks, or a commit at a ref of its own. The GM had asked for a better way to protect unsaved work (501 `request.md`, 2026-12-22), after
+  491 T58's hand-in lost its place on `staging` 16 times of 16 with 41 files uncommitted in its tree.
+- **Rejected**: the task branch: every reader of it takes a commit there for a hand-in made, to be queued and landed
+  (`hand_in/kept_work.rs`, its opening comment).
+- **Taken**: `hand_in_work_kept`, the ref of its own.
+- **Reopens**: a builder's work lost with its hand-in stopped, once.
+
+## Whose rule the kept hand-in is (2026-12-25, 528 T56)
+
+- **Weighed**: this decision, `BUILDER_TREES_FROM_POOL`, `UNLANDED_WORK_BACKED_UP` and `CHECK_OUTLIVES_ITS_CALL`.
+- **Taken**: this one, by the same rule for the same reason: uncommitted work has no copy, so it is kept from being lost. The summary now
+  says both.
+- **Rejected**: `BUILDER_TREES_FROM_POOL`: it says which tree a builder holds, not what becomes of the work in it.
+- **Rejected**: `UNLANDED_WORK_BACKED_UP`: it copies commits to GitHub, and this work is no commit yet.
+- **Rejected**: `CHECK_OUTLIVES_ITS_CALL`: it keeps a hand-in running past its call, whatever becomes of the work.
+- **Reopens**: hand-ins that no longer start from uncommitted work.

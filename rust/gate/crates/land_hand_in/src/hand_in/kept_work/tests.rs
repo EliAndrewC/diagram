@@ -11,6 +11,7 @@ const T01: &str = "refs/l7r/hand-in-work/9001-T01";
 
 // A builder's edits after a first refusal would otherwise stand in the tree alone. Each run keeps the tree as it finds it, new
 // files too, and the hand-in that ends drops it.
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.hand_in_work_kept.
 #[test]
 fn a_refused_hand_in_s_work_is_a_commit_with_the_last_edits_and_a_landed_one_s_is_dropped() {
     let (_dir, root, tree) = pool("hand-in-work");
@@ -68,6 +69,7 @@ fn the_work_written_from_its_paths_alone_is_the_whole_works_tree() {
 }
 
 // A git that cannot write the commit refuses the hand-in before anything of the tree has moved.
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.hand_in_work_kept.
 #[test]
 fn work_that_cannot_be_kept_is_refused_with_nothing_done() {
     let (_dir, _root, tree) = pool("hand-in-work-unkept");

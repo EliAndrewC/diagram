@@ -1,11 +1,15 @@
 {
   "label": "RULED",
-  "summary": "A builder's worktree comes from the standing pool and nothing else, so its build cache is warm",
+  "summary": "A builder's worktree comes from the standing pool alone, so its cache is warm, and stays held while work goes on in it",
   "values": [],
   "triggers": [
     {
       "kind": "event",
       "case": "`BUILDER_TREE_OK` escapes or refusals of correct work (make guard-log GUARD=builder-pool) above 5 of the last 50 landed tasks (10%, an upper bound, each taken as a task of its own, a GUESS; 0 measured 2026-12-18); or a pool tree or its cache found gone with no drop line on the pool's log and no layout line on the lane's, or a builder's tree made by hand unrefused"
+    },
+    {
+      "kind": "event",
+      "case": "a hand-in refused because its tree was freed under it, work lost in a tree the watchdog freed, or a close-out's tree handed out under it"
     }
   ],
   "enforcement": [
@@ -16,6 +20,14 @@
     {
       "kind": "tool",
       "what": "rust/gate/crates/task_tree/src/builder_tree.rs makes a pool tree only where none is free, and builder_tree/standing.rs's drop is the one removal but for builder_tree/shed.rs's (shed_past_count) of a free, clean tree past the builder count and the layout migration's rollback (builder_tree/layout/trees.rs's restore)"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/task_tree/src/builder_tree/occupied.rs refuses a hand release of a tree in use, rehold.rs gives a freed one back to its tasks and close_out.rs keeps a close-out's hold, all beside it"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_watch/src/watchdog/heal.rs rules which held trees with no live builder the watchdog and make repair-moot free"
     }
   ],
   "self_assessment": [
@@ -123,10 +135,6 @@
       "why": "the handout's own steps (base, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
     },
     {
-      "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/occupied.rs",
-      "why": "the handout's own steps (base, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
-    },
-    {
       "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/park.rs",
       "why": "the handout's own steps (base, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
     },
@@ -173,10 +181,6 @@
     {
       "tests": "rust/guard/shared/base/src/builder_pool.rs::the_hand_in_s_base_is_origin_unless_the_knob_says_clone",
       "why": "the registry's record of holds, roles and bases, not which trees removed_by_pool protects"
-    },
-    {
-      "tests": "rust/guard/shared/base/src/builder_pool.rs::the_cap_is_the_recorded_count_and_spare_trees_else_the_defaults",
-      "why": "how many trees the pool may hold, which is MEASURED_MAX_BUILDERS's; no rule of this card"
     },
     {
       "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/light.rs",

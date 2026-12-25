@@ -103,6 +103,7 @@ pub fn repair_closed(pool: &[Value], t: &Tree) -> bool {
 
 // What to do with the orphaned tree `t`, by the lane's log `lines` and the pool's log `pool`. `clean` says whether a tree carries
 // no work, and `written` gives a file's last write, none where there is no such file.
+// PROCESS: BUILDER_TREES_FROM_POOL.ended_builders_tree_freed
 #[must_use]
 pub fn heal(
     (lines, pool): (&[Value], &[Value]),
@@ -127,6 +128,7 @@ pub fn heal(
 // `common` whose hold was briefed for `repair` ([`repair_of`]) and that is `clean` is freed by `release`, which refuses a tree
 // whose builder seems to be at work. What each release said is added to the reply. A tree that carries work is kept and named,
 // and a refused close frees nothing.
+// PROCESS: BUILDER_TREES_FROM_POOL.ended_builders_tree_freed
 #[must_use]
 pub fn free_closed(
     common: &Path,
