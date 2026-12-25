@@ -2,7 +2,7 @@
 
 **Branch**: none (each builder's own tree) | **Date**: 2026-12-25 | **Spec**: `spec.md` and its `spec/` parts, amended 2026-12-25
 
-**Input**: `spec.md` and `request.md`. The task lines are in `tasks.md`, not yet filed (D9).
+**Input**: `spec.md` and `request.md`. The tasks are filed, each a file of its own in `tasks/` (D9).
 
 ## Summary
 
@@ -62,6 +62,9 @@ the titles).
 - **The first four** (T10): `builders`, `compiler-places`, `builders-light` and `research-trees`, from the reasons and figures on record. A
   trial with no figures is entered as such, never filled in afterwards. `research-trees` has only one value on record, 9 since 2026-12-24, so
   its sheet begins with that and no trial.
+- **What spoils a trial** (T10; FR-021). Each of the four sheets names the settings that do affect a trial of it, with the past trial that
+  shows it: this is the list the form keeps under the span, and T10 words the form's heading for it so. A setting that no past trial shows to
+  matter is left off, and the sheet says what was looked at. The list is a starting answer, changed as trials show more.
 - **What a value is judged by** (T10; FR-022). One new command prints, for a window, the tasks landed an hour in all and for each kind, and
   the time compiled tasks take from their take to their hand-in, by the pool's log. The kind is read from the task's tag, as the light
   builders' reader does: research is `docs/map`, documentation is the other work whose tree compiles nothing, and compiled is the rest.
@@ -81,13 +84,19 @@ the titles).
   both sheets. `make sampler-report` gives them for the whole container; where no command gives them for those trees apart, T10 adds it.
 - **The tool** (T11): `make tiers SET=` and `make builders-set` write the value first, then start the sheet's commands over the span before as
   a process of their own. The watchdog starts those of after when the span has passed. Both are kept beside the sheet and in one line of its
-  trials. A set that breaks a trial marks it cut short. `FIRST=` on either command names the kinds put first for now; left out, none is, and
-  the answer says so. The look judges by it (FR-022), prints the split each time, and tells the session once of a judging figure that got
-  worse by what counts, or of a squeeze nobody asked for. The trial's line keeps `FIRST=`, the values the other settings with sheets stood at,
-  and each set made within the span. With the general sheet the answer says "this setting has no sheet", and the second such set files a task
-  for one.
-- CHOICE: a set is never refused, and the tool never sets a value back. CHOICE: sheets before the tool, since the session can use a sheet by
-  hand on the day it lands. The modes he describes are not built: each trial's line keeps what a set of values for one would be made from.
+  trials. `FIRST=` on either command names the kinds put first for now; left out, none is, and the answer says so. The look judges by it
+  (FR-022), prints the split each time, and tells the session once of a judging figure that got worse by what counts, or of a squeeze nobody
+  asked for. The trial's line keeps `FIRST=`, the values the other settings with sheets stood at, and each set made within the span. With the
+  general sheet the answer says "this setting has no sheet", and the second such set files a task for one.
+- **A set while a trial runs** (T11; FR-023). The value is written first, as always. Then the command prints each trial then running on
+  another setting, with its sheet's starting answer, and how to answer:
+  `make trials SET=<setting> CHANGE=<setting> IS=<spoils or goes-on> WHY="<reason>"`, which with no arguments lists the trials. `goes-on`
+  without a reason is refused, the answer alone and never the set. The answer can be given until the look. Where none is, the starting answer
+  stands and the trial's line says that nobody answered. A spoiled trial still gets its look and keeps its figures, marked not judged, and
+  tells nobody. The look prints every change inside its span with its answer. A setting set again during its own trial ends that trial.
+- CHOICE: a set is never refused, and the tool never sets a value back. CHOICE: with no answer the sheet's own stands. CHOICE: sheets before
+  the tool, since the session can use a sheet by hand on the day it lands. The modes he describes are not built: each trial's line keeps what
+  a set of values for one would be made from.
 - Its figures as a process change: it works - trials with both sets of figures, of the sets made (line: 9 in 10, a GUESS; before: none, as
   nothing took them); it broke nothing else - the time a set takes (line: 5 seconds, a GUESS); it was used - sets through a sheet (line: ten
   by the third look). The first could look good while values still go back on a kill alone, so SC-012 is read beside it, or while a squeeze is

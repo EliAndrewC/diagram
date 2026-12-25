@@ -11,10 +11,10 @@
 **Approved**: the GM, 2026-12-25, "yes, I do like your idea where we're naming the rule, an existing one, a changed one, a new one."
 
 **Input**: this feature's `request.md`, whole. His messages are cited by their order: "the first words" (11:46 AM ET), "the second words"
-(11:55), "the third words" (12:35 PM), "the period words" (12:40), "the settings words" (12:35 to 12:45) and "the split words" (about 1:25
-PM). The approval answers the session's six steps, which stand in the paragraph between the two; of the looks afterwards he said: "So, that
-probably needs to be part of this feature because it's part of every process change, right?" What is neither his words nor those steps is
-listed under Choices.
+(11:55), "the third words" (12:35 PM), "the period words" (12:40), "the settings words" (12:35 to 12:45), "the split words" (about 1:25 PM)
+and "the trial words" (about 1:35 PM). The approval answers the session's six steps, which stand in the paragraph between the two; of the
+looks afterwards he said: "So, that probably needs to be part of this feature because it's part of every process change, right?" What is
+neither his words nor those steps is listed under Choices.
 
 ## Why
 
@@ -193,12 +193,14 @@ In [`spec/02-settings.md`](spec/02-settings.md):
 - **SC-010** (FR-019, FR-020): every setting has its place, and no set of a value files a task or starts an agent, but for FR-024's second
   move.
 - **SC-011** (FR-021, FR-023): of the first ten sets of the four settings with sheets, each has its figures of before, and each trial its look
-  or the word that it was cut short, with no command typed by a person or a session.
+  or the word that it was not judged and why, with no command for a figure typed by a person or a session.
 - **SC-012** (FR-022): no value is sent back in those ten on a wait or a kill alone.
 - **SC-013** (FR-025): the sheet of the documentation places names what limits them, and it and that of the research places name what they
   take from compiled work, each with the measurement.
 - **SC-014** (FR-022, FR-023): each look of those ten gives the tasks landed an hour for compiled, documentation and research tasks apart,
   with the time a compiled task takes and which kinds were put first; and no squeeze is entered as a gain.
+- **SC-015** (FR-023): no set is refused or held for a trial under way; and each look of those ten names every other setting changed inside
+  its span, with what was answered of it or that the sheet's own answer stood.
 
 ## Choices
 
@@ -227,3 +229,4 @@ Of this spec, none of them the GM's words. The simpler route was taken in each.
   places get a sheet.
 - 2026-12-25, split round 1: CHANGES REQUIRED, 2 items (scenario 3's judging figures; a figure that worsens told), applied.
 - 2026-12-25, split round 2: FAITHFUL.
+- 2026-12-25, amended on his trial words: a change of another setting ends a trial only where it is said to spoil it.
