@@ -252,6 +252,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S159 (the no-poll suite is red at staging aaacdfa53a)": {
+   "sha256": "4bc5fb9ceaa6b05f18116395a4235d4c30c6e8b6c15fd1409e2644cbaed9b1bb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S159 Approach (checklist part A)": {
+   "sha256": "d74ee1f426dfd9db4eb342813783f78a3b73d1ea6b1f39dde875563966df19fa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1943,6 +1955,52 @@
      "why": "The task asks for the reader tested on such a line; this tests every mended site."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S159 (the no-poll suite is red at staging aaacdfa53a)",
+    "### S159 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1-R7",
+     "summary": "The guard's refusal of the one-letter kill pattern stands; the R7 case's one-letter patterns become names, and it still pins that a sleep before a for loop is no busy-wait.",
+     "class": "within",
+     "why": "The task asks to settle whether the guard or the case is right. A bracketed single letter still contains the letter it matches, so the refusal is right by the regex itself, and the case keeps its subject."
+    },
+    {
+     "id": "1-R7-unit",
+     "summary": "A unit test in wait/tests.rs pins that a bracketed single letter is found as self-matching.",
+     "class": "within",
+     "why": "Records the settled behavior; removes nothing asked."
+    },
+    {
+     "id": "2-4b",
+     "summary": "Case 4b's escape is written with = and a quoted reason in place of a blank after the token; the guard's reading since 523 T54 stands.",
+     "class": "within",
+     "why": "The task leaves guard or case open and names the 523 T54 rule; the case still pins an escaped wait corrected and recorded twice."
+    },
+    {
+     "id": "3-other-sites",
+     "summary": "Two commands in test-guard-log.sh with the same cause are rewritten the same way; three escapes in a trailing comment stay.",
+     "class": "within",
+     "why": "Extends the fix to the same cause; the plan states the three left are read as reasons still, so no defect is left."
+    },
+    {
+     "id": "4-no-guard-change",
+     "summary": "No guard source, message or rule changes.",
+     "class": "within",
+     "why": "Follows from settling all three for the guard, an outcome the task leaves open."
+    },
+    {
+     "id": "5-done",
+     "summary": "Done is make guard-messages SUITE=no-poll-hooks and the guard-log suite green, with no wording owed.",
+     "class": "within",
+     "why": "Carries the task's ask that the suite's wordings are judged again."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2399,6 +2457,50 @@
      "summary": "Done is the shared reader's own tests plus a test of each mended site on a line opening ++, run on the old code to show the fault; no process rule changes",
      "class": "within",
      "why": "The task asks for the reader tested on such a line; this tests every mended site."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S159": {
+   "section_sha256": "b5596c86c5aa5db365218340c204578478bc712144a65ba1f6507d08c1d9bc11",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1-R7",
+     "summary": "The guard's refusal of the one-letter kill pattern stands; the R7 case's one-letter patterns become names, and it still pins that a sleep before a for loop is no busy-wait.",
+     "class": "within",
+     "why": "The task asks to settle whether the guard or the case is right. A bracketed single letter still contains the letter it matches, so the refusal is right by the regex itself, and the case keeps its subject."
+    },
+    {
+     "id": "1-R7-unit",
+     "summary": "A unit test in wait/tests.rs pins that a bracketed single letter is found as self-matching.",
+     "class": "within",
+     "why": "Records the settled behavior; removes nothing asked."
+    },
+    {
+     "id": "2-4b",
+     "summary": "Case 4b's escape is written with = and a quoted reason in place of a blank after the token; the guard's reading since 523 T54 stands.",
+     "class": "within",
+     "why": "The task leaves guard or case open and names the 523 T54 rule; the case still pins an escaped wait corrected and recorded twice."
+    },
+    {
+     "id": "3-other-sites",
+     "summary": "Two commands in test-guard-log.sh with the same cause are rewritten the same way; three escapes in a trailing comment stay.",
+     "class": "within",
+     "why": "Extends the fix to the same cause; the plan states the three left are read as reasons still, so no defect is left."
+    },
+    {
+     "id": "4-no-guard-change",
+     "summary": "No guard source, message or rule changes.",
+     "class": "within",
+     "why": "Follows from settling all three for the guard, an outcome the task leaves open."
+    },
+    {
+     "id": "5-done",
+     "summary": "Done is make guard-messages SUITE=no-poll-hooks and the guard-log suite green, with no wording owed.",
+     "class": "within",
+     "why": "Carries the task's ask that the suite's wordings are judged again."
     }
    ],
    "verdict": "CLEAR"

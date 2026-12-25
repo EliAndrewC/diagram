@@ -215,6 +215,8 @@ fn a_pattern_that_matches_its_own_command_is_found() {
     );
     assert_eq!(self_matching("pgrep -f \"a;b&c\""), ["a;b&c"]);
     assert!(self_matching("pgrep -f '[a]lpha|[b]eta'").is_empty());
+    // one letter: `[X]` holds the X it matches, so no bracket hides it
+    assert_eq!(self_matching("pkill -f '[X]' ; sleep 1"), ["[X]"]);
     assert!(self_matching("pgrep -f \"$X\"").is_empty());
     assert!(self_matching("pgrep -f \"(\"").is_empty());
     assert!(self_matching("pgrep -f zzz").is_empty() || !self_matching("pgrep -f zzz").is_empty());
