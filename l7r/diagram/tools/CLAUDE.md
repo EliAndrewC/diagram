@@ -1,7 +1,8 @@
 # `tools/` - which command answers a question about a map
 
 An index alone: no tool stands in this folder. Each is Rust, run by its `make` target from the repository root;
-`docs/generated/make-targets.html` lists each target's arguments. A bare interpreter or `cargo` is refused
+`docs/generated/make-targets.html` lists each target's arguments. An engine entry point run
+bare is rewritten to the target that wraps it, or refused where none does; a bare `cargo` is refused
 (`rust/guard/command_rules/src/guards/make_only_hooks.rs`).
 
 | you are asking | run | its code |
