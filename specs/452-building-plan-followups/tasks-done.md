@@ -1,5 +1,13 @@
 # 452-building-plan-followups - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
 
+- [x] T001 from 449 T386: a research pass on how a magistracy's menservants lodged - as families or as single men, and how many - so the county example's servants' row states its headcount and lodges no wider a man than the junior samurai (building-review 2026-11-23 re-review of county-magistracy-example, Q1: about 3-6 men in 912 sq ft, roughly 150-300 sq ft a man against the junior retainers' 96)
+      research: physical
+      - [x] research pass
+      - [x] source-reader confirmed
+      - [x] recorded and cited
+      - [x] quote-check confirmed
+      - [x] source-applicability confirmed
+      verify: DONE. on staging 6bbff0b6bc: 0331 has the menial staff, headcounts for three domains' branch offices alone, and the silence noted; every record check answered; the drawing is T030's
 - [x] T007 from 449 T374: docs/buildings.md's Side gate bullet says a cart gate is named as its own form "at a Kochi domain residence of about 1790-1800" - the Kochi paper's 車御門 is an OCR misreading of 裏御門 (449 T361 brief B, the paper's page image, 2026-11-23); restate the clause to Himeji's Kurumamon alone, as research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html now does - visible effect: the procedure cites a cart gate no source has
       research: rendering
       verify: DONE. landed in batch T007+T008+T009+T010+T011+T012+T013+T014+T015+T21+T23: the building-plan docs, notes and pop-up Guesses restated to their pages and sheets; T012 and T013 ruled restatements by spec-fidelity (no sheet changes), their research boxes answered by the record's existing pages 0218, 0220 and 0235, each with its record checks answered (make record-owed: none owed) and 0220's fit to a hall ruled by source-applicability (does not apply); the content reached main with 451's landing 2c931dc31c

@@ -81,3 +81,34 @@ Why: each names a sentence of `docs/buildings.md`, `docs/building-programs.md` o
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-25 -->
+### T001 (449 T386, building-review 2026-11-23: the county sheet's menservants' room had no headcount)
+
+- **Approach**: words only, no map moves. `0331` (where an office's staff lived) gains a list on the menial staff: counts for some domains' branch offices, the menservants' room at Joge, the runners' rooms by the gates at Jiexiu and Chaoxian. Whether menservants lodged as families or as single men, and how many to a room, no page read says: one dated absence note.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the words | n/a | n/a | none | n/a |
+
+### T001 Approach (checklist part A)
+
+1. **The goal, in the world.** A reader learns what is recorded of where an office's menservants lodged, and what is not.
+2. **The constraints.** The research record's rules (`research/CLAUDE.md`).
+3. **Where each comes from.** R: 0331 and the sources its notes quote. O: none.
+4. **Do they describe the world here?** Yes: every passage was read on its archived copy, observed 2026-12-24, method: `briefs/qa-handoff.md`, Session R1.
+5. **The order.** After the research pass of 2026-11-24; before the GM's word on the sheet (T030).
+6. **The exits.** Green: `make record-owed` names no unanswered record unit of the changed words. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make record-owed` names no unanswered record unit of 0331, and its checks are in `briefs/c1-checks.md`.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** A reader of 0331 was told nothing of the menservants.
+
+**Found and left?**
+
+- the county sheet's menservants' room states no headcount: not a defect, since no page read gives a number to hold it to. The choice of what to draw is T030's, the GM's.
+
+**Performance work?** no
+
+
