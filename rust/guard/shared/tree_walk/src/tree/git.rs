@@ -1,7 +1,7 @@
 // What a git invocation writes: `GIT_WRITES` and a writing `branch` where git runs, a read-only subcommand's output file, and the tree
 // that the twelve subcommands outside `GIT_WRITES` change.
 
-use super::{known_place, path_write, resolve, strip_quote_chars, Env, Known, Write};
+use super::{known_place, path_write, resolve, strip_quote_chars, words, Env, Known, Write};
 
 // PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed
 // PROCESS: SESSION_WRITES_IN_OWN_TREE.git_forms_read
@@ -97,8 +97,8 @@ fn branch_writes(args: &[&str]) -> bool {
             .any(|f| BRANCH_LIST_FLAGS.contains(f) || *f == BRANCH_LIST_SHOW)
 }
 
-// (target, how) of each place a git invocation writes.
-pub(super) fn git_write(toks: &[&str], env: &Env, home: &str, eff: Option<&str>) -> Vec<Write> {
+// Where the subcommand stands in a git invocation's words, past git's own options, and the directory its last `-C` names.
+fn subcommand_at<'a>(toks: &[&'a str]) -> (usize, Option<&'a str>) {
     let (mut i, mut c_path) = (1, None);
     while i < toks.len() {
         let t = toks[i];
@@ -113,6 +113,36 @@ pub(super) fn git_write(toks: &[&str], env: &Env, home: &str, eff: Option<&str>)
             break;
         }
     }
+    (i, c_path)
+}
+
+// Whether `head`, a target's segment from its command on, is a git subcommand that leaves the repository alone and writes a file for
+// its reader (`git diff --output=F`, `git archive -o F`, `git format-patch`): a file write by a reading git, which a guard that leaves
+// git's writes to another guard still judges.
+#[must_use]
+pub fn git_writes_a_file(head: &str) -> bool {
+    let toks = words(head);
+    let (i, _) = subcommand_at(&toks);
+    let git = toks
+        .first()
+        .is_some_and(|t| l7r_base::spelled::name_of(t) == "git");
+    git && toks.get(i).is_some_and(|sub| {
+        let args = &toks[i + 1..];
+        !changes_the_repository(sub, args)
+            && git_tree(sub, args).is_none()
+            && git_output(sub, args).is_some()
+    })
+}
+
+// Whether the subcommand is one of `GIT_WRITES` or a `branch` that writes; a stash's `list` and `show` only read.
+fn changes_the_repository(sub: &str, args: &[&str]) -> bool {
+    let stash_reads = sub == "stash" && matches!(args.first().copied(), Some("list" | "show"));
+    (GIT_WRITES.contains(&sub) && !stash_reads) || (sub == "branch" && branch_writes(args))
+}
+
+// (target, how) of each place a git invocation writes.
+pub(super) fn git_write(toks: &[&str], env: &Env, home: &str, eff: Option<&str>) -> Vec<Write> {
+    let (i, c_path) = subcommand_at(toks);
     let Some(&sub) = toks.get(i) else {
         return Vec::new();
     };
@@ -123,16 +153,12 @@ pub(super) fn git_write(toks: &[&str], env: &Env, home: &str, eff: Option<&str>)
     };
     // a `-C` the walk cannot resolve is under what it knows of it (`settled`)
     let at_known = c_path.map_or(Known::Shell, |c| known_place(c, env, home, eff));
-    // a stash's `list` and `show` only read
-    let stash_reads = sub == "stash" && matches!(toks.get(i + 1).copied(), Some("list" | "show"));
-    if (GIT_WRITES.contains(&sub) && !stash_reads)
-        || (sub == "branch" && branch_writes(&toks[i + 1..]))
-    {
+    let args = &toks[i + 1..];
+    if changes_the_repository(sub, args) {
         return vec![(at, at_how, at_known)];
     }
     // a read-only subcommand's writing option lands where it names, relative to where git runs, and so does a tree one of the
     // twelve below writes
-    let args = &toks[i + 1..];
     let place = |word: Option<&str>| match word {
         None => (at.clone(), at_how, at_known.clone()),
         Some(file) => {

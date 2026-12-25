@@ -50,6 +50,34 @@ fn a_file_tool_is_refused_in_the_main_tree_and_nowhere_else() {
     assert!(edit("Edit", "other", "gm-assistant").is_empty());
 }
 
+// A git command exempted whole would let through the file its redirect or output option fills.
+// Asserts GM_ASSISTANT_TREE_UNWRITTEN.no_main_tree_write.
+// Asserts GM_ASSISTANT_TREE_UNWRITTEN.git_writes_left.
+#[test]
+fn a_file_git_fills_is_judged_and_gits_own_write_is_left() {
+    for writes in [
+        format!("git show HEAD:a.md > {G}/setting/a.md"),
+        format!("git -C {G} log >> {G}/a.md"),
+        format!("A=1 timeout 5 /usr/bin/git show HEAD:a.md > {G}/a.md"),
+        format!("git -C {G} commit -m x > {G}/a.log"),
+        format!("git diff --output={G}/a.diff"),
+        format!("timeout 5 git archive -o {G}/a.tar HEAD"),
+        format!("git -C {G} format-patch -1"),
+    ] {
+        assert!(refused(&bash(&writes), "main working tree"), "{writes}");
+    }
+    for passes in [
+        format!("git -C {G} show HEAD:a.md > /tmp/a.md"),
+        format!("git -C {G} status 2>/dev/null"),
+        format!("git -C {G} commit -m x 2>&1"),
+        format!("git -C {G} diff --output=/tmp/a.diff"),
+        format!("git show HEAD:a.md > {G}/.worktrees/m/a.md"),
+        format!("git -C {G} worktree add {G}/x"),
+    ] {
+        assert!(bash(&passes).is_empty(), "{passes}");
+    }
+}
+
 // Asserts GM_ASSISTANT_TREE_UNWRITTEN.no_main_tree_write.
 // Asserts GM_ASSISTANT_TREE_UNWRITTEN.judged_by_landing.
 #[test]

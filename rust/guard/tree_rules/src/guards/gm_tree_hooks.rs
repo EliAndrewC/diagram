@@ -2,8 +2,8 @@
 //
 // `gm-tree-hooks`: NO WRITE LANDS IN GM-ASSISTANT'S MAIN WORKING TREE FROM A DIAGRAM SESSION, because uncommitted edits there make every
 // gm-assistant push be refused. Judged: the file a file tool names, and a Bash command's WRITE targets as the main-tree guard's interpreter
-// finds them, never a mention. A gm-assistant clone and the rest of `/host-l7r-repo` are not this guard's business, and git's writes there
-// are repo-safety's. `GM_TREE_OK: <reason>` escapes a Bash call, for the GM's explicit say-so; an edit has no escape, because the compliant
+// finds them, never a mention. A gm-assistant clone and the rest of `/host-l7r-repo` are not this guard's business, and git's own writes
+// there are repo-safety's; a file git's redirect or output option fills is judged here. `GM_TREE_OK: <reason>` escapes a Bash call, for the GM's explicit say-so; an edit has no escape, because the compliant
 // route is a clone.
 
 use l7r_base::escape::{escape_or_refuse, Escape};
@@ -11,7 +11,7 @@ use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_tree_walk::tree::{classify, normpath, walk_judged};
+use l7r_tree_walk::tree::{classify, git_writes_a_file, normpath, walk_judged, Target};
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -46,11 +46,15 @@ pub(crate) fn offending(event: &Event, tree: &str, home: &str) -> Option<String>
         .into_iter()
         // a `python3 -c` program that only reads is a target marked "read", which is no write; a stdin program that can write
         // is a write where the shell stands
-        // PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.git_writes_left
-        .find(|t| {
-            l7r_base::spelled::program_of(&t.head) != "git" && t.class == "main" && t.how != "read"
-        })
+        .find(|t| t.class == "main" && t.how != "read" && !gits_own(t))
         .map(|t| t.path.unwrap_or_else(|| tree.to_owned()))
+}
+
+// Whether the write is git's own, which repo-safety judges: not the file a git command's redirect fills, nor the one a reading
+// subcommand's output option names, since repo-safety refuses git's writing verbs alone and passes both.
+// PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.git_writes_left
+fn gits_own(t: &Target) -> bool {
+    l7r_base::spelled::program_of(&t.head) == "git" && !t.redirect && !git_writes_a_file(&t.head)
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {

@@ -35,3 +35,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T19 [detection] [bugfix] [kind: local/tooling] a launcher's build of a tool is cut at 600 s of clock, its wait for a compile place counted, so with all eight places held a build is ended before it has started or halfway, and its asker starts again from nothing: five times in one-two and once in b4 on 2026-12-24; the limit counts from the moment the place is had, and is not raised
       research: rendering
+- [ ] T11 [detection] [kind: local/tooling] 'git -C /host-l7r-repo/gm-assistant pull' passes every guard, against HOST_REPO_NO_GIT_WRITES.git_write_refused: repo_safety_hooks.rs's WRITES lists commit, push, add and more but not pull, nor worktree add, clone, init, fetch or a writing branch, which tree_walk's git.rs reads as writes (rc 0 from both gm-tree-hooks and repo-safety-hooks on the pull, 2026-12-24) - add the missing verbs, or read git's writes from the walk's one list, with a test; found by 522 T75
+      research: rendering
