@@ -19,7 +19,7 @@
   ],
   "retired": {
     "date": "2026-11-10",
-    "replaced_by": null,
-    "why": "check-function-cap.py was deleted with the Python-only checks (feature 449 T78, ad8097a50b); no Python is left to cap"
+    "replaced_by": "FUNCTION_SPLIT_BY_STEPS",
+    "why": "check-function-cap.py was deleted with the Python-only checks (feature 449 T78, ad8097a50b); no Python is left to cap, and the cap on a Rust function is that ident's hundred_line_cap"
   }
 }

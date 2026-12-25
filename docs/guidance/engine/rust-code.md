@@ -19,6 +19,7 @@ says so.
 
 ## Functions
 
+<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.hundred_line_cap -->
 The cap is 100 lines, clippy's `too_many_lines` (the GM, 2026-10-10, feature 370: "Please go with 100").
 
 - **Why 100 and not 50, the default when the cap was set**: of 1,209 public repositories that set the value (GitHub code

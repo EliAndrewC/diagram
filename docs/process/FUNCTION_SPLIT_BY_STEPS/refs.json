@@ -11,11 +11,19 @@
     },
     {
       "file": "docs/guidance/engine/rust-code.md",
+      "citation": "<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.hundred_line_cap -->"
+    },
+    {
+      "file": "docs/guidance/engine/rust-code.md",
       "citation": "<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.split_by_steps -->"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/fn_length.rs",
       "citation": "// PROCESS: FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/fn_length.rs",
+      "citation": "// PROCESS: FUNCTION_SPLIT_BY_STEPS.hundred_line_cap"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/fn_length.rs",
@@ -56,14 +64,22 @@
   ],
   "named_by": [
     "Makefile",
+    "clippy.toml",
     "docs/guidance/engine/rust-code.md",
+    "docs/process/FILE_LINE_CAP/CLAUDE.md",
     "docs/process/FILE_LINE_CAP/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/CLAUDE.md",
+    "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/history.md",
+    "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/ident.json",
     "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/refs.json",
+    "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "docs/records/review-ledger/2026-12-147.md",
+    "rust/Cargo.toml",
     "rust/gate/crates/rustc/src/rustc/fn_length.rs",
     "rust/gate/crates/rustc/src/rustc/fn_length/split.rs",
     "rust/gate/crates/rustc/src/rustc/lint.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/fn_length.rs",
     "rust/gate/crates/rustc/src/rustc/tests/fn_split.rs",
     "rust/gate/crates/rustc/src/rustc/tests/lint.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/crate_checks.rs",
@@ -72,8 +88,16 @@
   ],
   "names": [
     {
-      "file": "docs/process/FUNCTION_SPLIT_BY_STEPS/CLAUDE.md",
-      "name": "docs/guidance/engine/rust-code.md"
+      "file": "docs/process/FUNCTION_SPLIT_BY_STEPS/history.md",
+      "name": "docs/process/placement-checklist.md"
+    },
+    {
+      "file": "docs/process/FUNCTION_SPLIT_BY_STEPS/history.md",
+      "name": "S1391"
+    },
+    {
+      "file": "docs/process/FUNCTION_SPLIT_BY_STEPS/history.md",
+      "name": "444 T17"
     },
     {
       "file": "docs/process/FUNCTION_SPLIT_BY_STEPS/history.md",
@@ -98,6 +122,10 @@
     {
       "file": "docs/process/FUNCTION_SPLIT_BY_STEPS/history.md",
       "name": "528 T28"
+    },
+    {
+      "file": "docs/process/FUNCTION_SPLIT_BY_STEPS/ident.json",
+      "name": "rust/Cargo.toml"
     },
     {
       "file": "docs/process/FUNCTION_SPLIT_BY_STEPS/ident.json",
@@ -130,12 +158,36 @@
       "rule": "FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender"
     },
     {
+      "file": "clippy.toml",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.hundred_line_cap"
+    },
+    {
+      "file": "docs/guidance/engine/rust-code.md",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.hundred_line_cap"
+    },
+    {
       "file": "docs/guidance/engine/rust-code.md",
       "rule": "FUNCTION_SPLIT_BY_STEPS.split_by_steps"
     },
     {
+      "file": "docs/process/FILE_LINE_CAP/CLAUDE.md",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.hundred_line_cap"
+    },
+    {
+      "file": "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/CLAUDE.md",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.hundred_line_cap"
+    },
+    {
+      "file": "rust/Cargo.toml",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.hundred_line_cap"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/fn_length.rs",
       "rule": "FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/fn_length.rs",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.hundred_line_cap"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/fn_length.rs",
@@ -164,6 +216,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/lint.rs",
       "rule": "FUNCTION_SPLIT_BY_STEPS.split_by_steps"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/fn_length.rs",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.hundred_line_cap"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/fn_split.rs",

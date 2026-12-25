@@ -1,3 +1,10 @@
+## 2026-12-25: the Rust cap named as the replacement (S1391, filed as 524 T34)
+
+- **Weighed**: whether `FUNCTION_SPLIT_BY_STEPS`, which now holds the cap on a Rust function as `hundred_line_cap`, replaces this decision.
+- **Taken**: it does: the same ruling of 100, on the language the project's code is now written in, with a reasoned exception as here.
+- **Rejected**: leaving no replacement named: that stood only while no decision owned the Rust cap.
+- **Reopens**: a Python file is added under one of the five trees.
+
 ## 2026-12-24: a retired decision keeps its rules as decided (523 T84)
 
 - **Weighed**: the check these rules named is gone. Either the card says only that the decision is retired, or it keeps each rule as it

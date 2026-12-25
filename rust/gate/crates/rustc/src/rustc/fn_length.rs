@@ -1,6 +1,6 @@
-// Clippy's bar on a function's length, asked with no compile. Every workspace denies clippy's `too_many_lines` (at its default bar of
-// 100 lines), and `make lint-fix` has no machine fix for it, so `make lint-fix` and `make crate-checks` ask this first (`--held`) and a
-// fix-up builder reads every such function before a compile. A builder's own checks do not ask it: it is lint, which promotion runs.
+// Clippy's bar on a function's length, asked with no compile. Every workspace denies clippy's `too_many_lines` (at the root
+// `clippy.toml`'s 100 lines), and `make lint-fix` has no machine fix for it, so `make lint-fix` and `make crate-checks` ask this first
+// (`--held`) and a fix-up builder reads every such function before a compile. A builder's own checks do not ask it: it is lint, which promotion runs.
 //
 // What it counts is clippy's count (`clippy_lints/src/functions/too_many_lines.rs`), whose rule over the text is copied line for line:
 // the body between its braces, a line counted where any code stands outside a `//` or `/* */` comment, so that a blank or
@@ -35,8 +35,8 @@ pub(super) mod split;
 // The verb.
 pub(super) const STEP: &str = "fn-length";
 
-// Clippy's `too_many_lines_threshold` default: a function is refused past it, at 101 counted lines.
-// PROCESS: NONE (clippy's own default, which no `clippy.toml` raises)
+// The root `clippy.toml`'s `too-many-lines-threshold`, copied here: a function is refused past it, at 101 counted lines.
+// PROCESS: FUNCTION_SPLIT_BY_STEPS.hundred_line_cap
 pub(super) const BAR: usize = 100;
 
 // Does `joined` (whitespace taken out) hold an attribute opening `open` (`#[` or `#![`) that allows or expects the lint, alone or in a

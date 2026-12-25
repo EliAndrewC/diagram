@@ -1,11 +1,17 @@
-Moving a few lines out of a refused function satisfies the bar and leaves it as hard to read as it was, so a refusal lowers the bar for that
-function.
+A length can be counted the same way every time, where whether a function reads well cannot, so the cap is a number and not a call to break
+functions up. But moving a few lines out of a refused function satisfies that number and leaves the function as hard to read as it was, so
+a refusal lowers the bar for that function.
 
+- `hundred_line_cap`: 100 is a ruling, made for Python's statements on a survey of 1,209 public repositories (measured 2026-10-10): 131
+  set it, the most common value chosen over the default of 50. The unit is lines because that is what clippy counts, and a blank or
+  comment line is left out, so that explaining a function never makes it too long. The survey is of statements, so it does not
+  say that 100 is the right number of lines. The exception exists because a long function that does one thing is sound. The lint asks for
+  a reason and cannot judge it.
 - `split_by_steps`: a step is a part that stands on its own and can be named, which is what makes the split easier to read than the
   whole. No check can judge whether the parts are steps; the lower bar only makes a trim not enough.
 - `lower_bar_once_refused`: 70 is a GUESS. The lengths in the tree suggested no value: they do not bunch just under 100 (68 functions
-  of about 32,000 stood at 96 to 100 lines, measured 2026-12-19). A function never refused keeps 100, since that cap was ruled on its
-  own and nothing here is a call for small functions.
+  of about 32,000 stood at 96 to 100 lines, measured 2026-12-19). It is set below the cap, so a cap moved near 70 or under it leaves this bar
+  nothing to do. A function never refused keeps 100, since nothing here is a call for small functions.
 - `pieces_held_too`: otherwise the length could be moved whole into one new function. The piece is told by comparing lines, the easier
   route, so it errs both ways: a piece rewritten as it moved is missed, and a new function copied from a refused one is taken for its
   piece. A missed piece still has the 100-line bar. No source says why the search covers

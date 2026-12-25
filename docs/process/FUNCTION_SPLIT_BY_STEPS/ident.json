@@ -1,7 +1,14 @@
 {
   "label": "RULED",
-  "summary": "A function refused as too long is split by its steps, not trimmed to just under the bar",
+  "summary": "A Rust function is 100 lines at most; one refused as too long is split by its steps, not trimmed to just under",
   "values": [
+    {
+      "name": "BAR",
+      "value": 100,
+      "date": "2026-10-10",
+      "measurement": 2,
+      "at": "rust/gate/crates/rustc/src/rustc/fn_length.rs:BAR"
+    },
     {
       "name": "LOWER",
       "value": 70,
@@ -19,6 +26,10 @@
   "enforcement": [
     {
       "kind": "tool",
+      "what": "clippy's too_many_lines, denied in rust/Cargo.toml's workspace lints, and in the manifest of each crate that writes its own, at the 100 of the root clippy.toml: promotion's lint, make lint-fix and make crate-checks fail on a function past it; allow_attributes_without_reason fails an exception with no reason"
+    },
+    {
+      "kind": "tool",
       "what": "rust/gate/crates/rustc/src/rustc/fn_length.rs refuses a held tree's function past the lower bar, in make lint-fix and make crate-checks; fn_length/split.rs keeps the refusals"
     }
   ],
@@ -30,8 +41,8 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/gate/crates/rustc/src/rustc/tests/fn_length.rs",
-      "why": "the 100-line bar itself: clippy's count, which functions a file holds, the lint's allowance and the verb's base, none of them what a refused function must come back as"
+      "tests": "rust/gate/crates/rustc/src/rustc/tests/fn_length.rs::the_verb_names_its_base",
+      "why": "the verb's usage and the commit a change is read from, no function's length"
     },
     {
       "tests": "rust/gate/crates/rustc/src/rustc/tests/lint.rs",

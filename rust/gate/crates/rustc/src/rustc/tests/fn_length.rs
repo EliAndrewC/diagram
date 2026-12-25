@@ -23,6 +23,7 @@ fn long_fns(text: &str) -> Vec<(String, usize, usize)> {
         .collect()
 }
 
+// Asserts FUNCTION_SPLIT_BY_STEPS.hundred_line_cap.
 #[test]
 fn the_count_is_clippy_s_code_lines_alone() {
     assert_eq!(counted(""), 0);
@@ -37,6 +38,7 @@ fn the_count_is_clippy_s_code_lines_alone() {
     assert_eq!(counted("let s = \"// x\";\n"), 1);
 }
 
+// Asserts FUNCTION_SPLIT_BY_STEPS.hundred_line_cap.
 #[test]
 fn each_named_function_with_a_body_is_found_and_judged_past_the_bar() {
     let text = format!(
@@ -48,6 +50,7 @@ fn each_named_function_with_a_body_is_found_and_judged_past_the_bar() {
     assert_eq!(long_fns(&text), [("past".to_owned(), 3 * BAR + 3, BAR + 1)]);
 }
 
+// Asserts FUNCTION_SPLIT_BY_STEPS.hundred_line_cap.
 #[test]
 fn a_nested_function_counts_in_both_and_a_closure_is_its_outer_one_s() {
     let inner = sized("inner", BAR + 1);
@@ -61,6 +64,7 @@ fn a_nested_function_counts_in_both_and_a_closure_is_its_outer_one_s() {
     assert_eq!(named, [("outer", BAR + 1 + 2 + 7), ("inner", BAR + 1)]);
 }
 
+// Asserts FUNCTION_SPLIT_BY_STEPS.hundred_line_cap.
 #[test]
 fn strings_chars_and_comments_hold_no_function() {
     let body = "    let _ = 1;\n".repeat(BAR + 1);
@@ -75,6 +79,7 @@ fn strings_chars_and_comments_hold_no_function() {
     assert!(long_fns("x fn").is_empty());
 }
 
+// Asserts FUNCTION_SPLIT_BY_STEPS.hundred_line_cap.
 #[test]
 fn an_allowance_on_the_function_or_the_file_leaves_it() {
     let long = sized("big", BAR + 1);
@@ -100,6 +105,7 @@ fn an_allowance_on_the_function_or_the_file_leaves_it() {
     }
 }
 
+// Asserts FUNCTION_SPLIT_BY_STEPS.hundred_line_cap.
 #[test]
 fn the_verb_judges_the_functions_the_delta_changed() {
     let dir = l7r_base::tempdir::TempDir::new("477-t677-fn-length");

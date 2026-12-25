@@ -1,6 +1,7 @@
 A Python function past 100 statements is split, or says why its body must stay one
 
-RETIRED 2026-11-10, nothing in its place: the check that held these rules was deleted with the project's Python, so nothing fires today.
+RETIRED 2026-11-10: the check that held these rules was deleted with the project's Python, so nothing fires today. A Rust function's cap is
+`FUNCTION_SPLIT_BY_STEPS.hundred_line_cap`.
 The rules as decided:
 
 - `statements_capped`: a function past 100 statements, as ruff counts them (`PLR0915`), fails the gate and every push, in `l7r/`,

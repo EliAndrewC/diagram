@@ -24,6 +24,8 @@
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/ident.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "docs/process/FUNCTION_SPLIT_BY_STEPS/history.md",
+    "docs/process/FUNCTION_SPLIT_BY_STEPS/refs.json",
     "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/refs.json",
     "docs/process/audits/declined-rust-compile-levers.md",
     "docs/process/audits/first-attempt-lint-cover-reds.md",

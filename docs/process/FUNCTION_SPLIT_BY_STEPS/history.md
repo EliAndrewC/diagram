@@ -31,3 +31,17 @@
   - `measurements/results/2026-12-25T06-44-42Z/` - of 9 refused functions the pool trees remember, 5 stand at 60 lines or fewer, 3 are
     gone, and 1, split from 100 lines to 67, has grown to 77 since; no function takes the `ONE STEP` reason.
 - **Reopens**: 524 T34 finding that the cap and this procedure must be weighed as one.
+
+## The 100-line cap is a rule of this decision (2026-12-25, S1391, filed as 524 T34)
+
+- **Weighed**: which decision owns the cap on a Rust function's length, by `docs/process/placement-checklist.md`: this one, `FILE_LINE_CAP`,
+  `PYTHON_FUNCTION_STATEMENT_CAP`, `RUST_BUILD_SETTINGS`, or an ident of its own.
+- **Taken**: this one, as `hundred_line_cap`, on the question whether the two are weighed together: `lower_bar_once_refused` is set below
+  the cap and is asked only of what the cap refused, so moving the cap means weighing the 70 again. No behavior changed: the cap is the
+  GM's 100 (370's `request.md`), held on Rust since 444 T17.
+- **Rejected**: `FILE_LINE_CAP`: its rule and its reason are of a file, and either figure moves without the other.
+- **Rejected**: `PYTHON_FUNCTION_STATEMENT_CAP`: it holds the same ruling, but on Python's statements, and is retired; it now names this
+  ident as its replacement.
+- **Rejected**: `RUST_BUILD_SETTINGS`: its `few_lints_allowed` says which lints are switched off, not where a lint's threshold stands.
+- **Rejected**: an ident of its own: the checklist gives one only where no standing decision fits.
+- **Reopens**: the GM reconsiders the number, or a survey of the lines, not the statements, that projects allow a function finds 100 rare.

@@ -1,3 +1,4 @@
+# PROCESS: FUNCTION_SPLIT_BY_STEPS.hundred_line_cap
 # A Rust function is 100 lines at most: every crate denies `too_many_lines`, so a longer one fails the lint
 # (`docs/guidance/engine/rust-tooling.md`, "function cap").
 too-many-lines-threshold = 100

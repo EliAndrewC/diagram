@@ -2,7 +2,7 @@ No source file stands past 1,000 raw lines and no directory past 5,000 files of 
 
 - `over_bar_refused`: a source file of more than 1,000 raw lines fails `l7r-gate check file-scale`, in `make quick`, in the gate's
   `make static` and at every push to main. 1,000 passes, 1,001 fails. The refusal names each file and prints how to split it.
-  It caps a file; a function's length is clippy's `too_many_lines` (`docs/guidance/engine/rust-code.md`, "Functions").
+  It caps a file; a function's length is `FUNCTION_SPLIT_BY_STEPS.hundred_line_cap`.
 - `every_language_read`: a source file is code in any language the tree holds, tests too, known by its extension or
   its `#!` line, and a Makefile. A document and data are not read, nor are `specs/`, the frozen hand-made
   maps or another tree's files.
