@@ -224,8 +224,20 @@
       "name": "specs/open/features"
     },
     {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/CLAUDE.md",
+      "name": "S1587"
+    },
+    {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "docs/process/placement-checklist.md"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "S1468"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "S1587"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
@@ -305,6 +317,10 @@
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "481 T13"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "483 T58"
     },
     {
@@ -318,6 +334,14 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "494 T56"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "494 T83"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "494 T96"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
@@ -1126,6 +1150,38 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
       "name": "451 T383"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-25/s1468-past-applies/check.py",
+      "name": "specs/open/features"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-25/s1468-past-applies/results.md",
+      "name": "S1468"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-25/s1468-past-applies/results.md",
+      "name": "477 T279"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-25/s1468-past-applies/results.md",
+      "name": "481 T13"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-25/s1468-past-applies/results.md",
+      "name": "481 T14"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-25/s1468-past-applies/results.md",
+      "name": "494 T83"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-25/s1468-past-applies/results.md",
+      "name": "494 T96"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-25/s1468-past-applies/results.md",
+      "name": "499 T94"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/why.md",

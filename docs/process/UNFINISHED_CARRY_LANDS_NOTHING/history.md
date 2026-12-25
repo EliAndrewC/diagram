@@ -171,3 +171,18 @@
   wider rules, and no ruling narrows them; 527 T52 holds the question. The cost differs too: by the
   counts under that entry on the one command, 3 of 42 runs of `make carry` had resolved a conflict, and 1,737 of 4,821 hand-in applies.
 - **Reopens**: 527 T52 is ruled, or the trigger of the entry on the carry's one command above.
+
+## The hand-in, the filing and the taking of main keep their wider rules (2026-12-25, S1468)
+
+- **Weighed**: the question 527 T52 held, moved to S1468: a ruling that widens `conflict_ruled_or_stopped` to the kinds of file the code
+  resolves, or code that stops on them.
+- **Taken**: the coordinating session's ruling of 2026-12-25: the three keep their wider rules, the rule names each kind they resolve, and a
+  kind that lost or doubled work in past applies stops instead. Looked at by kind, two did. A task line lost a
+  one-word edit where the other side had rolled its box into a part (494 T83); 494 T96 mended that the next day, so the kind stands. Prose
+  both sides changed, merged by words, lost an edit of 481 T13, and nothing has mended it: it is to stop, filed as S1587; until that lands the code still merges it, and the rule says so.
+- **Rejected**: a stop on every kind the rule had not named: 1,737 of 4,821 hand-in applies had resolved a conflict, and a stop on each would
+  hold the landings.
+- **Reopens**: a merge of one of the named kinds loses or doubles work.
+- **Measurements**:
+  - `measurements/2026-12-25/s1468-past-applies/`: 2,333 applies that resolved a conflict, 2026-12-02 to 2026-12-25; of those compared on their
+    landed commits, 1 of 26 prose merges and 1 of 67 task-line merges lost an edit, and none of any other kind.
