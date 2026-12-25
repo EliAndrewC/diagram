@@ -92,6 +92,12 @@ without an escape wherever the question owes a `quote-check` on anything. Where 
 `NOTES=` names, and `NOT_OWED_OK="<why>"` opens it. Why what is owed is asked of the question, and not of each note named, no source
 says.
 
+**`stale_tree_bundle_refused`** - A check would judge text `develop` has replaced, and its answer would have to be asked for again. Both
+halves are asked because a tree's own edits to a file `develop` never touched are its work, and a tree that took `develop`'s words another
+way is not behind. It merges nothing itself: a merge is the session's act, and a conflict is not the bundler's to settle. The bundle is
+removed so that a half-made one cannot be dispatched. With no `develop`, or no common base, nothing is asked. `make modal-bundle` is not
+covered.
+
 **`unowed_dispatch_refused`** - A bundle can be older than the delta or built for another check, so the dispatch is asked again. What the
 MANIFEST lists as owed decides; one with no such list is to be built again. `record-style` passes. A MANIFEST that cannot be read passes
 too, for a reason no source gives. The escape is for a check the GM asks for or a backfill, on a bundle built for something else.

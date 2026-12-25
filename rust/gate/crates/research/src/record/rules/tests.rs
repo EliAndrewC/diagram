@@ -52,6 +52,7 @@ fn note(body: &str) -> Vec<String> {
 const CITED: &str =
     r#"<a href="https://example.org/a/page-3"><code>read-work</code></a> - 「a passage」"#;
 
+// Asserts CITATION_QUOTES_ITS_SOURCE.form_refused_at_build.
 #[test]
 fn the_record_s_own_forms_pass() {
     assert_eq!(note(CITED), Vec::<String>::new());
@@ -71,6 +72,7 @@ fn the_record_s_own_forms_pass() {
     );
 }
 
+// Asserts CITATION_QUOTES_ITS_SOURCE.form_refused_at_build.
 #[test]
 fn a_note_of_no_form_is_named_with_the_three_forms() {
     let refused = note("a sentence with no key");
@@ -82,6 +84,7 @@ fn a_note_of_no_form_is_named_with_the_three_forms() {
     assert!(linked[0].contains("an absence note carries no key and no link"));
 }
 
+// Asserts CITATION_QUOTES_ITS_SOURCE.form_refused_at_build.
 #[test]
 fn a_citation_quoting_nothing_is_refused() {
     let refused =
@@ -89,6 +92,7 @@ fn a_citation_quoting_nothing_is_refused() {
     assert_eq!(refused, vec!["p.html note n: a citation that quotes nothing - quote the passage it rests on, verbatim, in 「」 (doctrine row 2)"]);
 }
 
+// Asserts CITATION_QUOTES_ITS_SOURCE.form_refused_at_build.
 #[test]
 fn a_foreign_quotation_unmarked_is_refused() {
     let refused = note(
@@ -98,6 +102,7 @@ fn a_foreign_quotation_unmarked_is_refused() {
     assert!(refused[0].contains("「普通四〇〜六〇枚」 is quoted in its own language"));
 }
 
+// Asserts CITATION_QUOTES_ITS_SOURCE.form_refused_at_build.
 #[test]
 fn settled_takes_an_absence_note_and_two_dates() {
     let one = note("no publicly readable source<!-- searched 2026-01-01: a; searched 2026-01-01: b; settled 2026-01-01 -->");
@@ -106,6 +111,7 @@ fn settled_takes_an_absence_note_and_two_dates() {
     assert!(cited[0].contains("`settled` on a note that is not an absence note"));
 }
 
+// Asserts CITATION_QUOTES_ITS_SOURCE.form_refused_at_build.
 #[test]
 fn a_key_bare_or_linked_to_the_wrong_kind_of_target_is_refused() {
     let to_registry =
@@ -132,6 +138,7 @@ fn a_key_bare_or_linked_to_the_wrong_kind_of_target_is_refused() {
     assert_eq!(unknown, Vec::<String>::new());
 }
 
+// Asserts CITATION_QUOTES_ITS_SOURCE.form_refused_at_build.
 #[test]
 fn an_entry_with_no_url_or_read_date_is_refused() {
     let canon = BTreeSet::new();
@@ -171,6 +178,7 @@ fn an_entry_with_no_url_or_read_date_is_refused() {
     }
 }
 
+// Asserts CITATION_QUOTES_ITS_SOURCE.form_refused_at_build.
 #[test]
 fn a_canon_entry_links_the_gm_s_notes_on_github() {
     let (canon, entries) = registry();

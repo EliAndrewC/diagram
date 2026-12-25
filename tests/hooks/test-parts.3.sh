@@ -253,6 +253,7 @@ out=$(mk "$A" hooks-test)
 check "a rendering removed by another run during the fan-out does not fail the skipped suite's gather" '[ "$(runs "$A" state-sync)" = "$s0" ] && [ "$(runs "$A" land-tooling)" -ge 2 ] && case $out in *"no rendering at its stamp"*|*"guard-messages-store"*) echo "$out"; false ;; *) true ;; esac'
 check "... and the skipped suite's wording is still in the tree's store" 'grep -q "the wording of state-sync" "$A/.git/hooks-test/messages/state-sync.sh.jsonl"'
 
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused.
 # 496 T31: A ROSTER NAME THAT IS NO FILE RUNS ITS SUITE. The loop passed over every roster path the tree lacks (475 T03), and so each name
 # that stands for a suite alone: test-queue-and-wait-layout.sh last ran on 2026-12-02, test-makefile-layout.sh never. And a suite no name
 # runs is refused by the run itself, its other suites run all the same.

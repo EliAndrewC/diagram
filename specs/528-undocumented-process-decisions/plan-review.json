@@ -3788,6 +3788,63 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T64": {
+   "section_sha256": "b3034fe0b62c5245f7899900e0c0114c967d35a51f493d197c0dfe22d2f3a4a9",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "07.29 joins HOOK_SUITES_RUN_BY_CHANGE as suite_on_no_roster_refused; the summary is widened, and why.md says which guards the recipe cannot see and what holds those",
+     "class": "within",
+     "why": "The GM asked for new rules of existing decisions to be documented in their current state; FR-003."
+    },
+    {
+     "id": "D2",
+     "summary": "07.31 joins CITATION_QUOTES_ITS_SOURCE as form_refused_at_build",
+     "class": "within",
+     "why": "A new rule under an existing ident, placed by the checklist FR-003 names."
+    },
+    {
+     "id": "D3",
+     "summary": "Three other refusals of rules.rs (a session note shown, a Sources: roster, a misplaced intro) are left out of form_refused_at_build, their tests listed in untested_by_design, and the RECORD_PAGE_WRITTEN_FOR_READER card that says no guard refuses a page is left uncorrected here, filed as 527 T91 to land before T91",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The three refusals concern how a page reads, which is another ident's subject; putting them on the citation card would work against the GM's second message, which asks that a rule be checked against the decisions that already exist. The omission and the wrong sentence on the other card are disclosed and filed as a task with a landing point, so the documentation is moved, not dropped. The changed words are the landing point alone (T93 to T91); read as this feature's own T91, since an unqualified id in this plan is this feature's and 527 T91 cannot land before itself."
+    },
+    {
+     "id": "D4",
+     "summary": "03.17 joins RECORD_CHECKS_OWED_BY_WORDS as stale_tree_bundle_refused",
+     "class": "within",
+     "why": "A new rule under an existing ident, FR-003."
+    },
+    {
+     "id": "D5",
+     "summary": "Reasons are taken from named plan sections, 127 FR-015 and FR-016 and the guide to writing a guard, said to be the one source dating the GM's ruling",
+     "class": "within",
+     "why": "FR-004 asks for a named source."
+    },
+    {
+     "id": "D6",
+     "summary": "Each history entry names the idents weighed and why each was refused",
+     "class": "within",
+     "why": "The GM's second message asks for a check whether a decision already exists."
+    },
+    {
+     "id": "D7",
+     "summary": "The rules are cited in the Makefile, hookrun.sh, the guide, rules.rs, behind.rs and research-record-rules/part-2.md, and the tests that assert a rule name it; comments and documents alone",
+     "class": "within",
+     "why": "The annotation in code and documentation the GM asked for; FR-005, FR-006."
+    },
+    {
+     "id": "D8",
+     "summary": "The sentence in research-record-rules/part-2.md that a note's form is only counted is corrected",
+     "class": "within",
+     "why": "Documenting the current state, and a documentation change alone."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -4087,6 +4144,18 @@
   },
   "### T87 Approach (checklist part A)": {
    "sha256": "1c0edbc12de28a64a8b8018d8972ae8355d8e6c71ff45a46d06fd4c6ca9b8fbb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T64 (three cards brought up to date with rules their tools carry and they did not state)": {
+   "sha256": "52a61435774a9ca9472cb1b7d20f4ee3aa78f730a4c99b044fcc208fd32b69f7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T64 Approach (checklist part A)": {
+   "sha256": "20b5ccd7b63770464fcbe8d1ce6d431d73edf94a2a6ef3b2f9de964e19216b00",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -8030,6 +8099,124 @@
      "summary": "Rules written from named sources: the code and tests, 499 T41, 501 T51, RN-256 and the GM's words in 524's request",
      "class": "within",
      "why": "FR-004 asks that each reason come from a named source."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T64 (three cards brought up to date with rules their tools carry and they did not state)",
+    "### T64 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "07.29 joins HOOK_SUITES_RUN_BY_CHANGE as suite_on_no_roster_refused, the summary widened, and why.md says which guards the recipe cannot see and what holds those",
+     "class": "within",
+     "why": "FR-003: a new rule on an existing ident, which the GM asked for by name; the limit of the check is stated on the card, not hidden."
+    },
+    {
+     "id": "D2",
+     "summary": "07.31 joins CITATION_QUOTES_ITS_SOURCE as form_refused_at_build: the build refuses a note, citation or registry entry of the wrong form",
+     "class": "within",
+     "why": "FR-003: the finding is documented as a rule of an existing ident."
+    },
+    {
+     "id": "D3",
+     "summary": "Three other refusals of rules.rs (a session note shown, a Sources: roster, a misplaced intro) are left out of form_refused_at_build, their tests listed in untested_by_design, and the RECORD_PAGE_WRITTEN_FOR_READER card that says no guard refuses a page is left uncorrected here, filed as 527 T91 to land before T93",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's second message asks that a decision not be recorded twice or beside the one that owns it. These three concern how a page reads, which is another ident's subject, so putting them on the citation card would misplace them. They are deferred to a named task with an order, not dropped, the request sets no single landing, and the task's line covers this group's 3 findings. The ruling rests on 527 T91 stating these refusals on that card and citing them; its text is not in the bundle and was not read."
+    },
+    {
+     "id": "D4",
+     "summary": "03.17 joins RECORD_CHECKS_OWED_BY_WORDS as stale_tree_bundle_refused",
+     "class": "within",
+     "why": "FR-003: the finding is documented as a rule of an existing ident."
+    },
+    {
+     "id": "D5",
+     "summary": "Reasons come from the plan sections of 496 T26, 496 T31 and 477 T550, 127 FR-015 and FR-016, and the guide to writing a guard, named as the only source of the date 2026-08-24",
+     "class": "within",
+     "why": "FR-004: each reason is taken from a named source."
+    },
+    {
+     "id": "D6",
+     "summary": "Placed by the placement checklist, each history entry naming the idents weighed and why each was refused",
+     "class": "within",
+     "why": "FR-003, and the GM's 'check whether this already exists in another process decision'."
+    },
+    {
+     "id": "D7",
+     "summary": "Cited in the Makefile, hookrun.sh, the guide, rules.rs, behind.rs and part-2.md, and in the tests that assert a rule; comments and documents alone, no behavior changed",
+     "class": "within",
+     "why": "FR-005 and FR-006: the GM's 'do the annotation in the code and in the documentation'."
+    },
+    {
+     "id": "D8",
+     "summary": "part-2.md's sentence that a note's form is only counted is corrected, the build having refused it since 496 T26",
+     "class": "within",
+     "why": "The GM's 'Document the current state of it'; a documentation change, which FR-006 allows."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T64 (three cards brought up to date with rules their tools carry and they did not state)",
+    "### T64 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "07.29 joins HOOK_SUITES_RUN_BY_CHANGE as suite_on_no_roster_refused; the summary is widened, and why.md says which guards the recipe cannot see and what holds those",
+     "class": "within",
+     "why": "The GM asked for new rules of existing decisions to be documented in their current state; FR-003."
+    },
+    {
+     "id": "D2",
+     "summary": "07.31 joins CITATION_QUOTES_ITS_SOURCE as form_refused_at_build",
+     "class": "within",
+     "why": "A new rule under an existing ident, placed by the checklist FR-003 names."
+    },
+    {
+     "id": "D3",
+     "summary": "Three other refusals of rules.rs (a session note shown, a Sources: roster, a misplaced intro) are left out of form_refused_at_build, their tests listed in untested_by_design, and the RECORD_PAGE_WRITTEN_FOR_READER card that says no guard refuses a page is left uncorrected here, filed as 527 T91 to land before T91",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The three refusals concern how a page reads, which is another ident's subject; putting them on the citation card would work against the GM's second message, which asks that a rule be checked against the decisions that already exist. The omission and the wrong sentence on the other card are disclosed and filed as a task with a landing point, so the documentation is moved, not dropped. The changed words are the landing point alone (T93 to T91); read as this feature's own T91, since an unqualified id in this plan is this feature's and 527 T91 cannot land before itself."
+    },
+    {
+     "id": "D4",
+     "summary": "03.17 joins RECORD_CHECKS_OWED_BY_WORDS as stale_tree_bundle_refused",
+     "class": "within",
+     "why": "A new rule under an existing ident, FR-003."
+    },
+    {
+     "id": "D5",
+     "summary": "Reasons are taken from named plan sections, 127 FR-015 and FR-016 and the guide to writing a guard, said to be the one source dating the GM's ruling",
+     "class": "within",
+     "why": "FR-004 asks for a named source."
+    },
+    {
+     "id": "D6",
+     "summary": "Each history entry names the idents weighed and why each was refused",
+     "class": "within",
+     "why": "The GM's second message asks for a check whether a decision already exists."
+    },
+    {
+     "id": "D7",
+     "summary": "The rules are cited in the Makefile, hookrun.sh, the guide, rules.rs, behind.rs and research-record-rules/part-2.md, and the tests that assert a rule name it; comments and documents alone",
+     "class": "within",
+     "why": "The annotation in code and documentation the GM asked for; FR-005, FR-006."
+    },
+    {
+     "id": "D8",
+     "summary": "The sentence in research-record-rules/part-2.md that a note's form is only counted is corrected",
+     "class": "within",
+     "why": "Documenting the current state, and a documentation change alone."
     }
    ]
   }

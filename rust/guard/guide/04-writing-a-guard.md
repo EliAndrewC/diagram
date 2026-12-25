@@ -12,6 +12,7 @@ written before it says "the clone" or "the session's clone" for the coordinating
 row quotes is quoted as the guard prints it; its words are 463 step 11's. A row's dated record of what happened in a session
 clone is history.
 
+<!-- PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused -->
 **Every guard, gate check and refusal of any kind ships in the same change as its test, and that test runs in the gate** (GM
 2026-08-24). `make hooks-test` turns the gate red for a guard with no suite, but only for one whose command stands in
 `scripts/hooks/`, is linked in `tests/hooks/` or is named in the target's recipe. Two checks hold the rest (496 T31):

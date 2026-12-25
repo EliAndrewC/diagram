@@ -58,6 +58,7 @@ pub fn stale(root: &Path, rows: &[(String, String, String)]) -> Vec<String> {
     moved.into_iter().filter(|n| differ.contains(n)).collect()
 }
 
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.stale_tree_bundle_refused
 // Refused, the bundle at `out` removed, where the tree lacks `develop`'s tip for a file it bundles.
 //
 // # Errors

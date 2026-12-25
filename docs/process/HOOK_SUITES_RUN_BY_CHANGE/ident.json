@@ -1,6 +1,6 @@
 {
   "label": "RULED",
-  "summary": "A change runs again only the guard suites it can affect, side by side",
+  "summary": "Every guard has a suite that runs, and a change runs again only the suites it can affect, side by side",
   "values": [],
   "triggers": [
     {
@@ -24,6 +24,10 @@
     {
       "kind": "tool",
       "what": "the Makefile's hooks-test and hooks-changed and tests/hooks/hookrun.sh cite it: the skip, the parallel run, the shards and the kept greens"
+    },
+    {
+      "kind": "tool",
+      "what": "tests/hooks/hookrun.sh --orphans, asked by make hooks-test, refuses a suite on no roster, and every_guard_has_its_link_and_its_suite (rust/guard/src/lib.rs) a guard with no link or no suite"
     }
   ],
   "self_assessment": [
@@ -33,6 +37,10 @@
     }
   ],
   "untested_by_design": [
+    {
+      "tests": "rust/guard/src/lib.rs",
+      "why": "the guard's command line and its row in the log suite; the one test that each guard has its link and its suite states its rule"
+    },
     {
       "tests": "rust/guard/src/suite_tools/trace/tests.rs::a_stamp_keeps_the_files_dirs_and_recorder",
       "why": "the form a record is kept in"

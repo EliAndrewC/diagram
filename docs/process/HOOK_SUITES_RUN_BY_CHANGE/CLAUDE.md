@@ -1,5 +1,7 @@
-A change runs again only the guard suites it can affect, side by side
+Every guard has a suite that runs, and a change runs again only the suites it can affect, side by side
 
+- `suite_on_no_roster_refused`: every guard has a suite, and every suite is on the roster of `make hooks-test`. A guard with no suite, or a
+  suite that no name on the roster runs, fails the run, and the message names the fix. No escape.
 - `affected_alone`: `make hooks-test` skips a suite that went green on the content it depends on now. A change that reaches no suite
   runs none, and a full gate then skips the whole target (`PUSH_NEEDS_GREEN_GATE.hooks_test_skipped`). `HOOKS_ALL=1` runs every suite;
   `SUITE=<guard>` runs that guard's. A lane's fix-up attempt also skips a suite green at the red attempt: after a lint or format fix-up

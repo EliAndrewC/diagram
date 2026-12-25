@@ -15,6 +15,10 @@
     },
     {
       "file": "Makefile",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
+    },
+    {
+      "file": "Makefile",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
     },
     {
@@ -24,6 +28,10 @@
     {
       "file": "docs/guidance/engine/test-cost.md",
       "citation": "<!-- PROCESS: HOOK_SUITES_RUN_BY_CHANGE.affected_alone -->"
+    },
+    {
+      "file": "rust/guard/guide/04-writing-a-guard.md",
+      "citation": "<!-- PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused -->"
     },
     {
       "file": "rust/guard/src/suite_tools/deps.rs",
@@ -67,6 +75,8 @@
     "docs/guidance/engine/test-cost.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
+    "docs/process/CHECK_PROVEN_TO_FIRE/refs.json",
+    "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
@@ -75,6 +85,7 @@
     "docs/process/RED_BATCH_SEARCH/why.md",
     "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
     "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
+    "docs/process/TESTS_WRITTEN_WITH_CODE/refs.json",
     "docs/process/audits/citation-trials/522-T66.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -84,6 +95,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/HOOK_SUITES_RUN_BY_CHANGE.md",
     "docs/records/review-ledger/2026-12-108.md",
+    "rust/guard/guide/04-writing-a-guard.md",
+    "rust/guard/src/lib.rs",
     "rust/guard/src/suite_tools/deps.rs",
     "rust/guard/src/suite_tools/deps/check.rs",
     "rust/guard/src/suite_tools/deps/own.rs",
@@ -164,6 +177,10 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "496 T31"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "499 T04"
     },
     {
@@ -185,6 +202,14 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "523 T76"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "528 T64"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "rust/guard/src/lib.rs"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
@@ -234,6 +259,10 @@
     },
     {
       "file": "Makefile",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
+    },
+    {
+      "file": "Makefile",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
     },
     {
@@ -267,6 +296,14 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
+    },
+    {
+      "file": "rust/guard/guide/04-writing-a-guard.md",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
+    },
+    {
+      "file": "rust/guard/src/lib.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
     },
     {
       "file": "rust/guard/src/suite_tools/deps.rs",
@@ -346,6 +383,10 @@
     },
     {
       "file": "tests/hooks/hookrun.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
+    },
+    {
+      "file": "tests/hooks/hookrun.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
     },
     {
@@ -355,6 +396,10 @@
     {
       "file": "tests/hooks/test-parts.2.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "tests/hooks/test-parts.2.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
     },
     {
       "file": "tests/hooks/test-parts.3.sh",
@@ -367,6 +412,10 @@
     {
       "file": "tests/hooks/test-parts.3.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
+    },
+    {
+      "file": "tests/hooks/test-parts.3.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
     }
   ]
 }

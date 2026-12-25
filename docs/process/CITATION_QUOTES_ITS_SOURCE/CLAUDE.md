@@ -11,3 +11,7 @@ A citation in the research record quotes the passage it rests on, from a page a 
 
 - `quote_verified`: `make quote-verbatim` compares the quotation with the page, and the `quote-check` agent judges whether it supports
   the claim and whether any claim lacks its note.
+- `form_refused_at_build`: the record's build (`make record`, and the push by `make record CHECK=1`) refuses a note that is no citation,
+  absence note or grounds note; a citation quoting nothing; a quotation in Chinese, Japanese or Korean script not marked translated; a
+  search called settled on fewer than two dated passes; a work's key with no link or the wrong kind; and a registry entry with no URL
+  or READ date. The refusal names the place and what to write.

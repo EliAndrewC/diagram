@@ -13,6 +13,10 @@
       "what": "make quote-verbatim compares each quotation with its page"
     },
     {
+      "kind": "tool",
+      "what": "rust/gate/crates/research/src/record/rules.rs refuses, in the record's build, a note, a citation or a registry entry of the wrong form"
+    },
+    {
       "kind": "reviewer",
       "what": "Each quotation is on its page and bears its claim",
       "agent": "quote-check"
@@ -22,6 +26,16 @@
     {
       "kind": "tool",
       "what": "the review ledger's rows of quote-check, counted by the search in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/research/src/record/rules/tests.rs::session_notes_shown_and_a_sources_roster_are_refused",
+      "why": "how a page reads: the same file refuses a session note shown and a Sources roster"
+    },
+    {
+      "tests": "rust/gate/crates/research/src/record/rules/tests.rs::an_intro_opens_the_question_once_and_cites_nothing",
+      "why": "how a page reads: the same file refuses an intro of the wrong shape"
     }
   ]
 }

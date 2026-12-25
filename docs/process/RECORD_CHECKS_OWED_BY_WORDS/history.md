@@ -149,3 +149,15 @@
 - **Rejected**: `ROUND_ARBITER_RULES_AT_TRIPWIRE`: it stops a round past a count, and this holds at the first re-run.
 - **Rejected**: `CHECKS_DECIDE_THEN_FREEZE`: its `round_edits_alone` says when a round's EDITs may go in, not which of them stand.
 - **Reopens**: a held wording EDIT later found to have been a wrong fact.
+
+## A bundle from a tree behind `develop` (2026-12-15, 477 T550; placed 2026-12-25, 528 T64)
+
+- **Weighed**: on 2026-12-14 two bundles were built before the tree took another task's edits, and their `quote-check` and
+  `record-format` answers had to be redone. Refuse, or take `develop` first.
+- **Weighed**: which decision owns it: this one, `WORK_COMPARED_WITH_DEVELOP` or `CHECKS_DECIDE_THEN_FREEZE`.
+- **Taken**: `stale_tree_bundle_refused`, a refusal, here: `answer_at_words_read` ties an answer to the bundle's words, so what a bundle
+  may hold is weighed with it.
+- **Rejected**: the bundler taking `develop` itself, whose merge and conflicts are the session's.
+- **Rejected**: `WORK_COMPARED_WITH_DEVELOP`: it says which branch a delta is read from, not what a check may be handed.
+- **Rejected**: `CHECKS_DECIDE_THEN_FREEZE`: it holds a page still while a check runs, and this asks before one starts.
+- **Reopens**: a check's answer redone because its bundle held text `develop` had replaced.

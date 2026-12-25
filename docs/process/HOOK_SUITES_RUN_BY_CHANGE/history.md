@@ -140,3 +140,15 @@
 - **Rejected**: a scan inside the gate's `check tree-scans`, since no gate crate may depend on the guard. The test 523 T57 is about was not
   carried over: over a list of one guard its floor held nothing.
 - **Reopens**: a derivation broken on `staging` that is met only at the landing, and costs more there than the tests did.
+
+## A suite on no roster refused (2026-12-19, 496 T31; placed 2026-12-25, 528 T64)
+
+- **Weighed**: three suites that no roster name ran, one of them red from 2026-12-01 to 2026-12-19. Only a shard without its suite was
+  refused. That every guard has a test is older (127 FR-015 and FR-016; the guide to writing a guard dates the ruling to 2026-08-24).
+- **Weighed**: which decision owns it: this one, `CHECK_PROVEN_TO_FIRE`, `TESTS_WRITTEN_WITH_CODE` or `GATE_RUNS_WHOLE_SUITE`.
+- **Taken**: `suite_on_no_roster_refused`, here: the roster is the list the skip picks from, so changing how it is made means weighing
+  both. The summary was widened for it.
+- **Rejected**: `CHECK_PROVEN_TO_FIRE`: it asks that a check be tried on a known fault, not that its test be run by the gate.
+- **Rejected**: `TESTS_WRITTEN_WITH_CODE`: it says when a new test is written and first run.
+- **Rejected**: `GATE_RUNS_WHOLE_SUITE`: it refuses a picked subset in place of the gate, not a suite the gate does not know.
+- **Reopens**: a suite found that `make hooks-test` neither ran nor refused.

@@ -196,6 +196,7 @@ case ${1:-} in
     else printf '%s\n' "$suite"; fi
   done
   exit 0 ;;
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused
 --orphans)
   # A WHOLE SUITE ON NO ROSTER TOO (496 T31): only shards were read, so three suites ran nowhere and one stood red for 18 days unseen
   dir=${2:?dir}; shift 2; bad=""; stray=""

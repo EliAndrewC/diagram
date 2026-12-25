@@ -385,6 +385,7 @@ hooks-changed:  ## [tests] the correctness tier's hook suites (461 T182; the GM 
 hooks-changed: HOOKS_OWN = develop
 hooks-changed: hooks-test
 
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.affected_alone
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.read_when_green
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel

@@ -215,6 +215,7 @@ check "a lone shard is named, with the fix (exit 1)" '[ "$code" = 1 ] && case $o
 check "an owned shard is not named" 'case $out in *test-fx.1.sh*) false ;; *) true ;; esac'
 run --orphans "$S" test-fx.sh test-whole.sh test-lone.sh > /dev/null; code=$?
 check "every shard owned passes" '[ "$code" = 0 ]'
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused.
 # ... and a whole suite no roster name runs (496 T31: test-disk-floor.sh, test-check-tool-signals.sh and test-record-edit-gate.sh ran
 # nowhere, the first red from 2026-12-01, when 473 T03 changed the rule it asserts, until 2026-12-19)
 : > "$S/test-stray.sh"

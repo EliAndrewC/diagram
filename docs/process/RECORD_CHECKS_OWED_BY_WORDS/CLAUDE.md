@@ -34,6 +34,8 @@ A research-record check runs only where the words it reads changed, and the push
 - `unowed_bundle_refused`: `make check-bundle` builds nothing for a check nothing owes. `NOT_OWED_OK="<why>"`; `NEW="<the claim>"` for a
   source read before its note.
 - `owed_notes_only`: a `quote-check` bundle with no `NOTES=` holds the owed notes alone.
+- `stale_tree_bundle_refused`: `make check-bundle` leaves no bundle where `develop` changed a file it holds since the tree's base and the
+  tree's copy is not `develop`'s. No escape: run the merge the refusal prints, then ask again.
 - `unowed_dispatch_refused`: a check its bundle's MANIFEST does not owe is not dispatched. `CHECK_NOT_OWED_OK="<why>"` in the prompt.
 - `bundle_not_repository`: a check pointed at a file under `research/` is refused with the bundle's command. `CHECK_BUNDLE_OK="<why>"`
   in the prompt.

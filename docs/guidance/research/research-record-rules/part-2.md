@@ -127,9 +127,10 @@ direct link then costs them one extra click rather than a hunt. A list handed ov
 Since feature 313 it is enforced: the list is in this repository, `make download-add` checks an entry's parts and appends
 it, the push refuses an entry lost, moved or inserted, and `download-copy-hooks` refuses a write to the GM's copy.
 
+<!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.form_refused_at_build -->
 Two checks hold it. The record's build (`make record CHECK=1`, at the push) holds part of the mechanical half: every reference
-resolves, every definition is referenced, and every cited key has its registry entry and write-ups. A note's form is only counted
-(`make footnote-census`; 496 T26). The **`quote-check` agent** (`.claude/agents/quote-check.md`, Opus at medium effort, AFTER `make quote-verbatim Q=<NNNN> [NOTES=<ids>]` has checked every passage against its page character for character with no model and its report is named in the prompt - feature 251; verification not
+resolves, every definition is referenced, and every cited key has its registry entry and write-ups. It refuses a note, a citation
+or a registry entry of the wrong form too (496 T26). The **`quote-check` agent** (`.claude/agents/quote-check.md`, Opus at medium effort, AFTER `make quote-verbatim Q=<NNNN> [NOTES=<ids>]` has checked every passage against its page character for character with no model and its report is named in the prompt - feature 251; verification not
 judgment - the sibling of `source-reader`) holds the half a test cannot: per footnote, is the quote VERBATIM on
 the page (or DIFFERS / NOT-ON-PAGE), does it SUPPORT the assertion it is attached to (or PARTIAL /
 DOES-NOT-SUPPORT), and per section, which assertions carry no footnote. Run it in the background on every new or
