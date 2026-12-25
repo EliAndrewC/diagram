@@ -207,6 +207,10 @@ fn a_builder_s_file_that_grew_or_names_a_new_command_is_refused() {
         &"a rule\n".repeat(200),
     );
     w.refused(&["is 1400 bytes, and its row says 0"]);
+    // a citation is no rule: with 1,200 bytes of them beside it the file is still 1,400
+    let cited = "<!-- PROCESS: A_RULE.one -->\n".repeat(41) + &"a rule\n".repeat(200);
+    w.put("scripts/container/builder/common.md", &cited);
+    w.refused(&["is 1400 bytes, and its row says 0"]);
     let mut rows = w.rows();
     rows[4]["bytes"] = json!(1400);
     w.list(&rows);
