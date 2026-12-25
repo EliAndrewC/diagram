@@ -21,6 +21,10 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 - [ ] T12 [kind: docs/map] The reply on diagram#65, after T03 and T04 and T11: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades and kinds found and empty, an ox's keep, who ate eggs, a dog by kind and who might hunt with a hawk among them, and what is still open, the canon beside (D1, D4, D5, D6, D8; FR-001, FR-002, FR-006 to FR-011, FR-015)
       research: rendering
       verify: the reply is on diagram#65
+- [ ] T15 [kind: docs/map] Correction of four standing pages by what queue D found (diagram#65), each figure's page in c4-checks.md under FOR A CORRECTION TASK: 0315, a magazine's uncited 7 to 20 mon for an egg points to 0586's dated prices; 0377, whether it makes the egg seller a summer one, since Morisada gives no season; 0518, Shimoda's hired hand at 400 mon a day has no date in the list (shimoda-consul-supplies-ndl-3432458, p. 219); the entry inugoya-jawiki, the historian 根崎 is Nesaki and not Nezaki
+      research: physical
+      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
+      verify: `make record CHECK=1` passes; `make record-owed` names no unit of the changed pages
 - [ ] T13 [kind: docs/map] The close, once T01 to T04, T05, T07, T09 and T11 have landed, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the handoffs' lines, and make impl-check F=521 reports nothing missing (D1, D8; FR-005)
       research: rendering
       verify: `make impl-check F=521` reports nothing missing

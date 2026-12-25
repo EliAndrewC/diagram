@@ -105,6 +105,38 @@ N/A: no generator change.
 
 **Decided by a measurement?** no
 
+### T15 (queue D's corrections to standing pages, listed in its checks file, owned by no task)
+
+- **Approach**: each page is edited where its words are now short of what queue D found; the sources are read already, their pages named in briefs/c4-checks.md and briefs/qd-handoff.md. No new search.
+
+### T15 Approach (checklist part A)
+
+1. **The goal, in the world.** The pages say what the record now holds: an egg's dated prices, an undated wage called undated, an egg seller of no stated season, a historian's name as the university gives it.
+2. **The constraints.** The record's own rules (research/CLAUDE.md): a footnote quotes its passage, and a changed finding is rewritten in place.
+3. **Where each comes from.** R: 0586, 0587 and 0588, and the source pages the checks file names.
+4. **Do they describe the world here?** N/A: no map or rule changes.
+5. **The order.** After T04; before the close, T13.
+6. **The exits.** Green: `make record CHECK=1` passes and `make record-owed` names no unit of the changed pages. Red: what failed is recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make record-owed` names no unit of the changed pages.
+10. **Before moving a constant.** N/A.
+11. **Before fitting things into room.** N/A.
+12. **Before any fix.** A reader of 0315 is given an egg's price from a magazine that cites nothing, where 0586 has receipts.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T15 Filing checklist (in place of the plan review)
+
+1. **Every figure the line names.** 7 to 20 mon in 0315; 400 mon in 0518, p. 219 of its source: each in its own page's text and footnote
+2. **The population and the share sampled.** the four items of c4-checks.md's FOR A CORRECTION TASK list, all there are; the list was read whole, the pages not yet corrected
+3. **What it must run before.** T13, the close; it waited for 0586 to 0588, which T04 wrote
+4. **What is left and where filed.** Nothing left.
+
 ### T13 Approach (checklist part A)
 
 1. **The goal, in the world.** n/a
