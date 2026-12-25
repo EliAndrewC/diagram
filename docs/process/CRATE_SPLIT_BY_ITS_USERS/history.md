@@ -64,3 +64,15 @@
 - **Taken**: the last 500 landed tasks, a GUESS beside the 773 commits the last cut was priced on. A built cut whose saving does not show
   is dropped, in `saving_outweighs_cut`, as 519 T35's line had it.
 - **Reopens**: two replays over that window that put the same cut on opposite sides of the threshold.
+
+## The crates builders compile again most (2026-12-25, S157, S164)
+
+- **Weighed**: for each of the eight shared crates most often compiled again, the best cut by its users, replayed over the builders' own
+  builds as well as over the commits. The replay by commits charges everything above an edit; a builder compiles only what its own
+  crates need.
+- **Taken**: `l7r_base` in three, filed as S164: 1.74% of 6,859 build minutes, and 0.57% of the modeled seconds by commits.
+- **Rejected**: a cut of any of the other seven: 0.1% of those minutes at most. A builder mostly compiles them again after taking a
+  newer develop, which has often moved several of them at once.
+- **Measurements**: `measurements/2026-12-25/standalone-s157-eight-crates/results.md`.
+- **Reopens**: S164's replay on the moved tree showing no saving, or a later week in which a cut of one of the seven spares more than
+  0.45% of the build minutes.

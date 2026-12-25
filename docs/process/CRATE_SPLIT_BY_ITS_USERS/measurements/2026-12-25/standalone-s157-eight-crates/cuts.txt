@@ -1,0 +1,20 @@
+9395 builds 6859 min
+tree_walk names 6 needs 11 of 58 2620 lines: builder_pool.rs env.rs kept_text.rs layout.rs names.rs py_text.rs pyjson.rs regex.rs shape.rs shape/bodies.rs spelled.rs
+base: what tree_walk needs, below: 62 min (0.91%), crate builds -171, lines moved 2620, by day {'2026-12-22': 9, '2026-12-23': 4, '2026-12-24': 37, '2026-12-25': 13}
+tree_walk+lane_facts names 13 needs 21 of 58 4299 lines: arena.rs builder_pool.rs change_kind.rs env.rs kept_text.rs layout.rs names.rs os_lock.rs py_text.rs pyjson.rs regex.rs settings.rs shape.rs shape/bodies.rs signal.rs spawn.rs spelled.rs tempdir.rs tempdir/signals.rs tool.rs transcript/backward.rs
+base: what tree_walk+lane_facts needs, below: 85 min (1.24%), crate builds -132, lines moved 4299, by day {'2026-12-22': 5, '2026-12-23': 2, '2026-12-24': 59, '2026-12-25': 19}
+tree_walk+records names 19 needs 30 of 58 6279 lines: arena.rs blocked.rs builder_pool.rs change_kind.rs env.rs html_text.rs iso.rs kept_text.rs layout.rs log.rs names.rs os_lock.rs plan_text.rs py_text.rs pyjson.rs regex.rs session.rs sha1.rs shape.rs shape/bodies.rs signal.rs spawn.rs spelled.rs tempdir.rs tempdir/signals.rs tool.rs tooling_home.rs transcript.rs url_host.rs work_base.rs
+base: what tree_walk+records needs, below: 95 min (1.39%), crate builds -248, lines moved 6279, by day {'2026-12-22': 3, '2026-12-23': 2, '2026-12-24': 65, '2026-12-25': 24}
+records+tree_walk+lane_facts+check_rounds names 31 needs 39 of 58 8078 lines: arena.rs blocked.rs builder_pool.rs change_kind.rs env.rs harness.rs html_text.rs iso.rs kept_text.rs layout.rs listed.rs log.rs make.rs names.rs os_lock.rs plan_text.rs py_text.rs pyjson.rs regex.rs session.rs settings.rs sha1.rs sha256.rs shape.rs shape/bodies.rs signal.rs spawn.rs spelled.rs state.rs tempdir.rs tempdir/signals.rs tool.rs tooling_home.rs transcript.rs transcript/backward.rs url_host.rs usage.rs wait.rs work_base.rs
+base: what records+tree_walk+lane_facts+check_rounds needs, below: 99 min (1.44%), crate builds -160, lines moved 8078, by day {'2026-12-22': 4, '2026-12-23': 3, '2026-12-24': 68, '2026-12-25': 24}
+base in three: tree_walk, records: 119 min (1.74%), crate builds -525, lines moved 6279, by day {'2026-12-22': 10, '2026-12-23': 4, '2026-12-24': 80, '2026-12-25': 26}
+the one-name dependency on lane_facts gone: 12 min (0.18%), crate builds 80, lines moved 0, by day {'2026-12-22': 9, '2026-12-23': 0, '2026-12-24': 0, '2026-12-25': 3}
+both one-name dependencies gone: 19 min (0.27%), crate builds 158, lines moved 0, by day {'2026-12-22': 7, '2026-12-23': -1, '2026-12-24': 2, '2026-12-25': 11}
+both, and base: what tree_walk needs below: 80 min (1.17%), crate builds -17, lines moved 2620, by day {'2026-12-22': 15, '2026-12-23': 3, '2026-12-24': 38, '2026-12-25': 24}
+both, and event_log off queue, gate_pool: 27 min (0.39%), crate builds 261, lines moved 0, by day {'2026-12-22': 10, '2026-12-23': -1, '2026-12-24': 4, '2026-12-25': 14}
+base in three, and the name of lane_facts gone: 131 min (1.91%), crate builds -445, lines moved 6279, by day {'2026-12-22': 19, '2026-12-23': 4, '2026-12-24': 80, '2026-12-25': 28}
+base in four: tree_walk, lane_facts, records: 117 min (1.71%), crate builds -947, lines moved 6402, by day {'2026-12-22': 9, '2026-12-23': 3, '2026-12-24': 78, '2026-12-25': 27}
+commit replay, 1101 commits, as it stands: 342570 modeled s, 39414 crate builds; above: {'l7r_base': 87}
+commit replay, 1101 commits, base in two, tree_walk: 341472 modeled s, 39350 crate builds; above: {'l7r_base': 86, 'l7r_base_low': 88}
+commit replay, 1101 commits, base in three: 340602 modeled s, 39356 crate builds; above: {'l7r_base': 85, 'l7r_base_low': 89, 'l7r_base_mid': 87}
+builds with four or more of the eight stale, by how many of the eight were edited since the tree's last build: {2: 126, 'no base': 259, 0: 109, 1: 162, 4: 72, 'base': 416, 3: 82, 5: 52, 6: 41, 7: 24, 8: 7}

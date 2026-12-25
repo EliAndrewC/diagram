@@ -30,3 +30,10 @@ compiled. Built:
 (1.82M lines and 0.45% of the modeled seconds saved, replayed on the moved tree). Declined: the idle handout out of `l7r_queue`. Its saving
 is small (0.22%), and it adds 197 crate builds, since only 3 of the 16 commits that edit it leave the rest of the queue alone. What
 would reopen it: `cuts.py` rerun over a later week, showing more commits that edit the handout and nothing else of the queue.
+
+The eight shared crates builders compile again most, weighed by S157 (`docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/standalone-s157-eight-crates/results.md`,
+2026-12-25) over 9,395 of the builders' own builds, 6,859 minutes from 2026-12-22 to 2026-12-25, nothing compiled. To be built, as S164:
+`l7r_base` in three, by what `l7r_tree_walk` and `l7r_records` need of it (1.74% of those minutes; 0.57% of the modeled seconds over 1,101
+commits), with one constant out of `l7r_lane_facts` (1.91% together). Declined: a cut of `l7r_check_rounds`, `l7r_records`, `l7r_hooks`, `l7r_tree_walk`,
+`l7r_lane`, `l7r_lane_facts` or `l7r_event_log`. The best found for each spares 0 to 7 minutes, 0.1% at most. What would reopen one:
+`search.py`, beside that record, run over a later week, showing a cut that spares more than 0.45% of the build minutes.

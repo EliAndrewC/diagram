@@ -139,6 +139,14 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "S157"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "S164"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
       "name": "494 T16"
     },
     {
@@ -248,6 +256,46 @@
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/527-t60-five-crates/results.md",
       "name": "527 T60"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/standalone-s157-eight-crates/check.py",
+      "name": "S157"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/standalone-s157-eight-crates/cuts.py",
+      "name": "S157"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/standalone-s157-eight-crates/edges.py",
+      "name": "S157"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/standalone-s157-eight-crates/model.py",
+      "name": "501 T90"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/standalone-s157-eight-crates/model.py",
+      "name": "519 T23"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/standalone-s157-eight-crates/replay.py",
+      "name": "S157"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/standalone-s157-eight-crates/results.md",
+      "name": "S157"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/standalone-s157-eight-crates/results.md",
+      "name": "501 T90"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/standalone-s157-eight-crates/search.py",
+      "name": "S157"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/standalone-s157-eight-crates/who.py",
+      "name": "S157"
     }
   ],
   "rules": [
