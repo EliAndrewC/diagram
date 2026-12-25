@@ -1,0 +1,9 @@
+make pre-review-figures UNTIL=2026-12-21T07:06:00Z HOURS=168 N=60 START=2026-12-09T14:48:38Z OUT=<scratch>
+# the last 168 h in which a change reached main: figures.txt, its tables left out; 178 s wall
+jq -s --arg a 2026-12-14T07:06:00Z --arg b 2026-12-21T07:06:00Z -f <the filter of ../2026-12-25T18-35-30Z/commands.txt> <git common dir>/l7r-events/usage/usage.jsonl
+# the review's own share of the same window's 722 hand-in lines: usage-split.json
+jq -rc 'select(.event=="landed" and .utc>="2026-12-14T07:06:00Z" and .utc<"2026-12-21T07:06:00Z")|.landed[]?|if type=="object" then (.commit // .sha // tostring) else . end' <git common dir>/l7r-lane/lane.jsonl | sort -u | wc -l
+# every change that reached main in the window: 618, where figures.txt's sample holds 504. Of the 114 left out, 104 were committed
+# 2026-12-13 to 12-15; the likely cause is S1553's, their builders' transcripts deleted
+sort -u docs/records/review-ledger/2026-12*.md | grep "MODE 4: PLAN REVIEW" | awk -F'|' '{gsub(/ /,"",$2); if($2>="2026-12-14" && $2<="2026-12-21"){v=($5~/CLEAR/)?"CLEAR":($5~/BLOCK/)?"BLOCKED":"other"; c[v]++}} END{for(k in c)print k,c[k]}'
+# the plan reviews by verdict, whole days 2026-12-14 to 12-21: CLEAR 819, BLOCKED 121, other 5

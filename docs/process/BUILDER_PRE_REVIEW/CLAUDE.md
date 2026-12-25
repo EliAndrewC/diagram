@@ -8,7 +8,8 @@ Review tier at `builder` as a measured trial, judged on five figures against the
   briefed at or after `START`: (1) follow-up tasks filed and (2) tier-review findings a landed change, (3) changes reaching
   main an hour, (4) a task's builder wall minutes and (5) tokens, against the baseline (measurements.jsonl line 1).
 - `check_ins`: part 3 at 2 days or 25 landed tasks, part 4 at 7 days or 100, whichever comes first (GUESSes), each keeping the
-  knob or putting it back to `develop-to-main` on the figures; part 4 moves the label from `GUESS` to `MEASURED`.
+  knob or putting it back to `develop-to-main` on the figures; part 4 moves the label from `GUESS` to `MEASURED`. Both are taken
+  and kept it (2026-12-25); the next is owed when validation resumes.
 - `kind_tagged`: `make task-add` refuses a box carrying neither `KIND=<kind>/<domain>` nor a `[kind: <kind>/<domain>]` in its
   title (`structural`, `mechanism`, `local`, `speed` or `docs`; `tooling` or `map`) and writes `[kind: <kind>/<domain>]` on
   its line; a `FOLD_INTO=` note and the tier review's carry are asked none, and a box written otherwise is unchecked, its

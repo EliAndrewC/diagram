@@ -1,0 +1,32 @@
+{
+  "lines": 722,
+  "wall_med": 40.52,
+  "tok_med": 6569162,
+  "wall_sum": 85710.48000000014,
+  "tok_sum": 8105451917,
+  "builder_review_tok_sum": 857397527,
+  "builder_review_tok_med": 809891,
+  "reviewer_agent_tok_sum": 108152289,
+  "reviewer_agent_min_med": 0.75,
+  "reviewer_agent_min_sum": 1279.7499999999998,
+  "no_review": 136,
+  "passes": 881,
+  "by": [
+    "compile: 12609",
+    "waiting on a build slot: 9956",
+    "tests: 7270",
+    "builders: running a command (the model's turn): 4888",
+    "shell reads and file edits: 3693",
+    "Makefile targets the guard's table does not book: 3628",
+    "git: 820",
+    "builders: writing code: 695",
+    "plan review: agents: 644",
+    "python3: 348",
+    "plan review: commands: 339",
+    "wait loops (held open, no work): 151",
+    "feature step: 135",
+    "the gate binary, called directly: 129",
+    "builders: dispatching an agent: 112",
+    "claims round: commands: 58"
+  ]
+}

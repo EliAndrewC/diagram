@@ -87,3 +87,23 @@
   - `measurements/results/2026-12-25T18-35-30Z/` (`measurements.jsonl` line 4): the last 48 h in which a change reached main,
     to 2026-12-21T07:06:00Z, and the review's share. The check-in's two other windows read no change: the 48 h before it, main
     having taken nothing, and the trial's first 48 h, whose transcripts are deleted (S1553), so no two-day figure exists.
+
+## The second check-in: the knob kept at `builder`, the label `MEASURED` (2026-12-25, S898)
+
+- **Weighed**: the knob kept at `builder`, against put back to `develop-to-main`, on 168 h of figures. Against the baseline's week:
+  (1) 0.63 follow-ups a landed change for 0.62, no fall; (3) 3.00 changes an hour for 4.53, down 34%; (4) a median 34.7 min a
+  task for 10.6 and (5) 6.67 M tokens for 3.23 M, up 227% and 106%. (2) reads 0 by construction.
+- **Taken**: kept, though `five_figures`' test is not met: the review has not lowered the follow-ups, which is what the trial was
+  for. Three reasons outweigh it. First, the rise in (4) and (5) is mostly not the review's: it is 11.9% of the window's tokens,
+  and its reviewers ran for 1.5% of the minutes. Second, it stops faulty plans, which the five figures do not count: 121 of 940
+  plan reviews were BLOCKED, and in the audit of 489 T82 (`docs/process/audits/review-tier.md`) 45 of the 60 blocks that could be
+  followed led to a source change or a filed task. Third, validation is still held (the lane's `hold.json`), so at
+  `develop-to-main` nothing would review the work. `check_ins` now says both check-ins are taken and what the next one waits on.
+- **Rejected**: put back on the test alone, for the third reason above all; and (3)'s fall read as the review's doing, since the
+  two weeks differ in much else and the first check-in's 48 h read 5.31.
+- **Reopens**: validation resumed, which removes the third reason and lets the two settings be compared again.
+- **Measurements**:
+  - `measurements/results/2026-12-25T19-15-00Z/` (`measurements.jsonl` line 5): the last 168 h in which a change reached main, to
+    2026-12-21T07:06:00Z, the review's share, the missing changes and the reviews by verdict. The sample holds 504 of
+    the 618 changes that reached main in the window, 104 of the 114 missing committed 2026-12-13 to 12-15, likely for want of
+    transcripts (S1553); with all of them (3) reads 3.68, still under the baseline.
