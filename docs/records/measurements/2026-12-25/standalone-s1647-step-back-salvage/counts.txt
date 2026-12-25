@@ -1,0 +1,30 @@
+rows 77
+distinct 77
+span 2026-10-13T04:23:28Z .. 2026-10-21T04:41:23Z
+rulings change-route=5 continue=72
+with tooling_fix 50
+tooling fix states open=50
+for_gm 25
+either 57
+fixes settled:
+      2 declined
+     48 done
+hours by feature:
+      4 374-match-the-research-continued
+      6 383-tooling-caches-and-hourly-step-back
+     38 385-approach-checklist
+      1 387-scale-the-placement-loops
+      1 388-retire-roll-village
+      2 390-money-foundation-research
+      3 391-comparative-money-sources
+      3 392-retire-the-exhibit-only-engine
+      2 395-shrine-building-costs
+      2 396-campaign-costs-inns-transport-cloth-sake
+      3 397-campaign-costs-arrows-paper-rents-plays
+      1 398-shrine-builder-options
+      2 400-campaign-costs-fruit-salt-hemp-wages
+      1 401-knives-and-copper-rate
+      1 402-money-open-leads
+      2 403-money-earlier-leads
+      4 405-engine-findings-from-385
+      1 406-every-tool-measured

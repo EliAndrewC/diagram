@@ -34,6 +34,7 @@
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
     "docs/process/SESSION_STEPS_BACK_HOURLY/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
+    "docs/records/measurements/2026-12-25/standalone-s1647-step-back-salvage/results.md",
     "docs/records/review-ledger/2026-12-146.md",
     "docs/settings/CLAUDE.md",
     "rust/gate/crates/ci/src/ci/switches.rs",
