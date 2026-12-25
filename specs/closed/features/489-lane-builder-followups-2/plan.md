@@ -123,36 +123,4 @@ amendment first.
 - 2026-12-16, round 1: FAITHFUL.
 
 <!-- plan-archive: T05 to T06 moved to plan-done.md, 2026-12-18 (feature 375 FR-044) -->
-<!-- plan split into plan/ (477 T238): the open task sections that stood here are in the parts listed below, in order - read a task's by `make plan-section`, edit it in its part -->
-- `plan/01-t22-to-t66.md`
-- `plan/02-t71-to-t87.md`
-- `plan/03-t89.md`
-<!-- the open plan's parts end here: a section below it was added since the last split -->
-
-### T92 Approach (checklist part A)
-
-1. **The goal, in the world.** The GM knows how often a builder drops part of a task without saying so, and whether a check is worth adding.
-2. **The constraints.** T92's line: a random sample of 40, its four rulings, the rate a task and a part by kind, the later cost, the plan review, the checklist; cheap evidence first; no source changed.
-3. **Where each comes from.** G: the GM, 2026-12-18, 489#8, as T92's line gives it. O: this record.
-4. **Do they describe the world here?** For the plan-reviewed builders of these nine days, yes. The draw held no structural or docs task, and one reader ruled the parts; the record says both.
-5. **The order.** Nothing waits on it.
-6. **The exits.** Green: the record written and its lever filed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** Two faults of the sampler were found and mended: commits whose subject says "repair" were dropped (that draw thrown away unread), and one drawn task had not landed (replaced by one random draw).
-8. **The budget.** One landing.
-9. **Done, measured.** The record's table by kind, and its eight unsaid parts with each one's later cost and whether the plan review named it.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** No fix is made here.
-
-**Found and left?**
-
-- 5 of 40 reports and commits were silent on a part they did not build, measured 2026-12-18 (P); one cost a duplicate task.
-  Not fixed here: a measurement changes no source. Filed as 494 T42 (489 is at its task cap); lands before 489 T89.
-
-**Performance work?** No. It measures what builders report, not engine speed.
-
-**Decided by a measurement?** Yes, on 5 of 40 tasks and 8 of 112 parts. Adopted: one `NOT BUILT` line in the report format (494 T42).
-Left for more data: a gate that refuses a hand-in, until that line has run and the silent parts are counted again; the one cost found
-so far is a duplicate task. The batch review at validation stays off, as the GM settled on 2026-12-18. The entry is
-`docs/process/audits/review-tier.md`, and it names `docs/records/measurements/2026-12-18/489-t92-left-undone/results.md`.
-<!-- plan-archive: T93 to T93 moved to plan-done.md, 2026-12-18 (feature 375 FR-044) -->
+<!-- plan-archive: T92 to T92 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
