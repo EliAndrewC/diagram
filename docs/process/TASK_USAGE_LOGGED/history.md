@@ -2,7 +2,10 @@
 
 - **Weighed**: which account a line names: the login token's, as the usage hook knows it; that asked of the network; or the one in
   Claude Code's own state file. And whether a task's line holds its whole or what came since its last line.
-- **Rejected**: the network, which a hand-in does not ask; the state file, which stays on the account before after a `/login`.
+- **Rejected**: the network, which a hand-in does not ask; the state file, which stays on the account before after a `/login` (both 494
+  T86's plan section, D3).
+- **Rejected**: what came since the last line: a reader would have to add a task's lines up, where now the latest is enough (D2 there says
+  the second half; that it is why the other lost is set here).
 - **Taken**: `logged_as_task_finishes`, a line holding the task's whole; `account_never_email`; `unread_is_unknown`; and, of
   `week_and_hours_logged`, the line for a percentage that moves. The GM asked for the percentage, the account, and time, turns and tokens
   a task, where that can be done mechanically (494 request.md, his words of 2026-12-19).
@@ -12,9 +15,11 @@
 
 - **Weighed**: the minutes from `make task-time`'s report or from the transcripts' own clock; the work after a hand-in written by the
   sampler or by the next hand-in; a repair under its own name or also under the task it mended.
-- **Rejected**: `make task-time`'s figures, which overlap and cannot sum to the wall time.
-- **Rejected**: the next hand-in, which would leave the last task of a quiet day with no such line.
-- **Rejected**: a second copy under the mended task, which would count its tokens twice.
+- **Rejected**: `make task-time`'s figures, which overlap where an agent works beside its builder and cannot sum to the wall time (494 T87's
+  plan section, D1). The task's line asked for that command's categories, which are kept.
+- **Rejected**: the next hand-in, which would leave the last task of a quiet day with no such line. Set in the build, no source recording it.
+- **Rejected**: a second copy under the mended task, which would count its tokens twice (D4 there). The task's line put a repair under the
+  same task; the build departed from it for this reason.
 - **Taken**: `spend_by_rule`, `later_work_its_own_line` and `filled_and_marked`. One sweep took 2.5 s, measured 2026-12-19, at most once
   every 300 s (`docs/process/audits/usage-log-sweep.md`).
 - **Reopens**: a sweep over 10 s (a GUESS), or a task with no `after` line two days after its hand-in, as that audit has them.
@@ -26,6 +31,7 @@
 - **Rejected**: transcripts at the report: the task forbids it.
 - **Rejected**: the sum, which counts shared work twice: 87 pairs of lines shared a task, measured 2026-12-20. The chain, which would
   leave out more.
+- **Rejected**: the hour's line with its price, which a later change of price would not reach (494 T84's plan section, D2).
 - **Taken**: the hour's line of `week_and_hours_logged`, its counts raw, and `reported_from_log_alone`, the larger of two such lines kept.
 - **Reopens**: a question the GM asks of the week's usage that the log cannot answer. Set here, no source giving a trigger.
 
@@ -48,4 +54,4 @@
 - **Measurements**: the first run of its self-assessment.
   - `measurements/results/2026-12-25T06-46-38Z/` - 1,038 tasks and bundles handed in since 2026-12-20, 8 of them with no line, the last on
     2026-12-21; none of the 1,116 hand-in lines with its tokens or percentage unknown, and no line holding an email.
-- **Reopens**: over 1 in 100 of the last 1,000 hand-ins with no line.
+- **Reopens**: over 1 in 100 of the last 1,000 hand-ins with no line (a GUESS; the first run found 8 of 1,038).

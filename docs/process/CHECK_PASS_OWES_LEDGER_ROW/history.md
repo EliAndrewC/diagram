@@ -36,6 +36,15 @@
 - **Taken**: before them (`push_refuses`), on the ledger as committed; the round arbiter's fix (385 T53).
 - **Reopens**: the push's ledger row is asked before every other check there too.
 
+## 2026-10-19: a write naming a feature takes that feature's passes (395, the round arbiter's ruling on `hour:395@1`)
+
+- **Weighed**: `WRITE=` with a feature's specs directory writing every owed pass, or only those traced to that feature.
+- **Rejected**: every owed pass: a row written for another feature's pass would claim this feature's file as where it was acted on (the
+  opening comment of `ledger_passes/trace.rs`).
+- **Taken**: `row_from_reply`, the passes traced to the feature, the rest left owed: the ruling's tooling fix (395's
+  `gm-review.jsonl`), built in commit 3ca27fe1a2.
+- **Reopens**: a feature's own pass that no write of that feature takes. Set here, no source giving a trigger.
+
 ## 2026-11-21: a plan review's row is refused by hand (451 T105)
 
 - **Weighed**: one row written by the session in its tree and again by the landing: the T82-T101 landing had the same four rows on
@@ -95,16 +104,18 @@
 
 ## 2026-12-07: a knob of the check state's read kept here (481 T15)
 
-- **Weighed**: the knob kept here, where 481 T15 sorted it by its folder, or moved to the decision that owns the check state's read,
-  which 502 T75 is filed to do.
-- **Taken**: `state_read_chunk`, 64 KiB, a GUESS (451 T508), kept here until 502 T75 moves it.
-- **Reopens**: 502 T75, which moves it to the decision that owns the check state.
+- **Weighed**: the knob kept here, where 481 T15 sorted it by its folder, or moved to the decision that owns the check state's read.
+- **Rejected**: the move: 502 T75, filed for it, was withdrawn on the GM's word of 2026-12-23, since it moves one comment.
+- **Taken**: `state_read_chunk`, 64 KiB, a GUESS (451 T508), kept here.
+- **Reopens**: a change to how the check state is read, which would weigh the knob again. Set here, no source giving a trigger.
 
 ## 2026-12-09: the notice builds nothing (477 T284)
 
 - **Weighed**: a stale gate rebuilt inside the commit's hook, 45.0 and 49.9 s (477 T284's comment in `ledger_hooks.rs`), or the notice
   worded by the binary there is.
-- **Taken**: `commit_told`, the binary there is, no notice where there is none.
+- **Taken**: `commit_told`, the binary there is, no notice where there is none. The GM's words in 477 T284's line, that the hooks still
+  took a really long time, asked for the cut; that a tree with no binary is told nothing is the task's own choice under them, the
+  notice refusing nothing (commit 7530be67f6).
 - **Reopens**: a tree commits with no gate binary built.
 
 ## 2026-12-13: the hand-in carries the rows (486 T09)
@@ -136,6 +147,16 @@
   502 T71, 502 T72, 502 T73 and 511 T07.
 - **Reopens**: one of the five is answered by a ruling and not by code.
 
+## 2026-12-23: three of those faults are left as they are (502 T72, 502 T73, 511 T07)
+
+- **Weighed**: each fault mended, or left. The three tasks were withdrawn on the GM's word of 2026-12-23, after the audit of the filings
+  of 2026-12-22; their lines hold the reasons.
+- **Rejected**: a log line that is no JSON skipped (502 T72): no such line stood in 10,064.
+- **Rejected**: the newer judging agents added to `CHECKS` (502 T73): it would add rows while the owed ones go unwritten.
+- **Rejected**: `staging`'s rows counted once each (511 T07): it needs two passes of identical cost, and loses one row.
+- **Taken**: the rules of the card stand, `why.md` saying where the code does less.
+- **Reopens**: a log line that is no JSON found in `check-passes.jsonl`. Set here, no source giving a trigger.
+
 ## 2026-12-23: the session's passes are asked at its filing (502 T71)
 
 - **Weighed**: where the session's own passes are refused, now that every push is the lane's: 111 passes tied to no open task, dated
@@ -143,10 +164,13 @@
   goes on leaving another open task's pass.
 - **Taken**: `push_refuses`, the session's `make file-staged MSG=` refused on a pass older than a day (`FILING_WAIT_DAYS`, a GUESS), and
   a push that is not the lane's on every pass, as 371 FR-004 has it; `row_from_reply`, `BEFORE=`, a write of every session's old passes;
-  `staging_row_counts`, a filing taking `staging`'s rows too. `own_tasks_only` stands: the lane's push asks for its own tasks' alone.
+  `staging_row_counts`, a filing taking `staging`'s rows too. `own_tasks_only` stands: the lane's push asks for its own tasks' alone,
+  since asking it for every task in flight would stop every batch (502 T71's plan section, decision A). The task's line offered that
+  exemption to the GM; it was not put to him, and no ruling records it.
 - **Rejected**: every pass at the filing, the day's own too, since most are of sessions still running, which write their rows at their end.
 - **Rejected**: `COMMITTED=1` asked as well, a tool's own filing that the refusal would stop with nobody there to write the row.
-- **Reopens**: `LEDGER_ROWS_OK` used at a filing more than 2 times over the span of the last 100 landed tasks (2%, a GUESS).
+- **Reopens**: `LEDGER_ROWS_OK` used at a filing more than 2 times over the span of the last 100 landed tasks (2%, a GUESS; a bound from
+  above, each use taken as a task of its own).
 
 ## 2026-12-23: a commit does not wait for the list (commit 2a677c85c3)
 
@@ -161,11 +185,13 @@
 - **Rejected**: the test: a new reader turned a promotion red, not the change that added it (check-3124 and check-3579).
 - **Rejected**: a step of `make builder-checks`: every builder would pay for it (`docs/process/BUILDER_STEP_WEIGHED/`).
 - **Taken**: `row_never_a_task_state`, asked at the push. The rule itself is the test's, unchanged.
-- **Reopens**: no reader refused for what it read in ninety days (a GUESS, `docs/process/audits/ledger-readers.md`).
+- **Reopens**: no reader refused for what it read over the last 1,000 landed tasks (0%, a GUESS); `docs/process/audits/ledger-readers.md`
+  asks the same by days.
 
-## 2026-12-25: whose rule the readers' list is (528 T63)
+## 2026-12-25: whose rule the readers' list is (528 T63's plan section, D6)
 
 - **Weighed**: this decision and `FOREIGN_RED_EJECTS_NOTHING`, since the rows a taken-back change keeps are what the list protects.
-- **Taken**: this one, as weighed together: it says what a row is, which the reading of the ledger rests on.
-- **Rejected**: `FOREIGN_RED_EJECTS_NOTHING`: it says whose red takes a change back, not what is kept of it.
+- **Taken**: this one: the rule says what a row is, which every rule of this card rests on (D6; the survey's finding 09.31).
+- **Rejected**: `FOREIGN_RED_EJECTS_NOTHING`: it says whose red takes a change back, not what is kept of it. This reason was set with the
+  entry, and D6 does not hold it.
 - **Reopens**: the rows of a change taken back no longer kept.

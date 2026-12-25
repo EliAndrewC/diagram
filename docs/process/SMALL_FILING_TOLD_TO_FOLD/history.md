@@ -1,16 +1,16 @@
 ## Told which task a filing could ride on (2026-12-06, 477 T25)
 
-- **Weighed**: each small fix a task of its own; folding left to the filer, who is told; or folding required or made the default (RN-094,
-  RN-182).
+- **Weighed**: each small fix a task of its own; folding left to the filer, who is told; or folding required or made the default (RN-094).
 - **Rejected**: each its own, with nothing said: in one feature's run of 33 filings the smallest took about 3 minutes to build and still
   cost a builder 80,000 to 120,000 tokens.
-- **Taken**: `told_never_refused`. The GM asked that the process review settle when to require folding, so nothing is required yet.
-- **Reopens**: that review's answer (RN-118).
+- **Taken**: `told_never_refused`, for the reason `why.md` gives there.
+- **Reopens**: the process review's answer on when folding is required or the default (RN-094).
 
 ## The note written by the tool (2026-12-06, 477 T26)
 
 - **Weighed**: the filer withdrawing the task and writing the note by hand, or a filing that writes it.
-- **Rejected**: by hand: the note would miss what a filing has, the lock, the checks and the way onto `staging`.
+- **Rejected**: by hand: the note would miss what a filing has: the lock, the in-flight mark, the commit onto `staging` and the carry's rule
+  for a line under another box (477 T26's line), and `make quick`'s checks (the opening comment of `fold/into.rs`).
 - **Taken**: `note_adds_no_task`.
 - **Reopens**: a task given more notes than its builder can build in one brief.
 
@@ -20,6 +20,15 @@
 - **Rejected**: left to the tick: it was archived with the task, marked done and never built.
 - **Taken**: `late_note_kept_open`.
 - **Reopens**: a note found archived with its task and not built.
+
+## A note filed after the hand-in, and one the builder had (2026-12-06, 477 T42)
+
+- **Weighed**: the late mark as 477 T37 left it, put on at the filing alone, or two cases more: a note filed once the task was handed in
+  and before its tick, and a late note that the builder's tree held.
+- **Rejected**: the mark at the filing alone: the first note was still archived unbuilt, and the second became a task though it was built.
+- **Taken**: `late_note_kept_open`. The tick keeps open a note the hand-in's commit does not hold, and the hand-in takes the mark off one
+  its tree held (commit 9744a55516).
+- **Reopens**: a note archived unbuilt, or one built and still made a task. Set here, no source giving a trigger.
 
 ## An ident of its own (2026-12-25, 528 T40)
 

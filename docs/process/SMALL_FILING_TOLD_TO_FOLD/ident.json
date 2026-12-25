@@ -7,7 +7,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "the process review's answer on when folding is required or the default (RN-094, RN-118, RN-182), or a folded note archived unbuilt"
+      "case": "the process review's answer on when folding is required or the default (RN-094), or a folded note archived unbuilt"
     }
   ],
   "enforcement": [

@@ -12,11 +12,11 @@ Every pass of a check owes a measured row in the review ledger, so how often the
 - `commit_told`: a commit is told how many passes have no row, with the first; never refused for it.
 - `slow_listing_told_late`: a commit waits one second at most (`WAIT`, a GUESS) for that list. A slower one runs on by itself, and its
   words are what every commit in any tree is told for the next hour (`KEPT_FOR`, a GUESS), no second list started meanwhile.
-- `push_refuses`: a push that is not the lane's is refused until each pass has its row, and the session's `make file-staged MSG=`
-  until each pass no open task owns, older than a day (`FILING_WAIT_DAYS`, a GUESS), has its own: `LEDGER_ROWS_OK="<reason>"` in the
-  environment, for passes that must go without theirs. A landing's first pass and a hand-in ask with no escape.
-- `own_tasks_only`: a lane batch and a hand-in are each refused on their own tasks' passes, where the row can be written; any
-  other landing also on every pass no other open task owns. The rest is `push_refuses`'s to ask.
+- `push_refuses`: a push is refused until each pass has its row, and the session's `make file-staged MSG=` until each pass no open
+  task owns, older than a day (`FILING_WAIT_DAYS`, a GUESS), has its own: `LEDGER_ROWS_OK="<reason>"` in the environment, for passes
+  whose rows another tree is to write, or nobody can. A landing's first pass and a hand-in ask with no escape.
+- `own_tasks_only`: a lane batch and a hand-in are each refused on their own tasks' passes alone; any other
+  landing also on every pass no other open task owns. The rest is `push_refuses`'s to ask.
 - `staging_row_counts`: a landing, a lane batch or the session's filing also takes a row standing on `staging`.
 - `row_never_a_task_state`: a row is the history of a pass that ran, and no code takes it for a task's state. Each Rust source that reads
   the ledger is listed in `docs/settings/ledger-readers.jsonl` with what it reads the rows for. A push is refused for an unlisted
