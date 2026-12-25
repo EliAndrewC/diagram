@@ -7,6 +7,9 @@ measurement: optimized builds of the code before (develop at bbb01dba1d) and aft
 command: l7r-gate measure task-time --root . --since <ISO> --until <ISO> --back 48h, its VmHWM read from /proc each second
 cost: none to a builder; one more git call a report
 falsifier: a report's highest memory again passes the memory left once its lines are read (its `load` step) by more than its runs and booking take, or a step's processor time grows faster than the lines of its window
+threshold: 400 MB for a day's report (GUESS: twice the 201 measured), or a week's past 460, S128's bar
+last-audited: never
+cadence-days: 30
 ---
 
 # What held the memory and the time of `make task-time`

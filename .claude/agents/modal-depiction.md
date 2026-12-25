@@ -127,6 +127,7 @@ tab"*)
 
 ## One account for every map
 
+<!-- PROCESS: MODAL_ONE_FOR_EVERY_MAP.true_everywhere -->
 **M9. One account for every map.** A hamlet modal is the same on every map: nothing in it is true of one settlement only. What
 varies by settlement - nucleated or dispersed, back lane or side alleys, which bamboo, the harvest weather, how many keep a
 retirement house - is on the settlement's title card, where each choice opens its own modal. The one exception is M22: an item conditioned on the settlement's knobs, shown only where it holds
