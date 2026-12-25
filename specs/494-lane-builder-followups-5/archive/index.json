@@ -396,6 +396,9 @@
       ],
       "T06": [
         "tasks-done/063-T06-T06.md"
+      ],
+      "T07": [
+        "tasks-done/064-T07-T07.md"
       ]
     }
   },
@@ -526,7 +529,8 @@
       "tasks-done/060-T55-T55.md",
       "tasks-done/061-T01-T01.md",
       "tasks-done/062-T31-T31.md",
-      "tasks-done/063-T06-T06.md"
+      "tasks-done/063-T06-T06.md",
+      "tasks-done/064-T07-T07.md"
     ]
   },
   "bound": 20000
