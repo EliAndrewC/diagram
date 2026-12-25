@@ -10,10 +10,10 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T07 [kind: docs/map] 0315's bath fee, outside the queues and waiting for none: read first the trade's handbook of 1851 and Morisada's own page on their images, then set what 0315 says of the order of 1841 beside what they bear, a conflict shown as one; nothing else in 0315 moves (D8; FR-007, FR-009)
+- [x] T07 [kind: docs/map] 0315's bath fee, outside the queues and waiting for none: read first the trade's handbook of 1851 and Morisada's own page on their images, then set what 0315 says of the order of 1841 beside what they bear, a conflict shown as one; nothing else in 0315 moves (D8; FR-007, FR-009)
       research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of 0315; `make record CHECK=1` passes; or 0315 is left as it is and the task's handoff says why
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0315 already agrees with the bathhouse handbook of 1851 (NDL 2539997, frame 28) and Morisada (NDL 2592411, frame 13), both read on their page images 2026-12-24; its text is feature 514's, c92010abe2 and ce17fb19d8, and nothing in it was changed here; make record-owed names no unit of 0315
 - [ ] T09 [kind: docs/map] The close, after T07 and T08, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the three handoffs' lines, with a line for each question T07 and T08 changed, and make impl-check F=507 reports nothing missing (D7; FR-005)
       research: rendering
       verify: `make impl-check F=507` reports nothing missing
