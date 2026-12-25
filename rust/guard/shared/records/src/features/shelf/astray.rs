@@ -20,9 +20,6 @@ use super::super::task_view::{BUILT_INSIDE, VERIFY, WITHDRAWN};
 use super::super::{features, Feature};
 use super::{folder_of, moved};
 
-// How the `verify` a tick writes opens.
-const TICKED: &str = "DONE.";
-
 // One feature or task in the wrong folder: where it stands from the root, why that is wrong, and the folder it belongs in, none where it
 // stands in both and only a reader can say which copy is right.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -165,16 +162,12 @@ fn strays(files: &[Listed], across: impl Fn(&str, bool) -> String) -> Vec<Stray>
 
 // Why `task` does not belong where it stands, among the open tasks or not; none where it does.
 fn wrong(task: &TaskFile, open: bool) -> Option<&'static str> {
-    let field = |key: &str| {
-        let found = task.others.iter().find(|(k, _)| k == key);
-        found.map(|(_, value)| value.as_str())
-    };
-    let withdrawn = field(WITHDRAWN).is_some();
     if open {
-        let ticked = field(VERIFY).is_some_and(|v| v.starts_with(TICKED));
-        return (withdrawn || ticked).then_some("finished, as its header says");
+        return task.finished().then_some("finished, as its header says");
     }
-    let finished = withdrawn || field(VERIFY).is_some() || field(BUILT_INSIDE).is_some();
+    let finished = [WITHDRAWN, VERIFY, BUILT_INSIDE]
+        .iter()
+        .any(|key| task.other(key).is_some());
     (!finished).then_some("open: its header has no `verify` or `withdrawn`")
 }
 

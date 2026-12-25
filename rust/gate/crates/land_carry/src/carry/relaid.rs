@@ -6,15 +6,17 @@
 // WHAT EACH CHANGE BECOMES. A path outside `specs/` stays where it is, its references by path made numbers (`features::numbered`). One in a
 // feature goes to that feature's place at the tip, or to `specs/open/features/` where the tip lacks it; of a feature closed at the tip,
 // by its path alone, its text as written. A change of a feature's lists is [`feature`]'s: a task's line, its plan section and its tick
-// are its own file.
+// are its own file. A standalone task's file, which stands at one place in both layouts, is laid over the tip's as a feature's is.
 //
 // Both sides are written the same way, over the tip's own `specs/`, so what the work did not change is equal on both and is never touched
 // at the tip. The builder's own commit is not moved, and the rewritten one is the same each time it is asked for: its author, times
 // and message are the builder's, by which the lane knows a carried commit.
 
+use std::cell::OnceCell;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::Path;
 
+use l7r_queue::builder_queue::policy::held::Crates;
 use l7r_records::features::lookup::{self, At, Feature, Folder, PathRead, Unit, Which};
 use l7r_records::features::numbered::{self, Kind};
 
@@ -55,6 +57,7 @@ pub fn onto(root: &Path, sha: &str, rev: &str) -> Result<String, String> {
         tip,
         homes,
         shared,
+        crates: OnceCell::new(),
         puts: [Vec::new(), Vec::new()],
     };
     work.laid()?;
@@ -86,6 +89,8 @@ struct Work<'a> {
     homes: Vec<Feature>,
     // the numbers two of them hold
     shared: BTreeSet<String>,
+    // the tree's crates, read once and only where a line that arrives names its paths by them
+    crates: OnceCell<Crates>,
     // what is written over the tip's `specs/`, and over the parent's files outside it, for each side
     puts: [Vec<(String, Option<Entry>)>; 2],
 }
@@ -94,6 +99,7 @@ impl Work<'_> {
     // Every path the commit changes, as each side is to have it.
     fn laid(&mut self) -> Result<(), String> {
         let mut features: BTreeMap<String, BTreeMap<String, Sides>> = BTreeMap::new();
+        let mut standalone: BTreeMap<String, Sides> = BTreeMap::new();
         for (path, sides) in self.store.changes(&self.revs[0], &self.revs[1])? {
             match lookup::read(&path) {
                 Some(PathRead {
@@ -105,9 +111,16 @@ impl Work<'_> {
                     let files = features.entry(name.to_owned()).or_default();
                     files.insert(file.to_owned(), sides);
                 }
+                Some(PathRead {
+                    unit: Unit::Standalone(_),
+                    ..
+                }) => {
+                    standalone.insert(path, sides);
+                }
                 _ => self.at_path(&path, sides)?,
             }
         }
+        self.standalone_tasks(standalone)?;
         for (name, files) in features {
             let home = self.homes.iter().find(|f| f.name == name);
             let folder = home.map_or(Some(Folder::Open), |f| f.folder);

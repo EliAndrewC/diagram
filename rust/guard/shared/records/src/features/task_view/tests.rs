@@ -7,7 +7,7 @@ use super::*;
 use l7r_base::tempdir::TempDir;
 use l7r_base::tool::ask;
 
-const OPEN: &str = "---\nid: F498.T06\ntitle: the parser\nwaits-on: F498.T04, F498.T05, S118\ntouches: rust/a, rust/b\nkind: speed/tooling\nbugfix: yes\nresearch: rendering\n---\n\nWhy it is.\n";
+const OPEN: &str = "---\nid: F498.T06\ntitle: the parser\ntype: Task handling\nwaits-on: F498.T04, F498.T05, S118\ntouches: rust/a, rust/b\nkind: speed/tooling\nbugfix: yes\nresearch: rendering\n---\n\nWhy it is.\n";
 const LINE: &str = "- [ ] T06 [kind: speed/tooling] [bugfix] [touches: rust/a, rust/b] [waits-on: S118] (waits: T04, T05 land) the parser\n      research: rendering\n";
 const CLOSED: &str =
     "---\nid: F498.T03\ntitle: done\nwaits-on: F498.T02\n---\n\n### T03 (its own heading)\n\nBuilt.\n";
@@ -26,7 +26,10 @@ fn tree(home: &str) -> TempDir {
     put("tasks/F498.T06.md", OPEN);
     put("tasks/closed/F498.T03.md", CLOSED);
     put("tasks/F498.T09.md", "no header\n");
-    put("tasks/F498.T10.md", "---\nid: F498.T10\ntitle: bare\n---\n");
+    put(
+        "tasks/F498.T10.md",
+        "---\nid: F498.T10\ntitle: bare\ntype: Map\n---\n",
+    );
     // neither is a task's file of the feature: a picture, and a file deeper than `closed/`
     put("tasks/a.png", "x");
     put("tasks/closed/old/F498.T11.md", CLOSED);
@@ -270,7 +273,7 @@ fn a_place_in_a_file_s_section_is_its_line_there() {
     let t06 = |line| Some(("tasks/F498.T06.md".to_owned(), line));
     // a heading the file does not have is its title's line
     assert_eq!(at("### T06"), t06(3));
-    assert_eq!(at("Why it is."), t06(14));
+    assert_eq!(at("Why it is."), t06(15));
     assert_eq!(at("By it."), Some(("tasks/F498.T10.md".to_owned(), 8)));
     assert_eq!(place_in(&plan, &files, whole.len(), read), None);
 
@@ -297,18 +300,36 @@ fn a_new_task_is_a_file_that_reads_back_and_writes_over_none() {
         &d,
         "T21",
         "[kind: docs/tooling] [bugfix] mend it [lands-open]",
+        "Map",
     )
     .unwrap();
     assert_eq!(path, d.join("tasks/F498.T21.md"));
     let want = "---\nid: F498.T21\ntitle: mend it [lands-open]\nkind: docs/tooling\nbugfix: yes\nresearch: rendering\n---\n\n";
     assert_eq!(std::fs::read_to_string(&path).unwrap(), want);
     assert_eq!(file_of(&d, "T21"), Some((path, true)));
-    let twice = open_new(&d, "T21", "another").unwrap_err();
+    let twice = open_new(&d, "T21", "another", "Map").unwrap_err();
     assert!(twice.contains("F498.T21.md: "), "{twice}");
-    assert!(open_new(&d, "21", "no id").is_err());
+    assert!(open_new(&d, "21", "no id", "Map").is_err());
     assert!(!d.join("tasks/F498.21.md").exists());
     // a standalone task stands in its home itself, made with it
     let home = t.path().join("specs/open/standalone-tasks");
-    let path = open_new(&home, "S4", "alone").unwrap();
+    let path = open_new(&home, "S4", "alone", "Map").unwrap();
     assert_eq!(path, home.join("S4.md"));
+    // in the new layout with the type its title shows, else the one its writer gives
+    let moved = t.path().join("specs/open/features/499-y");
+    std::fs::create_dir_all(&moved).unwrap();
+    for (dir, id, title, want) in [
+        (
+            &moved,
+            "T01",
+            "[kind: docs/tooling] mend a hook",
+            "Hook, Rule text",
+        ),
+        (&moved, "T02", "mend it", "Map"),
+        (&home, "S5", "mend it", "Map"),
+    ] {
+        let path = open_new(dir, id, title, "Map").unwrap();
+        let text = std::fs::read_to_string(path).unwrap();
+        assert!(text.contains(&format!("\ntype: {want}\n")), "{text}");
+    }
 }

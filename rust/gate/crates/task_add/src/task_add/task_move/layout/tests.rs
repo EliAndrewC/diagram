@@ -12,7 +12,7 @@ use l7r_records::features::task_view;
 use serde_json::{json, Value};
 
 use super::refs::{relisted, Refs};
-use super::{general, git, gone, types, unfielded, BAR};
+use super::{general, git, gone, unfielded, BAR};
 
 fn put(root: &Path, file: &str, text: &str) {
     let at = root.join(file);
@@ -63,6 +63,13 @@ fn world(dir: &TempDir) -> std::path::PathBuf {
         "T04 fix crates=- files=docs/a.md waits=477:T01\n",
     );
     put(&root, "specs/499-no-plan/spec.md", SPEC);
+    // filed as files before the move, one with its type
+    for (id, more) in [("S1", ""), ("S2", "type: Map\n")] {
+        let own = format!(
+            "---\nid: {id}\ntitle: a flaky test\n{more}---\n\nSee specs/498-real/spec.md.\n"
+        );
+        put(&root, &format!("specs/open/standalone-tasks/{id}.md"), &own);
+    }
     put(
         &root,
         "specs/100-old/spec.md",
@@ -127,18 +134,22 @@ fn a_repository_is_moved_whole_and_its_dry_run_says_the_same_and_writes_nothing(
         has(said, "477 T03 stays in its feature");
         has(said, "docs/guide.md:1: specs/100-old/gone.md");
     }
-    let first = read(&root, "specs/open/standalone-tasks/S1.md");
-    has(&first, "id: S1\n");
+    let own = |id: &str| read(&root, &format!("specs/open/standalone-tasks/{id}.md"));
+    has(&own("S1"), "\ntype: Check\n");
+    has(&own("S1"), "See F498/spec.md.");
+    has(&own("S2"), "\ntype: Map\n");
+    let first = read(&root, "specs/open/standalone-tasks/S3.md");
+    has(&first, "id: S3\n");
     has(&first, "type: Lane\n");
     has(&first, "moved-from: F477.T01\n");
-    has(&first, "see S2");
-    has(&first, "### S1 (why)");
-    has(&first, "As S2 says, in F498/spec.md.");
-    let second = read(&root, "specs/open/standalone-tasks/S2.md");
-    has(&second, "waits-on: S1\n");
+    has(&first, "see S4");
+    has(&first, "### S3 (why)");
+    has(&first, "As S4 says, in F498/spec.md.");
+    let second = read(&root, "specs/open/standalone-tasks/S4.md");
+    has(&second, "waits-on: S3\n");
     has(&second, "touches: rust/guard");
     for (old, file) in [
-        ("477 T01", "specs/open/standalone-tasks/S1.md"),
+        ("477 T01", "specs/open/standalone-tasks/S3.md"),
         (
             "477 T03",
             "specs/open/features/477-lane-builder-followups/tasks/F477.T03.md",
@@ -147,7 +158,7 @@ fn a_repository_is_moved_whole_and_its_dry_run_says_the_same_and_writes_nothing(
     ] {
         assert_eq!(path(At::Tree(&root), old).unwrap(), file);
     }
-    assert!(read(&root, ".git/pool-hold.json").contains("standalone S1"));
+    assert!(read(&root, ".git/pool-hold.json").contains("standalone S3"));
     let real = "specs/open/features/498-real";
     let own = read(&root, &format!("{real}/tasks/F498.T04.md"));
     has(&own, "title: a hook read by F498/plan.md\n");
@@ -199,6 +210,8 @@ fn a_task_with_no_type_and_a_changed_tree_stop_the_move() {
         "specs/498-real/tasks.md",
         "- [ ] T04 nothing says what this is\n",
     );
+    let own = "---\nid: S1\ntitle: nor this\n---\n";
+    put(&root, "specs/open/standalone-tasks/S1.md", own);
     let changed = moved(&root, &[]);
     assert_eq!(changed.code, 2);
     has(&changed.stderr, "not committed");
@@ -206,8 +219,9 @@ fn a_task_with_no_type_and_a_changed_tree_stop_the_move() {
     let untyped = moved(&root, &[]);
     assert_eq!(untyped.code, 1);
     has(&untyped.stdout, "498 T04 has no type");
+    has(&untyped.stdout, "S1 has no type");
     assert_eq!(git(&root, &["status", "--porcelain"]).unwrap(), "");
-    put(dir.path(), "types", "498 T04\tHook, Move\n");
+    put(dir.path(), "types", "498 T04\tHook, Move\nS1\tcheck\n");
     let types = dir.path().join("types");
     let given = moved(&root, &["--dry-run", "--types", &types.to_string_lossy()]);
     assert_eq!(given.code, 0, "{}{}", given.stdout, given.stderr);
@@ -217,10 +231,10 @@ fn a_task_with_no_type_and_a_changed_tree_stop_the_move() {
     assert_eq!(moved(&root, &["--no"]).code, 2);
 }
 
-// The general features are the two kinds alone, with or without a number; a queue entry keeps its place, its note and a wait in no task's
-// form; and a task of several types has each.
+// The general features are the two kinds alone, with or without a number; and a queue entry keeps its place, its note and a wait in no
+// task's form.
 #[test]
-fn the_general_features_the_entries_and_the_types_are_read() {
+fn the_general_features_and_the_entries_are_read() {
     assert!(general("477-lane-builder-followups") && general("495-task-procedures-by-kind-3"));
     assert!(!general("452-building-plan-followups") && !general("498-standalone-tasks"));
     let (left, said) = unfielded(
@@ -230,11 +244,6 @@ fn the_general_features_the_entries_and_the_types_are_read() {
     assert_eq!(left, "T1,T2 fix crates=a files=- waits=later note=files=x");
     assert_eq!(said.waits, ["F498.T3", "F489.T7", "S4"]);
     assert_eq!(said.files, ["b", "c"]);
-    assert_eq!(
-        types::of("- [ ] T1 [perf] a hook that is slow"),
-        "Hook, Speed-up"
-    );
-    assert_eq!(types::of("- [ ] T1 words"), "");
 }
 
 // A reference to a part of a list that the move took away becomes one to the list; one whose file stood before the move and stands nowhere
@@ -286,12 +295,13 @@ fn a_move_stopped_part_of_the_way_says_how_it_is_undone() {
     assert_eq!(half.code, 2);
     has(&half.stderr, "STOPPED PART OF THE WAY");
     has(&half.stderr, "git clean -fd specs");
-    assert!(root.join("specs/open").is_dir());
+    assert!(root.join("specs/open/features").is_dir());
     std::fs::remove_file(root.join(".git/index.lock")).unwrap();
     git(&root, &["reset", "-q", "--hard"]).unwrap();
     git(&root, &["clean", "-fdq", "specs"]).unwrap();
     assert_eq!(git(&root, &["status", "--porcelain"]).unwrap(), "");
-    assert!(root.join("specs/498-real/spec.md").is_file() && !root.join("specs/open").exists());
+    assert!(root.join("specs/498-real/spec.md").is_file());
+    assert!(!root.join("specs/open/features").exists());
 }
 
 // A file the move would take past the size bar, which the landing refuses, stops it while it can still be shortened: a task whose line and

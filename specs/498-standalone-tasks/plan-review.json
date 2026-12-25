@@ -402,6 +402,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T37 Approach (checklist part A)": {
+   "sha256": "f1955b4705ada56af6ec055dd3100b4c3a7e00d36842ef4545b355293be98419",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3891,6 +3897,158 @@
      "why": "Answers round 1's finding: the claim and the standalone task are both named. SC-009 whole includes its 'write no commit', which git status alone would not show."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T37 (from the move on, a task's file is filed with its type)",
+    "### T37 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "new-layout-only",
+     "summary": "The type is asked for, and its absence a fault, in the new layout alone; a standalone task is judged so once any feature stands in the new folders",
+     "class": "within",
+     "why": "FR-002: from the move on type is required, and it may be absent until then."
+    },
+    {
+     "id": "read-form-alone",
+     "summary": "`read`, given a name and a text with no place, judges the form alone, so history is not judged by today's rule; the lists judge the type",
+     "class": "within",
+     "why": "FR-004 asks that a malformed file be reported in the lists, and listed/listed_at do that."
+    },
+    {
+     "id": "finished-owe-none",
+     "summary": "A finished task with no type is not malformed, in either folder",
+     "class": "within",
+     "why": "SC-005 asks a type of every OPEN task; a task filed after the move had one while it was open."
+    },
+    {
+     "id": "task-add-refuses",
+     "summary": "make task-add refuses a filing with no TYPE=, suggests by the signs, takes any case, and takes the SECTION= file's own type; a note and FORM=line, which make no file, are not asked",
+     "class": "within",
+     "why": "FR-002's requirement is on a task file's header; a note or a line has none."
+    },
+    {
+     "id": "tool-tasks-by-signs",
+     "summary": "A task a tool files takes its type by the signs; with none, a claims carry is Map, a conversion's close-out Rule text, a late note's task its host's type, and the close-out workflow gives Rule text",
+     "class": "within",
+     "why": "Each such task ends up with a type, which is what FR-002 and SC-005 ask."
+    },
+    {
+     "id": "landed-line-untyped",
+     "summary": "A line filed before the move that the landing converts and no sign fits is filed with no type, listed as malformed with the list of types",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-010 has a tree cut before the move land with no hand edit and never be stopped by the move, so the landing can neither ask nor refuse. FR-004 already says what becomes of a file missing a required field: reported and never dropped."
+    },
+    {
+     "id": "tier-finding-untyped",
+     "summary": "A tier review's finding that no sign fits is filed with no type and left malformed, its filing saying so at once",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-002 requires a type from the move on and SC-005 has every open task hold one; here a tool files new work after the move in a form the reader calls malformed. The section's ground is that nobody can be asked, yet it has the filing say so at once, so someone is there to be told and could give the type, as make task-add asks. FR-010, which excuses the landed line, does not cover new work, and the choice is not only between a guess and nothing. One argument was stretched over two unlike cases."
+    },
+    {
+     "id": "move-types-standalone",
+     "summary": "The move also types the standalone tasks filed before it, by the signs or by TYPES= where none fits",
+     "class": "within",
+     "why": "FR-002: at the move the tasks already filed as files are labeled too."
+    },
+    {
+     "id": "conversion-field-by-field",
+     "summary": "The landing gives a converted line its type and its touches, and lays a pre-move tree's change to a standalone file over the tip's file field by field",
+     "class": "within",
+     "why": "FR-010 has such a tree's work arrive in the new layout with no hand edit."
+    },
+    {
+     "id": "guides-left-to-T15",
+     "summary": "The guides that show make task-add do not name TYPE= yet; T15 writes them and the refusal names it until then",
+     "class": "within",
+     "why": "The requirement holds from the first filing whatever the guides say, and the refusal tells the filer what to give."
+    }
+   ],
+   "tasks": [
+    "T37"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T37 (from the move on, a task's file is filed with its type)",
+    "### T37 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "new-layout-only",
+     "summary": "The type is asked, read and given in the new layout alone, a standalone file counting as new layout once any feature stands in specs/open or specs/closed features/",
+     "class": "within",
+     "why": "FR-002: type may be absent until the move and is required from then on; the sign used is the lookup's own."
+    },
+    {
+     "id": "reader-malformed-open",
+     "summary": "An open task with no type or an unknown one is malformed, listed with its fault; read() of a bare text judges the form alone",
+     "class": "within",
+     "why": "FR-002 makes the field required and FR-004 calls a missing required field malformed, reported and never dropped; the lists, which FR-004 speaks of, do judge it."
+    },
+    {
+     "id": "finished-owes-none",
+     "summary": "A finished task without a type is not malformed, in either folder",
+     "class": "within",
+     "why": "SC-005 asks a type of every open task, and FR-012 needs a finished one moved to closed/ with no step to remember."
+    },
+    {
+     "id": "task-add-refuses",
+     "summary": "make task-add refuses a filing with no TYPE=, suggests types by the signs, takes the SECTION= header's type; FORM=line and FOLD_INTO= are not asked",
+     "class": "within",
+     "why": "Type is required; the two forms not asked make no task file, so FR-002's header does not reach them."
+    },
+    {
+     "id": "tool-filed-by-signs",
+     "summary": "A tool's own task takes its type by the signs, else a named one: Map for a claims carry, Rule text for a conversion's close-out, the host's type for a late note",
+     "class": "within",
+     "why": "Each such task gets a type as FR-002 requires; how it is chosen is left open by the spec."
+    },
+    {
+     "id": "tier-finding-asked",
+     "summary": "A tier review's finding that no sign fits is not filed untyped: the filing is refused, the finding stays the batch's red, and the reviewer is given the make task-add to run with TYPE=",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE item: the reader who can name the type is asked, so FR-002 holds for it as for any filing, and the finding is kept."
+    },
+    {
+     "id": "landed-line-untyped",
+     "summary": "A line filed before the move that the landing converts and no sign fits is filed with no type, listed as malformed with the list of types until a hand gives one",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-002 and SC-005 want a type, but FR-010 has a tree cut before the move land with no hand edit and unbroken; at the landing there is nobody to ask, and a refusal would defeat FR-010's purpose. The gap is confined to lines filed before the move and is reported by FR-004's own means, not hidden."
+    },
+    {
+     "id": "close-out-workflow-type",
+     "summary": "The saved close-out workflow's three filings give TYPE=\"Rule text\"",
+     "class": "within",
+     "why": "Supplies the required field; each names a process decision, that type's sign."
+    },
+    {
+     "id": "landing-types-and-touches",
+     "summary": "The landing's conversion gives a task open after the work its type by the signs and a line's touches by the overlap rule's paths, as numbers",
+     "class": "within",
+     "why": "FR-010: what a tree cut before the move added arrives in the new layout with no hand edit."
+    },
+    {
+     "id": "move-types-standalone",
+     "summary": "The move types the standalone tasks filed before it, asking in TYPES= where no sign fits",
+     "class": "within",
+     "why": "FR-002: at the move the tasks already filed as files are labeled too."
+    },
+    {
+     "id": "standalone-field-by-field",
+     "summary": "A standalone file changed in an old-layout tree is laid over the tip's field by field, so the tip's type is kept",
+     "class": "within",
+     "why": "FR-010: the work lands with no hand edit and FR-002's type survives it."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4647,6 +4805,81 @@
      "id": "round:spec-fidelity|plan:498-standalone-tasks#T12@3",
      "class": "within",
      "summary": "the round arbiter accepted T12's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T37": {
+   "section_sha256": "e55b90e1bf97dca2f5efebd6e702b467758a999c6a2d6a608cd0b5fd1c5fd6a9",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "new-layout-only",
+     "summary": "The type is asked, read and given in the new layout alone, a standalone file counting as new layout once any feature stands in specs/open or specs/closed features/",
+     "class": "within",
+     "why": "FR-002: type may be absent until the move and is required from then on; the sign used is the lookup's own."
+    },
+    {
+     "id": "reader-malformed-open",
+     "summary": "An open task with no type or an unknown one is malformed, listed with its fault; read() of a bare text judges the form alone",
+     "class": "within",
+     "why": "FR-002 makes the field required and FR-004 calls a missing required field malformed, reported and never dropped; the lists, which FR-004 speaks of, do judge it."
+    },
+    {
+     "id": "finished-owes-none",
+     "summary": "A finished task without a type is not malformed, in either folder",
+     "class": "within",
+     "why": "SC-005 asks a type of every open task, and FR-012 needs a finished one moved to closed/ with no step to remember."
+    },
+    {
+     "id": "task-add-refuses",
+     "summary": "make task-add refuses a filing with no TYPE=, suggests types by the signs, takes the SECTION= header's type; FORM=line and FOLD_INTO= are not asked",
+     "class": "within",
+     "why": "Type is required; the two forms not asked make no task file, so FR-002's header does not reach them."
+    },
+    {
+     "id": "tool-filed-by-signs",
+     "summary": "A tool's own task takes its type by the signs, else a named one: Map for a claims carry, Rule text for a conversion's close-out, the host's type for a late note",
+     "class": "within",
+     "why": "Each such task gets a type as FR-002 requires; how it is chosen is left open by the spec."
+    },
+    {
+     "id": "tier-finding-asked",
+     "summary": "A tier review's finding that no sign fits is not filed untyped: the filing is refused, the finding stays the batch's red, and the reviewer is given the make task-add to run with TYPE=",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE item: the reader who can name the type is asked, so FR-002 holds for it as for any filing, and the finding is kept."
+    },
+    {
+     "id": "landed-line-untyped",
+     "summary": "A line filed before the move that the landing converts and no sign fits is filed with no type, listed as malformed with the list of types until a hand gives one",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-002 and SC-005 want a type, but FR-010 has a tree cut before the move land with no hand edit and unbroken; at the landing there is nobody to ask, and a refusal would defeat FR-010's purpose. The gap is confined to lines filed before the move and is reported by FR-004's own means, not hidden."
+    },
+    {
+     "id": "close-out-workflow-type",
+     "summary": "The saved close-out workflow's three filings give TYPE=\"Rule text\"",
+     "class": "within",
+     "why": "Supplies the required field; each names a process decision, that type's sign."
+    },
+    {
+     "id": "landing-types-and-touches",
+     "summary": "The landing's conversion gives a task open after the work its type by the signs and a line's touches by the overlap rule's paths, as numbers",
+     "class": "within",
+     "why": "FR-010: what a tree cut before the move added arrives in the new layout with no hand edit."
+    },
+    {
+     "id": "move-types-standalone",
+     "summary": "The move types the standalone tasks filed before it, asking in TYPES= where no sign fits",
+     "class": "within",
+     "why": "FR-002: at the move the tasks already filed as files are labeled too."
+    },
+    {
+     "id": "standalone-field-by-field",
+     "summary": "A standalone file changed in an old-layout tree is laid over the tip's field by field, so the tip's type is kept",
+     "class": "within",
+     "why": "FR-010: the work lands with no hand edit and FR-002's type survives it."
     }
    ],
    "verdict": "CLEAR"

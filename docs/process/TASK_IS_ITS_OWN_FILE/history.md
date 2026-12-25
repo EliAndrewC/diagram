@@ -48,3 +48,11 @@
   - `measurements/results/2026-12-25T07-30-00Z/` - 38 task files stand, 2 of them standalone and none malformed. Since the default changed, 37 tasks came
     as a file and 105 as a line, 89 of those in feature 528, whose first list was written by hand.
 - **Reopens**: a rule on a task's file found in the code that this card does not hold.
+
+## A type owed from the move on (2026-12-25, 498 T37; 498 FR-002)
+
+- **Weighed**: where an open task's missing type is caught, and what a tool does that files a task with nobody to ask.
+- **Rejected**: a type owed in the old layout too: the open tasks there have none until the move gives it.
+- **Rejected**: a set type for every tool's task whose line shows none: a wrong one looks right and is never mended.
+- **Taken**: `type_owed`, in the filing and in the reader, in the new layout alone.
+- **Reopens**: a kind of work that none of the eleven types holds.

@@ -14,6 +14,10 @@
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.standalone_task"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/own_file.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.type_owed"
+    },
+    {
       "file": "rust/guard/shared/records/src/features/lookup.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.standalone_task"
     },
@@ -36,6 +40,10 @@
     {
       "file": "rust/guard/shared/records/src/features/task_view.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.malformed_reported"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/work_type.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.type_owed"
     }
   ],
   "named_by": [
@@ -51,9 +59,15 @@
     "rust/guard/shared/records/src/features/task_file.rs",
     "rust/guard/shared/records/src/features/task_file/tests.rs",
     "rust/guard/shared/records/src/features/task_view.rs",
-    "rust/guard/shared/records/src/features/task_view/tests.rs"
+    "rust/guard/shared/records/src/features/task_view/tests.rs",
+    "rust/guard/shared/records/src/features/work_type.rs",
+    "rust/guard/shared/records/src/features/work_type/tests.rs"
   ],
   "names": [
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/CLAUDE.md",
+      "name": "docs/process/question-lists/types.md"
+    },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/CLAUDE.md",
       "name": "S118"
@@ -69,6 +83,10 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "498 T33"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "498 T37"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
@@ -121,6 +139,10 @@
       "rule": "TASK_IS_ITS_OWN_FILE.standalone_task"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/own_file.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.type_owed"
+    },
+    {
       "file": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.header_fields_read"
     },
@@ -139,6 +161,10 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.standalone_task"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.type_owed"
     },
     {
       "file": "rust/guard/shared/records/src/features/lookup.rs",
@@ -161,6 +187,10 @@
       "rule": "TASK_IS_ITS_OWN_FILE.malformed_reported"
     },
     {
+      "file": "rust/guard/shared/records/src/features/task_file/tests.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.type_owed"
+    },
+    {
       "file": "rust/guard/shared/records/src/features/task_view.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.line_still_read"
     },
@@ -179,6 +209,14 @@
     {
       "file": "rust/guard/shared/records/src/features/task_view/tests.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.standalone_task"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/work_type.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.type_owed"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/work_type/tests.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.type_owed"
     }
   ]
 }

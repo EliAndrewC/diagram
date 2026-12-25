@@ -8,9 +8,12 @@ A new task is a file of its own, named by its id alone, with a header that tools
 - `header_fields_read`: the file opens with `key: value` lines between two `---` lines, 40 lines at most (a GUESS). `id` and `title` are
   required; `type`, `waits-on` and `touches` are the other fields every tool knows. A field a tool does not know is ignored, and the
   filing warns of one that looks misspelled. A field that names a task or a feature says which: `S118`, `F123.T118` or `F123`.
+- `type_owed`: once the features stand in `specs/open/features/`, an open task's `type` is required too, one or more of the eleven in
+  `docs/process/question-lists/types.md`. A filing with no `TYPE=` is refused, with the types its line suggests. An open file with none, or
+  with an unknown one, is malformed. A finished task owes none.
 - `malformed_reported`: a file that breaks the header's form stays in every list, tagged malformed with each fault. Mend the file. The
   filing writes none: one that would be malformed is refused.
 - `line_still_read`: a task that is already a line of `tasks.md` is worked as a line until the one move turns it into a file. Every
   reader takes both forms, and `FORM=line` still files a line.
 
-The two refusals have no escape: give the filing its `F=` or `FORM=file`, or mend the words it names.
+The refusals have no escape: give the filing its `F=` or `FORM=file`, or its `TYPE=`, or mend the words it names.

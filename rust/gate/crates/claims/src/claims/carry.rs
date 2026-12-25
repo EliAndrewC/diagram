@@ -220,7 +220,7 @@ fn new_task(
         "Carried by {by} - fix the code or the claim and re-check each: {}{LANDS_OPEN}",
         keys.join(", ")
     );
-    Ok((task_view::open_new(d, &task, &title)?, task))
+    Ok((task_view::open_new(d, &task, &title, "Map")?, task))
 }
 
 // The claims switch: `report` (absent, or no `claims` entry) or `clean`; a malformed file or entry closes to `clean`.

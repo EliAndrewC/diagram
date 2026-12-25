@@ -56,7 +56,7 @@ fn moved(w: &World) -> String {
             for task in &lists.tasks {
                 let file = task_turned::turned(number, task, &[]).written();
                 // the move labels each task with its type
-                let file = file.replacen("\ntitle:", "\ntype: chore\ntitle:", 1);
+                let file = file.replacen("\ntitle:", "\ntype: Check\ntitle:", 1);
                 let path = format!("{home}/tasks/F{number}.{}.md", task.id);
                 put(at, &path, &file);
             }
@@ -78,7 +78,7 @@ fn a_tree_cut_before_the_move_lands_each_thing_in_its_file() {
     put(
         &w.tree,
         &format!("{OLD}/tasks.md"),
-        "# Tasks\n\n- [ ] T01 one\n- [ ] T03 three, more\n- [ ] T04 [bugfix] four\n",
+        "# Tasks\n\n- [ ] T01 one\n- [ ] T03 three, more\n- [ ] T04 [bugfix] a hook, docs/a.md\n",
     );
     put(
         &w.tree,
@@ -129,12 +129,13 @@ fn a_tree_cut_before_the_move_lands_each_thing_in_its_file() {
     ];
     assert_eq!(specs, want.map(|f| format!("{HOME}/{f}")).join("\n"));
     let file = |id: &str| at(&w, &format!("{HOME}/tasks/{id}.md"));
-    assert_eq!(file("F498.T01"), "---\nid: F498.T01\ntype: chore\ntitle: one\n---\n\n### T01 (one)\n\n- **Approach**: filled");
-    assert_eq!(file("closed/F498.T02"), "---\nid: F498.T02\ntype: chore\ntitle: two\nverify: DONE. seen\n---\n\n### T02 (two)\n\nsecond");
+    assert_eq!(file("F498.T01"), "---\nid: F498.T01\ntype: Check\ntitle: one\n---\n\n### T01 (one)\n\n- **Approach**: filled");
+    assert_eq!(file("closed/F498.T02"), "---\nid: F498.T02\ntype: Check\ntitle: two\nverify: DONE. seen\n---\n\n### T02 (two)\n\nsecond");
     assert!(file("F498.T03").contains("title: three, more\n"));
+    // filed before the move, so with no type: it has the one its line shows, and what it touches
     assert_eq!(
         file("F498.T04"),
-        "---\nid: F498.T04\ntitle: four\nbugfix: yes\n---\n\n### T04 (four)\n\nfourth"
+        "---\nid: F498.T04\ntitle: a hook, docs/a.md\ntype: Hook\ntouches: docs/a.md\nbugfix: yes\n---\n\n### T04 (four)\n\nfourth"
     );
     assert_eq!(at(&w, "docs/a.md"), "a\nsee F498/note.md");
     // a command asks the lookup, which knows the file; output stays as it was captured

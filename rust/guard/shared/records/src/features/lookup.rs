@@ -317,6 +317,21 @@ pub(super) fn features_in(state: Folder) -> String {
     format!("{SPECS}/{}/{FEATURES}", state.name())
 }
 
+// Whether the features stand in the new layout: as soon as one does.
+//
+// # Errors
+// The revision that cannot be read.
+pub fn is_laid(at: At) -> Result<bool, String> {
+    Ok(at.listed()?.iter().any(|f| f.folder.is_some()))
+}
+
+// Whether `path`, from the root, is an open feature's of the new layout, or in one.
+#[must_use]
+pub fn in_open_feature(path: &str) -> bool {
+    path.strip_prefix(&features_in(Folder::Open))
+        .is_some_and(|rest| rest.starts_with('/'))
+}
+
 // The directory, from the root, a new feature or task is written in. A feature goes where the tree keeps its features: the new
 // layout as soon as one stands there. A standalone task has one place in either layout, since the flat one has none for it.
 //
@@ -325,9 +340,7 @@ pub(super) fn features_in(state: Folder) -> String {
 pub fn home(at: At, kind: Kind) -> Result<String, String> {
     let open = Folder::Open.name();
     Ok(match kind {
-        Kind::Feature if at.listed()?.iter().any(|f| f.folder.is_some()) => {
-            format!("{SPECS}/{open}/{FEATURES}")
-        }
+        Kind::Feature if is_laid(at)? => features_in(Folder::Open),
         Kind::Feature => SPECS.to_owned(),
         Kind::Standalone => format!("{SPECS}/{open}/{STANDALONE}"),
         Kind::Task(f) => format!("{}/{}", f.path, super::archive::tasks_parts::DIR),

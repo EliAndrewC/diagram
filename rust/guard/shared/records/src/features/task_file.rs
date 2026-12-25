@@ -4,7 +4,7 @@
 //     ---
 //     id: F498.T06
 //     title: the task's file
-//     type: <none until the task is labeled with one>
+//     type: Task handling, Check
 //     waits-on: F498.T04, S118
 //     touches: rust/guard/shared/records
 //     ---
@@ -14,13 +14,20 @@
 // [`read`] gives the task, or every fault of its file. [`listed`] gives every task file of a feature, or every standalone one, a
 // malformed one in its place with its faults, so none drops out of a list. A field not in [`KNOWN`] is no fault: it is kept in
 // [`TaskFile::others`], and a tool that does not ask for it never sees it. [`misspelled`] is for the command that files a task.
+//
+// AN OPEN TASK'S TYPE IS OWED IN THE FEATURES' NEW LAYOUT ([`super::work_type`], 498 T37), so [`listed`] and [`listed_at`], which know where
+// a file stands, give one without it as malformed. [`read`] judges a file's form alone: what it is given may come out of git's history.
 // PROCESS: TASK_IS_ITS_OWN_FILE.header_fields_read
 // PROCESS: TASK_IS_ITS_OWN_FILE.malformed_reported
 
 use std::path::Path;
 
 use super::archive::tasks_parts;
-use super::lookup::{is_feature_id, is_task_id, same_number, task_file, At, Feature, Folder};
+use super::lookup::{
+    in_open_feature, is_feature_id, is_task_id, same_number, task_file, At, Feature, Folder,
+};
+use super::task_view::{VERIFY, WITHDRAWN};
+use super::work_type;
 
 // The line that opens the header, and the one that ends it.
 pub const FENCE: &str = "---";
@@ -32,13 +39,16 @@ pub const HEADER_LINES: usize = 40;
 
 const ID: &str = "id";
 const TITLE: &str = "title";
-const TYPE: &str = "type";
+pub const TYPE: &str = "type";
 const WAITS_ON: &str = "waits-on";
-const TOUCHES: &str = "touches";
+pub const TOUCHES: &str = "touches";
+// How the `verify` a tick writes opens.
+const TICKED: &str = "DONE.";
 // The fields every tool may read.
 pub const KNOWN: [&str; 5] = [ID, TITLE, TYPE, WAITS_ON, TOUCHES];
 
-// A task as its file has it. `work_type` is its `type`, none until it is labeled; `waits_on` names tasks (`S118`, `F123.T118`) and
+// A task as its file has it. `work_type` is its `type`, none where it was made before the
+// features' new layout; `waits_on` names tasks (`S118`, `F123.T118`) and
 // features (`F123`); `others` is every other field, in the file's order; `text` is what follows the header.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TaskFile {
@@ -49,6 +59,22 @@ pub struct TaskFile {
     pub touches: Vec<String>,
     pub others: Vec<(String, String)>,
     pub text: String,
+}
+
+impl TaskFile {
+    // The value of the field `key` that no reader names of itself, none where it has none.
+    #[must_use]
+    pub fn other(&self, key: &str) -> Option<&str> {
+        let found = self.others.iter().find(|(k, _)| k == key);
+        found.map(|(_, value)| value.as_str())
+    }
+
+    // Whether its header says it is finished, wherever it stands: ticked, or withdrawn.
+    #[must_use]
+    pub fn finished(&self) -> bool {
+        let ticked = self.other(VERIFY).is_some_and(|v| v.starts_with(TICKED));
+        ticked || self.other(WITHDRAWN).is_some()
+    }
 }
 
 // A header's fields in order, and the text after it.
@@ -241,12 +267,33 @@ pub fn listed(at: At, home: Option<&Feature>) -> Result<Vec<Listed>, String> {
     for (dir, folder) in at.task_dirs(home) {
         let names = named(at, &dir)?;
         let mut texts = at.texts(&dir, &names);
+        // asked once, and only where a file has no type
+        let mut owed = None;
         for rel in names {
             let text = texts.remove(&rel).flatten();
-            found.push(as_listed(&dir, &rel, folder, home, text));
+            let mut file = as_listed(&dir, &rel, folder, home, text);
+            if let Some(why) = untyped(&file) {
+                let owed = match owed {
+                    Some(owed) => owed,
+                    None => *owed.insert(work_type::owed_at(at, &dir)?),
+                };
+                if owed {
+                    file.task = Err(vec![why]);
+                }
+            }
+            found.push(file);
         }
     }
     Ok(found)
+}
+
+// Why `file` would be malformed where a type is owed: open, and with none, or with one that is no type. None for any other.
+fn untyped(file: &Listed) -> Option<String> {
+    let task = file.task.as_ref().ok().filter(|_| file.open)?;
+    if task.finished() {
+        return None;
+    }
+    work_type::named(task.work_type.as_deref().unwrap_or_default()).err()
 }
 
 // The file `rel` of the task folder `dir` as a list has it, its text `text`.
@@ -303,7 +350,11 @@ pub fn listed_at(dir: &Path, rev: &str, homes: &[Feature]) -> Vec<Vec<Listed>> {
             });
             if let Some(rel) = rel {
                 let text = texts.remove(name).flatten();
-                own.push(as_listed(d, rel, None, Some(home), text));
+                let mut file = as_listed(d, rel, None, Some(home), text);
+                if let Some(why) = untyped(&file).filter(|_| in_open_feature(d)) {
+                    file.task = Err(vec![why]);
+                }
+                own.push(file);
             }
         }
         found.push(own);

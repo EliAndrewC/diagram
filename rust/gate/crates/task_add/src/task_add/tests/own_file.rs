@@ -386,6 +386,71 @@ fn a_file_gets_the_waits_the_hint_and_the_hold_a_line_gets() {
     assert!(held.contains("9001 T10"), "{held}");
 }
 
+// Would catch: a filing after the move that leaves its task without a type or with one of no list, one refused that gives it in its
+// SECTION= file, and a tier review's finding filed untyped where no sign shows a type.
+#[test]
+fn in_the_new_layout_a_filing_gives_its_type() {
+    // Asserts TASK_IS_ITS_OWN_FILE.type_owed.
+    let (_dir, root) = world("own-file-type");
+    put(
+        &root,
+        "specs/open/features/9002-y/spec.md",
+        "# Y\n\n**Status**: Open\n",
+    );
+    put(
+        &root,
+        "specs/open/features/9002-y/tasks.md",
+        "- [ ] T01 one\n",
+    );
+    put(&root, "typed.md", "---\ntype: map\n---\n\nWhy.\n");
+    put(&root, "odd.md", "---\ntype: Other\n---\n");
+    put(&root, "open.md", "---\ncolor: red\n");
+    landed(&root);
+    let before = changed(&root);
+    let all = l7r_records::features::work_type::all();
+    let ask = format!("a task's file says what its work is on (498 FR-002): give TYPE=, {all}");
+    for args in [&[][..], &["9002"]] {
+        refused(&root, args, "t", &[KIND], &format!("{ask}\n"));
+        let shown = format!("{ask}; its line shows TYPE=\"Hook\"\n");
+        refused(&root, args, "mend a hook", &[KIND], &shown);
+        let other = [KIND, ("TASK_TYPE", "Hook, Other")];
+        refused(
+            &root,
+            args,
+            "t",
+            &other,
+            "TYPE=: `Other` is no type of work: ",
+        );
+    }
+    let odd = "TYPE=: `Other` is no type of work: ";
+    refused(&root, &["--section", "odd.md"], "t", &[KIND], odd);
+    refused(
+        &root,
+        &["--section", "open.md"],
+        "t",
+        &[KIND],
+        "give TYPE=, ",
+    );
+    let none = env_of(&[]);
+    let nine = super::words(&["9002"]);
+    let (carried, _) = super::super::cli_wrote_with(&nine, &root, "a find", &none);
+    assert!(carried.stderr.contains(&ask), "{}", carried.stderr);
+    assert_eq!(changed(&root), before);
+
+    let kind_of = |rel: &str| read(&root, rel).work_type.unwrap();
+    let typed = [KIND, ("TASK_TYPE", "speed-up,hook")];
+    let (said, _) = file(&root, &[], "t", &typed);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(kind_of(&format!("{STANDALONE}/S1.md")), "Speed-up, Hook");
+    let (said, _) = file(&root, &["--section", "typed.md"], "t", &[KIND]);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(kind_of(&format!("{STANDALONE}/S2.md")), "map");
+    let (said, _) = super::super::cli_wrote_with(&nine, &root, "a slow hook", &none);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let own = "specs/open/features/9002-y/tasks/F9002.T02.md";
+    assert_eq!(kind_of(own), "Hook");
+}
+
 // A conversion's file touches its ident's directory, which its queue entry would name.
 #[test]
 fn a_conversion_s_file_names_its_ident_s_directory() {

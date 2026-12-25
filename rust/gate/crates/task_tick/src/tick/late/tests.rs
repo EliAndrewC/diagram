@@ -135,12 +135,14 @@ fn a_late_note_of_a_task_that_is_a_file_becomes_a_file_beside_it() {
     put(
         &home,
         "S2.md",
-        &format!("---\nid: S2\ntitle: two\n---\n\n{FOLDED}x{LATE}y]\n"),
+        &format!("---\nid: S2\ntitle: two\ntype: Hook\n---\n\n{FOLDED}x{LATE}y]\n"),
     );
     let text = crate::open_tasks::whole(&home).unwrap();
     let done = super::split(&dir, &home, &text, "S2").unwrap();
     assert_eq!(done.files[1].0, home.join("S2a.md"));
     assert!(done.files[1].1.starts_with("---\nid: S2a\n"));
+    // its host's type is its own
+    assert!(done.files[1].1.contains("\ntype: Hook\n"));
     put(&home, "S2.md", "no header\n");
     assert!(super::split(&dir, &home, &text, "S2").is_err());
 }

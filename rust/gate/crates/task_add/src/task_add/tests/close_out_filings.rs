@@ -13,14 +13,15 @@ use l7r_gate_core::ci::fixtures::put;
 use serde_json::{json, Value};
 
 use super::{landed, quick_repo};
+use crate::held::one_check;
 use crate::tests::env_of;
 
 // The dry run's stub of `agent()`, the one `wait_reply` runs: a line of JSON in, a line out.
 const HARNESS: &str =
     include_str!("../../../../wait_reply/src/wait_reply/close_out_dry/harness.js");
 
-// A filing, to the close of its title.
-const FILING: &str = r#"make task-add F=[^\n"]*? TITLE="[^"\n]*""#;
+// A filing, to the close of its title; a value before it may stand in quotes.
+const FILING: &str = r#"make task-add F=(?:[^\n"]|"[^"\n]*")*? TITLE="[^"\n]*""#;
 
 fn workflow() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../../.claude/workflows/close-out.js")
@@ -92,6 +93,15 @@ fn rendered() -> BTreeSet<String> {
 fn filed(command: &str, root: &std::path::Path) -> crate::Reply {
     let (head, title) = command.split_once(" TITLE=").unwrap();
     let (mut words, mut env) = (Vec::new(), Vec::new());
+    // the one value of two words
+    let head = match head.split_once(" TYPE=\"") {
+        Some((before, after)) => {
+            let (types, rest) = after.split_once('"').unwrap();
+            env.push(("TASK_TYPE".to_owned(), types.to_owned()));
+            format!("{before}{rest}")
+        }
+        None => head.to_owned(),
+    };
     for given in head.split_whitespace().skip(2) {
         let (name, value) = given.split_once('=').unwrap();
         match name {
@@ -117,8 +127,8 @@ fn every_filing_the_close_out_makes_passes_task_add_s_own_checks() {
     }
     // both ranks a code fault is filed with
     for rank in [
-        " BLOCKING=0 PRIORITY=no TITLE=\"X: ",
-        " DETECTION=1 PRIORITY=no TITLE=\"X: ",
+        " BLOCKING=0 PRIORITY=no TYPE=\"Rule text\" TITLE=\"X: ",
+        " DETECTION=1 PRIORITY=no TYPE=\"Rule text\" TITLE=\"X: ",
     ] {
         assert!(commands.iter().any(|c| c.contains(rank)), "{commands:?}");
     }
@@ -129,6 +139,19 @@ fn every_filing_the_close_out_makes_passes_task_add_s_own_checks() {
     for command in &commands {
         let r = filed(command, &root);
         assert_eq!(r.code, 0, "{command}: {}", r.stderr);
+    }
+    // and in the features' new layout, where a filing without its type is refused
+    // the fixture's own `make quick` reads the feature at its old path
+    one_check("true", |_| (0, String::new()));
+    std::fs::create_dir_all(root.join("specs/open/features")).unwrap();
+    let moved = root.join("specs/open/features/9001-x");
+    std::fs::rename(root.join("specs/9001-x"), moved).unwrap();
+    landed(&root);
+    for command in &commands {
+        let r = filed(command, &root);
+        assert_eq!(r.code, 0, "{command}: {}", r.stderr);
+        let r = filed(&command.replace(" TYPE=\"Rule text\"", ""), &root);
+        assert!(r.stderr.contains("give TYPE=, "), "{}", r.stderr);
     }
     // the check bites: a code fault's filing with its rank left out is refused
     let ranked = commands.iter().find(|c| c.contains(" BLOCKING=0 "));

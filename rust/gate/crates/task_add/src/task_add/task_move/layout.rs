@@ -19,9 +19,9 @@ use l7r_queue::builder_queue::policy::held::{named_in, Crates};
 use l7r_records::features::archive::{plan_parts, series::Series, tasks_parts};
 use l7r_records::features::lookup::{self, At, Folder, Which};
 use l7r_records::features::numbered::{self, Kind};
-use l7r_records::features::task_turned::{lists, turned, Listed, Turned};
+use l7r_records::features::task_turned::{lists, turned, Listed};
 use l7r_records::features::tasks::{done_text, id_key, line_id};
-use l7r_records::features::{moved, shelf, state, task_file, task_view};
+use l7r_records::features::{moved, shelf, state, task_file, task_view, work_type};
 use serde_json::{json, Value};
 
 use super::{block_sha, held, is_of, json_at, number, queue_entries, Settings, MAP};
@@ -146,7 +146,7 @@ impl Turning<'_> {
     // The type of the task `named` (`494 T12`), whose box line is `line`: given by hand, else by its signs.
     fn work_type(&self, named: &str, line: &str, stops: &mut Vec<String>) -> String {
         let given = self.given.get(named).cloned();
-        let said = given.unwrap_or_else(|| types::of(line));
+        let said = given.unwrap_or_else(|| work_type::of(line));
         if said.is_empty() {
             stops.push(format!("{named} has no type: no sign of docs/process/question-lists/types.md fits its line, so give it in TYPES=<file>, `{named}<tab><types>`"));
         }
@@ -192,23 +192,6 @@ fn unfielded(line: &str, number: &str) -> (String, Said) {
         }
     }
     (words.join(" ") + note, said)
-}
-
-// The words `more` added to the list the field `key` of `task` holds, each once; a new field stands after the title.
-fn listed(task: &mut Turned, key: &str, more: &[String]) {
-    let words = task.field(key).split(", ").map(str::to_owned);
-    let mut all: Vec<String> = words.filter(|w| !w.is_empty()).collect();
-    for word in more {
-        if !all.contains(word) {
-            all.push(word.clone());
-        }
-    }
-    let said = all.join(", ");
-    match task.fields.iter_mut().find(|(k, _)| k == key) {
-        Some(field) => field.1 = said,
-        None if said.is_empty() => {}
-        None => task.fields.insert(2, (key.to_owned(), said)),
-    }
 }
 
 // The queue of the feature at `d` left with its places ([`unfielded`]), and what each task's header takes of it, by the ids' keys.
@@ -277,16 +260,7 @@ fn turn(d: &Path, with: &Turning, stops: &mut Vec<String>) -> Result<(), String>
         let line = lines.get(&key).copied().unwrap_or_default();
         filed(d, (task, line, queued.get(&key)), &ids, with, stops)?;
     }
-    for file in own.iter().filter(|f| f.open) {
-        let path = task_view::on_disk(d, file);
-        let text = at(&path, std::fs::read_to_string(&path))?;
-        write_file(&path, with.numbered(&text).as_bytes())?;
-        if file.task.as_ref().is_ok_and(|t| t.work_type.is_none()) {
-            let named = format!("{} {}", number(d), task_view::own_id(file));
-            let work = with.work_type(&named, &task_view::line(file), stops);
-            task_view::set_field(&path, "type", &work)?;
-        }
-    }
+    labeled(d, &own, with, stops)?;
     for (file, rest) in [
         ("tasks.md", &found.tasks_rest),
         (plan_parts::PLAN, &found.plan_rest),
@@ -299,6 +273,37 @@ fn turn(d: &Path, with: &Turning, stops: &mut Vec<String>) -> Result<(), String>
         plan_parts::write(d)?;
     }
     reviewed(d, &was)
+}
+
+// Each open one of `own`, the tasks of `d` that are files already, with its references numbers and its type.
+fn labeled(
+    d: &Path,
+    own: &[task_file::Listed],
+    with: &Turning,
+    stops: &mut Vec<String>,
+) -> Result<(), String> {
+    for file in own.iter().filter(|f| f.open) {
+        let path = task_view::on_disk(d, file);
+        let text = with.numbered(&at(&path, std::fs::read_to_string(&path))?);
+        write_file(&path, text.as_bytes())?;
+        // read by its form: a list has it as malformed until it has a type
+        let task = task_file::read(file.id(), &text);
+        if task.as_ref().is_ok_and(|t| t.work_type.is_none()) {
+            let id = task_view::own_id(file);
+            let named = if lookup::is_home_dir(d) {
+                id.to_owned()
+            } else {
+                format!("{} {id}", number(d))
+            };
+            let line = task_view::line(&task_file::Listed {
+                task,
+                ..file.clone()
+            });
+            let work = with.work_type(&named, &line, stops);
+            task_view::set_field(&path, task_file::TYPE, &work)?;
+        }
+    }
+    Ok(())
 }
 
 // One task of the feature at `d` written as its file: `task` as the lists have it, its box line as it was, and what its queue entry said.
@@ -314,13 +319,13 @@ fn filed(
     let said = queued.cloned().unwrap_or_default();
     for paths in [&named_in(line, &with.crates), &said.files] {
         let paths: Vec<String> = paths.iter().map(|p| with.numbered(p)).collect();
-        listed(&mut file, "touches", &paths);
+        file.list("touches", &paths);
     }
-    listed(&mut file, "waits-on", &said.waits);
+    file.list("waits-on", &said.waits);
     let mut dir = d.join(tasks_parts::DIR);
     if file.open {
         let work = with.work_type(&format!("{num} {}", task.id), line, stops);
-        listed(&mut file, "type", &[work]);
+        file.list("type", &[work]);
     } else {
         dir = dir.join("closed");
         // a box ticked by hand may have its verify line elsewhere in the list, or none, and a closed file with neither field reads as open
@@ -448,6 +453,9 @@ fn run(root: &Path, pools: Pools, given: &str) -> Result<Report, String> {
         report.before.extend(ids.map(|id| format!("{num} {id}")));
         turn(d, &with, &mut report.stops)?;
     }
+    // the standalone tasks filed before the move
+    let home = root.join(lookup::home(At::Tree(root), lookup::Kind::Standalone)?);
+    labeled(&home, &task_view::of_dir(&home), &with, &mut report.stops)?;
     git(root, &["add", "-A", "--", "specs"])?;
     if report.stops.is_empty() {
         alone(root, &open, pools, &mut report)?;

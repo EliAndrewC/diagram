@@ -16,7 +16,12 @@ Tasks that share a list and a plan file conflict when two are filed at once, tho
   - The end line is looked for within a bound, or a file with no end line would have its whole text read as fields. The 40, `HEADER_LINES`,
     is a GUESS at some three times the fields a filing can write.
   - A bare number is refused in a field that names a task, since 118 could be a standalone task, a feature's or a feature.
-  - `type` may be absent until the tasks are labeled at the move.
+- `type_owed`: the type is there to pick tasks by, and one task without it is missed by every such pick.
+  - It starts at the move because the move labels every open task; before it, most have no type and could not be held to one.
+  - A tool that files a task cannot be asked, so it takes the type its line's signs show, or one set for that tool. Where a tier review's
+    finding shows none, it is not filed, and its reader is given the command.
+  - A line from a tree cut before the move, with no sign, lands without a type and is listed as malformed: refusing it would hold a
+    landing with nobody to ask, and a guessed type would look right.
 - `malformed_reported`: a task dropped from a list because its file does not read is work nobody knows is open.
   - A known field given twice is malformed, since no tool could tell which value was meant.
 - `line_still_read`: over a thousand open tasks were lines when the default changed, and they are to move once, by a script, at a quiet

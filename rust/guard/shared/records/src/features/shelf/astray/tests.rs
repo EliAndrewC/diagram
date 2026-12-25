@@ -8,7 +8,7 @@ const S_OPEN: &str = "specs/open/standalone-tasks";
 const S_CLOSED: &str = "specs/closed/standalone-tasks";
 
 fn task(id: &str, field: &str) -> String {
-    format!("---\nid: {id}\ntitle: a task\n{field}---\n\ntext\n")
+    format!("---\nid: {id}\ntitle: a task\ntype: Map\n{field}---\n\ntext\n")
 }
 
 fn found(root: &Path) -> Vec<Stray> {
