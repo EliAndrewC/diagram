@@ -81,6 +81,37 @@ fn a_commit_is_listed_for_many_names_alone() {
     );
 }
 
+// Would catch: the two ends of a filing, read in turn for each feature it moves, listed again at every turn or their files read again.
+#[test]
+fn two_commits_read_in_turn_are_listed_and_read_once_each() {
+    let t = TempDir::new("specs-listed-turns");
+    let root = t.path();
+    run(root, &["init", "-q", "-b", "main"]);
+    let head = || git(root, &["rev-parse", "HEAD"]).unwrap().trim().to_owned();
+    // words no other test holds: what is kept is the whole process's
+    put(root, "specs/9-x/tasks.md", "turn one\n");
+    let one = head();
+    put(root, "specs/9-x/tasks.md", "turn two\n");
+    let two = head();
+    let counted = std::rc::Rc::new(Cell::new((0, 0)));
+    let count = std::rc::Rc::clone(&counted);
+    let before =
+        l7r_base::spawn::answering(Some(std::rc::Rc::new(move |cmd: &Command, _: &str| {
+            let has = |word: &str| usize::from(cmd.get_args().any(|a| a == word));
+            let (lists, reads) = count.get();
+            count.set((lists + has("ls-tree"), reads + has("cat-file")));
+            None
+        })));
+    for _ in 0..3 {
+        for (rev, held) in [(&one, "turn one\n"), (&two, "turn two\n")] {
+            let got = text(read(root, rev, &many()), "9-x/tasks.md");
+            assert_eq!(got.as_deref(), Some(held));
+        }
+    }
+    l7r_base::spawn::answering(before);
+    assert_eq!(counted.get(), (2, 2));
+}
+
 // Would catch: a revision git cannot name, or one with no spec root, answered as holding nothing rather than left to git by name.
 #[test]
 fn a_revision_with_no_listing_is_left_to_git() {

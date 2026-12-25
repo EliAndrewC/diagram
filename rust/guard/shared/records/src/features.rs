@@ -48,6 +48,7 @@ pub mod lookup;
 pub mod marks;
 pub mod moved;
 pub mod numbered;
+pub mod recent;
 pub mod refusal;
 pub mod review_record;
 pub mod rulings;

@@ -9,19 +9,23 @@
 // pass and then stand on a `staging` that lacks the directory, turning the next promotion red. A refusal that comes only of a held
 // directory holds the changed notes and ledger files back with it ([`pointing`]), and a later filing files them together.
 
-use std::collections::BTreeSet;
+use std::cell::RefCell;
+use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 
-use l7r_gate_core::spec_dir::rel_at;
+use l7r_gate_core::record::repo::cat_blobs;
+use l7r_gate_core::spec_dir;
 use l7r_gate_process_checks::checks::process_coverage::{
     judge, Tree, LEDGER, NOTES, PARTS, RULINGS,
 };
-use l7r_records::features::lookup::in_numbered;
+use l7r_records::features::lookup::{self, in_numbered, At, Which};
 
 use l7r_gate_checks::checks::introduced;
 use l7r_gate_land_carry::carry::{is_notes_part, notes_hold_themselves};
 
 use super::super::unfinished::git;
+use super::objects::Files;
+use super::whole::Moved;
 
 // A file's text at `at`, none where the commit has none.
 fn show(tree: &Path, at: &str, path: &str) -> Option<String> {
@@ -51,15 +55,54 @@ pub fn refusals(tree: &Path, tip: &str, to: &str) -> Result<Vec<String>, String>
     Ok(refused)
 }
 
+// Every path of a `git diff --raw -z`, and those of them whose words changed: all but a feature's file that went from one of its places to
+// another as it was, the same blob taken away at one and added at the other.
+pub(super) fn changed(raw: &str) -> (Vec<String>, BTreeSet<String>) {
+    // `:<mode> <mode> <blob> <blob> <status>`, then the path
+    let mut parts = raw.split('\0');
+    let mut all: Vec<(&str, [&str; 2])> = Vec::new();
+    while let (Some(head), Some(path)) = (parts.next(), parts.next()) {
+        let mut words = head.split(' ').skip(2);
+        let blobs = [(); 2].map(|()| words.next().unwrap_or_default());
+        all.push((path, blobs));
+    }
+    // of one file at its two places, each has the other's blob on its other side
+    let sides: BTreeSet<_> = all
+        .iter()
+        .filter_map(|(p, blobs)| Some((spec_dir::feature_of(p)?, *blobs)))
+        .collect();
+    let moved = |p: &str, [was, now]: [&str; 2]| {
+        spec_dir::feature_of(p).is_some_and(|f| was != now && sides.contains(&(f, [now, was])))
+    };
+    let edited = all.iter().filter(|(p, blobs)| !moved(p, *blobs));
+    let edited = edited.map(|(p, _)| (*p).to_owned()).collect();
+    (all.iter().map(|(p, _)| (*p).to_owned()).collect(), edited)
+}
+
 // The refusals `tip..to` brings by changing the ledger's rulings, or a file the notes or the ledger points at, neither of those two
 // changed: the check reads the quoted words there. What it refuses at `tip` already is left out.
 fn pointed_at(tree: &Path, tip: &str, to: &str) -> Result<Vec<String>, String> {
-    let args = ["diff", "--no-renames", "--name-only", "-z", tip, to];
-    let names = super::must_raw(tree, &args)?;
-    let paths = names.split('\0').filter(|p| !p.is_empty());
-    let paths: Vec<String> = paths.map(str::to_owned).collect();
+    let args = [
+        "diff",
+        "--no-renames",
+        "--no-abbrev",
+        "--raw",
+        "-z",
+        tip,
+        to,
+    ];
+    let raw = super::must_raw(tree, &args)?;
+    let (paths, edited) = changed(&raw);
     let ruled = paths.iter().any(|p| p == RULINGS);
-    if !ruled && !super::whole::named(tree, to, &paths, &[NOTES, PARTS, LEDGER])? {
+    if !ruled
+        && !super::whole::named(
+            tree,
+            to,
+            &paths,
+            Moved::ByNumber(&edited),
+            &[NOTES, PARTS, LEDGER],
+        )?
+    {
         return Ok(Vec::new());
     }
     let found = judged(tree, tip, to)?;
@@ -81,25 +124,57 @@ fn carried(path: &str, text: &str) -> Option<String> {
     })
 }
 
+// The texts of the notes, their ledger and its rulings at `to`, and of each document they name, by their paths there (`at`), read by two
+// git processes: the ledger's rows quote some hundreds of files.
+fn quoted(
+    tree: &Path,
+    to: &str,
+    files: &Files,
+    at: &dyn Fn(&str) -> String,
+) -> HashMap<String, Option<String>> {
+    let read = |paths: BTreeSet<String>| -> HashMap<String, Option<String>> {
+        let named: Vec<String> = paths.iter().map(|p| format!("{to}:{p}")).collect();
+        let texts = cat_blobs(tree, &named).into_iter().map(Some);
+        paths.into_iter().zip(texts).collect()
+    };
+    let own = [NOTES, LEDGER, RULINGS].map(str::to_owned);
+    let own = own.into_iter().filter(|p| files.has(p));
+    let mut out = read(own.chain(files.under(PARTS)).collect());
+    let word = |c: char| !(c.is_ascii_alphanumeric() || "_./-".contains(c));
+    let named: BTreeSet<String> = out
+        .values()
+        .flatten()
+        .flat_map(|text| text.split(word))
+        .filter(|w| w.ends_with(".md"))
+        .map(at)
+        .filter(|p| files.has(p))
+        .collect();
+    out.extend(read(named));
+    out
+}
+
 // The refusals of `to`, judged whatever `tip..to` changes: a commit with the notes held back holds the tip's own notes and ledger, and a
 // file the filing removes can leave those pointing at nothing.
 pub fn judged(tree: &Path, tip: &str, to: &str) -> Result<Vec<String>, String> {
-    let listed = super::must_raw(tree, &["ls-tree", "-r", "-z", "--name-only", to])?;
-    let files: BTreeSet<&str> = listed.split('\0').filter(|p| !p.is_empty()).collect();
+    let files = Files::of(tree, to)?;
+    let homes = lookup::features(At::Rev(tree, to), Which::All).unwrap_or_default();
     // a feature's file by its number, `F498/request.md`, where the commit has the feature
     let at = |p: &str| match in_numbered(p) {
-        Some((number, file)) => format!("{}/{file}", rel_at(tree, to, number)),
+        Some(_) => spec_dir::placed(&homes, p),
         None => p.to_owned(),
     };
-    let read = |p: &str| show(tree, to, &at(p));
-    let exists = |p: &str| {
+    // each file once, whatever the rows that quote it
+    let texts = RefCell::new(quoted(tree, to, &files, &at));
+    let read = |p: &str| {
         let p = at(p);
-        let p = p.as_str();
-        files.contains(p)
-            || files
-                .iter()
-                .any(|f| f.strip_prefix(p).is_some_and(|r| r.starts_with('/')))
+        let kept = texts.borrow().get(&p).cloned();
+        kept.unwrap_or_else(|| {
+            let text = show(tree, to, &p);
+            texts.borrow_mut().insert(p, text.clone());
+            text
+        })
     };
+    let exists = |p: &str| files.holds(&at(p));
     let base = show(tree, tip, LEDGER);
     Ok(judge(
         &Tree {

@@ -261,8 +261,10 @@ impl History {
     }
 
     // The commits up to `at` that changed one of `paths`, newest first. That walks the repository's whole history, some seconds of it, so
-    // they are kept beside the index with the commit they were read at: a later reading asks git for what came since. Read whole again
-    // where `at` does not hold that commit, or the paths asked are others.
+    // they are kept beside the index with the commit they were read at, and a later reading asks git only for what `at` holds and that
+    // commit does not, less what that commit alone holds. So the branches that ask in turn (a filing's two ends, each builder's own) share
+    // one list; kept for a descendant alone, each threw the other's away and walked the whole history again. Read whole again where git
+    // knows the kept commit no more, or the paths asked are others.
     fn changing(&self, at: &str, paths: &[String], rel: &str) -> Vec<String> {
         let log = |range: &str| {
             let mut args = vec!["log", "--format=%H", range, "--"];
@@ -277,12 +279,18 @@ impl History {
         let old = kept
             .split_once('\n')
             .and_then(|(head, old)| Some((head.strip_suffix(&asked)?.trim_end(), old)));
-        let grown = old.filter(|(was, _)| {
-            !was.is_empty() && (*was == at || self.git(&["merge-base", was, at]).trim() == *was)
+        // none in common, or a commit git no longer has, prints nothing
+        let shared = old.filter(|(was, _)| {
+            !was.is_empty() && (*was == at || !self.git(&["merge-base", was, at]).trim().is_empty())
         });
-        let revs = match grown {
+        let revs = match shared {
             Some((was, old)) if was == at => old.to_owned(),
-            Some((was, old)) => log(&format!("{was}..{at}")) + old,
+            Some((was, old)) => {
+                let gone = self.git(&["rev-list", &format!("{at}..{was}")]);
+                let gone: std::collections::HashSet<&str> = gone.lines().collect();
+                let still = old.lines().filter(|c| !gone.contains(c));
+                still.fold(log(&format!("{was}..{at}")), |all, c| all + c + "\n")
+            }
             None => log(&self.reference),
         };
         // an empty list may be a git that failed, and is not kept

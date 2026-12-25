@@ -128,30 +128,37 @@ fn py_int(s: &str) -> Result<i128, String> {
 fn changed_questions(root: &Path, number: i128) -> Vec<String> {
     let rx = re(&format!(r"^(Feature )?0*{number}([: ]|$)"));
     let log = git(root, &["log", "--no-merges", "--format=%H %s"]);
-    let mut found: Vec<String> = Vec::new();
+    let mut own = String::new();
     for line in splitlines(&log) {
         let subject = line.split_once(' ').map_or(line, |(_, s)| s);
         if !matched(&rx, subject) {
             continue;
         }
-        let sha = line.split(' ').next().unwrap_or_default();
-        let tree = git(
-            root,
-            &[
-                "diff-tree",
-                "--no-commit-id",
-                "--name-only",
-                "-r",
-                "--root",
-                sha,
-            ],
-        );
-        for name in tree.split_whitespace() {
-            if let Ok(Some(c)) = FINDINGS_PAGE.captures(name) {
-                found.push(c[1].to_owned());
-            }
-        }
+        own.push_str(line.split(' ').next().unwrap_or_default());
+        own.push('\n');
     }
+    if own.is_empty() {
+        return Vec::new();
+    }
+    // one git for them all: a long feature has a hundred commits and more
+    let mut ask = std::process::Command::new("git");
+    ask.arg("-C").arg(root).args([
+        "diff-tree",
+        "--stdin",
+        "-r",
+        "-z",
+        "--root",
+        "--always",
+        "--name-only",
+        "--no-renames",
+    ]);
+    let said = l7r_base::spawn::fed(&mut ask, own).map(|o| o.stdout);
+    let said = String::from_utf8_lossy(&said.unwrap_or_default()).into_owned();
+    let mut found: Vec<String> = said
+        .split(['\0', '\n'])
+        .filter_map(|name| FINDINGS_PAGE.captures(name).ok().flatten())
+        .map(|c| c[1].to_owned())
+        .collect();
     found.sort();
     found.dedup();
     found

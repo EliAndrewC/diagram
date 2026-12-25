@@ -367,3 +367,55 @@ fn edited_out(tag: &str, pointer: &str) {
     );
     assert_eq!(git(&w.root, &["rev-parse", STAGING]), more);
 }
+
+// Catches a request named by its feature's number read as not there once the feature stands in a folder, and one that is not there passed.
+// Asserts REVIEWER_NOTE_NEVER_LOST.asked_at_filing.
+#[test]
+fn a_row_s_source_is_found_by_its_feature_s_number() {
+    let w = world("file-staged-coverage-number");
+    let request = "specs/open/features/452-y/request.md";
+    put(&w.root, request, "# His words\n\n<!-- item: RN-001 -->\n<!-- SOURCE: GM NOTES -->\n> words\n<!-- END SOURCE -->\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "a request"]);
+    let tip = w.rev("HEAD");
+    let judged = |source: &str| {
+        put(
+            &w.root,
+            LEDGER,
+            &row("RN-001", source, "\"status\": \"UNCOVERED\""),
+        );
+        git(&w.root, &["add", "-A"]);
+        git(&w.root, &["commit", "-qm", "a row"]);
+        let said = super::super::coverage::judged(&w.root, &tip, &w.rev("HEAD")).unwrap();
+        said.join("; ")
+    };
+    let gone = "F452/none.md";
+    assert!(!judged("F452/request.md").contains("F452/request.md"));
+    assert!(judged(gone).contains(gone));
+}
+
+// Catches a file edited as its feature moved taken for one that moved as it was, whose number is not looked for in the notes.
+// Asserts REVIEWER_NOTE_NEVER_LOST.asked_at_filing.
+#[test]
+fn a_file_moved_as_it_was_is_no_edited_one() {
+    let (open, closed) = ("specs/open/features/451-x", "specs/closed/features/451-x");
+    let none = "0".repeat(40);
+    let entry =
+        |was: &str, now: &str, path: &str| format!(":100644 100644 {was} {now} M\0{path}\0");
+    let raw = [
+        entry("a", &none, &format!("{open}/plan.md")),
+        entry("b", &none, &format!("{open}/request.md")),
+        entry(&none, "a", &format!("{closed}/plan.md")),
+        entry(&none, "c", &format!("{closed}/request.md")),
+        entry("d", "e", "docs/a.md"),
+    ];
+    let (paths, edited) = super::super::coverage::changed(&raw.concat());
+    assert_eq!(paths.len(), 5);
+    let edited: Vec<String> = edited.into_iter().collect();
+    let want = [
+        "docs/a.md".to_owned(),
+        format!("{closed}/request.md"),
+        format!("{open}/request.md"),
+    ];
+    assert_eq!(edited, want);
+}

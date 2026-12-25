@@ -1,15 +1,18 @@
 // The lookup's two readers: a working tree's files, or a revision's through git.
 
+use std::cell::RefCell;
 use std::collections::{BTreeSet, HashMap};
 use std::fmt;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::rc::Rc;
 
 use l7r_base::py_text::is_standalone;
 
 use super::words::same_standalone;
 use super::{At, Feature, Folder, FEATURES, SPECS, STANDALONE};
 use crate::features::archive::tasks_parts;
+use crate::features::recent::{is_id, Recent};
 use crate::features::tasks::{blobs, TextsAt};
 use crate::features::{self, closed_by_texts};
 
@@ -108,8 +111,30 @@ fn in_order(mut found: Vec<Feature>) -> Vec<Feature> {
     found
 }
 
-// The features of `rev`, in number order: one `git ls-tree`, a second only where it holds the new layout.
+type OfCommits = Recent<(PathBuf, String), Rc<Vec<Feature>>>;
+
+thread_local! {
+    // The features of the commits last asked by their ids, by the directory and the id: a filing asks both its ends for each feature it moves.
+    // PROCESS: NONE
+    static OF_COMMITS: RefCell<OfCommits> = const { RefCell::new(Recent::new()) };
+}
+
+// The features of `rev`, in number order, a commit's kept.
 fn rev_features(dir: &Path, rev: &str) -> Result<Vec<Feature>, String> {
+    if !is_id(rev) {
+        return listed_features(dir, rev);
+    }
+    let key = (dir.to_path_buf(), rev.to_owned());
+    if let Some(kept) = OF_COMMITS.with_borrow_mut(|k| k.get(&key)) {
+        return Ok(kept.to_vec());
+    }
+    let found = listed_features(dir, rev)?;
+    OF_COMMITS.with_borrow_mut(|k| k.put(key, Rc::new(found.clone())));
+    Ok(found)
+}
+
+// The features of `rev`, in number order: one `git ls-tree`, a second only where it holds the new layout.
+fn listed_features(dir: &Path, rev: &str) -> Result<Vec<Feature>, String> {
     let under = format!("{SPECS}/");
     let top = ls_tree(dir, rev, &[rev, &under])?;
     let names: Vec<(&str, bool)> = top

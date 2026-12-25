@@ -254,6 +254,31 @@ pub fn blobs(dir: &Path, rev: &str, rels: &[impl AsRef<str>]) -> HashMap<String,
     names.zip(texts).collect()
 }
 
+// The files of the feature directory `home` (from the root) as `rev` holds it, those `wanted` takes by their path in it: one listing and
+// `tasks::blobs`' reading, whatever their count. A feature of 800 archive parts read a file a process was 800 processes, minutes of them
+// on a loaded machine.
+#[must_use]
+pub fn texts_at(
+    tree: &Path,
+    rev: &str,
+    home: &str,
+    wanted: &dyn Fn(&str) -> bool,
+) -> HashMap<String, String> {
+    let under = format!("{home}/");
+    let listed = At::Rev(tree, rev).under(std::slice::from_ref(&under));
+    let listed = listed.unwrap_or_default();
+    let root = format!("{}/", lookup::SPECS);
+    let rels: Vec<&str> = listed
+        .iter()
+        .filter(|p| p.strip_prefix(&under).is_some_and(wanted))
+        .filter_map(|p| p.strip_prefix(&root))
+        .collect();
+    let own = under.strip_prefix(&root).unwrap_or(&under);
+    let read = tasks::blobs(tree, rev, lookup::SPECS, &rels).into_iter();
+    read.filter_map(|(p, text)| Some((p.strip_prefix(own)?.to_owned(), text?)))
+        .collect()
+}
+
 // The texts of `read` that `names` name, in order, each handed on at the last asking of its name and copied at an earlier one: a ranking
 // asks every feature's files, 67 MB (2026-12-24), and each reader's copy stood beside the one it was made from.
 pub fn handed<S: std::hash::BuildHasher>(

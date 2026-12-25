@@ -1,7 +1,9 @@
 // A FEATURE'S DIRECTORY FOLLOWS ITS STATE (498 FR-012): the hand-in of its last open box takes it to `specs/closed/features/` in the one
 // commit that ticks it, and the ejection of that hand-in brings it back to `specs/open/features/` with its box open.
 
+use std::cell::Cell;
 use std::path::Path;
+use std::rc::Rc;
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_land_carry::eject_revert::{eject, Ejection};
@@ -63,4 +65,60 @@ fn a_hand_in_that_closes_its_feature_moves_it_and_its_ejection_brings_it_back() 
     assert!(!all.contains(CLOSED), "{all}");
     let tasks = git(&w.root, &["show", &format!("{STAGING}:{OPEN}/tasks.md")]);
     assert!(tasks.contains("- [ ] T01"), "{tasks}");
+}
+
+// The commands a filing starts that closes feature 900 with `parts` parts in its archive, which move with it.
+fn starts_to_close(tag: &str, parts: usize) -> usize {
+    let w = world(tag);
+    let c = &w.coordinator;
+    git(c, &["checkout", "-q", "--detach", STAGING]);
+    let names: Vec<String> = (0..parts).map(|n| format!("plan-done/{n:02}.md")).collect();
+    for (n, name) in names.iter().enumerate() {
+        put(
+            c,
+            &format!("{OPEN}/archive/{name}"),
+            &format!("### T{} a\n\ndone\n", n + 100),
+        );
+    }
+    let index = serde_json::json!({"parts": {"plan-done.md": names}, "tasks": {}});
+    put(c, &format!("{OPEN}/archive/index.json"), &index.to_string());
+    git(c, &["add", "-A"]);
+    git(c, &["commit", "-qm", "the archive"]);
+    git(
+        &w.root,
+        &["update-ref", STAGING, &git(c, &["rev-parse", "HEAD"])],
+    );
+    let tasks = std::fs::read_to_string(c.join(OPEN).join("tasks.md")).unwrap();
+    put(
+        c,
+        &format!("{OPEN}/tasks.md"),
+        &tasks.replace("- [ ] T01", "- [x] T01"),
+    );
+    put(c, &format!("{OPEN}/report.md"), "# Report\n");
+    git(c, &["add", "-A"]);
+    git(c, &["commit", "-qm", "900 closed"]);
+    let started = Rc::new(Cell::new(0));
+    let count = Rc::clone(&started);
+    let before = l7r_base::spawn::answering(Some(Rc::new(move |_, _| {
+        count.set(count.get() + 1);
+        None
+    })));
+    let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
+    l7r_base::spawn::answering(before);
+    assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
+    let all = specs(&w.root);
+    let moved = all
+        .lines()
+        .filter(|p| p.starts_with(CLOSED) && p.contains("/plan-done/"));
+    assert_eq!(moved.count(), parts, "{}\n{all}", said.stdout);
+    started.get()
+}
+
+// A CLOSED FEATURE'S FILING STARTS NO PROCESS FOR EACH FILE IT MOVES: four closed features of some 1,200 files took minutes, and were taken
+// for hung and stopped.
+#[test]
+fn a_filing_that_moves_many_files_starts_no_more_than_one_that_moves_few() {
+    let few = starts_to_close("flow-shelved-few", 3);
+    let many = starts_to_close("flow-shelved-many", 40);
+    assert_eq!(few, many);
 }

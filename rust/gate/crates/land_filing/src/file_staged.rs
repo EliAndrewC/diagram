@@ -327,17 +327,20 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
     let mut tip = branches::tip(tree, STAGING)?.unwrap_or_default();
     let first = tip.clone();
     for _ in 0..=TAKE_TRIES {
+        steps::step("laying the clone's commits on staging's tip");
         let (to, how) = match brought(tree, head, &tip)? {
             Ok(it) => it,
             Err(stop) => return Ok(Err(stop)),
         };
         // the one writer's archive and roll-over, on the merged commit
+        steps::step("archiving finished tasks and moving closed features");
         let (to, settled) = settled::after(tree, &tip, &to)?;
         if let Some(stop) = stopping(tree, &tip, &to)? {
             onto(tree, &to, head)?;
             return Ok(Err(stop));
         }
         // what the landing's first pass would refuse once on `staging`, held back
+        steps::step("asking what the landing would refuse of each feature it changes");
         let mut held_back = held::held(tree, &tip, &to)?;
         let merged = to;
         let subject = format!(
@@ -354,6 +357,7 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
         };
         // The process reviewer notes or their ledger not whole, or coverage lost with no reason, judged on the commit `staging` takes,
         // after the hold-back: a note pointing into a held directory waits with it, any other refusal stops the filing before the swap.
+        steps::step("checking the reviewer notes' coverage");
         if let Some(refused) = covered(
             tree,
             [&tip, &merged, head],
@@ -380,6 +384,7 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
             }));
         };
         // asked of the commit `staging` takes, the held directories out of it
+        steps::step("running the checks of the whole tree its paths can trip");
         let refused = whole::brought(tree, &tip, &to)?;
         if !refused.is_empty() {
             onto(tree, &merged, head)?;
@@ -391,6 +396,7 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
         match branches::advance(tree, STAGING, &to, &tip)? {
             Swap::Moved => {
                 // a filing of files under specs/ alone is put onto develop at once, staging taking it
+                steps::step("laying it onto develop too");
                 let track = super::fast_track::filed(tree, &tip, &to)?;
                 let own = to.clone();
                 let to = match &track {
@@ -654,6 +660,7 @@ fn filing(
 // from the environment, as `make builder-done` reads MSG. `verb` `--file-pages` is the pages tree's filing at its queue's end ([`pages`]).
 #[must_use]
 pub fn cli(verb: &str, tree: &Path) -> Reply {
+    let _watch = steps::watch();
     if verb == "--file-pages" {
         return pages::file_pages(tree);
     }
@@ -694,6 +701,7 @@ mod kept_commits;
 mod kept_ref;
 mod md_size;
 mod new_files;
+mod objects;
 mod own_merge;
 mod own_passes;
 mod pages;
@@ -704,6 +712,7 @@ mod replay;
 mod rolled;
 mod sections;
 mod settled;
+mod steps;
 mod stopped;
 pub mod tick;
 mod whole;

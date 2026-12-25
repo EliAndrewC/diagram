@@ -39,6 +39,29 @@ fn repo(tag: &str, files: &[(&str, &str)]) -> TempDir {
     d
 }
 
+// Catches a commit's features listed again for each feature asked, and a branch's kept once it has moved.
+#[test]
+fn a_commit_is_listed_once_and_a_branch_each_time() {
+    let d = repo("kept", &[("specs/001-a/spec.md", OPEN_SPEC)]);
+    let git = |words: &[&str]| l7r_base::testkit::git::run(&d.to_string_lossy(), words);
+    let head = git(&["rev-parse", "HEAD"]).out.trim().to_owned();
+    let count = |rev: &str| features(At::Rev(d.path(), rev), Which::All).unwrap().len();
+    assert_eq!((count(&head), count("HEAD")), (1, 1));
+    put(&d, "specs/002-b/spec.md", OPEN_SPEC);
+    assert!(git(&["add", "-A"]).ok());
+    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    assert!(git(&[&who[..], &["commit", "-qm", "b"]].concat()).ok());
+    let started = std::rc::Rc::new(std::cell::Cell::new(0));
+    let one_more = std::rc::Rc::clone(&started);
+    let before = l7r_base::spawn::answering(Some(std::rc::Rc::new(move |_, _| {
+        one_more.set(one_more.get() + 1);
+        None
+    })));
+    let again = (count(&head), started.get(), count("HEAD"));
+    l7r_base::spawn::answering(before);
+    assert_eq!(again, (1, 0, 2));
+}
+
 // The flat layout: 498 open with a split task list and an archive, 042 withdrawn, the two 196s, a moved task's map.
 fn flat() -> TempDir {
     use crate::features::archive::tasks_parts::{END, MARK};

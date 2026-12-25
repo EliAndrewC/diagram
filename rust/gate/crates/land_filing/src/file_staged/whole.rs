@@ -15,7 +15,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_gate_checks::checks::introduced;
-use l7r_gate_core::{delta_base, Reply};
+use l7r_gate_core::{delta_base, spec_dir, Reply};
 use l7r_records::features::archive::backfill_parts;
 use l7r_records::features::numbered::{numbered, Reader};
 use serde_json::Value;
@@ -23,6 +23,7 @@ use serde_json::Value;
 use super::super::scratch_tree::standing;
 use super::super::unfinished::git;
 use super::must_raw;
+use super::objects::Files;
 
 // A rule of a process decision, by its decision and its own name, in a line written outside `specs/`.
 static RULE: LazyLock<Regex> =
@@ -68,17 +69,8 @@ impl Change {
             let names = names.split('\0').filter(|p| !p.is_empty());
             Ok(names.map(str::to_owned).collect())
         };
-        let lines = |sign: char, at: &str| -> Result<Vec<String>, String> {
-            let args = [
-                "diff",
-                "--no-renames",
-                "--no-color",
-                "-U0",
-                from,
-                to,
-                "--",
-                at,
-            ];
+        let lines = |sign: char, at: &str, renames: &str| -> Result<Vec<String>, String> {
+            let args = ["diff", renames, "--no-color", "-U0", from, to, "--", at];
             let diff = must_raw(tree, &args)?;
             Ok(diff
                 .lines()
@@ -86,13 +78,14 @@ impl Change {
                 .collect())
         };
         let backfill = l7r_gate_core::spec_dir::rel_at(tree, to, backfill_parts::FEATURE);
-        let kept = lines('+', &backfill)?;
-        let lost = lines('-', &backfill)?;
+        let kept = lines('+', &backfill, "--no-renames")?;
+        let lost = lines('-', &backfill, "--no-renames")?;
         Ok(Self {
             paths: listed("--diff-filter=ACDMRTUXB")?,
             removed: listed("--diff-filter=D")?,
-            in_specs: lines('+', "specs")?.join("\n"),
-            outside: lines('+', ":(exclude)specs")?.join("\n"),
+            // a file moved adds no line but those its move changed
+            in_specs: lines('+', "specs", "-M")?.join("\n"),
+            outside: lines('+', ":(exclude)specs", "-M")?.join("\n"),
             passed_over_lost: lost
                 .iter()
                 .any(|l| l.starts_with("- ") && !kept.contains(l)),
@@ -103,7 +96,8 @@ impl Change {
     // ident's card there does not name. The check reads the whole tree for some fifteen CPU-seconds, and the session files a ledger row
     // for most notes it keeps, so the names are looked up first.
     fn unnamed(&self, tree: &Path, to: &str) -> Result<bool, String> {
-        for name in self.outside.lines().flat_map(covering) {
+        let named: BTreeSet<String> = self.outside.lines().flat_map(covering).collect();
+        for name in named {
             let dir = format!("{to}:{}", ident_dir(&name));
             if git(tree, &["cat-file", "-e", &dir])?.0 != 0 {
                 return Ok(true);
@@ -121,6 +115,10 @@ impl Change {
 
     // Whether the move, to commit `to`, can turn `row` red.
     fn asks(&self, row: Row, tree: &Path, to: &str) -> Result<bool, String> {
+        // what a page points at is asked to stand, whatever its words
+        let gone =
+            |found: Moved<'_>, within: &[&str]| named(tree, to, &self.removed, found, within);
+        let edited = BTreeSet::new();
         let has = |of: &dyn Fn(&str) -> bool| self.paths.iter().any(|p| of(p));
         Ok(match row {
             Row::Idents => {
@@ -128,9 +126,9 @@ impl Change {
                     || MARKER.is_match(&self.in_specs).unwrap_or(true)
                     || self.outside.contains("PROCESS:")
                     || self.unnamed(tree, to)?
-                    || named(tree, to, &self.removed, &["docs/process"])?
+                    || gone(Moved::ByNumber(&edited), &["docs/process"])?
             }
-            Row::Attributions => named(tree, to, &self.removed, &["research", "rust", "docs"])?,
+            Row::Attributions => gone(Moved::ByPath, &["research", "rust", "docs"])?,
             Row::Money => self.passed_over_lost,
             Row::Register => has(&|p| {
                 p.starts_with("docs/process/audits/") || p.starts_with("docs/records/measurements/")
@@ -151,39 +149,69 @@ fn covering(line: &str) -> Vec<String> {
     by.filter_map(Value::as_str).map(str::to_owned).collect()
 }
 
+// How a check finds a feature's file that only moved, its feature closed or reopened, by what a page wrote before: such words are not
+// looked for ([`sought`]).
+#[derive(Clone, Copy)]
+pub(super) enum Moved<'a> {
+    // By its feature's number (`F498/request.md`) alone, its old path finding nothing. A file of the set is looked for all the same: its
+    // words are others where it stands now, and the check reads them.
+    ByNumber(&'a BTreeSet<String>),
+    // By its old path as well (`spec_dir::found`), and only its being there is asked.
+    ByPath,
+}
+
 // Whether a file `at` holds under one of `within` names one of `paths`, or a directory above one that `at` no longer has, by its path
-// or by its feature's number (`F498/request.md`).
+// or by its feature's number, `moved` saying which of them the check finds where they stand now.
 pub(super) fn named(
     tree: &Path,
     at: &str,
     paths: &[String],
+    moved: Moved<'_>,
     within: &[&str],
 ) -> Result<bool, String> {
+    if paths.is_empty() {
+        return Ok(false);
+    }
+    let words = sought(paths, moved, &Files::of(tree, at)?);
+    let mut args = vec!["grep", "-q", "-I", "-F"];
+    args.extend(words.iter().flat_map(|w| ["-e", w]));
+    args.extend([at, "--"]);
+    args.extend(within);
+    // 1 is no match; anything else is git's own failure, on which the check is asked
+    Ok(git(tree, &args)?.0 != 1)
+}
+
+// The words [`named`] looks for, `files` those of its commit. A word that another stands at the head of is left out, since git looks for each
+// anywhere in a line: a feature moved whole is its directory's name alone, not its hundreds of files, which took git 40 s.
+fn sought(paths: &[String], moved: Moved<'_>, files: &Files) -> BTreeSet<String> {
     let mut names: BTreeSet<&str> = paths.iter().map(String::as_str).collect();
     for path in paths {
         for (cut, _) in path.rmatch_indices('/') {
             let dir = &path[..cut];
-            if names.contains(dir) || git(tree, &["cat-file", "-e", &format!("{at}:{dir}")])?.0 == 0
-            {
+            if names.contains(dir) || files.holds(dir) {
                 break;
             }
             names.insert(dir);
         }
     }
-    if names.is_empty() {
-        return Ok(false);
+    let stands = |n: &str| {
+        spec_dir::feature_of(n).is_some_and(|(feature, file)| {
+            let places = spec_dir::places(feature, file);
+            places.iter().any(|p| files.holds(p.trim_end_matches('/')))
+        })
+    };
+    let mut all = BTreeSet::new();
+    for name in names {
+        let found = stands(name);
+        if !(found && matches!(moved, Moved::ByPath)) {
+            all.insert(name.to_owned());
+        }
+        if !found || matches!(moved, Moved::ByNumber(edited) if edited.contains(name)) {
+            all.insert(numbered(name, Reader::Human, &|_| false));
+        }
     }
-    let mut args = vec!["grep", "-q", "-I", "-F"];
-    let numbers: Vec<String> = names
-        .iter()
-        .map(|n| numbered(n, Reader::Human, &|_| false))
-        .collect();
-    args.extend(names.iter().flat_map(|n| ["-e", n]));
-    args.extend(numbers.iter().flat_map(|n| ["-e", n.as_str()]));
-    args.extend([at, "--"]);
-    args.extend(within);
-    // 1 is no match; anything else is git's own failure, on which the check is asked
-    Ok(git(tree, &args)?.0 != 1)
+    let headed = |w: &String| w.match_indices('/').any(|(cut, _)| all.contains(&w[..cut]));
+    all.iter().filter(|w| !headed(w)).cloned().collect()
 }
 
 // What `row`'s check refuses of the tree at `at`, its delta read against `base`; `tree` the clone whose gate answers.

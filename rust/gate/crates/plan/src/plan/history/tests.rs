@@ -578,7 +578,7 @@ fn a_moved_feature_keeps_its_versions_from_before_the_move() {
 }
 
 // The list of a plan's versions is kept with the commit it was read at: another process takes it as it stands, asks git only for what
-// came since, and reads it whole again where the reference no longer holds that commit or the kept file is torn.
+// came since, less what the reference does not hold, and reads it whole again where the kept file is torn.
 #[test]
 fn the_list_of_versions_is_kept_and_grown_by_what_came_since() {
     let root = repo();
@@ -613,9 +613,16 @@ fn the_list_of_versions_is_kept_and_grown_by_what_came_since() {
     let three = listed();
     assert_eq!((three.len(), &three[0]), (4, &own("HEAD")));
     assert_eq!(three[1..3], two);
-    // the last commit made again: the one the list was read at is held no more
+    // the last commit made again: the one the list was read at is held no more, the rest of the list kept
     git(&root, &["commit", "-q", "--amend", "-m", "another"]);
-    assert_eq!(listed(), [own("HEAD"), two[0].clone(), two[1].clone()]);
+    let mark = "mark".to_owned();
+    let again = [own("HEAD"), two[0].clone(), two[1].clone(), mark.clone()];
+    assert_eq!(listed(), again);
+    // asked at an earlier commit and then at the later one, as a filing asks its two ends: neither walks the whole history again
+    git(&root, &["checkout", "-q", "--detach", "HEAD~1"]);
+    assert_eq!(listed(), [two[0].clone(), two[1].clone(), mark]);
+    git(&root, &["checkout", "-q", "--detach", &again[0]]);
+    assert_eq!(listed(), again);
     std::fs::write(revs(), "torn").unwrap();
     assert_eq!(listed().len(), 3);
 }

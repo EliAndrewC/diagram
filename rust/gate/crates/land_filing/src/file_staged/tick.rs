@@ -35,6 +35,7 @@ const TICKED: [&str; 4] = ["tasks.md", "tasks", "plan.md", "plan"];
 // `l7r-gate land --tick <feature> <task> [<note>] [--note-from-env] [--boxes]` from `cwd`, the process's environment read.
 #[must_use]
 pub fn cli(words: &[String], cwd: &Path) -> Reply {
+    let _watch = super::steps::watch();
     tick_with(words, cwd, &|k| std::env::var(k).ok())
 }
 

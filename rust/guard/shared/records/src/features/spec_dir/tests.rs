@@ -283,3 +283,26 @@ fn a_row_s_file_is_placed_where_its_feature_stands_and_known_by_either_form() {
     }
     assert!(names("docs/a.md", "docs/a.md") && !names("F498/a.md", "docs/a.md"));
 }
+
+// Catches a file of the feature that is missed, or one that is not asked for read.
+#[test]
+fn the_wanted_files_of_a_feature_are_read_at_a_revision() {
+    let t = TempDir::new("spec-dir-texts");
+    let root = t.path();
+    git(root, &["init", "-q", "-b", "main"]);
+    mk(root, "specs/open/features/498-y");
+    mk(root, "specs/open/features/498-yy");
+    let dir = root.join("specs/open/features/498-y");
+    std::fs::create_dir_all(dir.join("plan")).unwrap();
+    std::fs::write(dir.join("plan/01.md"), "a part\n").unwrap();
+    std::fs::write(dir.join("spec.md"), "a spec\n").unwrap();
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", "two features"]);
+    std::fs::write(dir.join("tasks.md"), "changed since\n").unwrap();
+    let read = |home: &str| texts_at(root, "HEAD", home, &|p| p != "spec.md");
+    let got = read("specs/open/features/498-y");
+    let want = [("tasks.md", "- [ ] T1 a\n"), ("plan/01.md", "a part\n")];
+    let want = want.map(|(p, text)| (p.to_owned(), text.to_owned()));
+    assert_eq!(got, HashMap::from(want));
+    assert_eq!(read("specs/498-y"), HashMap::new());
+}

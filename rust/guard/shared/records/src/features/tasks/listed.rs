@@ -5,13 +5,16 @@
 //
 // So a call that asks many names lists the spec root once and reads its files by id. What is kept in the process answers later calls:
 // the listing under the id of the tree it lists, asked of git at every call so that a moved branch is seen, and each file's text under
-// its own id. An id names its content, so neither can go stale; both are dropped as the listings that name them are replaced.
+// its own id. An id names its content, so neither can go stale; both are dropped as the listings that name them are replaced. Of the
+// commits asked by their ids the last few listings are kept (`recent.rs`), so that a filing's two ends, read in turn, are listed once each.
 
 use std::cell::Cell;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::{Arc, Mutex, PoisonError};
+
+use crate::features::recent::{is_id, Recent};
 
 // The names from which a call lists the spec root rather than asks git by name: a listing and its `rev-parse` cost about what 48 names
 // do (0.06 s against 1.2 ms a name, 2026-12-24). A GUESS knob: it moves cost alone, the texts read are the same.
@@ -25,9 +28,10 @@ type Files = HashMap<String, String>;
 type Listing = (String, Arc<Files>);
 
 struct Kept {
-    // By the directory git runs in and the revision's name, "" for every commit asked by its id: such a commit is seldom asked twice, and
-    // a long-lived process would else keep a listing for each.
+    // By the directory git runs in and the revision's name.
     listings: BTreeMap<(PathBuf, String), Listing>,
+    // Of commits asked by their ids, by the directory and the id of the tree listed.
+    commits: Recent<(PathBuf, String), Listing>,
     texts: BTreeMap<String, Arc<str>>,
     // What a reader made of a spec root ([`of_root`]), by the root's id and the reader's own words.
     made: BTreeMap<(String, String), String>,
@@ -35,6 +39,7 @@ struct Kept {
 
 static KEPT: Mutex<Kept> = Mutex::new(Kept {
     listings: BTreeMap::new(),
+    commits: Recent::new(),
     texts: BTreeMap::new(),
     made: BTreeMap::new(),
 });
@@ -56,12 +61,36 @@ fn kept<T>(f: impl FnOnce(&mut Kept) -> T) -> T {
 }
 
 impl Kept {
+    fn all(&self) -> impl Iterator<Item = &Listing> {
+        let commits = self.commits.iter().map(|(_, l)| l);
+        self.listings.values().chain(commits)
+    }
+
+    // Whether a listing is kept that may be `rev`'s: its own by its name, or any commit's where it is a commit's id.
+    fn may_hold(&self, dir: &Path, rev: &str) -> bool {
+        if is_id(rev) {
+            self.commits.iter().any(|((d, _), _)| d == dir)
+        } else {
+            let key = (dir.to_path_buf(), rev.to_owned());
+            self.listings.contains_key(&key)
+        }
+    }
+
+    fn keep(&mut self, dir: &Path, rev: &str, listing: Listing) {
+        let dir = dir.to_path_buf();
+        if is_id(rev) {
+            self.commits.put((dir, listing.0.clone()), listing);
+        } else {
+            self.listings.insert((dir, rev.to_owned()), listing);
+        }
+    }
+
     // The texts and the readings that no listing kept names, dropped.
     fn drop_unnamed(&mut self) {
-        let lists = self.listings.values();
-        let named: HashSet<&String> = lists.flat_map(|l| l.1.values()).collect();
+        let lists: Vec<Listing> = self.all().cloned().collect();
+        let named: HashSet<&String> = lists.iter().flat_map(|l| l.1.values()).collect();
         self.texts.retain(|id, _| named.contains(id));
-        let roots: HashSet<&String> = self.listings.values().map(|l| &l.0).collect();
+        let roots: HashSet<&String> = lists.iter().map(|l| &l.0).collect();
         self.made.retain(|(id, _), _| roots.contains(id));
     }
 }
@@ -70,13 +99,6 @@ fn git(dir: &Path, args: &[&str]) -> Option<String> {
     let out = l7r_base::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).ok()?;
     let said = out.status.success().then_some(out.stdout)?;
     Some(String::from_utf8_lossy(&said).into_owned())
-}
-
-// The place a listing of `rev` is kept at ([`Kept::listings`]).
-fn place(dir: &Path, rev: &str) -> (PathBuf, String) {
-    let commit = rev.len() >= 40 && rev.bytes().all(|b| b.is_ascii_hexdigit());
-    let rev = if commit { "" } else { rev };
-    (dir.to_path_buf(), rev.to_owned())
 }
 
 // The id of `rev`'s spec root; none where it has none.
@@ -89,8 +111,7 @@ fn root(dir: &Path, rev: &str) -> Option<String> {
 // What `read` makes of `rev`'s spec root alone, told from other readers' by `what`: kept while a listing of that root is, so that a text
 // one ranking asks for many times is put together once. With no listing kept it is read each time.
 pub fn of_root(dir: &Path, rev: &str, what: &str, read: impl FnOnce() -> String) -> String {
-    let at = place(dir, rev);
-    let Some(id) = kept(|k| k.listings.contains_key(&at))
+    let Some(id) = kept(|k| k.may_hold(dir, rev))
         .then(|| root(dir, rev))
         .flatten()
     else {
@@ -106,7 +127,7 @@ pub fn of_root(dir: &Path, rev: &str, what: &str, read: impl FnOnce() -> String)
     // the reading asks `rev` by its name, so it is this root's only where the name still gives it
     if whole && root(dir, rev).as_ref() == Some(&key.0) {
         kept(|k| {
-            if k.listings.values().any(|l| l.0 == key.0) {
+            if k.all().any(|l| l.0 == key.0) {
                 k.made.insert(key, text.clone());
             }
         });
@@ -116,21 +137,19 @@ pub fn of_root(dir: &Path, rev: &str, what: &str, read: impl FnOnce() -> String)
 
 // The files of `rev`'s spec root, where a call that asks `names` names is served by a listing; none where it asks git by name.
 fn files(dir: &Path, rev: &str, names: usize) -> Option<Arc<Files>> {
-    let key = place(dir, rev);
-    let commit = key.1.is_empty();
     let many = names >= LIST_FROM;
-    if !many && !kept(|k| k.listings.contains_key(&key)) {
+    if !many && !kept(|k| k.may_hold(dir, rev)) {
         return None;
     }
     let root = root(dir, rev)?;
     // the same tree under any name is the same listing
-    let same = kept(|k| k.listings.values().find(|l| l.0 == root).cloned());
+    let same = kept(|k| k.all().find(|l| l.0 == root).cloned());
     if let Some(listing) = same {
         let files = Arc::clone(&listing.1);
-        kept(|k| k.listings.insert(key, listing));
+        kept(|k| k.keep(dir, rev, listing));
         return Some(files);
     }
-    if !many && commit {
+    if !many && is_id(rev) {
         return None;
     }
     let listed = git(dir, &["ls-tree", "-r", "-z", "--full-tree", &root])?;
@@ -142,7 +161,7 @@ fn files(dir: &Path, rev: &str, names: usize) -> Option<Arc<Files>> {
     };
     let files: Arc<Files> = Arc::new(listed.split('\0').filter_map(blob).collect());
     kept(|k| {
-        k.listings.insert(key, (root, Arc::clone(&files)));
+        k.keep(dir, rev, (root, Arc::clone(&files)));
         k.drop_unnamed();
     });
     Some(files)

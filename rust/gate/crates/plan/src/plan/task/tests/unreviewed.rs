@@ -337,3 +337,26 @@ fn a_record_only_opened_is_no_review() {
         "{told:?}"
     );
 }
+
+// Catches the plan's history sought for a feature that only moved to the closed ones, in which there is nothing for the gate to refuse
+// anew: that reading was most of what the plan gate cost a filing.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.push_held.
+#[test]
+fn a_feature_that_only_moved_is_not_judged() {
+    let (root, dir) = world(repo());
+    std::fs::write(l7r_records::features::review_record::place(&dir), "{}").unwrap();
+    std::fs::create_dir_all(root.join("specs/closed/features")).unwrap();
+    git(&root, &["mv", "specs/476-x", "specs/closed/features/476-x"]);
+    git(&root, &["commit", "-qm", "closed"]);
+    let walked = std::rc::Rc::new(std::cell::Cell::new(0));
+    let seen = std::rc::Rc::clone(&walked);
+    let count = move |cmd: &std::process::Command, _: &str| {
+        let walks = cmd.get_args().any(|a| a == "log" || a == "merge-base");
+        seen.set(seen.get() + usize::from(walks));
+        None
+    };
+    let before = l7r_base::spawn::answering(Some(std::rc::Rc::new(count)));
+    let held = newly_held(&root, "HEAD^", "HEAD");
+    l7r_base::spawn::answering(before);
+    assert_eq!((held, walked.get()), (Vec::new(), 0));
+}

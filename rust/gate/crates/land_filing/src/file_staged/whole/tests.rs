@@ -10,7 +10,7 @@ use crate::held::bare as repo;
 use l7r_gate_core::write_executable;
 
 use super::super::refused_on_develop;
-use super::{brought, brought_to_develop, named};
+use super::{brought, brought_to_develop, named, sought, Change, Files, Moved, Row};
 
 const SPEC: &str = "specs/451-x";
 // The record's pages, apart from a page's name: the pointer check reads this source too, and the page below is none of this tree.
@@ -123,8 +123,22 @@ fn a_request_removed_that_a_page_points_at_is_refused() {
     let missing = format!("({request} does not exist)");
     assert!(said.len() == 1 && said[0].contains(&missing), "{said:?}");
     // the page is named by the directory alone, which went with its last file
-    assert!(named(&root, &gone, &[format!("{SPEC}/other.md")], &["research"]).unwrap());
-    assert!(!named(&root, &gone, &[format!("{SPEC}/other.md")], &["docs"]).unwrap());
+    assert!(named(
+        &root,
+        &gone,
+        &[format!("{SPEC}/other.md")],
+        Moved::ByPath,
+        &["research"]
+    )
+    .unwrap());
+    assert!(!named(
+        &root,
+        &gone,
+        &[format!("{SPEC}/other.md")],
+        Moved::ByPath,
+        &["docs"]
+    )
+    .unwrap());
 }
 
 // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
@@ -176,4 +190,67 @@ fn a_measurement_no_entry_of_develop_names_is_refused_there_alone() {
     let said = brought_to_develop(&root, &to, &bad).unwrap();
     let ok = said.iter().all(|l| l.contains(entry)) && !said.is_empty();
     assert!(ok, "{said:?}");
+}
+
+// A feature that moves whole to the closed ones: its files are looked for by their old directory alone, their numbers still finding them,
+// and a line it held already is none the filing adds. Catches a closing that runs the checks of the whole tree for words it did not
+// change, and a grep of hundreds of words.
+// Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
+#[test]
+fn a_feature_moved_whole_asks_for_its_old_directory_alone() {
+    let (open, closed) = ("specs/open/features/451-x", "specs/closed/features/451-x");
+    let marked = "- [x] T1 changes `HELD_RULE.first`\n- [x] T2 two\n- [x] T3 three\n";
+    let page = "docs/process/a-page.md";
+    let (root, start) = world(
+        "whole-moved",
+        &[
+            (&format!("{open}/tasks.md"), marked),
+            (&format!("{open}/plan/01.md"), "a part\n"),
+            (&format!("{open}/gone.md"), "a note\n"),
+            ("specs/open/features/452-y/tasks.md", "- [ ] T1 a\n"),
+            (page, "see F451/plan/01.md\n"),
+        ],
+    );
+    std::fs::create_dir_all(root.join("specs/closed/features")).unwrap();
+    git(&root, &["mv", open, closed]);
+    std::fs::remove_file(root.join(format!("{closed}/gone.md"))).unwrap();
+    let to = commit(&root);
+    let change = Change::read(&root, &start, &to).unwrap();
+    assert!(
+        !change.in_specs.contains("HELD_RULE"),
+        "{}",
+        change.in_specs
+    );
+    assert!(change.removed.len() >= 3, "{:?}", change.removed);
+    let files = Files::of(&root, &to).unwrap();
+    let mut none = std::collections::BTreeSet::new();
+    let words: Vec<String> = sought(&change.removed, Moved::ByNumber(&none), &files)
+        .into_iter()
+        .collect();
+    assert_eq!(words, ["F451/gone.md", open]);
+    assert!(!change.asks(Row::Idents, &root, &to).unwrap());
+    // one whose words changed too is looked for by its number
+    none.insert(format!("{open}/tasks.md"));
+    let words = sought(&change.removed, Moved::ByNumber(&none), &files);
+    assert!(words.contains("F451/tasks.md"), "{words:?}");
+    // the attributions find a file that moved by its old path too, so there one gone from the feature is all they are asked for
+    let words: Vec<String> = sought(&change.removed, Moved::ByPath, &files)
+        .into_iter()
+        .collect();
+    assert_eq!(
+        words,
+        ["F451/gone.md".to_owned(), format!("{open}/gone.md")]
+    );
+    // a page that names the old directory is asked, and one that names a file gone from the feature
+    for text in [
+        format!("see {open}/plan/01.md\n"),
+        "see F451/gone.md\n".to_owned(),
+    ] {
+        let to = on(&root, &[(page, &text)]);
+        assert!(change.asks(Row::Idents, &root, &to).unwrap(), "{text}");
+        let gone = text.contains("gone.md");
+        let asked = change.asks(Row::Attributions, &root, &to).unwrap();
+        assert_eq!(asked, gone, "{text}");
+    }
+    assert!(!named(&root, &to, &[], Moved::ByPath, &["docs"]).unwrap());
 }

@@ -32,13 +32,29 @@ fn stood_at(root: &Path, rev: &str, feature: &str) -> String {
     }
 }
 
+// Whether [`Side::at`] reads the file `rel` of a feature: its plan, its tasks, their parts and archive, or its review's record.
+fn read_here(rel: &str) -> bool {
+    let parts = [
+        archive::plan_parts::DIR,
+        archive::tasks_parts::DIR,
+        archive::DIR,
+    ];
+    let own = [
+        archive::plan_parts::PLAN,
+        archive::tasks_parts::SERIES.file,
+        archive::PLAN_DONE,
+        archive::TASKS_DONE,
+        RECORD,
+    ];
+    own.contains(&rel) || rel.split_once('/').is_some_and(|(d, _)| parts.contains(&d))
+}
+
 impl Side {
     pub(super) fn at(root: &Path, rev: &str, feature: &str) -> Self {
         let feature = &stood_at(root, rev, feature);
-        let at = |rel: &str| {
-            show(root, rev, &format!("{feature}/{rel}"))
-                .map(|b| String::from_utf8_lossy(&b).into_owned())
-        };
+        // read in one go: the archive of a long feature is hundreds of parts
+        let held = spec_dir::texts_at(root, rev, feature, &read_here);
+        let at = |rel: &str| held.get(rel).cloned();
         let home = feature.strip_prefix("specs/").unwrap_or(feature);
         let files = task_view::of_revision(root, rev, &[home]).concat();
         let plan = task_view::with_sections(archive::plan_parts::full_with(&at), &files, true);
@@ -144,6 +160,9 @@ pub fn newly_held(root: &Path, from: &str, to: &str) -> Vec<(String, String)> {
     };
     touched_features(root, &format!("{from}..{to}"))
         .into_iter()
+        // a move that ticks nothing and changes no section brings nothing, so a feature that only moved to the closed ones is judged by
+        // neither reading below: each seeks its blocks' earlier texts through the plan's whole history
+        .filter(|feature| asks(&Side::at(root, to, feature), &Side::at(root, from, feature)))
         .filter_map(|feature| {
             let (rule, reason, blocks) = row(to, &feature)?;
             let stood = row(from, &stood_at(root, from, &feature)).is_some_and(|(was, _, had)| {

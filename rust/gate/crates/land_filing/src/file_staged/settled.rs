@@ -10,21 +10,54 @@
 // or an edit of a section would meet its move to the archive; while each side did, those two kinds took most of what settling merges by
 // hand cost. A part made by one writer, on `staging`'s tip, is made once.
 
+use std::collections::HashMap;
 use std::path::Path;
 
 use l7r_records::features::archive::{plan_parts, tasks_parts, MD_BOUND, RECORDS};
 use l7r_records::features::shelf;
+use l7r_records::ledger::folder::is_ledger;
 
 use super::super::branches::{DEVELOP, STAGING};
 use super::super::carry;
-use super::{must, rolled};
+use super::{must, objects, rolled};
 
-// The bytes `rev` holds at `p`, 0 where it holds none.
-fn size(aside: &Path, rev: &str, p: &str) -> usize {
-    must(aside, &["cat-file", "-s", &format!("{rev}:{p}")])
-        .ok()
-        .and_then(|n| n.parse().ok())
-        .unwrap_or(0)
+// The bytes the filing's two ends hold at each path that is asked, 0 where one holds none: a closed feature moves hundreds.
+struct Sizes<'a> {
+    tip: HashMap<&'a str, usize>,
+    to: HashMap<&'a str, usize>,
+}
+
+impl<'a> Sizes<'a> {
+    // Of the paths among `changed` that [`owed`] or the ledger's roll-over asks.
+    fn read(aside: &Path, tip: &str, to: &str, changed: &'a str) -> Result<Self, String> {
+        let asked: Vec<&str> = changed
+            .lines()
+            .filter(|p| is_ledger(p) || !features(p).is_empty() || is_record(p))
+            .collect();
+        let at = |rev: &str| -> Result<HashMap<&'a str, usize>, String> {
+            let sizes = objects::sizes(aside, rev, &asked)?;
+            let sizes = sizes.into_iter().map(Option::unwrap_or_default);
+            Ok(asked.iter().copied().zip(sizes).collect())
+        };
+        Ok(Self {
+            tip: at(tip)?,
+            to: at(to)?,
+        })
+    }
+
+    fn now(&self, p: &str) -> usize {
+        self.to.get(p).copied().unwrap_or_default()
+    }
+
+    // Whether the filing makes `p` longer.
+    fn grown(&self, p: &str) -> bool {
+        self.now(p) > self.tip.get(p).copied().unwrap_or_default()
+    }
+}
+
+// Whether `path` is a feature's flat archive record.
+fn is_record(path: &str) -> bool {
+    l7r_gate_core::spec_dir::feature_of(path).is_some_and(|(_, file)| RECORDS.contains(&file))
 }
 
 // Whether the filing from `tip` to `to` gives the writer something to settle in feature `f`, `changed` being the paths it changes:
@@ -36,17 +69,16 @@ fn size(aside: &Path, rev: &str, p: &str) -> usize {
 // Any other feature is left alone, one with finished boxes that stand in its tasks.md on `develop` too among them. Otherwise a filing that
 // changes one line of an old feature would split its whole archive and plan into parts, and that one line could no longer be told from the
 // rest.
-fn owed(aside: &Path, tip: &str, to: &str, f: &str, changed: &str) -> bool {
-    let size = |rev: &str, p: &str| size(aside, rev, p);
+fn owed(aside: &Path, [tip, to]: [&str; 2], f: &str, changed: &str, sizes: &Sizes<'_>) -> bool {
     let grown = changed
         .lines()
         .filter(|p| features(p).iter().any(|of| of == f))
-        .any(|p| size(to, p) > MD_BOUND.max(size(tip, p)));
+        .any(|p| sizes.now(p) > MD_BOUND && sizes.grown(p));
     // where `to` holds the feature, in either layout of `specs/`
     let home = l7r_gate_core::spec_dir::rel_at(aside, to, f);
     let recorded = RECORDS.iter().any(|r| {
         let record = format!("{home}/{r}");
-        changed.lines().any(|p| p == record) && size(to, &record) > size(tip, &record)
+        changed.lines().any(|p| p == record) && sizes.grown(&record)
     });
     let now = ticked(aside, to, f).unwrap_or_default();
     let anew = |before: Vec<String>| now.iter().any(|t| !before.contains(t));
@@ -100,11 +132,12 @@ fn in_folder(path: &str) -> bool {
 pub fn after(aside: &Path, tip: &str, to: &str) -> Result<(String, String), String> {
     let changed = must(aside, &["diff", "--name-only", "--no-renames", tip, to])?;
     let mut features = features(&changed);
-    features.retain(|f| owed(aside, tip, to, f, &changed));
+    let sizes = Sizes::read(aside, tip, to, &changed)?;
+    features.retain(|f| owed(aside, [tip, to], f, &changed, &sizes));
     // a part of the review ledger the filing brings past the bar, as where a pull merged two sides' rows in the clone
     let ledgers: Vec<&str> = changed
         .lines()
-        .filter(|p| l7r_records::ledger::folder::is_ledger(p) && size(aside, to, p) > MD_BOUND)
+        .filter(|p| is_ledger(p) && sizes.now(p) > MD_BOUND)
         .collect();
     // the features that have a folder, each of which may have closed or reopened
     let shelved: Vec<&str> = changed.lines().filter(|p| in_folder(p)).collect();
