@@ -5,7 +5,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::list::{Place, BUILT_IN, LIST, SHEETS};
+use super::list::{BUILT_IN, LIST};
 use super::testkit::{listed, recorded, repo, write};
 use super::{
     builder_reuse, builder_reuse_at, clone_of, common_of, embed_places_at, hand_in_base,
@@ -383,103 +383,4 @@ fn a_set_count_is_what_the_next_brief_and_the_next_call_read() {
     assert_eq!(["0", "3", "0.5"].map(|v| x.takes(v)), [const { Ok(()) }; 3]);
     let no = "x takes a number, 0 or more (2.5), not \"inf\"";
     assert_eq!(x.takes("inf"), Err(no.to_owned()));
-}
-
-// Every fault in the places of the tree `tree`: a row with none, a row whose sheet is not there, a sheet whose row does not say so, and
-// one of the two other settings records with no line of its own in the folder's index.
-fn misplaced(tree: &Path) -> Vec<String> {
-    let knobs = Knobs::of(tree).unwrap();
-    let mut out = Vec::new();
-    for name in knobs.names() {
-        let k = knobs.knob(name).unwrap();
-        let page = tree.join(SHEETS).join(format!("{name}.md")).exists();
-        match k.place {
-            None => out.push(format!("{name}: {}", k.placed())),
-            Some(Place::Sheet) if !page => {
-                out.push(format!("{name}: {SHEETS}/{name}.md is missing"))
-            }
-            Some(Place::General | Place::Never(_)) if page => {
-                out.push(format!("{name}: has a sheet, so its place is sheet"));
-            }
-            Some(_) => {}
-        }
-    }
-    let index = std::fs::read_to_string(tree.join("docs/settings/CLAUDE.md")).unwrap_or_default();
-    for record in ["step-back.json", "builder-policy.txt"] {
-        let entry = index
-            .split("\n- ")
-            .find(|e| e.starts_with(&format!("`{record}`")));
-        if !entry.is_some_and(|e| e.contains("Its place - never moved: ")) {
-            out.push(format!(
-                "{record}: docs/settings/CLAUDE.md gives it no place"
-            ));
-        }
-    }
-    out
-}
-
-// What it would catch: a setting added with no word on how a value of it is judged, and a sheet or a row left behind by the other.
-// Asserts SETTING_CHANGED_WITHOUT_TASK.placed_when_added.
-#[test]
-fn every_setting_has_its_place_and_every_sheet_its_setting() {
-    let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    assert_eq!(misplaced(&tree), Vec::<String>::new());
-    assert!(tree.join(SHEETS).join("general.md").exists());
-}
-
-// What it would catch: a check of the places that passes a row with none, an empty reason or a misspelled word.
-// Asserts SETTING_CHANGED_WITHOUT_TASK.placed_when_added.
-#[test]
-fn a_setting_with_no_place_or_a_wrong_one_is_named_and_a_placed_one_passes() {
-    let t = repo("knobs-placed");
-    let built: Value = serde_json::from_str(BUILT_IN).unwrap();
-    let judge = |places: &[(&str, Value)]| {
-        let mut list = built.clone();
-        for (_, row) in list.as_object_mut().unwrap() {
-            row["place"] = json!("general");
-        }
-        for (name, place) in places {
-            list[*name] = json!({"takes": "whole", "default": "0", "sets": "x", "place": place});
-        }
-        listed(&t, &list.to_string());
-        misplaced(t.path())
-    };
-    let settings = t.path().join("docs/settings");
-    assert_eq!(
-        judge(&[]),
-        ["step-back.json", "builder-policy.txt"]
-            .map(|r| format!("{r}: docs/settings/CLAUDE.md gives it no place"))
-    );
-    let index = "# x\n\n- `builder-policy.txt` - a\n  Its place - never moved: b\n- `step-back.json` - c\n  Its place - never moved: d\n";
-    std::fs::write(settings.join("CLAUDE.md"), index).unwrap();
-    let never = json!("never moved: nobody asked");
-    assert!(judge(&[("a", json!("general")), ("b", never.clone())]).is_empty());
-    for bad in [Value::Null, json!("never moved: "), json!("Sheet")] {
-        assert_eq!(
-            judge(&[("a", bad)]),
-            ["a: NO PLACE: give its row of docs/settings/knobs.json a place - sheet, general or never moved: <why>"]
-        );
-    }
-    assert_eq!(
-        judge(&[("a", json!("sheet"))]),
-        ["a: docs/settings/sheets/a.md is missing"]
-    );
-    std::fs::create_dir_all(settings.join("sheets")).unwrap();
-    std::fs::write(settings.join("sheets/a.md"), "").unwrap();
-    assert!(judge(&[("a", json!("sheet"))]).is_empty());
-    assert_eq!(
-        judge(&[("a", never)]),
-        ["a: has a sheet, so its place is sheet"]
-    );
-}
-
-// What it would catch: a refusal of a switch's value that names the command of the tiers, which does not set it.
-#[test]
-fn a_refused_value_names_the_command_that_sets_the_setting() {
-    let (t, _common) = recorded("knobs-set-by", &json!({"claims": {"state": "soon"}}));
-    let row =
-        json!({"takes": ["report", "clean"], "default": "report", "set-by": "make claims-clean"});
-    listed(&t, &json!({"claims": row}).to_string());
-    let err = value(t.path(), "claims").unwrap_err();
-    assert!(err.ends_with(" - make claims-clean"), "{err}");
 }

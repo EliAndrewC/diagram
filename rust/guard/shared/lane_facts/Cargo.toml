@@ -10,13 +10,10 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
-# The list of the knobs and their places, read from the tree at run time; the tests that hold them (`rustc`'s `kept/readers.rs`).
+# The list of the knobs, read from the tree at run time; the test that holds it (`rustc`'s `kept/readers.rs`).
 [package.metadata.l7r]
-reads = ["docs/settings/knobs.json", "docs/settings/CLAUDE.md", "docs/settings/sheets/"]
-readers = [
-    "knobs::tests::the_tracked_list_reads_whole_and_the_built_in_rows_are_its_own",
-    "knobs::tests::every_setting_has_its_place_and_every_sheet_its_setting",
-]
+reads = ["docs/settings/knobs.json"]
+readers = ["knobs::tests::the_tracked_list_reads_whole_and_the_built_in_rows_are_its_own"]
 
 [lib]
 name = "l7r_lane_facts"

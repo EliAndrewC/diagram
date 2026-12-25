@@ -15,14 +15,9 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
 - `row_not_a_constant`: a new setting is a row of `docs/settings/knobs.json` (what it takes, its default, what it sets), and its
   reader names it as text. It has a row in the compiled `built_in.json` too only where the shared crates' own code names it.
   No tool refuses a count written as a constant, or a built-in row nothing there names: both are left to review.
-- `placed_when_added`: every setting has a place, which says how a new value of it is judged: a sheet of its own under
-  `docs/settings/sheets/`, the general sheet there, or `never moved: <why>`. It is the `place` of its row of `knobs.json`, for the claims,
-  port and research switches too, and a line in `docs/settings/CLAUDE.md` for `step-back.json` and `builder-policy.txt`. `make tiers` prints
-  it. A test of the list (`make builder-checks`) refuses a setting with no place, a `sheet` with no page and a page whose setting does not say
-  `sheet`. To choose: one that has been moved to see how it goes is `general` until its sheet is written.
 
-**Refused** by `make tiers SET=`, nothing written: no reason, a tree other than the coordinator's, a name not on the list, a switch with a
-command of its own (named), a value the setting does not take or already has, and a pair of values another decision bars (`WORK_COMPARED_WITH_DEVELOP.starts_at_develop`). No escape: give what the
+**Refused** by `make tiers SET=`, nothing written: no reason, a tree other than the coordinator's, a name not on the list, a value the
+setting does not take or already has, and a pair of values another decision bars (`WORK_COMPARED_WITH_DEVELOP.starts_at_develop`). No escape: give what the
 refusal names. That a task was filed for a mere change of number is refused by no tool.
 
 Which value a setting should hold, and on whose word it moves, is the decision it belongs to: `MEASURED_MAX_BUILDERS` for the builders.

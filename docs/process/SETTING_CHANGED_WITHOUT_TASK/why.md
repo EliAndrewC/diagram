@@ -23,9 +23,3 @@ session can turn it when asked.
     would else be refused and the hand-in stop. A setting named only outside them needs none: it is read from the list, which arrives with it. A test
     holds what they take and their defaults equal to the
     list's, so changing the default of one still compiles the shared crate.
-- `placed_when_added`: one list of figures for every setting would not say which tool to run for this one, and most settings are never
-  tuned, so each says which it is (the GM's words of 2026-12-25, in `specs/open/features/529-process-changes-learn/request.md`).
-  - Of the 48 settings then listed, 6 had changed value since 2026-12-01, 58 times in all (counted 2026-12-25, the same folder's
-    `spec/02-settings.md`).
-  - What it does not hold: that a reason for `never moved` is still true. A set of such a setting is what shows it false, and changing its place
-    is done by hand.

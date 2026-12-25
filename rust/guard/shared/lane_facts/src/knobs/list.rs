@@ -17,10 +17,6 @@ use serde_json::{Map, Value};
 // PROCESS: SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant
 pub const LIST: &str = "docs/settings/knobs.json";
 
-// The sheets of figures a setting's value is judged by, a page a setting, and the general one for a setting with none of its own.
-// PROCESS: SETTING_CHANGED_WITHOUT_TASK.placed_when_added
-pub const SHEETS: &str = "docs/settings/sheets";
-
 // The rows of the knobs this crate's code names.
 pub(super) const BUILT_IN: &str = include_str!("built_in.json");
 
@@ -73,32 +69,6 @@ impl Takes {
     }
 }
 
-// Where a setting stands among those that are tuned: a row's `place`.
-// PROCESS: SETTING_CHANGED_WITHOUT_TASK.placed_when_added
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Place {
-    // `sheet`: a page of its own under [`SHEETS`].
-    Sheet,
-    // `general`: the general sheet.
-    General,
-    // `never moved: <why>`: moved by nobody to see how it goes, and why.
-    Never(String),
-}
-
-impl Place {
-    // A row's `place`; none where it has none or one of no such form.
-    fn read(v: &Value) -> Option<Self> {
-        match v.as_str()? {
-            "sheet" => Some(Self::Sheet),
-            "general" => Some(Self::General),
-            other => {
-                let why = other.strip_prefix("never moved:")?.trim();
-                (!why.is_empty()).then(|| Self::Never(why.to_owned()))
-            }
-        }
-    }
-}
-
 // One knob of the record: its name (the file's key), what it takes, where it starts and what it sets, which is empty for a row read
 // from the built-in list.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -107,10 +77,6 @@ pub struct Knob {
     pub takes: Takes,
     pub default: String,
     pub sets: String,
-    // None for a built-in row, and for a row that owes one.
-    pub place: Option<Place>,
-    // The command that sets it, where that is not `make tiers SET=`.
-    pub set_by: Option<String>,
 }
 
 impl Knob {
@@ -124,28 +90,6 @@ impl Knob {
             Takes::Count => "a whole number, at least 1".to_owned(),
             Takes::Whole => "a whole number, 0 or more".to_owned(),
             Takes::Number => "a number, 0 or more (2.5)".to_owned(),
-        }
-    }
-
-    // How the knob is set, the fix a refusal of its value ends on.
-    #[must_use]
-    pub fn setting(&self) -> String {
-        match &self.set_by {
-            Some(command) => command.clone(),
-            None => format!("make tiers SET={}=<value> REASON=\"<why>\"", self.name),
-        }
-    }
-
-    // Where the knob is placed, in words; a row that owes its place says how to give it one.
-    #[must_use]
-    pub fn placed(&self) -> String {
-        match &self.place {
-            Some(Place::Sheet) => format!("judged by its own sheet, {SHEETS}/{}.md", self.name),
-            Some(Place::General) => format!("no sheet of its own: judged by {SHEETS}/general.md"),
-            Some(Place::Never(why)) => format!("never moved: {why}"),
-            None => format!(
-                "NO PLACE: give its row of {LIST} a place - sheet, general or never moved: <why>"
-            ),
         }
     }
 
@@ -248,8 +192,6 @@ impl Knobs {
             takes,
             default: default.to_owned(),
             sets: row["sets"].as_str().unwrap_or_default().to_owned(),
-            place: Place::read(&row["place"]),
-            set_by: row["set-by"].as_str().map(str::to_owned),
         })
     }
 }
