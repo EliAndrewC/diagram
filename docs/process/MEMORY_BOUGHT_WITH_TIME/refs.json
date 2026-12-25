@@ -60,6 +60,7 @@
     "docs/process/TARGET_TIME_RATCHETED/why.md",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",
     "docs/process/claims-blocks.json",
+    "docs/records/review-ledger/2026-12-146.md",
     "rust/embed/src/host.rs",
     "rust/embed/src/host/tests.rs",
     "rust/embed/src/lib.rs",

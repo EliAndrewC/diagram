@@ -10,6 +10,7 @@
     "docs/process/NEW_RULE_LANDS_IN_GENERATOR/refs.json",
     "docs/process/NEW_RULE_LANDS_IN_GENERATOR/why.md",
     "docs/process/map-work-checklist.md",
+    "docs/records/review-ledger/2026-12-146.md",
     "l7r/diagram/CLAUDE.md",
     "pool/CLAUDE.md",
     "pool/country-shrines/hoshigaoka-shrine/hoshigaoka-shrine.notes.md"
@@ -22,6 +23,10 @@
     {
       "file": "docs/process/LEGACY_MAPS_FROZEN/history.md",
       "name": "docs/guidance/maps/migration-plan.md"
+    },
+    {
+      "file": "docs/process/LEGACY_MAPS_FROZEN/history.md",
+      "name": "specs/161-pool-per-map-folders/spec.md"
     },
     {
       "file": "docs/process/LEGACY_MAPS_FROZEN/history.md",

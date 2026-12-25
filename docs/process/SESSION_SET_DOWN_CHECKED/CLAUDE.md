@@ -12,8 +12,9 @@ A stopped session with work open is checked again after an idle wait
   monitor that waits on a producer already dead.
 - `runner_counted`: where a builder the lane's runner started still runs.
 - `running_read_in_order`: with no list of running work from the harness, an agent runs if its last launch or resume came after its last
-  final notice. After an interim notice it runs only while its own transcript shows its work running or a wake since.
-- `held_unnamed`: a feature the round arbiter's newest set-down ruling holds, or a task that ruling says not to start, is never named.
+  final notice.
+- `held_unnamed`: a feature the round arbiter's newest set-down ruling holds, or a task that ruling says not to start, is never named; where
+  nothing else is open, nothing is said.
 - `waiting_unnamed`: a task that waits on a landing, another task or an open question to the GM is not named as the next, unless that
   wait cannot be read. Where none can start, the block asks for the set-down alone.
 - `said_once`: a block whose text is unchanged is not said again, until a check passes without it or the session is compacted, cleared

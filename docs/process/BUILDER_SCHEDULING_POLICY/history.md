@@ -106,12 +106,13 @@
   gives.
 - **Rejected**: a tag outside the record: the record would not say the class stands, and `class none` could not drop it.
 - **Weighed**: the line refused anywhere but first among the class lines, against a line ranked by its place as the other
-  classes' are (477 T649's plan section, D-T649-1).
+  classes' are (D-T649-1 in
+  `specs/477-lane-builder-followups/archive/plan-done/489-T649-T649.md`).
 - **Taken**: refused elsewhere, in `rank_order`.
 - **Rejected**: ranked by its place: the class ranks ahead of the `first` form, which ranks ahead of the other class lines, so
   a class ranked by its line's place could not stand there.
 - **Weighed**: the default order, read where the file is absent, malformed or has no class line, with measurement first, against
-  perf then bugfix alone (477 T649's plan section, D-T649-2).
+  perf then bugfix alone (D-T649-2, the same file).
 - **Taken**: measurement first, in `policy_record` and `rank_order`.
 - **Rejected**: perf then bugfix alone, the first draft, which the plan review of 2026-12-17 blocked: a broken file would offer
   a performance task or a bugfix while a measurement waits.
@@ -125,8 +126,9 @@
   and 1.8 to 3.8 M input-token equivalents against 8.4 M added, 3 of the 6 past the 300k context cap.
 - **Taken**: one task a handout, no rule of this decision changed. What the GM asked on 2026-11-30, that lint errors and a
   runner bug found in one batch go to one builder, is the lane's fix-up.
-- **Reopens**: a small task's fixed steps past 17 min, or half the small tasks with an open partner, both GUESSes.
-- **Measurements**: `docs/records/measurements/2026-12-18/489-t93-fixed-cost/results.md`.
+- **Reopens**: among the last 50 landed tasks, more than half of those of at most 150 lines had an open partner sharing a crate, or more
+  than half of those of at most 50 lines spent over 17 min on fixed steps (GUESSes).
+- **Measurements**: `measurements/2026-12-18/489-t93-fixed-cost/results.md`.
 
 ## A start in the task's own held tree is not ranked again (2026-12-19, 494 T46)
 
@@ -135,6 +137,17 @@
 - **Taken**: the start accepts it, in `departure_refused` for the reason why.md gives.
 - **Rejected**: a mark at every dispatch: the last start of any tree is what the session's Stop reads as its work
   (`SESSION_SET_DOWN_CHECKED`), so every dispatch would turn the Stop to another feature.
+- **Reopens**: a start accepted in a held tree for a task that tree was not briefed for, or a dispatched task's start refused as a
+  departure.
+
+## One pick for all trees, or one for each kind of tree (2026-12-20, 497 T72)
+
+- **Weighed**: every brief held to the ranking's first work, against light work held to the first light work and Rust work to the first Rust
+  work. On 2026-12-20 from 08:13Z to 08:59Z a docs task was refused about once a minute, light1 free, for tasks that only a Rust tree could
+  take (497 T72's line).
+- **Taken**: a pick for each kind of tree, in `departure_refused` for the reason why.md gives.
+- **Rejected**: one pick for all, which left the light tree idle until the session briefed the task by hand on `SCHED_OK`.
+- **Reopens**: a light task refused for a pick that no light tree can take.
 
 ## A `first` feature ahead of measurement; a fix's rank asked at filing (2026-12-21, 501 T23)
 
@@ -142,9 +155,9 @@
   fault blocking all work first, ahead even of his named first; then his named first; then throughput work by its benefit;
   then other bugfixes - against `rank_order` as 477 T649 left it, class measurement ahead of a `first` feature.
 - **Taken**: a `first` feature's every task, its measurements among them, ahead of class measurement, in `rank_order`;
-  measurement keeps its place ahead of perf and bugfix, his words of 2026-12-16, and a measurement takes a light tree
-  (497 T07's light builders), so its rank costs the Rust builders nothing.
-- **Rejected**: measurement after perf: his words of 2026-12-21 rank measurement "at a really high priority" off the Rust
+  measurement keeps its place ahead of perf and bugfix, his words of 2026-12-16, for the reason why.md gives (the
+  light builders are 497 T07's).
+- **Rejected**: measurement after perf: his words of 2026-12-21 in 501's request rank measurement high, off the Rust
   builders' trees, and those of 2026-12-16 put it ahead of other work.
 - **Taken**: `make task-add` tags a KIND=speed/ filing `[perf]` (its benefit then asked) and asks it BLOCKING=1 or BLOCKING=0,
   and asks a KIND=local/ or `[bugfix]` filing BLOCKING=1, PERF=1 or BLOCKING=0, in `perf_by_benefit`; 501 T09, T15 and T16
@@ -157,29 +170,31 @@
 
 - **Weighed**: `SCHED_OK` passing on any ground of two words, against a text that names the task it starts and the pick it passes and
   serves one brief. Of 287 briefs from 2026-12-22T04:00Z to 12-23T13:30Z, 135 passed the pick on it, 132 of them under two standing
-  texts, while a prioritized task waited; the GM (RN-239): "we just need to eliminate the bugged way to do things and make the
-  correct way to do things the only possible way?".
+  texts (511 T23's plan section, from the pool's log), while 502 T44, named critical by the GM but on no list, waited. The change is from
+  the GM's words of 2026-12-23 (511 T23's line; RN-239).
 - **Taken**: the second, in `departure_refused` (`rust/guard/shared/queue/src/sched_escape.rs`),
   for a prioritized pick as for any; the runner's own text is asked no earlier use, since its walk makes it for each pick.
 - **Reopens**: a pick that truly cannot run held a start back, no text of this form serving it.
 
-## A prioritized task that waited everywhere but in the ranking (2026-12-23, 511 T22)
+## Work named critical that waited everywhere but in the ranking (2026-12-23, 511 T22)
 
-- **Weighed**: the list read by the ranking alone, against by every other wait too. 502 T44, filed 2:19 PM ET on 2026-12-22, waited for a
-  promotion of its filing until 4:43 PM, and private scripts then moved its builds and hand-ins ahead by pausing others. The GM (RN-239):
-  "it will literally not even get worked".
+- **Weighed**: the list read by the ranking alone, against by every other wait too. 502 T44, filed 2:17 PM ET on 2026-12-22, named critical
+  by the GM but never on `make prioritize`'s list, waited for a promotion of its filing until 4:43 PM, and private scripts then moved its
+  builds and hand-ins ahead by pausing others. In his words in 511's request (RN-239), work he names as critical goes unworked.
 - **Taken**: `first_at_every_wait`: the start's base and the compile places. The hand-in's line, the third wait, had gone (516 T01).
 - **Rejected**: every name on the list, over a hundred: a class everyone is in puts nobody first; the 8 is a GUESS. A compile class of its
   own: 30 of 494 waits had another build to pass (`docs/records/measurements/2026-12-23/511-t22-priority-scripts/results.md`).
-- **Weighed**: a filing whose title alone is tested for his words, against one that must say. 502 T26 was filed from his "hopefully that one
-  can be like a high priority to fix" on a line that neither quoted nor named him.
+- **Weighed**: a filing whose title alone is tested for his words, against one that must say. 502 T26 was filed from words of his that hoped
+  for it as a high priority (511 request.md), on a line that neither quoted nor named him.
 - **Taken**: `priority_asked`.
 - **Reopens**: a prioritized task found behind work off the list that could have waited, or its hand-in losing a swap to another's.
 
 ## A wait that `SCHED_OK` passed: the escape's to set aside, or never (2026-12-20, 499 T41; documented 2026-12-25, 528 T73)
 
 - **Weighed**: `make builder-brief` asking the departure from the pick alone, which `SCHED_OK` passes, against refusing on the line's
-  `(waits: ...)` clause whatever the escape. 499 T37 was built while T32, which its line waited on, had not landed.
+  `(waits: ...)` clause whatever the escape. 499 T37 was offered while T32, which its line waited on,
+  still ran: the clause stood at the line's end, where no reader took it for a wait (499 T41's plan section). It was committed at 17:23 ET
+  on 2026-12-20, T32 at 17:44. No source says that `SCHED_OK` passed it.
 - **Taken**: the refusal, `wait_never_passed`, with no escape; a time still ahead is refused alike since 501 T51.
 - **Weighed**: which ident holds it, this one or `POOL_TREES_KEPT_BUSY`, whose `ready_entry` says when an entry waits.
 - **Taken**: this one, weighed together with `departure_refused`: it is the limit of that rule's escape.

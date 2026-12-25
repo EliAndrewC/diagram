@@ -29,13 +29,19 @@ check speaks once the session is idle, so a session that is rightly waiting spen
   a pool tree and the process its launch record names is alive; one that ended, or gave its tree back, does not.
 - **`running_read_in_order`: a resumed agent has an old final notice behind it**, and a resume after a final notice
   means the agent runs again, so the order decides. After an interim notice only the agent's own transcript shows whether its work still
-  runs; an agent with none is not running.
+  runs: it runs while that shows work of its own running, or a wake since its last turn ended; an agent with none is not running.
+  - A background shell or monitor is read the same way, by the id the tool's record gives at its launch, and runs until its notice or a
+    stop. Whether its producer is dead is not asked there: that is read from the harness's list alone.
 - **`held_unnamed`: a nudge must not press the session against a binding ruling.** Only a later set-down ruling ends a hold; a
   `make task-start` does not. The ruling is free prose, so its words are matched by form, a convention. A ruling log that
   cannot be read holds nothing, which costs a nudge and never a refusal.
-  - Only a ruling of `continue` or `accept` holds. It holds the feature where it says that no new, other or further task starts
-    (`starts no new task`, `No other 449 task starts`, `start no further 405 task`), or sets the feature down by its number or after
-    `then` (`Set 444 down`, `Set feature 449 down`, `then set it down`).
+  - With every open task held the check says nothing. With some held and the rest waiting, none can start, so the block asks for the
+    set-down alone, as `waiting_unnamed` has it.
+  - Only a ruling of `continue` or `accept` holds; why no other kind does is unexplained. The forms matched are those that told the
+    rulings on record apart when they were set: 7 holds read as holds, and 8 that let work go on did not. It
+    holds the feature where it says that no new, other or further task starts (`starts no new task`, `No other 449 task starts`, `start no
+    further 405 task`), or sets the feature down by its number or after `then` (`Set 444 down`, `Set feature 449 down`, `then set it
+    down`).
   - It holds a task where the task's id follows `do not start`, `don't start` or `never start`, in a list or a range too
     (`Do not start T150-T158`). That clause alone holds its tasks and not the feature. A ruling worded otherwise holds nothing, as
     `Do not set down` or `T26 is NOT set down`.

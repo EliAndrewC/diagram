@@ -259,7 +259,9 @@
     }
   ],
   "named_by": [
+    "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/BUILDER_SCHEDULING_POLICY/why.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
     "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
@@ -589,6 +591,14 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/why.md",
+      "rule": "COMPILER_PLACES_SHARED.awaited_is_critical"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/why.md",
+      "rule": "COMPILER_PLACES_SHARED.short_builds_apart"
+    },
     {
       "file": "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/CLAUDE.md",
       "rule": "COMPILER_PLACES_SHARED.no_place_held_idle"

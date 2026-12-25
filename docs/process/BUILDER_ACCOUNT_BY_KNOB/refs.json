@@ -69,6 +69,7 @@
     "docs/process/SECRET_NEVER_COMMITTED/refs.json",
     "docs/process/audits/builder-account.md",
     "docs/records/review-ledger/2026-12-145.md",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/lane/src/flow/tests/soft_cap.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/account.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs",

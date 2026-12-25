@@ -7,9 +7,12 @@
 
 ## One tree or two (2026-08-30, 161)
 
-- **Weighed**: one tree for every map, against one for the live maps and one for the frozen.
+- **Weighed**: one tree for every map, against one for the live maps and one for the frozen; and, for telling the two
+  apart, the tree a map stands in or its tier.
 - **Taken**: `tree_decides` and `folder_moves`.
-- **Rejected**: the tier deciding it: a tier can hold maps of both kinds.
+- **Rejected**: one tree for every map: nothing in its folders said which maps were frozen, so a live hamlet and an exhibit could not be
+  told apart without opening a file (`specs/161-pool-per-map-folders/spec.md`, User Story 2).
+- **Rejected**: the tier deciding it: a tier can hold maps of both kinds, as `hamlets/` did (the same spec, Edge Cases).
 - **Reopens**: a third state between live and frozen.
 - **Measurements**: the first count
   - `2026-12-23T18-22-17Z`: 19 maps are frozen; 3 commits have changed a record among them since 2026-08-31, each of the three a

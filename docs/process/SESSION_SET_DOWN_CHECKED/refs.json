@@ -124,6 +124,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-25/citation-trials/SESSION_SET_DOWN_CHECKED.md",
     "docs/records/review-ledger/2026-12-128.md",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/task_tick/src/set_down.rs",
     "rust/gate/crates/task_tick/src/set_down/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/readings.rs",

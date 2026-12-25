@@ -55,6 +55,7 @@
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/comments/src/comment_form/only.rs",
     "rust/gate/crates/comments/src/comment_form/only/tests.rs",
     "rust/gate/crates/comments/src/comment_form/tests.rs",

@@ -34,6 +34,7 @@
 
 - **Weighed**: the block at each Stop, a cron, a notification hook, and a background Stop hook that can wake the session.
   For an unchanged block: 451 T171's one line, or silence.
+- **Taken**: the forms by which `held_unnamed` tells a hold, matched against the 15 set-down rulings then on record (451 T183's plan section).
 - **Taken**: `idle_check_says`, `active_silent` and `held_unnamed`. The GM proposed the shape and approved it (451 request.md, 2026-11-23).
   451 T183 measured 23 turns since 14:42 spent only answering Stop blocks.
 - **Taken**: an unchanged block is not said again at all, `said_once`.
@@ -49,8 +50,9 @@
 - **Weighed**: every entry of the harness's list as running work, as 451 T183 had it, against setting aside a shell or monitor that
   waits on a dead producer.
 - **Taken**: `active_silent`'s exception, for why.md's reason. 451 T193's line records a builder that waited about an hour on a page
-  session that had already ended, while the idle check stayed silent because a tracked agent counted as running. The line does not
-  record the step from an agent to a listed shell or monitor.
+  session that had already ended, while the idle check stayed silent because a tracked agent counted as running. The ruling
+  carried out is the GM's of that day, on T193's line, that he saw no work happening, said of that wait. T193's plan section takes it
+  from the agent to what the agent waited on, a shell or monitor whose writer had died, by the detector the Stop already used.
 - **Rejected**: every entry as running: such a wait would keep the check silent with nothing at work behind it.
 - **Reopens**: a wait read as dead whose producer was still at work.
 
@@ -59,6 +61,9 @@
 - **Weighed**: every session's Stop, against the coordinating session's alone.
 - **Taken**: `coordinator_only`, in three steps: a session the lane's runner started (468 T81), a headless `claude -p`, held some 300 s
   after its last word by the check (470 T110), and a session another session started, read until then as the coordinator (500 T29).
+  The ruling carried out is the GM's yes of 2026-11-23 to a check that speaks when the session is idle and is silent while it waits on
+  an agent (451 request.md). That a session started by another is such an agent, and not the session meant, is the three tasks' reading:
+  no words of his name one.
 - **Reopens**: a coordinator run headless.
 
 ## An answered question that still held its tasks (2026-12-13, 477 T507)
@@ -66,6 +71,13 @@
 - **Weighed**: a question to the GM as a hold until its row's status moves, against until the GM has reviewed it.
 - **Taken**: `waiting_unnamed` ends once the GM has reviewed the question: tasks named in answered rows were being passed over.
 - **Reopens**: a task started on an answer that did not settle it.
+
+## The last start of one clone, or of the whole repository (2026-12-05, 463)
+
+- **Weighed**: nothing on record. 385 D89 read the clone's last start, when each session worked in a clone of its own.
+- **Taken**: the last start in any tree of the repository (`open_work_told`). The check has read the log in the shared git directory since
+  385 T70; 463 put every session's trees in one repository, so that log became everyone's. No source gives a reason for the wider reach.
+- **Reopens**: a session told of a feature that another session started.
 
 ## The runner's builders (2026-12-19, 494 T46)
 
@@ -78,10 +90,8 @@
 - **Weighed**: silence on any read error, as 385 D89 had it, against saying the block where the read that failed only chooses or holds
   back the task it names.
 - **Taken**: `read_error_passes` as the card gives it, in three steps: a wait that cannot be read counts as no wait (451 T102), a ruling
-  log that cannot be read holds nothing (451 T183), and a policy pick that cannot be read is said in the block, before the feature's own
-  next task (461 T104).
-- **Taken**: a missing transcript reads as nothing running, so the block is said. 385 T70's own code did this beside D89's words, and no
-  source gives a reason.
+  log (451 T183), and a policy pick (461 T104), each as why.md has it.
+- **Taken**: a missing transcript as why.md's `read_error_passes` has it. 385 T70's own code did this beside D89's words.
 - **Rejected**: an unreadable pick passed over in silence: 461 T104's plan review found that it turns the enforcement off exactly when
   the state is broken (`specs/461-landing-lane/archive/plan-review/013-T95-T104.json`, "T104 Decision 6").
 - **Reopens**: a block said over an unreadable hold, wait or pick that sent a session to work it should not have started.

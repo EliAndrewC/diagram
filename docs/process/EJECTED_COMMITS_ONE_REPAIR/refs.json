@@ -48,6 +48,7 @@
     "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
     "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
     "docs/process/process-decisions/part-9.md",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/lane_tier/src/snapshot/red.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/joined.rs",
     "rust/gate/crates/task_brief/src/builder_brief/repair_of.rs",
