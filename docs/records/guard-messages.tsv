@@ -19,16 +19,15 @@ key	verdict	chars	guard	kind	by	over	head
 0a296d3f20f0ea9f	PASS	516	builder-confine-hooks	refuse	af455ad28a6b36b00		BLOCKED (builder-confine): a builder's call reads at most N bytes of files,
 0b21df0655302424	BASELINE	578	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this settlement-review asks for N units in ONE agent - one
 0b4aa801926bb9c9	PASS	177	coordinator-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: COORDINATOR_EDIT_OK with no reason given. Give one where the token is,
-0bf0024f8845da13	BASELINE	319	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine entry point run outside make - no make target
 0c1a2b5ab15e0abb	PASS	554	escalation-hooks	refuse	message-check a430dd1274c665e91		OFFER UNFILTERED: your final message offers a decision back to the GM
 0c8a046522163c6c	BASELINE	207	new-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a new registry file takes a RESERVED prefix, so parallel queues
 0d49423d98ed4e1f	PASS	362	finished-run-hooks	refuse	message-check a22b8a318149086fa		A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NOTHING WILL WAKE
 0d6f97a0609c6f6d	BASELINE	717	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over lNr prints lines of <path> - the old
-0deb8d12a57742e1	BASELINE	381	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an override supplied on the command line, which skips the prompt
 0e48d05b68280d32	FAIL	1045	shell-check-hooks	refuse	a04b1ee97c197148c		BLOCKED: a -m message assembled from several quoted pieces ("N: the pond's
 0e4d927ddc8b2179	PASS	969	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: this builder's context is N tokens, past the cap of N:
 0e945bc2441b0107	BASELINE	204	new-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a new question file takes a RESERVED prefix, so parallel queues
 0ed550b91a5e9ee2	BASELINE	855	static-runs-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (static-runs, the closing step's order - feature N TN): `make static`
+0f5c2cb6fba5d2f9	PASS	366	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: an engine entry point run outside make - no make target
 0fd1028f8fe7b61d	PASS	367	builder-pool-hooks	refuse	message-check aebf4916374fd3220		BLOCKED (builder-pool): this kill's target can be N or -N. That signals
 0fda81b89222cb7e	PASS	1002	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: a backtick span that bash will EXECUTE: `make quick`. Inside double
 1026a52db0d360a7	PASS	312	guard-file-hooks	notice	ae5a9576430ef5e51		This is a GUARD file. An edit to it is refused unless
@@ -47,7 +46,6 @@ key	verdict	chars	guard	kind	by	over	head
 154d729b0bc00011	PASS	764	agent-prefix-hooks	refuse	af2a3c05966af4e2f		BLOCKED: a Nth `spec-fidelity` launch within seconds - a wave goes through
 15b1c6db2f6cf3c7	PASS	479	guard-file-hooks	refuse	ad09236f2dad77e71		BLOCKED: this edit puts a COMMAND SUBSTITUTION inside a recipe comment of
 15f213efa891c8f5	PASS	424	builder-confine-hooks	refuse	message-check afdb36f81a22e88ee		BLOCKED (builder-confine): a builder reads a file over N bytes by its
-1670f8d9f61dc023	BASELINE	447	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: cargo run outside make. The Rust phases are linted, formatted and
 16cb9bcd94f715ec	BASELINE	485	static-runs-hooks	notice	unreviewed - stood before 451 T170		TN order (feature N): your last code edit not landed (<path>, N-N-NTN:N:N.NZ)
 16ef8a3237f44c36	PASS	528	pair-hooks	refuse	a5fda6902d5b83a52		BLOCKED: a settlement-review with no green gate for this content. A gate
 16fe6e50a0c8529a	BASELINE	823	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over <path> prints lines of <path> - the old
@@ -59,7 +57,6 @@ key	verdict	chars	guard	kind	by	over	head
 18b962aacdaefcc7	PASS	262	foreground-hooks	notice	message-check a0c789fd65634174a		foreground: your foreground Bash calls are capped at N s (to change:
 18fc331f0bd0ba46	PASS	165	builder-confine-hooks	refuse	message-check afdb36f81a22e88ee		BLOCKED: WHOLE_READ_OK with no reason given. Give one where the token is,
 191dbbc830a43b11	PASS	887	feature-approval-hooks	refuse	ae8117787125e7c4f		BLOCKED: this would add a feature with open work the GM has
-1a2dd0843953ee9c	BASELINE	318	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine entry point run outside make - no make target
 1a520ae9c9aff0ed	PASS	464	check-bundle-hooks	refuse	message-check aeb5890c3b0eeed94		BLOCKED: this `record-format` dispatch points the agent at files IN the repository.
 1a8d2ea78e8a8df2	PASS	479	builder-confine-hooks	refuse	af455ad28a6b36b00		BLOCKED (builder-confine): a builder's call reads at most N bytes of files,
 1b8c2776025a7fec	PASS	232	pair-hooks	refuse	a60dfdfcb00ee4d17		BLOCKED: round N of settlement-review--testmap for glyph-check in this feature - the
@@ -116,7 +113,6 @@ key	verdict	chars	guard	kind	by	over	head
 35d9b08ea1ca6d79	PASS	344	escalation-hooks	refuse	a55c3a282f14587c2		FILINGS NOT FILED: no filing runs, and the coordinator's tree holds work
 36350c81ddd7ab78	PASS	336	context-cap-hooks	refuse	a02ed2b4606289d5b		BLOCKED: a code builder does not dispatch impl-drift; the claims round is
 363cdb147eeeee2e	FAIL	827	shell-check-hooks	refuse	a04b1ee97c197148c		BLOCKED: the command does not parse: bash: -c: line N: syntax error:
-36b624977e72b8cb	BASELINE	329	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a make driven by a named makefile. This project's targets are
 375634ed4bcc0fdf	PASS	969	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: this builder's context is N tokens, past the cap of N:
 3798a4ec22a3cf50	BASELINE	144	idle-tests-hooks	notice	unreviewed - stood before 451 T170		idle-tests: ran NTNZ in Ns on N (make idle-tests; suspends N, deferrals
 386f9fb8c2dc7f36	BASELINE	412	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this settlement-review would spend its round on work that has not
@@ -237,13 +233,11 @@ key	verdict	chars	guard	kind	by	over	head
 69bc4a02c5753daa	BASELINE	752	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over lNr prints lines of <path> - the old
 69ff0db9767cf825	BASELINE	713	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over lNr prints lines of <path> - the old
 6a6b3bd8f4d799e5	PASS	659	conflict-marker-hooks	refuse	a8813ce23088ac10d		BLOCKED: this would stage or commit a file that still carries a
-6b2ac0ae4a65f712	BASELINE	316	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine entry point run outside make - no make target
 6bb788353600fd5e	PASS	831	feature-approval-hooks	refuse	ae8117787125e7c4f		BLOCKED: this would add a feature with open work the GM has
 6be467b25b533c38	PASS	128	agent-model-hooks	refuse	a693f9ee083246741		BLOCKED: this `builder` agent names `opus`, but its file pins no model
 6c5295019f087304	PASS	829	feature-approval-hooks	refuse	ae8117787125e7c4f		BLOCKED: this would add a feature with open work the GM has
 6cec2326f43c9d92	BASELINE	281	record-edit-hooks	notice	unreviewed - stood before 451 T170		<path> is assembled from <path> and is never hand-edited, so this edit
 6d20043fc61254a3	PASS	248	batching-hooks	notice	ad-hoc sonnet message-check aa702292a2fe849ce (round 1), 2026-11-23		BATCHING NOTICE: N of your last N turns were one bare read
-6d2976c0aa5ea0cc	BASELINE	321	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine entry point run outside make - no make target
 6d8cb25e3f3509a0	PASS	481	ledger-hooks	notice	a876ed5dc80051b22		ledger-owed: N check pass(es) have no row in <path>'s measured table -
 6def9fd8e14147e8	PASS	150	coordinator-hooks	notice	ac6b6809f1e7408f7		A small doc edit, the session's own: file it onto staging with
 6e32d671cd4cb82c	BASELINE	509	archive-first-hooks	refuse	unreviewed - stood before 451 T170		The source archive already holds this page (captured N-N-N) - read it
@@ -256,7 +250,9 @@ key	verdict	chars	guard	kind	by	over	head
 70c24e98568c0cc3	PASS	226	pool-idle-hooks	refuse	a2fedc4007456c5c2		pool-idle: the watchdog of this clone runs and steps the lane's wait
 70eba961e2d5f09f	PASS	348	check-bundle-hooks	refuse	message-check a967a58e2393fca2d		BLOCKED: impl-drift on <path>: decide first - N-x TN: its plan section
 70fc99374c7f8a84	BASELINE	317	escalation-hooks	refuse	unreviewed - stood before 451 T170		QUESTION KEPT, NOT NAMED: escalation-check kept these for the GM this turn,
+713f0da947975c8a	PASS	316	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: an engine entry point run outside make - `make switches` cannot
 718f68047261fb80	BASELINE	224	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: the feature's hour is up and its step-back is not open:
+727f04b7a8a397e0	PASS	318	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: this make call sets Q twice, and make silently keeps only
 7299ac1331620886	PASS	308	shell-check-hooks	refuse	ad72662e0d8fb2106		BLOCKED: a `git merge` piped into `grep` can hide its CONFLICT lines,
 73115bbb9b1eef21	BASELINE	71	finished-run-hooks	refuse	unreviewed - stood before 451 T170		still: A MAKE RUN THIS SESSION STARTED IS STILL - unchanged since
 732b4357b3441732	PASS	446	builder-confine-hooks	refuse	message-check		BLOCKED (builder-confine): read your plan sections with `make plan-section T=TN F=N` (T=D<n>
@@ -265,11 +261,12 @@ key	verdict	chars	guard	kind	by	over	head
 74262586f829c73e	PASS	253	builder-confine-hooks	notice	a81cd0ba6db957830		builder-confine: `make crate-checks` runs in the foreground (run_in_background dropped, timeout N ms).
 748b12af8931ff12	PASS	391	builder-brief-hooks	refuse	message-check a557cb52cdb56de63		BLOCKED (builder-brief): this dispatch works in a pool tree and its prompt
 74c0e68db282d620	PASS	432	coordinator-hooks	refuse	a96519bff8a286870		BLOCKED: a Read of <path> - a scratchpad file the Read tool
+750cf3b88fd0e0c6	PASS	364	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: an engine entry point run outside make - no make target
 7520144d33f01717	PASS	541	spec-commit-hooks	refuse	message-check a430dd1274c665e91		BLOCKED: a spec-amend commit carries only its own feature's files. Outside feature
 7538f2a63e69c5b5	PASS	322	pair-hooks	refuse	a5fda6902d5b83a52		BLOCKED: a settlement-review with no green gate for this content. A gate
 75392613244f979d	BASELINE	859	static-runs-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (static-runs, the closing step's order - feature N TN): `make hooks-test`
+76d3195e14ca7113	PASS	348	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: an override supplied on the command line, which skips the prompt
 7700b6c713b92504	PASS	592	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): the guard cannot read `$NEW` as a commit in <path>,
-774c809a1d73a156	BASELINE	427	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a Rust binary run directly rather than through make. make is
 796983e64255e105	BASELINE	459	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): this wait sleeps up to N s between its checks,
 79a2a7039a45e586	BASELINE	456	blocked-fetch-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this WebFetch refused: https:/<path> is on the blocked list (blocked-domains.json: grokipedia.com
 79b271e6f6b7dc1b	PASS	278	clone-sync-hooks	refuse	a5b61d212370efa39		BLOCKED: this session has no distinct name - it resolves to the
@@ -304,12 +301,12 @@ key	verdict	chars	guard	kind	by	over	head
 84eeb245cba5bb33	PASS	417	last-run-hooks	notice	message-check a4c31d7946cd192cf		last-run: not run again - nothing changed since the last run of
 8503b574080b8435	PASS	682	builder-confine-hooks	refuse	a0afbcb1887179f28		BLOCKED (builder-confine): N TN's builder writes only in its tree, <path>, its
 855e49662e7527aa	PASS	730	review-round-hooks	refuse	a936d3cdfdda0ad26		BLOCKED: round N of feature N-fixture's spec review - past the five-round
+857e724b549031ec	PASS	357	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: an engine entry point run outside make - no make target
 85a8d6ebc0b31900	PASS	462	workflow-hooks	refuse	message-check acdfaddc20e398476		BLOCKED (builder-brief): this dispatch works in a pool tree and its prompt
 8610b31a460c8a13	PASS	811	context-cap-hooks	refuse	ab68d9b26b82fb555		BLOCKED: resuming builder N: its context is N tokens, past the cap
 86454d0209e29669	PASS	219	no-poll-hooks	notice	a681c7b028abb2461		The process-match pattern was bracketed for you: a literal pattern finds the
 8667e4e74c5ac370	PASS	383	static-runs-hooks	notice	ab4ce3468df812919		TN order: your last code edit not landed (<path>, N-N-NTN:N:N.NZ) has no
 86c46dca9d725511	PASS	539	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): deleting `staging` drops its tip N. Move it forward instead,
-86e790018bda63ed	BASELINE	268	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine entry point run outside make - `make switches` cannot
 8707d700fc8f02f3	PASS	629	review-round-hooks	refuse	a936d3cdfdda0ad26		BLOCKED: round N of TN's plan review. Nothing was dispatched. a tripwire
 87b4b16fac2e6518	BASELINE	124	blocked-fetch-hooks	notice	unreviewed - stood before 451 T170		archive: a copy of https:/<path> is archived - read it with
 8a5a3fd425ba8f54	PASS	144	escalation-hooks	notice	a69ec4127820996d5		OWED, DUE - do each, then `make owed-done ID=<n>`: <the line>
@@ -370,6 +367,7 @@ a3ec9e051036b65c	PASS	288	engine-freeze-hooks	refuse	ac674a41e4707ba76		BLOCKED:
 a4979a18bae19276	PASS	614	coordinator-hooks	refuse	a572e6506b6b06e14		BLOCKED: <path> - a spec or plan is drafted by an agent,
 a4e71aa2ab3bee5b	PASS	115	coordinator-hooks	notice	ac6b6809f1e7408f7		A small doc edit, the session's own: file it onto staging with
 a524f50e9bcbba0d	BASELINE	603	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: <path> is the old code of `field`, and N-x TN rebuilds
+a596cb56f4d33f90	PASS	367	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: an engine entry point run outside make - no make target
 a753b71ce70644c9	PASS	718	main-tree-hooks	notice	af2a3c05966af4e2f		This command cd'd into <path> - the MIRROR, main's tree, never a
 a78ef9d38a701cfb	PASS	619	review-round-hooks	refuse	ab27eab0ddbc290ad		BLOCKED: round N of TN's plan review. Nothing was dispatched. a tripwire
 a7dad60238465419	PASS	255	shell-check-hooks	refuse	a91821e2ff311758a		BLOCKED: `sed -i` with the script `"${n}<path> <path>"` opens on a variable:
@@ -382,7 +380,6 @@ a9ca9be586345758	BASELINE	293	record-edit-hooks	notice	unreviewed - stood before
 a9fca65929742849	PASS	202	no-poll-hooks	notice	ad-hoc sonnet message-check aa702292a2fe849ce (round 1), 2026-11-23		A wait on a make run was scoped to this working tree
 aa086f67589361c8	PASS	448	discard-hooks	refuse	ace1afc5bc6430da1		BLOCKED (discard): this command would throw away UNCOMMITTED work in: <path> A
 aa31141d6d724277	PASS	408	escalation-hooks	notice	ae7429dfd4809eed8		NO FIX NAMED: your last message to the GM states this and
-aa3386be61fd00db	BASELINE	309	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine entry point run outside make - no make target
 aa351e44197ce05e	BASELINE	370	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: glyph-check--kiln--glyphmap is owed but not yet due - due at N:N
 aa5e187d46593fe5	PASS	874	repo-safety-hooks	refuse	af2a3c05966af4e2f		BLOCKED: git push --force. CLAUDE.md calls this "the one thing that overwrites
 ab3fdd5d99ccc9fe	PASS	409	builder-confine-hooks	refuse	a80824fa59262076d		BLOCKED (builder-confine): N TN's plan review has no reply yet and this
@@ -393,6 +390,7 @@ abe19e7484342f12	PASS	196	house-style-hooks	notice	ad-hoc sonnet message-check a
 abf6fe50d6b293b1	PASS	468	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): `git -C <path> update-ref --stdin` writes `staging`. staging and develop
 ac4424a6d3fa2c76	PASS	699	main-tree-hooks	notice	message-check a9a2fc677d890a4aa		This command cd'd into <path> - the MIRROR, main's tree, never a
 ac4aace767663ba4	PASS	442	ledger-hooks	notice	a876ed5dc80051b22		ledger-owed: N check pass(es) have no row in <path>'s measured table -
+ad4f4ef43ec53ac3	PASS	371	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: an engine entry point run outside make - no make target
 adf50a4bc1524316	BASELINE	497	escalation-hooks	refuse	unreviewed - stood before 451 T170		FINDINGS UNFILTERED: settlement-review returned and no escalation-check has read what you are
 ae054c001bf80df8	PASS	1113	builder-confine-hooks	refuse	a0afbcb1887179f28		BLOCKED (builder-confine): N TN's builder writes only in its tree, <path>, its
 ae27b83d178d9b2b	PASS	394	pool-idle-hooks	refuse	a7434519940796cab		pool-idle: batch N-N's tier review is already dispatched: the lane's runner started
@@ -405,8 +403,8 @@ afa3398817e176ca	PASS	165	pool-idle-hooks	refuse	a7434519940796cab		BLOCKED: TIE
 afd36ec4b52ed9db	PASS	875	feature-approval-hooks	refuse	a70c70a02ada6b47c		BLOCKED: this would add a feature with open work the GM has
 b0c6da299034ff4f	PASS	161	escalation-hooks	refuse	a55c3a282f14587c2		OWED_OK: and UNFILED_OK: ARE READ NO MORE. Leave both out of this
 b2751368fbc0ba80	PASS	269	clone-sync-hooks	notice	aab0b1d9ec687e07d		clone-sync: <path> was a clean clone BEHIND develop, so develop was merged
+b285cb2d8efff9c7	PASS	353	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: cargo run outside make. Run this instead: make static (clippy, rustfmt
 b3ac3916dde75e50	PASS	377	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): a shell write of a.txt (`cp <path> <path>`) while this
-b3d1a218dba70c32	BASELINE	323	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine entry point run outside make - no make target
 b43cfd9d3a33a25b	PASS	286	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): an Edit of <path> while this tree's `make done` runs.
 b457770ed18dc58a	PASS	109	pair-hooks	refuse	a0948a2f951d56b92		BLOCKED: REVIEW_PREREQ_OK needs a REASON: REVIEW_PREREQ_OK="<at least two words, eight characters>"
 b4a6a713c9e2de94	PASS	384	workflow-hooks	refuse	ab3cc94d35d3f3398		BLOCKED: an ad-hoc agent() call names the model `opus`: agent('is it right',
@@ -441,7 +439,9 @@ c117a2180ea52c0f	PASS	410	static-runs-hooks	refuse	aad423a06e5069612		BLOCKED: T
 c241986214d34bda	BASELINE	281	record-edit-hooks	notice	unreviewed - stood before 451 T170		<path> is assembled from <path> and is never hand-edited, so this edit
 c2648a5c5e36de39	PASS	664	claims-file-hooks	refuse	message-check a430dd1274c665e91		BLOCKED: the research claims sheet is not opened by hand (Edit). Ask
 c31de270c3ad1e53	PASS	163	pool-idle-hooks	refuse	a4ea6baf07c543f60		BLOCKED: LANE_WAIT_OK with no reason given. Give one where the token is,
+c3a9cca8c1a19c64	PASS	325	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: a Rust binary run directly rather than through make. Run this
 c49542abc9f2d0e1	FAIL	1144	shell-check-hooks	refuse	a04b1ee97c197148c		BLOCKED: the command does not parse: bash: -c: line N: syntax error
+c4f60a7732f3a529	PASS	362	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: an engine entry point run outside make - no make target
 c5598229aeb3b461	PASS	333	finished-run-hooks	refuse	message-check a22b8a318149086fa		A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NOTHING WILL WAKE
 c55a59783e3128d5	BASELINE	81	finished-run-hooks	notice	unreviewed - finished-run's green prompt notice: 128 shown a session, 10,368 characters - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		finished-run: `make quick` finished Ns ago: green (Ns). It is NOT still
 c623d973246f9fea	PASS	480	guard-file-hooks	notice	a85d9d798fafb5dbf		This is the ROSTER OF ROLLED HAMLETS, and it is a GUARD
@@ -453,14 +453,12 @@ c764ed8dd4be287a	PASS	1793	static-runs-hooks	refuse	aad423a06e5069612		BLOCKED: 
 c77181384c990456	PASS	259	coordinator-hooks	refuse	a8788b9532a242a4b		BLOCKED: <path> - a merge is in progress in the coordinator's tree,
 c7818a120285782d	PASS	475	pool-idle-hooks	block	a2fedc4007456c5c2		pool-idle: the owed list holds open item(s) #N (make owed names them),
 c824f1ebecda3a4d	PASS	192	escalation-hooks	refuse	message-check a86aec18df8c571c0		PROMISE NOT ENFORCED, AND NOT SAID SO: escalation-check ruled that nothing enforces
-c91b3477e0191643	BASELINE	276	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this make call sets Q twice, and make silently keeps only
 c91d8aba35f2a5b3	PASS	625	research-switch-hooks	refuse	aa34e3a9bf5da9b14		BLOCKED: make page-session - the research switch's record is MISSING, so whether
 c92d98d68f603e38	PASS	421	guard-file-hooks	refuse	ad09236f2dad77e71		BLOCKED: this edit puts a COMMAND SUBSTITUTION inside a recipe comment of
 ca270347bb376ccc	PASS	1127	main-tree-hooks	refuse	af2a3c05966af4e2f		BLOCKED: your shell is standing in <path>, inside <path> - the MIRROR
 ca786f1b80ec79b2	PASS	1123	feature-approval-hooks	refuse	ae8117787125e7c4f		BLOCKED: this would add a feature with open work the GM has
 ccd49b6ba141cbc9	PASS	1087	spec-commit-hooks	refuse	a641e4d18f33a16ec		BLOCKED: a spec-cycle commit carries only its own feature's files. Outside feature
 ccde69dedbb4107d	PASS	360	clone-sync-hooks	refuse	round-arbiter ask:parked-refusal-round3		BLOCKED: <path> is PARKED - parked by `make layout-move STEP=cutover`. Work in
-ce0f272918914000	BASELINE	314	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine entry point run outside make - no make target
 ce957ca92398a887	PASS	392	workflow-hooks	refuse	aa46845e7e1fd58bd		BLOCKED (builder-brief): N TN's builder is sent as agentType "general-purpose", so it
 cf13a93a091a77fd	PASS	570	make-only-hooks	refuse	aad300a82908e5e07		BLOCKED: a GUARD FILE written from a shell command. Run this instead:
 cf26de6bd3348b80	PASS	300	escalation-hooks	refuse	adc1e032097a11c3a		OWED, DUE: <the line> Do each and close it: make owed-done ID=<n>
@@ -491,6 +489,7 @@ d6f861fab29fae84	BASELINE	218	wakeup-hooks	refuse	unreviewed - stood before 451 
 d721c175fd3d6aaf	PASS	406	source-block-hooks	refuse	message-check aa66f27e83ffaf0f3		BLOCKED: an Edit that would change or drop N SOURCE block(s) in
 d73a8668d4643eb5	BASELINE	743	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over . prints lines of <path> - the old
 d7cfde86a77e0973	PASS	186	workflow-hooks	refuse	message-check acc689af76ea64109		BLOCKED: check-wave unit z - a guard of its type refused it:
+d825cf647ed6ee3e	PASS	367	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: an engine entry point run outside make - no make target
 d8c9e6db49bb3fb9	PASS	1080	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: this builder's context is N tokens, past the cap of N:
 d986d2ac3ab95229	PASS	609	builder-memory-hooks	notice	a47b5a0f4722dcc4e		builder-memory: your tree's processes took N.N GiB of memory at N-N-NTN:N:NZ, past
 d9979b11ff788329	PASS	419	pair-hooks	refuse	ace1afc5bc6430da1		BLOCKED: N dispatch(es) a guard refused this turn were neither sent again
@@ -509,12 +508,14 @@ ddfdbadff60e8d36	PASS	383	review-round-hooks	notice	ae982a05cc49f6ccd		review-ro
 de4b8f65f5cb31b2	PASS	407	escalation-hooks	refuse	a55c3a282f14587c2		FILINGS NOT FILED: no filing runs, and the coordinator's tree holds work
 de8addf365912b8f	PASS	568	conflict-marker-hooks	refuse	a8813ce23088ac10d		BLOCKED: this would stage or commit a file that still carries a
 de9adc32fa0028d3	FAIL	1005	shell-check-hooks	refuse	a04b1ee97c197148c		BLOCKED: a backtick span that bash will EXECUTE: `make done`. Inside double
+debded4aa69fb438	PASS	369	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: an engine entry point run outside make - no make target
 e034cf298ddd968b	PASS	476	escalation-hooks	refuse	a6708cfa2cd08ad9f		AN HOUR RANGE, NO LIST OF WHAT REMAINS: your final message gives
 e03702186f2cc387	PASS	336	finished-run-hooks	notice	aac8bf188da9fe140		finished-run: `make static` finished Ns ago: no make error in its output
 e0b5fa619159d411	PASS	972	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: this builder's context is N tokens, past the cap of N:
 e0d7b1fff5fe779c	PASS	318	builder-brief-hooks	refuse	message-check a1ec2a2aee139b292		BLOCKED (builder-brief): KIND=mechanism-build is no builder's kind. Run: make builder-brief T=TN F=N
 e0ee2d7eff723738	PASS	189	workflow-hooks	refuse	message-check acc689af76ea64109		BLOCKED: check-wave unit N - a guard of its type refused it:
 e1e56c45531b56e6	PASS	397	spec-commit-hooks	refuse	afbeec54b4f66fac8		BLOCKED: this git commit would include another agent's uncommitted edits. <path> (spec-cycle,
+e22747ef0c1218e8	PASS	353	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: rustfmt run outside make: it rewrites a file's `mod` children too.
 e309353372598056	PASS	288	builder-pool-hooks	refuse	a1123867c9f7f33c2		BLOCKED (builder-pool): this pattern also matches the lane's running gate (pid N:
 e3f3133850c8c933	PASS	195	finished-run-hooks	notice	aac8bf188da9fe140		finished-run: `make quick` finished Ns ago: no make error in its output
 e4254281cd0c10ff	PASS	602	coordinator-hooks	refuse	a572e6506b6b06e14		BLOCKED: <path> - a whole-file Write, so not the session's small doc
@@ -539,6 +540,7 @@ ed2c02e9f77124cd	PASS	640	coordinator-hooks	refuse	a572e6506b6b06e14		BLOCKED: <
 ed867366c9bfb422	PASS	492	builder-stop-hooks	block	message-check ab60b686c55449c54		builder-stop: your own background work still runs: bhung (pid N). Stopping now
 edba516b24f6471a	PASS	664	claims-file-hooks	refuse	message-check a430dd1274c665e91		BLOCKED: the research claims sheet is not opened by hand (Read). Ask
 ee111d8def80a0e2	PASS	355	workflow-hooks	refuse	a066d53b0b706fa51		BLOCKED: an ad-hoc agent() call names no model and carries no SESSION_MODEL:
+ef13b9d3cc831c70	PASS	304	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: a make driven by a named makefile. This project's targets are
 ef2feb36444cb594	PASS	421	main-tree-hooks	refuse	a001e704fc37372c6		BLOCKED: this edit names a file of the mirror, <path> Main is
 ef61e1f3080925d4	PASS	157	context-cap-hooks	refuse	a428547a5cd4d6ca2		BLOCKED: SPLIT_OK with no reason. Put one in the prompt: SPLIT_OK="<why this
 ef6aa6fc8d491f09	PASS	523	discard-hooks	refuse	message-check a45937b4bf96d917b		BLOCKED (discard): this worktree removal would delete UNCOMMITTED work (unrecoverable) - modified
@@ -559,7 +561,6 @@ f4f5b16d1384785f	PASS	375	repo-safety-hooks	refuse	af9cd2f4b39f724fb		BLOCKED (r
 f59bf215705c7eac	PASS	144	research-switch-hooks	refuse	a7d96724557e39ebb		BLOCKED: RESEARCH_OK with no reason given. Put one, two words or more,
 f602762c26146fe8	PASS	410	builder-brief-hooks	refuse	message-check a1ec2a2aee139b292		BLOCKED (builder-brief): a KIND=measurement brief orders a source edit:
 f6ab49d73ade2188	PASS	467	builder-brief-hooks	refuse	aa036e4763f6fd549		BLOCKED (builder-brief): a note under N TN's block asks its builder for
-f6d9c81916c57b42	BASELINE	319	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine entry point run outside make - no make target
 f7dd68f8d293ee02	PASS	476	workflow-hooks	refuse	a3f4533b308fc243f		BLOCKED: an agent() call with no agentType is not measured to run
 f7ede4e68c2aba21	PASS	440	builder-brief-hooks	refuse	a4d0967975969a3f6		BLOCKED (builder-brief): builder run-N-TN (pid N, launched N-N-NTN:N:NZ) works in <path>: a
 f83b4e1d0043a89d	PASS	312	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): make record-checked (it writes a tracked record) while this tree's

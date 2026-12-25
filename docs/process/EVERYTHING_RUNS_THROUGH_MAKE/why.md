@@ -51,9 +51,10 @@ impossible, but that none can pass for care: what is left is an edit that shows 
   The code falls short here: `make ci-status` and `make switches` are the only operations that ask, so the gate's other verbs run
   bare through the wrapper. A fault of the code, filed.
 - `fault_escaped`: it is for a fault of the guard, not for a run wanted sooner. It is logged with its reason, since an unlogged
-  escape looks the same as a command that broke no rule. `GUARD_EDIT_OK: <reason>` stands in the command, as a trailing comment,
+  escape looks the same as a command that broke no rule. `GUARD_EDIT_OK: <rule> <reason>` stands in the command, as a trailing comment,
   the reason two words and eight characters or more, a bar reasoned from examples and not measured; a bare token is refused. It is
-  the guard-file escape's own token, so the log cannot say which rule an escape passed. It does not open `run_under_make`, which
+  the guard-file escape's own token, so the reason names the rule it passes: without that, a comment written for a file edit let a
+  cargo beside it through, and the log could not say which rule an escape passed. It does not open `run_under_make`, which
   reads no command.
 - `shell_guard_write`: the guard that reads every shell command is this one, so the refusal stands here and its rule there
   (`docs/process/GUARD_EDIT_STATES_REASON/`).

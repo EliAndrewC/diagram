@@ -57,6 +57,10 @@ check "tier 1: the generator run bare"         blocked "python3 -m l7r.diagram.h
 check "tier 1: a pool sweep run bare"          blocked "python3 -m l7r.diagram.pipeline.regen pool/hamlets/inashiro/inashiro.gen.py"
 check "tier 1: a bare cargo test (feature 444)" blocked "cargo test --manifest-path rust/phases/Cargo.toml"   # GUARD_EDIT_OK: feature 444 T17 - the bare-cargo rule's cases
 check "tier 1: a bare cargo clippy, by path"   blocked "~/.cargo/bin/cargo clippy --all-targets"
+check "...and beside a commented guard edit (527 T75)" blocked "sed -i 's/a/b/' scripts/hooks/gate-hooks.sh # GUARD_EDIT_OK: it fired on correct work
+(timeout 175 cargo check --workspace)"
+check "...but passed by the rule's own name"    ok      "cargo check  # GUARD_EDIT_OK: bare-cargo a scratch crate outside the project"
+check "a bare rustfmt"                         blocked "rustfmt rust/guard/command_rules/src/lib.rs"
 check "make rust-test is the compliant form"   ok "make rust-test"
 check "a word cargo in prose is a mention"     ok "git commit -m 'cargo test now goes through make'"
 check "tier 2: the documented override"        blocked "make done FULL=1 REF_WHY=pre-push verification"
@@ -374,7 +378,7 @@ MK=${MAKEFILE_UNDER_TEST:-$HERE/../../Makefile}
 FX="$GUARD_LOG_ROOT/make-fixture"; mkdir -p "$FX/scripts/gates" "$FX/docs/settings"; cp "$MK" "$FX/Makefile"; echo '{}' > "$FX/docs/settings/switches.json"
 cat > "$FX/scripts/gates/l7r-gate.sh" <<'STUB'
 #!/usr/bin/env bash
-case "${1:-} ${2:-}" in "log "*|"switches show"|"switches idle"|"switches state") exit 0 ;; "switches set") printf '%s\n' "$@" > docs/settings/switches.json ;; esac
+case "${1:-} ${2:-}" in "log "*|"switches show"|"switches idle"|"switches state") exit 0 ;; "lane setting-filed") printf '%s\n' "${MSG-}" > "$(git rev-parse --show-toplevel)/.setting"; exit 0 ;; "switches set") printf '%s\n' "$@" > docs/settings/switches.json ;; esac
 { printf '%s\n' "$@"; printf 'TICK_NOTE=%s\n' "${TICK_NOTE-}"; printf 'MSG=%s\n' "${MSG-}"; } > "$(git rev-parse --show-toplevel)/.argv"
 STUB
 chmod +x "$FX/scripts/gates/l7r-gate.sh"
@@ -395,7 +399,8 @@ arrives "a flag's value: make claims-bundle UNITS=" "$V" claims-bundle UNITS="$V
 arrives "an environment variable the gate reads: make tick NOTE= (TICK_NOTE)" "TICK_NOTE=$V" tick F=449 T=T1 NOTE="$V"
 arrives "a required argument's check and two values: make check-closed SUBJECT= REASON=" "$V" check-closed SUBJECT="$V" REASON="$V"
 arrives "through a sub-make: make claims-clean REASON= (the switch's --why)" "$V" claims-clean REASON="$V"
-[ "$(git -C "$FX" log -1 --format=%s)" = "chore: claims clean - $V" ] && [ ! -e "$FX/ran1" ] \
+# the gate makes the switch's commit, its subject handed over in MSG (527 T31), so the stub keeps that subject
+[ "$(cat "$FX/.setting" 2>/dev/null)" = "chore: claims clean - $V" ] && [ ! -e "$FX/ran1" ] \
   && { echo "  ok      ...and inside a longer word: the switch's commit message"; PASS=$((PASS+1)); } \
   || { echo "  FAIL    the switch's commit message is not \"chore: claims clean - <the reason>\""; FAIL=$((FAIL+1)); }
 # A list is split by the shell, one argument a word, with globbing off: the first URL would glob to http:/a.example/p1. A word

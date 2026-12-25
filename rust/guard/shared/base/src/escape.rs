@@ -95,7 +95,8 @@ pub fn used(cmd: &str, token: &str) -> bool {
 }
 
 // The reason given at each use of `token` in `cmd`, in order, "" for a bare one; empty where it is only mentioned.
-fn reasons_used(cmd: &str, token: &str) -> Vec<String> {
+#[must_use]
+pub fn reasons_used(cmd: &str, token: &str) -> Vec<String> {
     let places: Vec<usize> = named(cmd, token).collect();
     // a command that does not name the token needs no pattern compiled
     if places.is_empty() {

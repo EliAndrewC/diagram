@@ -3,7 +3,8 @@
 // `make-only-hooks`: every operation goes through its make target, so an expensive run can first ask whether a cheaper one would do.
 // An engine entry point, a bare cargo or rustfmt, a Rust binary of ours run directly, a foreign makefile, a variable set twice in one
 // make call, an override given on the command line (`REF_OK=`, `REF_WHY=`, `GATE_OK=`) and a guard file written from the shell are
-// refused; an entry point that a make target wraps is rewritten into that target. `GUARD_EDIT_OK` with a reason is the escape.
+// refused; an entry point that a make target wraps is rewritten into that target. `GUARD_EDIT_OK` with a reason is the escape,
+// and passes a run only where the reason names the rule it broke (`waived`).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -13,7 +14,7 @@ use fancy_regex::Regex;
 use serde_json::{json, Value};
 
 use crate::guards::guard_file_hooks::{held, named, root_makefile};
-use l7r_base::escape::{escape_or_refuse, used, Escape};
+use l7r_base::escape::{enough, escape_or_refuse, reasons_used, Escape};
 use l7r_base::log;
 use l7r_base::make::{POS, PY};
 use l7r_base::regex::Lazy;
@@ -21,7 +22,7 @@ use l7r_base::session::Session;
 use l7r_base::shape::{quoted_spans, strip_heredocs, strip_quotes};
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_tree_walk::tree::{walk_scripts, Target, Walk};
+use l7r_tree_walk::tree::{uncommented, walk_scripts, Target, Walk};
 
 pub(crate) mod interp;
 
@@ -487,56 +488,81 @@ pub fn classify_at(cmd: &str, here: &str) -> String {
     if cmd.is_empty() {
         return "ok".to_owned();
     }
-    // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.fault_escaped
-    if used(cmd, "GUARD_EDIT_OK") {
+    let whys = reasons_used(cmd, "GUARD_EDIT_OK");
+    let bare = strip_heredocs(cmd);
+    if let Some(rule) = broken_run(cmd, &uncommented(&bare), &whys) {
+        return rule;
+    }
+    if !whys.is_empty() {
         return "guard-edit-ok".to_owned();
     }
+    if guard_write(cmd, &strip_quotes(&bare), here, 0) {
+        return "guard-write".to_owned();
+    }
+    "ok".to_owned()
+}
+
+// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.fault_escaped
+// Whether one of an escape's reasons passes `rule`: it names the rule as its refusal prints it, and gives a reason beside
+// the name. The token is also the permit of a guard file's shell write, and a comment written for such an edit names no rule, so it
+// passes no run beside it.
+fn waived(whys: &[String], rule: &str) -> bool {
+    let beside = |why: &String| why.replace(rule, "");
+    whys.iter()
+        .any(|why| why.contains(rule) && enough(beside(why).trim_matches([' ', ':', '-', ','])))
+}
+
+// The rule on what may be run that the command breaks, but for one that `whys` pass. `bare` is the command with no heredoc body and no
+// comment, since a comment runs nothing.
+fn broken_run(cmd: &str, bare: &str, whys: &[String]) -> Option<String> {
     // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.mention_passes
-    let bare = strip_heredocs(cmd);
-    let clean = strip_quotes(&bare);
+    let clean = strip_quotes(bare);
+    let judged = |rule: &str| !waived(whys, rule);
     // each pattern below is compiled only for a command holding what it must name: compiling them all took 11 ms of every `make` call
     let names_a_file = cmd.split_whitespace().any(|w| {
         w == "-f" || w.starts_with("-f=") || w.starts_with("--file") || w.starts_with("--makefile")
     });
     // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.makefile_own
-    if cmd.contains("make") && names_a_file && hit(&FOREIGN, &clean) {
-        return "foreign-makefile".to_owned();
+    if cmd.contains("make") && names_a_file && judged("foreign-makefile") && hit(&FOREIGN, &clean) {
+        return Some("foreign-makefile".to_owned());
     }
-    if cmd.contains("l7r") && hit(&ENTRY_MODULE, &clean) {
-        return "engine-entry-point".to_owned();
+    if cmd.contains("l7r") && judged("engine-entry-point") && hit(&ENTRY_MODULE, &clean) {
+        return Some("engine-entry-point".to_owned());
     }
     // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused
-    if cmd.contains("cargo") && hit(&CARGO, &clean) {
-        return "bare-cargo".to_owned();
+    if cmd.contains("cargo") && judged("bare-cargo") && hit(&CARGO, &clean) {
+        return Some("bare-cargo".to_owned());
     }
     // a rustfmt at a command position, or run by `xargs` or `find -exec`; asking its version or help formats nothing
-    if cmd.contains("rustfmt") && hit(&RUSTFMT, &RUSTFMT_INFO.replace_all(&clean, " ")) {
-        return "bare-rustfmt".to_owned();
+    if cmd.contains("rustfmt")
+        && judged("bare-rustfmt")
+        && hit(&RUSTFMT, &RUSTFMT_INFO.replace_all(&clean, " "))
+    {
+        return Some("bare-rustfmt".to_owned());
     }
     // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.binary_refused
     // a Rust binary of ours that `BINARIES` names, since make is the one entry point
     if (cmd.contains("l7r-") || cmd.contains("hamlet"))
-        && (hit(&BINARY, &clean) || bound_run(&clean, &bare))
+        && judged("bare-binary")
+        && (hit(&BINARY, &clean) || bound_run(&clean, bare))
     {
-        return "bare-binary".to_owned();
+        return Some("bare-binary".to_owned());
     }
-    if cmd.contains("make") && cmd.matches('=').count() >= 2 {
+    if cmd.contains("make") && cmd.matches('=').count() >= 2 && judged("make-dup-var") {
         let name = doubled_var(&clean);
         if !name.is_empty() {
-            return format!("make-dup-var:{name}");
+            return Some(format!("make-dup-var:{name}"));
         }
     }
     // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered
     if (cmd.contains("REF_") || cmd.contains("GATE_OK"))
+        && judged("inline-override")
         && hit(&OVERRIDE, &clean)
         && (hit(&AT_MAKE, &clean) || hit(&AT_OVERRIDE, &clean))
     {
-        return "inline-override".to_owned();
+        return Some("inline-override".to_owned());
     }
-    if guard_write(cmd, &clean, here, 0) {
-        return "guard-write".to_owned();
-    }
-    "ok".to_owned()
+    None
 }
 
 // Whether the command writes a guard file from the shell: by the walk's writes, by the patterns over the text, or through an
@@ -932,8 +958,8 @@ pub fn wrapped(cmd: &str, makefile: &str) -> Result<String, String> {
     ))
 }
 
-fn block(reason: &str, instead: &str) -> String {
-    format!("BLOCKED: {reason}\n\nRun this instead:  {instead}\n\nIf this fired on correct work, it is a bug in the hook: put GUARD_EDIT_OK and a reason in the command.")
+fn block(rule: &str, reason: &str, instead: &str) -> String {
+    format!("BLOCKED: {reason}\n\nRun this instead:  {instead}\n\nIf this fired on correct work, it is a bug in the hook: end the command with  # GUARD_EDIT_OK: {rule} <reason, 2+ words>  (keep the name).")
 }
 
 fn rewrite(input: &Value, command: &str, context: String) -> Vec<Answer> {
@@ -967,7 +993,7 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
         |what: &str, rule: &str| log::fire("make-only", what, &shown, rule, &event.input, session);
     let refuse = |rule: &str, reason: &str, instead: &str| {
         fire("blocked", rule);
-        vec![Answer::Refuse(block(reason, instead))]
+        vec![Answer::Refuse(block(rule, reason, instead))]
     };
     if let Some(name) = verdict.strip_prefix("make-dup-var:").map(str::to_owned) {
         return refuse(
@@ -993,15 +1019,16 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
                 fire("blocked", "GUARD_EDIT_OK-no-reason");
                 return vec![Answer::Refuse(text)];
             }
-            if let Escape::Escaped(why) = escape {
+            if let Escape::Escaped(_) = escape {
+                let why = reasons_used(cmd, "GUARD_EDIT_OK").join("; ");
                 log::fire("make-only", "escaped", &why, "guard-edit-ok", &event.input, session);
             }
             Vec::new()
         }
-        "bare-cargo" => refuse(&verdict, "cargo run outside make. The Rust phases are linted, formatted and tested through make, so the gate's lints and its shared target directory are the ones used.", "make static (clippy, rustfmt --check) | make format FILE=<path> or make format CRATE=<dir> (rustfmt, that file or crate alone) | make rust-test (cargo test)"),
-        "bare-rustfmt" => refuse(&verdict, "rustfmt run outside make. A format goes through make so it reaches the files meant and no others: a bare rustfmt follows a file's `mod` children and rewrites them too, and `make format` with no argument rewrites every crate.", "make format FILE=<path> (that file alone, its edition read from its crate) | make format CRATE=<dir> (one crate) | make static (rustfmt --check)"),
-        "bare-binary" => refuse(&verdict, "a Rust binary run directly rather than through make. make is the one entry point (feature 449 FR-005): the guards' binary is built and driven by its wrapper, and a hamlet is rolled by its target.", "make hooks-test (the guards) | make hamlet SPEC=pool/hamlets/<name>/<name>.spec.json | make cohort"),
-        "foreign-makefile" => refuse(&verdict, "a make driven by a named makefile. This project's targets are in its own Makefile, and a foreign one is the documented way to walk past every guard here.", "make <target>   (from the repository root)"),
+        "bare-cargo" => refuse(&verdict, "cargo run outside make.", "make static (clippy, rustfmt --check) | make format FILE=<path> or make format CRATE=<dir> (rustfmt, that file or crate alone) | make rust-test (cargo test)"),
+        "bare-rustfmt" => refuse(&verdict, "rustfmt run outside make: it rewrites a file's `mod` children too.", "make format FILE=<path> (that file alone) | make format CRATE=<dir> (one crate) | make static (rustfmt --check)"),
+        "bare-binary" => refuse(&verdict, "a Rust binary run directly rather than through make.", "make hooks-test (the guards) | make hamlet SPEC=pool/hamlets/<name>/<name>.spec.json | make cohort"),
+        "foreign-makefile" => refuse(&verdict, "a make driven by a named makefile. This project's targets are in its own Makefile.", "make <target>   (from the repository root)"),
         "engine-entry-point" => match wrapped(cmd, &makefile_for(given, &ctx.tree)) {
             Ok(fixed) => {
                 fire("rewrote", "entry-point");
@@ -1012,7 +1039,7 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
             }
             Err(why) => refuse(&verdict, &format!("an engine entry point run outside make - {why}."), "make <target>   (make help lists the operations)"),
         },
-        "inline-override" => refuse(&verdict, "an override supplied on the command line, which skips the prompt whose default answer is CANCEL. That prompt is the whole mechanism: it exists to be answered, not pre-empted.", "make <target>   without the override, and answer the prompt if it appears"),
+        "inline-override" => refuse(&verdict, "an override supplied on the command line, which skips the prompt whose default answer is CANCEL.", "make <target>   without the override, and answer the prompt if it appears"),
         // PROCESS: GUARD_EDIT_STATES_REASON.shell_route
         // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.shell_guard_write
         // This text gives the escape itself, as a trailing comment, so it takes no "If this fired" line from `block`, which would give it

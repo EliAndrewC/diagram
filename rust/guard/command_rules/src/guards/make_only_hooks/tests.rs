@@ -488,6 +488,71 @@ fn the_makefile_is_the_trees_the_command_runs_in() {
     assert_eq!(makefile_for("/", &tree), "from the tree");
 }
 
+// The token is a guard file's permit too, so a comment written for an edit passes no run beside it: each rule is passed by its own name.
+#[test]
+fn an_edit_s_comment_passes_no_run_beside_it() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.fault_escaped.
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused.
+    for (cmd, rule) in [
+        (
+            "(timeout 175 cargo check --workspace 2>&1 | tail -5)",
+            "bare-cargo",
+        ),
+        ("rustfmt a.rs", "bare-rustfmt"),
+        ("tool/l7r-gate x", "bare-binary"),
+        ("make -f /tmp/x y", "foreign-makefile"),
+        ("python3 -m l7r.diagram.tools.x", "engine-entry-point"),
+        ("REF_OK=1 make maps", "inline-override"),
+        ("make x Q=1 Q=2", "make-dup-var"),
+    ] {
+        let told = |why: &str| v(&format!("{cmd} # GUARD_EDIT_OK{why}"));
+        // the plain words of the rules, met in an edit's reason, name none
+        for why in [
+            ": T36 the cargo, rustfmt, binary, Makefile and override text",
+            "",
+            &format!(": {rule}"),
+            &format!(": {rule} now"),
+        ] {
+            assert!(told(why).starts_with(rule), "{cmd} {why}: {}", told(why));
+        }
+        assert_eq!(
+            told(&format!(": {rule} it is a scratch crate")),
+            "guard-edit-ok"
+        );
+        // a comment that names it stands beside an edit's own
+        let two = format!("sed -i s/a/b/ x # GUARD_EDIT_OK: an edit's reason\n{cmd} # GUARD_EDIT_OK: {rule} it is a scratch crate");
+        assert_eq!(v(&two), "guard-edit-ok", "{two}");
+    }
+    // the two builds of 2026-12-24: the comment on the edit above the build, or on its heredoc's line
+    for cmd in [
+        "cat > /tmp/a.py <<'E'\nx\nE\npython3 /tmp/a.py # GUARD_EDIT_OK: 498 T24 the queue's readers\n(timeout 175 cargo check --workspace 2>&1 | tail -5)",
+        "python3 - <<'E' # GUARD_EDIT_OK: 519 T36 the imports the rewrite left\nx = 1\nE\ncd rust; (timeout 165 cargo check --workspace --offline > /tmp/a 2>&1)",
+    ] {
+        assert_eq!(v(cmd), "bare-cargo", "{cmd}");
+    }
+    // one rule named leaves the other
+    assert_eq!(
+        v("cargo test; rustfmt a.rs # GUARD_EDIT_OK: bare-cargo it is a scratch crate"),
+        "bare-rustfmt"
+    );
+    // a comment runs nothing, with the token or without
+    assert_eq!(
+        v("ls # GUARD_EDIT_OK: the pattern (cargo test) reads"),
+        "guard-edit-ok"
+    );
+    assert_eq!(v("ls # then; cargo test"), "ok");
+    let d = world("named");
+    assert!(refused(
+        &run("cargo test", &d),
+        "# GUARD_EDIT_OK: bare-cargo <reason, 2+ words>"
+    ));
+    assert!(run(
+        "cargo test # GUARD_EDIT_OK: bare-cargo it is a scratch crate",
+        &d
+    )
+    .is_empty());
+}
+
 #[test]
 fn an_escape_is_recorded_with_its_reason() {
     // Asserts EVERYTHING_RUNS_THROUGH_MAKE.fault_escaped.

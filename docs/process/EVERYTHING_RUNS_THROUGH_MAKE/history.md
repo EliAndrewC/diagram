@@ -118,3 +118,17 @@
 - **Rejected**: names alone, which had already fallen behind the split of the gate into its area programs (499 T38); any name that
   opens `l7r-`, which would refuse the launchers.
 - **Reopens**: a program of the project whose correct use from a session's shell neither a target nor a wrapper can start.
+
+## An edit's comment passes no run beside it (2026-12-25, 527 T75)
+
+- **Weighed**: `GUARD_EDIT_OK` with any reason passing every rule, against the reason naming the rule it passes. On 2026-12-24 two
+  builders ended a file edit with that comment and ran `cargo check --workspace` in the same command. The comment, a permit for the
+  edit, was read as the escape for the whole command, and both compiled outside the machine's shared compiler places.
+- **Taken**: the name, as the refusal prints it (`bare-cargo`), with a reason beside it, `fault_escaped`; a guard-file write takes the
+  comment as before. The run rules read a command without its comments, which run nothing.
+- **Rejected**: a plain word such as `cargo` or `rustfmt`, which edits' reasons already hold; a second token, which would leave one
+  guard two escapes; no escape for a run, which would leave a faulty refusal with no way past.
+- **Reopens**: a rule's name met in the reason of an edit that meant no escape.
+- **Measurements**: of 3,292 Bash calls in the transcripts with the comment, 54 also ran a refused form, 36 of them a cargo, 17 a
+  rustfmt and 1 a binary (observed 2026-12-25, method: every transcript's Bash calls, their heredocs, quotes and comments taken out,
+  the guard's forms searched at a command position).

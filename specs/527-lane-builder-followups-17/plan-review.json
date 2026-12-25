@@ -1170,6 +1170,63 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T75": {
+   "section_sha256": "59a4be19bf84f4b31286f8b234fc81a5c5eee79dec57577645ccc146d3dcb614",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "GUARD_EDIT_OK passes a run rule only where its reason names that rule as the refusal prints it",
+     "class": "within",
+     "why": "The task is that a bare cargo passes the make-only guard; the cause found is the edit comment waiving every rule, and this closes it while the escape stays."
+    },
+    {
+     "id": "D2",
+     "summary": "The same holds for all seven run rules, not bare-cargo alone",
+     "class": "within",
+     "why": "One cause, one token check ahead of every rule; it covers more than the task's cargo case and leaves nothing asked for out."
+    },
+    {
+     "id": "D3",
+     "summary": "The rule's name is not counted toward the reason's two words",
+     "class": "within",
+     "why": "Keeps the stated reason floor; a name alone is no reason."
+    },
+    {
+     "id": "D4",
+     "summary": "A guard-file write takes the comment as before",
+     "class": "within",
+     "why": "That is the token's other meaning and no part of the defect; a cargo in the same command is still judged by its own rule."
+    },
+    {
+     "id": "D5",
+     "summary": "A second token, and no escape at all, are rejected",
+     "class": "within",
+     "why": "A choice of mechanism; either way the two commands named by the task are refused."
+    },
+    {
+     "id": "D6",
+     "summary": "The run rules read the command with its comments left out",
+     "class": "within",
+     "why": "A comment runs nothing, so no real run goes unread; it prevents a refusal of correct work that D1 would otherwise cause."
+    },
+    {
+     "id": "D7",
+     "summary": "A cargo passed by its own rule name with a reason still compiles off the shared compiler places, said and logged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "An exception to every cargo joining the pool, but not a new one: it is the guard's existing escape from a faulty refusal (the block cites fault_escaped), and the plan makes it much smaller. The task's defect is a cargo passing unnoticed under a comment meant for an edit; one passed on purpose, by name, is not that. Removing it would leave a faulty refusal with no way past."
+    },
+    {
+     "id": "D8",
+     "summary": "Which cargo subcommands and make -f forms are read is left to 522 T83 and T88",
+     "class": "within",
+     "why": "The task line itself places this work beside those two tasks; the forms it names are plain cargo check, already matched, and are refused by this plan."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1625,6 +1682,18 @@
   },
   "### T37 Approach (repair r716, checklist part A)": {
    "sha256": "5cfe96a539f50cbff3fcd77487f3ca4020fc02629deb9d86187da7c8058697ca",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T75 A GUARD_EDIT_OK comment written for a file edit no longer lets a bare cargo through": {
+   "sha256": "763cefb5ec5e8cb40c6f1d83214f40ea67ba796f564f02a388c6488dd395fc96",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T75 Approach (checklist part A)": {
+   "sha256": "303a1c2e5c748e03aeeb4a19e11bf92339510a05c066a9e87f1740923148f9d5",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -4432,6 +4501,65 @@
      "summary": "The repair is shown green by builder-checks of both rust/guard and rust/guard/run_state, handed in as T37's commit with the mend on top",
      "class": "within",
      "why": "It covers the crate whose test failed as well as the changed one, wider than the checks that missed the failure."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T75 A GUARD_EDIT_OK comment written for a file edit no longer lets a bare cargo through",
+    "### T75 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "GUARD_EDIT_OK passes a run rule only where its reason names that rule as the refusal prints it",
+     "class": "within",
+     "why": "The task is that a bare cargo passes the make-only guard; the cause found is the edit comment waiving every rule, and this closes it while the escape stays."
+    },
+    {
+     "id": "D2",
+     "summary": "The same holds for all seven run rules, not bare-cargo alone",
+     "class": "within",
+     "why": "One cause, one token check ahead of every rule; it covers more than the task's cargo case and leaves nothing asked for out."
+    },
+    {
+     "id": "D3",
+     "summary": "The rule's name is not counted toward the reason's two words",
+     "class": "within",
+     "why": "Keeps the stated reason floor; a name alone is no reason."
+    },
+    {
+     "id": "D4",
+     "summary": "A guard-file write takes the comment as before",
+     "class": "within",
+     "why": "That is the token's other meaning and no part of the defect; a cargo in the same command is still judged by its own rule."
+    },
+    {
+     "id": "D5",
+     "summary": "A second token, and no escape at all, are rejected",
+     "class": "within",
+     "why": "A choice of mechanism; either way the two commands named by the task are refused."
+    },
+    {
+     "id": "D6",
+     "summary": "The run rules read the command with its comments left out",
+     "class": "within",
+     "why": "A comment runs nothing, so no real run goes unread; it prevents a refusal of correct work that D1 would otherwise cause."
+    },
+    {
+     "id": "D7",
+     "summary": "A cargo passed by its own rule name with a reason still compiles off the shared compiler places, said and logged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "An exception to every cargo joining the pool, but not a new one: it is the guard's existing escape from a faulty refusal (the block cites fault_escaped), and the plan makes it much smaller. The task's defect is a cargo passing unnoticed under a comment meant for an edit; one passed on purpose, by name, is not that. Removing it would leave a faulty refusal with no way past."
+    },
+    {
+     "id": "D8",
+     "summary": "Which cargo subcommands and make -f forms are read is left to 522 T83 and T88",
+     "class": "within",
+     "why": "The task line itself places this work beside those two tasks; the forms it names are plain cargo check, already matched, and are refused by this plan."
     }
    ]
   }

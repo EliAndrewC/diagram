@@ -48,7 +48,7 @@ use quoted::{assigned_word, blanked, quotes_to_paths, strip_quote_chars, unheld}
 use redirect::{no_file_out, redirects};
 use split::{segments, Piece};
 use step::{cd_step, run_program};
-pub use steps::{printed, steps, Step};
+pub use steps::{printed, steps, uncommented, Step};
 pub use verdict::{context_line, explain, judge, Verdict};
 #[cfg(test)]
 use {
@@ -690,7 +690,7 @@ pub fn walk_scripts(cmd: &str, start: Option<&str>, main: &str, home: &str) -> W
 fn walk_in(cmd: &str, start: Option<&str>, main: &str, home: &str, judge: Judge) -> Walk {
     let mut programs = Vec::new();
     // a comment's words are no arguments: read as such, the last word of `cp a b # a note` is where the copy lands
-    let carried = steps::uncommented(&carry_heredocs(cmd, &mut programs));
+    let carried = uncommented(&carry_heredocs(cmd, &mut programs));
     let mut texts = bind::bound_texts(&carried).into_iter().peekable();
     // a target shows its segment as the command holds it, which guards find in the command (`readme_hooks`), not as bound
     let shown = if texts.peek().is_some_and(|t| *t != carried) {

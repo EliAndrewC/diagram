@@ -13,5 +13,6 @@ Every engine run, check and tool is started through its make target
 - `mention_passes`: a command that only names one of these, in a quoted string, a heredoc or an argument, is no run. Except: an
   unquoted `REF_OK=`, `REF_WHY=` or `GATE_OK=` anywhere in a command that also runs make is refused.
 - `run_under_make`: an operation itself refuses, exit 2, when no make of this repository stands above it in the process tree.
-- `fault_escaped`: `GUARD_EDIT_OK: <reason>` in the command passes a refusal that fired on correct work, and is logged.
+- `fault_escaped`: `GUARD_EDIT_OK: <rule> <reason>` in the command passes a refusal that fired on correct work, and is logged. `<rule>`
+  is the name the refusal prints, such as `bare-cargo`; a comment that names no rule passes a guard-file write alone.
 - `shell_guard_write`: a guard file written from a shell is `GUARD_EDIT_STATES_REASON`'s; the same guard refuses it.

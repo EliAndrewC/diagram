@@ -201,6 +201,10 @@
       "name": "522 T88"
     },
     {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "527 T75"
+    },
+    {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
       "name": "rust/gate/crates/ci/src/ci/gated/tests.rs"
     },
