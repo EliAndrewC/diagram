@@ -1,6 +1,6 @@
 # Plan - feature 530: what the process reviewer's notes ask for, applied
 
-**Date**: 2026-12-25 | **Spec**: `spec.md`, read at `79ecc2f4a7`
+**Date**: 2026-12-25 | **Spec**: `spec.md`, as changed in its review's round 1
 
 Every "GUESS" below is this plan's own figure, not measured.
 
@@ -20,6 +20,7 @@ Every "GUESS" below is this plan's own figure, not measured.
   | `not-begun` | `as` (`rule`, `text`, `question`, `list`, `tool`) and `touches` (the files) where it can be done now, else `why` not |
   | `waits` | `on`: `reviewer`, `GM: <the question>`, `F529 FR-007`, `F528.T12` or `S123` |
   | `overtaken` | `by_note` or the file, and `quote`, his later words |
+  | `no-ask` | `why`: a record, a figure or a correction of what; `carried_by`, the note that holds its concern, where there is one |
 
 - **Evidence** is `<IDENT>.<rule>`, a list's question (`checks.md#5`), a file, or a commit. The command refuses one it cannot find.
 - **Commands**: `make note-mark NOTE=RN-233 STATE=... EVIDENCE=... ` sets one. `UNDO=RN-233 WHY=...` writes the mark before the last again. A
@@ -51,10 +52,12 @@ RN-233` on the question's **From** line. The many `RN-` numbers that stand there
 
 - **Newest rules**: before placing a note, look for its subject in the headings of the later notes (`grep '^## '` over the parts, 8 KB).
 - **Done already?** Look in the 244 decisions' summaries (25 KB, `jq -r .summary docs/process/*/ident.json`) and the question lists, then open
-  the rule or tool that seems to answer. In doubt between two states, take the lesser.
+  the rule or tool that seems to answer. In doubt between two of these states, take the lesser.
 - **528's**: its `findings/*.jsonl` give the `<IDENT>.<rule>` each finding became. Such a note is addressed, that rule its evidence; an open task
   of 528 makes it `waits`. **529's**: `waits`, on the requirement of its spec that holds the note.
-- A change no words of his ask for is not placed. If the sorter thinks one is needed, that is a talk with him: `waits`.
+- **What answers it?** Where a note raises a concern and names no form, the sorter picks the smallest that meets it: a word changed before a
+  rule, a question before a list. A change that answers no note is not placed.
+- **`no-ask`** is for a note with no concern of its own, such as a set of "before" figures. In doubt, it has one.
 
 ### D6 - The apply batches
 
