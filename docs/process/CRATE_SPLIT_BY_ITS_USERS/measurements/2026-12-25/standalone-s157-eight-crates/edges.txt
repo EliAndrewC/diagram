@@ -1,0 +1,45 @@
+    69 min  l7r_tree_walk -> l7r_base: 19 names of 6 files: spelled::command_at spelled::name_of shape::triple_quoted_spans shape::escaped_close shape::strip_heredocs regex::Lazy spelled::WRAPPERS regex::build env::opt
+    48 min  l7r_records -> l7r_base: 47 names of 17 files: html_text::unescape tool::ask py_text::is_standalone work_base::of pyjson::py_str tool::flock_within blocked::blocked plan_text::leading_tasks tooling_home::pointer
+    22 min  l7r_lane_facts -> l7r_base: 15 names of 9 files: kept_text::Last kept_text::kept env::opt names::lane_dir layout::common_dir builder_pool::Base settings::missing layout::Layout tool::flock
+    12 min  l7r_check_rounds -> l7r_lane_facts: 1 names of 1 files: agent::PROC_ENV
+     7 min  l7r_check_rounds -> l7r_tree_walk: 1 names of 1 files: tree::walk_judged
+     5 min  l7r_check_rounds -> l7r_records: 17 names of 8 files: features/tasks::id_key features::py_name features/spec_dir::feature_in ledger::CHECKS ledger/cost::py_mtime ledger/cost::segments features/lookup::dir_named ledger/cost::cells features/moved::feature_in
+     5 min  l7r_gate_pool -> l7r_event_log: 2 names of 1 files: guards/event_log_hooks::append_row_with guards/event_log_hooks::phase_row
+     4 min  l7r_gate_core -> l7r_check_rounds: 4 names of 2 files: checks::common_dir checks/pages::words checks/pages::Page checks/pages::read_page
+     4 min  l7r_event_log -> l7r_hooks: 3 names of 1 files: protocol::Answer protocol::Guard protocol::Event
+     3 min  l7r_queue -> l7r_lane: 91 names of 24 files: queue_line::Entry pool_hold::read repair_type::MAIN_KEY lane_log::lines_of lane_wake/silent::repairs_sent queue_line::parse pool_hold/run::read lane_wake/reading::Reading pool_hold/run::standing_priority
+     3 min  l7r_queue -> l7r_event_log: 1 names of 1 files: agents::task_ids
+     2 min  l7r_hooks -> l7r_records: 29 names of 8 files: features/spec_dir::feature_of features::CLOSING features/lookup::place_of features/task_view::of_named features/archive::TASKS_DONE features::TASK_CAP features/tasks::reserved features/spec_dir::file_rel features/moved::parse
+     2 min  l7r_gate_reviews -> l7r_lane: 6 names of 3 files: lane_log/write::path fix_task::Fix lane_log::lines_of fix_task::concerns fix_task::uncited fix_task::worked
+     2 min  l7r_guard_tree_rules -> l7r_event_log: 4 names of 2 files: guards/event_log_hooks/filed::started agents::page_session_brief agents::builder_brief guards/event_log_hooks/filed::starts
+     2 min  l7r_event_log -> l7r_check_rounds: 8 names of 5 files: checks::state_path checks/arbiter::trip_as checks::common_dir checks/store::load_all checks/arbiter::Who checks/arbiter::sweep_own checks/rounds::subject_of_path checks/arbiter/ended::sweep_ended
+     1 min  l7r_gate_checks -> l7r_event_log: 2 names of 1 files: guards/event_log_hooks::append_row_with guards/event_log_hooks::phase_row
+     1 min  l7r_guard_upkeep -> l7r_lane: 6 names of 4 files: lane_wake::take_unread tiers::tree_spare_at lane_hold::read lane_hold::standing owed_due::stamp tiers::builders_at
+     1 min  l7r_hooks -> l7r_tree_walk: 6 names of 5 files: tree/steps::printed tree/head::realpath tree/posix::normpath tree/written/acts::Act tree/steps::Step tree::walk
+     1 min  l7r_guard_session -> l7r_hooks: 5 names of 1 files: protocol::Answer protocol::Event protocol::Guard protocol::Reply protocol::OnPass
+     1 min  l7r_gate_owed -> l7r_hooks: 2 names of 1 files: guards/house_style_hooks::americanize_record guards/house_style_hooks::americanize
+     0 min  l7r_paths -> l7r_check_rounds: 1 names of 1 files: checks::git_stdout
+     0 min  l7r_gate_task_base -> l7r_lane: 2 names of 2 files: lane_wake/briefing::DIR lane_log::lines_with
+     0 min  l7r_guard_upkeep -> l7r_hooks: 4 names of 1 files: protocol::Answer protocol::Reply protocol::Event protocol::Guard
+     0 min  l7r_gate_author -> l7r_hooks: 2 names of 2 files: guards/feature_approval_hooks::GUARD guards/feature_approval_hooks/overflow::FORM
+     0 min  l7r_gate_rustc -> l7r_event_log: 3 names of 1 files: guards/event_log_hooks::append_row_with guards/event_log_hooks::phase_row guards/event_log_hooks::now_stamp
+     0 min  l7r_gate_review_ledger -> l7r_event_log: 5 names of 3 files: guards/event_log_hooks/filed::Start guards/event_log_hooks::verdict_of agents::builder_brief guards/event_log_hooks/filed::starts guards/event_log_hooks/filed::started
+     0 min  l7r_gate_reviews -> l7r_hooks: 1 names of 1 files: guards/house_style_hooks::americanize_record
+     0 min  l7r_gate_task_base -> l7r_hooks: 0 names of 0 files:
+     0 min  l7r_set_down -> l7r_tree_walk: 2 names of 1 files: parked::RULING parked::held_task
+     0 min  l7r_set_down -> l7r_records: 5 names of 4 files: features/marks::tasks_of features::feature_dirs features/tasks::open_text features/moved::moved_to features/marks::all
+     0 min  l7r_set_down -> l7r_lane_facts: 6 names of 4 files: launched::path builder_brief/live::live context::context context::CAP_TOKENS launched::working agent::headless_here
+     0 min  l7r_set_down -> l7r_hooks: 3 names of 1 files: protocol::Answer protocol::Event protocol::Guard
+     0 min  l7r_set_down -> l7r_event_log: 4 names of 1 files: agents::prompt_text agents::builder_brief agents::meta agents::parent_of
+     0 min  l7r_set_down -> l7r_base: 20 names of 10 files: transcript/grown::kept_at session::Session transcript/grown::folded env::opt tool::ask once::file state::field once::forget log::fire
+     0 min  l7r_queue -> l7r_tree_walk: 1 names of 1 files: parked::held_task
+     0 min  l7r_queue -> l7r_records: 66 names of 17 files: procedure::DIR features/waits::landing features/tasks::all_text_at features/task_view::of_names procedure/close_out::task_for features/moved::resolve features/lookup::features features/spec_dir::dir features/tasks::all_text
+     0 min  l7r_queue -> l7r_lane_facts: 20 names of 7 files: builder_brief::tick_only builder_brief::mechanism builder_brief::Oversize runner::RUNNER_LOCK builder_brief::named_targets knobs::HAND_IN_BASE builder_brief::KINDS session_proc::runs_claude builder_brief::parse
+     0 min  l7r_queue -> l7r_hooks: 0 names of 0 files:
+     0 min  l7r_queue -> l7r_check_rounds: 3 names of 1 files: checks/arbiter::open_fixes_in checks/arbiter::cited checks/arbiter::asked_feature
+     0 min  l7r_queue -> l7r_base: 39 names of 14 files: names::STAGING names::POOL_LOG iso::parse state::field py_text::is_task kept_file::text_kept builder_pool::Tree names::own kept_file::CACHE
+     0 min  l7r_paths -> l7r_records: 2 names of 2 files: features/spec_dir::as_today ledger/folder::part
+     0 min  l7r_paths -> l7r_base: 2 names of 2 files: regex::build untracked::under
+     0 min  l7r_lane -> l7r_records: 9 names of 5 files: features/tasks::id_key features/waits::time features/moved::resolve_name features/tasks::line_id features/spec_dir::pathspecs_of procedure::is_name features/moved::resolve features/tasks::open_text features/moved::parse
+     0 min  l7r_lane -> l7r_lane_facts: 22 names of 9 files: knobs::clone_of builder_brief::measurement runner::lock_held wait_cond::Cond wait_cond::parse knobs::value agent::lives runner::OPEN_FIELD ref_names::TASK_BRANCHES
+     0 min  l7r_lane -> l7r_base: 44 names of 14 files: builder_pool::read names::own names::QUEUE_FILE spawn::output names::lane_dir kept_file::text_kept_without names::LANE_LOG kept_file::folded tool::flock

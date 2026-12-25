@@ -1,0 +1,247 @@
+## l7r_check_rounds: 6611 library lines, 39 crates name it, 82 above, 27 commits edit it
+ 12 commits   973 lines   5 crates name it  checks/rounds.rs  <- event_log gate_arbiter gate_bundle gate_owed guard_session
+ 10 commits   781 lines   3 crates name it  checks/handle.rs  <- gate_arbiter guard guard_tree_rules
+  9 commits   659 lines   1 crates name it  checks/planhold.rs  <- guard_session
+  8 commits   295 lines   0 crates name it  checks/rounds/freeze.rs
+  7 commits   301 lines   0 crates name it  checks/handle/hold_writes.rs
+  6 commits   929 lines  22 crates name it  checks/arbiter.rs
+  5 commits   229 lines   2 crates name it  checks/passes.rs  <- gate_measure_time gate_review_ledger
+  5 commits   312 lines   2 crates name it  checks/rounds/cap.rs  <- gate_arbiter gate_bundle
+  4 commits   176 lines   1 crates name it  checks/scan.rs  <- guard_tree_rules
+  4 commits   279 lines   0 crates name it  checks/fixloop.rs
+  3 commits   231 lines  22 crates name it  checks.rs
+  3 commits   158 lines   7 crates name it  checks/store.rs  <- event_log gate_arbiter gate_bundle gate_owed gate_record gate_trials guard_tree_rules
+  3 commits   239 lines   4 crates name it  checks/reply.rs  <- gate_arbiter gate_bundle gate_record gate_review_ledger
+  3 commits   212 lines   0 crates name it  checks/handle/part.rs
+  3 commits    52 lines   2 crates name it  checks/arbiter/ruled.rs  <- guard_session lane
+  2 commits     3 lines   0 crates name it  lib.rs
+  2 commits   356 lines   5 crates name it  checks/pages.rs  <- gate_bundle gate_claims gate_core gate_owed gate_research
+  2 commits    90 lines   0 crates name it  checks/budget.rs
+  2 commits   107 lines   1 crates name it  checks/arbiter/batch.rs  <- gate_arbiter
+  2 commits    47 lines   1 crates name it  checks/arbiter/ended.rs  <- event_log
+  1 commits   103 lines   1 crates name it  checks/arbiter/to_rule.rs  <- guard_questions
+  1 commits    79 lines   0 crates name it  checks/arbiter/queues.rs
+## l7r_records: 12049 library lines, 64 crates name it, 84 above, 74 commits edit it
+ 20 commits   879 lines  34 crates name it  features.rs
+ 13 commits   664 lines  36 crates name it  features/tasks.rs
+ 13 commits   500 lines  25 crates name it  features/task_view.rs
+ 11 commits   407 lines  33 crates name it  features/lookup.rs
+  9 commits   620 lines  11 crates name it  features/archive.rs
+  8 commits   410 lines   9 crates name it  features/task_file.rs
+  8 commits   307 lines  47 crates name it  features/spec_dir.rs
+  8 commits   270 lines   0 crates name it  features/lookup/at.rs
+  6 commits   278 lines   9 crates name it  procedure.rs
+  6 commits    69 lines  12 crates name it  records.rs
+  5 commits   237 lines  16 crates name it  ledger/folder.rs
+  5 commits   262 lines  17 crates name it  features/moved.rs
+  5 commits   143 lines   5 crates name it  features/waits.rs  <- gate_checks gate_task_add gate_task_brief lane queue
+  5 commits   278 lines  15 crates name it  features/archive/plan_parts.rs
+  4 commits    91 lines   7 crates name it  procedure/close_out.rs  <- gate_land_hand_in gate_plan gate_plan_procedure gate_task_add gate_task_brief gate_task_tick queue
+  4 commits   228 lines  16 crates name it  features/lookup/words.rs
+  4 commits    75 lines   2 crates name it  features/archive/size_row.rs  <- gate_checks gate_land_filing
+  4 commits   190 lines   1 crates name it  features/tasks/listed.rs  <- queue
+  3 commits   685 lines   8 crates name it  attempts.rs  <- gate_archive gate_pages gate_plan gate_record gate_research gate_review_ledger gate_uncited guard_run_state
+  3 commits   264 lines   6 crates name it  ledger.rs  <- check_rounds gate_pages gate_plan_procedure gate_review_ledger guard_questions guard_tree_rules
+  3 commits    92 lines   5 crates name it  features/shelf.rs  <- gate_land_carry gate_land_filing gate_land_hand_in gate_task_add gate_task_tick
+  3 commits   388 lines   2 crates name it  features/touch.rs  <- event_log gate_land_run
+  3 commits   175 lines   1 crates name it  features/shelf/astray.rs  <- gate_cohort
+  3 commits   511 lines   2 crates name it  features/archive/merge.rs  <- gate_land_carry gate_land_filing
+  3 commits   145 lines  19 crates name it  features/archive/tasks_parts.rs
+  3 commits   236 lines   2 crates name it  features/archive/report.rs  <- gate_measure_where gate_plan
+  2 commits   470 lines   7 crates name it  consulted.rs  <- gate_archive gate_bundle gate_land_base gate_record gate_research gate_semantic gate_uncited
+  2 commits    10 lines   0 crates name it  lib.rs
+  2 commits   111 lines   0 crates name it  attempts/uncited.rs
+  2 commits   311 lines   4 crates name it  features/numbered.rs  <- gate_checks gate_land_carry gate_land_filing gate_task_add
+  2 commits   367 lines  18 crates name it  features/marks.rs
+  2 commits   133 lines   5 crates name it  features/task_diff.rs  <- gate_lane_watch gate_measure_session gate_measure_where gate_plan gate_process_checks
+  2 commits   305 lines   2 crates name it  features/task_turned.rs  <- gate_land_carry gate_task_add
+  2 commits   405 lines   4 crates name it  features/archive/series.rs  <- gate_land_carry gate_land_filing gate_plan gate_task_add
+  2 commits    92 lines   2 crates name it  features/archive/backfill_parts.rs  <- gate_land_filing gate_record
+  2 commits   208 lines   6 crates name it  features/archive/request.rs  <- gate_arbiter gate_core gate_land_filing gate_land_hand_in gate_plan gate_task_add
+  2 commits    77 lines   0 crates name it  features/archive/series/parts.rs
+  1 commits    97 lines   1 crates name it  procedure/found_by.rs  <- gate_program_rest
+  1 commits   308 lines   4 crates name it  ledger/cost.rs  <- check_rounds gate_process_checks gate_review_ledger guard_tree_rules
+  1 commits    26 lines   4 crates name it  features/refusal.rs  <- event_log gate_arbiter guard_session queue
+  1 commits    44 lines   2 crates name it  features/stood.rs  <- gate_checks gate_review_owed
+  1 commits   120 lines   2 crates name it  features/work_type.rs  <- gate_land_carry gate_task_add
+  1 commits   148 lines   2 crates name it  features/lookup/task.rs  <- gate_land_carry gate_task_add
+  1 commits   127 lines   1 crates name it  features/archive/less.rs  <- gate_land_carry
+  1 commits   166 lines   0 crates name it  features/archive/merge/flat.rs
+  1 commits   120 lines   0 crates name it  features/archive/series/once.rs
+## l7r_hooks: 2653 library lines, 27 crates name it, 69 above, 24 commits edit it
+ 12 commits   616 lines   6 crates name it  guards/feature_approval_hooks.rs  <- gate_author gate_checks gate_review_owed guard guard_run_state guard_tree_rules
+  7 commits   771 lines   5 crates name it  guards/conflict_marker_hooks.rs  <- gate_checks gate_land_hand_in gate_task_brief guard guard_tree_rules
+  7 commits   779 lines   9 crates name it  guards/house_style_hooks.rs
+  3 commits   153 lines   3 crates name it  protocol/timing.rs  <- guard guard_builders guard_questions
+  3 commits    89 lines   1 crates name it  guards/feature_approval_hooks/overflow.rs  <- gate_author
+  2 commits   234 lines  10 crates name it  protocol.rs
+  1 commits    11 lines   0 crates name it  lib.rs
+## l7r_tree_walk: 8819 library lines, 13 crates name it, 84 above, 24 commits edit it
+ 11 commits   994 lines   9 crates name it  tree.rs
+  7 commits   445 lines   2 crates name it  tree/git.rs  <- guard_command_rules guard_tree_rules
+  6 commits   441 lines   6 crates name it  tree/written.rs  <- event_log guard_builders guard_command_rules guard_run_state guard_session guard_tree_rules
+  5 commits   703 lines   2 crates name it  tree/program.rs  <- guard_command_rules guard_tree_rules
+  5 commits   207 lines   4 crates name it  tree/steps.rs  <- guard_command_rules guard_run_state guard_tree_rules hooks
+  5 commits   749 lines   0 crates name it  tree/py_c.rs
+  4 commits   248 lines   1 crates name it  tree/verdict.rs  <- guard_tree_rules
+  4 commits   423 lines   0 crates name it  tree/python.rs
+  4 commits    60 lines   2 crates name it  tree/class.rs  <- guard_command_rules guard_tree_rules
+  3 commits   219 lines   0 crates name it  tree/unsure.rs
+  3 commits   933 lines   0 crates name it  tree/bind.rs
+  3 commits    65 lines   2 crates name it  tree/carried.rs  <- guard_builders guard_command_rules
+  3 commits   379 lines   0 crates name it  tree/quoted.rs
+  2 commits     5 lines   0 crates name it  lib.rs
+  2 commits   272 lines   4 crates name it  parked.rs  <- gate_task_tick guard_run_state queue set_down
+  2 commits    58 lines   4 crates name it  tree/posix.rs  <- guard_command_rules guard_run_state guard_tree_rules hooks
+  2 commits   220 lines   3 crates name it  tree/marks.rs  <- guard_builders guard_run_state guard_tree_rules
+  2 commits    79 lines   0 crates name it  tree/make_dir.rs
+  2 commits   259 lines   0 crates name it  tree/split.rs
+  2 commits    70 lines   0 crates name it  tree/redirect.rs
+  2 commits    27 lines   0 crates name it  tree/moves.rs
+  2 commits    57 lines   6 crates name it  tree/head.rs  <- guard_builders guard_command_rules guard_run_state guard_session guard_tree_rules hooks
+  2 commits    59 lines   0 crates name it  tree/step.rs
+  2 commits   115 lines   0 crates name it  tree/cdpath.rs
+  2 commits   142 lines   0 crates name it  tree/quoted/cases.rs
+  2 commits   455 lines   0 crates name it  tree/program/uses.rs
+  2 commits   647 lines   0 crates name it  tree/program/parse.rs
+  2 commits   180 lines   0 crates name it  tree/program/root.rs
+  2 commits    30 lines   1 crates name it  tree/written/acts.rs  <- hooks
+  1 commits   179 lines   2 crates name it  tree/git_run.rs  <- guard_command_rules guard_tree_rules
+  1 commits    99 lines   1 crates name it  tree/written/git_writes.rs  <- guard_tree_rules
+## l7r_lane: 9496 library lines, 40 crates name it, 59 above, 98 commits edit it
+ 29 commits   450 lines  18 crates name it  tiers.rs
+ 11 commits   453 lines  18 crates name it  lane_log/write.rs
+  9 commits   670 lines  10 crates name it  pool_hold.rs
+  9 commits   433 lines  10 crates name it  lane_log/tail.rs
+  8 commits   117 lines   5 crates name it  builder_auto.rs  <- gate_lane_watch gate_measure_sampler gate_measure_time gate_task_brief queue
+  8 commits   309 lines  13 crates name it  lane_wake.rs
+  7 commits   943 lines  22 crates name it  lane_log.rs
+  6 commits   312 lines   1 crates name it  wait_for.rs  <- guard_questions
+  6 commits   397 lines  13 crates name it  repair_type.rs
+  6 commits    23 lines   0 crates name it  lib.rs
+  6 commits    50 lines   5 crates name it  lane_wake/agent.rs  <- gate_lane_batch gate_lane_dispatch gate_lane_watch guard_builders queue
+  6 commits   299 lines   8 crates name it  lane_wake/reading.rs  <- gate_lane gate_lane_base gate_lane_dispatch gate_lane_watch gate_task_add gate_task_brief guard_builders queue
+  5 commits    98 lines   5 crates name it  compiler_places.rs  <- gate_lane gate_lane_tier gate_lane_watch gate_measure_sampler gate_rustc
+  5 commits    51 lines   2 crates name it  map_work.rs  <- gate_ci gate_rustc
+  5 commits    64 lines   5 crates name it  validation.rs  <- gate_lane gate_lane_dispatch gate_lane_runner gate_lane_snapshot gate_lane_watch
+  5 commits   188 lines   2 crates name it  deliberate.rs  <- gate_lane_watch guard_builders
+  5 commits   415 lines   4 crates name it  lane_wake/heartbeat.rs  <- gate_lane gate_lane_dispatch gate_lane_watch guard_builders
+  5 commits   590 lines   5 crates name it  pool_hold/run.rs  <- gate_lane gate_lane_dispatch gate_lane_watch gate_task_brief queue
+  4 commits   175 lines   4 crates name it  lane_wake/watchdog.rs  <- gate_lane gate_lane_watch guard_builders guard_run_state
+  4 commits    57 lines   2 crates name it  lane_log/built.rs  <- gate_lane_snapshot gate_lane_tier
+  4 commits   110 lines   2 crates name it  pool_hold/reviewer.rs  <- gate_plan_procedure queue
+  4 commits    86 lines   4 crates name it  task_refs/deleted.rs  <- gate_land_carry gate_lane_batch gate_lane_snapshot gate_task_brief
+  3 commits   105 lines  11 crates name it  task_refs.rs
+  3 commits   134 lines   2 crates name it  fix_task.rs  <- gate_reviews queue
+  3 commits   224 lines   2 crates name it  lane_wake/silent.rs  <- gate_lane_dispatch queue
+  3 commits    32 lines   3 crates name it  lane_wake/dispatcher.rs  <- gate_lane_dispatch gate_lane_runner queue
+  3 commits    69 lines   3 crates name it  lane_log/kept.rs  <- gate_lane gate_task_brief queue
+  2 commits   201 lines   8 crates name it  lane_hold.rs  <- gate_lane gate_lane_base gate_lane_batch gate_lane_dispatch gate_lane_watch gate_task_tree guard_builders guard_upkeep
+  2 commits    96 lines   3 crates name it  handover.rs  <- gate_lane_dispatch gate_measure_session guard_builders
+  2 commits    67 lines   7 crates name it  class_tags.rs  <- gate_land_hand_in gate_lane_dispatch gate_lane_tier gate_measure_where gate_task_add guard_questions queue
+  2 commits   321 lines   5 crates name it  queue_line.rs  <- gate_plan_procedure gate_task_add gate_task_brief gate_task_tree queue
+  2 commits   220 lines   3 crates name it  lane_wake/owed.rs  <- gate_lane_dispatch gate_lane_watch guard_builders
+  2 commits    74 lines   1 crates name it  lane_wake/ancestry.rs  <- gate_lane_watch
+  2 commits    65 lines   4 crates name it  lane_wake/briefing.rs  <- gate_lane gate_lane_dispatch gate_task_base queue
+  2 commits   272 lines   2 crates name it  lane_wake/watchdog/guard.rs  <- gate_lane_watch guard_builders
+  2 commits   184 lines   4 crates name it  lane_log/promotion.rs  <- gate_lane gate_lane_tier gate_lane_watch gate_rustc
+  2 commits    82 lines   3 crates name it  pool_hold/first.rs  <- gate_land_hand_in gate_rustc queue
+  2 commits    84 lines   2 crates name it  pool_hold/named.rs  <- gate_lane_watch gate_task_brief
+  2 commits   117 lines   2 crates name it  pool_hold/on.rs  <- gate_task_brief queue
+  2 commits    92 lines   2 crates name it  pool_hold/detection.rs  <- gate_lane gate_task_add
+  1 commits   128 lines   4 crates name it  owed_due.rs  <- gate_lane_watch guard_builders guard_questions guard_upkeep
+  1 commits   132 lines   2 crates name it  respawn.rs  <- gate_lane_dispatch guard_builders
+  1 commits   137 lines   3 crates name it  clone_refused.rs  <- gate_lane_watch gate_task_tree queue
+  1 commits    82 lines   2 crates name it  lane_log/follow.rs  <- gate_lane_base gate_lane_watch
+  1 commits   116 lines   3 crates name it  lane_log/built/bases.rs  <- gate_lane_snapshot gate_lane_tier gate_task_brief
+  1 commits   108 lines   0 crates name it  lane_log/tail/shelf.rs
+  1 commits    64 lines   2 crates name it  pool_hold/ended.rs  <- gate_task_brief queue
+## l7r_lane_facts: 1669 library lines, 39 crates name it, 83 above, 17 commits edit it
+  5 commits   271 lines  25 crates name it  knobs.rs
+  5 commits   191 lines   8 crates name it  context.rs  <- event_log gate_measure_session gate_measure_time guard_builders guard_command_rules guard_session queue set_down
+  4 commits   101 lines   7 crates name it  switches.rs  <- gate_checks gate_ci gate_lane_dispatch gate_task_tick guard_tree_rules lane queue
+  4 commits   346 lines  10 crates name it  builder_brief.rs
+  3 commits   121 lines   5 crates name it  builder_brief/live.rs  <- event_log gate_plan_procedure gate_task_brief guard_questions set_down
+  2 commits    31 lines   2 crates name it  tree_memory.rs  <- gate_measure_sampler guard_builders
+  2 commits    14 lines   0 crates name it  lib.rs
+  2 commits   190 lines   3 crates name it  knobs/list.rs  <- gate_ci gate_lane_dispatch lane
+  2 commits    16 lines   1 crates name it  builder_brief/scratch.rs  <- guard_builders
+  1 commits    60 lines   7 crates name it  launched.rs  <- gate_lane_dispatch gate_task_base gate_task_tree guard_session lane queue set_down
+  1 commits    88 lines   3 crates name it  wait_cond.rs  <- guard_command_rules guard_questions lane
+  1 commits    71 lines   3 crates name it  session_proc.rs  <- gate_lane_watch guard_builders queue
+  1 commits    93 lines  15 crates name it  agent.rs
+  1 commits    36 lines  10 crates name it  runner.rs
+  1 commits    40 lines   7 crates name it  ref_names.rs  <- event_log gate_land_carry gate_land_hand_in gate_lane gate_measure_time gate_task_tree lane
+## l7r_event_log: 3565 library lines, 26 crates name it, 55 above, 19 commits edit it
+ 12 commits   829 lines  22 crates name it  guards/event_log_hooks.rs
+  7 commits   603 lines   3 crates name it  guards/event_log_hooks/filed.rs  <- gate_measure_session gate_review_ledger guard_tree_rules
+  7 commits   545 lines   3 crates name it  guards/event_log_hooks/fields.rs  <- gate_measure_where gate_pages guard_command_rules
+  6 commits   176 lines   7 crates name it  agents.rs  <- gate_measure_session gate_review_ledger guard_builders guard_questions guard_tree_rules queue set_down
+  4 commits   229 lines   0 crates name it  guards/event_log_hooks/dispatches.rs
+  4 commits   197 lines   0 crates name it  guards/event_log_hooks/reversal.rs
+  3 commits   176 lines   2 crates name it  guards/event_log_hooks/buckets.rs  <- gate_measure_usage gate_measure_where
+  3 commits   269 lines   4 crates name it  guards/event_log_hooks/read.rs  <- gate_arbiter gate_measure_session gate_measure_where guard_command_rules
+  3 commits   112 lines   0 crates name it  guards/event_log_hooks/soft_cap.rs
+  2 commits     9 lines   0 crates name it  lib.rs
+  2 commits   108 lines   0 crates name it  guards/event_log_hooks/launch.rs
+  2 commits   312 lines   0 crates name it  guards/event_log_hooks/reversal/index.rs
+## l7r_base: 11321 library lines, 81 crates name it, 87 above, 92 commits edit it
+ 19 commits   522 lines  35 crates name it  tool.rs
+ 14 commits    61 lines   0 crates name it  lib.rs
+ 11 commits   196 lines  49 crates name it  spawn.rs
+  9 commits   463 lines  44 crates name it  builder_pool.rs
+  8 commits   124 lines  42 crates name it  names.rs
+  7 commits   399 lines   8 crates name it  shape.rs  <- event_log guard_builders guard_command_rules guard_questions guard_run_state guard_tree_rules hooks tree_walk
+  7 commits   185 lines  29 crates name it  escape.rs
+  6 commits   359 lines  19 crates name it  make.rs
+  5 commits   126 lines   2 crates name it  pids.rs  <- gate_measure_sampler gate_task_tree
+  5 commits   786 lines   3 crates name it  wait.rs  <- check_rounds guard_command_rules guard_session
+  4 commits   140 lines  54 crates name it  regex.rs
+  3 commits   152 lines  10 crates name it  arena.rs
+  3 commits   196 lines  13 crates name it  plan_text.rs
+  3 commits   170 lines  16 crates name it  untracked.rs
+  3 commits    70 lines  15 crates name it  work_base.rs
+  3 commits   152 lines  36 crates name it  env.rs
+  3 commits    58 lines   4 crates name it  harness.rs  <- check_rounds gate_measure_session gate_measure_time gate_review_ledger
+  3 commits   321 lines  45 crates name it  py_text.rs
+  3 commits   150 lines   8 crates name it  soft_cap.rs  <- event_log gate_lane gate_lane_dispatch gate_measure_usage gate_task_brief guard_builders guard_run_state lane
+  3 commits    83 lines   5 crates name it  transcript/backward.rs  <- gate_lane_dispatch guard_questions guard_run_state lane lane_facts
+  2 commits   304 lines  62 crates name it  layout.rs
+  2 commits   196 lines   7 crates name it  spelled.rs  <- guard_builders guard_command_rules guard_run_state guard_session guard_tree_rules hooks tree_walk
+  2 commits   274 lines  43 crates name it  log.rs
+  2 commits   413 lines  12 crates name it  session.rs
+  2 commits    44 lines   1 crates name it  light_builds.rs  <- guard_builders
+  2 commits   198 lines  11 crates name it  change_kind.rs
+  2 commits   330 lines   3 crates name it  kept_file.rs  <- gate_task_base lane queue
+  2 commits   102 lines   5 crates name it  once.rs  <- guard_questions guard_run_state guard_session guard_upkeep set_down
+  2 commits    48 lines   0 crates name it  poll.rs
+  2 commits    40 lines   4 crates name it  settings.rs  <- gate_ci gate_core gate_review_owed lane_facts
+  2 commits   177 lines   6 crates name it  blocked.rs  <- gate_archive gate_record gate_research gate_uncited guard_run_state records
+  2 commits    45 lines   2 crates name it  escape/edit.rs  <- guard_command_rules guard_tree_rules
+  2 commits   174 lines   1 crates name it  escape/search.rs  <- hooks
+  2 commits   211 lines   2 crates name it  transcript/grown.rs  <- guard_builders set_down
+  1 commits   296 lines  29 crates name it  pyjson.rs
+  1 commits    88 lines   8 crates name it  signal.rs  <- gate_diffrun gate_land_run gate_lane_dispatch gate_lane_runner gate_measure_sampler gate_pages gate_rustc guard_upkeep
+  1 commits   123 lines  11 crates name it  html_text.rs
+  1 commits    39 lines   2 crates name it  typed_cost.rs  <- gate_checks guard
+  1 commits    46 lines   5 crates name it  kept_tree.rs  <- guard_command_rules guard_run_state guard_session guard_tree_rules guard_upkeep
+  1 commits    60 lines   9 crates name it  sha1.rs
+  1 commits    42 lines   1 crates name it  os_lock.rs  <- gate_rustc
+  1 commits   110 lines   7 crates name it  listed.rs  <- check_rounds gate_record guard guard_questions guard_run_state guard_tree_rules hooks
+  1 commits   241 lines  27 crates name it  tempdir.rs
+  1 commits   249 lines   1 crates name it  url_host.rs  <- gate_research
+  1 commits    67 lines   8 crates name it  usage.rs  <- check_rounds gate_cohort gate_core gate_land_run gate_research gate_review_ledger gate_task_tick gate_tree
+  1 commits   167 lines   3 crates name it  transcript.rs  <- gate_lane_dispatch gate_measure_session hooks
+  1 commits   343 lines  33 crates name it  iso.rs
+  1 commits    27 lines   1 crates name it  kept_text.rs  <- lane_facts
+  1 commits    80 lines   3 crates name it  held.rs  <- gate_checks gate_plan gate_program_rest
+  1 commits    31 lines  18 crates name it  tooling_home.rs
+  1 commits    34 lines  12 crates name it  state.rs
+  1 commits   205 lines   1 crates name it  difflib.rs  <- guard_session
+  1 commits   262 lines  27 crates name it  sha256.rs
+  1 commits    33 lines   5 crates name it  cited_url.rs  <- gate_archive gate_bundle gate_research guard_run_state guard_tree_rules
+  1 commits   117 lines   0 crates name it  tempdir/signals.rs
+  1 commits   658 lines   1 crates name it  suite_tools/pylex.rs  <- guard
+  1 commits   198 lines   0 crates name it  shape/bodies.rs
+  1 commits    33 lines   2 crates name it  escape/made.rs  <- guard_command_rules guard_tree_rules
+  1 commits   503 lines   2 crates name it  make/detached.rs  <- guard_command_rules guard_run_state
