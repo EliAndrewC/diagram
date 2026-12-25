@@ -33,7 +33,7 @@ this `guide/` folder.
 |  | `owed/built_inside.rs` (494 T79): `make owed`'s lines for each task open on `develop` under the ticked host whose plan section says `Built here:` of it, with its `make tick`; one `staging` holds ticked passed over |  |
 |  | `review_round_hooks` (T045) - a later spec-fidelity round reads the diff, routed to its twin; |
 |  | `make_only_hooks` (T028) - every operation goes through make; |
-|  | `guard_file_hooks` (T029) - an edit of a guard file is deliberate; |
+|  | `guard_file_hooks` (T029) - an edit of a guard file is deliberate; `recipe.rs` (524 T91) finds a recipe comment wherever in its command it stands; |
 |  | `record_edit_hooks` (T011, T86) - an edit of an assembled page moved to its fragment, a page frozen while its checks run, a held plan refused, with `record_edit_gate` (T053) its no-process prefilter; |
 |  | `check_bundle_hooks` (T043, T86) - a record check reads a bundle, counted in the check state, `own.rs` the task it serves, whose verdict decide-first reads (449 T258); |
 |  | `checks_hooks` (T048, T86) - a check's launch and return recorded; |

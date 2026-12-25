@@ -32,6 +32,14 @@
     {
       "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
       "citation": "// PROCESS: RECIPE_COMMENT_NEVER_RUNS.tree_scanned"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks/recipe.rs",
+      "citation": "// PROCESS: RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks/recipe.rs",
+      "citation": "// PROCESS: RECIPE_COMMENT_NEVER_RUNS.safe_forms_pass"
     }
   ],
   "named_by": [
@@ -48,6 +56,7 @@
     "docs/records/measurements/2026-12-24/citation-trials/RECIPE_COMMENT_NEVER_RUNS.md",
     "docs/records/review-ledger/2026-12-120.md",
     "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+    "rust/guard/command_rules/src/guards/guard_file_hooks/recipe.rs",
     "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
     "tests/hooks/test-guard-file-hooks.sh"
   ],
@@ -125,6 +134,14 @@
     {
       "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
       "rule": "RECIPE_COMMENT_NEVER_RUNS.tree_scanned"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks/recipe.rs",
+      "rule": "RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks/recipe.rs",
+      "rule": "RECIPE_COMMENT_NEVER_RUNS.safe_forms_pass"
     },
     {
       "file": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",

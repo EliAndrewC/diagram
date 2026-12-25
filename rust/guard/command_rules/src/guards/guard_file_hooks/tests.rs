@@ -359,6 +359,94 @@ fn a_comment_over_several_lines_that_runs_nothing_passes() {
 }
 
 #[test]
+fn a_recipe_comment_is_found_wherever_in_its_recipe_it_stands() {
+    // Asserts RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing.
+    let fires = [
+        "\t-: \"`b`\"",
+        "\t+: \"`b`\"",
+        "\t@-+ : \"`b`\"",
+        "\t- @: \"`b`\"",
+        "\ttrue; : \"`b`\"",
+        "\ttrue && : \"$$(b)\"",
+        "\tfalse || : \"$${b}\"",
+        "\ttrue | : \"`b`\"",
+        "\ttrue & : \"`b`\"",
+        "\tif true; then : \"`b`\"; fi",
+        "\tfor x in a; do : \"`b`\"; done",
+        "\t! : \"`b`\"",
+        "\t{ : \"`b`\"; }",
+        "\t(: \"`b`\")",
+        "\t(true); : \"`b`\"",
+        "\tA=1 : \"`b`\"",
+        "\tA=\"$$(c d)\"e : \"`b`\"",
+        "\tcase a in a) : \"`b`\";; esac",
+        "\tx=$$(case a in a) true;; esac; : \"`b`\")",
+        "\techo \"$$(: \"`b`\")\"",
+        "\techo `: \"$$(b)\"`",
+        "\t$(Q): \"`b`\"",
+        "\t$(call run,$(X)) ; : \"`b`\"",
+        "\t${Q} : \"`b`\"",
+        "\techo $@ $$x \\; '; \"' \"a \\\" $$y\" $${z:-'}'\"}\"} a#b; : \"`b`\"",
+        "\techo \"$${z:-it's}\" \\\u{e9}; : \"`b`\"",
+        "x: ; : \"`b`\"",
+        "x y: z; @true; : \"`b`\"",
+    ];
+    for line in fires {
+        assert_eq!(recipe_hazards(line), [format!("1: {}", line.trim())]);
+    }
+    // The line told is the comment's own, once.
+    let later = "x:\n\ttrue; \\\n\t  : \"`b`\"; \\\n\techo; : \"`b`\"; : \"`c`\"\n";
+    let told: Vec<String> = recipe_hazards(later)
+        .iter()
+        .filter_map(|h| h.split(':').next().map(str::to_owned))
+        .collect();
+    assert_eq!(told, ["3", "4"]);
+    let shell = ".ONESHELL:\nx:\n\ttrue # it's\n\ttrue; : \"`b`\"\n";
+    assert_eq!(recipe_hazards(shell), ["4: true; : \"`b`\""]);
+    // A `define` a recipe can use whole, its lines tabbed or not.
+    let canned = "define A\n@: \"`b`\"\ntrue; \\\n: \"`b`\"\n\ttrue; : \"`b`\"\nendef\noverride define B =\ntrue; : \"`b`\"\nendef\nC = a; : \"`b`\"";
+    let told: Vec<String> = recipe_hazards(canned)
+        .iter()
+        .filter_map(|h| h.split(':').next().map(str::to_owned))
+        .collect();
+    assert_eq!(told, ["2", "4", "5", "8"]);
+    // An Edit's new text that begins inside a string, or partway through a command.
+    let inside = "\tand so'; \\\n\t: \"`b`\"";
+    assert_eq!(recipe_hazards(inside), ["2: : \"`b`\""]);
+    let partway = "done; \\\n\ttrue; : \"`b`\"";
+    assert_eq!(recipe_hazards(partway), ["2: true; : \"`b`\""]);
+    let d = world("later-in-a-command");
+    let edit = edit(&p(&d, "a.mk"), fires[4]);
+    assert!(refused(&edit, "COMMAND SUBSTITUTION"));
+}
+
+#[test]
+fn a_quoted_colon_and_a_substitution_meant_to_run_are_no_recipe_comment() {
+    // Asserts RECIPE_COMMENT_NEVER_RUNS.safe_forms_pass.
+    let safe = [
+        "\techo '; : \"`b`\"'",
+        "\techo \"; : \"`b`",
+        "\techo : \"`b`\"",
+        "\ttrue # ; : \"`b`\"",
+        "\ttrue; : \"\\`b\\` \\$$(c)\"",
+        "\ttrue; : '`b`'",
+        "\ttrue; : \"a note\"; echo \"$$(date)\"",
+        "\ttrue; :; echo \"`b`\"",
+        "\techo $${x:-; : \"`b`\"}",
+        "\techo $(call f,; : \"`b`\")",
+        "\techo $(unclosed ; : \"`b`\"",
+        "\t",
+        "\ttrue \\",
+        "\techo $",
+        "X = a ; : \"`b`\"",
+        "# x: ; : \"`b`\"",
+    ];
+    for line in safe {
+        assert_eq!(recipe_hazards(line), Vec::<String>::new());
+    }
+}
+
+#[test]
 fn no_recipe_comment_in_the_repository_would_run() {
     // Asserts RECIPE_COMMENT_NEVER_RUNS.tree_scanned.
     let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../..");
@@ -371,6 +459,13 @@ fn no_recipe_comment_in_the_repository_would_run() {
         })
         .collect();
     assert_eq!(bad, Vec::<String>::new());
+    // The scan reaches the Makefile's comments that stand after a `;`: given a backtick, each line holding one is told.
+    let text = std::fs::read_to_string(format!("{root}/Makefile")).unwrap();
+    let text = text.replace("; : \"", "; : \"`b` ");
+    let told = recipe_hazards(&text);
+    let later: Vec<&str> = text.lines().filter(|l| l.contains("; : \"`b`")).collect();
+    assert_eq!(told.len(), later.len());
+    assert!(later.iter().zip(&told).all(|(l, t)| t.ends_with(l.trim())));
 }
 
 #[test]
