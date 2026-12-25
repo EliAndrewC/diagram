@@ -10,10 +10,10 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T08 [kind: docs/map] What of diagram#58 waited, after T03: each `WAITS ON:` line of queue C's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
+- [x] T08 [kind: docs/map] What of diagram#58 waited, after T03: each `WAITS ON:` line of queue C's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
       research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: no `WAITS ON:` line of the handoff is left open; `make record-owed` names no unit of the changed questions
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. what of diagram#58 waited is in: chapter 91 of Qingbai leichao read into the new 0589 (China's half of 0530) and 0546, every WAITS ON line of queue C closed (briefs/f1-handoff.md, Session T08); past their round caps and read by the session, not an agent: the last changes to 0530, 0546 and 0589
 - [ ] T09 [kind: docs/map] The reply on diagram#58, after T03 and T08: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades, ranks and kinds found and empty, the house's cut, an evening's charges by rank, what kept a term from ending, that the setting makes the trade illegal, and what is still open, the canon beside (D1, D4, D5, D7; FR-001, FR-002, FR-006 to FR-011, FR-014)
       research: rendering
       verify: the reply is on diagram#58

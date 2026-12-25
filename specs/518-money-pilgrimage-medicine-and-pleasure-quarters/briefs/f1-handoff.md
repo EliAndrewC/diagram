@@ -113,3 +113,17 @@ The brief allows one round and one more, and both were run. Seven units of this 
 - `qingbai-leichao-091`: no tree has an entry for it or ever read it (0 attempts). It is no longer a wait on another tree but the one thing left of T08: read it for 0530 (Shanghai's second grade, a night itemized; Beijing, Hankou, Canton), 0546 (Suzhou), or say it is silent.
 - T04 has nothing waiting: Okura and Tanaka's heads are in 0531, 0532 and 0540, both archive keys ran.
 - Drafts for the coordinating session: the reply on diagram#56 and a follow-up on diagram#60.
+
+## Session T08
+
+2026-12-24, `pages6`. Every WAITS ON and FOR THE MERGE line of queue C is closed.
+
+- `qingbai-leichao-091` needed no key: chapter 91 is cited through the standing `qingbai-leichao-daizhige`, widened. The lines of S5, S6, S6b, c3-checks.md and this file that wait on it are answered.
+- SECTION=0589/what-did-an-evening-with-a-courtesan-cost-in-china: NEW, China's half split out of 0530, which had no room. ATTESTED: Shanghai's grades (the second itemized, 6 dollars), Beijing 1897-98 and after 1900, Mukden, Wuhu, Chongqing, Xiamen, Nanchang, Changsha about 1911. ATTESTED ONLY FOR: Canton's great houses (coin not named), Hankou's feasts and calls, Ming stories, one memoir (Shen Fu, Canton's boats, 4 dollars, 1794), Hangzhou's presents in the 1200s. SILENT: a bill as paid.
+- SECTION=0546/what-did-it-cost-to-buy-out-a-courtesans-contract: Suzhou's self-redemption (no sum), Shanghai's advances, a novel's 300 taels, the 500 asked of Shen Fu (coin not named). 0530 keeps Japan and points to 0589; 0538 links to it.
+- `oshioki-reiruishu-1466438`: frames 49 and 59 and the dice use are added (S5's FOR THE MERGE).
+- NEW KEY: `fusheng-liuji-wikisource` (51210), chapters 4 and 1. The year is 1794 by chapter 1; the birthday in chapter 4, by the usual count of ages, would make it a year earlier. 0589 says both.
+- IMPLEMENTATION-CHECK LINE, 0589: no code implements it - consumed by gm-assistant's money skill; searched: `grep -rnIiE 'courtesan|pleasure quarter' l7r pool`, in .rs, .py, .md and .json files: no hit outside the glossary.
+- LEAD: 0538 could take more feast prices from the same collection.
+- PAST THE ROUND CAP, not read again by an agent but by this session against the saved source text: 0530 and 0546 (record-format); 0546's note `jpm-three-hundred` (one bracketed gloss; quote-check, translation-check); 0589's sentence on the birthday (quote-check, record-format).
+- Owed, come with develop and not this session's: translation-check on 0104, 0417, 0483, 0485, 0519, 0537 (three) and 0579.
