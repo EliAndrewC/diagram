@@ -411,6 +411,8 @@
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/history.md",
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/refs.json",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
+    "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/audits/dead-builds.md",
     "docs/process/audits/disk-sweep-hourly.md",

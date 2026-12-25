@@ -1,0 +1,2 @@
+# 2026-12-25T06-41-18Z, the container created 2026-12-17 13:15:37
+sh docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/measurements/kept-caches.sh

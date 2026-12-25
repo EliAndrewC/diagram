@@ -67,6 +67,8 @@
     }
   ],
   "named_by": [
+    "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
+    "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/refs.json",
     "docs/process/COMPILER_PLACES_SHARED/history.md",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",

@@ -1,0 +1,23 @@
+{
+  "label": "RULED",
+  "summary": "The build caches are kept in folders of the main checkout on the host, so a rebuilt container starts with them",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a new container is created: whether each cache is mounted, and holds files older than the container"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "the container-mounts line of the root CLAUDE.md, which /host-scripts/launch-container.sh reads when it creates a container"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "measurements/kept-caches.sh says of each cache whether it is mounted, whether its folder stands, and how many of its files are older than the container, recorded under measurements/results/"
+    }
+  ]
+}

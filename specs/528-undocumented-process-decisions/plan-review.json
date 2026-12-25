@@ -4767,6 +4767,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T83": {
+   "section_sha256": "f8b76984b705953029c272c0bfc9bfe05fb71d51645f38ac471b1a43ff9d1b38",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A new ident BUILD_CACHE_OUTLIVES_CONTAINER with one rule, caches_on_host_mount",
+     "class": "within",
+     "why": "The request asks that an undocumented choice become a new ident or a new rule; FR-003."
+    },
+    {
+     "id": "D2",
+     "summary": "Four existing idents weighed and set aside, the reasons kept in history.md",
+     "class": "within",
+     "why": "This is the check for an existing decision the GM asked for on 2026-12-24 at 11:58 PM; FR-003's placement checklist."
+    },
+    {
+     "id": "D3",
+     "summary": "The finding corrected: the GM's words for the cargo cache are named by commit, none were found for the tool builds and the card says so",
+     "class": "within",
+     "why": "FR-004: a reason comes from a named source, or the files say it is not recorded."
+    },
+    {
+     "id": "D4",
+     "summary": "Cited at the mount line, .gitignore, container.md and setup-dev-env.sh, two of which the checker does not read",
+     "class": "within",
+     "why": "FR-005: the code and documents that carry the finding cite it."
+    },
+    {
+     "id": "D5",
+     "summary": "The stale statement in container.md and setup-dev-env.sh of what a rebuild keeps is corrected, in comments and documents alone",
+     "class": "within",
+     "why": "The request asks for the current state to be documented; FR-006 allows documents and comments."
+    },
+    {
+     "id": "D6",
+     "summary": "A self-assessment measurement and its first run, which records the tool builds as not mounted",
+     "class": "within",
+     "why": "States the current state of the decision, which the request asks for; changes no tool."
+    },
+    {
+     "id": "D7",
+     "summary": "The changed passage: the tool-build folder now exists but is empty, so the next container starts with no tool builds unless they are copied in; left unfixed here and filed as 527 T80",
+     "class": "within",
+     "why": "FR-006 says a fault found becomes a task and no tool's behavior changes here. The fault is stated and filed, and the reworded text narrows nothing."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -5162,6 +5212,18 @@
   },
   "### T74 Approach (checklist part A)": {
    "sha256": "e49da9305d41063f37cf8f4fe81089d11abb51335d0b455e174cc507763c355c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T83 (survey finding 23.3: the build caches mounted from the host, stated by no card and cited nowhere)": {
+   "sha256": "4a951169b02d5aa45de9d85909a7a9fe6aacffb8a3f22812cd9b5d4190a72923",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T83 Approach (checklist part A)": {
+   "sha256": "935db37d7aa6e3938f0c022848952044c52fdd435e8ca1d7fbdd88c9fdf19e49",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -10362,6 +10424,110 @@
      "summary": "citations in the root CLAUDE.md, .claude/workflows and Python or YAML files are read by no check; said in why.md and filed as S17",
      "class": "within",
      "why": "FR-006 changes no tool's behavior and makes a fault found a task; S17 is that task, landing before T91."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T83 (survey finding 23.3: the build caches mounted from the host, stated by no card and cited nowhere)",
+    "### T83 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-new-ident",
+     "summary": "Document the finding as a new ident, BUILD_CACHE_OUTLIVES_CONTAINER, with one rule, caches_on_host_mount, covering both mounted folders",
+     "class": "within",
+     "why": "The request asks for exactly this: things done that are effectively a new process decision 'should result in a new ident'. One rule covers both mounts of the finding; neither is dropped."
+    },
+    {
+     "id": "D2-placement",
+     "summary": "Four existing idents weighed by the placement checklist and set aside, reasons in history.md",
+     "class": "within",
+     "why": "FR-003 places by that checklist, and the GM's second message asks to check whether a decision already exists in another."
+    },
+    {
+     "id": "D3-reasons-sourced",
+     "summary": "The cargo cache's reason is taken from the GM's words in commit 3c35ba993e; the tool builds' from two sessions' messages, saying no words of the GM's were found",
+     "class": "within",
+     "why": "FR-004: a named source for each reason, and what is not recorded is said to be so. The survey finding is corrected, not narrowed."
+    },
+    {
+     "id": "D4-current-state",
+     "summary": "The files say the tool-builds mount is declared but not yet in effect",
+     "class": "within",
+     "why": "The request is to 'document the current state of it'; stating the mount as working would not."
+    },
+    {
+     "id": "D5-citations",
+     "summary": "Cite at the mount line, .gitignore, container.md and setup-dev-env.sh, though the checker reads only the last two; correct the two that said a rebuild keeps only the repository and ~/.claude",
+     "class": "within",
+     "why": "FR-005 asks for citation where the finding is carried; citing beyond what the checker reads is wider, not narrower. Correcting stale statements is documenting the current state, in documents and comments alone (FR-006)."
+    },
+    {
+     "id": "D6-measurement-script",
+     "summary": "The ident carries a self-assessment script, measurements/kept-caches.sh, and its first run",
+     "class": "within",
+     "why": "Part of the ident's own files; no tool's behavior changes, as FR-006 requires."
+    },
+    {
+     "id": "D7-missing-source-filed",
+     "summary": "The missing /diagram/.tools-cache, which makes the launcher skip the mount, is not fixed here but filed as 527 T80",
+     "class": "within",
+     "why": "FR-006 settles it: 'a fault found becomes a task'. The GM asked for a documentation task, the fault is filed and is stated in the ident, and the plan says why the task sits in 527."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T83 (survey finding 23.3: the build caches mounted from the host, stated by no card and cited nowhere)",
+    "### T83 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A new ident BUILD_CACHE_OUTLIVES_CONTAINER with one rule, caches_on_host_mount",
+     "class": "within",
+     "why": "The request asks that an undocumented choice become a new ident or a new rule; FR-003."
+    },
+    {
+     "id": "D2",
+     "summary": "Four existing idents weighed and set aside, the reasons kept in history.md",
+     "class": "within",
+     "why": "This is the check for an existing decision the GM asked for on 2026-12-24 at 11:58 PM; FR-003's placement checklist."
+    },
+    {
+     "id": "D3",
+     "summary": "The finding corrected: the GM's words for the cargo cache are named by commit, none were found for the tool builds and the card says so",
+     "class": "within",
+     "why": "FR-004: a reason comes from a named source, or the files say it is not recorded."
+    },
+    {
+     "id": "D4",
+     "summary": "Cited at the mount line, .gitignore, container.md and setup-dev-env.sh, two of which the checker does not read",
+     "class": "within",
+     "why": "FR-005: the code and documents that carry the finding cite it."
+    },
+    {
+     "id": "D5",
+     "summary": "The stale statement in container.md and setup-dev-env.sh of what a rebuild keeps is corrected, in comments and documents alone",
+     "class": "within",
+     "why": "The request asks for the current state to be documented; FR-006 allows documents and comments."
+    },
+    {
+     "id": "D6",
+     "summary": "A self-assessment measurement and its first run, which records the tool builds as not mounted",
+     "class": "within",
+     "why": "States the current state of the decision, which the request asks for; changes no tool."
+    },
+    {
+     "id": "D7",
+     "summary": "The changed passage: the tool-build folder now exists but is empty, so the next container starts with no tool builds unless they are copied in; left unfixed here and filed as 527 T80",
+     "class": "within",
+     "why": "FR-006 says a fault found becomes a task and no tool's behavior changes here. The fault is stated and filed, and the reworded text narrows nothing."
     }
    ]
   }

@@ -120,11 +120,13 @@ if [ "${1:-}" = "--git-config" ]; then
 fi
 
 # ---- --ensure: provision once per container, a no-op every time after --------------------------
+# PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.caches_on_host_mount
 # WHY (2026-10-04): a fresh container ran `make _reference` red with "No module named 'shapely'"
 # because nothing ran this script - it waited on a session to remember. The SessionStart hook in
 # .claude/settings.json now runs `--ensure` on every session start. The STAMP lives in ~/.cache,
-# which a container rebuild wipes along with the pip and apt state it vouches for (only the repo and
-# ~/.claude are bind-mounted), and it holds a hash of this script and the lockfiles, so a re-lock or
+# which a container rebuild wipes along with the pip and apt state it vouches for (of ~/.cache only the
+# build caches CLAUDE.md's container-mounts line names are kept, each where its host folder exists), and it
+# holds a hash of this script and the lockfiles, so a re-lock or
 # a new check here provisions again. The fast path is two file reads and a sha256 - milliseconds.
 # A flock serializes the sessions that start together in a fresh container. Never fails the hook:
 # a failed install prints its log's tail and the command to re-run, then exits 0.

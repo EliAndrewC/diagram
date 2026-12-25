@@ -7,19 +7,7 @@ Each task documents one group of the survey's findings, by `findings/how.md`.
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
-<!-- plan-archive: T14 to T64 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-
-<!-- plan-archive: T67 to T67 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-
-<!-- plan-archive: T70 to T70 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-<!-- plan-archive: T72 to T72 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-<!-- plan-archive: T76 to T81 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-
-### T83 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-<!-- plan-archive: T84 to T71 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
+<!-- plan-archive: T14 to T83 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
 ### T74 Approach (checklist part A)
 
 1. **The goal, in the world.** Someone about to change how a decision is judged reads what was chosen and why, in one place the code names.

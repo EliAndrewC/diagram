@@ -12,6 +12,8 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
+    "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/refs.json",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
     "docs/process/audits/citation-trials/519-T90.md",
     "docs/process/claims-index.json",
