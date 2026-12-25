@@ -556,11 +556,10 @@ impl Land {
 
     // The cohort's fresh block, started after the push because it reports a rate and refuses nothing, so no landing should wait
     // for it: `make cohort` in its own process group. A lock makes a later landing's block wait for a running one instead of
-    // being skipped. The target reads neither `FRESH` nor `JOBS`. Returns the block's log.
+    // being skipped. `N=0` rolls no seed. Returns the block's log.
     fn start_fresh_block(&self) -> Result<PathBuf, String> {
         let gd = self.git_dir()?;
         let log = gd.join("land-fresh.log");
-        let jobs = format!("JOBS={}", (self.cpus.unwrap_or(4) / 2).max(2));
         let sink = std::fs::OpenOptions::new()
             .append(true)
             .create(true)
@@ -575,8 +574,6 @@ impl Land {
             "--no-print-directory",
             "cohort",
             "N=0",
-            "FRESH=48",
-            &jobs,
         ];
         std::os::unix::process::CommandExt::process_group(&mut self.command(&cmd), 0)
             .stdout(sink)

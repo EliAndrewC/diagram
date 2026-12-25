@@ -16,12 +16,7 @@ use l7r_base::testkit::git;
 #[test]
 fn a_running_gate_refuses_a_shell_write_into_the_tree() {
     let w = world("shell");
-    w.make(
-        60,
-        "/usr/bin/make",
-        "--no-print-directory done NO_CUTOFF=1",
-        &w.top,
-    );
+    w.make(60, "/usr/bin/make", "--no-print-directory done", &w.top);
     std::fs::write(w.top.join(".gitignore"), "build/\n").unwrap();
     std::fs::write(w.top.join("l7r/x/a.py"), "a\n").unwrap();
     let run_git = |args: &[&str]| {
@@ -115,12 +110,7 @@ fn a_running_gate_refuses_a_shell_write_into_the_tree() {
 #[test]
 fn a_running_gate_lets_through_what_writes_outside_the_tree() {
     let w = world("outside");
-    w.make(
-        60,
-        "/usr/bin/make",
-        "--no-print-directory done NO_CUTOFF=1",
-        &w.top,
-    );
+    w.make(60, "/usr/bin/make", "--no-print-directory done", &w.top);
     let py = |body: &str| format!("python3 - <<'EOF'\n{body}\nEOF");
     for cmd in [
         // A mode, not a file.

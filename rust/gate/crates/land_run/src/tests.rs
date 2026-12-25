@@ -163,7 +163,7 @@ fn a_red_long_run_stops_before_the_push() {
         "rc",
         "1",
     );
-    fx.answer("make --no-print-directory done NO_CUTOFF=1", "rc", "2");
+    fx.answer("make --no-print-directory done", "rc", "2");
     assert_eq!(land(&fx), Ok(1));
     assert!(fx.said().1.contains("land: make done is red"));
     assert!(!fx.log().contains("sync-with-main.sh"));
@@ -181,12 +181,12 @@ fn the_gate_is_told_the_landing_it_runs_for() {
     );
     let seen = fx.root.join(".git/t84-told");
     let told = seen.clone();
-    fx.does("make --no-print-directory done NO_CUTOFF=1", move |cmd| {
+    fx.does("make --no-print-directory done", move |cmd| {
         let landing = given(cmd, "L7R_GATE_FEATURE") + "|" + &given(cmd, "L7R_GATE_TASKS");
         std::fs::write(&told, landing).unwrap();
         String::new()
     });
-    fx.answer("make --no-print-directory done NO_CUTOFF=1", "rc", "2");
+    fx.answer("make --no-print-directory done", "rc", "2");
     assert_eq!(
         fx.land
             .land(&fx.root.join("specs/449-x"), &tasks(&["T1"]), NOTE),
@@ -207,11 +207,11 @@ fn the_landing_gate_lints_only_its_own_crates() {
     );
     let seen = fx.root.join(".git/t609-lint-own");
     let told = seen.clone();
-    fx.does("make --no-print-directory done NO_CUTOFF=1", move |cmd| {
+    fx.does("make --no-print-directory done", move |cmd| {
         std::fs::write(&told, given(cmd, "LINT_OWN")).unwrap();
         String::new()
     });
-    fx.answer("make --no-print-directory done NO_CUTOFF=1", "rc", "2");
+    fx.answer("make --no-print-directory done", "rc", "2");
     assert_eq!(
         fx.land
             .land(&fx.root.join("specs/449-x"), &tasks(&["T1"]), NOTE),
@@ -284,8 +284,7 @@ fn an_engine_landing_starts_the_fresh_block_and_shows_the_work_budget() {
     // goes
     let ran = (0..10_000).any(|_| {
         std::thread::sleep(Duration::from_millis(1));
-        fx.log()
-            .contains("make --no-print-directory cohort N=0 FRESH=48 JOBS=8")
+        fx.log().contains("make --no-print-directory cohort N=0")
     });
     assert!(ran, "the fresh block never ran");
 }

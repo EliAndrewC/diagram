@@ -370,7 +370,7 @@ fn a_write_sent_into_a_gated_tree_from_another_is_held() {
 }
 
 // The coordinator's tree and the lane's, a worktree of the same repository beside it, whose gate the lane starts as
-// `make --no-print-directory done NO_CUTOFF=1` standing in it. A commit, an Edit and a `make task-add` in the first are
+// `make --no-print-directory done` standing in it. A commit, an Edit and a `make task-add` in the first are
 // let through while the lane's gate runs; the same aimed into the lane's tree are held, the task-add too, since it
 // writes the feature's `plan.md`, which the gate's tree check sees.
 // Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
@@ -386,12 +386,7 @@ fn the_clone_writes_while_the_lane_trees_gate_runs() {
     git(&["add", "-A"]);
     git(&["commit", "-qm", "base"]);
     git(&["worktree", "add", "-q", "--detach", &l]);
-    w.make(
-        70,
-        "/usr/bin/make",
-        "--no-print-directory done NO_CUTOFF=1",
-        &lane,
-    );
+    w.make(70, "/usr/bin/make", "--no-print-directory done", &lane);
     let edit = |file: &Path| json!({"file_path": file, "old_string": "a", "new_string": "b"});
     let from = |here: &Path, cmd: &str| w.run_from(here, "Bash", &json!({"command": cmd}));
     for cmd in [

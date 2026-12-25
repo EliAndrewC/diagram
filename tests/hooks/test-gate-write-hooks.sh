@@ -138,13 +138,13 @@ rm -rf "$S"
 
 echo "5. the clone free while the lane's tree gates (461 T27, plan D10, FR-001)"
 # Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
-# GUARD_EDIT_OK: 461 T27 - the lane's tree a worktree of the clone beside it, its gate `make --no-print-directory done NO_CUTOFF=1`
+# GUARD_EDIT_OK: 461 T27 - the lane's tree a worktree of the clone beside it, its gate `make --no-print-directory done`
 # standing in it, as the lane's landing runs it; a `make task-add` writes the feature's tasks.md and plan.md, which its gate sees
 C=$(mktemp -d); L="$C-land"
 git -C "$C" init -q; printf 'a\n' > "$C/a.md"; printf 'done:\n\t@sleep %s\n' "$NAP" > "$C/Makefile"
 git -C "$C" add -A; git -C "$C" -c user.email=t@t -c user.name=t commit -qm base
 git -C "$C" worktree add -q --detach "$L"
-( cd "$L" && setsid nohup make --no-print-directory done NO_CUTOFF=1 </dev/null >/dev/null 2>&1 & )
+( cd "$L" && setsid nohup make --no-print-directory done </dev/null >/dev/null 2>&1 & )
 gate_stands "$L" "--no-print-directory done"
 bash_of() { printf '{"tool_name":"Bash","tool_input":{"command":"%s"}}' "$1"; }
 edit_of() { printf '{"tool_name":"Edit","tool_input":{"file_path":"%s/a.md","old_string":"a","new_string":"b"}}' "$1"; }

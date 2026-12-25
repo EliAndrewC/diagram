@@ -195,7 +195,7 @@ fn a_red_gate_writes_its_code_and_nothing_after_but_the_end() {
         "rc",
         "1",
     );
-    fx.answer("make --no-print-directory done NO_CUTOFF=1", "rc", "2");
+    fx.answer("make --no-print-directory done", "rc", "2");
     assert_eq!(landing(&fx, &["T1"]), Ok(1));
     assert_eq!(steps(&fx.root), [s("cheap", 0), s("gate", 1), s("end", 1)]);
 }
@@ -367,7 +367,7 @@ fn a_cohort_a_red_gate_stopped_writes_its_line() {
         "sh",
         "sleep 20\n",
     );
-    fx.answer("make --no-print-directory done NO_CUTOFF=1", "rc", "2");
+    fx.answer("make --no-print-directory done", "rc", "2");
     assert_eq!(fx.land.long_runs(), Ok(1));
     assert_eq!(steps(&fx.root), [s("cohort", -15)]);
 }

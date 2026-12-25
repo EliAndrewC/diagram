@@ -159,13 +159,12 @@ impl Land {
         Ok(0)
     }
 
-    // `make <target>` in its own process group, held so that a stopped landing stops it ([`stop`]): its exit code. No recipe reads the
-    // `NO_CUTOFF=1` it is given.
+    // `make <target>` in its own process group, held so that a stopped landing stops it ([`stop`]): its exit code.
     fn run_gate(&self, target: &str) -> Result<i32, String> {
         // the landing the gate runs for: a second red names it, so the ruling on it is filed in this feature and its fix is owed
         // by these tasks, not by whichever feature the clone's `.tooling/feature.json` names (`tree`'s `state::GATE_FEATURE` and
         // `GATE_TASKS`)
-        let mut cmd = self.command(&[&self.make, "--no-print-directory", target, "NO_CUTOFF=1"]);
+        let mut cmd = self.command(&[&self.make, "--no-print-directory", target]);
         cmd.env("L7R_GATE_FEATURE", self.landing_feature.borrow().as_str())
             .env("L7R_GATE_TASKS", self.landing_tasks.borrow().join(" "))
             // `make static` lints only the crates whose own files changed since main. Linting a crate also lints the workspace
@@ -185,8 +184,7 @@ impl Land {
         Ok(super::code_of(status.map_err(super::io)?))
     }
 
-    // `make cohort-landing` in its own process group, beside the gate, its output to a log under the git dir. Nothing reads the
-    // `L7R_REF_NO_CLASS` it is given.
+    // `make cohort-landing` in its own process group, beside the gate, its output to a log under the git dir.
     fn start_cohort(&self) -> Result<(Child, PathBuf), String> {
         let (jobs, avail) = self.cohort_jobs()?;
         let log = self.git_dir()?.join("land-cohort.log");
@@ -200,7 +198,6 @@ impl Land {
             .current_dir(&self.root)
             .envs(self.exported.borrow().iter().cloned());
         let child = cmd
-            .env("L7R_REF_NO_CLASS", "1")
             .stdout(sink)
             .stderr(err)
             .process_group(0)

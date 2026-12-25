@@ -143,11 +143,7 @@ fn a_refusing_cohort_or_a_red_gate_beside_it_stops_the_landing() {
         "sh",
         "sleep 20\n",
     );
-    fx.answer(
-        "make --no-print-directory hooks-test NO_CUTOFF=1",
-        "rc",
-        "2",
-    );
+    fx.answer("make --no-print-directory hooks-test", "rc", "2");
     assert_eq!(fx.land.long_runs(), Ok(1));
     assert!(fx.said().1.contains("land: make hooks-test is red"));
 }
@@ -160,7 +156,7 @@ fn a_green_gate_s_regenerated_maps_are_filed_onto_staging_and_its_records_stay_i
     git(&fx.root, &["update-ref", "refs/heads/staging", "HEAD"]);
     fx.answer(&stamp(), "rcs", "1\n0\n");
     let root = fx.root.clone();
-    fx.acts("make --no-print-directory done NO_CUTOFF=1", move || {
+    fx.acts("make --no-print-directory done", move || {
         put(&root, ".git/l7r-records/run-log/r.json", "r\n");
         put(&root, ".git/l7r-records/cohort-log/c.json", "c\n");
         put(&root, "pool/m.json", "m\n");
