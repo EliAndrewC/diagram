@@ -231,3 +231,4 @@ Of this spec, none of them the GM's words. The simpler route was taken in each.
 - 2026-12-25, split round 2: FAITHFUL.
 - 2026-12-25, amended on his trial words: a change of another setting ends a trial only where it is said to spoil it.
 - 2026-12-25, trial round 1: CHANGES REQUIRED, 1 item (the old rule in the sheet's form, plan D11), applied.
+- 2026-12-25, trial round 2: FAITHFUL.
