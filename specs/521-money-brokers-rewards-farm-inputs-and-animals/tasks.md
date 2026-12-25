@@ -14,9 +14,9 @@ The question tasks are `research: physical` with their five boxes; the rest are 
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
       verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places, grades and kinds; no question but one tagged `subject=comparative,money` cites a comparative source
-- [ ] T10 [kind: docs/map] The reply on diagram#64, after T03 and T09: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades and kinds found and empty, a tan's fertilizer by crop, who took the night soil's money and a day's hire of an ox among them, and what is still open, the canon beside (D1, D4, D6, D8; FR-001, FR-002, FR-006 to FR-011, FR-014)
+- [x] T10 [kind: docs/map] The reply on diagram#64, after T03 and T09: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades and kinds found and empty, a tan's fertilizer by crop, who took the night soil's money and a day's hire of an ox among them, and what is still open, the canon beside (D1, D4, D6, D8; FR-001, FR-002, FR-006 to FR-011, FR-014)
       research: rendering
-      verify: the reply is on diagram#64
+      verify: DRAFTED, NOT YET POSTED, 2026-12-25: the whole reply is l7r-handoffs/replies/64.md, for the coordinating session to post on diagram#64, which then writes its comment's number here. Every figure read off 0577, 0578, 0581 to 0585, 0413 and 0048; escalation-check run on its lines beside the canon (2 kept, 1 reworded, 1 cut), its words applied. No page of the record changed
 - [ ] T11 [kind: docs/map] What of diagram#65 waited, after T03 and T04: each `WAITS ON:` line that bears on it in the qc and qd handoffs (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D6, D8; FR-006, FR-009)
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
