@@ -188,6 +188,18 @@ land scripts/b.sh; rc=$?
 ok "a conflicting change is refused" '[ "$rc" -ne 0 ] && grep -q "do not apply cleanly" "$T/out" && [ "$(on_main scripts/b.sh)" = "z" ]'
 ok "...the merge it tried is aborted, the tree as it was (385 T24)" '! git -C "$C" rev-parse -q --verify MERGE_HEAD >/dev/null && [ "$(git -C "$C" log -1 --format=%s)" = "b here" ]'
 ok "and its worktree is gone" '[ ! -e "$N/.worktrees/tooling" ]'
+# THE SUITES RUN DEVELOP'S KEPT GUARD, none compiled (the GM, 2026-12-24): main's launcher, whatever its age, finds it in its target, newer
+# than every source; with none kept the landing is refused and nothing compiles
+setup; K="$T/home/.cache/l7r-tools/good"; mkdir -p "$C/scripts/hooks" "$K"; printf '#!/bin/sh\ntouch "%s/compiled"\n' "$T" > "$C/scripts/hooks/l7r-guard.sh"; chmod +x "$C/scripts/hooks/l7r-guard.sh"
+git -C "$C" add -A; git -C "$C" commit -qm "a launcher"
+kept_land() { ( cd "$C" && env -u LAND_TOOLING_CHECKS -u L7R_TOOLS_DIR HOME="$T/home" L7R_GUARD_TARGET="$T/gt" LAND_TOOLING_GUARDS="cat $T/gt/l7r-guard.good > $T/ran; echo \$L7R_GATE_FRESH >> $T/ran" "$LAND" scripts/hooks/l7r-guard.sh ) >"$T/out" 2>&1; }
+kept_land; rc=$?
+ok "no guard kept: refused, nothing landed" '[ "$rc" -ne 0 ] && grep -q "kept guard is not at $K/l7r-guard" "$T/out" && ! on_main scripts/hooks/l7r-guard.sh'
+echo "the kept guard" | tee "$K/l7r-guard" > "$K/l7r-gate"; chmod +x "$K"/l7r-*; touch -d '-2 days' "$K/l7r-guard"; kept_land; rc=$?
+ok "a guard kept: the suites' own copy of it, landed" '[ "$rc" -eq 0 ] && [ "$(cat "$T/ran")" = "the kept guard
+$(cd "$K" && pwd -P)/l7r-gate" ]'
+ok "it is newer than the sources, the kept one's time left alone, and no launcher was asked to build" '[ -n "$(find "$T/gt/l7r-guard.good" -mmin -60)" ] && [ -z "$(find "$K/l7r-guard" -mmin -60)" ] && [ ! -e "$T/compiled" ]'
+setup
 LAND_TOOLING_CHECKS=false land scripts/a.sh; rc=$?
 ok "a failed check lands nothing" '[ "$rc" -ne 0 ] && grep -q "checks failed" "$T/out" && [ "$(on_main scripts/a.sh | tail -1)" = "two" ]'
 

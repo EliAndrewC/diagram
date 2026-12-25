@@ -23,7 +23,6 @@ scripts/hooks/lib/build-slot.sh|reads the words a held slot was signed with; com
 rust/gate/crates/rustc/src/rustc/slot.rs|reads those words too, for the same line; compiles nothing
 scripts/gates/l7r-gate.sh|a builder's cheap build, the engines, and L7R_GATE_OWN_BUILD=1; it asks tools_no_compile first
 scripts/hooks/l7r-guard.sh|the same for the guard, L7R_GUARD_OWN_BUILD=1; it asks tools_no_compile first
-scripts/land-tooling.sh|the guard of the change it lands, tried before it reaches develop, in a target of its own
 "
 
 # what a compile of a tool looks like: cargo building a tool's package or by the tools' profile, whatever cargo is called; the build

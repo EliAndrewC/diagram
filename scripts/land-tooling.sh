@@ -239,11 +239,17 @@ check() { # <step name> <command>: run in the worktree without the escapes, to <
 check lint "$lint"
 ran=lint
 if [ "$(cat "$log.lint.rc")" = 0 ]; then
-  # THE GUARD BINARY FIRST (feature 449 T052): the worktree is a new tree, so its wrapper has no good binary, and a suite that finds another building runs what is there - nothing - and
-  # fails open (a test saw exit 1 where it expected the refusal). One target kept across landings, so a landing rebuilds only what moved.
+  # THE SUITES RUN DEVELOP'S KEPT GUARD AND GATE, and none is compiled for a landing (the GM, 2026-12-24): what lands here is no Rust source, so a
+  # guard of the worktree's own would be main's. The worktree's launcher takes that kept copy itself; one from before 2026-12-24, which
+  # main may still hold, builds unless its target holds a guard newer than the sources, so a copy is laid there (a copy, never a link: the
+  # launcher's time is set on it, and one kept program may be shared by several builds)
+  # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
+  kept=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}/good/l7r-guard target=${L7R_GUARD_TARGET:-$HOME/.cache/l7r-cargo-target/${WT##*/}}
   if [ -z "${LAND_TOOLING_CHECKS:-}" ] && [ -x "$WT/scripts/hooks/l7r-guard.sh" ]; then
-    export L7R_GUARD_TARGET="$HOME/.cache/l7r-cargo-target/${ROOT##*/}-land-tooling"
-    L7R_GUARD_BUILD_SECS=300 "$WT/scripts/hooks/l7r-guard.sh" --version </dev/null >/dev/null 2>&1
+    [ -x "$kept" ] && mkdir -p "$target" && cp "$kept" "$target/l7r-guard.good.new" && touch "$target/l7r-guard.good.new" \
+      && mv -f "$target/l7r-guard.good.new" "$target/l7r-guard.good" || die "develop's kept guard is not at $kept, and none is compiled here - its refresh makes it (its log: ${kept%/good/*}/build.log)"
+    # and its gate, by its own folder, which a launcher of any age runs as the run's fresh one
+    [ ! -x "${kept%/*}/l7r-gate" ] || export L7R_GATE_FRESH="$(realpath "${kept%/*}")/l7r-gate"
   fi
   check guard-suites "$guards" & check tooling-tests "$tooling_tests" & wait
   ran="guard-suites tooling-tests lint"
