@@ -10,14 +10,14 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T04 [kind: docs/map] P4+S6+C4, queue C, second half: hens and eggs, dogs, hawks (diagram#65 Q2-Q4) (D1, D5-D8; FR-001, FR-003 to FR-011, FR-015) - briefs/p4-search.md, briefs/s6-write.md, then briefs/c4-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
+- [x] T04 [kind: docs/map] P4+S6+C4, queue C, second half: hens and eggs, dogs, hawks (diagram#65 Q2-Q4) (D1, D5-D8; FR-001, FR-003 to FR-011, FR-015) - briefs/p4-search.md, briefs/s6-write.md, then briefs/c4-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
       research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places, grades and kinds; no question but one tagged `subject=comparative,money` cites a comparative source
-- [ ] T11 [kind: docs/map] What of diagram#65 waited, after T03 and T04: each `WAITS ON:` line that bears on it in the qc and qd handoffs (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D6, D8; FR-006, FR-009)
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0586 (hens and eggs), 0587 (dogs) and 0588 (hawks) on staging, two check rounds and the arbiter's two accepts (briefs/c4-checks.md); each names its empty periods, places and kinds. make record CHECK=1, money-candidates and question-sizes pass, record-owed names no unit of the three
+- [x] T11 [kind: docs/map] What of diagram#65 waited, after T03 and T04: each `WAITS ON:` line that bears on it in the qc and qd handoffs (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D6, D8; FR-006, FR-009)
       research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: no `WAITS ON:` line that bears on diagram#65 is left open; `make record-owed` names no unit of the changed questions
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. nothing of diagram#65 waited: every WAITS ON line of queue D reads none, and queue C's one was diagram#64's (T09). The two registry uses left for the merge written in (zhang-wenqin-2010-jiading, shen-bang-wanshu-zaji), each with a limit source-applicability found, round 2 clean; no question's words changed, so no source-reader or quote-check was owed on them. make record CHECK=1, money-candidates and question-sizes pass
 - [ ] T12 [kind: docs/map] The reply on diagram#65, after T03 and T04 and T11: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades and kinds found and empty, an ox's keep, who ate eggs, a dog by kind and who might hunt with a hawk among them, and what is still open, the canon beside (D1, D4, D5, D6, D8; FR-001, FR-002, FR-006 to FR-011, FR-015)
       research: rendering
       verify: the reply is on diagram#65
