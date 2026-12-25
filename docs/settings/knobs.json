@@ -314,6 +314,20 @@
     "sets": "the minutes from which the part of a task that needs no compiler is filed as a documentation task of its own: make task-add refuses a filing whose DOCS_MINUTES= reaches it",
     "why": "A GUESS at the GM's \"tens of minutes or longer\" (2026-12-25): a shorter part stays with the builder that compiles the rest."
   },
+  "filing-look-every": {
+    "takes": "count",
+    "place": "general",
+    "default": "1000",
+    "sets": "how many tasks are filed between one look at how rightly new tasks are typed (make filing-labels) and the next, which the promotion's runner then files as a task",
+    "why": "A GUESS: about two and a half days of filing at the 419 tasks of 2026-12-25, so a changed question has time to show."
+  },
+  "filing-look-sample": {
+    "takes": "count",
+    "place": "general",
+    "default": "100",
+    "sets": "how many of the tasks filed since the last look its reader types again",
+    "why": "A GUESS: about 55 kB of titles, a small part of a builder's context, and one task is one point of the share."
+  },
   "other-cpu-cores": {
     "takes": "number",
     "default": "2",

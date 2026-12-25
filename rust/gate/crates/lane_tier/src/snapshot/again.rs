@@ -205,10 +205,10 @@ fn note(dir: &Path, id: &str) -> Result<(), String> {
 }
 
 // One filing: the program's words and its variables, and the task it goes into where that is open already.
-struct Filing {
-    args: Vec<String>,
-    env: Vec<(&'static str, String)>,
-    into: Option<String>,
+pub(super) struct Filing {
+    pub(super) args: Vec<String>,
+    pub(super) env: Vec<(&'static str, String)>,
+    pub(super) into: Option<String>,
 }
 
 // The filing of `test`, put first where `soon`, its text written to `section` where it is a task of its own.
@@ -301,9 +301,13 @@ fn text(id: &str, (krate, name): &Test, cases: &[String], (held, changes): (&str
 
 // The open standalone task on `staging` whose header names `test`.
 fn open_task(tree: &Path, (krate, name): &Test) -> Option<String> {
+    open_with(tree, &format!("again: {krate} {name}"))
+}
+
+// The open standalone task on `staging` whose header holds the line `header`.
+pub(super) fn open_with(tree: &Path, header: &str) -> Option<String> {
     let dir = home(At::Tree(tree), Kind::Standalone).ok()?;
-    let header = format!("again: {krate} {name}");
-    let found = git(tree, &["grep", "-F", &header, STAGING, "--", &dir])?;
+    let found = git(tree, &["grep", "-F", header, STAGING, "--", &dir])?;
     // `<branch>:<path>:<line>`, the header's whole line: the name of one test may open another's
     let whole = format!(":{header}");
     let mut paths = found.lines().filter_map(|l| l.strip_suffix(&whole));
@@ -325,7 +329,7 @@ pub(super) fn within(tree: &Path, seconds: &str, words: &[&str]) -> Said {
 
 impl Filing {
     // The task it was filed as or into, or why it was not.
-    fn filed(&self, common: &Path) -> Result<String, String> {
+    pub(super) fn filed(&self, common: &Path) -> Result<String, String> {
         let gate = answering(&std::env::current_exe().unwrap_or_default(), "task");
         // as the Makefile's `UNBUILT` has it: `develop`'s kept tools, nothing built
         let kept = ["L7R_GATE_TOOLS=1", "L7R_GATE_STALE_OK=1"];
@@ -355,7 +359,7 @@ impl Filing {
     }
 
     // The `make` command of it.
-    fn command(&self) -> String {
+    pub(super) fn command(&self) -> String {
         let quoted = |v: &str| v.replace('`', "\\`").replace('"', "\\\"");
         let mut words = vec!["make task-add".to_owned()];
         for (k, v) in &self.env {

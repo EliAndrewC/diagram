@@ -48,6 +48,7 @@ mod kept;
 mod last_check;
 mod light;
 mod lock_wait;
+mod look;
 mod merge_back;
 mod moved;
 mod new_files;

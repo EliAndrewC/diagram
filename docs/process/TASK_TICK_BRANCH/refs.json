@@ -168,6 +168,7 @@
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/audits/citation-trials.md",
@@ -564,6 +565,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/later.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/look.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",

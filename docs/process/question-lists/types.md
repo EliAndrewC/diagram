@@ -59,7 +59,8 @@ Carrying, testing, sending back and landing work, from the hand-in on. Before th
 
 ### Task handling
 
-The task lists and their archive, the order of work, the builders' trees and the brief a builder starts from.
+The task lists and their archive, the order of work, the builders' trees and the brief a builder starts from. The run list and the start of
+a builder are here, though the lane's runner does it (S1711).
 
 - **Signs**: `rust/gate/crates/task`, `rust/gate/crates/pool`, `rust/gate/crates/archive`, `make task-add`, `make task-tag`,
   `make tick`, `make prioritize`, `make queue-add`, `pool-run`, `pool-hold`, `builder-` followed by `queue`, `pool`, `brief`,
@@ -72,7 +73,8 @@ The task lists and their archive, the order of work, the builders' trees and the
 
 ### Check
 
-Tests, the build that runs them, and every program that answers pass or fail. If an agent gives the answer, it is a Review.
+Tests, the build that runs them, and every program that answers pass or fail. If an agent gives the answer, it is a Review. A test of the
+lane's code, the kept builds and what a run compiles are Check, even where the lane runs them (S1711).
 
 - **Signs**: `rust/gate/crates/checks`, `rust/gate/crates/rustc`, `builder-checks`, `crate-checks`, `make quick`, `make static`,
   `tests::`, `clippy`, `opt-level`, `md-size`, and the words "coverage", "lint", "flaky" and "test binary".
@@ -84,6 +86,9 @@ Tests, the build that runs them, and every program that answers pass or fail. If
 ### Review
 
 The agents that judge work, what they are given to read, when a review is owed, and how its verdict is kept.
+
+A verdict that is lost or misread, a check owed to the wrong hands and a self-assessment of a process decision are Review, not Task
+handling or Measurement (S1711: the type most often missed).
 
 - **Signs**: `.claude/agents/`, `.claude/workflows/`, `rust/gate/crates/reviews`, `rust/gate/crates/review_owed`,
   `rust/gate/crates/review_ledger`, `rust/gate/crates/arbiter`, `rust/gate/crates/plan`, `spec-cycle`, `spec-amend`, `spec-fidelity`, `escalation-check`, `tier-cycle`, and the words "plan
@@ -142,7 +147,8 @@ What the engine draws, and the claims in its code about why.
 ### Measurement
 
 The result is a figure someone will rely on, or a change to a tool that produces such figures. A figure quoted only as a reason for
-the task does not make it one.
+the task does not make it one. Nor does work that reads and sorts, as notes gone through one by one:
+that is the type of what is read (S1711).
 
 - **Signs**: `[measurement]` or `[measure]` on the line, `rust/gate/crates/measure`, `task-time`, `task-progress`,
   `after-measurement`, "MEASURED" in capitals, "measure" followed by what is measured ("measure where", "measure it").
@@ -153,7 +159,9 @@ the task does not make it one.
 
 ### Speed-up
 
-The outcome stays as it was; only the time, tokens or memory changes.
+The outcome stays as it was; only the time, tokens or memory changes. It never stands alone, nor does Move: the type of what is made
+faster stands beside it, and `make task-add` refuses it without. A task that mends the Speed-up list, or a conflict that costs minutes, is
+none.
 
 - **Signs**: `[perf]` on the line, the kind `speed`, a stated saving in `min/day`.
 - **Examples**:
@@ -163,7 +171,8 @@ The outcome stays as it was; only the time, tokens or memory changes.
 
 ### Move
 
-The behavior stays as it was; the place, the name or the number of files changes. The danger is always whoever still looks in the
+The behavior stays as it was; the place, the name or the number of files changes. Code or files taken out are a Move too, beside the type
+of what they were part of (S1711: missed each time). The danger is always whoever still looks in the
 old place.
 
 - **Signs**: the words "split", "moved to", "moved into", "moved out", "renamed", "deleted" and "inventory", the old or new "layout"

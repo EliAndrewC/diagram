@@ -62,6 +62,7 @@
       "why": "what is owed of a batch promoted with its Rust tests not run (527 T06), HOOK_AND_GUARD_BRANCH.left_tests_run_next, asserted there; never a tick"
     },
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/closes.rs", "why": "what a promotion owes of a feature it closes, FEATURE_CLOSES_WITH_REPORT.every_route_asks, asserted there"},
+    {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/look.rs", "why": "the look at new tasks' types filed when due, TASK_IS_ITS_OWN_FILE.labels_looked_at, asserted there; never a tick"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/again.rs", "why": "a failed test that passed when run again, filed as a task, RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone, asserted there; never a tick"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/direct/audited.rs", "why": "the audit register asked before the direct route's push (524 T66): what is pushed or left to the batch, never a tick"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/bases.rs", "why": "Its tests hold which hand-ins the correctness tier makes wait by the base their done lines name, and that a base git cannot read is an error; no rule of the tick's speaks of either."},

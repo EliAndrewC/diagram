@@ -750,6 +750,10 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/tests/look.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "rust/gate/crates/task_add/src/task_add/tests/md_size.rs"
     },
     {

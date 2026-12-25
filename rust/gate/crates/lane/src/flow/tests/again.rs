@@ -11,13 +11,13 @@ use l7r_gate_task_add::task_add::wrote::{Moved, Wrote};
 
 use super::{handed, World, DEVELOP, STAGING, WORK};
 
-const TASK: &str = "specs/open/standalone-tasks/S5.md";
+pub(super) const TASK: &str = "specs/open/standalone-tasks/S5.md";
 
 const SAID: &str = "rust-checks: AGAIN {\"crate\":\"notes\",\"passed\":[\"t::held\"],\"failed\":[],\"first\":\"\",\"second\":\"\",\"load\":\"1 1 1\",\"left\":[]}\n";
 
 // What `make task-add` does with `words` in the coordinator's tree `c`: S5's file written from its section, or a note put in it, committed
 // and put on `staging` as the lane does it.
-fn file(c: &Path, gate: &Path, words: &[&str]) -> Reply {
+pub(super) fn file(c: &Path, gate: &Path, words: &[&str]) -> Reply {
     let told = |key: &str| words.iter().find_map(|w| w.strip_prefix(key));
     let path = c.join(TASK);
     let before = std::fs::read_to_string(&path).ok();

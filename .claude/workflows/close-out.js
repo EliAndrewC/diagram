@@ -597,6 +597,15 @@ const heldCode = async (pass, claims) => {
 }
 // the entries of `filed` whose task settled no claim, each named in the run's line: a wrong claim or task given is seen there
 const unmatched = () => FILED.filter(f => !filedCode.some(c => refOf(c) === refOf(f))).map(f => `${refOf(f)} ${f.key}`).join('; ') || 'none'
+// What a fault of the code in `file` is on, with the sort its question list wants: a hook's, the lane's and a check's are
+// their own (S1711: four of the first look's wrong types were filings of this script), and Rule text stands where the path tells nothing.
+// PROCESS: TASK_IS_ITS_OWN_FILE.labels_looked_at
+const workOn = file =>
+  /^rust\/guard\/.*guards\//.test(file) ? 'TYPE="Hook" SORT="changed"'
+    : /^rust\/gate\/crates\/(lane|land)/.test(file) ? 'TYPE="Lane" SORT="mended"'
+      : /^rust\/gate\/crates\/checks\//.test(file) ? 'TYPE="Check" SORT="changed"'
+        : 'TYPE="Rule text" SORT="put right"'
+
 // PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed
 // The code claims filed, ONE TASK A SOURCE FILE (494 T62, whose line credits the GM, 2026-12-06), each fault
 // its own numbered item, DETECTION=1 where any lets a wrong write through: 490 T92's five faults of one file were five tasks. One step
@@ -614,10 +623,10 @@ const fileCode = async (pass, code) => {
     const file = c.key.split('::')[0]
     files.set(file, [...(files.get(file) || []), c])
   }
-  for (const [i, faults] of [...files.values()].entries()) {
+  for (const [i, [file, faults]] of [...files].entries()) {
     const rank = faults.some(c => WRONG_WRITE.test(c.note)) ? ' DETECTION=1' : ' BLOCKING=0'
     const items = faults.map((c, n) => `${faults.length > 1 ? `(${n + 1}) ` : ''}${fileable(c.key)} - ${fileable(c.note)}`).join('; ')
-    const { r, step } = await filing(`drift${pass} code ${i + 1} file`, f => `Run: cd ${TREE} && make task-add F=${f} KIND=local/tooling${rank} PRIORITY=no RESEARCH=rendering LANDS_CODE="the code the decision's text corrects" DOCS_MINUTES=0 TYPE="Rule text" SORT="put right" SPEEDUP="no: a close-out's own filing" TITLE="${ID}: the code disagrees with the decision's text, which stands (process-drift in ${taskIn(f)}'s close-out): ${items}"\nReturn the id it printed in line.`, 'Claims')
+    const { r, step } = await filing(`drift${pass} code ${i + 1} file`, f => `Run: cd ${TREE} && make task-add F=${f} KIND=local/tooling${rank} PRIORITY=no RESEARCH=rendering LANDS_CODE="the code the decision's text corrects" DOCS_MINUTES=0 ${workOn(file)} SPEEDUP="no: a close-out's own filing" TITLE="${ID}: the code disagrees with the decision's text, which stands (process-drift in ${taskIn(f)}'s close-out): ${items}"\nReturn the id it printed in line.`, 'Claims')
     const id = !failed(r) && (r.line.match(/\b[ST]\d+\b/) || [])[0]
     if (!id) {
       stoppedStep = step

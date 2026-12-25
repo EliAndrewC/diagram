@@ -2,6 +2,8 @@
 
 pub mod events;
 pub mod feature_report;
+pub mod filing_labels;
+pub mod filing_look;
 pub mod lean;
 pub mod regressions;
 pub mod shared;

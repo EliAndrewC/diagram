@@ -26,6 +26,11 @@ Tasks that share a list and a plan file conflict when two are filed at once, tho
     reader is given the command.
   - A line from a tree cut before the move, with no sign, lands without a type and is listed as malformed: refusing it would hold a
     landing with nobody to ask, and a guessed type would look right.
+- `subject_asked`: Speed-up and Move say what is done to a thing. Filed alone, the thing's own questions are never asked: 8 of the 181 tasks
+  typed on 2026-12-25 were Speed-up alone.
+- `labels_looked_at`: a wrong type is seen by nobody, since the task is worked all the same and only its questions are missing. One task cut a
+  report's memory and was never asked what the work should take: it was filed before a type was asked, and the move of `specs/` typed it
+  Measurement by its words.
 - `speed_up_asked`: a speed-up is asked questions no other type is, what the work should take among them, and one filed as only a Hook or
   a Check never meets them. The page of types said so already, but nothing showed it at the filing.
   - It is asked and not guessed, since most lines that speak of minutes tell what a fault cost and are no speed-up.

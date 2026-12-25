@@ -9,3 +9,5 @@
   filing reads, and does not say which of them are speed-ups.
 - Of the tasks asked whether they are a speed-up, how many were then filed as one, by `results/2026-12-25T20-05-00Z/asked-answers.py` over
   `make guard-log GUARD=task-add SINCE=<day> FULL=1`. Its bounds: a task whose title was changed between the two filings counts as not filed.
+- How rightly new tasks are typed, by `make filing-labels`: one line a look in `measurements.jsonl`, its rows in a folder of `results/`. Its
+  bounds: the reader rules on its own reading, and a type both sides miss is not seen.

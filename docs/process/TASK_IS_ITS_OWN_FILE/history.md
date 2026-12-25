@@ -101,3 +101,20 @@
 - **Reopens**: read on 2027-01-08 by that run's `asked-answers.py`: of the tasks asked and then answered, fewer than 1 in 10 filed as a
   speed-up (a GUESS); or more noes that filers gave unasked than tasks asked (a GUESS), a no typed by habit. Then the question only annoys:
   narrow its words, or take it out. A type given unasked and the close-out's own noes are left out, or they would hide the annoyance.
+
+## The labels of new tasks are looked at again, and a type must name its subject (2026-12-25, S1711)
+
+- **Weighed**: the GM's words "We should probably have some periodic calibration where we go back and check how accurate our recent filings
+  have been" (`S1711`), and what the first look found.
+- **Taken**: `labels_looked_at` and `subject_asked`; words on six types in `types.md`; a close-out's code fault typed
+  by its file.
+- **Rejected**: the look listed as owed by `make process-owed` alone: REVIEWER_CALIBRATION's trigger of 100 landings stood at 1,478 unmet
+  that day (S11).
+- **Rejected**: a reader agent of its own: the look's builder is a fresh reader already. It also rules on its own reading, so each ruling
+  is kept as a row that another can read.
+- **Measurements**: the first look, before the change.
+  - `measurements/results/2026-12-25T22-30-00Z/` - of the 181 tasks of 2026-12-25 whose filer gave a type, 125 were right (69.1%), 24
+    incomplete and 32 wrong. Of the 107 differences the reader was wrong in 51. Of 97 more that the move of `specs/` typed by their words'
+    signs, 34 were right, 3 incomplete and 60 wrong, mostly for a decision or a path the line only names; `S1586` mends the signs.
+  - The Speed-up question (`speed_up_asked`) would have asked 28 of the 181 and put 5 right; 2 speed-ups hold none of its words.
+- **Reopens**: the share right no higher at the look after next (a GUESS): then `subject_asked` and the words added come out.

@@ -375,6 +375,7 @@ pub(super) fn cli(
     let files = env("TASK_FILES").unwrap_or_default();
     let shows = format!("{line} {}", super::one_line(&files));
     let (work, types) = typed(&home, (&shows, &text), (env, need_kind))?;
+    super::subject::asked(&types, need_kind).map_err(|why| refusal(&why))?;
     let speed =
         speed_up::asked((&line, &title), &types, env, need_kind).map_err(|why| refusal(&why))?;
     // a header that does not read is refused where the file is composed

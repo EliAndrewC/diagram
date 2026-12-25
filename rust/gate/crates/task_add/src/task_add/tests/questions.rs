@@ -184,9 +184,9 @@ fn a_speed_task_is_asked_the_speed_up_list_and_never_the_old_checklist() {
             10,
             "no: it only measures",
         ),
-        (perf, "Speed-up", "", "other work", 10, ""),
+        (perf, "Lane, Speed-up", "changed", "other work", 10, ""),
         (perf, "Map, Speed-up", "a claim alone", "map work", 12, ""),
-        (&[][..], "Speed-up", "", "other work", 10, ""),
+        (&[][..], "Lane, Speed-up", "changed", "other work", 10, ""),
     ]
     .into_iter()
     .enumerate()
@@ -208,8 +208,12 @@ fn a_speed_task_is_asked_the_speed_up_list_and_never_the_old_checklist() {
         );
     }
     // a sort is no word of this list's
-    let sort = [KIND, ("TASK_TYPE", "Speed-up"), ("TASK_SORT", "map work")];
-    let none = "SORT=: `map work` is no sort of work of a question list its type attaches: it attaches none that asks one\n";
+    let sort = [
+        KIND,
+        ("TASK_TYPE", "Lane, Speed-up"),
+        ("TASK_SORT", "map work"),
+    ];
+    let none = "SORT=: `map work` is no sort of work of a question list its type attaches: ";
     refused(&root, &[], "t", &sort, none);
     let both = [KIND, ("TASK_TYPE", "Hook, Speed-up")];
     let ask = format!("give SORT=, one of {HOOK_SORTS}\n");

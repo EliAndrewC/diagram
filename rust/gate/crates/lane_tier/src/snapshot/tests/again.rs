@@ -17,27 +17,27 @@ const TASKS: &str = "specs/open/standalone-tasks";
 
 // The words of each filing asked for, and what the program answers in place of filing where that is set.
 #[derive(Default)]
-struct Filer {
+pub(super) struct Filer {
     asked: RefCell<Vec<Vec<String>>>,
-    refuses: RefCell<Option<Said>>,
+    pub(super) refuses: RefCell<Option<Said>>,
 }
 
 impl Filer {
     // The value of the variable `key` in the `n`th filing.
-    fn told(&self, n: usize, key: &str) -> Option<String> {
+    pub(super) fn told(&self, n: usize, key: &str) -> Option<String> {
         let asked = self.asked.borrow();
         let open = format!("{key}=");
         let found = asked[n].iter().find_map(|w| w.strip_prefix(&open));
         found.map(str::to_owned)
     }
 
-    fn count(&self) -> usize {
+    pub(super) fn count(&self) -> usize {
         self.asked.borrow().len()
     }
 }
 
 // `path` on `staging` with `text`, or gone from it.
-fn on_staging(root: &Path, path: &str, text: Option<&str>) {
+pub(super) fn on_staging(root: &Path, path: &str, text: Option<&str>) {
     let side = root.with_file_name("hand");
     git(&side, &["checkout", "-q", "--detach", STAGING]);
     if let Some(text) = text {
@@ -51,7 +51,7 @@ fn on_staging(root: &Path, path: &str, text: Option<&str>) {
 }
 
 // The filing program of this thread, on the clone `w`.
-fn filer(w: &World) -> Rc<Filer> {
+pub(super) fn filer(w: &World) -> Rc<Filer> {
     let filer = Rc::new(Filer::default());
     let (own, root) = (Rc::clone(&filer), w.root.clone());
     l7r_os::testkit::program("timeout", move |dir, args| {
@@ -94,7 +94,7 @@ fn said(w: &World, passed: &[&str], failed: &[&str]) -> String {
 }
 
 // One step of the runner at `now` over a hand-in of `file`, its `rust-test` printing `text` and red where the tree holds `bad.txt`.
-fn batch(w: &World, now: f64, file: &str, text: &str) {
+pub(super) fn batch(w: &World, now: f64, file: &str, text: &str) {
     w.hand_in(file);
     let checks = checks();
     let tree = |c: &str| brought(&w.common, c);

@@ -20,6 +20,7 @@ l7r_gate_lane_base = { path = "../lane_base" }
 l7r_gate_lane_dispatch = { path = "../lane_dispatch" }
 l7r_gate_rustc_base = { path = "../rustc_base" }
 l7r_gate_reviews = { path = "../reviews" }
+l7r_gate_measure_where = { path = "../measure_where" }
 l7r_text = { path = "../../../guard/shared/text" }
 l7r_os = { path = "../../../guard/shared/os" }
 l7r_base = { path = "../../../guard/shared/base" }

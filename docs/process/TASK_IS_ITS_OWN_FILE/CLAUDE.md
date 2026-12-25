@@ -15,6 +15,12 @@ A new task is a file of its own, named by its id alone, with a header that tools
 - `speed_up_asked`: a filing whose title or benefit speaks of seconds, minutes, slow, faster, processor, memory, MB or GB, and whose types
   lack Speed-up, is refused until it says which it is: the type added to `TYPE=`, or `SPEEDUP=no:"<why>"`. A line of `tasks.md`, a
   `FOLD_INTO=` note and a tier review's finding are not asked.
+- `subject_asked`: a filing whose types are Speed-up or Move alone, which say what is done and not on what, is refused until it names what
+  the work is on too. Measurement alone stands. A tier review's finding is not asked.
+- `labels_looked_at`: how rightly new tasks are typed is looked at from time to time. Once `filing-look-every` (1,000, a GUESS) tasks are
+  filed since the last look, promotion's runner files the next as a task. Its builder types `filing-look-sample` (100, a GUESS) of them
+  again by `make filing-labels`, which shows no label until it has, rules on each difference, and changes what a filing is asked, or
+  `types.md`, for a cause seen twice. The shares stand in `measurements.jsonl`. A close-out files a fault of code by the code it is in.
 - `compiler_asked`: a filing says what of its task needs a compiler, and its kind is held to that answer and to the files it names:
   `LANDS_CODE="<what code>"` or `LANDS_CODE=none`, or `FILES=` alone. With neither it is refused. Where nothing needs one it is filed as
   `docs`; where answer and files disagree it keeps its kind and the reply says so. A `docs` task, a measurement or a conversion is asked
@@ -27,4 +33,4 @@ A new task is a file of its own, named by its id alone, with a header that tools
 - `line_still_read`: a task that is already a line of `tasks.md` is worked as a line until the one move turns it into a file. Every reader
   takes both forms. `FORM=line` still files a line; no case calls for it, and it goes after the move.
 
-The refusals have no escape: give the filing its `F=` or `FORM=file`, or its `TYPE=`, its `SPEEDUP=`, its `LANDS_CODE=` or its `DOCS_MINUTES=`, or mend the words it names.
+The refusals have no escape: give the filing its `F=` or `FORM=file`, its whole `TYPE=`, its `SPEEDUP=`, its `LANDS_CODE=` or its `DOCS_MINUTES=`, or mend the words it names.

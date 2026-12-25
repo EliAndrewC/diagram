@@ -2,7 +2,9 @@
   "label": "RULED",
   "summary": "A new task is a file of its own, named by its id alone, with a header that tools read",
   "values": [
-    {"name": "HEADER_LINES", "value": 40, "date": "2026-12-22", "measurement": null, "at": "rust/guard/shared/records/src/features/task_file.rs:HEADER_LINES"}
+    {"name": "HEADER_LINES", "value": 40, "date": "2026-12-22", "measurement": null, "at": "rust/guard/shared/records/src/features/task_file.rs:HEADER_LINES"},
+    {"name": "filing-look-every", "value": 1000, "date": "2026-12-25", "measurement": null, "at": "docs/settings/knobs.json:filing-look-every"},
+    {"name": "filing-look-sample", "value": 100, "date": "2026-12-25", "measurement": null, "at": "docs/settings/knobs.json:filing-look-sample"}
   ],
   "triggers": [
     {
@@ -15,6 +17,14 @@
     }
   ],
   "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/task_add/src/task_add/subject.rs refuses a filing whose types say what is done and not on what"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_tier/src/snapshot/look.rs files the look at new tasks' types when it is due, and make filing-labels makes it"
+    },
     {
       "kind": "tool",
       "what": "make task-add (rust/gate/crates/task_add/src/task_add/own_file.rs) files a task as a file and refuses one that would be malformed"
@@ -33,6 +43,10 @@
     }
   ],
   "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the shares of new tasks typed rightly, incompletely and wrongly, one line a look in measurements.jsonl, by make filing-labels"
+    },
     {
       "kind": "tool",
       "what": "the tasks built in a compiling builder's tree whose commit changed documents alone, by measurements/results/2026-12-25T18-30-00Z/docs-only.py, and the filings' answers by make guard-log GUARD=task-add, rules needs-compiler:*"

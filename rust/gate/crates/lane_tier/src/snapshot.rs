@@ -83,6 +83,7 @@ pub mod direct;
 mod first;
 mod kept;
 mod later;
+mod look;
 mod mended;
 pub mod promoted;
 mod red;
@@ -264,6 +265,7 @@ fn pass(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
         drop(own);
         let ended = run(t, nth, &at, &d, first.as_deref());
         again::report(t, nth)?;
+        look::filed(t)?;
         if !ended? && first.is_none() {
             return Ok(true);
         }

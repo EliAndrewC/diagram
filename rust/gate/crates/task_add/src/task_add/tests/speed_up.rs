@@ -162,3 +162,15 @@ fn nothing_is_written_until_it_is_told_and_each_answer_is_counted() {
         ]
     );
 }
+
+// Would catch the question never put to a filing.
+// Asserts TASK_IS_ITS_OWN_FILE.subject_asked.
+#[test]
+fn such_a_filing_writes_nothing() {
+    let (_dir, root) = world("subject-asked");
+    let before = changed(&root);
+    let alone = [KIND, ("TASK_TYPE", "Speed-up")];
+    let why = "says what is done and not on what";
+    refused(&root, &[], "the page opens at once", &alone, why);
+    assert_eq!(changed(&root), before);
+}

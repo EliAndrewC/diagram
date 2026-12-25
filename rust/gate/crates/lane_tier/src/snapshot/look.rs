@@ -1,0 +1,76 @@
+// A LOOK AT HOW RIGHTLY NEW TASKS ARE LABELED IS FILED WHEN IT IS DUE, so that nobody has to remember it. After each batch the task files
+// added on `staging` since the last look's base are counted, and at the setting `filing-look-every` the look is filed as a standalone
+// task, by the program behind `make task-add`, unless one is open (its header says [`HEADER`]). A builder makes the look with
+// `make filing-labels`, and its hand-in moves the base. With no look on record nothing is due. A filing that fails writes an `owed` line
+// with its command, one a [`SAID_S`], and is tried again after the next batch.
+// PROCESS: TASK_IS_ITS_OWN_FILE.labels_looked_at
+
+use l7r_gate_land_base::branches::STAGING;
+use l7r_gate_measure_where::measure::filing_look::{
+    added, answers, base, setting, EVERY, KEPT, TEXT,
+};
+use l7r_text::layout::Layout;
+use serde_json::json;
+
+use super::again::{open_with, Filing};
+use super::Tier;
+use crate::git::git;
+use crate::log;
+use crate::tier::{at, line, lines};
+
+const HEADER: &str = "look: filing-labels";
+const EVENT: &str = "filing-look";
+
+// How long a failed filing is not said again, in seconds.
+// PROCESS: GUESS - a day
+const SAID_S: f64 = 86_400.0;
+
+// Files the look where it is due.
+//
+// # Errors
+// A file or a line of the log that could not be written.
+pub(super) fn filed(t: &Tier) -> Result<(), String> {
+    let tree = Layout::from_common(t.common).coordinator();
+    let kept = git(&tree, &["show", &format!("{STAGING}:{KEPT}")]).unwrap_or_default();
+    let Some(since) = base(&kept) else {
+        return Ok(());
+    };
+    let new = added(&|args| git(&tree, args), &since, STAGING).len();
+    if new < setting(&tree, EVERY) || open_with(&tree, HEADER).is_some() {
+        return Ok(());
+    }
+    let section = t.common.join(log::DIR).join("filing-look.md");
+    at(&section, std::fs::write(&section, TEXT))?;
+    let filing = filing(new, &section.display().to_string());
+    let Err(why) = filing.filed(t.common) else {
+        return Ok(());
+    };
+    let now = (t.now)();
+    let said = |r: &serde_json::Value| {
+        r["event"] == "owed" && r["why"] == EVENT && now - r["at"].as_f64().unwrap_or(0.0) < SAID_S
+    };
+    if lines(t.common).iter().any(said) {
+        return Ok(());
+    }
+    let said = format!(
+        "lane: the look at how rightly new tasks are typed is due and could not be filed ({why}) - file it from the coordinator's tree, {}: {}",
+        tree.display(),
+        filing.command()
+    );
+    line(
+        t.common,
+        "owed",
+        &json!({"why": EVENT, "at": now, "line": said}),
+    )
+}
+
+// The filing of a look over `new` tasks, its text at `section`.
+fn filing(new: usize, section: &str) -> Filing {
+    Filing {
+        args: ["task-add", "--form", "file", "--section", section]
+            .map(str::to_owned)
+            .to_vec(),
+        env: answers(new),
+        into: None,
+    }
+}

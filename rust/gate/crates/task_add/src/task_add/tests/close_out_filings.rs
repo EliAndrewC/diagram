@@ -55,9 +55,16 @@ fn written() -> Vec<Regex> {
 // The filings in the prompts of a dry run whose process-drift finds a fault that lets no wrong write through, one that does, a claim whose
 // fix is the text and a citation, so that a builder is sent the rule of the fix round.
 fn rendered() -> BTreeSet<String> {
+    rendered_in("rust/guard/a.rs", "rust/guard/b.rs")
+}
+
+// [`rendered`] with its two code faults in the files `a` and `b`.
+pub(super) fn rendered_in(a: &str, b: &str) -> BTreeSet<String> {
     let verdicts = "VERDICT rust/guard/a.rs::sep#X DRIFTED - `sep` over-reads \"$x\"; decided: \"one word\"; fix: code; effect: a safe write is refused\n\
         VERDICT rust/guard/b.rs::(file)#X DRIFTED - a directory is dropped; decided: \"none dropped\"; fix: code; effect: a wrong write passes: rm -r\n\
-        VERDICT rust/guard/c.rs::(file)#X MISLABELED - should be GUESS";
+        VERDICT rust/guard/c.rs::(file)#X MISLABELED - should be GUESS"
+        .replace("rust/guard/a.rs", a)
+        .replace("rust/guard/b.rs", b);
     let brief = "BUILDER-BRIEF 9001 T999 KIND=fix JOBS=1 TREE=/b9\nTHE TASK: 9001 T999";
     let scene = json!({
         "format": [0],
@@ -90,7 +97,7 @@ fn rendered() -> BTreeSet<String> {
 }
 
 // `make task-add`'s reply to `command`, its variables handed on as the Makefile's recipe hands them.
-fn filed(command: &str, root: &std::path::Path) -> crate::Reply {
+pub(super) fn filed(command: &str, root: &std::path::Path) -> crate::Reply {
     let (head, title) = command.split_once(" TITLE=").unwrap();
     let (mut words, mut env) = (Vec::new(), Vec::new());
     // the values of two words

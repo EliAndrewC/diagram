@@ -30,7 +30,7 @@ pub use l7r_gate_measure_sampler::measure::sampler;
 pub use l7r_gate_measure_time::measure::{figures, prompt_head, spent, task_time};
 pub use l7r_gate_measure_usage::measure::usage_log;
 pub use l7r_gate_measure_where::measure::{
-    events, feature_report, lean, regressions, task_phases, where_time,
+    events, feature_report, filing_labels, lean, regressions, task_phases, where_time,
 };
 pub use l7r_gate_tree::measure::*;
 pub use l7r_gate_trials::measure::popup_rounds;
@@ -71,6 +71,7 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
             rest,
             &l7r_gate_review_ledger::reviews::ledger_passes::Env::of_process(),
         ),
+        Some("filing-labels") => filing_labels::cli(rest),
         Some("task-time") => task_time::cli(rest, &home().join(".claude/projects"), tool_yield::now()),
         // two windows of `task-time` side by side
         Some("compare") => task_time::compare::cli(rest, &home().join(".claude/projects"), tool_yield::now()),

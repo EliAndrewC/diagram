@@ -591,6 +591,7 @@ mod e2e;
 mod follow;
 mod in_flight;
 mod kind;
+mod look;
 mod md_size;
 mod one_writer;
 mod own_file;

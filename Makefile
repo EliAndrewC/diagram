@@ -1505,6 +1505,9 @@ gm-reviewed:    ## [project] the GM has reviewed a feature's rows; OVERTURN=<row
 	@if [ -z "$(F)" ]; then printf 'make gm-reviewed: F=<feature> is required\n' >&2; exit 2; fi
 	@cd "$$(git rev-parse --show-toplevel)" && $(if $(ROW),$(UNBUILT) scripts/gates/l7r-gate.sh gm-review reviewed-row "$(F)" "$(ROW)",$(UNBUILT) scripts/gates/l7r-gate.sh gm-review reviewed "$(F)" $(if $(OVERTURN),"$(OVERTURN)" "$(TO)",))
 
+filing-labels: ## [project] how rightly new tasks are typed (S1711), a look the promotion's runner files as a task when it is due (make tiers: filing-look-every, filing-look-sample): alone, a sample of the tasks filed since the last look, no label shown, for a reader to type by docs/process/question-lists/types.md; LABELS=<file of "<id>: <type>, <type>"> prints where the filing gave others; RULED=<file of "<id>: wrong | incomplete | reader - <why>"> too writes the rows and the shares   [LABELS=<file>] [RULED=<file>] [COUNT=<n>]
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure filing-labels --root "$$(git rev-parse --show-toplevel)" $(if $(LABELS),--labels "$(LABELS)",) $(if $(RULED),--ruled "$(RULED)",) $(if $(COUNT),--count "$(COUNT)",)
+
 feature-report: ## [project] where a feature's time and dispatches went, as a table, from the event log, the run log and git (its timing columns read the lines that feed the task time breakdown, make task-time, 451 T243)   F=375 [TRANSCRIPT="<jsonl> ..."] [SINCE=<ISO>] [UNTIL=<ISO>] [WRITE=1]
 ##  F=<NNN>            the feature
 ##  TRANSCRIPT=<files> session transcripts to convert where the event log has no lines (a feature before 375)

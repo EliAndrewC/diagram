@@ -937,6 +937,7 @@ mod rank;
 mod released;
 mod research;
 mod speed_up;
+mod subject;
 pub mod task_move;
 pub mod trivial;
 mod waits;

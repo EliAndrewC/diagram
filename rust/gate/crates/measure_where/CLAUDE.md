@@ -8,5 +8,6 @@ Paths are under `src/`.
 | `measure/where_time.rs`, `where_time/` | `make where-time`: one feature's time by task; `columns.rs` pairs the runs, `spent.rs` their tokens |
 | `measure/feature_report.rs`, `task_phases.rs` | `make feature-report` |
 | `measure/regressions.rs` | defects filed for each task landed |
+| `measure/filing_labels.rs`, `filing_look.rs` | `make filing-labels`: how rightly new tasks are typed; when the next look is due |
 | `measure/events.rs`, `lean.rs` | the event logs read, and read fast |
 | `measure/shared.rs`, `shared/` | what the task times share: `cats.rs` a run's or an agent's category, `program.rs` a command's, `held.rs` the pool's holds, `ticked.rs` a task ticked, `asked.rs` the `SINCE=last` marker, `samples.rs` the sampler's files |
