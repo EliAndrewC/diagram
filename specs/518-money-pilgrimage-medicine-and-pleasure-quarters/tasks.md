@@ -10,10 +10,10 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T01 [kind: docs/map] P1+S1+S2+C1, queue A, pilgrimage: a day on the road, a whole pilgrimage, the guides' charges at the shrine, pilgrimage clubs (diagram#56 Q1-Q4) (D1, D2, D5-D7; FR-001, FR-003 to FR-011, FR-012) - briefs/p1-search.md, briefs/s1-write.md, briefs/s2-write.md, then briefs/c1-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
+- [x] T01 [kind: docs/map] P1+S1+S2+C1, queue A, pilgrimage: a day on the road, a whole pilgrimage, the guides' charges at the shrine, pilgrimage clubs (diagram#56 Q1-Q4) (D1, D2, D5-D7; FR-001, FR-003 to FR-011, FR-012) - briefs/p1-search.md, briefs/s1-write.md, briefs/s2-write.md, then briefs/c1-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
       research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places, grades, ranks and kinds; no question but one tagged `subject=comparative,money` cites a comparative source
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0531, 0532 and 0539 to 0543 on staging, two check rounds closed by ask:518a-c1-third-rounds (briefs/c1-checks.md); make record-owed names none of them, 2026-12-24; what waited is T04
 - [ ] T03 [kind: docs/map] P3+S5+S6+C3, queue C, gambling, courtesans' fees by rank, buying out a contract, indenture (diagram#58 Q1-Q4) (D1, D4, D5-D7; FR-001, FR-003 to FR-011, FR-014) - briefs/p3-search.md, briefs/s5-write.md, briefs/s6-write.md, then briefs/c3-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
