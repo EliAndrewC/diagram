@@ -18,3 +18,11 @@ The GM, 2026-12-25, 3:06 PM ET, verbatim (dictated):
 > And for the thing that you said about a good share of the notes to be done already, that's a great point. And I think that part of what we should be doing here is marking off which of our process reviewer notes kind of have already been addressed in full, which of them have been addressed partially, but maybe not measured or if we don't know if we're doing a good job or whatever, and which ones have been not even started. Like, that's you know, gonna be important for making sure that we sort of haven't missed stuff, you know? And I don't know. Honestly, that information about the notes feels like it's maybe metadata that shouldn't result in checked-in files, you know? Kind of for the same reason that task metadata is not checked in. What do you think?
 
 The session answered yes.
+
+## The GM, 2026-12-25, 4:01 PM ET, verbatim: yes to the ten examples
+
+> Yeah, those 10 look pretty good, so I think you can go ahead and work on rolling out the rest. Thank you.
+
+What the yes was asked for, in the session's words: the ten changes of `example.md`; the start, one batch at a time until three in a row show no
+fault in the method and none that every batch would meet; and that the rest then go on without asking them again, unless they want to be asked. The
+session had put it to them as `Q1`.

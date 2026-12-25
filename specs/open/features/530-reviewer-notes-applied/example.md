@@ -48,7 +48,8 @@ Of the 98 partly done, 47 have a part we can do now: 31 changes to documents and
 
 ## Two things we propose
 
-1. **What counts as a fault in the trial batches**: something wrong with the way we do this, which could hit every batch. Examples are a note
+1. **What counts as a fault in the trial batches**: something wrong with the way we do this, or a
+   fault that every batch would meet. Examples are a note
    sorted wrongly, a pointer that does not work, or two batches changing one file. A poor wording in one note's change is fixed, but does not
    count.
 2. **When the trials end**: after three batches in a row with no such fault. The batches run one at a time until then.
