@@ -1,0 +1,19 @@
+{
+ "captured": "2026-12-24T18:37:54+00:00",
+ "final_url": "https://web.archive.org/web/20240910080510id_/https://toyama.repo.nii.ac.jp/record/19677/files/Toyamashidan_198_039to060.pdf",
+ "first": "43/4390998c1f6f/20261224T183747Z",
+ "gm_copies": [],
+ "keys": [
+  "oakura-1840-travel-diary"
+ ],
+ "notes": [
+  "0532-what-did-a-whole-pilgrimage-cost-and-how-was-it-paid-for.notes.html",
+  "0540-how-did-a-pilgrim-pay-for-a-long-journey.notes.html"
+ ],
+ "outcome": "archived-earlier-snapshot",
+ "path": "43/4390998c1f6f/20261224T183747Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "f21e4cfc89be20e4638a20e91252fbfd59197e0eaf297e63129d30543af45f19",
+ "url": "https://toyama.repo.nii.ac.jp/record/19677/files/Toyamashidan_198_039to060.pdf"
+}

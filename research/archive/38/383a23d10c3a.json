@@ -1,14 +1,17 @@
 {
- "captured": "2026-12-24T22:29:52+00:00",
+ "captured": "2026-12-24T18:34:03+00:00",
  "final_url": "https://dl.ndl.go.jp/pid/2592407/1/35",
- "first": "38/383a23d10c3a/20261224T222928Z",
+ "first": "38/383a23d10c3a/20261224T183359Z",
  "gm_copies": [],
- "keys": [],
+ "keys": [
+  "morisada-manko-21-ndl"
+ ],
  "notes": [
+  "0530-what-did-an-evening-with-a-courtesan-cost-by-rank.notes.html",
   "0537-what-did-a-party-with-entertainers-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "38/383a23d10c3a/20261224T222928Z",
+ "path": "38/383a23d10c3a/20261224T183359Z",
  "reason": "",
  "revision": "",
  "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
