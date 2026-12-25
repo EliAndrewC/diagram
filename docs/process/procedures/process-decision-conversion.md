@@ -18,7 +18,9 @@ T33's trial (`NO_POLLING`, 2026-12-12, 50.5 min of wall clock; `specs/485-task-p
 replaces: plan review
 
 Run by `make builder-brief` before it takes the pool tree, so before any edit (plan D4, 485 T03); a refusal names the task and
-the default, re-filing it without the tag, with no escape.
+the default, re-filing it without the tag, with no escape. A lane repair's brief (the task's own change, sent back red)
+and a fix-up's do not run it: they mend a change whose scope the first brief checked, and that change may have un-cited files
+the check would then refuse (485 T155, `builder_brief/procedure.rs`); `make procedure-close` still asks the scope.
 
 - The task line names exactly one ident in backticks, and `docs/process/<IDENT>/` is a directory at the tree's base.
 - The scope is built at the brief, at the tree's base (490 T72): that directory, the comment lines of each file citing `PROCESS:
