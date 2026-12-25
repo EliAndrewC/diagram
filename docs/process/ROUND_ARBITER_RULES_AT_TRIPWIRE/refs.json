@@ -261,6 +261,7 @@
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/ident.json",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/why.md",
+    "docs/process/SPEC_VERDICT_READ_ONCE/CLAUDE.md",
     "docs/process/SPEC_VERDICT_READ_ONCE/refs.json",
     "docs/process/STALE_TERMS_SEARCHED/ident.json",
     "docs/process/STALE_TERMS_SEARCHED/refs.json",
@@ -795,6 +796,10 @@
     },
     {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/why.md",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
+      "file": "docs/process/SPEC_VERDICT_READ_ONCE/CLAUDE.md",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {

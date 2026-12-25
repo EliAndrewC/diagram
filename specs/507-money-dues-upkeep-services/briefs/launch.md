@@ -27,23 +27,26 @@ All read `shared.md` first. Each queue is expected to run several continuations 
 - **A "nothing found" that rests on one is PROVISIONAL until it has run**, and the handoff says so with the KEY.
 - **The state of each goes in the queue's OWN handoff** (`done <date>`, or killed), its new finds beside it: two queues never both write this file. The coordinating session brings the table up to date from the handoffs. One killed for memory stays owed and is not started again at that size.
 - **One still owed when its queue has landed**: before T09 closes the feature, the coordinating session has a page session run it, and a verdict it changes goes in the question and in a further comment on the issue.
+  - **The word half ran 2026-12-24**: one pass of every key's TERMS over all 7,175 archived texts (a set's words within 120 characters of each other). The hits beside a sum of money in sources the pages do not cite were skimmed, up to three to a source. Written in: fines laid at Komatsu in 1780 and on Sado in 1783 and 1816, and Hirosaki's fines of 1810 (0406); a province levy threatened in 1854 (0432).
+  - **Leads, not written in** (0498 has no room under its size cap): a historian's 5 percent a month as the usual rate for coin in the Middle Ages (`nishitani-2023-chusei-nogyo`), beside Kyoto's 5 of 1459, for 0498; Hiroshima's order of 1853 that no pawnbroker take over 1 bu 5 shu, 1.5 percent (`murakami-kajo-hiroshima-1853`), for 0498; the sewing of mourning clothes at 1.5 monme and of a formal suit at 2.5 (`yamanaka-kobori-1985-chikuzan-funeral`), for 0497; a massage at 16 mon, recalled by a groom who had worked for foreigners (`adachi-tenpo-tsuho`), for 0497.
+  - **The meaning half has not run**: the brief of this close forbade it, for memory (observed 2026-12-24, method: the kept hit file, `.git/l7r-handoffs/kept/2026-12-24-money-archive-word-hits.jsonl`, joined to the archive's keys).
 - **Other trees' questions** (`git -C /diagram worktree list`; the newest files of each `pages*` tree's `research/questions/`). On 2026-12-22, about 7:00 PM Eastern, money questions in trees and not landed: queue A's in `pages10` (0403 to 0406, 0415, 0421 to 0423, 0430); 504's in `pages3` (0424 to 0427), `pages4` (0380 to 0382, 0407, 0408) and `pages5` (0383 to 0386, 0409, 0410, 0418, 0419); 506's in `pages6` (0387 to 0390, 0416) and `pages7` (0391 to 0394, 0417, 0428); 508's in `pages8`, `pages9` and `pages11`. `make reserve` keeps the numbers of every tree apart.
 
 | Queue | KEY | Question | State |
 |---|---|---|---|
-| A | 507a-1 | #36 Q1, passes, barriers, bridges | owed |
-| A | 507a-2 | #36 Q2, going to law | owed |
-| A | 507a-3 | #36 Q3, shares, licenses, dues | owed |
-| A | 507a-4 | #36 Q4, fines, service, ward levies in Japan | owed |
-| A | 507a-5 | #36 Q4, the same in China | owed |
-| B | 507b-1 | #37 Q1, carpentry repairs | owed |
-| B | 507b-2 | #37 Q2, gardens and ponds | owed |
-| B | 507b-3 | #37 Q3, walls, roofs, paint | owed |
-| B | 507b-4 | #37 Q4, a house's yearly upkeep | owed |
-| C | 507c-1 | #38 Q1, physicians, medicine, midwives | owed |
-| C | 507c-2 | #38 Q2, barbers, hairdressers, baths | owed |
-| C | 507c-3 | #38 Q3, masseurs, letter-writers, washing, sewing, menders | owed |
-| C | 507c-4 | #38 Q4, borrowing | owed |
+| A | 507a-1 | #36 Q1, passes, barriers, bridges | word half read 2026-12-24; meaning half owed |
+| A | 507a-2 | #36 Q2, going to law | word half read 2026-12-24; meaning half owed |
+| A | 507a-3 | #36 Q3, shares, licenses, dues | word half read 2026-12-24; meaning half owed |
+| A | 507a-4 | #36 Q4, fines, service, ward levies in Japan | word half read 2026-12-24; meaning half owed |
+| A | 507a-5 | #36 Q4, the same in China | word half read 2026-12-24; meaning half owed |
+| B | 507b-1 | #37 Q1, carpentry repairs | word half read 2026-12-24; meaning half owed |
+| B | 507b-2 | #37 Q2, gardens and ponds | word half read 2026-12-24; meaning half owed |
+| B | 507b-3 | #37 Q3, walls, roofs, paint | word half read 2026-12-24; meaning half owed |
+| B | 507b-4 | #37 Q4, a house's yearly upkeep | word half read 2026-12-24; meaning half owed |
+| C | 507c-1 | #38 Q1, physicians, medicine, midwives | word half read 2026-12-24; meaning half owed |
+| C | 507c-2 | #38 Q2, barbers, hairdressers, baths | word half read 2026-12-24; meaning half owed |
+| C | 507c-3 | #38 Q3, masseurs, letter-writers, washing, sewing, menders | word half read 2026-12-24; meaning half owed |
+| C | 507c-4 | #38 Q4, borrowing | word half read 2026-12-24; meaning half owed |
 
 **Use these commands, not the passes'.** In `TERMS`, `;` parts one set from the next and every word of a set joined by `|` is REQUIRED; the passes wrote alternatives with `|`, which would find almost nothing. The words are both passes', set right: the second pass's four (its KEYs 507a2-1 to 507a2-4; for B 507b2-1 to 507b2-4; for C 507c2-1 to 507c2-3) are taken into these.
 

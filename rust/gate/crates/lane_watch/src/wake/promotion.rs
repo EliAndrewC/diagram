@@ -136,7 +136,13 @@ pub fn unheld_of(common: &Path) -> impl Fn() -> Vec<Open> + '_ {
         if out.is_empty() {
             return Vec::new();
         }
-        let (pool, lane) = (log::pool_lean(common), log::read(common));
+        let of: Vec<String> = out
+            .iter()
+            .flat_map(|(id, _)| [format!("\"{id}\""), format!("(repair {id})")])
+            .collect();
+        let of: Vec<&str> = of.iter().map(String::as_str).collect();
+        let lane = log::holding(&log::path(common), &of);
+        let pool = log::pool_holding(common, &SIGNS);
         out.into_iter()
             .map(|(id, why)| Open {
                 since: last_sign(&pool, &lane, &id),
@@ -166,6 +172,14 @@ fn empty(common: &Path, held: &[(String, String)]) -> Vec<(String, String)> {
         })
         .collect()
 }
+
+// The pool log's events a sign is read from ([`last_sign`]), as its lines quote them.
+const SIGNS: [&str; 4] = [
+    "\"brief\"",
+    "\"builder-ended\"",
+    "\"release\"",
+    "\"hand-release\"",
+];
 
 // The last sign of a builder on repair `id`, epoch seconds: its last `brief` line in the pool's log `pool`, the end or the release
 // that followed in that brief's tree, the last move the runner logged on it in `lane`, or the last write of the output such a move

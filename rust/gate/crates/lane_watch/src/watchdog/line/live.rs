@@ -103,7 +103,8 @@ fn validates(common: &Path, proc: &Path, held: &[Held], briefs: &[String]) -> bo
     if stands(common, proc, "land") {
         return true;
     }
-    let batches = crate::log::batches(&crate::log::read(common));
+    let mut log = crate::wake::seen::Seen::of(common);
+    let batches = crate::log::batches(log.read());
     batches.iter().filter(|b| b.open()).any(|b| {
         let repairs: Vec<&str> = b
             .lines
@@ -150,7 +151,8 @@ fn priorities(
     shown: &Shown,
     count: usize,
 ) -> Vec<Waiting> {
-    let pool = crate::log::pool_lean(common);
+    let moves = MOVES.map(|m| format!("\"{m}\""));
+    let pool = crate::log::pool_holding(common, &moves.each_ref().map(String::as_str));
     let marks = pool_hold::named::read(common);
     let listed = match pool_hold::run::read(common) {
         Some(r) => r.priority,
@@ -221,12 +223,9 @@ fn moved(common: &Path, pool: &[Value], name: &str, commit: Option<&str>) -> Opt
         .and_then(at);
     let lane = commit.and_then(|c| {
         let short = c.get(..10).unwrap_or(c);
-        crate::log::read(common)
-            .iter()
-            .rev()
-            .take_while(|l| own.is_none_or(|o| at(l).is_none_or(|t| t >= o)))
-            .find(|l| l.to_string().contains(short))
-            .and_then(at)
+        let mut last = None;
+        crate::log::each(&crate::log::path(common), &[short], &mut |l| last = at(&l));
+        last
     });
     own.into_iter().chain(lane).reduce(f64::max)
 }

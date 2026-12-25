@@ -833,12 +833,6 @@ fn a_part_s_panic_on_its_thread_is_raised_again_on_the_caller_s() {
 #[test]
 fn the_lines_holding_a_token_are_kept_whole_in_order() {
     let text = "{\"batch\":\"b\",\"set\":[]}\n{\"event\":\"run\"}\n{\"set\":1,\"set\":2}\n{\"change\":\"x\"";
-    assert_eq!(
-        super::kept_lines(text, &["\"batch\"", "\"set\"", "\"change\""]),
-        "{\"batch\":\"b\",\"set\":[]}\n{\"set\":1,\"set\":2}\n{\"change\":\"x\""
-    );
-    assert_eq!(super::kept_lines(text, &["\"knob\""]), "");
-    assert_eq!(super::kept_lines("", &["\"set\""]), "");
     let dir = l7r_base::tempdir::TempDir::new("kept-lines");
     let file = dir.path().join("log.jsonl");
     std::fs::write(&file, text).unwrap();

@@ -250,7 +250,8 @@ fn runners_open(read: &l7r_lane::lane_wake::Reading, keys: &BTreeSet<String>) ->
 
 // [`open`](super::open) over the reading `read`, built at its first ask and kept in it, since the runners' trees and the ranking's
 // offer ([`offer_in`](super::offer_in)) both read it in a Stop. With no entry no log is read.
-pub(super) fn open_read(read: &l7r_lane::lane_wake::Reading) -> &[Repair] {
+#[must_use]
+pub fn open_read(read: &l7r_lane::lane_wake::Reading) -> &[Repair] {
     read.open_repairs(|| {
         let common = read.common();
         let entries = read.repairs().to_vec();

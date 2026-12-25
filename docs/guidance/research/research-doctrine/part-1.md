@@ -82,7 +82,7 @@ used when the Chinese reality is ambiguous or strongly region-dependent.
 
 ## Do not put a question to the GM that our documentation or history already answers
 
-**GM 2026-08-24**, `docs/gm-rulings.md`, "Do not put a question to the GM that our documentation or history already answers (2026-08-24)". Said while declining to rule on the paddy-tint question, because the code's own doctrine already
+**GM 2026-08-24**, `specs/503-top-level-tidy/rulings-2026-08-24.md`, "Do not put a question to the GM that our documentation or history already answers (2026-08-24)"; the filter cuts such a question (`GM_ESCALATIONS_FILTERED.answered_question_cut`). Said while declining to rule on the paddy-tint question, because the code's own doctrine already
 stated what the color meant: a session had read its documentation, found it clear, and queued a ruling anyway - which
 costs the GM a decision they had effectively already made and stalls the work until they make it twice. The check is one
 line before you write the question: **does something we have already written answer this?** If it does, follow it and
@@ -114,7 +114,7 @@ the spine, or a planned back lane behind the plots. One axis became a requiremen
 
 **A corollary**, from the same day's ruling on the twin detector: when a knob and the geometry disagree, that is a placer
 bug, not an axis-selection question - fix the drawing to match what was rolled. And a check measures WHAT WAS DRAWN,
-never the knob (the GM, 2026-08-24, `docs/gm-rulings.md`, "Do not put a question to the GM that our documentation or history already answers (2026-08-24)"): the placer honors the knob, the check measures the drawing, and their
+never the knob (the GM, 2026-08-24, `specs/503-top-level-tidy/rulings-2026-08-24.md`, "Do not put a question to the GM that our documentation or history already answers (2026-08-24)"): the placer honors the knob, the check measures the drawing, and their
 disagreement is the bug report.
 
 ## The record is written per entry, and the pages are assembled (feature 258, GM 2026-09-20)

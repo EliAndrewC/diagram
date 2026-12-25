@@ -45,6 +45,11 @@ earlier general instruction of the GM's, shape how it is done, never whether. It
 canon that the record cannot settle stays his, and so does a cost only he can price, money or a tier's scope, though never a
 required fix's own cost.
 
+`answered_question_cut` exists because a question already answered costs the GM a decision he has in effect made, and stalls the work until he
+makes it twice. It covers what the project has written down: its documents, the code's own comments, its past decisions. What the
+research record answers is `MAPS_FOLLOW_RESEARCH_UNASKED.question_cut`'s. It stops at a specific reason to depart, since a document can be stale,
+wrong, or older than a constraint, and he can only judge that where he is told it.
+
 `one_off_owed` reads the whole turn, since a promise is as often said in the middle and not repeated at the end. It reads a short
 list of bookkeeping verbs with a trigger beside them, the one-offs a session defers and drops: file, tag, add, record, write, note,
 update, document, amend, fix, log, raise, rename, remove, delete, and `bring` only as `bring <it> in line`. The list is a GUESS,

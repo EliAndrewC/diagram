@@ -2753,15 +2753,7 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "BUILDER_CONTEXT_CAP.idle_shared"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "BUILDER_CONTEXT_CAP.no_sub_agent"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "BUILDER_CONTEXT_CAP.own_iteration"
     },
     {
       "file": "docs/process/claims-index.json",

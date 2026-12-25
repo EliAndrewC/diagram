@@ -235,3 +235,19 @@ fn the_standalone_tasks_home_is_found_as_a_feature_and_listed_as_none() {
     assert_eq!(held[asked[0]].as_deref(), Some("a task\n"));
     assert_eq!(held[asked[1]], None);
 }
+
+// Would catch: a text copied to each of its readers, or lost to the one that asks it a second time.
+#[test]
+fn a_text_is_handed_on_at_its_last_asking_and_copied_before_it() {
+    let mut read: HashMap<String, Option<String>> = HashMap::from([
+        ("a".to_owned(), Some("text a".to_owned())),
+        ("b".to_owned(), Some("text b".to_owned())),
+        ("none".to_owned(), None),
+    ]);
+    let at = read["a"].as_ref().map(|t| t.as_ptr());
+    let got = handed(&mut read, &["a", "none", "gone", "a"]);
+    let text = Some("text a".to_owned());
+    assert_eq!(got, [text.clone(), None, None, text]);
+    assert_eq!(got[3].as_ref().map(|t| t.as_ptr()), at, "the very text");
+    assert_eq!(read.keys().collect::<Vec<_>>(), ["b"]);
+}

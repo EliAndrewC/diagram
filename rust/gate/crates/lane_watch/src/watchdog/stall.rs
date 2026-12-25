@@ -305,7 +305,14 @@ pub fn memory(pool: &[Value], now: f64) -> Option<String> {
 pub fn read(common: &Path, now: f64, queued_s: f64) -> Lane {
     use l7r_lane::lane_wake::heartbeat;
     let r = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
-    let tier = crate::tier::lines(common);
+    // the tier's lines from its last move of `develop` on, which settles any red before it ([`tier_red`])
+    let mut tier = Vec::new();
+    crate::log::each(&crate::log::path(common), &["\"check\""], &mut |l| {
+        if l["event"] == "moved" {
+            tier.clear();
+        }
+        tier.extend(Some(l).filter(|l| l["tier"] == crate::tier::TIER));
+    });
     let waiting = r
         .waiting()
         .iter()
@@ -313,7 +320,7 @@ pub fn read(common: &Path, now: f64, queued_s: f64) -> Lane {
         .cloned()
         .collect();
     let unmoved = heartbeat::stall_in(&r, now, queued_s).map(|s| (s.line(), s.quiet.since));
-    let pool = crate::log::pool_lean(common);
+    let pool = crate::log::pool_holding(common, &["\"memory-refused\""]);
     let placed = if tier_red(&tier).is_some() {
         placed::placings(&l7r_base::layout::Layout::from_common(common).coordinator())
     } else {
@@ -326,9 +333,9 @@ pub fn read(common: &Path, now: f64, queued_s: f64) -> Lane {
         batch_open: !l7r_lane::validation::off(common)
             && r.batches().iter().any(l7r_lane::lane_log::Batch::open),
         unmoved,
-        repairs: l7r_queue::builder_queue::repairs::open(common)
-            .into_iter()
-            .map(|x| x.id)
+        repairs: l7r_queue::builder_queue::repairs::open_read(&r)
+            .iter()
+            .map(|x| x.id.clone())
             .collect(),
         placed,
         memory: memory(&pool, now),

@@ -264,6 +264,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T34 (a feature task filed as a file had its headings in no task's section: found by 498 T32)": {
+   "sha256": "9be1e61fa17336d91e405b4bd57a13545e1726bd781c417d819e85f51b8b5379",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T34 Approach (checklist part A)": {
+   "sha256": "fb8ebc2b6c83ab1243fb15cf049ef99da3fbeba5fdfa8e08de2cc214f4229d44",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2792,6 +2804,52 @@
      "summary": "task-add FORM=file's whole-id heading, which section readers miss, is not mended here but filed as T34, landing before T33",
      "class": "within",
      "why": "It is a defect of the filing and the plan readers, not of the move; it is filed and ordered before the file form becomes the default, and the move handles either heading, so it is neither left nor carried into the step it would harm."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T34 (a feature task filed as a file had its headings in no task's section: found by 498 T32)",
+    "### T34 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T34-D1",
+     "summary": "composed fills {T} with the bare id (T06, or S12 for a standalone task) in the text under the header",
+     "class": "within",
+     "why": "The request says nothing of how a heading in the text is written; the GM's 2026-12-19 disambiguation is of metadata fields such as waits-on, and prose ids go on being understood. The task's line offers this form by name. The file is still named and identified by its whole id."
+    },
+    {
+     "id": "T34-D2",
+     "summary": "{T} in a header a SECTION= draft opens with is filled with the whole id",
+     "class": "within",
+     "why": "It keeps the GM's rule that an id in a header says what it names (F123.T118, never a bare number)."
+    },
+    {
+     "id": "T34-D3",
+     "summary": "The readers are not taught the whole id; a file headed by hand with the whole id still reads as a title alone",
+     "class": "within",
+     "why": "The task's line offers heading with the bare id OR reading both, and nothing in the GM's words asks that a text heading be read by its whole id. No tool writes such a heading and none stands in specs/ (find, 2026-12-24), so the task's fault is cured for every file a tool files. The plan states the case openly, with a reason: a reader given no feature would take another feature's task for its own."
+    },
+    {
+     "id": "T34-D4",
+     "summary": "No existing file is mended and no other writer changed: add_section already gives the bare id, task-move keeps a heading's form",
+     "class": "within",
+     "why": "The plan's dated search finds no feature task's file in specs/ yet, so nothing asked for is left undone."
+    },
+    {
+     "id": "T34-D5",
+     "summary": "The old test's assertion of the whole-id heading is replaced by one that the feature's plan gives the task its stub, Approach and Performance checklist, with a second test for header against text",
+     "class": "within",
+     "why": "The old assertion held the fault itself; the new ones test the outcome the task asks for."
+    },
+    {
+     "id": "T34-D6",
+     "summary": "T34 lands before T33",
+     "class": "within",
+     "why": "It is the order the task's own line gives; no words of the GM's are against it."
     }
    ]
   }

@@ -51,6 +51,10 @@
     },
     {
       "file": "docs/guidance/research/research-record-rules/part-2.md",
+      "citation": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.blocked_page_asked_for -->"
+    },
+    {
+      "file": "docs/guidance/research/research-record-rules/part-2.md",
       "citation": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.both_links -->"
     },
     {
@@ -108,6 +112,7 @@
     "docs/guidance/research/research-doctrine/part-3.md",
     "docs/guidance/research/research-doctrine/part-4.md",
     "docs/guidance/research/research-record-rules/part-2.md",
+    "docs/process/CITATION_QUOTES_ITS_SOURCE/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/audits/citation-trials/519-T92.md",
     "docs/process/claims-index.json",
@@ -142,11 +147,23 @@
     },
     {
       "file": "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-09-07.md"
+    },
+    {
+      "file": "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/history.md",
+      "name": "195 T07"
+    },
+    {
+      "file": "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/history.md",
       "name": "242 T23"
     },
     {
       "file": "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/history.md",
       "name": "477 T202"
+    },
+    {
+      "file": "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/history.md",
+      "name": "516 T74"
     },
     {
       "file": "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/history.md",
@@ -187,6 +204,10 @@
     {
       "file": "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/measurements/results/2026-12-24T06-00-42Z/commands.txt",
       "name": "tests/hooks/download-copy-hooks.sh"
+    },
+    {
+      "file": "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/why.md",
+      "name": "docs/process/CITATION_QUOTES_ITS_SOURCE"
     },
     {
       "file": "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/why.md",
@@ -248,6 +269,10 @@
     },
     {
       "file": "docs/guidance/research/research-record-rules/part-2.md",
+      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.blocked_page_asked_for"
+    },
+    {
+      "file": "docs/guidance/research/research-record-rules/part-2.md",
       "rule": "DOWNLOAD_COPY_MARKED_BY_GM.both_links"
     },
     {
@@ -277,6 +302,10 @@
     {
       "file": "research/citing.md",
       "rule": "DOWNLOAD_COPY_MARKED_BY_GM.list_appended"
+    },
+    {
+      "file": "research/downloads.md",
+      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.blocked_page_asked_for"
     },
     {
       "file": "research/downloads.md",

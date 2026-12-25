@@ -20,6 +20,15 @@ The code falls short of the rule: the hook knows a shell write by its form, and 
 `open` for writing. Run against it, these passed: `truncate`, `dd of=`, `sed -E -i`, `perl -pi`, `cp` of two files, `rsync`, `>|`,
 `rm`, and a redirect to the bare file name after a `cd` into its folder. Each is a write the rule refuses.
 
+## `blocked_page_asked_for`
+
+Some publishers answer an automated fetch with a refusal and serve the same page to a person, open-access papers among them. A
+refusal therefore says nothing about whether a reader can open the page, and the GM can try it by hand.
+
+- It covers a source that matters to the record, since each one costs the GM a download by hand. No source draws that line more
+  closely: whether one matters is the session's to judge.
+- It ends at the asking and the reading. What a footnote may then quote and link is `docs/process/CITATION_QUOTES_ITS_SOURCE/`.
+
 ## `list_appended`
 
 The GM goes down the list in order, so everything above where they stopped is done. An entry put in the middle would be one they

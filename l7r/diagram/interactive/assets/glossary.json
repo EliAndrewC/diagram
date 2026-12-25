@@ -25082,7 +25082,7 @@
   ]
  },
  "surety": {
-  "def": "A person who promises to answer for another's debt if the debtor does not pay. To stand surety is to make that promise.",
+  "def": "A person who promises to answer for another, by paying a debt the other does not pay or by taking the blame for the other's conduct. To stand surety is to make that promise.",
   "variants": [
    "surety",
    "sureties"
@@ -27651,6 +27651,64 @@
   "def": "A long, open sand beach on the Pacific side of the Boso peninsula, east of Edo, in what is now Chiba prefecture.",
   "variants": [
    "Kujukuri"
+  ]
+ },
+ "maegashira": {
+  "def": "A rank of sumo wrestler, below the titled ranks. Printed rankings of other things, such as pleasure quarters, borrowed the wrestlers' ranks and their division into east and west.",
+  "variants": [
+   "maegashira"
+  ]
+ },
+ "hikite-jaya": {
+  "def": "A teahouse of a licensed quarter that brought guests to the courtesans' houses and took a commission from the house for each.",
+  "variants": [
+   "hikite-jaya",
+   "hikitejaya"
+  ]
+ },
+ "96 to the hundred": {
+  "def": "A custom of counting copper coins in which a string of 96 passed as a full 100 mon.",
+  "variants": [
+   "96 to the hundred"
+  ]
+ },
+ "album leaf": {
+  "def": "In China, a single small sheet of painting or calligraphy made to be kept with others in an album. Artists sold them by the piece or in sets, such as twenty-four leaves of flowers.",
+  "variants": [
+   "album leaf",
+   "album leaves"
+  ]
+ },
+ "running script": {
+  "def": "A flowing hand of Chinese writing, quicker than the formal regular script, in which strokes run into one another.",
+  "variants": [
+   "running script"
+  ]
+ },
+ "damask": {
+  "def": "A cloth, often of silk, with a pattern woven into it in the same color, so that the figures show by the way they catch the light.",
+  "variants": [
+   "damask",
+   "damasks"
+  ]
+ },
+ "hour of the snake": {
+  "def": "One of the twelve two-hour divisions of the old Japanese day, about 9 to 11 in the morning.",
+  "variants": [
+   "hour of the snake"
+  ]
+ },
+ "hour of the dragon": {
+  "def": "One of the twelve two-hour divisions of the old Japanese day, about 7 to 9 in the morning.",
+  "variants": [
+   "hour of the dragon"
+  ]
+ },
+ "bailer": {
+  "def": "A laborer who lifts out the water that seeps into a mine, so that the digging can go on.",
+  "variants": [
+   "bailer",
+   "bailers"
   ]
  }
 }
