@@ -710,10 +710,10 @@ fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
         must(&hand.tree, &["checkout", "-q", "--detach"])?;
     }
     staging::all(&hand.tree)?;
-    let (rc, out) = git(
-        &hand.tree,
-        &["commit", "-q", "-F", &message.to_string_lossy()],
-    )?;
+    // no hook has any business on a commit that is thrown away: its files are formatted once, at the commit that stays
+    let message = message.to_string_lossy();
+    let commit = ["commit", "-q", "--no-verify", "-F", &message];
+    let (rc, out) = git(&hand.tree, &commit)?;
     if rc != 0 {
         must(&hand.tree, &["reset", "-q"])?;
         let _ = std::fs::remove_dir_all(&hand.files);

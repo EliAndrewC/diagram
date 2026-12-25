@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/decisions.rs",
+      "citation": "// PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted"
+    },
+    {
       "file": "rust/gate/crates/task_tree/src/builder_tree/hooks_path.rs",
       "citation": "// PROCESS: RUST_FORMATTED_ON_COMMIT.set_in_every_tree"
     },
@@ -65,6 +69,7 @@
     "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-20/citation-trials/RUST_FORMATTED_ON_COMMIT.md",
     "docs/records/review-ledger/2026-12-46.md",
+    "rust/gate/crates/land_hand_in/src/hand_in/decisions.rs",
     "rust/gate/crates/task_tree/src/builder_tree/hooks_path.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/hooks_path.rs",
     "scripts/CLAUDE.md",
@@ -211,6 +216,10 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "RUST_FORMATTED_ON_COMMIT.staged_text_only"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/decisions.rs",
+      "rule": "RUST_FORMATTED_ON_COMMIT.staged_formatted"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/hooks_path.rs",

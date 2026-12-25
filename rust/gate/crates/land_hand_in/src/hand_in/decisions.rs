@@ -7,6 +7,7 @@
 use l7r_lane_facts::knobs;
 use l7r_queue::builder_queue::repairs;
 
+use super::super::unfinished::lines;
 use super::{git, io, must, Asked, Hand};
 
 // Does `message` carry a Decisions list: a line `Decisions:` followed by an item (`- ` or `* `), or `Decisions: <words>` on one
@@ -50,9 +51,14 @@ pub fn refusal(asked: &Asked) -> Option<String> {
 // resume keeps the scratch commit the first run made, so a builder who ran again with a corrected `MSG=` would otherwise have the
 // new message judged and the old one committed.
 pub fn commit(hand: &Hand, message: &str) -> Result<(i32, String), String> {
+    let mut args = vec!["commit", "-q"];
+    if formatted(hand)? {
+        args.push("--no-verify");
+    }
     let scratch = must(&hand.tree, &["log", "-1", "--format=%B", &hand.sha])?;
     if scratch.trim() == message.trim() {
-        return git(&hand.tree, &["commit", "-q", "-C", &hand.sha]);
+        args.extend(["-C", &hand.sha]);
+        return git(&hand.tree, &args);
     }
     let author = must(
         &hand.tree,
@@ -65,10 +71,24 @@ pub fn commit(hand: &Hand, message: &str) -> Result<(i32, String), String> {
     let file = hand.file("message");
     io(std::fs::write(&file, message))?;
     let (who, when) = (format!("--author={who}"), format!("--date={when}"));
-    git(
-        &hand.tree,
-        &["commit", "-q", &who, &when, "-F", &file.to_string_lossy()],
-    )
+    let file = file.to_string_lossy();
+    args.extend([who.as_str(), &when, "-F", &file]);
+    git(&hand.tree, &args)
+}
+
+// Whether every Rust file about to be committed is as a commit of this run already formatted it: a lost swap's carry applies that commit
+// (`hand.sha`), and only a file `staging`'s move changed too is new to the formatting hook, a rustfmt a file.
+// PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted
+fn formatted(hand: &Hand) -> Result<bool, String> {
+    if !hand.carried {
+        return Ok(false);
+    }
+    let diff = ["diff", "--cached", "--name-only", "--no-renames"];
+    let ours = [&diff[..], &["--diff-filter=ACMR", "HEAD", "--", "*.rs"]].concat();
+    let ours = lines(&must(&hand.tree, &ours)?);
+    let since = [&diff[..], &[&hand.sha, "--", "*.rs"]].concat();
+    let since = lines(&must(&hand.tree, &since)?);
+    Ok(!ours.iter().any(|f| since.contains(f)))
 }
 
 #[cfg(test)]
