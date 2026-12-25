@@ -11,7 +11,8 @@ const READ: &str = "scripts/container/builder";
 const AGENT: &str = ".claude/agents/builder.md";
 const REPORT: &str = "scripts/container/builder-report-format.md";
 
-// A document a builder is given: the make targets it names, and its bytes.
+// A document a builder is given: the make targets it names, and the bytes of what it tells: a line citing a process decision names the
+// rule beside it and adds none, so it is not counted (check-3923, 2026-12-25: five such citations made the batch red).
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(super) struct Told {
     pub commands: BTreeSet<String>,
@@ -95,11 +96,19 @@ pub(super) fn steps(root: &Path) -> Result<Ran, String> {
         let name = f.strip_prefix(root).unwrap_or(&f).display().to_string();
         let told = Told {
             commands: commands(&text),
-            bytes: Some(text.len() as u64),
+            bytes: Some(told_bytes(&text)),
         };
         ran.told.insert(format!("read: {name}"), told);
     }
     Ok(ran)
+}
+
+// The bytes of `text` without its lines that only cite a process decision.
+// PROCESS: BUILDER_STEP_WEIGHED.row_judged
+fn told_bytes(text: &str) -> u64 {
+    let cites = |l: &str| l.starts_with("<!-- PROCESS: ") && l.trim_end().ends_with("-->");
+    let told = text.split_inclusive('\n').filter(|l| !cites(l));
+    told.map(|l| l.len() as u64).sum()
 }
 
 // The recipe of `make builder-checks` as make would run it, with no knob set: a step behind a knob that is off is not in it.
