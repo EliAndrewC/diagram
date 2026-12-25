@@ -342,7 +342,7 @@ fn the_pool_comes_from_its_knobs() {
     assert_eq!(Pool::of(&none, &dir, false), Some(plain));
     let critical = Pool {
         lent: Some((2, 4)),
-        kept: 0,
+        kept: 2,
         ninth: true,
         first: false,
         lend: Some(LEND_DEFAULT),

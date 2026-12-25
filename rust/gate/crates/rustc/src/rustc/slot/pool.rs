@@ -34,6 +34,8 @@
 //
 // THE CRITICAL PATH'S TWO ARE NOT LENT: since a lent token comes back only when its cargo has no crate ready, a promotion's check
 // can stand for many minutes on one token beside a build that borrowed the rest. So no ordinary build GROWS by 0 or 1.
+// NOR DOES A CRITICAL ONE: develop's tool refresh started on 0 and grew by the other seven, and the batch cut beside it waited 258 s
+// for its first (2026-12-25); 74 of a day's 90 waits of the promotion checks fell beside a refresh. So the two only START builds.
 // Back-outs: the policy's word `one` (0 alone kept back) or `all`.
 //
 // ONE IDLE PLACE IS LENT AS A FIRST ([`Pool::borrowed`]): over 40 minutes of 2026-12-24 a build waited while a place stood free in 289
@@ -42,17 +44,19 @@
 // build that comes finds a place at once. None is lent while a critical build waits or is short of a token, under a count set by hand
 // or lowered with the limit, or with the memory in use past the ninth token's line. IT COMES BACK as soon as the build could grow by a
 // common token, which becomes its first in the lent one's stead ([`Broker::look`]); while other builds wait for those it keeps the
-// lent one to its end. Its back-out: `echo off > ~/.cache/l7r-build-slots/lend-idle` (`docs/process/audits/build-slot/part-8.md`).
+// lent one to its end, unless a critical build holds the place below it: then the next common one free is the borrower's before any
+// other build's but a critical one's first ([`Pool::regained`]), so that the next critical build has a place. Its back-out: `echo off > ~/.cache/l7r-build-slots/lend-idle` (`docs/process/audits/build-slot/part-8.md`).
 //
-// THE NINTH TOKEN: one more file, `token-quick`, past the count - a small-lane build's FIRST token alone, where every other it may
+// THE NINTH TOKEN: one more file, `token-quick`, past the count - a small-lane or critical build's FIRST token alone, where every other it may
 // start on is held, since a short build often waited longer for a token than it ran. It has no number, so no look over the counted
-// ones reaches it: never lent, never grown by, never a long or a critical build's. It is left untaken while the shared memory in
+// ones reaches it: never lent, never grown by, never a long build's. A critical build takes it where another holds place 0 and a borrower
+// place 1, or two others hold both. It is left untaken while the shared memory in
 // use stands near memguard's kill (`mem_limit::quick`), under a limit that lowers the count, at a count set by hand, and at the
 // policy's words `eight` and `places`. A replay was too coarse to say what it saves, so it is judged live
 // (`docs/process/audits/build-slot/part-5.md`).
 //
 // A SHORT BUILD FIRST: a long build's first token is not taken while a lane or critical build waits for its own. A CRITICAL BUILD'S
-// FIRST BEFORE A SHORT ONE'S: nor a lane build's, but the ninth, while a critical build waits for its own, so the next token freed
+// FIRST BEFORE A SHORT ONE'S: nor a lane build's, the ninth too, while a critical build waits for its own, so the next token freed
 // is the critical build's.
 //
 // A CRITICAL BUILD GROWS FIRST: past its first token it would otherwise race every other broker for each token freed. So while it
@@ -172,7 +176,7 @@ pub(in crate::rustc) struct Pool {
     pub(in crate::rustc) cgroup: Option<PathBuf>,
     // Where idle tokens are lent (`policy.rs`), the first of the lane's own and the first common one; none: nothing is lent.
     pub(in crate::rustc) lent: Option<(usize, usize)>,
-    // How many of the critical path's tokens, from `0`, this run never borrows; none for a critical run.
+    // How many of the critical path's tokens, from `0`, this run never grows by, a critical one's too.
     pub(in crate::rustc) kept: usize,
     // Whether the policy gives the lane the ninth token (`QUICK`).
     pub(in crate::rustc) ninth: bool,
@@ -204,11 +208,7 @@ impl Pool {
             lane: false,
             cgroup: None,
             lent: super::policy::tokens(env, dir).then_some((reserved, reserved + express)),
-            kept: if critical {
-                0
-            } else {
-                super::policy::kept(env, dir)
-            },
+            kept: super::policy::kept(env, dir),
             ninth: super::policy::ninth(env, dir),
             first: false,
             lend: super::policy::lend(env, dir),
@@ -275,6 +275,17 @@ impl Pool {
             })
     }
 
+    // A common token free at this instant for a build to stand on in its lent one's stead, past the builds that wait or are short of
+    // one: only while a critical build holds the place below the lent one, and none waits for its first, which would take it itself.
+    // PROCESS: COMPILER_PLACES_SHARED.idle_critical_place_lent
+    fn regained(&self) -> Option<File> {
+        let (own, common) = self.lent?;
+        let asked = self.free_in(0..own.saturating_sub(1)).is_none() && !self.critical_wanted();
+        asked
+            .then(|| self.free_in(common..self.counted()))
+            .flatten()
+    }
+
     fn open(&self, name: &str) -> Option<File> {
         std::fs::create_dir_all(&self.dir).ok()?;
         OpenOptions::new()
@@ -337,16 +348,16 @@ impl Pool {
         self.lent.zip(index(token)).is_some_and(|(l, i)| i >= l.1)
     }
 
-    // The ninth token, taken where it is free: a lane build's alone, where there is room.
+    // The ninth token, taken where it is free: a lane build's or a critical one's, where there is room.
     fn ninth_free(&self) -> Option<File> {
-        let open = self.ninth && self.rank() == LANE && self.room();
+        let open = self.ninth && self.rank() != 0 && self.room();
         open.then(|| self.open(QUICK).filter(|f| locked(f, LOCK_EX | LOCK_NB)))
             .flatten()
     }
 
     // A call's first token free at this instant: a common one, else one of the lane's own, else the ninth. Where tokens are lent,
-    // none for a long build while a short or critical one, or a builder's gate build, or a prioritized task's, waits for its own; and for a short one the
-    // ninth alone, which no critical build takes, while a critical one waits for its own. None at all while one of its kind that
+    // none for a long build while a short or critical one, or a builder's gate build, or a prioritized task's, waits for its own; and
+    // none for a short one while a critical one waits for its own. None at all while one of its kind that
     // has waited longer than the call, whose ticket is `own`, still waits.
     fn first_free(&self, own: Option<&Ticket>) -> Option<File> {
         if ticket::behind(&self.dir, &self.kind(), own) {
@@ -358,7 +369,7 @@ impl Pool {
                 return None;
             }
             if self.rank() == LANE && self.waited_on(WANTS[CRITICAL]) {
-                return self.ninth_free();
+                return None;
             }
         }
         self.take_free()
@@ -656,7 +667,10 @@ impl Broker {
             self.next = now + self.quiet;
             self.short = None;
         }
-        if now >= self.next {
+        let regained = self.lent.as_ref().and_then(|_| self.pool.regained());
+        if let Some(t) = regained {
+            self.give_back(t);
+        } else if now >= self.next {
             if let Some(t) = self.pool.grown() {
                 if self.lent.is_some() && self.pool.is_common(&t) {
                     self.give_back(t);

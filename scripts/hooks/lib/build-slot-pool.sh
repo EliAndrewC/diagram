@@ -11,11 +11,11 @@
 # ceiling with none; under a holder's mark the holder's own, inherited; `L7R_BUILD_TOKENS=0` cargo's own -j. `build_slot_drop` stops
 # the broker, frees every token and puts back what the caller had, so the tool it then execs starts no cargo on the build's fifo.
 
-# THE NINTH TOKEN (497 T96; `slot/pool.rs` says why): `token-quick`, a first token past the eight for a build of the lane's class alone, where every
+# THE NINTH TOKEN (497 T96; `slot/pool.rs` says why): `token-quick`, a first token past the eight for a build of the lane's class or a critical one, where every
 # other it may start on is held; never grown by. Left untaken at the policy's word `eight` or `places`, at a count set by hand or lowered
 # with the memory limit, and unless the sampler's fresh `mem-used` beside the slots is 2,171 MiB or more under the limit.
 
-# THE CRITICAL PATH'S TWO ARE NOT LENT (511 T14; `slot/pool.rs` says why): no ordinary build grows by `token-0` or `token-1`; at the
+# THE CRITICAL PATH'S TWO ARE NOT LENT (511 T14; `slot/pool.rs` says why): no build, a critical one either, grows by `token-0` or `token-1`; at the
 # policy's word `one` by `token-1` alone, at `all` by both.
 
 # ONE IDLE PLACE IS LENT AS A FIRST (`slot/pool.rs` says why): a long build that waits, the first in line, starts on the critical path's last
@@ -44,12 +44,12 @@ _build_slot_join() {
   # PROCESS: COMPILER_PLACES_SHARED.short_builds_apart - the lane's own tokens, `slot/pool.rs`'s `EXPRESS_DEFAULT`
   case $express in ''|*[!0-9]*) _build_slot_laid "$dir" short-places 2 none; express=$_BUILD_SLOT_LAID ;; esac
   [ "$count" -eq 0 ] && return 0
-  # the ninth token is a lane build's, at the full count and no hand-set one (`pool.rs`' `ninth_free`)
+  # the ninth token is a lane build's or a critical one's, at the full count and no hand-set one (`pool.rs`' `ninth_free`)
   full=$count
   local reserved0=$reserved express0=$express
   [ -n "${L7R_BUILD_TOKENS:-}" ] || { _build_slot_limit "$dir"; count=$(_build_slot_tokens "$count"); ninth=1; }
   _build_slot_word "$dir"
-  [ "$count" -eq "$full" ] && [ "${L7R_TOOL_BUILD_SLOT:-}" = small ] && [ -z "$critical" ] || ninth=
+  [ "$count" -eq "$full" ] && { [ "${L7R_TOOL_BUILD_SLOT:-}" = small ] || [ -n "$critical" ]; } || ninth=
   case $_BUILD_SLOT_WORD in eight|places) ninth= ;; esac
   [ "$reserved" -gt $((count - 1)) ] && reserved=$((count - 1))
   [ "$express" -gt $((count - 1 - reserved)) ] && express=$((count - 1 - reserved))
@@ -64,7 +64,7 @@ _build_slot_join() {
   [ -n "$lent" ] || gate=
   local after=; [ -n "$lent" ] && [ "${#wants[@]}" -eq 1 ] && after=token-want-lane
   [ -n "$after" ] && { if [ -n "$gate" ]; then wants+=(token-want-gate); else after+=" token-want-gate"; fi; }
-  # a short build's first, but the ninth, waits while a critical one waits for its own (501 T37, `pool.rs`' `first_free`)
+  # a short build's first waits while a critical one waits for its own (501 T37, `pool.rs`' `first_free`)
   [ -n "$lent" ] && [ -z "$critical" ] && [ "${#wants[@]}" -eq 2 ] && after=token-want-critical
   kind=$(_build_slot_kind "$dir" "$full" "$reserved0" "$express0" "$critical" "$gate")
   # the token a long build that waits may be lent, at the full count and no hand-set one (`pool.rs`' `borrowed`)
@@ -289,7 +289,7 @@ _build_slot_ninth() {
 }
 
 # _build_slot_first <dir> <own> <from> <count> <after> <ninth> <kind>: a build's first token, by _build_slot_token's codes - a common one, else
-# one of the lane's own, <own> to <from>, else with <ninth> the ninth; none but the ninth while a call is marked waiting on a mark of
+# one of the lane's own, <own> to <from>, else with <ninth> the ninth; none while a call is marked waiting on a mark of
 # <after>, a list; none at all while an older ticket of <kind> stands (`_build_slot_behind`)
 _build_slot_first() {
   local rc=1 a marked=
@@ -297,7 +297,7 @@ _build_slot_first() {
   for a in ${5:-}; do _build_slot_wanted "$1" "$a" && marked=1 && break; done
   [ -z "$marked" ] && { _build_slot_token "$1" "$3" "$4"; rc=$?; }
   [ "$rc" -eq 1 ] && [ "$2" -lt "$3" ] && [ -z "$marked" ] && { _build_slot_token "$1" "$2" "$3"; rc=$?; }
-  [ "$rc" -eq 1 ] && [ -n "${6:-}" ] && { _build_slot_ninth "$1"; rc=$?; }
+  [ "$rc" -eq 1 ] && [ -n "${6:-}" ] && [ -z "$marked" ] && { _build_slot_ninth "$1"; rc=$?; }
   return "$rc"
 }
 
@@ -370,8 +370,8 @@ _build_slot_wanted() {
 # _BUILD_SLOT_TOKEN (`pool.rs`' `grown`): one it may start on while no call waits - or, <own> and <common> given, where idle ones are
 # lent, a common one, else the lane's, else the critical path's, each while no call that may take it waits for its first; none for an
 # ordinary build (<from> past 0) while a critical one is short of one, its `token-want-more` held (497 T91, `pool.rs`' `MORE`), nor,
-# but for <gate> (a builder's gate build), while a builder's gate build is short of one, its `token-want-gate-more` held (499 T57); an
-# ordinary build's never the critical path's, but at the policy's word `one` or `all` (511 T14)
+# but for <gate> (a builder's gate build), while a builder's gate build is short of one, its `token-want-gate-more` held (499 T57); a
+# build's never the critical path's, a critical one's neither, but at the policy's word `one` or `all` (511 T14, S1716)
 _build_slot_grown() {
   if [ -z "${5:-}" ]; then ! _build_slot_wanted "$1" && _build_slot_token "$1" "$2" "$3"; return; fi
   [ "$2" -gt 0 ] && _build_slot_wanted "$1" token-want-more && return 1
@@ -381,8 +381,17 @@ _build_slot_grown() {
   # PROCESS: COMPILER_PLACES_SHARED.critical_first - the tokens never lent to an ordinary build, `slot/policy.rs`'s `KEPT`
   local kept=2; _build_slot_word "$1"
   case $_BUILD_SLOT_WORD in one) kept=1 ;; all) kept=0 ;; esac
-  [ "$2" -eq 0 ] && kept=0
   ! _build_slot_wanted "$1" token-want-critical && _build_slot_token "$1" "$kept" "$4"
+}
+
+# _build_slot_regained <dir> <own> <common> <count>: a common token for a build to stand on in its lent one's stead, its descriptor in
+# _BUILD_SLOT_TOKEN (`pool.rs`' `regained`): past the builds that wait, only while a critical build holds the place below the lent one and
+# none waits for its first
+# PROCESS: COMPILER_PLACES_SHARED.idle_critical_place_lent
+_build_slot_regained() {
+  local fd
+  if _build_slot_token "$1" 0 $(($2 - 1)); then fd=$_BUILD_SLOT_TOKEN; exec {fd}>&-; return 1; fi
+  ! _build_slot_wanted "$1" token-want-critical && _build_slot_token "$1" "$3" "$4"
 }
 
 # _build_slot_broker <dir> <fifo> <from> <count> <launcher pid> [<own> <common> [<gate> [<lent>]]]: THE SHELL'S BROKER (477 T707), `pool.rs`' `broke` - each tick every
@@ -420,6 +429,7 @@ _build_slot_broker() {
     now=${EPOCHREALTIME/[.,]/}
     [ "$got" -gt 0 ] && { next=$((now + quiet)); [ -z "$short" ] || { exec {short}>&-; short=; }; }
     [ "$now" -ge "$next" ] || continue
+    if [ -n "$first" ] && _build_slot_regained "$dir" "$own" "$common" "$count"; then flock -u "$first"; exec {first}>&-; first=; continue; fi
     if ! _build_slot_grown "$dir" "$from" "$count" "$own" "$common" "$gate"; then
       next=$((now + quiet))
       [ -n "$gate" ] && want=token-want-gate-more

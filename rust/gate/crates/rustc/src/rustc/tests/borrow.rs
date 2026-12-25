@@ -113,10 +113,6 @@ fn a_lone_long_build_grows_to_every_token_but_the_critical_paths() {
     assert!(build.stays(), "it borrowed one kept back");
     // catches a critical build left on one token, or a second one on none, until a borrower runs out of crates
     let critical = Pool::of(&none, &dir, true).unwrap();
-    let mut first = Build::of(&critical);
-    assert!(first.grows(1));
-    drop(first);
-    assert!(comes_to(&dir, 8, 6));
     let both = [critical.take_first(None).0, critical.take_first(None).0];
     assert!(both.iter().all(Option::is_some));
     drop(both);
@@ -135,17 +131,17 @@ fn a_word_lends_one_of_the_critical_paths_tokens_or_both() {
     }
 }
 
-// Catches a critical build's own growth stopped short of the token kept for the critical path.
+// Catches a critical build that grows onto the place the next one starts on: develop's tool refresh held all eight, and the batch
+// cut beside it waited 258 s (2026-12-25, check-4029).
 // Asserts COMPILER_PLACES_SHARED.critical_first.
 #[test]
-fn a_critical_build_grows_by_a_token_kept_back() {
+fn a_critical_build_leaves_the_next_one_a_place_to_start_on() {
     let dir = scratch("borrow-kept-critical");
     let critical = Pool::of(&none, &dir, true).unwrap();
-    let first = critical.take_free().unwrap();
-    let mut build = Build::of(&critical);
-    // `token-0` freed
-    drop(first);
-    assert!(build.grows(7));
+    let mut refresh = Build::of(&critical);
+    assert!(refresh.grows(6), "the common tokens and the lane's");
+    assert!(refresh.stays(), "it grew by the last critical place");
+    assert!(critical.take_first(None).0.is_some(), "the batch waits");
 }
 
 // Asserts COMPILER_PLACES_SHARED.critical_first.

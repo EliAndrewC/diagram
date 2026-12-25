@@ -74,10 +74,10 @@ fn first_in_time(p: &Pool) -> Option<File> {
     got
 }
 
-// Catches: a long or critical build on the ninth, and the ninth taken while one of the eight stands free
+// Catches: a long build on the ninth, a critical one left waiting beside it, and the ninth taken while one of the eight stands free
 // Asserts COMPILER_PLACES_SHARED.extra_short_place.
 #[test]
-fn a_short_build_starts_on_the_ninth_with_all_eight_held_and_no_other_build_does() {
+fn a_short_or_critical_build_starts_on_the_ninth_with_all_eight_held_and_no_long_one_does() {
     let (dir, cg) = machine("ninth-first", 7);
     let short = pool_in(&none, &dir, &cg, false).lane();
     let one = first(&short);
@@ -86,8 +86,8 @@ fn a_short_build_starts_on_the_ninth_with_all_eight_held_and_no_other_build_does
     assert!(comes_to(&dir, 8, 0));
     let held = eight(&dir);
     assert!(first(&pool_in(&none, &dir, &cg, false)).is_none());
-    let critical = pool_in(&none, &dir, &cg, true);
-    assert!(first(&critical).is_none() && first(&critical.lane()).is_none());
+    // a batch that finds place 0 held by the tool refresh and place 1 by a borrower
+    assert!(first_in_time(&pool_in(&none, &dir, &cg, true)).is_some());
     // the ninth, which `one` held: a forked child's copy of its descriptor may hold it for an instant
     let ninth = first_in_time(&short);
     assert!(ninth.is_some());
@@ -150,7 +150,7 @@ fn a_ninth_token_nobody_builds_on_is_found() {
 }
 
 // Catches: a short build's first token taken from those that a critical build waiting for its own could start on, which leaves the
-// critical build none; and the ninth, which no critical build takes, kept from the short build meanwhile.
+// critical build none, the ninth among them.
 // Asserts COMPILER_PLACES_SHARED.critical_first.
 #[test]
 fn a_critical_build_waiting_for_its_first_is_handed_the_next_token_freed_before_a_short_build() {
@@ -160,13 +160,11 @@ fn a_critical_build_waiting_for_its_first_is_handed_the_next_token_freed_before_
     let short = pool_in(&none, &dir, &cg, false).lane();
     let want = critical.want();
     drop(held.remove(5));
-    let ninth = first_in_time(&short);
-    assert!(ninth.is_some());
     assert!(first(&short).is_none());
     let next = first_in_time(&critical);
     assert!(next.is_some());
     drop((want, next));
     // nobody critical waits: the short build starts on the token freed again
     assert!(first_in_time(&short).is_some());
-    drop((ninth, held));
+    drop(held);
 }

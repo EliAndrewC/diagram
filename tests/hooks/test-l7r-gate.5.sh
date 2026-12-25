@@ -621,7 +621,8 @@ L7R_BUILD_POLICY=all PROBE_GROW=1 PROBE_TOKEN=0 lent "$C/scripts/gates/l7r-gate.
 is "kept back: at the word all by the first" "grown=token-0:held" "$(jobs_of grown)"
 release; fresh; : > "$JOBSLOG"; hold token-2 token-3 token-4 token-5 token-6 token-7
 L7R_BUILD_CRITICAL=1 PROBE_GROW=1 PROBE_TOKEN=1 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
-is "kept back: a critical build starts and grows by them, every other held" "grown=token-1:held" "$(jobs_of grown)"
+# S1716: catches a critical build that grows onto the place the next one starts on
+is "kept back: a critical build grows by neither, every other held" "" "$(jobs_of grown)"
 release; fresh; hold token-2 token-3 token-5 token-6 token-7
 bash -c 'exec 9> "$1" && flock -s 9 && exec sleep 60' _ "$SLOTS/token-want-critical" & wanting=$!
 for _ in $(seq 100); do flock -n "$SLOTS/token-want-critical" true 2>/dev/null || break; sleep 0.05; done
@@ -745,6 +746,14 @@ back=$( . "$C/scripts/hooks/lib/build-slot.sh"; exec {BUILD_SLOT_TOKEN}<> "$SLOT
   for _ in $(seq 100); do [ "$(mark_of token-1)" = free ] && break; sleep 0.05; done
   echo "$(mark_of token-1) $(mark_of token-4)"; rm -f "$SLOTS/lend.fifo" "$SLOTS/lend.fifo.tick"; wait "$broker" )
 is "one place lent: it comes back once a common one is free, kept in its stead" "free held" "$back"
+# S1716: the same with an ordinary build waiting, which keeps the lent one where it is until a critical build stands on the other;
+# catches a borrower that keeps the last critical place beside a critical build
+regains() { ( . "$C/scripts/hooks/lib/build-slot.sh"; _build_slot_regained "$SLOTS" 2 4 8 && echo "$_BUILD_SLOT_TOKEN_NAME" || echo none ); }
+is "one place lent: no common one is taken past a waiter with place 0 free" none "$(regains)"
+hold token-0
+is "one place lent: one is, a critical build on place 0" token-4 "$(regains)"
+hold token-want-critical
+is "one place lent: none past a critical build that waits for its first" none "$(regains)"; release
 rm -f "$SLOTS/lend-idle" "$SLOTS/mem-used" "$SLOTS/lend.fifo.lent"
 release
 # ANY TOOL BUILD OF A PRIORITIZED TREE GOES FIRST TOO (511 T22, `slot/first.rs`): develop's `l7r-rust first` answers for the tree, by the
@@ -878,6 +887,9 @@ rm -f "$SLOTS/policy"; aged; limit 8; used 100; ninth; is "ninth: the limit lowe
 limit 10; aged; L7R_BUILD_TOKENS=8 ninth; is "ninth: a count set by hand: left" waited "$NINTH"
 aged; hold token-quick; ninth; is "ninth: there is one" waited "$NINTH"
 later "$C/rust/guard/lib.rs"; ninth; is "ninth: a wide build never takes it" waited "$NINTH"
+# S1716: catches a critical build that waits with places 0 and 1 held, one by another critical build and one by a borrower
+aged; used 7168; hold token-0 token-1; rm -f "$SLOTS/holds.jsonl"; L7R_BUILD_CRITICAL=1 ninth
+is "ninth: a critical build starts on it, every other held" "none 1" "$NINTH $(grep -c '"token":"token-quick"' "$SLOTS/holds.jsonl")"
 rm -f "$SLOTS/mem-used"
 later "$C/rust/guard/lib.rs"
 gate x > /dev/null

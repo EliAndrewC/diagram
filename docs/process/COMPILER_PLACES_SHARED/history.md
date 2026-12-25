@@ -205,3 +205,19 @@
   still 2, each in a file beside the tokens as `compiler-places` is.
 - **Rejected**: each build reading the record itself: a tool kept from another tree knows its tokens' directory and no repository.
 - **Reopens**: a share is set that leaves the long builds no place of their own but the last.
+
+## 2026-12-25: a critical build leaves the next one a place (S1716)
+
+- **Weighed**: a batch that stood 258 s behind develop's tool refresh, which had started on place 0 and grown by all the rest. Of a day's 90 waits
+  of promotion's checks, 74 fell beside a refresh, 72.6 of 83.0 minutes.
+- **Rejected**: a third critical place: it takes one more from the ordinary builds all day, for a third critical build seldom there.
+- **Rejected**: the refresh made an ordinary build: promotion and validation wait on it.
+- **Rejected**: the lending of place 1 ended: the GM agreed to it, and it was the refresh that held the rest. Both things said to reopen it were
+  met, though: a batch waited beside a borrower, for at most 45.2 of the day's minutes, and the day's waits rose from 58.7 minutes to 83.0.
+- **Rejected**: the place past the count alone, the refresh growing as before: it is left empty when memory is short.
+- **Taken**: `critical_first`, no build growing by the two places; and `idle_critical_place_lent`, a lent place 1 back before other builds'
+  wants once a critical build stands on place 0; and `extra_short_place`, a critical build's first too, for the batch that finds both held.
+- **Measurements**: `docs/records/measurements/2026-12-25/standalone-s1716-critical-places/results.md`. The cost, a refresh on seven places and not
+  eight, is reckoned at 7 minutes a day at most.
+- **Reopens**: a day in which promotion's checks still wait 40 minutes or more for a place (GUESS, half of this day's), looked at on
+  2026-12-27; or refreshes taking a seventh longer.

@@ -147,6 +147,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.idle_critical_place_lent"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.one_pool"
     },
     {
@@ -208,6 +212,10 @@
     {
       "file": "scripts/hooks/lib/build-slot-pool.sh",
       "citation": "# PROCESS: COMPILER_PLACES_SHARED.extra_short_place - a GUESS: `mem_limit.rs`' `QUICK_ROOM_MIB`"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot-pool.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.idle_critical_place_lent"
     },
     {
       "file": "scripts/hooks/lib/build-slot-pool.sh",
@@ -396,7 +404,15 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "docs/records/measurements/2026-12-25/standalone-s1716-critical-places/results.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "docs/settings/switches.json"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "S1716"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",

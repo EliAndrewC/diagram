@@ -198,6 +198,31 @@ fn a_lent_place_comes_back_once_a_common_one_is_free() {
     assert!(soon(|| free(&dir, 7)));
 }
 
+// Catches a lent place kept to its borrower's end while a critical build stands on the other one, short of more, and an ordinary build
+// waits: the next critical build then has no place to start on. And a common place taken so with the other critical place free, or
+// from a critical build that waits for its first.
+// Asserts COMPILER_PLACES_SHARED.idle_critical_place_lent.
+#[test]
+fn a_lent_place_comes_back_past_every_other_build_once_a_critical_one_holds_the_other() {
+    let (dir, cg) = machine("lend-regained", 7);
+    let mut held = others(&dir);
+    let p = long(&dir, &cg, 0);
+    let mut build = Build::on(&p, waited(&p, 5000).0.unwrap());
+    let _marks = ["token-want", "token-want-more"].map(|m| held_as(&dir, m, LOCK_SH));
+    drop(held.pop());
+    assert!(build.stays() && !free(&dir, 1), "place 0 is free");
+    let critical = lock(&dir, "token-0");
+    let wanted = held_as(&dir, "token-want-critical", LOCK_SH);
+    assert!(build.stays() && !free(&dir, 1), "a critical one waits");
+    drop(wanted);
+    assert!(soon(|| {
+        build.look();
+        free(&dir, 1)
+    }));
+    assert!(!free(&dir, 7));
+    drop((build, critical));
+}
+
 // Catches a joined build whose broker does not know its first token for a lent one.
 // Asserts COMPILER_PLACES_SHARED.idle_critical_place_lent.
 #[test]

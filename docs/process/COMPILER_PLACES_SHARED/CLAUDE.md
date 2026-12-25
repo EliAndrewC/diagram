@@ -10,12 +10,14 @@ A place is one compiler running at once (a `token` in the code). A build starts 
   validation waits for, main's conflict while validation stands for it, and a batch's fix-up. No other builder's build is.
 - `critical_first`: places 0 and 1 (the setting `critical-places`, 2, a GUESS) are the critical builds' own. While one waits for its
   first, the next place freed is its; while one is short of a further place, no other build grows. A first place does not give way to
-  one that is only growing.
-- `idle_critical_place_lent`: no ordinary build grows by those two. The long build first in line may start on place 1 once it has stood
-  idle 10 s (a GUESS) with place 0 free.
+  one that is only growing. The two only start builds: no build grows by them, a critical one's own neither.
+- `idle_critical_place_lent`: the long build first in line may start on place 1 once it has stood idle 10 s (a GUESS) with place 0 free.
+  It moves to the next common place that comes free: after the builds that wait or are short of one, but before them all once a critical
+  build stands on place 0, save a critical build's first.
 - `short_builds_apart`: a build told beforehand to compile one crate alone has a lane two wide and places 2 and 3 (the setting
   `short-places`, 2) for its first, and goes before a long build.
-- `extra_short_place`: one place past the count, a short build's first alone, where every other is held and memory has room.
+- `extra_short_place`: one place past the count, a short build's first or a critical one's, where every other is held and memory has
+  room.
 - `gate_build_first`: a builder's `l7r-gate` build goes before every build but a critical or a short one.
 - `longest_waiter_first`: among builds that may start on the same places, the longest waiter goes first.
 - `one_wait_a_run`: a run keeps its place from one build it owes to the next, before any test; it gives it up where a critical build

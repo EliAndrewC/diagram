@@ -19,8 +19,10 @@ every build slows. A limit on each build bounds the wrong thing, since a build a
   awaited, so that ends with the tree's hold.
 - `critical_first`: a place borrowed comes back only when its borrower's cargo has no crate ready, so the pool cannot take one back when it
   is needed; some are therefore kept. That the critical builds have two is a GUESS. That neither is grown by rests on a replay of two days:
-  with one kept ordinary builds waited less, and a critical build could be left on it alone.
-- `idle_critical_place_lent`: builds waited while a place stood free. One at a time, so that a critical build finds the other at once. The
+  with one kept ordinary builds waited less, and a critical build could be left on it alone. A critical build grows by neither, since
+  develop's tool refresh, which follows every promotion, grew onto both, and the next batch found no place to start on.
+- `idle_critical_place_lent`: builds waited while a place stood free. One at a time, so that a critical build finds the other at once. Once one has, the lent place is the next critical build's only one, so it
+  comes back first. The
   lent one goes back for a common place as soon as the borrower could have one. Ten seconds is past the gap between one cargo call of a
   critical run and its next, a GUESS.
 - `short_builds_apart`: behind long builds a short one waits many times its own length. The lane is two wide since a third saved almost
@@ -29,7 +31,7 @@ every build slows. A limit on each build bounds the wrong thing, since a build a
 - `extra_short_place`: short builds still queued on places that running builds had grown by. It is an extra, so it is left empty with no
   memory reading of the last 60 s (a GUESS, six of the sampler's looks) or under 2,171 MiB of room, a GUESS sized from two figures: about
   0.70 GiB for the guard's line and 1.42 for the largest build of one crate measured. It is left empty too at a count set by hand for one
-  run or lowered by the memory limit.
+  run or lowered by the memory limit. A critical build may start on it too, since another can hold place 0 while a borrower holds place 1.
 - `gate_build_first`: a builder waits on that build, and beside other compiles it ran at 3.5 to 4.8 times its time alone. Its place goes to no more
   compilers, only to it before others. Over its trial the wait for a place fell
   from a mean 131 s to 14 at like load, and nothing beside it was measurably slower. The two exceptions keep the GM's own asks, for promotion and for short builds.
