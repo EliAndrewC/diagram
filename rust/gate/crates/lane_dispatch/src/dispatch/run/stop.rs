@@ -3,7 +3,7 @@
 //
 // The steps are taken under the task's briefing lock (`run_held::turn`), so that no resume or release of it runs meanwhile:
 //
-// - The task is held with the reason (`make pool-hold`'s hold), so that no pick or resume offers it.
+// - The task is held with the reason until what `ON=` or `UNTIL=` names (`make pool-hold`'s hold), so that no pick or resume offers it.
 // - One [`STOPPED`] move is written, before the process ends, so that whoever reads the end reads it as the session's.
 // - The builder, every process under it and every process of its in its tree are sent TERM, and KILL past [`TERM_S`].
 // - Once all of them are gone, the tree is freed by `make builder-tree-release` where it holds no change, and kept where it does.
@@ -13,7 +13,7 @@
 //
 // Refused, with nothing written:
 //
-// - With exit 2: no task, no feature, or no reason of two words.
+// - With exit 2: no task, no feature, no reason of two words, or no `ON=` or `UNTIL=` that ends the hold.
 // - With exit 1: a session the runner started, no run-list builder of the task whose end is unread, a tree no longer its task's
 //   (it was handed in, and its end is the runner's to read), a hand-in under way (cut short, it could leave `staging` half
 //   written), or a briefing lock that another command still holds past the wait for it.
@@ -22,6 +22,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_core::Reply;
 use l7r_gate_task_base::run_held;
+use l7r_gate_task_brief::pool_hold;
 use l7r_gate_task_tree::builder_tree::occupied;
 use l7r_lane::lane_wake::INFO;
 use l7r_lane_facts::agent;
@@ -39,7 +40,10 @@ pub const STOPPED: &str = "run-stopped";
 // PROCESS: GUESS
 pub const TERM_S: f64 = 10.0;
 
-const USAGE: &str = "lane: make run-stop T=<task, or its repair's r<n>> F=<feature> REASON=\"<why it is stopped, two words or more>\"\n";
+const USAGE: &str = "lane: make run-stop T=<task, or its repair's r<n>> F=<feature> REASON=\"<why it is stopped, two words or more>\" ON=\"<conditions>\" | UNTIL=<UTC time>\n";
+
+// What ends the hold: a time, or conditions (`pool_hold::ends`).
+type Ends = (Option<u64>, Vec<String>);
 
 fn text<'a>(l: &'a Value, key: &str) -> &'a str {
     l[key].as_str().unwrap_or_default()
@@ -81,7 +85,13 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str, proc:
     if task.is_empty() || feature.is_empty() || !l7r_base::escape::enough(&reason) {
         return reply(String::new(), USAGE.to_owned(), 2);
     }
-    match stopped(common, env, (now, proc), (&feature, &task, &reason)) {
+    // PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`
+    let clone = l7r_lane_facts::knobs::clone_of(common);
+    let ends = match pool_hold::ends((&clone, common), (&var("ON"), &var("UNTIL")), now) {
+        Ok(e) => e,
+        Err(why) => return reply(String::new(), format!("lane: {why}\n{USAGE}"), 2),
+    };
+    match stopped(common, env, (now, proc), (&feature, &task, &reason, ends)) {
         Ok(said) => reply(said, String::new(), 0),
         Err(why) => {
             let line = format!("lane: {feature} {task} not stopped - {why}\n");
@@ -112,7 +122,7 @@ fn stopped(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,
     (now, proc): (&str, &Path),
-    (feature, task, reason): (&str, &str, &str),
+    (feature, task, reason, (until, on)): (&str, &str, &str, Ends),
 ) -> Result<String, String> {
     if agent::started_by(env(agent::ENV).as_deref()) {
         return Err("the coordinating session alone stops a run-list builder".to_owned());
@@ -147,7 +157,8 @@ fn stopped(
     if pid.is_some_and(|p| handing_in(proc, &descendants(proc, p))) {
         return Err("its hand-in is under way: wait for its end".to_owned());
     }
-    l7r_lane::pool_hold::set(common, &resume::hold_names(&name), reason, now)?;
+    let held = resume::hold_names(&name);
+    l7r_lane::pool_hold::set_as(common, &held, (reason, now), (until, &on))?;
     let mv = json!({"move": STOPPED, "task": name, "run": d["run"], "agent_log": d["agent_log"], "pid": d["pid"], "builder": d[FIELD], "reason": reason});
     log::append(common, now, moves::MOVE, &mv)?;
     let wait = crate::locks::knob(env, "LANE_RUN_STOP_TERM_S", TERM_S).unwrap_or(TERM_S);
@@ -156,7 +167,7 @@ fn stopped(
         return Err(format!("the stop is recorded and its task held, but its process(es) {left:?} outlived a KILL: its tree {} stays held", tree.display()));
     }
     let became = let_go(common, env, &tree, (feature, &ids.join(",")));
-    let lift = resume::hold_names(&name).join(" ");
+    let lift = held.join(" ");
     Ok(format!("lane: the runner's builder of {name} stopped, its task held ({reason}); its tree {} {became}. To offer it again: make pool-hold CLEAR=1 TASKS=\"{lift}\"\n", tree.display()))
 }
 

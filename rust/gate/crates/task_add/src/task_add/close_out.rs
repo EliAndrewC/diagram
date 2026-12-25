@@ -1,7 +1,8 @@
 // A CLOSE-OUT'S FIX ROUND IS HELD FROM THE RUN LIST. The saved close-out workflow (`.claude/workflows/close-out.js`) files the round with
 // `CLOSE_OUT=T<n>` (`TASK_CLOSE_OUT`) and briefs it with its next command. A session's own filing would join the run list and be worked
 // at once, so the lane's runner could brief the round first and the close-out would stop at its own brief. So the round is put in `make
-// pool-hold`'s hold as it is filed, and the close-out's brief lifts the hold as it takes the tree.
+// pool-hold`'s hold as it is filed, and the close-out's brief lifts the hold as it takes the tree. A close-out that ended before its
+// brief lifts none, so the hold ends by itself after [`HELD_S`].
 //
 // A CONVERSION'S HAND-IN FILES ITS OWN CLOSE-OUT ([`filed`]): a docs task of the conversion's feature, or of its successor where that
 // one is at its cap or Closed. One that stands already is used, so a second hand-in files no second.
@@ -13,6 +14,10 @@ use l7r_records::features::task_view;
 use l7r_records::procedure::close_out;
 
 use super::{cap, id, lock, strip, Env};
+
+// GUESS: how long a fix round waits for its close-out's brief, its next command, before the ranking offers it: a day.
+// PROCESS: GUESS
+const HELD_S: u64 = 86_400;
 
 // The fix round `tid` of feature `number` held for the close-out `env` names, and the line that says so; `None` for a filing that names
 // no close-out. `common` is the git common directory, `utc` the time the hold is recorded at.
@@ -32,7 +37,9 @@ pub(super) fn held(
     }
     let name = format!("{number} {tid}");
     let why = format!("{close}'s close-out fix round, briefed by the close-out itself");
-    pool_hold::set(common, std::slice::from_ref(&name), &why, utc)?;
+    let until = l7r_records::features::waits::time(utc).map(|t| t + HELD_S);
+    // PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`
+    pool_hold::set_until(common, std::slice::from_ref(&name), (&why, utc), until)?;
     Ok(Some(format!("task-add: {name} is held from the run list for {close}'s close-out, whose brief takes it - make builder-brief T={tid} F={number} KIND=fix CLOSE_OUT={close}\n")))
 }
 

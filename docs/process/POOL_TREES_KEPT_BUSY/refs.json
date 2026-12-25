@@ -94,6 +94,10 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing`"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/stop.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/research/start.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
     },
@@ -114,6 +118,10 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.research_claimed`"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/close_out.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`"
+    },
+    {
       "file": "rust/gate/crates/task_add/src/task_add/waits.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.unread_wait_refused`"
     },
@@ -132,6 +140,14 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_queue.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/pool_hold.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/pool_hold/ended.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`"
     },
     {
       "file": "rust/gate/crates/task_brief/src/pool_hold/on.rs",
@@ -172,6 +188,10 @@
     {
       "file": "rust/guard/shared/lane/src/pool_hold.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/ended.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`"
     },
     {
       "file": "rust/guard/shared/lane/src/pool_hold/run.rs",
@@ -220,6 +240,10 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/held.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.overlap_by_crate`"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/passed.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/passed.rs",
@@ -368,6 +392,7 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run/sized.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/stop.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/account.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/built.rs",
@@ -396,6 +421,8 @@
     "rust/gate/crates/pages/src/taken.rs",
     "rust/gate/crates/pages/src/taken/tests.rs",
     "rust/gate/crates/pages/src/trees/tests/claims.rs",
+    "rust/gate/crates/task_add/src/task_add/close_out.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/close_out.rs",
     "rust/gate/crates/task_add/src/task_add/tests/waits.rs",
     "rust/gate/crates/task_add/src/task_add/waits.rs",
     "rust/gate/crates/task_brief/src/builder_brief/waits.rs",
@@ -412,11 +439,15 @@
     "rust/gate/crates/task_brief/src/builder_queue/tests/staged_box.rs",
     "rust/gate/crates/task_brief/src/builder_queue/tests/step.rs",
     "rust/gate/crates/task_brief/src/builder_queue/tests/walk.rs",
+    "rust/gate/crates/task_brief/src/pool_hold.rs",
+    "rust/gate/crates/task_brief/src/pool_hold/ended.rs",
+    "rust/gate/crates/task_brief/src/pool_hold/ended/tests.rs",
     "rust/gate/crates/task_brief/src/pool_hold/on.rs",
     "rust/gate/crates/task_brief/src/pool_hold/on/tests.rs",
     "rust/gate/crates/task_brief/src/pool_hold/on/tests/status_out_of_git.rs",
     "rust/gate/crates/task_brief/src/pool_hold/run/carried.rs",
     "rust/gate/crates/task_brief/src/pool_hold/run/tests/carried.rs",
+    "rust/gate/crates/task_brief/src/pool_hold/tests.rs",
     "rust/gate/crates/task_tree/src/builder_tree/settled.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/filed.rs",
     "rust/guard/builders/src/guards/pool_idle_hooks.rs",
@@ -433,6 +464,9 @@
     "rust/guard/shared/lane/src/lane_wake/dispatcher.rs",
     "rust/guard/shared/lane/src/lane_wake/dispatcher/tests.rs",
     "rust/guard/shared/lane/src/pool_hold.rs",
+    "rust/guard/shared/lane/src/pool_hold/ended.rs",
+    "rust/guard/shared/lane/src/pool_hold/ended/tests.rs",
+    "rust/guard/shared/lane/src/pool_hold/on/tests.rs",
     "rust/guard/shared/lane/src/pool_hold/run.rs",
     "rust/guard/shared/lane/src/pool_hold/run/tests.rs",
     "rust/guard/shared/lane/src/pool_hold/run/tests/first.rs",
@@ -482,6 +516,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "451 T313"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "468 T140"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -642,6 +680,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "527 T17"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "527 T63"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -2222,6 +2264,10 @@
       "rule": "POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/stop.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.run_list"
     },
@@ -2276,6 +2322,10 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/restart.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/stop.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/stop.rs",
@@ -2348,6 +2398,14 @@
     {
       "file": "rust/gate/crates/pages/src/trees/tests/claims.rs",
       "rule": "POOL_TREES_KEPT_BUSY.research_claimed"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/close_out.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/close_out.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/waits.rs",
@@ -2446,6 +2504,18 @@
       "rule": "POOL_TREES_KEPT_BUSY.no_handout_passes"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/pool_hold.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/pool_hold/ended.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/pool_hold/ended/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/pool_hold/on.rs",
       "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
     },
@@ -2464,6 +2534,18 @@
     {
       "file": "rust/gate/crates/task_brief/src/pool_hold/run/tests/carried.rs",
       "rule": "POOL_TREES_KEPT_BUSY.refused_task_carried"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/pool_hold/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/pool_hold/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/pool_hold/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/settled.rs",
@@ -2528,6 +2610,18 @@
     {
       "file": "rust/guard/shared/lane/src/pool_hold.rs",
       "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/ended.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/ended/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/on/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
     },
     {
       "file": "rust/guard/shared/lane/src/pool_hold/run.rs",
@@ -2596,6 +2690,10 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/held.rs",
       "rule": "POOL_TREES_KEPT_BUSY.overlap_by_crate"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/passed.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/passed.rs",

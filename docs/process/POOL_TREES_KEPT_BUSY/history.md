@@ -195,3 +195,14 @@
   forgot it would claim nothing, unsaid.
 - **Taken**: `research_claimed`, the runner's own starts by the same path, so that one place writes and checks the record.
 - **Reopens**: a research task under way in two trees at once.
+
+## A hold a tool writes: until a go, or until what it was written for is over (2026-12-25, 527 T63)
+
+- **Weighed**: a task filed under a run list, a pause or `FILINGS=on` held till someone lifts it, as 468 T140 chose so that a resume brings
+  back no burst of picks, against held until that list, pause or hold is over; and a session's hold with a reason alone, against one that
+  names its end.
+- **Rejected**: till someone lifts it: on 2026-12-25 the hold's file held 371 tasks, none naming an end, about 100 of them filed under lists
+  and pauses gone for days and 122 held for a move long done (527 T63's line). A burst costs nothing: a free tree takes one pick.
+- **Rejected**: the close-out's task ticked as the end of its fix round's hold: it may be ticked before the round is filed.
+- **Taken**: `decision_clears`, with the conditions `run`, `pause` and `filings`, for `pause_silences` and `run_list` too.
+- **Reopens**: a hold on `session` found standing after its reason is over, or a fix round briefed by the runner before its close-out.

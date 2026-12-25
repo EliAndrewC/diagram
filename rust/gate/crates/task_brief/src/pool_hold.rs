@@ -46,6 +46,10 @@ fn cli_with(cwd: &Path, var: &dyn Fn(&str) -> String) -> Reply {
         return on::cli(cwd, (&tasks, &on, &reason), &utc);
     }
     if word.trim().is_empty() {
+        // PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`
+        if !clear && !tasks.trim().is_empty() {
+            return refused(format!("pool-hold: a hold names what ends it - {ENDS}\n"));
+        }
         return run(cwd, &tasks, &reason, clear, &utc);
     }
     if clear || tasks.trim().is_empty() {
@@ -54,6 +58,31 @@ fn cli_with(cwd: &Path, var: &dyn Fn(&str) -> String) -> Reply {
     match ahead(word.trim(), &utc) {
         Ok(at) => run_until(cwd, &tasks, &reason, false, (&utc, Some(at))),
         Err(why) => refused(format!("pool-hold: {why}\n")),
+    }
+}
+
+// The words that end a hold, as the refusals of a hold with neither give them.
+const ENDS: &str = "ON=\"<GM:<f>#<row> lane:<batch|repair> F<n> run pause filings>\" lifts it once each is over (F<n>: that feature closed), UNTIL=2026-12-25T00:00Z at that time, ON=session by make pool-hold CLEAR=1 alone";
+
+// What ends a hold a command is given: the time of `until` or the conditions of `on`, one of the two, in the clone at `clone` with the
+// git common directory `common`, at `utc`.
+//
+// # Errors
+// Neither or both given; a time or a condition [`ahead`] or [`on::parse`] refuses, or one met already.
+pub fn ends(
+    (clone, common): (&Path, &Path),
+    (on, until): (&str, &str),
+    utc: &str,
+) -> Result<(Option<u64>, Vec<String>), String> {
+    match (on.trim(), until.trim()) {
+        ("", "") => Err(format!("a hold names what ends it - {ENDS}")),
+        ("", until) => Ok((Some(ahead(until, utc)?), Vec::new())),
+        (on, "") => {
+            let words = pool_hold::on::parse(on)?;
+            on::standing((clone, common), &words)?;
+            Ok((None, words))
+        }
+        _ => Err("ON= and UNTIL= are given apart".to_owned()),
     }
 }
 
@@ -167,10 +196,10 @@ fn list(common: &Path) -> Reply {
         let until = h
             .until
             .map_or_else(String::new, |t| format!(" until {}", l7r_base::iso::utc(t)));
-        let until = if h.on.is_empty() {
-            until
-        } else {
-            format!(" on {}", h.on.join(", "))
+        let until = match (h.on.is_empty(), h.until) {
+            (false, _) => format!(" on {}", h.on.join(", ")),
+            (true, None) => ", its end unnamed".to_owned(),
+            (true, Some(_)) => until,
         };
         let _ = writeln!(
             out,
@@ -284,7 +313,7 @@ pub fn filings(cwd: &Path, word: &str, reason: &str, utc: &str) -> Reply {
             ),
             Ok(Some(f)) => reply(
                 format!(
-                    "pool-hold: the hold on filing since {} lifted ({}); the tasks it held stay held - make pool-hold lists them\n",
+                    "pool-hold: the hold on filing since {} lifted ({}); the tasks it held go back to the ranking\n",
                     f.utc, f.reason
                 ),
                 String::new(),
@@ -421,7 +450,7 @@ pub fn soft_cap_reason(r: &l7r_base::soft_cap::Reading, cap: f64) -> String {
     )
 }
 
-// `l7r-gate pool-resume` from `cwd`: the pause lifted; the tasks filed under it stay held, listed with the command that lifts them. A
+// `l7r-gate pool-resume` from `cwd`: the pause lifted; the tasks filed under it, named, go back to the ranking. A
 // run list standing is ended too, so that the pool returns to the scheduling policy.
 #[must_use]
 pub fn resume(cwd: &Path) -> Reply {
@@ -467,23 +496,35 @@ fn resume_pause(common: &Path) -> Reply {
             0,
         ),
         Ok(Some(z)) => {
-            let filed: Vec<String> = pool_hold::read(common)
-                .into_iter()
-                .filter(|h| h.reason.starts_with(pool_hold::FILED))
-                .map(|h| h.name)
-                .collect();
+            let filed = back(common, pool_hold::on::PAUSE);
             let mut out = format!(
                 "pool-resume: the pause since {} lifted ({})\n",
                 z.utc, z.reason
             );
             if !filed.is_empty() {
-                let _ = writeln!(out, "pool-resume: {} filed under it, still held for the GM's go - make pool-hold CLEAR=1 TASKS=\"{}\" lifts them", filed.join(", "), filed.join(" "));
+                let _ = writeln!(
+                    out,
+                    "pool-resume: {} filed under it, back in the ranking",
+                    filed.join(", ")
+                );
             }
             reply(out, String::new(), 0)
         }
     }
 }
 
+// The tasks held under `common` on `word`, which has just ended, and so held no more.
+fn back(common: &Path, word: &str) -> Vec<String> {
+    let held = pool_hold::read(common);
+    pool_hold::recorded(common)
+        .into_iter()
+        .filter(|h| h.on.iter().any(|w| w == word) && !held.contains(h))
+        .map(|h| h.name)
+        .collect()
+}
+
+// the holds past their end, said by make builder-next
+pub(crate) mod ended;
 // the tree a task just held still holds, and how its builder is stopped
 mod in_tree;
 pub mod on;

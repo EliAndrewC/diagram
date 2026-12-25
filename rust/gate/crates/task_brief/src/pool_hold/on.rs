@@ -22,7 +22,9 @@ pub(super) fn cli(cwd: &Path, (tasks, on, reason): (&str, &str, &str), utc: &str
     let done = pool(cwd).map_err(|no| no.to_string()).and_then(|p| {
         let names = pool_hold::parse(tasks)?;
         let words = pool_hold::on::parse(on)?;
-        let said = set(&p, &names, &words, (reason.trim(), utc))?;
+        // `session` is lifted by a command alone, so it may name the end of a hold that has none
+        let over = words.iter().any(|w| w == pool_hold::on::SESSION);
+        let said = put(&p, &names, &words, (reason.trim(), utc), over)?;
         Ok(said + &super::in_tree::said(&p, &names))
     });
     match done {
@@ -40,17 +42,24 @@ pub fn set(
     p: &Pool,
     names: &[String],
     words: &[String],
-    (reason, utc): (&str, &str),
+    by: (&str, &str),
 ) -> Result<String, String> {
-    if let Some(w) = words
-        .iter()
-        .find(|w| hold_on::unmet(&p.clone, &p.common, w).is_none())
-    {
-        return Err(format!("{w} is met already or names nothing (make gm-review lists the GM's open questions, make lane the batches and repairs, make open-features the features): it would hold nothing"));
-    }
+    put(p, names, words, by, false)
+}
+
+// [`set`], a hold with no condition taken too where `over`.
+fn put(
+    p: &Pool,
+    names: &[String],
+    words: &[String],
+    (reason, utc): (&str, &str),
+    over: bool,
+) -> Result<String, String> {
+    standing((&p.clone, &p.common), words)?;
     let held = pool_hold::read(&p.common);
     let own = |n: &String| held.iter().find(|h| h.name == *n);
-    if let Some(h) = names.iter().filter_map(own).find(|h| h.on.is_empty()) {
+    let unnamed = |h: &&pool_hold::Held| !over && h.on.is_empty();
+    if let Some(h) = names.iter().filter_map(own).find(unnamed) {
         return Err(format!(
             "{0} is held already ({1}), and a condition would lift that hold by itself - nothing changed; where its go is given, make pool-hold CLEAR=1 TASKS=\"{0}\" first",
             h.name, h.reason
@@ -77,6 +86,17 @@ pub fn set(
         names.join(", "),
         words.join(", ")
     ))
+}
+
+// Refuses `words` where one holds nothing in the clone at `clone` with the git common directory `common`.
+//
+// # Errors
+// The first condition met already or naming nothing.
+pub(super) fn standing((clone, common): (&Path, &Path), words: &[String]) -> Result<(), String> {
+    words
+        .iter()
+        .find(|w| hold_on::unmet(clone, common, w).is_none())
+        .map_or(Ok(()), |w| Err(format!("{w} is met already or names nothing (make gm-review lists the GM's open questions, make lane the batches and repairs, make open-features the features): it would hold nothing")))
 }
 
 #[cfg(test)]

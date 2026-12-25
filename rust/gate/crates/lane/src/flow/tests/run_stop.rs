@@ -68,6 +68,7 @@ impl Flow {
             "T" => Some("T01".to_owned()),
             "F" => Some("900".to_owned()),
             "REASON" => Some("the GM set it aside".to_owned()),
+            "ON" => Some("session".to_owned()),
             _ => None,
         }
     }

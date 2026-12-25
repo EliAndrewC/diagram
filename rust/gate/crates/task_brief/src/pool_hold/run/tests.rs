@@ -1,5 +1,5 @@
 // `make pool-run`: a run list set in the order given with each task's depth, listed, ended by `CLEAR=1` or `make pool-resume` (the
-// tasks filed under it named, still held); setting it lifts a pause and the listed tasks' holds; refused for a bad `FOLLOW=`, words
+// tasks filed under it named, back in the ranking); setting it lifts a pause and the listed tasks' holds; refused for a bad `FOLLOW=`, words
 // naming no task, a knob that does not read, and outside a repository; unwritable, said.
 
 use l7r_lane::pool_hold;
@@ -95,11 +95,11 @@ fn a_run_is_set_in_order_listed_and_ended() {
     let joined =
         listed.contains("pool-run: 2. 9001 T30 (no kind, depth 1, cap 10, a follow-up joined)\n");
     assert!(joined, "{listed}");
-    // the end names what it held, the follow-ups and the filing still held
+    // the end names what it held, the follow-ups and the filing whose hold ends with it
     let done = run(&root, &clear, at);
     assert_eq!(
         done.stdout,
-        "pool-run: the run list since 2026-12-10T08:00:00Z ended (9001 T02, 9001 T30; 1 follow-up(s) joined) - the scheduling policy hands out again\npool-run: 9001 T31 filed under it, still held for the GM's go - make pool-hold CLEAR=1 TASKS=\"9001 T31\" lifts them\npool-run: the pause since t the run lifted put back (the GM stopped the run) - make pool-resume gives the go\n"
+        "pool-run: the run list since 2026-12-10T08:00:00Z ended (9001 T02, 9001 T30; 1 follow-up(s) joined) - the scheduling policy hands out again\npool-run: 9001 T31 filed under it, back in the ranking\npool-run: the pause since t the run lifted put back (the GM stopped the run) - make pool-resume gives the go\n"
     );
     assert!(pool_hold::run::read(&common).is_none());
     // the pause the first list lifted, carried by the second, is put back: CLEAR=1 never leaves the pool handing out everything
@@ -140,8 +140,8 @@ fn a_follow_up_past_the_cap_is_held_the_run_listed_as_it_was() {
         ..Words::default()
     };
     let ended = run(&root, &clear, "t").stdout;
-    let held = ended.contains("9001 T30 filed under it, still held");
-    assert!(held, "{ended}");
+    let back = ended.contains("9001 T30 filed under it, back in the ranking");
+    assert!(back, "{ended}");
 }
 
 #[test]

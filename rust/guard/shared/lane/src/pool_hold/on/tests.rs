@@ -1,12 +1,16 @@
 use super::super::{holding, read as held, set, set_as};
 use super::{feature, parse, read, Cond};
 
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn each_condition_is_read_by_its_form_and_any_other_word_is_none() {
     assert_eq!(read("GM:449#8"), Some(Cond::Gm("449".to_owned(), 8)));
     assert_eq!(read("lane:r472"), Some(Cond::Lane("r472".to_owned())));
     assert_eq!(read("F417"), Some(Cond::Feature("417".to_owned())));
     assert_eq!(read("session"), Some(Cond::Session));
+    assert_eq!(read("run"), Some(Cond::Run));
+    assert_eq!(read("pause"), Some(Cond::Pause));
+    assert_eq!(read("filings"), Some(Cond::Filings));
     for w in [
         "GM", "GM:449", "GM:x#1", "GM:449#x", "lane:", "T4", "417", "Fx",
     ] {
@@ -16,6 +20,7 @@ fn each_condition_is_read_by_its_form_and_any_other_word_is_none() {
     assert_eq!(feature("384x"), None);
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn the_words_are_split_and_a_wrong_one_is_named_with_the_forms() {
     assert_eq!(parse("lane:r1, F417 lane:r1").unwrap(), ["lane:r1", "F417"]);
@@ -23,6 +28,7 @@ fn the_words_are_split_and_a_wrong_one_is_named_with_the_forms() {
     assert!(no.starts_with("ON=GM is no condition"), "{no}");
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_hold_keeps_its_conditions_and_a_whole_feature_s_covers_each_of_its_tasks() {
     let dir = l7r_base::tempdir::TempDir::new("hold-on-conditions");
@@ -49,4 +55,45 @@ fn a_hold_keeps_its_conditions_and_a_whole_feature_s_covers_each_of_its_tasks() 
     let mut own = h.clone();
     own.on = vec!["session".to_owned()];
     assert!(own.said("", "").contains("the session's to lift"));
+}
+
+// A task filed under a run list, a pause or the hold on filing is held on it alone, and offered again once it is over; one held on a
+// second condition too is held on. A pause the list lifted, put back at its end, is not over meanwhile.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+#[test]
+fn a_filing_s_hold_ends_with_what_it_was_filed_under() {
+    use super::super::{
+        filings_off, filings_on, hold_filed, pause, pause_as, recorded, resume, run,
+    };
+    let dir = l7r_base::tempdir::TempDir::new("hold-on-filing");
+    let c: &std::path::Path = &dir;
+    let names = || {
+        let held = held(c);
+        held.iter().map(|h| h.name.clone()).collect::<Vec<_>>()
+    };
+    let list = [("468 T9".to_owned(), None)];
+    filings_on(c, "the filings wait", "u").unwrap();
+    hold_filed(c, "468 T1", "u").unwrap();
+    pause(c, "the GM stopped it", "u").unwrap();
+    hold_filed(c, "468 T2", "u").unwrap();
+    let z = resume(c).unwrap().unwrap();
+    filings_off(c).unwrap();
+    assert!(names().is_empty());
+    // the list lifts the pause: what was filed under the pause waits for the list's end and the pause's
+    run::set(c, &list, ("the list", "u"), (false, 0, 0)).unwrap();
+    run::lifted(c, &z).unwrap();
+    hold_filed(c, "468 T3", "u").unwrap();
+    set_as(
+        c,
+        &["468 T4".to_owned()],
+        ("two ends", "u"),
+        (None, &["run".to_owned(), "F417".to_owned()]),
+    )
+    .unwrap();
+    assert_eq!(names(), ["468 T2", "468 T3", "468 T4"]);
+    run::clear(c).unwrap();
+    pause_as(c, &z).unwrap();
+    assert_eq!(names(), ["468 T2", "468 T4"]);
+    let on: Vec<_> = recorded(c).iter().map(|h| h.on.join(" ")).collect();
+    assert_eq!(on, ["filings", "pause", "run", "run F417"]);
 }

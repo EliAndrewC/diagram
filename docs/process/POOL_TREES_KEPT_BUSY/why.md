@@ -58,8 +58,8 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   held (read as a pool hold, named with its note), or a kept `SCHED_OK` pass naming the pick and why (its rules are
   `BUILDER_SCHEDULING_POLICY`'s). A `waits=GM` holds only while an open GM question names the task, and a `waits=lane:` only while the
   lane's log reads its batch or repair unlanded; past that the entry is READY and flagged. A hold, of a task or a
-  whole feature, stands outside git. It ends at its `UNTIL=` time, once each condition of its `ON=` is met, when its
-  task's box is ticked (at the next ranking), when a builder's tree is taken for the task (the go acted on), or at `make pool-hold
+  whole feature, stands outside git and names its end, or it outlasts what it was for with no one told; `ON=session` alone has none, for
+  what no record shows ended. It ends at its `UNTIL=` time, once each condition of its `ON=` is met, when its task's box is ticked (at the next ranking), when a builder's tree is taken for the task (the go acted on), or at `make pool-hold
   CLEAR=1`. A lane repair is held by its id alone (`TASKS=r224`), never by its task's name: a repair is the batch's critical path, so only
   a hold naming it sets it aside, and one that does keeps it out of the repairs the count lets past. `make pool-hold`'s file that does not
   parse holds nothing: a hold only silences a wake, so failing open costs one wake naming the pick (the head of `pool_hold.rs`).
@@ -74,8 +74,7 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   refusing would stop all dispatch at each commit the coordinator makes. The handout files spec and coordinator files itself; any other
   commit, named with that command, waits for `make file-staged`. Off a `develop` start the tree stands at the coordinator's `HEAD`, and the
   refusal stands.
-- **`pause_silences`: a run the GM stopped has no free tree to fill.** Filings are held so that `make
-  pool-resume`, which ends the pause, brings back no burst of picks. `make pool-hold
+- **`pause_silences`: a run the GM stopped has no free tree to fill.** Filings go back to the ranking at its end. `make pool-hold
   FILINGS=on` holds each filing the same way while handouts still run, with no pause. A pause set for the weekly soft cap
   (`SOFT_CAP=1`) records its account and figure, and the first Stop after that account's cap is raised above it lifts it, said once;
   the GM's own pause never lifts itself (unexplained: the source names only the soft cap's pause).
@@ -88,7 +87,7 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   task with no queue line is named too. An owed lane repair goes first, its task listed or not: it is the lane's own work, never the
   list's to confine. Setting a list lifts a standing pause, kept with the run for `make pool-run CLEAR=1` to put back. The session's own
   tooling or bug filing joins the list's end because a filed fix is worked at once by the GM's rule; a builder's filing is a listed
-  task's follow-up, which `FOLLOW`'s depth and cap govern; any other waits for the GM's go, the list being his chosen set. A close-out's
+  task's follow-up, which `FOLLOW`'s depth and cap govern; any other waits for the list's end. A close-out's
   fix round is held though the session files it: on the list the runner could brief it first, and the close-out would stop at its own
   brief, which lifts the hold as it takes the tree (`history/03.md`). `make prioritize` moves a task to the head, with what it waits on; its
   follow-ups join beside it, not at the end, and with no run standing the priority list stands alone and takes them the same way. With `make

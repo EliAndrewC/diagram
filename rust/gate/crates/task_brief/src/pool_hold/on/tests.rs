@@ -49,7 +49,7 @@ fn a_hold_on_a_condition_is_set_added_to_listed_and_refused_where_it_would_hold_
         ("9001 T03", "F8888", why, "", "would hold nothing"),
         (
             "9001 T02",
-            "session",
+            "F9001",
             why,
             "",
             "is held already (the GM's go)",
@@ -68,6 +68,13 @@ fn a_hold_on_a_condition_is_set_added_to_listed_and_refused_where_it_would_hold_
         let no = ask(tasks, on, reason, until);
         assert!(no.code == 2 && no.stderr.contains(said), "{}", no.stderr);
     }
+    // `session` names the end of a hold set with none: it lifts nothing by itself
+    assert_eq!(ask("9001 T02", "session", "the GM's go", "").code, 0);
+    let all = pool_hold::read(&common);
+    assert_eq!(
+        pool_hold::holding(&all, "9001 T02").unwrap().on,
+        ["session"]
+    );
 }
 
 mod status_out_of_git;

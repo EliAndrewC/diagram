@@ -476,6 +476,23 @@ fn a_task_held_for_the_gm_s_go_is_passed_over_and_the_next_picks_are_named() {
     let r = until(Some(1));
     assert!(r.passed.iter().all(|p| p.name != "451 T3"));
     assert_eq!(tasks(&idle(&clone, 3)).0, "451 T3");
+    // and the ranking took it out of the hold's file, for make builder-next to say; a hold filed under a run list now over too,
+    // while one of a second condition still unmet stands
+    // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+    let on = |n: &str, on: &[&str]| {
+        let on: Vec<String> = on.iter().map(|w| (*w).to_owned()).collect();
+        l7r_lane::pool_hold::set_as(&common, &[n.to_owned()], ("the list", "t"), (None, &on))
+            .unwrap();
+    };
+    on("451 T6", &["run"]);
+    on("451 T7", &["run", "session"]);
+    let r = policy::ranked(&clone, "");
+    assert!(r.passed.iter().all(|p| p.name != "451 T6"));
+    let left = l7r_lane::pool_hold::recorded(&common);
+    assert_eq!((left.len(), left[0].name.as_str()), (1, "451 T7"));
+    let said = l7r_lane::pool_hold::ended::take(&common);
+    assert_eq!(said[0].0, "451 T3");
+    assert_eq!(said[1], ("451 T6".to_owned(), "run".to_owned()));
     let _ = dir;
 }
 

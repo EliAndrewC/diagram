@@ -5,7 +5,7 @@
 use std::path::Path;
 
 use l7r_lane::lane_log::{self, BatchState};
-use l7r_lane::pool_hold::on::{read, Cond, SESSION};
+use l7r_lane::pool_hold::on::{read, Cond, Filing, SESSION};
 use l7r_lane::pool_hold::Held;
 use l7r_records::features::lookup::{features, At, Which};
 
@@ -15,7 +15,12 @@ use super::{gm, lane, Entry};
 // names nothing.
 #[must_use]
 pub fn unmet(clone: &Path, common: &Path, word: &str) -> Option<String> {
-    match read(word)? {
+    let cond = read(word)?;
+    match cond {
+        Cond::Run | Cond::Pause | Cond::Filings => Filing::of(common)
+            .holds(&cond)
+            .filter(|on| *on)
+            .map(|_| word.to_owned()),
         Cond::Session => Some(SESSION.to_owned()),
         Cond::Gm(f, row) => {
             let e = Entry {

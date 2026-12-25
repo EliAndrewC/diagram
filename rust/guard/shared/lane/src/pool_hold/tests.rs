@@ -147,7 +147,7 @@ fn a_pause_stands_beside_the_hold_and_holds_each_filing() {
         holding(&held, "470 T86").unwrap().reason,
         format!("{FILED} - the GM stopped the run")
     );
-    // lifting every task keeps the pause; the resume keeps the tasks
+    // lifting every task keeps the pause; the resume ends the hold of what was filed under it
     assert_eq!(clear(&common, &[]), ["468 T2", "470 T86"]);
     assert!(paused(&common).is_some());
     hold_filed(&common, "470 T87", "t2").unwrap();
@@ -156,7 +156,7 @@ fn a_pause_stands_beside_the_hold_and_holds_each_filing() {
         "the GM stopped the run"
     );
     assert_eq!(paused(&common), None);
-    assert_eq!(read(&common).len(), 1);
+    assert_eq!((read(&common).len(), recorded(&common).len()), (0, 1));
     assert_eq!(clear(&common, &[]), ["470 T87"]);
     assert!(!path(&common).exists());
     // a pause with no reason, or a damaged file, is none
@@ -393,8 +393,8 @@ fn a_session_s_usage_reading_is_read_as_the_hook_reads_it() {
     );
 }
 
-// A hold until a time stands till then, says when it lifts itself, and holds nothing past it, the next write dropping it; a
-// task held again with no time stands until it is lifted.
+// A hold until a time stands till then, says when it lifts itself, and holds nothing past it, a write keeping it for the
+// ranking to drop and say; a task held again with no time stands until it is lifted.
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_hold_until_a_time_lifts_itself() {
@@ -419,7 +419,7 @@ fn a_hold_until_a_time_lifts_itself() {
     let text = || std::fs::read_to_string(path(&common)).unwrap();
     assert!(text().contains("501 T40"), "{}", text());
     set(&common, &names("501 T24"), "the GM's go", "t").unwrap();
-    assert!(!text().contains("501 T40") && !text().contains("until"));
+    assert!(text().contains("501 T40") && read(&common).len() == 1);
     assert_eq!(
         read(&common)[0].said("held", ""),
         "held, make pool-hold (the GM's go; make pool-hold CLEAR=1 lifts it)"

@@ -809,6 +809,7 @@ pub fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders: usize)
     }
     out += &s.rest;
     if verb == "builder-next" {
+        out += &crate::pool_hold::ended::lines(&p.common);
         out += &crate::pool_hold::run::next_line(&r); // the run list's left or done line
         out += &crate::pool_hold::run::over_lines(verb, &s.over);
         out += &left;

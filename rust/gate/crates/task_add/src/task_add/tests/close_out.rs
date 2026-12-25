@@ -5,6 +5,7 @@ use super::*;
 
 const ROUND: &str = "[kind: docs/tooling] SOME_IDENT process-format fix round 1 of T05: /c/v.md, the findings set aside";
 
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_close_out_s_fix_round_is_held_from_the_run_list_until_its_brief() {
     use l7r_lane::pool_hold;
@@ -23,6 +24,11 @@ fn a_close_out_s_fix_round_is_held_from_the_run_list_until_its_brief() {
     let line = format!("task-add: 9001 {id} is held from the run list for T05's close-out, whose brief takes it - make builder-brief T={id} F=9001 KIND=fix CLOSE_OUT=T05\n");
     assert!(said.stdout.contains(&line), "{}", said.stdout);
     assert_eq!(pool_hold::run::read(&common).unwrap().tasks, ["9001 T01"]);
+    // it ends by itself a day on, where its close-out never briefs it.
+    let day = pool_hold::read(&common)[0].until.unwrap();
+    #[expect(clippy::cast_precision_loss, reason = "epoch seconds")]
+    let left = day as f64 - l7r_base::iso::now();
+    assert!((86_000.0..=86_400.0).contains(&left), "{left}");
     // the brief's take of a tree lifts it
     let lifted = l7r_gate_task_tree::go::go(&common, &[id.to_owned()], "9001-x");
     assert!(lifted.contains("lifted"), "{lifted}");

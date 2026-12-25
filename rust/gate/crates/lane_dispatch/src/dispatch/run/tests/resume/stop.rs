@@ -27,6 +27,7 @@ fn stop_on(h: &Held, (task, reason): (&str, &str), proc: &Path, release: &str) -
         "T" => Some(task.to_owned()),
         "F" => Some("477".to_owned()),
         "REASON" => Some(reason.to_owned()),
+        "ON" => Some("session".to_owned()),
         "LANE_RUN_STOP_TERM_S" => Some("0".to_owned()),
         SHELL => Some(shell.to_string_lossy().into_owned()),
         _ => None,
@@ -89,7 +90,11 @@ fn a_builder_deaf_to_a_term_and_a_check_that_went_on_without_it_are_both_ended()
     let lift = " freed. To offer it again: make pool-hold CLEAR=1 TASKS=\"477 T16\"";
     assert!(r.stdout.contains(lift), "{}", r.stdout);
     assert_eq!(ran(&h), "make builder-tree-release T=T16 F=477\n");
-    assert_eq!(pool_hold::read(&h.common)[0].reason, WHY);
+    let kept = &pool_hold::read(&h.common)[0];
+    assert_eq!(
+        (kept.reason.as_str(), kept.on.join(" ")),
+        (WHY, "session".to_owned())
+    );
     let stops = moves_named(&h.common, STOPPED);
     assert_eq!(
         (stops.len(), &stops[0]["agent_log"]),
@@ -144,10 +149,30 @@ fn a_stop_with_nothing_to_stop_or_no_right_to_is_refused_and_writes_nothing() {
     assert!(r.code == 2 && r.stderr.contains("make run-stop T="));
     assert_eq!(stop(&h, "").code, 2);
     refused(&stop(&h, "T17"), "no run-list builder of it is at work");
+    // a stop that names no end of its hold, one that names two, and a condition over already
+    // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+    for (on, until, no) in [
+        ("", "", "a hold names what ends it"),
+        ("session", "2999-01-01T00:00Z", "given apart"),
+        ("pause", "", "pause is met already"),
+        ("", "2026-12-14T08:00Z", "is past"),
+    ] {
+        let env = |k: &str| match k {
+            "T" => Some("T16".to_owned()),
+            "F" => Some("477".to_owned()),
+            "REASON" => Some(WHY.to_owned()),
+            "ON" => Some(on.to_owned()),
+            "UNTIL" => Some(until.to_owned()),
+            _ => None,
+        };
+        let r = cli(&h.common, &env, NOW, &proc);
+        assert!(r.code == 2 && r.stderr.contains(no), "{}", r.stderr);
+    }
     let runner_s = |k: &str| match k {
         "T" => Some("T16".to_owned()),
         "F" => Some("477".to_owned()),
         "REASON" => Some(WHY.to_owned()),
+        "UNTIL" => Some("2999-01-01T00:00Z".to_owned()),
         l7r_lane_facts::agent::ENV => Some("run-477-T17".to_owned()),
         _ => None,
     };

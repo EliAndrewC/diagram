@@ -1561,6 +1561,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T63 (a hold a tool writes ends with what it was written for)": {
+   "sha256": "747fe41dc1b46a6601f2de1d0a17a65d6a1d361bdbd0b9dcfda92326368cf71d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T63 Approach (checklist part A)": {
+   "sha256": "0f82e34febc5e12eb1352e6bfd67dfa1d0f03678cd9da15aee83ead6a65bf694",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4012,6 +4024,201 @@
      "summary": "No new test: the scan over the real tree and the tests already there hold it",
      "class": "within",
      "why": "The task line asks for no test; the scan that was red is what shows the mend."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T63 (a hold a tool writes ends with what it was written for)",
+    "### T63 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T63-run",
+     "summary": "`run` holds while any run list stands, not the one it was filed under",
+     "class": "within",
+     "why": "The task line's condition is a run list no longer standing; under a replacing list an unlisted task is not offered either way."
+    },
+    {
+     "id": "T63-pause",
+     "summary": "`pause` holds while the pool is paused, or while a run list stands that lifted a pause its clearing puts back",
+     "class": "within",
+     "why": "A pause that comes back when the list clears is not over; the condition is the line's own 'a pause over'."
+    },
+    {
+     "id": "T63-reverse-468-T140",
+     "summary": "Filings held by a list, a pause or FILINGS=off return to the ranking when it ends, reversing 468 T140's choice",
+     "class": "within",
+     "why": "The task line asks that a tool's hold be lifted when its condition holds. The block calls the old behavior a choice; the bundle quotes no words of the GM's for it."
+    },
+    {
+     "id": "T63-close-out-day",
+     "summary": "The close-out's fix-round hold is lifted by its brief, or ends in a day",
+     "class": "within",
+     "why": "The hold has a named end the tooling reads by itself, and the reason a tick cannot serve is given."
+    },
+    {
+     "id": "T63-session-gm-word",
+     "summary": "A session may write ON=session, a hold no event ends, for a wait on the GM's word with no question filed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "No event the tooling reads marks the GM's word when no question is filed, and a date would lift his hold without his go. The session names it deliberately."
+    },
+    {
+     "id": "T63-session-own-work",
+     "summary": "ON=session also for a hold on the session's own work",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the GM's word: the end is the session's own act, which no file records, and a guessed date would offer a builder work the session is doing. The session must type the condition; a hold with neither field is refused."
+    },
+    {
+     "id": "T63-run-stop-session",
+     "summary": "`make run-stop` writes `session` by itself, a hold with no end, and its output says how to lift it",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The line says a hold written by a tool names the condition that ends it and is lifted when that holds. This one is written by a tool, never lifted by the tooling and never said by make builder-next: the defect T63 was filed for, under a new word. It is not impossible to honor: that only the session knows when to go on is a reason to have run-stop take the session's ON= or UNTIL= as make pool-hold does, or to bound it by a time as this plan does for the close-out's hold."
+    },
+    {
+     "id": "T63-session-on-held",
+     "summary": "ON=session may be put on a task already held with no condition",
+     "class": "within",
+     "why": "It lifts nothing and lets the go-through give standing holds a condition."
+    },
+    {
+     "id": "T63-move",
+     "summary": "A move's hold is a session's, ON=F<n> until the moved feature closes; nothing added to the tooling",
+     "class": "within",
+     "why": "The block states no tool writes one; a session's hold then names its condition, as the line asks."
+    },
+    {
+     "id": "T63-sweep-said-once",
+     "summary": "A hold past its condition ends for every reader at once, is swept from the file, and is named once by the next make builder-next",
+     "class": "within",
+     "why": "The line asks that it be lifted and that make builder-next say it; both are done."
+    },
+    {
+     "id": "T63-ticked-unsaid",
+     "summary": "A ticked task's swept hold is not named by make builder-next",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line's subject is open tasks kept from builders. A ticked task has nothing to return to the ranking, and its hold is still removed."
+    },
+    {
+     "id": "T63-go-through",
+     "summary": "Standing holds gone through by hand: ended ones lifted, the rest given UNTIL= or ON=session, none on the GM's word lifted",
+     "class": "within",
+     "why": "It is the line's 'the ones standing are gone through once', measured by no hold left with neither field."
+    },
+    {
+     "id": "T63-no-reason-parsing",
+     "summary": "No code guesses a condition from the old entries' reasons",
+     "class": "within",
+     "why": "The go-through covers every standing entry; the line asks for no parser."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T63 (a hold a tool writes ends with what it was written for)",
+    "### T63 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T63-run",
+     "summary": "A run-list hold lasts while any run list stands",
+     "class": "within",
+     "why": "The task line's condition is a run list no longer standing; a list set over another still offers only listed tasks."
+    },
+    {
+     "id": "T63-pause",
+     "summary": "A pause hold lasts while the pool is paused, or while a run list stands that will put the pause back",
+     "class": "within",
+     "why": "The line ends it when the pause is over; a pause that is to be put back is not over."
+    },
+    {
+     "id": "T63-filings",
+     "summary": "A hold filed while filings are off ends at FILINGS=on",
+     "class": "within",
+     "why": "A tool's hold names the condition that ends it."
+    },
+    {
+     "id": "T63-reverse-468-T140",
+     "summary": "Filings held by a pause go back to the ranking when it ends, reversing 468 T140",
+     "class": "within",
+     "why": "The line asks for this lifting; the plan says the reversed choice was a session's with no word of the GM's quoted."
+    },
+    {
+     "id": "T63-closeout-day",
+     "summary": "A close-out's fix-round hold ends after a day (GUESS)",
+     "class": "within",
+     "why": "It names a date that ends it, and the usual end is the close-out's own brief."
+    },
+    {
+     "id": "T63-pool-hold-refuses",
+     "summary": "make pool-hold refuses a hold with neither ON= nor UNTIL=",
+     "class": "within",
+     "why": "This is the line's rule for a session's hold: its condition or a date."
+    },
+    {
+     "id": "T63-session-gm-word",
+     "summary": "A session may write ON=session, a hold no event ends, for a wait on the GM's word with no question filed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "No event a tool reads marks his word, and a date would release the task without his go. The session must choose it by name."
+    },
+    {
+     "id": "T63-session-own-work",
+     "summary": "ON=session also for a hold on the session's own work",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A date would offer a builder the task the session is working. The hold ends when the session lifts it or the task is ticked, and is chosen by name."
+    },
+    {
+     "id": "T63-run-stop-asks",
+     "summary": "make run-stop takes ON= or UNTIL= with REASON=, refuses neither, both or a condition already met, and writes no end of its own",
+     "class": "within",
+     "why": "Mends round 1's NOT LEGITIMATE item: the tool no longer writes an endless hold by itself; the session names the condition or date, as the line asks."
+    },
+    {
+     "id": "T63-session-on-held",
+     "summary": "ON=session may be put on a task already held with no condition",
+     "class": "within",
+     "why": "It lifts nothing and lets the go-through give a standing hold its named kind."
+    },
+    {
+     "id": "T63-move",
+     "summary": "A move's hold is a session's, ON=F<n> until the moved feature closes; no tool writes one",
+     "class": "within",
+     "why": "It names a condition that ends it once the move is done; the plan's search found no tool that writes one."
+    },
+    {
+     "id": "T63-sweep-said",
+     "summary": "A hold past its condition ends for every reader, is swept, and is named once by the next make builder-next",
+     "class": "within",
+     "why": "The line asks that it be lifted and said."
+    },
+    {
+     "id": "T63-ticked-unsaid",
+     "summary": "A ticked task's swept hold is not named by make builder-next",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The saying exists so the session hears of open work freed; a ticked task has none, and its hold is still removed."
+    },
+    {
+     "id": "T63-go-through",
+     "summary": "The standing holds gone through once: ended ones lifted, dated ones given UNTIL=, those on the GM's word or the session's work given ON=session, none on the GM's word lifted",
+     "class": "within",
+     "why": "The line asks for one go-through; every hold leaves it lifted or with a named field."
+    },
+    {
+     "id": "T63-no-guess",
+     "summary": "No code reads old entries' reasons to guess a condition",
+     "class": "within",
+     "why": "The go-through covers the old entries by hand, so none is left uncovered."
     }
    ]
   }

@@ -12,13 +12,15 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 - `idle_pick`: a free tree's pick stands where a builder's tree is free or may be made, its set's count, Rust or light, is
   unreached (at it, only for a pick that passes it) and a pick stands; no Stop is held over it.
 - `decision_clears`: a pick held by a recorded decision (`waits=`, `make pool-hold`, a kept `SCHED_OK` pass) is offered by no wake until
-  the decision's time (`UNTIL=`, or the task line's `(waits: <time>)`) or conditions (`ON=`) are met.
+  the decision's time (`UNTIL=`, or the task line's `(waits: <time>)`) or conditions (`ON=`) are met. Every hold names one: `make
+  pool-hold` and `make run-stop` refuse none, a filing is held on what holds it, a close-out's fix round for a day (a GUESS). `make
+  builder-next` says once each hold lifted so.
 - `no_handout_passes`: where `make builder-tree` would refuse every pick, no pick is offered.
 - `unfiled_commits_hold_no_tree`: a handout that starts from `develop` is not refused for the coordinator's commits `staging` lacks.
-- `pause_silences`: under `make pool-pause` no pick is offered and each filing is held.
+- `pause_silences`: under `make pool-pause` no pick is offered and each filing is held until its end.
 - `soft_cap_starts_nothing`: at the login's weekly soft cap the runner writes the pool's pause itself and briefs no new task; builders at
   work, their resumes, repairs, fix-ups and batches go on.
-- `run_list`: under `make pool-run` only its tasks, in order, and any owed lane repair are picks. A filing is held, a close-out's fix round
+- `run_list`: under `make pool-run` only its tasks, in order, and any owed lane repair are picks. A filing is held until its end, a close-out's fix round
   too, since its own brief takes it; the session's other tooling or bug filings and `FOLLOW`'s joins go onto the list.
 - `refused_task_carried`: a run list set over another takes onto its end each open task whose brief the runner was refused under the old
   one, and says so; set again without the task, it drops it.

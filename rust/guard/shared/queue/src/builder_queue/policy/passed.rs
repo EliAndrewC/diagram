@@ -37,20 +37,18 @@ pub(super) fn held_over(
     passed: &mut Vec<Passed>,
 ) {
     let common = super::super::common_of(clone);
+    // the file first, so that a hold set between the two reads is not taken for one past its end
+    let recorded = l7r_lane::pool_hold::recorded(&common);
     let mut holds = holds(clone, &common);
-    // a hold whose conditions are met is ended in the file too
-    let met: Vec<String> = l7r_lane::pool_hold::read(&common)
-        .into_iter()
-        .filter(|h| !h.on.is_empty() && !holds.contains(h))
-        .map(|h| h.name)
-        .collect();
     // a ticked task's hold is lifted, or it would stand though the work is done
-    let done: Vec<String> = holds
-        .iter()
-        .filter(|h| ticked(clone, reads, &h.name))
-        .map(|h| h.name.clone())
-        .chain(met)
-        .collect();
+    let (done, open): (Vec<_>, Vec<_>) = recorded
+        .into_iter()
+        .partition(|h| ticked(clone, reads, &h.name));
+    // PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`
+    // an open one's hold past its time or its conditions is ended in the file too, for make builder-next to say
+    let past: Vec<_> = open.into_iter().filter(|h| !holds.contains(h)).collect();
+    let _ = l7r_lane::pool_hold::ended::sweep(&common, &past);
+    let done: Vec<String> = done.into_iter().map(|h| h.name).collect();
     if !done.is_empty() {
         let _ = l7r_lane::pool_hold::clear(&common, &done);
         holds.retain(|h| !done.contains(&h.name));

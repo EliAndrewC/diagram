@@ -367,7 +367,7 @@ fn listed(r: &Run) -> String {
 }
 
 // The line `verb` says of the run `r` ended under `common`: what it held, the follow-ups that joined, and the tasks filed under it
-// still held, with the command that lifts them.
+// that go back to the ranking.
 #[must_use]
 pub fn ended(verb: &str, common: &Path, r: &Run) -> String {
     let mut out = format!(
@@ -376,13 +376,13 @@ pub fn ended(verb: &str, common: &Path, r: &Run) -> String {
         r.tasks.join(", "),
         r.joined.len()
     );
-    let filed: Vec<String> = pool_hold::read(common)
-        .into_iter()
-        .filter(|h| h.reason.starts_with(pool_hold::run::FILED))
-        .map(|h| h.name)
-        .collect();
+    let filed = super::back(common, pool_hold::on::RUN);
     if !filed.is_empty() {
-        let _ = writeln!(out, "{verb}: {} filed under it, still held for the GM's go - make pool-hold CLEAR=1 TASKS=\"{}\" lifts them", filed.join(", "), filed.join(" "));
+        let _ = writeln!(
+            out,
+            "{verb}: {} filed under it, back in the ranking",
+            filed.join(", ")
+        );
     }
     out
 }

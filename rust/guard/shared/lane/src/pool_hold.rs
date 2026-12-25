@@ -19,12 +19,17 @@
 // drops it.
 //
 // A hold until a time lifts itself: `make pool-hold TASKS= UNTIL=<UTC time> REASON=` records the time as the entry's `"until"`; past it
-// the entry holds nothing ([`read`]) and the next write drops it, no command asked. Without it a task that can start only after a date
+// the entry holds nothing ([`read`]) and the ranking's next look drops it, no command asked. Without it a task that can start only after a date
 // is handed out before then, and its builder takes a tree and stops.
 //
 // A HOLD ON A CONDITION ends when it is met: `ON="GM:<f>#<row> lane:<id> F<n>"` is recorded as the entry's `"on"` ([`on`]), and the
 // ranking lifts the hold once each is met. A feature held whole is an entry named by its number alone, `384`, and holds each of its
 // tasks. What is on hold is written here and never in a tracked file, so holding a task or letting it go commits nothing.
+//
+// EVERY HOLD NAMES ITS END: a filing held under a run list, a pause or `FILINGS=on` is held on that (`run`, `pause`, `filings`), and
+// `make pool-hold` takes none with neither `ON=` nor `UNTIL=`. A hold with no end stands on after its run list is gone, its task
+// offered to no builder. One past its end holds nothing at once and is taken out of the file by the ranking ([`ended`]), which
+// `make builder-next` says.
 //
 // A file that does not parse holds nothing ([`read`]): a hold only silences a nudge, so failing open costs one more naming of the
 // pick, never work kept back unseen - the opposite of the lane's hold, whose damaged file holds (a runner started under a hand
@@ -88,18 +93,24 @@ pub fn path(common: &Path) -> PathBuf {
 }
 
 // The tasks held under `common`; none where no file stands or it does not parse. An entry carrying a `"state"` is an old `SCHED_OK`
-// pass, no hold, and one whose time has come holds nothing.
+// pass, no hold; one whose time has come, or that was held on a run list, a pause or the hold on filing now over, holds nothing.
 #[must_use]
 pub fn read(common: &Path) -> Vec<Held> {
     let now = l7r_base::iso::now();
+    let filing = on::Filing::of(common);
     let mut held = recorded(common);
     #[expect(clippy::cast_precision_loss, reason = "epoch seconds")]
-    held.retain(|h| h.until.is_none_or(|t| now < t as f64));
+    held.retain(|h| {
+        let over = |w: &String| on::read(w).and_then(|c| filing.holds(&c)) == Some(false);
+        h.until.is_none_or(|t| now < t as f64) && (h.on.is_empty() || !h.on.iter().all(over))
+    });
     held
 }
 
-// The tasks the hold's file records, one past its time among them ([`read`]).
-fn recorded(common: &Path) -> Vec<Held> {
+// The tasks the hold's file records, one past its end among them ([`read`]). Every write keeps those, so that the ranking, which drops
+// them, can say so ([`ended`]).
+#[must_use]
+pub fn recorded(common: &Path) -> Vec<Held> {
     let text = std::fs::read_to_string(path(common)).unwrap_or_default();
     let v: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
     v["tasks"]
@@ -239,7 +250,7 @@ fn write_run(common: &Path, r: Option<&run::Run>) -> Result<(), String> {
         common,
         stored(common).as_ref(),
         filings(common).as_ref(),
-        &read(common),
+        &recorded(common),
         r,
     )
 }
@@ -334,7 +345,7 @@ pub fn set_as(
     (reason, utc): (&str, &str),
     (until, on): (Option<u64>, &[String]),
 ) -> Result<(), String> {
-    let mut held = read(common);
+    let mut held = recorded(common);
     held.retain(|h| !names.contains(&h.name));
     held.extend(names.iter().map(|n| Held {
         name: n.clone(),
@@ -350,7 +361,7 @@ pub fn set_as(
 // none (an error is the caller's to say, read back as nothing lifted).
 #[must_use]
 pub fn clear(common: &Path, names: &[String]) -> Vec<String> {
-    let held = read(common);
+    let held = recorded(common);
     let (gone, kept): (Vec<Held>, Vec<Held>) = held
         .into_iter()
         .partition(|h| names.is_empty() || names.contains(&h.name));
@@ -362,7 +373,7 @@ pub fn clear(common: &Path, names: &[String]) -> Vec<String> {
 
 // The pool's pause: while the run is stopped, `make pool-pause REASON=` records it here, in the hold's own file as `"paused":
 // {"reason", "utc"}`. Each task `make task-add` files meanwhile is held as it is filed ([`hold_filed`]), so `make pool-resume`
-// brings back no burst of new picks: the filings stay held for the GM's go, listed by the resume with the command that lifts them.
+// brings them back to the ranking, named by the resume.
 // A damaged file is no pause (as it holds no task: [`read`]).
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Pause {
@@ -439,7 +450,7 @@ pub fn lift_raised(common: &Path, caps: Option<&Path>) -> Result<Option<String>,
     let Some(now) = raised(&z, caps) else {
         return Ok(None);
     };
-    write_all(common, None, filings(common).as_ref(), &read(common))?;
+    write_all(common, None, filings(common).as_ref(), &recorded(common))?;
     Ok(Some(format!(
         "pool-idle: the weekly soft cap's pause lifted (the cap now {}{}); handouts resume",
         soft_cap::pct(now),
@@ -465,7 +476,7 @@ pub fn pause(common: &Path, reason: &str, utc: &str) -> Result<(), String> {
 // # Errors
 // The hold file's path and the write's error, where it cannot be written.
 pub fn pause_as(common: &Path, z: &Pause) -> Result<(), String> {
-    write_all(common, Some(z), filings(common).as_ref(), &read(common))
+    write_all(common, Some(z), filings(common).as_ref(), &recorded(common))
 }
 
 // The pause lifted, the tasks held kept: the pause that stood, none where none did.
@@ -476,7 +487,7 @@ pub fn resume(common: &Path) -> Result<Option<Pause>, String> {
     let Some(z) = stored(common) else {
         return Ok(None);
     };
-    write_all(common, None, filings(common).as_ref(), &read(common))?;
+    write_all(common, None, filings(common).as_ref(), &recorded(common))?;
     Ok(Some(z))
 }
 
@@ -505,7 +516,7 @@ pub fn filings_on(common: &Path, reason: &str, utc: &str) -> Result<(), String> 
         utc: utc.to_owned(),
         soft_cap: None,
     };
-    write_all(common, stored(common).as_ref(), Some(&f), &read(common))
+    write_all(common, stored(common).as_ref(), Some(&f), &recorded(common))
 }
 
 // The hold on filing lifted, the pause and the tasks held kept: the one that stood, none where none did.
@@ -516,7 +527,7 @@ pub fn filings_off(common: &Path) -> Result<Option<Pause>, String> {
     let Some(f) = filings(common) else {
         return Ok(None);
     };
-    write_all(common, stored(common).as_ref(), None, &read(common))?;
+    write_all(common, stored(common).as_ref(), None, &recorded(common))?;
     Ok(Some(f))
 }
 
@@ -585,12 +596,9 @@ pub fn hold_filed_as(
                     )));
                 }
                 run::Follow::Capped(line) => {
-                    set(
-                        common,
-                        &[name.to_owned()],
-                        &format!("{} - {}", run::FILED, r.reason),
-                        utc,
-                    )?;
+                    let why = format!("{} - {}", run::FILED, r.reason);
+                    let end = [on::RUN.to_owned()];
+                    set_as(common, &[name.to_owned()], (&why, utc), (None, &end))?;
                     return Ok(Some(format!(
                         "pool-run: {line} - make pool-hold CLEAR=1 TASKS=\"{name}\" lifts it\n"
                     )));
@@ -599,21 +607,23 @@ pub fn hold_filed_as(
             }
         }
     }
-    let (why, stands) = if let Some(z) = paused(common) {
+    let (why, stands, end) = if let Some(z) = paused(common) {
         (
             format!("{FILED} - {}", z.reason),
             format!(
-                "the pool is paused ({}); make pool-resume keeps it held",
+                "the pool is paused ({}); make pool-resume puts it in the ranking",
                 z.reason
             ),
+            on::PAUSE,
         )
     } else if let Some(f) = filings(common) {
         (
             format!("{FILED_ON} - {}", f.reason),
             format!(
-                "make pool-hold FILINGS=on stands ({}); FILINGS=off holds no later filing",
+                "make pool-hold FILINGS=on stands ({}); FILINGS=off puts it in the ranking",
                 f.reason
             ),
+            on::FILINGS,
         )
     } else if let Some(mut r) = run::read(common) {
         let joined = if parents.is_empty() {
@@ -630,16 +640,18 @@ pub fn hold_filed_as(
         (
             format!("{} - {}", run::FILED, r.reason),
             format!(
-                "make pool-run's list stands ({}); its end keeps it held - no tooling or bug filing of the session (make task-add KIND=<kind>/tooling, or KIND=local/<domain> for a bug) nor a listed task's follow-up; make prioritize T=<n> F=<feature> works it",
+                "make pool-run's list stands ({}); its end puts it in the ranking - no tooling or bug filing of the session (make task-add KIND=<kind>/tooling, or KIND=local/<domain> for a bug) nor a listed task's follow-up; make prioritize T=<n> F=<feature> works it",
                 r.reason
             ),
+            on::RUN,
         )
     } else {
         return Ok(run::beside(common, name, parents, utc)?.map(|parent| {
             format!("prioritize: {name} joins the priority beside {parent}, a follow-up of it (make prioritize) - the scheduling policy ranks it with them, first after an owed repair\n")
         }));
     };
-    set(common, &[name.to_owned()], &why, utc)?;
+    let end = [end.to_owned()];
+    set_as(common, &[name.to_owned()], (&why, utc), (None, &end))?;
     Ok(Some(format!(
         "pool-hold: {name} held as it is filed - {stands}, make pool-hold CLEAR=1 TASKS=\"{name}\" lifts it\n"
     )))
@@ -648,6 +660,7 @@ pub fn hold_filed_as(
 pub mod reviewer;
 
 pub mod detection;
+pub mod ended;
 pub mod first;
 pub mod named;
 pub mod on;

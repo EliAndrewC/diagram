@@ -8,6 +8,7 @@ use crate::builder_tree::{self};
 use crate::told::layout_world;
 use crate::world::{common_of, env, words};
 
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_hold_is_set_listed_and_lifted() {
     let (_dir, root) = layout_world("pool-hold-verb");
@@ -38,7 +39,7 @@ fn a_hold_is_set_listed_and_lifted() {
     );
     assert_eq!(
         r("", "", false).stdout,
-        "pool-hold: 9001 T01 held since 2026-12-03T11:10:00Z - a round-two pick, the GM's go\npool-hold: 9001 T02 held since 2026-12-03T11:10:00Z - a round-two pick, the GM's go\n"
+        "pool-hold: 9001 T01 held since 2026-12-03T11:10:00Z, its end unnamed - a round-two pick, the GM's go\npool-hold: 9001 T02 held since 2026-12-03T11:10:00Z, its end unnamed - a round-two pick, the GM's go\n"
     );
     // a lane repair held by its id
     pool_hold::set(
@@ -48,9 +49,9 @@ fn a_hold_is_set_listed_and_lifted() {
         "2026-12-05T05:00:00Z",
     )
     .unwrap();
-    assert!(r("", "", false)
-        .stdout
-        .ends_with("pool-hold: r5 held since 2026-12-05T05:00:00Z - waits on its fix\n"));
+    assert!(r("", "", false).stdout.ends_with(
+        "pool-hold: r5 held since 2026-12-05T05:00:00Z, its end unnamed - waits on its fix\n"
+    ));
     assert!(r("r5", "", true).stdout.contains("lifted r5"));
     // a SCHED_OK's pass is listed apart, as no hold, and CLEAR=1 naming it ends it
     l7r_queue::sched_pass::record(
@@ -90,6 +91,7 @@ fn a_hold_is_set_listed_and_lifted() {
     assert_eq!(run(&none, "", "", false, "t").code, 2);
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_tree_taken_for_a_held_task_lifts_it() {
     let (dir, root) = layout_world("pool-hold-go");
@@ -120,7 +122,8 @@ fn a_tree_taken_for_a_held_task_lifts_it() {
 }
 
 // `make pool-pause` refused without a reason and outside a repository, set and listed; `make pool-resume` lifts it once, naming the
-// tasks filed under it, which stay held.
+// tasks filed under it, whose hold ends with it.
+// Asserts POOL_TREES_KEPT_BUSY.pause_silences.
 #[test]
 fn the_pool_is_paused_listed_and_resumed() {
     let (_dir, root) = layout_world("pool-pause-verb");
@@ -149,11 +152,16 @@ fn the_pool_is_paused_listed_and_resumed() {
         resumed.stdout
     );
     assert!(
-        resumed.stdout.contains("9001 T05 filed under it, still held for the GM's go - make pool-hold CLEAR=1 TASKS=\"9001 T05\""),
+        resumed
+            .stdout
+            .contains("9001 T05 filed under it, back in the ranking\n"),
         "{}",
         resumed.stdout
     );
-    assert_eq!(pool_hold::read(&common).len(), 2);
+    assert_eq!(pool_hold::read(&common).len(), 1);
+    let listed = run(&root, "", "", false, "t").stdout;
+    let unnamed = "9001 T06 held since t, its end unnamed - the GM's go";
+    assert!(listed.contains(unnamed), "{listed}");
     // a resume with nothing filed under the pause names none
     assert_eq!(super::pause(&root, "the GM stopped the run", "t").code, 0);
     assert_eq!(pool_hold::clear(&common, &[]).len(), 2);
@@ -183,7 +191,8 @@ fn the_pool_is_paused_listed_and_resumed() {
 }
 
 // `make pool-hold FILINGS=on REASON=` set and listed, refused without a reason, a word neither on nor off, or outside a repository;
-// `FILINGS=off` lifts it once, the tasks held kept; unwritable, said.
+// `FILINGS=off` lifts it once, the tasks' holds with it; unwritable, said.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn the_hold_on_filing_is_set_listed_and_lifted() {
     let (_dir, root) = layout_world("pool-hold-filings-verb");
@@ -219,7 +228,7 @@ fn the_hold_on_filing_is_set_listed_and_lifted() {
         "{}",
         off.stdout
     );
-    assert_eq!(pool_hold::read(&common).len(), 1);
+    assert!(pool_hold::read(&common).is_empty());
     // the binary's verb: FILINGS= read from the environment it is not given in a test, so a bare list
     assert_eq!(crate::pool_hold::cli(&root).code, 0);
     // and FILINGS= read where it is given: the hold on filing asked, not a hold of tasks
@@ -259,6 +268,7 @@ fn the_hold_on_filing_is_set_listed_and_lifted() {
 // `make pool-pause SOFT_CAP=1` reads this session's usage reading and records the account, its 7-day figure and its cap with the pause,
 // its reason saying so where none is given; the pause lifts itself once that account's cap is raised above the figure. Refused where
 // the session has no live reading or its figure is under the cap.
+// Asserts POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing.
 #[test]
 fn the_soft_cap_s_pause_records_its_reading_and_lifts_itself() {
     let (dir, root) = layout_world("pool-pause-soft-cap");
@@ -336,6 +346,7 @@ fn the_soft_cap_s_pause_records_its_reading_and_lifts_itself() {
 
 // A hold waits for a brief of its task under way, whose handout would lift it as the GM's go acted on: it is written only once its
 // task's turn is taken, and that turn is held till it is. What the wait itself does is `run_held`'s own tests'.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_hold_set_during_a_brief_of_its_task_is_written_after_it() {
     use crate::run_held::{briefing_path, turn, HOLDS, TURN_WAIT_S};
@@ -364,6 +375,7 @@ fn a_hold_set_during_a_brief_of_its_task_is_written_after_it() {
 
 // A hold of a task whose tree is held names that tree and what ends its builder: `make run-stop` for the runner's whose end is unread,
 // by its repair's id for a repair, else the release; a task with no tree, or whose tree is its repair's, names none.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_hold_of_a_task_with_a_tree_names_the_command_that_stops_its_builder() {
     use l7r_base::names::{lane_dir, LANE_LOG, POOL_LOG};
@@ -415,6 +427,7 @@ fn a_hold_of_a_task_with_a_tree_names_the_command_that_stops_its_builder() {
 
 // `UNTIL=` holds the tasks until a UTC time, said and listed with it; a time no tool reads, one past, and one with no task to
 // hold or beside `CLEAR=1` are refused, nothing held.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_hold_until_a_time_is_set_listed_and_refused_where_it_holds_nothing() {
     let (_dir, root) = layout_world("pool-hold-until");
@@ -441,6 +454,8 @@ fn a_hold_until_a_time_is_set_listed_and_refused_where_it_holds_nothing() {
         ),
         ("9001 T01", "2026-01-01T00:00Z", "", "is past"),
         ("", far, "", "goes with the tasks it holds"),
+        // no end named.
+        ("9001 T01", "", "", "a hold names what ends it - ON="),
         ("9001 T01", far, "1", "goes with the tasks it holds"),
     ] {
         let no = ask(tasks, until, clear);
