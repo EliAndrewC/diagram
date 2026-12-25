@@ -191,6 +191,44 @@
 11. **Before fitting things into room.** n/a.
 
 <!-- plan-archive: archived 2026-12-25 -->
+### T04 (the survey's findings on a builder's scratch: the hand-in's rules on it stood in their tasks alone)
+
+- **Approach**: a new ident, `BUILDER_SCRATCH_NOT_COMMITTED`, with two rules. `root_scratch_refused` (468 T151, 477 T457, 498 T29) is the
+  hand-in's refusal of a new scratch file at the root or under a root `scratchpad/`, `scratch/` or `tmp/`; `scratch_set_aside` (497
+  T13) is its moving `.scratch/` and a root `*.out` aside for its run. Written from the code and those tasks' plan sections and
+  commits, read 2026-12-25. Documents and comments alone: no behavior changes.
+- **Why a new ident**: `WHO_MAY_WRITE_WHERE` says where a builder may write, and its own tree is one such place;
+  `DISK_SWEPT_BY_AGE` frees the disk; `CONFLICT_MARKERS_NEVER_STAGED` shares the hand-in and not the reason. One ident and not the
+  survey's two (`HAND_IN_COMMITS_WORK_ALONE`): both rules have one reason, and a place moved from one to the other changes both.
+- **Sites cited**: `builder_done.rs`, `builder_done/delta.rs` and its tests, `hand_in.rs`, `hand_in/scratch.rs` and its tests. `.gitignore`, which names
+  the set-aside's places, is no file a citation is read from (`docs/process/process-idents/part-1.md`), so it carries none.
+- **Corrected in passing**: `scratch.rs`'s header said the set-aside holds for a file a builder forced in; `git ls-files --others`
+  does not list a staged file, so it does not. The comment and `why.md` now say so.
+
+### T04 Approach (checklist part A)
+
+1. **The goal, in the world.** Whoever changes what the hand-in does with a builder's scratch finds the one decision behind it.
+2. **The constraints.** 528 FR-003 to FR-006; `docs/process/process-format.md`; the group's `how.md`.
+3. **Where each comes from.** G: 528 request.md. O: the code, and the plan sections and commits of 468 T151, 477 T457 and 497 T13.
+4. **Do they describe the world here?** Yes: each rule was read against the code and its tests on 2026-12-25.
+5. **The order.** None.
+6. **The exits.** Green: `make builder-checks`. Red: what failed recorded and the task set down, a claim that it cannot be done
+   ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `check process-idents` green; each finding of the group's file has its outcome; the code's diff is comments alone.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** n/a: no behavior changes.
+
+**Found and left?** none in this section's scope: the forced file above is a limit the card's `why.md` states, no case of it seen; 528
+is at its task cap and takes no filing, so the report hands it to the session.
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+<!-- plan-archive: archived 2026-12-25 -->
 ### T15 (the survey's group CRATE_SPLIT_BY_ITS_USERS: how a Rust crate is split was decided and no card says so)
 
 - **Approach**: a new ident, `CRATE_SPLIT_BY_ITS_USERS`, holds the findings of its group file as the rules below, each read against its

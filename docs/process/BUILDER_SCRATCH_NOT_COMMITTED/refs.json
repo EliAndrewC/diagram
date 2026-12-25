@@ -1,0 +1,117 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in.rs",
+      "citation": "// PROCESS: BUILDER_SCRATCH_NOT_COMMITTED.scratch_set_aside"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/scratch.rs",
+      "citation": "// PROCESS: BUILDER_SCRATCH_NOT_COMMITTED.scratch_set_aside"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/scratch.rs",
+      "citation": "// PROCESS: BUILDER_SCRATCH_NOT_COMMITTED.scratch_set_aside"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_done.rs",
+      "citation": "// PROCESS: BUILDER_SCRATCH_NOT_COMMITTED.root_scratch_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_done/delta.rs",
+      "citation": "// PROCESS: BUILDER_SCRATCH_NOT_COMMITTED.root_scratch_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_done/delta.rs",
+      "citation": "// PROCESS: BUILDER_SCRATCH_NOT_COMMITTED.root_scratch_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_done/delta.rs",
+      "citation": "// PROCESS: BUILDER_SCRATCH_NOT_COMMITTED.root_scratch_refused"
+    }
+  ],
+  "named_by": [
+    "docs/process/CONFLICT_MARKERS_NEVER_STAGED/refs.json",
+    "docs/process/DISK_SWEPT_BY_AGE/refs.json",
+    "docs/process/RENDERS_DERIVED_NOT_TRACKED/refs.json",
+    "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
+    "rust/gate/crates/land_hand_in/src/hand_in.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/scratch.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/scratch.rs",
+    "rust/gate/crates/task_brief/src/builder_done.rs",
+    "rust/gate/crates/task_brief/src/builder_done/delta.rs",
+    "rust/gate/crates/task_brief/src/builder_done/tests/delta.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/history.md",
+      "name": "468 T151"
+    },
+    {
+      "file": "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/history.md",
+      "name": "477 T457"
+    },
+    {
+      "file": "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/history.md",
+      "name": "497 T13"
+    },
+    {
+      "file": "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/history.md",
+      "name": "498 T29"
+    },
+    {
+      "file": "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/history.md",
+      "name": "528 T04"
+    },
+    {
+      "file": "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/scratch.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests"
+    },
+    {
+      "file": "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_done/delta.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_done/tests"
+    },
+    {
+      "file": "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_done/tests.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in.rs",
+      "rule": "BUILDER_SCRATCH_NOT_COMMITTED.scratch_set_aside"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/scratch.rs",
+      "rule": "BUILDER_SCRATCH_NOT_COMMITTED.scratch_set_aside"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/scratch.rs",
+      "rule": "BUILDER_SCRATCH_NOT_COMMITTED.scratch_set_aside"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_done.rs",
+      "rule": "BUILDER_SCRATCH_NOT_COMMITTED.root_scratch_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_done/delta.rs",
+      "rule": "BUILDER_SCRATCH_NOT_COMMITTED.root_scratch_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_done/tests/delta.rs",
+      "rule": "BUILDER_SCRATCH_NOT_COMMITTED.root_scratch_refused"
+    }
+  ]
+}

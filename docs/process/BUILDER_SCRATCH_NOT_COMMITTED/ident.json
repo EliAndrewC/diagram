@@ -1,0 +1,33 @@
+{
+  "label": "CONVENTION",
+  "summary": "No builder's scratch file is committed: its hand-in refuses one where it must not stand, and sets aside the rest",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a builder's scratch file found committed by a hand-in; or a file that is work refused as scratch"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/task_brief/src/builder_done/delta.rs names the new scratch files, and make builder-done refuses on them"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_hand_in/src/hand_in/scratch.rs sets the rest aside for the hand-in's run"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "git's log of staging read for scratch files added, by place, and for those standing, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/task_brief/src/builder_done/tests.rs", "why": "the done command's other refusals, its commit, refs and release, and the check for an item inserted under another's doc comment; the scratch refusal is asserted in builder_done/tests/delta.rs"},
+    {"tests": "rust/gate/crates/task_brief/src/builder_done/tests/", "why": "the done command's other refusals, its commit, refs and release, and the check for an item inserted under another's doc comment; the scratch refusal is asserted in builder_done/tests/delta.rs"},
+    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests.rs", "why": "the hand-in's other steps: its carry, ticks, refusals and landing on staging; the set-aside is asserted in hand_in/tests/scratch.rs"},
+    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/", "why": "the hand-in's other steps: its carry, ticks, refusals and landing on staging; the set-aside is asserted in hand_in/tests/scratch.rs"}
+  ]
+}

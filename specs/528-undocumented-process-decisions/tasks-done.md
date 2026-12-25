@@ -15,6 +15,9 @@
 - [x] T09 [kind: docs/tooling] RUST_BUILD_SETTINGS: a process decision made of the 3 findings of specs/528-undocumented-process-decisions/findings/RUST_BUILD_SETTINGS.jsonl, each cited where it is carried and given its outcome, by the how.md beside that file
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T04 [kind: docs/tooling] BUILDER_SCRATCH_NOT_COMMITTED: a process decision made of the 2 findings of specs/528-undocumented-process-decisions/findings/BUILDER_SCRATCH_NOT_COMMITTED.jsonl, each cited where it is carried and given its outcome, by the how.md beside that file
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T17 [kind: docs/tooling] SETTING_CHANGED_WITHOUT_TASK: a process decision made of the 2 findings of specs/528-undocumented-process-decisions/findings/SETTING_CHANGED_WITHOUT_TASK.jsonl, each cited where it is carried and given its outcome, by the how.md beside that file
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

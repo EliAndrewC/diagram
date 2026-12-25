@@ -1,9 +1,10 @@
 // A builder's scratch is left out of its hand-in: the untracked files under the tree's `.scratch/` and its root `*.out` files are
 // moved into the tree's own git directory for the hand-in's whole run, so that no `git add -A` of any of its paths stages them,
 // said in one line, and put back where they were when the run ends ([`Aside`]'s drop). The hand-in stages the whole tree, and would
-// commit such files, some of them tens of megabytes. `.gitignore` names both; this holds where a tree's ignore file lacks them or a
-// builder forced one in. The root logs and `<feature>-t<n>-` files and `scratchpad/`, `scratch/`, `tmp/` are refused by the task
-// crate instead (`builder_done/delta.rs`). A tracked file is no scratch to set aside: it is the work's, as a deletion of one is.
+// commit such files, some of them tens of megabytes. `.gitignore` names both; this holds where a tree's ignore file lacks them. One a
+// builder forced into the index is no longer untracked, so it is committed. The root logs and `<feature>-t<n>-` files and
+// `scratchpad/`, `scratch/`, `tmp/` are refused by the task crate instead (`builder_done/delta.rs`). A tracked file is no scratch to
+// set aside: it is the work's, as a deletion of one is.
 
 use std::path::{Path, PathBuf};
 
@@ -13,6 +14,7 @@ use super::{io, must};
 // Where a run's scratch stands while it runs, in the tree's own git directory.
 const ASIDE: &str = "l7r-scratch-aside";
 // The scratch's paths: the scratch directory, and a root file ending `.out`.
+// PROCESS: BUILDER_SCRATCH_NOT_COMMITTED.scratch_set_aside
 const SCRATCH_DIR: &str = ".scratch";
 const SCRATCH_OUT: &str = ".out";
 
@@ -24,6 +26,7 @@ pub(super) struct Aside {
 }
 
 // `tree`'s untracked scratch moved out of it, a run killed before its drop put back first.
+// PROCESS: BUILDER_SCRATCH_NOT_COMMITTED.scratch_set_aside
 pub(super) fn set_aside(tree: &Path) -> Result<Aside, String> {
     let dir = git_dir(tree)?.join(ASIDE);
     put_back(tree, &dir);

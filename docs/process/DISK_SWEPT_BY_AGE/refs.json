@@ -408,6 +408,8 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/history.md",
+    "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/refs.json",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/audits/dead-builds.md",

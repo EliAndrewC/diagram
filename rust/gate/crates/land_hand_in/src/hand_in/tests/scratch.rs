@@ -11,6 +11,7 @@ fn aside(tree: &Path) -> PathBuf {
     PathBuf::from(git(tree, &["rev-parse", "--absolute-git-dir"])).join("l7r-scratch-aside")
 }
 
+// Asserts BUILDER_SCRATCH_NOT_COMMITTED.scratch_set_aside.
 #[test]
 fn a_builder_s_scratch_is_left_out_of_the_hand_in_said_and_put_back() {
     let (_dir, root, tree) = pool("hand-in-scratch");
@@ -30,6 +31,7 @@ fn a_builder_s_scratch_is_left_out_of_the_hand_in_said_and_put_back() {
     assert!(!aside(&tree).exists());
 }
 
+// Asserts BUILDER_SCRATCH_NOT_COMMITTED.scratch_set_aside.
 #[test]
 fn a_tree_with_no_scratch_says_nothing_of_it_and_an_out_file_below_the_root_is_work() {
     let (_dir, root, tree) = pool("hand-in-scratch-none");
@@ -40,6 +42,7 @@ fn a_tree_with_no_scratch_says_nothing_of_it_and_an_out_file_below_the_root_is_w
     assert!(!said.stdout.contains("left out"), "{}", said.stdout);
 }
 
+// Asserts BUILDER_SCRATCH_NOT_COMMITTED.scratch_set_aside.
 #[test]
 fn scratch_a_killed_run_left_aside_is_put_back_by_the_next_run() {
     let (_dir, root, tree) = pool("hand-in-scratch-killed");
@@ -56,6 +59,7 @@ fn has_back(tree: &Path, rel: &str, text: &str) {
     assert_eq!(std::fs::read_to_string(tree.join(rel)).unwrap(), text);
 }
 
+// Asserts BUILDER_SCRATCH_NOT_COMMITTED.scratch_set_aside.
 #[test]
 fn scratch_that_cannot_be_set_aside_refuses_with_nothing_done_and_stays_in_the_tree() {
     let (_dir, root, tree) = pool("hand-in-scratch-refused");

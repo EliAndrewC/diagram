@@ -1,0 +1,6 @@
+# at staging 506832b946, 2026-12-25T05:19Z; commit dates are the committer's
+P=".scratch scratchpad scratch tmp :(glob)*.log :(glob)*.jsonl :(glob)*.out :(glob)*-t[0-9]*"
+git log staging --since=2026-11-20 --diff-filter=A --format='@%h %cI' --name-only -- $P    # the files added, by commit
+git ls-tree -r --name-only staging | grep -E '^(\.scratch|scratchpad|scratch|tmp)/|^[^/]*\.(log|jsonl|out)$|^[^/]*-t[0-9]+-[^/]*$'    # those standing
+git log staging --since=2026-12-20T11:57:46-05:00 --diff-filter=A --format= --name-only | grep -v / | sort -u    # every root file added since the set-aside
+git log staging --no-merges --since=2026-12-20T11:57:46-05:00 --format=%h | wc -l    # the commits those are out of

@@ -25,6 +25,7 @@ fn a_doc_extended_an_attribute_added_or_an_item_renamed_is_not_refused() {
     assert_eq!(delta::displaced(diff), Vec::<String>::new());
 }
 
+// Asserts BUILDER_SCRATCH_NOT_COMMITTED.root_scratch_refused.
 #[test]
 fn a_scratch_file_in_the_tree_is_refused_with_the_command_that_removes_it() {
     let w = world("delta-stray", "T01");
@@ -44,6 +45,7 @@ fn strays(paths: &[(&str, &str)]) -> Vec<String> {
     delta::stray(&paths.iter().map(own).collect::<Vec<_>>())
 }
 
+// Asserts BUILDER_SCRATCH_NOT_COMMITTED.root_scratch_refused.
 #[test]
 fn a_scratch_file_at_the_repository_s_root_is_refused() {
     // the first three are names of scratch files once committed at the root; the last two have a builder's `<feature>-t<n>-` and
@@ -70,6 +72,7 @@ fn a_scratch_file_at_the_repository_s_root_is_refused() {
     }
 }
 
+// Asserts BUILDER_SCRATCH_NOT_COMMITTED.root_scratch_refused.
 #[test]
 fn a_new_file_under_a_root_scratch_directory_is_refused() {
     // a log redirected by a relative path into the tree lands here, where a check of root files alone would not see it

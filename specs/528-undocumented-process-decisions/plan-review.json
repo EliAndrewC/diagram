@@ -369,6 +369,50 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T04": {
+   "section_sha256": "d7786d86be27ecb419e70be2a06febb2b31cabb954faa9dfe0869c9d08c4b757",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T04-new-ident",
+     "summary": "A new ident BUILDER_SCRATCH_NOT_COMMITTED rather than rules on WHO_MAY_WRITE_WHERE, DISK_SWEPT_BY_AGE or CONFLICT_MARKERS_NEVER_STAGED",
+     "class": "within",
+     "why": "The request asks for a new ident or new rules after checking whether an existing decision already holds it; the section names the three nearest and says why each does not."
+    },
+    {
+     "id": "T04-one-ident-two-rules",
+     "summary": "The survey's two proposed idents become one, with rules root_scratch_refused and scratch_set_aside",
+     "class": "within",
+     "why": "Both findings are still documented, each as its own rule; joining two that share a reason serves the GM's concern about duplicates. FR-003 leaves the ident to the placement checklist."
+    },
+    {
+     "id": "T04-sources",
+     "summary": "Written from the code and the named tasks' plan sections and commits",
+     "class": "within",
+     "why": "FR-004 asks for a named source for each reason; the section names them."
+    },
+    {
+     "id": "T04-sites",
+     "summary": "Citations in builder_done, its delta module and tests, hand_in, its scratch module and tests; none in .gitignore, which the citation format does not read",
+     "class": "within",
+     "why": "FR-005 asks for citations in the form process-idents gives. On the plan's statement of that form a .gitignore line is outside it, and the code that carries each rule is cited. The statement was not checked: the bundle does not hold that document."
+    },
+    {
+     "id": "T04-comment-corrected",
+     "summary": "scratch.rs's header and why.md now say the set-aside does not hold for a file a builder forced in",
+     "class": "within",
+     "why": "The GM asked to document the current state; FR-006 allows comments to change. The claim is restated to match the code and no behavior changes."
+    },
+    {
+     "id": "T04-forced-file-to-session",
+     "summary": "The forced-file limit is stated in why.md and handed to the session in the report, not filed as a task by the builder, 528 being at its task cap",
+     "class": "within",
+     "why": "FR-006 turns a fault into a task. This is a stated limit reached only by a deliberate force, with no case seen, so no wrong outcome is shown; it is reported to the session, which can file it, and is not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {

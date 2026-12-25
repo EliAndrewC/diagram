@@ -84,6 +84,7 @@ pub(super) fn displaced(diff: &str) -> Vec<String> {
 
 // Whether `name`, a root file's, has a scratch file's shape: a log (`.log`, `.jsonl`) or a builder's `<feature>-t<n>-` or
 // `standalone-s<n>-` prefix.
+// PROCESS: BUILDER_SCRATCH_NOT_COMMITTED.root_scratch_refused
 fn scratch(name: &str) -> bool {
     if Path::new(name)
         .extension()
@@ -105,10 +106,12 @@ fn scratch(name: &str) -> bool {
 // The directories at the repository's root that hold only scratch: a new file under one is a builder's output redirected by a relative
 // path into its tree. They are told by directory and not by name, because measurement records below the root carry the
 // `<feature>-t<n>-` prefix as work. No tracked work stands under any of them.
+// PROCESS: BUILDER_SCRATCH_NOT_COMMITTED.root_scratch_refused
 const SCRATCH_DIRS: [&str; 3] = ["scratchpad/", "scratch/", "tmp/"];
 
 // The new files (`changed`'s untracked or added paths) that are scratch: at the repository's root with a scratch file's shape, or
 // anywhere under a root scratch directory ([`SCRATCH_DIRS`]).
+// PROCESS: BUILDER_SCRATCH_NOT_COMMITTED.root_scratch_refused
 pub(super) fn stray(changed: &[(String, String)]) -> Vec<String> {
     changed
         .iter()

@@ -564,6 +564,7 @@ pub(super) fn run_named(
         Err(why) => return said(format!("hand-in: refused - nothing done: {why}\n"), 2),
     };
     // a builder's scratch files are set aside for the whole run, said, and put back at its end
+    // PROCESS: BUILDER_SCRATCH_NOT_COMMITTED.scratch_set_aside
     let scratch = match scratch::set_aside(f.tree()) {
         Ok(scratch) => scratch,
         Err(why) => return said(format!("hand-in: refused - nothing done: {why}\n"), 2),

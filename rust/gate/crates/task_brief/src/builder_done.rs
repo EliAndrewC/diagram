@@ -200,6 +200,7 @@ fn unfit_of(tree: &Path, s: &Stands, a: &Ask) -> Option<String> {
     if let Some(path) = &s.marked {
         return Some(format!("builder-done: refused - nothing done: a conflict's markers stand in {path} of {at}; resolve them, then run this again\n"));
     }
+    // PROCESS: BUILDER_SCRATCH_NOT_COMMITTED.root_scratch_refused
     let strays = delta::stray(&s.paths);
     if !strays.is_empty() {
         let each: Vec<String> = strays
