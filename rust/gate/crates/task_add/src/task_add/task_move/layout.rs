@@ -5,6 +5,9 @@
 //
 // THE DRY RUN IS THE MOVE, made in a throwaway clone of the commit, so its counts are the move's. The real run makes it first, and touches
 // nothing where that finds a reason to stop ([`Report::stops`]).
+//
+// The records outside git that name the moved tasks are renamed in a copy ([`records`]), which `make specs-move PUT=1` puts in their place
+// as it moves the branches (`lane/specs_move.rs` of the `lane` crate). [`undo`] is the way back.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -14,7 +17,6 @@ use l7r_base::plan_text::{blocks, task_sections};
 use l7r_base::sha256;
 use l7r_base::tempdir::TempDir;
 use l7r_gate_core::split_doc::BAR;
-use l7r_lane::pool_hold;
 use l7r_queue::builder_queue::policy::held::{named_in, Crates};
 use l7r_records::features::archive::{plan_parts, series::Series, tasks_parts};
 use l7r_records::features::lookup::{self, At, Folder, Which};
@@ -28,13 +30,15 @@ use super::{block_sha, held, is_of, json_at, number, queue_entries, Settings, MA
 use crate::tick::repo_root;
 use crate::{now_secs, reply, utc_text, write_file, Reply};
 
+pub mod records;
 mod refs;
 mod types;
+pub mod undo;
 
 use refs::{Gone, Refs};
 
 const USAGE: &str =
-    "usage: make specs-move [DRY=1] [TYPES=<file of `<feature> T<n><tab><types>` lines>]\n";
+    "usage: make specs-move [DRY=1 | UNDO=1 | QUIET=1 | PUT=1] [TYPES=<file of `<feature> T<n><tab><types>` lines>]\n";
 
 // THE GENERAL FEATURES (the plan's list, 498 T12): the follow-ups of the lane and the task procedures, each with its successors.
 const GENERAL: [&str; 2] = ["lane-builder-followups", "task-procedures-by-kind"];
@@ -101,7 +105,7 @@ impl Report {
         out + match (self.stops.is_empty(), dry) {
             (false, _) => "specs-move: refused\n",
             (true, true) => "specs-move: a dry run, nothing written\n",
-            (true, false) => "specs-move: done, staged and not committed\n",
+            (true, false) => "specs-move: done, staged and not committed: commit it, then make specs-move PUT=1\n",
         }
     }
 }
@@ -123,6 +127,12 @@ fn tracked(root: &Path) -> Result<BTreeSet<String>, String> {
     let all = git(root, &["ls-files", "-z"])?;
     let paths = all.split('\0').filter(|p| !p.is_empty());
     Ok(paths.map(str::to_owned).collect())
+}
+
+// Takes the empty folders out of `specs/` in the tree at `root`, which holds no change. Git keeps no folder, so a tree brought back from a move
+// thrown away or undone still has the `tasks/` and `plan/` that the move emptied, and each reads as a feature that stands.
+fn empties_out(root: &Path) -> Result<(), String> {
+    git(root, &["clean", "-fdq", "--", "specs"]).map(drop)
 }
 
 fn at<T>(path: &Path, done: std::io::Result<T>) -> Result<T, String> {
@@ -402,7 +412,7 @@ fn open_ids(d: &Path) -> Vec<String> {
 struct Pools<'a> {
     // the pool whose trees and hand-ins hold tasks
     holds: Option<&'a Path>,
-    // the one whose run list, holds and repairs name them
+    // the one whose run list, holds and repairs name them: a copy ([`records`])
     named: Option<&'a Path>,
 }
 
@@ -412,6 +422,7 @@ struct Pools<'a> {
 // A file that cannot be read or written, or git that fails.
 fn run(root: &Path, pools: Pools, given: &str) -> Result<Report, String> {
     let mut report = Report::default();
+    empties_out(root)?;
     let homes = lookup::features(At::Tree(root), Which::All)?;
     if homes.iter().any(|h| h.folder.is_some()) {
         let why = "a feature stands in specs/open/ or specs/closed/ already: the move is made once";
@@ -542,7 +553,7 @@ fn alone(root: &Path, open: &[PathBuf], pools: Pools, report: &mut Report) -> Re
             fill: usize::MAX,
             cap: usize::MAX,
             date: utc_text(now_secs())[..10].to_owned(),
-            open_repairs: pools.named.map_or_else(Vec::new, repairs),
+            open_repairs: pools.holds.map_or_else(Vec::new, repairs),
             common: pools.named.map(Path::to_path_buf),
             stay,
             claim: &|_| Err("the standalone tasks have no successor".to_owned()),
@@ -610,14 +621,13 @@ fn dry(root: &Path, common: Option<&Path>, given: &str) -> Result<Report, String
         &["clone", "-q", "--shared", "--no-checkout", &from, &there],
     )?;
     git(&to, &["checkout", "-q", "--detach", head.trim()])?;
-    let own = to.join(".git");
-    let holds = common.map(|c| c.join(pool_hold::FILE));
-    if let Some(holds) = holds.filter(|p| p.is_file()) {
-        at(&holds, std::fs::copy(&holds, own.join(pool_hold::FILE)))?;
+    let own = to.join(".git/records");
+    if let Some(common) = common {
+        records::copied(common, &own)?;
     }
     let pools = Pools {
         holds: common,
-        named: Some(&own),
+        named: common.map(|_| own.as_path()),
     };
     run(&to, pools, given)
 }
@@ -629,6 +639,7 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
     let (dry_run, given) = match words[..] {
         [] => (false, None),
         ["--dry-run"] => (true, None),
+        ["--undo"] => return undo::cli(&repo_root(cwd)),
         ["--types", file] => (false, Some(file)),
         ["--dry-run", "--types", file] => (true, Some(file)),
         _ => return reply(String::new(), USAGE.to_owned(), 2),
@@ -654,9 +665,13 @@ fn made(root: &Path, dry_run: bool, given: &str) -> Result<(Report, bool), Strin
     if dry_run || !report.stops.is_empty() {
         return Ok((report, true));
     }
+    let named = match &common {
+        Some(common) => Some(records::laid(common)?),
+        None => None,
+    };
     let pools = Pools {
         holds: common.as_deref(),
-        named: common.as_deref(),
+        named: named.as_deref(),
     };
     let done = run(root, pools, given);
     let done = done.map_err(|why| format!("{why}\nspecs-move: STOPPED PART OF THE WAY, the tree half moved. It held no change before the move, so undo it with `git reset --hard` and `git clean -fd specs`, then run it again."))?;

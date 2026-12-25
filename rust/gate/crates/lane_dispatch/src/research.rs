@@ -94,7 +94,11 @@ fn taken(common: &Path, at_work: &[String]) -> BTreeSet<String> {
 fn open(common: &Path, taken: &BTreeSet<String>) -> Vec<String> {
     let clone = crate::git::pool_tree(common);
     let args = ["grep", "-E", r"^- \[ \] ", STAGING, "--"];
-    let files = ["specs/*/tasks.md", "specs/*/tasks/*.md"];
+    // each reads both layouts, and is cut so that the move leaves it
+    let files = [
+        concat!("specs", "/*/tasks.md"),
+        concat!("specs", "/*/tasks/*.md"),
+    ];
     let lines = crate::git::git(&clone, &[&args[..], &files].concat()).unwrap_or_default();
     // each feature's open boxes, its parts' in their files' order
     let mut features: BTreeMap<&str, String> = BTreeMap::new();

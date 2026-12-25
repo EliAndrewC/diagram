@@ -19,7 +19,7 @@ use l7r_base::names::LANE_LOG;
 
 // The lane log's events, the only ones [`append`] writes, many with the main fields of their line. The files named are under
 // `rust/gate/crates/`. The correctness tier is the run over a frozen tip of `staging` that moves `develop`.
-pub const EVENTS: [&str; 62] = [
+pub const EVENTS: [&str; 63] = [
     "start",
     "stop",
     "batch",
@@ -163,6 +163,9 @@ pub const EVENTS: [&str; 62] = [
     // a fix put from `staging` onto `develop` at once (`lane_tier/src/develop_fix.rs`, `make develop-fix`): `change`, `from`, `to`,
     // `staging`, `batches` (the snapshots its fault turned red), `crates`, `reason`, `minutes`, `attempt`
     "develop-fix",
+    // the move of `specs/` to its new layout, or its undoing, put onto both branches (`lane/src/lane/specs_move.rs`, `make specs-move
+    // PUT=1`): `kind` (`moved`, `undone`), `from` (`develop`'s tip), `staging`, `to`
+    "specs-move",
     // a runner's supervisor gave up restarting it past `restart-max` restarts within `restart-window-s`
     // (`lane_runner/src/runner/supervise.rs`): `supervisor` (`lane`, `check`), `tier` for the correctness tier's, `died` (the pid),
     // `restarts` (their times), `why`, `line`. The lane's wait owes it once; its `restart` lines carry `supervisor`, `died`, `why`, `n`,

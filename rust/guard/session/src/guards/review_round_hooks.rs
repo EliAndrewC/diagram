@@ -797,7 +797,7 @@ pub(crate) fn verdict(input: &Value, tool: &str, clone: &str, ctx: &Ctx) -> Opti
         !feature.is_empty() && l7r_records::features::spec_dir::dir(r, &feature).is_dir()
     }) else {
         let detail = if feature.is_empty() {
-            "no specs/NNN-slug in the prompt".to_owned()
+            "no feature named by its number in the prompt".to_owned()
         } else {
             feature
         };

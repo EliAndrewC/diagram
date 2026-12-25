@@ -49,7 +49,7 @@ static DERIVATION: LazyLock<Regex> = LazyLock::new(|| {
     ))
 });
 // A derivation the block's prose cites: a path under `specs/` with `derivation` in it, ending `.md`.
-static CITED: LazyLock<Regex> = LazyLock::new(|| re(r"specs/[\w./-]*derivation[\w./-]*\.md"));
+static CITED: LazyLock<Regex> = LazyLock::new(|| re(r"specs[/][\w./-]*derivation[\w./-]*\.md"));
 
 // The derivation the phase task's refusal names: the block's `derivation:` line as written, else the first derivation its prose cites that
 // is in the checkout, else ''.

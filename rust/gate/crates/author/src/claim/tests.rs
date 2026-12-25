@@ -123,9 +123,9 @@ fn the_renumber_form_moves_a_directory_tracked_or_not() {
     assert!(ledger.contains("\"renumbered_from\": 51"));
     let gone = ask(&["--renumber", "specs/052-gone"], &a);
     assert_eq!(gone.code, 2);
-    assert!(gone
-        .stderr
-        .contains("specs/052-gone is not an existing specs/NNN-<slug>/ directory in"));
+    assert!(gone.stderr.contains(
+        "specs/052-gone is not an existing feature directory (its number, then its slug) in"
+    ));
     assert_eq!(ask(&["--renumber", "specs/nonumber"], &a).code, 2);
     // a move onto a file of the next number's name fails, and the rename's error is told
     put(&a, "specs/060-blocked/spec.md", "x\n");

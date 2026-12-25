@@ -662,7 +662,7 @@ fn the_import_writes_the_list_once_and_the_status_table_ticks() {
     let hr = "# High\n### H1. H\n- h\n\n";
     let text = add::import_list(gm, hr);
     assert!(text.starts_with("# Title\n\n**This is the canonical list"));
-    assert!(text.contains("<!-- high-risk: imported from specs/312-uncited-source-catalog/high-risk-sources.md -->\n## High\n"));
+    assert!(text.contains("high-risk-sources.md -->\n## High\n"));
     let blocks = parse(&text);
     let by_name: HashMap<&str, &Entry> = entries(&blocks).map(|e| (e.id.as_str(), e)).collect();
     assert!(by_name["1"].marks.as_ref().unwrap().downloaded && by_name["1"].recorded.is_some());

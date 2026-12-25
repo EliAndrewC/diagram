@@ -31,7 +31,7 @@ pub use words::{
 };
 
 // The spec root, from the repository's.
-pub(super) const SPECS: &str = "specs";
+pub const SPECS: &str = "specs";
 // The two kinds of folder under `open/` and `closed/`.
 const FEATURES: &str = "features";
 const STANDALONE: &str = "standalone-tasks";

@@ -209,8 +209,8 @@ fn step_8_moves_the_clone_s_searches_where_the_coordinator_reads_them() {
     let layout = l7r_base::layout::Layout::of(&tree).unwrap();
     assert_eq!(layout.shape(), l7r_base::layout::Shape::Layout);
 
-    let doc = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../../specs/463-develop-branch-layout/migration.md");
+    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let doc = l7r_records::features::spec_dir::resolve(&repo, "F463/migration.md");
     let text = std::fs::read_to_string(&doc).unwrap();
     let bucket = text
         .split("\n- **")

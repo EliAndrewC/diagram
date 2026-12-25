@@ -31,17 +31,18 @@ use aho_corasick::AhoCorasick;
 use super::reply;
 use crate::Reply;
 
-// The citers that are history: shell `case` patterns, `*` any run of characters, `/` included.
+// The citers that are history: shell `case` patterns, `*` any run of characters, `/` included, so each reads both layouts of `specs/`. The
+// spec root is cut from each, since the move writes such a pattern for the new layout, with a `?` that these do not know.
 const HISTORY: [&str; 11] = [
-    "specs/*/archive/*",
-    "specs/*/plan-done.md",
-    "specs/*/tasks-done.md",
-    "specs/*/plan-review.json",
-    "specs/*/arbiter.jsonl",
-    "specs/*/noted.jsonl",
-    "specs/*/found.jsonl",
-    "specs/*/report/*",
-    "specs/*/moved.md",
+    concat!("specs", "/*/archive/*"),
+    concat!("specs", "/*/plan-done.md"),
+    concat!("specs", "/*/tasks-done.md"),
+    concat!("specs", "/*/plan-review.json"),
+    concat!("specs", "/*/arbiter.jsonl"),
+    concat!("specs", "/*/noted.jsonl"),
+    concat!("specs", "/*/found.jsonl"),
+    concat!("specs", "/*/report/*"),
+    concat!("specs", "/*/moved.md"),
     "docs/records/*",
     "docs/generated/make-targets.html",
 ];
@@ -438,7 +439,7 @@ fn idents_and_rest(root: &Path, docs: &[&String], cite: &Citations, out: &mut St
     for f in docs.iter().copied().filter(|p| rest(p)) {
         let mut named =
             if f == "docs/records/phase-1-close.md" || f == "docs/records/phase-2-close.md" {
-                "specs/449-rust-codebase/spec.md FR-010 (449 GM review open)".to_owned()
+                "F449/spec.md FR-010 (449 GM review open)".to_owned()
             } else {
                 cite.live(name(f), f)
             };

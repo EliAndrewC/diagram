@@ -152,11 +152,11 @@ fn a_features_files_are_classed_alike_in_either_layout() {
     };
     for home in ["specs/", "specs/open/features/", "specs/closed/features/"] {
         for (file, class) in [
-            ("tasks.md", "specs/*/tasks.md"),
-            ("tasks/01-a.md", "specs/*/tasks.md"),
-            ("plan.md", "specs/*/plan.md read directly"),
-            ("spec.md", "specs/*/spec.md"),
-            ("request.md", "specs/*/request.md"),
+            ("tasks.md", "a feature's tasks.md"),
+            ("tasks/01-a.md", "a feature's tasks.md"),
+            ("plan.md", "a feature's plan.md read directly"),
+            ("spec.md", "a feature's spec.md"),
+            ("request.md", "a feature's request.md"),
         ] {
             assert_eq!(classes(&format!("{home}1-x/{file}")), [class], "{home}");
         }

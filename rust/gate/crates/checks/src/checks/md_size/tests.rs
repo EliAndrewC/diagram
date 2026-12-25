@@ -463,6 +463,15 @@ fn a_baseline_row_holds_a_rolling_file_over_the_bar_to_its_row() {
     );
 }
 
+// Where the tree's own rolling rows look for a feature, and their pattern of one: in the layout the rows are written for.
+fn features_of(rolling: &str) -> (&'static str, &'static str) {
+    if rolling.contains("\"specs/*/plan/") {
+        ("specs", "specs/*")
+    } else {
+        ("specs/open/features", "specs/?*/features/*")
+    }
+}
+
 // A feature's open tasks.md and plan.md are rolled over by their one writer onto `staging` alone, after its merge, so a clone's or a
 // builder's copy past the bar is not judged. Their rolled parts still are, `make plan-split` named for a plan part.
 // Asserts MARKDOWN_SIZE_CAPPED.one_writer_rolls.
@@ -470,30 +479,33 @@ fn a_baseline_row_holds_a_rolling_file_over_the_bar_to_its_row() {
 fn a_features_open_tasks_and_plan_are_left_to_their_writer_s_roll_over_and_a_part_is_judged() {
     let real = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
     let rolling = std::fs::read_to_string(real.join(ROLLING)).unwrap();
+    let (home, series) = features_of(&rolling);
+    let (tasks, plan) = (format!("{home}/1/tasks.md"), format!("{home}/1/plan.md"));
+    let part = format!("{home}/1/plan/01-t01.md");
     let rows = format!(
-        "{{\"file\":\"specs/1/tasks.md\",\"bytes\":{}}}\n{{\"file\":\"specs/1/plan.md\",\"bytes\":{}}}\n",
+        "{{\"file\":\"{home}/1/tasks.md\",\"bytes\":{}}}\n{{\"file\":\"{home}/1/plan.md\",\"bytes\":{}}}\n",
         CAP + 5,
         CAP + 5
     );
     let dir = at_base(
         "trees-rows",
         &[
-            ("specs/1/tasks.md", &bytes(CAP + 5)),
-            ("specs/1/plan.md", &bytes(CAP + 5)),
-            ("specs/1/plan/01-t01.md", "x"),
+            (&tasks, &bytes(CAP + 5)),
+            (&plan, &bytes(CAP + 5)),
+            (&part, "x"),
             (BASELINE, &rows),
             (ROLLING, &rolling),
         ],
     );
-    put(&dir, "specs/1/tasks.md", &bytes(3 * CAP));
-    put(&dir, "specs/1/plan.md", &bytes(3 * CAP));
+    put(&dir, &tasks, &bytes(3 * CAP));
+    put(&dir, &plan, &bytes(3 * CAP));
     let said = run(&dir);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    put(&dir, "specs/1/plan/01-t01.md", &bytes(2 * CAP + 1));
+    put(&dir, &part, &bytes(2 * CAP + 1));
     let refused = run(&dir);
     assert_eq!(refused.code, 1, "{}", refused.stderr);
-    let said = "md-size: specs/1/plan/01-t01.md is 40,001 bytes, over the 20,000-byte bar, a file of the rolling series specs/*/plan/*.md whose tool rolls over";
-    assert!(refused.stderr.contains(said), "{}", refused.stderr);
+    let said = format!("md-size: {part} is 40,001 bytes, over the 20,000-byte bar, a file of the rolling series {series}/plan/*.md whose tool rolls over");
+    assert!(refused.stderr.contains(&said), "{}", refused.stderr);
     assert!(
         refused
             .stderr
@@ -502,7 +514,7 @@ fn a_features_open_tasks_and_plan_are_left_to_their_writer_s_roll_over_and_a_par
         refused.stderr
     );
     assert!(
-        !refused.stderr.contains("specs/1/plan.md") && !refused.stderr.contains("specs/1/tasks.md"),
+        !refused.stderr.contains(&plan) && !refused.stderr.contains(&tasks),
         "{}",
         refused.stderr
     );
@@ -544,7 +556,9 @@ fn a_request_past_the_bar_or_its_row_is_named_the_request_split() {
 fn the_trees_rows_declare_a_plans_parts_rolling_naming_their_roll_over() {
     let real = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
     let rolling = std::fs::read_to_string(real.join(ROLLING)).unwrap();
-    let part = "specs/1-x/plan/65-t487-to-t491.md";
+    let (home, series) = features_of(&rolling);
+    let part = format!("{home}/1-x/plan/65-t487-to-t491.md");
+    let part = part.as_str();
     let dir = at_base(
         "plan-part",
         &[(part, &bytes(CAP - 10)), (ROLLING, &rolling)],
@@ -555,8 +569,8 @@ fn the_trees_rows_declare_a_plans_parts_rolling_naming_their_roll_over() {
     put(&dir, part, &bytes(2 * CAP + 1));
     let refused = run(&dir);
     assert_eq!(refused.code, 1, "{}", refused.stderr);
-    let said = "md-size: specs/1-x/plan/65-t487-to-t491.md is 40,001 bytes, over the 20,000-byte bar, a file of the rolling series specs/*/plan/*.md whose tool rolls over";
-    assert!(refused.stderr.contains(said), "{}", refused.stderr);
+    let said = format!("md-size: {part} is 40,001 bytes, over the 20,000-byte bar, a file of the rolling series {series}/plan/*.md whose tool rolls over");
+    assert!(refused.stderr.contains(&said), "{}", refused.stderr);
     assert!(refused.stderr.contains("; a plan part rolls over by hand: `make plan-split F=1`, its newest sections moved whole into a new part listed after it.\n"), "{}", refused.stderr);
     assert!(!refused.stderr.contains("split it"), "{}", refused.stderr);
     // a path of no feature's plan parts names no roll-over

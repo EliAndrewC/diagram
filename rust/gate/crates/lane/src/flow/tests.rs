@@ -63,6 +63,8 @@ mod run_dry;
 mod run_stop;
 mod shelved;
 mod soft_cap;
+// `specs/` moved, a day's work after it, and the move undone
+mod specs_move;
 mod standalone;
 // the world's repository, made once
 mod start;

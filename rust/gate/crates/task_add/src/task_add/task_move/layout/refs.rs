@@ -10,13 +10,14 @@ use l7r_records::features::numbered::{kind, text as numbered};
 
 use crate::write_file;
 
-// The files that state where features stand, whose paths are their subject: the lookup, the reader and the check of references, and the
+// The files that state where features stand, whose paths are their subject: the lookup, the reader and the check of references, the move, and the
 // sparse checkout's pattern (498 FR-007, SC-004).
-const PATTERNS: [&str; 5] = [
+const PATTERNS: [&str; 6] = [
     "rust/guard/shared/records/src/features/lookup",
     "rust/guard/shared/records/src/features/numbered",
     "rust/guard/shared/records/src/features/spec_dir",
     "rust/gate/crates/checks/src/checks/spec_paths",
+    "rust/gate/crates/task_add/src/task_add/task_move/layout",
     "scripts/take-tip.sh",
 ];
 

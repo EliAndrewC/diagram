@@ -740,7 +740,7 @@ pub(super) fn in_repo(root: &Path, audit: &str) -> Option<String> {
 // Why an audit outside the repository is refused, and where it belongs: beside the stage's derivation, under the name the
 // existing audits take (`<phase, its dot an underscore>.audit-<n>.txt`, the next `n`).
 pub(super) fn outside(root: &Path, audit: &str, phase: &str, derivation: &str) -> String {
-    let said = format!("{audit} is outside the repository - an audit verdict belongs beside the stage's derivation, as specs/444-work-budget-program/phases/waterward.audit-4.txt is");
+    let said = format!("{audit} is outside the repository - an audit verdict belongs beside the stage's derivation, as F444/phases/waterward.audit-4.txt is");
     if derivation.is_empty() {
         return said;
     }

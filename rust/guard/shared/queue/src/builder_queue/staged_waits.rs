@@ -45,7 +45,8 @@ fn staged(clone: &Path) -> Rc<Staged> {
     super::memo::kept("staged waits", clone, || {
         let mut out = Staged::new();
         if super::memo::knob_is(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged") {
-            let glob = format!(":(glob)specs/**/{QUEUE_FILE}");
+            // it takes the standalone tasks' too, and is cut so that the move leaves it
+            let glob = format!(concat!(":(glob)specs", "/**/{}"), QUEUE_FILE);
             let args = ["grep", "-I", "-F", " waits=", facts::STAGING, "--", &glob];
             let head = format!("{}:", facts::STAGING);
             for l in facts::git_ok(clone, &args).unwrap_or_default().lines() {

@@ -142,10 +142,19 @@ pub fn metadata_list(manifest: &Path, key: &str) -> Vec<String> {
         .collect()
 }
 
-// Does `path` lie under a declared read (`"."` the whole tree)?
+// Does `path` lie under a declared read (`"."` the whole tree)? A feature's file is declared by its number too, `F463/migration.md`,
+// wherever the feature stands.
 #[must_use]
 pub fn under(path: &str, read: &str) -> bool {
-    read == "." || path.starts_with(read)
+    let numbered = || {
+        let (number, file) = read.strip_prefix('F')?.split_once('/')?;
+        let inside = path
+            .strip_prefix("specs")?
+            .split_once(&format!("/{number}-"))?
+            .1;
+        Some(inside.split_once('/')?.1.starts_with(file))
+    };
+    read == "." || path.starts_with(read) || numbered().unwrap_or(false)
 }
 
 // Does a crate under `root` declare that its tests read one of `paths`, by a path of its own? The whole tree (`"."`) names no file.

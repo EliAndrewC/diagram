@@ -107,7 +107,7 @@ docs/process/audits/g/part-1.md\t1\tkeep\tnamed by docs/process/audits/g.md
 docs/process/audits/g/part-2.md\t1\tdelete\tnamed by no live file
 docs/records/bypass-log.md\t1\tdelete\tnamed by no live file
 docs/records/m.pkl\t1\tdelete\tnamed by no live file
-docs/records/phase-1-close.md\t1\tkeep\tnamed by specs/449-rust-codebase/spec.md FR-010 (449 GM review open)
+docs/records/phase-1-close.md\t1\tkeep\tnamed by F449/spec.md FR-010 (449 GM review open)
 docs/records/run-log.md\t1\tkeep\tnamed by docs/records/bypass-log.md
 ";
     assert_eq!(got.stdout, want);

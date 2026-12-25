@@ -68,7 +68,7 @@ pub fn moot_ruled(
     let roots = roots(common, cwd);
     let Some(row) = ruling(&roots, trigger) else {
         let read: Vec<String> = roots.iter().map(|r| r.display().to_string()).collect();
-        return refuse(format!("repair-moot: no ruling of the round arbiter holds the trigger {trigger} (read: every specs/*/arbiter.jsonl of {}) - make arbiter-ask asks one\n", read.join(" and ")), 1);
+        return refuse(format!("repair-moot: no ruling of the round arbiter holds the trigger {trigger} (read: every feature's arbiter.jsonl of {}) - make arbiter-ask asks one\n", read.join(" and ")), 1);
     };
     let verdict = row["ruling"].as_str().unwrap_or_default().trim();
     if !CLOSES.contains(&verdict) {

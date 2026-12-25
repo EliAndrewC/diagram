@@ -275,7 +275,7 @@ fn an_audit_outside_the_repository_is_refused() {
     put(&d, "specs/x/phases/field_polder.audit-2.txt", b"WITHIN\n");
     put(&d, "specs/x/phases/field_polder.audit-x.txt", b"WITHIN\n");
     let refusal = |audit: &str| {
-        format!("budget-accept: {audit} is outside the repository - an audit verdict belongs beside the stage's derivation, as specs/444-work-budget-program/phases/waterward.audit-4.txt is: save it as specs/x/phases/field_polder.audit-3.txt and pass that\n")
+        format!("budget-accept: {audit} is outside the repository - an audit verdict belongs beside the stage's derivation, as F444/phases/waterward.audit-4.txt is: save it as specs/x/phases/field_polder.audit-3.txt and pass that\n")
     };
     let o = outside.to_string_lossy().into_owned();
     assert_eq!(run(&d, &["accept", "field.polder", &o]).stderr, refusal(&o));
@@ -297,7 +297,7 @@ fn an_audit_outside_the_repository_is_refused() {
             .unwrap()
             .remove("derivation");
     });
-    assert_eq!(run(&d, &["accept", "field.polder", &o]).stderr, format!("budget-accept: {o} is outside the repository - an audit verdict belongs beside the stage's derivation, as specs/444-work-budget-program/phases/waterward.audit-4.txt is\n"));
+    assert_eq!(run(&d, &["accept", "field.polder", &o]).stderr, format!("budget-accept: {o} is outside the repository - an audit verdict belongs beside the stage's derivation, as F444/phases/waterward.audit-4.txt is\n"));
     // an absolute path inside the repository is recorded relative to it
     let inside = d.join("specs/./x/../x/phases/field_polder.audit-2.txt");
     assert_eq!(

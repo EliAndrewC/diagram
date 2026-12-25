@@ -44,6 +44,9 @@ minijinja = { workspace = true }
 l7r_gate_land = { path = "../land" }
 l7r_gate_land_run = { path = "../land_run" }
 l7r_gate_task_base = { path = "../task_base" }
+# the move of `specs/` put onto both branches (498 T20)
+l7r_gate_land_base = { path = "../land_base" }
+l7r_gate_task_add = { path = "../task_add" }
 
 [dev-dependencies]
 # `testkit` as `l7r_gate_lane_snapshot`'s tests build it (499 T99; one feature set a library, 451 T325)
@@ -68,7 +71,6 @@ l7r_gate_land_run = { path = "../land_run", features = ["testkit"] }
 l7r_gate_lane_snapshot = { path = "../lane_snapshot" }
 l7r_gate_land_carry = { path = "../land_carry" }
 l7r_gate_land_filing = { path = "../land_filing" }
-l7r_gate_task_add = { path = "../task_add" }
 l7r_gate_task_brief = { path = "../task_brief" }
 l7r_gate_task_tick = { path = "../task_tick" }
 

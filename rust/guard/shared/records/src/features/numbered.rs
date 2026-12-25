@@ -144,7 +144,12 @@ pub fn kind(path: &str) -> Option<Kind> {
     if RECORDS.contains(&name) || RECORD_DIRS.iter().any(|d| within.contains(d)) {
         return None;
     }
-    let test = within.contains("/tests/") || name == "tests.rs" || name.starts_with("test-");
+    let test = ["/tests/", "/case_tables/"]
+        .iter()
+        .any(|d| within.contains(d))
+        || ["tests.rs", "testkit.rs"].contains(&name)
+        || name.ends_with("_tests.rs")
+        || name.starts_with("test-");
     let code = |comment, reader| {
         Some(Kind::Code {
             comment,
@@ -244,6 +249,13 @@ impl Reading {
     }
 }
 
+// Whether the Rust file `text` is a test module, which its parent declares under `#[cfg(test)]`: it holds a test and no such mark before
+// it. Its name need not say so (`held.rs`, `flow.rs`).
+fn tests_alone(text: &str) -> bool {
+    let mut lines = text.lines().map(str::trim);
+    lines.find(|l| ["#[test]", "#[cfg(test)]"].contains(l)) == Some("#[test]")
+}
+
 // The whole text `text` of a file of kind `kind` with its references by path made numbers. `keep` is asked of each line that would
 // change, with the line as it would be, and answers whether it stays as written: how a caller turns only the lines a change made.
 #[must_use]
@@ -262,7 +274,7 @@ pub fn text(
         let inline = INLINE.replace_all(t, |c: &Captures| turn(&c[0], Reader::Shell("$")));
         turn(&inline, Reader::Human)
     };
-    let (mut reading, mut tests) = (Reading::default(), false);
+    let (mut reading, mut tests) = (Reading::default(), tests_alone(text));
     let mut out = String::new();
     for line in text.split_inclusive('\n') {
         let turned = match kind {

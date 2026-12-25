@@ -143,7 +143,19 @@ fn code_is_turned_but_for_a_test_s_strings() {
         "// of F498\nlet a = \"F498/a\";\n#[cfg(test)]\nlet a = \"specs/498-x/a\";\n// F498\n";
     assert_eq!(whole("rust/a.rs", code), want);
     let fixture = "let a = \"specs/498-x/a\";\n";
-    assert_eq!(whole("rust/a/tests.rs", fixture), fixture);
+    for path in [
+        "rust/a/tests.rs",
+        "rust/a/b_tests.rs",
+        "rust/a/testkit.rs",
+        "rust/a/case_tables/b.rs",
+    ] {
+        assert_eq!(whole(path, fixture), fixture, "{path}");
+    }
+    // a test module whose name does not say so, known by its first test; one that holds its own is code up to it
+    let alone = format!("{fixture}#[test]\nfn a() {{}}\n");
+    assert_eq!(whole("rust/a/held.rs", &alone), alone);
+    let own = format!("{fixture}#[cfg(test)]\nmod t {{\n#[test]\nfn a() {{}}\n}}\n");
+    assert!(whole("rust/a/held.rs", &own).starts_with("let a = \"F498/a\";\n"));
 }
 
 #[test]

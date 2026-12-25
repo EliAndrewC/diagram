@@ -17,7 +17,7 @@ use l7r_queue::builder_queue::policy::held::{named_in, Crates};
 use l7r_records::features::archive::less::{less, Less};
 use l7r_records::features::archive::series::Series;
 use l7r_records::features::archive::{plan_parts, tasks_parts, DIR, RECORDS, REVIEW, TASKS_DONE};
-use l7r_records::features::lookup::{self, At, Feature, Folder, Place, Unit};
+use l7r_records::features::lookup::{self, At, Feature, Folder, Place, Unit, SPECS};
 use l7r_records::features::numbered::Kind;
 use l7r_records::features::task_file::{self, listed_at, split};
 use l7r_records::features::task_turned::{holds, lists, turned, unpointed, Listed, Lists, Turned};
@@ -62,7 +62,7 @@ fn over(tip: &Turned, side: &Turned, other: &Turned) -> Turned {
 fn among(path: &str, open: bool) -> String {
     if let Some((_, name)) = path.split_once("/standalone-tasks/") {
         let folder = if open { "open" } else { "closed" };
-        return format!("specs/{folder}/standalone-tasks/{name}");
+        return format!("{SPECS}/{folder}/standalone-tasks/{name}");
     }
     let (dir, name) = path.rsplit_once('/').unwrap_or(("", path));
     let dir = dir.strip_suffix("/closed").unwrap_or(dir);
@@ -100,7 +100,7 @@ impl Work<'_> {
     ) -> Result<(), String> {
         let old = Feature {
             name: name.to_owned(),
-            path: format!("specs/{name}"),
+            path: format!("{SPECS}/{name}"),
             folder: None,
         };
         let revs = self.revs.clone();

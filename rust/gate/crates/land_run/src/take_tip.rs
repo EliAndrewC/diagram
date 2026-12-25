@@ -34,7 +34,7 @@ fn sh(cwd: &Path, line: &str) -> String {
 }
 
 // The stub gate's answer to the lookup (`find --paths`): each path of a feature on stdin as its name, directory and file.
-const FIND: &str = "if [ \"$1\" = find ]; then sed -nE 's#^(specs/((open|closed)/features/)?([^/]+))/(.+)$#\\4\\t\\1\\t\\5#p'; exit; fi";
+const FIND: &str = "if [ \"$1\" = find ]; then sed -nE 's#^(specs[/]((open|closed)/features/)?([^/]+))/(.+)$#\\4\\t\\1\\t\\5#p'; exit; fi";
 
 // A bare origin, the coordinator's tree `c` and another clone `o` that pushes the tip; each `(rel, text)` of `base` committed and
 // pushed from the main checkout before `o` clones it. The develop branch layout: `c` is the linked tree

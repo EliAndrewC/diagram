@@ -182,7 +182,7 @@ fn what_passes_untouched() {
     assert_eq!(spec("MODE 2 of specs/999-none", &d, &c).rule, "no-feature");
     assert_eq!(
         spec("MODE 2 of nothing", &d, &c).detail,
-        "no specs/NNN-slug in the prompt"
+        "no feature named by its number in the prompt"
     );
     let outside = json!({"tool_input": {"subagent_type": "spec-fidelity", "prompt": "MODE 2 of specs/301-x"}});
     assert_eq!(

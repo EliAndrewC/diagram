@@ -31,7 +31,7 @@ fn the_figures_step_adds_the_trial_s_line_to_the_audit_entry() {
     ends(&result, "; fallback none");
     let figures = prompt_of(&calls, "runner figures");
     for want in [
-        r#"grep -rhE "^- \[.\] T136 " specs/485-*/"#,
+        r#"grep -rhE "^- \[.\] T136 " /dev/null $(find specs -type d -name "485-*")"#,
         "Trial <n> (485 T136, X; figures: `docs/records/measurements/<that date>/citation-trials/`)",
         "write /t/docs/process/audits/citation-trials/485-T136.md, this one paragraph the whole file",
         "-- <the figures file> docs/process/audits/citation-trials/485-T136.md. Return",

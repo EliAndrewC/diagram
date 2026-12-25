@@ -426,8 +426,8 @@ fn in_the_new_layout_the_move_in_puts_each_tree_record_where_the_coordinator_rea
     assert_eq!(state_file(&coordinator), home.join(super::NAME));
     assert_ne!(home, common);
 
-    let doc = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../../specs/463-develop-branch-layout/migration.md");
+    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let doc = l7r_records::features::spec_dir::resolve(&repo, "F463/migration.md");
     let text = std::fs::read_to_string(doc).unwrap();
     for name in TREE_RECORDS {
         let named = format!("`{name}`");

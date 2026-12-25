@@ -55,7 +55,7 @@ static SLUG: LazyLock<Regex> = LazyLock::new(|| re(r"^[a-z0-9]+(?:-[a-z0-9]+)*\n
 static NUMBERED: LazyLock<Regex> = LazyLock::new(|| re(r"^([0-9]{3,})-(.+)\n?\z"));
 const LEDGER_NAME: &str = "feature-numbers.jsonl";
 const LOCK_NAME: &str = "feature-numbers.lock";
-const USAGE: &str = "usage: l7r-gate claim [-h] [--renumber specs/NNN-slug] [--dry-run] [--root ROOT] [--main MAIN] [--lock-timeout LOCK_TIMEOUT] [slug]\n";
+const USAGE: &str = "usage: l7r-gate claim [-h] [--renumber FEATURE_DIR] [--dry-run] [--root ROOT] [--main MAIN] [--lock-timeout LOCK_TIMEOUT] [slug]\n";
 
 // Why a claim stopped: a refusal (exit 2, nothing written) or an unexpected failure (exit 1).
 enum Stop {
@@ -230,7 +230,7 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
         let hit = numbered(name).filter(|_| lookup::dir_named(root, name).is_some());
         let Some((n, _)) = hit else {
             return Err(Stop::Refusal(format!(
-                "{} is not an existing specs/NNN-<slug>/ directory in {}",
+                "{} is not an existing feature directory (its number, then its slug) in {}",
                 from.display(),
                 root.display()
             )));
@@ -273,7 +273,7 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
         let names: Vec<&str> = names.iter().copied().collect();
         let _ = writeln!(
             err,
-            "claim-feature: WARNING - main holds {n:03} twice: {} (reported, never renumbered on a claim - spec 197 D3; `make claim RENUMBER=specs/<one of them>` moves it deliberately)",
+            "claim-feature: WARNING - main holds {n:03} twice: {} (reported, never renumbered on a claim - spec 197 D3; `make claim RENUMBER=<the path of one>` moves it deliberately)",
             names.join(", ")
         );
     }
@@ -424,7 +424,7 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
         .has("--renumber")
         .then(|| py_path(parsed.text("--renumber", "")));
     if slug.is_none() == renumber.is_none() {
-        return reply(String::new(), "claim-feature: REFUSED - give exactly one of a slug (claim a new number) or --renumber specs/NNN-slug (move an existing directory to the next number)\n".to_owned(), 2);
+        return reply(String::new(), "claim-feature: REFUSED - give exactly one of a slug (claim a new number) or --renumber <a feature's directory> (move an existing directory to the next number)\n".to_owned(), 2);
     }
     let root = if parsed.has("--root") {
         resolved(&cwd.join(py_path(parsed.text("--root", ""))))

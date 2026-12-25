@@ -278,3 +278,5 @@
 {"target": "word-origin", "reason": "names the commit that brought a word in, a lookup in the history and no figure of work"}
 {"target":"develop-fix","reason":"puts a fix standing on staging onto develop at once (526 T42), acting on the branches; no figure"}
 {"target":"stop-pass","reason":"passes the Stop hold standing now and records its reason, an act and no figure of work"}
+{"target":"feature-rank","reason":"sets, lists or takes away which feature ranks over the others (498 T08), acting on the pool; no figure"}
+{"target":"specs-move","reason":"moves the features to open/ and closed/, says whether the moment is quiet, puts the move or undoes it (498 T12, T20), acting on the tree and the branches; no figure"}

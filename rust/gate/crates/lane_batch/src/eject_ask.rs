@@ -63,7 +63,7 @@ fn eject_on(
         let read: Vec<String> = roots.iter().map(|r| r.display().to_string()).collect();
         return refuse(
             format!(
-                "lane: no ruling of the round arbiter holds the trigger {trigger} (read: every specs/*/arbiter.jsonl of {}) - make arbiter-ask asks one\n",
+                "lane: no ruling of the round arbiter holds the trigger {trigger} (read: every feature's arbiter.jsonl of {}) - make arbiter-ask asks one\n",
                 read.join(" and ")
             ),
             1,

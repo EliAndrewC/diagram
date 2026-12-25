@@ -135,7 +135,7 @@ fn each_refusal_names_its_fix_and_writes_nothing() {
             Some("ruled so by ask:lane-13-t99"),
             1,
             format!(
-                "lane: no ruling of the round arbiter holds the trigger ask:lane-13-t99 (read: every specs/*/arbiter.jsonl of {} and {}) - make arbiter-ask asks one\n",
+                "lane: no ruling of the round arbiter holds the trigger ask:lane-13-t99 (read: every feature's arbiter.jsonl of {} and {}) - make arbiter-ask asks one\n",
                 s.dir.path().display(),
                 s.coordinator.display()
             ),

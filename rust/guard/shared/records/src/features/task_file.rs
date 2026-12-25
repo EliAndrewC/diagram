@@ -24,7 +24,7 @@ use std::path::Path;
 
 use super::archive::tasks_parts;
 use super::lookup::{
-    in_open_feature, is_feature_id, is_task_id, same_number, task_file, At, Feature, Folder,
+    self, in_open_feature, is_feature_id, is_task_id, same_number, task_file, At, Feature, Folder,
 };
 use super::task_view::{VERIFY, WITHDRAWN};
 use super::work_type;
@@ -339,7 +339,7 @@ pub fn listed_at(dir: &Path, rev: &str, homes: &[Feature]) -> Vec<Vec<Listed>> {
     for ((home, d), folder) in homes.iter().zip(&dirs).zip(&folders) {
         let mut own = Vec::new();
         for name in &names {
-            let path = format!("specs/{name}");
+            let path = format!("{}/{name}", lookup::SPECS);
             // a task's file stands in the folder itself or in its `closed/`
             let rel = path.strip_prefix(folder.as_str()).filter(|r| {
                 let closed = r.strip_prefix(Folder::Closed.name());

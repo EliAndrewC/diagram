@@ -444,6 +444,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T20 (the four gaps the Changeover questions showed in the move: request.md, 2026-12-22)": {
+   "sha256": "20633a8d9105c142c645fc8a78b5a2ea2f5c5f72e01e8011b515c0573a53ed26",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter"
+  },
+  "### T20 Approach (checklist part A)": {
+   "sha256": "7f79c3ed6e1541df34b27c1d77dc125e54b5940051abd76caf42c41f7528afe3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -4444,6 +4456,255 @@
      "why": "The task line asks that the check see both; the section reports that it does through all_text_at, and a test holds it."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T20 (the four gaps the Changeover questions showed in the move: request.md, 2026-12-22)",
+    "### T20 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T20-a",
+     "summary": "staging and develop take the one move commit in one git transaction when they hold the same files and no runner works; main is not waited for; no converter for a merge between layouts is built",
+     "class": "within",
+     "why": "FR-008 asks for one move at a quiet moment; main reaches it by going forward through develop, and FR-010 keeps the old layout readable until the move is in every working tree"
+    },
+    {
+     "id": "T20-b",
+     "summary": "no converter for the revert of a change older than the move; a revert that conflicts on a line the move also wrote is filed as a repair",
+     "class": "within",
+     "why": "the request and the spec ask nothing special of a revert; it follows the course any stopped revert takes, and the flow test ejects an older change"
+    },
+    {
+     "id": "T20-c",
+     "summary": "builders are not waited for; only the two runners and the two branches must be still, and a filing or hand-in meanwhile makes the put refuse and the move is made again",
+     "class": "within",
+     "why": "this is FR-010: the move neither stops nor breaks a tree in flight, and work begun in the old layout is turned as it lands"
+    },
+    {
+     "id": "T20-d",
+     "summary": "a quiet moment is what QUIET=1 checks, PUT=1 asks again and refuses; the coordinating session makes the move by the written steps",
+     "class": "within",
+     "why": "FR-008 says 'at a quiet moment' and leaves its conditions and the hand open; gap 2 asks for conditions a command can check"
+    },
+    {
+     "id": "T20-e",
+     "summary": "UNDO=1 takes the folders back but leaves each task the file it became, not a line; available until T14 removes the old layout's reading",
+     "class": "within",
+     "why": "neither the request nor the spec promises the old line form back; the GM asked that every task be a file of its own, and nothing filed, changed or closed since the move is lost"
+    },
+    {
+     "id": "T20-f",
+     "summary": "before an undoing alone, taking trees is paused and the trees taken since the move are waited for",
+     "class": "within",
+     "why": "FR-010 speaks of the move, not its undoing; the trees taken since are let finish, not stopped or broken"
+    },
+    {
+     "id": "T20-g",
+     "summary": "the run list, holds and open repairs are renamed in a copy by the move and changed at the put",
+     "class": "within",
+     "why": "FR-008 has a moved task keep its order and holds; this only sets when the records change"
+    },
+    {
+     "id": "T20-h",
+     "summary": "T15's guidance is written before the move as a patch the move applies and removes, and the move stops without it",
+     "class": "within",
+     "why": "the guidance lands with the move, as gap 4 asks, and its references become numbers as FR-009 asks"
+    },
+    {
+     "id": "T20-i",
+     "summary": "the day's work is tried twice: a flow test after the move and after the undoing, and the commands themselves on a moved copy of the repository",
+     "class": "within",
+     "why": "covers gap 1's steps; the text does not name a trial of UNDO=1 on the copy, nor does it set aside the task line's asking for one, so that still binds the task"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T20 (the four gaps the Changeover questions showed in the move: request.md, 2026-12-22)",
+    "### T20 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T20-1",
+     "summary": "staging and develop take the move in one transaction; main follows by going forward; no merge converter",
+     "class": "within",
+     "why": "FR-008 asks for one move by a script at a quiet moment; everything still moves, and main takes it with develop."
+    },
+    {
+     "id": "T20-2",
+     "summary": "A revert of a change older than the move takes back the code alone; one that conflicts is filed as a repair",
+     "class": "within",
+     "why": "Neither the request nor the spec asks for a converter for reverts; the case is tested, and a stopped revert is handled as any other is."
+    },
+    {
+     "id": "T20-3",
+     "summary": "The quiet moment is the two runners and two branches being still, asked by QUIET=1 and again by PUT=1; builders are not waited for",
+     "class": "within",
+     "why": "FR-010 says the move neither stops nor breaks a tree in flight; this is that, and it gives the quiet moment conditions a command checks."
+    },
+    {
+     "id": "T20-4",
+     "summary": "UNDO=1 takes the folders back and leaves tasks as files, available until T14",
+     "class": "within",
+     "why": "His words want each task a file of its own, and D4 has the tools read both forms until T14. Nothing filed since the move is lost."
+    },
+    {
+     "id": "T20-5",
+     "summary": "Trees taken after the move are waited for before an undoing alone",
+     "class": "within",
+     "why": "FR-010 protects trees cut before the move; this wait is for an undoing only and breaks no tree."
+    },
+    {
+     "id": "T20-6",
+     "summary": "Validation is walked in the flow test, after the real move, and not on the copy of this repository",
+     "class": "within",
+     "why": "Departs from the task line, which lists validation among the steps on the copy, but that line is the session's build. The request asks that the gaps be settled before the move and the spec names no place for this step. The step is not dropped: the flow test validates a task after the real move and main takes it. The limit is stated openly: a whole validation run over this repository's own moved files is not tried here."
+    },
+    {
+     "id": "T20-7",
+     "summary": "The refs.json lists are written again at the undoing too",
+     "class": "within",
+     "why": "Keeps the lists true after an undoing; takes nothing from what was asked."
+    },
+    {
+     "id": "T20-8",
+     "summary": "Run list, holds and open repairs are renamed in a copy and changed at the put",
+     "class": "within",
+     "why": "FR-008 has holds and order kept by a moved task, and FR-013 keeps such records outside git; this keeps them true if a move is thrown away."
+    },
+    {
+     "id": "T20-9",
+     "summary": "The guidance landed before the move, naming only what is true on both sides, in place of a patch the move applies",
+     "class": "within",
+     "why": "The gap was a time in which guidance describes a way not in force. Text true before and after leaves none, which meets the task line's 'not after it'; naming by id is FR-006."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T20 (the four gaps the Changeover questions showed in the move: request.md, 2026-12-22)",
+    "### T20 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T20-steps",
+     "summary": "The move is run by the coordinating session in five steps; step 1 now also makes and commits the move in a scratch clone and runs every crate's tests there",
+     "class": "within",
+     "why": "FR-008's one move at a quiet moment; the added rehearsal asks more, not less."
+    },
+    {
+     "id": "T20-both-branches",
+     "summary": "staging and develop take the move in one git transaction; main comes to it by taking develop; no merge converter",
+     "class": "within",
+     "why": "FR-008 moves everything once; no tree in flight is stopped."
+    },
+    {
+     "id": "T20-revert",
+     "summary": "An ejection of a change older than the move takes back the code alone; a line both wrote is filed as a repair",
+     "class": "within",
+     "why": "The ordinary path of a stopped revert; nothing asked is dropped."
+    },
+    {
+     "id": "T20-builders",
+     "summary": "Builders are not waited for; a hand-in in those minutes has the move made again",
+     "class": "within",
+     "why": "FR-010 as written."
+    },
+    {
+     "id": "T20-undo",
+     "summary": "The undoing takes the folders back and leaves tasks as files; trees taken after the move are waited for before an undoing alone",
+     "class": "within",
+     "why": "Settles gap 3; nothing filed since is lost."
+    },
+    {
+     "id": "T20-validation",
+     "summary": "Validation is walked in the flow test, not on the copy",
+     "class": "within",
+     "why": "The step is still exercised after the real move; only the task line, the session's own build, names the copy, and validation is off by the GM's word."
+    },
+    {
+     "id": "T20-refs-json",
+     "summary": "The refs.json lists are written again at the undoing",
+     "class": "within",
+     "why": "Keeps them true both ways."
+    },
+    {
+     "id": "T20-records-outside-git",
+     "summary": "Run list, holds and repairs are renamed in a copy and changed at the put",
+     "class": "within",
+     "why": "FR-008: a moved task keeps its order, holds and waits."
+    },
+    {
+     "id": "T20-guidance",
+     "summary": "The guidance waits for nothing more, T15 naming only what is true on both sides",
+     "class": "within",
+     "why": "Settles gap 4."
+    },
+    {
+     "id": "T20-cut-search",
+     "summary": "Five searches that find both layouts keep the old layout's form, cut with concat! so the move leaves it (process_idents/landed.rs, docs_audit.rs, lane_dispatch/research.rs, staged_waits.rs, phase_sources.rs)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-009 has a pattern in code rewritten to the lookup or the new layout. The new layout's glob alone would miss trees not yet moved, which FR-010 says the move may not break, and commits already in git's history, which no rewrite reaches. The sites are listed and T14 takes the old reading out, as FR-010 ends the lookup's own."
+    },
+    {
+     "id": "T20-cut-built-path",
+     "summary": "Paths joined from a name the lookup gave keep their form (relaid/feature.rs, task_file.rs, task_view.rs)",
+     "class": "within",
+     "why": "They stand on the lookup already, which is what FR-009 asks a pattern be rewritten to."
+    },
+    {
+     "id": "T20-cut-fixtures",
+     "summary": "Made-up paths of self-tests and a testkit are cut (house_style_delta.rs, research_pointers/selftest.rs, run/bare.rs)",
+     "class": "within",
+     "why": "FR-009 leaves fixtures as written, by name."
+    },
+    {
+     "id": "T20-cut-message",
+     "summary": "The message in review_round_hooks.rs, 'no specs/NNN-slug in the prompt', keeps the old layout's form, cut so that neither the move nor SC-004's search sees it",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-009 covers the pattern form in living code and SC-004's second search lists the spelling specs/NNN itself, allowing only FR-007's and FR-009's exceptions; a message is none of them. The ground given, that it names no feature, is true of every pattern, so it would exempt the whole form. Nothing makes the rule impossible here: the message can say that the prompt names no feature by number, and then needs no cut. Left, the tool tells its reader after the move to give a path of a folder form that no longer stands, against FR-006."
+    },
+    {
+     "id": "T20-test-file",
+     "summary": "A Rust file is known as tests by a first #[test] with no #[cfg(test)] before it, or by its name; its strings are left, its comments turned",
+     "class": "within",
+     "why": "Says how FR-009's fixtures are recognized; a program's own strings and all comments are still turned."
+    },
+    {
+     "id": "T20-close-out",
+     "summary": "close-out.js, which lists open tasks by their lines, is changed in T43, which lands before T13",
+     "class": "within",
+     "why": "Fixed before the move it would break under, so nothing asked is left."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T20 (the four gaps the Changeover questions showed in the move: request.md, 2026-12-22)",
+    "### T20 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:498-standalone-tasks#T20@4",
+     "class": "within",
+     "summary": "the round arbiter accepted T20's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T20"
+   ]
   }
  ],
  "tasks": {
@@ -5468,6 +5729,19 @@
      "summary": "land_base's taken_ids is only pinned by a test and its message reworded, since it already sees a line and a file",
      "class": "within",
      "why": "The task line asks that the check see both; the section reports that it does through all_text_at, and a test holds it."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T20": {
+   "section_sha256": "25335bbbef0aa4f68a601c511b62f33834cf5c40343c58475586a0627b2778ac",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:498-standalone-tasks#T20@4",
+     "class": "within",
+     "summary": "the round arbiter accepted T20's section as it stands"
     }
    ],
    "verdict": "CLEAR"

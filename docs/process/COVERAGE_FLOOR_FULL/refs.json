@@ -202,6 +202,7 @@
     "rust/gate/crates/rustc/src/rustc/tests/side/e2e.rs",
     "rust/gate/crates/rustc_base/src/lib.rs",
     "rust/gate/crates/rustc_base/src/tests.rs",
+    "rust/gate/crates/rustc_base/src/tests/reads.rs",
     "rust/gate/crates/task_brief/src/builder_brief/checks_line.rs",
     "rust/gate/crates/tree/src/exempt.rs",
     "rust/gate/crates/tree/src/exempt/tests.rs",
@@ -964,6 +965,10 @@
     {
       "file": "rust/gate/crates/rustc_base/src/tests.rs",
       "rule": "COVERAGE_FLOOR_FULL.every_crate_owes"
+    },
+    {
+      "file": "rust/gate/crates/rustc_base/src/tests/reads.rs",
+      "rule": "COVERAGE_FLOOR_FULL.clean_result_stands"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/checks_line.rs",

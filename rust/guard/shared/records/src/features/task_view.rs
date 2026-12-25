@@ -16,7 +16,7 @@ use l7r_base::plan_text::leading_tasks;
 
 use super::archive::plan_parts::PLAN;
 use super::archive::tasks_parts;
-use super::lookup::{is_home_dir, place_of, task_file, At, Feature, Folder};
+use super::lookup::{self, is_home_dir, place_of, task_file, At, Feature, Folder};
 use super::py_name;
 use super::spec_dir::places;
 use super::task_file::{listed, listed_at, split, with_field, written, Listed, TaskFile, TYPE};
@@ -96,7 +96,7 @@ pub fn of_revision(dir: &Path, rev: &str, homes: &[&str]) -> Vec<Vec<Listed>> {
         .iter()
         .map(|home| Feature {
             name: home.rsplit('/').next().unwrap_or_default().to_owned(),
-            path: format!("specs/{home}"),
+            path: format!("{}/{home}", lookup::SPECS),
             folder: None,
         })
         .collect();

@@ -103,6 +103,11 @@ fn world(dir: &TempDir) -> std::path::PathBuf {
     let trees =
         json!({"trees": [{"tree": "/x/b1", "feature": "477", "tasks": ["T03"], "since": ""}]});
     put(&root, ".git/builder-pool.json", &trees.to_string());
+    let repair = json!({"repair": "r1", "utc": "2026-12-24T00:00:00Z", "kind": "fix", "feature": "477-lane-builder-followups", "tasks": ["T01"],
+        "ejected": ["abcdef0123"], "batch": "check-1", "why": "red", "units": ["a"], "attempt": ""});
+    put(&root, ".git/l7r-lane/repairs.jsonl", &format!("{repair}\n"));
+    let eject = json!({"event": "eject", "utc": "2026-12-24T00:00:00Z", "repair": "r1", "change": "abcdef0123"});
+    put(&root, ".git/l7r-lane/lane.jsonl", &format!("{eject}\n"));
     root
 }
 
@@ -158,7 +163,15 @@ fn a_repository_is_moved_whole_and_its_dry_run_says_the_same_and_writes_nothing(
     ] {
         assert_eq!(path(At::Tree(&root), old).unwrap(), file);
     }
-    assert!(read(&root, ".git/pool-hold.json").contains("standalone S3"));
+    // the records outside git are renamed in a copy, and take the change as the branches do, with what was written meanwhile kept
+    assert!(read(&root, ".git/pool-hold.json").contains("477 T01"));
+    let meanwhile = r#"{"tasks":[{"name":"498 T05"}],"run":{"tasks":["477 T01"]}}"#;
+    put(&root, ".git/pool-hold.json", meanwhile);
+    super::records::put(&root.join(".git")).unwrap();
+    let holds: Value = serde_json::from_str(&read(&root, ".git/pool-hold.json")).unwrap();
+    assert_eq!(holds["run"]["tasks"], json!(["standalone S3"]));
+    assert_eq!(holds["tasks"][0]["name"], "498 T05");
+    has(&read(&root, ".git/l7r-lane/repairs.jsonl"), "\"S3\"");
     let real = "specs/open/features/498-real";
     let own = read(&root, &format!("{real}/tasks/F498.T04.md"));
     has(&own, "title: a hook read by F498/plan.md\n");
@@ -199,6 +212,25 @@ fn a_repository_is_moved_whole_and_its_dry_run_says_the_same_and_writes_nothing(
     let again = moved(&root, &[]);
     assert_eq!(again.code, 1);
     has(&again.stdout, "the move is made once");
+}
+
+// Catches a tree in which a move cannot be made again, or undone again, once one was thrown away in it: git leaves the folders that the move
+// emptied, and each read as a feature moved already, or as one that stands in the way.
+#[test]
+fn folders_that_a_move_left_empty_are_no_features() {
+    let dir = TempDir::new("specs-move-empties");
+    let root = world(&dir);
+    let left = root.join("specs/open/features/498-real/plan");
+    std::fs::create_dir_all(&left).unwrap();
+    let none = moved(&root, &["--undo"]);
+    has(&none.stderr, "there is no move to undo");
+    std::fs::create_dir_all(&left).unwrap();
+    let done = moved(&root, &[]);
+    assert_eq!(done.code, 0, "{}{}", done.stdout, done.stderr);
+    committed(&root);
+    std::fs::create_dir_all(root.join("specs/498-real/plan")).unwrap();
+    let undone = moved(&root, &["--undo"]);
+    assert_eq!(undone.code, 0, "{}", undone.stderr);
 }
 
 // A task no sign fits stops the move until its type is given by hand, a tree with changes is refused before anything is read, and neither
@@ -332,4 +364,58 @@ fn a_file_the_move_takes_past_the_size_bar_stops_it() {
     );
     let bars = stopped.stdout.matches("-byte bar").count();
     assert_eq!(bars, 2, "{}", stopped.stdout);
+}
+
+// The undoing after a day's work: a task filed since, one closed since and a feature opened since all stand, in `specs/` as every other,
+// and a second undoing finds nothing to do. It is refused on a tree with changes and where a feature's old place is taken.
+#[test]
+fn an_undone_move_keeps_what_was_done_since() {
+    let dir = TempDir::new("specs-move-undo");
+    let root = world(&dir);
+    let none = moved(&root, &["--undo"]);
+    has(&none.stderr, "there is no move to undo");
+    assert_eq!(moved(&root, &[]).code, 0);
+    has(&moved(&root, &["--undo"]).stderr, "not committed");
+    let task = |id: &str| format!("---\nid: {id}\ntitle: filed since\ntype: Hook\n---\n");
+    let real = "specs/open/features/498-real";
+    put(
+        &root,
+        &format!("{real}/tasks/F498.T08.md"),
+        &task("F498.T08"),
+    );
+    put(&root, "specs/open/standalone-tasks/S5.md", &task("S5"));
+    put(&root, "specs/open/features/500-new/spec.md", SPEC);
+    std::fs::rename(
+        root.join(real).join("tasks/F498.T04.md"),
+        root.join(real).join("tasks/closed/F498.T04.md"),
+    )
+    .unwrap();
+    put(&root, "specs/498-real/stray.md", "a\n");
+    committed(&root);
+    let taken = moved(&root, &["--undo"]);
+    has(&taken.stderr, "make them one");
+    git(&root, &["reset", "-q", "--hard"]).unwrap();
+    git(&root, &["clean", "-fdq", "specs"]).unwrap();
+    std::fs::remove_dir_all(root.join("specs/498-real")).unwrap();
+    committed(&root);
+    let undone = moved(&root, &["--undo"]);
+    assert_eq!(undone.code, 0, "{}", undone.stderr);
+    has(
+        &undone.stdout,
+        "5 features are in specs/ again and 8 open tasks",
+    );
+    committed(&root);
+    assert!(
+        !root.join("specs/open/features").exists() && !root.join("specs/closed/features").exists()
+    );
+    for (old, file) in [
+        ("498 T08", "specs/498-real/tasks/F498.T08.md"),
+        ("498 T04", "specs/498-real/tasks/closed/F498.T04.md"),
+        ("477 T01", "specs/open/standalone-tasks/S3.md"),
+        ("S5", "specs/open/standalone-tasks/S5.md"),
+        ("F500/spec.md", "specs/500-new/spec.md"),
+        ("F100/tasks.md", "specs/100-old/tasks.md"),
+    ] {
+        assert_eq!(path(At::Tree(&root), old).unwrap(), file);
+    }
 }

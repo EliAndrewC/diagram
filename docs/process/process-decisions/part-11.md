@@ -113,5 +113,9 @@ inside; about 170 Rust files that look spec folders up, and 189 that name `tasks
 since it could mean a feature or a task; subfolders in `closed/standalone-tasks/`, not made, since he was not worried about its size.
 **Followed**: the rules a session and a builder follow are in `docs/process/feature-work/part-1.md`, "A standalone task or a feature". The
 one move of `specs/` is F498.T13; until it runs, tasks filed as lines are still worked as lines.
+**The day of the move** (F498.T20, 2026-12-25; its steps and the figures are in T20's plan section): `make specs-move QUIET=1` says whether it
+may begin, `PUT=1` puts its commit onto `staging` and `develop` at once and refuses at any other time, and `UNDO=1` takes the folders back
+with every task left as it stands, until F498.T14 takes the reading of the old layout out. Builders are not waited for: work begun in the
+old layout is turned as it lands.
 **Reopens** if builders come to run on several machines, since ids are given under one clone's lock; if others join the
 project; or if filings still meet conflicts often once each only adds a file.

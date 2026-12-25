@@ -28,18 +28,19 @@ const MARK: &str = "@@commit ";
 
 // The task files of every feature in either layout (`l7r_records::features::lookup`: `specs/<feature>/`, and
 // `specs/<folder>/features/<feature>/`), a `*` for each level: a `**` keeps git from pruning the walk by directory, which took more
-// than a third longer over the same output.
+// than a third longer over the same output. The spec root is cut from each: the move of `specs/` writes such a pattern for the new layout
+// alone (`numbered.rs`), and the history these read has both.
 const PATHS: [&str; 10] = [
-    ":(glob)specs/*/tasks.md",
-    ":(glob)specs/*/tasks/*",
-    ":(glob)specs/*/tasks/closed/*",
-    ":(glob)specs/*/tasks-done.md",
-    ":(glob)specs/*/archive/tasks-done/*",
-    ":(glob)specs/*/features/*/tasks.md",
-    ":(glob)specs/*/features/*/tasks/*",
-    ":(glob)specs/*/features/*/tasks/closed/*",
-    ":(glob)specs/*/features/*/tasks-done.md",
-    ":(glob)specs/*/features/*/archive/tasks-done/*",
+    concat!(":(glob)specs", "/*/tasks.md"),
+    concat!(":(glob)specs", "/*/tasks/*"),
+    concat!(":(glob)specs", "/*/tasks/closed/*"),
+    concat!(":(glob)specs", "/*/tasks-done.md"),
+    concat!(":(glob)specs", "/*/archive/tasks-done/*"),
+    concat!(":(glob)specs", "/*/features/*/tasks.md"),
+    concat!(":(glob)specs", "/*/features/*/tasks/*"),
+    concat!(":(glob)specs", "/*/features/*/tasks/closed/*"),
+    concat!(":(glob)specs", "/*/features/*/tasks-done.md"),
+    concat!(":(glob)specs", "/*/features/*/archive/tasks-done/*"),
 ];
 
 // `git log`'s arguments for the box diff of `range`, from the day `since` where one is given.

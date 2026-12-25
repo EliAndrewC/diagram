@@ -169,6 +169,8 @@ filed for one.**
 | 9 | The old layout is read until every working copy and every waiting hand-in has the move in it. The commands that show this are written down. | planned |
 | 10 | T14 removes the reading of the old layout, and three searches look for old paths. T15 rewrites the guidance, but new tasks are filed the new way from T07 on, and T15 waits until T12. In between, the guidance describes the old way. | planned, with a **gap** |
 
+The four gaps were settled by 498 T20 on 2026-12-25; its plan section holds the answers to 5, 6 and 7, and T15's guidance the one to 10.
+
 **What the trial tells us about the list.** Seven of the ten questions were answered from what 498 already had, so for a feature planned
 this carefully most of the list is quick. The three with the clearest gaps, 5, 6 and 7, are about the day of the move, and all can
 still be answered before it.

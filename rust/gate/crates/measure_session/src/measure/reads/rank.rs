@@ -69,15 +69,18 @@ const CLASSES: [(&str, &[&str]); 8] = [
     ),
     // the parts of a rolled-over tasks.md are counted with it
     (
-        "specs/*/tasks.md",
+        "a feature's tasks.md",
         &["^", PATTERN, r"[^/]+/tasks(\.md|/[^/]+\.md)$"],
     ),
     (
-        "specs/*/plan.md read directly",
+        "a feature's plan.md read directly",
         &["^", PATTERN, r"[^/]+/plan\.md$"],
     ),
-    ("specs/*/spec.md", &["^", PATTERN, r"[^/]+/spec\.md$"]),
-    ("specs/*/request.md", &["^", PATTERN, r"[^/]+/request\.md$"]),
+    ("a feature's spec.md", &["^", PATTERN, r"[^/]+/spec\.md$"]),
+    (
+        "a feature's request.md",
+        &["^", PATTERN, r"[^/]+/request\.md$"],
+    ),
     ("folder CLAUDE.md files", &[r"(^|/)CLAUDE\.md$"]),
     (
         "scripts/container/**.md (builder rules)",

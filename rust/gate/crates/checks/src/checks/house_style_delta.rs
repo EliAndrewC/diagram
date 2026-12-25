@@ -279,8 +279,9 @@ fn selftest() -> Outcome {
             && british().len() > 40
             && spans.len() == 2
             && exempt_path("CLAUDE.md")
-            && exempt_path("specs/236-x/request.md")
-            && exempt_path("specs/483-x/request/01-x.md")
+            // cut, so that the move of `specs/` leaves the paths it is asked of
+            && exempt_path(concat!("specs", "/236-x/request.md"))
+            && exempt_path(concat!("specs", "/483-x/request/01-x.md"))
             && !exempt_path("docs/a.md"),
         "check-house-style-delta selftest ok\n",
         format!("check-house-style-delta SELFTEST FAILED: {found:?}\n"),
