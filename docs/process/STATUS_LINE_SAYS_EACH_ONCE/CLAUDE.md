@@ -18,6 +18,6 @@ The status line says each fact once, counts only work under way or sure to start
   change's own ejection drops that change's entry.
 - `busy_day_said`: the line ends with the coordinating session's turns today and their three largest causes, once they pass 300 (GUESS).
   The watchdog counts them from the session's transcript each minute. `make session-turns` prints each day's turns by cause, with the
-  tokens read.
+  tokens read and the words written to the GM in turns they did not start.
 
 Nothing is refused, so there is no escape. When the line is redrawn, and when a held tree reads as empty, is `STATUS_SEGMENT_KEPT`.

@@ -154,6 +154,10 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed"
     },
     {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/unasked.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
+    },
+    {
       "file": "rust/guard/shared/records/src/ledger.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.disposed_review_passes"
     },
@@ -191,6 +195,8 @@
     "docs/process/MAPS_FOLLOW_RESEARCH_UNASKED/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+    "docs/process/STATUS_LINE_SAYS_EACH_ONCE/refs.json",
     "docs/process/audits/citation-trials/522-T07.md",
     "docs/process/audits/declined-escalation-sonnet.md",
     "docs/process/claims-index.json",
@@ -222,6 +228,8 @@
     "rust/guard/questions/src/guards/escalation_hooks/promise/carried/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks/promise/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks/tests.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/unasked.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/unasked/tests.rs",
     "rust/guard/shared/records/src/ledger.rs",
     "rust/guard/shared/records/src/ledger/tests.rs",
     "tests/hooks/test-escalation-hooks.sh"
@@ -230,6 +238,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "docs/guidance/research/research-doctrine/part-1.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "docs/process/reviewer-notes/part-21.md"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -254,6 +266,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "specs/524-lane-builder-followups-15/request.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S153"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -514,6 +530,10 @@
       "rule": "GM_ESCALATIONS_FILTERED.one_off_owed"
     },
     {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "GM_ESCALATIONS_FILTERED.disposed_review_passes"
     },
@@ -642,6 +662,14 @@
       "rule": "GM_ESCALATIONS_FILTERED.review_filtered"
     },
     {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/unasked.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/unasked/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
+    },
+    {
       "file": "rust/guard/shared/records/src/ledger.rs",
       "rule": "GM_ESCALATIONS_FILTERED.disposed_review_passes"
     },
@@ -676,6 +704,10 @@
     {
       "file": "tests/hooks/test-escalation-hooks.sh",
       "rule": "GM_ESCALATIONS_FILTERED.standing_change_ruled"
+    },
+    {
+      "file": "tests/hooks/test-escalation-hooks.sh",
+      "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
     }
   ]
 }

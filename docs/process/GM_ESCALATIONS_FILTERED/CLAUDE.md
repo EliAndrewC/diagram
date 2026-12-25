@@ -28,3 +28,7 @@ Findings, questions and offers reach the GM only after an independent check has 
   process, and says nothing that mends it is held, once a message, some seconds after the turn's end: the session is woken with the
   sentence. Models read for it. Tell him the fix in hand, the task that holds it, or why nothing is owed; where they are wrong, go on
   and say nothing of it. No escape.
+- `unasked_turn_quiet`: at the prompt that opens a turn the GM did not start (a job's end, a hook's wake, a timer, another session's
+  message), the prompt hook says once to do the work without telling them, and to write only an answer owed, something that changed for
+  them, or a fault only they can settle. Nothing is refused, so there is no escape. `make session-turns` counts the words of such turns
+  (`STATUS_LINE_SAYS_EACH_ONCE.busy_day_said`).

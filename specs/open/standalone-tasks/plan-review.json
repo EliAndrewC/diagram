@@ -288,6 +288,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S153 (the coordinating session tells the GM what changed nothing for them: 34 messages from 8:44 to 9:07 AM ET of 2026-12-25 where about 10 belonged)": {
+   "sha256": "630c6e7e28cc5a3a8b729d275dd6bc5ab616ca9740c8c2423e78de6da14c8474",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S153 Approach (checklist part A)": {
+   "sha256": "a029fa4d22e742f78ec0cdeac0cc16887b8d594894cebc6d79be19b92d31b801",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2161,6 +2173,71 @@
      "why": "Measures the outcome the request names, and that the guard so built still works."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S153 (the coordinating session tells the GM what changed nothing for them: 34 messages from 8:44 to 9:07 AM ET of 2026-12-25 where about 10 belonged)",
+    "### S153 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1/2/7-line",
+     "summary": "The prompt hook says one line, a sentence or two, at a turn the GM did not start, naming the three things that may be told.",
+     "class": "within",
+     "why": "It is what the task asks: one short line, with an answer owed, something changed for the GM, or a fault only they can settle."
+    },
+    {
+     "id": "7-scope",
+     "summary": "The line is never given to a headless session or a subagent, and is given once a turn: nothing on a notice taken in while a turn runs, or in a turn of the GM's.",
+     "class": "within",
+     "why": "The task is about the coordinating session's words to the GM on turns the GM did not start; a mid-turn notice starts no turn, and headless sessions and subagents do not write to the GM."
+    },
+    {
+     "id": "7-origin",
+     "summary": "Who started the turn is read by walking the transcript back to the prompt's origin, the last turn's end, or the timer's mark.",
+     "class": "within",
+     "why": "The means of telling the turns the task names; it leaves out none of the ways a turn starts listed in item 5."
+    },
+    {
+     "id": "8-count",
+     "summary": "make session-turns adds the words of the session's text in turns the GM did not start, in a column after the tokens; a held Stop's turn stays with who started it.",
+     "class": "within",
+     "why": "The count the task asks for, on the same row as the turns; a held Stop starts no turn."
+    },
+    {
+     "id": "8-joined",
+     "summary": "A turn the GM did not start but writes into counts as theirs from that point, so the words after it are not counted.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Read literally, the task counts every word of a turn the GM did not start. After the GM writes, the session's words include the answer owed to them, which the task itself says may be told; counting it as unasked would make the figure rise with the GM's own questions and defeat 'so the cure is measured'. The words before the GM wrote are still counted, so no unasked report ahead of it escapes."
+    },
+    {
+     "id": "8-recount",
+     "summary": "Days already counted are made again once from their transcripts; a day whose transcript is gone stands, shown '-'.",
+     "class": "within",
+     "why": "It gives the before against which the cure is measured; a day with no transcript cannot be counted, and is shown as such rather than as zero."
+    },
+    {
+     "id": "2/9-no-refusal",
+     "summary": "No refusal is added at the Stop; the existing promise and lapse refusals stay.",
+     "class": "within",
+     "why": "The task rules out a new refusal at the Stop and asks for no change to the existing ones."
+    },
+    {
+     "id": "10-rules",
+     "summary": "A new rule unasked_turn_quiet, and busy_day_said widened by the words, each with its history.",
+     "class": "within",
+     "why": "It records the two things asked for and narrows neither."
+    },
+    {
+     "id": "11-measure",
+     "summary": "Done is judged by words per turn the GM did not start, the week after against the week before; the rule reopens where they are no fewer.",
+     "class": "within",
+     "why": "The task asks that the cure be measured and leaves the comparison open."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2793,6 +2870,69 @@
      "summary": "Done is an own build after the tests' build with its rebuilt list and seconds, plus a guard suite run on that guard",
      "class": "within",
      "why": "Measures the outcome the request names, and that the guard so built still works."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S153": {
+   "section_sha256": "f5337d293d1c554b2ec7b39187d52f3a83bb94177793ac229c258f99e43f279f",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1/2/7-line",
+     "summary": "The prompt hook says one line, a sentence or two, at a turn the GM did not start, naming the three things that may be told.",
+     "class": "within",
+     "why": "It is what the task asks: one short line, with an answer owed, something changed for the GM, or a fault only they can settle."
+    },
+    {
+     "id": "7-scope",
+     "summary": "The line is never given to a headless session or a subagent, and is given once a turn: nothing on a notice taken in while a turn runs, or in a turn of the GM's.",
+     "class": "within",
+     "why": "The task is about the coordinating session's words to the GM on turns the GM did not start; a mid-turn notice starts no turn, and headless sessions and subagents do not write to the GM."
+    },
+    {
+     "id": "7-origin",
+     "summary": "Who started the turn is read by walking the transcript back to the prompt's origin, the last turn's end, or the timer's mark.",
+     "class": "within",
+     "why": "The means of telling the turns the task names; it leaves out none of the ways a turn starts listed in item 5."
+    },
+    {
+     "id": "8-count",
+     "summary": "make session-turns adds the words of the session's text in turns the GM did not start, in a column after the tokens; a held Stop's turn stays with who started it.",
+     "class": "within",
+     "why": "The count the task asks for, on the same row as the turns; a held Stop starts no turn."
+    },
+    {
+     "id": "8-joined",
+     "summary": "A turn the GM did not start but writes into counts as theirs from that point, so the words after it are not counted.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Read literally, the task counts every word of a turn the GM did not start. After the GM writes, the session's words include the answer owed to them, which the task itself says may be told; counting it as unasked would make the figure rise with the GM's own questions and defeat 'so the cure is measured'. The words before the GM wrote are still counted, so no unasked report ahead of it escapes."
+    },
+    {
+     "id": "8-recount",
+     "summary": "Days already counted are made again once from their transcripts; a day whose transcript is gone stands, shown '-'.",
+     "class": "within",
+     "why": "It gives the before against which the cure is measured; a day with no transcript cannot be counted, and is shown as such rather than as zero."
+    },
+    {
+     "id": "2/9-no-refusal",
+     "summary": "No refusal is added at the Stop; the existing promise and lapse refusals stay.",
+     "class": "within",
+     "why": "The task rules out a new refusal at the Stop and asks for no change to the existing ones."
+    },
+    {
+     "id": "10-rules",
+     "summary": "A new rule unasked_turn_quiet, and busy_day_said widened by the words, each with its history.",
+     "class": "within",
+     "why": "It records the two things asked for and narrows neither."
+    },
+    {
+     "id": "11-measure",
+     "summary": "Done is judged by words per turn the GM did not start, the week after against the week before; the rule reopens where they are no fewer.",
+     "class": "within",
+     "why": "The task asks that the cure be measured and leaves the comparison open."
     }
    ],
    "verdict": "CLEAR"

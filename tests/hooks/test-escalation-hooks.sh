@@ -545,6 +545,20 @@ rc=0; lapse lapse-1 none || rc=$?
 lapse lapse-1 none; grep -q "NO FIX NAMED" "$HOOK_ERR" && no "the same message was held twice" || ok "...once a message"
 lapse lapse-2 "filed as T9"; grep -q "NO FIX NAMED" "$HOOK_ERR" && no "a lapse with its task named was held" "$(cat "$HOOK_ERR")" || ok "...and a lapse with its task named passes"
 
+echo "7z. a turn that the GM did not start opens with the line on what to tell them (S153)"
+# Asserts GM_ESCALATIONS_FILTERED.unasked_turn_quiet.
+# the owed list of the sections above is set aside, so that the line is judged alone
+rm -f "$FIXG/l7r-owed.jsonl"
+TURNS=$(mktemp); printf '{"type":"system","subtype":"turn_duration"}\n' > "$TURNS"
+prompted() { # prompted <prompt> -> what the prompt hook prints over a transcript whose last turn has ended
+  jq -nc '{session_id:"t1",prompt:$ARGS.positional[0],transcript_path:$ARGS.positional[1]}' --args -- "$1" "$TURNS" \
+    | ( cd "$FIX" && env -u L7R_LANE_AGENT "$HOOK" UserPromptSubmit 2>/dev/null ); }
+out=$(prompted "<task-notification><task-id>b1</task-id>")
+seen out -q "The GM did not start this turn" && ok "a job's end says it" || no "a job's end said nothing" "$out"
+out=$(prompted "how is it going?")
+seen out -q "The GM did not start this turn" && no "the GM's own prompt was given it" "$out" || ok "...and the GM's own prompt does not"
+rm -f "$TURNS"
+
 echo "8. outside a work tree the hook does nothing"
 OUT=$(mktemp -d)
 rc=0; printf '{"session_id":"t1"}' | ( cd "$OUT" && "$HOOK" stop 2>/dev/null ) || rc=$?

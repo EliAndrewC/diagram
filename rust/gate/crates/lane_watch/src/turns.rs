@@ -1,13 +1,16 @@
 // PROCESS: STATUS_LINE_SAYS_EACH_ONCE.busy_day_said
 //
 // The coordinating session's turns, counted by local day and by what started each, with the tokens read. Each turn reads the session's
-// whole context again, so a day of many wakes costs what the GM meant by "really chatty" (2026-12-24), and nothing counted them.
+// whole context again, so a day of many wakes costs what the GM meant by "really chatty" (2026-12-24), and nothing counted them. Beside them, the words written to the GM in turns
+// they did not start (`words`).
 //
 // The transcript runs to hundreds of megabytes, so it is read once from its start and after that only where it has grown. The watchdog
 // asks for that reading each minute, of a child ([`crate::watchdog::apart`]), and the counts are kept in [`FILE`]:
 //
-//     {"files": {"<transcript>": {"at": <the offset read to>, "request": "<the last request counted>"}},
-//      "days": {"2026-12-24": {"tokens": 1, "turns": {"command": 1}}}}
+//     {"files": {"<transcript>": {"at": <the offset read to>, "request": "<the last request counted>",
+//         "gm": <whether the turn there is the GM's>}},
+//      "words": true,
+//      "days": {"2026-12-24": {"tokens": 1, "words": 1, "turns": {"command": 1}}}}
 //
 // The status line and `make session-turns` read that file.
 
@@ -144,9 +147,68 @@ fn tokens(r: &Value) -> u64 {
     .sum()
 }
 
+// The words of the text that `r`, a record of the session's, wrote to the GM: its blocks of text, no thinking and no call of a tool.
+fn words(r: &Value) -> u64 {
+    let blocks = r["message"]["content"].as_array();
+    let texts = blocks
+        .into_iter()
+        .flatten()
+        .filter_map(|b| b["text"].as_str());
+    texts.map(|t| t.split_whitespace().count() as u64).sum()
+}
+
+// Whether the GM has the turn after `r`, whose cause is `by`; none where `r` changes nothing. They have one that they start, and any that
+// they write into while it runs. A Stop that a hook held goes on with the turn it held.
+fn theirs(r: &Value, by: Option<&str>) -> Option<bool> {
+    let queued = &r["attachment"];
+    if queued["type"] == "queued_command" && queued["origin"]["kind"] == "human" {
+        return Some(true);
+    }
+    let held = by == Some("hook") && r["origin"]["kind"].is_null();
+    by.filter(|_| !held).map(|c| c == "gm")
+}
+
 // `n` added to the count `at`, which is made where it is missing.
 fn add(at: &mut Value, n: u64) {
     *at = json!(at.as_u64().unwrap_or(0) + n);
+}
+
+// How far a transcript is read: to which offset, the last request counted, and whether the turn there is the GM's. One kept before that was
+// read is taken as theirs, so that no word is laid to the session wrongly.
+struct Place {
+    at: u64,
+    request: String,
+    gm: bool,
+}
+
+impl Place {
+    fn of(kept: &Value) -> Self {
+        Self {
+            at: kept["at"].as_u64().unwrap_or(0),
+            request: kept["request"].as_str().unwrap_or_default().to_owned(),
+            gm: kept["gm"].as_bool().unwrap_or(true),
+        }
+    }
+
+    // What `r` adds to its day, by the count's name; none where it adds nothing.
+    fn adds(&mut self, r: &Value) -> Option<(Option<&'static str>, u64, u64)> {
+        let by = (r["type"] == "user").then(|| cause(r)).flatten();
+        self.gm = theirs(r, by).unwrap_or(self.gm);
+        if r["type"] != "assistant" {
+            return by.map(|c| (Some(c), 0, 0));
+        }
+        // a request's reply fills a line for each of its blocks, each with the request's usage
+        let read = if r["requestId"] == self.request.as_str() {
+            0
+        } else {
+            r["requestId"]
+                .as_str()
+                .unwrap_or_default()
+                .clone_into(&mut self.request);
+            tokens(r)
+        };
+        Some((None, read, if self.gm { 0 } else { words(r) }))
+    }
 }
 
 // The records that `transcript` has gained since `state` was last kept, counted into it. A last line not yet ended is left for the next
@@ -154,11 +216,9 @@ fn add(at: &mut Value, n: u64) {
 fn gained(state: &mut Value, transcript: &Path, day: &Day) -> Result<(), String> {
     let failed = |e: std::io::Error| format!("turns: {} not read: {e}", transcript.display());
     let name = transcript.display().to_string();
-    let from = &state["files"][&name];
-    let mut at = from["at"].as_u64().unwrap_or(0);
-    let mut request = from["request"].as_str().unwrap_or_default().to_owned();
+    let mut place = Place::of(&state["files"][&name]);
     let mut lines = BufReader::new(std::fs::File::open(transcript).map_err(failed)?);
-    lines.seek(SeekFrom::Start(at)).map_err(failed)?;
+    lines.seek(SeekFrom::Start(place.at)).map_err(failed)?;
     let mut days: HashMap<String, String> = HashMap::new();
     let mut line = Vec::new();
     loop {
@@ -167,7 +227,7 @@ fn gained(state: &mut Value, transcript: &Path, day: &Day) -> Result<(), String>
         if line.last() != Some(&b'\n') {
             break;
         }
-        at += read as u64;
+        place.at += read as u64;
         let Ok(r) = serde_json::from_slice::<Value>(&line) else {
             continue;
         };
@@ -177,16 +237,7 @@ fn gained(state: &mut Value, transcript: &Path, day: &Day) -> Result<(), String>
         let Some(hour) = r["timestamp"].as_str().and_then(|t| t.get(..13)) else {
             continue;
         };
-        let (key, n) = if r["type"] == "user" {
-            match cause(&r) {
-                Some(c) => (Some(c), 1),
-                None => continue,
-            }
-        } else if r["type"] == "assistant" && r["requestId"] != request.as_str() {
-            // a request's reply fills a line for each of its blocks, each with the request's usage
-            request = r["requestId"].as_str().unwrap_or_default().to_owned();
-            (None, tokens(&r))
-        } else {
+        let Some((by, read, wrote)) = place.adds(&r) else {
             continue;
         };
         if !days.contains_key(hour) {
@@ -194,13 +245,32 @@ fn gained(state: &mut Value, transcript: &Path, day: &Day) -> Result<(), String>
             days.insert(hour.to_owned(), local);
         }
         let today = &mut state["days"][&days[hour]];
-        match key {
-            Some(c) => add(&mut today["turns"][c], n),
-            None => add(&mut today["tokens"], n),
+        if let Some(c) = by {
+            add(&mut today["turns"][c], 1);
+        }
+        add(&mut today["tokens"], read);
+        add(&mut today["words"], wrote);
+    }
+    state["files"][&name] = json!({"at": place.at, "request": place.request, "gm": place.gm});
+    Ok(())
+}
+
+// `state` with the words counted too: counts kept before they were are made again, so that the days before the prompt's line can be set
+// against those after it. Where a transcript is gone its days could not be made again, and all stand as they are.
+fn worded(mut state: Value, day: &Day) -> Result<Value, String> {
+    if state["words"] == true {
+        return Ok(state);
+    }
+    let files = state["files"].as_object();
+    let read: Vec<PathBuf> = files.into_iter().flatten().map(|(f, _)| f.into()).collect();
+    if !read.is_empty() && read.iter().all(|f| f.is_file()) {
+        state = json!({});
+        for f in &read {
+            gained(&mut state, f, day)?;
         }
     }
-    state["files"][&name] = json!({"at": at, "request": request});
-    Ok(())
+    state["words"] = json!(true);
+    Ok(state)
 }
 
 // Counts what `transcript` has gained into the counts under `common`.
@@ -213,7 +283,7 @@ pub fn count(common: &Path, transcript: &Path, day: &Day) -> Result<(), String> 
     let _held = l7r_base::tool::flock_within(&lock, WAIT_S)
         .map_err(|e| format!("turns: {} not locked: {e}", lock.display()))?
         .ok_or("turns: another count goes on")?;
-    let mut state = kept(common);
+    let mut state = worded(kept(common), day)?;
     gained(&mut state, transcript, day)?;
     let (at, new) = (file(common), file(common).with_extension("new"));
     std::fs::write(&new, state.to_string())
@@ -259,7 +329,7 @@ fn table(state: &Value, last: usize) -> String {
     for (_, said) in CAUSES {
         let _ = write!(out, "  {said:>8}");
     }
-    let _ = writeln!(out, "  {:>13}", "tokens read");
+    let _ = writeln!(out, "  {:>13}  {:>13}", "tokens read", "words unasked");
     let none = serde_json::Map::new();
     let mut days: Vec<(&String, &Value)> =
         state["days"].as_object().unwrap_or(&none).iter().collect();
@@ -272,12 +342,15 @@ fn table(state: &Value, last: usize) -> String {
             let _ = write!(out, "  {n:>w$}", w = said.len().max(8));
         }
         let read = usize::try_from(d["tokens"].as_u64().unwrap_or(0)).unwrap_or(usize::MAX);
+        let words = d["words"].as_u64().map_or("-".to_owned(), |n| {
+            thousands(usize::try_from(n).unwrap_or(usize::MAX))
+        });
         let past = if turns > BAR {
             format!("  over {BAR}")
         } else {
             String::new()
         };
-        let _ = writeln!(out, "  {:>13}{past}", thousands(read));
+        let _ = writeln!(out, "  {:>13}  {words:>13}{past}", thousands(read));
     }
     out
 }

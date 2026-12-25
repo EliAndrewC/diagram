@@ -47,6 +47,7 @@ key	verdict	chars	guard	kind	by	over	head
 15b1c6db2f6cf3c7	PASS	479	guard-file-hooks	refuse	ad09236f2dad77e71		BLOCKED: this edit puts a COMMAND SUBSTITUTION inside a recipe comment of
 15f213efa891c8f5	PASS	424	builder-confine-hooks	refuse	message-check afdb36f81a22e88ee		BLOCKED (builder-confine): a builder reads a file over N bytes by its
 16aa8759225c34ef	PASS	429	escalation-hooks	refuse	a0c6918ce77a0ff82		FILINGS NOT FILED: no filing runs, and the coordinator's tree holds work
+16c8c9cea521a3c8	PASS	162	escalation-hooks	notice	add5c45aac2836440		The GM did not start this turn: do its work without telling
 16cb9bcd94f715ec	BASELINE	485	static-runs-hooks	notice	unreviewed - stood before 451 T170		TN order (feature N): your last code edit not landed (<path>, N-N-NTN:N:N.NZ)
 16ef8a3237f44c36	PASS	528	pair-hooks	refuse	a5fda6902d5b83a52		BLOCKED: a settlement-review with no green gate for this content. A gate
 16fe6e50a0c8529a	BASELINE	823	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over <path> prints lines of <path> - the old

@@ -845,17 +845,22 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
         returned(event, &clone);
         Vec::new()
     } else if event.name == "UserPromptSubmit" {
-        // the due owed items and the owed arbiter triggers; a subagent's prompt is not the session's
+        // the due owed items, the owed arbiter triggers, and the line on a turn the GM did not start; a subagent's
+        // prompt is not the session's
         let mine = field(&event.input, "agent_id").is_empty();
         // read so that a due item a running agent holds is not named
         let transcript = field(&event.input, "transcript_path");
         if !mine {
             return Vec::new();
         }
-        let lines: Vec<String> = [owed::note(&clone, transcript), owed::arbiter(&clone)]
-            .into_iter()
-            .flatten()
-            .collect();
+        let lines: Vec<String> = [
+            owed::note(&clone, transcript),
+            owed::arbiter(&clone),
+            unasked::note(field(&event.input, "prompt"), transcript),
+        ]
+        .into_iter()
+        .flatten()
+        .collect();
         (!lines.is_empty())
             .then(|| Answer::Print(lines.join("\n")))
             .into_iter()
@@ -940,6 +945,7 @@ mod gm_ready;
 pub mod lapse;
 pub(crate) mod owed;
 pub(crate) mod promise;
+mod unasked;
 mod words;
 
 #[cfg(test)]

@@ -123,8 +123,7 @@ fn a_reading_adds_only_what_is_new() {
     let last = typed().to_string();
     write!(f, "no record\n{}", &last[..40]).unwrap();
     count(&d, &t, &day).unwrap();
-    let days =
-        json!({"2026-12-24": {"turns": {"gm": 1}, "tokens": 1023}, "before": {"turns": {"gm": 1}}});
+    let days = json!({"2026-12-24": {"turns": {"gm": 1}, "tokens": 1023, "words": 0}, "before": {"turns": {"gm": 1}, "tokens": 0, "words": 0}});
     assert_eq!(kept(&d)["days"], days);
     count(&d, &t, &day).unwrap();
     assert_eq!(kept(&d)["days"], days);
@@ -136,7 +135,10 @@ fn a_reading_adds_only_what_is_new() {
     put(&second, &[typed()]);
     count(&d, &second, &day).unwrap();
     let got = &kept(&d)["days"]["2026-12-24"];
-    assert_eq!(got, &json!({"turns": {"gm": 3}, "tokens": 3046}));
+    assert_eq!(
+        got,
+        &json!({"turns": {"gm": 3}, "tokens": 3046, "words": 0})
+    );
 }
 
 // A reading that fails says why and keeps nothing, so that the next counts the same lines.
@@ -190,7 +192,7 @@ fn the_command_prints_a_row_a_day() {
     let said = cli(&d, Some(&t), None, &day);
     assert_eq!((said.code, said.stdout.lines().count()), (0, 1));
     let turns = |n: u64| json!({"turns": {"command": n}, "tokens": 255_000_000});
-    let state = json!({"files": {t.display().to_string(): {"at": 0, "request": ""}},
+    let state = json!({"files": {t.display().to_string(): {"at": 0, "request": ""}}, "words": true,
         "days": {"2026-12-23": turns(301), "2026-12-22": turns(300), "2026-12-21": turns(9)}});
     std::fs::write(file(&d), state.to_string()).unwrap();
     let said = cli(&d, Some(&t), Some("3"), &day).stdout;
@@ -200,10 +202,12 @@ fn the_command_prints_a_row_a_day() {
         .collect();
     assert_eq!(rows.len(), 4, "{said}");
     assert_eq!(rows[1][..4], ["2026-12-22", "300", "0", "300"]);
-    assert_eq!(rows[1].last(), Some(&"255,000,000"));
+    // a day whose words were never counted
+    assert_eq!(rows[1][10..], ["255,000,000", "-"]);
     assert_eq!(rows[2][..2], ["2026-12-23", "301"]);
     assert!(said.lines().nth(2).unwrap().ends_with("  over 300"));
     assert_eq!(rows[3][..3], ["2026-12-24", "1", "1"]);
+    assert_eq!(rows[3].last(), Some(&"0"));
     for bad in ["0", "x"] {
         let said = cli(&d, None, Some(bad), &day);
         assert_eq!(said.code, 2);
@@ -223,4 +227,103 @@ fn an_hour_reads_as_its_local_day() {
     let got = local_day("2026-12-24T12").unwrap();
     assert!(got.starts_with("2026-12-2") && got.len() == 10, "{got}");
     assert_eq!(local_day("no hour"), None);
+}
+
+// The reply `request` of the session's, one block to a line: a thought, `said`, and a tool's call.
+fn wrote(request: &str, said: &str) -> Vec<Value> {
+    let blocks = [
+        json!({"type": "thinking", "thinking": "one two three"}),
+        json!({"type": "text", "text": said}),
+        json!({"type": "tool_use", "input": {"command": "ls -l"}}),
+    ];
+    let line = |b: &Value| {
+        let mut r = reply(request, 0);
+        r["message"]["content"] = json!([b]);
+        r
+    };
+    blocks.iter().map(line).collect()
+}
+
+// The words that the day has after `records` are counted into `d`, over two readings of a transcript cut at `cut`.
+fn worded_day(records: &[Value], cut: usize) -> Value {
+    let (d, t) = scratch("turns-words");
+    for part in [&records[..cut], &records[cut..]] {
+        put(&t, part);
+        count(&d, &t, &day).unwrap();
+    }
+    kept(&d)["days"]["2026-12-24"]["words"].clone()
+}
+
+// Words count where the GM did not start the turn: none of a turn of theirs, one a held Stop goes on with, or one they write into; and a
+// second reading goes on with the turn the first ended in.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.busy_day_said.
+#[test]
+fn the_words_of_a_turn_the_gm_did_not_start_are_counted() {
+    let held = json!({"type": "user", "timestamp": "2026-12-24T12:00:02Z", "message": {"content": "Stop hook feedback:\nno"}});
+    let queued = |by: &str| json!({"type": "attachment", "timestamp": "2026-12-24T12:00:02Z", "attachment": {"type": "queued_command", "origin": {"kind": by}}});
+    let ended = notice("<task-id>b1</task-id>");
+    let woke = notice("<summary>Stop hook feedback</summary>");
+    let turn = |opens: &Value, then: &Value| {
+        let mut all = vec![opens.clone()];
+        all.extend(wrote("r1", "a b"));
+        all.push(then.clone());
+        all.extend(wrote("r2", "c d\ne"));
+        all
+    };
+    for (opens, then, n) in [
+        (&typed(), &held, 0),
+        (&typed(), &queued("task-notification"), 0),
+        (&typed(), &ended, 3),
+        (&ended, &held, 5),
+        (&woke, &queued("task-notification"), 5),
+        (&ended, &queued("human"), 2),
+        (&ended, &typed(), 2),
+    ] {
+        let all = turn(opens, then);
+        for cut in [0, 1, 5, all.len()] {
+            assert_eq!(worded_day(&all, cut), json!(n), "{opens} {then} {cut}");
+        }
+    }
+}
+
+// Counts kept before the words were are made again from every transcript, once; with one of them gone, they stand, and the words are counted
+// from there on.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.busy_day_said.
+#[test]
+fn counts_kept_without_the_words_are_made_again() {
+    let (d, t) = scratch("turns-again");
+    let ended = notice("<task-id>b1</task-id>");
+    put(&t, std::slice::from_ref(&ended));
+    put(&t, &wrote("r1", "a b"));
+    let size = std::fs::metadata(&t).unwrap().len();
+    let old = |files: Value| {
+        let state =
+            json!({"files": files, "days": {"2026-12-24": {"turns": {"command": 9}, "tokens": 5}}});
+        std::fs::write(file(&d), state.to_string()).unwrap();
+    };
+    let place = json!({"at": size, "request": "r1"});
+    let name = t.display().to_string();
+    old(json!({ &name: place }));
+    for _ in 0..2 {
+        count(&d, &t, &day).unwrap();
+        let got = &kept(&d)["days"]["2026-12-24"];
+        assert_eq!(
+            got,
+            &json!({"turns": {"command": 1}, "tokens": 23, "words": 2})
+        );
+    }
+    old(json!({ &name: place, "/gone.jsonl": place }));
+    put(&t, &[ended]);
+    put(&t, &wrote("r2", "c"));
+    count(&d, &t, &day).unwrap();
+    let got = &kept(&d)["days"]["2026-12-24"];
+    assert_eq!(
+        got,
+        &json!({"turns": {"command": 10}, "tokens": 28, "words": 1})
+    );
+    // a transcript that cannot be read again fails the reading, and the counts stand
+    old(json!({ &name: place }));
+    let said = count(&d, &t, &|_| None).unwrap_err();
+    assert!(said.contains("did not read"), "{said}");
+    assert_eq!(kept(&d)["words"], Value::Null);
 }

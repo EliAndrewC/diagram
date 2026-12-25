@@ -125,3 +125,10 @@
 - **Rejected**: counting in the status line's refresh: it does not know which transcript is the coordinating session's.
 - **Taken**: `busy_day_said`, for the reasons `why.md` gives under it.
 - **Reopens**: the line naming three ordinary days in a week (a GUESS), or a day the GM calls chatty that it did not name.
+
+## The words of the turns that the GM did not start (2026-12-25, S153)
+
+- **Weighed**: how the cure of `GM_ESCALATIONS_FILTERED.unasked_turn_quiet` is measured: messages, or words.
+- **Rejected**: messages: one long message costs the GM more than three short ones.
+- **Taken**: words, beside the turns in `make session-turns`, the days already counted made again once so that they can be compared.
+- **Reopens**: a day the GM calls chatty whose words are few.

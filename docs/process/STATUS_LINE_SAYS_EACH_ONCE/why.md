@@ -43,3 +43,5 @@ he found it saying a thing twice, or counting work that was not at that stage or
   - A turn is whatever starts the model: a message, the end of a command or an agent, a hook's notice, a Stop held and sent back,
     another session's message, or the session's own scheduled check. A notice taken in while a turn runs starts none.
   - A day is the machine's local day. With no watchdog running the count stands still, and catches up when one starts.
+  - The words are those of the session's text, no thought and no command. A turn that a held Stop sends on stays with whoever started it,
+    and a turn that the GM writes into is theirs from there.

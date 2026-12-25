@@ -169,3 +169,19 @@
 - **Rejected**: a bound on every escape of a final message: the GM named these two alone.
 - **Taken**: under 100 characters, in `one_off_owed`, for both holds the command passes.
 - **Reopens**: a pass refused for its length whose reason could not be said shorter.
+
+## The turns that the GM did not start (2026-12-25, S153)
+
+- **Weighed**: a line at the prompt, a refusal at the Stop, or the wish kept in memory. The wish is note RN-253 of
+  `docs/process/reviewer-notes/part-21.md`.
+- **Rejected**: memory: from 8:44 to 9:07 AM ET of 2026-12-25 the session wrote 34 messages where about 10 belonged, 11 of the rest on its
+  own housekeeping.
+- **Rejected**: a refusal at the Stop: the GM has the message by then, and the refusal makes one more turn.
+- **Rejected**: the line at every notice: one that comes while a turn runs would say again what the turn's opening said, or say it in a
+  turn of the GM's.
+- **Taken**: `unasked_turn_quiet`.
+- **Measurements**: before the line, words written a turn the GM did not start: 136 on 12-22 (28,378 over 208), 152 on 12-23 (70,621 over
+  466), 124 on 12-24 (74,672 over 602) and 69 by 10:20 AM on 12-25 (16,869 over 244); measured 2026-12-25 (`make session-turns`, every
+  cause but the GM).
+- **Reopens**: `make session-turns` showing no fewer words a turn the GM did not start in the week after it lands than in the week before,
+  or something the GM needed that was left unsaid.
