@@ -83,6 +83,7 @@ fn run(
 
 // A red, a heartbeat and the correctness tier's red wake nothing while the lane works. The run list landing on `develop` ends the
 // wait, the held lines printed ahead of it in the log's order.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn a_quiet_wait_holds_the_lane_s_reds_and_a_worked_stall_and_wakes_on_the_run_list_landed() {
     let t = told::dir("lane-wake-quiet");
@@ -114,6 +115,7 @@ fn a_quiet_wait_holds_the_lane_s_reds_and_a_worked_stall_and_wakes_on_the_run_li
 }
 
 // A stall line held while the lane works wakes at the first poll that finds nothing alive working it.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn a_held_stall_wakes_the_quiet_wait_once_nothing_alive_works_the_lane() {
     let t = told::dir("lane-wake-quiet-still");
@@ -125,6 +127,7 @@ fn a_held_stall_wakes_the_quiet_wait_once_nothing_alive_works_the_lane() {
 }
 
 // A line owed the session wakes at once, though the lane is at work: a tick the lane could not make is the session's to settle.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn a_tick_the_lane_could_not_make_wakes_the_quiet_wait_at_once() {
     let t = told::dir("lane-wake-quiet-tick");
@@ -140,6 +143,7 @@ fn a_tick_the_lane_could_not_make_wakes_the_quiet_wait_at_once() {
 }
 
 // A line the runner wrote as it stopped with its batch open wakes at once, the lane alive or not.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn the_runner_s_stopped_line_wakes_the_quiet_wait_at_once() {
     let t = told::dir("lane-wake-quiet-stopped");
@@ -152,6 +156,7 @@ fn the_runner_s_stopped_line_wakes_the_quiet_wait_at_once() {
 }
 
 // The lane drained wakes no quiet wait: the run list's landing says it.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn the_lane_drained_wakes_no_quiet_wait() {
     let t = told::dir("lane-wake-quiet-drained");
@@ -176,6 +181,7 @@ fn the_lane_drained_wakes_no_quiet_wait() {
     assert_eq!(sleeps, 5);
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn each_why_is_read_as_the_quiet_wait_reads_it() {
     // a batch silent past its bound wakes whether a runner lives or not
@@ -224,6 +230,7 @@ fn each_why_is_read_as_the_quiet_wait_reads_it() {
     assert_eq!(asked.get(), 1);
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn the_wait_is_quiet_at_run_dispatch_runner_with_a_run_list_or_none() {
     let t = told::dir("lane-wake-quiet-on");
@@ -258,6 +265,7 @@ fn the_wait_is_quiet_at_run_dispatch_runner_with_a_run_list_or_none() {
     assert_eq!((got.code, got.stdout.lines().last()), (0, Some(BEAT)));
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn the_lane_is_alive_while_a_run_list_builder_is_in_flight() {
     let t = told::dir("lane-wake-quiet-alive");
@@ -276,6 +284,7 @@ fn the_lane_is_alive_while_a_run_list_builder_is_in_flight() {
 
 // A repair's builder that the runner started, for a batch's fix-up or for the correctness tier's repair, is the lane at work
 // while its process lives (its pid and marker under `proc`), so a stall line is held; once it is gone, not.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn a_repair_builder_the_runner_started_is_the_lane_at_work_while_it_lives() {
     let t = told::dir("lane-wake-quiet-repair");

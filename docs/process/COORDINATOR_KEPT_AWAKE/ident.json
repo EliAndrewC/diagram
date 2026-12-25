@@ -6,6 +6,8 @@
   "enforcement": [
     {"kind": "tool", "what": "rust/guard/builders/src/guards/pool_idle_hooks.rs cites it: the Stop held over the lane and the owed list with no wake source running"},
     {"kind": "tool", "what": "rust/gate/crates/lane_watch/src/wake.rs and watchdog.rs: make lane-wait and make watchdog, the wake on the lane's owed lines and the Stop rules' conditions"},
+    {"kind": "tool", "what": "rust/gate/crates/lane_batch/src/run/declines.rs and run/fixup/stuck.rs: the lane's runner says why it forms no batch and that a fix-up stays unbuilt"},
+    {"kind": "tool", "what": "rust/guard/questions/src/guards/escalation_hooks/promise/underway.rs: the Stop held over work said to be under way with nothing running"},
   {
    "kind": "tool",
    "what": "rust/guard/shared/lane/src/lane_wake/watchdog/guard.rs, run by l7r-hook WatchdogGuard: the session woken where no watchdog runs"
@@ -13,13 +15,17 @@
   ],
   "self_assessment": [{"kind": "tool", "what": "make guard-log GUARD=pool-idle counts the lane and owed-list holds, their escapes and the pool's pause passes since 2026-11-27, recorded under measurements/results/"}],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/lane_batch/src/run/fixup/stuck/tests.rs::a_batch_with_no_change_left_is_not_superseded_and_a_fix_up_no_tree_was_briefed_for_says_so", "why": "a batch whose changes reached main another way ended as superseded, and its tree; no rule of this card"},
+    {"tests": "rust/gate/crates/lane_batch/src/run/fixup/stuck/tests.rs::the_fix_up_s_tree_is_said_held_with_how_to_free_it_or_no_longer_held", "why": "a batch whose changes reached main another way ended as superseded, and its tree; no rule of this card"},
+    {"tests": "rust/gate/crates/lane_batch/src/run/fixup/stuck/tests.rs::a_batch_holding_a_change_main_lacks_is_not_superseded", "why": "a batch whose changes reached main another way ended as superseded, and its tree; no rule of this card"},
+    {"tests": "rust/gate/crates/lane_batch/src/run/fixup/stuck/tests.rs::a_superseded_batch_s_end_names_its_fix_up_its_ejections_and_the_gate_main_overtook", "why": "a batch whose changes reached main another way ended as superseded, and its tree; no rule of this card"},
   {
    "tests": "rust/guard/shared/lane/src/lane_wake/watchdog/guard/tests.rs::a_bound_is_its_knob_s_or_its_default",
    "why": "the guard's knobs read; plumbing under watchdog_guarded"
   },
     {"tests": "rust/guard/shared/lane/src/tiers/tests.rs", "why": "every knob of make tiers read, set and refused; the_session_is_restarted_only_where_the_record_says_on alone asserts this card's, session-restart under restart_on_update"},
-    {"tests": "rust/gate/crates/lane_watch/src/wake/tests.rs", "why": "what make lane-wait wakes on, the lane's own lines; the card holds the stop until such a wait runs (lane_wait_running), not what the wait reads"},
-    {"tests": "rust/gate/crates/lane_watch/src/wake/tests/", "why": "what make lane-wait wakes on, the lane's own lines; the card holds the stop until such a wait runs (lane_wait_running), not what the wait reads"},
+    {"tests": "rust/gate/crates/lane_watch/src/wake/tests.rs", "why": "which of the lane's states and lines the wait reads, plumbing under lane_wait_running; the tests of what may end it name woken_only_to_act"},
+    {"tests": "rust/gate/crates/lane_watch/src/wake/tests/", "why": "which of the lane's states and lines the wait reads, plumbing under lane_wait_running; the tests of what may end it name woken_only_to_act"},
     {"tests": "rust/gate/crates/lane_watch/src/watchdog/find/tests.rs::a_tree_whose_run_builder_ended_owing_since_its_hold_is_said_by_its_end_not_again", "why": "the watchdog's mend of a run builder's tree, POOL_TREES_KEPT_BUSY's ground; no rule of this card"},
     {"tests": "rust/gate/crates/lane_watch/src/watchdog/find/tests.rs::the_live_mend_frees_a_clean_tree_its_run_builder_ended_in", "why": "the watchdog's mend of a run builder's tree; no rule of this card"},
     {"tests": "rust/gate/crates/lane_watch/src/watchdog/find/tests.rs::the_live_mend_frees_a_closed_or_ended_repair_s_clean_tree", "why": "the watchdog's mend of a repair's tree; no rule of this card"},

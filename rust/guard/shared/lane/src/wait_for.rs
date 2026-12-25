@@ -32,7 +32,7 @@ pub const MAIN: &str = "origin/main";
 // harness tracks, not a hook: 15 s keeps a wake within a quarter minute of its event at a few git processes a reading.
 pub const POLL_S: u64 = 15;
 
-// PROCESS: GUESS
+// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
 //
 // GUESS knob (`L7R_WAIT_FOR_CEILING_S` overrides; 0 is none): how long a wait runs before it gives up and says so. It equals the
 // no-poll guard's ceiling on a file wait (`WAIT_CEILING_S`, 90 minutes), so a condition that never comes (a mistyped task) wakes

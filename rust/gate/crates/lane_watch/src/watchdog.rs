@@ -60,13 +60,13 @@ pub use state::{lines, record};
 
 // GUESS knob (`LANE_WATCHDOG_S`): the seconds between two checks. Each reads the lane's and the pool's records, walks `/proc` and
 // the ranking of the open tasks, and calls git; its cost was not measured.
-// PROCESS: GUESS
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 pub const EVERY_S: f64 = 60.0;
 pub const EVERY_KNOB: &str = "LANE_WATCHDOG_S";
 // GUESS knob (`LANE_WATCHDOG_IDLE_S`): how long the session must have written nothing to its transcript before a finding wakes
 // it. A turn at work writes a line at each tool call, so a minute's silence is a session that has stopped, or one waiting on a
 // long call.
-// PROCESS: GUESS
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 pub const IDLE_S: f64 = 60.0;
 pub const IDLE_KNOB: &str = "LANE_WATCHDOG_IDLE_S";
 // GUESS knob (`LANE_WATCHDOG_ACT_S`): the window after a wake in which an act of the session's makes the wake correct

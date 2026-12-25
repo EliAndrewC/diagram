@@ -55,6 +55,7 @@ fn a_batch_with_no_change_left_is_not_superseded_and_a_fix_up_no_tree_was_briefe
     assert_eq!(kept(&l, Some(&bare)), "no pool tree was briefed for it");
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.unbuilt_fixup_said.
 #[test]
 fn the_unbuilt_line_waits_on_a_fixup_line_that_reads_and_names_the_default_ref_and_brief() {
     let t = TempDir::new("lane-stuck-unbuilt-edges");
@@ -97,6 +98,7 @@ fn dispatched() -> Batch {
 // A builder the runner dispatched that still lives past the ceiling is at work: the line says so, with its time at work and the
 // `make` it runs, owes nothing (no wake) and is said once a ceiling. Said as for a builder gone, it would have a second builder
 // briefed over live work.
+// Asserts COORDINATOR_KEPT_AWAKE.unbuilt_fixup_said.
 #[test]
 fn a_dispatched_builder_alive_past_the_ceiling_is_said_at_work_with_its_make_and_wakes_no_one() {
     let t = TempDir::new("lane-stuck-alive");
@@ -122,6 +124,7 @@ fn a_dispatched_builder_alive_past_the_ceiling_is_said_at_work_with_its_make_and
 }
 
 // A live builder running no `make` says so.
+// Asserts COORDINATOR_KEPT_AWAKE.unbuilt_fixup_said.
 #[test]
 fn a_dispatched_builder_alive_with_no_make_under_it_says_none() {
     let t = TempDir::new("lane-stuck-alive-idle");
@@ -137,6 +140,7 @@ fn a_dispatched_builder_alive_with_no_make_under_it_says_none() {
 }
 
 // The dispatched pid gone, or another batch's process, with no commit: the unbuilt line.
+// Asserts COORDINATOR_KEPT_AWAKE.unbuilt_fixup_said.
 #[test]
 fn a_dispatched_builder_gone_past_the_ceiling_is_the_unbuilt_line_as_before() {
     let t = TempDir::new("lane-stuck-gone");
@@ -163,6 +167,7 @@ fn a_dispatched_builder_gone_past_the_ceiling_is_the_unbuilt_line_as_before() {
 
 // A builder whose only processes are its Stop hook's wait (`memwatch-hook.sh wait`: `sh -c`, `bash`, its `python3`) has ended its
 // turn and is read idle, not working: the ceiling line owes (no `INFO`) and says so, with the fresh brief.
+// Asserts COORDINATOR_KEPT_AWAKE.unbuilt_fixup_said.
 #[test]
 fn a_dispatched_builder_whose_only_process_is_its_stop_wait_is_idle_and_owes() {
     let t = TempDir::new("lane-stuck-stop-wait");
@@ -196,6 +201,7 @@ fn a_dispatched_builder_whose_only_process_is_its_stop_wait_is_idle_and_owes() {
 }
 
 // The Stop's wait beside a builder's own work (a `make` under it) is no idle builder: it is at work.
+// Asserts COORDINATOR_KEPT_AWAKE.unbuilt_fixup_said.
 #[test]
 fn a_stop_wait_beside_a_make_is_still_at_work() {
     let t = TempDir::new("lane-stuck-stop-wait-make");
@@ -277,6 +283,7 @@ fn a_superseded_batch_s_end_names_its_fix_up_its_ejections_and_the_gate_main_ove
 }
 
 // Said once a ceiling for as long as it lasts, and a brief naming the repair restarts the clock.
+// Asserts COORDINATOR_KEPT_AWAKE.unbuilt_fixup_said.
 #[test]
 fn a_fix_up_owed_past_the_ceiling_is_said_again_each_ceiling_and_a_new_brief_restarts_its_clock() {
     let t = TempDir::new("lane-stuck-ceiling");

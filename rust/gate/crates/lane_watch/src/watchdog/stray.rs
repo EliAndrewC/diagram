@@ -28,16 +28,16 @@ use super::Finding;
 
 // GUESS knob (`LANE_WATCHDOG_BEHIND_S`): how long a launcher's tree may lack `develop`'s commits. Twelve hours is past any builder's
 // task, and short against the three days of the tree this was written for.
-// PROCESS: GUESS
+// PROCESS: `COORDINATOR_KEPT_AWAKE.stray_code_said`
 pub const BEHIND_S: f64 = 12.0 * 60.0 * 60.0;
 pub const BEHIND_KNOB: &str = "LANE_WATCHDOG_BEHIND_S";
 // GUESS knob (`LANE_WATCHDOG_BUILDS`): how many binaries within [`BUILDS_S`] make a folder one that is being built into. Three is
 // what one refresh of the tools makes; the removed builder made 6 to 21 an hour.
-// PROCESS: GUESS
+// PROCESS: `COORDINATOR_KEPT_AWAKE.stray_code_said`
 pub const BUILDS_N: f64 = 3.0;
 pub const BUILDS_KNOB: &str = "LANE_WATCHDOG_BUILDS";
 // GUESS: the span the binaries are counted over, the brief's own hour.
-// PROCESS: GUESS
+// PROCESS: `COORDINATOR_KEPT_AWAKE.stray_code_said`
 pub const BUILDS_S: f64 = 60.0 * 60.0;
 // GUESS: how much of the asks' log is read from its end. A line is about 150 bytes, so this is some 1,700 asks, where the busiest
 // hours hold a few hundred.

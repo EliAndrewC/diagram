@@ -15,7 +15,7 @@ use l7r_lane::pool_hold::{holding, Held};
 
 // GUESS knob (`LANE_WATCHDOG_ORPHAN_S`): how long a tree must have been held before a hold with no live builder is said. Ten
 // minutes is well past the seconds between `make builder-brief` taking a tree and its builder's launch, and is unmeasured.
-// PROCESS: GUESS
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 pub const ORPHAN_S: f64 = 600.0;
 pub const ORPHAN_KNOB: &str = "LANE_WATCHDOG_ORPHAN_S";
 // The finding's kind in the watchdog's log.

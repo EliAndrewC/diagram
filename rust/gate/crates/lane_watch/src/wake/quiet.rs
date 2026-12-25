@@ -29,6 +29,7 @@ use super::promotion;
 use crate::lines::STOPPED;
 
 // The `why` of each `owed` line that reports a stall, which wakes a quiet wait only with nothing alive working the lane.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`
 pub const STALLS: [&str; 1] = [l7r_lane::lane_wake::heartbeat::WHY];
 
 // What a quiet wait asks beside the log, handed in so a test drives it.

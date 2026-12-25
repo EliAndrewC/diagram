@@ -2314,6 +2314,80 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T50": {
+   "section_sha256": "330d4944581cde6d1339eab37a9bbb5f26c0a0f56e0163a2d4017ba45158040b",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "All 23 findings are placed under COORDINATOR_KEPT_AWAKE; history.md weighs the four other idents",
+     "class": "within",
+     "why": "FR-003 leaves the ident to the placement checklist, and the GM asked that existing decisions be checked first; both are done and none of the 23 is dropped."
+    },
+    {
+     "id": "D2",
+     "summary": "Seven new rules are added to the card",
+     "class": "within",
+     "why": "The GM asked for new process decision rules to be found and documented; this adds them."
+    },
+    {
+     "id": "D3",
+     "summary": "Findings that state one rule are written once, and the still-command passage moves to its own rule",
+     "class": "within",
+     "why": "Each finding still gets a rule as its outcome (FR-002), and one entry per rule is the avoidance of duplicates the GM raised."
+    },
+    {
+     "id": "D4",
+     "summary": "06.21, a second watchdog refused, is documented as part of one_wake_up rather than as a new rule",
+     "class": "within",
+     "why": "The behavior and its lack of an escape are put on the card and the outcome is an existing rule, which FR-002 allows for a stale card."
+    },
+    {
+     "id": "D5",
+     "summary": "Where the survey and the code differ, the card states what the code does",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented (FR-003); the code is that state, and no tool is changed (FR-006)."
+    },
+    {
+     "id": "D6",
+     "summary": "Figures the card states cite it in place of GUESS and are still called guesses there; MEDIAN_N and MEDIAN_MIN are added; ASK_S, SHOWN and GAP_S keep GUESS",
+     "class": "within",
+     "why": "Citing the card where a figure is carried is FR-005, and calling them guesses invents no reason (FR-004). The three left are described as choosing nothing about waking, so they carry no finding of this group."
+    },
+    {
+     "id": "D7a",
+     "summary": "why.md is cut to its size bar: the GM's quotations, incidents history.md already tells, and repeated words; quotations in history.md give way to named sources",
+     "class": "within",
+     "why": "The reasons stay with their sources named (FR-004), and the plan says no rule, figure or escape goes."
+    },
+    {
+     "id": "D7b",
+     "summary": "Two small statements leave why.md: a condition's wait runs in the background, and a session whose hooks predate the second waiter has none",
+     "class": "within",
+     "why": "The first is NO_POLLING's, so keeping it here would be a duplicate; the second is about sessions older than the present hooks, not the current state asked for. Neither is a finding of the survey."
+    },
+    {
+     "id": "D8",
+     "summary": "Older history entries move to history/04.md, beside new ones; existing entries name their new rule",
+     "class": "within",
+     "why": "An arrangement of the record; nothing asked for is left out."
+    },
+    {
+     "id": "D9",
+     "summary": "Tests name their rule; the superseded-batch tests are listed in untested_by_design as no rule of this card",
+     "class": "within",
+     "why": "Naming rules in tests is FR-005. The superseded end is described as the lane's bookkeeping, and the plan does not give it as one of the 23 findings, so no finding is ruled out by it."
+    },
+    {
+     "id": "A5",
+     "summary": "522 T94 asks a rule for promise/underway.rs among others; this gives that one and leaves the rest",
+     "class": "within",
+     "why": "The rest is another feature's task, outside this task's group of findings."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -4803,6 +4877,82 @@
      "summary": "No tool's behavior and nothing a builder is told changes",
      "class": "within",
      "why": "FR-006 and SC-004; the GM called it a documentation task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T50 (the survey's findings of one subject, 2026-12-24: what wakes the coordinating session)",
+    "### T50 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "All 23 findings are placed under COORDINATOR_KEPT_AWAKE; history.md weighs the four other idents",
+     "class": "within",
+     "why": "FR-003 leaves the ident to the placement checklist, and the GM asked that existing decisions be checked first; both are done and none of the 23 is dropped."
+    },
+    {
+     "id": "D2",
+     "summary": "Seven new rules are added to the card",
+     "class": "within",
+     "why": "The GM asked for new process decision rules to be found and documented; this adds them."
+    },
+    {
+     "id": "D3",
+     "summary": "Findings that state one rule are written once, and the still-command passage moves to its own rule",
+     "class": "within",
+     "why": "Each finding still gets a rule as its outcome (FR-002), and one entry per rule is the avoidance of duplicates the GM raised."
+    },
+    {
+     "id": "D4",
+     "summary": "06.21, a second watchdog refused, is documented as part of one_wake_up rather than as a new rule",
+     "class": "within",
+     "why": "The behavior and its lack of an escape are put on the card and the outcome is an existing rule, which FR-002 allows for a stale card."
+    },
+    {
+     "id": "D5",
+     "summary": "Where the survey and the code differ, the card states what the code does",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented (FR-003); the code is that state, and no tool is changed (FR-006)."
+    },
+    {
+     "id": "D6",
+     "summary": "Figures the card states cite it in place of GUESS and are still called guesses there; MEDIAN_N and MEDIAN_MIN are added; ASK_S, SHOWN and GAP_S keep GUESS",
+     "class": "within",
+     "why": "Citing the card where a figure is carried is FR-005, and calling them guesses invents no reason (FR-004). The three left are described as choosing nothing about waking, so they carry no finding of this group."
+    },
+    {
+     "id": "D7a",
+     "summary": "why.md is cut to its size bar: the GM's quotations, incidents history.md already tells, and repeated words; quotations in history.md give way to named sources",
+     "class": "within",
+     "why": "The reasons stay with their sources named (FR-004), and the plan says no rule, figure or escape goes."
+    },
+    {
+     "id": "D7b",
+     "summary": "Two small statements leave why.md: a condition's wait runs in the background, and a session whose hooks predate the second waiter has none",
+     "class": "within",
+     "why": "The first is NO_POLLING's, so keeping it here would be a duplicate; the second is about sessions older than the present hooks, not the current state asked for. Neither is a finding of the survey."
+    },
+    {
+     "id": "D8",
+     "summary": "Older history entries move to history/04.md, beside new ones; existing entries name their new rule",
+     "class": "within",
+     "why": "An arrangement of the record; nothing asked for is left out."
+    },
+    {
+     "id": "D9",
+     "summary": "Tests name their rule; the superseded-batch tests are listed in untested_by_design as no rule of this card",
+     "class": "within",
+     "why": "Naming rules in tests is FR-005. The superseded end is described as the lane's bookkeeping, and the plan does not give it as one of the 23 findings, so no finding is ruled out by it."
+    },
+    {
+     "id": "A5",
+     "summary": "522 T94 asks a rule for promise/underway.rs among others; this gives that one and leaves the rest",
+     "class": "within",
+     "why": "The rest is another feature's task, outside this task's group of findings."
     }
    ]
   }

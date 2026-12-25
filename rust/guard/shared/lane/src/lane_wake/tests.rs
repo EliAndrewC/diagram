@@ -142,6 +142,7 @@ fn an_owed_line_the_runner_moved_is_never_taken_but_its_wake_is() {
 
 // An `owed` line written `info` owes the session nothing - [`owes`] is false over it alone - and is taken with the next owed line,
 // summed up before it by [`wake_lines`]; the prompt's reader ([`take_unread`]) still shows it whole.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn an_info_line_owes_nothing_and_is_summed_up_with_the_next() {
     let t = TempDir::new("lane-wake-info");

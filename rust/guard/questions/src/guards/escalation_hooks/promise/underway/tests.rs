@@ -39,6 +39,7 @@ fn stop(d: &Path, last: &str, tasks: &Value) -> Vec<String> {
 }
 
 // Words that say the session's own work goes on past the turn.
+// Asserts COORDINATOR_KEPT_AWAKE.under_way_said_held.
 #[test]
 fn what_says_work_is_under_way() {
     for s in [
@@ -58,6 +59,7 @@ fn what_says_work_is_under_way() {
 }
 
 // Another's work, a finished act, what is left, and a report that waits on the GM's own act say none.
+// Asserts COORDINATOR_KEPT_AWAKE.under_way_said_held.
 #[test]
 fn what_says_none() {
     for s in [
@@ -80,6 +82,7 @@ fn what_says_none() {
 
 // Nothing listed as running, and the final message says the check is under way: held, its line quoted as said, the three ways out
 // named.
+// Asserts COORDINATOR_KEPT_AWAKE.under_way_said_held.
 #[test]
 fn a_promise_of_work_with_nothing_running_is_held() {
     let d = world("held");
@@ -100,6 +103,7 @@ fn a_promise_of_work_with_nothing_running_is_held() {
 }
 
 // The sentence is quoted as said, its code span kept; where no sentence alone says it (a quotation across two), the line is.
+// Asserts COORDINATOR_KEPT_AWAKE.under_way_said_held.
 #[test]
 fn the_sentence_is_quoted() {
     let d = world("quoted");
@@ -112,6 +116,7 @@ fn the_sentence_is_quoted() {
 }
 
 // A shell that only watches - the watchdog, the lane's wait, behind a `cd` or not - does none of the work said.
+// Asserts COORDINATOR_KEPT_AWAKE.under_way_said_held.
 #[test]
 fn a_watcher_alone_is_no_work() {
     let d = world("watcher");
@@ -126,6 +131,7 @@ fn a_watcher_alone_is_no_work() {
 }
 
 // An agent, a workflow or a shell at work passes it, a watcher beside it or not; so does a conditional waiter, a wake itself.
+// Asserts COORDINATOR_KEPT_AWAKE.under_way_said_held.
 #[test]
 fn anything_at_work_passes() {
     let d = world("at-work");
@@ -144,6 +150,7 @@ fn anything_at_work_passes() {
 
 // An open owed item the line names, by its id or its words, is the wake: one item holds each line it names. One named elsewhere in
 // the message, or closed, holds none.
+// Asserts COORDINATOR_KEPT_AWAKE.under_way_said_held.
 #[test]
 fn an_owed_wake_naming_the_work_passes() {
     let d = world("owed");
@@ -170,6 +177,7 @@ fn an_owed_wake_naming_the_work_passes() {
 
 // No list from the harness (one before the field) is nothing known, not nothing running; a subagent's Stop is never read; quoted,
 // fenced and cited words are not the session's; the reworded message passes.
+// Asserts COORDINATOR_KEPT_AWAKE.under_way_said_held.
 #[test]
 fn what_is_not_judged() {
     let d = world("unjudged");
@@ -188,6 +196,7 @@ fn what_is_not_judged() {
 }
 
 // The escape with a reason passes; with none it is held.
+// Asserts COORDINATOR_KEPT_AWAKE.under_way_said_held.
 #[test]
 fn the_escape() {
     let d = world("escape");
@@ -199,6 +208,7 @@ fn the_escape() {
 }
 
 // Each branch of each pattern still matches through its word check.
+// Asserts COORDINATOR_KEPT_AWAKE.under_way_said_held.
 #[test]
 fn each_branch_of_work_under_way_passes_its_word_check() {
     use crate::guards::escalation_hooks::builds::matched;

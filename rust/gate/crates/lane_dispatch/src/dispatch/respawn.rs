@@ -31,7 +31,7 @@ use crate::log;
 // PROCESS: GUESS
 pub const CHECK_S: f64 = 60.0;
 // GUESS knob: how long the GM must have written nothing.
-// PROCESS: GUESS
+// PROCESS: `COORDINATOR_KEPT_AWAKE.restart_on_update`
 pub const QUIET_S: f64 = 600.0;
 // GUESS: the longest a `claude` command is waited on; a throwaway session's respawns took 1.2 s.
 // PROCESS: GUESS

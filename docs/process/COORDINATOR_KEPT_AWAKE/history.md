@@ -1,3 +1,16 @@
+## Where the survey's behaviors belong (2026-12-25, 528 T50)
+
+- **Weighed**: this decision, `POOL_TREES_KEPT_BUSY`, `NO_POLLING`, `GM_ESCALATIONS_FILTERED` and `STALLED_SESSION_MARKED`, for the lines
+  that say a runner's declines, a fix-up or a repair nobody works, a run without progress, a command that stands still and work said to
+  be under way, and for which lines wake the session.
+- **Taken**: this one for all, by the same rule: each says that work is owed or stuck where nothing else would wake the session.
+- **Rejected**: `POOL_TREES_KEPT_BUSY`: it says who hands work to a tree, not who hears that a repair is left. `NO_POLLING`: it rules how
+  a wait is made. `GM_ESCALATIONS_FILTERED`: it weighs what a message asks of the GM; work said to be under way asks nothing.
+  `STALLED_SESSION_MARKED`: it marks a session that stopped, not a command or a check under one that goes on.
+- **Weighed**: a second watchdog refused as a rule of its own, against a part of `one_wake_up`.
+- **Taken**: a part of it: both keep one wake-up a session, in one guard.
+- **Reopens**: one of these alarms changed for a reason that leaves the session's wake as it was.
+
 ## A lane hold: every tier's alarms silent, or the held tier's alone (2026-12-24, in no task; the commit that adds this entry)
 
 - **Weighed**: a hold silencing every stall but `promotion_idle`, against the alarms of the tier it holds alone.
@@ -88,8 +101,7 @@
 
 - **Weighed**: a restart that closes an attached terminal, put back by `claude attach`, against a restart held while one is
   attached.
-- **Rejected**: the closed terminal: the GM, 2026-12-20, of a tab a watched restart closed: "I don't want that to happen in the
-  future".
+- **Rejected**: the closed terminal: a tab that a watched restart closed on 2026-12-20, which the GM ruled out for good (499 T25).
 - **Taken**: a live `claude attach` client of the session holds `restart_on_update`. A throwaway session's client (2.1.353,
   2026-12-21) showed only in its argv, the job's state file saying nothing of it, so a client naming a name, or part of one, is
   counted as the session's; one naming another job's id is not.
@@ -128,33 +140,12 @@
   silences what it stopped. Also weighed: a pool pause read the same way.
 - **Rejected**: the wake layers under a hold. On 2026-12-17 the lane was held and the pool paused for the GM's wind-down, and
   `Lane::Stalled` held every Stop - "the lane has stalled ... start the watchdog" beside the hold's own HELD line - asking
-  `LANE_WAIT_OK` each turn. The GM: "the stop hook itself does not have a way to detect the difference between something that
-  has been deliberately stopped for a reason and is currently stopped correctly, versus something that is not functioning"
-  (477 T750's line). Also rejected: the pause as such a stop. It stops handouts, not the lane (the GM, 2026-12-13: "Stop
-  assigning new tasks to builders ... while the in-progress stuff promotes and validates its way to main"). So `pause_holds_wake`
+  `LANE_WAIT_OK` each turn, which the GM faulted (477 T750's line). Also rejected: the pause as such a stop. It stops handouts, not the lane (the GM's words of 2026-12-13, in the same line). So `pause_holds_wake`
   (477 T400) stands, as 477 T750's plan review ruled.
 - **Taken**: `deliberate_stop` (477 T750). Under a hold no stall or lane-work hold is asked at the Stop, the watchdog finds no
   stall, and the heartbeat and frozen tier are written owing nothing. The owed dispatch and the owed list still hold. The
   stale-hold rule gives way to a reminder said once (`LANE_HOLD_RELEASED`).
 - **Reopens**: a hold under which the lane broke for a reason of its own, unsaid until its release.
-
-## A runner's supervisor that gives up: silent, or owed once (2026-12-14, 486 T12)
-
-- **Weighed**: the supervisor's restarts read by no wake, against its gave-up line woken on.
-- **Rejected**: read by no wake: 486 T12's line gives no reason beyond its asks, the dead-runner line quiet under the
-  supervisor's lock so that a restart and a death line never both wake the session.
-- **Taken**: the gave-up line read as owed once; no dead-runner line while the supervisor holds its lock (486 T12; why.md).
-- **Reopens**: a gave-up line the session never saw.
-
-## What the watchdog wakes for: every finding, or only the session's work (2026-12-13, 477 T487; 2026-12-15, 477 T547, T558)
-
-- **Weighed**: a wake on every finding or with none named, held trees left to the session, against freeing a self-mending
-  tree, naming an orphan once and waking only with a finding.
-- **Rejected**: the session restarting the watchdog for each finding: about 25% of its turns on 2026-12-14/15, mostly for
-  trees that mended themselves (477 T547); a wake with no finding, twice on 2026-12-15 (477 T558).
-- **Taken**: an orphan tree held 10 minutes, a GUESS, named (477 T487); a self-mending tree freed and the watch going on
-  (477 T547); a wake only with its finding (477 T558).
-- **Reopens**: a tree the watch freed that a builder still needed.
 
 ## A free tree the runner fills: the session woken at once, or past a bound (2026-12-20, 497 T16)
 

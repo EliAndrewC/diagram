@@ -31,7 +31,7 @@ use super::{research, Finding};
 
 // Knob (`LANE_WATCHDOG_LINE_S`): how long the line must show a builder count passed, an empty tree or a stage with no process. A stage
 // needs some such wait, since a runner has no process for a moment between two commands.
-// PROCESS: GUESS
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 pub const LINE_S: f64 = 600.0;
 // The knob's variable.
 pub const LINE_KNOB: &str = "LANE_WATCHDOG_LINE_S";
@@ -44,7 +44,7 @@ pub const PRIORITY_KNOB: &str = "LANE_WATCHDOG_PRIORITY_S";
 // PROCESS: COORDINATOR_KEPT_AWAKE.watchdog_idle_wake
 pub const WINDOW_S: f64 = 6.0 * 3600.0;
 // GUESS: the fewest tasks a growth must add, so that three queued growing to four wakes nobody.
-// PROCESS: GUESS
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 pub const GROWN_MIN: usize = 5;
 // GUESS: the most time between two checks that counts as watched: a few checks and the turn that starts a watchdog again.
 // PROCESS: GUESS

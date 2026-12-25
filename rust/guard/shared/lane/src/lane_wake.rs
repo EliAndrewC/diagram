@@ -58,6 +58,7 @@ pub fn take_unread(common: &Path) -> Vec<String> {
 // fast-forwarded or a heartbeat while the lane's log still moves.
 // `make lane-wait` ends on none of them ([`owes`]), since a wake costs the session a turn; each is kept past the mark and summed up
 // in one line before the next line that owes an action ([`wake_lines`]). The prompt's reader shows it whole.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`
 pub const INFO: &str = "info";
 
 // [`take_unread`] with each line's [`INFO`] mark beside it.
