@@ -160,3 +160,14 @@
 - **Rejected**: regenerating the claims' files, which hold review state no tool can make again. Git's text merge after a rule stops: two
   sides that disagree on one record can differ in different lines of it, and the text merge joins them into a record neither wrote.
 - **Reopens**: a merge writes a record neither side held, or a claim both sides answered is found to have lost a check.
+
+## `make carry` asks the decided rules alone (2026-12-25, 527 T57)
+
+- **Weighed**: which callers of the carry's rules to hold to `conflict_ruled_or_stopped`: `make carry` alone, or the hand-in, the filing and
+  the taking of main too. The rules added for those (451 T300, 451 T399, 464 T118) had reached `make carry`, which commits the merge itself.
+- **Taken**: `make carry` alone. It stops, with nothing resolved, on every conflict but the task list's added lines, the review record, and what
+  `archived_section_wins`, `keyed_files_by_key` and `LOG_ENTRY_IN_ITS_OWN_FILE.committed_log_merges_by_union` settle.
+- **Rejected**: the other callers in the same change. `FILING_REPLAYED_NEVER_MERGED` and `REPAIR_TREE_AT_ITS_REF.conflict_handed_out` rest on the
+  wider rules, and no ruling narrows them; 527 T52 holds the question. The cost differs too: by the
+  counts under that entry on the one command, 3 of 42 runs of `make carry` had resolved a conflict, and 1,737 of 4,821 hand-in applies.
+- **Reopens**: 527 T52 is ruled, or the trigger of the entry on the carry's one command above.

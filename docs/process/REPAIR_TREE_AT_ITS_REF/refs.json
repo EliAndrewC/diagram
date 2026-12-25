@@ -30,6 +30,8 @@
     "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
     "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/refs.json",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
+    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
     "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/task_brief/src/builder_brief/taking.rs",
@@ -108,6 +110,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "rule": "REPAIR_TREE_AT_ITS_REF.conflict_handed_out"
+    },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/taking.rs",
       "rule": "REPAIR_TREE_AT_ITS_REF.change_applied_at_staging"

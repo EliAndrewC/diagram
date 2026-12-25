@@ -8,7 +8,7 @@ use l7r_base::tempdir::TempDir;
 use super::super::super::tests::has;
 use super::super::words::Prose;
 use super::super::{added, records, words};
-use super::{carried, commit, git, trees};
+use super::{carried_by_every_rule as carried, commit, git, trees};
 
 const PAGE: &str = "docs/generated/make-targets.html";
 const ALPHA: &str = "alpha:  ## [project] does alpha\n\t@true\n\n";

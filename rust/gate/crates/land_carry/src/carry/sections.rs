@@ -255,6 +255,17 @@ fn replaced_twice(base: &[Section], ours: &[Section], theirs: &[Section]) -> Opt
         })
 }
 
+// The plan `text` with the sections `carried` names taken out.
+pub(super) fn without(text: &str, carried: &[Carried]) -> String {
+    let (mut out, sections) = known::loose(text);
+    for (head, section) in sections {
+        if !carried.iter().any(|c| c.head == head) {
+            out.push_str(&section);
+        }
+    }
+    out
+}
+
 // The plan of the three sides merged by section, or why it is left to a hand: [`merged_with`] where no side archived anything, for the
 // rule's own tests.
 #[cfg(test)]

@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 
 use super::super::apply::{apply, Applied};
 use super::super::{resolve_all, Form};
-use super::{carried, commit, git, trees, TempDir, REVIEW};
+use super::{carried, carried_by_every_rule, commit, git, trees, TempDir, REVIEW};
 use std::path::{Path, PathBuf};
 
 const PLAN: &str = "specs/451-x/plan.md";
@@ -91,7 +91,7 @@ fn a_plan_both_sides_changed_is_merged_first_and_its_text_decides_the_record() {
             (REVIEW, &record(&format!("{FILLED}\n"), "CLEAR")),
         ],
     );
-    let (code, out, err) = carried(&root, &builder);
+    let (code, out, err) = carried_by_every_rule(&root, &builder);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     assert!(out.contains("plan.md (by section)"), "{out}");
     let got: Value =

@@ -110,6 +110,26 @@ fn carried(root: &Path, from: &Path) -> (i32, String, String) {
     (said.code, said.stdout, said.stderr)
 }
 
+// The same carry with its conflicts given to every rule, as a filing's are: for a test of what one rule writes.
+fn carried_by_every_rule(root: &Path, from: &Path) -> (i32, String, String) {
+    commit_by_every_rule(root, from, "HEAD")
+}
+
+// [`carried_by_every_rule`] of the commit `sha` that `from` holds.
+fn commit_by_every_rule(root: &Path, from: &Path, sha: &str) -> (i32, String, String) {
+    let mut said = Said {
+        out: String::new(),
+        err: String::new(),
+    };
+    let done = super::carried_by(root, (from, sha), super::Rules::Every, &mut said);
+    // an error is said as the command says it
+    let code = done.unwrap_or_else(|why| {
+        said.warn(&format!("carry: {why}\n"));
+        2
+    });
+    (code, said.out, said.err)
+}
+
 #[test]
 fn a_clean_carry_is_verified_and_says_so_in_one_line() {
     // Asserts UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command.
@@ -270,7 +290,7 @@ fn a_code_conflict_stops_with_the_pick_standing_and_nothing_resolved() {
     let (code, out, err) = carried(&root, &builder);
     assert_eq!((code, out.as_str()), (2, ""));
     has(&err, "carry: STOPPED - ");
-    has(&err, "a conflict this command does not resolve, in rust/lib.rs (a line that is not prose: `fn a() {}`) - nothing was resolved\n");
+    has(&err, "a conflict this command does not resolve, in rust/lib.rs (no rule of `make carry` settles it) - nothing was resolved\n");
     has(&err, "  a cherry-pick is in progress in ");
     has(
         &err,
@@ -315,7 +335,7 @@ fn a_tasks_conflict_that_is_not_both_sides_adding_stops() {
     assert_eq!(code, 2);
     has(
         &err,
-        "specs/451-x/tasks.md (both sides changed one task's block differently: - [ ] T9 nine)",
+        "specs/451-x/tasks.md (a hunk both sides changed, not only added to)",
     );
     // each side added the file, so there is no base to merge from
     let (_dir, root, builder) = trees("carry-added");
@@ -436,9 +456,9 @@ fn two_trees_filed_tasks_are_carried_with_both_boxes_and_both_stubs() {
         ),
         "T11 filed",
     );
-    let (code, out, err) = carried(&root, &trees[0]);
+    let (code, out, err) = carried_by_every_rule(&root, &trees[0]);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
-    let (code, out, err) = carried(&root, &trees[1]);
+    let (code, out, err) = carried_by_every_rule(&root, &trees[1]);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     has(
         &out,
@@ -718,6 +738,7 @@ fn the_arguments_are_checked() {
 mod appended;
 mod blank;
 mod claims_rows;
+mod decided;
 mod e2e;
 mod ended;
 mod files;
@@ -809,9 +830,9 @@ fn a_rolled_over_part_both_trees_changed_is_merged_by_section() {
         );
         trees.push(tree);
     }
-    let (code, out, err) = carried(&root, &trees[0]);
+    let (code, out, err) = carried_by_every_rule(&root, &trees[0]);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
-    let (code, out, err) = carried(&root, &trees[1]);
+    let (code, out, err) = carried_by_every_rule(&root, &trees[1]);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     has(&out, "resolved specs/451-x/plan/01-t9.md (by section)");
     let merged = std::fs::read_to_string(root.join(part)).unwrap();

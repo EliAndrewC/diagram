@@ -17,6 +17,7 @@ use l7r_gate_core::Reply;
 
 use super::super::branches::{self, short, STAGING};
 use super::super::carry::pick::{filing_held, pick, Lines, Picked, Stop as PickStop};
+use super::super::carry::Rules;
 use super::super::unfinished::{git, lines, refusals};
 use super::{must, said, under, Stop};
 
@@ -97,7 +98,7 @@ pub(super) fn picked(
     sha: &str,
     tip: &str,
 ) -> Result<Result<Vec<String>, Stop>, String> {
-    let why = match pick(tree, sha, Lines::Kept)? {
+    let why = match pick(tree, sha, Lines::Kept, Rules::Every)? {
         Picked::Done { kept, .. } => return Ok(Ok(kept)),
         Picked::Stopped { why, .. } => why,
     };

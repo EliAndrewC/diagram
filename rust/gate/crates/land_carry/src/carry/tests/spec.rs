@@ -5,7 +5,7 @@ use std::fmt::Write as _;
 
 use super::super::super::tests::has;
 use super::super::{boxes as lines_under, keep_both, sections, Kind};
-use super::{carried, commit, git, trees, TASKS_MD};
+use super::{carried, carried_by_every_rule, commit, git, trees, TASKS_MD};
 
 const PLAN: &str = "specs/451-x/plan.md";
 const REQUEST: &str = "specs/451-x/request.md";
@@ -47,7 +47,7 @@ fn a_plan_is_merged_by_section_the_builders_filled_stub_taken_and_the_clones_wit
         "T3 withdrawn",
         &[(PLAN, &plan(&[("1", "done"), ("2", "stub")]))],
     );
-    let (code, out, err) = carried(&root, &builder);
+    let (code, out, err) = carried_by_every_rule(&root, &builder);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     assert_eq!(out.lines().count(), 1);
     has(&out, "; resolved specs/451-x/plan.md (by section)\n");
@@ -149,7 +149,7 @@ fn a_request_both_sides_added_a_dated_section_to_keeps_both() {
     git(&builder, &["merge", "-q", "--ff-only", "main"]);
     commit(&builder, "T3", &[(REQUEST, &request(&["one", "three"]))]);
     commit(&root, "T2", &[(REQUEST, &request(&["one", "two"]))]);
-    let (code, out, err) = carried(&root, &builder);
+    let (code, out, err) = carried_by_every_rule(&root, &builder);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     has(
         &out,
@@ -170,7 +170,7 @@ fn a_request_section_both_sides_wrote_differently_stops_and_one_both_hold_is_not
         &[(REQUEST, &request(&["one", "two", "three"]))],
     );
     commit(&root, "T2", &[(REQUEST, &request(&["one", "two", "four"]))]);
-    let (code, out, err) = carried(&root, &builder);
+    let (code, out, err) = carried_by_every_rule(&root, &builder);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     assert_eq!(
         read(&root, REQUEST),
@@ -190,7 +190,7 @@ fn a_request_section_both_sides_wrote_differently_stops_and_one_both_hold_is_not
         "T5 here",
         &[(REQUEST, &request(&["one", "two", "four", "three", "five"]))],
     );
-    let (code, _, err) = carried(&root, &builder);
+    let (code, _, err) = carried_by_every_rule(&root, &builder);
     assert_eq!(code, 2);
     has(
         &err,
@@ -372,7 +372,7 @@ fn a_tasks_git_merged_cleanly_beside_a_conflict_keeps_its_boxes_lines_too() {
             (PLAN, &stubs(&["1"])),
         ],
     );
-    let (code, out, err) = carried(&root, &builder);
+    let (code, out, err) = carried_by_every_rule(&root, &builder);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     has(&out, "; resolved specs/451-x/plan.md (by section), specs/451-x/tasks.md (a bare box's lines restored)\n");
     assert_eq!(
@@ -472,7 +472,7 @@ fn a_plan_whose_tasks_sections_stand_apart_is_merged_by_heading_and_put_together
         "T3 part B (01:52Z)",
     ]);
     commit(&root, "T4 filed", &[(PLAN, &ours)]);
-    let (code, out, err) = carried(&root, &builder);
+    let (code, out, err) = carried_by_every_rule(&root, &builder);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     has(&out, "; resolved specs/451-x/plan.md (by section)");
     assert_eq!(

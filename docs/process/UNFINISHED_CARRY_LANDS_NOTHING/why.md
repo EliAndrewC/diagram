@@ -38,10 +38,12 @@ code, while its task can already be ticked, so a landing puts the tick on main w
   holds the fingerprints of the code and decision it was judged at, so one the merged tree moved past reads as owed.
 - `conflict_ruled_or_stopped`: a wrong merge of code is worse than a stop, so any other conflict stops even where a person could
   merge it. Tasks built side by side meet most where both added lines at one place of the task list, and both are wanted. The
-  code does more than the rule, a fault that is filed: it also resolves other conflicts in plans, and conflicts in the
-  GM's requests, generated files, prose, whole blocks added at one place and line-per-record files, and settles a ticked task line
-  against an edit of it. The opening comment of `rust/gate/crates/land_carry/src/carry.rs` lists every case. So a carry can end with
-  such a file merged where the rule would stop; its last line names each file it resolved and how. After a stop, resolve the files it names, `git add` them
+  code of `make carry` asks those rules alone (`rust/gate/crates/land_carry/src/carry/decided.rs`): it commits what they wrote, and nobody
+  reads the merge first. A file of git's `union` merge is no conflict to git, and stops a pick only because the carry turns that driver
+  off to merge the review ledger by its rows. The hand-in, the filing and the taking of main ask more rules: they also resolve other
+  conflicts in plans, and conflicts in the GM's requests, generated files, prose, whole blocks added at one place and line-per-record
+  files, and settle a ticked task line against an edit of it. The opening comment of `rust/gate/crates/land_carry/src/carry.rs` lists every
+  case. Whether they should is not ruled: `history.md` names the task that holds the question. After a stop, resolve the files it names, `git add` them
   and run the command it printed; until then `unfinished_refused` holds the landing.
 - `carry_verified`: exit 0 is a commit carried and verified or one HEAD already holds, 2 a refusal or a stop, 1 a failed check,
   which names each file that is missing. After exit 1 nothing is taken back: a pick that was committed stays in HEAD, and the ref

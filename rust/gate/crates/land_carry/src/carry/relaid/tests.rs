@@ -4,6 +4,7 @@ use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::pick::{pick, Lines, Picked};
+use super::super::Rules;
 use super::{onto, store};
 use crate::held::bare;
 
@@ -96,7 +97,7 @@ fn carried(root: &Path, base: &str, work: &[(&str, &str)]) -> String {
     git(root, &["checkout", "-q", "--detach", base]);
     let sha = commit(root, "the work", work);
     let tip = moved(root, base);
-    let picked = pick(root, &sha, Lines::Dropped).unwrap();
+    let picked = pick(root, &sha, Lines::Dropped, Rules::Every).unwrap();
     assert!(matches!(picked, Picked::Done { .. }));
     let flat = git(root, &["ls-tree", "--name-only", "HEAD", "specs/"]);
     assert_eq!(flat, "specs/closed\nspecs/open\nspecs/task-map.tsv");
@@ -277,7 +278,7 @@ fn stopped(root: &Path, base: &str, work: &[(&str, &str)], later: &[(&str, &str)
     let sha = commit(root, "the work", work);
     moved(root, base);
     commit(root, "later", later);
-    match pick(root, &sha, Lines::Dropped).unwrap() {
+    match pick(root, &sha, Lines::Dropped, Rules::Every).unwrap() {
         Picked::Done { .. } => Vec::new(),
         Picked::Stopped { conflicted, .. } => conflicted,
     }
@@ -466,7 +467,7 @@ fn a_task_filed_before_the_move_arrives_typed_and_a_standalone_one_s_file_is_lai
         "the move's types",
         &[(&eight, &typed("S8")), (&nine, &typed("S9"))],
     );
-    let picked = pick(&root, &sha, Lines::Dropped).unwrap();
+    let picked = pick(&root, &sha, Lines::Dropped, Rules::Every).unwrap();
     assert!(matches!(picked, Picked::Done { .. }));
     assert_eq!(
         at(&root, &eight),

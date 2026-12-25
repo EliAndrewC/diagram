@@ -22,7 +22,7 @@ use std::path::Path;
 use super::super::unfinished::{asked_of, git, index_paths, lines, refusals};
 use super::keyed::NO_KEYED;
 use super::ledger::NO_UNION;
-use super::{resolve_all, Form, Said, NO_DRIVER};
+use super::{resolve_all, Form, Rules, Said, NO_DRIVER};
 
 // What a no-commit apply came to.
 #[derive(Debug, PartialEq, Eq)]
@@ -283,7 +283,8 @@ pub(in super::super) fn resolve_kept(
         if asked.is_empty() {
             break;
         }
-        let (archived, said) = super::resolve_parts(root, &asked, &every, sha, Form::NoCommit)?;
+        let (archived, said) =
+            super::resolve_parts(root, &asked, &every, sha, (Form::NoCommit, Rules::Every))?;
         done.extend(archived);
         match said {
             Ok(resolved) => {

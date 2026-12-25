@@ -4,6 +4,7 @@
 use l7r_gate_core::ci::fixtures::git;
 
 use super::super::pick::{pick, Lines, Picked};
+use super::super::Rules;
 use super::{commit, trees, with_line, TASKS_MD};
 
 // Catches a pick whose conflict is left to a hand where the rules resolve it, whether or not it drops task lines of the base. A pick
@@ -19,7 +20,8 @@ fn resolved_by_the_rules(tag: &str, lines_of: Lines) {
     commit(&builder, "T269", &[(TASKS_MD, &with_line("T269"))]);
     commit(&root, "T270 here first", &[(TASKS_MD, &with_line("T270"))]);
     let sha = git(&builder, &["rev-parse", "HEAD"]);
-    let Picked::Done { kept, conflicted } = pick(&root, &sha, lines_of).unwrap() else {
+    let Picked::Done { kept, conflicted } = pick(&root, &sha, lines_of, Rules::Every).unwrap()
+    else {
         panic!("the pick stopped")
     };
     assert_eq!(conflicted, [TASKS_MD]);
@@ -41,7 +43,8 @@ fn a_pick_head_holds_already_is_skipped() {
     );
     let head = git(&root, &["rev-parse", "HEAD"]);
     let sha = git(&builder, &["rev-parse", "HEAD"]);
-    let Picked::Done { kept, conflicted } = pick(&root, &sha, Lines::Kept).unwrap() else {
+    let Picked::Done { kept, conflicted } = pick(&root, &sha, Lines::Kept, Rules::Every).unwrap()
+    else {
         panic!("the pick stopped")
     };
     assert!(kept.is_empty() && conflicted.is_empty());
@@ -57,7 +60,7 @@ fn a_carried_checks_brief_both_sides_added_takes_the_appended_side() {
     let (_dir, root, builder) = trees("pick-brief");
     commit(&builder, "appended", &[(BRIEF, "# checks\n- a check\n")]);
     commit(&root, "the stub", &[(BRIEF, "# checks\n")]);
-    let (code, out, err) = super::carried(&root, &builder);
+    let (code, out, err) = super::carried_by_every_rule(&root, &builder);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     assert!(
         out.contains(&format!("{BRIEF} ({})", super::super::crossed::APPENDED)),

@@ -2,6 +2,7 @@
 // says what the archive rule resolved before a stop, for the next pass of `apply::resolve_kept`) and [`clean_boxes`] (a cleanly merged
 // tasks.md's bare boxes).
 
+use std::collections::HashMap;
 use std::path::Path;
 
 use l7r_records::features::archive::plan_parts;
@@ -9,12 +10,12 @@ use l7r_records::features::lookup;
 
 use super::super::unfinished::{git, git_dir, lines};
 use super::{
-    boxes, claims_rows, ident_json, merged_plan, record_file, refs_ident, resolved, Form, PAGE,
-    RECORD,
+    boxes, claims_rows, decided, ident_json, merged_plan, record_file, refs_ident, resolved, Form,
+    Rules, PAGE, RECORD,
 };
 
 // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped
-// The stopped pick's conflicts resolved where each has a rule that resolves it, all of them or none (but the archive's rule, which runs
+// The stopped pick's conflicts resolved by every rule the carry has, where each has a rule that resolves it, all of them or none (but the archive's rule, which runs
 // first and may have staged what it resolved before another path stops, [`resolve_parts`]): each path resolved with its rule's name, or
 // each path that stops with why. `sha` is the commit picked, the side a cleanly merged tasks.md's boxes are restored from; it is named by
 // its sha because a no-commit pick writes no `CHERRY_PICK_HEAD`.
@@ -36,7 +37,7 @@ fn resolve_among(
     sha: &str,
     form: Form,
 ) -> Result<Result<Vec<String>, Vec<String>>, String> {
-    Ok(resolve_parts(root, these, every, sha, form)?.1)
+    Ok(resolve_parts(root, these, every, sha, (form, Rules::Every))?.1)
 }
 
 // Each path resolved with its rule, or each path that stops with why ([`resolve_among`]'s answer).
@@ -50,13 +51,18 @@ pub(super) fn resolve_parts(
     these: &[String],
     every: &[String],
     sha: &str,
-    form: Form,
+    (form, rules): (Form, Rules),
 ) -> Result<(Vec<String>, Resolution), String> {
     let unmerged = these;
     let scratch = git_dir(root)?.join("l7r-carry");
     std::fs::create_dir_all(&scratch).map_err(super::super::io)?;
+    let left = match rules {
+        Rules::Every => HashMap::new(),
+        Rules::Decided => decided::left(root, &scratch, unmerged, sha)?,
+    };
     // a feature's archive index and note first, by the archive's own merge rule: two ticks can number their parts alike
-    let archived = match l7r_records::features::archive::merge::resolve(root, unmerged) {
+    let ruled: &[String] = if left.is_empty() { unmerged } else { &[] };
+    let archived = match l7r_records::features::archive::merge::resolve(root, ruled) {
         Ok(archived) => archived,
         Err(why) => return Ok((Vec::new(), Err(vec![why]))),
     };
@@ -69,7 +75,7 @@ pub(super) fn resolve_parts(
     let read = super::Unmerged::read(root, &merged)?;
     let mut texts: Vec<Option<Result<(String, &'static str), String>>> = merged
         .iter()
-        .map(|p| (!record_file(p)).then(|| resolved(root, &scratch, (p, &read), None, sha)))
+        .map(|p| (!record_file(p)).then(|| decided::text(root, &scratch, (p, &read), &left, sha)))
         .collect();
     for i in 0..merged.len() {
         if texts[i].is_none() {
@@ -96,8 +102,14 @@ pub(super) fn resolve_parts(
         .filter_map(|(p, t)| t.as_ref().err().map(|why| format!("{p} ({why})")))
         .chain(
             refs.iter()
-                .filter(|(_, name)| !new_layout(root, name))
+                .filter(|(p, name)| !left.contains_key(*p) && !new_layout(root, name))
                 .map(|(p, _)| format!("{p} (no new-layout ident stands to regenerate it from)")),
+        )
+        .chain(
+            unmerged
+                .iter()
+                .filter(|p| !merged.contains(p))
+                .filter_map(|p| left.get(p).map(|why| format!("{p} ({why})"))),
         )
         .chain(claims_rows::stop(root, sha, unmerged)?)
         .collect();

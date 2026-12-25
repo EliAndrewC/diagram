@@ -783,6 +783,66 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T57": {
+   "section_sha256": "79a74e6c41c158a4add93ad551bcc430bed450644681ce2d2062967765582e39",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Only make carry gets the narrower rules; the hand-in, the filing's replay, foresee and take_main keep resolve_all's wider set, left to 527 T52",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line cites resolve_all, which all callers share, but the effect it asks to be removed is make carry's own commit and exit 0, and that is removed whole. For the filing and the repair handout the plan quotes two decisions that rest on the wider set, so narrowing there would contradict decided rules. For the hand-in's apply and take_main no such decision is quoted; they rest on the effect clause and on the rule naming the carry, not on the cost figures, which are no ground. The rest is not dropped: 527 T52 is open for it and D4 keeps why.md saying so."
+    },
+    {
+     "id": "D2-tasks-review",
+     "summary": "Still resolves a tasks.md whose every hunk is list lines both sides only added, and a plan-review.json by the record's merge",
+     "class": "within",
+     "why": "The two cases the decision's text keeps, with a hunk that has base lines now stopping as the task asks."
+    },
+    {
+     "id": "D2-archived",
+     "summary": "Still resolves a plan whose only conflicts are sections one side archived, when git merges the rest cleanly",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line lists plan.md among the files that should stop. The plan names this as a written rule of its own (archived_section_wins) and confines it to that rule's case; every other plan conflict stops in D3."
+    },
+    {
+     "id": "D2-keyed",
+     "summary": "Still resolves the files under keys, and the claims' blocks with their index",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line lists claims-index as beyond the text, but by the plan's account the text it was read from had not yet gained keyed_files_by_key (493 T24). The carve-out is that decided rule, not a new one; keyed files outside it (ident.json, refs.json) stop."
+    },
+    {
+     "id": "D2-union",
+     "summary": "Still resolves a file .gitattributes gives git's union merge",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Git itself reports no conflict in such a file, so there is none to leave to a person; the pick makes one only by turning the driver off for the ledger's rule. Two decisions the plan names settle the union merge, one naming a carry's merge. A .jsonl without the union merge stops."
+    },
+    {
+     "id": "D3",
+     "summary": "Every other conflict stops, all or none, each path named with its reason",
+     "class": "within",
+     "why": "This is the decision's 'stops on any other conflict', and covers the kinds the task line lists apart from D2's."
+    },
+    {
+     "id": "D4",
+     "summary": "conflict_ruled_or_stopped keeps its rule and names make carry, keyed files and union files; why.md's fault note is narrowed to the other callers with 527 T52; a history entry",
+     "class": "within",
+     "why": "The rule is kept, the named exceptions are ones other decisions already hold, and the fault still open stays recorded."
+    },
+    {
+     "id": "Tests",
+     "summary": "Each D3 kind stops and each D2 kind is carried through make carry; tests of a wide rule's text move to the filing's rules",
+     "class": "within",
+     "why": "The tests cover the task's effect; the moved ones keep testing rules that still run for the filing."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1118,6 +1178,18 @@
   },
   "### T37 Approach (checklist part A)": {
    "sha256": "5cf892d581954478786226d5048fc76db876bb966e87ed0458c6534851161e78",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T57 (`make carry` stops on the conflicts its decision leaves to a person)": {
+   "sha256": "f5f74b0b6f87f2718dc6fd61bbd3e60f4c1613d50420d5dec74a6749ad682d2c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T57 Approach (checklist part A)": {
+   "sha256": "4945a30f822a5e21d99ba4f0a65822bb832a8df4e4bc7fe86af522697c589fb7",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -3056,6 +3128,68 @@
      "summary": "Tests pin each kind of run's line, the header, no until, one 'in the background', and the exact-pid waiter match; the wait_named and watched_passes rules are restated",
      "class": "within",
      "why": "They hold the asked wording and behavior in place."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T57 (`make carry` stops on the conflicts its decision leaves to a person)",
+    "### T57 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Only make carry gets the narrower rules; the hand-in, the filing's replay, foresee and take_main keep resolve_all's wider set, left to 527 T52",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line cites resolve_all, which all callers share, but the effect it asks to be removed is make carry's own commit and exit 0, and that is removed whole. For the filing and the repair handout the plan quotes two decisions that rest on the wider set, so narrowing there would contradict decided rules. For the hand-in's apply and take_main no such decision is quoted; they rest on the effect clause and on the rule naming the carry, not on the cost figures, which are no ground. The rest is not dropped: 527 T52 is open for it and D4 keeps why.md saying so."
+    },
+    {
+     "id": "D2-tasks-review",
+     "summary": "Still resolves a tasks.md whose every hunk is list lines both sides only added, and a plan-review.json by the record's merge",
+     "class": "within",
+     "why": "The two cases the decision's text keeps, with a hunk that has base lines now stopping as the task asks."
+    },
+    {
+     "id": "D2-archived",
+     "summary": "Still resolves a plan whose only conflicts are sections one side archived, when git merges the rest cleanly",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line lists plan.md among the files that should stop. The plan names this as a written rule of its own (archived_section_wins) and confines it to that rule's case; every other plan conflict stops in D3."
+    },
+    {
+     "id": "D2-keyed",
+     "summary": "Still resolves the files under keys, and the claims' blocks with their index",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line lists claims-index as beyond the text, but by the plan's account the text it was read from had not yet gained keyed_files_by_key (493 T24). The carve-out is that decided rule, not a new one; keyed files outside it (ident.json, refs.json) stop."
+    },
+    {
+     "id": "D2-union",
+     "summary": "Still resolves a file .gitattributes gives git's union merge",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Git itself reports no conflict in such a file, so there is none to leave to a person; the pick makes one only by turning the driver off for the ledger's rule. Two decisions the plan names settle the union merge, one naming a carry's merge. A .jsonl without the union merge stops."
+    },
+    {
+     "id": "D3",
+     "summary": "Every other conflict stops, all or none, each path named with its reason",
+     "class": "within",
+     "why": "This is the decision's 'stops on any other conflict', and covers the kinds the task line lists apart from D2's."
+    },
+    {
+     "id": "D4",
+     "summary": "conflict_ruled_or_stopped keeps its rule and names make carry, keyed files and union files; why.md's fault note is narrowed to the other callers with 527 T52; a history entry",
+     "class": "within",
+     "why": "The rule is kept, the named exceptions are ones other decisions already hold, and the fault still open stays recorded."
+    },
+    {
+     "id": "Tests",
+     "summary": "Each D3 kind stops and each D2 kind is carried through make carry; tests of a wide rule's text move to the filing's rules",
+     "class": "within",
+     "why": "The tests cover the task's effect; the moved ones keep testing rules that still run for the filing."
     }
    ]
   }

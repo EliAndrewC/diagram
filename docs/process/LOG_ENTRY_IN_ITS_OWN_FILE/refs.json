@@ -40,6 +40,8 @@
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
     "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
+    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/records/perf-log.md",
     "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/land_carry/src/carry/ledger.rs",
@@ -105,6 +107,10 @@
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/CLAUDE.md",
       "rule": "LOG_ENTRY_IN_ITS_OWN_FILE.one_file_an_entry"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "rule": "LOG_ENTRY_IN_ITS_OWN_FILE.committed_log_merges_by_union"
     },
     {
       "file": "docs/records/perf-log.md",

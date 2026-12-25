@@ -1,13 +1,14 @@
 // The carry's one pick: a commit cherry-picked onto the tree's HEAD and committed with its own message and authorship. A clean pick
 // first loses the task lines the base holds ([`super::taken::picked`]), a conflict is resolved by the carry's rules
-// ([`super::resolve_all`]) and continued, and an empty pick is skipped; or it says why it stopped, the pick left standing for its
+// ([`super::resolve_parts`]) and continued, and an empty pick is skipped; or it says why it stopped, the pick left standing for its
 // caller. `make carry` reports it ([`super::carry`]); `make file-staged` replays the clone's own commits onto `staging`'s tip by it
 // (`replayed` in `rust/gate/crates/land_filing/src/file_staged/replay.rs`), so the clone's filing is never a merge.
 
 use std::path::Path;
 
 use super::{
-    git, keyed, ledger, lines, resolve_all, skipped_empty, taken, Form, CONTINUE, NO_DRIVER,
+    git, keyed, ledger, lines, resolve_parts, skipped_empty, taken, Form, Rules, CONTINUE,
+    NO_DRIVER,
 };
 
 // A task filing the tip holds already, which the filing's replay skips whole.
@@ -47,8 +48,9 @@ pub enum Lines {
     Kept,
 }
 
-// `sha` picked onto `root`'s HEAD (the module's doc), `lines_of` whether a task line the base holds is dropped.
-pub fn pick(root: &Path, sha: &str, lines_of: Lines) -> Result<Picked, String> {
+// `sha` picked onto `root`'s HEAD (the module's doc), `lines_of` whether a task line the base holds is dropped, and `rules` which
+// rules its conflicts are given to.
+pub fn pick(root: &Path, sha: &str, lines_of: Lines, rules: Rules) -> Result<Picked, String> {
     let sha = &*super::relaid::onto(root, sha, "HEAD")?;
     if lines_of == Lines::Dropped {
         if let Some(kept) = taken::picked(root, sha)? {
@@ -95,15 +97,16 @@ pub fn pick(root: &Path, sha: &str, lines_of: Lines) -> Result<Picked, String> {
             conflicted,
         });
     }
-    let mut kept = match resolve_all(root, &conflicted, sha, Form::Commit)? {
-        Ok(paths) => paths,
-        Err(stops) => {
-            return Ok(Picked::Stopped {
-                why: Stop::Unresolved(stops),
-                conflicted,
-            })
-        }
-    };
+    let mut kept =
+        match resolve_parts(root, &conflicted, &conflicted, sha, (Form::Commit, rules))?.1 {
+            Ok(paths) => paths,
+            Err(stops) => {
+                return Ok(Picked::Stopped {
+                    why: Stop::Unresolved(stops),
+                    conflicted,
+                })
+            }
+        };
     // a task line the base holds is not filed again by the resolved pick either
     if lines_of == Lines::Dropped {
         kept.extend(taken::again(root, sha)?);

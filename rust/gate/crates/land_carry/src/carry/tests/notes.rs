@@ -2,7 +2,7 @@
 // with the caption line before it. The common case is one side that adds a note after another that the other side took out.
 
 use super::super::super::tests::has;
-use super::{carried, commit, git, trees};
+use super::{carried_by_every_rule as carried, commit, git, trees};
 
 const PART: &str = "docs/process/reviewer-notes/part-15.md";
 const HEAD: &str =

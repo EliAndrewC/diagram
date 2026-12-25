@@ -9,7 +9,8 @@
 // where the carry runs: a linked worktree's commit is among the clone's own objects, and one `make builder-done` kept under
 // `refs/l7r/done/` stays there after its tree is handed out again.
 //
-// A conflict is resolved here only where the result is the one a person would write. In a feature's spec files:
+// A conflict is resolved here only where the result is the one a person would write. `make carry` asks fewer of these rules than the
+// hand-in, the filing and the taking of main do: only those a decision settles, listed in [`decided`]. In a feature's spec files:
 //
 // - `specs/*/tasks.md`, where every conflicting hunk is one both sides only added to (nothing of the base between them) and every
 //   added line is a list line, its continuation or blank: ours, then what of theirs ours lacks. Two tasks' lines added after the same
@@ -85,6 +86,7 @@ pub mod apply;
 mod boxes;
 mod claims_rows;
 mod crossed;
+pub mod decided;
 mod deleted;
 pub mod foresee;
 mod generated;
@@ -113,6 +115,7 @@ pub use taken::pick_copy;
 pub use taken::{held_at, stale_stubs};
 mod words;
 
+pub use decided::Rules;
 use resolve::resolve_parts;
 pub use resolve::{clean_boxes, resolve_all};
 
@@ -325,6 +328,9 @@ fn merge_file(root: &Path, files: &[String]) -> Result<String, String> {
     Ok(git(root, &args)?.1)
 }
 
+// The name of a plan's rule, as the carry's last line gives it.
+const BY_SECTION: &str = "by section";
+
 // The page `make docs` generates from the Makefile: regenerated after a conflict, never merged.
 const PAGE: &str = "docs/generated/make-targets.html";
 
@@ -506,7 +512,7 @@ fn ruled(
                 sha,
                 [&sides[0], &sides[1], &sides[2]],
             )?,
-            "by section",
+            BY_SECTION,
         ));
     }
     if spec_file(path, "request.md") {
@@ -811,8 +817,18 @@ fn located(
     Ok(Some(sha))
 }
 
-// The carry, after its arguments: what it printed and its exit code.
+// The carry, after its arguments: what it printed and its exit code. It asks the rules a decision settles alone ([`decided`]).
 pub fn carry(root: &Path, from: &Path, commit: &str, said: &mut Said) -> Result<i32, String> {
+    carried_by(root, (from, commit), Rules::Decided, said)
+}
+
+// [`carry`] of a tree's commit, its conflicts given to `rules`.
+fn carried_by(
+    root: &Path,
+    (from, commit): (&Path, &str),
+    rules: Rules,
+    said: &mut Said,
+) -> Result<i32, String> {
     let tree = root.display();
     let stops = refusals(root)?;
     if !stops.is_empty() {
@@ -856,7 +872,7 @@ pub fn carry(root: &Path, from: &Path, commit: &str, said: &mut Said) -> Result<
         ));
         Ok(2)
     };
-    match pick::pick(root, &sha, pick::Lines::Dropped)? {
+    match pick::pick(root, &sha, pick::Lines::Dropped, rules)? {
         pick::Picked::Done { kept, conflicted } => {
             logged(end(root, &sha, &before, &kept, said)?, &conflicted)
         }

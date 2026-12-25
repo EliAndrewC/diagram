@@ -9,8 +9,9 @@ Nothing lands over an unfinished carry-over, and a carry, hand-in or tool merge 
   leaves its file reading the same, and commits them itself.
 - `carried_by_command`: a builder's commit reaches the tree that carries it by `make carry FROM=<worktree> [COMMIT=<sha>]`, never by
   a hand `git cherry-pick`.
-- `conflict_ruled_or_stopped`: the carry keeps both sides where each only added a `specs/*/tasks.md` list line or a
-  `plan-review.json` entry, and stops on any other conflict but the one `archived_section_wins` settles, printing the next command.
+- `conflict_ruled_or_stopped`: `make carry` keeps both sides where each only added a `specs/*/tasks.md` list line or a `plan-review.json`
+  entry, and stops on any other conflict, printing the next command. Three kinds it settles by another rule: `archived_section_wins`,
+  `keyed_files_by_key`, and the files `.gitattributes` gives git's `union` merge, whose two sides are both kept.
 - `keyed_files_by_key`: a file a tool writes as records under keys (the claims' indexes and their stores, the guard messages' verdicts,
   a `queue.txt`, the task map, the glossary and its variants, a feature's `measurements.json`,
   `rust/Cargo.lock`) is merged record by record in the carry and in every

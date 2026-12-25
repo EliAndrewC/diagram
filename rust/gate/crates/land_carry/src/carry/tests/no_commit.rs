@@ -756,8 +756,8 @@ fn a_withdrawn_box_is_never_revived_by_the_other_side_s_open_copy() {
                 let read = |p: &str| std::fs::read_to_string(root.join(p)).unwrap();
                 (read(R70_TASKS), read(&plan_md))
             } else {
-                let said = cli(&[String::new(), sha.clone()], root);
-                assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+                let (code, out, err) = super::commit_by_every_rule(root, root, &sha);
+                assert_eq!(code, 0, "{out}{err}");
                 let show = |p: &str| git(root, &["show", &format!("HEAD:{p}")]);
                 (show(R70_TASKS), show(&plan_md))
             };
