@@ -57,7 +57,7 @@ fn shown(
     units: &[String],
 ) -> Result<(Vec<String>, Run), End> {
     let lane = log::read(t.common);
-    let cures = cures::of(t.common, snap, &lane, hand_ins);
+    let cures = cures::of(t.common, snap, &lane, hand_ins)?;
     let checks = red_checks(t, snap);
     // no repair, which mends a change `develop` lacks; and run, not answered by the search's store, which begins with it green
     let with = With {
