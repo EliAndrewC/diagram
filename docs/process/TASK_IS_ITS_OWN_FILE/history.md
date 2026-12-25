@@ -2,12 +2,15 @@
 
 - **Weighed**: general work in follow-up features, with a spec and a cap, or in one backlog of single files; the task's name in the
   file's name or not; and what to call a task of no feature.
-- **Rejected**: the name in the file's name: it goes stale when the name changes, as `why.md` tells.
+- **Rejected**: the title in the file's name: it would change with the title, and every reference to the old name would be stale; symlinks
+  or automatic updates could mend that, at a cost the bare id does not have.
 - **Rejected**: "ticket": it could mean a feature or a task.
 - **Rejected**: tasks as issues on GitHub, or in a database beside the code: a task kept in git closes, and reopens, with its code.
-- **Taken**: `standalone_task`, `header_fields_read` and `malformed_reported`. The GM's words are in 498's request; that a malformed file
-  is never dropped was the session's proposal, which he took.
-- **Reopens**: builders on several machines, other people joining, or conflicts that stay common: the terms on which git was kept.
+- **Taken**: `standalone_task`, `header_fields_read` and `malformed_reported`. The GM's words are in 498's request, "one backlog for
+  general improvements, a file a task" and "tasks stay in git, fast-changing status does not"; that a malformed file is never dropped was
+  the session's proposal, which he took ("The session's proposal he answered").
+- **Reopens**: builders on several machines, other people joining, or over 1 in 10 of the last 40 hand-in conflicts needing a hand only
+  for a shared task or plan file (a GUESS; at least 7 of 40 when git was kept): the terms on which it was kept.
 
 ## A feature's task too (2026-12-19, 498 request.md, about 22:15 and 22:25 EST)
 
@@ -19,9 +22,9 @@
 ## The header's bound and form (2026-12-22, 498 T06)
 
 - **Weighed**: a second command for a file or a form of `make task-add`; and what else makes a file malformed.
-- **Rejected**: a second command: the rules a filing is held to would have to be kept in both.
+- **Rejected**: a second command: the rules a filing is held to would have to be kept in both (498 T06's plan section).
 - **Taken**: one command; the bound of `header_fields_read`, `HEADER_LINES`, a GUESS; a known field given twice added to what
-  `malformed_reported` names.
+  `malformed_reported` names (the same section).
 - **Reopens**: a sound file refused for its header's length.
 
 ## A file by default (2026-12-24, 498 T33)
@@ -29,14 +32,14 @@
 - **Weighed**: the file asked for by `FORM=file`, or made unless a line is asked for.
 - **Rejected**: the default changed with the first tools that could work a file: `make task-move` would have left an open task's file
   behind when its feature closed, so the default waited for that.
-- **Taken**: the default of `one_file_a_task`, and `line_still_read` for the tasks there are. With no `F=` and no `FORM=` the filing goes on
-  being refused.
+- **Taken**: the default of `one_file_a_task`, and `line_still_read` for the tasks there are.
 - **Reopens**: the one move of the open tasks, after which `FORM=line` goes.
 
 ## An ident of its own (2026-12-25, 528 T44)
 
-- **Weighed**: which decision owns this: `FEATURE_TASK_CAP`, `LOG_ENTRY_IN_ITS_OWN_FILE`, `FEATURE_FILED_WITH_GM_APPROVAL`,
-  `FEATURE_NAMED_BY_NUMBER`, made in the same task, or an ident of its own.
+- **Weighed**: which decision owns this (528 T44's plan section names the first three; the reasons below were first written here):
+  `FEATURE_TASK_CAP`, `LOG_ENTRY_IN_ITS_OWN_FILE`, `FEATURE_FILED_WITH_GM_APPROVAL`, `FEATURE_NAMED_BY_NUMBER`, made in the same task, or
+  an ident of its own.
 - **Rejected**: `FEATURE_TASK_CAP`: how many tasks a feature holds can change without changing what a task is written as.
 - **Rejected**: `LOG_ENTRY_IN_ITS_OWN_FILE`: the same reason in part, conflicts, for records that are never edited and stand outside git;
   a task is edited, has a header and closes.
@@ -52,7 +55,7 @@
 ## A type owed from the move on (2026-12-25, 498 T37; 498 FR-002)
 
 - **Weighed**: where an open task's missing type is caught, and what a tool does that files a task with nobody to ask.
-- **Rejected**: a type owed in the old layout too: the open tasks there have none until the move gives it.
-- **Rejected**: a set type for every tool's task whose line shows none: a wrong one looks right and is never mended.
+- **Rejected**: a type owed in the old layout too: no filing there asked for one, and the move gives it (498 T37's plan section).
+- **Rejected**: a set type for every tool's task whose line shows none: a guess would be wrong and look right (the same section).
 - **Taken**: `type_owed`, in the filing and in the reader, in the new layout alone.
 - **Reopens**: a kind of work that none of the eleven types holds.

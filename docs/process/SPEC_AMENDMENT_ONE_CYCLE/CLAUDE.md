@@ -1,10 +1,11 @@
 A spec or plan amendment runs from draft to FAITHFUL as one cycle, by one agent, on one text of the GM's request
 
 The agent `spec-cycle` dispatches the drafter, `spec-amend`, and each round's reviewer, `spec-fidelity`. The rules hold its own
-dispatches; an amendment reviewed by hand outside a cycle keeps none of them.
+dispatches; an amendment reviewed by hand outside a cycle breaks `one_agent_runs_loop` and keeps none of the others.
 
-- `one_agent_runs_loop`: the session dispatches `spec-cycle` once for an amendment, or a new feature's first spec, and gets one line
-  back, FAITHFUL or STOPPED with the reason. It runs no step of the loop itself.
+- `one_agent_runs_loop`: the session dispatches `spec-cycle` once for an amendment, or a new feature's first spec, and gets one line back,
+  FAITHFUL or STOPPED with the reason. It runs no step of the loop itself, though no guard refuses a review it sends by hand. On STOPPED
+  it settles the reason named, then dispatches a new cycle.
 - `request_frozen`: every drafter and reviewer reads the request as committed where the cycle started (`REQUEST_AT=<sha>` in each prompt),
   and a later round's diff leaves `request.md` and its parts out. Words the GM adds meanwhile are the next amendment's: no item
   rests on them, and the reply's `later words` clause says that the request moved.

@@ -1,10 +1,10 @@
 A new task is a file of its own, named by its id alone, with a header that tools read
 
-- `one_file_a_task`: `make task-add` files each new task, whoever files it, as one file, and changes no other tracked file. A feature's
-  is `F498.T06.md` in its feature's `tasks/`; a standalone one's is `S123.md`. The name is the id and never changes; the title stands
-  inside. What a line, a plan section and a queue entry held stands in the one file.
+- `one_file_a_task`: `make task-add` files each new task, whoever files it, as one file unless `FORM=line`, and changes no other tracked
+  file. A feature's is `F498.T06.md` in its feature's `tasks/`; a standalone one's is `S123.md`. The name is the id and never changes; the
+  title stands inside. What a line, a plan section and a queue entry held stands in the one file.
 - `standalone_task`: general work that belongs to no feature may be a standalone task, `S123`: no spec, no task cap, never a feature to
-  close. It is asked for by `FORM=file` with no `F=`; with neither, the filing is refused, so a forgotten `F=` makes none.
+  close. It is asked for by `FORM=file` with no `F=`; with neither, the filing is refused.
 - `header_fields_read`: the file opens with `key: value` lines between two `---` lines, 40 lines at most (a GUESS). `id` and `title` are
   required; `type`, `waits-on` and `touches` are the other fields every tool knows. A field a tool does not know is ignored, and the
   filing warns of one that looks misspelled. A field that names a task or a feature says which: `S118`, `F123.T118` or `F123`.
@@ -13,7 +13,7 @@ A new task is a file of its own, named by its id alone, with a header that tools
   with an unknown one, is malformed. A finished task owes none.
 - `malformed_reported`: a file that breaks the header's form stays in every list, tagged malformed with each fault. Mend the file. The
   filing writes none: one that would be malformed is refused.
-- `line_still_read`: a task that is already a line of `tasks.md` is worked as a line until the one move turns it into a file. Every
-  reader takes both forms, and `FORM=line` still files a line.
+- `line_still_read`: a task that is already a line of `tasks.md` is worked as a line until the one move turns it into a file. Every reader
+  takes both forms. `FORM=line` still files a line; no case calls for it, and it goes after the move.
 
 The refusals have no escape: give the filing its `F=` or `FORM=file`, or its `TYPE=`, or mend the words it names.

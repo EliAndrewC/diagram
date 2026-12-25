@@ -10,6 +10,9 @@
 
 - **Weighed**: where the records and logs in `dev/` go: all in the repository, all in the tooling-state repository, or each by whether anything
   reviewed cites it. And whether a measurement behind a process decision stays with the records.
+- **Rejected**: all in the repository: the GM asked why such files were not in the separate repository (484 request.md); no source gives a
+  further reason.
+- **Rejected**: all in the tooling-state repository: no source gives a reason.
 - **Taken**: `record_placed_by_who_cites_it`, the session's proposal in the defaults the GM accepted. 484 T12 moved two logs to the store.
 - **Taken**: `measurement_with_its_decision`, which the GM had asked for in his request. 484 T10 moved the 5 units a decision then cited.
 - **Rejected**: engine and performance measurements in the decisions' folders: no decision cites them (484 request.md, the session's answer).

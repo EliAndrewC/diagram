@@ -16,13 +16,13 @@
 
 ## A broken `Entry:` is refused with no escape (2026-09-12, 234)
 
-- **Weighed**: whether the pointer is held as the prose is. It can be decided by a script, and a broken one is never correct work.
+- **Weighed**: whether the pointer is held as the prose is, by a judgment and an escape, or refused outright.
 - **Rejected**: the gate alone: a heading breaks on a research-only change, which runs no gate, so the next session's unrelated change
   would have met it (234's spec, FR-007).
 - **Rejected**: an escape for symmetry with `reason_covers_sweep`: the one case that looks legitimate is the declared silence (234's
   spec, D5).
-- **Taken**: `entry_resolves`, `silence_declared` and `selftest_first`. It was preventive: of 51 entries none was broken, and one was a
-  declared silence (234 research R1).
+- **Taken**: `entry_resolves`, its reason in `why.md`, `silence_declared` and `selftest_first`. It was preventive: of 51 entries none was
+  broken, and one was a declared silence (234 research R1).
 - **Reopens**: a legitimate `Entry:` that is neither a question nor a declared silence.
 
 ## Findings, not every word of the section (2026-10-02, 311 T02, T03)
@@ -37,7 +37,7 @@
 
 - **Weighed**: which check a rewritten modal owes when its page moves, and what an edit of its own text owes (319's plan, D6).
 - **Rejected**: `entry-drift` for it as well: 319's plan, D6, replaced it for this form and gave no reason.
-- **Rejected**: an edit of the modal's own text clearing the unit, as it does in the older form.
+- **Rejected**: an edit of the modal's own text clearing the unit, as it does in the older form: D6 gave no reason here either.
 - **Taken**: `about_form_checks`, for that form alone: a moved page owes `modal-research`, and changed `About:`, `Guesses:` or `Entry:`
   text owes `modal-form` too. The older form keeps `agent_judges`.
 - **Reopens**: a modal written in a form that is neither.

@@ -2,12 +2,12 @@ A map pop-up (modal) whose research moved is checked before the push, and its `E
 
 **When its research moves**
 
-- `moved_modal_named`: a modal is named when the findings of a research section its `Entry:` names changed in the delta and its own
-  explanation did not.
-- `findings_compared`: a section's findings are its heading and the words of every block but its intro; a comment, markup or a
-  re-wrap moves none.
-- `explanation_compared`: the modal's explanation is its prose; an edit of its data tags alone, a re-pointed `Entry:` among them,
-  does not clear it.
+- `moved_modal_named`: a modal in the older form is named when the findings of a research section its `Entry:` names changed in the delta
+  and its own explanation did not.
+- `findings_compared`: for that form, a section's findings are its heading and the words of every block but its intro; a comment, markup
+  or a re-wrap moves none.
+- `explanation_compared`: for that form, the modal's explanation is its prose; an edit of its data tags alone, a re-pointed `Entry:` among
+  them, does not clear it.
 - `about_form_checks`: a modal in the About form owes `modal-research` in place of `entry-drift`, and an edit of its own text owes it
   `modal-form` too rather than clearing it.
 - `moved_page_triaged`: where only a page the modal names moved, `make modal-triage` comes first; a modal its reply does not name is
@@ -30,8 +30,8 @@ A map pop-up (modal) whose research moved is checked before the push, and its `E
 
 **The `Entry:` itself**
 
-- `entry_resolves`: an `Entry:` naming no question is refused at the push. No escape: mend the tag. One naming a question that is not
-  there is `RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves`'s.
+- `entry_resolves`: an `Entry:` naming no question, or one that is not there, is refused at the push (the second by
+  `RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves` too). No escape: mend the tag.
 - `silence_declared`: a section deliberately not written passes as `research/contents.json#<section> (no dedicated entry - recorded as
   silent)`, and `make audit` lists each.
 - `selftest_first`: the push runs that check's self-test before the check, and refuses where it fails.

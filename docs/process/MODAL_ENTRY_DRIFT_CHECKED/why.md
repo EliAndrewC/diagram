@@ -19,11 +19,9 @@ silence the check while the words a reader sees stood unchanged.
 **`about_form_checks`** - A modal is in the About form when it holds `About:` and `Guesses:` text; any other is in the older form. A modal
 in the About form is held to its pages, to its form, to the exact set of its references and to what it leaves unanswered. There an edit of
 the modal's own text clears nothing, because the new words need checking as much as the old. Every modal file is in the About form today,
-so `moved_modal_named` and `agent_judges` bear on a modal only if one is written in the older form again. A moved unit of an About-form
-modal is discharged at the push by `RECORD_CHECKS_OK`, which is `RECORD_CHECKS_OWED_BY_WORDS`'s
-(`docs/process/RECORD_CHECKS_OWED_BY_WORDS/`), as is everything the push asks beside the modals. It is for words that moved where
-no check is owed: the gate asks its reason to say what moved and why no check is owed. A move of every record file, which
-changes no finding, is one such case.
+so `moved_modal_named`, `findings_compared`, `explanation_compared` and `agent_judges` bear on a modal only if one is written in the older
+form again. An About-form modal has no exception for an intro: an edit of one owes it the triage, as any changed block of a page it names
+does. The escape for its moved unit is `reason_covers_sweep`'s.
 
 **`moved_page_triaged`** - Most edits of a page do not bear on most of the modals that name it, so the triage reads the changed blocks
 against each modal once. It stops at a modal whose own words changed: that one owes its checks outright, since the question is then the
@@ -59,8 +57,8 @@ The push is where it stands because a research-only change runs no gate.
 
 **`reason_covers_sweep`** - It is for upkeep: a sweep over the record's pages moves the words under dozens of modals and changes no
 finding, and one written sentence answers it better than a dispatch for each. It leaves every other check of the delta owed. The code
-falls short: it answers only `entry-drift` units, and not an About-form modal's. A reason needs at least two words and at least eight
-characters, and one short of either is refused: `GUARD_ESCAPE_STATES_REASON`'s floor for every guard's escape, a ruling, not measured.
+falls short: it answers only `entry-drift` units, and not an About-form modal's. Until that is mended such a unit passes by
+`RECORD_CHECKS_OK`, the escape of `RECORD_CHECKS_OWED_BY_WORDS` for everything the push asks beside the modals.
 
 **`entry_resolves`** - An `Entry:` that leads nowhere is never right, so unlike a moved section it needs no judgment and has no escape. It
 also shows nowhere else: the page draws an empty reference list and gives no error. The check looks up each question's file too, beside

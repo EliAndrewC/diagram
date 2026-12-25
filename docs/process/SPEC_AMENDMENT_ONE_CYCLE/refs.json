@@ -92,6 +92,22 @@
   "names": [
     {
       "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md",
+      "name": ".claude/agents/spec-cycle.md"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md",
+      "name": "docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t390-spec-amend-rounds"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md",
+      "name": "docs/process/audits/review-cycle-agents.md"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md",
+      "name": "461 T129"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md",
       "name": "464 T84"
     },
     {

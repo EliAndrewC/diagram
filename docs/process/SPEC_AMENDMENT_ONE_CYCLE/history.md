@@ -1,18 +1,22 @@
 ## One agent runs the loop (2026-11-29, 464 T84)
 
 - **Weighed**: the session running each step of an amendment's review, an agent that runs them all, or a saved workflow script.
-- **Rejected**: the session, which had been refused the spec edits and was left running the loop, at six turns and as many wakes a
-  review (the GM's question, 464 T84); the workflow, since a script cannot read a verdict or align a task line.
-- **Taken**: `one_agent_runs_loop`.
+- **Rejected**: the session, which had been refused the spec edits and was left running the loop, at six turns and as many wakes a review
+  (the GM's question, 464 T84); the workflow, since a script cannot read a verdict or align a task line. Both reasons are in
+  `docs/process/audits/review-cycle-agents.md`.
+- **Taken**: `one_agent_runs_loop`, a new feature's first spec with it, since the refusal of the session's writes takes one in too (461 T129's
+  plan section).
 - **Reopens**: over 1 in 10 of the last 40 amendments finished by the session by hand after a STOPPED line (a GUESS).
 
 ## The request frozen at the cycle's start (2026-12-12, 477 T389)
 
 - **Weighed**: the request read live, frozen at the first round's draft, or frozen at the cycle's start. The GM asked for the fix (his words of
   2026-12-12, 477 T389).
-- **Rejected**: live, which had widened one amendment mid-run; frozen at the draft, since the drafter would have read the live file before
-  the freeze and the reviewer the frozen one.
-- **Taken**: `request_frozen`, the text committed at the start; the diff leaves the request out only for a prompt that names the commit.
+- **Rejected**: live: in one cycle the request changed four times, the draft widened to newer tasks, a reviewer judged words not yet
+  committed, and it took five rounds, 42.5 minutes from first draft to last reply (477 T389's plan section).
+- **Rejected**: frozen at the draft, since the drafter would have read the live file before the freeze and the reviewer the frozen one
+  (the same section, D-T389-1).
+- **Taken**: `request_frozen`, frozen at the cycle's start.
 - **Reopens**: a cycle whose frozen request had to be thrown away for the GM's later words.
 
 ## One drafter across the rounds (2026-12-12, 477 T390)
@@ -20,11 +24,14 @@
 - **Weighed**: a fresh drafter each round, a fresh one given only the verdict and the diff, or the first one resumed. The GM asked for the
   fix (his words of 2026-12-12, 477 T390).
 - **Rejected**: fresh each round, which 464 T84 had chosen because a resumed agent's reply came only after its dispatcher's turn had
-  ended, a reason that fell once the reply could be waited on in the turn; fresh with the diff, since it still reads the files the
-  items name. That one is kept as the fallback.
+  ended, a reason that fell once the reply could be waited on in the turn (`docs/process/audits/review-cycle-agents.md`); fresh with the
+  diff, since it still reads the files the items name (477 T390's plan section). That one is kept as the fallback.
 - **Rejected**: the new reply told by counting the prompts in the transcript, where the harness writes some of its own.
-- **Taken**: `one_drafter_kept` and `earlier_reply_skipped`.
-- **Reopens**: a later round of a resumed drafter with a median over the fresh one's 4.1 minutes.
+- **Taken**: `one_drafter_kept` and `earlier_reply_skipped`. A fresh drafter's later round had a median of 4.1 minutes over 45 rounds,
+  2026-11-28 to 2026-12-12 (`docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t390-spec-amend-rounds/`), a count that
+  replaces the 5 to 6 minutes of 477 T390's line. The 45 minutes is the cycle's own no-reply ceiling, a GUESS.
+- **Reopens**: over 1 in 4 of the last 40 later rounds of a resumed drafter longer than 124 s, the fresh drafter's median in the run of
+  2026-12-25 below (a GUESS).
 
 ## The plan review inside the cycle (2026-12-13, 477 T435)
 
@@ -36,7 +43,8 @@
 ## Open items go to the round's reviewer (2026-12-13, 477 T508)
 
 - **Weighed**: every item a drafter leaves open stopping the cycle for the session, or only those no reviewer can rule.
-- **Rejected**: every item: feature 486's cycles had stopped six times that day.
+- **Rejected**: every item: feature 486's cycles had stopped six times that day, each a fresh dispatch of about 2 to 20 minutes, and every
+  ruling only restated the record or said to go on (477 T508's plan section; `.claude/agents/spec-cycle.md`).
 - **Taken**: `open_items_ruled_in_round`.
 - **Reopens**: a reviewer's ruling on an open item that the GM overturns.
 
