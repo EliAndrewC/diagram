@@ -5,7 +5,7 @@ use std::path::Path;
 
 use l7r_gate_task_tree::told;
 
-use super::super::live::{attempt, branches, built, read, takers, takes_tokens};
+use super::super::live::{attempt, branches, built, pool, read, takers, takes_tokens};
 use super::super::{clears, spent, Taker, CHECK, DEVELOP, MAIN};
 
 // A process directory `pid` under `proc` named `comm` with `environ`.
@@ -17,7 +17,7 @@ fn process(proc: &Path, pid: &str, comm: &str, environ: &[u8]) {
 }
 
 // The takers: `make`, `cargo`, `rustc` and `l7r-gate*` read with their count, a `claude` or a process with no `environ` passed
-// over, a directory not a pid passed over; in pid order. A log of waits and no test finished is cleared by the tokens.
+// over, a directory not a pid and the memory sampler passed over, a count that is no number as none; in pid order. A log of waits and no test finished is cleared by the tokens.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_takers_are_read_with_their_counts() {
@@ -29,6 +29,10 @@ fn the_takers_are_read_with_their_counts() {
     std::fs::create_dir_all(proc.join("40")).unwrap();
     std::fs::write(proc.join("40/comm"), "cargo\n").unwrap();
     std::fs::create_dir_all(proc.join("self")).unwrap();
+    process(proc, "50", "l7r-gate", b"L7R_BUILD_TOKENS=8\0");
+    let words = b"/t/l7r-gate\0measure\0sampler\0run\0--common\0/c\0";
+    std::fs::write(proc.join("50/cmdline"), words).unwrap();
+    process(proc, "60", "cargo", b"L7R_BUILD_TOKENS=many\0");
     let got = takers(proc);
     assert_eq!(
         got,
@@ -41,11 +45,20 @@ fn the_takers_are_read_with_their_counts() {
             Taker {
                 pid: 30,
                 comm: "l7r-gate-land".to_owned(),
-                tokens: Some("12".to_owned())
+                tokens: Some(12)
+            },
+            Taker {
+                pid: 60,
+                comm: "cargo".to_owned(),
+                tokens: None
             },
         ]
     );
-    assert!(takes_tokens("rustc") && takes_tokens("cargo") && !takes_tokens("bash"));
+    assert!(takes_tokens("rustc", &[]) && !takes_tokens("bash", &[]));
+    // the sampler's other verbs, and another gate process, are not its detached worker
+    assert!(
+        takes_tokens("l7r-gate", &["g", "lane", "watchdog"]) && takes_tokens("l7r-gate", &["g"])
+    );
     assert!(takers(&proc.join("none")).is_empty());
     let waits = spent("x: waiting on a compiler token, 60 s so far\ntest result: ok\n");
     assert!(clears(&waits, 100.0, "/l").contains("make slot-tell"));
@@ -115,8 +128,8 @@ fn the_branches_are_read_from_their_reflogs() {
     assert_eq!((develop.kind, develop.behind), (DEVELOP, 2));
     assert_eq!((main.kind, main.behind), (MAIN, 1));
     assert!(develop.moved.is_some_and(|t| t > 1.7e9) && main.moved.is_some());
-    let seen = read(&common, &t.path().join("proc"));
-    assert!(seen.lines.is_empty() && seen.takers.is_empty());
+    let seen = read(&common, &t.path().join("proc"), 8);
+    assert!(seen.lines.is_empty() && seen.takers.is_empty() && seen.pool == 8);
     assert_eq!(seen.develop.unwrap().behind, 2);
 }
 
@@ -157,4 +170,19 @@ fn the_crates_built_for_a_run_are_counted_from_the_build_slots_log() {
     // the slots' directory named: its own log read, none there
     let named = |k: &str| (k == "L7R_BUILD_SLOT_DIR").then(|| "/nowhere".to_owned());
     assert_eq!(built(&common, &named, &CHECK, since), None);
+}
+
+// The pool's default is the count set for the account's tokens, or fewer where the sampler's file says the memory limit is lowered.
+// Asserts COORDINATOR_KEPT_AWAKE.progress_judged.
+#[test]
+fn the_pools_default_is_the_count_an_unset_build_uses() {
+    let t = told::dir("progress-pool");
+    let home = t.path().to_str().unwrap().to_owned();
+    let env = |k: &str| (k == "HOME").then(|| home.clone());
+    let slots = l7r_lane::compiler_places::dir(t.path());
+    std::fs::create_dir_all(&slots).unwrap();
+    std::fs::write(slots.join(l7r_lane::compiler_places::FILE), "3\n").unwrap();
+    assert!((1..=3).contains(&pool(&env)));
+    l7r_gate_memory::mem_limit::write(&slots, l7r_gate_memory::mem_limit::FILE, 1);
+    assert_eq!(pool(&env), 1);
 }

@@ -8,10 +8,12 @@
 //   and the command that clears it.
 // - A branch unmoved ([`DEVELOP`], [`MAIN`]) by its reflog: `develop` for [`Bounds::unmoved_s`] while `staging` stands ahead of
 //   it, or `origin/main` while `develop` stands ahead of it. The second is not asked while the switch `validation` is off.
-// - The token pool split ([`SPLIT`]): the processes that take compiler tokens (`make`, `cargo`, `rustc`, `l7r-gate*`) read
-//   `L7R_BUILD_TOKENS` at different counts ([`split`]), so that those counting more starve the others.
+// - The token pool split ([`SPLIT`]): the processes that take compiler tokens (`make`, `cargo`, `rustc`, `l7r-gate*` but the
+//   memory sampler) would use different counts of the pool ([`split`]), so that those counting more starve the others.
 //
 // Each is said once and then hourly, and none of a tier that a lane hold holds (`super::find`).
+
+use std::collections::BTreeMap;
 
 use serde_json::{json, Value};
 
@@ -372,44 +374,47 @@ pub fn unmoved(br: &Branch, log: &[Value], now: f64, b: &Bounds) -> Option<Findi
     })
 }
 
-// A process that takes compiler tokens: its pid, its name and its `L7R_BUILD_TOKENS`, none where unset, which means the pool's
-// default.
+// A process that takes compiler tokens: its pid, its name and the count its `L7R_BUILD_TOKENS` sets, none where it is unset or no
+// number, which the pool reads as its default (`slot/pool.rs` of the `rustc` crate).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Taker {
     pub pid: u32,
     pub comm: String,
-    pub tokens: Option<String>,
+    pub tokens: Option<usize>,
 }
 
-// The counts at which `takers` read the pool, each with its takers, in order; none where they agree.
+// The counts `takers` would use of the pool, whose default is `pool`, each with its takers, in order; none where they agree. A
+// taker that sets the default's own number agrees with one that sets nothing.
 #[must_use]
-pub fn split(takers: &[Taker]) -> Option<Vec<(Option<String>, Vec<&Taker>)>> {
-    let mut by: Vec<(Option<String>, Vec<&Taker>)> = Vec::new();
+pub fn split(takers: &[Taker], pool: usize) -> Option<BTreeMap<usize, Vec<&Taker>>> {
+    let mut by: BTreeMap<usize, Vec<&Taker>> = BTreeMap::new();
     for t in takers {
-        match by.iter_mut().find(|(v, _)| *v == t.tokens) {
-            Some((_, ts)) => ts.push(t),
-            None => by.push((t.tokens.clone(), vec![t])),
-        }
+        by.entry(t.tokens.unwrap_or(pool)).or_default().push(t);
     }
-    by.sort_by(|a, b| a.0.cmp(&b.0));
     (by.len() > 1).then_some(by)
 }
 
-// The finding of the pool split among `takers` at `now`, not said this period by `log`. A split has no known start, so its key is
+// The finding of the pool, its default `pool`, split among `takers` at `now`, not said this period by `log`. A split has no known start, so its key is
 // the counts and the number of the period since the epoch.
 #[must_use]
-pub fn token_split(takers: &[Taker], log: &[Value], now: f64, b: &Bounds) -> Option<Finding> {
-    let by = split(takers)?;
-    let said_as = |v: &Option<String>| {
-        v.as_deref().map_or_else(
-            || "unset (the pool's default)".to_owned(),
-            |n| format!("{TOKENS_VAR}={n}"),
-        )
+pub fn token_split(
+    (takers, pool): (&[Taker], usize),
+    log: &[Value],
+    now: f64,
+    b: &Bounds,
+) -> Option<Finding> {
+    let by = split(takers, pool)?;
+    let said_as = |n: usize| {
+        if n == pool {
+            format!("{n} (the pool's default)")
+        } else {
+            format!("{TOKENS_VAR}={n}")
+        }
     };
     let k = format!(
         "{}#{}",
-        by.iter()
-            .map(|(v, _)| said_as(v))
+        by.keys()
+            .map(usize::to_string)
             .collect::<Vec<_>>()
             .join("|"),
         period(0.0, now, 0.0, b.again_s).unwrap_or(0)
@@ -419,7 +424,7 @@ pub fn token_split(takers: &[Taker], log: &[Value], now: f64, b: &Bounds) -> Opt
     }
     let sides: Vec<String> = by
         .iter()
-        .map(|(v, ts)| {
+        .map(|(n, ts)| {
             let some: Vec<String> = ts
                 .iter()
                 .take(4)
@@ -427,7 +432,7 @@ pub fn token_split(takers: &[Taker], log: &[Value], now: f64, b: &Bounds) -> Opt
                 .collect();
             format!(
                 "{}: {} process(es) ({})",
-                said_as(v),
+                said_as(*n),
                 ts.len(),
                 some.join(", ")
             )
@@ -443,7 +448,7 @@ pub fn token_split(takers: &[Taker], log: &[Value], now: f64, b: &Bounds) -> Opt
     Some(Finding {
         kind: SPLIT,
         line,
-        evidence: json!({"key": k, "counts": by.iter().map(|(v, ts)| json!({"tokens": v, "pids": ts.iter().map(|t| t.pid).collect::<Vec<_>>()})).collect::<Vec<_>>()}),
+        evidence: json!({"key": k, "counts": by.iter().map(|(n, ts)| json!({"tokens": n, "pids": ts.iter().map(|t| t.pid).collect::<Vec<_>>()})).collect::<Vec<_>>()}),
     })
 }
 
@@ -455,6 +460,8 @@ pub struct Seen {
     pub develop: Option<Branch>,
     pub main: Option<Branch>,
     pub takers: Vec<Taker>,
+    // The compiler tokens a process that sets no count uses.
+    pub pool: usize,
 }
 
 // Every progress finding of `seen` at `now` that `log` has not said this period, in the order of the module's comment. `reads`
@@ -469,7 +476,7 @@ pub fn found(seen: &Seen, log: &[Value], now: f64, b: &Bounds, reads: &Reads) ->
     for br in [&seen.develop, &seen.main].into_iter().flatten() {
         out.extend(unmoved(br, log, now, b));
     }
-    out.extend(token_split(&seen.takers, log, now, b));
+    out.extend(token_split((&seen.takers, seen.pool), log, now, b));
     out
 }
 

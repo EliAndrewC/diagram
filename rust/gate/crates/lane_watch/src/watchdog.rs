@@ -326,7 +326,7 @@ fn lane_stalls(
         &disk::filling::Bounds::of(env),
     ));
     found.extend(progress::found(
-        &progress::live::read(common, &real::proc()),
+        &progress::live::read(common, &real::proc(), progress::live::pool(env)),
         &log,
         at,
         progressed,

@@ -4,16 +4,40 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
+use l7r_gate_memory::mem_limit;
+use l7r_lane::compiler_places;
+
 use super::{Branch, Seen, Taker, Tier, DEVELOP, MAIN, TOKENS_VAR};
 
-// Whether a process named `comm` takes compiler tokens. The gate's programs go by several names with one prefix.
+// The words the memory sampler runs under (`Env::live` of the `measure_sampler` crate): the one detached gate process that starts no
+// build, so whatever count it was started with starves nobody, for the day or more it lives. The runners, the watchdog and the page
+// queue start builds, which inherit their count, so they stay.
+const SAMPLER: [&str; 3] = ["measure", "sampler", "run"];
+
+// Whether a process named `comm`, its command line `argv`, takes compiler tokens or starts what does. The gate's programs go by
+// several names with one prefix.
 #[must_use]
-pub fn takes_tokens(comm: &str) -> bool {
-    matches!(comm, "make" | "cargo" | "rustc") || comm.starts_with("l7r-gate")
+pub fn takes_tokens(comm: &str, argv: &[&str]) -> bool {
+    let gate = comm.starts_with("l7r-gate") && argv.get(1..4) != Some(&SAMPLER[..]);
+    gate || matches!(comm, "make" | "cargo" | "rustc")
 }
 
-// The token takers under `proc` (a `/proc`): each numbered directory whose `comm` [`takes_tokens`], with its `environ`'s
-// [`TOKENS_VAR`]; a process gone or unreadable passed over.
+// The container's own memory slice, whose limit lowers the pool's default.
+// PROCESS: NONE
+const CGROUP: &str = "/sys/fs/cgroup";
+
+// The compiler tokens a process that sets no count uses now: the count set for the account's tokens, or fewer under a lowered memory
+// limit, as `slot/pool.rs` of the `rustc` crate has them.
+#[must_use]
+pub fn pool(env: &dyn Fn(&str) -> Option<String>) -> usize {
+    let slots = compiler_places::dir(Path::new(&env("HOME").unwrap_or_default()));
+    let set = compiler_places::read(&slots).unwrap_or(compiler_places::TOKENS);
+    let now = std::time::SystemTime::now();
+    mem_limit::tokens(mem_limit::live(Path::new(CGROUP), &slots, now), set)
+}
+
+// The token takers under `proc` (a `/proc`): each numbered directory that [`takes_tokens`], with the count its
+// `environ`'s [`TOKENS_VAR`] sets; a process gone or unreadable passed over.
 #[must_use]
 pub fn takers(proc: &Path) -> Vec<Taker> {
     let mut out: Vec<Taker> = std::fs::read_dir(proc)
@@ -24,7 +48,9 @@ pub fn takers(proc: &Path) -> Vec<Taker> {
             let pid: u32 = d.file_name().to_str()?.parse().ok()?;
             let comm = std::fs::read_to_string(d.path().join("comm")).ok()?;
             let comm = comm.trim().to_owned();
-            if !takes_tokens(&comm) {
+            let line = std::fs::read(d.path().join("cmdline")).unwrap_or_default();
+            let line = String::from_utf8_lossy(&line);
+            if !takes_tokens(&comm, &line.split('\0').collect::<Vec<_>>()) {
                 return None;
             }
             let env = std::fs::read(d.path().join("environ")).ok()?;
@@ -32,7 +58,7 @@ pub fn takers(proc: &Path) -> Vec<Taker> {
             let tokens = env
                 .split(|b| *b == 0)
                 .filter_map(|v| std::str::from_utf8(v).ok())
-                .find_map(|v| v.strip_prefix(want.as_str()).map(str::to_owned));
+                .find_map(|v| v.strip_prefix(want.as_str())?.trim().parse().ok());
             Some(Taker { pid, comm, tokens })
         })
         .collect();
@@ -104,15 +130,16 @@ const READ: [&str; 5] = [
     "\"fixup\"",
 ];
 
-// What the progress checks read under `common`, the processes under `proc`.
+// What the progress checks read under `common`, the processes under `proc`, `pool` the tokens' default count.
 #[must_use]
-pub fn read(common: &Path, proc: &Path) -> Seen {
+pub fn read(common: &Path, proc: &Path, pool: usize) -> Seen {
     let (develop, main) = branches(common);
     Seen {
         lines: crate::log::holding(&crate::log::path(common), &READ),
         develop,
         main,
         takers: takers(proc),
+        pool,
     }
 }
 

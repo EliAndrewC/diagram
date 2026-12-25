@@ -617,6 +617,51 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T43": {
+   "section_sha256": "ce7eb96018a036d85639a5a4c883aff77a142302075bc2519220f96e678729f5",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 group by count used",
+     "summary": "split groups processes by the count each would use, unset being the pool's default, not by the variable's text",
+     "class": "within",
+     "why": "The task line asks for exactly this: compare the number each process would use, the default as its number."
+    },
+    {
+     "id": "D2 default as the pool works it out",
+     "summary": "The default is the account's set count, 8 where none, fewer under a lowered memory limit; a process that sets 8 under a lowered limit is still said",
+     "class": "within",
+     "why": "The default as its number has to be the number the pool really gives; a real difference in count is still reported, so the alarm keeps its job."
+    },
+    {
+     "id": "D3 no number, and 0",
+     "summary": "A value that is no number counts as the default; 0, a build outside the pool, stays a count of its own",
+     "class": "within",
+     "why": "Both are the number the process would use. A build at 0 does compile, so it is not the task line's process that never compiles, and keeping it said drops nothing."
+    },
+    {
+     "id": "D4 only the sampler's worker left out",
+     "summary": "Of what never takes a token, only the memory sampler's detached worker is left out, by its command line; the lane's runners, supervisors, watchdog and page queue stay read, as do other detached processes that run a script or end in minutes",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says to leave out what never takes a token; the plan names one process. Case by case: the runners, supervisors, watchdog and page queue start builds that inherit their count, so the line's words do not reach them, and leaving them out would hide a true split. Detached ones that run a script may start a build through it, so the same holds. Those that end in minutes are the only true remainder: they are now compared by count, so one at the default raises nothing, and none outlives its starter for hours as the sampler does, which is what made the recorded wakes (all one pid). No known false alarm is left."
+    },
+    {
+     "id": "D5 key is the counts alone",
+     "summary": "A split's key is its counts, so one split is not said twice in an hour for its wording; the line names the default by its number",
+     "class": "within",
+     "why": "Keeps the cited rule, a true split said and then hourly; a split with different counts is a new key and is said."
+    },
+    {
+     "id": "D6 other reader unchanged",
+     "summary": "off_pool.rs in measure_sampler is not changed",
+     "class": "within",
+     "why": "The task is the alarm's comparison; the plan says this reader works out the default already and compares no variable, so no defect is left."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -916,6 +961,18 @@
   },
   "### T09 repair r715 Approach (checklist part A)": {
    "sha256": "9d34a075cb36b3a15a7d3f1252451e855c83f3420a71449271d9aca8e5caec47",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T43 (the token alarm fires where nothing starves)": {
+   "sha256": "c3c37a07bc83c36cce770bb09394ecb272623c8e1458dd0d3e9b607e7399514d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T43 Approach (checklist part A)": {
+   "sha256": "f2b536810c1bede00e21fc26c85eb820ad5a0bcb53c548c58bc2f50b6bf03a08",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -2559,6 +2616,53 @@
      "summary": "21 other sites that write a script in-process and then run it are not fixed here, but filed as standalone task S119",
      "class": "within",
      "why": "Neither the request nor FR-001 puts those sites in T09, whose repair is its own reds. They are in other crates, none is red, and the plan names and files them rather than dropping them."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T43 (the token alarm fires where nothing starves)",
+    "### T43 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 group by count used",
+     "summary": "split groups processes by the count each would use, unset being the pool's default, not by the variable's text",
+     "class": "within",
+     "why": "The task line asks for exactly this: compare the number each process would use, the default as its number."
+    },
+    {
+     "id": "D2 default as the pool works it out",
+     "summary": "The default is the account's set count, 8 where none, fewer under a lowered memory limit; a process that sets 8 under a lowered limit is still said",
+     "class": "within",
+     "why": "The default as its number has to be the number the pool really gives; a real difference in count is still reported, so the alarm keeps its job."
+    },
+    {
+     "id": "D3 no number, and 0",
+     "summary": "A value that is no number counts as the default; 0, a build outside the pool, stays a count of its own",
+     "class": "within",
+     "why": "Both are the number the process would use. A build at 0 does compile, so it is not the task line's process that never compiles, and keeping it said drops nothing."
+    },
+    {
+     "id": "D4 only the sampler's worker left out",
+     "summary": "Of what never takes a token, only the memory sampler's detached worker is left out, by its command line; the lane's runners, supervisors, watchdog and page queue stay read, as do other detached processes that run a script or end in minutes",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says to leave out what never takes a token; the plan names one process. Case by case: the runners, supervisors, watchdog and page queue start builds that inherit their count, so the line's words do not reach them, and leaving them out would hide a true split. Detached ones that run a script may start a build through it, so the same holds. Those that end in minutes are the only true remainder: they are now compared by count, so one at the default raises nothing, and none outlives its starter for hours as the sampler does, which is what made the recorded wakes (all one pid). No known false alarm is left."
+    },
+    {
+     "id": "D5 key is the counts alone",
+     "summary": "A split's key is its counts, so one split is not said twice in an hour for its wording; the line names the default by its number",
+     "class": "within",
+     "why": "Keeps the cited rule, a true split said and then hourly; a split with different counts is a new key and is said."
+    },
+    {
+     "id": "D6 other reader unchanged",
+     "summary": "off_pool.rs in measure_sampler is not changed",
+     "class": "within",
+     "why": "The task is the alarm's comparison; the plan says this reader works out the default already and compares no variable, so no defect is left."
     }
    ]
   }

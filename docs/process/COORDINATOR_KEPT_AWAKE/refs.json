@@ -791,6 +791,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "527 T43"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "528 T50"
     },
     {
@@ -1060,6 +1064,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/04.md",
       "name": "490 T54"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/04.md",
+      "name": "499 T25"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/04.md",
@@ -1797,6 +1805,10 @@
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/progress/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.progress_judged"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/progress/tests/live.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.progress_judged"
     },
     {

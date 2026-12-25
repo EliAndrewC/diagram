@@ -10,6 +10,15 @@
   five to no look at all or a word that it was expected.
 - **Reopens**: a flood of filed tasks that delays a priority of the GM's, with `priority-unmoved` silent.
 
+## The compiler places compared: as each process was told, or as it uses them (2026-12-25, 527 T43)
+
+- **Measurements**: eight wakes in seven hours of 2026-12-25 over one process at 8, the default, beside 27 to 50 that set nothing.
+- **Weighed**: the variable's text, unset as a value of its own, against the count each process would use.
+- **Rejected**: the text: a process that sets the default's number starves nobody. Under a lowered memory limit, which lowers only a
+  count nobody set, the same 8 is a true split, and the count says so.
+- **Taken**: `progress_judged` by the count used, the memory sampler, which starts no build, left out.
+- **Reopens**: a split said that starves nobody, or a starved build with none said.
+
 ## Where the survey's behaviors belong (2026-12-25, 528 T50)
 
 - **Weighed**: this decision, `POOL_TREES_KEPT_BUSY`, `NO_POLLING`, `GM_ESCALATIONS_FILTERED` and `STALLED_SESSION_MARKED`, for the lines
@@ -211,9 +220,3 @@
 - **Rejected**: the first alone: check-3479's went on waking the session after its repair and its ruling were on record (501 T07).
 - **Taken**: `lane_stall_said`, with that limit; its other two clocks are 477 T617's.
 - **Reopens**: a red nobody dealt with, unsaid because a task or ruling only mentioned its snapshot.
-
-## The restart switched on (2026-12-20, no task: commits 85c7f86a31, 4c68c4e620 and 806f0d6de1)
-
-- **Weighed**: `session-restart` on, then off since a restart closed the GM's terminal tab, then on again, all within 8 minutes.
-- **Taken**: on, by the GM, who knew of the closed terminal and wished the process tried; an attached terminal has held it since 499 T25.
-- **Reopens**: as the entry on 499 T25 says.

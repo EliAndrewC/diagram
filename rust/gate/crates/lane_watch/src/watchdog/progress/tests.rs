@@ -257,36 +257,43 @@ fn a_branch_unmoved_with_work_ahead_is_said_once_a_period() {
     assert!(unmoved(&develop, &[], at("2026-12-21T14:30:00Z"), &bounds()).is_none());
 }
 
-fn taker(pid: u32, comm: &str, tokens: Option<&str>) -> Taker {
+fn taker(pid: u32, comm: &str, tokens: Option<usize>) -> Taker {
     Taker {
         pid,
         comm: comm.to_owned(),
-        tokens: tokens.map(str::to_owned),
+        tokens,
     }
 }
 
 // The pool split: the builders' processes at L7R_BUILD_TOKENS=12 and the runners' unset (the pool's default of 8). It is said
-// once an hour, with each side's count and pids; with one count there is no finding.
+// once an hour, with each side's count and pids; with one count there is no finding. One that sets the default's own number (the
+// false alarm of 2026-12-24 and 25: one process at 8, the rest unset) agrees with the unset, and splits from them once the default moves.
 // Asserts COORDINATOR_KEPT_AWAKE.progress_judged.
 #[test]
 fn the_token_pool_read_at_two_counts_is_said() {
     let takers = [
-        taker(10, "make", Some("12")),
-        taker(11, "cargo", Some("12")),
+        taker(10, "make", Some(12)),
+        taker(11, "cargo", Some(12)),
         taker(12, "l7r-gate", None),
     ];
-    let by = split(&takers).unwrap();
+    let by = split(&takers, 8).unwrap();
     assert_eq!(by.len(), 2);
     let now = at("2026-12-21T18:44:00Z");
-    let f = token_split(&takers, &[], now, &bounds()).unwrap();
+    let f = token_split((&takers, 8), &[], now, &bounds()).unwrap();
     assert_eq!(f.kind, SPLIT);
-    let (line, want) = (&f.line, "read at 2 counts - unset (the pool's default): 1 process(es) (l7r-gate 12); L7R_BUILD_TOKENS=12: 2 process(es) (make 10, cargo 11)");
+    let (line, want) = (&f.line, "read at 2 counts - 8 (the pool's default): 1 process(es) (l7r-gate 12); L7R_BUILD_TOKENS=12: 2 process(es) (make 10, cargo 11)");
     assert!(line.contains(want), "{line}");
     // a runner's start drops the variable, so the mend is to unset it and never to set the runner's to match
     assert!(line.contains("start the side that sets L7R_BUILD_TOKENS again with it unset"));
-    assert!(token_split(&takers, &woke(&f), now, &bounds()).is_none());
-    assert!(split(&takers[..2]).is_none());
-    assert!(token_split(&[], &[], now, &bounds()).is_none());
+    assert!(token_split((&takers, 8), &woke(&f), now, &bounds()).is_none());
+    assert!(split(&takers[..2], 8).is_none());
+    let same = [taker(1, "make", Some(8)), taker(2, "cargo", None)];
+    assert!(token_split((&same, 8), &[], now, &bounds()).is_none());
+    assert_eq!(
+        split(&same, 6).unwrap().into_keys().collect::<Vec<_>>(),
+        [6, 8]
+    );
+    assert!(token_split((&[], 8), &[], now, &bounds()).is_none());
 }
 
 // Every finding of what was seen, in order: the slow check, develop and main unmoved, the split.
@@ -310,7 +317,8 @@ fn found_says_each_in_order_and_the_knobs_read() {
             moved,
             behind: 255,
         }),
-        takers: vec![taker(1, "make", Some("12")), taker(2, "make", None)],
+        takers: vec![taker(1, "make", Some(12)), taker(2, "make", None)],
+        pool: 8,
     };
     let none = |_: &str| None;
     let got = found(
