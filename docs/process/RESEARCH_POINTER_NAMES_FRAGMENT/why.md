@@ -12,17 +12,17 @@ about it.
 **`pointer_resolves`** - A question renamed or renumbered by hand strands every pointer to it, and nothing else would say so. A pointer that
 does not resolve is wrong whatever its reason, so there is no escape. What to do: find the question by a glob on its heading id under
 `research/questions/` and name its file in full. A name shortened with dots is read as a file and refused. A page not landed yet is named
-by its number in words, except in the files `records_not_asked` leaves out. The check falls short of the rule in two places: an unquoted
-file name followed by a full stop, as at the end of a sentence, is not looked up, and neither is a name under `research/questions/` with
-no four-digit number, so a dead one of either kind passes. Both are faults of the code, filed.
+by its number in words, except in the files `records_not_asked` leaves out. A name that ends its sentence is read
+without the full stop, and a name under `research/questions/` with no four-digit number is looked up too, and so refused; one holding a
+brace, a `$` or a backslash is a template in code and names no file.
 A modal's `Entry:` is asked here as any line is; what else it owes is `docs/process/MODAL_ENTRY_DRIFT_CHECKED/`'s.
 
 **`retired_refused`** - The record's layout changed, and work begun before the change still arrived with the old forms. The refusal looks each
 up in `research/moved-303.json` and prints the new name, so the fix is to write what it says; there is no escape. A page's name before a number is refused only where the mapping holds that pair, because prose can put
 such a word before a number that is no question, and a number with a decimal is a quantity. A `PAGE=`/`SECTION=` pair whose number names
 no question passes in a file under `specs/`, where it is history, and nowhere else, where a live file using it is out of date. The
-directories the record has today, the download list's `research/to-download/` among them, are no retired form. The check misses an unquoted retired
-fragment path followed by a full stop. That is a fault of the code, filed.
+directories the record has today, the download list's `research/to-download/` among them, are no retired form. A retired path that ends its sentence
+is refused as any other.
 
 **`root_read`** - Other directories are named `research` too, a crate's and a web site's among them, and reading those as the record refused
 true lines. A root is nothing before `research/`, dots alone, a shell variable, the repository's directory, one of its worktrees, or its
@@ -35,7 +35,7 @@ the tools' own code there. That is a fault of the code, filed. A retired form is
 the files whose test data is the retired form itself, to prove it refused, are a second list (`REFUSAL_DATA`).
 
 **`records_not_asked`** - A reader follows a link in a document; these are no such documents. The words kept are the GM's (a `request.md` or
-its parts, a source block, a quotation of him), a reviewer's recorded verdict, commands kept as they ran, and the log of source reads,
+its parts, a source block, a quotation of him), a reviewer's recorded verdict (the claims index's notes among them), commands kept as they ran, and the log of source reads,
 `research/source-attempts.jsonl`, which quotes word for word what each read sought, old question numbers among them, so none of it is a
 pointer; to mend a pointer there would change what was said. A README is the GM's to change, so its wrong links are offered to him.
 The mapping of old names lists retired forms because that is its job. A brief or an arbiter's ruling is written while a page is still in its

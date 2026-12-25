@@ -85,6 +85,41 @@ fn the_label_scans_tests_name_their_own_record_and_the_scan_itself_does_not() {
     assert!(!refused.contains("scan/tests.rs"), "{refused}");
 }
 
+// A pointer that ends its sentence, unquoted, was never looked up, nor was a question's name with no number.
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves.
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused.
+#[test]
+fn a_pointer_that_ends_its_sentence_or_has_no_number_is_looked_up() {
+    let dir = repo("sentence");
+    record(&dir);
+    let text = "see research/questions/0412-a.html.\nsee research/questions/0499-gone.html.\nsee research/questions/gone.html\nsee research/water/120-a.html.\nsee research/water/.\n";
+    put(&dir, "docs/a.md", text);
+    // a scratch record's tests may name one, the code beside them not
+    let modal = "\"research/questions/x.html\"\n";
+    put(&dir, "rust/gate/crates/registry/src/cli/tests.rs", modal);
+    put(&dir, "rust/gate/crates/registry/src/cli.rs", modal);
+    commit(&dir);
+    let refused = run(&dir).stderr;
+    for want in [
+        "docs/a.md:2: `research/questions/0499-gone.html` - no such question file",
+        "docs/a.md:3: `research/questions/gone.html` - no such question file",
+        "docs/a.md:4: `research/water/120-a.html` - the page directories are retired",
+        "docs/a.md:5: `research/water/` - the page directories are retired",
+        "registry/src/cli.rs:1: `research/questions/x.html` - no such question file",
+    ] {
+        assert!(refused.contains(want), "{refused}");
+    }
+    assert_eq!(refused.lines().count(), 6, "{refused}");
+}
+
+// The claims index keeps each reviewer's note as written, and a note about a dead pointer quotes it.
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked.
+#[test]
+fn a_reviewers_note_in_the_claims_index_is_not_read() {
+    assert!(exempt("docs/process/claims-index.json"));
+    assert!(!exempt("docs/process/x/claims-index.json"));
+}
+
 // Asserts RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked.
 #[test]
 fn quotations_source_blocks_and_exempt_files_are_not_read() {

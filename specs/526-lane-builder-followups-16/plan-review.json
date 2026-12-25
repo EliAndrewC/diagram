@@ -686,6 +686,58 @@
     "format": "/diagram/.git/l7r-close-out/526-T52-format-close.md",
     "triage": "/diagram/.git/l7r-close-out/526-T52-triage2/reply.md"
    }
+  },
+  "T09": {
+   "section_sha256": "b51a05eb502369340c7e2f8c6a5d05b8cd597c4ecc1a4057912da638c1098f48",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-full-stop",
+     "summary": "The path forms read a full stop as the end of a path unless a word follows it, still keeping off a longer name such as x.html.bak",
+     "class": "within",
+     "why": "It is the task line's fix (1) and (2): a pointer ending a sentence is judged. A longer name is a different file, not the pointer."
+    },
+    {
+     "id": "D2-old-directory",
+     "summary": "The retired directory's form gets the same fix, though the task line does not blame it; the like ending in guards that match other file names is left as it is",
+     "class": "within",
+     "why": "It carries the fix to every form of this check that has the cause. The other guards match other file names, so they are not part of the research pointer decision this task restores."
+    },
+    {
+     "id": "D3-no-number",
+     "summary": "A question's name with no number is looked up as any other, so it is refused",
+     "class": "within",
+     "why": "The task line names this gap; the decision is that every such pointer resolves."
+    },
+    {
+     "id": "D4-templates",
+     "summary": "A name holding a brace, a $ or a backslash is left out as a template in code",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Each case judged apart: a brace or a $ stands for a value filled in when the code runs, and a backslash is an escape in a pattern or string. None is the name of a file, so there is nothing to look up and the rule cannot be applied to it. A reader follows no such text, and a literal dead name holds none of the three, so the purpose (no dead pointer reaches main) is kept."
+    },
+    {
+     "id": "D5-fixtures",
+     "summary": "The test files that name x.html in a scratch record of their own go on FIXTURES, each by its own path and no directory",
+     "class": "within",
+     "why": "The standing decision's test_record_apart already sets a test's own record apart; this applies it to files the widened form newly reaches, and exact paths keep it from growing."
+    },
+    {
+     "id": "D6-claims-index",
+     "summary": "docs/process/claims-index.json joins VERBATIM by its exact path, so the check does not ask it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The standing decision's records_not_asked already leaves out a reviewer's recorded verdict, and a claim's note is one: refusing it would mean rewriting a reviewer's words to pass a check. The seam was looked at: the file's other fields are stated to hold hashes and page names, no pointer a reader follows, so the whole-file exemption hides no pointer. One exact path, no rule changed. Judged on the plan's statement of the file's contents, the bundle being all that is read."
+    },
+    {
+     "id": "D7-quoted-examples",
+     "summary": "This feature's task line and the decision's history.md say the two dead example paths in words instead of quoting them",
+     "class": "within",
+     "why": "The check stays whole and the text gives way to it; both are the session's own words, not the GM's."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -889,6 +941,18 @@
   },
   "### T03 Approach (checklist part A)": {
    "sha256": "5ccf83e157c5ed8ed520348f3afaab9e0aaf3019ed98844b0c0e8c7b43939288",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T09 (the research pointer check passed a dead pointer that ends its sentence, and a question's name with no number)": {
+   "sha256": "1a392dbf708e520de15b30c4b8db056a5e94a2b9850892e62c5c1b15302c7c8a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T09 Approach (checklist part A)": {
+   "sha256": "40daca34c8bca24af315af0063d93ae2545d52923ffb3163531255258b548726",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -2319,6 +2383,60 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "Same recipe and same rule, but a separate cause from the kept suites T03's line names. It is named as a defect, filed and ordered before the next task, not excepted. The ruling rests on that order; until it lands the checklist's goal 1 is not wholly met."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T09 (the research pointer check passed a dead pointer that ends its sentence, and a question's name with no number)",
+    "### T09 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-full-stop",
+     "summary": "The path forms read a full stop as the end of a path unless a word follows it, still keeping off a longer name such as x.html.bak",
+     "class": "within",
+     "why": "It is the task line's fix (1) and (2): a pointer ending a sentence is judged. A longer name is a different file, not the pointer."
+    },
+    {
+     "id": "D2-old-directory",
+     "summary": "The retired directory's form gets the same fix, though the task line does not blame it; the like ending in guards that match other file names is left as it is",
+     "class": "within",
+     "why": "It carries the fix to every form of this check that has the cause. The other guards match other file names, so they are not part of the research pointer decision this task restores."
+    },
+    {
+     "id": "D3-no-number",
+     "summary": "A question's name with no number is looked up as any other, so it is refused",
+     "class": "within",
+     "why": "The task line names this gap; the decision is that every such pointer resolves."
+    },
+    {
+     "id": "D4-templates",
+     "summary": "A name holding a brace, a $ or a backslash is left out as a template in code",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Each case judged apart: a brace or a $ stands for a value filled in when the code runs, and a backslash is an escape in a pattern or string. None is the name of a file, so there is nothing to look up and the rule cannot be applied to it. A reader follows no such text, and a literal dead name holds none of the three, so the purpose (no dead pointer reaches main) is kept."
+    },
+    {
+     "id": "D5-fixtures",
+     "summary": "The test files that name x.html in a scratch record of their own go on FIXTURES, each by its own path and no directory",
+     "class": "within",
+     "why": "The standing decision's test_record_apart already sets a test's own record apart; this applies it to files the widened form newly reaches, and exact paths keep it from growing."
+    },
+    {
+     "id": "D6-claims-index",
+     "summary": "docs/process/claims-index.json joins VERBATIM by its exact path, so the check does not ask it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The standing decision's records_not_asked already leaves out a reviewer's recorded verdict, and a claim's note is one: refusing it would mean rewriting a reviewer's words to pass a check. The seam was looked at: the file's other fields are stated to hold hashes and page names, no pointer a reader follows, so the whole-file exemption hides no pointer. One exact path, no rule changed. Judged on the plan's statement of the file's contents, the bundle being all that is read."
+    },
+    {
+     "id": "D7-quoted-examples",
+     "summary": "This feature's task line and the decision's history.md say the two dead example paths in words instead of quoting them",
+     "class": "within",
+     "why": "The check stays whole and the text gives way to it; both are the session's own words, not the GM's."
     }
    ]
   }

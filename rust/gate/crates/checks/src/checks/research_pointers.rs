@@ -30,7 +30,12 @@ const CURRENT_DIRS: [&str; 6] = [
     "to-download",
 ];
 // PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked
-const VERBATIM: [&str; 2] = ["tests/hooks/fixtures/", "research/source-attempts.jsonl"];
+const VERBATIM: [&str; 3] = [
+    "tests/hooks/fixtures/",
+    "research/source-attempts.jsonl",
+    // each claim's last verdict, its reviewer's note quoting the pointer it was about
+    "docs/process/claims-index.json",
+];
 // PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart
 const REFUSAL_DATA: [&str; 8] = [
     "tests/tooling/test_attempts.py",
@@ -42,7 +47,7 @@ const REFUSAL_DATA: [&str; 8] = [
     "rust/gate/crates/checks/src/checks/research_pointers/tests.rs",
     "rust/gate/crates/checks/src/checks/research_pointers.rs",
 ];
-const FIXTURES: [&str; 23] = [
+const FIXTURES: [&str; 29] = [
     "rust/gate/crates/plan/src/plan/",
     // the claims tools' tests name records of a scratch repository
     "rust/gate/crates/claims_base/src/claims/",
@@ -73,6 +78,13 @@ const FIXTURES: [&str; 23] = [
     "rust/gate/crates/land_filing/src/file_staged/tests/pages.rs",
     // the label scan's tests put a question and a modal of their own in a scratch record
     "rust/gate/crates/registry/src/scan/tests.rs",
+    // these tests' modals and scratch records name questions by no number, `x.html`
+    "rust/gate/crates/registry/src/about/tests.rs",
+    "rust/gate/crates/registry/src/choices/tests.rs",
+    "rust/gate/crates/registry/src/cli/tests.rs",
+    "rust/gate/crates/registry/src/conditions/tests.rs",
+    "rust/gate/crates/trials/src/measure/work_budget_bundle/tests.rs",
+    "rust/mode_a/src/types/tests.rs",
 ];
 const EXEMPT_EXT: [&str; 5] = [".png", ".webp", ".jpg", ".pdf", ".gz"];
 
@@ -80,7 +92,8 @@ fn pattern(text: &str) -> Regex {
     l7r_base::regex::build(text).unwrap()
 }
 
-// The forms every line is asked about.
+// The forms every line is asked about. A path may be followed by a full stop, the end of its sentence, but not by one with a word after
+// it, a longer name's. A question's name with no number is read too, unless it holds a brace, a `$` or a backslash: a template, no name.
 struct Forms {
     question: Regex,
     section: Regex,
@@ -99,16 +112,16 @@ impl Forms {
     fn new() -> Self {
         Self {
             question: pattern(
-                r#"^research/questions/(\d{4}-[^\s"'`)\]<>,;|#*]+?\.html)(?![\w.-])"#,
+                r#"^research/questions/((?:\d{4}-[^\s"'`)\]<>,;|#*]+?|[^\s"'`)\]<>,;|#*{}$\\]+?)\.html)(?![\w-]|\.\w)"#,
             ),
             section: pattern(r"^research/contents\.json#([a-z0-9-]+)"),
             glued: pattern(
                 r"^research/contents\.json#[a-z0-9-]+(?:[A-Z0-9_*{]|<(?!/)|/[^\s)`]|\.md\b|\.html\b)",
             ),
             old_fragment: pattern(
-                r#"^research/((?:[a-z][a-z-]*/)+)(\d{3}-[^\s"'`)\]<>,;|#*]+?\.html)(?![\w.-])"#,
+                r#"^research/((?:[a-z][a-z-]*/)+)(\d{3}-[^\s"'`)\]<>,;|#*]+?\.html)(?![\w-]|\.\w)"#,
             ),
-            old_directory: pattern(r"^research/((?:[a-z][a-z-]*/)*[a-z][a-z-]*)/(?![\w.-])"),
+            old_directory: pattern(r"^research/((?:[a-z][a-z-]*/)*[a-z][a-z-]*)/(?![\w-]|\.\w)"),
             old_page: pattern(
                 r#"^research/(citations/)?((?:[a-z][a-z-]*/)*[A-Za-z][A-Za-z-]*)\.html(?:#[^\s"'`)\]<>,;|]+)?(?![\w/-])"#,
             ),
@@ -593,9 +606,16 @@ fn line_problems(
 // A self-test row: (the line, fixture, refusal data, landed spec, what the first finding must contain, or "" for none).
 type Row = (&'static str, bool, bool, bool, &'static str);
 
-const SELFTEST: [Row; 33] = [
+const SELFTEST: [Row; 40] = [
     ("see research/questions/0412-reservoir-ponds-tameike.html, research/contents.json#water and research/sources/ and research/site/q/x.html", false, false, false, ""),
     ("research/questions/0499-gone.html", false, false, false, "no such question file"),
+    ("it was research/questions/0499-gone.html.", false, false, false, "`research/questions/0499-gone.html` - no such question file"),
+    ("see research/questions/0412-reservoir-ponds-tameike.html. Then research/questions/0499-gone.html.bak", false, false, false, ""),
+    ("research/questions/gone.html", false, false, false, "`research/questions/gone.html` - no such question file"),
+    ("research/questions/{page}.html, research/questions/NNNN-<slug>.html and research/questions/*.html", false, false, false, ""),
+    ("it was research/water/120-reservoir-ponds-tameike.html.", false, false, false, "it is now `research/questions/0412-reservoir-ponds-tameike.html`"),
+    ("kept in research/water/.", false, false, false, "name research/contents.json#water"),
+    ("kept in research/sources/.", false, false, false, ""),
     ("research/contents.json#nowhere", false, false, false, "no such section"),
     ("research/water/120-reservoir-ponds-tameike.html", false, false, false, "it is now `research/questions/0412-reservoir-ponds-tameike.html`"),
     ("research/towns/030-gone.html", false, false, false, "name its question"),
