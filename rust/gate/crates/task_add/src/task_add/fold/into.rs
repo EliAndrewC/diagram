@@ -11,19 +11,24 @@
 // read its plan section before the note was there and may miss it. So the note carries the late mark (`folded::LATE`), and T<n>'s tick
 // keeps the note open as a box of its own (`rust/gate/crates/task_tick/src/tick/late.rs`) rather than archive it unbuilt.
 //
+// WHERE T<n> IS A FILE OF ITS OWN the note goes to the opening of that file's text (`task_view::notes_of`), and no in-flight mark is kept:
+// the tree's lock is held from before it is written until it is kept or gone, as for a task filed so ([`super::super::own_file`]).
+//
 // Before anything is written it is refused only where T<n> is no open box of the feature, or where `FOLD_INTO=` is no task id or comes
 // with `SECTION=` or `RESEARCH=physical`, which a note has no place for.
 
 use std::fmt::Write as _;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use l7r_base::builder_pool;
 use l7r_base::layout::common_dir;
 use l7r_base::py_text::strip;
-use l7r_gate_plan::plan::folded::{at, FOLDED, LATE};
+use l7r_gate_plan::plan::folded::{at, in_file, FOLDED, LATE};
+use l7r_records::features::task_view;
 use l7r_records::features::tasks::line_id;
 
-use super::super::{ended, in_flight, quick, record, released::Released, Insert};
+use super::super::checked::{checked, Put};
+use super::super::{ended, in_flight, quick, record, released::Released, tree_of, Insert};
 use crate::tick::Env;
 use crate::{raised, read_strict, reply, write_file, Reply};
 
@@ -168,6 +173,93 @@ fn flying(root: &Path, d: &Path, into: &str) -> Option<String> {
     Some(format!("{into}'s hand-in {short} waited on its landing"))
 }
 
+fn not_open(into: &str, name: &str) -> String {
+    format!("FOLD_INTO={into} is no open box of {name}'s tasks.md (ticked, withdrawn or never filed): fold it into an open task, or file it as its own without FOLD_INTO=")
+}
+
+// What a filing says of a note under `into` that `late` had in flight, "" where none did.
+fn told_late(into: &str, late: Option<&str>) -> String {
+    late.map_or(String::new(), |who| format!("task-add: {into} is in flight ({who}): its builder read its plan section before this note, so its hand-in may miss it - the note is marked late, and {into}'s tick keeps it open as a box of its own (477 T37); told, not refused\n"))
+}
+
+// A note in the text of its task's own file, at `path`.
+struct FileNote<'a> {
+    note: Note<'a>,
+    path: PathBuf,
+}
+
+impl FileNote<'_> {
+    // The file with its notes as `edit` leaves them.
+    fn edited(&self, edit: impl FnOnce(&str) -> String) -> Result<(), String> {
+        let whole = read_strict(&self.path)?;
+        let text = in_file(&whole, self.note.into, edit)
+            .map_err(|why| format!("{}: {why}", self.path.display()))?;
+        write_file(&self.path, text.as_bytes())
+    }
+
+    // The note written and taken to its end, under the tree's lock.
+    fn filed(
+        &self,
+        (root, d, feature): (&Path, &Path, &str),
+        title: &str,
+        (lines, quick_ok): (&[String], &str),
+        late: Option<&str>,
+        env: Env,
+    ) -> Result<Reply, Reply> {
+        let raise = |why: String| raised("task-add", String::new(), "", &why);
+        let into = self.note.into;
+        let _tree = in_flight::hold(root).map_err(raise)?;
+        let released = tree_of(root, feature, title)?;
+        self.put_back().map_err(raise)?;
+        let rel = self.path.strip_prefix(root).unwrap_or(&self.path);
+        let out = format!(
+            "task-add: folded into {into} - a note in its file {}, no task of its own (477 T26)\n{}",
+            rel.display(),
+            told_late(into, late)
+        );
+        let said = checked(root, self, lines, (out, String::new()), quick_ok).map_err(raise)?;
+        Ok(match released {
+            Some(r) if said.code == 0 => {
+                let what = format!("{into}'s folded note");
+                super::super::released::file(root, (d, &r), &what, said, env)
+            }
+            _ => said,
+        })
+    }
+}
+
+impl Put for FileNote<'_> {
+    fn tid(&self) -> &str {
+        "the note"
+    }
+
+    fn logged(&self) -> String {
+        let name = self.note.d.file_name().unwrap_or_default();
+        format!("{} {} note", name.to_string_lossy(), self.note.into)
+    }
+
+    fn take_out(&self) -> Result<(), String> {
+        self.edited(|notes| notes.replacen(&self.note.line, "", 1))
+    }
+
+    fn put_back(&self) -> Result<(), String> {
+        self.edited(|notes| format!("{notes}{}", self.note.line))
+    }
+
+    // It took no id.
+    fn release(&self) {}
+
+    fn withdrawn(&self) -> &'static str {
+        "taken out of its task's file"
+    }
+
+    fn again(&self) -> String {
+        let name = self.note.d.file_name().unwrap_or_default();
+        let key = l7r_base::names::key_of(&name.to_string_lossy());
+        format!("F={key} FOLD_INTO={}", self.note.into)
+    }
+}
+
 // The finding `title` folded under open `into`'s box. `at` is the tree, the feature's directory and the feature as named; `released` is
 // the tree's state at the start, as a filing's.
 pub(in crate::task_add) fn file(
@@ -179,6 +271,11 @@ pub(in crate::task_add) fn file(
     env: Env,
 ) -> Reply {
     let (root, d, _) = at;
+    let name = d.file_name().unwrap_or_default().to_string_lossy();
+    let own = task_view::file_of(d, into);
+    if own.as_ref().is_some_and(|(_, open)| !open) {
+        return refused(&not_open(into, &name));
+    }
     let late = flying(root, d, into);
     let mark = late
         .as_ref()
@@ -189,10 +286,15 @@ pub(in crate::task_add) fn file(
         into,
         line: format!("{FOLDED}{title}{mark}\n"),
     };
-    let name = d.file_name().unwrap_or_default().to_string_lossy();
+    if let Some((path, _)) = own {
+        let note = FileNote { note, path };
+        return note
+            .filed(at, title, (lines, quick_ok), late.as_deref(), env)
+            .unwrap_or_else(|said| said);
+    }
     let put = match note.put_in() {
         Ok(Some(put)) => put,
-        Ok(None) => return refused(&format!("FOLD_INTO={into} is no open box of {name}'s tasks.md (ticked, withdrawn or never filed): fold it into an open task, or file it as its own without FOLD_INTO=")),
+        Ok(None) => return refused(&not_open(into, &name)),
         Err(why) => return raised("task-add", String::new(), "", &why),
     };
     let held = l7r_records::features::archive::tasks_parts::holding(d, into);
@@ -201,9 +303,7 @@ pub(in crate::task_add) fn file(
         "task-add: folded into {into} - a note under its box in {}, no box of its own (477 T26)\n",
         rel.display()
     );
-    if let Some(who) = &late {
-        let _ = writeln!(out, "task-add: {into} is in flight ({who}): its builder read its plan section before this note, so its hand-in may miss it - the note is marked late, and {into}'s tick keeps it open as a box of its own (477 T37); told, not refused");
-    }
+    out += &told_late(into, late.as_deref());
     let said = note
         .checked(&put, lines, quick_ok, out)
         .unwrap_or_else(|why| raised("task-add", String::new(), "", &why));

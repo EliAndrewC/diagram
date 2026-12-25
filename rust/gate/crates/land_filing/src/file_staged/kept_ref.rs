@@ -10,7 +10,7 @@
 use std::path::Path;
 
 use super::super::branches::{short, tip};
-use super::super::unfinished::git;
+use super::super::unfinished::{git, merge_tree};
 use super::{must, Done};
 
 // The clone's own commit merged with the last held filing's tip, where a filing held something back.
@@ -25,11 +25,10 @@ pub fn from(tree: &Path, head: &str) -> Result<String, String> {
     if git(tree, &["merge-base", "--is-ancestor", &kept, head])?.0 == 0 {
         return Ok(head.to_owned());
     }
-    let (rc, out) = git(tree, &["merge-tree", "--write-tree", head, &kept])?;
-    if rc != 0 {
+    let merge = merge_tree(tree, &[], None, [head, &kept])?;
+    if merge.rc != 0 {
         return Ok(head.to_owned());
     }
-    let of = out.lines().next().unwrap_or_default().trim().to_owned();
     let msg = format!(
         "file-staged: the clone's {} beside its held filing {} (477 T355)",
         short(head),
@@ -37,7 +36,16 @@ pub fn from(tree: &Path, head: &str) -> Result<String, String> {
     );
     must(
         tree,
-        &["commit-tree", &of, "-p", head, "-p", &kept, "-m", &msg],
+        &[
+            "commit-tree",
+            &merge.tree,
+            "-p",
+            head,
+            "-p",
+            &kept,
+            "-m",
+            &msg,
+        ],
     )
 }
 

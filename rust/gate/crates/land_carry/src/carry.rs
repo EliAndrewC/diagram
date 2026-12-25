@@ -68,7 +68,7 @@
 // `--no-commit` is the form a hand-in applies a commit by, [`apply`]: the same rules, the commit laid onto HEAD and left uncommitted,
 // with its own verified end.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 use l7r_gate_core::Reply;
@@ -377,12 +377,36 @@ pub(super) fn kept_at(root: &Path, sha: &str) -> Result<Vec<l7r_lane::task_refs:
         .collect())
 }
 
+// What the rules of a pick's unmerged paths read of its index, read once for them all.
+struct Unmerged {
+    // Each path's base, ours and theirs, for a path all three stages stand of.
+    sides: HashMap<String, Vec<String>>,
+    // The paths of git's union merge.
+    union: HashSet<String>,
+}
+
+impl Unmerged {
+    fn read(root: &Path, paths: &[&String]) -> Result<Self, String> {
+        let stages = |p: &&String| [1, 2, 3].map(|n| format!(":{n}:{p}"));
+        let names: Vec<String> = paths.iter().flat_map(stages).collect();
+        let texts = l7r_gate_plan::plan::blobs(root, &names);
+        let whole = |of: &[Option<String>]| of.iter().cloned().collect::<Option<Vec<_>>>();
+        let sides = paths.iter().zip(texts.chunks_exact(3));
+        Ok(Self {
+            sides: sides
+                .filter_map(|(p, of)| Some(((*p).clone(), whole(of)?)))
+                .collect(),
+            union: ledger::unions(root, paths)?,
+        })
+    }
+}
+
 // One unmerged path resolved by its file's rule: its merged text and the rule's name, or why it is left to a hand. `plan` is the merged
 // plan where `path` is its review record, and `sha` the commit picked.
 fn resolved(
     root: &Path,
     scratch: &Path,
-    path: &str,
+    (path, read): (&str, &Unmerged),
     plan: Option<&str>,
     sha: &str,
 ) -> Result<(String, &'static str), String> {
@@ -399,7 +423,7 @@ fn resolved(
         .extension()
         .is_some_and(|ext| ext == "jsonl");
     // a file of git's union merge, which the pick's failing driver stopped: never left to a hand where all three stages stand
-    let union = ledger::is_union(root, path)?;
+    let union = read.union.contains(path);
     // a file no rule names is still taken where one side's added lines hold the other's ([`added::held_only`]); one that a side lacks, or
     // that is no text, stops for good
     let none = !named && !records && prose.is_none() && !union;
@@ -407,21 +431,17 @@ fn resolved(
     if let Some(done) = crossed::checks_brief(root, path)? {
         return Ok(done);
     }
-    let mut sides = Vec::new();
-    for stage in ["1", "2", "3"] {
-        let (rc, text) = git(root, &["show", &format!(":{stage}:{path}")])?;
-        if rc != 0 || (none && text.contains('\0')) {
-            return Err(if none { NO_RULE } else { ONE_SIDE }.to_owned());
-        }
-        sides.push(text);
-    }
+    let sides = match read.sides.get(path) {
+        Some(sides) if !(none && sides.iter().any(|t| t.contains('\0'))) => sides.clone(),
+        _ => return Err(if none { NO_RULE } else { ONE_SIDE }.to_owned()),
+    };
     // two hand-ins' first ticks each add the pointer line to tasks.md: laid on all three sides, they differ in their boxes alone
     let sides = if tasks_md(path) {
         union::pointed_sides(sides)
     } else {
         sides
     };
-    let rule = |sides: Vec<String>| ruled(root, scratch, path, plan, sha, &sides);
+    let rule = |sides: Vec<String>| ruled(root, scratch, path, plan, (sha, union), &sides);
     // in a merge of two merge bases stage 1 is git's virtual base, so the rule is asked of each real base
     match crossed::by_real_bases(root, path, &sides, &rule)? {
         crossed::Bases::Agreed(text, name) => Ok((text, name)),
@@ -438,7 +458,7 @@ fn ruled(
     scratch: &Path,
     path: &str,
     plan: Option<&str>,
-    sha: &str,
+    (sha, union): (&str, bool),
     sides: &[String],
 ) -> Result<(String, &'static str), String> {
     let spec = |name: &str| spec_file(path, name);
@@ -446,7 +466,6 @@ fn ruled(
     let records = Path::new(path)
         .extension()
         .is_some_and(|ext| ext == "jsonl");
-    let union = ledger::is_union(root, path)?;
     let mut files = Vec::new();
     for (stage, text) in ["1", "2", "3"].iter().zip(sides) {
         let file = scratch.join(stage);

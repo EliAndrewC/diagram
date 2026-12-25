@@ -197,3 +197,5 @@ WAITS ON:
 
 FOR A CORRECTION TASK:
 - S4's line on 0497 stands, and 0497's list of what is missing may name 0544's story-book 48 mon (about 1819).
+
+Task T06, which closes the lines above, is in `qb-handoff-4.md`.

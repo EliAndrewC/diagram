@@ -36,15 +36,15 @@ All read `shared.md` first. Every queue is expected to run one continuation or m
 
 | Queue | KEY | Question | State |
 |---|---|---|---|
-| A | 512a-1 | #46 Q1 | owed |
-| A | 512a-2 | #47 Q2, and #46 Q2's carriage | owed |
-| B | 512b-1 | #46 Q2 | owed |
-| B | 512b-2 | #46 Q3 | owed |
-| B | 512b-3 | #46 Q4 | owed |
-| C | 512c-1 | #47 Q1, fish | owed |
-| C | 512c-2 | #47 Q1, greens, fruit, tofu, seaweed | owed |
-| C | 512c-3 | #47 Q3 | owed |
-| C | 512c-4 | #47 Q4 | owed |
+| A | 512a-1 | #46 Q1 | run 2026-12-24 |
+| A | 512a-2 | #47 Q2, and #46 Q2's carriage | word half read 2026-12-24; meaning half owed |
+| B | 512b-1 | #46 Q2 | run 2026-12-24 |
+| B | 512b-2 | #46 Q3 | run 2026-12-24 |
+| B | 512b-3 | #46 Q4 | word half read 2026-12-24; meaning half owed |
+| C | 512c-1 | #47 Q1, fish | word half read 2026-12-24; meaning half owed |
+| C | 512c-2 | #47 Q1, greens, fruit, tofu, seaweed | word half read 2026-12-24; meaning half owed |
+| C | 512c-3 | #47 Q3 | word half read 2026-12-24; meaning half owed |
+| C | 512c-4 | #47 Q4 | word half read 2026-12-24; meaning half owed |
 
 **Use these commands, not the passes'.** In `TERMS`, `;` parts one set from the next and every word of a set joined by `|` is REQUIRED.
 

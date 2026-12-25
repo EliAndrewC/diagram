@@ -704,7 +704,7 @@ fn batch(
         let left = core::rounds_left_in(root, &[], root.reader());
         let elsewhere = if left > 0 {
             format!(
-                "; {left} owed by other features' pages - name one of them: TRIGGERS=\"<trigger>\""
+                "; {left} owed by other features' pages or left to a running page queue - name one no queue is ruling: TRIGGERS=\"<trigger>\""
             )
         } else {
             String::new()

@@ -24,9 +24,9 @@ impossible, but that none can pass for care: what is left is an edit that shows 
 - `binary_refused`: when the tools moved from Python to Rust, their binaries became entry points as the modules had been. Instead: the
   target, `make hooks-test` for the guards' binary, `make hamlet SPEC=<spec.json>` for a hamlet. The wrappers (`scripts/gates/l7r-gate.sh`,
   `scripts/hooks/l7r-guard.sh`) pass, since they build and drive the binary as a target does. The binary's path given to `stat` or
-  `test`, or bound to a name, runs nothing; the name run as a command is the binary run. The guard falls short here: it knows the
-  binaries by a list of names, and the gate's programs for each area (`l7r-gate-land` and its like) and `l7r-pool` are not on it, so
-  they run unrefused. A fault of the code, filed.
+  `test`, or bound to a name, runs nothing; the name run as a command is the binary run. The gate's
+  programs for each area (`l7r-gate-land` and its like) are known by the form of their names and the others by a list; a test holds
+  both to the programs the workspace builds, since a program added later was once left off and ran unrefused.
 - `makefile_own`: a makefile of two lines is enough to put a make above any command. The guard refuses the option whatever file it
   names, the project's own needing none. Instead: `make <target>` from the repository's root; for an experiment on a scratch makefile,
   `make -C <its directory>`, which passes because the refusals on record were experiments on a scratch makefile, and it runs them

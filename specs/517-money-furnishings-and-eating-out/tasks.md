@@ -10,14 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T01 [kind: docs/map] S1+C1, queue A: floor mats new and re-covered and how often, bedding, window paper (diagram#54 Q1, Q2) (D1, D2, D5-D7; FR-001, FR-003 to FR-012) - briefs/s1-write.md, then briefs/c1-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
-      research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places, grades, sizes and kinds; no question but one tagged `subject=comparative,money` cites a comparative source
-- [ ] T02 [kind: docs/map] S2+C2, queue B: chests, umbrellas, straw sandals and clogs and how long sandals lasted (diagram#54 Q3, Q4) (D1, D3, D5-D7; FR-001, FR-003 to FR-012) - briefs/s2-write.md, then briefs/c2-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
-      research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places, grades, sizes and kinds; no question but one tagged `subject=comparative,money` cites a comparative source
 - [ ] T08 [kind: docs/map] The close, once the three queues, T04 and T06 have landed, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the handoffs' lines, and make impl-check F=517 reports nothing missing (D1, D7; FR-005)
       research: rendering
       verify: `make impl-check F=517` reports nothing missing

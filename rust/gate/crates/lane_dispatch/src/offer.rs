@@ -222,7 +222,7 @@ fn free_walk(
 // the walk's reading and the builder count. Each pick is asked of the handout's own refusal (shared by [`pick`] and [`free_pick`]). It
 // is walked as the session's offer, the run list's picks the lane's runner takes passed over, or as that `runner` walks it. A pick the
 // runner holds back, one built already or, in the runner's walk, one that only ticks others is refused as `Some(None)`, a handout refusal
-// as `Some(Some(_))`. A light task the runner leaves (`policy::run::left_light`) is refused as the light handout refuses one, so that it
+// as `Some(Some(_))`. A research task the runner leaves (`policy::run::left_research`) is refused as the light handout refuses one, so that it
 // is never named in the ground a Rust task is briefed on: the two sets rank apart, and the brief asks no ground for the other's.
 fn walked(
     common: &Path,
@@ -251,8 +251,8 @@ fn walked(
     let mut specs = std::collections::BTreeMap::new();
     let run = runner.and_then(|_| l7r_lane::pool_hold::run::dispatching(common));
     let left = |p: &handout::Pick| {
-        let light = |r| policy::run::left_light(r, pool.lights, &p.key, &p.tasks);
-        !p.repair && run.as_ref().is_some_and(light)
+        let research = |r| policy::run::left_research(r, pool.lights, &p.key, &p.tasks);
+        !p.repair && run.as_ref().is_some_and(research)
     };
     let ticks =
         |p: &handout::Pick| !p.repair && runner.is_some() && pool.lights.ticks(&p.key, &p.tasks);

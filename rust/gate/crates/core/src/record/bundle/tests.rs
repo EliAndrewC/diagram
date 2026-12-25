@@ -18,8 +18,19 @@ pub fn scratch(tag: &str) -> l7r_base::tempdir::TempDir {
     root
 }
 
-// [`scratch`], its repository held in memory.
+// The day a bundle made in a repository of [`held`] is told it is.
+const TODAY: &str = "2026-12-24";
+
+// [`scratch`], its repository held in memory and the day given ([`TODAY`]): no process is started for either.
 pub fn held(tag: &str) -> l7r_base::tempdir::TempDir {
+    crate::spawn::answering(Some(std::rc::Rc::new(|cmd, _| {
+        let day = cmd.get_program() == "date" && cmd.get_args().eq(["+%F"]);
+        day.then(|| std::process::Output {
+            status: std::process::ExitStatus::default(),
+            stdout: format!("{TODAY}\n").into_bytes(),
+            stderr: Vec::new(),
+        })
+    })));
     let root = testkit::held(tag);
     read_besides(&root);
     root

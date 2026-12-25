@@ -12,7 +12,7 @@ use crate::record::owed::{self, answers};
 
 // A record with every kind of owed edit, an assembled registry, and every modal-accuracy unit answered where it stands.
 fn answered(tag: &str) -> l7r_base::tempdir::TempDir {
-    let root = l7r_gate_core::record::testkit::record(tag);
+    let root = l7r_gate_core::record::testkit::held(tag);
     l7r_gate_core::record::testkit::edit_everything(&root);
     assemblable(&root);
     let store = answers::store_in(&l7r_base::env::Rooted::with(&*root, &[]));
@@ -23,7 +23,7 @@ fn answered(tag: &str) -> l7r_base::tempdir::TempDir {
 }
 
 #[test]
-fn a_wording_round_settles_a_later_check_s_answered_unit_and_a_factual_one_does_not() {
+fn a_wording_round_settles_a_later_check_s_answered_unit() {
     let root = answered("apply-edits-wording");
     let form = run(
         &root,
@@ -40,6 +40,10 @@ fn a_wording_round_settles_a_later_check_s_answered_unit_and_a_factual_one_does_
         "{}",
         form.stdout
     );
+}
+
+#[test]
+fn a_factual_round_does_not_settle_a_later_check_s_answered_unit() {
     let root = answered("apply-edits-factual");
     let truth = run(
         &root,
@@ -68,7 +72,7 @@ fn state_with(root: &Path, reply: &str) {
 
 #[test]
 fn an_edit_putting_back_what_an_earlier_round_replaced_is_refused_unless_it_states_the_fact() {
-    let root = l7r_gate_core::record::testkit::record("apply-edits-reversal");
+    let root = l7r_gate_core::record::testkit::held("apply-edits-reversal");
     let was = "More here.";
     let now = "More words here.";
     std::fs::write(root.join(PAGE), page(&root).replace(was, now)).unwrap();
@@ -113,7 +117,7 @@ fn an_edit_putting_back_what_an_earlier_round_replaced_is_refused_unless_it_stat
 
 #[test]
 fn an_edit_that_puts_back_nothing_and_a_tree_with_no_check_state_are_let_through() {
-    let root = l7r_gate_core::record::testkit::record("apply-edits-no-state");
+    let root = l7r_gate_core::record::testkit::held("apply-edits-no-state");
     let fresh = run(
         &root,
         &format!(
@@ -153,13 +157,18 @@ fn format_answered(tag: &str) -> l7r_base::tempdir::TempDir {
     root
 }
 
+// An EDIT of links, a wording one.
+fn links(path: &str, old: &str, new: &str) -> String {
+    edit(path, old, Some(new)).replacen("EDIT ", "EDIT (LINKS) ", 1)
+}
+
+// An EDIT of a truth, a factual one.
+fn truth(path: &str, old: &str, new: &str) -> String {
+    edit(path, old, Some(new)).replacen("EDIT ", "EDIT (TRUTH) ", 1)
+}
+
 #[test]
-fn in_a_mixed_round_a_unit_only_its_wording_edits_moved_settles_and_one_a_factual_edit_moved_does_not(
-) {
-    let links =
-        |p: &str, o: &str, n: &str| edit(p, o, Some(n)).replacen("EDIT ", "EDIT (LINKS) ", 1);
-    let truth =
-        |p: &str, o: &str, n: &str| edit(p, o, Some(n)).replacen("EDIT ", "EDIT (TRUTH) ", 1);
+fn in_a_mixed_round_a_unit_only_its_wording_edits_moved_settles() {
     let root = format_answered("apply-edits-mixed");
     let mixed = run(
         &root,
@@ -178,6 +187,10 @@ fn in_a_mixed_round_a_unit_only_its_wording_edits_moved_settles_and_one_a_factua
         mixed.stdout
     );
     assert!(page(&root).contains("More here, too.") && mixed.code == 0);
+}
+
+#[test]
+fn in_a_mixed_round_a_unit_a_factual_edit_moved_does_not_settle() {
     let root = format_answered("apply-edits-mixed-factual");
     let factual = run(
         &root,
@@ -212,7 +225,7 @@ fn state_noting(root: &Path, reply: &str, edited: Option<&[&str]>) {
 // over because the dispatch's own list names another file - and a round of the file, or one with no list, still refuses.
 #[test]
 fn only_the_rounds_of_the_report_s_own_files_are_read_and_those_still_refuse() {
-    let root = l7r_gate_core::record::testkit::record("apply-edits-bearing");
+    let root = l7r_gate_core::record::testkit::held("apply-edits-bearing");
     let (was, now) = ("More here.", "More words here.");
     std::fs::write(root.join(PAGE), page(&root).replace(was, now)).unwrap();
     let round = format!("record-format: 0094 - 1\n{}", edit(PAGE, was, Some(now)));

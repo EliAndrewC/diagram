@@ -30,14 +30,14 @@ All six read `shared.md` first. Each queue is expected to run one continuation o
 
 | Queue | KEY | Question | State |
 |---|---|---|---|
-| A | 515a-1 | #52 Q1 | owed |
-| A | 515a-2 | #52 Q2 | owed |
-| A | 515b-1 | #52 Q3 | owed |
-| A | 515b-2 | #52 Q4 | owed |
-| B | 515c-1 | #53 Q1 | owed |
-| B | 515c-2 | #53 Q2 | owed |
-| B | 515d-1 | #53 Q3 | owed |
-| B | 515d-2 | #53 Q4 | owed |
+| A | 515a-1 | #52 Q1 | word half run and read 2026-12-24 (0492, 0507: two villages' nails and a sword hall's); meaning half not run |
+| A | 515a-2 | #52 Q2 | word half run and read 2026-12-24 (nothing further); meaning half not run |
+| A | 515b-1 | #52 Q3 | word half run and read 2026-12-24 (nothing further); meaning half not run |
+| A | 515b-2 | #52 Q4 | word half run and read 2026-12-24 (0515: a stage tinker's 300 mon, a smith's bail); meaning half not run |
+| B | 515c-1 | #53 Q1 | run whole 2026-12-24 (f1-handoff.md) |
+| B | 515c-2 | #53 Q2 | run whole 2026-12-24 (f1-handoff.md) |
+| B | 515d-1 | #53 Q3 | run whole 2026-12-24 (f1-handoff.md) |
+| B | 515d-2 | #53 Q4 | run whole 2026-12-24 (f1-handoff.md) |
 
 **Use these commands, not the passes'** (the passes spell the keys otherwise). In `TERMS`, `;` parts one set from the next and every word of a set joined by `|` is REQUIRED.
 

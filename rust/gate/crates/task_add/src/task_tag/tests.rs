@@ -192,3 +192,37 @@ fn a_box_in_a_rolled_over_tasks_part_is_tagged_there() {
     assert!(part.contains("- [ ] T03 [bugfix] three\n"), "{part}");
     assert_eq!(std::fs::read_to_string(d.join("tasks.md")).unwrap(), open);
 }
+
+// A task that is a file of its own is tagged in its header, and read as its class by the policy.
+#[test]
+fn a_task_s_own_file_is_tagged_in_its_header() {
+    let dir = repo("task-tag-file");
+    let root = root_of(&dir);
+    let own = |id: &str| format!("---\nid: F9001.{id}\ntitle: a step\n---\n\nWhy.\n");
+    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 one\n");
+    put(&root, "specs/9001-x/tasks/F9001.T02.md", &own("T02"));
+    put(&root, "specs/9001-x/tasks/closed/F9001.T03.md", &own("T03"));
+    put(&root, "specs/9001-x/tasks/F9001.T04.md", "no header\n");
+    let tag = |task: &str, tag: &str| ask(&root, &["9001", task, tag]);
+    for class in ["bugfix", "blocking"] {
+        let said = tag("T02", class);
+        assert_eq!(said.code, 0, "{}", said.stderr);
+        let told = format!("9001 T02 tagged [{class}] in specs/9001-x/tasks/F9001.T02.md");
+        assert!(said.stdout.contains(&told), "{}", said.stdout);
+    }
+    let d = root.join("specs/9001-x");
+    let text = std::fs::read_to_string(d.join("tasks/F9001.T02.md")).unwrap();
+    assert!(text.contains("bugfix: yes\nblocking: yes\n---\n"), "{text}");
+    let open = l7r_records::features::task_view::open_tasks(&d);
+    let line = open.lines().find_map(|l| l.strip_prefix("- [ ] T02 "));
+    assert!(l7r_queue::builder_queue::policy::blocking(line.unwrap()));
+    assert!(tag("T02", "bugfix").stdout.contains("nothing written"));
+    for (task, why) in [
+        ("T03", "T03 is finished"),
+        ("T04", "its first line is not `---`"),
+    ] {
+        let said = tag(task, "bugfix");
+        assert_eq!(said.code, 2);
+        assert!(said.stderr.contains(why), "{}", said.stderr);
+    }
+}

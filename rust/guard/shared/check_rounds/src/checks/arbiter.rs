@@ -916,6 +916,8 @@ pub fn sweep_own(common: &Path, who: Who) -> Result<(), String> {
 
 mod batch;
 pub use batch::{batch_triggers, batch_triggers_in, queue_of, rounds_left_in};
+mod queues;
+pub use queues::Queues;
 mod ended;
 pub use ended::{sweep_ended, ENDED_S};
 mod ruled;

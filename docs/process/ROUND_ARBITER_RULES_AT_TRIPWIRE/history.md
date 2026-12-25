@@ -70,7 +70,9 @@
   finished rulings were refused over other features' rounds (`ask:510c-source-reader-cap-0449`, `ask:512-stone-third-rounds` and
   `ask:518-0547-source-reader-3`, the last over 48 of them).
 - **Taken**: `ruling_binds` by feature and page queue, a row naming its queue where a pages tree filed it; the prompt's owed line
-  leaves a running queue's rounds to it.
+  leaves a running queue's rounds to it, and so does a batch made outside the pages trees: a row that names no queue goes
+  with every queue's of its feature, so the coordinator's batch still took in rounds a running queue was ruling. One named in `TRIGGERS=` is no exception: its
+  hold ends with the queue's own ruling, or with the queue.
 - **Reopens**: one cause ruled differently in two queues' batches.
 
 ## A quote-check fix that keeps failing (2026-10-19, 399 FR-002 to FR-004, FR-006)
@@ -83,6 +85,16 @@
 - **Taken**: `quote_fix_held`, counted per footnote across sessions and landings, `HOLD_AT` 2; a footnote flagged twice
   unchanged not held, for the reasons why.md gives.
 - **Reopens**: a footnote held where no fix was tried.
+
+## One trigger a page and round, not one a footnote (2026-12-24, 526 T75)
+
+- **Weighed**: a trigger for each footnote flagged twice, as 399 built it, against one for the page naming them all, after the
+  hold stopped question 0486's already allowed read about 10 minutes for a second footnote (the `tooling_fix` of
+  `round:quote-check|q:0486@4`, `specs/514-money-debt-and-clothing-care/arbiter.jsonl`).
+- **Rejected**: naming only the footnotes the refused bundle carries, since a page's notes may go out in several bundles of a
+  round, each then opening a trigger.
+- **Taken**: `quote_fix_held`, one trigger for every footnote of the page flagged `HOLD_AT` rounds running.
+- **Reopens**: a page ruled twice in one round.
 
 ## A ruling: a row of the GM's review, or the arbiter's own record (2026-10-26, 432 T02)
 

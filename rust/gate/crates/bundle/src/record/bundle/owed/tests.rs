@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 
 use super::*;
-use crate::record::bundle::tests::scratch;
+use crate::record::bundle::tests::held as scratch;
 use crate::record::testkit::{edit_everything, put};
 
 fn unit(slug: &str, occasion: &str) -> Unit {
