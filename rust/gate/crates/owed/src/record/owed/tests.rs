@@ -465,6 +465,16 @@ fn the_entry_drift_report_runs_in_process() {
     assert!(entry_report(&mut Delta::new(&root)).is_err());
     std::fs::remove_file(root.join("entry-lines.json")).unwrap();
     assert!(entry_report(&mut Delta::new(&root)).unwrap().is_empty());
+    // a program asks the report itself, whatever the record names
+    put(&root, "entry-lines.json", "[\"named\"]");
+    let asked = || entry_report(&mut Delta::new(&root)).unwrap();
+    assert_eq!(
+        (
+            asked().len(),
+            l7r_gate_core::program::as_program(asked).len()
+        ),
+        (1, 0)
+    );
     // a tree with no modal files is a tree with no engine: refused
     put(&root, "entry-real", "");
     std::fs::remove_dir_all(root.join(crate::record::modals::MODALS)).unwrap();

@@ -23,15 +23,8 @@ pub fn text() -> String {
         .unwrap_or_default()
 }
 
-#[cfg(not(any(test, feature = "testkit")))]
 fn process() -> Option<String> {
-    std::env::var(VAR).ok()
-}
-
-// a test build reads no process variable: each test names its message on its own thread
-#[cfg(any(test, feature = "testkit"))]
-fn process() -> Option<String> {
-    None
+    crate::program::env(VAR)
 }
 
 // `f` run with the pending message given as `message` on this thread only, in place of [`VAR`]; the one given before is restored
@@ -46,6 +39,15 @@ pub fn with<R>(message: &str, f: impl FnOnce() -> R) -> R {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // a program built with `testkit` on reads what its caller hands it; a test, never
+    #[test]
+    fn a_program_reads_the_process_s_message() {
+        std::env::set_var(VAR, "from the hand-in");
+        assert_eq!(text(), "");
+        assert_eq!(crate::program::as_program(text), "from the hand-in");
+        std::env::remove_var(VAR);
+    }
 
     #[test]
     fn a_message_given_is_read_on_its_thread_and_the_prior_one_restored() {

@@ -77,19 +77,16 @@ pub fn landing() -> bool {
     env(LANDING).is_some_and(|v| !v.is_empty())
 }
 
-#[cfg(any(test, feature = "testkit"))]
 fn env(name: &str) -> Option<String> {
-    GIVEN.with(|g| match &*g.borrow() {
-        Some((build, _, _)) if name == ENV => build.clone(),
-        Some((_, _, tree)) if name == TREE => tree.clone(),
-        Some((_, landing, _)) => landing.then(|| "1".to_owned()),
-        None => None,
-    })
-}
-
-#[cfg(not(any(test, feature = "testkit")))]
-fn env(name: &str) -> Option<String> {
-    std::env::var(name).ok()
+    #[cfg(any(test, feature = "testkit"))]
+    if let Some((build, landing, tree)) = GIVEN.with(|g| g.borrow().clone()) {
+        return match name {
+            ENV => build,
+            TREE => tree,
+            _ => landing.then(|| "1".to_owned()),
+        };
+    }
+    crate::program::env(name)
 }
 
 // `f` run with the build's id `build` handed in and the landing's flag `landing`, on this thread only (a test's environment).

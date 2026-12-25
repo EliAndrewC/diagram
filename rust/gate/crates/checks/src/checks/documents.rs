@@ -73,7 +73,7 @@ fn dirs_under(dir: &Path) -> Vec<PathBuf> {
 }
 
 // Every file at any depth under `dir` whose name ends in `suffix`, sorted.
-fn files_under(dir: &Path, suffix: &str) -> Vec<PathBuf> {
+pub(super) fn files_under(dir: &Path, suffix: &str) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = dirs_under(dir)
         .iter()
         .flat_map(|d| files_in(d, suffix))

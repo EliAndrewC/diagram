@@ -18,6 +18,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use super::{manifests, uncommented};
+use crate::checks::documents::files_under;
 
 // PROCESS: RUST_BUILD_SETTINGS.one_feature_set
 // A feature that is NOT one set across the workspace, on purpose: the crate, the feature, and the directory whose crates alone are held
@@ -200,10 +201,41 @@ fn problems(crates: &BTreeMap<String, Crate>) -> Vec<String> {
     out
 }
 
-// The scan over every manifest under `root/rust`.
+// THE ONE PLACE THAT ASKS THE COMPILER WHETHER THE TESTS' FEATURE IS OFF. A builder's own program is built with it on (`program.rs`), so
+// code that is a program's only where it is off would leave that program judging as a test does: no delta base, no pending message.
+const PROGRAM: &str = "rust/gate/crates/core/src/program.rs";
+
+// Each source under `root/rust` that says so elsewhere, with the mend.
+fn asked_of_the_compiler(root: &Path) -> Vec<String> {
+    let mut bad = Vec::new();
+    for path in files_under(&root.join("rust"), ".rs") {
+        let name = path
+            .strip_prefix(root)
+            .unwrap_or(&path)
+            .display()
+            .to_string();
+        if name == PROGRAM {
+            continue;
+        }
+        let text = std::fs::read_to_string(&path).unwrap_or_default();
+        for (at, line) in text.lines().enumerate() {
+            let line = line.trim();
+            if line.starts_with("#[cfg(not(") && line.contains("feature = \"testkit\"") {
+                bad.push(format!(
+                    "{name}:{}: code for programs alone is told from a test's at run time, by `l7r_gate_core::program::real()` or `env()`: a builder's own program is built with `testkit` on and would lack this",
+                    at + 1
+                ));
+            }
+        }
+    }
+    bad
+}
+
+// The scan over every manifest under `root/rust`, and over the sources beside them.
 pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
     let crates = read_all(root);
     let mut bad = problems(&crates);
+    bad.extend(asked_of_the_compiler(root));
     // PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted
     if crates.len() <= 30 {
         bad.push(format!(
@@ -295,5 +327,29 @@ mod tests {
         assert!(got[0].starts_with(
         "rust/guard/shared/base/Cargo.toml: its test build compiles l7r_base without `test-env`"
     ));
+    }
+
+    // Asserts RUST_BUILD_SETTINGS.one_feature_set.
+    #[test]
+    fn code_a_program_alone_has_is_refused_but_where_the_two_are_told_apart() {
+        let root = l7r_base::tempdir::TempDir::new("feature-sets-apart");
+        let off = "#[cfg(not(any(test, feature = \"testkit\")))]\nfn a() {}\n";
+        for (name, text) in [
+            (PROGRAM, off),
+            ("rust/gate/a.rs", off),
+            ("rust/gate/notes.md", off),
+            (
+                "rust/gate/b.rs",
+                "#[cfg(any(test, feature = \"testkit\"))]\nfn b() {}\n",
+            ),
+        ] {
+            let path = root.join(name);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, text).unwrap();
+        }
+        let bad = asked_of_the_compiler(&root);
+        assert_eq!(bad.len(), 1, "{bad:#?}");
+        assert!(bad[0].starts_with("rust/gate/a.rs:1: "));
+        assert!(scan(&root).contains(&bad[0]));
     }
 }

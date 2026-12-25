@@ -3,6 +3,7 @@
 use l7r_gate_core::own_tool;
 
 fn main() {
+    l7r_gate_core::program::started();
     let args: Vec<String> = std::env::args().skip(1).collect();
     let reply = own_tool::run(|| l7r_gate_rustc::rustc::cli(&args));
     print!("{}", reply.stdout);

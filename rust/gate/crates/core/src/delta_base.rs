@@ -88,15 +88,8 @@ fn env() -> Option<String> {
     GIVEN.with(|g| g.borrow().clone()).or_else(process)
 }
 
-#[cfg(not(any(test, feature = "testkit")))]
 fn process() -> Option<String> {
-    std::env::var(VAR).ok()
-}
-
-// a test build reads no process variable: each test names its base on its own thread
-#[cfg(any(test, feature = "testkit"))]
-fn process() -> Option<String> {
-    None
+    crate::program::env(VAR)
 }
 
 // `f` run with the base given as `base` on this thread only, in place of [`VAR`]: for the claims door's in-process call and for

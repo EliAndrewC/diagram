@@ -1,5 +1,21 @@
-use super::{answering, answering_in, is_gate, LAND, MEASURE};
+use super::{answering, answering_in, as_program, env, is_gate, real, LAND, MEASURE};
 use std::path::Path;
+
+// A test takes nothing from the process it runs in, and code run as a program does; `started` is asked of the programs themselves,
+// since it holds for the whole process.
+#[test]
+fn a_program_reads_its_process_and_a_test_does_not() {
+    let seen = || {
+        (
+            real(),
+            env("PATH").is_some(),
+            crate::record::bundle::default_root() == Path::new("/tmp/l7r-check"),
+        )
+    };
+    assert_eq!(seen(), (false, false, false));
+    assert_eq!(as_program(seen), (true, true, true));
+    assert_eq!(seen(), (false, false, false));
+}
 
 // A verb of another area is asked through the launcher, never of the program that has no such subcommand.
 #[test]

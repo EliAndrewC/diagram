@@ -9,8 +9,8 @@ Which copy a call runs is `HOOK_AND_GUARD_BRANCH`'s to say; this is when one is 
 - `rebuilt_on_program_change`: a change of comments or blank lines, of a file cargo did not compile the tools from, or of the test module that
   ends a file takes the kept build over.
 - `none_built_ahead`: no tool is built for `staging`'s tip before a call asks for one. `develop`'s are refreshed as it moves.
-- `builder_build_cheap`: where a builder's tree does compile a tool, it is the `dev` profile, kept in no store. The drawing programs keep the
-  `tool` profile.
+- `builder_build_cheap`: where a builder's tree does compile a tool, it is the `dev` profile, kept in no store. A gate verb compiles its area's
+  program alone, from the crates the tree's tests compiled. The drawing programs keep the `tool` profile.
 - `hung_build_cut`: a build of the guard that is still wanted is ended only where it hangs: its cargo has written no file for
   10 minutes (a GUESS). The next call builds again.
 - `build_ends_with_run`: a build of the guard made for a run of the hook suites ends two minutes (a GUESS) after that run is gone, waiting or

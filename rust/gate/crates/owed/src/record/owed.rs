@@ -270,18 +270,11 @@ fn entry_report(delta: &mut Delta) -> Result<Vec<String>, Fail> {
     entry_lines(delta)
 }
 
-// The entry-drift report's lines.
-#[cfg(not(any(test, feature = "testkit")))]
-fn entry_lines(delta: &mut Delta) -> Result<Vec<String>, Fail> {
-    super::entry::owed_in(delta)
-}
-
-// The report as the tests see it, those of this crate and, through the `testkit` feature, of the crates above it: their scratch records
-// hold a few modals and not the whole registry, on which the real report would fail. A scratch record names its lines in
+// The entry-drift report's lines. A program's are the report's own. The tests of this crate and of the crates above it see others: their
+// scratch records hold a few modals and not the whole registry, on which the real report would fail. A scratch record names its lines in
 // `entry-lines.json`, or asks for the real report with a file `entry-real`; else there are none. `entry.rs` tests the report itself.
-#[cfg(any(test, feature = "testkit"))]
 fn entry_lines(delta: &mut Delta) -> Result<Vec<String>, Fail> {
-    if delta.root().join("entry-real").exists() {
+    if l7r_gate_core::program::real() || delta.root().join("entry-real").exists() {
         return super::entry::owed_in(delta);
     }
     match std::fs::read_to_string(delta.root().join("entry-lines.json")) {

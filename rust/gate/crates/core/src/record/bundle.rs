@@ -13,20 +13,15 @@ use crate::record::repo::{fail, Fail};
 use crate::Reply;
 
 // Where a bundle goes by default: outside the repository, so that no `CLAUDE.md` sits above it for the agent to load.
-#[cfg(not(any(test, feature = "testkit")))]
 const DEFAULT_ROOT: &str = "/tmp/l7r-check";
 
-#[cfg(not(any(test, feature = "testkit")))]
+// [`DEFAULT_ROOT`]; for a test, its process's own shared directory (`beside_binary`), so that a test of the default never writes among a
+// session's real bundles. `make rust-test` removes it with the rest of the run's temp directory.
 #[must_use]
 pub fn default_root() -> PathBuf {
-    PathBuf::from(DEFAULT_ROOT)
-}
-
-// The tests' default directory, so that a test of the default never writes among a session's real bundles. It is the test process's
-// own shared directory (`beside_binary`), which `make rust-test` removes with the rest of the run's temp directory.
-#[cfg(any(test, feature = "testkit"))]
-#[must_use]
-pub fn default_root() -> PathBuf {
+    if crate::program::real() {
+        return PathBuf::from(DEFAULT_ROOT);
+    }
     static ROOT: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
     ROOT.get_or_init(|| l7r_base::tempdir::beside_binary("l7r-check-tests"))
         .clone()

@@ -89,3 +89,10 @@
   - `measurements/results/2026-12-25T05-15-27Z/` - the settings as the card has them, one linker line, and no crate's lint table differing:
     69 crates take the workspace's and 21 hold a table of their own with the same words.
 - **Reopens**: a build setting found in these files that the card does not hold.
+
+## A program is told from a test at run time (2026-12-25, S134)
+
+- **Weighed**: `cfg(not(... testkit ...))` for what a program alone does, as five sources had it; or a flag the program's `main` sets.
+- **Rejected**: the `cfg`: a builder's own program is now built with the tests' features, and would have read no delta base.
+- **Taken**: the flag, `rust/gate/crates/core/src/program.rs`; `one_feature_set`'s scan refuses the `cfg` elsewhere.
+- **Reopens**: a program of the gate that must be built without the tests' features.

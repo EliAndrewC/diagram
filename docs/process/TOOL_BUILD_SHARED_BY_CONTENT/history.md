@@ -130,3 +130,12 @@
   wrapper.
 - **Taken**: `build_ends_with_run`, two minutes; `hung_build_cut` says so.
 - **Reopens**: a run made again that found its build ended, or a guard build seen past two minutes after its run.
+
+## A builder's own program is made from its tests' build (2026-12-25, S134)
+
+- **Weighed**: a test the builder names, run over the real tree; or the area's small program, built with the features the tests are. 524 T71
+  waited 693 s for a whole gate, to run one check. Its area's program took 331 s, 26 crates compiled again for the tests' `testkit` feature;
+  with that feature on, 15 s and 4 units (observed 2026-12-25, method: the builds' rows in the event log).
+- **Rejected**: the named test: `make rust-test` hands a test no delta, keeps its green and shows none of its output.
+- **Taken**: `builder_build_cheap`, the setting `L7R_GATE_OWN_BUILD=1` unchanged. A program so built is told from a test at run time.
+- **Reopens**: a builder's own program that judged otherwise than the shared build of the same code.

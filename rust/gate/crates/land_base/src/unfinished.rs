@@ -119,22 +119,15 @@ thread_local! {
     static UNSTARTABLE: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
 }
 
-// The program git subcommand `sub` is started as: `git`.
-#[cfg(not(any(test, feature = "testkit")))]
-#[must_use]
-pub fn program(_sub: &str) -> &'static str {
-    "git"
-}
-
 // The program git subcommand `sub` is started as: `git`, or a path that cannot start while [`unstartable`] names `sub`.
-#[cfg(any(test, feature = "testkit"))]
+#[cfg_attr(not(feature = "testkit"), allow(unused_variables))]
 #[must_use]
 pub fn program(sub: &str) -> &'static str {
+    #[cfg(any(test, feature = "testkit"))]
     if UNSTARTABLE.with(|u| u.borrow().as_deref() == Some(sub)) {
-        "/nonexistent/l7r-git"
-    } else {
-        "git"
+        return "/nonexistent/l7r-git";
     }
+    "git"
 }
 
 // What `run` returned, every start of git subcommand `sub` on this thread failing while it ran: a start's failure mid-step, which no

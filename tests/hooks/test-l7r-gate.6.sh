@@ -43,7 +43,7 @@ develop() {
 cat > "$TMP/cargo-own" <<'EOF'
 #!/usr/bin/env bash
 echo own >> "$OWN_CALLS"
-d=tool said=own; case "$*" in *"--profile dev"*) d=debug said=cheap ;; esac
+d=tool said=own; case "$*" in *"--profile dev "*" --examples") d=debug said=cheap ;; esac  # from the tests' own build (S134)
 mkdir -p "$CARGO_TARGET_DIR/$d"
 for b in l7r-gate l7r-rust; do printf '#!/usr/bin/env bash\necho "%s $*"\n' "$said" > "$CARGO_TARGET_DIR/$d/$b"; chmod +x "$CARGO_TARGET_DIR/$d/$b"; done
 EOF

@@ -75,6 +75,20 @@ is "the run's fresh l7r-gate takes an area's verb" "l7r-gate check," "$(L7R_GATE
 # a guard's ask after its first names the tree's own l7r-gate fresh (`l7r_base::tool`'s GATE_FRESH), which an edit since left stale:
 # the area's program answers, never that binary
 is "a guard's named l7r-gate: the area's program" "l7r-gate-checks check," "$(L7R_GATE_FRESH="$TMP/target/tool/l7r-gate" run check),$(built)"
+# THE LANE'S RUNNER NAMES DEVELOP'S KEPT l7r-gate TO EVERY BUILDER IT STARTS (S134): that build answers a plain call, but where the tree is
+# to build its own - asked by the setting, or no kept build answers - its area's program is built, not the whole gate
+mkdir -p "$TMP/tools/good.1"; ln -s good.1 "$TMP/tools/good"
+printf '#!/usr/bin/env bash\necho "kept $1"\n' > "$TMP/tools/good.1/l7r-gate"; chmod +x "$TMP/tools/good.1/l7r-gate"
+is "a kept l7r-gate named: it answers" "kept check," "$(L7R_GATE_FRESH="$TMP/tools/good.1/l7r-gate" run check),$(built)"
+for at in good good.1; do
+  sleep 0.05; echo edit >> "$A/rust/gate/crates/checks/src/lib.rs"
+  is "...as $at, the tree's own build asked: the area's program" "l7r-gate-checks check,l7r-gate-checks," \
+    "$(L7R_GATE_OWN_BUILD=1 L7R_GATE_FRESH="$TMP/tools/$at/l7r-gate" run check),$(built)"
+done
+is "...asked for a verb no area takes: the tree's own l7r-gate" "l7r-gate x,l7r-gate," "$(L7R_GATE_OWN_BUILD=1 L7R_GATE_FRESH="$TMP/tools/good.1/l7r-gate" run x),$(built)"
+sleep 0.05; echo edit >> "$A/rust/gate/crates/checks/src/lib.rs"
+is "...and no kept build answers: the area's program" "l7r-gate-checks check,l7r-gate-checks," "$(L7R_GATE_FRESH="$TMP/tools/good/l7r-gate" run check),$(built)"
+rm -r "$TMP/tools/good" "$TMP/tools/good.1"
 
 # 5. THE STORE KEYS EACH PROGRAM APART (scripts/hooks/lib/tool-store.sh): the builds above were kept, each under its own key, so a
 # fresh target at the commit, and a second tree, are served both programs, none built

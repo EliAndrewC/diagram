@@ -31,7 +31,7 @@ BIN="$TARGET/tool/l7r-gate"
 # THE RUST CHECKS ARE THEIR OWN PROGRAM (feature 449 T93): `rust <cmd>` runs `l7r-rust`, built from
 # crates/{core,comments,tree,rustc,rustc_base,memory} alone, so an edit of claims (say) no longer rebuilds the release `l7r-gate` before
 # `make rust-test` runs a test - 9.4 s of a claims edit's 15.5 s, 40 s of a core edit's 49 s (T92's after-figures, observed 2026-11-11).
-PKG=(-p l7r_gate)
+PKG=(-p l7r_gate --bin l7r-gate)
 SOURCES=("$TREE"/rust/gate)
 # the guard crates, which every binary but the hamlet driver builds on (its arm empties this, 462 T591); walked beside SOURCES
 GUARD_SRC=("$TREE"/rust/guard)
@@ -135,22 +135,28 @@ gate_program() {
   esac
 }
 SHARED=${BIN##*/} GATE_AREA= TAG=
+# gate_area <verb>: BIN, PKG, TAG and SOURCES made the program of <verb>'s area, where it has one
+gate_area() {
+  gate_program "$1"
+  # a tree from before the split has no program to build: its l7r-gate answers
+  [ -e "$TREE/rust/gate/programs/$GATE_AREA/Cargo.toml" ] || GATE_AREA=
+  [ -n "$GATE_AREA" ] || return 0
+  BIN="$TARGET/tool/l7r-gate-$GATE_AREA"; PKG=(-p "l7r_gate_program_$GATE_AREA" --bin "l7r-gate-$GATE_AREA") TAG=.$GATE_AREA
+  declare -F tools_closure > /dev/null || . "$HERE/../hooks/lib/tool-source.sh"
+  tools_closure "$TREE" "rust/gate/programs/$GATE_AREA"; SOURCES=("${TOOLS_PATHS[@]}")
+}
 if [ "$BIN" = "$TARGET/tool/l7r-gate" ]; then
-  gate_program "${1:-}"
+  whole=
   # the fresh l7r-gate a run names answers every verb itself: hooks-test's (`L7R_GATE_FRESH_ALL`, the Makefile's), or a kept shared
   # build the arms below exported; a tree's own l7r-gate a guard names after its first ask (`l7r_base::tool`'s `GATE_FRESH`) does
   # not, since an area's program, not it, was what that ask built
+  # A call that asked for the tree's own build is handed none: the lane's runner starts every builder with develop's l7r-gate named
+  # here, and an own build of one check compiled the whole gate, 70 crates, for it (S134)
   case ${L7R_GATE_FRESH:-} in
-    "${L7R_TOOLS_DIR:-$real/.cache/l7r-tools}"/good*/l7r-gate) [ -x "$L7R_GATE_FRESH" ] && GATE_AREA= ;;
-    */l7r-gate) [ -n "${L7R_GATE_FRESH_ALL:-}" ] && [ -x "$L7R_GATE_FRESH" ] && GATE_AREA= ;;
+    "${L7R_TOOLS_DIR:-$real/.cache/l7r-tools}"/good*/l7r-gate) [ -x "$L7R_GATE_FRESH" ] && [ -z "${L7R_GATE_OWN_BUILD:-}" ] && whole=1 ;;
+    */l7r-gate) [ -n "${L7R_GATE_FRESH_ALL:-}" ] && [ -x "$L7R_GATE_FRESH" ] && whole=1 ;;
   esac
-  # a tree from before the split has no program to build: its l7r-gate answers
-  [ -e "$TREE/rust/gate/programs/$GATE_AREA/Cargo.toml" ] || GATE_AREA=
-  if [ -n "$GATE_AREA" ]; then
-    BIN="$TARGET/tool/l7r-gate-$GATE_AREA"; PKG=(-p "l7r_gate_program_$GATE_AREA" --bin "l7r-gate-$GATE_AREA") TAG=.$GATE_AREA
-    declare -F tools_closure > /dev/null || . "$HERE/../hooks/lib/tool-source.sh"
-    tools_closure "$TREE" "rust/gate/programs/$GATE_AREA"; SOURCES=("${TOOLS_PATHS[@]}")
-  fi
+  [ -n "$whole" ] || gate_area "${1:-}"
 fi
 # the run's fresh binary (`L7R_GATE_FRESH`) in a builder's tree is its cheap one, below
 [ "${L7R_GATE_FRESH:-}" != "$TARGET/cheap/${BIN##*/}" ] || BIN=$L7R_GATE_FRESH
@@ -369,7 +375,7 @@ run_it() {
 }
 case ${L7R_GATE_FRESH:-} in
   "${L7R_TOOLS_DIR:-$real/.cache/l7r-tools}"/good.*/"${BIN##*/}")
-    { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$SHARED" = l7r-rust ]; } && [ -x "$L7R_GATE_FRESH" ] \
+    [ -z "${L7R_GATE_OWN_BUILD:-}" ] && { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$SHARED" = l7r-rust ]; } && [ -x "$L7R_GATE_FRESH" ] \
       && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; } && RUN=$L7R_GATE_FRESH ;;
 esac
 # L7R_GATE_AS_BUILT=1 runs a build there is, waiting for none and making none: the tree's own where it is current, else the newest kept
@@ -514,6 +520,8 @@ elif stale; then
   STORE_PLAIN=1  # PROCESS: NONE - the build below clears the compiler flags itself (`plain`)
   . "$HERE/../hooks/lib/tool-store.sh"
   ! tools_no_compile "$TREE" "$SHARED" || exit 1
+  # no kept build answers and the tree is to build its own (a check it adds): its area's program, though a run named l7r-gate (S134)
+  if [ "$BIN" = "$TARGET/tool/l7r-gate" ] && [ -z "${L7R_GATE_FRESH_ALL:-}" ]; then gate_area "${1:-}"; RUN=$BIN; fi
   # A BUILDER'S OWN BUILD IS THE CHEAP ONE (the GM, 2026-12-23: "We should **definitely** not have builders use the same fast-running
   # slow-to-build version we all use for tools"): the dev profile, whose crates the tree's own test builds have mostly compiled
   # (`<target>/debug`), copied to `<target>/cheap/`, never `tool/`: so no store keeps it, and nothing that shares or adopts a build
@@ -521,6 +529,10 @@ elif stale; then
   # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap
   CHEAP= PROFILE=tool OUT=tool
   if [ -n "${TOOLS_CLONE:-}" ] && { gate_like || [ "$SHARED" = l7r-rust ] || [ -n "$SIDE" ]; } && tools_builder_tree "$TREE"; then
+    # THE TEST BUILD THAT STANDS IS WHAT IT IS MADE FROM (S134): `--examples`, of which no program has one, makes cargo count the
+    # dev-dependencies' features (`testkit`), the set the tree's tests compiled every crate with. Without it each was compiled again:
+    # 26 crates in 331 s for the checks' program, against 4 in 15 s. Which of the two runs, a test or a program: `rust/gate/crates/core/src/program.rs`
+    [ -n "$SIDE" ] || PKG+=(--examples)
     CHEAP=1 PROFILE=dev OUT=debug BIN="$TARGET/cheap/${BIN##*/}"; RUN=$BIN; mkdir -p "$TARGET/cheap"
     stale || run_it "$@"
   fi

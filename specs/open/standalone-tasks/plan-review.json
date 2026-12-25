@@ -216,6 +216,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S134 (a builder's own program was the whole gate, compiled apart from the tree's tests)": {
+   "sha256": "8ab55049b286c1bbb11f4c8eeb4cbe3f7bdbd5b8580f8a7af85537c7404082ee",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S134 Approach (checklist part A)": {
+   "sha256": "50efb2f788b89e355dd9c9a88fce377c5d4651dbeb819137c6a68bcc7cbb9c14",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1698,6 +1710,76 @@
      "summary": "New since the last round: what a command stages under GIT_INDEX_FILE naming the tree's own index is now kept in that index, where it was lost; held by its step",
      "class": "within",
      "why": "A wrong answer met while giving the index-file arms their steps; mending it is what a step held to the real git requires, and it leaves out nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S134 (a builder's own program was the whole gate, compiled apart from the tree's tests)",
+    "### S134 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "L7R_GATE_OWN_BUILD=1 itself becomes the cheap route, building the one program that holds the changed check out of the standing test build",
+     "class": "within",
+     "why": "The task offers 'a small program of the one crate' from the test build that stands, with no new step of a builder's; this is that."
+    },
+    {
+     "id": "D2",
+     "summary": "The verb's area is kept whatever L7R_GATE_FRESH names, also for a build made because no kept one answers; a hooks-test run (L7R_GATE_FRESH_ALL) keeps its whole gate",
+     "class": "within",
+     "why": "Removes the whole-gate build the task names. A hooks-test run is not a builder running one changed check over the tree, so leaving it is outside the ask."
+    },
+    {
+     "id": "D3",
+     "summary": "The builder's cheap build adds --examples so it shares the tests' features; for the gate's programs and l7r-rust; shared builds, the store and other trees unchanged",
+     "class": "within",
+     "why": "The means of building from the test build that stands. The task is a builder's own build, so shared builds are not in it."
+    },
+    {
+     "id": "D4",
+     "summary": "Six compile-time test questions become a run-time one, program::real(), turned on by each program's main",
+     "class": "within",
+     "why": "Needed for a program built with the tests' features to give the shipped program's verdict."
+    },
+    {
+     "id": "D5",
+     "summary": "check tree-scans refuses a new cfg(not(testkit)) outside program.rs",
+     "class": "within",
+     "why": "Keeps D4 true; takes nothing from what was asked."
+    },
+    {
+     "id": "D6",
+     "summary": "The small program is built, not a test the builder names",
+     "class": "within",
+     "why": "The task words the two as alternatives ('or') and the plan takes one of them."
+    },
+    {
+     "id": "D7",
+     "summary": "The line that names L7R_GATE_OWN_BUILD=1 stays as it is",
+     "class": "within",
+     "why": "The task wants the variable to lead to the cheap route first; here the variable is that route, so the line already sends the builder to it."
+    },
+    {
+     "id": "D8",
+     "summary": "The check runs unoptimized over the tree",
+     "class": "within",
+     "why": "The task asks for the builders' own quick profile, and the GM's quoted words rule out the slow-to-build version for a builder."
+    },
+    {
+     "id": "D9",
+     "summary": "The guard's cheap build, which recompiles by another feature (test-env), is filed as S160 and not fixed here",
+     "class": "within",
+     "why": "The task is the l7r-gate a builder builds to run a changed check. The guard is another program with another cause, already in the quick build, and it is filed with its order (before S121)."
+    },
+    {
+     "id": "D10",
+     "summary": "The search and browser programs and the engines are left as they are; the engines keep the tool profile",
+     "class": "within",
+     "why": "None of them is the program a builder builds to run a changed check, and the plan changes nothing about them. The GM's quoted sentence stands in this task for the gate's build."
     }
    ]
   }

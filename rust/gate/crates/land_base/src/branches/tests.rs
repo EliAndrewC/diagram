@@ -4,7 +4,10 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
-use super::{advance, advance_both, init, init_cli, tip, Swap, DEVELOP, MAIN, STAGING};
+use super::{
+    advance, advance_both, init, init_cli, tip, waited_ms, Swap, DEVELOP, MAIN, REF_LOCK_WAIT_MS,
+    STAGING,
+};
 use crate::testkit::held::{repo, with_origin};
 use crate::testkit::real_origin;
 
@@ -14,6 +17,12 @@ fn commit(root: &Path, file: &str, text: &str) -> String {
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", file]);
     git(root, &["rev-parse", "HEAD"])
+}
+
+#[test]
+fn a_program_waits_the_whole_time_for_a_ref_s_lock_and_a_test_a_short_one() {
+    let program = l7r_gate_core::program::as_program(waited_ms);
+    assert_eq!((waited_ms(), program), (2_000, REF_LOCK_WAIT_MS));
 }
 
 #[test]

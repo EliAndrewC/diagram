@@ -36,11 +36,15 @@ pub const REF_LOCK_WAIT_MS: u32 = 10_000;
 // the lane's flow test needs, which lets its lock go about 0.5 s after the hand-in commits
 // (`rust/gate/crates/lane/src/flow/tests/hand_in.rs`) and builds this crate with `testkit` on.
 // PROCESS: NONE
-#[cfg(not(any(test, feature = "testkit")))]
-const WAITED_MS: u32 = REF_LOCK_WAIT_MS;
-// PROCESS: NONE
-#[cfg(any(test, feature = "testkit"))]
-const WAITED_MS: u32 = 2_000;
+const WAITED_IN_TESTS_MS: u32 = 2_000;
+
+fn waited_ms() -> u32 {
+    if l7r_gate_core::program::real() {
+        REF_LOCK_WAIT_MS
+    } else {
+        WAITED_IN_TESTS_MS
+    }
+}
 
 // What a swap came to.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -71,7 +75,7 @@ pub fn tip(root: &Path, name: &str) -> Result<Option<String>, String> {
 // A move that is not forward (`old` no ancestor of `new`) - refused, nothing written; a swap git refused while the ref still
 // stands at `old`; git that could not be run.
 pub fn advance(root: &Path, name: &str, new: &str, old: &str) -> Result<Swap, String> {
-    advance_within(root, name, new, old, WAITED_MS)
+    advance_within(root, name, new, old, waited_ms())
 }
 
 // [`advance`], a held lock waited out for at most `wait_ms`.
@@ -117,7 +121,7 @@ pub fn advance_both(root: &Path, new: &str, staging: &str, develop: &str) -> Res
         }
     }
     let words = format!("update {STAGING} {new} {staging}\nupdate {DEVELOP} {new} {develop}\n");
-    let wait = format!("core.filesRefLockTimeout={WAITED_MS}");
+    let wait = format!("core.filesRefLockTimeout={}", waited_ms());
     let mut cmd = std::process::Command::new("git");
     cmd.arg("-C").arg(root);
     cmd.args(["-c", &wait, "update-ref", "--stdin"]);

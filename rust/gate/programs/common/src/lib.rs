@@ -28,6 +28,7 @@ pub fn close_owed(d: &Path) -> Result<Vec<String>, String> {
 // The program `name` run: its command line read as bytes, its reply printed and its exit code taken (`own_tool::run` repeating the
 // launcher's kept-build line under a refusal).
 pub fn main(name: &str, dispatch: &Dispatch<'_>) -> ! {
+    l7r_gate_core::program::started();
     let args: Vec<OsString> = std::env::args_os().skip(1).collect();
     let reply = l7r_gate_core::own_tool::run(|| cli_os(name, &args, dispatch));
     print!("{}", reply.stdout);
