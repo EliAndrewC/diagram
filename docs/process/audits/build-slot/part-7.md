@@ -61,6 +61,11 @@ are spared for the tree standing there. Price: no kept build for a cut tip, so a
 of `build.log`, a tree building its own `l7r-gate` at a tip whose line says `gave way`, more often than one cut in four (GUESS).
 Taken out later that day with those builds: [part-8.md](part-8.md), "Staging's tools are built when a tree runs one".
 
+Measured again 2026-12-25 (494 T34, `docs/records/measurements/2026-12-25/494-t34-tier-tool-builds/results.md`): 79 promotions since that change
+built no tool, though 67 of their snapshots changed a crate of `l7r-gate`; the 192 before it stood 96 minutes for such builds. Declined with it: a
+cheaper profile for promotion's own build, and a build only where the tool's crates changed. Neither has a build left to act on. Reopens: a
+`tool-build` phase in the check tree.
+
 Falsifier, once T54 is in the trees' tools: `first_test.py` over two days, still showing a wait for the shared build, or an own build where
 `tool_changes.py` finds neither crate changed.
 

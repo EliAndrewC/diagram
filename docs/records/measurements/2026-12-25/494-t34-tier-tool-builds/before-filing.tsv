@@ -1,0 +1,679 @@
+run ended	id	program	snapshot changed	builds	minutes	of them with no test or test build beside	whole run
+2026-12-16T00:03:55Z	check-2823	l7r-gate	a crate it builds on	1	0.27	0.27	2.5
+2026-12-16T00:03:55Z	check-2823	l7r-guard	none of its crates	0	0.0	0.0	2.5
+2026-12-16T00:03:55Z	check-2823	l7r-rust	none of its crates	0	0.0	0.0	2.5
+2026-12-16T00:12:19Z	check-2824	l7r-gate	a crate it builds on	1	0.38	0.37	2.2
+2026-12-16T00:12:19Z	check-2824	l7r-guard	none of its crates	0	0.0	0.0	2.2
+2026-12-16T00:12:19Z	check-2824	l7r-rust	none of its crates	0	0.0	0.0	2.2
+2026-12-16T00:15:54Z	check-2825	l7r-gate	a crate it builds on	1	0.35	0.35	2.9
+2026-12-16T00:15:54Z	check-2825	l7r-guard	none of its crates	0	0.0	0.0	2.9
+2026-12-16T00:15:54Z	check-2825	l7r-rust	none of its crates	0	0.0	0.0	2.9
+2026-12-16T00:17:45Z	check-2825	l7r-gate	a crate it builds on	1	0.61	0.6	1.8
+2026-12-16T00:17:45Z	check-2825	l7r-guard	none of its crates	0	0.0	0.0	1.8
+2026-12-16T00:17:45Z	check-2825	l7r-rust	none of its crates	0	0.0	0.0	1.8
+2026-12-16T00:20:14Z	check-2826	l7r-gate	a crate it builds on	0	0.0	0.0	0.3
+2026-12-16T00:20:14Z	check-2826	l7r-guard	none of its crates	0	0.0	0.0	0.3
+2026-12-16T00:20:14Z	check-2826	l7r-rust	none of its crates	0	0.0	0.0	0.3
+2026-12-16T00:25:40Z	check-2827	l7r-gate	a crate it builds on	1	0.22	0.22	2.0
+2026-12-16T00:25:40Z	check-2827	l7r-guard	none of its crates	0	0.0	0.0	2.0
+2026-12-16T00:25:40Z	check-2827	l7r-rust	none of its crates	0	0.0	0.0	2.0
+2026-12-16T00:26:37Z	check-2828	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-16T00:26:37Z	check-2828	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T00:26:37Z	check-2828	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T00:32:27Z	check-2829	l7r-gate	none of its crates	0	0.0	0.0	1.6
+2026-12-16T00:32:27Z	check-2829	l7r-guard	none of its crates	0	0.0	0.0	1.6
+2026-12-16T00:32:27Z	check-2829	l7r-rust	none of its crates	0	0.0	0.0	1.6
+2026-12-16T00:33:24Z	check-2830	l7r-gate	none of its crates	0	0.0	0.0	0.4
+2026-12-16T00:33:24Z	check-2830	l7r-guard	none of its crates	0	0.0	0.0	0.4
+2026-12-16T00:33:24Z	check-2830	l7r-rust	none of its crates	0	0.0	0.0	0.4
+2026-12-16T00:34:22Z	check-2831	l7r-gate	none of its crates	0	0.0	0.0	0.4
+2026-12-16T00:34:22Z	check-2831	l7r-guard	none of its crates	0	0.0	0.0	0.4
+2026-12-16T00:34:22Z	check-2831	l7r-rust	none of its crates	0	0.0	0.0	0.4
+2026-12-16T00:35:40Z	check-2832	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-16T00:35:40Z	check-2832	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T00:35:40Z	check-2832	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T00:36:01Z	check-2833	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-16T00:36:01Z	check-2833	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T00:36:01Z	check-2833	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T00:44:22Z	check-2834	l7r-gate	a crate it builds on	1	0.23	0.22	1.5
+2026-12-16T00:44:22Z	check-2834	l7r-guard	none of its crates	0	0.0	0.0	1.5
+2026-12-16T00:44:22Z	check-2834	l7r-rust	none of its crates	0	0.0	0.0	1.5
+2026-12-16T00:48:52Z	check-2835	l7r-gate	a crate it builds on	1	0.4	0.38	3.1
+2026-12-16T00:48:52Z	check-2835	l7r-guard	a crate it builds on	1	0.28	0.28	3.1
+2026-12-16T00:48:52Z	check-2835	l7r-rust	a crate it builds on	1	0.35	0.35	3.1
+2026-12-16T01:12:22Z	check-2836	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-16T01:12:22Z	check-2836	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T01:12:22Z	check-2836	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T01:40:34Z	check-2837	l7r-gate	none of its crates	0	0.0	0.0	8.7
+2026-12-16T01:40:34Z	check-2837	l7r-guard	none of its crates	0	0.0	0.0	8.7
+2026-12-16T01:40:34Z	check-2837	l7r-rust	none of its crates	0	0.0	0.0	8.7
+2026-12-16T01:48:20Z	check-2838	l7r-gate	a crate it builds on	1	0.67	0.65	3.3
+2026-12-16T01:48:20Z	check-2838	l7r-guard	none of its crates	0	0.0	0.0	3.3
+2026-12-16T01:48:20Z	check-2838	l7r-rust	none of its crates	0	0.0	0.0	3.3
+2026-12-16T01:50:45Z	check-2839	l7r-gate	none of its crates	0	0.0	0.0	0.5
+2026-12-16T01:50:45Z	check-2839	l7r-guard	none of its crates	0	0.0	0.0	0.5
+2026-12-16T01:50:45Z	check-2839	l7r-rust	none of its crates	0	0.0	0.0	0.5
+2026-12-16T02:40:31Z	check-2840	l7r-gate	a crate it builds on	1	4.5	4.5	45.9
+2026-12-16T02:40:31Z	check-2840	l7r-guard	its own crate	1	1.43	1.42	45.9
+2026-12-16T02:40:31Z	check-2840	l7r-rust	a crate it builds on	1	1.32	1.32	45.9
+2026-12-16T02:59:20Z	check-2841	l7r-gate	a crate it builds on	1	1.13	1.12	14.7
+2026-12-16T02:59:20Z	check-2841	l7r-guard	a crate it builds on	1	0.08	0.07	14.7
+2026-12-16T02:59:20Z	check-2841	l7r-rust	a crate it builds on	1	0.26	0.25	14.7
+2026-12-16T03:13:08Z	check-2842	l7r-gate	a crate it builds on	1	0.24	0.23	11.9
+2026-12-16T03:13:08Z	check-2842	l7r-guard	a crate it builds on	1	0.76	0.75	11.9
+2026-12-16T03:13:08Z	check-2842	l7r-rust	a crate it builds on	1	0.31	0.3	11.9
+2026-12-16T03:24:13Z	check-2843	l7r-gate	a crate it builds on	1	0.49	0.48	6.9
+2026-12-16T03:24:13Z	check-2843	l7r-guard	none of its crates	0	0.0	0.0	6.9
+2026-12-16T03:24:13Z	check-2843	l7r-rust	none of its crates	0	0.0	0.0	6.9
+2026-12-16T03:28:07Z	check-2844	l7r-gate	none of its crates	0	0.0	0.0	1.3
+2026-12-16T03:28:07Z	check-2844	l7r-guard	none of its crates	0	0.0	0.0	1.3
+2026-12-16T03:28:07Z	check-2844	l7r-rust	none of its crates	0	0.0	0.0	1.3
+2026-12-16T03:36:41Z	check-2845	l7r-gate	a crate it builds on	1	0.72	0.72	3.2
+2026-12-16T03:36:41Z	check-2845	l7r-guard	none of its crates	0	0.0	0.0	3.2
+2026-12-16T03:36:41Z	check-2845	l7r-rust	none of its crates	0	0.0	0.0	3.2
+2026-12-16T03:49:28Z	check-2846	l7r-gate	a crate it builds on	1	0.25	0.25	2.2
+2026-12-16T03:49:28Z	check-2846	l7r-guard	none of its crates	1	0.0	0.0	2.2
+2026-12-16T03:49:28Z	check-2846	l7r-rust	none of its crates	0	0.0	0.0	2.2
+2026-12-16T03:55:22Z	check-2847	l7r-gate	none of its crates	0	0.0	0.0	0.1
+2026-12-16T03:55:22Z	check-2847	l7r-guard	none of its crates	1	0.0	0.0	0.1
+2026-12-16T03:55:22Z	check-2847	l7r-rust	none of its crates	0	0.0	0.0	0.1
+2026-12-16T03:57:06Z	check-2848	l7r-gate	none of its crates	0	0.0	0.0	0.1
+2026-12-16T03:57:06Z	check-2848	l7r-guard	none of its crates	1	0.0	0.0	0.1
+2026-12-16T03:57:06Z	check-2848	l7r-rust	none of its crates	0	0.0	0.0	0.1
+2026-12-16T03:59:21Z	check-2849	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-16T03:59:21Z	check-2849	l7r-guard	none of its crates	1	0.0	0.0	0.2
+2026-12-16T03:59:21Z	check-2849	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T04:22:53Z	check-2850	l7r-gate	a crate it builds on	1	0.18	0.17	11.8
+2026-12-16T04:22:53Z	check-2850	l7r-guard	its own crate	1	0.0	0.0	11.8
+2026-12-16T04:22:53Z	check-2850	l7r-rust	a crate it builds on	1	0.0	0.0	11.8
+2026-12-16T04:23:12Z	check-2851	l7r-gate	none of its crates	0	0.0	0.0	0.1
+2026-12-16T04:23:12Z	check-2851	l7r-guard	none of its crates	0	0.0	0.0	0.1
+2026-12-16T04:23:12Z	check-2851	l7r-rust	none of its crates	0	0.0	0.0	0.1
+2026-12-16T04:28:07Z	check-2852	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-16T04:28:07Z	check-2852	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T04:28:07Z	check-2852	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T04:34:17Z	check-2853	l7r-gate	a crate it builds on	1	0.39	0.38	1.9
+2026-12-16T04:34:17Z	check-2853	l7r-guard	none of its crates	0	0.0	0.0	1.9
+2026-12-16T04:34:17Z	check-2853	l7r-rust	none of its crates	0	0.0	0.0	1.9
+2026-12-16T04:53:23Z	check-2854	l7r-gate	a crate it builds on	1	0.25	0.25	9.6
+2026-12-16T04:53:23Z	check-2854	l7r-guard	none of its crates	0	0.0	0.0	9.6
+2026-12-16T04:53:23Z	check-2854	l7r-rust	none of its crates	0	0.0	0.0	9.6
+2026-12-16T05:01:10Z	check-2855	l7r-gate	a crate it builds on	1	0.46	0.45	4.8
+2026-12-16T05:01:10Z	check-2855	l7r-guard	its own crate	1	2.5	2.5	4.8
+2026-12-16T05:01:10Z	check-2855	l7r-rust	none of its crates	1	0.0	0.0	4.8
+2026-12-16T05:02:21Z	check-2856	l7r-gate	none of its crates	0	0.0	0.0	0.6
+2026-12-16T05:02:21Z	check-2856	l7r-guard	none of its crates	0	0.0	0.0	0.6
+2026-12-16T05:02:21Z	check-2856	l7r-rust	none of its crates	0	0.0	0.0	0.6
+2026-12-16T05:02:48Z	check-2857	l7r-gate	none of its crates	0	0.0	0.0	0.3
+2026-12-16T05:02:48Z	check-2857	l7r-guard	none of its crates	0	0.0	0.0	0.3
+2026-12-16T05:02:48Z	check-2857	l7r-rust	none of its crates	0	0.0	0.0	0.3
+2026-12-16T05:03:17Z	check-2858	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-16T05:03:17Z	check-2858	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T05:03:17Z	check-2858	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T05:04:00Z	check-2859	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-16T05:04:00Z	check-2859	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T05:04:00Z	check-2859	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T05:04:15Z	check-2860	l7r-gate	none of its crates	0	0.0	0.0	0.1
+2026-12-16T05:04:15Z	check-2860	l7r-guard	none of its crates	0	0.0	0.0	0.1
+2026-12-16T05:04:15Z	check-2860	l7r-rust	none of its crates	0	0.0	0.0	0.1
+2026-12-16T05:05:33Z	check-2861	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-16T05:05:33Z	check-2861	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T05:05:33Z	check-2861	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T05:18:03Z	check-2862	l7r-gate	none of its crates	1	0.0	0.0	12.0
+2026-12-16T05:18:03Z	check-2862	l7r-guard	its own crate	1	0.06	0.05	12.0
+2026-12-16T05:18:03Z	check-2862	l7r-rust	none of its crates	1	0.0	0.0	12.0
+2026-12-16T05:19:55Z	check-2863	l7r-gate	none of its crates	1	0.0	0.0	1.7
+2026-12-16T05:19:55Z	check-2863	l7r-guard	none of its crates	1	0.03	0.02	1.7
+2026-12-16T05:19:55Z	check-2863	l7r-rust	none of its crates	1	0.01	0.0	1.7
+2026-12-16T05:32:31Z	check-2864	l7r-gate	a crate it builds on	1	0.21	0.2	11.1
+2026-12-16T05:32:31Z	check-2864	l7r-guard	none of its crates	0	0.0	0.0	11.1
+2026-12-16T05:32:31Z	check-2864	l7r-rust	none of its crates	0	0.0	0.0	11.1
+2026-12-16T05:42:22Z	check-2865	l7r-gate	a crate it builds on	1	0.9	0.9	9.2
+2026-12-16T05:42:22Z	check-2865	l7r-guard	none of its crates	1	0.03	0.02	9.2
+2026-12-16T05:42:22Z	check-2865	l7r-rust	none of its crates	1	0.0	0.0	9.2
+2026-12-16T05:45:13Z	check-2866	l7r-gate	none of its crates	0	0.0	0.0	2.6
+2026-12-16T05:45:13Z	check-2866	l7r-guard	none of its crates	0	0.0	0.0	2.6
+2026-12-16T05:45:13Z	check-2866	l7r-rust	none of its crates	0	0.0	0.0	2.6
+2026-12-16T05:48:49Z	check-2867	l7r-gate	none of its crates	0	0.0	0.0	0.4
+2026-12-16T05:48:49Z	check-2867	l7r-guard	none of its crates	0	0.0	0.0	0.4
+2026-12-16T05:48:49Z	check-2867	l7r-rust	none of its crates	0	0.0	0.0	0.4
+2026-12-16T06:02:15Z	check-2868	l7r-gate	a crate it builds on	1	0.18	0.17	11.6
+2026-12-16T06:02:15Z	check-2868	l7r-guard	none of its crates	0	0.0	0.0	11.6
+2026-12-16T06:02:15Z	check-2868	l7r-rust	none of its crates	0	0.0	0.0	11.6
+2026-12-16T06:02:41Z	check-2869	l7r-gate	none of its crates	0	0.0	0.0	0.1
+2026-12-16T06:02:41Z	check-2869	l7r-guard	none of its crates	0	0.0	0.0	0.1
+2026-12-16T06:02:41Z	check-2869	l7r-rust	none of its crates	0	0.0	0.0	0.1
+2026-12-16T06:16:24Z	check-2870	l7r-gate	a crate it builds on	1	0.65	0.65	12.8
+2026-12-16T06:16:24Z	check-2870	l7r-guard	a crate it builds on	1	0.71	0.7	12.8
+2026-12-16T06:16:24Z	check-2870	l7r-rust	a crate it builds on	1	0.54	0.53	12.8
+2026-12-16T06:16:48Z	check-2871	l7r-gate	none of its crates	0	0.0	0.0	0.3
+2026-12-16T06:16:48Z	check-2871	l7r-guard	none of its crates	0	0.0	0.0	0.3
+2026-12-16T06:16:48Z	check-2871	l7r-rust	none of its crates	0	0.0	0.0	0.3
+2026-12-16T06:36:00Z	check-2872	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-16T06:36:00Z	check-2872	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T06:36:00Z	check-2872	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T06:36:13Z	check-2873	l7r-gate	none of its crates	0	0.0	0.0	0.1
+2026-12-16T06:36:13Z	check-2873	l7r-guard	none of its crates	0	0.0	0.0	0.1
+2026-12-16T06:36:13Z	check-2873	l7r-rust	none of its crates	0	0.0	0.0	0.1
+2026-12-16T06:59:33Z	check-2874	l7r-gate	a crate it builds on	1	0.71	0.7	15.6
+2026-12-16T06:59:33Z	check-2874	l7r-guard	its own crate	1	1.43	1.42	15.6
+2026-12-16T06:59:33Z	check-2874	l7r-rust	none of its crates	1	0.01	0.0	15.6
+2026-12-16T07:05:58Z	check-2875	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-16T07:05:58Z	check-2875	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T07:05:58Z	check-2875	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T07:23:01Z	check-2876	l7r-gate	a crate it builds on	1	0.64	0.63	14.5
+2026-12-16T07:23:01Z	check-2876	l7r-guard	its own crate	1	0.44	0.43	14.5
+2026-12-16T07:23:01Z	check-2876	l7r-rust	none of its crates	1	0.01	0.0	14.5
+2026-12-16T07:40:48Z	check-2877	l7r-gate	a crate it builds on	1	0.37	0.37	17.7
+2026-12-16T07:40:48Z	check-2877	l7r-guard	its own crate	1	1.53	1.53	17.7
+2026-12-16T07:40:48Z	check-2877	l7r-rust	none of its crates	1	0.02	0.02	17.7
+2026-12-16T07:45:27Z	check-2878	l7r-gate	a crate it builds on	1	0.15	0.13	4.5
+2026-12-16T07:45:27Z	check-2878	l7r-guard	none of its crates	0	0.0	0.0	4.5
+2026-12-16T07:45:27Z	check-2878	l7r-rust	none of its crates	0	0.0	0.0	4.5
+2026-12-16T07:45:56Z	check-2879	l7r-gate	none of its crates	0	0.0	0.0	0.3
+2026-12-16T07:45:56Z	check-2879	l7r-guard	none of its crates	0	0.0	0.0	0.3
+2026-12-16T07:45:56Z	check-2879	l7r-rust	none of its crates	0	0.0	0.0	0.3
+2026-12-16T07:52:05Z	check-2880	l7r-gate	a crate it builds on	1	0.28	0.28	3.4
+2026-12-16T07:52:05Z	check-2880	l7r-guard	none of its crates	0	0.0	0.0	3.4
+2026-12-16T07:52:05Z	check-2880	l7r-rust	none of its crates	0	0.0	0.0	3.4
+2026-12-16T08:00:38Z	check-2881	l7r-gate	a crate it builds on	1	0.53	0.52	8.3
+2026-12-16T08:00:38Z	check-2881	l7r-guard	none of its crates	0	0.0	0.0	8.3
+2026-12-16T08:00:38Z	check-2881	l7r-rust	none of its crates	0	0.0	0.0	8.3
+2026-12-16T08:14:03Z	check-2882	l7r-gate	a crate it builds on	1	0.13	0.12	11.5
+2026-12-16T08:14:03Z	check-2882	l7r-guard	none of its crates	0	0.0	0.0	11.5
+2026-12-16T08:14:03Z	check-2882	l7r-rust	none of its crates	0	0.0	0.0	11.5
+2026-12-16T08:28:44Z	check-2883	l7r-gate	a crate it builds on	1	0.3	0.3	14.3
+2026-12-16T08:28:44Z	check-2883	l7r-guard	its own crate	1	0.39	0.38	14.3
+2026-12-16T08:28:44Z	check-2883	l7r-rust	none of its crates	1	0.0	0.0	14.3
+2026-12-16T08:42:57Z	check-2884	l7r-gate	a crate it builds on	1	0.45	0.43	12.7
+2026-12-16T08:42:57Z	check-2884	l7r-guard	none of its crates	0	0.0	0.0	12.7
+2026-12-16T08:42:57Z	check-2884	l7r-rust	none of its crates	0	0.0	0.0	12.7
+2026-12-16T08:44:15Z	check-2885	l7r-gate	none of its crates	0	0.0	0.0	0.5
+2026-12-16T08:44:15Z	check-2885	l7r-guard	none of its crates	0	0.0	0.0	0.5
+2026-12-16T08:44:15Z	check-2885	l7r-rust	none of its crates	0	0.0	0.0	0.5
+2026-12-16T08:49:33Z	check-2886	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-16T08:49:33Z	check-2886	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T08:49:33Z	check-2886	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T08:49:49Z	check-2887	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-16T08:49:49Z	check-2887	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T08:49:49Z	check-2887	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T09:00:52Z	check-2888	l7r-gate	a crate it builds on	1	0.3	0.28	1.3
+2026-12-16T09:00:52Z	check-2888	l7r-guard	none of its crates	0	0.0	0.0	1.3
+2026-12-16T09:00:52Z	check-2888	l7r-rust	none of its crates	0	0.0	0.0	1.3
+2026-12-16T09:16:07Z	check-2889	l7r-gate	a crate it builds on	1	0.75	0.75	14.8
+2026-12-16T09:16:07Z	check-2889	l7r-guard	none of its crates	0	0.0	0.0	14.8
+2026-12-16T09:16:07Z	check-2889	l7r-rust	none of its crates	0	0.0	0.0	14.8
+2026-12-16T09:30:29Z	check-2890	l7r-gate	a crate it builds on	1	1.39	1.38	14.2
+2026-12-16T09:30:29Z	check-2890	l7r-guard	a crate it builds on	1	0.06	0.05	14.2
+2026-12-16T09:30:29Z	check-2890	l7r-rust	a crate it builds on	1	0.69	0.68	14.2
+2026-12-16T09:37:03Z	check-2891	l7r-gate	a crate it builds on	1	0.69	0.68	5.6
+2026-12-16T09:37:03Z	check-2891	l7r-guard	none of its crates	0	0.0	0.0	5.6
+2026-12-16T09:37:03Z	check-2891	l7r-rust	none of its crates	0	0.0	0.0	5.6
+2026-12-16T09:46:18Z	check-2892	l7r-gate	a crate it builds on	1	1.33	1.32	9.1
+2026-12-16T09:46:18Z	check-2892	l7r-guard	a crate it builds on	1	0.93	0.92	9.1
+2026-12-16T09:46:18Z	check-2892	l7r-rust	a crate it builds on	1	1.13	1.12	9.1
+2026-12-16T10:01:27Z	check-2893	l7r-gate	none of its crates	0	0.0	0.0	0.8
+2026-12-16T10:01:27Z	check-2893	l7r-guard	none of its crates	0	0.0	0.0	0.8
+2026-12-16T10:01:27Z	check-2893	l7r-rust	none of its crates	0	0.0	0.0	0.8
+2026-12-16T10:01:51Z	check-2894	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-16T10:01:51Z	check-2894	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T10:01:51Z	check-2894	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T10:20:52Z	check-2895	l7r-gate	a crate it builds on	1	0.21	0.2	2.4
+2026-12-16T10:20:52Z	check-2895	l7r-guard	none of its crates	0	0.0	0.0	2.4
+2026-12-16T10:20:52Z	check-2895	l7r-rust	none of its crates	0	0.0	0.0	2.4
+2026-12-16T10:35:16Z	check-2896	l7r-gate	a crate it builds on	1	0.6	0.6	14.3
+2026-12-16T10:35:16Z	check-2896	l7r-guard	a crate it builds on	1	1.26	1.25	14.3
+2026-12-16T10:35:16Z	check-2896	l7r-rust	a crate it builds on	1	0.26	0.25	14.3
+2026-12-16T10:57:21Z	check-2897	l7r-gate	a crate it builds on	1	0.94	0.93	19.8
+2026-12-16T10:57:21Z	check-2897	l7r-guard	its own crate	1	0.15	0.15	19.8
+2026-12-16T10:57:21Z	check-2897	l7r-rust	a crate it builds on	1	1.09	1.08	19.8
+2026-12-16T10:59:26Z	check-2897	l7r-gate	a crate it builds on	0	0.0	0.0	2.0
+2026-12-16T10:59:26Z	check-2897	l7r-guard	its own crate	1	1.02	1.0	2.0
+2026-12-16T10:59:26Z	check-2897	l7r-rust	a crate it builds on	0	0.0	0.0	2.0
+2026-12-16T11:00:11Z	check-2897	l7r-gate	a crate it builds on	0	0.0	0.0	0.7
+2026-12-16T11:00:11Z	check-2897	l7r-guard	its own crate	1	0.43	0.42	0.7
+2026-12-16T11:00:11Z	check-2897	l7r-rust	a crate it builds on	0	0.0	0.0	0.7
+2026-12-16T11:03:38Z	check-2897	l7r-gate	a crate it builds on	1	0.25	0.23	3.5
+2026-12-16T11:03:38Z	check-2897	l7r-guard	its own crate	1	0.17	0.17	3.5
+2026-12-16T11:03:38Z	check-2897	l7r-rust	a crate it builds on	1	1.11	1.1	3.5
+2026-12-16T11:31:27Z	check-2898	l7r-gate	a crate it builds on	1	1.75	1.73	27.5
+2026-12-16T11:31:27Z	check-2898	l7r-guard	its own crate	1	1.22	1.22	27.5
+2026-12-16T11:31:27Z	check-2898	l7r-rust	a crate it builds on	1	0.82	0.82	27.5
+2026-12-16T11:45:34Z	check-2898	l7r-gate	a crate it builds on	1	1.51	1.5	14.0
+2026-12-16T11:45:34Z	check-2898	l7r-guard	its own crate	1	0.63	0.62	14.0
+2026-12-16T11:45:34Z	check-2898	l7r-rust	a crate it builds on	1	0.84	0.83	14.0
+2026-12-16T11:53:45Z	check-2899	l7r-gate	a crate it builds on	1	2.08	2.07	7.7
+2026-12-16T11:53:45Z	check-2899	l7r-guard	its own crate	1	2.31	2.3	7.7
+2026-12-16T11:53:45Z	check-2899	l7r-rust	a crate it builds on	1	0.58	0.57	7.7
+2026-12-16T11:54:35Z	check-2899	l7r-gate	a crate it builds on	0	0.0	0.0	0.7
+2026-12-16T11:54:35Z	check-2899	l7r-guard	its own crate	0	0.0	0.0	0.7
+2026-12-16T11:54:35Z	check-2899	l7r-rust	a crate it builds on	0	0.0	0.0	0.7
+2026-12-16T11:58:24Z	check-2899	l7r-gate	a crate it builds on	1	1.29	1.28	3.8
+2026-12-16T11:58:24Z	check-2899	l7r-guard	its own crate	1	0.36	0.35	3.8
+2026-12-16T11:58:24Z	check-2899	l7r-rust	a crate it builds on	1	1.09	1.08	3.8
+2026-12-16T12:13:16Z	check-2900	l7r-gate	a crate it builds on	1	1.34	1.33	14.3
+2026-12-16T12:13:16Z	check-2900	l7r-guard	its own crate	1	0.6	0.6	14.3
+2026-12-16T12:13:16Z	check-2900	l7r-rust	a crate it builds on	1	0.59	0.58	14.3
+2026-12-16T12:14:21Z	check-2900	l7r-gate	a crate it builds on	1	0.19	0.18	1.0
+2026-12-16T12:14:21Z	check-2900	l7r-guard	its own crate	0	0.0	0.0	1.0
+2026-12-16T12:14:21Z	check-2900	l7r-rust	a crate it builds on	0	0.0	0.0	1.0
+2026-12-16T12:35:35Z	check-2900	l7r-gate	a crate it builds on	1	1.32	1.32	21.2
+2026-12-16T12:35:35Z	check-2900	l7r-guard	its own crate	1	0.86	0.85	21.2
+2026-12-16T12:35:35Z	check-2900	l7r-rust	a crate it builds on	1	0.62	0.62	21.2
+2026-12-16T12:36:50Z	check-2900	l7r-gate	a crate it builds on	1	0.56	0.55	1.3
+2026-12-16T12:36:50Z	check-2900	l7r-guard	its own crate	1	0.07	0.07	1.3
+2026-12-16T12:36:50Z	check-2900	l7r-rust	a crate it builds on	1	0.19	0.18	1.3
+2026-12-16T13:02:23Z	check-2901	l7r-gate	a crate it builds on	1	1.49	1.48	24.9
+2026-12-16T13:02:23Z	check-2901	l7r-guard	its own crate	1	0.32	0.32	24.9
+2026-12-16T13:02:23Z	check-2901	l7r-rust	a crate it builds on	1	1.23	1.23	24.9
+2026-12-16T13:07:24Z	check-2902	l7r-gate	a crate it builds on	1	0.55	0.53	4.4
+2026-12-16T13:07:24Z	check-2902	l7r-guard	its own crate	0	0.0	0.0	4.4
+2026-12-16T13:07:24Z	check-2902	l7r-rust	a crate it builds on	0	0.0	0.0	4.4
+2026-12-16T13:10:30Z	check-2903	l7r-gate	none of its crates	1	0.0	0.0	0.8
+2026-12-16T13:10:30Z	check-2903	l7r-guard	its own crate	1	0.05	0.03	0.8
+2026-12-16T13:10:30Z	check-2903	l7r-rust	none of its crates	1	0.0	0.0	0.8
+2026-12-16T13:14:08Z	check-2904	l7r-gate	none of its crates	0	0.0	0.0	0.1
+2026-12-16T13:14:08Z	check-2904	l7r-guard	none of its crates	0	0.0	0.0	0.1
+2026-12-16T13:14:08Z	check-2904	l7r-rust	none of its crates	0	0.0	0.0	0.1
+2026-12-16T13:14:31Z	check-2905	l7r-gate	none of its crates	0	0.0	0.0	0.3
+2026-12-16T13:14:31Z	check-2905	l7r-guard	none of its crates	0	0.0	0.0	0.3
+2026-12-16T13:14:31Z	check-2905	l7r-rust	none of its crates	0	0.0	0.0	0.3
+2026-12-16T13:15:41Z	check-2906	l7r-gate	none of its crates	0	0.0	0.0	0.5
+2026-12-16T13:15:41Z	check-2906	l7r-guard	none of its crates	0	0.0	0.0	0.5
+2026-12-16T13:15:41Z	check-2906	l7r-rust	none of its crates	0	0.0	0.0	0.5
+2026-12-16T13:26:32Z	check-2907	l7r-gate	a crate it builds on	1	0.01	0.0	9.1
+2026-12-16T13:26:32Z	check-2907	l7r-guard	its own crate	1	0.01	0.0	9.1
+2026-12-16T13:26:32Z	check-2907	l7r-rust	none of its crates	1	0.0	0.0	9.1
+2026-12-16T13:38:57Z	check-2908	l7r-gate	a crate it builds on	1	0.57	0.57	11.8
+2026-12-16T13:38:57Z	check-2908	l7r-guard	its own crate	1	0.08	0.07	11.8
+2026-12-16T13:38:57Z	check-2908	l7r-rust	none of its crates	1	0.0	0.0	11.8
+2026-12-16T13:41:01Z	check-2909	l7r-gate	a crate it builds on	1	0.36	0.35	1.1
+2026-12-16T13:41:01Z	check-2909	l7r-guard	its own crate	1	0.05	0.03	1.1
+2026-12-16T13:41:01Z	check-2909	l7r-rust	none of its crates	1	0.01	0.0	1.1
+2026-12-16T13:42:02Z	check-2909	l7r-gate	a crate it builds on	1	0.07	0.07	0.6
+2026-12-16T13:42:02Z	check-2909	l7r-guard	its own crate	1	0.0	0.0	0.6
+2026-12-16T13:42:02Z	check-2909	l7r-rust	none of its crates	1	0.0	0.0	0.6
+2026-12-16T13:42:35Z	check-2909	l7r-gate	a crate it builds on	1	0.19	0.18	0.6
+2026-12-16T13:42:35Z	check-2909	l7r-guard	its own crate	0	0.0	0.0	0.6
+2026-12-16T13:42:35Z	check-2909	l7r-rust	none of its crates	0	0.0	0.0	0.6
+2026-12-16T13:53:09Z	check-2910	l7r-gate	a crate it builds on	0	0.0	0.0	9.7
+2026-12-16T13:53:09Z	check-2910	l7r-guard	its own crate	0	0.0	0.0	9.7
+2026-12-16T13:53:09Z	check-2910	l7r-rust	none of its crates	0	0.0	0.0	9.7
+2026-12-16T14:03:05Z	check-2911	l7r-gate	a crate it builds on	1	0.24	0.23	9.4
+2026-12-16T14:03:05Z	check-2911	l7r-guard	none of its crates	0	0.0	0.0	9.4
+2026-12-16T14:03:05Z	check-2911	l7r-rust	none of its crates	0	0.0	0.0	9.4
+2026-12-16T14:05:28Z	check-2912	l7r-gate	a crate it builds on	1	0.1	0.08	2.0
+2026-12-16T14:05:28Z	check-2912	l7r-guard	none of its crates	0	0.0	0.0	2.0
+2026-12-16T14:05:28Z	check-2912	l7r-rust	none of its crates	0	0.0	0.0	2.0
+2026-12-16T14:08:36Z	check-2913	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-16T14:08:36Z	check-2913	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T14:08:36Z	check-2913	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T14:10:10Z	check-2914	l7r-gate	none of its crates	0	0.0	0.0	0.1
+2026-12-16T14:10:10Z	check-2914	l7r-guard	none of its crates	0	0.0	0.0	0.1
+2026-12-16T14:10:10Z	check-2914	l7r-rust	none of its crates	0	0.0	0.0	0.1
+2026-12-16T14:12:17Z	check-2915	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-16T14:12:17Z	check-2915	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T14:12:17Z	check-2915	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T14:13:16Z	check-2916	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-16T14:13:16Z	check-2916	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T14:13:16Z	check-2916	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T14:27:50Z	check-2917	l7r-gate	a crate it builds on	1	0.69	0.68	13.1
+2026-12-16T14:27:50Z	check-2917	l7r-guard	none of its crates	0	0.0	0.0	13.1
+2026-12-16T14:27:50Z	check-2917	l7r-rust	none of its crates	0	0.0	0.0	13.1
+2026-12-16T14:29:27Z	check-2918	l7r-gate	none of its crates	0	0.0	0.0	1.0
+2026-12-16T14:29:27Z	check-2918	l7r-guard	none of its crates	0	0.0	0.0	1.0
+2026-12-16T14:29:27Z	check-2918	l7r-rust	none of its crates	0	0.0	0.0	1.0
+2026-12-16T14:35:52Z	check-2919	l7r-gate	none of its crates	0	0.0	0.0	0.4
+2026-12-16T14:35:52Z	check-2919	l7r-guard	none of its crates	0	0.0	0.0	0.4
+2026-12-16T14:35:52Z	check-2919	l7r-rust	none of its crates	0	0.0	0.0	0.4
+2026-12-16T14:40:10Z	check-2920	l7r-gate	a crate it builds on	1	0.9	0.9	3.4
+2026-12-16T14:40:10Z	check-2920	l7r-guard	none of its crates	0	0.0	0.0	3.4
+2026-12-16T14:40:10Z	check-2920	l7r-rust	none of its crates	0	0.0	0.0	3.4
+2026-12-16T14:53:26Z	check-2921	l7r-gate	a crate it builds on	1	0.27	0.25	12.0
+2026-12-16T14:53:26Z	check-2921	l7r-guard	its own crate	1	0.27	0.27	12.0
+2026-12-16T14:53:26Z	check-2921	l7r-rust	a crate it builds on	1	0.28	0.27	12.0
+2026-12-16T15:03:56Z	check-2922	l7r-gate	a crate it builds on	1	0.48	0.47	10.1
+2026-12-16T15:03:56Z	check-2922	l7r-guard	none of its crates	0	0.0	0.0	10.1
+2026-12-16T15:03:56Z	check-2922	l7r-rust	none of its crates	0	0.0	0.0	10.1
+2026-12-16T15:05:45Z	check-2923	l7r-gate	a crate it builds on	1	0.29	0.28	1.3
+2026-12-16T15:05:45Z	check-2923	l7r-guard	none of its crates	0	0.0	0.0	1.3
+2026-12-16T15:05:45Z	check-2923	l7r-rust	a crate it builds on	1	0.04	0.03	1.3
+2026-12-16T15:08:18Z	check-2924	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-16T15:08:18Z	check-2924	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T15:08:18Z	check-2924	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T15:09:49Z	check-2925	l7r-gate	none of its crates	0	0.0	0.0	0.1
+2026-12-16T15:09:49Z	check-2925	l7r-guard	none of its crates	0	0.0	0.0	0.1
+2026-12-16T15:09:49Z	check-2925	l7r-rust	none of its crates	0	0.0	0.0	0.1
+2026-12-16T15:14:33Z	check-2926	l7r-gate	none of its crates	0	0.0	0.0	0.3
+2026-12-16T15:14:33Z	check-2926	l7r-guard	none of its crates	0	0.0	0.0	0.3
+2026-12-16T15:14:33Z	check-2926	l7r-rust	none of its crates	0	0.0	0.0	0.3
+2026-12-16T15:16:37Z	check-2927	l7r-gate	none of its crates	0	0.0	0.0	0.1
+2026-12-16T15:16:37Z	check-2927	l7r-guard	none of its crates	0	0.0	0.0	0.1
+2026-12-16T15:16:37Z	check-2927	l7r-rust	none of its crates	0	0.0	0.0	0.1
+2026-12-16T15:18:46Z	check-2929	l7r-gate	none of its crates	0	0.0	0.0	0.3
+2026-12-16T15:18:46Z	check-2929	l7r-guard	none of its crates	0	0.0	0.0	0.3
+2026-12-16T15:18:46Z	check-2929	l7r-rust	none of its crates	0	0.0	0.0	0.3
+2026-12-16T15:19:35Z	check-2930	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-16T15:19:35Z	check-2930	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T15:19:35Z	check-2930	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T15:21:21Z	check-2931	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-16T15:21:21Z	check-2931	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T15:21:21Z	check-2931	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T15:22:34Z	check-2932	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-16T15:22:34Z	check-2932	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T15:22:34Z	check-2932	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T15:23:18Z	check-2933	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-16T15:23:18Z	check-2933	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T15:23:18Z	check-2933	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T15:27:07Z	check-2934	l7r-gate	none of its crates	0	0.0	0.0	0.3
+2026-12-16T15:27:07Z	check-2934	l7r-guard	none of its crates	0	0.0	0.0	0.3
+2026-12-16T15:27:07Z	check-2934	l7r-rust	none of its crates	0	0.0	0.0	0.3
+2026-12-16T15:28:22Z	check-2935	l7r-gate	none of its crates	0	0.0	0.0	0.3
+2026-12-16T15:28:22Z	check-2935	l7r-guard	none of its crates	0	0.0	0.0	0.3
+2026-12-16T15:28:22Z	check-2935	l7r-rust	none of its crates	0	0.0	0.0	0.3
+2026-12-16T15:28:42Z	check-2936	l7r-gate	none of its crates	0	0.0	0.0	0.1
+2026-12-16T15:28:42Z	check-2936	l7r-guard	none of its crates	0	0.0	0.0	0.1
+2026-12-16T15:28:42Z	check-2936	l7r-rust	none of its crates	0	0.0	0.0	0.1
+2026-12-16T15:29:16Z	check-2937	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-16T15:29:16Z	check-2937	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T15:29:16Z	check-2937	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T15:29:32Z	check-2938	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-16T15:29:32Z	check-2938	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T15:29:32Z	check-2938	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T15:32:03Z	check-2939	l7r-gate	a crate it builds on	1	0.27	0.27	2.2
+2026-12-16T15:32:03Z	check-2939	l7r-guard	none of its crates	0	0.0	0.0	2.2
+2026-12-16T15:32:03Z	check-2939	l7r-rust	none of its crates	0	0.0	0.0	2.2
+2026-12-16T15:37:01Z	check-2940	l7r-gate	none of its crates	1	0.01	0.0	0.7
+2026-12-16T15:37:01Z	check-2940	l7r-guard	none of its crates	0	0.0	0.0	0.7
+2026-12-16T15:37:01Z	check-2940	l7r-rust	none of its crates	0	0.0	0.0	0.7
+2026-12-16T15:47:16Z	check-2941	l7r-gate	a crate it builds on	1	1.81	1.8	9.4
+2026-12-16T15:47:16Z	check-2941	l7r-guard	none of its crates	0	0.0	0.0	9.4
+2026-12-16T15:47:16Z	check-2941	l7r-rust	none of its crates	0	0.0	0.0	9.4
+2026-12-16T15:49:29Z	check-2942	l7r-gate	a crate it builds on	0	0.0	0.0	2.1
+2026-12-16T15:49:29Z	check-2942	l7r-guard	none of its crates	0	0.0	0.0	2.1
+2026-12-16T15:49:29Z	check-2942	l7r-rust	none of its crates	0	0.0	0.0	2.1
+2026-12-16T15:51:43Z	check-2943	l7r-gate	a crate it builds on	0	0.0	0.0	1.9
+2026-12-16T15:51:43Z	check-2943	l7r-guard	none of its crates	0	0.0	0.0	1.9
+2026-12-16T15:51:43Z	check-2943	l7r-rust	none of its crates	0	0.0	0.0	1.9
+2026-12-16T16:10:43Z	check-2944	l7r-gate	a crate it builds on	0	0.0	0.0	0.6
+2026-12-16T16:10:43Z	check-2944	l7r-guard	none of its crates	0	0.0	0.0	0.6
+2026-12-16T16:10:43Z	check-2944	l7r-rust	none of its crates	0	0.0	0.0	0.6
+2026-12-16T16:11:09Z	check-2945	l7r-gate	a crate it builds on	0	0.0	0.0	0.3
+2026-12-16T16:11:09Z	check-2945	l7r-guard	none of its crates	0	0.0	0.0	0.3
+2026-12-16T16:11:09Z	check-2945	l7r-rust	none of its crates	0	0.0	0.0	0.3
+2026-12-16T16:11:42Z	check-2946	l7r-gate	a crate it builds on	0	0.0	0.0	0.3
+2026-12-16T16:11:42Z	check-2946	l7r-guard	none of its crates	0	0.0	0.0	0.3
+2026-12-16T16:11:42Z	check-2946	l7r-rust	none of its crates	0	0.0	0.0	0.3
+2026-12-16T16:12:00Z	check-2947	l7r-gate	a crate it builds on	0	0.0	0.0	0.2
+2026-12-16T16:12:00Z	check-2947	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T16:12:00Z	check-2947	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T16:14:22Z	check-2948	l7r-gate	a crate it builds on	0	0.0	0.0	0.6
+2026-12-16T16:14:22Z	check-2948	l7r-guard	none of its crates	0	0.0	0.0	0.6
+2026-12-16T16:14:22Z	check-2948	l7r-rust	none of its crates	0	0.0	0.0	0.6
+2026-12-16T16:18:14Z	check-2949	l7r-gate	a crate it builds on	0	0.0	0.0	0.5
+2026-12-16T16:18:14Z	check-2949	l7r-guard	none of its crates	0	0.0	0.0	0.5
+2026-12-16T16:18:14Z	check-2949	l7r-rust	none of its crates	0	0.0	0.0	0.5
+2026-12-16T16:19:40Z	check-2950	l7r-gate	a crate it builds on	0	0.0	0.0	0.5
+2026-12-16T16:19:40Z	check-2950	l7r-guard	none of its crates	0	0.0	0.0	0.5
+2026-12-16T16:19:40Z	check-2950	l7r-rust	none of its crates	0	0.0	0.0	0.5
+2026-12-16T18:20:16Z	check-2951	l7r-gate	a crate it builds on	1	2.0	1.98	14.4
+2026-12-16T18:20:16Z	check-2951	l7r-guard	its own crate	1	0.44	0.43	14.4
+2026-12-16T18:20:16Z	check-2951	l7r-rust	a crate it builds on	1	0.56	0.55	14.4
+2026-12-16T18:24:08Z	check-2952	l7r-gate	none of its crates	0	0.0	0.0	0.8
+2026-12-16T18:24:08Z	check-2952	l7r-guard	none of its crates	0	0.0	0.0	0.8
+2026-12-16T18:24:08Z	check-2952	l7r-rust	none of its crates	0	0.0	0.0	0.8
+2026-12-16T18:26:21Z	check-2953	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-16T18:26:21Z	check-2953	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T18:26:21Z	check-2953	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T18:52:33Z	check-2954	l7r-gate	none of its crates	0	0.0	0.0	0.6
+2026-12-16T18:52:33Z	check-2954	l7r-guard	none of its crates	0	0.0	0.0	0.6
+2026-12-16T18:52:33Z	check-2954	l7r-rust	none of its crates	0	0.0	0.0	0.6
+2026-12-16T18:53:01Z	check-2955	l7r-gate	none of its crates	0	0.0	0.0	0.3
+2026-12-16T18:53:01Z	check-2955	l7r-guard	none of its crates	0	0.0	0.0	0.3
+2026-12-16T18:53:01Z	check-2955	l7r-rust	none of its crates	0	0.0	0.0	0.3
+2026-12-16T18:57:34Z	check-2956	l7r-gate	none of its crates	0	0.0	0.0	0.3
+2026-12-16T18:57:34Z	check-2956	l7r-guard	none of its crates	0	0.0	0.0	0.3
+2026-12-16T18:57:34Z	check-2956	l7r-rust	none of its crates	0	0.0	0.0	0.3
+2026-12-16T19:02:45Z	check-2957	l7r-gate	a crate it builds on	1	0.1	0.1	3.9
+2026-12-16T19:02:45Z	check-2957	l7r-guard	none of its crates	0	0.0	0.0	3.9
+2026-12-16T19:02:45Z	check-2957	l7r-rust	none of its crates	0	0.0	0.0	3.9
+2026-12-16T19:12:11Z	check-2958	l7r-gate	a crate it builds on	0	0.0	0.0	0.3
+2026-12-16T19:12:11Z	check-2958	l7r-guard	none of its crates	0	0.0	0.0	0.3
+2026-12-16T19:12:11Z	check-2958	l7r-rust	none of its crates	0	0.0	0.0	0.3
+2026-12-16T19:12:26Z	check-2959	l7r-gate	a crate it builds on	0	0.0	0.0	0.1
+2026-12-16T19:12:26Z	check-2959	l7r-guard	none of its crates	0	0.0	0.0	0.1
+2026-12-16T19:12:26Z	check-2959	l7r-rust	none of its crates	0	0.0	0.0	0.1
+2026-12-16T19:19:46Z	check-2960	l7r-gate	a crate it builds on	0	0.0	0.0	0.4
+2026-12-16T19:19:46Z	check-2960	l7r-guard	none of its crates	0	0.0	0.0	0.4
+2026-12-16T19:19:46Z	check-2960	l7r-rust	none of its crates	0	0.0	0.0	0.4
+2026-12-16T19:36:04Z	check-2961	l7r-gate	a crate it builds on	0	0.0	0.0	0.2
+2026-12-16T19:36:04Z	check-2961	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-16T19:36:04Z	check-2961	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-16T20:00:57Z	check-2962	l7r-gate	a crate it builds on	1	3.6	3.58	24.8
+2026-12-16T20:00:57Z	check-2962	l7r-guard	its own crate	1	1.3	1.3	24.8
+2026-12-16T20:00:57Z	check-2962	l7r-rust	a crate it builds on	1	1.03	1.02	24.8
+2026-12-16T21:16:25Z	check-2963	l7r-gate	a crate it builds on	1	3.44	3.43	18.8
+2026-12-16T21:16:25Z	check-2963	l7r-guard	a crate it builds on	1	0.05	0.05	18.8
+2026-12-16T21:16:25Z	check-2963	l7r-rust	a crate it builds on	1	0.89	0.88	18.8
+2026-12-16T21:17:14Z	check-2964	l7r-gate	a crate it builds on	0	0.0	0.0	0.2
+2026-12-16T21:17:14Z	check-2964	l7r-guard	a crate it builds on	0	0.0	0.0	0.2
+2026-12-16T21:17:14Z	check-2964	l7r-rust	a crate it builds on	0	0.0	0.0	0.2
+2026-12-16T21:26:24Z	check-2965	l7r-gate	none of its crates	0	0.0	0.0	0.4
+2026-12-16T21:26:24Z	check-2965	l7r-guard	none of its crates	0	0.0	0.0	0.4
+2026-12-16T21:26:24Z	check-2965	l7r-rust	none of its crates	0	0.0	0.0	0.4
+2026-12-16T22:05:42Z	check-2966	l7r-gate	a crate it builds on	1	0.52	0.52	4.8
+2026-12-16T22:05:42Z	check-2966	l7r-guard	none of its crates	0	0.0	0.0	4.8
+2026-12-16T22:05:42Z	check-2966	l7r-rust	none of its crates	0	0.0	0.0	4.8
+2026-12-16T22:25:10Z	check-2967	l7r-gate	none of its crates	1	0.0	0.0	13.6
+2026-12-16T22:25:10Z	check-2967	l7r-guard	none of its crates	0	0.0	0.0	13.6
+2026-12-16T22:25:10Z	check-2967	l7r-rust	none of its crates	0	0.0	0.0	13.6
+2026-12-16T22:56:01Z	check-2968	l7r-gate	a crate it builds on	1	3.6	3.6	9.8
+2026-12-16T22:56:01Z	check-2968	l7r-guard	a crate it builds on	1	0.45	0.45	9.8
+2026-12-16T22:56:01Z	check-2968	l7r-rust	a crate it builds on	1	0.88	0.87	9.8
+2026-12-16T23:08:47Z	check-2969	l7r-gate	a crate it builds on	1	0.46	0.45	9.0
+2026-12-16T23:08:47Z	check-2969	l7r-guard	none of its crates	0	0.0	0.0	9.0
+2026-12-16T23:08:47Z	check-2969	l7r-rust	none of its crates	0	0.0	0.0	9.0
+2026-12-16T23:27:23Z	check-2970	l7r-gate	a crate it builds on	1	0.31	0.3	18.5
+2026-12-16T23:27:23Z	check-2970	l7r-guard	none of its crates	0	0.0	0.0	18.5
+2026-12-16T23:27:23Z	check-2970	l7r-rust	its own crate	1	0.28	0.27	18.5
+2026-12-17T00:11:07Z	check-2971	l7r-gate	a crate it builds on	1	0.94	0.93	12.9
+2026-12-17T00:11:07Z	check-2971	l7r-guard	a crate it builds on	1	0.28	0.27	12.9
+2026-12-17T00:11:07Z	check-2971	l7r-rust	a crate it builds on	1	0.99	0.98	12.9
+2026-12-17T00:27:09Z	check-2972	l7r-gate	a crate it builds on	1	4.34	4.33	15.9
+2026-12-17T00:27:09Z	check-2972	l7r-guard	its own crate	1	0.76	0.75	15.9
+2026-12-17T00:27:09Z	check-2972	l7r-rust	a crate it builds on	1	1.21	1.2	15.9
+2026-12-17T00:36:57Z	check-2973	l7r-gate	none of its crates	1	0.0	0.0	1.3
+2026-12-17T00:36:57Z	check-2973	l7r-guard	none of its crates	0	0.0	0.0	1.3
+2026-12-17T00:36:57Z	check-2973	l7r-rust	none of its crates	1	0.0	0.0	1.3
+2026-12-17T01:37:21Z	check-2974	l7r-gate	a crate it builds on	1	3.07	3.07	52.1
+2026-12-17T01:37:21Z	check-2974	l7r-guard	its own crate	1	2.89	2.88	52.1
+2026-12-17T01:37:21Z	check-2974	l7r-rust	its own crate	1	1.2	1.2	52.1
+2026-12-17T01:39:50Z	check-2975	l7r-gate	a crate it builds on	1	0.0	0.0	1.9
+2026-12-17T01:39:50Z	check-2975	l7r-guard	its own crate	1	0.05	0.05	1.9
+2026-12-17T01:39:50Z	check-2975	l7r-rust	its own crate	1	0.0	0.0	1.9
+2026-12-17T02:09:21Z	check-2976	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-17T02:09:21Z	check-2976	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-17T02:09:21Z	check-2976	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-17T02:12:02Z	check-2977	l7r-gate	none of its crates	0	0.0	0.0	0.1
+2026-12-17T02:12:02Z	check-2977	l7r-guard	none of its crates	0	0.0	0.0	0.1
+2026-12-17T02:12:02Z	check-2977	l7r-rust	none of its crates	0	0.0	0.0	0.1
+2026-12-17T02:19:17Z	check-2978	l7r-gate	none of its crates	0	0.0	0.0	0.1
+2026-12-17T02:19:17Z	check-2978	l7r-guard	none of its crates	0	0.0	0.0	0.1
+2026-12-17T02:19:17Z	check-2978	l7r-rust	none of its crates	0	0.0	0.0	0.1
+2026-12-17T02:31:43Z	check-2979	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-17T02:31:43Z	check-2979	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-17T02:31:43Z	check-2979	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-17T02:34:00Z	check-2980	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-17T02:34:00Z	check-2980	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-17T02:34:00Z	check-2980	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-17T03:15:12Z	check-2981	l7r-gate	a crate it builds on	1	5.13	5.12	31.5
+2026-12-17T03:15:12Z	check-2981	l7r-guard	its own crate	1	5.6	5.6	31.5
+2026-12-17T03:15:12Z	check-2981	l7r-rust	a crate it builds on	1	1.29	1.28	31.5
+2026-12-17T03:30:43Z	check-2982	l7r-gate	its own crate	1	0.82	0.82	15.0
+2026-12-17T03:30:43Z	check-2982	l7r-guard	its own crate	1	0.0	0.0	15.0
+2026-12-17T03:30:43Z	check-2982	l7r-rust	its own crate	1	0.36	0.35	15.0
+2026-12-17T03:53:40Z	check-2983	l7r-gate	a crate it builds on	1	1.01	1.0	15.9
+2026-12-17T03:53:40Z	check-2983	l7r-guard	none of its crates	0	0.0	0.0	15.9
+2026-12-17T03:53:40Z	check-2983	l7r-rust	its own crate	1	0.38	0.37	15.9
+2026-12-17T03:59:42Z	check-2984	l7r-gate	a crate it builds on	1	0.8	0.8	5.2
+2026-12-17T03:59:42Z	check-2984	l7r-guard	none of its crates	0	0.0	0.0	5.2
+2026-12-17T03:59:42Z	check-2984	l7r-rust	its own crate	0	0.0	0.0	5.2
+2026-12-17T04:12:39Z	check-2985	l7r-gate	a crate it builds on	1	0.33	0.32	4.0
+2026-12-17T04:12:39Z	check-2985	l7r-guard	none of its crates	0	0.0	0.0	4.0
+2026-12-17T04:12:39Z	check-2985	l7r-rust	none of its crates	0	0.0	0.0	4.0
+2026-12-17T04:13:29Z	check-2986	l7r-gate	a crate it builds on	0	0.0	0.0	0.2
+2026-12-17T04:13:29Z	check-2986	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-17T04:13:29Z	check-2986	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-17T04:15:08Z	check-2987	l7r-gate	none of its crates	0	0.0	0.0	0.1
+2026-12-17T04:15:08Z	check-2987	l7r-guard	none of its crates	0	0.0	0.0	0.1
+2026-12-17T04:15:08Z	check-2987	l7r-rust	none of its crates	0	0.0	0.0	0.1
+2026-12-17T04:36:38Z	check-2988	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-17T04:36:38Z	check-2988	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-17T04:36:38Z	check-2988	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-17T04:37:06Z	check-2989	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-17T04:37:06Z	check-2989	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-17T04:37:06Z	check-2989	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-17T04:47:26Z	check-2990	l7r-gate	a crate it builds on	1	0.11	0.1	7.5
+2026-12-17T04:47:26Z	check-2990	l7r-guard	none of its crates	0	0.0	0.0	7.5
+2026-12-17T04:47:26Z	check-2990	l7r-rust	its own crate	1	0.11	0.1	7.5
+2026-12-17T04:48:18Z	check-2991	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-17T04:48:18Z	check-2991	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-17T04:48:18Z	check-2991	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-17T04:51:10Z	check-2992	l7r-gate	none of its crates	0	0.0	0.0	0.3
+2026-12-17T04:51:10Z	check-2992	l7r-guard	none of its crates	0	0.0	0.0	0.3
+2026-12-17T04:51:10Z	check-2992	l7r-rust	none of its crates	0	0.0	0.0	0.3
+2026-12-17T05:00:36Z	check-2993	l7r-gate	none of its crates	0	0.0	0.0	0.3
+2026-12-17T05:00:36Z	check-2993	l7r-guard	none of its crates	0	0.0	0.0	0.3
+2026-12-17T05:00:36Z	check-2993	l7r-rust	none of its crates	0	0.0	0.0	0.3
+2026-12-17T05:05:15Z	check-2994	l7r-gate	none of its crates	0	0.0	0.0	0.1
+2026-12-17T05:05:15Z	check-2994	l7r-guard	none of its crates	0	0.0	0.0	0.1
+2026-12-17T05:05:15Z	check-2994	l7r-rust	none of its crates	0	0.0	0.0	0.1
+2026-12-17T05:08:36Z	check-2995	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-17T05:08:36Z	check-2995	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-17T05:08:36Z	check-2995	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-17T05:57:22Z	check-2996	l7r-gate	a crate it builds on	1	8.24	8.23	45.7
+2026-12-17T05:57:22Z	check-2996	l7r-guard	its own crate	1	1.39	1.38	45.7
+2026-12-17T05:57:22Z	check-2996	l7r-rust	its own crate	1	2.03	2.02	45.7
+2026-12-17T06:27:49Z	check-2997	l7r-gate	a crate it builds on	1	0.73	0.72	30.3
+2026-12-17T06:27:49Z	check-2997	l7r-guard	its own crate	1	7.01	7.0	30.3
+2026-12-17T06:27:49Z	check-2997	l7r-rust	none of its crates	1	0.01	0.0	30.3
+2026-12-17T06:31:42Z	check-2997	l7r-gate	a crate it builds on	0	0.0	0.0	3.7
+2026-12-17T06:31:42Z	check-2997	l7r-guard	its own crate	1	2.93	2.92	3.7
+2026-12-17T06:31:42Z	check-2997	l7r-rust	none of its crates	0	0.0	0.0	3.7
+2026-12-17T06:35:15Z	check-2997	l7r-gate	a crate it builds on	1	0.12	0.12	3.5
+2026-12-17T06:35:15Z	check-2997	l7r-guard	its own crate	1	0.57	0.57	3.5
+2026-12-17T06:35:15Z	check-2997	l7r-rust	none of its crates	1	0.0	0.0	3.5
+2026-12-17T06:37:01Z	check-2997	l7r-gate	a crate it builds on	1	0.0	0.0	1.8
+2026-12-17T06:37:01Z	check-2997	l7r-guard	its own crate	1	0.39	0.38	1.8
+2026-12-17T06:37:01Z	check-2997	l7r-rust	none of its crates	0	0.0	0.0	1.8
+2026-12-17T06:47:59Z	check-2998	l7r-gate	a crate it builds on	1	1.11	1.1	10.4
+2026-12-17T06:47:59Z	check-2998	l7r-guard	its own crate	1	1.47	1.47	10.4
+2026-12-17T06:47:59Z	check-2998	l7r-rust	its own crate	1	0.11	0.1	10.4
+2026-12-17T07:04:04Z	check-2998	l7r-gate	a crate it builds on	1	1.03	1.02	15.9
+2026-12-17T07:04:04Z	check-2998	l7r-guard	its own crate	1	8.83	8.83	15.9
+2026-12-17T07:04:04Z	check-2998	l7r-rust	its own crate	1	0.07	0.07	15.9
+2026-12-17T07:06:09Z	check-2998	l7r-gate	a crate it builds on	1	0.0	0.0	2.1
+2026-12-17T07:06:09Z	check-2998	l7r-guard	its own crate	1	0.06	0.05	2.1
+2026-12-17T07:06:09Z	check-2998	l7r-rust	its own crate	0	0.0	0.0	2.1
+2026-12-17T07:07:35Z	check-2998	l7r-gate	a crate it builds on	1	0.0	0.0	1.4
+2026-12-17T07:07:35Z	check-2998	l7r-guard	its own crate	1	0.0	0.0	1.4
+2026-12-17T07:07:35Z	check-2998	l7r-rust	its own crate	1	0.0	0.0	1.4
+2026-12-17T07:08:17Z	check-2998	l7r-gate	a crate it builds on	0	0.0	0.0	0.7
+2026-12-17T07:08:17Z	check-2998	l7r-guard	its own crate	0	0.0	0.0	0.7
+2026-12-17T07:08:17Z	check-2998	l7r-rust	its own crate	0	0.0	0.0	0.7
+2026-12-17T07:36:38Z	check-2999	l7r-gate	a crate it builds on	1	0.85	0.85	27.9
+2026-12-17T07:36:38Z	check-2999	l7r-guard	its own crate	1	2.48	2.47	27.9
+2026-12-17T07:36:38Z	check-2999	l7r-rust	its own crate	1	0.07	0.07	27.9
+2026-12-17T08:09:16Z	check-3000	l7r-gate	a crate it builds on	1	0.71	0.7	13.1
+2026-12-17T08:09:16Z	check-3000	l7r-guard	its own crate	1	0.85	0.83	13.1
+2026-12-17T08:09:16Z	check-3000	l7r-rust	its own crate	1	0.38	0.37	13.1
+2026-12-17T08:21:39Z	check-3000	l7r-gate	a crate it builds on	0	0.0	0.0	12.3
+2026-12-17T08:21:39Z	check-3000	l7r-guard	its own crate	1	10.98	10.97	12.3
+2026-12-17T08:21:39Z	check-3000	l7r-rust	its own crate	1	0.4	0.38	12.3
+2026-12-17T08:26:59Z	check-3000	l7r-gate	a crate it builds on	1	2.16	2.15	5.3
+2026-12-17T08:26:59Z	check-3000	l7r-guard	its own crate	1	1.09	1.08	5.3
+2026-12-17T08:26:59Z	check-3000	l7r-rust	its own crate	1	0.08	0.07	5.3
+2026-12-17T08:36:12Z	check-3000	l7r-gate	a crate it builds on	1	0.01	0.0	9.2
+2026-12-17T08:36:12Z	check-3000	l7r-guard	its own crate	1	5.92	5.92	9.2
+2026-12-17T08:36:12Z	check-3000	l7r-rust	its own crate	1	0.0	0.0	9.2
+2026-12-17T08:37:03Z	check-3000	l7r-gate	a crate it builds on	1	0.01	0.0	0.9
+2026-12-17T08:37:03Z	check-3000	l7r-guard	its own crate	0	0.0	0.0	0.9
+2026-12-17T08:37:03Z	check-3000	l7r-rust	its own crate	0	0.0	0.0	0.9
+2026-12-17T09:06:38Z	check-3001	l7r-gate	a crate it builds on	0	0.0	0.0	18.9
+2026-12-17T09:06:38Z	check-3001	l7r-guard	its own crate	1	7.94	7.93	18.9
+2026-12-17T09:06:38Z	check-3001	l7r-rust	its own crate	1	1.39	1.38	18.9
+2026-12-17T09:20:23Z	check-3002	l7r-gate	a crate it builds on	1	1.26	1.25	12.7
+2026-12-17T09:20:23Z	check-3002	l7r-guard	its own crate	1	0.18	0.17	12.7
+2026-12-17T09:20:23Z	check-3002	l7r-rust	its own crate	1	0.38	0.37	12.7
+2026-12-17T09:25:11Z	check-3003	l7r-gate	a crate it builds on	1	0.77	0.77	3.6
+2026-12-17T09:25:11Z	check-3003	l7r-guard	its own crate	1	0.08	0.07	3.6
+2026-12-17T09:25:11Z	check-3003	l7r-rust	its own crate	1	0.36	0.35	3.6
+2026-12-17T09:35:16Z	check-3004	l7r-gate	a crate it builds on	1	0.86	0.85	6.8
+2026-12-17T09:35:16Z	check-3004	l7r-guard	its own crate	1	0.43	0.43	6.8
+2026-12-17T09:35:16Z	check-3004	l7r-rust	its own crate	1	0.45	0.43	6.8
+2026-12-17T09:43:31Z	check-3005	l7r-gate	a crate it builds on	1	0.99	0.98	7.3
+2026-12-17T09:43:31Z	check-3005	l7r-guard	its own crate	1	0.22	0.22	7.3
+2026-12-17T09:43:31Z	check-3005	l7r-rust	its own crate	1	0.23	0.22	7.3
+2026-12-17T10:04:08Z	check-3006	l7r-gate	a crate it builds on	1	0.71	0.7	6.6
+2026-12-17T10:04:08Z	check-3006	l7r-guard	its own crate	1	0.24	0.23	6.6
+2026-12-17T10:04:08Z	check-3006	l7r-rust	its own crate	1	0.13	0.12	6.6
+2026-12-17T10:09:22Z	check-3007	l7r-gate	a crate it builds on	1	0.83	0.82	4.6
+2026-12-17T10:09:22Z	check-3007	l7r-guard	its own crate	1	0.06	0.05	4.6
+2026-12-17T10:09:22Z	check-3007	l7r-rust	its own crate	1	0.45	0.45	4.6
+2026-12-17T10:20:51Z	check-3008	l7r-gate	a crate it builds on	1	1.45	1.43	7.7
+2026-12-17T10:20:51Z	check-3008	l7r-guard	its own crate	1	0.23	0.22	7.7
+2026-12-17T10:20:51Z	check-3008	l7r-rust	its own crate	1	0.15	0.15	7.7
+2026-12-17T10:51:27Z	check-3009	l7r-gate	a crate it builds on	1	1.62	1.62	10.4
+2026-12-17T10:51:27Z	check-3009	l7r-guard	its own crate	1	0.79	0.78	10.4
+2026-12-17T10:51:27Z	check-3009	l7r-rust	its own crate	1	0.17	0.17	10.4
+2026-12-17T11:01:45Z	check-3010	l7r-gate	a crate it builds on	1	0.46	0.45	9.6
+2026-12-17T11:01:45Z	check-3010	l7r-guard	its own crate	1	0.06	0.05	9.6
+2026-12-17T11:01:45Z	check-3010	l7r-rust	its own crate	1	0.43	0.42	9.6
+2026-12-17T11:23:09Z	check-3011	l7r-gate	a crate it builds on	1	4.22	4.22	21.0
+2026-12-17T11:23:09Z	check-3011	l7r-guard	its own crate	1	0.78	0.77	21.0
+2026-12-17T11:23:09Z	check-3011	l7r-rust	its own crate	1	0.94	0.93	21.0
+2026-12-17T11:37:22Z	check-3012	l7r-gate	a crate it builds on	1	0.68	0.67	13.6
+2026-12-17T11:37:22Z	check-3012	l7r-guard	its own crate	1	0.07	0.07	13.6
+2026-12-17T11:37:22Z	check-3012	l7r-rust	its own crate	1	1.11	1.1	13.6
+2026-12-17T11:51:21Z	check-3013	l7r-gate	none of its crates	0	0.0	0.0	1.6
+2026-12-17T11:51:21Z	check-3013	l7r-guard	none of its crates	1	0.46	0.45	1.6
+2026-12-17T11:51:21Z	check-3013	l7r-rust	none of its crates	0	0.0	0.0	1.6
+2026-12-17T11:51:38Z	check-3014	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-17T11:51:38Z	check-3014	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-17T11:51:38Z	check-3014	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-17T12:16:40Z	check-3015	l7r-gate	none of its crates	1	1.13	1.12	2.3
+2026-12-17T12:16:40Z	check-3015	l7r-guard	none of its crates	0	0.0	0.0	2.3
+2026-12-17T12:16:40Z	check-3015	l7r-rust	none of its crates	1	0.11	0.1	2.3
+2026-12-17T12:42:08Z	check-3016	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-17T12:42:08Z	check-3016	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-17T12:42:08Z	check-3016	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-17T13:07:22Z	check-3017	l7r-gate	none of its crates	0	0.0	0.0	14.0
+2026-12-17T13:07:22Z	check-3017	l7r-guard	none of its crates	0	0.0	0.0	14.0
+2026-12-17T13:07:22Z	check-3017	l7r-rust	none of its crates	0	0.0	0.0	14.0
+2026-12-17T13:08:00Z	check-3018	l7r-gate	none of its crates	0	0.0	0.0	0.5
+2026-12-17T13:08:00Z	check-3018	l7r-guard	none of its crates	0	0.0	0.0	0.5
+2026-12-17T13:08:00Z	check-3018	l7r-rust	none of its crates	0	0.0	0.0	0.5
+2026-12-17T13:08:43Z	check-3019	l7r-gate	none of its crates	0	0.0	0.0	0.2
+2026-12-17T13:08:43Z	check-3019	l7r-guard	none of its crates	0	0.0	0.0	0.2
+2026-12-17T13:08:43Z	check-3019	l7r-rust	none of its crates	0	0.0	0.0	0.2
+2026-12-17T13:28:26Z	check-3020	l7r-gate	a crate it builds on	1	0.73	0.72	3.8
+2026-12-17T13:28:26Z	check-3020	l7r-guard	a crate it builds on	1	0.05	0.05	3.8
+2026-12-17T13:28:26Z	check-3020	l7r-rust	a crate it builds on	1	0.64	0.63	3.8
+2026-12-17T13:39:22Z	check-3021	l7r-gate	a crate it builds on	1	1.49	1.48	6.4
+2026-12-17T13:39:22Z	check-3021	l7r-guard	its own crate	1	0.1	0.1	6.4
+2026-12-17T13:39:22Z	check-3021	l7r-rust	a crate it builds on	1	1.17	1.17	6.4
+2026-12-17T14:12:56Z	check-3022	l7r-gate	a crate it builds on	1	5.63	5.62	20.0
+2026-12-17T14:12:56Z	check-3022	l7r-guard	a crate it builds on	1	2.59	2.58	20.0
+2026-12-17T14:12:56Z	check-3022	l7r-rust	a crate it builds on	1	2.42	2.4	20.0
+2026-12-17T14:13:42Z	check-3023	l7r-gate	none of its crates	0	0.0	0.0	0.6
+2026-12-17T14:13:42Z	check-3023	l7r-guard	none of its crates	0	0.0	0.0	0.6
+2026-12-17T14:13:42Z	check-3023	l7r-rust	none of its crates	0	0.0	0.0	0.6
+2026-12-17T14:19:16Z	check-3024	l7r-gate	none of its crates	0	0.0	0.0	0.3
+2026-12-17T14:19:16Z	check-3024	l7r-guard	none of its crates	0	0.0	0.0	0.3
+2026-12-17T14:19:16Z	check-3024	l7r-rust	none of its crates	0	0.0	0.0	0.3
+2026-12-17T14:22:09Z	check-3025	l7r-gate	none of its crates	0	0.0	0.0	0.4
+2026-12-17T14:22:09Z	check-3025	l7r-guard	none of its crates	0	0.0	0.0	0.4
+2026-12-17T14:22:09Z	check-3025	l7r-rust	none of its crates	0	0.0	0.0	0.4
+2026-12-17T14:29:01Z	check-3026	l7r-gate	a crate it builds on	1	0.29	0.28	5.8
+2026-12-17T14:29:01Z	check-3026	l7r-guard	none of its crates	0	0.0	0.0	5.8
+2026-12-17T14:29:01Z	check-3026	l7r-rust	none of its crates	0	0.0	0.0	5.8

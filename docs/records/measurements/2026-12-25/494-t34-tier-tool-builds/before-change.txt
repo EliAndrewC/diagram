@@ -1,0 +1,11 @@
+192 runs, 1124 min; built a tool: 35; tool minutes 97, with nothing beside 96
+a building run stood 1.7 min median, 6.73 p90, 14.17 max
+l7r-gate	its own crate	runs	22	built	0	min	0.0	alone	0.0
+l7r-gate	a crate it builds on	runs	127	built	1	min	12.2	alone	12.2
+l7r-gate	none of its crates	runs	43	built	0	min	0.0	alone	0.0
+l7r-guard	its own crate	runs	51	built	0	min	0.0	alone	0.0
+l7r-guard	a crate it builds on	runs	75	built	0	min	0.0	alone	0.0
+l7r-guard	none of its crates	runs	66	built	0	min	0.0	alone	0.0
+l7r-rust	its own crate	runs	51	built	25	min	54.1	alone	53.9
+l7r-rust	a crate it builds on	runs	66	built	9	min	30.0	alone	29.9
+l7r-rust	none of its crates	runs	75	built	1	min	0.3	alone	0.3
