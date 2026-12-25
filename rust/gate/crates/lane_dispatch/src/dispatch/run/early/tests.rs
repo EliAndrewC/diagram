@@ -9,7 +9,7 @@ fn state(s: &str) -> String {
 }
 
 // A STATE as a builder wrote it, with the time it gave only to the session put where the runner reads it.
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
 #[test]
 fn a_too_early_stop_names_its_reason_and_its_time() {
     let text = state("499 T63 (recount); stopped before building, second dispatch: too early - 8 of 40 code tasks, not before 2026-12-22 01:00Z; tree released");
@@ -28,7 +28,7 @@ fn a_too_early_stop_names_its_reason_and_its_time() {
 }
 
 // Naming neither, the move holds the reason alone; a time it cannot read is no time.
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
 #[test]
 fn a_stop_naming_neither_holds_its_reason_alone() {
     let mv = of(
@@ -42,7 +42,7 @@ fn a_stop_naming_neither_holds_its_reason_alone() {
 }
 
 // A wait on a lane repair names the repair.
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
 #[test]
 fn a_stop_waiting_on_a_repair_names_the_repair() {
     let text = state("499 T62; stopped before building: it waits on repair r673, until r673 lands");
@@ -51,7 +51,7 @@ fn a_stop_waiting_on_a_repair_names_the_repair() {
 }
 
 // No hold for a built task, one built already, a report with no STATE, or no report at all.
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
 #[test]
 fn a_built_or_already_built_task_is_not_held() {
     assert!(of("1 T1", Some(&state("1 T1; STOP POINT met; handed in: x"))).is_none());
@@ -65,7 +65,7 @@ fn a_built_or_already_built_task_is_not_held() {
 }
 
 // The hold logged as a move of the lane's log; nothing logged where there is none.
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
 #[test]
 fn the_hold_is_logged_on_the_lane_s_log() {
     let (_t, common) = crate::dispatch::stand::repo("t73-held");

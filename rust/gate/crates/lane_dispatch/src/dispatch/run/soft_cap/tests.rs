@@ -28,6 +28,7 @@ fn reading(
         .unwrap();
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing.
 #[test]
 fn the_newest_live_reading_naming_its_account_is_read() {
     let (t, _) = repo("soft-cap-newest");
@@ -45,6 +46,7 @@ fn the_newest_live_reading_naming_its_account_is_read() {
     assert_eq!(newest(&dir, 50.0).map(|r| r.usage), Some(55.0));
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing.
 #[test]
 fn at_the_cap_the_runner_pauses_once_and_the_pause_lifts_when_the_cap_is_raised() {
     let (t, common) = repo("soft-cap-pause");
@@ -88,6 +90,7 @@ fn at_the_cap_the_runner_pauses_once_and_the_pause_lifts_when_the_cap_is_raised(
 
 // Would catch the second week to reach the cap pausing nothing: the stand-in for a run list is never set anew, so a pause said once
 // for it would be said once for good.
+// Asserts POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing.
 #[test]
 fn with_no_run_list_the_runner_pauses_once_in_each_week() {
     use l7r_lane::{tiers::set, tiers::RUN_DISPATCH};
@@ -127,6 +130,7 @@ fn with_no_run_list_the_runner_pauses_once_in_each_week() {
 }
 
 // Would catch a pause being said that its file could not hold.
+// Asserts POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing.
 #[test]
 fn a_pause_that_cannot_be_written_is_not_said() {
     let (t, common) = repo("soft-cap-unwritten");
@@ -150,6 +154,7 @@ fn a_pause_that_cannot_be_written_is_not_said() {
 // key with budget left no pause is written at the cap, and one standing is passed; at `inherit`, or with the key spent, the pause
 // is written.
 // Asserts BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys.
+// Asserts POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing.
 #[test]
 fn at_the_cap_on_an_api_key_with_budget_left_the_runner_does_not_pause() {
     use l7r_lane::tiers::{set, BUILDER_ACCOUNT};

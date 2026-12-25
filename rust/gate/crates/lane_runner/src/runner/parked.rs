@@ -1,3 +1,4 @@
+// PROCESS: `POOL_TREES_KEPT_BUSY.parked_batch_still_dispatches`
 // A batch parked on its error, while the runner goes on giving out tasks. Where the clone's `run-dispatch` knob is `runner`, the
 // sweeps that start the run list's builders run inside the runner's process (`rust/gate/crates/lane_dispatch/src/dispatch/run.rs`),
 // so a runner that ended on a batch's error would start no builder until somebody mended that batch. There a failed resume or step

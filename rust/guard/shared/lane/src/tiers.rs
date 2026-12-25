@@ -110,7 +110,7 @@ pub const BUILDER_ACCOUNT: &str = "builder-account";
 pub const RECORD_PLACES: &str = "record-places";
 // How many research queues run at once, each in a pages tree of its own ([`research_trees`]). Three is unmeasured, a GUESS.
 //
-// PROCESS: GUESS
+// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 pub const RESEARCH_TREES: &str = "research-trees";
 // The account a builder runs on where the record names none: the logged-in one.
 pub const INHERIT: &str = "inherit";
@@ -118,12 +118,12 @@ pub const INHERIT: &str = "inherit";
 pub const START_ROOM_MIB: &str = "start-room-mib";
 // The percent of the last minute stalled on memory past which no builder is started ([`start_room`]).
 pub const START_STALL_PCT: &str = "start-stall-pct";
-// PROCESS: GUESS
+// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 // The room a builder's start asks under the container's own limit, MiB. A start was seen to grow by up to 0.9 GiB, and past 7.25
 // GiB of 10 in use the disk stood stalled a fifth of the time, the programs' own code being read back in. The default of
 // the setting [`START_ROOM_MIB`].
 pub const START_ROOM_MIB_UNREAD: u64 = 2560;
-// PROCESS: GUESS
+// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 // The share of the last minute, in percent, for which every task of the container stood waiting on memory, past which no builder
 // is started. At 26% with 8.5 GB in use the machine did almost no work. The default of the setting [`START_STALL_PCT`].
 pub const START_STALL_PCT_UNREAD: u32 = 10;

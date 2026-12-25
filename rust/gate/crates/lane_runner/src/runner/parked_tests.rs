@@ -40,6 +40,7 @@ fn owed(common: &Path) -> Vec<Value> {
 
 // The second step opens a batch and fails. The runner lives on and steps nothing while the batch is parked, until the fifth sleep
 // asks for it to be taken up, as `make lane-start` would. The seventh asks the runner to stop.
+// Asserts POOL_TREES_KEPT_BUSY.parked_batch_still_dispatches.
 #[test]
 fn a_failing_step_parks_its_batch_and_the_runner_lives_on_until_it_is_taken_up() {
     let dir = super::stand_in::repo("lane-parked");
@@ -128,6 +129,7 @@ fn a_failing_step_parks_its_batch_and_the_runner_lives_on_until_it_is_taken_up()
 }
 
 // A resume that fails at the start is parked too, and the parked batch holds the idle clock.
+// Asserts POOL_TREES_KEPT_BUSY.parked_batch_still_dispatches.
 #[test]
 fn a_failing_resume_at_the_start_parks_its_batch_and_holds_the_idle_clock() {
     let dir = super::stand_in::repo("lane-parked-start");
@@ -188,6 +190,7 @@ fn a_failing_resume_at_the_start_parks_its_batch_and_holds_the_idle_clock() {
 }
 
 // At the knob's default the error still ends the runner with a `stop` line that names it, for the supervisor to act on.
+// Asserts POOL_TREES_KEPT_BUSY.parked_batch_still_dispatches.
 #[test]
 fn at_the_session_s_dispatch_a_failing_step_still_ends_the_runner() {
     let dir = l7r_gate_core::ci::fixtures::scratch("lane-parked-session");
@@ -230,6 +233,7 @@ fn at_the_session_s_dispatch_a_failing_step_still_ends_the_runner() {
 
 // A parked batch is taken up on a request that names its runner (one that names another is left there) or when the commits it was
 // parked at have moved, and not otherwise.
+// Asserts POOL_TREES_KEPT_BUSY.parked_batch_still_dispatches.
 #[test]
 fn a_parked_batch_is_taken_up_by_its_runner_s_request_or_moved_heads() {
     let dir = l7r_gate_core::ci::fixtures::scratch("lane-unpark");
@@ -251,6 +255,7 @@ fn a_parked_batch_is_taken_up_by_its_runner_s_request_or_moved_heads() {
 }
 
 // `make lane-start` with a live runner asks for its parked batch, and only for a parked one.
+// Asserts POOL_TREES_KEPT_BUSY.parked_batch_still_dispatches.
 #[test]
 fn a_start_over_a_live_runner_asks_its_parked_batch_up() {
     let dir = l7r_gate_core::ci::fixtures::scratch("lane-ask");

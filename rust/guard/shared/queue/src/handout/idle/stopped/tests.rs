@@ -121,6 +121,7 @@ fn night(tag: &str) -> World {
 }
 
 // Catches a fresh builder sent into a tree whose hand-in, asked by the builder that ended, is still under way.
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn a_tree_still_handing_in_is_not_stopped_until_that_ends() {
     let w = night("hand-in");
@@ -131,6 +132,7 @@ fn a_tree_still_handing_in_is_not_stopped_until_that_ends() {
 }
 
 // Catches a stopped builder's tree left to stand until someone looks.
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn a_task_whose_builder_ended_is_named_with_its_brief_oldest_hold_first() {
     let w = night("ends");
@@ -146,6 +148,7 @@ fn a_task_whose_builder_ended_is_named_with_its_brief_oldest_hold_first() {
 }
 
 // Catches a brief again offered while the one before is being started, and an empty pool or a hold with no brief read as stopped.
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn a_builder_being_started_is_waited_for_and_one_that_died_is_named() {
     let mut w = night("again");
@@ -167,6 +170,7 @@ fn a_builder_being_started_is_waited_for_and_one_that_died_is_named() {
 }
 
 // Catches a limit passed in silence: the third brief again is the session's to judge, its text holding no command to run.
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn past_the_restart_limit_it_is_the_session_s() {
     let w = night("over");
@@ -181,6 +185,7 @@ fn past_the_restart_limit_it_is_the_session_s() {
 }
 
 // Catches the runner's own run-list builder briefed twice, once here and once by its resume.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_run_list_builder_is_the_runner_s_and_its_repair_builder_is_not() {
     let mut w = World::new("whose");
@@ -209,6 +214,7 @@ fn a_run_list_builder_is_the_runner_s_and_its_repair_builder_is_not() {
 
 // Catches a tree held empty for good: its runner killed after the brief took it and before its builder's start was logged, which leaves
 // `resume` no dispatch to know the builder by.
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn a_run_list_brief_cut_off_before_its_builder_s_start_is_named_once_the_grace_is_over() {
     let mut w = World::new("cut-off");
@@ -256,6 +262,7 @@ fn a_tree_whose_restart_is_another_s_stands_all_the_same() {
 }
 
 // Catches a refused hand-in, the session's to answer, briefed round again, and a held task briefed over its hold.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_refused_hand_in_and_a_held_task_are_left_to_the_session() {
     let w = night("refused");
@@ -290,6 +297,7 @@ fn a_refused_hand_in_and_a_held_task_are_left_to_the_session() {
     assert!(r.names().is_empty());
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn a_report_is_named_for_its_repair_where_its_task_is_not_that_repair() {
     assert_eq!(report_name("486", "T12", "r526"), "486-T12-r526");

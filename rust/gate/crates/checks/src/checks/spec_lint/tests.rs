@@ -333,6 +333,7 @@ fn check_7_a_task_id_taken_twice() {
 
 // An open task line whose `(waits:` clause no tool can read is named, a clause that ends the line among them. A ticked line is not, nor
 // a clause a line only quotes inside its prose.
+// Asserts POOL_TREES_KEPT_BUSY.unread_wait_refused.
 #[test]
 fn check_10_an_open_line_s_waits_clause_no_tool_can_read() {
     let tasks = "- [ ] T01 (waits: T02, T03-T04 land) read\n- [ ] T02 [perf] (waits: T01 soon) unread\n- [x] T03 (waits: T01 soon) ticked\n- [ ] T04 quotes (waits: T01 soon) in its words\n- [ ] T05 ends on one (waits: T01 soon)\n- [ ] T06 ends on a read one (waits: T01 lands)\n";

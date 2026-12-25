@@ -1872,6 +1872,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T51": {
+   "section_sha256": "162e4ad2b1dee6649e2b8fde6c7f16d0f2a701f526d88f810061b8f6b8b332ed",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Ten of the eleven found behaviors become rules of their own on the card; the eleventh, a hold that lifts at a time, goes into the existing rule decision_clears",
+     "class": "within",
+     "why": "The GM asked for new decisions or new rules, and for a check whether each already exists in another one; all eleven are documented, and the one that fits an existing rule is folded there (FR-003)."
+    },
+    {
+     "id": "D2",
+     "summary": "The ident stays whole and the rules stay on it, five other idents and one of the runner's own weighed and refused in history.md; a cut or split is left to the next rule",
+     "class": "within",
+     "why": "The request leaves new ident or new rule open and asks for the weighing, which is done and recorded. Card length is not something the GM asked for, and nothing found is left undocumented by it."
+    },
+    {
+     "id": "D3",
+     "summary": "Each rule is cited at the code that carries it, spec-lint's wait-clause check and the asserting tests included; the seven numbers cite runner_dispatches",
+     "class": "within",
+     "why": "The annotation in code and documentation the GM asked for, FR-005."
+    },
+    {
+     "id": "D4",
+     "summary": "The card and why.md now state the research-trees default and the light builder's script bounds, each marked GUESS",
+     "class": "within",
+     "why": "Documents the current state and says plainly that no measurement stands behind the numbers (FR-003, FR-004)."
+    },
+    {
+     "id": "D5",
+     "summary": "unfiled_commits_hold_no_tree and parked_batch_still_dispatches are worded to what the code does, limits included",
+     "class": "within",
+     "why": "The GM asked to document the current state of it; FR-006 bars changing the behavior."
+    },
+    {
+     "id": "D6",
+     "summary": "history.md's oldest entries move whole to history/03.md, and a GM quotation in why.md is cut for the format's naming of his words",
+     "class": "within",
+     "why": "The entries are moved whole, so nothing is lost; the cut follows process-format.md, which FR-003 makes the form of these files."
+    },
+    {
+     "id": "D7",
+     "summary": "The width of an overlap is left to RN-209 and 489 T59, and no fault is filed",
+     "class": "within",
+     "why": "A change of behavior is outside a documentation task (FR-006); the behavior as it stands is still documented by overlap_by_crate."
+    },
+    {
+     "id": "D8",
+     "summary": "Reasons: two rules rest on the GM's words in 499's request of 2026-12-20, figures on the task each names, the rest are said to be the session's choices",
+     "class": "within",
+     "why": "FR-004's sourcing. The two GM sources are in 499's request: no new tasks to start at the soft cap (T10), and dispatch whatever the batch is doing (T39)."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -3837,6 +3893,64 @@
      "summary": "Comments and documents alone change; citations go in the code, Makefile, rust-code.md, the builder's documents and the tests",
      "class": "within",
      "why": "FR-005 and FR-006, and the GM's 'annotation in the code and in the documentation'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T51 (18 findings of 2026-12-24: eleven behaviors of the pool's dispatch on no rule of its card, and seven numbers cited GUESS that the card states)",
+    "### T51 Approach"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Ten of the eleven found behaviors become rules of their own on the card; the eleventh, a hold that lifts at a time, goes into the existing rule decision_clears",
+     "class": "within",
+     "why": "The GM asked for new decisions or new rules, and for a check whether each already exists in another one; all eleven are documented, and the one that fits an existing rule is folded there (FR-003)."
+    },
+    {
+     "id": "D2",
+     "summary": "The ident stays whole and the rules stay on it, five other idents and one of the runner's own weighed and refused in history.md; a cut or split is left to the next rule",
+     "class": "within",
+     "why": "The request leaves new ident or new rule open and asks for the weighing, which is done and recorded. Card length is not something the GM asked for, and nothing found is left undocumented by it."
+    },
+    {
+     "id": "D3",
+     "summary": "Each rule is cited at the code that carries it, spec-lint's wait-clause check and the asserting tests included; the seven numbers cite runner_dispatches",
+     "class": "within",
+     "why": "The annotation in code and documentation the GM asked for, FR-005."
+    },
+    {
+     "id": "D4",
+     "summary": "The card and why.md now state the research-trees default and the light builder's script bounds, each marked GUESS",
+     "class": "within",
+     "why": "Documents the current state and says plainly that no measurement stands behind the numbers (FR-003, FR-004)."
+    },
+    {
+     "id": "D5",
+     "summary": "unfiled_commits_hold_no_tree and parked_batch_still_dispatches are worded to what the code does, limits included",
+     "class": "within",
+     "why": "The GM asked to document the current state of it; FR-006 bars changing the behavior."
+    },
+    {
+     "id": "D6",
+     "summary": "history.md's oldest entries move whole to history/03.md, and a GM quotation in why.md is cut for the format's naming of his words",
+     "class": "within",
+     "why": "The entries are moved whole, so nothing is lost; the cut follows process-format.md, which FR-003 makes the form of these files."
+    },
+    {
+     "id": "D7",
+     "summary": "The width of an overlap is left to RN-209 and 489 T59, and no fault is filed",
+     "class": "within",
+     "why": "A change of behavior is outside a documentation task (FR-006); the behavior as it stands is still documented by overlap_by_crate."
+    },
+    {
+     "id": "D8",
+     "summary": "Reasons: two rules rest on the GM's words in 499's request of 2026-12-20, figures on the task each names, the rest are said to be the session's choices",
+     "class": "within",
+     "why": "FR-004's sourcing. The two GM sources are in 499's request: no new tasks to start at the soft cap (T10), and dispatch whatever the batch is doing (T39)."
     }
    ]
   }

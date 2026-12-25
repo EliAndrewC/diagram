@@ -85,6 +85,7 @@ fn at_staged_a_head_the_door_refuses_to_file_stops_the_handout() {
 // At a `develop` start, the clone's own commits that change only spec and coordinator files (file-staged's path set), such as a
 // spec cycle's, are filed by the handout with its HEAD and said in one line, so that no brief waits on a command run by hand. One
 // that changes anything else leaves the HEAD unfiled, named with the one command, and refuses no handout.
+// Asserts POOL_TREES_KEPT_BUSY.unfiled_commits_hold_no_tree.
 #[test]
 fn at_staged_the_clone_s_spec_cycle_commits_are_filed_by_the_handout_not_refused() {
     let (dir, root) = layout_world("pool-spec-cycle");
@@ -140,6 +141,7 @@ fn at_staged_the_clone_s_spec_cycle_commits_are_filed_by_the_handout_not_refused
 // and leaves the clone's HEAD where it stood, ahead of `staging` by design. Every other commit of the clone's under the draft then
 // stays unreachable from `staging`, though its change was filed there. So a commit counts only where `staging` lacks its change,
 // compared by content.
+// Asserts POOL_TREES_KEPT_BUSY.unfiled_commits_hold_no_tree.
 #[test]
 fn at_staged_a_held_spec_draft_refuses_no_brief_for_what_staging_already_holds() {
     let (dir, root) = layout_world("pool-held-draft");
@@ -184,6 +186,7 @@ fn at_staged_a_held_spec_draft_refuses_no_brief_for_what_staging_already_holds()
 // Under a held spec draft, a commit of the clone's own that appended to a file `staging` has grown since, such as a log.
 // `staging`'s copy will never again equal the commit's snapshot, though it holds the commit's lines. So the added lines are what is
 // compared: where each is in `staging`'s copy the change is held, while a replaced line still counts.
+// Asserts POOL_TREES_KEPT_BUSY.unfiled_commits_hold_no_tree.
 #[test]
 fn at_staged_a_held_spec_draft_refuses_no_handout_for_lines_staging_grew_past() {
     let (dir, root) = layout_world("pool-held-append");
@@ -212,6 +215,7 @@ fn at_staged_a_held_spec_draft_refuses_no_handout_for_lines_staging_grew_past() 
 // A commit filed onto `staging` by content and not by hash, one of whose added lines a later `staging` commit rewrote, is held:
 // `staging` held the commit's very blob and moved past it. By its added lines alone it would count for good, and the clone's HEAD
 // would never be filed.
+// Asserts POOL_TREES_KEPT_BUSY.unfiled_commits_hold_no_tree.
 #[test]
 fn at_staged_a_commit_whose_blob_staging_held_and_moved_past_refuses_no_handout() {
     let (dir, root) = layout_world("pool-held-moved-past");
@@ -240,6 +244,7 @@ fn at_staged_a_commit_whose_blob_staging_held_and_moved_past_refuses_no_handout(
 
 // A clone commit whose added lines staging holds, but under the name staging later moved the file to, is held: the check follows
 // staging's rename records to the newest name.
+// Asserts POOL_TREES_KEPT_BUSY.unfiled_commits_hold_no_tree.
 #[test]
 fn at_staged_a_commit_to_a_file_staging_moved_refuses_no_handout() {
     let (dir, root) = layout_world("pool-held-renamed");
@@ -269,6 +274,7 @@ fn at_staged_a_commit_to_a_file_staging_moved_refuses_no_handout() {
 
 // Staging moved a file, a clone commit added a row to it under its new name, and then staging put the file back under the old one.
 // Staging holds the row there, so where the new name is gone the check follows a rename back to the name staging holds.
+// Asserts POOL_TREES_KEPT_BUSY.unfiled_commits_hold_no_tree.
 #[test]
 fn at_staged_a_commit_to_a_moved_name_staging_moved_back_refuses_no_handout() {
     let (dir, root) = layout_world("pool-held-moved-back");
@@ -333,6 +339,7 @@ fn split_world(name: &str, added: &str) -> (Told, crate::builder_tree::Env, std:
 // Where staging deleted a file and split its lines among others, no rename record says where they went. So where the rename chain
 // ends at a path staging does not hold, the change is held when every non-blank line it adds is a whole line of some file of
 // staging's tip.
+// Asserts POOL_TREES_KEPT_BUSY.unfiled_commits_hold_no_tree.
 #[test]
 fn at_staged_a_commit_to_a_file_staging_split_refuses_no_handout() {
     let (_dir, e, root) = split_world("pool-held-split", "row 2\n");
@@ -342,6 +349,7 @@ fn at_staged_a_commit_to_a_file_staging_split_refuses_no_handout() {
 
 // The other side of a split: one added line that staging's tip holds nowhere leaves the commit unfiled, though the handout is not
 // refused for it.
+// Asserts POOL_TREES_KEPT_BUSY.unfiled_commits_hold_no_tree.
 #[test]
 fn at_staged_a_split_file_missing_an_added_line_still_refuses() {
     let (_dir, e, root) = split_world("pool-held-split-missing", "row 2\nrow 9\n");
@@ -384,6 +392,7 @@ fn superseded_world(
 
 // Clone commits that edited one file in turn are held where staging has the clone tip's very copy. Judged by its own added lines,
 // each earlier commit would be missing the lines that a later one replaced, and would leave the clone's HEAD unfiled.
+// Asserts POOL_TREES_KEPT_BUSY.unfiled_commits_hold_no_tree.
 #[test]
 fn at_staged_superseded_edits_of_a_file_staging_holds_as_the_tip_refuse_no_handout() {
     let (_dir, e, root) =
@@ -394,6 +403,7 @@ fn at_staged_superseded_edits_of_a_file_staging_holds_as_the_tip_refuse_no_hando
 
 // The other side of superseded edits: staging's copy differs from the clone tip's, so the edits are not filed, though the handout
 // is not refused for them.
+// Asserts POOL_TREES_KEPT_BUSY.unfiled_commits_hold_no_tree.
 #[test]
 fn at_staged_superseded_edits_staging_lacks_still_refuse() {
     let (_dir, e, root) = superseded_world("pool-held-superseded-differs", Some("# Tasks\n"));
@@ -403,6 +413,7 @@ fn at_staged_superseded_edits_staging_lacks_still_refuse() {
 
 // At a `develop` start, where the clone's own commits cannot be read (`origin/main` gone), the HEAD is not filed, since nothing
 // says what it would carry, and the tree is handed out at the tip all the same, the one command named.
+// Asserts POOL_TREES_KEPT_BUSY.unfiled_commits_hold_no_tree.
 #[test]
 fn at_staged_a_develop_start_whose_own_commits_cannot_be_read_files_nothing_and_hands_out() {
     let (dir, root) = layout_world("pool-own-unread");

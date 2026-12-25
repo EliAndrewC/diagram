@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 // Their directory, in the lane's.
 pub const DIR: &str = "capped";
 // Each by name, the program it runs and its bound in KiB: 2.5 GiB for a script, 1 GiB for a search.
-// PROCESS: GUESS
+// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 const PROGRAMS: [(&str, &str, u32); 3] = [
     ("python3", "/usr/bin/python3", 2_621_440),
     ("python", "/usr/bin/python3", 2_621_440),

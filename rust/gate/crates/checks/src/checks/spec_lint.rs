@@ -461,7 +461,7 @@ fn check_duplicate_tasks(files: &[(PathBuf, String)]) -> Vec<String> {
 }
 
 // Check 10: an open task line whose `(waits: ...)` clause no tool reads (`l7r_records::features::waits`), so that it holds nothing.
-// PROCESS: GUESS - no process decision owns this check yet.
+// PROCESS: `POOL_TREES_KEPT_BUSY.unread_wait_refused`
 fn check_waits(tasks: &Path, text: &str) -> Vec<String> {
     py_lines(text)
         .enumerate()

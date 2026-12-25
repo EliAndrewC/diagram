@@ -217,6 +217,7 @@ pub(super) fn refusal(e: &Entry) -> Option<String> {
 
 // THE READY ENTRIES SET ASIDE: each board's free entry whose own command the brief's sizing refuses, with why, in the boards'
 // order - named by every reader beside the ranking, so the session mends the line (`make queue-add`) or splits it.
+// PROCESS: `POOL_TREES_KEPT_BUSY.oversized_set_aside`
 #[must_use]
 pub fn set_aside(boards: &[Board]) -> Vec<Unsized> {
     let mut out = Vec::new();
@@ -238,6 +239,7 @@ pub fn set_aside(boards: &[Board]) -> Vec<Unsized> {
 // THE UNLISTED TASKS SET ASIDE THE SAME WAY: each unlisted piece of `work` whose own command the brief's sizing refuses, taken
 // out of it, with why. Left in as the pick, such a task is refused at every brief, and each task below it is refused as a
 // departure from it, while a tree stands free.
+// PROCESS: `POOL_TREES_KEPT_BUSY.oversized_set_aside`
 pub(super) fn unlisted_aside(work: &mut Vec<super::Work>) -> Vec<Unsized> {
     let mut out = Vec::new();
     work.retain(|w| {

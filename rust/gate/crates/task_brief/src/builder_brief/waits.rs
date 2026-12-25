@@ -50,6 +50,7 @@ pub(super) fn unlanded(all: &str, lines: &[(&String, String)]) -> Option<String>
 
 // The refusal of a task whose time has not come: the first task of `lines` whose line's `(waits: <UTC time>)` clause
 // (`until_waits`, the ranking's own reading) names a time still ahead; none where every one has come. Asked as [`unlanded`] is.
+// PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`
 pub(super) fn untimely(lines: &[(&String, String)]) -> Option<String> {
     lines.iter().find_map(|(t, line)| {
         let rest = line.trim_start().strip_prefix("- [ ] ")?;

@@ -4,7 +4,7 @@ use l7r_base::tempdir::TempDir;
 
 use super::{path, turn};
 
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts POOL_TREES_KEPT_BUSY.repair_one_dispatcher.
 #[test]
 fn a_repair_s_turn_is_one_path_s_until_dropped() {
     let t = TempDir::new("t60-turn");

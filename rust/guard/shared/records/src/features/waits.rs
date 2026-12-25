@@ -1,3 +1,4 @@
+// PROCESS: `POOL_TREES_KEPT_BUSY.unread_wait_refused`
 // A TASK LINE'S WAIT CLAUSE, `(waits: <when>)` right after its id's bracketed tags or ending the line: the one reading of it
 // ([`landing`]), which the set-down hook, the scheduling policy and the builders' queue ask, and the refusal of one they cannot
 // read ([`unread`]), which `make task-add` and spec-lint's check 10 ask. The line's end counts too, since a clause is often written
@@ -144,6 +145,7 @@ pub fn cut(title: &str) -> Option<(String, impl Fn(&str) -> bool)> {
 mod tests {
     use super::*;
 
+    // Asserts POOL_TREES_KEPT_BUSY.unread_wait_refused.
     #[test]
     fn a_clause_is_read_unread_or_none() {
         for read in [
@@ -181,6 +183,7 @@ mod tests {
         }
     }
 
+    // Asserts POOL_TREES_KEPT_BUSY.ready_entry.
     #[test]
     fn a_landing_names_each_task_of_its_list_and_the_day_form() {
         let (day, named) = landing("(waits: T3-T5, T9a land) x").unwrap();
@@ -192,6 +195,7 @@ mod tests {
     }
 
     // A time is read to the second in UTC alone, and a performance task's is none.
+    // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
     #[test]
     fn a_time_is_read_in_utc_and_a_performance_task_s_is_none() {
         assert_eq!(time("1970-01-02T00:00Z"), Some(86_400));
@@ -210,6 +214,7 @@ mod tests {
     }
 
     // A clause ending the line is a wait as one after the tags is; one inside the prose is none.
+    // Asserts POOL_TREES_KEPT_BUSY.unread_wait_refused.
     #[test]
     fn a_clause_ending_the_line_is_a_wait_and_one_inside_the_prose_is_none() {
         let (day, named) = landing("[kind: local/tooling] step 1 (waits: T32 lands)").unwrap();

@@ -96,6 +96,8 @@
     "docs/process/MEASURED_MAX_BUILDERS/history.md",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/why.md",
+    "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+    "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/POOL_TREE_PREWARMED/history.md",
     "docs/process/POOL_TREE_PREWARMED/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",

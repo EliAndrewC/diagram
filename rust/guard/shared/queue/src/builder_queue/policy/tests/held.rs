@@ -93,6 +93,7 @@ fn an_unlisted_task_whose_paths_a_held_tree_touches_is_held_back() {
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.ready_entry.
+// Asserts POOL_TREES_KEPT_BUSY.overlap_by_crate.
 #[test]
 fn a_line_s_paths_are_its_crates_and_its_other_repository_paths() {
     assert_eq!(
@@ -209,6 +210,7 @@ fn crates_world(tag: &str) -> (TempDir, PathBuf) {
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.ready_entry.
+// Asserts POOL_TREES_KEPT_BUSY.overlap_by_crate.
 #[test]
 fn a_line_s_rust_names_are_the_crates_they_name() {
     let (_dir, clone) = crates_world("names");
@@ -309,6 +311,7 @@ fn an_old_line_s_shared_module_is_the_piece_that_holds_it() {
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.ready_entry.
+// Asserts POOL_TREES_KEPT_BUSY.overlap_by_crate.
 #[test]
 fn an_unlisted_task_naming_its_crate_by_a_rust_name_is_held_back() {
     let (_dir, clone) = world("held-rust", "");

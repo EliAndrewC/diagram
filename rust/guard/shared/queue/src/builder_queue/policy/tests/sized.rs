@@ -6,6 +6,7 @@
 use super::*;
 
 // Asserts BUILDER_BRIEF_FROM_TOOLING.sized_first.
+// Asserts POOL_TREES_KEPT_BUSY.oversized_set_aside.
 #[test]
 fn an_entry_whose_brief_the_sizing_refuses_is_set_aside_with_why_and_never_the_pick() {
     let (_dir, clone) = world("sized", "");
@@ -74,6 +75,7 @@ fn the_brief_s_sizing_of_its_own_words_is_one_rule() {
 
 // An unlisted task's own brief is sized as an entry's is: here a line read as seven things measured.
 // Asserts BUILDER_BRIEF_FROM_TOOLING.sized_first.
+// Asserts POOL_TREES_KEPT_BUSY.oversized_set_aside.
 #[test]
 fn an_unlisted_task_whose_brief_the_sizing_refuses_is_set_aside_and_the_next_is_the_pick() {
     let (_dir, clone) = world("sized-unlisted", "");

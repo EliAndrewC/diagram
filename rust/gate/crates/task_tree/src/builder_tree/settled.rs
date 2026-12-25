@@ -90,6 +90,7 @@ fn noted(p: &Pool, env: &Env, why: Option<String>) -> Option<String> {
 // hand-in; to refuse would stop all dispatch at every commit the coordinator makes. [`filing`] then says whether the handout
 // files them. Off a `develop` start the tree stands at the clone's HEAD, so every commit counts but a held spec draft
 // ([`drafts`]).
+// PROCESS: `POOL_TREES_KEPT_BUSY.unfiled_commits_hold_no_tree`
 fn unfiled(p: &Pool, env: &Env) -> Option<String> {
     let (rc, out) = git(
         &p.clone,
@@ -114,6 +115,7 @@ fn unfiled(p: &Pool, env: &Env) -> Option<String> {
 // subject: a HEAD that carries one is not filed, and it is named with its paths beside the one command. Neither is a HEAD whose
 // commits cannot be read. The filing runs in the held tree and takes committed work alone, so the clone's uncommitted files -
 // another agent's draft - are never read or touched.
+// PROCESS: `POOL_TREES_KEPT_BUSY.unfiled_commits_hold_no_tree`
 pub(super) fn filing(p: &Pool) -> Result<usize, String> {
     let file = format!(
         "the tree stands at the tip without them (501 T16) - file them: make file-staged MSG=\"<subject>\" in {}\n",

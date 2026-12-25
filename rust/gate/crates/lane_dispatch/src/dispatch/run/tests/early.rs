@@ -10,7 +10,7 @@ use crate::dispatch::run::{ended, DISPATCHED, ENDED};
 use crate::{log, moves};
 use l7r_queue::builder_queue::policy::early::{standing, EARLY};
 
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
 #[test]
 fn a_builder_that_stopped_too_early_leaves_its_task_held_off() {
     let (t, common) = repo("t73-ended");

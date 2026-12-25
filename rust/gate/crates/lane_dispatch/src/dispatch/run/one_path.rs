@@ -1,3 +1,4 @@
+// PROCESS: `POOL_TREES_KEPT_BUSY.repair_one_dispatcher`
 // ONE REPAIR, ONE DISPATCHING PATH: the runner can start a lane repair's builder by two paths. One is the path that filed it (a
 // batch's fix-up, `crate::dispatch::builder::owe_with`; the correctness tier's repair, `crate::dispatch::builder::tier::owe`).
 // The other is the run list's sweep ([`super::next`], its resume too), whose walk offers every open repair. The walk passes over
@@ -35,7 +36,7 @@ use crate::log;
 
 // GUESS knob: the seconds the path that filed a repair, or a resume of its builder, waits for another path's dispatch of it under
 // way. The two dispatches timed, brief to launch, took 15 s and 12 s.
-// PROCESS: GUESS
+// PROCESS: `POOL_TREES_KEPT_BUSY.repair_one_dispatcher`
 pub const WAIT_S: f64 = 120.0;
 
 // A repair's turn, let go when dropped. It holds nothing where its lock could not be asked, and the dispatch then goes on without

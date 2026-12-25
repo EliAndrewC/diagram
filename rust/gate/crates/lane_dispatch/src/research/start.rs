@@ -37,7 +37,7 @@ pub const LEFT: &str = "research-left";
 // The `owed` line's reason.
 pub const WHY: &str = "research";
 // How many sessions one piece of work is given. A second takes up what a first was stopped in; a third would do as the second did.
-// PROCESS: GUESS
+// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 pub const TRIES: usize = 2;
 // The seconds no start is made after one was refused: what refuses one (no tree, a brief not found) seldom clears sooner.
 // PROCESS: GUESS

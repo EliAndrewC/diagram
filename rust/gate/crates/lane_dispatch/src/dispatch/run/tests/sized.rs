@@ -11,7 +11,7 @@ use super::{git, moves_named, repo, run_list, BY};
 
 const NOW: &str = "2026-12-20T15:36:43Z";
 
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts POOL_TREES_KEPT_BUSY.oversized_set_aside.
 #[test]
 fn a_listed_task_set_aside_for_its_size_is_said_once_a_list_and_the_next_picked() {
     let (t, common) = repo("t17-sized");
