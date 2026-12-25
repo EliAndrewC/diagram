@@ -1,0 +1,51 @@
+day 1 left out, the machine halted: [('2026-12-22T08:58:03.700Z', 'b2', 'l7r-gate-checks', 11087.6), ('2026-12-22T08:58:29.881Z', 'b9', 'l7r-gate-checks', 11068.4)]
+== day 1: 281 builds with their crates named (19 without or failed, 3918 s, left out); whole gate 378.6k keyed lines
+  as built: 42046 s, 22248k lines recompiled, 281 links
+  as one whole gate: 195 builds, 47346k lines; 86 builds spared, holding no edit
+  link  3 s: 1.87 s a 1,000 lines; whole 89148 s; the split saved 47101 s (53%)
+  link  6 s: 1.85 s a 1,000 lines; whole 88819 s; the split saved 46773 s (53%)
+  link 12 s: 1.81 s a 1,000 lines; whole 88161 s; the split saved 46115 s (52%)
+  link 24 s: 1.74 s a 1,000 lines; whole 86845 s; the split saved 44799 s (52%)
+   l7r-gate            1 builds    816 s    379k lines; 0 with no edit of their own
+   l7r-gate-checks   136 builds  24076 s  14069k lines; 4 with no edit of their own
+   l7r-gate-land       1 builds     47 s     29k lines; 1 with no edit of their own
+   l7r-gate-lane       2 builds    159 s    233k lines; 1 with no edit of their own
+   l7r-gate-measure    5 builds   1657 s    273k lines; 3 with no edit of their own
+   l7r-gate-rest     110 builds  14807 s   6519k lines; 75 with no edit of their own
+   l7r-gate-reviews   21 builds    229 s    581k lines; 0 with no edit of their own
+   l7r-gate-task       5 builds    255 s    166k lines; 2 with no edit of their own
+  the 86 spared builds as built: 10169 s
+  longest: [('2026-12-21T16:15:01.585Z', 'b5', 'l7r-gate-checks', 925), ('2026-12-22T06:38:49.995Z', 'b10', 'l7r-gate', 816), ('2026-12-21T16:43:03.968Z', 'b5', 'l7r-gate-rest', 769)]
+day 2 left out, the machine halted: []
+== day 2: 336 builds with their crates named (5 without or failed, 2447 s, left out); whole gate 392.4k keyed lines
+  as built: 96020 s, 32325k lines recompiled, 336 links
+  as one whole gate: 213 builds, 62291k lines; 123 builds spared, holding no edit
+  link  3 s: 2.95 s a 1,000 lines; whole 184649 s; the split saved 88629 s (48%)
+  link  6 s: 2.94 s a 1,000 lines; whole 184263 s; the split saved 88243 s (48%)
+  link 12 s: 2.90 s a 1,000 lines; whole 183492 s; the split saved 87472 s (48%)
+  link 24 s: 2.84 s a 1,000 lines; whole 181950 s; the split saved 85930 s (47%)
+   l7r-gate            7 builds   4990 s   1858k lines; 1 with no edit of their own
+   l7r-gate-checks   165 builds  57812 s  20822k lines; 4 with no edit of their own
+   l7r-gate-land       7 builds   1063 s    324k lines; 5 with no edit of their own
+   l7r-gate-lane       2 builds   2036 s    379k lines; 1 with no edit of their own
+   l7r-gate-measure    1 builds      7 s      5k lines; 1 with no edit of their own
+   l7r-gate-rest     131 builds  29018 s   8495k lines; 103 with no edit of their own
+   l7r-gate-reviews   16 builds    340 s    367k lines; 2 with no edit of their own
+   l7r-gate-task       7 builds    754 s     74k lines; 6 with no edit of their own
+  the 123 spared builds as built: 21990 s
+  longest: [('2026-12-22T23:44:36.330Z', 'b3', 'l7r-gate', 2415), ('2026-12-23T05:18:40.808Z', 'b3', 'l7r-gate-checks', 2147), ('2026-12-23T05:27:09.231Z', 'b15', 'l7r-gate-checks', 2045)]
+since f61079d451, the trees worked by hand left out, the machine halted: []
+== since f61079d451, the trees worked by hand: 26 builds with their crates named (1 without or failed, 395 s, left out); whole gate 411.0k keyed lines
+  as built: 7520 s, 5044k lines recompiled, 26 links
+  as one whole gate: 24 builds, 7316k lines; 2 builds spared, holding no edit
+  link  3 s: 1.48 s a 1,000 lines; whole 10895 s; the split saved 3375 s (31%)
+  link  6 s: 1.47 s a 1,000 lines; whole 10882 s; the split saved 3362 s (31%)
+  link 12 s: 1.44 s a 1,000 lines; whole 10855 s; the split saved 3336 s (31%)
+  link 24 s: 1.40 s a 1,000 lines; whole 10803 s; the split saved 3284 s (30%)
+   l7r-gate-checks     2 builds    362 s    212k lines; 0 with no edit of their own
+   l7r-gate-land       9 builds   3355 s   1629k lines; 0 with no edit of their own
+   l7r-gate-lane      11 builds   3036 s   2557k lines; 1 with no edit of their own
+   l7r-gate-measure    1 builds    342 s    194k lines; 0 with no edit of their own
+   l7r-gate-rest       3 builds    425 s    452k lines; 1 with no edit of their own
+  the 2 spared builds as built: 145 s
+  longest: [('2026-12-25T02:11:56.957Z', 'handin-two', 'l7r-gate-land', 897), ('2026-12-25T01:31:16.210Z', 'meets-fix', 'l7r-gate-land', 694), ('2026-12-24T15:47:19.725Z', 'log-size', 'l7r-gate-lane', 691)]

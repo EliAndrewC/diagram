@@ -13,8 +13,6 @@
 - `plan/24-t55.md`
 - `plan/25-t65-to-t69.md`
 - `plan/26-t68.md`
-- `plan/27-t73-to-t75.md`
-- `plan/28-t79-to-t76.md`
 - `plan/29-t80-to-t81.md`
 - `plan/30-t82-to-t84.md`
 - `plan/32-t87-to-t89.md`

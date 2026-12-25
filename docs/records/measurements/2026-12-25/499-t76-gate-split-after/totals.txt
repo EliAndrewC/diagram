@@ -1,0 +1,72 @@
+
+== before: T31's window: 9.2 h
+ phase lines 107 ended not 0: 12
+ BUILDERS 68 builds 12934 s (median 159, p90 411, max 632)
+  hold less phase start: n 68 median -0.1 min -359.2 max 432.5
+ OTHER TREES 27 builds 3456 s (median 77, p90 421, max 677)
+   l7r-gate           68 builds 12934 s (median 159, p90 411, max 632) | asks {'built': 40, 'waited': 4, 'served': 1, 'failed': 4}
+  tasks (tree, task): 25 seconds a task: mean 517 median 432
+  by make: builder-done 24/5027s, builder-checks 23/3658s, - 5/2042s, decide 7/881s, guard-log 1/426s, plan-verdict 2/337s, process-refs 2/239s, claims-owed 1/204s, wait-reply 2/61s
+  kept_why [('-', 68)]
+ SHARED 15 builds 1630 s (median 78, p90 179, max 401) no phase: 2
+
+== day 1 on develop: 24.0 h
+ phase lines 320 ended not 0: 6
+ BUILDERS 296 builds 45375 s (median 86, p90 421, max 925)
+  hold less phase start: n 296 median -0.0 min -1.4 max -0.0
+ OTHER TREES 16 builds 6028 s (median 294, p90 839, max 1262)
+   l7r-gate           2 builds 1451 s (median 726, p90 816, max 816) | asks {'built': 2, 'served': 1}
+   l7r-gate-checks    144 builds 26131 s (median 116, p90 431, max 925) | asks {'served': 98, 'built': 145, 'waited': 3, 'failed': 2}
+   l7r-gate-land      1 builds 47 s (median 47, p90 47, max 47) | asks {'built': 1}
+   l7r-gate-lane      2 builds 159 s (median 79, p90 141, max 141) | asks {'built': 2}
+   l7r-gate-measure   5 builds 1657 s (median 215, p90 699, max 699) | asks {'built': 4, 'unkept': 1, 'failed': 1}
+   l7r-gate-rest      115 builds 15442 s (median 71, p90 324, max 769) | asks {'built': 112, 'served': 85, 'unkept': 1, 'waited': 4}
+   l7r-gate-reviews   22 builds 233 s (median 4, p90 20, max 82) | asks {'built': 22, 'waited': 3}
+   l7r-gate-task      5 builds 255 s (median 26, p90 173, max 173) | asks {'built': 5, 'failed': 1}
+  tasks (tree, task): 55 seconds a task: mean 825 median 775
+  by make: builder-done 143/28096s, builder-checks 72/9794s, rust-test 4/2407s, decide 19/1623s, - 11/1270s, record 5/1146s, guard-messages 9/205s, task-withdraw 1/173s, docs 3/162s
+  kept_why [('no kept-build rule', 256), ('-', 15), ('HEAD off develop', 12), ('own paths edited', 8), ('no task branch', 3), ('own build asked', 2)]
+ SHARED 57 builds 8089 s (median 78, p90 430, max 910) no phase: 10
+
+== day 2: 24.0 h
+ phase lines 361 ended not 0: 5
+ BUILDERS 336 builds 96020 s (median 127, p90 802, max 2415)
+  hold less phase start: n 336 median -0.1 min -76.4 max 2.5
+ OTHER TREES 20 builds 11782 s (median 333, p90 2303, max 2354)
+   l7r-gate           7 builds 4990 s (median 471, p90 2415, max 2415) | asks {'built': 6, 'waited': 1}
+   l7r-gate-checks    165 builds 57812 s (median 180, p90 997, max 2147) | asks {'built': 165, 'served': 44, 'waited': 49, 'failed': 3}
+   l7r-gate-land      7 builds 1063 s (median 67, p90 659, max 659) | asks {'unkept': 2, 'built': 5, 'waited': 6}
+   l7r-gate-lane      2 builds 2036 s (median 1018, p90 1184, max 1184) | asks {'built': 2}
+   l7r-gate-measure   1 builds 7 s (median 7, p90 7, max 7) | asks {'built': 1}
+   l7r-gate-rest      131 builds 29018 s (median 109, p90 619, max 1359) | asks {'built': 127, 'served': 38, 'waited': 2, 'unkept': 3, 'failed': 2}
+   l7r-gate-reviews   16 builds 340 s (median 15, p90 31, max 138) | asks {'built': 15, 'waited': 3}
+   l7r-gate-task      7 builds 754 s (median 61, p90 373, max 373) | asks {'built': 7, 'waited': 8}
+  tasks (tree, task): 39 seconds a task: mean 2462 median 1859
+  by make: builder-done 197/56036s, builder-checks 60/17775s, - 24/8062s, guard-messages 9/2960s, process-refs 2/2957s, rust-test 3/2590s, decide 10/1894s, hooks-test 14/1458s, status-line 1/1184s
+  kept_why [('no kept-build rule', 307), ('own build asked', 15), ('no task branch', 6), ('own paths edited', 6), ('HEAD off develop', 2)]
+ SHARED 54 builds 17084 s (median 201, p90 980, max 1268) no phase: 25
+
+== day 3, cut short: 13.1 h
+ phase lines 114 ended not 0: 3
+ BUILDERS 63 builds 23854 s (median 209, p90 895, max 1982)
+  hold less phase start: n 63 median -0.0 min -15.4 max 327.6
+ OTHER TREES 48 builds 15323 s (median 137, p90 871, max 1921)
+   l7r-gate           14 builds 8907 s (median 645, p90 1482, max 1604) | asks {'built': 11, 'served': 1, 'unkept': 1, 'failed': 1, 'waited': 1}
+   l7r-gate-checks    29 builds 8850 s (median 161, p90 747, max 1982) | asks {'built': 28, 'served': 1, 'unkept': 1}
+   l7r-gate-rest      16 builds 5956 s (median 339, p90 895, max 1021) | asks {'built': 17, 'waited': 3, 'served': 1}
+   l7r-gate-reviews   4 builds 141 s (median 25, p90 81, max 81) | asks {'built': 4, 'waited': 1}
+  tasks (tree, task): 24 seconds a task: mean 994 median 793
+  by make: decide 12/6790s, builder-checks 13/4671s, - 7/3556s, builder-done 10/2626s, plan-delta 2/2376s, docs 3/1094s, guard-messages 5/1092s, process-format-bundle 2/738s, arbiter-ask 1/432s
+  kept_why [('no kept-build rule', 37), ('own build asked', 11), ('own paths edited', 10), ("no kept build held HEAD's paths", 2), ('no task branch', 2), ('HEAD off develop', 1)]
+ SHARED 75 builds 20180 s (median 148, p90 771, max 1291) no phase: 14
+
+== since f61079d451: 24.0 h
+ phase lines 38 ended not 0: 2
+ BUILDERS 10 builds 3508 s (median 326, p90 630, max 630)
+  hold less phase start: n 4 median -128.0 min -306.2 max -3.2
+ OTHER TREES 26 builds 7519 s (median 246, p90 691, max 897)
+   l7r-gate           10 builds 3508 s (median 326, p90 630, max 630) | asks {'built': 1}
+  tasks (tree, task): 10 seconds a task: mean 351 median 326
+  by make: - 8/2926s, feature-report 1/447s, guard-messages 1/135s
+  kept_why [('own build asked', 7), ('the kept build has no "--merge-plan"', 1), ('no kept-build rule', 1), ('the kept build has no "tree-scans"', 1)]
+ SHARED 95 builds 21510 s (median 100, p90 642, max 1464) no phase: 34
