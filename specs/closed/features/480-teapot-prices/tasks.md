@@ -1,0 +1,15 @@
+# Tasks - feature 480, what a teapot cost, plain to fine
+
+Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.
+
+The question task is `research: physical` with its five boxes; the rest are `research: rendering`.
+
+## Occasions
+
+- none: no map, sheet, glyph or placement changes
+
+## Tasks
+
+- [x] GM review (make gm-reviewed F=480) [lands-open]
+      research: rendering
+      verify: the GM reviewed every row (make gm-review lists them)
