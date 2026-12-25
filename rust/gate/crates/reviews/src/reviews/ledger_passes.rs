@@ -42,6 +42,7 @@
 //
 // The escape of the push and of the session's filing is `LEDGER_ROWS_OK="<reason>"` in its environment, each use recorded.
 
+mod facts;
 mod left;
 mod on_staging;
 mod own_commit;
@@ -361,27 +362,45 @@ struct Opts<'a> {
     filing: bool,
 }
 
-// `ledger-owed`, its arguments read.
+// `ledger-owed`, its arguments read; what the run learned of the owed passes' transcripts is kept for the next (`facts.rs`).
 fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
     let ledger = env.at(o.ledger);
+    // the ledger is `docs/records/review-ledger/`, so the repository is three up
+    let repo = resolve(&ledger)
+        .parent()
+        .and_then(Path::parent)
+        .and_then(Path::parent)
+        .map(Path::to_path_buf)
+        .unwrap_or_default();
+    // the transcripts' directory as given, not joined to the working directory: the kept costs record each transcript's path as it
+    // stands under this one, relative where this one is
+    let transcripts = py_path(o.transcripts);
+    // one index of each agent's transcript for the whole run, since listing them all takes most of its time
+    let mut found = settle::Transcripts::with_facts(&transcripts, env.kept_file());
+    let said = answered(o, env, (&ledger, &repo), &mut found);
+    found.facts.keep();
+    said
+}
+
+fn answered<'a>(
+    o: &Opts,
+    env: &Env,
+    (ledger, repo): (&Path, &'a Path),
+    found: &mut settle::Transcripts<'a>,
+) -> Result<Reply, String> {
     let log = if o.log.is_empty() {
         env.default_log()
     } else {
         env.at(o.log)
     };
-    // the transcripts' directory as given, not joined to the working directory: the kept costs record each transcript's path as it
-    // stands under this one, relative where this one is
-    let transcripts = py_path(o.transcripts);
-    // one index of each agent's transcript for the whole run, since listing them all takes most of its time
-    let mut found = settle::Transcripts::new(&transcripts);
     let kept_file = env.kept_file();
     let passes = settle::distinct_owned(settle::costed(
         settle::load_passes(&log)?,
-        &mut found,
+        found,
         kept_file.as_deref(),
     )?);
     let text = if ledger.exists() {
-        l7r_records::ledger::folder::read(&ledger)
+        l7r_records::ledger::folder::read(ledger)
             .map_err(|e| format!("{}: {e}", ledger.display()))?
     } else {
         String::new()
@@ -390,20 +409,13 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
         .into_iter()
         .filter(|p| pick::dated_before(p, o.before))
         .collect();
-    let owed = trace::told(owed, &mut found)?;
-    // the ledger is `docs/records/review-ledger/`, so the repository is three up
-    let repo = resolve(&ledger)
-        .parent()
-        .and_then(Path::parent)
-        .and_then(Path::parent)
-        .map(Path::to_path_buf)
-        .unwrap_or_default();
-    let lane = o.refuse && env.lane.runs(&repo);
+    let owed = trace::told(owed, found)?;
+    let lane = o.refuse && env.lane.runs(repo);
     let landing = landing_of(o, env, lane);
     // a landing's, the lane's or a filing's refusal reads `staging`'s rows too: a row that a landing files goes there, never onto
     // main, and the session's tree can stand behind it
     let owed = if o.refuse && (lane || o.filing || !o.landing.is_empty()) {
-        on_staging::still_owed(owed, &repo)?
+        on_staging::still_owed(owed, repo)?
     } else {
         owed
     };
@@ -415,10 +427,10 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
             .filter(|p| field(p, "subject").is_some_and(|s| s.starts_with(rows::PLAN_REVIEW)))
             .cloned()
             .collect();
-        let (kept, whose) = left::split(&reviews, &repo, &mut found, &landing);
-        let made = rows::plan_review_rows(&kept, &mut found, &repo)?;
+        let (kept, whose) = left::split(&reviews, repo, found, &landing);
+        let made = rows::plan_review_rows(&kept, found, repo)?;
         for row in &made {
-            write_row(&ledger, row)?;
+            write_row(ledger, row)?;
         }
         record_usage(env, outcome(made.is_empty()));
         let said = format!(
@@ -436,13 +448,13 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
         (owed, String::new())
     };
     if !o.write.is_empty() {
-        let mut wrote = write_owed(o, env, &owed, (&ledger, &repo), &mut found)?;
+        let mut wrote = write_owed(o, env, &owed, (ledger, repo), found)?;
         wrote.stdout.insert_str(0, &reviews_said);
         return Ok(wrote);
     }
     // the refusal, the listing and a commit's notice all leave an open task's pass to that task (`left.rs`). A listing that named
     // such a row as owed would send the session to `WRITE=`, which refuses it.
-    let (kept, mut note) = kept_of(o, env, &owed, (&repo, &mut found), &landing, lane);
+    let (kept, mut note) = kept_of(o, env, &owed, (repo, found), &landing, lane);
     let owed = if o.refuse {
         kept
     } else {
@@ -452,13 +464,13 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
         let mut pushed = 0;
         let mut records = rows::Records::default();
         for p in kept {
-            if rows::recorded_plan_review_in(&p, (&mut found, &mut records), &repo)? {
+            if rows::recorded_plan_review_in(&p, (found, &mut records), repo)? {
                 pushed += 1;
             } else {
                 listed.push(p);
             }
         }
-        settle::keep_learned(&mut found, kept_file.as_deref());
+        settle::keep_learned(found, kept_file.as_deref());
         if pushed > 0 {
             let _ = writeln!(note, "ledger-owed: {pushed} recorded plan review row(s) the next filing writes (make file-staged's --write-plan-reviews, 486 T09; 451 T231)");
         }

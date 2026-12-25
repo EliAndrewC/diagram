@@ -87,6 +87,8 @@ pub(super) struct Transcripts<'a> {
     keys: HashMap<PathBuf, Vec<String>>,
     // the kept costs as the costing left them, for that second write
     kept: Map<String, Value>,
+    // what the transcripts said of whose the owed passes are, kept between runs
+    pub(super) facts: super::facts::Facts,
     // a reading was learned this run (`learn`), so the kept costs are written again (`keep_learned`)
     learned: bool,
 }
@@ -102,7 +104,17 @@ impl<'a> Transcripts<'a> {
             said: HashMap::new(),
             keys: HashMap::new(),
             kept: Map::new(),
+            facts: super::facts::Facts::default(),
             learned: false,
+        }
+    }
+
+    // As [`Transcripts::new`], the facts kept beside the kept costs `kept_file` read, for [`Facts::keep`](super::facts::Facts::keep).
+    pub(super) fn with_facts(root: &'a Path, kept_file: Option<PathBuf>) -> Self {
+        let facts = super::facts::Facts::beside(kept_file, &root.to_string_lossy());
+        Self {
+            facts,
+            ..Self::new(root)
         }
     }
 

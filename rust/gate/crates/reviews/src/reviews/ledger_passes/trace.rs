@@ -146,9 +146,18 @@ fn lines_of(path: Option<&Path>) -> Result<Vec<Value>, String> {
 }
 
 // A check-wave unit's own prompt, read from its agent's transcript: its logged subject can be the workflow harness's frame line, which
-// names no bundle.
+// names no bundle. Kept between runs (`facts.rs`).
 fn unit_prompt(p: &Pass, index: &mut Transcripts) -> Result<String, String> {
-    prompt_in(index.any(text(p, "agent")).as_deref())
+    let agent = text(p, "agent");
+    let key = format!("prompt {agent}");
+    if let Some(Value::String(kept)) = index.facts.get(&key) {
+        return Ok(kept);
+    }
+    let prompt = prompt_in(index.any(agent).as_deref())?;
+    if !agent.is_empty() {
+        index.facts.put(&key, Value::String(prompt.clone()));
+    }
+    Ok(prompt)
 }
 
 // The task a transcript opens with: its first user message that is no relay of the user's request, the harness's frame taken off
