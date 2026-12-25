@@ -312,6 +312,7 @@ pub fn pass(land: &Land, asked: &Asked) -> Vec<String> {
             .fixup_refusals(&d, asked.base)
             .unwrap_or_else(|why| vec![format!("the first pass could not be asked: {why}")]);
     }
+    // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told
     // At `staged` the landing's own first pass is not asked: the push table, the claims gate, the record step and the review and
     // entry gates are asked once, for main, by the promotion of develop to main, and a task's own tick checks by the hand-in's tick
     // (`own_tick.rs`). What stays here is what the commit itself must answer and `make builder-checks` cannot know: its message, its

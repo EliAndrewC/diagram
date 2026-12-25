@@ -34,6 +34,7 @@ fn owed_of(n: usize) -> Vec<Owed> {
 
 // A commit's 2 owed claims are written as one owed line of the lane's log that asks the session to act (no `info`), naming the
 // change, its claims and the round's commands, and its builder is told in a notice.
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told.
 #[test]
 fn a_hand_in_owing_claims_writes_one_owed_line_for_the_session() {
     let dir = TempDir::new("hand-in-claims-owed");
@@ -59,6 +60,7 @@ fn a_hand_in_owing_claims_writes_one_owed_line_for_the_session() {
 
 // No owed claim, no notice and no line; a line that cannot be written is said, the builder asked to name the claims instead; past
 // three claims the rest are counted.
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told.
 #[test]
 fn nothing_owed_says_nothing_and_an_unwritable_line_is_said() {
     let dir = TempDir::new("hand-in-claims-none");

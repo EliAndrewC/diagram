@@ -79,6 +79,7 @@ pub fn owed_in(root: &Path, files: &[String]) -> Result<Vec<Owed>, Fail> {
 // The claims that the checks in flight at `root` are judging (`flight::live`): the keys of each live bundle's `units.json` (impl-drift's)
 // or of `units` in its `triage.json` (claims-triage's). A bundle whose keys cannot be read covers no claim, so a change that owes one
 // is still held; let through, it would wait out every check in flight at the gate and be refused all the same.
+// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out
 #[must_use]
 pub fn in_flight_keys(root: &Path) -> BTreeSet<String> {
     let live = super::flight::live(root, super::flight::now()).unwrap_or_default();

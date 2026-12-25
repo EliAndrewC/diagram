@@ -7,7 +7,8 @@ The code's research claims are checked against the research, and stay checked
   of the findings it was judged at. A claim with no row, or whose code or findings moved since, is owed a check.
 - `callees_not_followed`: a change inside a function owes nothing to the claims of its callers.
 - `owed_refused`: the push refuses an owed claim. Run the check it names (`make claims-owed`).
-- `hand_in_own_claims`: a hand-in is refused only for owed claims its own work touches; the landing asks the rest.
+- `hand_in_own_claims`: a hand-in that asks the claims gate (`hand-in-base` not at `staged`) is refused only
+  for owed claims its own work touches; the landing asks the rest.
 - `recheck_scoped`: a page edit owes a full check to the claims resting on a block it changed. `make claims-triage` clears a
   claim whose blocks all stand, with no agent; one with no blocks recorded gets a triage.
 - `counter_only_cleared`: a unit that only gained work counters owes no check.

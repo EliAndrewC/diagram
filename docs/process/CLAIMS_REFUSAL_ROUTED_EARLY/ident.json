@@ -1,6 +1,6 @@
 {
   "label": "RULED",
-  "summary": "The landing stops at once on a claims refusal no wait can cure",
+  "summary": "A change the claims gate would refuse, with no wait to cure it, is stopped before a gate is spent on it",
   "values": [
     {
       "name": "CLAIMS_WAIT_S",
@@ -37,17 +37,29 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/land_run/src/cheap.rs asks it in the first pass, a landing's and a hand-in's"
+      "what": "rust/gate/crates/land_run/src/cheap.rs asks it in the first pass, a landing's and, where `hand-in-base` is not `staged`, a hand-in's"
     },
     {
       "kind": "tool",
       "what": "rust/gate/crates/claims/src/claims/flight.rs keeps the marks of the checks in flight"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed.rs holds a change that owes a check out of the lane's batch for main"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_hand_in/src/hand_in/claims_owed.rs tells the builder and the session of a claim a hand-in leaves owed"
     }
   ],
   "self_assessment": [
     {
       "kind": "tool",
       "what": "the lane's attempt logs counted by the claims stop each holds and whether it came before or after the landing's gate, with the minutes of each, recorded under measurements/results/"
+    },
+    {
+      "kind": "tool",
+      "what": "the lane's log counted by the hand-ins told as owing a claims check, and the attempts directory by the batches that held a change out for one"
     }
   ],
   "untested_by_design": [
@@ -66,6 +78,42 @@
     {
       "tests": "rust/gate/crates/land_run/src/tests/",
       "why": "the landing's groups, ticks, pending fixes and layouts, none of which reads a claims refusal"
+    },
+    {
+      "tests": "rust/gate/crates/land_hand_in/src/hand_in/tests.rs",
+      "why": "the hand-in's other steps: its carry, ticks, refusals and landing on staging; what a hand-in at `staged` asks is asserted in hand_in/tests/staged.rs, and its notice in hand_in/claims_owed/tests.rs"
+    },
+    {
+      "tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/",
+      "why": "the hand-in's other steps: its carry, ticks, refusals and landing on staging; what a hand-in at `staged` asks is asserted in hand_in/tests/staged.rs, and its notice in hand_in/claims_owed/tests.rs"
+    },
+    {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/tests.rs",
+      "why": "the snapshot batch's other steps; which change an owed claim holds out is asserted in snapshot/claims_owed/tests.rs"
+    },
+    {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot.rs",
+      "why": "the snapshot batch's other steps; which change an owed claim holds out is asserted in snapshot/claims_owed/tests.rs"
+    },
+    {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed/tests.rs::a_row_names_three_claims_and_counts_the_rest",
+      "why": "how a held change's row is worded, not what is held"
+    },
+    {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed/tests.rs::a_candidate_with_no_engine_holds_nothing",
+      "why": "plumbing: a tree with no engine has no claim to owe"
+    },
+    {
+      "tests": "rust/gate/crates/claims/src/claims/owed_in/tests.rs::a_key_s_unit_is_its_file",
+      "why": "plumbing: how a claim's key is read"
+    },
+    {
+      "tests": "rust/gate/crates/claims/src/claims/owed_in/tests.rs::specs_alone_and_a_tree_with_no_engine_owe_nothing",
+      "why": "plumbing: files no claim can bear on"
+    },
+    {
+      "tests": "rust/gate/crates/land_hand_in/src/hand_in/claims_owed/tests.rs::a_commit_in_a_tree_with_no_engine_owes_nothing",
+      "why": "plumbing: a tree with no engine has no claim to owe"
     }
   ]
 }

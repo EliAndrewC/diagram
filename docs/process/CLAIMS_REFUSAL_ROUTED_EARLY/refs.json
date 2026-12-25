@@ -6,6 +6,18 @@
       "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits"
     },
     {
+      "file": "rust/gate/crates/claims/src/claims/owed_in.rs",
+      "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in.rs",
+      "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/claims_owed.rs",
+      "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told"
+    },
+    {
       "file": "rust/gate/crates/land_run/src/cheap.rs",
       "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too"
     },
@@ -58,8 +70,16 @@
       "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits"
     },
     {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot.rs",
+      "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed.rs",
+      "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out"
+    },
+    {
       "file": "scripts/container/builder/common-end.md",
-      "citation": "<!-- PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too -->"
+      "citation": "<!-- PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too, CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told -->"
     }
   ],
   "named_by": [
@@ -82,6 +102,12 @@
     "docs/records/review-ledger/2026-12-62.md",
     "rust/gate/crates/claims/src/claims/flight.rs",
     "rust/gate/crates/claims/src/claims/flight/tests.rs",
+    "rust/gate/crates/claims/src/claims/owed_in.rs",
+    "rust/gate/crates/claims/src/claims/owed_in/tests.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/claims_owed.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/claims_owed/tests.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs",
     "rust/gate/crates/land_run/src/cheap.rs",
     "rust/gate/crates/land_run/src/cheap/tests.rs",
     "rust/gate/crates/land_run/src/cheap/tests/hand_in.rs",
@@ -89,6 +115,10 @@
     "rust/gate/crates/land_run/src/claims_wait/tests.rs",
     "rust/gate/crates/land_run/src/lib.rs",
     "rust/gate/crates/land_run/src/tests.rs",
+    "rust/gate/crates/lane/src/flow/tests/claims_owed.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed/tests.rs",
     "scripts/container/builder/common-end.md"
   ],
   "names": [
@@ -107,6 +137,10 @@
     {
       "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
       "name": "specs/440-iteration-tooling-five/request.md"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "specs/462-efficiency-backlog/request.md"
     },
     {
       "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
@@ -162,7 +196,19 @@
     },
     {
       "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "462 T592"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
       "name": "481 T12"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "496 T12"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "497 T59"
     },
     {
       "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
@@ -173,8 +219,32 @@
       "name": "502 T85"
     },
     {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "528 T61"
+    },
+    {
       "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
       "name": "rust/gate/crates/claims/src/claims/flight.rs"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
+      "name": "rust/gate/crates/claims/src/claims/owed_in/tests.rs"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/claims_owed.rs"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/claims_owed/tests.rs"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests.rs"
     },
     {
       "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
@@ -205,6 +275,46 @@
       "name": "rust/gate/crates/land_run/src/tests.rs"
     },
     {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed.rs"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed/tests.rs"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/tests.rs"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot.rs"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/measurements/results/2026-12-25T07-38-00Z/told.tsv",
+      "name": "503 T15"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/measurements/results/2026-12-25T07-38-00Z/told.tsv",
+      "name": "503 T44"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/measurements/results/2026-12-25T07-38-00Z/told.tsv",
+      "name": "505 T34"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/measurements/results/2026-12-25T07-38-00Z/told.tsv",
+      "name": "505 T36"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/measurements/results/2026-12-25T07-38-00Z/told.tsv",
+      "name": "505 T37"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/measurements/results/2026-12-25T07-38-00Z/told.tsv",
+      "name": "505 T47"
+    },
+    {
       "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/why.md",
       "name": "docs/process/RESEARCH_CLAIMS_CHECKED"
     },
@@ -214,6 +324,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told"
+    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too"
@@ -253,6 +367,30 @@
     {
       "file": "rust/gate/crates/claims/src/claims/flight/tests.rs",
       "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/owed_in.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/owed_in/tests.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/claims_owed.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/claims_owed/tests.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told"
     },
     {
       "file": "rust/gate/crates/land_run/src/cheap.rs",
@@ -343,8 +481,32 @@
       "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits"
     },
     {
+      "file": "rust/gate/crates/lane/src/flow/tests/claims_owed.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/claims_owed.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed/tests.rs",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out"
+    },
+    {
       "file": "scripts/container/builder/common-end.md",
       "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too"
+    },
+    {
+      "file": "scripts/container/builder/common-end.md",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told"
     }
   ]
 }

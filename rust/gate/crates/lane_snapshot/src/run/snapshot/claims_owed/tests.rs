@@ -69,6 +69,7 @@ fn hold(todo: &[&HandIn], due: &[Owed], flight: &[&str]) -> (Vec<(usize, String)
 
 // Two owed claims hold their change out before the gate, its row naming them and the task. The change beside it with no claim of
 // its own is not held. The owed reading is asked once, of every change's files, each once.
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out.
 #[test]
 fn a_change_whose_claims_are_owed_is_held_before_the_gate() {
     let t12 = change("496", &["T12"]);
@@ -93,6 +94,7 @@ fn a_change_whose_claims_are_owed_is_held_before_the_gate() {
 
 // Two changes holding the same owed claim's file are both held, and a change that edited a page an owed claim reads is held too; a
 // change none bears on is not.
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out.
 #[test]
 fn every_change_an_owed_claim_bears_on_is_held_by_its_file_or_its_page() {
     let t12 = change("496", &["T12"]);
@@ -111,6 +113,7 @@ fn every_change_an_owed_claim_bears_on_is_held_by_its_file_or_its_page() {
 
 // A claim a check in flight judges does not hold (the gate waits for that check); one no check in flight judges still does, though
 // another check is in flight.
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out.
 #[test]
 fn only_a_claim_no_check_in_flight_judges_holds() {
     let t12 = change("496", &["T12"]);

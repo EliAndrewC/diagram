@@ -164,3 +164,11 @@
 - **Taken**: the text stands, decided before the conversion ("a claims-grammar form problem, is refused at the push"), and the code is to follow, filed as 526 T28.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes: a malformed module-level claim is not refused at the push where the file's units still hold another claim, own or inherited, and only make static, for Rust, names it.
 - **Reopens**: a push that touches a file is found held up by a malformed module-level claim make static had already refused, so asking module claims' form at the push catches nothing new (526 T28).
+
+## 2026-12-25: `hand_in_own_claims` says at which setting it holds (528 T61)
+
+- **Weighed**: the rule struck, since no hand-in onto `staging` has asked the claims gate since 462 T592, against the rule kept for the
+  settings where one still does.
+- **Taken**: `hand_in_own_claims` kept and bounded to them: the code still divides the owed claims there.
+- **Rejected**: striking it, which would leave that code with no rule.
+- **Reopens**: `staged` left the only setting of `hand-in-base`.

@@ -364,6 +364,7 @@ fn lost_swaps_past_the_bound_stop_and_the_next_run_lands() {
 
 // At `staged` the hand-in asks no first pass: neither a plan gate that refuses nor the push table is asked, and the work lands on
 // `staging`. At `clone` (as at `origin`, the same arm) the same refusal stops it, nothing committed.
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told.
 #[test]
 fn at_staged_the_hand_in_asks_no_first_pass_and_at_clone_it_still_does() {
     let refusing = |tag: &str| {

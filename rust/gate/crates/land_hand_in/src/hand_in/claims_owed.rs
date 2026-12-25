@@ -45,6 +45,7 @@ pub(super) fn owed(c: &Commit<'_>) -> Vec<Owed> {
 
 // The NOTICE for the `owed` claims of the commit, kept, its owed line written to the lane's log of `common`; "" where it owes none. A
 // line that cannot be written is said in the notice, which then asks the builder to name the claims in its report's FOR THE SESSION.
+// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told
 pub(super) fn notice(c: &Commit<'_>, common: Option<&Path>, owed: &[Owed]) -> String {
     if owed.is_empty() {
         return String::new();

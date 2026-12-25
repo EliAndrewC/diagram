@@ -1,0 +1,2 @@
+../2026-12-22T23-50-00Z/count.sh <git common dir>/l7r-lane/attempts > counts.tsv
+told.sh <git common dir>/l7r-lane > told.tsv

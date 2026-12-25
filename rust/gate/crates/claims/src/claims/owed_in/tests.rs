@@ -31,6 +31,7 @@ fn a_key_s_unit_is_its_file() {
 }
 
 // A claim whose code moved since its row is owed to the change that holds its unit's file and to no other; once recorded, it is not owed.
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out.
 #[test]
 fn a_claim_whose_code_moved_is_owed_to_the_change_holding_its_file() {
     let root = fixture("claims-owed-in");
@@ -51,6 +52,7 @@ fn a_claim_whose_code_moved_is_owed_to_the_change_holding_its_file() {
 }
 
 // A claim owed because its page moved is owed to the change that edited the page, through that page alone.
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out.
 #[test]
 fn a_claim_whose_page_moved_is_owed_to_the_change_that_edited_the_page() {
     let root = fixture("claims-owed-in-page");
@@ -77,6 +79,7 @@ fn specs_alone_and_a_tree_with_no_engine_owe_nothing() {
 
 // The checks in flight judge the keys that their bundles name, an impl-drift bundle in `units.json` and a triage in `triage.json`; a live
 // bundle that names none in a form that reads covers none.
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out.
 #[test]
 fn a_check_in_flight_covers_the_claims_its_bundle_names_and_an_unreadable_one_none() {
     let root = fixture("claims-in-flight");

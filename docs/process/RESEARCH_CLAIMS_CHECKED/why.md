@@ -33,7 +33,8 @@ which finding it rests on, and a judge reads the two together whenever either si
   the check for the claims named (`make claims-owed` lists them) and hand in again. The hand-in names its base to the gate
   itself, so another task's claims are left out; a check run by hand is told the base in `L7R_DELTA_BASE`. The hand-in runs
   the push's own claims gate, so `CLAIMS_OK` in its environment is read there too, on the terms of `push_escape`. Findings
-  and claims out of form are not divided so.
+  and claims out of form are not divided so. With `hand-in-base` at `staged`, the recorded setting, no hand-in asks the gate:
+  what one does with an owed claim there is `CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told`.
 - **`recheck_scoped`**: most claims citing a page rest on none of the blocks an edit changes, so each verdict names the
   blocks it rests on. A claim whose blocks all stand is cleared by `make claims-triage` with no filter and no agent, and its
   row records that. A claim whose row names no blocks gets a triage: the tool clears what changed only markup, links or place, one agent reads the rest, and the claims it names go on to the full

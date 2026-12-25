@@ -3295,6 +3295,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T61": {
+   "section_sha256": "22df631ca1637cf3051b8b934c7f57d24d477349b12de909267fdfefd18450a8",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "New rule staged_hand_in_told: at hand-in-base staged a hand-in asks no claims gate and only tells what is owed",
+     "class": "within",
+     "why": "Documents a process rule that was never carded, as the request and FR-003 ask, and agrees with the GM's 2026-11-29 words that the claims gate should most certainly not be run at the builder stage."
+    },
+    {
+     "id": "D2",
+     "summary": "hand_in_asks_too kept, bounded to the settings other than staged",
+     "class": "within",
+     "why": "The card states the current state (FR-003); the plan says the code still asks the first pass at those settings, and FR-006 forbids changing it here."
+    },
+    {
+     "id": "D3",
+     "summary": "New rule owing_change_held_out: the batch for main holds out a change bearing on an owed claim no check in flight judges",
+     "class": "within",
+     "why": "An undocumented rule given its card entry and citations where it is carried (FR-003, FR-005)."
+    },
+    {
+     "id": "D4",
+     "summary": "RESEARCH_CLAIMS_CHECKED.hand_in_own_claims bounded to the same settings on its card, why.md and history.md",
+     "class": "within",
+     "why": "Brings a stale card to the current state, which the request asks for; the other ident is touched only where the finding reaches it."
+    },
+    {
+     "id": "D5",
+     "summary": "Both new rules placed under CLAIMS_REFUSAL_ROUTED_EARLY, its summary widened to the batch, not under RESEARCH_CLAIMS_CHECKED",
+     "class": "within",
+     "why": "Checks for an existing decision first, as the GM's second message asks, and places the rules in one; a reason is stated and no finding is dropped."
+    },
+    {
+     "id": "D6",
+     "summary": "The survey's source corrected: the end of the hand-in's claims gate is 462 T592 by the GM's 2026-11-29 ruling, 497 T59 added the notice and the hold; a history entry for each",
+     "class": "within",
+     "why": "FR-004 wants a named source. Feature 462's request carries that ruling verbatim and records T592's hand-in with no checks."
+    },
+    {
+     "id": "D7",
+     "summary": "Tests and common-end.md cite the rules; comments and documents alone change, no tool's behavior",
+     "class": "within",
+     "why": "FR-005 and FR-006 as written."
+    },
+    {
+     "id": "D8",
+     "summary": "Usage measured once and dated (6 hand-ins told, 41 claims, none held out), its scripts kept in the ident's new run",
+     "class": "within",
+     "why": "Adds evidence to the card and leaves out nothing asked; the figure carries its date and method."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -3558,6 +3614,18 @@
   },
   "### T59 Approach (checklist part A)": {
    "sha256": "50e88840fa1e83b23524131d486bb33825b9a3ddc9bab63af7649dad950eb4ed",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T61 (the survey's group CLAIMS_REFUSAL_ROUTED_EARLY: the card says a hand-in stops on an owed claim, which 462 T592 and 497 T59 ended)": {
+   "sha256": "0ed86d8289dd7216f28b9bed1471f54889aa3b26c81b1a5622f4fe9e3264ecf9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T61 Approach (checklist part A)": {
+   "sha256": "e94be6b6fa520ef72ef65a049ac74060f01ccd0316ab7255e63e57bd9a8707d7",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -6927,6 +6995,64 @@
      "summary": "RN-254's row in the notes' coverage ledger is left to the reviewer",
      "class": "within",
      "why": "The ledger row is no part of what the request or the cited requirements ask of this task, and the section says openly who owns it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T61 (the survey's group CLAIMS_REFUSAL_ROUTED_EARLY: the card says a hand-in stops on an owed claim, which 462 T592 and 497 T59 ended)",
+    "### T61 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "New rule staged_hand_in_told: at hand-in-base staged a hand-in asks no claims gate and only tells what is owed",
+     "class": "within",
+     "why": "Documents a process rule that was never carded, as the request and FR-003 ask, and agrees with the GM's 2026-11-29 words that the claims gate should most certainly not be run at the builder stage."
+    },
+    {
+     "id": "D2",
+     "summary": "hand_in_asks_too kept, bounded to the settings other than staged",
+     "class": "within",
+     "why": "The card states the current state (FR-003); the plan says the code still asks the first pass at those settings, and FR-006 forbids changing it here."
+    },
+    {
+     "id": "D3",
+     "summary": "New rule owing_change_held_out: the batch for main holds out a change bearing on an owed claim no check in flight judges",
+     "class": "within",
+     "why": "An undocumented rule given its card entry and citations where it is carried (FR-003, FR-005)."
+    },
+    {
+     "id": "D4",
+     "summary": "RESEARCH_CLAIMS_CHECKED.hand_in_own_claims bounded to the same settings on its card, why.md and history.md",
+     "class": "within",
+     "why": "Brings a stale card to the current state, which the request asks for; the other ident is touched only where the finding reaches it."
+    },
+    {
+     "id": "D5",
+     "summary": "Both new rules placed under CLAIMS_REFUSAL_ROUTED_EARLY, its summary widened to the batch, not under RESEARCH_CLAIMS_CHECKED",
+     "class": "within",
+     "why": "Checks for an existing decision first, as the GM's second message asks, and places the rules in one; a reason is stated and no finding is dropped."
+    },
+    {
+     "id": "D6",
+     "summary": "The survey's source corrected: the end of the hand-in's claims gate is 462 T592 by the GM's 2026-11-29 ruling, 497 T59 added the notice and the hold; a history entry for each",
+     "class": "within",
+     "why": "FR-004 wants a named source. Feature 462's request carries that ruling verbatim and records T592's hand-in with no checks."
+    },
+    {
+     "id": "D7",
+     "summary": "Tests and common-end.md cite the rules; comments and documents alone change, no tool's behavior",
+     "class": "within",
+     "why": "FR-005 and FR-006 as written."
+    },
+    {
+     "id": "D8",
+     "summary": "Usage measured once and dated (6 hand-ins told, 41 claims, none held out), its scripts kept in the ident's new run",
+     "class": "within",
+     "why": "Adds evidence to the card and leaves out nothing asked; the figure carries its date and method."
     }
    ]
   }

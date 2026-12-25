@@ -1,4 +1,4 @@
-The landing stops at once on a claims refusal no wait can cure
+A change the claims gate would refuse, with no wait to cure it, is stopped before a gate is spent on it
 
 - `stopped_before_gate`: `make land` asks the claims gate in its first pass, before its own gate runs. A refusal no waiting can
   end is a stop there, said with the pass's other refusals: nothing gated, ticked or pushed.
@@ -12,7 +12,11 @@ The landing stops at once on a claims refusal no wait can cure
   holds no uncommitted change, then goes on; at 1,200 s without both it stops.
 - `wait_ends_at_once`: a refusal no waiting can end that is met in that wait ends it then.
 - `stop_names_cure`: each such stop names the claims and the commands that cure them, and never reads as a wait run out.
-- `hand_in_asks_too`: `make builder-done` asks the same first pass. An owed claim with a check in flight is left to the landing;
-  any other claims refusal stops the hand-in.
+- `owing_change_held_out`: before its gate, the lane's batch for main holds out each change that bears on an owed claim no check
+  in flight is judging, and lands the rest. The change waits on `develop` for a batch after its claims round is recorded.
+- `staged_hand_in_told`: with `hand-in-base` at `staged`, a hand-in asks no claims gate. One that owes a check is taken, its
+  builder told in a notice, and the session told at once by an `owed` line in the lane's log.
+- `hand_in_asks_too`: with `hand-in-base` at any other setting, a hand-in asks the landing's first pass. An owed claim with a
+  check in flight is left to the landing; any other claims refusal stops the hand-in.
 
 No rule here has an escape of its own. Instead: do what the stop names, then run the same command again.
