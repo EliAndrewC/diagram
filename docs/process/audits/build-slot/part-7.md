@@ -168,3 +168,11 @@ going on past a red crate, which was not tried for test builds.
 Price: a run holds its place for all its builds together, so another tree's wait can be longer at one time, and up to eight short builds
 follow each other on a lane place. Falsifier: over a day with this in the trees' tools, a run's second `slot-wait` for a token, not on the
 critical path, not after a place told short and with no critical build then waiting, or the waits of builds told alone more than half up on 46 s.
+
+## What still goes ahead of a builder's gate build (standalone S1053)
+
+Measured 2026-12-25 (`docs/records/measurements/2026-12-25/standalone-s1053-gate-first-carveouts/results.md`), as the ruling on 499
+T57's plan asked: whether the short builds' first places or the critical builds, which the rule leaves ahead, hold a gate build back.
+Neither does. Of the 730 s the 54 gate builds of the trial's day waited, at most 4 were behind a short build and at most 80 behind a
+critical one. Critical builds were 27% of the compiling beside them and other trees' long builds 62%. So `gate_build_first` stands as
+499 T72 kept it, and no task narrows either exception.

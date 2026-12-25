@@ -1,0 +1,30 @@
+
+before, 12-20 02:09-15:21 | gate builds 139 | cargo s 33523 | kinds of place {'long': 138, 'critical': 1}
+ waited 135 builds 18194 s
+  while a short build of another tree waited for its first place too: 2595 s, 14% of the wait, in 71 of 135 waits, longest 245 s
+  while a critical build of another tree waited for its first place too: 4572 s, 25% of the wait, in 70 of 135 waits, longest 455 s
+  while a long build of another tree waited for its first place too: 16407 s, 90% of the wait, in 114 of 135 waits, longest 1068 s
+  waits overlapping a gate wait: 606, of an unknown kind 17
+ compile seconds beside them 102237 | long 58142 (57%), critical 24907 (24%), short 11198 (11%), unknown 7988 (8%)
+  others at once, mean 3.0, critical ones 0.7; a critical build beside for 61% of their cargo seconds
+  median critical share 25%; gate build s, median: at or below it 255 (n 70), above it 160 (n 69)
+
+the trial, 12-21 02:03-15:21 | gate builds 54 | cargo s 9241 | kinds of place {'long': 52, 'critical': 2}
+ waited 41 builds 730 s
+  while a short build of another tree waited for its first place too: 4 s, 1% of the wait, in 1 of 41 waits, longest 4 s
+  while a critical build of another tree waited for its first place too: 80 s, 11% of the wait, in 14 of 41 waits, longest 18 s
+  while a long build of another tree waited for its first place too: 463 s, 63% of the wait, in 21 of 41 waits, longest 164 s
+  waits overlapping a gate wait: 43, of an unknown kind 0
+ compile seconds beside them 18077 | long 11258 (62%), critical 4894 (27%), short 1118 (6%), unknown 805 (4%)
+  others at once, mean 2.0, critical ones 0.5; a critical build beside for 49% of their cargo seconds
+  median critical share 28%; gate build s, median: at or below it 72 (n 27), above it 82 (n 27)
+
+since, 12-24 02:43 to 12-25 13:20 | gate builds 36 | cargo s 11142 | kinds of place {'long': 31, 'unknown': 5}
+ waited 30 builds 2972 s
+  while a short build of another tree waited for its first place too: 0 s, 0% of the wait, in 0 of 30 waits, longest 0 s
+  while a critical build of another tree waited for its first place too: 125 s, 4% of the wait, in 1 of 30 waits, longest 125 s
+  while a long build of another tree waited for its first place too: 2563 s, 86% of the wait, in 17 of 30 waits, longest 517 s
+  waits overlapping a gate wait: 69, of an unknown kind 11
+ compile seconds beside them 43028 | long 29511 (69%), critical 9683 (23%), short 2453 (6%), unknown 1379 (3%)
+  others at once, mean 3.9, critical ones 0.9; a critical build beside for 77% of their cargo seconds
+  median critical share 20%; gate build s, median: at or below it 271 (n 18), above it 329 (n 18)
