@@ -65,13 +65,14 @@ with its pointer); a claim, doc or note restated to a page the record already ho
 
 ### Notes and record brought to their drawings (FR-005)
 
-- [ ] T017 from 449 T410: 0334's Shibata row passage (hoppou-shibata-ashigaru) names 'men of the rope office' (御綱方) with no gloss (record-format 2026-11-24 round 2 on the T394 bundle, NO EDIT; the round arbiter's ruling ask:449-T394-0334-round3, accept) - visible effect: a reader is not told what the post did; look up 御綱方 at Shibata, add a bracketed translator's gloss once a source says, re-run that edit's quote-check, translation-check and record-format; and check whether the glossary's 'banner' tooltip lands inside 'banner-bearer' in that passage
+- [x] T017 from 449 T410: 0334's Shibata row passage (hoppou-shibata-ashigaru) names 'men of the rope office' (御綱方) with no gloss (record-format 2026-11-24 round 2 on the T394 bundle, NO EDIT; the round arbiter's ruling ask:449-T394-0334-round3, accept) - visible effect: a reader is not told what the post did; look up 御綱方 at Shibata, add a bracketed translator's gloss once a source says, re-run that edit's quote-check, translation-check and record-format; and check whether the glossary's 'banner' tooltip lands inside 'banner-bearer' in that passage
       research: physical
-      - [ ] research pass
-      - [ ] source-reader confirmed
-      - [ ] recorded and cited
-      - [ ] quote-check confirmed
-      - [ ] source-applicability confirmed
+      - [x] research pass
+      - [x] source-reader confirmed
+      - [x] recorded and cited
+      - [x] quote-check confirmed
+      - [x] source-applicability confirmed
+      verify: DONE. on staging 6bbff0b6bc: the rope office's work is on no page read, so no gloss; banner-bearer has a tooltip of its own; checks answered
 - [ ] T18 Armory audit gap: rust/mode_a/src/audit/armory.rs drawn_end (lines 89-101) counts an armory anywhere inside the office hall as its west or east end bay by the side of the hall's center it falls on, so a mid-hall or dais-band armory passes armory_site; latent, no pool sheet draws one (449 found row 173; found 2026-11-24 by the triage of the open found rows (session-records/found-triage.md, session-records/found-triage-older.md))
       research: rendering
 - [ ] T19 Audit size ranks have no bath pair: rust/mode_a/src/audit/program_rules.rs lines 478-490 (HIERARCHY) lacks the bath below the residence that 0116 drawing line 11 states (No kitchen, bath or shrine hall out-sizes it); the generator holds it but no audit does; latent (449 found rows 50, 55, 60; found 2026-11-24 by the triage of the open found rows (session-records/found-triage-older.md))
