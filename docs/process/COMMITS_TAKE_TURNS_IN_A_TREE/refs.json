@@ -7,10 +7,6 @@
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged.rs",
-      "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.hand_commit_unheld"
-    },
-    {
-      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
       "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
     },
     {
@@ -20,6 +16,10 @@
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/kept_commits.rs",
       "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/moving.rs",
+      "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.hand_commit_unheld"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tick.rs",
@@ -51,7 +51,6 @@
     }
   ],
   "named_by": [
-    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/history.md",
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/refs.json",
@@ -65,6 +64,7 @@
     "rust/gate/crates/arbiter/src/arbiter/filed/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged.rs",
     "rust/gate/crates/land_filing/src/file_staged/kept_commits.rs",
+    "rust/gate/crates/land_filing/src/file_staged/moving.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/by_ref.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/kept_commits.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/locked.rs",
@@ -161,15 +161,15 @@
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged.rs",
-      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.hand_commit_unheld"
-    },
-    {
-      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
       "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/kept_commits.rs",
       "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/moving.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.hand_commit_unheld"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/by_ref.rs",

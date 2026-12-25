@@ -961,6 +961,18 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "rust/gate/crates/plan_procedure/src/procedure/close/scope/tests/pruned.rs"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "rust/gate/crates/plan_procedure/src/procedure/close/scope/tests/regenerated.rs"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "rust/gate/crates/plan_procedure/src/procedure/close/scope/tests/session_records.rs"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "rust/gate/crates/task_tick/src/tick/refusal/tests.rs"
     },
     {

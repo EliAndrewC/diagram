@@ -9,6 +9,8 @@ use super::{answer, classify_mode, cli, decide, plan_rounds, verdict, verdict_of
 use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
 
+mod rounds;
+
 pub(super) const NO_STALE: &str = "";
 const NO_ACTIVE: &str = "";
 
@@ -133,6 +135,7 @@ pub(super) fn subagent(d: &Path, name: &str, prompt: &str, last: &str, when: u64
 
 #[test]
 fn the_mode_is_read_with_precedence() {
+    // Asserts LATER_ROUND_READS_DIFF.mode_told_apart.
     assert_eq!(
         classify_mode("MODE 3 about a plan review and an exception"),
         "spec"
@@ -168,6 +171,7 @@ fn the_last_word_or_a_stated_line_is_the_verdict() {
 
 #[test]
 fn what_passes_untouched() {
+    // Asserts LATER_ROUND_READS_DIFF.mode_told_apart.
     let d = world("pass");
     let c = plain(&d);
     assert!(dispatch("settlement-review", "x", "", &d, &c).is_none());
@@ -194,6 +198,7 @@ fn what_passes_untouched() {
 
 #[test]
 fn the_first_dispatch_snapshots_and_a_history_says_so() {
+    // Asserts LATER_ROUND_READS_DIFF.snapshot_base.
     let d = world("first");
     let c = plain(&d);
     assert_eq!(spec("MODE 2 of specs/301-x", &d, &c).rule, "first-round");
@@ -276,6 +281,7 @@ fn a_later_round_is_rewritten_with_the_diff_and_the_verdict() {
 
 #[test]
 fn the_verdict_decides_the_round() {
+    // Asserts LATER_ROUND_READS_DIFF.pass_restarted.
     let d = world("verdicts");
     let c = plain(&d);
     spec("MODE 2 of specs/301-x", &d, &c);
@@ -327,6 +333,7 @@ fn the_verdict_decides_the_round() {
 
 #[test]
 fn the_history_is_the_fallback_and_nothing_is_said_as_much() {
+    // Asserts LATER_ROUND_READS_DIFF.verdict_recovered.
     let d = world("history");
     let c = plain(&d);
     spec("MODE 2 of specs/302-y", &d, &c);
@@ -346,6 +353,9 @@ fn the_history_is_the_fallback_and_nothing_is_said_as_much() {
 
 #[test]
 fn an_old_value_refuses_the_round_before_it_is_spent() {
+    // Asserts LATER_ROUND_READS_DIFF.spent_when_sent.
+    // Asserts STALE_TERMS_SEARCHED.searched_before_sent.
+    // Asserts STALE_TERMS_SEARCHED.reason_passes.
     let d = world("stale");
     let c = ctx(&d, "2\nthe rendered lines", NO_ACTIVE);
     spec("MODE 2 of specs/301-x", &d, &c);
@@ -420,335 +430,6 @@ fn the_escape_refreshes_the_snapshot_and_needs_a_reason() {
     );
     let none = json!({"tool_input": {"subagent_type": "spec-fidelity", "prompt": esc}});
     assert_eq!(verdict(&none, "Agent", "", &c).unwrap().event, "escaped");
-}
-
-#[test]
-fn past_the_spec_cap_the_arbiter_rules() {
-    let d = world("cap");
-    let c = plain(&d);
-    spec("MODE 2 of specs/301-x", &d, &c);
-    std::fs::write(round_file(&d, "301-x"), "5\n").unwrap();
-    let o = spec("MODE 2 of specs/301-x", &d, &c);
-    assert_eq!(o.rule, "spec-round-cap");
-    assert!(
-        refused(&o, "BLOCKED: round 6 of feature 301-x's spec review")
-            && refused(
-                &o,
-                "make arbiter-bundle TRIGGER=\"round:spec-fidelity|301-x#1@6"
-            )
-    );
-    assert_eq!(
-        std::fs::read_to_string(round_file(&d, "301-x")).unwrap(),
-        "5\n"
-    );
-    let o = spec(
-        "MODE 2 of specs/301-x ARBITER_OK=\"the fixture cannot build it\"",
-        &d,
-        &c,
-    );
-    assert_eq!(o.rule, "mode-3-preamble-stale-ok");
-    ruled(
-        &d,
-        &[
-            "round:spec-fidelity|301-x#1@7:continue",
-            "round:spec-fidelity|301-x#1@8:continue",
-        ],
-    );
-    std::fs::write(round_file(&d, "301-x"), "6\n").unwrap();
-    assert_eq!(spec("MODE 2 of specs/301-x", &d, &c).event, "rewrote");
-    ruled(
-        &d,
-        &[
-            "round:spec-fidelity|301-x#1@7:continue",
-            "round:spec-fidelity|301-x#1@8:accept",
-        ],
-    );
-    assert!(rewritten(&spec("MODE 2 of specs/301-x", &d, &c))["prompt"]
-        .as_str()
-        .unwrap()
-        .contains("round 1 of feature"));
-}
-
-// A task's own section rounds count through its CLEAR; a CLEAR of a review that names another task's section too ends the count
-// of the reviews that name both, and the task's own rounds before it still count.
-#[test]
-fn a_tasks_plan_rounds_count_through_its_own_clear() {
-    let d = world("plan");
-    let dir = d.join("specs/301-x");
-    let r = |v: &str, b: &[&str]| json!({"verdict": v, "blocks": b});
-    let rows = |clear: &[&str]| json!({"block_reviews": [r("BLOCKED", &["### T14 D"]), r("CLEAR", clear), r("BLOCKED", &["### T14 A"]), r("BLOCKED", &["### T03 D"]), r("BLOCKED", &["## T14 D"]), r("CLEAR", &["### T140 D"])]});
-    std::fs::write(
-        dir.join("plan-review.json"),
-        rows(&["### T14 D"]).to_string(),
-    )
-    .unwrap();
-    assert_eq!(plan_rounds(&dir, "T14"), 4);
-    std::fs::write(
-        dir.join("plan-review.json"),
-        rows(&["### T14 D", "### T03 D"]).to_string(),
-    )
-    .unwrap();
-    assert_eq!(plan_rounds(&dir, "T14"), 3);
-    assert_eq!(plan_rounds(&d.join("none"), "T14"), 0);
-}
-
-// A stub rides in other tasks' bundles and is BLOCKED there on their points. Those are no rounds of its section, written or not,
-// and its first round once written counts from one. A real section's BLOCKED rounds beside it still count.
-#[test]
-fn a_blank_stub_s_rounds_count_nothing_and_its_written_section_counts_from_zero() {
-    let d = world("plan-stub");
-    let dir = d.join("specs/301-x");
-    let stub = format!("### T48 {}", l7r_base::plan_text::STUB_TITLE);
-    let both = |v: &str| json!({"verdict": v, "blocks": ["### T05 D", stub, "### T48 Approach (checklist part A)"]});
-    let stub_era = [both("BLOCKED"), both("BLOCKED"), both("BLOCKED")];
-    let reviews = json!({"block_reviews": stub_era});
-    std::fs::write(dir.join("plan-review.json"), reviews.to_string()).unwrap();
-    assert_eq!((plan_rounds(&dir, "T48"), plan_rounds(&dir, "T05")), (0, 3));
-    // the section written (its heading no longer the template's) and reviewed once since
-    let written = json!({"verdict": "BLOCKED", "blocks": ["### T48 (the handout)", "### T48 Approach (checklist part A)"]});
-    let reviews =
-        json!({"block_reviews": [both("BLOCKED"), both("BLOCKED"), both("BLOCKED"), written]});
-    std::fs::write(dir.join("plan-review.json"), reviews.to_string()).unwrap();
-    assert_eq!(plan_rounds(&dir, "T48"), 1);
-}
-
-// The count reads only the block reviews' `blocks`, `verdict` and `declared`, since the file is megabytes long. What it skips is
-// never made a value: a number past f64 there, which a whole parse refuses, counting 0, leaves the count as it is.
-#[test]
-fn a_plan_round_count_reads_the_block_reviews_alone() {
-    let d = world("plan-slim");
-    let dir = d.join("specs/301-x");
-    let text = r####"{"feature": "301-x", "block_reviews": [{"verdict": "BLOCKED", "blocks": ["### T14 D"], "decisions": [{"n": 1e400}]}, {"reviewed": 1e400, "verdict": "BLOCKED", "blocks": ["### T14 A"]}], "tasks": {"T14": 1e400}}"####;
-    std::fs::write(dir.join("plan-review.json"), text).unwrap();
-    assert_eq!(plan_rounds(&dir, "T14"), 2);
-}
-
-// The count over the whole file parsed: the reference that every shape below is held to.
-fn plan_rounds_whole(feature_dir: &std::path::Path, task: &str) -> u64 {
-    let doc = std::fs::read_to_string(feature_dir.join("plan-review.json"))
-        .ok()
-        .and_then(|t| serde_json::from_str::<Value>(&t).ok());
-    super::rounds_in(doc.as_ref(), task, None)
-}
-
-// Every shape the file can take - a wrong type at each level, duplicate keys, a truncated or trailing file - counts as the whole
-// parse counts it.
-#[test]
-fn a_plan_round_count_is_the_whole_parse_s_on_every_shape() {
-    let d = world("plan-shapes");
-    let dir = d.join("specs/301-x");
-    let stub = format!("### T48 {}", l7r_base::plan_text::STUB_TITLE);
-    let good = json!({"feature": "301-x", "blocks": {"### T14 D": "x"}, "block_reviews": [
-        {"verdict": "CLEAR", "blocks": ["### T14 D"], "decisions": [{"id": "a"}]},
-        {"verdict": "BLOCKED", "blocks": ["### T14 D", "### T48 D"], "tasks": ["T14"], "declared": {"a": [1, 2.5, null, true]}},
-        {"verdict": "BLOCKED", "blocks": ["### T05, T14 (bundle)", stub]},
-        {"verdict": "BLOCKED", "blocks": ["### T48 D"]}], "tasks": {"T14": {"rounds": 3}}})
-    .to_string();
-    let shapes = [
-        good.clone(),
-        good[..good.len() / 2].to_owned(),
-        format!("{good} x"),
-        String::new(),
-        "not json".to_owned(),
-        "[1, 2]".to_owned(),
-        r#"{"block_reviews": 5}"#.to_owned(),
-        r#"{"block_reviews": null}"#.to_owned(),
-        r####"{"block_reviews": [5, {"verdict": "BLOCKED", "blocks": ["### T14 D"]}]}"####.to_owned(),
-        r####"{"block_reviews": [{"verdict": "BLOCKED", "blocks": "### T14 D"}]}"####.to_owned(),
-        r####"{"block_reviews": [{"verdict": "BLOCKED", "blocks": [3, "### T14 D", null]}]}"####.to_owned(),
-        r####"{"block_reviews": [{"verdict": ["CLEAR"], "blocks": ["### T14 D"]}, {"blocks": ["### T14 D"]}]}"####.to_owned(),
-        r####"{"block_reviews": [{"verdict": "CLEAR", "blocks": ["### T14 D"]}], "block_reviews": [{"verdict": "BLOCKED", "blocks": ["### T14 D"]}]}"####.to_owned(),
-        r####"{"block_reviews": [{"verdict": "CLEAR", "verdict": "BLOCKED", "blocks": ["### T14 D"]}]}"####.to_owned(),
-        r####"{"block_reviews": [{"verdict": "BLOCKED", "blocks": ["### T14 D"]}], "tasks": "####.to_owned(),
-    ];
-    for text in &shapes {
-        std::fs::write(dir.join("plan-review.json"), text).unwrap();
-        for task in ["T14", "T140", "T48", "T05"] {
-            let (slim, whole) = (plan_rounds(&dir, task), plan_rounds_whole(&dir, task));
-            assert_eq!(slim, whole, "{task} on {text}");
-        }
-    }
-}
-
-// A bundle's rounds: the reviews of its one heading, counted once, whichever member is named.
-#[test]
-fn a_bundle_s_plan_rounds_are_counted_once_under_any_member() {
-    let d = world("plan-bundle");
-    let dir = d.join("specs/301-x");
-    let r = |v: &str, b: &str| json!({"verdict": v, "blocks": [b]});
-    let reviews = json!({"block_reviews": [r("BLOCKED", "### T05, T06, T07 (bundle)"), r("BLOCKED", "### T05, T06, T07 Approach (checklist part A)"), r("BLOCKED", "### T06 D")]});
-    std::fs::write(dir.join("plan-review.json"), reviews.to_string()).unwrap();
-    let lead = plan_rounds(&dir, "T05");
-    assert_eq!(lead, 2);
-    let member = plan_rounds(&dir, "T07");
-    assert_eq!(member, 2);
-    let own = plan_rounds(&dir, "T06");
-    assert_eq!(own, 3);
-}
-
-#[test]
-fn the_third_plan_round_goes_to_the_arbiter() {
-    let d = world("plancap");
-    let dir = d.join("specs/301-x");
-    let active = format!("[\"{}\", \"T14\"]", dir.display());
-    let c = ctx(&d, NO_STALE, &active);
-    let r = json!({"verdict": "BLOCKED", "blocks": ["### T14 D"]});
-    std::fs::write(
-        dir.join("plan-review.json"),
-        json!({"block_reviews": [r]}).to_string(),
-    )
-    .unwrap();
-    let plan = "MODE 4: PLAN REVIEW of 2 block(s)";
-    assert_eq!(spec(plan, &d, &c).rule, "other-mode");
-    std::fs::write(
-        dir.join("plan-review.json"),
-        json!({"block_reviews": [r, r]}).to_string(),
-    )
-    .unwrap();
-    let o = spec(plan, &d, &c);
-    assert_eq!(o.rule, "plan-round-cap");
-    assert!(
-        refused(&o, "BLOCKED: round 3 of T14's plan review")
-            && refused(&o, "round:spec-fidelity|plan:301-x#T14@3")
-    );
-    let esc = spec(
-        "MODE 4: PLAN REVIEW ARBITER_OK=\"the arbiter ruled it\"",
-        &d,
-        &c,
-    );
-    assert_eq!(
-        (esc.event, esc.rule.as_str()),
-        ("escaped", "plan-round-cap")
-    );
-    ruled(&d, &["round:spec-fidelity|plan:301-x#T14@4:continue"]);
-    assert_eq!(spec(plan, &d, &c).rule, "other-mode");
-    // A gate that fails, a null directory, an empty task or output that is not JSON holds nothing.
-    let dir_s = dir.display().to_string();
-    for (code, active) in [
-        (1, format!("[\"{dir_s}\", \"T14\"]")),
-        (0, "[null, \"T14\"]".to_owned()),
-        (0, format!("[\"{dir_s}\", \"\"]")),
-        (0, "not json".to_owned()),
-    ] {
-        ruled(&d, &[]);
-        assert_eq!(
-            spec(plan, &d, &ctx_ending(&d, NO_STALE, (code, &active))).rule,
-            "other-mode"
-        );
-    }
-}
-
-// A section dispatch's round is that of the section it names, whatever the active task is; a named feature that is not in the
-// clone falls back to the active task.
-#[test]
-fn a_section_dispatch_counts_the_section_it_names() {
-    let d = world("plansection");
-    let dir = d.join("specs/301-x");
-    let other = format!("[\"{}\", \"T01\"]", dir.display());
-    let c = ctx(&d, NO_STALE, &other);
-    let r = json!({"verdict": "BLOCKED", "blocks": ["## T14 the toe"], "tasks": ["T14"]});
-    std::fs::write(
-        dir.join("plan-review.json"),
-        json!({"block_reviews": [r, r]}).to_string(),
-    )
-    .unwrap();
-    let named = "MODE 4: PLAN REVIEW of one task's section - feature 301-x, task T14 (a decision preflight), on its bundle";
-    let o = spec(named, &d, &c);
-    assert_eq!(o.rule, "plan-round-cap");
-    assert!(refused(
-        &o,
-        "make arbiter-bundle TRIGGER=\"round:spec-fidelity|plan:301-x#T14@3"
-    ));
-    let elsewhere = named.replace("301-x", "999-gone");
-    assert_eq!(spec(&elsewhere, &d, &c).rule, "other-mode");
-    // A block review names its feature and, in its bundle's directory, the tasks whose blocks it holds.
-    let delta = |tasks: &str| {
-        format!("MODE 4: PLAN REVIEW of 2 changed block(s) of feature 301-x's plan (feature 375 FR-043), on their bundle: read /tmp/l7r-check/plan-301-x-blocks-{tasks}-0123abcd/MANIFEST.md and the files beside it")
-    };
-    let o = spec(&delta("T03-T14"), &d, &c);
-    assert!(o.rule == "plan-round-cap" && refused(&o, "plan:301-x#T14@3"));
-    assert_eq!(spec(&delta("T03"), &d, &c).rule, "other-mode");
-}
-
-// A repair of a ticked task, its section `### T295 repair r437` in the open plan, counts its rounds from its own start. Counted
-// with T295's two settled rounds, its first would be held as the third.
-#[test]
-fn a_repair_section_counts_its_rounds_from_its_own_start() {
-    let d = world("planrepair");
-    let dir = d.join("specs/301-x");
-    let r = |v: &str, b: &[&str]| json!({"verdict": v, "blocks": b});
-    let own = [
-        "### T295 (the guard)",
-        "### T295 Approach (checklist part A)",
-    ];
-    let rep = "### T295 repair r437 (batch lane-372: the audit register)";
-    let write = |rows: &[Value]| {
-        let doc = json!({ "block_reviews": rows });
-        std::fs::write(dir.join("plan-review.json"), doc.to_string()).unwrap();
-    };
-    let settled = [r("BLOCKED", &own), r("CLEAR", &own)];
-    write(&settled);
-    let delta = "MODE 4: PLAN REVIEW of 2 changed block(s) of feature 301-x's plan, on their bundle: read /tmp/l7r-check/plan-301-x-blocks-T295-0123abcd/MANIFEST.md";
-    let c = plain(&d);
-    // The task's own section, no repair open: its two rounds hold the third.
-    let o = spec(delta, &d, &c);
-    assert!(o.rule == "plan-round-cap" && refused(&o, "plan:301-x#T295@3"));
-    std::fs::write(dir.join("plan.md"), format!("# Plan\n\n{rep}\n\nWhat the repair did.\n\n### T295 Approach (checklist part A)\n\n- a\n")).unwrap();
-    assert_eq!(spec(delta, &d, &c).rule, "other-mode");
-    assert_eq!(plan_rounds(&dir, "T295"), 0);
-    // its own rounds count from its first, an Approach block alone in a later one too
-    let mut rows = settled.to_vec();
-    rows.extend([r("BLOCKED", &[rep, own[1]]), r("BLOCKED", &[own[1]])]);
-    write(&rows);
-    assert_eq!(plan_rounds(&dir, "T295"), 2);
-    let o = spec(delta, &d, &c);
-    assert!(o.rule == "plan-round-cap" && refused(&o, "plan:301-x#T295@3"));
-    // a later repair of the same task, its section after r437's: r450's own start, r437's rounds behind it
-    let later = "### T295 repair r450 (batch lane-380)";
-    std::fs::write(
-        dir.join("plan.md"),
-        format!("# Plan\n\n{rep}\n\nx\n\n{later}\n\ny\n"),
-    )
-    .unwrap();
-    assert_eq!(plan_rounds(&dir, "T295"), 0);
-    rows.push(r("CLEAR", &[later]));
-    write(&rows);
-    assert_eq!(plan_rounds(&dir, "T295"), 1);
-    // r4370 is no round of r437
-    std::fs::write(dir.join("plan.md"), format!("{rep}\n")).unwrap();
-    write(&[r("BLOCKED", &["### T295 repair r4370 (other)"])]);
-    assert_eq!(plan_rounds(&dir, "T295"), 0);
-}
-
-// A block review that names several tasks reads `plan-review.json` once, not once a task. Every task is still counted (the last
-// is held), a missing file is read once and holds nothing, and a dispatch that names no task reads none.
-#[test]
-fn a_block_review_reads_the_review_file_once_for_all_its_tasks() {
-    let d = world("planonce");
-    let dir = d.join("specs/301-x");
-    let reads = || super::READS.with(std::cell::Cell::get);
-    let r = |b: &str| json!({"verdict": "BLOCKED", "blocks": [b]});
-    let reviews = json!({"block_reviews": [r("### T03 D"), r("### T14 D"), r("### T14 A")]});
-    std::fs::write(dir.join("plan-review.json"), reviews.to_string()).unwrap();
-    let delta = |tasks: &str| {
-        format!("MODE 4: PLAN REVIEW of 4 changed block(s) of feature 301-x's plan, on their bundle: read /tmp/l7r-check/plan-301-x-blocks-{tasks}-0123abcd/MANIFEST.md")
-    };
-    let c = plain(&d);
-    let before = reads();
-    let o = spec(&delta("T01-T02-T03-T14"), &d, &c);
-    assert!(o.rule == "plan-round-cap" && refused(&o, "plan:301-x#T14@3"));
-    assert_eq!(reads() - before, 1);
-    std::fs::remove_file(dir.join("plan-review.json")).unwrap();
-    let before = reads();
-    assert_eq!(spec(&delta("T01-T02-T03-T14"), &d, &c).rule, "other-mode");
-    assert_eq!(reads() - before, 1);
-    let before = reads();
-    let none = format!("[\"{}\", \"\"]", dir.display());
-    assert_eq!(
-        spec("MODE 4: PLAN REVIEW", &d, &ctx(&d, NO_STALE, &none)).rule,
-        "other-mode"
-    );
-    assert_eq!(reads(), before);
 }
 
 #[test]
@@ -963,43 +644,4 @@ fn in_the_develop_branch_layout_a_round_is_the_main_checkouts() {
     // A root with no `.git` of its own is not walked up from: its rounds are its own.
     let bare = d.join("specs");
     assert_eq!(cli(&args(&bare)).stdout, "round=0 snapshot=no");
-}
-
-// A section reviewed CLEAR, BLOCKED, CLEAR, CLEAR after the arbiter's accept of its stub has its third round held, and its fifth;
-// were each CLEAR to restart the count, neither would be. A task section's own rounds count through a CLEAR, back to its stub or
-// the arbiter's accept; a block review that names other tasks' sections still counts back to the CLEAR alone.
-#[test]
-fn t87_s_five_rounds_count_through_their_clears() {
-    let d = world("plan-t87");
-    let dir = d.join("specs/301-x");
-    let other = format!("[\"{}\", \"T01\"]", dir.display());
-    let c = ctx(&d, NO_STALE, &other);
-    let stub = format!("### T87 {}", l7r_base::plan_text::STUB_TITLE);
-    let accept = json!({"verdict": "CLEAR", "declared": "round-arbiter", "tasks": ["T79"], "blocks": ["### T79 D", stub, "### T87 Approach (checklist part A)"]});
-    let own = |v: &str| json!({"verdict": v, "blocks": ["## Decisions", "### T87 (make-only refused a guard file's name)", "### T87 Approach (checklist part A)"]});
-    let rounds = [own("CLEAR"), own("BLOCKED"), own("CLEAR"), own("CLEAR")];
-    let named = "MODE 4: PLAN REVIEW of one task's section - feature 301-x, task T87 (a decision preflight), on its bundle";
-    for (n, want) in [
-        (1, "other-mode"),
-        (2, "plan-round-cap"),
-        (4, "plan-round-cap"),
-    ] {
-        let mut rows = vec![accept.clone()];
-        rows.extend(rounds[..n].iter().cloned());
-        std::fs::write(
-            dir.join("plan-review.json"),
-            json!({"block_reviews": rows}).to_string(),
-        )
-        .unwrap();
-        let o = spec(named, &d, &c);
-        assert_eq!(o.rule, want, "round {}", n + 1);
-        assert!(n < 2 || refused(&o, &format!("round:spec-fidelity|plan:301-x#T87@{}", n + 1)));
-    }
-    assert_eq!(plan_rounds(&dir, "T87"), 4);
-    // the arbiter's accept ends the count as the stub does; a plan-wide review's CLEAR still ends it for the tasks it names together
-    let after = json!({"verdict": "CLEAR", "declared": "round-arbiter", "tasks": ["T87"], "blocks": ["### T87 (make-only refused a guard file's name)"]});
-    let wide = |v: &str| json!({"verdict": v, "blocks": ["### T14 D", "### T87 (make-only refused a guard file's name)"]});
-    let rows = json!({"block_reviews": [accept, own("CLEAR"), own("BLOCKED"), after, own("CLEAR"), wide("BLOCKED"), wide("CLEAR"), wide("BLOCKED")]});
-    std::fs::write(dir.join("plan-review.json"), rows.to_string()).unwrap();
-    assert_eq!((plan_rounds(&dir, "T87"), plan_rounds(&dir, "T14")), (1, 1));
 }

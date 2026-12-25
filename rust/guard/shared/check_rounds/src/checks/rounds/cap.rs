@@ -168,7 +168,7 @@ fn moved_since_answer(root: &Path, text_of: &str, subject: &str) -> String {
 }
 
 // The first link the bundle's manifest gives on `subject` (`link: <slug> <words>@<links>`) that the unit's answers read other links beside the
-// same words and not it, as the record gate's `pair_unread` (`rust/gate/crates/owed/src/record/owed/answers.rs`) has it.
+// same words and not it, as the record gate's `pair_unread` (`rust/gate/crates/owed/src/record/owed/answers/stored.rs`) has it.
 fn link_moved(store: &Path, text_of: &str, subject: &str) -> Option<String> {
     text_of
         .lines()

@@ -103,6 +103,7 @@
     "rust/gate/crates/record/src/record/stale_terms/tests.rs",
     "rust/guard/session/src/guards/review_round_hooks.rs",
     "rust/guard/session/src/guards/review_round_hooks/stale.rs",
+    "rust/guard/session/src/guards/review_round_hooks/tests.rs",
     "rust/guard/session/src/guards/review_round_hooks/unsearched_tests.rs",
     "tests/hooks/test-review-round-hooks.sh"
   ],
@@ -174,6 +175,10 @@
     {
       "file": "docs/process/STALE_TERMS_SEARCHED/ident.json",
       "name": "rust/guard/session/src/guards/review_round_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/ident.json",
+      "name": "rust/guard/session/src/guards/review_round_hooks/tests/rounds.rs"
     },
     {
       "file": "docs/process/STALE_TERMS_SEARCHED/ident.json",
@@ -307,6 +312,14 @@
     },
     {
       "file": "rust/guard/session/src/guards/review_round_hooks/stale.rs",
+      "rule": "STALE_TERMS_SEARCHED.searched_before_sent"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/tests.rs",
+      "rule": "STALE_TERMS_SEARCHED.reason_passes"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/tests.rs",
       "rule": "STALE_TERMS_SEARCHED.searched_before_sent"
     },
     {

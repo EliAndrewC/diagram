@@ -18,12 +18,12 @@
       "citation": "<!-- PROCESS: COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn -->"
     },
     {
-      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
-      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.filings_own_files`"
-    },
-    {
       "file": "rust/gate/crates/land_filing/src/file_staged/archive_stop.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/gathered.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.filings_own_files`"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/review/at_once.rs",
@@ -403,11 +403,12 @@
     "docs/records/review-ledger/2026-12-146.md",
     "docs/records/review-ledger/2026-12-149.md",
     "docs/records/review-ledger/2026-12-34.md",
-    "rust/gate/crates/land_filing/src/file_staged.rs",
     "rust/gate/crates/land_filing/src/file_staged/archive_stop.rs",
+    "rust/gate/crates/land_filing/src/file_staged/gathered.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/committed.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/new_kept.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/own_paths.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/paperwork.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/replay/e2e.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/tick.rs",
@@ -691,83 +692,11 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land_filing/src/file_staged/tests/by_ref.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land_filing/src/file_staged/tests/coverage.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land_filing/src/file_staged/tests/develop.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land_filing/src/file_staged/tests/guides.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land_filing/src/file_staged/tests/held.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land_filing/src/file_staged/tests/kept_commits.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land_filing/src/file_staged/tests/ledger.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land_filing/src/file_staged/tests/locked.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land_filing/src/file_staged/tests/one_writer.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land_filing/src/file_staged/tests/own_merge.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land_filing/src/file_staged/tests/pages.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land_filing/src/file_staged/tests/plan.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land_filing/src/file_staged/tests/refs.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land_filing/src/file_staged/tests/register.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land_filing/src/file_staged/tests/replay.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land_filing/src/file_staged/tests/request.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land_filing/src/file_staged/tests/settled_alone.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land_filing/src/file_staged/tests/shelf.rs"
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests/own_paths.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
       "name": "rust/gate/crates/land_filing/src/file_staged/tests/tick.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land_filing/src/file_staged/tests/verified.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
@@ -808,18 +737,6 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
       "name": "rust/guard/shared/lane_facts/src/knobs/tests.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "477 T588"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "490 T25"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "497 T71"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/CLAUDE.md",
@@ -1692,12 +1609,12 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.log_scripts"
     },
     {
-      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
-    },
-    {
       "file": "rust/gate/crates/land_filing/src/file_staged/archive_stop.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.archive_merge"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/gathered.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests.rs",
@@ -1709,6 +1626,10 @@
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/new_kept.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/own_paths.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },
     {

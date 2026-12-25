@@ -155,6 +155,7 @@
     "rust/guard/run_state/src/guards/finished_run_hooks/tests/detached.rs",
     "rust/guard/run_state/src/guards/finished_run_hooks/tests/quiet.rs",
     "rust/guard/run_state/src/guards/finished_run_hooks/tests/runner.rs",
+    "rust/guard/run_state/src/guards/finished_run_hooks/tests/tracked.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/last_words.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/tests.rs",
@@ -428,10 +429,6 @@
     },
     {
       "file": "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs",
-      "rule": "LIVE_RUN_NOT_ABANDONED.starter_waits"
-    },
-    {
-      "file": "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs",
       "rule": "LIVE_RUN_NOT_ABANDONED.tracked_passes"
     },
     {
@@ -472,6 +469,18 @@
     },
     {
       "file": "rust/guard/run_state/src/guards/finished_run_hooks/tests/runner.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.tracked_passes"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/tests/tracked.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.runs_by_tree"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/tests/tracked.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.starter_waits"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/tests/tracked.rs",
       "rule": "LIVE_RUN_NOT_ABANDONED.tracked_passes"
     },
     {

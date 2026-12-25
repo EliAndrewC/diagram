@@ -31,7 +31,11 @@
   "untested_by_design": [
     {
       "tests": "rust/guard/session/src/guards/review_round_hooks/tests.rs",
-      "why": "the plan rounds' count and the round caps are ROUND_ARBITER_RULES_AT_TRIPWIRE's, the search for old values STALE_TERMS_SEARCHED's; the tests of modes, verdicts, snapshots and passes assert rules the suite's sections name, their own lines waiting on the file's split, since it stands at its line bar"
+      "why": "the plan rounds' count and the round caps are ROUND_ARBITER_RULES_AT_TRIPWIRE's, the search for old values STALE_TERMS_SEARCHED's; the rest are the command line, odd transcripts and which tree keeps the round; each test of a rule of this card names it"
+    },
+    {
+      "tests": "rust/guard/session/src/guards/review_round_hooks/tests/rounds.rs",
+      "why": "the plan rounds' count and the round caps are ROUND_ARBITER_RULES_AT_TRIPWIRE's, the search for old values STALE_TERMS_SEARCHED's; the rest are the command line, odd transcripts and which tree keeps the round; each test of a rule of this card names it"
     },
     {
       "tests": "rust/guard/session/src/guards/review_round_hooks/tree_tests.rs",

@@ -39,7 +39,11 @@
     },
     {
       "tests": "rust/guard/session/src/guards/review_round_hooks/tests.rs",
-      "why": "the rewritten round is LATER_ROUND_READS_DIFF's and the caps ROUND_ARBITER_RULES_AT_TRIPWIRE's; the one test of the refusal and its escape asserts what section 10 of the guard's suite names, its own line waiting on the file's split, since it stands at its line bar"
+      "why": "the rewritten round is LATER_ROUND_READS_DIFF's and the caps ROUND_ARBITER_RULES_AT_TRIPWIRE's; the one test of the refusal and its escape names its rules"
+    },
+    {
+      "tests": "rust/guard/session/src/guards/review_round_hooks/tests/rounds.rs",
+      "why": "the rewritten round is LATER_ROUND_READS_DIFF's and the caps ROUND_ARBITER_RULES_AT_TRIPWIRE's; the one test of the refusal and its escape names its rules"
     },
     {
       "tests": "tests/hooks/test-review-round-hooks.sh",

@@ -25,6 +25,7 @@
     {"tests": "rust/guard/shared/records/src/features/tests.rs", "why": "the feature reader's state rule, tags, status words and what holds a landing, which state nothing of how many tasks a feature holds"},
     {"tests": "rust/gate/crates/task_add/src/task_add/tests/cap.rs", "why": "how an ordinal is spelled in the refusal"},
     {"tests": "rust/gate/crates/task_add/src/task_add/task_move/tests.rs", "why": "how the move gathers, rewrites and copies what a task carries, plumbing no card rule states"},
+    {"tests": "rust/gate/crates/task_add/src/task_add/task_move/tests/carried.rs", "why": "how the move gathers, rewrites and copies what a task carries, plumbing no card rule states"},
     {"tests": "rust/gate/crates/task_add/src/task_add/task_move/tests/e2e.rs", "why": "how the move runs the claim's script"}
   ]
 }

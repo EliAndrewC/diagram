@@ -39,10 +39,6 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
-      "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.entry_point_rewritten"
-    },
-    {
-      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
       "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.fault_escaped"
     },
     {
@@ -66,11 +62,15 @@
       "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.shell_guard_write"
     },
     {
-      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/wrapped.rs",
+      "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.entry_point_rewritten"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/writes.rs",
       "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.shell_guard_write"
     },
     {
-      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/writes.rs",
       "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.variable_once"
     },
     {
@@ -121,6 +121,8 @@
     "rust/guard/command_rules/src/guards/make_only_hooks.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/tests/programs.rs",
+    "rust/guard/command_rules/src/guards/make_only_hooks/wrapped.rs",
+    "rust/guard/command_rules/src/guards/make_only_hooks/writes.rs",
     "scripts/container/builder/common.md",
     "tests/hooks/test-make-only-hooks.sh"
   ],
@@ -232,6 +234,10 @@
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
       "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests/forms.rs"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes.rs"
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
@@ -365,10 +371,6 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
-      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.entry_point_rewritten"
-    },
-    {
-      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.fault_escaped"
     },
     {
@@ -390,10 +392,6 @@
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.shell_guard_write"
-    },
-    {
-      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
-      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.variable_once"
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
@@ -438,6 +436,18 @@
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests/programs.rs",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.mention_passes"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/wrapped.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.entry_point_rewritten"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/writes.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.shell_guard_write"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/writes.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.variable_once"
     },
     {
       "file": "scripts/container/builder/common.md",

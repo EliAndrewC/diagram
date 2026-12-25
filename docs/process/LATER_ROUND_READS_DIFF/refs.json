@@ -186,6 +186,10 @@
     },
     {
       "file": "docs/process/LATER_ROUND_READS_DIFF/ident.json",
+      "name": "rust/guard/session/src/guards/review_round_hooks/tests/rounds.rs"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/ident.json",
       "name": "rust/guard/session/src/guards/review_round_hooks/tree_tests.rs"
     },
     {
@@ -392,7 +396,27 @@
     },
     {
       "file": "rust/guard/session/src/guards/review_round_hooks/tests.rs",
+      "rule": "LATER_ROUND_READS_DIFF.mode_told_apart"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/tests.rs",
+      "rule": "LATER_ROUND_READS_DIFF.pass_restarted"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/tests.rs",
       "rule": "LATER_ROUND_READS_DIFF.routed_to_verify"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/tests.rs",
+      "rule": "LATER_ROUND_READS_DIFF.snapshot_base"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/tests.rs",
+      "rule": "LATER_ROUND_READS_DIFF.spent_when_sent"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/tests.rs",
+      "rule": "LATER_ROUND_READS_DIFF.verdict_recovered"
     },
     {
       "file": "rust/guard/session/src/guards/review_round_hooks/tree_tests.rs",

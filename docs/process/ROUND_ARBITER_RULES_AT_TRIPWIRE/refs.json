@@ -388,6 +388,7 @@
     "rust/guard/questions/src/guards/escalation_hooks/owed/tests.rs",
     "rust/guard/run_state/src/guards/pair_hooks/review.rs",
     "rust/guard/session/src/guards/review_round_hooks.rs",
+    "rust/guard/session/src/guards/review_round_hooks/tests/rounds.rs",
     "rust/guard/shared/check_rounds/src/checks/arbiter.rs",
     "rust/guard/shared/check_rounds/src/checks/arbiter/batch.rs",
     "rust/guard/shared/check_rounds/src/checks/arbiter/batch/tests.rs",
@@ -739,6 +740,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
       "name": "rust/guard/session/src/guards/review_round_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "rust/guard/session/src/guards/review_round_hooks/tests/rounds.rs"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
@@ -1188,6 +1193,10 @@
     },
     {
       "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/tests/rounds.rs",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {

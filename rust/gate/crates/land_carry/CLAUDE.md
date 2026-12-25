@@ -21,6 +21,7 @@ In `src/carry/`, the forms of the carry:
 - `resolve.rs`: the rules run over a stopped pick's paths. `paths.rs`: which path is a tasks file, which a plan.
 - `taken.rs` and `taken/`: what the base already holds, dropped from a pick; a file added to a directory that has since moved.
 - `deleted.rs`, `generated.rs`: a deletion, or a generated `refs.json`, accepted at the final check.
+- `both_sides.rs`: lines both sides added at one place, both kept. `standing.rs`: whether HEAD holds the change already, an empty pick skipped.
 - `overlap.rs`: the log line a carry writes about its conflicts.
 - `pull_tasks.rs`, `pull_stubs.rs`: the same rules when git itself pulls main.
 

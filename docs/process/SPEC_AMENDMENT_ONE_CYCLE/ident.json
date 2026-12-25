@@ -16,6 +16,7 @@
   "untested_by_design": [
     {"tests": "rust/gate/crates/wait_reply/src/wait_reply/tests.rs", "why": "the forms a reply is known by and the waits of other agents and of builders, not a resumed drafter's reply nor an item left open"},
     {"tests": "rust/guard/session/src/guards/review_round_hooks/tests.rs", "why": "which review a dispatch is, its round, its verdict, the search for stale terms and the round caps, other decisions' rules; the frozen request is frozen_tests.rs's"},
+    {"tests": "rust/guard/session/src/guards/review_round_hooks/tests/rounds.rs", "why": "which review a dispatch is, its round, its verdict, the search for stale terms and the round caps, other decisions' rules; the frozen request is frozen_tests.rs's"},
     {"tests": "tests/hooks/test-review-round-hooks.sh", "why": "which review a dispatch is, its round, its verdict, the search for stale terms and the round caps, other decisions' rules; the frozen request is frozen_tests.rs's"}
   ]
 }

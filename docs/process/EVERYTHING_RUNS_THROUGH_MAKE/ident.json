@@ -30,6 +30,10 @@
       "why": "the shell's write of a guard file, which GUARD_EDIT_STATES_REASON holds, and the seams of the guard's reading; each test of a rule of this card names it"
     },
     {
+      "tests": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes.rs",
+      "why": "the shell's write of a guard file, which GUARD_EDIT_STATES_REASON holds, and the seams of the guard's reading; each test of a rule of this card names it"
+    },
+    {
       "tests": "rust/guard/command_rules/src/guards/make_only_hooks/tests/forms.rs",
       "why": "the shell's write of a guard file in each form, which GUARD_EDIT_STATES_REASON holds"
     },

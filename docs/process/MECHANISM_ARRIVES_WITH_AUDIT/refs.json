@@ -132,7 +132,6 @@
   ],
   "named_by": [
     "Makefile",
-    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -157,6 +156,7 @@
     "rust/gate/crates/checks/src/checks/audit_register/detect/scripts.rs",
     "rust/gate/crates/checks/src/checks/audit_register/detect/tests.rs",
     "rust/gate/crates/checks/src/checks/audit_register/tests.rs",
+    "rust/gate/crates/checks/src/checks/audit_register/tests/landing.rs",
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/land_base/src/unfinished.rs",
     "rust/gate/crates/land_filing/src/file_staged/register.rs",
@@ -284,6 +284,10 @@
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
       "name": "rust/gate/crates/checks/src/checks/audit_register/tests.rs"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/audit_register/tests/measurement.rs"
     },
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
@@ -513,15 +517,23 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/audit_register/tests.rs",
-      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.landing_step"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/audit_register/tests.rs",
       "rule": "MECHANISM_ARRIVES_WITH_AUDIT.overdue_listed"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/audit_register/tests.rs",
       "rule": "MECHANISM_ARRIVES_WITH_AUDIT.threshold_constant"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/tests/landing.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.adder_named_last"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/tests/landing.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.delta_alone"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/tests/landing.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.landing_step"
     },
     {
       "file": "rust/gate/crates/cohort/src/push.rs",

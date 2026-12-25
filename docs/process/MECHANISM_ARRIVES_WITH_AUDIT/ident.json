@@ -34,6 +34,10 @@
       "why": "the reading of git's output, the command line and the replay, or a saved measurement's entry, whose rule is DECISION_RECORDED_WHERE_MADE's"
     },
     {
+      "tests": "rust/gate/crates/checks/src/checks/audit_register/tests/measurement.rs",
+      "why": "the reading of git's output, the command line and the replay, or a saved measurement's entry, whose rule is DECISION_RECORDED_WHERE_MADE's"
+    },
+    {
       "tests": "rust/gate/crates/cohort/src/push/tests.rs",
       "why": "how the push runs and keeps its rows; that this row stands among them is the table's"
     },

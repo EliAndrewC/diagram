@@ -156,6 +156,10 @@
     },
     {
       "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/ident.json",
+      "name": "rust/guard/session/src/guards/review_round_hooks/tests/rounds.rs"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/ident.json",
       "name": "tests/hooks/test-review-round-hooks.sh"
     },
     {

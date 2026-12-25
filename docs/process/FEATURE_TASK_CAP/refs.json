@@ -87,6 +87,7 @@
     "rust/gate/crates/task_add/src/task_add/task_move.rs",
     "rust/gate/crates/task_add/src/task_add/task_move/fill.rs",
     "rust/gate/crates/task_add/src/task_add/task_move/tests.rs",
+    "rust/gate/crates/task_add/src/task_add/task_move/tests/carried.rs",
     "rust/gate/crates/task_add/src/task_add/tests/cap.rs",
     "rust/gate/crates/task_add/src/task_add/tests/closed.rs",
     "rust/guard/shared/records/src/features.rs",
@@ -146,6 +147,10 @@
     {
       "file": "docs/process/FEATURE_TASK_CAP/ident.json",
       "name": "rust/gate/crates/task_add/src/task_add/task_move/tests.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_TASK_CAP/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/task_move/tests/carried.rs"
     },
     {
       "file": "docs/process/FEATURE_TASK_CAP/ident.json",
@@ -231,10 +236,6 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/task_move/tests.rs",
-      "rule": "FEATURE_TASK_CAP.general_to_standalone"
-    },
-    {
-      "file": "rust/gate/crates/task_add/src/task_add/task_move/tests.rs",
       "rule": "FEATURE_TASK_CAP.moved_only_at_close"
     },
     {
@@ -244,6 +245,18 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/task_move/tests.rs",
       "rule": "FEATURE_TASK_CAP.successor_part_filled"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/task_move/tests/carried.rs",
+      "rule": "FEATURE_TASK_CAP.general_to_standalone"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/task_move/tests/carried.rs",
+      "rule": "FEATURE_TASK_CAP.moved_only_at_close"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/task_move/tests/carried.rs",
+      "rule": "FEATURE_TASK_CAP.old_reference_followed"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/cap.rs",

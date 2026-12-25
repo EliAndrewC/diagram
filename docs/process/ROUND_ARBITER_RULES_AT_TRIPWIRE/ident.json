@@ -384,7 +384,11 @@
     },
     {
       "tests": "rust/guard/session/src/guards/review_round_hooks/tests.rs",
-      "why": "the review rounds' snapshots, diffs and verdicts, LATER_ROUND_READS_DIFF's; past_the_spec_cap_the_arbiter_rules and the_third_plan_round_goes_to_the_arbiter assert round_capped - their rule comments wait on 485 T148"
+      "why": "the review rounds' snapshots, diffs and verdicts, LATER_ROUND_READS_DIFF's; in tests/rounds.rs, which reviews a round's count reads, plumbing under round_capped, named on the two tests that hold it"
+    },
+    {
+      "tests": "rust/guard/session/src/guards/review_round_hooks/tests/rounds.rs",
+      "why": "the review rounds' snapshots, diffs and verdicts, LATER_ROUND_READS_DIFF's; in tests/rounds.rs, which reviews a round's count reads, plumbing under round_capped, named on the two tests that hold it"
     },
     {
       "tests": "tests/hooks/test-review-round-hooks.sh",

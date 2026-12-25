@@ -469,12 +469,15 @@ fn two_trees_filed_tasks_are_carried_with_both_boxes_and_both_stubs() {
         "- [ ] T9 nine\n- [ ] T10 [kind: mechanism/tooling] the first tree's find\n      research: rendering\n- [ ] T11 [kind: mechanism/tooling] the second tree's find\n      research: rendering\n"
     ));
     let plan = std::fs::read_to_string(root.join("specs/451-x/plan.md")).unwrap();
-    let stub = |t: &str| l7r_gate_plan::plan::template::TEMPLATE.replace("{T}", t);
+    let stub = |t: &str| {
+        l7r_gate_plan::plan::template::section_for("- [ ] T10 [kind: mechanism/tooling] x")
+            .replace("{T}", t)
+    };
     for t in ["T10", "T11"] {
         assert_eq!(plan.matches(stub(t).trim_end()).count(), 1, "{t}: {plan}");
     }
     assert!(plan.find("### T10 (").unwrap() < plan.find("### T11 (").unwrap());
-    assert_eq!(plan.matches("8. **The budget.** One landing.").count(), 2);
+    assert_eq!(plan.matches("9. **Done, measured.** <").count(), 2);
     assert_eq!(git(&root, &["status", "--porcelain"]), "");
 }
 

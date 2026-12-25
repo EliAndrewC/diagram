@@ -155,14 +155,6 @@
     },
     {
       "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
-      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read"
-    },
-    {
-      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
-      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read"
-    },
-    {
-      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
       "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_stands"
     },
     {
@@ -183,22 +175,30 @@
     },
     {
       "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers/bundled.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers/bundled.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers/stored.rs",
       "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes"
     },
     {
-      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
-      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle"
-    },
-    {
-      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
-      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle"
-    },
-    {
-      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
-      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle"
-    },
-    {
-      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "file": "rust/gate/crates/owed/src/record/owed/answers/stored.rs",
       "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held"
     },
     {
@@ -335,6 +335,8 @@
     "rust/gate/crates/lane_batch/src/run/unowned/tests.rs",
     "rust/gate/crates/owed/src/record/owed.rs",
     "rust/gate/crates/owed/src/record/owed/answers.rs",
+    "rust/gate/crates/owed/src/record/owed/answers/bundled.rs",
+    "rust/gate/crates/owed/src/record/owed/answers/stored.rs",
     "rust/gate/crates/owed/src/record/owed/at_develop.rs",
     "rust/gate/crates/owed/src/record/owed/ruled.rs",
     "rust/gate/crates/owed/src/record/owed/tests.rs",
@@ -870,7 +872,15 @@
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle"
     },
     {
-      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "file": "rust/gate/crates/owed/src/record/owed/answers/bundled.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers/stored.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers/stored.rs",
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held"
     },
     {

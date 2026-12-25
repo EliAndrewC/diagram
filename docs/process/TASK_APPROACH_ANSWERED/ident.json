@@ -27,6 +27,7 @@
     {"tests": "rust/gate/crates/cohort/src/cohort/tests.rs", "why": "the cohort's records, baselines and landing check; what a new failure owes is asserted by the tests that name it"},
     {"tests": "rust/gate/crates/task_tick/src/set_down/tests.rs", "why": "the set-down's row, its hold under the usage cap and its reading of files; no rule of this card"},
     {"tests": "rust/gate/crates/task_tick/src/tick/tests.rs", "why": "the tick's other refusals, its archive and its closing; no rule of this card"},
+    {"tests": "rust/gate/crates/task_tick/src/tick/tests/absorbed.rs", "why": "the tick's other refusals, its archive and its closing; no rule of this card"},
     {"tests": "rust/gate/crates/plan/src/plan/template.rs", "why": "which text is an unfilled stub; what a section asks is asserted by the test that names it"},
     {"tests": "rust/gate/crates/task_add/src/task_add/tests/kind.rs", "why": "the kind tag every filing carries; what the section asks is asserted by the test that names it"},
     {"tests": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs", "why": "a task filed as a file of its own; what the section asks is asserted by the test that names it"},

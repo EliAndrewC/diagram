@@ -276,7 +276,8 @@
     "rust/gate/crates/task_tick/src/set_down.rs",
     "rust/gate/crates/task_tick/src/set_down/tests.rs",
     "rust/gate/crates/task_tick/src/tick/refusal.rs",
-    "rust/gate/crates/task_tick/src/tick/tests.rs"
+    "rust/gate/crates/task_tick/src/tick/tests.rs",
+    "rust/gate/crates/task_tick/src/tick/tests/absorbed.rs"
   ],
   "names": [
     {
@@ -466,6 +467,10 @@
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
       "name": "rust/gate/crates/task_tick/src/tick/tests.rs"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
+      "name": "rust/gate/crates/task_tick/src/tick/tests/absorbed.rs"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/results/2026-12-24T20-41-49Z/commands.txt",
@@ -779,14 +784,18 @@
     },
     {
       "file": "rust/gate/crates/task_tick/src/tick/tests.rs",
-      "rule": "TASK_APPROACH_ANSWERED.answered_before_tick"
-    },
-    {
-      "file": "rust/gate/crates/task_tick/src/tick/tests.rs",
       "rule": "TASK_APPROACH_ANSWERED.trigger_answered"
     },
     {
       "file": "rust/gate/crates/task_tick/src/tick/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.where_section_owed"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/tests/absorbed.rs",
+      "rule": "TASK_APPROACH_ANSWERED.answered_before_tick"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/tests/absorbed.rs",
       "rule": "TASK_APPROACH_ANSWERED.where_section_owed"
     }
   ]

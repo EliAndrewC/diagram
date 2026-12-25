@@ -675,7 +675,15 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/task_tick/src/tick/tests/absorbed.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/task_tick/src/tick/tests/briefed_tier.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/task_tick/src/tick/tests/ejected.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",

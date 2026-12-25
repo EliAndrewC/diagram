@@ -14,7 +14,7 @@ says how it works and why. A changed filing extends the flow test's cases in `la
 In `src/file_staged/`:
 
 - The doors: `tick.rs` (`make tick`), `pages.rs` (`make file-pages`), `from_held.rs` (from a builder's held tree).
-- What is committed: `sections.rs` (plan sections `make task-add` wrote), `done_rows.rs` (the arbiter's done rows), `new_files.rs` (a report's
+- What is committed: `gathered.rs` (the paths of a filing, gathered and committed), `sections.rs` (plan sections `make task-add` wrote), `done_rows.rs` (the arbiter's done rows), `new_files.rs` (a report's
   or a kept `docs/` file's first copy, untracked), `plan_rows.rs` (plan
   reviews' ledger rows).
 - What refuses a filing: `md_size.rs`, `register.rs` (the audit register), `coverage.rs` (the reviewer notes and their ledger).
@@ -22,7 +22,7 @@ In `src/file_staged/`:
 - What a tool committed that no filing has taken yet, filed alone: `kept_commits.rs`.
 - Long files cut into parts: `rolled.rs` before the filing, `settled.rs` (plan.md, tasks.md, the archive and
   the review ledger) after its merge.
-- How it reaches the tip: `replay.rs`; `own_merge.rs` where that stops and the tree merged `staging` in itself; `carried.rs` for the session's uncommitted edits.
+- How it reaches the tip: `moving.rs` moves the clone to the filed commit; `replay.rs`; `own_merge.rs` where that stops and the tree merged `staging` in itself; `carried.rs` for the session's uncommitted edits.
 - What a stopped filing says: `stopped.rs`, `archive_stop.rs`.
 
 In `src/fast_track/`:
