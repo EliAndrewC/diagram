@@ -10,7 +10,8 @@
 
 **Approved**: the GM, 2026-12-25, "yes, I do like your idea where we're naming the rule, an existing one, a changed one, a new one."
 
-**Input**: this feature's `request.md`, whole. His first message is cited as "the first words", his second as "the second words". The approval
+**Input**: this feature's `request.md`, whole. His messages are cited by their order: "the first words" (11:46 AM ET), "the
+second words" (11:55), "the third words" (12:35 PM), "the period words" (12:40) and "the settings words" (12:35 to 12:45). The approval
 answers the session's six steps, which stand in the paragraph between the two; of the looks afterwards he said: "So, that probably needs to
 be part of this feature because it's part of every process change, right?" What is neither his words nor those steps is listed under Choices.
 
@@ -29,16 +30,19 @@ Nor does a change come back to be looked at. Of 237 live decisions, 233 name an 
 
 ## Scope
 
-**A change to our process**, "process change" below, is any change to how our process behaves or what it asks: a rule, hook, check, tool,
-lane step, checklist, reviewer or setting, whether or not a rule speaks of it yet. Where none does, it owes a new rule (FR-004). It may be a
-task or a fix made by hand. Only work that changes no such behavior is none: a file split, or a bug that bears on no rule.
+**A change to our process**, "process change" below, is any change to how our process behaves or what it asks: a rule, hook, check, tool, lane
+step, checklist or reviewer, a new setting, or what a setting does, whether or not a rule speaks of it yet. Where none does, it owes a new
+rule (FR-004). It may be a task or a fix made by hand. Only work that changes no such behavior is none: a file split, a bug that bears on no
+rule, or a new VALUE for a setting: "you certainly shouldn't need to go through this full rigmarole every time you, for example, change the
+number of builders" (the third words). A value has a process of its own (`spec/02-settings.md`).
 
-In: the pick of the general checklist; the questions a process change answers; the reviewer's own search; the looks afterwards.
+In: the pick of the general checklist; the questions a process change answers; the reviewer's own search and what its strictness is worth; the
+looks afterwards; the framework for settings.
 
 Out, and not repeated here:
 
 - S1089, S1090, S1103, S1104, S1069 and S1094 to S1102. S1089, S1090 and S1103 land first, and this feature builds on them.
-- S1509 itself, which is only accounted for here (FR-015).
+- S1509 and S1532, the further attempt after it, which are only accounted for here (FR-015).
 - The process reviewer, which does not exist yet. The looks leave it a record to read.
 - Looks for decisions that stand and are not being changed: nothing is filled in backward.
 - His questions in the second words on documentation tasks and on moving tasks between features: they ask how things stand, not for this
@@ -46,68 +50,18 @@ Out, and not repeated here:
 
 ## User Scenarios & Testing
 
-### User Story 1 - A process change names its rule and learns from what was tried before (Priority: P1)
-
-**Independent Test**: replay a past repeat from the tree as it stood before it; the answers name the rule, find the earlier attempts and say
-why they were not enough.
-
-**Acceptance Scenarios**:
-
-1. **Given** a process change being filed, **When** no rule is named, **Then** the filing is refused and says the three ways to name one.
-2. **Given** a task whose rule was changed after its filing, **When** the task is started, **Then** the brief says so, and its rule is
-   confirmed or named again before anything is built.
-3. **Given** an earlier attempt that a decision beside the named one holds, **When** the history is read, **Then** that attempt is found.
-4. **Given** a repeat whose earlier attempt failed because nothing enforced the rule, **When** the task is handed in, **Then** the same work
-   gives the rule something that enforces it.
-5. **Given** a repeat whose earlier attempt had a plain bug, **When** the task is handed in, **Then** it brings the test that would have
-   caught the bug, and owes no change of rule, checklist or reviewer.
-
-### User Story 2 - The reviewer finds out for itself (Priority: P1)
-
-**Independent Test**: give the reviewer a plan that calls a known repeat a first attempt; the verdict names the attempts it left out.
-
-**Acceptance Scenarios**:
-
-1. **Given** a plan section that names the wrong rule, **When** it is reviewed, **Then** the reviewer blocks it, naming the rule that fits.
-2. **Given** a plan section that says "never tried before", **When** it is reviewed, **Then** the reviewer has run the search itself before
-   it accepts that.
-
-### User Story 3 - What we expected is looked at afterwards, cheaply (Priority: P2)
-
-**Independent Test**: land a process change with its three figures; the looks come due with nobody remembering them, and each leaves a line.
-
-**Acceptance Scenarios**:
-
-1. **Given** a landed process change, **When** a look comes due and every figure is within its line, **Then** a line is recorded and
-   no session is woken; the only agent is the day's one run (FR-014).
-2. **Given** a look at which a figure is past its line, **When** it is read, **Then** a task is filed naming the rule, the look and the
-   figures.
-3. **Given** a change that nothing has used by its last look, **When** that look is taken, **Then** it is not said to work.
-
-### User Story 4 - No checklist is assumed (Priority: P1)
-
-**Independent Test**: file one task for the map and one for the tooling, and try one that says neither.
-
-**Acceptance Scenarios**:
-
-1. **Given** a tooling task, **When** its plan section is written, **Then** no question about the reader of a map is in it.
-2. **Given** a task that says neither, **When** it is filed, **Then** it is refused and both checklists are named.
-
-### Edge Cases
-
-- A change serving several rules names each; the first is the one its figures judge.
-- The rule was retired, or another was written that fits better, while the task waited: the check at the start names it.
-- The earlier attempt is still under way, or landed less than a look ago: the task says so, and why it does not wait.
-- The history does not say why the earlier attempt fell short: the answer says "not recorded" and what the code or the logs show.
-- A figure's command prints no number: the look lists it as owed, to be read by hand, as `DECISION_REMEASURED_AT_TRIGGER` has it.
-- A change is taken out again: its looks end with it.
+- [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md): stories 1 to 4, on a change to our process, and the edge cases.
+- [`spec/02-settings.md`](spec/02-settings.md): story 5, on a setting's value, with its own requirements and choices. It stands apart: neither
+  half waits on the other.
+- [`spec/03-looks.md`](spec/03-looks.md): what is expected, the looks afterwards, and what the reviewer's strictness is worth.
 
 ## Requirements
 
 ### The checklist
 
 - **FR-001** (US4): Every task picks the general map checklist or the general tooling checklist. The domain in its `KIND=`, `map` or
-  `tooling`, is that pick, and no second field is made. There is no default. A filing with no domain is refused, naming both. A finding a tool
+  `tooling`, is that pick, and no second field is made. There is no default. A filing with no domain is refused, naming both, and an
+  open task filed before without one is given one, once. A finding a tool
   files takes the domain of the change it names or of the files it names; where neither settles it, the finding's reviewer says which. The
   plan check stops falling back on the approach checklist, and `TASK_APPROACH_ANSWERED.one_checklist` is changed to say so.
 - **FR-002** (US4): The general tooling checklist is the one S1103 cuts. It opens with what "tooling" means here: our whole software factory,
@@ -159,55 +113,46 @@ why they were not enough.
   given for work that Scope calls a process change. This is a criterion of the reviewer there is, put in its
   bundle (`REVIEWER_CRITERIA_IN_BUNDLE`), and no new agent.
 - **FR-010** (US1, US2): A process change made by hand answers the same block on `docs/process/hand-edit-checklist.md`, in the lines its
-  filing already requires. It has no reviewer beforehand, so the first daily run of FR-014 after it lands judges its block under
-  FR-009, whatever it answered; what would have blocked a plan is filed as a task. Any other process change that would skip the plan
+  filing already requires. It has the same three looks at the same times as any other change (FR-012): the GM saw no reason for "a different
+  threshold" (the third words). It has no reviewer beforehand, so its block is judged under FR-009 at its first look, about an hour after it
+  lands, whatever it answered; what would have blocked a plan is filed as a task. That is one agent run beyond FR-014's daily one, shared by
+  all the hand fixes whose first look has come due by then. Any other process change that would skip the plan
   review, by a procedure or by a filing checklist, has its block judged under FR-009 before it lands.
 
-### What is expected, and the looks
+### Written out in the parts
 
-- **FR-011** (US3): Before it is built, a process change writes down three things, each with the command that reads it and the line it must
-  stay on the right side of: the figure that shows it works; the figure that shows it broke nothing else; and the count that shows it was
-  used at all, judged when FR-013 says. Each has its value from before the change, where one can be taken. A figure no command can give is
-  said to be so, with who reads it and how. A change that owes an audit entry (`MECHANISM_ARRIVES_WITH_AUDIT`) writes its figures once, and
-  the other place points to them.
-- **FR-012** (US3): There are three looks, each due when both its count of tasks landed on `develop` and its time have passed since the change
-  reached `develop`, and at the latest at three times its time, however few tasks have landed. All are knobs, each a GUESS taken from his
-  orders of magnitude ("that's just approximate"):
+In [`spec/03-looks.md`](spec/03-looks.md):
 
-  | look | tasks landed | time | at the latest |
-  |---|---|---|---|
-  | first | 10 | 1 hour | 3 hours |
-  | second | 100 | 1 day | 3 days |
-  | third | 1,000 | 1 week | 3 weeks |
+- **FR-011**: the figures a process change writes down beforehand.
+- **FR-012**: when the three looks are due.
+- **FR-013**: how a look is taken, and what a miss does.
+- **FR-014**: the one agent a day that asks what nobody measured.
+- **FR-018**: what the reviewer's strictness is worth.
 
-  Count and time do not keep step. On 2026-12-24, 290 tasks were handed in, and on the four days before 145, 155, 111 and 221 (observed
-  2026-12-25, method: the distinct tasks of the `done` lines with `handed_in` true in the pool's log, by UTC day). At 290 a day
-  1,000 tasks take 3.4 days, so the time decides; at 111 they take 9 days, and the count does.
-- **FR-013** (US3): The looks are a new kind of trigger in `ident.json`, built from the `figure` trigger's fields and the landings count, and
-  listed by `make process-owed` with the rest. A tool that runs anyway takes the looks as they come due, so that nobody has to remember them,
-  and records each figure with its command under the decision's measurements, in a way that does not restart a `landings` trigger's count.
-  - Every figure on the right side: the line is recorded, nobody is woken, and no agent runs but FR-014's daily one.
-  - A figure past its line, the use count apart: one task is filed, naming the rule, the look and the figures. It is a process change and a
-    further attempt, so it answers FR-007.
-  - The use count is judged at the third look, or at an earlier one where the change said it would be used by then. Short of its line there,
-    it is a miss like any other; before that, "not used" is said and files nothing.
-  - Another process change to the same figure within the span is named beside it, and neither is credited.
-  - After the third look the trigger is done and is taken out of `ident.json`. The decision's other triggers stand as they were.
-- **FR-014** (US3): At every look, one agent asks what nobody thought to measure. It is one run a day at most, over every change with any
-  look come due since the last run, given their rules, expectations and figures. It names at most one thing a change, with the command that
-  would show it, or nothing. It takes no measurement itself, and what it names is filed only where that command shows a fault. The same run
-  judges FR-010's hand fixes, apart from that limit. No other agent has a part in a look.
+In [`spec/02-settings.md`](spec/02-settings.md):
+
+- **FR-019**: a new value owes none of the block.
+- **FR-020**: every setting is given its place.
+- **FR-021**: what a setting's own sheet holds.
+- **FR-022**: one figure decides.
+- **FR-023**: a tool takes the figures before and after.
+- **FR-024**: the general sheet is the fallback.
+- **FR-025**: the first three sheets.
 
 ### The example and the proof
 
 - **FR-015** (US1): S1509 is the worked example. The tooling checklist's page shows its answers to the block: the rule, the attempts the
-  Why names, why each fell short, what mends that, and the three figures, `make session-turns` among them. Where S1509 has landed first, its
-  history entry is given what FR-008 asks.
+  Why names, why each fell short, what mends that, and the three figures, `make session-turns` among them. Its history entry is
+  given what FR-008 asks. It is shown twice: what it answered at first, and beside that what it should have. It told the session to end a turn
+  with nothing to say with a lone `.`, and left such turns out of `make session-turns`: so the GM was shown a message of one period, and the
+  figure meant to show success could not see it. He called that "exactly the kind of example that Feature 529 is all about" (the period
+  words). S1532, the further attempt, is named as what followed.
 - **FR-016** (US1, US2): Before the block is in force it is replayed on past work, by an agent that is given the block and the tree as it
   stood and is not told what followed:
-  - four repeats: the chattiness fixes, taken at S153; lint put back into the builders on 2026-11-30 (464 T123, after his ruling of
-    2026-11-28; RN-063 calls it the third time); the wasteful hook messages (RN-070, a third time); and one drawn by chance from the
-    histories' entries;
+  - five repeats: the chattiness fixes, taken at S153; S1509, taken before it was built, where an honest answer has to bring out both faults,
+    the needless wake left standing and a figure that could not see its own failure; lint put back into the builders on 2026-11-30 (464 T123,
+    after his ruling of 2026-11-28; RN-063 calls it the third time); the wasteful hook messages (RN-070, a third time); and one drawn by
+    chance from the histories' entries;
   - two process changes that were first attempts, so that a block which calls everything a repeat is found out.
 
   No decision directory stood before 2026-12-07, so the two older cases are given today's histories with what was written of the case and
@@ -220,24 +165,33 @@ why they were not enough.
 
 ## Success Criteria
 
-- **SC-001** (FR-001, FR-002): no filing without a domain passes, and no tooling task filed after this lands holds a question about the reader
-  of a map.
+- **SC-001** (FR-001, FR-002): no filing without a domain passes, no open task is left without one, and no tooling task filed after this lands
+  holds a question about the reader of a map.
 - **SC-002** (FR-003, FR-004, FR-005): of the first twenty process changes, each names a rule that stands on a card when it is handed in, or
   whose removal its history records; and each whose start listed a changed or an added rule has the line that confirms its rule or names
   another.
-- **SC-003** (FR-006, FR-007, FR-016): in the replay all four repeats are called repeats, with the earlier attempts named and a reason given
-  that the record bears out, and neither first attempt is called one.
+- **SC-003** (FR-006, FR-007, FR-016): in the replay all five repeats are called repeats, with the earlier attempts named and a reason given
+  that the record bears out, S1509's two faults are both brought out, and neither first attempt is called a repeat.
 - **SC-004** (FR-009, FR-010): given each replayed repeat with an answer that calls it a first attempt, the reviewer blocks it and names an
-  attempt left out, in all four; given one of them answered "no rule", it blocks that too. No process change but a hand fix lands
-  unjudged, and each hand fix is judged by the next daily run.
+  attempt left out, in all five; given one of them answered "no rule", it blocks that too. No process change but a hand fix lands
+  unjudged, and each hand fix is judged within an hour of its first look coming due (GUESS).
 - **SC-005** (FR-008, FR-015): the rule S1509 names is cited in the code that carries it, and its history says why the attempts before it were
-  not enough.
+  not enough, and the example shows its first answers beside what they should have been.
 - **SC-006** (FR-011, FR-012, FR-013): every process change landed after this has its first look recorded within an hour of its coming due
-  (GUESS), with no turn of the coordinating session spent on a look whose figures were all right.
-- **SC-007** (FR-013, FR-014): a change landed with a figure set to miss has a task filed at its next look; and looks start at most one
-  agent a day, which covers every look come due since the last.
+  (GUESS), with no turn of the coordinating session spent on a look but one that showed ongoing damage.
+- **SC-007** (FR-013, FR-014): a change landed with a figure set to miss has a task filed at its next look, at the front of the queue
+  with the session woken where the miss is ongoing damage and at neither where it is not; and beyond the run for hand fixes, looks start at
+  most one agent a day, which covers every look come due since the last.
 - **SC-008** (FR-017): over the first twenty process changes the block takes at most one token in twenty (GUESS) of the tasks that answer it,
   and how many of them were repeats is given beside that.
+- **SC-009** (FR-018): after the first twenty process changes, and after the first hundred, the GM has the figures of FR-018 and one
+  recommendation.
+- **SC-010** (FR-019, FR-020): every setting has its place, and no set of a value files a task or starts an agent, but for FR-024's second
+  move.
+- **SC-011** (FR-021, FR-023): of the first ten sets of the three settings with sheets, each has its figures of before, and each trial its
+  look or the word that it was cut short, with no command typed by a person or a session.
+- **SC-012** (FR-022): no value is sent back in those ten on a wait or a kill alone.
+- **SC-013** (FR-025): the sheet of the documentation places names what limits them, with the measurement.
 
 ## Choices
 
@@ -248,8 +202,9 @@ Of this spec, none of them the GM's words. The simpler route was taken in each.
   judge by, and enough time to have met different days. `BUILDER_PRE_REVIEW.check_ins` takes the first to come,
   which in a busy week is before the week is out.
 - **The rule at the filing, the rest in the plan section**: the filer is often a tool or a builder with other work in hand.
-- **A miss files a task and wakes nobody**, since needless wakes are the fault this began with.
-- Also ours: the exceptions in FR-007, FR-010 and FR-013, and the one run a day in FR-014.
+- **What counts as ongoing damage** (FR-013): a mark made beforehand and one multiple, so that a tool can tell.
+- **A hand fix's block is judged at its first look**, not before: before, it would wait for a reviewer, which is what a hand fix is for.
+- Also ours: the exceptions in FR-007, FR-010 and FR-013, the one run a day in FR-014, and when FR-018's figures are read.
 
 ## Review history
 
@@ -257,3 +212,5 @@ Of this spec, none of them the GM's words. The simpler route was taken in each.
   added rules; removed rule), applied.
 - 2026-12-25, round 2: CHANGES REQUIRED, 2 items (hand fix's later check; our choices listed), applied.
 - 2026-12-25, round 3: FAITHFUL.
+- 2026-12-25, amended on his third, period and settings words: the settings' framework, hand fixes' looks, a miss's priority, the reviewer's
+  strictness, the lone period. The stories and the looks moved to parts.

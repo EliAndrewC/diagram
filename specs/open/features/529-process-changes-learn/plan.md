@@ -1,6 +1,6 @@
 # Implementation Plan: a change to our process names its rule, learns from the attempts before it, and is looked at afterwards
 
-**Branch**: none (each builder's own tree) | **Date**: 2026-12-25 | **Spec**: `spec.md` (FAITHFUL, round 3)
+**Branch**: none (each builder's own tree) | **Date**: 2026-12-25 | **Spec**: `spec.md` and its `spec/` parts, amended 2026-12-25
 
 **Input**: `spec.md` and `request.md`. The task lines are in `tasks.md`, not yet filed (D9).
 
@@ -11,19 +11,24 @@ the tooling checklist asks the rest, and the plan's reviewer searches the histor
 repeats, and only then does a tool refuse work without it. After a change lands, a tool takes three looks at the figures it named, and one
 agent a day asks what nobody measured.
 
-## What stands today (read 2026-12-25 on `staging`, f32e05ed5e, and in the builders' trees)
+Apart from that, and waiting on none of it: each setting we tune gets a sheet of its own, and a tool takes the sheet's figures before and
+after each new value (T09 to T11).
+
+## What stands today (read 2026-12-25 on `staging`, 2aa6157895, and in the pool)
 
 | task | state | what it leaves for this feature |
 |---|---|---|
-| S1089 | being built | `make task-add` writes a type's questions into the task's file, read from the list's page as it stands |
-| S1090 | open, waits on S1089 | every type's list attached; the tool that refuses an unanswered question or one naming nothing to look up |
-| S1103 | being built | a tooling task answers the approach questions marked for it: the goal, the constraints' sources, what shows it done, what is wrong. One file is kept, and a task with no kind tag still answers every question, as map work does: the default that D3 takes out |
-| S1509 | landed on `staging` | the chattiness fix. Its history entry does not say why the attempts before it fell short, so T02 adds that |
+| S1089 | on `staging` | `make task-add` writes a type's questions into the task's file, read from the list's page as it stands |
+| S1090 | being built | every type's list attached; the tool that refuses an unanswered question or one naming nothing to look up |
+| S1103 | on `staging` (80a677bfd5) | a tooling task answers the approach questions marked for it, in the one page: the goal, the constraints' sources, what shows it done, what is wrong. A task with no kind tag still answers every question: the default that D3 takes out |
+| S1509 | on `staging` (d8d6c490d8) | the chattiness fix, and the worked example. Its history entry does not say why the attempts before it fell short, so T02 adds that |
+| S1532 | being built | the further attempt after S1509: the period goes, and the turns it hid are counted. The example names it; nothing here changes it |
 | S1530 | being built | a second worked example: its own file names the rules it changes, calls itself a further attempt and says why. The example page points to it; nothing here changes it |
 
 `make task-add` refuses a filing with no `KIND=<kind>/<domain>` already, so most of FR-001's refusal stands. What still falls back on a
-default is the plan check and the findings tools file. Of 918 open task files, 206 carry no kind (observed 2026-12-25, method: `grep -L
-"^kind:"` over the open features' and the standalone tasks' files).
+default is the plan check and the findings tools file. Of 916 open task files, 69 carry no domain, in a field or in the title
+(observed 2026-12-25, method: a script over the open features' and the standalone tasks' files; an earlier 206 had missed
+the titles).
 
 ## Rules Check
 
@@ -62,13 +67,17 @@ default is the plan check and the findings tools file. Of 918 open task files, 2
 
 ### D3 Two checklists and no default (T02; FR-001, FR-002)
 
-- `docs/process/map-checklist.md` holds the approach questions whole, with part B. `docs/process/tooling-checklist.md` holds those S1103
-  leaves for tooling, what "tooling" means, and the block. `approach-checklist.md` goes, and what names it is changed: 63 files outside
-  `specs/`'s features (observed 2026-12-25, method: `grep -rl` over the documents, code, scripts, agents, tests and standalone tasks).
-  CHOICE: a file each over one with marks: he asks for a checklist each, and with one file a tooling builder still reads the map
-  questions.
-- The plan check reads the domain from the task's kind. With none it refuses at `make decide`, naming both checklists. So the 206 are asked
-  as each is started, and not before.
+- This builds on S1103's change and takes back one thing in it: the one page with marks. S1103's history entry rejects a second page, since
+  `one_checklist` keeps one. T02 adds the entry that reopens that, with his words of 11:55 AM ET, and changes `one_checklist`.
+- `docs/process/tooling-checklist.md` is new: what "tooling" means, the questions S1103 marked, the block and the worked example. The
+  approach page keeps its name, is retitled the map checklist, and loses the marks. CHOICE: a page each over one page in two parts. The page
+  is 13,886 bytes and the bar for a page is 20,000 (observed 2026-12-25, method: `wc -c` on `staging`), which the block and the example would
+  pass. CHOICE: the old name is kept, so only the places that speak of tooling change, and not all 63 files that name the page
+  (observed 2026-12-25, method: `git grep -l` over the documents, code, scripts, agents, tests and standalone tasks).
+- The reader in `plan/approach.rs` picks the page by the task's domain. With none, `make decide` refuses and names both. The 69 are given
+  theirs once, in the same work: `map` for a task of the type Map, else by the files it names, the doubtful ones read by the builder.
+- **The size, honestly**: large. The code is small, as S1103 left it one reader. The writing is most of it: the new page, the block, the
+  example shown twice, the hand-edit question, S1509's history and the 69 tasks.
 - A tool's finding takes the domain of the task it names, else of the files it names; where neither settles it, the tier review's finding
   carries the word its reviewer gives. `change_kind::carried` stops ending in "tooling".
 
@@ -87,17 +96,21 @@ entry says so.
 
 ### D5 The block, and what answers it (T02, T03, T05; FR-003, FR-007, FR-008, FR-010, FR-011)
 
-- The block asks: the rule; is this a further attempt; why the earlier one was not enough; what mends that; and the three figures.
+- The block asks: the rule; is this a further attempt; why the earlier one was not enough; what mends that; the three figures;
+  whether the first could look good while what was complained of goes on; and which of them, missed, would be ongoing damage.
   "No rule" with its why ends it. It is in the form S1089 reads, so it is written into a tooling task's file as a type's list is.
 - Until T05 the page says that the block is on trial and that nothing refuses work without it.
 - The history entry says it in fixed words, so that a tool can count them: its `Weighed` bullet opens "a further attempt after <tasks>, not
   enough because <reason>", the reason one of FR-007's.
+- **The worked example** (FR-015) has two columns. S1509 at first: a lone `.` for a turn with nothing to say, and a count that leaves such
+  turns out. What it should have answered: the cause is the needless wake, which was left standing; and the count cannot see its own failure,
+  so the turns that end with nothing to tell are counted as well. S1532 is named as what followed.
 - At the hand-in T05 refuses a process change whose rule is cited in none of the files it changed, or whose rule's history names no such
   task. A rule taken away owes the entry alone.
 - The hand-edit checklist gains the same block as its question 10. The refusal for a hand fix is in the coordinating session's own scripts,
   outside the repository. So T03 adds `make hand-fix COMMIT= ANSWERS=<file>`, which checks the lines and keeps them in the git common
-  directory, and the session's scripts call it. The daily run (D8) also lists any commit on `develop` that no hand-in, filing or such record
-  accounts for, so a fix that went round the command is found.
+  directory, and the session's scripts call it. The reader of the hand fixes (D8) also lists any commit on `develop` that no hand-in, filing
+  or such record accounts for, so a fix that went round the command is found.
 
 ### D6 The reviewer looks first (T03; FR-009, FR-010)
 
@@ -112,11 +125,12 @@ entry says so.
 
 ### D7 The trial before anything is refused (T04; FR-016)
 
-- Each case is a scratch copy of the tree as it stood before the work: S153 (before 328a151204), 464 T123 (before caf63fab8d), RN-070, one
-  entry drawn by a seed that is written down first, and two first attempts. 464 T123 and RN-070 get today's histories, cut as FR-016 says.
-  An agent gets the block, the copy and the case in a sentence.
-- Then `spec-fidelity` gets the four repeats answered "first attempt", and one of them answered "no rule".
-- That is 11 agents at the least (6 and 5), and a fresh one for each case replayed again. A builder is refused agents that are no defined
+- Each case is a scratch copy of the tree as it stood before the work: S153 (before 328a151204), 464 T123 (before caf63fab8d), S1509 (before
+  d8d6c490d8), RN-070, one entry drawn by a seed that is written down first, and two first attempts. 464 T123 and RN-070 get today's
+  histories, cut as FR-016 says. An agent gets the block, the copy and the case in a sentence. S1509's is caught only where the answer brings
+  out both faults: the wake left standing, and the figure that could not see its own failure.
+- Then `spec-fidelity` gets the five repeats answered "first attempt", and one of them answered "no rule".
+- That is 13 agents at the least (7 and 6), and a fresh one for each case replayed again. A builder is refused agents that are no defined
   check (`SPLIT_OK`), so this plan asks for these by name.
 - Passing is SC-003 and SC-004 as written. A miss changes the page or the criterion and that case runs again. After three rounds (GUESS)
   with a miss still standing the task is set down with what failed, and T05 does not start.
@@ -135,19 +149,27 @@ entry says so.
 - **What is written**: a line a look in the decision's `measurements/looks.jsonl`. `measurements.jsonl`, whose last line starts a
   landings count again, is left alone. All looks due together are one commit, filed onto `staging` as the tier review's own findings are.
   The third look's commit takes the trigger out.
-- **A miss** files one task by the same door, with `rule: changes ...`, and wakes nobody.
-- **The daily run**: once a UTC day, where a look came due or a hand fix waits, the watchdog starts one headless `spec-fidelity` on a bundle
-  of the day's changes. CHOICE: no new agent, since its verdicts and tools fit. It writes at most one missing question a change, with a
-  command; the tool runs that command and files only what shows a fault. It judges the hand fixes by D6's criterion.
+- **A miss** files one task by the same door, with `rule: changes ...`, and undoes nothing. The tool settles the harm by two things alone: the
+  figure's mark, made before the work began, and how far past its line it stands. Ongoing damage is put first by `make prioritize`'s list and
+  wakes the session with one line; any other miss is filed in an ordinary place, said to nobody.
+- **The hand fixes** have the same trigger and the same looks. `make hand-fix` (D5) writes it. When a first look comes due with a block
+  unjudged, the watchdog starts one headless `spec-fidelity` on every such block due by then, by D6's criterion. The start of a run is what
+  batches them.
+- **The daily run**: once a UTC day, where a look came due, the watchdog starts one headless `spec-fidelity` on a bundle of the day's changes.
+  CHOICE: no new agent, since its verdicts and tools fit. It writes at most one missing question a change, with a command; the tool runs that
+  command and files only what shows a fault.
 - Changes handed in between T05 and T06 have their figures in the block and no trigger yet: T06 writes theirs.
 
 ### D9 The order, and when the tasks are filed
 
-- T01 waits on S1090 and S1103, and through S1090 on S1089: they change the same filing code. Each task after waits on the one before,
-  because each builds on the last one's code or result. T06 could be built beside T03 and T04, and is not: its hand-in check is T05's.
+- T01 waits on S1090, which changes the same filing code. S1089 and S1103 are on `staging` already, so no wait is written for them. Each of
+  T02 to T08 waits on the one before, because each builds on the last one's code or result. T06 could be built beside T03 and T04, and is not:
+  its hand-in check is T05's.
+- T09 to T11 wait on nothing of T01 to T08, nor on S1090. Either half can start first, or both at once. T07 and T11 both start work from the
+  watchdog; whichever comes second uses what the first made.
 - **Nothing is filed yet.** `make task-add` in a paperwork tree or the coordinator's puts the task on `staging` and `develop` at once,
   where a builder may take it, and the GM is to see the tasks first. On his word they are filed by the commands in `tasks.md`, in their
-  order. The feature holds no task yet, so the ids will be T01 to T08.
+  order. The feature holds no task yet, so the ids will be T01 to T11.
 
 ### D10 The rules this feature adds, and its own block (FR-017)
 
@@ -155,37 +177,74 @@ Proposed; the task that writes each one places it by `docs/process/placement-che
 
 | decision | rules |
 |---|---|
-| `PROCESS_CHANGE_NAMES_ITS_RULE`, new | the rule named at the filing; confirmed at the start; earlier attempts read; the reason mended; cited and recorded; the reviewer searches first; hand fixes judged by the daily run |
+| `PROCESS_CHANGE_NAMES_ITS_RULE`, new | the rule named at the filing; confirmed at the start; earlier attempts read; the reason mended; cited and recorded; the reviewer searches first; hand fixes judged at their first look; the reviewer's strictness measured both ways |
 | `TASK_APPROACH_ANSWERED` | `one_checklist` changed to two with no default; S1103's `tooling_asked_less` folded into it |
-| `DECISION_REMEASURED_AT_TRIGGER` | three looks; a miss files a task; a look restarts no count; one agent a day. `trigger_says_when_owed` gains the fifth kind |
+| `SETTING_CHANGED_WITHOUT_TASK` | each setting has its place; a sheet for each one tuned; one figure decides; figures before and after by a tool; a set never held |
+| `DECISION_REMEASURED_AT_TRIGGER` | three looks; a miss files a task and undoes nothing, its place by the harm; a look restarts no count; one agent a day. `trigger_says_when_owed` gains the fifth kind |
 
-**Is this a further attempt?** Yes, at three things:
+**Is this a further attempt?** Yes, at four things:
 
 - Question 3 of the Hook list asks "Have we tried this before?". Nothing enforced it: the list was attached to no task. T05 enforces it.
 - The `changes` marker asks for a history entry, but only of whoever thought to write it: 4 task files hold one (observed 2026-12-25,
   method: `grep -rlE` over the task files). Nothing enforced the rule. T05 enforces it.
+- A new builder count was to be judged by the tasks landed (`MEASURED_MAX_BUILDERS.count_recorded`), and later sets gave memory, the disk or a
+  kill as the reason. Nothing enforced the rule. T11 takes the figures itself. S1533, withdrawn for this, asked for one checklist.
 - Every decision had to name a trigger, and an `event` that no tool reads was enough. The rule was too loose. T05 and T06 ask a process
   change for looks besides.
 
-**Its three figures**, all printed by one new command, `make process-changes` (T05):
+**Its three figures**, all printed by one new command, `make process-changes` (T05). None is marked as ongoing damage but the second:
 
-- **It works**: of the process changes landed since, how many a later one calls a further attempt. Line: 1 in 10 (GUESS). No value before
-  can be taken, as nothing recorded it; the week it began in had three on one rule.
+- **It works**: of the process changes landed since, how many a later one calls a further attempt. Line: 1 in 10 (GUESS). No value before can
+  be taken, as nothing recorded it; the week it began in had three on one rule. It could look good while the repeats go on, where nobody calls
+  them repeats. So the repeats the reviewer or a later look finds, that the task did not call so, are counted beside it.
 - **It broke nothing else**: the block's share of the tokens of the tasks that answer it. Line: 1 in 20 (SC-008).
 - **It was used**: process changes that answered the block. Line: at least 20 by the third look.
 
-T08 reads these after the first twenty, with whether each question changed anything. A question that never did goes to the GM. The audit
+**What strictness is worth** (FR-018) is printed by the same command, from the verdicts and the review's recorded tokens and minutes: blocks
+borne out, blocks that were wrong, repeats let through, and the cost. T05 keeps what it needs, for nothing can be read back that was not kept.
+
+T08 reads all of this after the first twenty, with whether each question changed anything; one that never did goes to the GM. It gives the GM
+one recommendation: loosen, tighten, or leave it. It writes the trigger that brings the same reading back after the first hundred. The audit
 entry these mechanisms owe, `docs/process/audits/process-changes-learn.md`, is begun by T01 and points here for its figures.
+
+### D11 A sheet for each setting that is tuned (T09 to T11; FR-019 to FR-025)
+
+- **The place of each** (T09): a field on the setting's row of `docs/settings/knobs.json`: `sheet`, `general`, or `never moved: <why>`. The
+  three switches outside the list (`claims`, `port`, `research`) get rows of the same kind. `make tiers` prints it, and a check refuses a new
+  row without one. Of the 48, six were moved since 2026-12-01 (observed 2026-12-25, method: `spec/02-settings.md`, Why), so most lines will
+  say never.
+- **The form of a sheet** (T09): a page a setting, `docs/settings/sheets/<setting>.md`, whose table a tool reads: a figure, whether it decides
+  or explains, its command with the span left open, and how large a difference counts. Under it, the span, the settings that must stand still,
+  and the past trials. `general.md` is the fallback.
+- **The first three** (T10): from the reasons and figures on record. A trial with no figures is entered as such, never filled in afterwards.
+  The commands exist for the most part: `make sampler-report` (memory, stalls, load, kills), `make measure-compare` (tasks landed in two
+  windows, and the waits) and `make task-time`. None prints the tasks landed an hour by kind of work, so T10 adds that one figure.
+- **What limits the documentation places** (T10). His view is memory; the reason on record for the last set, 25 to 15, is that at 20 "the
+  writers took a third of the processor, load 114". The sampler's samples of the hours at 9, 17, 25 and 15 places are compared first: memory
+  in use, memory stall, processor stall, tasks landed. If they do not settle it, one trial is run with nothing else moved. The builder asks
+  the session for that set, since only its tree can make it.
+- **The tool** (T11): `make tiers SET=` and `make builders-set` write the value first, then start the sheet's commands over the span before as
+  a process of their own. The watchdog starts those of after when the span has passed. Both are kept beside the sheet and in one line of its
+  trials. A set that breaks a trial marks it cut short. With the general sheet the answer says "this setting has no sheet", and the second
+  such set files a task for one.
+- CHOICE: a set is never refused, and the tool never sets a value back. CHOICE: sheets before the tool, since the session can use a sheet by
+  hand on the day it lands.
+- Its figures as a process change: it works - trials with both sets of figures, of the sets made (line: 9 in 10, a GUESS; before: none, as
+  nothing took them); it broke nothing else - the time a set takes (line: 5 seconds, a GUESS); it was used - sets through a sheet (line: ten
+  by the third look). The first could look good while values still go back on a kill alone, so SC-012 is read beside it.
 
 ## Which task carries which requirement
 
 | task | requirements | what waits on it |
 |---|---|---|
-| T01 | FR-004, FR-005, FR-006 | every later one |
+| T01 | FR-004, FR-005, FR-006 | T02 to T08 |
 | T02 | FR-001, FR-002, FR-003, FR-007, FR-010 (the hand-edit checklist's lines), FR-011, FR-015 | the reviewer needs a block to judge |
 | T03 | FR-009, FR-010 (work with no plan review; the hand fix's answers kept) | the trial tries it |
 | T04 | FR-016 | nothing is refused before it passes |
-| T05 | FR-004 and FR-008 refused, FR-017's counts | the looks use its check |
-| T06 | FR-011's figures as a trigger, FR-012, FR-013 | the daily run reads its looks |
-| T07 | FR-014, FR-010 (the hand fix judged) | the feature's own figures |
-| T08 | FR-017 | the feature's close |
+| T05 | FR-004 and FR-008 refused, the counts of FR-017 and FR-018 | the looks use its check |
+| T06 | FR-011's figures as a trigger, FR-012, FR-013, FR-010 (a hand fix's looks) | the agent runs read its looks |
+| T07 | FR-014, FR-010 (the hand fix judged at its first look) | the feature's own figures |
+| T08 | FR-017, FR-018 (the reading and the recommendation) | the feature's close |
+| T09 | FR-019, FR-020, FR-021 (the form), FR-024 (the general sheet) | T10 |
+| T10 | FR-021, FR-022, FR-025 | T11 needs a sheet to run |
+| T11 | FR-023, FR-024 (the word, the task for a sheet) | the feature's close |
