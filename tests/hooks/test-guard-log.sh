@@ -198,6 +198,12 @@ fires coordinator-hooks blocked spec pretool "$(edit_in "$C/specs/$F/spec.md" y)
 fires foreground-hooks rewrote slow-target pretool "$(bash_in 'make file-staged MSG=x')" COORDINATOR_ROOT="$C"
 fires builder-brief-hooks blocked no-marker pretool "$(agent_in builder "Build feature 451 task T84 in the pool worktree $B (work ONLY there).")"
 fires builder-confine-hooks blocked outside-tree pretool "$(edit_in "$C/rust/x.rs" x Write "$A1")"
+# the warning the memory sampler leaves for the tree of a builder past its cap, printed at the end of that builder's call
+mkdir -p "$N/.git/l7r-events/samples/over-memory"
+# its command line the one the guard's own suite uses, so that the notice is a wording already reviewed
+ARGS="python3 $(printf '/tmp/470-t06-%.0s' $(seq 19)) ..."
+jq -nc --arg a "$ARGS" '{utc: "2026-12-22T21:01:06Z", gib: "3.52", cap: "3", pid: "2064924", args: $a, args_gib: "3.37"}' > "$N/.git/l7r-events/samples/over-memory/451-T84.json"
+fires builder-memory-hooks reminded tree-past-cap posttool "$(bash_in true "$(jq -c '. + {hook_event_name: "PostToolUse"}' <<< "$A1")")"
 fires new-file-hooks blocked unreserved pretool "$(edit_in "$C/l7r/diagram/interactive/assets/glossary/0200-hitoyado.json" '{}' Write)"
 g -C "$C" add -A; g -C "$C" commit -qm specs; mkdir -p "$C/specs/470-other"; echo changed | tee "$C/specs/470-other/spec.md" >> "$C/specs/$F/spec.md"; g -C "$C" add -A
 fires spec-commit-hooks blocked outside-own-feature pretool "$(bash_in "git -C $C commit -m '451: the amendment'" '{"agent_type": "spec-amend", "agent_id": "a2"}')"

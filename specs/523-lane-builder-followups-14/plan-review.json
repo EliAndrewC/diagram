@@ -794,7 +794,7 @@
    "declared": "spec-fidelity"
   },
   "### T47 Approach (checklist part A)": {
-   "sha256": "a56046338e13db6056bda761a2b0f28e0c4c96e1e6b8910c441e5ca66347a464",
+   "sha256": "49a2809c9492aec82a4a5c33f9d10cb1a36945b82920c707c6e73c3764724cbc",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -849,6 +849,12 @@
   },
   "### T77 Approach (checklist part A)": {
    "sha256": "9932a2bd66cac0e4994e5d291deeacb6766f54c4f0821e157de903247123c9ef",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T47 repair r714 (snapshot check-3916 red in rust/guard/src/lib.rs test)": {
+   "sha256": "73a9d401ebf95f170b6150950bbe0dadbb8596be879f53b9b773481714f2a717",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -2208,6 +2214,92 @@
      "summary": "Done means the five programs refused and the listing and three script mentions passed, through the hook, with cases in tests/hooks/test-claims-file-hooks.sh and unit cases",
      "class": "within",
      "why": "Covers every case the task line names and the test file it asks for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T47 Approach (checklist part A)",
+    "### T47 repair r714 (snapshot check-3916 red in rust/guard/src/lib.rs test)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "R1-row-added",
+     "summary": "builder-memory-hooks gets a row in the firing-log suite, driven by a real PostToolUse payload and wanting its reminded / tree-past-cap entry",
+     "class": "within",
+     "why": "It meets the rule the test enforces: every guard is driven and its log entry shown."
+    },
+    {
+     "id": "R2-no-exception",
+     "summary": "The guard is not added to the test's exceptions; the test, its two exceptions and the guard stay as they are",
+     "class": "within",
+     "why": "It keeps the general rule for this guard and carves nothing out; the two exceptions were ruled on in round 1."
+    },
+    {
+     "id": "R3-no-other-site",
+     "summary": "No other guard is changed, the test having compared all guards with the rows and named this one alone",
+     "class": "within",
+     "why": "The whole set was compared, so no case is left out."
+    },
+    {
+     "id": "R4-no-test-at-hand-in",
+     "summary": "No test run is added at the hand-in; the correctness tier runs the crates together and found this",
+     "class": "within",
+     "why": "It keeps the arrangement 516 T01 set, and nothing asked of this task or in the spec calls for a hand-in test run."
+    },
+    {
+     "id": "R5-fix-forward",
+     "summary": "The row goes on top of T47 and T47 is not reverted",
+     "class": "within",
+     "why": "It keeps all that T47 delivered and repairs the red."
+    },
+    {
+     "id": "A6-exits-and-done",
+     "summary": "Done when make builder-checks CRATE=rust/guard and the suite are green on this tree's own guard; a red is recorded and a cannot-be-done claim goes to the arbiter",
+     "class": "within",
+     "why": "It covers both the red test and the new row, and lets nothing be dropped without a ruling."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T47 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-goal",
+     "summary": "The repair turns the snapshot's red test green and proves the memory guard's reminder reaches the log (items 1, 3, 4, 12)",
+     "class": "within",
+     "why": "Unchanged since its CLEAR; the repair of the named red, nothing in the request or FR-001 left out."
+    },
+    {
+     "id": "D2-one-landing-and-exits",
+     "summary": "One step, one landing; on red the failure is recorded and the task set down, a cannot-be-done claim goes to the arbiter (items 5, 6, 8)",
+     "class": "within",
+     "why": "Unchanged since its CLEAR; order and exits, no part of the work dropped."
+    },
+    {
+     "id": "D3-done-measure",
+     "summary": "Done is builder-checks for rust/guard green and the suite green on this tree's own guard (item 9)",
+     "class": "within",
+     "why": "Unchanged since its CLEAR; it measures the red being mended."
+    },
+    {
+     "id": "D4-row-payload",
+     "summary": "The new row hands the memory guard the same warning its own suite does, so it adds no unjudged wording",
+     "class": "within",
+     "why": "A choice of test payload; the guard is still driven with a real one, as act_logged asks."
+    },
+    {
+     "id": "D5-21-wordings-left",
+     "summary": "21 guard wordings T47's suite renders with no PASS in guard-messages.tsv, which leave the messages check of the full hooks-test red, are not fixed here; filed as 527 T45, to land before 527 T31",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A known defect is left out of this repair, so it is a narrowing. The GM's rule is that a step's known defects are fixed before the next step begins, not that each is fixed in the landing that found it: this one is recorded with its method, filed as its own task and given a place in the order. The block states it has another cause and that the new row adds none of the 21, and FR-001 has each task worked as its own line says. Ruled on the block's own statements: the bundle does not show 527 T45, what 527 T31 is, or whether the snapshot runs the full messages check. If the snapshot does run it, item 1's goal (the snapshot green again) is not met until 527 T45 lands, and this ruling does not cover calling T47's goal met before then."
     }
    ]
   }
