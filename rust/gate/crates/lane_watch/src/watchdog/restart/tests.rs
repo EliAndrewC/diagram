@@ -27,8 +27,7 @@ fn the_new_watch_runs_in_the_old_one_s_place_with_its_lock_free_and_its_build_un
         *ran.borrow_mut() = format!("{c:?}");
         std::io::Error::other("a test")
     };
-    let carried = ["lane: meanwhile, owing nothing: x".to_owned()];
-    let failed = again(common, &|_| None, held, &carried, &exec);
+    let failed = again(common, &|_| None, held, &exec);
     assert_eq!(failed.code, 1);
     assert!(failed.stderr.contains("could not be run: a test"));
     let ran = ran.into_inner();

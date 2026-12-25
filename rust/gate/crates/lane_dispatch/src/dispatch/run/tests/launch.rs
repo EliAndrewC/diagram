@@ -6,7 +6,6 @@
 
 use std::path::Path;
 
-use l7r_lane::lane_wake::take_unread;
 use serde_json::Value;
 
 use super::super::{next, REFUSED};
@@ -78,7 +77,7 @@ fn a_launch_that_starts_no_builder_is_tried_once_more_then_its_tree_is_released(
         "{release}"
     );
     assert_eq!(mv["released"], tree.to_string_lossy().as_ref(), "{mv}");
-    let said = take_unread(&common);
+    let said = stand::unread(&common);
     assert_eq!(said.len(), 1, "{said:?}");
     assert!(
         said[0].contains(&format!("the pool tree {} released", tree.display())),
@@ -140,7 +139,7 @@ fn a_tree_its_task_held_before_the_brief_is_kept_and_said_so() {
     assert!(!commands(t.path())
         .iter()
         .any(|c| c.starts_with("make builder-tree-release")));
-    let said = take_unread(&common);
+    let said = stand::unread(&common);
     assert!(
         said[0].contains("kept: its task held it before this brief"),
         "{}",
@@ -230,7 +229,11 @@ fn doubled(tag: &str, since: &str) -> (Value, Vec<String>, Vec<String>) {
         .into_iter()
         .filter(|c| c.starts_with("make builder-tree-release"))
         .collect();
-    (made.last().unwrap().clone(), released, take_unread(&common))
+    (
+        made.last().unwrap().clone(),
+        released,
+        stand::unread(&common),
+    )
 }
 
 // A launch refused because a live builder works the tree under this very hold frees nothing: it would release the tree under the

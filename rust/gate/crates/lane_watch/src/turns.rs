@@ -2,15 +2,15 @@
 //
 // The coordinating session's turns, counted by local day and by what started each, with the tokens read. Each turn reads the session's
 // whole context again, so a day of many wakes costs what the GM meant by "really chatty" (2026-12-24), and nothing counted them. Beside them, the words written to the GM in turns
-// they did not start (`words`).
+// they did not start (`words`) and the lines those stand in (`lines`): each text the session wrote, before a command or at the turn's end.
 //
 // The transcript runs to hundreds of megabytes, so it is read once from its start and after that only where it has grown. The watchdog
 // asks for that reading each minute, of a child ([`crate::watchdog::apart`]), and the counts are kept in [`FILE`]:
 //
 //     {"files": {"<transcript>": {"at": <the offset read to>, "request": "<the last request counted>",
 //         "gm": <whether the turn there is the GM's>}},
-//      "words": true,
-//      "days": {"2026-12-24": {"tokens": 1, "words": 1, "turns": {"command": 1}}}}
+//      "lines": true,
+//      "days": {"2026-12-24": {"tokens": 1, "words": 1, "lines": 1, "turns": {"command": 1}}}}
 //
 // The status line and `make session-turns` read that file.
 
@@ -147,14 +147,18 @@ fn tokens(r: &Value) -> u64 {
     .sum()
 }
 
-// The words of the text that `r`, a record of the session's, wrote to the GM: its blocks of text, no thinking and no call of a tool.
-fn words(r: &Value) -> u64 {
+// The words and the lines of what `r`, a record of the session's, wrote to the GM: its blocks of text, no thinking and no call of a tool.
+// A block is a line, whatever its length; one with no letter or digit, as the lone `.` that ends a silent turn, is none.
+fn wrote(r: &Value) -> (u64, u64) {
     let blocks = r["message"]["content"].as_array();
-    let texts = blocks
+    blocks
         .into_iter()
         .flatten()
-        .filter_map(|b| b["text"].as_str());
-    texts.map(|t| t.split_whitespace().count() as u64).sum()
+        .filter_map(|b| b["text"].as_str())
+        .filter(|t| t.contains(char::is_alphanumeric))
+        .fold((0, 0), |(words, lines), t| {
+            (words + t.split_whitespace().count() as u64, lines + 1)
+        })
 }
 
 // Whether the GM has the turn after `r`, whose cause is `by`; none where `r` changes nothing. They have one that they start, and any that
@@ -191,11 +195,11 @@ impl Place {
     }
 
     // What `r` adds to its day, by the count's name; none where it adds nothing.
-    fn adds(&mut self, r: &Value) -> Option<(Option<&'static str>, u64, u64)> {
+    fn adds(&mut self, r: &Value) -> Option<(Option<&'static str>, u64, (u64, u64))> {
         let by = (r["type"] == "user").then(|| cause(r)).flatten();
         self.gm = theirs(r, by).unwrap_or(self.gm);
         if r["type"] != "assistant" {
-            return by.map(|c| (Some(c), 0, 0));
+            return by.map(|c| (Some(c), 0, (0, 0)));
         }
         // a request's reply fills a line for each of its blocks, each with the request's usage
         let read = if r["requestId"] == self.request.as_str() {
@@ -207,7 +211,7 @@ impl Place {
                 .clone_into(&mut self.request);
             tokens(r)
         };
-        Some((None, read, if self.gm { 0 } else { words(r) }))
+        Some((None, read, if self.gm { (0, 0) } else { wrote(r) }))
     }
 }
 
@@ -237,7 +241,7 @@ fn gained(state: &mut Value, transcript: &Path, day: &Day) -> Result<(), String>
         let Some(hour) = r["timestamp"].as_str().and_then(|t| t.get(..13)) else {
             continue;
         };
-        let Some((by, read, wrote)) = place.adds(&r) else {
+        let Some((by, read, (words, lines))) = place.adds(&r) else {
             continue;
         };
         if !days.contains_key(hour) {
@@ -249,16 +253,17 @@ fn gained(state: &mut Value, transcript: &Path, day: &Day) -> Result<(), String>
             add(&mut today["turns"][c], 1);
         }
         add(&mut today["tokens"], read);
-        add(&mut today["words"], wrote);
+        add(&mut today["words"], words);
+        add(&mut today["lines"], lines);
     }
     state["files"][&name] = json!({"at": place.at, "request": place.request, "gm": place.gm});
     Ok(())
 }
 
-// `state` with the words counted too: counts kept before they were are made again, so that the days before the prompt's line can be set
-// against those after it. Where a transcript is gone its days could not be made again, and all stand as they are.
-fn worded(mut state: Value, day: &Day) -> Result<Value, String> {
-    if state["words"] == true {
+// `state` with the words and the lines counted too: counts kept before the lines were are made again, so that the days before the prompt's
+// line and its later words can be set against those after them. Where a transcript is gone its days could not be made again, and all stand as they are.
+fn whole(mut state: Value, day: &Day) -> Result<Value, String> {
+    if state["lines"] == true {
         return Ok(state);
     }
     let files = state["files"].as_object();
@@ -269,7 +274,7 @@ fn worded(mut state: Value, day: &Day) -> Result<Value, String> {
             gained(&mut state, f, day)?;
         }
     }
-    state["words"] = json!(true);
+    state["lines"] = json!(true);
     Ok(state)
 }
 
@@ -283,7 +288,7 @@ pub fn count(common: &Path, transcript: &Path, day: &Day) -> Result<(), String> 
     let _held = l7r_base::tool::flock_within(&lock, WAIT_S)
         .map_err(|e| format!("turns: {} not locked: {e}", lock.display()))?
         .ok_or("turns: another count goes on")?;
-    let mut state = worded(kept(common), day)?;
+    let mut state = whole(kept(common), day)?;
     gained(&mut state, transcript, day)?;
     let (at, new) = (file(common), file(common).with_extension("new"));
     std::fs::write(&new, state.to_string())
@@ -329,7 +334,11 @@ fn table(state: &Value, last: usize) -> String {
     for (_, said) in CAUSES {
         let _ = write!(out, "  {said:>8}");
     }
-    let _ = writeln!(out, "  {:>13}  {:>13}", "tokens read", "words unasked");
+    let _ = writeln!(
+        out,
+        "  {:>13}  {:>13}  {:>13}",
+        "tokens read", "words unasked", "lines unasked"
+    );
     let none = serde_json::Map::new();
     let mut days: Vec<(&String, &Value)> =
         state["days"].as_object().unwrap_or(&none).iter().collect();
@@ -342,15 +351,22 @@ fn table(state: &Value, last: usize) -> String {
             let _ = write!(out, "  {n:>w$}", w = said.len().max(8));
         }
         let read = usize::try_from(d["tokens"].as_u64().unwrap_or(0)).unwrap_or(usize::MAX);
-        let words = d["words"].as_u64().map_or("-".to_owned(), |n| {
-            thousands(usize::try_from(n).unwrap_or(usize::MAX))
-        });
+        let of = |k: &str| {
+            d[k].as_u64().map_or("-".to_owned(), |n| {
+                thousands(usize::try_from(n).unwrap_or(usize::MAX))
+            })
+        };
+        let (words, lines) = (of("words"), of("lines"));
         let past = if turns > BAR {
             format!("  over {BAR}")
         } else {
             String::new()
         };
-        let _ = writeln!(out, "  {:>13}  {words:>13}{past}", thousands(read));
+        let _ = writeln!(
+            out,
+            "  {:>13}  {words:>13}  {lines:>13}{past}",
+            thousands(read)
+        );
     }
     out
 }

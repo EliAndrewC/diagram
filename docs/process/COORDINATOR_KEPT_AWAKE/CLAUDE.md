@@ -6,7 +6,11 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   lane-wait or watchdog running.
 - `woken_only_to_act`: the lane's wait ends only on a line that asks something of the session, or one of an unknown kind. A line marked
   `info`, naming a repair the runner's builder takes, or telling of a builder's report whose FOR THE SESSION holds `NOTE:` items alone or
-  of a priority that waits on a task still open, is kept and summed up ahead of the next that asks. No escape.
+  of a priority that waits on a task still open, goes in no
+  wake and no prompt: it stands in the lane's log. No escape.
+- `runner_takes_step`: an item of that field opening `RUNNER:` and naming a tick, a tree's release or a light tree's task that needs a Rust
+  builder is done by the runner at the builder's end; one it could not do wakes the session, with why. A light task turned back at its
+  hand-in wakes no one. No escape.
 - `quiet_job`: `make quiet-job SCRIPT= WHAT=` runs a script apart from the session: a good end is such a kept line, a failure or a death
   wakes. Work whose result the session needs next runs in its background. No escape.
 - `decline_said`: a runner's step that forms no batch while hand-ins wait writes why, once a state, and wakes the session once that

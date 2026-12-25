@@ -29,10 +29,11 @@ rule here is either one or a check that one runs. No one layer sees every case.
   minute (GUESS; a wait had its notice 7 s after its line, history.md); a launch silent longer is a dead wait. Its limit: with no batch
   open, no hand-in waiting and no stall it says nothing, which is `unwoken_stop`'s case. Do instead: start the watchdog with
   `run_in_background: true`.
-- **`woken_only_to_act`: a wake costs a turn of the session's whole context.** News - a batch landed, main fast-forwarded, a heartbeat while
-  the lane's log still moves - asks for no such turn, nor does a repair that a builder takes, whose own silence `unheld_repair_said` and
-  `unbuilt_fixup_said` watch. An unknown kind wakes, since most of the lane's lines ask an act; so does a report's
-  item with no `NOTE:`, a forgotten one costing a wake, never an ask. With `run-dispatch` at `session` only `info` lines are held.
+- **`woken_only_to_act`: a wake costs a turn of the session's whole context.** News, such as a batch landed,
+  asks for no such turn, nor does a repair that a builder takes, whose own silence `unheld_repair_said` and
+  `unbuilt_fixup_said` watch. An unknown kind wakes, since most ask an act; so does a report's
+  item with no `NOTE:`, forgotten, it costs a wake, never an ask. With `run-dispatch` at `session` only `info` lines are held.
+- **`runner_takes_step`: no judgment, no turn.** Only a step's own words are run.
 - **`quiet_job`: the harness wakes a session at every background end, whatever it was.** Its limit: the session must choose it.
 - **`decline_said`: a runner that declines looks the same as one forming a batch.**  The 15 minutes are about the longest honest wait, one
   on a promotion check (15.4 minutes at the slowest of the day measured); a batch that can form does so in 1.5 to 2.4. The reason goes to

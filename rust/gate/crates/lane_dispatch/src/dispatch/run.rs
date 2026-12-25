@@ -24,7 +24,7 @@
 // The coordinator is woken only for what it owes ([`ended`], [`landed`], a sweep that panics, [`beside`]):
 //
 // - A run builder's end is read from its report file ([`report_of`]). One that handed in, or stopped before building, and asks
-//   the session nothing ([`owes`]) writes an `owed` line marked [`INFO`], which wakes no one and is summed up at the next wake.
+//   the session nothing ([`owes`]) writes an `owed` line marked [`INFO`], which wakes no one and stands in the log alone.
 //   Its notes (`NOTE:`, [`notes`]) go on that line. Anything else - a FOR THE SESSION item that asks, no hand-in, no report -
 //   writes one that wakes, naming the report or the output.
 // - A brief refused, or a builder that did not start, is written [`INFO`]: the runner tries it again itself ([`next`]).
@@ -272,7 +272,7 @@ pub fn marker(name: &str) -> String {
 #[must_use]
 pub fn prompt(block: &str, name: &str) -> String {
     format!(
-        "{}\nTHE TASK: {name}, the run list's next task, started headless by the lane's runner (477 T416): no session reads your final message - your report file is the record. Its FOR THE SESSION field wakes the coordinator unless it is `nothing owed`, `none` or `NOTE:` items alone, as does an end with nothing handed in or no report.\n",
+        "{}\nTHE TASK: {name}, the run list's next task, started headless by the lane's runner (477 T416): no session reads your final message - your report file is the record. Its FOR THE SESSION field wakes the coordinator unless it is `nothing owed`, `none`, or `NOTE:` and `RUNNER:` items alone, as does an end with nothing handed in or no report.\n",
         block.trim_end()
     )
 }
@@ -546,7 +546,13 @@ pub fn ended(
                 .filter(|l| l["event"] == moves::MOVE && l["move"] == ENDED && l["empty"] == r)
                 .count()
         });
-        let early = early::held(common, now, name, text.as_deref()); // held off, not briefed again at once
+        // what the runner can do itself it does, once, now that the end is to be read; a repair with nothing handed in is not done
+        let mut turned = false;
+        if owed.is_some() && text.is_some() && empty.is_none() {
+            (owed, turned) = steps::taken(common, env, now, d, text.as_deref());
+        }
+        // held off, not briefed again at once; one now a Rust builder's is offered at once
+        let early = !turned && early::held(common, now, name, text.as_deref());
         let again = match owed {
             Some(_) if !early => resume::again(common, env, now, (&lines, d), text.as_deref()),
             _ => resume::Again::No,
@@ -592,7 +598,7 @@ pub fn ended(
         let mut fields = json!({"why": WHY, "task": name, "line": line});
         if stalled.is_none() && (owed.is_none() || rebriefed && !lost) {
             fields[INFO] = json!(true);
-            // its successor reads the handoff, so the end stands in the log alone, not even summed up at the next wake
+            // its successor reads the handoff, so the end is marked as shown too
             if left.is_some() {
                 fields[SHOWN] = json!(true);
             }
@@ -931,6 +937,8 @@ pub mod report;
 pub mod restart;
 // a listed task its brief's size sets aside, said once
 pub mod sized;
+// the steps of a builder's report that the runner takes itself
+pub mod steps;
 // `make run-stop`, the session's stop of a run-list builder
 pub mod stop;
 // a run-list task briefed again in the tree its stopped builder left it

@@ -66,7 +66,7 @@ fn landed(common: &Path, b: &str) {
 }
 
 // Builders are in flight as the wait starts, so there is no pick; three batches land, and then the pool is idle with a task
-// offered. The wait returns once the pick has stood the grace, the landed lines summed up before its own line.
+// offered. The wait returns once the pick has stood the grace, the landed lines unsaid.
 #[test]
 fn a_pick_offered_with_no_builder_in_flight_wakes_the_wait_once_it_stands() {
     let t = told::dir("lane-wake-offer");
@@ -84,13 +84,9 @@ fn a_pick_offered_with_no_builder_in_flight_wakes_the_wait_once_it_stands() {
     });
     // the pick first seen at sleep 30, said once it has stood GRACE_S (120 sleeps of 5 s)
     assert_eq!(sleeps, 150, "{lines:?}");
-    assert!(
-        lines[0].starts_with("lane: meanwhile, owing nothing: batch lane-183 landed"),
-        "{lines:?}"
-    );
     assert_eq!(
-        lines.last().unwrap(),
-        "lane: make builder-next offers 463 T159 with no builder in flight (10 minutes; as this wait started it offered nothing) - make builder-next names it"
+        lines,
+        ["lane: make builder-next offers 463 T159 with no builder in flight (10 minutes; as this wait started it offered nothing) - make builder-next names it"]
     );
 }
 

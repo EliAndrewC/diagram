@@ -1,5 +1,5 @@
 // The wakes that owe nothing: an `owed` line written `info` - a batch landed, main fast-forwarded, a heartbeat while the lane's
-// log still moves - ends no wait. It stays past the mark and is summed up in one line with the next line that asks something of
+// log still moves - ends no wait. It stays past the mark and is passed over at the next line that asks something of
 // the session.
 
 use std::cell::Cell;
@@ -12,7 +12,7 @@ use super::super::{wait, Wait, FIXUP_STALL_S, SETTLE_S, STALL_S};
 use super::{git, line, nothing, owed, run, tick, HOLD_S};
 use crate::log;
 
-// A landed batch's line, written `info`, wakes nothing; the next owed line wakes the wait, the landed one summed up before it.
+// A landed batch's line, written `info`, wakes nothing; the next owed line wakes the wait, the landed one unsaid.
 // Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn an_informational_line_wakes_nothing_and_rides_with_the_next_owed_line() {
@@ -40,10 +40,7 @@ fn an_informational_line_wakes_nothing_and_rides_with_the_next_owed_line() {
     });
     assert_eq!(
         got.unwrap(),
-        [
-            "lane: meanwhile, owing nothing: batch lane-130 landed - 468 T126 (1 change(s), 2 run(s), 3.5 minutes); batch lane-133 fast-forwarded main to develop 35de964b1e - 3 filing commit(s), no hand-in (no gate, no tick)",
-            "lane: batch lane-134 red at attempt 1 - ONE fix-up builder is owed",
-        ]
+        ["lane: batch lane-134 red at attempt 1 - ONE fix-up builder is owed"]
     );
     assert_eq!(sleeps, 3);
     // every line was taken: the next wait blocks for the next owed line
@@ -131,7 +128,7 @@ fn heartbeat_after(event: &str, name: &str) -> (Vec<serde_json::Value>, Vec<Stri
 
 // `staging` untaken past the heartbeat's ceiling while the lane's batches still move (a line of the runner's own within
 // `LANE_STALL_S`, here a take of main) is written `info` and wakes nothing, since the lane is working. Once the log has been
-// silent past that bound, the next ceiling's heartbeat wakes the wait, the first summed up before it.
+// silent past that bound, the next ceiling's heartbeat wakes the wait, the first unsaid.
 // Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn a_heartbeat_while_the_lane_s_log_moves_wakes_nothing() {
@@ -139,12 +136,8 @@ fn a_heartbeat_while_the_lane_s_log_moves_wakes_nothing() {
     assert_eq!(beats.len(), 2, "{beats:?}");
     assert_eq!(beats[0]["info"], true, "{beats:?}");
     assert!(beats[1].get("info").is_none(), "{beats:?}");
-    assert_eq!(got.len(), 2, "{got:?}");
-    assert!(
-        got[0].starts_with("lane: meanwhile, owing nothing: work has waited"),
-        "{got:?}"
-    );
-    assert!(got[1].contains("has waited 180 minutes"), "{got:?}");
+    assert_eq!(got.len(), 1, "{got:?}");
+    assert!(got[0].contains("has waited 180 minutes"), "{got:?}");
 }
 
 // A line of the lane's log that is no batch's, such as the `backup-push` of every filing or the `knob` of `make tiers`, is no

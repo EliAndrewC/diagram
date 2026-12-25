@@ -140,3 +140,10 @@
   ending with validation off 182 queued without the turns today".
 - **Taken**: the template's line made a comment; `turns_today`, `turns_bar` and `turns_causes` are filled as before.
 - **Reopens**: the GM asking to see the count, or a chatty day that nobody noticed.
+
+## The lines of those turns (2026-12-25, S1509)
+
+- **Weighed**: words alone, against the lines they stand in beside them.
+- **Rejected**: words alone: "Nothing for you yet." is four words and a whole message to the GM, so that a day of them reads as quiet.
+- **Taken**: `busy_day_said`, both counted; the days already counted are made again once.
+- **Reopens**: a day the GM calls chatty whose words and lines are both few.

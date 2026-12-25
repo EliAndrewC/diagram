@@ -5,7 +5,6 @@
 use std::path::{Path, PathBuf};
 
 use l7r_base::tempdir::TempDir;
-use l7r_lane::lane_wake::take_unread;
 use l7r_lane::tiers::{set, By, LANE_DISPATCH};
 use serde_json::json;
 
@@ -120,7 +119,7 @@ fn nothing_is_briefed_at_the_knob_s_default_and_the_builder_starts_in_its_tree_a
     assert_eq!(lines[0]["line"], line);
     assert_eq!(lines[0]["repair"], "r7");
     assert!(lines[0].get("moved").is_none());
-    assert_eq!(take_unread(&common), [line]);
+    assert_eq!(stand::unread(&common), [line]);
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
     let built = owe(&common, &env, ("lane-9", "r7"), &cmd, line)
         .unwrap()
@@ -137,7 +136,7 @@ fn nothing_is_briefed_at_the_knob_s_default_and_the_builder_starts_in_its_tree_a
     assert_eq!(mv["repair"], "r7");
     assert_eq!(mv[FIELD], tree.to_string_lossy().as_ref());
     // the moved line wakes nothing, and the builder runs in its pool tree with the batch's marker on the pinned prompt
-    assert!(take_unread(&common).is_empty());
+    assert!(stand::unread(&common).is_empty());
     let want = format!("started lane-9 in {}: BUILDER-BRIEF 468 T5", tree.display());
     assert!(std::fs::read_to_string(&built.sent.log).is_ok_and(|t| t.contains(&want)));
     stand::end(built.sent.pid);
@@ -146,7 +145,7 @@ fn nothing_is_briefed_at_the_knob_s_default_and_the_builder_starts_in_its_tree_a
     // a refused brief: the line unmoved, the session's, and the repair no longer held
     let refused = owe(&common, &env, ("lane-9", "r8"), "exit 1", "lane: r8").unwrap();
     assert_eq!(refused, None);
-    assert_eq!(take_unread(&common), ["lane: r8"]);
+    assert_eq!(stand::unread(&common), ["lane: r8"]);
     assert!(!deferred(&common, ("lane-9", "r8")));
     // a start that fails once the brief claimed its tree: the line unmoved, naming that tree and why; r7's builder is gone first,
     // so that no live builder works the tree
@@ -160,7 +159,7 @@ fn nothing_is_briefed_at_the_knob_s_default_and_the_builder_starts_in_its_tree_a
         "lane: r9 - the runner's brief claimed the pool tree {} but its builder did not start (/no/such/claude could not start: ",
         tree.display()
     );
-    let said = take_unread(&common);
+    let said = stand::unread(&common);
     assert_eq!(said.len(), 1);
     assert!(said[0].starts_with(&head), "{said:?}");
     let tail = said[0].ends_with("): that tree is held for this fix-up");
@@ -254,7 +253,7 @@ fn a_builder_that_ended_with_nothing_handed_in_is_written_again_unmoved_once() {
     assert_eq!(made.len(), 1);
     assert_eq!(made[0]["move"], "woke");
     assert_eq!(made[0][FIELD], "/pool/t5");
-    let lines = take_unread(&common);
+    let lines = stand::unread(&common);
     // the at-work line is shown, ahead of the wake
     assert_eq!(lines, ["at work", "lane: the runner's fix-up builder ended with nothing handed in (its output: /a/lane-9.log, its stderr /a/lane-9.log.err; its tree /pool/t5 still held) - lane: batch lane-9 red - brief it"]);
     let again = log::read(&common).to_vec();

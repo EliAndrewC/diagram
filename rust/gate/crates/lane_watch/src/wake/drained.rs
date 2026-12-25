@@ -4,7 +4,7 @@
 // Each poll the wait asks whether the lane is idle ([`idle`]), and wakes once where it is idle over an `origin/main` it was not
 // idle over as the wait started ([`Seen`]). The key is main's tip, so a wait started again over the same idle lane is quiet, and
 // each batch whose landing leaves the lane idle wakes it once. A batch that lands with work still in the lane wakes nothing: its
-// landed line is summed up ahead of the next wake.
+// landed line goes in no wake.
 
 use std::path::Path;
 use std::process::Command;

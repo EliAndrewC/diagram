@@ -30,5 +30,6 @@ Findings, questions and offers reach the GM only after an independent check has 
   and say nothing of it. No escape.
 - `unasked_turn_quiet`: at the prompt that opens a turn the GM did not start (a job's end, a hook's wake, a timer, another session's
   message), the prompt hook says once to do the work without telling them, and to write only an answer owed, something that changed for
-  them, or a fault only they can settle. Nothing is refused, so there is no escape. `make session-turns` counts the words of such turns
+  them, or a fault only they can settle; no line before a command; and with none of these, no text at the end, or a lone `.` where the
+  harness needs some. Nothing is refused, so there is no escape. `make session-turns` counts the words and lines of such turns
   (`STATUS_LINE_SAYS_EACH_ONCE.busy_day_said`).

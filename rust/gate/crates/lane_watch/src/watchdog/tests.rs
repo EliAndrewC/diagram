@@ -413,12 +413,8 @@ fn the_wait_s_step_wakes_it_at_once_between_its_checks() {
     };
     let step = || {
         steps.set(steps.get() + 1);
-        Ok((steps.get() == 3).then(|| {
-            vec![
-                "lane: meanwhile, owing nothing: x".to_owned(),
-                "lane: r5 filed".to_owned(),
-            ]
-        }))
+        Ok((steps.get() == 3)
+            .then(|| vec!["lane: r4 filed".to_owned(), "lane: r5 filed".to_owned()]))
     };
     // the session at work: the pick is never said, the step's lines are
     let w = Watch {
@@ -439,7 +435,7 @@ fn the_wait_s_step_wakes_it_at_once_between_its_checks() {
         said,
         [
             "watchdog: woke on the lane's owed line(s) - the 2 below, each opening \"lane:\"",
-            "lane: meanwhile, owing nothing: x",
+            "lane: r4 filed",
             "lane: r5 filed",
             RESTART
         ]
@@ -677,19 +673,14 @@ fn a_runner_stop_restating_a_line_a_wake_said_wakes_no_one() {
     assert_eq!(crate::wake::step::restated("lane: r4 filed"), None);
 }
 
-// The wait's step sums the lines that owe nothing into one `lane: meanwhile, owing nothing: ` line ahead of a line that owes
-// (`l7r_lane::lane_wake::wake_lines`). Where [`super::unsaid`] drops the owing line, as a restatement of what a wake already
-// said, the summary is left alone and would wake the session for nothing. A step left with only such lines wakes no one: they are
-// held and said ahead of the next line that owes.
+// A step whose one line [`super::unsaid`] drops, as a restatement of what a wake already said, has nothing left to say and wakes no one.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
-fn lines_owing_nothing_alone_wake_no_one_and_ride_the_next_wake() {
+fn a_step_left_with_nothing_to_say_wakes_no_one() {
     let t = told::dir("lane-watchdog-info");
     let common = t.path();
     lane(common);
-    let info = |what: &str| l7r_lane::lane_wake::wake_lines(vec![(format!("lane: {what}"), true)]);
-    assert!(info("x")[0].starts_with(super::INFO_HEAD));
     let owed = "lane: batch lane-9 red, the runner stopped";
     super::record(
         common,
@@ -702,15 +693,11 @@ fn lines_owing_nothing_alone_wake_no_one_and_ride_the_next_wake() {
     let step = || {
         steps.set(steps.get() + 1);
         Ok(match steps.get() {
-            1 => Some(info("batch lane-8 landed")),
-            // a summary beside a stop restating the line the wake above said: the stop dropped, the summary left
-            2 => Some(
-                info("the runner's builder for 485 T1 handed in, nothing owed")
-                    .into_iter()
-                    .chain([crate::wake::step::stop_line(&format!("error: {owed}"))])
-                    .collect(),
-            ),
-            3 => None,
+            1 => None,
+            // a stop restating the line the wake above said
+            2 => Some(vec![crate::wake::step::stop_line(&format!(
+                "error: {owed}"
+            ))]),
             _ => Some(vec!["lane: r5 filed".to_owned()]),
         })
     };
@@ -728,13 +715,11 @@ fn lines_owing_nothing_alone_wake_no_one_and_ride_the_next_wake() {
         unattended: false,
     };
     let said = watch(&w).unwrap();
-    assert_eq!(steps.get(), 4, "{said:?}");
+    assert_eq!(steps.get(), 3, "{said:?}");
     assert_eq!(
         said,
         [
-            "watchdog: woke on the lane's owed line(s) - the 3 below, each opening \"lane:\"",
-            "lane: meanwhile, owing nothing: batch lane-8 landed",
-            "lane: meanwhile, owing nothing: the runner's builder for 485 T1 handed in, nothing owed",
+            "watchdog: woke on the lane's owed line(s) - the 1 below, each opening \"lane:\"",
             "lane: r5 filed",
             RESTART
         ]

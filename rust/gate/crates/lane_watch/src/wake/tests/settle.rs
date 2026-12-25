@@ -71,12 +71,6 @@ fn an_informational_line_does_not_shut_the_window() {
         &json!({"batch": "lane-84", "repair": "r129", "appended": ["a.rs cover-run"], "line": "lane: appended a.rs cover-run"}))
     .unwrap();
     let (got, sleeps) = run(c, true, &nothing);
-    assert_eq!(
-        got.unwrap(),
-        [
-            "lane: meanwhile, owing nothing: batch lane-83 landed",
-            "lane: appended a.rs cover-run"
-        ]
-    );
+    assert_eq!(got.unwrap(), ["lane: appended a.rs cover-run"]);
     assert!(sleeps >= 6, "{sleeps}");
 }

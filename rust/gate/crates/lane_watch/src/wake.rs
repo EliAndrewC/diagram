@@ -30,7 +30,7 @@
 // Three things change what ends the wait:
 //
 // - An `owed` line marked `info` (`l7r_lane::lane_wake::INFO`), such as a landed batch, asks nothing of the session and ends no
-//   wait. It is summed up in one line ahead of the next line that does ask something (`lane_wake::wake_lines`).
+//   wait. It goes in no wake at all: it stands in the lane's log.
 // - Some wakes come from outside the lane's log ([`outside`]): an owed item come due, a pick newly offered, the lane drained.
 // - While the runner works through a run list on its own, most lines are held back until one needs the session ([`quiet`]).
 //

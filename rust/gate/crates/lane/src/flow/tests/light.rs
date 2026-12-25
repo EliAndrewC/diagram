@@ -128,6 +128,44 @@ fn a_light_task_turned_back_is_offered_to_the_rust_builders() {
     assert_eq!(picked(), Some((vec!["T09".to_owned()], false)));
 }
 
+// A light builder with nothing to hand in ends with the runner's own step in its report: the session is not woken, and the task is the
+// Rust builders' at once, neither held off as one that stopped early nor offered to a light tree again.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
+#[test]
+fn a_light_builder_s_step_for_the_runner_gives_its_task_to_the_rust_builders() {
+    use crate::dispatch::run::{ended, DISPATCHED};
+    let w = world(
+        "flow-light-step",
+        "- [ ] T09 [kind: docs/tooling] a guide\n",
+    );
+    let names = [("900 T09".to_owned(), None)];
+    let run = ("the run", "2026-12-19T18:00:00Z");
+    l7r_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
+    let mut trees = builder_pool::read_all(&w.common);
+    for t in trees.iter_mut().filter(|t| t.tasks == ["T01"]) {
+        t.feature.clear();
+        t.tasks.clear();
+    }
+    builder_pool::write(&w.common, &trees).unwrap();
+    let light =
+        || match l7r_gate_lane_dispatch::offer::free_verdict_at(&w.common, &|_| false, 2, false) {
+            Some(Verdict::Idle(i)) => Some(builder_pool::is_light(&i.tree)),
+            _ => None,
+        };
+    assert_eq!(light(), Some(true));
+    let report = w.common.join("l7r-reports/900-T09.md");
+    std::fs::create_dir_all(report.parent().unwrap()).unwrap();
+    let said = "STATE: 900 T09; stopped before building: it compiles\nFOR THE SESSION: RUNNER: a Rust builder takes it\n";
+    std::fs::write(&report, said).unwrap();
+    let mv = serde_json::json!({"move": DISPATCHED, "task": "900 T09", "run": "u", "pid": 4_294_967_000_u64, "agent_log": "/a/9.log", "marker": "run-900-T09", "builder": w.root.join(".worktrees/light1"), "report": report});
+    crate::log::append(&w.common, "2026-12-19T18:00:00Z", crate::moves::MOVE, &mv).unwrap();
+    let now = l7r_gate_core::record::repo::utc_now();
+    let proc = w.root.join("no-proc");
+    assert_eq!(ended(&w.common, &|_| None, &now, &proc).len(), 2);
+    assert!(!l7r_lane::lane_wake::owes(&w.common));
+    assert_eq!(light(), Some(false));
+}
+
 // With the Rust set full, the runner's pick for a light tree is named with its plain brief, which its own set's ranking passes; a pick
 // below a task the runner holds back, its brief refused, carries the ground its brief is asked for.
 #[test]

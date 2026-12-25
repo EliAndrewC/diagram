@@ -616,6 +616,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S1509 (the coordinating session still shows the GM lines nobody needs: \"I'm still seeing some chattiness in the terminal also\", 2026-12-25)": {
+   "sha256": "755c2548f023903f99675b7bafe44c560a0813b3c5dd3d1dd9887d239a2fa5e8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1509 Approach (checklist part A)": {
+   "sha256": "7c0b301d256754aa79e98a7a6c27edaf9210a80f83d6c93c8a41f9348483742d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3682,6 +3694,78 @@
      "why": "A flaky test of the same library found on the way and fixed; the case still asks that the build starts, and nothing asked for is reduced."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1509 (the coordinating session still shows the GM lines nobody needs: \"I'm still seeing some chattiness in the terminal also\", 2026-12-25)",
+    "### S1509 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "5a",
+     "summary": "The runner takes only items marked RUNNER: naming a tick, a tree's release or 'a Rust builder takes it'; a step left in free words still wakes the session",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Part (1) reaches a line that names ONLY a step the runner can take itself. Free words cannot be told from an ask ('To withdraw: ...' waits on a decision), so acting on them would lose an ask. The marker covers each step the request lists, and the report format tells builders to use it."
+    },
+    {
+     "id": "5b",
+     "summary": "'a Rust builder takes it' (the refile) is for a light builder with nothing to hand in",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the request's 'names only': where the light builder also has work to hand in, the refile is not the only thing left, and what becomes of that work is not the runner's to settle. A turned-back light task with nothing else owed is covered in full."
+    },
+    {
+     "id": "5c",
+     "summary": "The step is taken once, at the end of a builder that is done (handed in, stopped before building, turned back), never where the task may be briefed again",
+     "class": "within",
+     "why": "The request says 'a finished builder'; a builder to be briefed again is not finished."
+    },
+    {
+     "id": "5d",
+     "summary": "Command rebuilt from checked F=, T=, NOTE= values with no escape; a refusal wakes the session with why",
+     "class": "within",
+     "why": "How the step is taken; a refused step is no longer one the runner can take itself, so a wake is owed."
+    },
+    {
+     "id": "4a/5e",
+     "summary": "A turned-back task's end is read from the pool's log and its own field, so 'nothing owed' wakes nobody",
+     "class": "within",
+     "why": "Part (1)'s 'a report with nothing owed', made true for the one kind of end that still woke."
+    },
+    {
+     "id": "7",
+     "summary": "News (info) lines are passed over for every reader - the wait, the watchdog, the prompt hook; the summing-up goes; notes stand in the report alone",
+     "class": "within",
+     "why": "Part (2): such lines go in no wake. Taking them from the prompt hook too serves the same complaint, and the notes are still kept in the report."
+    },
+    {
+     "id": "8",
+     "summary": "The line says no line before a command and no text at the end, or a lone '.' where the harness needs some; nothing is refused",
+     "class": "within",
+     "why": "Part (3) as worded; the lone '.' is 'the shortest there is', and part (3) asks for what the line says, not for a refusal."
+    },
+    {
+     "id": "9a",
+     "summary": "make session-turns counts lines as text blocks, beside words; kept days are remade once from transcripts",
+     "class": "within",
+     "why": "Part (4): the count, with the before made comparable to the after."
+    },
+    {
+     "id": "9b",
+     "summary": "A text block with no letter or digit is not counted as a line",
+     "class": "within",
+     "why": "Part (4) counts 'those lines', the ones nobody needs; the lone '.' is the ending part (3) itself prescribes."
+    },
+    {
+     "id": "12",
+     "summary": "Judged by lines a turn the GM did not start, a week after against the week before; the rule reopens where they are no fewer",
+     "class": "within",
+     "why": "The before-and-after of part (4), on the turns the complaint is about."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5136,6 +5220,76 @@
      "summary": "test-l7r-gate.5.sh's one-second start wait is lengthened to 600 looks, marked a GUESS",
      "class": "within",
      "why": "A flaky test of the same library found on the way and fixed; the case still asks that the build starts, and nothing asked for is reduced."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S1509": {
+   "section_sha256": "e91b60c5615bdaa123ab5a7815a4fed086bc862420e2dcb004cc2fcb10c49b43",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "5a",
+     "summary": "The runner takes only items marked RUNNER: naming a tick, a tree's release or 'a Rust builder takes it'; a step left in free words still wakes the session",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Part (1) reaches a line that names ONLY a step the runner can take itself. Free words cannot be told from an ask ('To withdraw: ...' waits on a decision), so acting on them would lose an ask. The marker covers each step the request lists, and the report format tells builders to use it."
+    },
+    {
+     "id": "5b",
+     "summary": "'a Rust builder takes it' (the refile) is for a light builder with nothing to hand in",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the request's 'names only': where the light builder also has work to hand in, the refile is not the only thing left, and what becomes of that work is not the runner's to settle. A turned-back light task with nothing else owed is covered in full."
+    },
+    {
+     "id": "5c",
+     "summary": "The step is taken once, at the end of a builder that is done (handed in, stopped before building, turned back), never where the task may be briefed again",
+     "class": "within",
+     "why": "The request says 'a finished builder'; a builder to be briefed again is not finished."
+    },
+    {
+     "id": "5d",
+     "summary": "Command rebuilt from checked F=, T=, NOTE= values with no escape; a refusal wakes the session with why",
+     "class": "within",
+     "why": "How the step is taken; a refused step is no longer one the runner can take itself, so a wake is owed."
+    },
+    {
+     "id": "4a/5e",
+     "summary": "A turned-back task's end is read from the pool's log and its own field, so 'nothing owed' wakes nobody",
+     "class": "within",
+     "why": "Part (1)'s 'a report with nothing owed', made true for the one kind of end that still woke."
+    },
+    {
+     "id": "7",
+     "summary": "News (info) lines are passed over for every reader - the wait, the watchdog, the prompt hook; the summing-up goes; notes stand in the report alone",
+     "class": "within",
+     "why": "Part (2): such lines go in no wake. Taking them from the prompt hook too serves the same complaint, and the notes are still kept in the report."
+    },
+    {
+     "id": "8",
+     "summary": "The line says no line before a command and no text at the end, or a lone '.' where the harness needs some; nothing is refused",
+     "class": "within",
+     "why": "Part (3) as worded; the lone '.' is 'the shortest there is', and part (3) asks for what the line says, not for a refusal."
+    },
+    {
+     "id": "9a",
+     "summary": "make session-turns counts lines as text blocks, beside words; kept days are remade once from transcripts",
+     "class": "within",
+     "why": "Part (4): the count, with the before made comparable to the after."
+    },
+    {
+     "id": "9b",
+     "summary": "A text block with no letter or digit is not counted as a line",
+     "class": "within",
+     "why": "Part (4) counts 'those lines', the ones nobody needs; the lone '.' is the ending part (3) itself prescribes."
+    },
+    {
+     "id": "12",
+     "summary": "Judged by lines a turn the GM did not start, a week after against the week before; the rule reopens where they are no fewer",
+     "class": "within",
+     "why": "The before-and-after of part (4), on the turns the complaint is about."
     }
    ],
    "verdict": "CLEAR"

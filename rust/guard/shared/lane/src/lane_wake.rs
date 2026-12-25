@@ -43,21 +43,24 @@ pub fn unread(common: &Path) -> bool {
     std::fs::metadata(d.join(LANE_LOG)).is_ok_and(|m| mark_of(&d) != Some(m.len()))
 }
 
-// The `line` of every `owed` event past the mark, in the log's order, and the mark moved past the last complete line read: each
-// such line is taken once, by whichever reader comes first. Empty where there is no log, nothing past the mark, or another reader
-// holds the lock past [`LOCK_S`].
+// The `line` of every `owed` event past the mark that asks something of the session, in the log's order, and the mark moved past the
+// last complete line read: each such line is taken once, by whichever reader comes first. An [`INFO`] line is passed over and goes in no
+// wake and no prompt: it stands in the lane's log. Empty where there is no log, nothing owed past the mark, or another reader holds the
+// lock past [`LOCK_S`].
+// PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`
 #[must_use]
 pub fn take_unread(common: &Path) -> Vec<String> {
     take_unread_split(common)
         .into_iter()
+        .filter(|(_, info)| !info)
         .map(|(l, _)| l)
         .collect()
 }
 
 // The field of an `owed` line that owes the session nothing: written `true` on news such as a batch landed, main
 // fast-forwarded or a heartbeat while the lane's log still moves.
-// `make lane-wait` ends on none of them ([`owes`]), since a wake costs the session a turn; each is kept past the mark and summed up
-// in one line before the next line that owes an action ([`wake_lines`]). The prompt's reader shows it whole.
+// `make lane-wait` ends on none of them ([`owes`]), since a wake costs the session a turn, and none is said with a line that does owe an
+// action ([`take_unread`]): the session answered such news with a line to the GM.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`
 pub const INFO: &str = "info";
 
@@ -82,22 +85,6 @@ pub fn take_unread_split(common: &Path) -> Vec<(String, bool)> {
 pub fn owes(common: &Path) -> bool {
     unread(common)
         && past_mark(&lane_dir(common)).is_some_and(|(b, _)| owed(&b).iter().any(|(_, info)| !info))
-}
-
-// The lines a wake prints from `taken` ([`take_unread_split`]): the [`INFO`] lines summed up in ONE line ahead (each less its
-// `lane: `, joined by `; `), then the lines that owe an action, in the log's order.
-#[must_use]
-pub fn wake_lines(taken: Vec<(String, bool)>) -> Vec<String> {
-    let (info, owe): (Vec<_>, Vec<_>) = taken.into_iter().partition(|(_, i)| *i);
-    let said: Vec<&str> = info
-        .iter()
-        .map(|(l, _)| l.strip_prefix("lane: ").unwrap_or(l))
-        .collect();
-    let head =
-        (!said.is_empty()).then(|| format!("lane: meanwhile, owing nothing: {}", said.join("; ")));
-    head.into_iter()
-        .chain(owe.into_iter().map(|(l, _)| l))
-        .collect()
 }
 
 // The log's complete lines past the mark and the offset just past them; none where no complete line lies there.

@@ -84,7 +84,7 @@ fn an_owed_item_coming_due_wakes_the_wait_once() {
         lines.last().unwrap(),
         "owed: #2 #158 the trial's check (when: 1970-01-01T00:20) is due - make owed lists it, make owed-done ID=2 closes it"
     );
-    assert_eq!(lines.len(), 2, "{lines:?}");
+    assert_eq!(lines.len(), 1, "{lines:?}");
 }
 
 // The wait's offer reads the coordinator's tree that the registry names, not the parent of the common directory: that is the main
