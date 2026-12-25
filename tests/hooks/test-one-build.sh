@@ -24,8 +24,7 @@ rust/gate/crates/rustc/src/rustc/slot.rs|reads those words too, for the same lin
 scripts/gates/l7r-gate.sh|a builder's cheap build, the engines, and L7R_GATE_OWN_BUILD=1; it asks tools_no_compile first
 scripts/hooks/l7r-guard.sh|the same for the guard, L7R_GUARD_OWN_BUILD=1; it asks tools_no_compile first
 scripts/land-tooling.sh|the guard of the change it lands, tried before it reaches develop, in a target of its own
-scripts/measure/callgrind.sh|make callgrind: the gate at a named commit, built to be measured and run by nobody else
-rust/guard/src/suite_tools/bench.rs|l7r-guard bench: the guard at an older commit, the baseline it is timed against, in a target of its own"
+"
 
 # what a compile of a tool looks like: cargo building a tool's package or by the tools' profile, whatever cargo is called; the build
 # functions of the launchers and of the refresh; a call that asks a launcher for the tree's own build, or gives the guard a target of its own

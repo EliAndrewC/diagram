@@ -15,7 +15,6 @@ use l7r_base::session::Session;
 use l7r_base::tool::ask;
 use l7r_hooks::guards::house_style_hooks::WORDS;
 use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
-use l7r_paths::guard_files::MODULE_DIRS;
 use l7r_tree_walk::tree::walk;
 
 // silent | corrected | reported | blocked, from what a decision answered.
@@ -178,145 +177,48 @@ pub fn diff<'a>(
         .collect()
 }
 
-// The build-slot library, read from the live tree: an older ref's may hold none.
-const SLOT_LIB: &str = "scripts/hooks/lib/build-slot.sh";
+// The script that names develop's kept guard of a commit, and compiles none: `tool-source.sh kept-at <tree> <name> <commit>`.
+const KEPT: &str = "scripts/hooks/lib/tool-source.sh";
 
-// The baseline's build: the library, the cargo, the target, the manifest and the live tree. `--release`, not the tools' `--profile
-// tool`: this builds the guard as it stood at an older ref, whose manifest may define no `tool` profile, into that worktree's own
-// target, so nothing is shared to gain from it. The machine's cargo takes a build slot and its share of the machine's
-// build jobs, and writes the log line that records the build, as every tool build does; a test's stand-in, or a tree with no library,
-// runs as it is.
-const BUILD: &str = r#"
-[ -r "$1" ] && . "$1" && build_slot_cargo "$2"
-if [ -n "$BUILD_SLOT_REAL" ]; then
-  HOME=$BUILD_SLOT_HOME build_slot_take "hookbench (pid $$): cargo build --release -p l7r_guard" "" "$5" l7r-guard tool-build
-  t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
-fi
-CARGO_TARGET_DIR=$3 "$2" build --release --quiet --manifest-path "$4" -p l7r_guard; rc=$?
-if [ -n "$BUILD_SLOT_REAL" ]; then
-  build_slot_drop
-  build_slot_phase "${L7R_TOOLS_DIR:-$BUILD_SLOT_HOME/.cache/l7r-tools}/good/l7r-gate" "$5" "$t0" "$rc" l7r-guard
-fi
-exit "$rc"
-"#;
-
-// Where to run the guard as it stood at a ref: the arguments after the program, the program.
-fn baseline(
-    root: &Path,
-    tree: &Path,
-    guard: &Guard,
-    cargo: &str,
-) -> Result<(String, Vec<String>, String), String> {
-    let module = guard.name.replace('-', "_");
-    // where a guard stands today or stood at an older ref: each directory of the list, and the one shared crate there used to be
-    if MODULE_DIRS
-        .iter()
-        .chain(&["rust/guard/shared/src/guards/"])
-        .any(|d| tree.join(format!("{d}{module}.rs")).is_file())
-    {
-        let manifest = tree.join("rust/Cargo.toml").to_string_lossy().into_owned();
-        let target = tree.join("target");
-        let (lib, to) = (root.join(SLOT_LIB), target.to_string_lossy().into_owned());
-        let (lib, at) = (lib.to_string_lossy(), root.to_string_lossy());
-        let built = ask(
-            tree,
-            "bash",
-            &["-c", BUILD, "hookbench", &lib, cargo, &to, &manifest, &at],
-            "",
-        );
-        if built.code != 0 {
-            return Err(format!(
-                "hookbench: the guard at that ref would not build: {}",
-                built.err
-            ));
-        }
-        let binary = target
-            .join("release/l7r-guard")
-            .to_string_lossy()
-            .into_owned();
-        return Ok((
-            binary,
-            vec![
-                "--only".to_owned(),
-                guard.name.to_owned(),
-                "PreToolUse".to_owned(),
-            ],
-            "its Rust guard built from that ref, one spawn a command".to_owned(),
-        ));
-    }
-    let shells = [
-        format!("scripts/hooks/{}.sh", guard.name),
-        format!("scripts/{}.sh", guard.name),
-    ];
-    shells
-        .iter()
-        .map(|s| tree.join(s))
-        .find(|p| p.is_file())
-        .map_or_else(
-            || {
-                Err(format!(
-                    "hookbench: {} did not exist at that ref",
-                    guard.name
-                ))
-            },
-            |shell| {
-                Ok((
-                    shell.to_string_lossy().into_owned(),
-                    vec!["pretool".to_owned()],
-                    "its shell guard at that ref, one spawn a command".to_owned(),
-                ))
-            },
-        )
-}
-
-// The verdicts from the guard as it stood at `reference`, and how they were obtained.
+// The verdicts from the guard as it stood at `reference`, one spawn a command, and how they were obtained. The guard is the build that
+// develop's refresh keeps of that commit's tool sources. With none kept, the refusal names the nearest there is; none is compiled.
 fn verdicts_at(
     root: &Path,
     reference: &str,
     guard: &Guard,
     commands: &[String],
-    cargo: &str,
 ) -> Result<(Vec<&'static str>, String), String> {
-    let tree = l7r_base::tempdir::TempDir::new("hookbench");
-    let result = (|| {
-        let tar = tree.join("a.tar").to_string_lossy().into_owned();
-        let at = root.to_string_lossy().into_owned();
-        let archive = |paths: &[&str]| {
-            ask(
-                root,
-                "git",
-                &[&["-C", &at, "archive", "-o", &tar, reference], paths].concat(),
-                "",
-            )
-        };
-        let first = archive(&["rust", "scripts"]);
-        let made = if first.code == 0 {
-            first
-        } else {
-            archive(&["scripts"])
-        };
-        if made.code != 0 {
-            return Err(format!(
-                "hookbench: cannot read scripts/ at {reference}: {}",
-                made.err
-            ));
-        }
-        let _ = ask(&tree, "tar", &["-xf", &tar], "");
-        let (program, args, how) = baseline(root, &tree, guard, cargo)?;
-        let began = Instant::now();
-        let refs: Vec<&str> = args.iter().map(String::as_str).collect();
-        let verdict = |c: &String| {
-            let said = ask(&tree, &program, &refs, &payload(c).to_string());
-            classify_printed(&said.out, said.code == 2)
-        };
-        let out: Vec<&'static str> = commands.iter().map(verdict).collect();
-        Ok((
-            out,
-            format!("{how}, {:.1} s", began.elapsed().as_secs_f64()),
-        ))
-    })();
-    drop(tree);
-    result
+    let (script, at) = (root.join(KEPT), root.to_string_lossy());
+    let script = script.to_string_lossy();
+    let words = [&*script, "kept-at", &*at, "l7r-guard", reference];
+    let kept = ask(root, "bash", &words, "");
+    if kept.code != 0 {
+        return Err(format!("hookbench: {}", kept.err.trim_end()));
+    }
+    let program = kept.out.trim();
+    let only = ["--only", guard.name, "PreToolUse"];
+    // a guard answers a harmless call with 0 or 2; any other exit is a build that has no such guard
+    let tried = ask(root, program, &only, &payload("true").to_string());
+    if ![0, 2].contains(&tried.code) {
+        return Err(format!(
+            "hookbench: {} at {reference} did not answer: {}",
+            guard.name,
+            tried.err.trim_end()
+        ));
+    }
+    let began = Instant::now();
+    let verdict = |c: &String| {
+        let said = ask(root, program, &only, &payload(c).to_string());
+        classify_printed(&said.out, said.code == 2)
+    };
+    let out = commands.iter().map(verdict).collect();
+    Ok((
+        out,
+        format!(
+            "develop's kept guard {program}, one spawn a command, {:.1} s",
+            began.elapsed().as_secs_f64()
+        ),
+    ))
 }
 
 fn report(
@@ -380,22 +282,10 @@ fn diff_report(
 pub fn cli(args: &[String]) -> Reply {
     let projects =
         PathBuf::from(std::env::var("HOME").unwrap_or_default()).join(".claude/projects");
-    answer(
-        &tool_root(),
-        args,
-        &crate::guards(),
-        &projects,
-        &std::env::var("L7R_GUARD_CARGO").unwrap_or_else(|_| "cargo".to_owned()),
-    )
+    answer(&tool_root(), args, &crate::guards(), &projects)
 }
 
-pub(crate) fn answer(
-    root: &Path,
-    args: &[String],
-    all: &[Guard],
-    projects: &Path,
-    cargo: &str,
-) -> Reply {
+pub(crate) fn answer(root: &Path, args: &[String], all: &[Guard], projects: &Path) -> Reply {
     // the bench is not a guard firing: no case of it reaches the real log, and its own log goes when the bench returns
     let own_log = l7r_base::tempdir::TempDir::new("hookbench-log");
     let fallback = own_log.as_os_str().to_owned();
@@ -461,7 +351,7 @@ pub(crate) fn answer(
         .position(|a| a == "--against")
         .and_then(|i| args.get(i + 1))
     {
-        match verdicts_at(root, reference, guard, &commands, cargo) {
+        match verdicts_at(root, reference, guard, &commands) {
             Ok((before, how)) => out.push_str(&diff_report(
                 reference,
                 &how,

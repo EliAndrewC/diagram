@@ -1,151 +1,56 @@
-// A baseline on the real git and programs, where nothing stands in for them: the bench takes the guard out of `git archive` with `tar`
-// and runs it, a Rust guard first built in the tree taken out.
+// A baseline on real programs: the bench asks the tree's `tool-source.sh` for develop's kept guard of a ref and runs what it names.
 
 use std::path::Path;
-use std::process::Command;
 
 use serde_json::json;
 
 use super::{answer, base, strings, stub};
 use l7r_base::log::quiet;
 
-fn exe(path: &Path, body: &str) -> String {
+fn exe(path: &Path, body: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     // written by `install`, never this process: a fake it wrote itself can be "Text file busy" when run
     l7r_base::testkit::write_executable(path, &format!("#!/bin/bash\n{body}\n"));
-    path.to_string_lossy().into_owned()
 }
 
-fn git(root: &Path, args: &[&str]) {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-        .args(args)
-        .output()
-        .unwrap();
-    assert!(done.status.success());
-}
-
-fn corpus(root: &Path, commands: &[&str]) {
-    let frozen = json!({"commands": commands});
+#[test]
+fn a_baseline_is_the_kept_guard_of_the_ref_and_none_kept_says_which_is() {
+    quiet();
+    let dir = base("baseline");
+    let frozen = json!({"commands": ["one", "two", "echo x > /tmp/a"]});
     std::fs::write(
-        root.join("tests/hooks/fixtures/command-window-2026-01-01.json"),
+        dir.join("tests/hooks/fixtures/command-window-2026-01-01.json"),
         frozen.to_string(),
     )
     .unwrap();
-}
-
-#[test]
-fn a_baseline_is_the_guard_as_it_stood_at_the_ref() {
-    quiet();
-    let dir = base("baseline");
-    git(&dir, &["init", "-q"]);
-    corpus(&dir, &["one", "two", "echo x > /tmp/a"]);
+    // the kept guard refuses one command and corrects the rest; it is asked for by its guard and event
+    let kept = dir.join("kept/l7r-guard");
+    exe(&kept, "[ \"$*\" = '--only x-hooks PreToolUse' ] || { echo 'no such guard' >&2; exit 1; }; read -r line; case $line in *two*) exit 2;; esac; echo '{\"updatedInput\": 1}'");
     exe(
-        &dir.join("scripts/hooks/x-hooks.sh"),
-        "read -r line; case $line in *two*) exit 2;; esac; echo '{\"updatedInput\": 1}'",
+        &dir.join("scripts/hooks/lib/tool-source.sh"),
+        &format!(
+            "[ \"$1 $2 $3\" = 'kept-at {} l7r-guard' ] || exit 9; [ \"$4\" = held ] || {{ echo 'no kept l7r-guard; the nearest kept is abc' >&2; exit 1; }}; echo '{}'",
+            dir.display(),
+            kept.display()
+        ),
     );
-    git(&dir, &["add", "scripts"]);
-    git(&dir, &["commit", "-q", "-m", "shell"]);
-    git(&dir, &["tag", "shell"]);
-    refusing(&dir);
-    git(&dir, &["add", "scripts"]);
-    git(&dir, &["commit", "-q", "-m", "refuses"]);
-    git(&dir, &["tag", "refuses"]);
     let all = [stub("x-hooks"), stub("gone-hooks")];
-    let ask = |words: &[&str]| answer(&dir, &strings(words), &all, &dir.join("projects"), "false");
-    let shell = ask(&["x", "--against", "shell"]).stdout;
-    assert!(shell.contains("verdict diff against shell (its shell guard at that ref"));
-    assert!(
-        shell.contains("3 changed")
-            && shell.contains("   2  corrected -> silent")
-            && shell.contains("   1  blocked -> silent")
-    );
-    assert!(shell.contains("[corrected -> silent] targets=[] :: one"));
-    assert!(shell.contains("targets=[Some(\"/tmp/a\")]"));
-    let refuses = ask(&["x", "--against", "refuses"]).stdout;
-    assert!(refuses.contains("blocked -> silent"));
-    assert!(ask(&["gone", "--against", "shell"])
-        .stderr
-        .contains("did not exist at that ref"));
-}
-
-// The shell guard that refuses everything, the one the `refuses` and `rust` refs hold.
-fn refusing(dir: &Path) {
-    exe(
-        &dir.join("scripts/hooks/x-hooks.sh"),
-        "cat > /dev/null; exit 2",
-    );
-}
-
-// A baseline built from a ref's Rust guard, and the refs and words that give none: apart from
-// `a_baseline_is_the_guard_as_it_stood_at_the_ref`, on a one-commit repository, to keep each within the tenth of a second a test may take.
-#[test]
-fn a_rust_baseline_is_built_at_the_ref_and_a_ref_with_no_guard_says_why() {
-    quiet();
-    let dir = base("baseline-rust");
-    git(&dir, &["init", "-q"]);
-    corpus(&dir, &["one", "two", "echo x > /tmp/a"]);
-    refusing(&dir);
-    std::fs::create_dir_all(dir.join("rust/guard/src/guards")).unwrap();
-    std::fs::write(
-        dir.join("rust/guard/src/guards/x_hooks.rs"),
-        "// the guard\n",
-    )
-    .unwrap();
-    // a guard the gate reads: in the one shared crate of an older ref, and in a piece it was split into
-    for (at, module) in [("", "y"), ("hooks/", "v"), ("queue/", "w")] {
-        let guards = dir.join(format!("rust/guard/shared/{at}src/guards"));
-        std::fs::create_dir_all(&guards).unwrap();
-        std::fs::write(guards.join(format!("{module}_hooks.rs")), "// a guard\n").unwrap();
-    }
-    std::fs::write(dir.join("rust/Cargo.toml"), "[workspace]\n").unwrap();
-    git(&dir, &["add", "scripts", "rust"]);
-    git(&dir, &["commit", "-q", "-m", "rust"]);
-    git(&dir, &["tag", "rust"]);
-    let cargo = exe(&dir.join("fake-cargo"), "mkdir -p \"$CARGO_TARGET_DIR/release\"; printf '#!/bin/bash\\ncat >/dev/null; echo told\\n' > \"$CARGO_TARGET_DIR/release/l7r-guard\"; chmod +x \"$CARGO_TARGET_DIR/release/l7r-guard\"");
-    let all = [
-        stub("x-hooks"),
-        stub("y-hooks"),
-        stub("v-hooks"),
-        stub("w-hooks"),
-    ];
-    let ask = |words: &[&str], cargo: &str| {
-        answer(&dir, &strings(words), &all, &dir.join("projects"), cargo)
-    };
-    // the build's cargo takes the machine's build slot by the live tree's library, and the build's log line is written
-    let lib = dir.join("scripts/hooks/lib");
-    std::fs::create_dir_all(&lib).unwrap();
-    std::fs::write(
-        lib.join("build-slot.sh"),
-        "said=${BASH_SOURCE[0]%/*}/said; BUILD_SLOT_HOME=/h; _build_slot_s() { :; }\n\
-         build_slot_cargo() { echo \"cargo ${1##*/}\" >> \"$said\"; BUILD_SLOT_REAL=1; }\n\
-         build_slot_take() { echo \"take $HOME $4 $5\" >> \"$said\"; }; build_slot_drop() { echo drop >> \"$said\"; }\n\
-         build_slot_phase() { echo \"phase $4 $5\" >> \"$said\"; }\n",
-    )
-    .unwrap();
-    let rust = ask(&["x", "--against", "rust"], &cargo).stdout;
-    assert!(
-        rust.contains("its Rust guard built from that ref") && rust.contains("blocked -> silent")
+    let ask = |words: &[&str]| answer(&dir, &strings(words), &all, &dir.join("projects"));
+    let said = ask(&["x", "--against", "held"]).stdout;
+    assert!(said.contains("verdict diff against held (develop's kept guard "));
+    assert!(said.contains("3 changed") && said.contains("   2  corrected -> silent"));
+    assert!(said.contains("   1  blocked -> silent"));
+    assert!(said.contains("[corrected -> silent] targets=[] :: one"));
+    assert!(said.contains("targets=[Some(\"/tmp/a\")]"));
+    let none = ask(&["x", "--against", "older"]);
+    assert_eq!(none.code, 1);
+    assert_eq!(
+        none.stderr,
+        "hookbench: no kept l7r-guard; the nearest kept is abc\n"
     );
     assert_eq!(
-        std::fs::read_to_string(lib.join("said")).unwrap(),
-        "cargo fake-cargo\ntake /h l7r-guard tool-build\ndrop\nphase 0 l7r-guard\n"
+        ask(&["gone", "--against", "held"]).stderr,
+        "hookbench: gone-hooks at held did not answer: no such guard\n"
     );
-    std::fs::remove_dir_all(&lib).unwrap();
-    for shared in ["y-hooks", "v-hooks", "w-hooks"] {
-        let out = ask(&[shared, "--against", "rust"], &cargo).stdout;
-        let built = out.contains("its Rust guard built from that ref");
-        assert!(built, "{shared}");
-    }
-    assert!(ask(&["x", "--against", "rust"], "false")
-        .stderr
-        .contains("would not build"));
-    assert!(ask(&["x", "--against", "no-such-ref"], "false")
-        .stderr
-        .contains("cannot read scripts/"));
-    assert!(!ask(&["x", "--against"], "false")
-        .stdout
-        .contains("verdict diff"));
+    assert!(!ask(&["x", "--against"]).stdout.contains("verdict diff"));
 }

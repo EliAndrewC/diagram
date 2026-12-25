@@ -821,6 +821,35 @@ tools_command_same() {
   else tools_same "$tree" "$bin" "$stamp" "${TOOLS_PATHS[@]}"; fi
 }
 
+# tools_kept_at <tree> <name> <sha>: TOOLS_BIN, a kept build of <name> whose tool sources are commit <sha>'s: <sha>'s own, else one that
+# holds the same files, else the nearest made of a commit before it or after it where the change between them is in no program
+# (`tools_quiet`); false where none is, TOOLS_SHA the kept commit nearest <sha> by time, empty with no build kept. For a measurement
+# against an older tool, which compiles none
+tools_kept_at() {
+  local tree=$1 name=$2 sha=$3 own=rust/gate d at when=() ids=() p was= next= list
+  TOOLS_BIN= TOOLS_SHA=
+  [ "$name" != l7r-guard ] || own=rust/guard
+  for d in "$TOOLS"/good.*/; do d=${d%/}; d=${d##*/good.}; tools_kept "$d" && [ -x "$TOOLS/good.$d/$name" ] && when+=("$d"); done
+  [ "${#when[@]}" -gt 0 ] || return 1
+  # each kept commit by its distance from <sha> in seconds, before it or after; one git process, a commit no longer here left out
+  at=$(git -C "$tree" log --no-walk --format=%ct "$sha" 2>/dev/null) || return 1
+  list=$(printf '%s\n' "${when[@]}" | git -C "$tree" cat-file --batch-check='%(objectname) %(objecttype)' 2>/dev/null | sed -n 's/ commit$//p' \
+    | git -C "$tree" log --no-walk=unsorted --stdin --format='%ct %H' 2>/dev/null \
+    | awk -v at="$at" '{ d = $1 - at; print (d < 0 ? -d : d), (d <= 0 ? "before" : "after"), $2 }' | sort -n)
+  read -r _ _ TOOLS_SHA <<< "$list"
+  d=$TOOLS_SHA; [ -n "$d" ] || return 1
+  p=("$own" rust/guard rust/Cargo.toml rust/Cargo.lock .cargo/config.toml)
+  mapfile -t when < <(awk '{ print $3 }' <<< "$list")
+  mapfile -t ids < <(for d in "$sha" "${when[@]}"; do printf "$d:%s\n" "${p[@]}"; done \
+    | git -C "$tree" cat-file --batch-check='%(objectname)' 2>/dev/null | awk '/ missing$/ { $0 = "missing" } { l = l " " $0 } NR % 5 == 0 { print l; l = "" }')
+  for at in "${!when[@]}"; do [ "${ids[at + 1]:-}" = "${ids[0]}" ] && { TOOLS_BIN=$TOOLS/good.${when[at]}/$name; return 0; }; done
+  was=$(awk '$2 == "before" { print $3; exit }' <<< "$list"); next=$(awk '$2 == "after" { print $3; exit }' <<< "$list")
+  for d in $was $next; do
+    tools_quiet "$tree" "$TOOLS/good.$d/compiled" "$d" "$sha" "${p[@]}" && { TOOLS_BIN=$TOOLS/good.$d/$name; return 0; }
+  done
+  return 1
+}
+
 # tools_nearest <tree> <name>: TOOLS_SHA, the commit of the kept build of <name> nearest <tree>'s HEAD among those it holds, whenever
 # each was made; false where it holds none
 tools_nearest() {
@@ -846,6 +875,17 @@ if [ "${1:-}" = check ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
   tools_at "$TOOLS_REAL"
   tools_check "$2"
   exit 0
+fi
+
+# `kept-at <tree> <name> <commit>`: the path of the kept build of <name> that holds that commit's tool sources, for a measurement of an
+# older tool (`make callgrind`, `make hookbench AGAINST=`); with none, exit 1 and one line that names the nearest there is
+if [ "${1:-}" = kept-at ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
+  tools_cargo; tools_at "$TOOLS_REAL"
+  sha=$(git -C "$2" rev-parse --verify --quiet "$4^{commit}") || { echo "l7r-tools: $4 names no commit of $2" >&2; exit 1; }
+  tools_kept_at "$2" "$3" "$sha" && { printf '%s\n' "$TOOLS_BIN"; exit 0; }
+  if [ -n "$TOOLS_SHA" ]; then near="the nearest kept is ${TOOLS_SHA:0:10} ($(git -C "$2" log -1 --format=%cI "$TOOLS_SHA")): name that commit"; else near="no build is kept in $TOOLS"; fi
+  echo "l7r-tools: no kept $3 holds the tool sources of ${sha:0:10}, and none is compiled for a measurement; $near" >&2
+  exit 1
 fi
 
 # `wait <clone>`: a runner's query's refresh, run apart from the query (`tools_check`'s `ahead`)

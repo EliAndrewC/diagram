@@ -1,4 +1,5 @@
-// The bench, proven to fire: the prefilter, the four-way classification, the diff in both directions, and a baseline at a ref. The
+// The bench, proven to fire: the prefilter, the four-way classification, the diff in both directions, and a baseline that is develop's
+// kept guard of a ref. The
 // British forms are SPLIT so that the house-style guard cannot correct these cases as they are written, which would leave them testing
 // the American spelling they are meant to avoid.
 
@@ -149,7 +150,7 @@ fn the_command_line_names_what_it_cannot_do() {
     quiet();
     let dir = base("refusals");
     let all = [stub("x-hooks"), stub("gone-hooks")];
-    let ask = |words: &[&str]| answer(&dir, &strings(words), &all, &dir.join("projects"), "false");
+    let ask = |words: &[&str]| answer(&dir, &strings(words), &all, &dir.join("projects"));
     assert!(ask(&[]).stderr.contains("name a GUARD"));
     assert!(ask(&["nope"]).stderr.contains("no guard named nope"));
     assert!(ask(&["x"]).stderr.contains("no frozen corpus"));
