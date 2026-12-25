@@ -177,8 +177,7 @@ Depiction, or an `Entry:` path that is true only of some settlement forms (or ot
 a question resting only on such an item carries the same condition on `Entry:`, so References follow what is shown. Nothing
 else in the item changes: it is written as one standard text, never for one map. The knob and values are checked against the
 registered knobs when a page is written (`interactive/conditions.py`), and the checks read each item with its condition.
-(GM 2026-10-05: *"Could we make that kind of item still automatic but dependent on the "knobs" for a settlement in cases where
-that is relevant?"*)
+(GM 2026-10-05, `F319/request.md`, "Follow-up (GM, 2026-10-05, verbatim) - items that depend on a settlement's knobs")
 <!-- /generated: docs/guidance/maps/modals.md -->
 
 <!-- generated: docs/guidance/maps/modals/about.md -->
