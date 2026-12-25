@@ -14,6 +14,7 @@ mod carried;
 mod cdpath;
 mod class;
 mod git;
+mod git_run;
 mod make_dir;
 mod marks;
 mod moves;
@@ -34,6 +35,8 @@ pub use carried::fed_by;
 pub use class::classify;
 use class::{class_under, TREE_DIRS};
 pub use git::git_writes_a_file;
+pub use git_run::GitRun;
+use git_run::Runs;
 pub use marks::glob_is;
 pub use posix::normpath;
 use posix::{join, relpath};
@@ -655,6 +658,8 @@ pub struct Walk {
     pub final_dir: Option<String>,
     pub cd_into_main: bool,
     pub standing: &'static str,
+    // Every git command, a reading one too, with the repository it lands in, in the command's order.
+    pub gits: Vec<GitRun>,
 }
 
 // The effective directory through the command, and every write with where it lands, as the guards that read a walk's paths see it
@@ -705,6 +710,11 @@ fn walk_in(cmd: &str, start: Option<&str>, main: &str, home: &str, judge: Judge)
                     == (&t.path, &t.begun, t.class, t.how, t.into)
             }) {
                 walk.targets.push(t);
+            }
+        }
+        for g in more.gits {
+            if !walk.gits.contains(&g) {
+                walk.gits.push(g);
             }
         }
         walk.cd_into_main |= more.cd_into_main;
@@ -834,7 +844,7 @@ fn walk_text(
     let mut eff: Option<String> = start.map(str::to_owned);
     let mut hint = classify(eff.as_deref(), main); // where the shell was last known to be
     let (mut stack, mut targets, mut cd_into_main) = (Vec::new(), Vec::new(), false);
-    let (mut prev, mut unread) = (None::<String>, false);
+    let (mut prev, mut unread, mut gits) = (None::<String>, false, Runs::of(carried, &programs));
     let mut written: Vec<(String, Program)> = Vec::new(); // the scripts the command's own heredocs write
     let mut unsure = unsure::Unsure::at(start); // where else the shell may stand, a `cd` failed
     for piece in pieces {
@@ -882,6 +892,9 @@ fn walk_text(
         if moves {
             continue;
         }
+        let at = eff.as_deref();
+        let run = (seg.as_str(), &toks[..], upstream.as_deref());
+        gits.ran(run, &programs, &env, (home, at));
         let mut writes = writes_in(&seg, &programs, &env, home, eff.as_deref());
         let own = writes.len();
         // the `-c` program's write is the segment's first, as `writes_in` finds it
@@ -889,8 +902,6 @@ fn walk_text(
         // a Python program run from stdin is judged by the same reader as a `-c` program: a writer is a write where the shell
         // stands, and a read is no target. One the walk cannot read makes every `-c` read of the command a write where it stands,
         // since the program may be what writes
-        let at = eff.as_deref();
-        let run = (seg.as_str(), &toks[..], upstream.as_deref());
         let (stdin, script) = run_program(run, &programs, &mut written, &env, (home, at), judge);
         match stdin {
             Stdin::Unread => unread = true,
@@ -926,6 +937,7 @@ fn walk_text(
         final_dir: eff,
         cd_into_main,
         standing: classify(start, main),
+        gits: gits.found,
     }
 }
 

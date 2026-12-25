@@ -3,12 +3,12 @@
 
 use serde_json::json;
 
-use super::{decide, verdict};
+use super::{decide, verdict, Broken};
 use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
 
 fn v(cmd: &str) -> Option<&'static str> {
-    verdict(cmd, false)
+    verdict(cmd, None, false).map(|b| b.key())
 }
 
 #[test]
@@ -77,8 +77,11 @@ fn a_git_write_at_the_mount_is_refused_a_read_is_not_and_the_escape_lifts_it() {
         Some("host-git-write")
     );
     assert_eq!(v("git -C /host-l7r-repo log"), None);
-    assert_eq!(verdict("git -C /host-l7r-repo commit -a", true), None);
-    assert_eq!(verdict("git push -f", true), Some("force-push"));
+    assert_eq!(verdict("git -C /host-l7r-repo commit -a", None, true), None);
+    assert_eq!(
+        verdict("git push -f", None, true),
+        Some(Broken::History("force-push"))
+    );
 }
 
 #[test]
@@ -130,7 +133,7 @@ fn the_refusals_and_the_escape() {
     assert!(refused(&run("git rebase x"), "BLOCKED: a history rewrite"));
     assert!(refused(
         &run("git -C /host-l7r-repo add x"),
-        "BLOCKED: a git write against"
+        "BLOCKED (repo-safety): `git add` writes in /host-l7r-repo: the GM does"
     ));
     assert!(
         run("git -C /host-l7r-repo add x  # HOST_GIT_OK: a read misdetected by the guard")
@@ -140,7 +143,22 @@ fn the_refusals_and_the_escape() {
         &run("git -C /host-l7r-repo add x  # HOST_GIT_OK"),
         "with no reason"
     ));
+    // the mount's name for this repository is sent to its own path
+    assert!(refused(
+        &run("git -C /host-l7r-repo/diagram commit -m x"),
+        "Run it by its /diagram path"
+    ));
     assert!(run("ls").is_empty());
+    // a command naming nothing is judged where the session stands
+    let standing = |cwd: &str| {
+        let e = Event {
+            name: "PreToolUse".to_owned(),
+            input: json!({"tool_name": "Bash", "cwd": cwd, "tool_input": {"command": "git commit -m x"}}),
+        };
+        decide(&e, &Session::from_input(&e.input))
+    };
+    assert!(refused(&standing("/host-l7r-repo/setting"), "git commit"));
+    assert!(standing("/diagram").is_empty());
     let bare = Event {
         name: "PreToolUse".to_owned(),
         input: json!({}),

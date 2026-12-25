@@ -176,17 +176,14 @@ fn file_program(token: Option<&&str>, env: &Env, home: &str, eff: Option<&str>) 
         .map_or(Stdin::Unread, |text| Stdin::Program('\'', text))
 }
 
-// The program a heredoc word (`<<__py_h_<n>__`) carries.
+// The program a heredoc word (`<<__py_h_<n>__`) in `text` carries.
+pub(super) fn heredoc_carried<'a>(text: &str, programs: &'a [Program]) -> Option<&'a Program> {
+    let n = HEREDOC_WORD.captures(text)?.get(1)?.as_str();
+    programs.get(n.parse::<usize>().ok()?)
+}
+
 fn heredoc_program(token: &str, programs: &[Program]) -> Option<Stdin> {
-    let n = HEREDOC_WORD
-        .captures(token)?
-        .get(1)?
-        .as_str()
-        .parse::<usize>()
-        .ok()?;
-    programs
-        .get(n)
-        .map(|(q, body)| Stdin::Program(*q, body.clone()))
+    heredoc_carried(token, programs).map(|(q, body)| Stdin::Program(*q, body.clone()))
 }
 
 // The program a Python segment runs from stdin: its own heredoc or `< file`, else what a `cat` it is piped from (`upstream`)

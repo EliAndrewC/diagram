@@ -58,3 +58,16 @@
 - **Taken**: `git_write_refused` and `read_only_passes` stand as decided before the conversion, and the code is to follow, filed as 523 T59.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes, as `git -C /host-l7r-repo pull`, `git -C "/host-l7r-repo" commit` or `git --git-dir=/host-l7r-repo/.git commit` runs unrefused; harmless reads, and a commit in /diagram on the same line as an earlier `cd /host-l7r-repo`, are refused until escaped or retyped.
 - **Reopens**: the GM asks sessions to pull, fetch or prune in /host-l7r-repo for them, so that only the listed verbs are theirs alone (523 T59); a `stash list`, `tag -l` or `merge-base` a session ran in /host-l7r-repo is found to have changed the GM's repository (523 T59).
+
+## The repository a command lands in, not its words (2026-12-24, 523 T59)
+
+- **Weighed**: more verbs and spellings added to the two patterns, or the repository and the subcommand read from the command; a list of
+  git's writes, or of its reads; and what the repositories under the same path are to this decision.
+- **Taken**: the repository read, by the shell reader the tree guards share, and the reads listed, for `git_write_refused` and
+  `read_only_passes`: each form of write 522 T67 found passing is refused, and each harmless one it found refused passes. And
+  `gm_assistant_copy_passes`, since `two_routes` of `docs/process/GM_ASSISTANT_TREE_UNWRITTEN/` sends sessions to commit in a copy.
+- **Rejected**: a longer list of writes, which passes the next verb nobody thought of.
+- **Rejected**: every git write passed in a copy, since a linked work tree shares its branches and settings with the main tree.
+- **Rejected**: the other repositories under the path passed, since no source sends a session to write in one.
+- **Reopens**: a git command that only reads there refused, or a write there found to have passed; or gm-assistant's copies made somewhere
+  other than those two directories.

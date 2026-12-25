@@ -983,6 +983,7 @@ mod quotes;
 mod cdpath;
 mod commands;
 mod git_clone;
+mod git_run;
 mod layout;
 mod make_dir;
 mod scripts;

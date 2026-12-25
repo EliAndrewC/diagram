@@ -81,7 +81,9 @@ key	verdict	chars	guard	kind	by	over	head
 26b127bc3fa8f46e	BASELINE	747	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over lNr prints lines of <path> - the old
 26d741c632ced2dd	BASELINE	778	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over <path> prints lines of <path> - the old
 276084da33222382	PASS	619	review-round-hooks	refuse	ab27eab0ddbc290ad		BLOCKED: round N of TN's plan review. Nothing was dispatched. a tripwire
+280e9cfb59ece02a	PASS	438	repo-safety-hooks	refuse	af9cd2f4b39f724fb		BLOCKED (repo-safety): `git push` writes in <path>: the GM does all git
 281463ecff3e1cbf	PASS	734	workflow-hooks	refuse	message-check acc689af76ea64109		BLOCKED: check-wave unit uN - a guard of its type refused it:
+286afdd9c2cfb57a	PASS	372	repo-safety-hooks	refuse	af9cd2f4b39f724fb		BLOCKED (repo-safety): `git commit` writes in <path>: the GM does all git
 28ed2f967f9e8c01	PASS	322	builder-brief-hooks	refuse	a3900cbb5068a6ab1		BLOCKED (builder-brief): N TN's builder is sent as subagent_type "claude", so it
 2a0e76789d84a9f6	BASELINE	337	batching-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (batching): N of your last N turns were one quick call
 2a2cd98f2ecd1f7a	PASS	545	review-round-hooks	refuse	a00e29d0857cbd5d7		BLOCKED: feature N-fixture still carries the OLD value of something this change
@@ -159,7 +161,6 @@ key	verdict	chars	guard	kind	by	over	head
 480741f81d87d780	PASS	427	coordinator-hooks	refuse	a572e6506b6b06e14		BLOCKED: <path> - a generated file, so not the session's small doc
 48b78ea5504e1615	PASS	901	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: a newline inside a -m message. Use the heredoc form, whose
 48fca3e12a239881	PASS	828	context-cap-hooks	refuse	ab68d9b26b82fb555		BLOCKED: resuming builder N: its task TN has landed or is ticked.
-490c43edb1396388	PASS	739	repo-safety-hooks	refuse	af2a3c05966af4e2f		BLOCKED: a git write against <path> That is the GM's own repo,
 49844cdb0a2201eb	PASS	1156	feature-approval-hooks	refuse	ae8117787125e7c4f		BLOCKED: this would add a feature with open work the GM has
 4988726cd29b5d4d	PASS	633	coordinator-hooks	refuse	a572e6506b6b06e14		BLOCKED: <path> - a spec or plan is drafted by an agent,
 49c1fb1fde1b437d	PASS	589	agent-prefix-hooks	refuse	message-check ad036383878de34fe		BLOCKED: N characters of this prompt repeat an earlier `quote-check` dispatch's, from
@@ -200,6 +201,7 @@ key	verdict	chars	guard	kind	by	over	head
 56199eeebbf85704	PASS	541	spec-commit-hooks	refuse	a3081e5b4f012693e		BLOCKED: a spec-amend commit carries only its own feature's files. Outside feature
 5681abb8786bb16f	PASS	704	guard-file-hooks	refuse	message-check abbb8075fabe88f65		BLOCKED: <path> is a GUARD, not ordinary source. If the edit is
 56b83e387c7aacd3	PASS	968	clone-sync-hooks	refuse	a8aaf8dd775383c99		BLOCKED: the mirror <path> is carrying a commit GitHub main does not
+56e21f4ea1fe8170	PASS	369	repo-safety-hooks	refuse	af9cd2f4b39f724fb		BLOCKED (repo-safety): `git add` writes in <path>: the GM does all git
 58189f8e31fa941d	PASS	462	check-bundle-hooks	refuse	message-check aeb5890c3b0eeed94		BLOCKED: this `quote-check` dispatch points the agent at files IN the repository.
 58788f1c009dc664	PASS	1628	check-bundle-hooks	refuse	message-check a83c6cc7fb5c17b95		BLOCKED: N pop-ups owe modal-depiction together - send ONE agent on them
 593c109ea9d37431	BASELINE	479	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a glyph-check with no green gate for this content. A review
@@ -511,6 +513,7 @@ e309353372598056	PASS	288	builder-pool-hooks	refuse	a1123867c9f7f33c2		BLOCKED (
 e3f3133850c8c933	PASS	195	finished-run-hooks	notice	aac8bf188da9fe140		finished-run: `make quick` finished Ns ago: no make error in its output
 e4254281cd0c10ff	PASS	602	coordinator-hooks	refuse	a572e6506b6b06e14		BLOCKED: <path> - a whole-file Write, so not the session's small doc
 e4515d42a8c9fec3	PASS	405	escalation-hooks	refuse	message-check a86aec18df8c571c0		STANDING PROMISE, ITS CHECK NOT BACK: escalation-check, dispatched over N minutes ago,
+e45b80f7141037b2	PASS	228	repo-safety-hooks	refuse	a17679c056be5657b		BLOCKED (repo-safety): `git commit` writes in <path>: that is <path> under the
 e4aef2ff0fed1567	PASS	1001	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: a backtick span that bash will EXECUTE: `make done`. Inside double
 e57f48295dae5f44	PASS	422	pool-idle-hooks	block	a5dbeb83c6361b90c		pool-idle: hand-in N TN (N) waiting on the lane, and no watchdog
 e683b508f5ea6ebb	BASELINE	305	wakeup-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: ScheduleWakeup, and this guard could not establish that the session is
@@ -542,6 +545,7 @@ f423645fe5a68c8f	PASS	545	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-
 f4860b90ac7cb94a	PASS	922	main-tree-hooks	refuse	af2a3c05966af4e2f		BLOCKED: this command names a path inside the mirror and writes to
 f4b2f585ad205e9c	PASS	384	coordinator-hooks	refuse	a572e6506b6b06e14		BLOCKED: <path> - the coordinating session's own code changes go to a
 f4c2a3758dadc27a	BASELINE	195	house-style-hooks	notice	unreviewed - house-style's command notice, a family of 2 keys: 22 shown a session, 4,686 characters, under 2 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		House style was applied to this command for you (`colour` -> `color`).
+f4f5b16d1384785f	PASS	375	repo-safety-hooks	refuse	af9cd2f4b39f724fb		BLOCKED (repo-safety): `git pull` writes in <path>: the GM does all git
 f59bf215705c7eac	PASS	144	research-switch-hooks	refuse	a7d96724557e39ebb		BLOCKED: RESEARCH_OK with no reason given. Put one, two words or more,
 f602762c26146fe8	PASS	410	builder-brief-hooks	refuse	message-check a1ec2a2aee139b292		BLOCKED (builder-brief): a KIND=measurement brief orders a source edit:
 f6ab49d73ade2188	PASS	467	builder-brief-hooks	refuse	aa036e4763f6fd549		BLOCKED (builder-brief): a note under N TN's block asks its builder for

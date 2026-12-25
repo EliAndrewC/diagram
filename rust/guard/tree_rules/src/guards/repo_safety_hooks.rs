@@ -4,21 +4,16 @@
 // rewrite, which throws a paid verification away, its record being keyed by the commit tested; a git write against `/host-l7r-repo`, the
 // GM's own repository (file edits there are deliberately not blocked). The first two have no escape: "never" stops meaning never the
 // moment one exists. The mount guard takes `HOST_GIT_OK` with a reason, because a read-only operation misdetected as a write should not
-// strand a session. Heredoc bodies and quoted strings are payload, never commands. The first two rules read the command's words
-// (`rewrites.rs`), the mount's its text.
-
-use std::sync::LazyLock;
-
-use fancy_regex::Regex;
+// strand a session. Heredoc bodies and quoted strings are payload, never commands, but for those a shell runs. The first two rules read each
+// git call's words (`rewrites.rs`), the mount's the repository each lands in (`host.rs`).
 
 use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::log;
 use l7r_base::session::Session;
-use l7r_base::shape::strip_heredocs;
-use l7r_base::spelled::{before, names, WRAPPER_WORDS};
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 
+mod host;
 mod rewrites;
 
 // PROCESS: HOST_REPO_NO_GIT_WRITES.edits_pass
@@ -30,71 +25,36 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-// Where a command starts, and what may stand before its word. The prefix takes in the quoted placeholder too, or `FOO="bar" git -C
-// <mount> push`, whose quoted value is blanked, would stand at no command position and pass.
-const POS: &str = r"(?:^|[\n;|]|&&|\|\|)\s*";
-const PREFIX: &str = r"QUOTED\s+|[A-Za-z_][A-Za-z0-9_]*=\S*\s+";
-const HOST: &str = "/host-l7r-repo";
-const WRITES: &str = r"\b(?:commit|push|add|rm|mv|reset|revert|checkout|switch|restore|merge|rebase|cherry-pick|clean|stash|tag|am|apply)\b";
-
-fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+// What a command breaks.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum Broken {
+    // A force push or a rewrite, by its key in the firing log.
+    History(&'static str),
+    HostWrite(host::Hit),
 }
 
-fn at_pos(tail: &str) -> Regex {
-    // PROCESS: HOST_REPO_NO_GIT_WRITES.git_read_alike
-    // git by its name however spelled, behind any wrapper: `/usr/bin/git add`, `\git push` and `command git commit` are git
-    // commands too
-    re(&format!(
-        "{POS}(?:{WRAPPER_WORDS}|{PREFIX})*{}{tail}",
-        before("git")
-    ))
-}
-
-static QUOTED: LazyLock<Regex> = LazyLock::new(|| re(r#"'[^']*'|"[^"]*""#));
-// PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused
-// PROCESS: HOST_REPO_NO_GIT_WRITES.read_only_passes
-static MOUNT: LazyLock<[Regex; 2]> = LazyLock::new(|| {
-    [
-        at_pos(&format!(r"git\b[^\n;|&]*-C\s+{HOST}\S*[^\n;|&]*{WRITES}")),
-        re(&format!(r"cd\s+{HOST}\S*[^\n]*?\bgit\b[^\n;|&]*{WRITES}")),
-    ]
-});
-
-// PROCESS: HOST_REPO_NO_GIT_WRITES.git_read_alike
-// The command with its payload blanked: heredoc bodies, then quoted strings - but a quoted git (`"git" add x`), which is the command
-// word wherever the bare one would be.
-fn sanitized(cmd: &str) -> String {
-    let body = strip_heredocs(cmd);
-    let (mut out, mut from) = (String::new(), 0);
-    for m in QUOTED.find_iter(&body).map_while(Result::ok) {
-        out.push_str(&body[from..m.start()]);
-        let git = !m.as_str().contains(char::is_whitespace) && names(m.as_str(), "git");
-        out.push_str(if git {
-            m.as_str().trim_matches(['"', '\''])
-        } else {
-            " QUOTED "
-        });
-        from = m.end();
+impl Broken {
+    // The firing log's detail key.
+    fn key(&self) -> &'static str {
+        match self {
+            Self::History(rule) => rule,
+            Self::HostWrite(_) => "host-git-write",
+        }
     }
-    out + &body[from..]
 }
 
-// The rule the command breaks, or None; the mount rule only where the escape has not spoken.
-pub(crate) fn verdict(cmd: &str, escaped: bool) -> Option<&'static str> {
+// The rule the command breaks, the shell standing in `cwd`, or None; the mount rule only where the escape has not spoken.
+pub(crate) fn verdict(cmd: &str, cwd: Option<&str>, escaped: bool) -> Option<Broken> {
     if !cmd.contains("git") {
         return None;
     }
     if let Some(rule) = rewrites::broken(cmd) {
-        return Some(rule);
+        return Some(Broken::History(rule));
     }
-    // without the mount's path its patterns are not compiled, since compiling them costs milliseconds on every Bash call
-    if escaped || !cmd.contains(HOST) {
+    if escaped {
         return None;
     }
-    let c = sanitized(cmd);
-    let writes = MOUNT.iter().any(|r| r.is_match(&c).unwrap_or(false));
-    writes.then_some("host-git-write")
+    host::write(cmd, cwd, &l7r_base::env::var("HOME"), host::HOST).map(Broken::HostWrite)
 }
 
 const FORCE_PUSH: &str = "BLOCKED: git push --force.
@@ -127,21 +87,27 @@ What to do instead:
 
 No escape hatch.";
 
-const HOST_WRITE: &str = "BLOCKED: a git write against /host-l7r-repo.
-
-That is the GM's own repo, bind-mounted from their laptop. CLAUDE.md: \"From inside the container,
-never run `git commit` or `git push` against the mount.\" They do their own git there - a commit made
-from here appears on their machine as work they did not do.
-
-What IS allowed, and is not blocked:
-
-  - EDITING files there. The Note Intake Workflow exists to append to setting/l7r.md.
-  - READ-ONLY git: `git -C /host-l7r-repo log`, `diff`, `show`, `status`.
-
-If a read-only command was misread as a write, put HOST_GIT_OK in it with a note - and say what it
-false-positived on, because that is a bug in this hook.
-
-(rust/guard/tree_rules/src/guards/repo_safety_hooks.rs; CLAUDE.md \"Worktrees\")";
+// The refusal of a git write in the GM's repository. `/host-l7r-repo/diagram` is `/diagram` by another name, and its git goes by the
+// path the guards on this repository know.
+fn host_write(hit: &host::Hit) -> String {
+    let (sub, place) = (&hit.sub, &hit.place);
+    let what = if place.starts_with("/host-l7r-repo/diagram") {
+        "that is /diagram under the GM's mount. Run it by its /diagram path."
+    } else {
+        "the GM does all git there; reading (log, diff, show, status) passes.
+A change to gm-assistant: hand the wording over on an issue:
+  python3 ~/.claude/hooks/issue_watch.py open EliAndrewC/gm-assistant \"<title>\" < body.md"
+    };
+    let remote = if sub == "push" {
+        "A push naming no remote is judged against every remote: name yours.\n"
+    } else {
+        ""
+    };
+    format!(
+        "BLOCKED (repo-safety): `git {sub}` writes in {place}: {what}
+{remote}Misread, and it writes nothing there? HOST_GIT_OK=\"<what was misread>\" before the command."
+    )
+}
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let cmd = event
@@ -175,23 +141,24 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         }
         Escape::None => false,
     };
-    let Some(rule) = verdict(cmd, escaped) else {
+    let cwd = Some(field(&event.input, "cwd")).filter(|c| !c.is_empty());
+    let Some(broken) = verdict(cmd, cwd, escaped) else {
         return Vec::new();
     };
     log::fire(
         "repo-safety",
         "blocked",
         &shown,
-        rule,
+        broken.key(),
         &event.input,
         session,
     );
-    let text = match rule {
-        "force-push" => FORCE_PUSH,
-        "history-rewrite" => HISTORY,
-        _ => HOST_WRITE,
+    let text = match broken {
+        Broken::History("force-push") => FORCE_PUSH.to_owned(),
+        Broken::History(_) => HISTORY.to_owned(),
+        Broken::HostWrite(hit) => host_write(&hit),
     };
-    vec![Answer::Refuse(text.to_owned())]
+    vec![Answer::Refuse(text)]
 }
 
 #[cfg(test)]

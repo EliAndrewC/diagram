@@ -109,6 +109,26 @@ pub(super) fn cases() -> Vec<Case> {
             cmd("cd /host-l7r-repo && git add setting/l7r.md"),
             "blocked",
         ),
+        (
+            "a pull of the GM repo, by a verb and a path spelled another way",
+            cmd("git --git-dir=/host-l7r-repo/.git pull"),
+            "blocked",
+        ),
+        (
+            "a push into the GM repo from here",
+            cmd("git push /host-l7r-repo HEAD:main"),
+            "blocked",
+        ),
+        (
+            "this repository, by the mount's name for it",
+            cmd("git -C /host-l7r-repo/diagram commit -m x"),
+            "blocked",
+        ),
+        (
+            "a commit here after a look there",
+            cmd("cd /host-l7r-repo && git log -3; cd /diagram/.worktrees/b1 && git commit -m x"),
+            "ok",
+        ),
         // read-only git there is allowed
         (
             "git log on the GM repo",

@@ -45,9 +45,17 @@ pub fn git_args(head: &str) -> Option<(String, Vec<String>)> {
             break w;
         }
     };
-    let mut args = Vec::new();
+    let args = unredirected(it);
+    Some((sub, args))
+}
+
+// The words of a command with its redirects left out.
+pub(super) fn unredirected<S: AsRef<str>>(words: impl Iterator<Item = S>) -> Vec<S> {
+    let (mut it, mut args) = (words, Vec::new());
     while let Some(w) = it.next() {
-        let op = w.trim_start_matches(|c: char| c.is_ascii_digit() || c == '&');
+        let op = w
+            .as_ref()
+            .trim_start_matches(|c: char| c.is_ascii_digit() || c == '&');
         if op.starts_with(['<', '>']) {
             // a bare operator takes the next word as its file; `2>&1` and `>f` are whole
             if op.trim_start_matches(['<', '>', '&']).is_empty() {
@@ -57,7 +65,7 @@ pub fn git_args(head: &str) -> Option<(String, Vec<String>)> {
             args.push(w);
         }
     }
-    Some((sub, args))
+    args
 }
 
 // `args`' operands (all past a `--`) and its flags, `valued`'s taking the next word unless written `--name=value`.

@@ -314,7 +314,7 @@ fn clone_name(repo: &str, bare: bool) -> Option<String> {
 //   name) and `--blob` write nothing.
 // - `fetch` (`--dry-run` and `-n`, which is `--no-tags`, included), `notes`, `update-ref` and `symbolic-ref` write `.git` alone
 //   in every form, so they reach `git_output`, which finds no write for them.
-fn git_tree(sub: &str, args: &[&str]) -> Option<Vec<Option<String>>> {
+pub(super) fn git_tree(sub: &str, args: &[&str]) -> Option<Vec<Option<String>>> {
     let valued = GIT_VALUED
         .iter()
         .find(|(s, _)| *s == sub)

@@ -652,6 +652,19 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T59": {
+   "section_sha256": "47bbd67aea018afc82884db0b9834a5fc7b4665189f730a563845844194caf02",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:523-lane-builder-followups-14#T59@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T59's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -855,6 +868,12 @@
   },
   "### T47 repair r714 (snapshot check-3916 red in rust/guard/src/lib.rs test)": {
    "sha256": "73a9d401ebf95f170b6150950bbe0dadbb8596be879f53b9b773481714f2a717",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T59 Approach (checklist part A)": {
+   "sha256": "29adaa5b0ce5eea274156bc4b1319e2a62cee247f2a596a6d87f0c587f49070c",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -2301,6 +2320,224 @@
      "ruling": "LEGITIMATE",
      "why": "A known defect is left out of this repair, so it is a narrowing. The GM's rule is that a step's known defects are fixed before the next step begins, not that each is fixed in the landing that found it: this one is recorded with its method, filed as its own task and given a place in the order. The block states it has another cause and that the new row adds none of the 21, and FR-001 has each task worked as its own line says. Ruled on the block's own statements: the bundle does not show 527 T45, what 527 T31 is, or whether the snapshot runs the full messages check. If the snapshot does run it, item 1's goal (the snapshot green again) is not met until 527 T45 lands, and this ruling does not cover calling T47's goal met before then."
     }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T59 (the guard over the GM's repository reads where a git command lands, not the command's words)",
+    "### T59 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "the repository comes from the shared walk's new list of git commands",
+     "class": "within",
+     "why": "The task line asks for the repository each git command lands in."
+    },
+    {
+     "id": "D1-unknown",
+     "summary": "a place the walk cannot know passes; a known start of one is judged",
+     "class": "narrowing",
+     "why": "The place is not to be had from the command, and refusing every unknown place would stop reads and work elsewhere, which the line also forbids. The known start is judged.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "D2",
+     "summary": "reading forms are listed, any other subcommand is a write, HOST_GIT_OK the way out",
+     "class": "within",
+     "why": "Covers every git write, and passes the harmless forms the line names."
+    },
+    {
+     "id": "D3",
+     "summary": "a push to a path or file:// address, and clone/init, are judged at the target",
+     "class": "within",
+     "why": "The line names a push's target and init."
+    },
+    {
+     "id": "D4-commit",
+     "summary": "a commit in a separate copy of gm-assistant under .worktrees/ or .clones/ passes",
+     "class": "narrowing",
+     "why": "The line asks for this ruling and says two_routes sends a session to make that commit. Ruled on the bundle's account of the card.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "D4-make",
+     "summary": "making, moving or removing the copy passes (clone, worktree add/move/remove)",
+     "class": "narrowing",
+     "why": "Implied by the route: no commit can be made in a copy that cannot be made.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "D4-shared",
+     "summary": "every git write passes in a copy that is a linked worktree of the GM's main tree, repository-wide ones included",
+     "class": "narrowing",
+     "why": "The plan makes copies with git worktree add, and such a copy is not its own repository: its refs, config and objects are the main tree's. Run in scratch 2026-12-24: from a linked worktree, branch -D, config and update-ref refs/heads/main each changed the main repository. The reason given (a session is sent to commit there) covers a commit, not these, and they are verbs the line lists as let through. Clears by judging a write to shared refs or config at the repository it lands in, or by naming the card's words that allow them.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "D4-rest",
+     "summary": "gm-assistant's main tree, the other repositories and /host-l7r-repo/diagram stay refused",
+     "class": "within",
+     "why": "This is the rule itself."
+    },
+    {
+     "id": "D5",
+     "summary": "the refusal names the command and place, drops the stale sentence and gives what to do",
+     "class": "within",
+     "why": "The line asks for the text to be mended."
+    },
+    {
+     "id": "Left-payload",
+     "summary": "git inside a quoted program or script stays unread",
+     "class": "narrowing",
+     "why": "Already decided by git_read_alike as the plan cites it; the line does not ask for it.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "Left-push-name",
+     "summary": "a push to a remote's name is judged only where it runs",
+     "class": "narrowing",
+     "why": "The reason given is that the text does not hold the address, but the repository found does (git remote get-url --push), so it is not impossible, and reading words instead of where a command lands is the fault being fixed. With D4 it opens a way in: a copy cloned by path from the main tree has that tree as origin. Run in scratch 2026-12-24: git push origin HEAD:refs/heads/x from such a clone wrote the branch into the source repository. Clears by resolving the remote's address where the repository is known and judging it as D3 does, or by naming the card's words that send a session to push there.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "Left-force",
+     "summary": "the force-push and rewrite patterns are not touched",
+     "class": "within",
+     "why": "They belong to the other decision; the line names the two mount patterns."
+    },
+    {
+     "id": "Sites",
+     "summary": "no_branch_hooks.rs is left to 524 T09",
+     "class": "within",
+     "why": "Another guard, already filed; the line names repo_safety_hooks.rs."
+    },
+    {
+     "id": "A",
+     "summary": "the checklist: goal, order, exits, measure of done",
+     "class": "within",
+     "why": "Restates the line and adds no limit of its own."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T59 (the guard over the GM's repository reads where a git command lands, not the command's words)",
+    "### T59 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-walk",
+     "summary": "the repository, subcommand and words come from the shared shell walk",
+     "class": "within",
+     "why": "the task line asks for the repository each git command lands in, not the path's words; every spelling it lists is covered"
+    },
+    {
+     "id": "D1-unknown",
+     "summary": "a place the walk cannot know passes; a known start of one is judged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "unchanged since round 1: what the text does not hold cannot be read before the command runs, and refusing every unknown place would stop harmless commands, which the task forbids too"
+    },
+    {
+     "id": "D2-verbs",
+     "summary": "reading forms are listed; any other subcommand is a write, with HOST_GIT_OK as the way out",
+     "class": "within",
+     "why": "git_write_refused covers every git write; the line's harmless forms (stash list, tag -l, merge-base, log) are reads and pass"
+    },
+    {
+     "id": "D3-push-target",
+     "summary": "a push is judged at its target: a path or file:// address as written, a remote's name by the addresses the repository gives",
+     "class": "within",
+     "why": "the line names a push's target as a way through; this closes round 1's Left-push-name, asked of any push whether or not the command names the mount"
+    },
+    {
+     "id": "D3-push-default",
+     "summary": "a push naming no target is judged by every remote's address, so it is refused where any remote is the GM's repository even if the default is another",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "it can stop a push that would go elsewhere, but the default turns on the branch and config at the time the push runs, which an earlier command on the same line can change, so reading one default beforehand would let a write through; naming the remote passes, and misread_escape covers the rest"
+    },
+    {
+     "id": "D3-named-place",
+     "summary": "clone, init and a config of a named file are judged at the place they name",
+     "class": "within",
+     "why": "that is where they write"
+    },
+    {
+     "id": "D4-clone",
+     "summary": "every write that stays in a separate clone of gm-assistant under .worktrees/ or .clones/ passes; its pushes are judged at their target",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "two_routes sends a session to commit there and the task line names the refusal of it as a fault; a clone has its own refs and config, so nothing reaches the GM's"
+    },
+    {
+     "id": "D4-linked",
+     "summary": "in a linked work tree only the commands on its own files, index and HEAD pass; branch -D, config, update-ref, tag, fetch, gc, push and any other write are judged at the main tree and refused",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "closes round 1's D4-shared: what passes is what committing in the copy takes, which two_routes asks for, and the repository-wide writes are refused"
+    },
+    {
+     "id": "D4-make",
+     "summary": "making, moving or removing a copy passes (clone into it; worktree add, move, remove run in gm-assistant)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "as round 1: the route to a separate copy cannot be taken without making one. The reason reaches the copy and its new branch, not worktree add -B resetting a branch that already exists"
+    },
+    {
+     "id": "D4-rest",
+     "summary": "gm-assistant's main tree, the repositories beside it and /host-l7r-repo/diagram stay refused",
+     "class": "within",
+     "why": "the rule as decided, and the ruling on nested repositories the line asks for"
+    },
+    {
+     "id": "D5-message",
+     "summary": "the refusal names the command and place, drops the gone CLAUDE.md sentence and gives the routes",
+     "class": "within",
+     "why": "the line asks for the text to be mended"
+    },
+    {
+     "id": "Left-payload",
+     "summary": "git inside a quoted program or a script stays unread",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "unchanged since round 1: the guard's own decision already says so (git_read_alike and why.md, as the plan cites them), and the line lists no such command"
+    },
+    {
+     "id": "Left-rewrite",
+     "summary": "the force-push and rewrite patterns are not touched",
+     "class": "within",
+     "why": "they belong to another decision and the line does not name them"
+    },
+    {
+     "id": "Other-sites",
+     "summary": "no_branch_hooks.rs is left to 524 T09, open",
+     "class": "within",
+     "why": "the line names repo_safety_hooks.rs alone, and the other guard's fault is already filed"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T59 (the guard over the GM's repository reads where a git command lands, not the command's words)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:523-lane-builder-followups-14#T59@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T59's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T59"
    ]
   }
  ]

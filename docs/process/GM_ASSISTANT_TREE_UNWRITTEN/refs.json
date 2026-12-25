@@ -31,6 +31,7 @@
     }
   ],
   "named_by": [
+    "docs/process/HOST_REPO_NO_GIT_WRITES/history.md",
     "docs/process/HOST_REPO_NO_GIT_WRITES/refs.json",
     "docs/process/HOST_REPO_NO_GIT_WRITES/why.md",
     "docs/process/audits/citation-trials/522-T06.md",

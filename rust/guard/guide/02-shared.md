@@ -56,3 +56,4 @@ A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 | `shared/base/src/signal.rs` | a signal sent: kill(2) to a process or a group above pid 1 - never 0, 1 or past `i32`, never a `kill` program - a refusal said once on stderr (468 T190); every sender in the guard and the gate's crates goes through it |
 | `shared/records/src/features/task_view.rs` | (498 T07, T23) a task that is a file of its own read as a list's `line` and a plan's `section`, and written: `file_of` finds it, `set_field` a header's field, `notes_of` and `with_notes` its folded notes, `place_in` the file's line of a finding |
 | `shared/records/src/features/task_diff.rs` | (498 T23) `as_lines`: a `git log -p --no-renames` with a task's file added or removed read as its line added or removed; every reader of filings and ticks in git's history takes it |
+| `shared/tree_walk/src/tree/git_run.rs` | `Walk::gits` (523 T59): each git command with the repository it lands in |

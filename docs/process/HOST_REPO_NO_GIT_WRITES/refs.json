@@ -23,18 +23,6 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
-      "citation": "// PROCESS: HOST_REPO_NO_GIT_WRITES.git_read_alike"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
-      "citation": "// PROCESS: HOST_REPO_NO_GIT_WRITES.git_read_alike"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
-      "citation": "// PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
       "citation": "// PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused"
     },
     {
@@ -42,7 +30,19 @@
       "citation": "// PROCESS: HOST_REPO_NO_GIT_WRITES.misread_escape"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/host.rs",
+      "citation": "// PROCESS: HOST_REPO_NO_GIT_WRITES.git_read_alike"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/host.rs",
+      "citation": "// PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/host.rs",
+      "citation": "// PROCESS: HOST_REPO_NO_GIT_WRITES.gm_assistant_copy_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/host.rs",
       "citation": "// PROCESS: HOST_REPO_NO_GIT_WRITES.read_only_passes"
     },
     {
@@ -79,6 +79,8 @@
     "docs/records/measurements/2026-12-24/citation-trials/HOST_REPO_NO_GIT_WRITES.md",
     "docs/records/review-ledger/2026-12-108.md",
     "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+    "rust/guard/tree_rules/src/guards/repo_safety_hooks/host.rs",
+    "rust/guard/tree_rules/src/guards/repo_safety_hooks/host/tests.rs",
     "rust/guard/tree_rules/src/guards/repo_safety_hooks/tests.rs",
     "scripts/container/builder/common.md",
     "scripts/container/page-session-rules.md"
@@ -87,6 +89,10 @@
     {
       "file": "docs/process/HOST_REPO_NO_GIT_WRITES/CLAUDE.md",
       "name": "docs/process/HISTORY_NEVER_REWRITTEN"
+    },
+    {
+      "file": "docs/process/HOST_REPO_NO_GIT_WRITES/history.md",
+      "name": "docs/process/GM_ASSISTANT_TREE_UNWRITTEN"
     },
     {
       "file": "docs/process/HOST_REPO_NO_GIT_WRITES/history.md",
@@ -176,10 +182,6 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
-      "rule": "HOST_REPO_NO_GIT_WRITES.git_read_alike"
-    },
-    {
-      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
       "rule": "HOST_REPO_NO_GIT_WRITES.git_write_refused"
     },
     {
@@ -187,7 +189,31 @@
       "rule": "HOST_REPO_NO_GIT_WRITES.misread_escape"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/host.rs",
+      "rule": "HOST_REPO_NO_GIT_WRITES.git_read_alike"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/host.rs",
+      "rule": "HOST_REPO_NO_GIT_WRITES.git_write_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/host.rs",
+      "rule": "HOST_REPO_NO_GIT_WRITES.gm_assistant_copy_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/host.rs",
+      "rule": "HOST_REPO_NO_GIT_WRITES.read_only_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/host/tests.rs",
+      "rule": "HOST_REPO_NO_GIT_WRITES.git_write_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/host/tests.rs",
+      "rule": "HOST_REPO_NO_GIT_WRITES.gm_assistant_copy_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/host/tests.rs",
       "rule": "HOST_REPO_NO_GIT_WRITES.read_only_passes"
     },
     {
