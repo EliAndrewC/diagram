@@ -31,7 +31,7 @@ const PLAN: &str = "# Plan - feature 900, the flow test's feature\n\n## Task sec
 const SUBJECT: &str =
     "MODE 4: PLAN REVIEW of one task's section - feature 900-flow, task T01 (the flow's first task)";
 
-// `make task-move F=900 TO=901` filed onto `staging` as `make file-staged` files it, 900's directory then removed where `removed` (kept,
+// `make task-move F=900 TO=901`, where 900 is kept a task of its own file ([`FILE`]) moved with its T01, filed onto `staging` as `make file-staged` files it, 900's directory then removed where `removed` (kept,
 // its old boxes stand ticked `Withdrawn`, as the move's own push has them); the pool tree brought to that tip. Returns 900 T01's new
 // (feature, task) and the commit before the move.
 fn moved_onto_staging(w: &World, removed: bool) -> (String, String, String) {
@@ -49,9 +49,19 @@ fn moved_onto_staging(w: &World, removed: bool) -> (String, String, String) {
         &["worktree", "add", "-q", "--detach", &at, STAGING],
     );
     put(&moving, &format!("{SPEC}/plan.md"), PLAN);
-    let sha = l7r_base::sha256::hex(task_sections(PLAN)["T01"].as_bytes());
-    let record = serde_json::json!({"feature": "900-flow", "tasks": {"T01":
-        {"section_sha256": sha, "verdict": "CLEAR", "reviewed": "2026-12-18"}}});
+    if !removed {
+        put(&moving, &format!("{SPEC}/tasks/F900.T07.md"), FILE);
+    }
+    let plan = l7r_records::features::archive::plan_parts::full(&moving.join(SPEC));
+    let reviews: serde_json::Map<String, serde_json::Value> = task_sections(&plan)
+        .into_iter()
+        .map(|(task, text)| {
+            let sha = l7r_base::sha256::hex(text.as_bytes());
+            let review = serde_json::json!({"section_sha256": sha, "verdict": "CLEAR", "reviewed": "2026-12-18"});
+            (task, review)
+        })
+        .collect();
+    let record = serde_json::json!({"feature": "900-flow", "tasks": reviews});
     put(
         &moving,
         &format!("{SPEC}/plan-review.json"),
@@ -138,6 +148,9 @@ fn moved_box(w: &World, removed: bool) -> (String, String, String) {
     (feature, task, before)
 }
 
+// 900's own file of a task, reviewed as [`PLAN`] is.
+const FILE: &str = "---\nid: F900.T07\ntitle: a task of one file\nkind: mechanism/tooling\nwaits-on: F900.T01\n---\n\nReviewed before the move.\n";
+
 // The push's plan gate over what `tree` holds since `before`: no task held for its review.
 fn gate_passes(tree: &Path, before: &str) {
     let range = format!("{before}...HEAD");
@@ -202,10 +215,22 @@ fn a_moved_task_named_by_its_old_reference_is_started_handed_in_landed_and_pushe
 }
 
 // The move's own push: 900's directory kept with its boxes ticked `Withdrawn ...: moved to 901 T<n>` and its T01 section still in its
-// plan.md, which the push's plan gate answers for in 901, never in 900. The road after the move is the case's above.
+// plan.md, which the push's plan gate answers for in 901, never in 900. A task of its own file goes by
+// the same road. The road after the move is the case's above.
 #[test]
 fn a_move_that_keeps_the_closing_feature_s_directory_passes_the_push_s_plan_gate() {
     let w = World::new("flow-moved-kept");
     let (_, _, before) = moved_box(&w, false);
     gate_passes(&w.tree, &before);
+    // the task of its own file is one in 901, found by its old name, and closed in 900
+    let at = l7r_records::features::lookup::At::Tree(&w.tree);
+    let found = l7r_records::features::lookup::task(at, "F900.T07").unwrap();
+    assert!(found.open && found.path.starts_with(&format!("{TO}/tasks/F901.")));
+    let text = std::fs::read_to_string(w.tree.join(&found.path)).unwrap();
+    let (_, first) = by_old(&w.tree);
+    assert!(
+        text.contains(&format!("waits-on: F901.{first}\nmoved-from: F900.T07\n")),
+        "{text}"
+    );
+    assert!(w.tree.join(SPEC).join("tasks/closed/F900.T07.md").is_file());
 }
