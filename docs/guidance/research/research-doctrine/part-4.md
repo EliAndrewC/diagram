@@ -12,6 +12,7 @@ auto-loads when a session edits the record; the archive and the download list ar
 
 <!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.starts_refused -->
 <!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.escape_with_reason -->
+<!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.stage_end_lists -->
 - A question about how a place was built, farmed, planted or lived in is a RESEARCH question. Run
   the search pass (the `research-pass` agent runs one) before asking the GM and before writing "guess". Where the
   record is silent on a choice, take a knob or the easier route and say which; an ask that does reach the GM says what was searched and found. A NEW rendering decision may

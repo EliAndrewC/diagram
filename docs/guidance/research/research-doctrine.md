@@ -137,6 +137,8 @@ counts as a readable source, when a guess may be recorded, how a two-form findin
   <!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.starts_refused -->
   <!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.thrown_with_reason -->
   <!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.escape_with_reason -->
+  <!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.boxes_answered -->
+  <!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.stage_end_lists -->
   **Restated 2026-11-25 (feature 451 T244): a RESEARCH SWITCH.** The GM, `F451/request.md`, "2026-11-25: the task time breakdown (451 T243)". So `docs/settings/switches.json` carries `research`, `open` (the rules above) or `deferred` (`make
   research-deferred REASON=` / `make research-open REASON=`, `make switches` shows it). While it is
   `deferred`: every new decision is drawn UNRESEARCHED, the foundational and likely-wrong ones too; a port

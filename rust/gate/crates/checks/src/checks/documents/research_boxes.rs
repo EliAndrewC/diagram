@@ -75,6 +75,7 @@ fn violations(text: &str, feature: u32, at: &str) -> Vec<String> {
         }
         for b in &boxes {
             let open = format!("- [ ] {b}");
+            // PROCESS: RESEARCH_WAITS_ON_SWITCH.boxes_answered
             // a box answered `deferred: UNRESEARCHED` on its line is answered, whatever the research switch says now
             let deferred = body
                 .lines()
@@ -186,6 +187,7 @@ mod tests {
         assert!(violations(&four.replace("  - [x] quote-check confirmed", ""), 193, "").is_empty());
     }
 
+    // Asserts RESEARCH_WAITS_ON_SWITCH.boxes_answered.
     // A box answered `deferred: UNRESEARCHED` on its line is answered, whatever the research switch says now: a task ticked while research was
     // deferred stays green once the switch reopens.
     #[test]

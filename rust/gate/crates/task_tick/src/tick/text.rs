@@ -155,6 +155,7 @@ pub fn tick(text: &str, task: &str, note: &str, boxes: bool) -> Result<(String, 
     Ok((new, first))
 }
 
+// PROCESS: RESEARCH_WAITS_ON_SWITCH.boxes_answered
 // Why `task` may not be ticked: a `research: physical` task with a research box unticked, unless this tick ticks them (`--boxes`). Without
 // this only the gate's research-box test sees it, after the push, on the next landing.
 //

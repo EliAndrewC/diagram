@@ -1,4 +1,4 @@
-While the GM has put research off, no search pass and no research page session starts unasked
+While the GM has put research off, no search pass or research page session starts unasked, and work lands without one
 
 The switch is the `research` entry of `docs/settings/switches.json`, `open` or `deferred`; `make switches` shows it.
 
@@ -6,6 +6,12 @@ The switch is the `research` entry of `docs/settings/switches.json`, `open` or `
   `make page-session` are refused, the refusal naming the switch, its reason and `make research-open`. Instead of a search
   pass, draw the decision as a best guess labeled `UNRESEARCHED`, which `make research-backlog` lists for later; a page session
   waits until the GM turns to research and `make research-open` reopens it.
+- `boxes_answered`: while it is `deferred`, a research box of a `research: physical` task whose search did not run stays unticked and is
+  answered `deferred: UNRESEARCHED` on its own line; `make tick` takes that, `BOXES=1` or not. While it is `open`, `make tick`
+  refuses the answer, with no escape: run the search and tick the box, or, where the GM defers research, throw the switch first. A
+  task ticked on the answer stays good once research reopens.
+- `stage_end_lists`: while it is `deferred`, the end of a port stage lists the `UNRESEARCHED` items the stage touched (`make
+  research-backlog STAGE=<stage>`) and searches none of them; while it is `open`, it searches them. No tool holds a session to it.
 - `open_is_silent`: while it is `open` nothing is refused. A record with no `research` entry, or a malformed one, reads `open`.
 - `missing_record_refused`: where the tree whose record is read (`coordinator_record`) is a tree of this project and holds no
   `switches.json` at all, the same two starts are refused; the file missing from any other tree refuses nothing. Instead, restore

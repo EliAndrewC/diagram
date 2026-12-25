@@ -9,6 +9,15 @@ command runs, so a command that only mentions `page-session`, a search of the Ma
 `check-wave` unit is put through the same hooks as a dispatch; whether that workflow takes a `research-pass` at all, in either
 state, is `docs/process/AGENT_WAVE_THROUGH_WORKFLOW/`'s to say.
 
+`boxes_answered` leaves the box unticked because a tick would say a search ran. The answer counts for every box on its line and for no
+other line. While research is open it is refused because the search can then run. The gate's test of ticked tasks takes the
+answer whatever the switch says, so that a task ticked during a deferral does not turn red when research reopens; so it cannot tell
+an answer written while research was open, which `make tick` alone refuses. `make tick` reads the switch's record in the tree it
+runs in, not the coordinator's, so it can miss a throw that tree does not hold yet; no source says why.
+
+`stage_end_lists` is there because a stage's end is where the backlog is otherwise searched, so a deferral that left it out would have
+started those searches. It stops at listing so that what is owed is still seen. No source says why no tool holds it.
+
 `open_is_silent` reads a broken entry as `open` because that is the state in which the research rules bind
 (`docs/process/switches.md`).
 

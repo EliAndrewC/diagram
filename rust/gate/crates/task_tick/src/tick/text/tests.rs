@@ -84,6 +84,7 @@ fn an_open_research_box_refuses_a_physical_task_unless_this_tick_ticks_it() {
     );
 }
 
+// Asserts RESEARCH_WAITS_ON_SWITCH.boxes_answered.
 // While the research switch is deferred, a box answered `deferred: UNRESEARCHED` on its own line is no refusal and is not ticked by
 // `BOXES=1` (a tick would say a pass ran); while it is open, the answer is refused, `BOXES=1` or not, naming the switch.
 #[test]

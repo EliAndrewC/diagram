@@ -6,8 +6,8 @@
   while research is deferred.
 - **Taken**: a `research` entry beside the claims and port switches, with `starts_refused`, `open_is_silent`, `thrown_with_reason` and
   `escape_with_reason`. The exception does not stand while research is deferred (why.md, `escape_with_reason`). What a physical task's
-  boxes answer and what a port stage's end does while research is deferred came in the same task; no decision owns either yet (524 T73
-  is to place them). The guard as first landed (b3c3b90400) also had a session with a tree of its own read that tree's record, which
+  boxes answer and what a port stage's end does while research is deferred came in the same task, and were placed here later (S1402,
+  below). The guard as first landed (b3c3b90400) also had a session with a tree of its own read that tree's record, which
   451 T244's line does not mention; since 463 T003 (2026-12-01, below) that stands in the older layout alone.
 - **Rejected**: a broken file that reads `deferred`: it would put research off with nobody told (`docs/process/switches.md`).
 - **Reopens**: more than 1 in 5 of the decisions drawn `UNRESEARCHED` in the last deferral changing a map visibly once searched (a
@@ -46,3 +46,17 @@
 - **Taken**: `thrown_with_reason` says where to run the commands. Until the code refuses another tree (S91) nothing holds a session to
   it.
 - **Reopens**: a session that has to throw the switch from a tree of its own.
+
+## 2026-12-25: the research boxes and a port stage's end placed here (S1402)
+
+- **Weighed**: which decision owns two behaviors 451 T244 built with the switch and no card named (524 T48 found them), by
+  `docs/process/placement-checklist.md`: this one, `TASK_TICK_BRANCH`, `PLAN_REVIEWED_BEFORE_TICK`, `MAPS_FOLLOW_RESEARCH_UNASKED`, or an ident
+  of its own for either.
+- **Taken**: this one for both, as `boxes_answered` and `stage_end_lists`, neither behavior changed. The stage's end is the same rule at
+  another moment: no search starts unasked while research is off. The boxes are weighed together with it: were searches not held
+  back, no box would need the answer. The summary now says that work lands without a search.
+- **Rejected**: `TASK_TICK_BRANCH`: it rules where a task counts as done and which step ticks it, not what its boxes must say.
+- **Rejected**: `PLAN_REVIEWED_BEFORE_TICK`: it holds a tick to its plan's review; the boxes share only the command.
+- **Rejected**: `MAPS_FOLLOW_RESEARCH_UNASKED`: it rules what a map does with a finding, and here no search has run.
+- **Rejected**: an ident of its own for either: one decision fits both.
+- **Reopens**: a state of the switch beside `open` and `deferred`; or research boxes asked of a task that is not `research: physical`.

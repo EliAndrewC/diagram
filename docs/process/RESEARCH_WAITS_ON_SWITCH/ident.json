@@ -1,6 +1,6 @@
 {
   "label": "RULED",
-  "summary": "While the GM has put research off, no search pass and no research page session starts unasked",
+  "summary": "While the GM has put research off, no search pass or research page session starts unasked, and work lands without one",
   "values": [],
   "triggers": [
     {"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log GUARD=research-switch shows"},
@@ -9,12 +9,15 @@
   "enforcement": [
     {"kind": "tool", "what": "rust/guard/tree_rules/src/guards/research_switch_hooks.rs refuses a research-pass dispatch and make page-session while the switch is deferred or its record is missing"},
     {"kind": "tool", "what": "rust/guard/shared/lane_facts/src/switches.rs reads the switch, a malformed entry as open"},
+    {"kind": "tool", "what": "rust/gate/crates/task_tick/src/tick/text.rs takes a box answered deferred: UNRESEARCHED while research is deferred and refuses it while open; rust/gate/crates/checks/src/checks/documents/research_boxes.rs passes a ticked task holding one"},
     {"kind": "tool", "what": "rust/gate/crates/ci/src/ci/switches.rs throws the switch, refused without a reason"}
   ],
   "self_assessment": [
     {"kind": "tool", "what": "the deferrals and their length, and the guard's refusals and escapes, counted by the commands in a run's commands.txt"}
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/task_tick/src/tick/text/tests.rs", "why": "how a tick rewrites a task's lines, its other refusals and the box rule that stands whatever the switch says; the answered box is asserted beside them"},
+    {"tests": "rust/gate/crates/checks/src/checks/documents/research_boxes.rs", "why": "which boxes a ticked physical task owes and which files the scan reads, whatever the switch says; the answered box is asserted beside them"},
     {"tests": "rust/gate/crates/ci/src/ci/switches/tests.rs", "why": "the claims and port switches, the idle timer's mark, the knobs and how the show and the command line answer; the throw's reason is asserted beside them"},
     {"tests": "rust/guard/shared/lane_facts/src/switches/tests.rs::a_thrown_entry_reads_with_its_reason", "why": "the reading of an entry's fields, which the guard's tests assert as a refusal"}
   ]
