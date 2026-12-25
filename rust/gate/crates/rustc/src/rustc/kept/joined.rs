@@ -99,6 +99,7 @@ fn built(world: &World, cmd: &str, group: &[Owed<'_>]) -> bool {
     args.extend(group.iter().flat_map(|(_, name, _)| ["-p", name]));
     let (words, mut env) = cargo_call(world, &args, crates[0], &[], None);
     let slot = slot::around_as(world, step, &crates, &words, &mut env);
+    world.shared.wrap(world, &words, &mut env);
     let began = SystemTime::now();
     let ran = keeping(&tolds, &mut || {
         run_in(Some(&world.root), &world.cargo, &words, &env)

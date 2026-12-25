@@ -103,3 +103,14 @@
 - **Rejected**: the `cfg`: a builder's own guard is now built with `test-env` on, and would have read none of the process's environment.
 - **Taken**: the flag, `rust/guard/shared/base/src/env.rs`; `one_feature_set`'s scan refuses the `cfg` elsewhere, for either feature.
 - **Reopens**: a program on the guard's shared crates that must be built without the tests' features.
+
+## A task's first build shares other trees' compiles, on trial (2026-12-25, S1527)
+
+- **Weighed**: sccache's compiles run by its server, or by the wrapper cargo starts; one server for all trees, or one a run; the cache for
+  every build, or a task's first.
+- **Rejected**: the server's compiles: they kept to the build's tokens too, but would be no descendant of cargo's.
+- **Rejected**: one server for all: its counts mix the trees', and the hit share decides the trial.
+- **Rejected**: every build: later ones save about what they lose
+  (`docs/records/measurements/2026-12-25/standalone-s158-shared-cache/results.md`).
+- **Taken**: `first_build_shared`. The tokens and the stop were measured first: `docs/records/measurements/2026-12-25/standalone-s1527-shared-build/results.md`.
+- **Reopens**: S1572's day of hits; at 19% or less it is taken out.

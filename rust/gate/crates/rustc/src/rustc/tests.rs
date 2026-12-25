@@ -67,6 +67,7 @@ mod readers;
 mod room;
 mod runlock;
 mod same_code;
+mod shared;
 mod side;
 mod slot;
 mod specs;
@@ -138,6 +139,7 @@ fn world_at(root: &Path, target: &Path, cargo: String) -> World {
         cover_next: false,
         read: None,
         tmpfs: super::tmpfs::Tmpfs::off(),
+        shared: super::shared::Shared::default(),
     }
 }
 
@@ -652,6 +654,7 @@ fn the_real_cargo_tests_a_real_crate() {
         cover_next: false,
         read: None,
         tmpfs: super::tmpfs::Tmpfs::off(),
+        shared: super::shared::Shared::default(),
     };
     let got = answer(&world, "test", &[], false);
     assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);

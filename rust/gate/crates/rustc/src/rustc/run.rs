@@ -193,7 +193,11 @@ pub(super) fn cargo_seen(
     compiles: bool,
 ) -> (Ran, Option<PathBuf>) {
     let (all, mut env) = cargo_call(world, args, manifest, after, tmp);
-    let _slot = compiles.then(|| slot::around(world, &all, &mut env));
+    let _slot = compiles.then(|| {
+        let slot = slot::around(world, &all, &mut env);
+        world.shared.wrap(world, &all, &mut env);
+        slot
+    });
     run_seen(Some(&world.root), &world.cargo, &all, &env, bound)
 }
 

@@ -40,6 +40,7 @@
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/own_writes.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/own_writes/", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/pool.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
+    {"tests": "rust/gate/crates/rustc/src/rustc/tests/shared.rs", "why": "the compiler cache of a task's first build, RUST_BUILD_SETTINGS's rule, asserted there"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/stay.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/room.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/runlock.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},

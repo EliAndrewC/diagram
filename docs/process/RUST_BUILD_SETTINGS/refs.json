@@ -12,12 +12,18 @@
     {
       "file": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets.rs",
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.one_feature_set"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/shared.rs",
+      "citation": "// PROCESS: RUST_BUILD_SETTINGS.first_build_shared"
     }
   ],
   "named_by": [
     ".cargo/config.toml",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
+    "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+    "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/refs.json",
     "docs/process/audits/declined-rust-compile-levers.md",
     "docs/process/audits/first-attempt-lint-cover-reds.md",
@@ -31,7 +37,9 @@
     "rust/gate/crates/checks/src/checks/guard_deps/outside_sets.rs",
     "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs",
     "rust/gate/crates/review_worlds/Cargo.toml",
-    "rust/gate/crates/rustc/src/rustc/lint/rewrite.rs"
+    "rust/gate/crates/rustc/src/rustc/lint/rewrite.rs",
+    "rust/gate/crates/rustc/src/rustc/shared.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/shared.rs"
   ],
   "names": [
     {
@@ -45,6 +53,14 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "docs/records/measurements/2026-12-16/rust-compile-time/results.md"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "docs/records/measurements/2026-12-25/standalone-s1527-shared-build/results.md"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "docs/records/measurements/2026-12-25/standalone-s158-shared-cache/results.md"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
@@ -65,6 +81,14 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "S160"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S1527"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S1572"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
@@ -727,6 +751,14 @@
     {
       "file": "rust/gate/crates/review_worlds/Cargo.toml",
       "rule": "RUST_BUILD_SETTINGS.one_feature_set"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/shared.rs",
+      "rule": "RUST_BUILD_SETTINGS.first_build_shared"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/shared.rs",
+      "rule": "RUST_BUILD_SETTINGS.first_build_shared"
     }
   ]
 }

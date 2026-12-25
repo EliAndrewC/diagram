@@ -153,7 +153,8 @@ env_key() {
     # container again
     cat "${BASH_SOURCE[0]}" "$SKILL_DIR/scripts/container/chromium.pin" \
         "$SKILL_DIR/scripts/container/install-chromium.sh" "$SKILL_DIR/scripts/container/onnxruntime.pin" \
-        "$SKILL_DIR/scripts/container/install-onnxruntime.sh" 2>/dev/null | sha256sum | cut -d' ' -f1
+        "$SKILL_DIR/scripts/container/install-onnxruntime.sh" "$SKILL_DIR/scripts/container/sccache.pin" \
+        "$SKILL_DIR/scripts/container/install-sccache.sh" 2>/dev/null | sha256sum | cut -d' ' -f1
 }
 if [ "$ENSURE" = 1 ]; then
     in_container || exit 0
@@ -215,6 +216,8 @@ check_all() {
     _t "headless Chromium (the browser crate)"   ". $REPO/scripts/container/chromium.pin && \"\${L7R_CHROMIUM_HOME:-\$HOME/.cache/l7r-chromium}/\$CHROMIUM_VERSION/chrome-headless-shell-linux64/chrome-headless-shell\" --version"
     # the embedder crate's ONNX Runtime (feature 449 T138), at the version scripts/container/onnxruntime.pin names
     _t "ONNX Runtime (the embedder crate)"       ". $REPO/scripts/container/onnxruntime.pin && V=\$ONNXRUNTIME_VERSION && [ -f \"\${L7R_ONNXRUNTIME_HOME:-\$HOME/.cache/l7r-onnxruntime}/\$V/onnxruntime-linux-x64-\$V/lib/libonnxruntime.so.\$V\" ]"
+    # the compiler cache a task's first build shares with the other trees (S1527), at the version scripts/container/sccache.pin names
+    _t "sccache (a task's first build)"          ". $REPO/scripts/container/sccache.pin && \"\$HOME/.cache/l7r-sccache/\$SCCACHE_VERSION/sccache\" --version"
     # no Python package is checked or installed: the last Python and its lint (ruff), lockfiles and pyproject.toml went with
     # feature 449 T158
     # the claude() wrapper that appends this repo's standing authorizations to the system prompt.
@@ -253,6 +256,8 @@ fi
 # nothing imports since T138 deleted the Python that did. The model itself (BGE-M3's 8-bit build) stays where fastembed fetched it, the
 # mirror's .tooling/model-cache/ on the host disk, so a new container reuses it; the crate never downloads one. Idempotent.
 "$REPO/scripts/container/install-onnxruntime.sh"
+# the shared compiler cache of a task's first build (S1527). Without it a build is a plain one, so a failed download stops nothing
+"$REPO/scripts/container/install-sccache.sh" || echo "    sccache not installed: first builds are plain ones"
 # The Rust toolchain for the rebuilt phases (feature 444 FR-010, FR-011: one PyO3 extension module built by maturin, its
 # tooling proven on a Rust fixture before the first Rust phase lands). rustup into ~/.cargo, the toolchain pinned (the crate's
 # rust-toolchain.toml names the same), clippy and rustfmt for lint and format, llvm-tools for cargo-llvm-cov's coverage floor

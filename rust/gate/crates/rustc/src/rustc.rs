@@ -45,6 +45,7 @@ mod phase;
 mod reaching;
 mod run;
 mod runlock;
+mod shared;
 mod side;
 mod slot;
 mod stale;
@@ -121,6 +122,8 @@ pub struct World {
     read: Option<Kept>,
     // Whether the test runs' TMPDIR is a tmpfs in namespaces of their own (`tmpfs.rs`; `L7R_TESTS_TMPFS=0` turns it off).
     tmpfs: tmpfs::Tmpfs,
+    // The compiler cache the trees share, for a task's first build alone (`shared.rs`).
+    shared: shared::Shared,
 }
 
 fn own(words: &[&str]) -> Vec<String> {
@@ -753,18 +756,18 @@ fn world_here(make: String) -> World {
     let root = l7r_base::env::Rooted::process(tree.clone());
     nice::at_start(&root, 0, &nice::to_stderr);
     let [slots, small, critical] = slot::critical::sets(&root, &home);
+    let set = std::env::var("CARGO_TARGET_DIR").ok();
+    let target = target_of(&home, &name, set.as_deref());
+    let shared = shared::Shared::of(&tree, &target, &slots.dir, &home);
     World {
+        shared,
         slots,
         small,
         critical,
-        target: target_of(
-            &home,
-            &name,
-            std::env::var("CARGO_TARGET_DIR").ok().as_deref(),
-        ),
+        target,
         cargo: cargo_exe(&cargo_bin),
         path_dir: home.join(".cargo/bin"),
-        target_override: std::env::var("CARGO_TARGET_DIR").ok(),
+        target_override: set,
         // Set by the make escape `FRESH=1 REASON="..."`, which records why, and by `make done FULL=1`, which has a logged path of its
         // own. A person asks for a fresh run through one of those, so that reuse is not turned off without a word.
         no_reuse: !var("L7R_RUST_FRESH").is_empty(),
@@ -861,7 +864,11 @@ fn locked_dispatch(world: &World, args: &[String], taker: &runlock::Taker) -> Re
     });
     phase::wrote_long::<&Path>(world, "lock-wait", &[], began);
     match held {
-        Ok(_held) => kept::same_code::around(world, &args[0], &|| dispatch(world, args)),
+        Ok(_held) => {
+            let reply = kept::same_code::around(world, &args[0], &|| dispatch(world, args));
+            world.shared.ended(world);
+            reply
+        }
         Err(why) => Reply {
             stdout: String::new(),
             stderr: why,

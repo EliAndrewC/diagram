@@ -25,6 +25,11 @@ seems to.
   - `test-env` makes the environment a test thread's own. The guard's tests need that, and the gate's read the process's environment.
   - `embed` and `mode_a` each build a program of their own, sharing no build with a gate crate. The guard's family has its `test-env`.
   - The scan of our own crates reads the manifests, so it does not see a feature named on the command line, as `counters` is.
+- `first_build_shared`: a build served so took 61% less CPU and one that found nothing 14% more, so it breaks even at 19%. A later build
+  is mostly a builder's own edit, which no other tree has compiled.
+  - A crate with its tree's path compiled in is never shared: a tree was once served one, and its test read another tree's files.
+  - Each compile stays cargo's own descendant, on the build's own places, and ends with the build.
+  - Back-out: `echo off > ~/.cache/l7r-build-slots/shared-build`.
 - `few_lints_allowed`: clippy with both sets denied took the place of the Python linter.
   - `similar_names` and `case_sensitive_file_extension_comparisons` were 7 of the 46 places the automatic lint fix left over four days,
     each a builder's work by hand for no reader's gain: the tree's own files are all named in lower case.

@@ -22,3 +22,5 @@ The GM's words on it, 2026-11-26: `F503/rulings-2026-11-26/part-2.md`, "Three bu
 0.23.0 leaves it out, and served 24 of 24 cacheable compiles across two trees, at 61% less CPU; a miss cost 14% more. It is worth a trial for a
 task's first build only, S1527. The other levers were not measured again and stay declined.
 Record: `docs/records/measurements/2026-12-25/standalone-s158-shared-cache/results.md`.
+The trial is built (S1527): its compiles keep to the compiler tokens and end with their build,
+`docs/records/measurements/2026-12-25/standalone-s1527-shared-build/results.md`. S1572 reads its day's hit share and keeps it or takes it out.
