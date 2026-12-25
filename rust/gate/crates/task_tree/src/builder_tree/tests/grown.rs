@@ -87,6 +87,7 @@ fn joined(tag: &str, clash: bool) -> (Told, PathBuf, PathBuf, [String; 3]) {
     (dir, root, tree, [c1, c2, s1])
 }
 
+// Asserts REPAIR_TREE_AT_ITS_REF.grown_for_joined_change.
 #[test]
 fn a_restart_s_brief_grows_its_tree_s_hold_and_carries_its_work_onto_staging_with_the_joined_change(
 ) {
@@ -149,6 +150,7 @@ fn a_restart_s_brief_grows_its_tree_s_hold_and_carries_its_work_onto_staging_wit
     );
 }
 
+// Asserts REPAIR_TREE_AT_ITS_REF.grown_for_joined_change.
 #[test]
 fn an_apply_that_cannot_end_puts_the_tree_back_as_it_stood_and_grows_no_hold() {
     let (dir, root, tree, [_, c2, s1]) = joined("pool-grow-back", false);
@@ -195,6 +197,7 @@ fn an_apply_that_cannot_end_puts_the_tree_back_as_it_stood_and_grows_no_hold() {
     assert!(holds, "{log}");
 }
 
+// Asserts REPAIR_TREE_AT_ITS_REF.grown_for_joined_change.
 #[test]
 fn work_that_conflicts_with_staging_s_tip_is_kept_for_the_builder_and_the_joined_change_named_in_the_rest(
 ) {
@@ -242,6 +245,7 @@ fn hold(root: &Path, tree: &Path) -> Vec<String> {
         .tasks
 }
 
+// Asserts REPAIR_TREE_AT_ITS_REF.grown_for_joined_change.
 #[test]
 fn a_tree_with_no_work_and_no_change_new_to_it_is_grown_at_staging_s_tip_with_nothing_carried() {
     let (dir, root, tree, [c1, _, _]) = joined("pool-grow-bare", false);
@@ -270,6 +274,7 @@ fn a_tree_with_no_work_and_no_change_new_to_it_is_grown_at_staging_s_tip_with_no
     assert_eq!(hold(&root, &tree), ["T01", "T02"]);
 }
 
+// Asserts REPAIR_TREE_AT_ITS_REF.grown_for_joined_change.
 #[test]
 fn work_whose_conflict_its_rules_resolve_is_carried_uncommitted_and_the_joined_change_applied_after_it(
 ) {
@@ -290,6 +295,7 @@ fn work_whose_conflict_its_rules_resolve_is_carried_uncommitted_and_the_joined_c
     assert_eq!(hold(&root, &tree), ["T01", "T02"]);
 }
 
+// Asserts REPAIR_TREE_AT_ITS_REF.grown_for_joined_change.
 #[test]
 fn work_that_cannot_be_kept_as_a_commit_is_refused_and_grows_no_hold() {
     // the tree gone from under its registry line: git runs but writes no commit of its work
@@ -314,6 +320,7 @@ fn work_that_cannot_be_kept_as_a_commit_is_refused_and_grows_no_hold() {
 
 // A tree on its task branch whose growth is refused stands on that branch again, not detached. Its index is held by another git
 // here, so its work cannot be kept as a commit.
+// Asserts REPAIR_TREE_AT_ITS_REF.grown_for_joined_change.
 #[test]
 fn a_refused_growth_leaves_the_tree_on_its_task_branch() {
     let (dir, root, tree, _) = joined("pool-grow-branch", false);

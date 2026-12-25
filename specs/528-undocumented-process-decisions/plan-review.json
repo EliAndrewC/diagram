@@ -4879,6 +4879,50 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T107": {
+   "section_sha256": "bf653be968d0254b1dde774e8c8cb54c095177a49bbf425f7217ee64c0d7d8b8",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The finding is a new rule, REPAIR_TREE_AT_ITS_REF.grown_for_joined_change, not a rule of EJECTED_COMMITS_ONE_REPAIR or a new ident; three other owners weighed and refused with reasons in history.md",
+     "class": "within",
+     "why": "The task offers either card and FR-003 leaves the ident to the placement checklist; weighing other owners is the already-exists check the GM's second message asks for."
+    },
+    {
+     "id": "D2",
+     "summary": "One rule, not several: hold extended, tree moved, work carried, unmerged path refused; a conflict met on the way stays with conflict_handed_out",
+     "class": "within",
+     "why": "All four parts are documented, so nothing found is dropped; pointing the conflict at the rule that owns it avoids the duplicate the GM warned of."
+    },
+    {
+     "id": "D3",
+     "summary": "Cited at grow in grow.rs, named by the tests of tests/grown.rs and tests/grow.rs; enforcement names grow.rs",
+     "class": "within",
+     "why": "FR-005's citation at the code that carries the finding; it covers the task line's two sites and adds a test file."
+    },
+    {
+     "id": "D4",
+     "summary": "dones/pool_log.rs, the hand-in's reading past a grown hold, is described in why.md and carries no citation",
+     "class": "within",
+     "why": "FR-005 asks a citation of code that carries the finding. As the plan states the rule (the act of growing the tree), pool_log.rs copes with its result and does not perform it, and the dependence is still written down."
+    },
+    {
+     "id": "D5",
+     "summary": "Reasons taken from commit ca20cfe436, the lines of 468 T201 and T211, and grow.rs's opening comment",
+     "class": "within",
+     "why": "Named sources, as FR-004 requires."
+    },
+    {
+     "id": "D6",
+     "summary": "Documents and comments alone, no behavior changed",
+     "class": "within",
+     "why": "FR-006, and the GM's 'as a documentation task'."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -5286,6 +5330,18 @@
   },
   "### T83 Approach (checklist part A)": {
    "sha256": "935db37d7aa6e3938f0c022848952044c52fdd435e8ca1d7fbdd88c9fdf19e49",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T107 (found by 528 T39, which left it to another group: a repair's tree grown for a change that joins the repair later cites no decision)": {
+   "sha256": "409b49cbba3e687072dc082bc6e151381fd598ad16e18566f16812995960748d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T107 Approach (checklist part A)": {
+   "sha256": "ef4bad87ca5d516edf07dbfc10531835a3a6c2b9e58d08308943841ea35fb050",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -10590,6 +10646,52 @@
      "summary": "The changed passage: the tool-build folder now exists but is empty, so the next container starts with no tool builds unless they are copied in; left unfixed here and filed as 527 T80",
      "class": "within",
      "why": "FR-006 says a fault found becomes a task and no tool's behavior changes here. The fault is stated and filed, and the reworded text narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T107 (found by 528 T39, which left it to another group: a repair's tree grown for a change that joins the repair later cites no decision)",
+    "### T107 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The finding is a new rule, REPAIR_TREE_AT_ITS_REF.grown_for_joined_change, not a rule of EJECTED_COMMITS_ONE_REPAIR or a new ident; three other owners weighed and refused with reasons in history.md",
+     "class": "within",
+     "why": "The task offers either card and FR-003 leaves the ident to the placement checklist; weighing other owners is the already-exists check the GM's second message asks for."
+    },
+    {
+     "id": "D2",
+     "summary": "One rule, not several: hold extended, tree moved, work carried, unmerged path refused; a conflict met on the way stays with conflict_handed_out",
+     "class": "within",
+     "why": "All four parts are documented, so nothing found is dropped; pointing the conflict at the rule that owns it avoids the duplicate the GM warned of."
+    },
+    {
+     "id": "D3",
+     "summary": "Cited at grow in grow.rs, named by the tests of tests/grown.rs and tests/grow.rs; enforcement names grow.rs",
+     "class": "within",
+     "why": "FR-005's citation at the code that carries the finding; it covers the task line's two sites and adds a test file."
+    },
+    {
+     "id": "D4",
+     "summary": "dones/pool_log.rs, the hand-in's reading past a grown hold, is described in why.md and carries no citation",
+     "class": "within",
+     "why": "FR-005 asks a citation of code that carries the finding. As the plan states the rule (the act of growing the tree), pool_log.rs copes with its result and does not perform it, and the dependence is still written down."
+    },
+    {
+     "id": "D5",
+     "summary": "Reasons taken from commit ca20cfe436, the lines of 468 T201 and T211, and grow.rs's opening comment",
+     "class": "within",
+     "why": "Named sources, as FR-004 requires."
+    },
+    {
+     "id": "D6",
+     "summary": "Documents and comments alone, no behavior changed",
+     "class": "within",
+     "why": "FR-006, and the GM's 'as a documentation task'."
     }
    ]
   }

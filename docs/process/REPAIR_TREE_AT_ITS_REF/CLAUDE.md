@@ -9,6 +9,9 @@ A lane repair's builder starts in a tree that holds what is to be mended, whatev
 - `plain_hold_handed_out_again`: where a brief that named no repair already holds a tree for the task, and nothing was done in it, that tree
   is released and one is handed out as the repair's. Where it holds work - an uncommitted change, or a commit past where it
   started - the take is refused and the tree is left untouched.
+- `grown_for_joined_change`: where the tree is held for some of the repair's tasks and a later change has joined it, a brief of the whole
+  repair keeps the tree and extends its hold. The tree moves to `staging`'s tip, the work in it is carried there uncommitted, and the
+  joined change is applied after it. A tree with an unmerged path is refused and left untouched.
 
-No escape. Instead, for the refusal: hand the work in with `make builder-done`, or let it go with `make builder-tree-release`, then brief
-the repair again.
+No escape. Instead, for a hold that carries work: hand it in with `make builder-done`, or let it go with `make builder-tree-release`, then
+brief the repair again. For an unmerged path: resolve it and `git add` it, or hand in, then brief again.

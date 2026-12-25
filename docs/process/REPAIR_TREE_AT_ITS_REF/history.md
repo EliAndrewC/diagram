@@ -14,6 +14,15 @@
 - **Taken**: `conflict_handed_out`.
 - **Reopens**: a repair refused a tree for a conflict.
 
+## A change that joins once the tree is held (2026-12-05, 468 T201)
+
+- **Weighed**: the brief of the grown repair refused, as any brief of more tasks than the tree is held for; the joined change applied to the
+  tree where it stands; or the tree moved to `staging`'s tip with its work.
+- **Rejected**: refused: the joined task waited for a new builder after the running one had handed in.
+- **Rejected**: applied where it stands: a change thrown out by the same promotion was still committed in the tree, so applying it did nothing.
+- **Taken**: `grown_for_joined_change`. 468 T211 added that tasks handed in before the growth stay so.
+- **Reopens**: a joined change missing from its repair's hand-in, or work lost as a tree was grown.
+
 ## A tree a plain brief took first (2026-12-13, 477 T491)
 
 - **Weighed**: the held tree handed back, released and handed out again, or moved to `staging` with its work in it.
@@ -37,3 +46,14 @@
   - `measurements/results/2026-12-25T07-21-08Z/` - 255 briefs of 210 repairs since 2026-12-13, 3 of them over a plain hold that was released
     and handed out again.
 - **Reopens**: a rule about what a repair's tree holds found in the code that this card does not hold.
+
+## Which decision owns a grown tree (2026-12-25, 528 T107)
+
+- **Weighed**: this one, `EJECTED_COMMITS_ONE_REPAIR`, `BUILDER_TREES_FROM_POOL` and `UNCOMMITTED_WORK_NOT_DISCARDED`.
+- **Taken**: this one, by the same rule at a later moment: the tree stands at `staging` with every change of the repair in it. No behavior
+  changed.
+- **Rejected**: `EJECTED_COMMITS_ONE_REPAIR`: it says that a change joins the repair, and would stand unchanged if the tree were handed out
+  anew.
+- **Rejected**: `BUILDER_TREES_FROM_POOL`: it says where a tree comes from and when it is freed, not what a repair's tree holds.
+- **Rejected**: `UNCOMMITTED_WORK_NOT_DISCARDED`: it refuses commands that lose work, which is one reason among several here.
+- **Reopens**: a tree grown for something other than a repair.

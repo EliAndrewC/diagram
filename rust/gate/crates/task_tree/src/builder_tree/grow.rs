@@ -46,6 +46,7 @@ pub(super) fn wanted(
         .position(|t| holds(t, tasks, feature) && !tasks.iter().all(|x| t.tasks.contains(x)))
 }
 
+// PROCESS: REPAIR_TREE_AT_ITS_REF.grown_for_joined_change
 // The growth (the module's doc) of tree `i` of `trees` for `tasks` of `feature`, its start `start` and the take's `keep`: the tree's
 // path, or the refusal with the tree as it stood.
 pub(super) fn grow(

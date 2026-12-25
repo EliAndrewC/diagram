@@ -6,6 +6,10 @@
       "citation": "// PROCESS: REPAIR_TREE_AT_ITS_REF.change_applied_at_staging"
     },
     {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/grow.rs",
+      "citation": "// PROCESS: REPAIR_TREE_AT_ITS_REF.grown_for_joined_change"
+    },
+    {
       "file": "rust/gate/crates/task_tree/src/builder_tree/keep.rs",
       "citation": "// PROCESS: REPAIR_TREE_AT_ITS_REF.change_applied_at_staging"
     },
@@ -29,8 +33,11 @@
     "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
     "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/task_brief/src/builder_brief/taking.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/grow.rs",
     "rust/gate/crates/task_tree/src/builder_tree/keep.rs",
     "rust/gate/crates/task_tree/src/builder_tree/rehand.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/tests/grow.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/tests/grown.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/rehanded.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/repaired.rs"
   ],
@@ -45,11 +52,23 @@
     },
     {
       "file": "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
+      "name": "468 T201"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
+      "name": "468 T211"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
       "name": "477 T491"
     },
     {
       "file": "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
       "name": "528 T39"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
+      "name": "528 T107"
     },
     {
       "file": "docs/process/REPAIR_TREE_AT_ITS_REF/ident.json",
@@ -78,6 +97,10 @@
       "rule": "REPAIR_TREE_AT_ITS_REF.change_applied_at_staging"
     },
     {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/grow.rs",
+      "rule": "REPAIR_TREE_AT_ITS_REF.grown_for_joined_change"
+    },
+    {
       "file": "rust/gate/crates/task_tree/src/builder_tree/keep.rs",
       "rule": "REPAIR_TREE_AT_ITS_REF.change_applied_at_staging"
     },
@@ -88,6 +111,14 @@
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/rehand.rs",
       "rule": "REPAIR_TREE_AT_ITS_REF.plain_hold_handed_out_again"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/grow.rs",
+      "rule": "REPAIR_TREE_AT_ITS_REF.grown_for_joined_change"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/grown.rs",
+      "rule": "REPAIR_TREE_AT_ITS_REF.grown_for_joined_change"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/tests/rehanded.rs",

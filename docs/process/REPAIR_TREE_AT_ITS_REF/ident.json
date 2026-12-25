@@ -10,7 +10,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/gate/crates/task_brief/src/builder_brief/taking.rs asks for the start and the changes, and rust/gate/crates/task_tree/src/builder_tree/ (keep.rs, rehand.rs) applies them and hands a plain hold out again"
+      "what": "rust/gate/crates/task_brief/src/builder_brief/taking.rs asks for the start and the changes, and rust/gate/crates/task_tree/src/builder_tree/ (keep.rs, rehand.rs, grow.rs) applies them, hands a plain hold out again and grows a hold a later change joined"
     }
   ],
   "self_assessment": [

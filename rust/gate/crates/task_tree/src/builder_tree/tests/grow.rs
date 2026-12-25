@@ -2,6 +2,7 @@
 
 use std::path::Path;
 
+// Asserts REPAIR_TREE_AT_ITS_REF.grown_for_joined_change.
 #[test]
 fn unmerged_paths_git_could_not_read_refuse_the_growth() {
     use crate::builder_tree::grow::unmerged_refusal;

@@ -11,3 +11,9 @@ goes in with its fix or the fix goes in alone.
   or let go, never moved under them.
   - A plain hold is known by the start the pool recorded, `develop` or `staging`, which only a brief naming no ref records. A tree
     taken with any other start is handed back as before.
+- `grown_for_joined_change`: the repair is one builder's, and its tree holds work already done toward it, so a second tree would part the two.
+  - The tree moves because a joined change can stand committed in it, handed out before that change was reverted on `staging`. Applied there
+    it would add nothing, and the hand-in would leave it reverted.
+  - An unmerged path is half resolved, and carrying it would lose what its builder has settled.
+  - It is for a repair's ejected changes alone. Any other brief of more tasks than a tree is held for is refused, since a bundle is one hold.
+  - A task already handed in from the tree stays handed in. Forgotten, it would be owed again and the tree never freed.
