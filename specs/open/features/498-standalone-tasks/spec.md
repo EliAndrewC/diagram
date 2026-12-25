@@ -68,7 +68,7 @@ Out:
 
 1. **Given** a feature's number, a feature's task (`F494.T12`, or `494 T12`) or a standalone task's id (`S123`), **When** a tool is
    given it, **Then** it finds the files whether they are open or closed, in the old layout, while it is read (FR-010), or
-   the new.
+   the new; a closed feature's tasks from before the move may be left to be read by hand (plan D4).
 2. **Given** a path written before the move, in an old record or a command, **When** a tool is given it, **Then** it reads the number
    in it and finds the file where it is now.
 3. **Given** a change that adds a reference by path to a feature or a task, **When** the check runs, **Then** it refuses the line
@@ -233,4 +233,6 @@ Out:
 
 ## Review history
 
-The rounds before this amendment: `spec-history.md`.
+Earlier rounds: `spec-history.md`.
+
+- 2026-12-25, FR-010, round 1: CHANGES REQUIRED, 2 items (US2's exception; T14's title), applied.
