@@ -261,8 +261,8 @@ owed_units="$("$RG_HERE/l7r-gate.sh" reviews owed --root "$ROOT" --landing 2>/de
 # running all of the python map generating code as well"): no hamlet map is rolled through the Python stages while the port switch
 # stands at rust-only (`make map` rolled Inashiro and Kashikawa through them in a landing's cheap refusals), so a review of one is not
 # refused; it is owed again when the switch is thrown back to integrated. Every other unit is asked as before.
-# GUARD_EDIT_OK: feature 449 T221 - `make map` runs the Rust hamlet driver now (a tenth of a second, no Python); T231 - a hamlet not
-# current is redrawn above at integrated, and at rust-only is not, its units set aside here
+# GUARD_EDIT_OK: feature 449 T221 - `make map` runs the Rust hamlet driver now (a tenth of a second, no Python); T232 - a hamlet not
+# current is redrawn above at either state of the switch, and at rust-only its units are set aside here
 # GUARD_EDIT_OK: feature 449 T232 - the port asked once wherever a unit or an unknown hamlet may be set aside or a deferred one cleared
 [ -n "$port" ] || port="$(cd "$ROOT" && "$RG_HERE/l7r-gate.sh" cohort port 2>/dev/null || echo integrated)"
 # GUARD_EDIT_OK: feature 449 T232 - WHAT IS SET ASIDE IS RECORDED, AND THE RECORD SHIPS WITH THE PUSH: the gate runs before the push,
