@@ -76,6 +76,7 @@
     "docs/records/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
     "docs/records/measurements/2026-12-24/citation-trials/QUOTE_CHECK_SETTLED_BY_OTHER_FIX.md",
     "docs/records/review-ledger/2026-12-120.md",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/core/src/record/units.rs",
     "rust/gate/crates/core/src/record/units/tests.rs",
     "rust/gate/crates/owed/src/record/owed/answers.rs",

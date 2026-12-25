@@ -69,14 +69,18 @@
 - **Weighed**: the count kept per active feature and restarted at any later batch, against following the unit and restarting
   only where its subject moved upstream, after record-format on 0097 ran four times across features on 2026-11-24 with no
   tripwire and its rounds spanned two batches ten `origin/main` moves apart (451 T227's and T248's lines).
-- **Taken**: both (`round_capped`), for the reasons why.md gives; commits 358de4441d and f2d1bb9cb8.
+- **Taken**: both (`round_capped`), for the reasons why.md gives; commits 358de4441d and f2d1bb9cb8. They change the record checks
+  alone; a review check's two rounds stay counted within a feature. T248 narrows how the round arbiter's ruling on
+  `round:modal-depiction|modal:hamlet/woodland-commons@3` was built (`specs/374-match-the-research-continued/arbiter.jsonl`): a
+  fresh count for a change no earlier round saw. T227 carries out no ruling; it mended a count lost when the active feature changed.
 - **Reopens**: a third round on one unit with no trigger.
 
 ## The lane's own red (2026-11-27, 461 T17)
 
 - **Weighed**: the red-gate trigger for every run, against leaving the landing lane's own runs to the lane, the lane's tree
   and an open batch, or its runner, telling them apart so a variable set by hand changes nothing (461 T17's line).
-- **Taken**: the lane's runs left to the lane (`red_gate_held`); commit 9dfdb30bcd.
+- **Taken**: the lane's runs left to the lane (`red_gate_held`); commit 9dfdb30bcd. The ground is 461's plan D6, step 4, under its
+  FR-008, that no existing check is dropped: inside the lane the tripwire is kept, keyed by task, and fires at a task's second red.
 - **Reopens**: a by-hand landing that passes as the lane's.
 
 ## The reversal read: the whole log, or a screen and an index (2026-11-27, 451 T383, T392, T443, T458, T459)
@@ -140,10 +144,11 @@
 
 ## Where a ruling counts: the tree that asked, or any (2026-11-27 to 2026-12-14, 451 T482, 463 T93, 477 T321, T520)
 
-- **Weighed**: a ruling or a trigger read only where it was written, against read wherever the feature's record stands, after
-  a ruling recorded in a pool tree left its trigger owed in the common directory and the arbiter was dispatched again (477
-  T321), a cap guard refused a round a `continue` allowed for its ruling sat in the coordinator's record (477 T520), a tree's
-  second red gate was owed where no reader looked (463 T93), and a ruling discharged a red gate no guard owed (451 T482).
+- **Weighed**: a ruling or a trigger read only where it was written, against read wherever the feature's record stands, after a
+  trigger ruled in a pool tree was written owed again ten minutes later by a dispatch from a tree behind staging, whose guard read
+  rulings from its own working tree, and the arbiter was dispatched again (477 T321), a cap guard refused a round a `continue`
+  allowed for its ruling sat in the coordinator's record (477 T520), a tree's second red gate was owed where no reader looked (463
+  T93), and a ruling discharged a red gate no guard owed (451 T482).
 - **Taken**: a trigger owed and ruled once wherever it is asked (`ruling_binds`, `red_gate_held`, `round_capped`), and a
   ruling on an unowed trigger refused, naming the owed one.
 - **Reopens**: a ruled trigger named owed again.
@@ -163,8 +168,8 @@
 - **Weighed**: an open fix holding every tick of its feature, against holding the ruling's task and the feature's closing alone
   where the fix is a task being worked, after the fix of a ruling on 490 T92 held 490 T94's hand-in about 50 minutes on
   2026-12-19 (494 T75's line).
-- **Rejected**: the narrower hold for any fix filed as a task, since a filed task can wait for days with nothing bringing it back;
-  and for a task on the run list with no builder, since the list runs to hundreds of tasks.
+- **Rejected**: the narrower hold for any fix filed as a task, or for one on the run list with no builder: the list held 290 tasks on
+  2026-12-20 and its last may wait for days (494 T75's plan section, D1).
 - **Taken**: `fix_held` narrowed while a builder's tree holds the fix's open task or it is prioritized, for the reason why.md
   gives; the fix's own task stays held, so its hand-in carries the fix, and the builders' queue reads the same rule.
 - **Reopens**: a feature's fix found open with its task closed.
@@ -212,6 +217,9 @@
   and two changes gated alone (499 T36's plan section).
 - **Rejected**: an owed line that names the command, for the session to ask: the runner's own ask names the attempts once.
 - **Taken**: `batch_bar_tripped`, on red attempts, 6 or 90 minutes, both the task line's starting guesses.
+- **Weighed**: the next day, the supervisor restarting a runner stopped at the bar up to `restart-max`, each restart stopping at once,
+  as 499 T36 left it, or not restarting it.
+- **Taken**: no restart, the stopped batch being no work for a runner (499 T47, 2026-12-21, commit e3d4ee7500).
 - **Reopens**: a batch stopped at the bar that would have landed at its next attempt.
 
 ## A dispute over a self-assessment: until they agree, or to a cap (2026-12-07, 479 T10, 479 D21)
@@ -219,7 +227,8 @@
 - **Weighed**: author and assessor answering until they agree, against an arbiter between them, which the GM proposed (479's
   `request.md`, Amendment 2).
 - **Taken**: `assessment_dispute_capped`, the round arbiter already there and not a new agent, after two rounds, a guess (479 D21).
-- **Reopens**: more than 1 dispute in 3 reaching the arbiter (a GUESS, `docs/process/audits/process-self-assessment-agents.md`).
+- **Reopens**: disputes reaching the arbiter in more than 5 of the last 50 landed tasks (a GUESS set here), each dispute taken as a
+  task, an upper bound.
 
 ## Where an ask is filed: the active feature, or the one it names (2026-12-09 to 2026-12-12, 477 T282, T379)
 
@@ -234,7 +243,7 @@
 ## An owed trigger: waited for, or named at each prompt (2026-12-09, 477 T276)
 
 - **Weighed**: a trigger found by whoever meets it, against one named on the prompt or at a Stop, after `ask:lane-477-T241` stood
-  unruled from 03:53Z to about 11:00Z on 2026-12-09, found by a builder (477 T276).
+  unruled for about 7 hours from 03:53Z on 2026-12-09 while every prompt said none was due, and was found by a builder (477 T276).
 - **Taken**: `owed_trigger_named`, on the prompt; no source says why not at a Stop.
 - **Reopens**: a trigger that is the session's to rule and stands more than an hour (a GUESS) in the span of the last 50 landed tasks.
 

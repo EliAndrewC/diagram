@@ -2,15 +2,17 @@
 
 - **Weighed**: a lock the commands that commit in a tree wait on; or every filing run aside, in a scratch tree of its own.
 - **Rejected**: every filing aside: it would end the race too, but adding a scratch tree of this repository took 5.1 s, paid on every
-  filing.
+  filing (the message of commit db20bde162, under its Decisions).
 - **Taken**: `one_committer_at_a_time` for the filing and the two commands that then moved HEAD beside it, the ledger's rows and the
   tier review's task lines; `lock_per_tree`; `wait_bounded`, its 300 s a GUESS; and `hand_commit_unheld`.
 - **Reopens**: a commit of one of these commands found on no ref.
 
 ## Kept when filings went by ref (2026-12-12, 477 T355)
 
-- **Weighed**: with every filing now merging in a scratch tree, whether the tree is still moved at its end, and what then guards its HEAD.
-- **Rejected**: the lock as the guard of an agent's hand commits: it holds the tools alone, never a spec-cycle's own commits.
+- **Weighed**: with every filing now merging in a scratch tree, whether the tree is still moved at its end, and what then guards its
+  HEAD.
+- **Rejected**: the lock as the guard of an agent's hand commits: it holds the tools alone, never a spec-cycle's own commits (477
+  T355's plan section).
 - **Rejected**: a filing that waits while a spec-cycle runs: the GM's design has nothing wait (477 `request.md`).
 - **Taken**: the tree not moved at all, and the lock kept for the tools as it was.
 - **Reopens**: a filing that moves the tree again, as the next entry's does.
@@ -35,12 +37,14 @@
 - **Weighed**: which decision owns the lock, cited until now as a GUESS: `WHO_MAY_WRITE_WHERE`, `UNCOMMITTED_WORK_NOT_DISCARDED`,
   `SYNC_IN_LOCK_BOUNDED`, `COORDINATOR_ONLY_ORCHESTRATES`, or an ident of its own.
 - **Rejected**: `WHO_MAY_WRITE_WHERE`: it says who may write in a tree, and these commands all may; this one says when.
-- **Rejected**: `UNCOMMITTED_WORK_NOT_DISCARDED`: it refuses a git command that loses work not committed; what is lost here was committed.
+- **Rejected**: `UNCOMMITTED_WORK_NOT_DISCARDED`: it refuses a git command that loses work not committed; what is lost here was
+  committed.
 - **Rejected**: `SYNC_IN_LOCK_BOUNDED`: its lock is the main checkout's, for a sync, and its bound could change with this one untouched.
 - **Rejected**: `COORDINATOR_ONLY_ORCHESTRATES`: it says what the session leaves to others, whatever else commits beside it.
-- **Taken**: this ident, each rule as the code has it; no behavior changed. The bundle's commit made with no lock is filed as the standalone
-  task S4.
+- **Taken**: this ident, each rule as the code has it; no behavior changed. The bundle's commit made with no lock is filed as the
+  standalone task S4.
 - **Measurements**: the first run of its self-assessment.
-  - `measurements/results/2026-12-25T05-32-12Z/` - one command refused past the 300 s, on 2026-12-23, and 2 commits made by hand under
-    a filing, each left standing.
-- **Reopens**: a second refusal past the 300 s among the next 200 landed tasks. Set here, a GUESS.
+  - `measurements/results/2026-12-25T05-32-12Z/` - one command refused past the 300 s, behind a filing, on 2026-12-23, and 2
+    commits made by hand under a filing, each left standing.
+- **Reopens**: two refusals past the 300 s among the last 200 landed tasks, a GUESS set here. Each refusal is taken as a task of its
+  own, so the share is a bound from above.

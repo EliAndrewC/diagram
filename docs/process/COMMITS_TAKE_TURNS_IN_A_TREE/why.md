@@ -9,8 +9,8 @@ This happened to two commits of one tree in one filing, and they were put back b
 - `lock_per_tree`: the harm is to one tree's HEAD, and another tree has its own. A builder's commit in a pool tree would otherwise
   wait on every filing of the coordinator's. A filing run from a pool tree or for the pages tree takes no lock, for it works elsewhere.
 - `wait_bounded`: the bound is there so that a stuck holder is named and not waited on in silence. A filing that merges and checks a
-  feature it closes runs for tens of seconds, and 300 s was put well above that by judgment, a GUESS. It has been passed once in the
-  span measured, behind a filing.
+  feature it closes runs for tens of seconds by the code's own comment, which names no measurement, and 300 s was put well above that
+  by judgment, a GUESS.
   - The lock ends with the process that holds it, so a killed command leaves nothing to clear by hand.
 - `hand_commit_unheld`: a session's own commits come one after another with its own filings, so the lock was not put on them. An agent
   that commits by hand in the same tree is not in that order. What covers it is the filing's look at HEAD just before its checkout.

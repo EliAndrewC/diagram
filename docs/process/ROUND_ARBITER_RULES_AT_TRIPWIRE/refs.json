@@ -409,11 +409,11 @@
   "names": [
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "docs/process/audits/process-self-assessment-agents.md"
+      "name": "docs/process/placement-checklist.md"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "docs/process/placement-checklist.md"
+      "name": "specs/374-match-the-research-continued/arbiter.jsonl"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
@@ -561,6 +561,10 @@
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+      "name": "499 T47"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "503 T43"
     },
     {
@@ -578,6 +582,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/01.md",
       "name": "specs/503-top-level-tidy/rulings-2026-10-04.md"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/01.md",
+      "name": "S59"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/01.md",

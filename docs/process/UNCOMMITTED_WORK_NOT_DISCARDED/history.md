@@ -5,7 +5,7 @@
 - **Taken**: `discard_refused`, `lossless_passes` and `escape_with_reason`. The GM asked for tooling to block it: his words are in
   133 T33. The reasons are in `why.md`.
 - **Rejected**: refusing every checkout and restore: restoring an untouched file costs nothing. Refusing `git stash`: a stash can be
-  recovered.
+  recovered (the opening comment of the script commit 276b9005f2 adds).
 - **Reopens**: refusals of a command that would have lost nothing, in more than 5 of the last 50 landed tasks (a GUESS), bounded from
   above, each refusal taken as a task of its own.
 - **Measurements**:
@@ -45,28 +45,35 @@
 
 ## The two merge flags on a file not in conflict: passed, or refused (519 T70, 2026-12-24)
 
-- **Weighed**: passing the flags on every path during a merge, as commit bf62ef1fc1 built it, against passing them on files in conflict
-  alone. The commit held every path safe, saying git skips one not in conflict. Run in throwaway repositories (git 2.53.0), `git checkout`
-  and `git restore` with either flag, on the file or on `.`, wrote the staged copy over its unstaged edit.
-- **Taken**: `merge_side_passes` as the card words it, for files in conflict. The reasons are in `why.md`. The code is filed
-  under 519 T62.
+- **Weighed**: passing the flags on every path during a merge, as commit bf62ef1fc1 built it, against passing them on files in
+  conflict alone. The commit held every path safe, saying git skips one not in conflict. Run in throwaway repositories (git 2.53.0),
+  `git checkout` and `git restore` with either flag, on the file or on `.`, wrote the staged copy over its unstaged edit.
+- **Taken**: `merge_side_passes` as the card words it, for files in conflict. The reasons are in `why.md`. The code was
+  mended in commit 62b054c52f, whose message names the fault.
 - **Rejected**: keeping the pass on every path: its one recorded reason is false.
 - **Reopens**: a merge's own `--ours` or `--theirs` refused though it would have lost nothing, once.
 
 ## Where the code falls short of the rule (519 T54, 2026-12-24)
 
 - **Weighed**: writing the card to what the code does, against keeping the rule as 133 T33 decided it.
-- **Taken**: the rule is kept. The commands the code got wrong were filed as 519 T62 (the forced switch among them), 509 T49
+- **Taken**: the rule is kept, and the commands the code got wrong are filed: 519 T62 (the forced switch among them), 509 T49
   (`git restore -S` among them), 519 T89 (a git option before the subcommand) and 519 T96 (the same option before a worktree's
-  removal). All were mended together on 2026-12-24, by reading a command as the conflict-marker guard does. That reading follows a
-  string given to a shell too, which the entry on spellings above had left unread.
+  removal).
 - **Rejected**: calling the missed commands limits of the rule: no ruling and no task ever weighed leaving them out.
 - **Reopens**: any of these, once: one of the four tasks closed with one of its commands still judged wrongly; sessions found to
   put a git option before checkout or restore only on files with no uncommitted changes (519 T89); a multi-line, parenthesized or
   post-`cd` checkout refused over a file unchanged in the tree the shell ran it in (519 T62); a switch to a branch sharing its
   name with a changed file refused, though git would have kept the edits (509 T49); a command let through as a mere mention (519
   T62), or as a `-S` unstage (509 T49), that overwrote a working file's edits; a side-choosing checkout refused in a merge for a
-  file not in conflict, whose edits were only leftover conflict text already settled (519 T62).
+  file not in conflict, whose edits were only leftover conflict text already settled (commit 62b054c52f).
+
+## A git command in a string given to a shell: left unread, or read (519 T62, 2026-12-24)
+
+- **Weighed**: leaving it unread, as 451 T306 did on finding it once in 71,565 calls, against reading it.
+- **Taken**: `any_spelling_read` with such a string read (commit 62b054c52f). It came with the conflict-marker guard's reader, which the
+  discard guard took over to mend the faults of 519 T62. The commit gives no reason of its own for overturning the earlier choice.
+- **Reopens**: a command refused over a string that no shell ran, in more than 5 of the last 50 landed tasks (a GUESS), bounded from
+  above, each refusal taken as a task of its own.
 
 ## A finished builder's work, uncommitted until the last step (2026-12-22, 501 T91)
 

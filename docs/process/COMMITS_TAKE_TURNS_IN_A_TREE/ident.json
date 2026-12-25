@@ -7,7 +7,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "a command's commit found on no ref, or a second command refused past the wait among 200 landed tasks"
+      "case": "a command's commit found on no ref, or two refusals past the 300 s among the last 200 landed tasks (a GUESS)"
     }
   ],
   "enforcement": [

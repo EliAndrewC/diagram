@@ -56,6 +56,10 @@
   "names": [
     {
       "file": "docs/process/TESTS_WRITTEN_WITH_CODE/history.md",
+      "name": "docs/records/measurements/2026-12-19/red-first/results.md"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/history.md",
       "name": "scripts/container/builder/common.md"
     },
     {
@@ -108,7 +112,15 @@
     },
     {
       "file": "docs/process/TESTS_WRITTEN_WITH_CODE/why.md",
+      "name": "docs/guidance/engine/rust-code.md"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/why.md",
       "name": "docs/process/feature-work.md"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/why.md",
+      "name": "l7r/diagram/CLAUDE.md"
     }
   ],
   "rules": [
