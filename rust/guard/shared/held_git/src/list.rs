@@ -98,7 +98,10 @@ pub(super) fn row(c: &Change, w: &Words, a: &Tree, b: &Tree) -> String {
         _ if w.has("--name-only") => c.path.clone(),
         _ if w.has("--numstat") => counted(c, a, b),
         _ if w.has("-p") => patch(c, a, b, about(w)).trim_end_matches('\n').to_owned(),
-        'R' if w.has("--name-status") => format!("R100{gap}{}{gap}{}", c.old, c.path),
+        'R' => {
+            assert!(w.has("--name-status"), "a renamed file's raw row");
+            format!("R100{gap}{}{gap}{}", c.old, c.path)
+        }
         how if w.has("--name-status") => format!("{how}{gap}{}", c.path),
         how => {
             assert!(w.has("--no-abbrev"), "an id shortened");
@@ -515,7 +518,7 @@ impl Repo {
         let known = known && (!alone || (h && !by && !about && patterns.len() == 1));
         // how many lines hold it (`-c`), a row a file that has one
         let count = w.has("-c");
-        let known = known && !(count && (h || names || alone || w.has("-z")));
+        let known = known && !(count && (h || names || w.has("-z")));
         assert!(known, "the test's git in memory greps so: {args:?}");
         let holds = holding(&w, by, &patterns);
         let only = alone.then(|| extended::built(patterns[0]));

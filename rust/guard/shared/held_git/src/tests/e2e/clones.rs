@@ -9,7 +9,7 @@ use super::real_git;
 use crate::given;
 
 // A step a line: the directory it is asked in, then its words, `@` for the directory all of them stand in and `$` for the last answer. A
-// step in `put` writes a file, and one in `mv` moves one.
+// step in `put` writes a file, a line a word, one in `mv` moves one, and `rm` and `rmdir` take a file and a directory away.
 const SCRIPT: &str = "\
 a init -q -b main
 put @/a/f.md one
@@ -115,18 +115,24 @@ n fetch -q @/a $
 a rev-parse HEAD
 n cat-file -e $";
 
-// The answers of `git` to each step under a directory of its own, each id named by its place among those met.
-fn asked(git: &dyn Fn(&str, &[&str]) -> (i32, String)) -> Vec<String> {
+// The answers of `git` to each step of `script` under a directory of its own, each id named by its place among those met.
+fn asked(script: &str, git: &dyn Fn(&str, &[&str]) -> (i32, String)) -> Vec<String> {
     let at = top("clones");
     for dir in ["a", "e", "n"] {
         std::fs::create_dir(Path::new(at.as_str()).join(dir)).unwrap();
     }
     let (mut said, mut met, mut last) = (Vec::new(), Vec::new(), String::new());
-    for line in SCRIPT.lines() {
+    for line in script.lines() {
         let step = line.replace("@/", &format!("{}/", *at)).replace('$', &last);
         let words: Vec<&str> = step.split(' ').collect();
         match words[..] {
-            ["put", path, text] => std::fs::write(path, format!("{text}\n")).unwrap(),
+            ["put", path, ref lines @ ..] => {
+                std::fs::create_dir_all(Path::new(path).parent().unwrap()).unwrap();
+                let lines = lines.iter().map(|l| format!("{l}\n"));
+                std::fs::write(path, lines.collect::<String>()).unwrap();
+            }
+            ["rm", path] => std::fs::remove_file(path).unwrap(),
+            ["rmdir", path] => std::fs::remove_dir_all(path).unwrap(),
             ["mv", from, to] => std::fs::rename(from, to).unwrap(),
             _ => {
                 let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
@@ -141,8 +147,16 @@ fn asked(git: &dyn Fn(&str, &[&str]) -> (i32, String)) -> Vec<String> {
                         met.push(word.to_owned());
                     }
                 }
+                // a patch's row of its files' own ids, which no reader asks
+                let rows = shown.lines().filter(|l| !l.starts_with("index "));
+                shown = rows.collect::<Vec<_>>().join("\n");
                 for (n, id) in met.iter().enumerate() {
                     shown = shown.replace(id, &format!("<{n}>"));
+                }
+                // where a join stopped is told in prose no reader asks
+                let told = ["merge", "checkout", "cherry-pick"];
+                if words.iter().any(|w| told.contains(w)) {
+                    shown.clear();
                 }
                 said.push(format!("{line}: {code} {shown}"));
             }
@@ -154,14 +168,19 @@ fn asked(git: &dyn Fn(&str, &[&str]) -> (i32, String)) -> Vec<String> {
 // Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]
 fn it_clones_and_carries_as_the_real_git_does() {
-    let real = asked(&|at, words| {
+    compared(SCRIPT);
+}
+
+// Each answer to `script` of the git in memory held to the real git's.
+pub(super) fn compared(script: &str) {
+    let real = asked(script, &|at, words| {
         let said = real_git(at, words);
         (said.code, said.out)
     });
     // a thread that holds one repository makes each other one in memory
     let first = top("clones-first");
     crate::run(&first, &["init", "-q"]);
-    let held = asked(&|at, words| {
+    let held = asked(script, &|at, words| {
         let said = given(Path::new(at), words, "").unwrap();
         let out = String::from_utf8(said.stdout).unwrap();
         (said.status.code().unwrap(), out)

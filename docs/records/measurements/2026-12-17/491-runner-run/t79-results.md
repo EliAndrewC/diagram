@@ -47,6 +47,7 @@ that no input made false, and `trace.rs`'s two are now a `?` each, which LLVM co
 `testkit/git.rs` holds no branch now: its git moved to the crate `rust/guard/shared/held_git`. That crate stands in for git in tests
 and decides nothing of a guard's, so its judge is its `e2e::` script, asked of it and of the real git alike. Its unit tests alone reach
 699 of 1,430 arms, and 1,366 with that script. The 64 that neither reaches are named in `t79-held-git.tsv` and filed as S126.
+S126 asked or took out each of them: 1,420 of 1,420 arms by the same command over the crate, its `e2e::` tests with it (measured 2026-12-25).
 
 ## What the arms found
 

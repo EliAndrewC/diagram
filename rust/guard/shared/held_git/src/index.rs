@@ -11,7 +11,8 @@ use super::{fails, innermost, placed_in, shared};
 // with a path unmerged.
 const OWN: &str = "the index held in memory\n";
 
-// What `then` answers of `git <words>` in `dir` with the index in the file `index` in place of the tree's own.
+// What `then` answers of `git <words>` in `dir` with the index in the file `index` in place of the tree's own; the tree's own, named so, is
+// asked and written as it is.
 pub(super) fn on_index<T>(
     dir: &Path,
     words: &[&str],
@@ -20,7 +21,8 @@ pub(super) fn on_index<T>(
 ) -> Option<T> {
     let mut own = None;
     placed_in(dir, words, |repos, at, _| {
-        own = innermost(repos, at).map(|repo| repo.given(index));
+        let repo = innermost(repos, at).filter(|repo| index != repo.own.join("index"));
+        own = repo.map(|repo| repo.given(index));
         fails(0)
     });
     let told = then();

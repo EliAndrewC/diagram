@@ -136,7 +136,8 @@ pub fn patch_ids(text: &str) -> String {
     for line in text.lines() {
         if let Some(id) = line.strip_prefix("commit ") {
             each.push((id, Vec::new()));
-        } else if let Some((_, lines)) = each.last_mut() {
+        } else {
+            let (_, lines) = each.last_mut().expect("a patch below its commit's line");
             let placed = line.starts_with("@@ ") || line.starts_with("index ");
             if !placed && (!lines.is_empty() || line.starts_with("diff ")) {
                 lines.push(line.split_whitespace().collect());

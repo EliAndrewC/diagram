@@ -677,7 +677,7 @@ impl Repo {
             "grep" => self.grep(from, args),
             "diff-tree" => self.diff_tree(from, &w),
             "check-attr" => self.attribute(&w),
-            "check-ignore" => fails(i32::from(!self.ignores(from, w.paths[0]))),
+            "check-ignore" => self.ignores(from, w.paths[0]),
             "merge-file" => super::pick::merge_file(&self.top.join(from), args),
             "commit-tree" => self.commit_tree(args),
             "revert" if w.has("--quit") => self.quit(),
@@ -789,13 +789,17 @@ impl Repo {
         all.retain(|p, _| self.holds(p) || !named(p));
     }
 
-    // Whether a rule names `path`, which is not tracked; it need not stand on disk.
-    fn ignores(&self, from: &str, path: &str) -> bool {
-        let named = self.spec(from, path).map(|p| (p, String::new()));
-        let mut left: Tree = named.into_iter().collect();
-        let asked = !left.is_empty();
+    // `check-ignore`: whether a rule names `path`, which is not tracked; it need not stand on disk.
+    fn ignores(&self, from: &str, path: &str) -> Said {
+        let Some(named) = self.spec(from, path) else {
+            return refused(
+                128,
+                format!("fatal: {path}: '{path}' is outside repository"),
+            );
+        };
+        let mut left = Tree::from([(named, String::new())]);
         self.unignored(&mut left);
-        asked && left.is_empty()
+        fails(i32::from(!left.is_empty()))
     }
 
     // The tracked files as they stand on disk.

@@ -264,6 +264,22 @@ fn what_it_does_not_work_out_stops_the_test() {
     assert!(stops("pattern", "grep f.* HEAD"));
     assert!(stops("size", "cat-file -s HEAD"));
     assert!(stops("patch", "show -p HEAD"));
+    for words in [
+        "grep -h -l -F -e 1 HEAD",
+        "grep -o -E 1 HEAD",
+        "grep -h -o -F -e 1 HEAD",
+        "grep -h -o -A1 -E 1 HEAD",
+        "grep -c -h -F -e 1 HEAD",
+        "grep -c -l -F -e 1 HEAD",
+        "diff --raw HEAD",
+        "diff-tree -r -M --no-abbrev HEAD~1 HEAD",
+        "ls-tree -t --name-only HEAD",
+        "ls-tree -r -t HEAD",
+        "tag x -m message",
+        "push -q far",
+    ] {
+        assert!(stops("form", words), "{words}");
+    }
     assert!(!stops("known", "log --format=%s"));
 }
 

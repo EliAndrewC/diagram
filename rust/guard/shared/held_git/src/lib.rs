@@ -215,7 +215,7 @@ fn placed_in(
     let repos = REPOS.with_borrow(Arc::clone);
     let mut repos = held(&repos);
     let (at, words) = placed(dir, args);
-    if !standing(&mut repos) || words.is_empty() {
+    if !standing(&mut repos) {
         return None;
     }
     let Ok(at) = at.canonicalize() else {
@@ -448,8 +448,8 @@ pub fn given(dir: &Path, words: &[&str], input: &str) -> Option<Output> {
         }
     };
     // a file's text stands as it is; the rest is lines
-    let text = matches!(rest, ["merge-file", ..] | ["cat-file", "blob", _])
-        || matches!(rest, ["show", spec] if spec.contains(':'));
+    let text =
+        matches!(rest, ["merge-file", ..] | ["cat-file", "blob", _]) || matches!(rest, ["show", _]);
     Some(printed(said, text))
 }
 

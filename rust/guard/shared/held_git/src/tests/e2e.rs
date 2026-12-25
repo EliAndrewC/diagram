@@ -7,6 +7,7 @@ use l7r_base::tool::ask;
 use super::top;
 use crate::{output, run, Said};
 
+mod arms;
 mod carries;
 mod clones;
 mod filing;

@@ -138,8 +138,11 @@ impl Repo {
         if w.has("--ff-only") {
             return refused(128, "fatal: Not possible to fast-forward, aborting.");
         }
-        if self.index != ours.tree || self.own.join("MERGE_HEAD").exists() {
+        if self.own.join("MERGE_HEAD").exists() {
             return fails(128);
+        }
+        if self.index != ours.tree {
+            return fails(2);
         }
         let base = self.base_tree(ours, theirs);
         let theirs = if strategy == ["ours"] {

@@ -204,6 +204,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S126 (491 T79's figure: 64 arms of the tests' git in memory that nothing reaches)": {
+   "sha256": "3c964870d8bc8f1893f1eae9b0d6852af5369ebc07c385e4c63fa8033be3e83d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S126 Approach (checklist part A)": {
+   "sha256": "84e1af7c2dc56f7026d985e605d2d70fc841816249a54cf38858780d0e976960",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1588,6 +1600,106 @@
      "why": "Round 1's blocked item, mended: git commit -am commits such a file's removal alone, so refusing it was the filed defect kept. The plan now has it pass."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S126 (491 T79's figure: 64 arms of the tests' git in memory that nothing reaches)",
+    "### S126 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "All 64 arms are taken, measured before and after by the same branch report; none is left out",
+     "class": "within",
+     "why": "The task names the 64 arms and that measure; the plan ends with no arm missed."
+    },
+    {
+     "id": "D2",
+     "summary": "Arms where the real git gives an answer get a step of the script (tests/e2e/arms.rs); the clone script's reader of steps is widened to run them",
+     "class": "within",
+     "why": "This is the task's first remedy; the reader's widening only serves it."
+    },
+    {
+     "id": "D3",
+     "summary": "Arms that are the crate's own refusal of a form it does not know (twelve forms) get a unit case showing the test stopped, neither a script step nor removal",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task's words give two remedies and this is a third. A step held to the real git is impossible here: git answers these forms and the crate stops, so there is no agreement to hold. Taking the refusal out would defeat the purpose, since an unknown form would then be answered wrongly instead of stopping the test (unknown_git_stops_test). The task itself counts an arm its unit tests reach as reached."
+    },
+    {
+     "id": "D4",
+     "summary": "Taken out: placed_in's case of no subcommand, output's question whether a show names a file, grep -c's refusal of -o",
+     "class": "within",
+     "why": "The task's second remedy: the plan says no test asks the first, and that an earlier stop or refusal already covers the other two."
+    },
+    {
+     "id": "D5",
+     "summary": "Taken out: patch-id's passing over a patch below no commit, and a renamed file's raw row; both now stop the test",
+     "class": "within",
+     "why": "Taking out is the task's remedy. Each arm gave an answer unlike git's, and a stop is loud, so a test that did ask it would fail and not pass wrongly."
+    },
+    {
+     "id": "D6",
+     "summary": "Two answers unlike git's are mended (merge over staged work leaves with 2, check-ignore outside the repository with 128), each held by a step",
+     "class": "within",
+     "why": "A step held to the real git cannot pass while the crate answers otherwise, so the mend is part of giving the arm its step; known defects are fixed as found."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S126 (491 T79's figure: 64 arms of the tests' git in memory that nothing reaches)",
+    "### S126 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "All 64 named arms are dealt with, the figure taken again on this base and after, by the same command",
+     "class": "within",
+     "why": "The request names the 64 arms and that measurement; none is left over."
+    },
+    {
+     "id": "D2",
+     "summary": "Arms where the real git gives an answer get a step in a new script, and the clone script's step reader is widened to run it",
+     "class": "within",
+     "why": "This is the request's 'given a step of the script'; the reader is only the means."
+    },
+    {
+     "id": "D3",
+     "summary": "Arms that are the crate's own refusal of a form it does not know (twelve forms) get a unit case showing the test stopped, neither a script step nor removal",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The real git answers these forms, so a step held to it cannot agree with a refusal, and taking the refusal out would defeat unknown_git_stops_test. The request itself counts an arm reached by the unit tests as reached ('neither its unit tests nor its script'), so no arm is left unreached."
+    },
+    {
+     "id": "D4",
+     "summary": "Three arms taken out: placed_in with no subcommand, output's question whether a show names a file, grep -c's refusal of -o",
+     "class": "within",
+     "why": "The request allows removal where no test asks the arm; the first is asked by no test and the other two are already decided by an earlier line."
+    },
+    {
+     "id": "D5",
+     "summary": "patch-id over a patch below no commit and a renamed file's raw row: the arm that hid an answer unlike git's is taken out and the form stops the test",
+     "class": "within",
+     "why": "Taken out as the request allows, and a form not worked out stops the test instead of being answered wrongly."
+    },
+    {
+     "id": "D6",
+     "summary": "Exit codes unlike git's mended: a merge over staged work leaves with 2, check-ignore outside the repository with 128, each held by its step",
+     "class": "within",
+     "why": "A step held to the real git cannot pass while the answer is wrong, so the mend is part of giving the arm its step."
+    },
+    {
+     "id": "D7",
+     "summary": "New since the last round: what a command stages under GIT_INDEX_FILE naming the tree's own index is now kept in that index, where it was lost; held by its step",
+     "class": "within",
+     "why": "A wrong answer met while giving the index-file arms their steps; mending it is what a step held to the real git requires, and it leaves out nothing asked."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1866,6 +1978,51 @@
      "summary": "The plan review hold (planhold.rs) not covering a task's own file is left out, filed as S144 to land before S135",
      "class": "within",
      "why": "What was asked is the context cap band's refusal. The hold is another guard, does not stop a builder answering its review, and its gap exists without this change. It is a real defect, and it is filed with an order rather than dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S126": {
+   "section_sha256": "878425a73794ad8c9e852d9c1e523f14a6cb908f0ab077f7a3a0c9085e1a1618",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "All 64 arms are taken, measured before and after by the same branch report; none is left out",
+     "class": "within",
+     "why": "The task names the 64 arms and that measure; the plan ends with no arm missed."
+    },
+    {
+     "id": "D2",
+     "summary": "Arms where the real git gives an answer get a step of the script (tests/e2e/arms.rs); the clone script's reader of steps is widened to run them",
+     "class": "within",
+     "why": "This is the task's first remedy; the reader's widening only serves it."
+    },
+    {
+     "id": "D3",
+     "summary": "Arms that are the crate's own refusal of a form it does not know (twelve forms) get a unit case showing the test stopped, neither a script step nor removal",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task's words give two remedies and this is a third. A step held to the real git is impossible here: git answers these forms and the crate stops, so there is no agreement to hold. Taking the refusal out would defeat the purpose, since an unknown form would then be answered wrongly instead of stopping the test (unknown_git_stops_test). The task itself counts an arm its unit tests reach as reached."
+    },
+    {
+     "id": "D4",
+     "summary": "Taken out: placed_in's case of no subcommand, output's question whether a show names a file, grep -c's refusal of -o",
+     "class": "within",
+     "why": "The task's second remedy: the plan says no test asks the first, and that an earlier stop or refusal already covers the other two."
+    },
+    {
+     "id": "D5",
+     "summary": "Taken out: patch-id's passing over a patch below no commit, and a renamed file's raw row; both now stop the test",
+     "class": "within",
+     "why": "Taking out is the task's remedy. Each arm gave an answer unlike git's, and a stop is loud, so a test that did ask it would fail and not pass wrongly."
+    },
+    {
+     "id": "D6",
+     "summary": "Two answers unlike git's are mended (merge over staged work leaves with 2, check-ignore outside the repository with 128), each held by a step",
+     "class": "within",
+     "why": "A step held to the real git cannot pass while the crate answers otherwise, so the mend is part of giving the arm its step; known defects are fixed as found."
     }
    ],
    "verdict": "CLEAR"
