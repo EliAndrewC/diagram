@@ -23,6 +23,7 @@ fn waited(at: &Path, places: usize, at_wait: &dyn Fn(usize)) -> (bool, Vec<Strin
     (got, said.into_inner())
 }
 
+// Asserts MEMORY_BOUGHT_WITH_TIME.search_model_one.
 #[test]
 fn one_place_is_held_waited_for_by_name_and_free_once_its_holder_is_gone() {
     let tmp = TempDir::new("embed-places");
@@ -56,6 +57,7 @@ fn one_place_is_held_waited_for_by_name_and_free_once_its_holder_is_gone() {
     assert_eq!(mark, "pid 2 in /b");
 }
 
+// Asserts MEMORY_BOUGHT_WITH_TIME.search_model_one.
 #[test]
 fn a_directory_that_cannot_be_made_holds_no_place_and_says_so() {
     let tmp = TempDir::new("embed-places-none");
@@ -66,6 +68,7 @@ fn a_directory_that_cannot_be_made_holds_no_place_and_says_so() {
     assert!(said[0].starts_with("l7r-embed: this search holds no place"));
 }
 
+// Asserts MEMORY_BOUGHT_WITH_TIME.search_model_one.
 #[test]
 fn the_environment_names_the_directory_and_the_count() {
     let home = |k: &str| if k == "HOME" { "/h" } else { "" }.to_owned();

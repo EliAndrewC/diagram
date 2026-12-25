@@ -320,6 +320,7 @@ fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
 }
 
 // The archive searches at once are the record's count, one where it says none or does not read; each hand-in base is its word's.
+// Asserts MEMORY_BOUGHT_WITH_TIME.search_model_one.
 #[test]
 fn the_embedder_s_places_and_the_hand_in_base_are_the_record_s() {
     for (state, places) in [("2", 2), ("0", 1), ("many", 1)] {

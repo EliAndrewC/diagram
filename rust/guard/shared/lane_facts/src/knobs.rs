@@ -41,6 +41,8 @@ pub const BUILDER_REUSE: &str = "builder-reuse";
 
 // How many archive searches hold the embedder's model at once, machine-wide ([`embed_places_at`]). One, since each holds over a
 // gigabyte of memory.
+//
+// PROCESS: MEMORY_BOUGHT_WITH_TIME.search_model_one
 pub const EMBED_PLACES: &str = "embed-places";
 
 // The seconds a foreground Bash call of the coordinating session holds its turn before Claude Code moves it to the background:

@@ -90,6 +90,7 @@ fn a_trim_gives_freed_memory_back() {
 
 // A child started through the shared spawn finds its parent's freed memory already given back: 64 MB is allocated and freed below
 // a live block, then the child reads the parent's own `RssAnon`.
+// Asserts MEMORY_BOUGHT_WITH_TIME.waiting_gives_memory_back.
 #[test]
 fn a_wait_on_a_child_gives_freed_memory_back_first() {
     let held: Vec<Vec<u8>> = (0..65_536).map(|_| vec![1; 1000]).collect();
@@ -117,6 +118,7 @@ fn a_look_that_found_nothing_is_not_made_again_at_once() {
 }
 
 // What a trim could not give back is not asked for again: only what was freed since is.
+// Asserts MEMORY_BOUGHT_WITH_TIME.waiting_gives_memory_back.
 #[test]
 fn a_trim_is_worth_what_was_freed_since_the_last() {
     use super::{worth, SLACK};

@@ -3227,6 +3227,74 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T59": {
+   "section_sha256": "c920bc2865020340bbffc7109b84e472bbe1e80c2723bc4e71a5ad4fbd7f7ef9",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Six behaviors become five new rules on two existing cards; three findings of one hold rule are merged into idle_hold_uncounted and 07.24 is split over two rules",
+     "class": "within",
+     "why": "All 11 findings are accounted for (03.20, 09.15, 07.24, 11.21, 09.20, 09.21, 12.21-12.25). Merging repeats is the check for duplicates the GM asked for at 11:58 PM; rules on existing decisions are his 'new process decision rules'."
+    },
+    {
+     "id": "D2",
+     "summary": "repair_tree_uncounted is written as the code behaves (a hand-briefed repair too), not as the finding said (the runner's alone)",
+     "class": "within",
+     "why": "The GM: 'Document the current state of it'; FR-003 the same. The rule is wider than the finding, not narrower."
+    },
+    {
+     "id": "D3",
+     "summary": "raised_quickly is documented from RN-254 and RN-255 though no tool holds it, and why.md says so; no enforcement is built",
+     "class": "within",
+     "why": "A documentation task: FR-006 allows no tool change. RN-255 does limit the backing off RN-254 speaks of, so reading them together follows the GM's words, and the lack of a tool is stated, not hidden."
+    },
+    {
+     "id": "D4",
+     "summary": "search_model_one and waiting_gives_memory_back go under MEMORY_BOUGHT_WITH_TIME, whose summary is widened to name searches",
+     "class": "within",
+     "why": "Placing a rule under the existing decision it belongs to is FR-003's placement; the summary widens and drops nothing."
+    },
+    {
+     "id": "D5",
+     "summary": "The five numbers get citations to existing rules (record_takes_turns, stepped_by_sampler), no new rules",
+     "class": "within",
+     "why": "The cards already state them; citing at the code is FR-005, and the GM asked for a check whether a thing already exists in another decision."
+    },
+    {
+     "id": "D6",
+     "summary": "POOL_TREES_KEPT_BUSY's list of uncounted trees is replaced by a pointer to the two new rules",
+     "class": "within",
+     "why": "One owner per rule serves the GM's sweep for duplicates."
+    },
+    {
+     "id": "D7",
+     "summary": "Tests that assert a rule cite it; the others in those files are listed in untested_by_design with why",
+     "class": "within",
+     "why": "FR-005's annotation, with the remainder recorded and not dropped."
+    },
+    {
+     "id": "D8",
+     "summary": "Neighboring numbers that choose nothing about the work (how often a waiter looks, rows read for a start time) keep their GUESS and get no rule",
+     "class": "within",
+     "why": "The GM asked for things that are effectively process decisions or rules; these are not among the 11 findings and decide nothing about how work is done."
+    },
+    {
+     "id": "D9",
+     "summary": "No fault is filed, no constant moves, only comments and documents change",
+     "class": "within",
+     "why": "FR-006 and SC-004 as written; the section states each rule was read against the code."
+    },
+    {
+     "id": "D10",
+     "summary": "RN-254's row in the notes' coverage ledger is left to the reviewer",
+     "class": "within",
+     "why": "The ledger row is no part of what the request or the cited requirements ask of this task, and the section says openly who owns it."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -3478,6 +3546,18 @@
   },
   "### T40 Approach (checklist part A)": {
    "sha256": "5f86ebe5eb512a952668cd48a69f9d8c685615747f0143d2764c57f5f082f509",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T59 (11 findings of 2026-12-24: six behaviors on no rule of two cards, and five numbers cited GUESS that the cards state)": {
+   "sha256": "6405123a0e6805eda090de79ba3e4a266d1893c0eef5785a8f37232611178307",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T59 Approach (checklist part A)": {
+   "sha256": "50e88840fa1e83b23524131d486bb33825b9a3ddc9bab63af7649dad950eb4ed",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -6777,6 +6857,76 @@
      "summary": "24 units still in docs/records/measurements/ and 7 stale paths left to T108, landing before T93",
      "class": "within",
      "why": "Moving measurement units is not the documenting asked for; FR-006 says a fault found becomes a task, and it is filed with an order."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T59 (11 findings of 2026-12-24: six behaviors on no rule of two cards, and five numbers cited GUESS that the cards state)",
+    "### T59 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Six behaviors become five new rules on two existing cards; three findings of one hold rule are merged into idle_hold_uncounted and 07.24 is split over two rules",
+     "class": "within",
+     "why": "All 11 findings are accounted for (03.20, 09.15, 07.24, 11.21, 09.20, 09.21, 12.21-12.25). Merging repeats is the check for duplicates the GM asked for at 11:58 PM; rules on existing decisions are his 'new process decision rules'."
+    },
+    {
+     "id": "D2",
+     "summary": "repair_tree_uncounted is written as the code behaves (a hand-briefed repair too), not as the finding said (the runner's alone)",
+     "class": "within",
+     "why": "The GM: 'Document the current state of it'; FR-003 the same. The rule is wider than the finding, not narrower."
+    },
+    {
+     "id": "D3",
+     "summary": "raised_quickly is documented from RN-254 and RN-255 though no tool holds it, and why.md says so; no enforcement is built",
+     "class": "within",
+     "why": "A documentation task: FR-006 allows no tool change. RN-255 does limit the backing off RN-254 speaks of, so reading them together follows the GM's words, and the lack of a tool is stated, not hidden."
+    },
+    {
+     "id": "D4",
+     "summary": "search_model_one and waiting_gives_memory_back go under MEMORY_BOUGHT_WITH_TIME, whose summary is widened to name searches",
+     "class": "within",
+     "why": "Placing a rule under the existing decision it belongs to is FR-003's placement; the summary widens and drops nothing."
+    },
+    {
+     "id": "D5",
+     "summary": "The five numbers get citations to existing rules (record_takes_turns, stepped_by_sampler), no new rules",
+     "class": "within",
+     "why": "The cards already state them; citing at the code is FR-005, and the GM asked for a check whether a thing already exists in another decision."
+    },
+    {
+     "id": "D6",
+     "summary": "POOL_TREES_KEPT_BUSY's list of uncounted trees is replaced by a pointer to the two new rules",
+     "class": "within",
+     "why": "One owner per rule serves the GM's sweep for duplicates."
+    },
+    {
+     "id": "D7",
+     "summary": "Tests that assert a rule cite it; the others in those files are listed in untested_by_design with why",
+     "class": "within",
+     "why": "FR-005's annotation, with the remainder recorded and not dropped."
+    },
+    {
+     "id": "D8",
+     "summary": "Neighboring numbers that choose nothing about the work (how often a waiter looks, rows read for a start time) keep their GUESS and get no rule",
+     "class": "within",
+     "why": "The GM asked for things that are effectively process decisions or rules; these are not among the 11 findings and decide nothing about how work is done."
+    },
+    {
+     "id": "D9",
+     "summary": "No fault is filed, no constant moves, only comments and documents change",
+     "class": "within",
+     "why": "FR-006 and SC-004 as written; the section states each rule was read against the code."
+    },
+    {
+     "id": "D10",
+     "summary": "RN-254's row in the notes' coverage ledger is left to the reviewer",
+     "class": "within",
+     "why": "The ledger row is no part of what the request or the cited requirements ask of this task, and the section says openly who owns it."
     }
    ]
   }

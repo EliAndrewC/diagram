@@ -26,6 +26,7 @@ fn brief(utc: &str, b: &str) -> Value {
     json!({"utc": utc, "event": "brief", "tree": b, "detail": "477 T656"})
 }
 
+// Asserts MEASURED_MAX_BUILDERS.idle_hold_uncounted.
 #[test]
 fn a_hold_whose_run_list_builder_ended_since_it_was_taken_is_idle_until_briefed() {
     let t = tree("/p/b2", &["T656"], "2026-12-17T11:12:23Z");
@@ -125,6 +126,7 @@ fn process(proc: &Path, pid: u64, mark: &str) {
     .unwrap();
 }
 
+// Asserts MEASURED_MAX_BUILDERS.idle_hold_uncounted.
 #[test]
 fn the_held_idle_trees_are_read_from_the_logs_and_a_live_launch_keeps_one_counted() {
     let t = TempDir::new("handout-idle");
@@ -180,6 +182,7 @@ fn the_held_idle_trees_are_read_from_the_logs_and_a_live_launch_keeps_one_counte
 }
 
 // The idle rule's count (`builder_queue::held_at`) passes a held-idle tree over as the handout's count does.
+// Asserts MEASURED_MAX_BUILDERS.idle_hold_uncounted.
 #[test]
 fn the_pool_idle_stop_s_count_leaves_a_held_idle_tree_out() {
     let t = TempDir::new("handout-idle-stop");
@@ -228,6 +231,7 @@ fn restart(m: &str, utc: &str, verdict: Option<&str>) -> Value {
 
 // A restart under review keeps its place until its verdict is STOP or SPLIT, or the runner would brief another builder into it and the
 // resume would make one past the count. A NONE or a brief again that did not start leaves it to the session's override, and keeps it.
+// Asserts MEASURED_MAX_BUILDERS.idle_hold_uncounted.
 #[test]
 fn a_restart_under_review_keeps_its_place_until_its_verdict_gives_it_away() {
     let t = tree("/p/b7", &["T07"], "2026-12-19T17:57:00Z");
@@ -276,6 +280,7 @@ fn a_restart_under_review_keeps_its_place_until_its_verdict_gives_it_away() {
 
 // The handout's count read from the logs (`builder_queue::held_at`): six held with one under review is the count reached, and its
 // STOP frees a place.
+// Asserts MEASURED_MAX_BUILDERS.idle_hold_uncounted.
 #[test]
 fn the_count_holds_a_tree_under_review_and_frees_it_on_a_stop() {
     let t = TempDir::new("handout-idle-restart");

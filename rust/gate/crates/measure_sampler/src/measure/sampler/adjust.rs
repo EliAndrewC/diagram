@@ -84,7 +84,7 @@ pub const SLOT_UP_S: u64 = 600;
 // The seconds the process slots must stay at or under `l7r_base::pids::DOWN_FRAC` of `pids.max` before a step up. GUESS: a check
 // run's fan-out lasts minutes, so a lull between two is not read as room.
 pub const PIDS_UP_S: u64 = 600;
-// PROCESS: GUESS
+// PROCESS: MEASURED_MAX_BUILDERS.stepped_by_sampler
 // The seconds the memory in use must stay within the lowered limit's margin before a further memory step is given back, and the
 // limit must have been whole before the first is. GUESS: as the process slots'.
 pub const MEM_UP_S: u64 = 600;

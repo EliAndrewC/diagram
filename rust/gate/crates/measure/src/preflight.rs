@@ -23,7 +23,7 @@ use crate::cohort::git as git_said;
 use crate::Reply;
 
 // The longest wait for one of the record's places, in seconds: 15 minutes, as `scripts/gates/entry-gate.sh`'s.
-// PROCESS: GUESS
+// PROCESS: MEMORY_BOUGHT_WITH_TIME.record_takes_turns
 const RECORD_WAIT_S: &str = "900";
 // PROCESS: `GATE_PREFLIGHT_FIRST.derived_in_quick`
 const DERIVED: [&str; 3] = ["docs", "building-programs", "glossary"];

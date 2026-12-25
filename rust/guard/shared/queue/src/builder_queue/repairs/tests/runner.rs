@@ -112,6 +112,7 @@ fn a_taking_of_main_s_conflict_is_the_tier_runner_s_before_its_owed_line_while_i
     drop(lock);
 }
 
+// Asserts MEASURED_MAX_BUILDERS.repair_tree_uncounted.
 #[test]
 fn the_runner_s_builders_trees_are_named_outside_the_count_until_it_gives_them_up() {
     // a tree held by a repair the runner owns is its builder's, outside the builder count; another tree, a free one, or
@@ -153,6 +154,7 @@ fn the_runner_s_builders_trees_are_named_outside_the_count_until_it_gives_them_u
 
 // A repair the runner is briefing is the runner's, its tree outside the count, before any `owed` line is moved - after one
 // written unmoved too (a builder started again) - and named once where one is; once the brief is over, its line alone rules.
+// Asserts MEASURED_MAX_BUILDERS.repair_tree_uncounted.
 #[test]
 fn a_repair_the_runner_is_briefing_is_outside_the_count_before_its_moved_line() {
     use l7r_lane::lane_wake::briefing;
@@ -185,6 +187,7 @@ fn a_repair_the_runner_is_briefing_is_outside_the_count_before_its_moved_line() 
 
 // A repair the run list's builder works is outside the count from its `run-dispatch` move, with no moved `owed` line naming it, until
 // that builder's `run-ended` - and it is not [`runner_owned`]'s, so the sweep's own brief and resume of it are refused nothing.
+// Asserts MEASURED_MAX_BUILDERS.repair_tree_uncounted.
 #[test]
 fn a_repair_the_run_list_started_is_outside_the_count_until_its_builder_ends() {
     let (_dir, common) = world("runner-run-list");
@@ -314,6 +317,7 @@ fn a_stop_s_offers_and_runners_count_read_the_runner_s_repairs_once() {
     assert!(owed.contains(&"r1".to_owned()), "{owed:?}");
 }
 
+// Asserts MEASURED_MAX_BUILDERS.repair_tree_uncounted.
 #[test]
 fn pool_idle_counts_no_tree_the_runner_s_builder_holds() {
     // at a count of 1 the one tree held is the runner's fix-up builder's, outside the count - a free tree is still idle
@@ -343,6 +347,7 @@ fn pool_idle_counts_no_tree_the_runner_s_builder_holds() {
 // The pool makes a tree for each fix beyond the builders' own, or a repair at work would leave a builder's place empty with no tree
 // free. With no tree free, a fix's tree outside the count is room for a new one, so the walk names its pick; the same tree counted (the
 // session's dispatch) or no tree held leaves it quiet.
+// Asserts MEASURED_MAX_BUILDERS.repair_tree_uncounted.
 #[test]
 fn with_no_tree_free_a_fix_s_tree_outside_the_count_is_room_for_a_new_one() {
     let (_dir, clone, common) = super::coordinator_with_queue("runner-fix-room");
@@ -571,6 +576,7 @@ fn with_no_tree_free_the_idle_rule_reads_no_repair() {
 // A repair briefed by hand - at the session's dispatch, or past the runner's on `REPAIR_HAND_OK` - stands outside the count in the tree
 // its brief holds, as the runner's own does; a later brief naming no repair, or the tree taken again, counts it, and another tree
 // holding the repair's task under a plain brief is never passed over for it.
+// Asserts MEASURED_MAX_BUILDERS.repair_tree_uncounted.
 #[test]
 fn a_repair_briefed_by_hand_is_outside_the_count_in_the_tree_its_brief_holds() {
     let (_dir, common) = world("runner-hand");

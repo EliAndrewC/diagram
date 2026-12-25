@@ -24,12 +24,12 @@ const M_ARENA_MAX: i32 = -8;
 
 // Resident memory below which a wait gives nothing back and does not ask what is free. A GUESS: the tools that wait with less
 // than this are many and short, a guard's hook among them, and the ones worth trimming held 70 MB or more.
-// PROCESS: NONE
+// PROCESS: MEMORY_BOUGHT_WITH_TIME.waiting_gives_memory_back
 const FLOOR: usize = 32 << 20;
 
 // The freed memory, past what the last trim could not give back, that makes a trim worth its cost. A GUESS: well above the
 // kernel's own error in a process's resident count, which is a few MB on 22 cores.
-// PROCESS: NONE
+// PROCESS: MEMORY_BOUGHT_WITH_TIME.waiting_gives_memory_back
 const SLACK: usize = 16 << 20;
 
 // What the last trim left resident beyond the live allocations: a heap's fragments and the program's own data, which no trim takes.
@@ -80,6 +80,7 @@ pub fn trim() -> bool {
 }
 
 // Called before a wait: this process's freed memory given back where [`SLACK`] or more of it is still resident; true where it was.
+// PROCESS: MEMORY_BOUGHT_WITH_TIME.waiting_gives_memory_back
 #[expect(
     clippy::must_use_candidate,
     reason = "called for its effect, whether it trimmed of no use to its caller"

@@ -264,6 +264,7 @@
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
+    "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
     "docs/process/MEMORY_BOUGHT_WITH_TIME/refs.json",
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/CLAUDE.md",
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/history.md",

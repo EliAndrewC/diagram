@@ -49,6 +49,8 @@ pub const HOST_IO_REPORT_ONLY: &str = "host-io-report-only";
 
 // GUARD_EDIT_OK: feature 501 T67 - adding an operation, the size of the sampler's step up on the record
 // The most builders one step up of the sampler adds, 0 for all the way: [`step_up_builders`].
+//
+// PROCESS: MEASURED_MAX_BUILDERS.stepped_by_sampler
 pub const STEP_UP_BUILDERS: &str = "step-up-builders";
 
 // Where a hand-in's commit is kept, under a done ref a task or on its handout's task branch: [`hand_in_branch`].
@@ -111,7 +113,7 @@ pub const BUILDER_ACCOUNT: &str = "builder-account";
 
 // How many of the record's heavy commands run at once, machine-wide ([`record_places_at`]). Three is unmeasured, a GUESS.
 //
-// PROCESS: GUESS
+// PROCESS: MEMORY_BOUGHT_WITH_TIME.record_takes_turns
 pub const RECORD_PLACES: &str = "record-places";
 // How many research queues run at once, each in a pages tree of its own ([`research_trees`]). Three is unmeasured, a GUESS.
 //
