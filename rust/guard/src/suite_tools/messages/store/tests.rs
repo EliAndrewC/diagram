@@ -90,6 +90,8 @@ fn a_skipped_suite_is_filled_from_its_key_and_a_file_of_no_suite_on_the_list_goe
         "only-theirs-hooks.sh.2.jsonl",
         "another tree's shard\n",
     );
+    // a stray dot is no shard's number
+    put(&tree, "ran-hooks.sh..jsonl", "no suite's\n");
     put(&tree, "keep.txt", "not a rendering\n");
     std::fs::write(&list, "a-hooks.sh k1\ns-hooks.sh k2\nran-hooks.sh\n\n").unwrap();
     let args = [

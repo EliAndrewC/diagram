@@ -216,10 +216,25 @@ fn the_recorder_is_built_once_per_version_of_its_source() {
     assert_eq!(shim(&root, &gitdir, &broken), "");
     assert_eq!(shim(&root, &gitdir, "/no/such/compiler"), "");
     let built = shim(&root, &gitdir, &compiler);
+    // a build that cannot be put in its place is none
+    let taken = base.join("taken");
+    let place = taken.join(Path::new(&built).strip_prefix(&gitdir).unwrap());
+    std::fs::create_dir_all(place.join("in-the-way")).unwrap();
+    assert_eq!(shim(&root, &taken, &compiler), "");
     assert!(
         Path::new(&built).extension().is_some_and(|e| e == "so") && Path::new(&built).is_file()
     );
     assert_eq!(shim(&root, &gitdir, &broken), built, "built once");
+}
+
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content.
+// Catches a record cut short read as a file with no id.
+#[test]
+fn a_record_of_the_index_is_its_path_and_id() {
+    let whole = super::staged("100644 abc 0\ta dir/b.sh");
+    assert_eq!(whole, Some(("a dir/b.sh".to_owned(), "abc".to_owned())));
+    assert_eq!(super::staged("100644 abc 0"), None);
+    assert_eq!(super::staged("100644\ta.sh"), None);
 }
 
 #[test]

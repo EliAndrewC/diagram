@@ -86,6 +86,7 @@ fn at_origin_on_the_escape_and_off_main_everything_passes() {
         ("git push origin staging:refs/heads/backup/x", root.as_str()),
         ("git push --dry-run origin HEAD:mainline", root.as_str()),
         ("git log origin/main", root.as_str()),
+        ("git stash push main", root.as_str()),
         ("scripts/sync-with-main.sh sync-in", root.as_str()),
         ("make land F=464 T=T61", root.as_str()),
         ("echo push to main", root.as_str()),

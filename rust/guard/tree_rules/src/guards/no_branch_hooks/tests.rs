@@ -73,6 +73,7 @@ fn the_escape_needs_a_reason() {
 fn a_hand_move_of_staging_or_develop_is_refused_with_its_route() {
     for (cmd, words) in [
         ("git branch -f staging HEAD", "git show staging:<path>"),
+        ("git branch --force staging HEAD", "git show staging:<path>"),
         ("git branch -D develop", "git log develop"),
         ("git branch -df staging", "writes `staging`"),
         ("git branch -m develop old-develop", "writes `develop`"),
@@ -132,6 +133,7 @@ fn a_mention_a_read_a_detached_checkout_and_the_tools_pass() {
         "git switch -d staging",
         "git checkout staging -- Makefile",
         "git worktree add --detach /tmp/w develop",
+        "git worktree lock staging",
         "git push origin main",
         "git push origin staging:refs/heads/backup/x",
         "echo git branch -D staging",
@@ -285,6 +287,7 @@ fn a_repository_the_guard_cannot_read_is_refused_asking_for_a_literal_path() {
     ] {
         let got = run(&cmd);
         assert!(refused(&got, "cannot read a repository at"), "{got:?}");
+        l7r_base::env::unset("HOME");
         assert!(refused(&got, "by a literal path"), "{got:?}");
     }
     // the same repair with the repository named literally is judged, and this one drops the tip
@@ -384,6 +387,8 @@ fn an_update_ref_from_stdin_naming_staging_is_refused() {
         let got = run(&cmd);
         assert!(refused(&got, "--stdin"), "{cmd}: {got:?}");
     }
+    let twice = "update staging a\nupdate develop b\nupdate staging c";
+    assert_eq!(super::descent::named(twice), ["staging", "develop"]);
     assert!(run(&format!(
         "printf 'update refs/l7r/x {c}\\n' | git -C {repo} update-ref --stdin"
     ))
@@ -404,6 +409,7 @@ fn a_repository_under_the_home_is_read_where_the_shell_reads_it() {
         format!("cd && cd {name} && git update-ref refs/heads/staging {c}  # NO_BRANCH_OK: a hand repair"),
         format!("NO_BRANCH_OK=\"a hand repair\" git -C $HOME/{name} update-ref refs/heads/staging {c}"),
         format!("NO_BRANCH_OK=\"a hand repair\" git -C \"${{HOME}}/{name}\" update-ref refs/heads/staging {c}"),
+        format!("NO_BRANCH_OK=\"a hand repair\" git -C \"$HOME\"/{name} update-ref refs/heads/staging {c}"),
         format!("cd \"$HOME\" && git -C {name} update-ref refs/heads/staging {c}  # NO_BRANCH_OK: a hand repair"),
     ] {
         let got = run(&cmd);
@@ -411,13 +417,19 @@ fn a_repository_under_the_home_is_read_where_the_shell_reads_it() {
     }
     for cmd in [
         format!("NO_BRANCH_OK=\"a hand repair\" git -C '$HOME/{name}' update-ref refs/heads/staging {c}"),
+        format!("NO_BRANCH_OK=\"a hand repair\" git -C '$HOME/{name} b' update-ref refs/heads/staging {c}"),
         format!("NO_BRANCH_OK=\"a hand repair\" git -C ~nobody/{name} update-ref refs/heads/staging {c}"),
         format!("NO_BRANCH_OK=\"a hand repair\" git -C \"~/{name}\" update-ref refs/heads/staging {c}"),
     ] {
         let got = run(&cmd);
         assert!(refused(&got, "cannot read a repository at"), "{cmd}: {got:?}");
     }
-    l7r_base::env::unset("HOME");
+    // with no home the shell has nothing to put in
+    l7r_base::env::set("HOME", "");
+    let got = run(&format!(
+        "NO_BRANCH_OK=\"a hand repair\" git -C ~/{name} update-ref refs/heads/staging {c}"
+    ));
+    assert!(refused(&got, "cannot read a repository at"), "{got:?}");
 }
 
 // The hook reads the tip before the command runs, and a hand-in can move it between: a hand move of a ref with a tip carries `<old>`,
@@ -429,6 +441,8 @@ fn a_hand_move_of_a_tip_carries_the_old_value_git_swaps_on() {
     for cmd in [
         format!("NO_BRANCH_OK=\"forward repair here\" git -C {repo} update-ref refs/heads/staging {d}"),
         format!("NO_BRANCH_OK=\"forward repair here\" git -C {repo} update-ref refs/heads/staging {d} $OLD"),
+        // hex, but too short to be an id
+        format!("NO_BRANCH_OK=\"forward repair here\" git -C {repo} update-ref refs/heads/staging {d} abc"),
     ] {
         let got = run(&cmd);
         assert!(refused(&got, "no <old>"), "{cmd}: {got:?}");
@@ -504,6 +518,11 @@ fn a_forced_checkout_switch_or_local_push_of_staging_is_judged() {
         ),
         ("push . :staging".to_owned(), deletes.as_str()),
         ("push --delete . staging".to_owned(), deletes.as_str()),
+        ("push -d . staging".to_owned(), deletes.as_str()),
+        (
+            format!("push --force-with-lease . {c}:staging"),
+            "does not descend from",
+        ),
     ] {
         let cmd = format!("NO_BRANCH_OK=\"a hand repair\" git -C {repo} {args}");
         let got = run(&cmd);

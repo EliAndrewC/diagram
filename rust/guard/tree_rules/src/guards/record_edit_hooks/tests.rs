@@ -20,8 +20,13 @@ fn event(cwd: Option<&Path>, tool: &str, ti: &Value) -> Event {
 
 // The tree's gate launcher, stood in for: it prints `out`.
 fn gate(tree: &Path, out: &'static str) {
+    gate_ends(tree, 0, out);
+}
+
+// `gate`, ending with `code`.
+fn gate_ends(tree: &Path, code: i32, out: &'static str) {
     let script = tree.join("scripts/gates/l7r-gate.sh");
-    l7r_base::testkit::launcher(&script, move |_| l7r_base::testkit::says(0, out));
+    l7r_base::testkit::launcher(&script, move |_| l7r_base::testkit::says(code, out));
 }
 
 fn call(e: &Event, here: &Path, tree: &Path) -> Vec<Answer> {
@@ -116,4 +121,19 @@ fn the_route_is_asked_of_the_launcher_by_bash_not_its_shebang() {
         json!({"file_path": "/r/research/site/q/x.html", "old_string": "o", "new_string": "n"});
     let e = event(Some(&root), "Edit", &page);
     assert!(matches!(&call(&e, &root, &root)[..], [Answer::Refuse(t)] if t.contains("by bash")));
+}
+
+// Catches a route printed by a gate that failed taken as its answer.
+#[test]
+fn a_gate_that_fails_routes_nothing() {
+    l7r_base::log::quiet();
+    let root = dir("route-fails");
+    let page =
+        json!({"file_path": "/r/research/site/q/x.html", "old_string": "o", "new_string": "n"});
+    let e = event(Some(&root), "Edit", &page);
+    let said = r#"{"verdict": "refuse", "message": "no"}"#;
+    gate_ends(&root, 0, said);
+    assert_eq!(call(&e, &root, &root).len(), 1);
+    gate_ends(&root, 1, said);
+    assert!(call(&e, &root, &root).is_empty());
 }

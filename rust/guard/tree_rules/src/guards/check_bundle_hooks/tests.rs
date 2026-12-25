@@ -352,3 +352,13 @@ fn a_repository_path_is_read_whole_in_the_layout() {
         vec!["research/q.html".to_owned()]
     );
 }
+
+// Asserts CHECKS_DECIDE_THEN_FREEZE.decided_first.
+// Catches a call that names no directory read as standing in no repository: it stands where the hook does.
+#[test]
+fn a_call_with_no_directory_stands_where_the_hook_does() {
+    let d = dir("bundle-no-cwd");
+    let at = d.canonicalize().unwrap();
+    assert!(run(&at.to_string_lossy(), &["init", "-q"]).ok());
+    assert_eq!(super::git_root("", &at), at.to_string_lossy());
+}

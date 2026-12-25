@@ -196,7 +196,7 @@ fn spend(top: &Path, common: &Path) {
         let young = t - v["t"].as_f64().unwrap_or(0.0) < GRACE.as_secs_f64();
         if head != field(v, "blob") || (matches && !(waiting && young)) {
             spent.push(k.clone());
-        } else if waiting && !young && !matches {
+        } else if waiting && !young {
             landed.push(k.clone());
         }
     }

@@ -492,3 +492,27 @@ fn the_verdict_apply_steps_uncommitted_edit_is_held_from_the_sessions_broad_add(
     );
     assert!(ok, "{got:?}");
 }
+
+// Asserts WHO_MAY_WRITE_WHERE.agent_edits_not_swept.
+// Catches the session's `git commit -a` with no add in it passed over an agent's uncommitted edit, the `.git` entry itself recorded as a
+// file of the tree, a null background id read as a call moved there, and a store that cannot be written stopping the call.
+#[test]
+fn a_commit_alone_is_judged_and_a_null_background_id_is_an_end() {
+    let r = repo("commit-alone");
+    let at = r.as_str();
+    let store = Path::new(at).join(".git/l7r-agent-edits.json");
+    let entry = json!({"tool_name": "Edit", "tool_input": {"file_path": format!("{at}/.git")},
+        "agent_type": "spec-amend", "agent_id": "s1", "cwd": at});
+    assert!(call(entry).is_empty() && !store.exists());
+    let file = "specs/479-b/spec.md";
+    let response = json!({"backgroundTaskId": null});
+    agent_bash(at, file, "tu1", true, "PostToolUse", response);
+    let all: Value = serde_json::from_str(&std::fs::read_to_string(&store).unwrap()).unwrap();
+    assert_eq!(all[&format!("{at}/{file}")]["landed"], true);
+    let got = main_runs(&format!("git -C {at} commit -qam x"), at);
+    assert!(refused(&got, file), "{got:?}");
+
+    let nowhere = Path::new(at).join("no-such-directory");
+    super::save(&nowhere, &serde_json::Map::new());
+    assert!(!nowhere.exists());
+}

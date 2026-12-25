@@ -1,0 +1,24 @@
+shared/base/src/testkit/git.rs	arms 0/0	lines 28/28	
+shared/hooks/src/guards/conflict_marker_hooks.rs	arms 175/184	lines 552/566	237:51 false; 334:16 false; 344:18 false; 357:8 false; 410:39 true; 520:45 true; 546:24 false; 624:35 true; 748:12 true
+shared/hooks/src/guards/feature_approval_hooks.rs	arms 140/150	lines 484/484	132:12 true; 150:9 false; 173:12 false; 206:12 true; 221:30 false; 242:63 false; 305:12 false; 390:21 false; 465:25 false; 508:27 false
+shared/hooks/src/guards/feature_approval_hooks/overflow.rs	arms 10/10	lines 53/53	
+src/suite_tools/messages.rs	arms 71/78	lines 566/566	187:12 false; 200:21 false; 273:44 false; 274:21 false; 355:24 false; 436:60 false; 580:16 false
+src/suite_tools/messages/store.rs	arms 17/18	lines 116/116	59:26 false
+src/suite_tools/messages/typed.rs	arms 4/8	lines 40/40	47:13 false; 50:20 false; 51:20 false; 52:20 false
+src/suite_tools/messages/worst.rs	arms 2/2	lines 147/147	
+src/suite_tools/trace.rs	arms 39/42	lines 307/307	50:51 false; 153:16 false; 153:36 false
+tree_rules/src/guards/check_bundle_hooks.rs	arms 53/54	lines 319/319	101:17 true
+tree_rules/src/guards/check_bundle_hooks/own.rs	arms 8/8	lines 67/67	
+tree_rules/src/guards/discard_hooks.rs	arms 85/88	lines 299/299	261:20 true; 261:42 true; 262:15 true
+tree_rules/src/guards/ledger_hooks.rs	arms 68/68	lines 249/251	
+tree_rules/src/guards/ledger_hooks/apart.rs	arms 11/12	lines 76/76	95:33 false
+tree_rules/src/guards/no_branch_hooks.rs	arms 14/14	lines 105/105	
+tree_rules/src/guards/no_branch_hooks/descent.rs	arms 78/84	lines 338/338	153:28 true; 154:8 true; 235:12 false; 325:19 true; 327:50 true; 459:5 false
+tree_rules/src/guards/no_branch_hooks/made.rs	arms 79/80	lines 261/261	243:38 true
+tree_rules/src/guards/no_branch_hooks/main_push.rs	arms 29/30	lines 99/99	56:22 false
+tree_rules/src/guards/no_branch_hooks/task.rs	arms 0/0	lines 3/3	
+tree_rules/src/guards/no_branch_hooks/tiers.rs	arms 44/46	lines 182/182	123:23 false; 140:9 true
+tree_rules/src/guards/record_edit_hooks.rs	arms 9/10	lines 88/89	113:8 true
+tree_rules/src/guards/spec_commit_hooks.rs	arms 74/82	lines 387/387	81:12 false; 91:54 true; 92:16 false; 194:19 false; 211:9 true; 229:28 true; 263:5 true; 447:12 false
+tree_rules/src/guards/spec_commit_hooks/style.rs	arms 28/30	lines 98/98	54:43 false; 99:16 false
+tree_rules/src/guards/spec_commit_hooks/swept.rs	arms 111/116	lines 354/354	113:8 false; 199:40 false; 240:30 true; 264:26 false; 382:57 true

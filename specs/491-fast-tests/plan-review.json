@@ -1338,6 +1338,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T79 (T58's own find: no branch figure was ever taken for the modules whose tests it moved off real git)": {
+   "sha256": "d96d8b46476c47cebe03be55f2bf92a39361b41b7e35184dbebdb5cd1435212a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T79 Approach (checklist part A)": {
+   "sha256": "6a57e2b6aa1e25776461c49a521bd89a4c77d198354168d4241d188b62df020c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -9389,6 +9401,94 @@
      "summary": "The goal and constraints cite the GM's words on slow tests in place of FR-001",
      "why": "FR-001 sets no time bar; the GM's words do, and they are stated with both bars.",
      "class": "within"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T79 (T58's own find: no branch figure was ever taken for the modules whose tests it moved off real git)",
+    "### T79 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T79-1 method",
+     "summary": "The figure is cargo llvm-cov --branch over the unit tests alone (e2e skipped), arms merged over instantiations",
+     "class": "within",
+     "why": "FR-002 asks for the unit tests' measured branch figure and D5 names this tool; skipping e2e keeps the kept real-git tests from being counted as unit coverage."
+    },
+    {
+     "id": "T79-2 tests",
+     "summary": "Every missed arm a value can reach gets a test saying what it would let through; some stand in tests/unreached.rs",
+     "class": "within",
+     "why": "This is FR-002 itself; the file a test stands in narrows nothing."
+    },
+    {
+     "id": "T79-3a git grep arm",
+     "summary": "1 arm that asks a git grep is left to the kept e2e test",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-001 forbids a unit test running git, so the arm that puts the question to git cannot be driven by one; FR-003 and D4 keep real git in e2e, where it is run."
+    },
+    {
+     "id": "T79-3b denied repository arm",
+     "summary": "1 arm for a path git listed whose repository git then denies is left untested",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "As the block states it, the arm needs git to contradict its own answer, and the block tests every arm a value can reach; no reachable decision goes uncovered. Named with its reason."
+    },
+    {
+     "id": "T79-3c poisoned lock arm",
+     "summary": "1 arm for a lock poisoned by a panic is left untested",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-002 covers decision code; a lock poisoned by another thread's panic is a runtime failure path and no guard decision turns on it. Named with its reason."
+    },
+    {
+     "id": "T79-3d test assertion arms",
+     "summary": "5 arms that are a test's own assertion or wait failing are left",
+     "class": "within",
+     "why": "These are test code, not the module's decision code FR-002 names, and are reached only when a test fails."
+    },
+    {
+     "id": "T79-4 held_git",
+     "summary": "held_git, the stand-in for git, is judged by the script that asks it and real git alike, not by value tests; its figure is given both ways and the 64 arms neither reaches are filed as S126",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-002 is about a refactored module's decision code; an imitation of git makes no guard decision, and a value test would only compare it with itself, defeating the purpose. The gap is a figure stated openly, not a known wrong outcome. The task-cap reason given would not carry this alone and is not relied on."
+    },
+    {
+     "id": "T79-5 added mended",
+     "summary": "style.rs added reads the hunk's own count, so an added line opening with ++ is no longer dropped",
+     "class": "within",
+     "why": "A wrong outcome (bad work passed) found by the coverage work and fixed as found, with a test shown failing on the old code; it widens what the guard catches."
+    },
+    {
+     "id": "T79-6 S129",
+     "summary": "The same misreading of a ++ line in the diff readers of checks, land_carry, task_tree, arbiter and the guard's queue is left and filed as S129",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "None of the five is a module T79 names, and neither the request nor FR-002 reaches them; the fix-as-we-go rule bars carrying a defect into a next port step, and this feature has none. The defect is named and filed, not dropped."
+    },
+    {
+     "id": "T79-7 S127",
+     "summary": "The conflict-marker guard's refusal of a plain git commit over a disk copy the commit does not take is left and filed as S127",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is a real defect in a module T79 measures, but FR-004 holds a refactored module's behavior unchanged and the request is for test speed, so a changed verdict is separate work. No port step follows that would carry it. The defect is named and filed, not dropped."
+    },
+    {
+     "id": "T79-8 spend and trace",
+     "summary": "swept.rs spend loses a redundant !matches; trace.rs reads an ls-files record in its own function",
+     "class": "within",
+     "why": "No verdict changes, and deciding on values is what FR-001 asks."
+    },
+    {
+     "id": "T79-9 order and exits",
+     "summary": "After T58, before T10's census, one landing; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "Sequencing only; it neither starts nor stops a module, which FR-005 and FR-007 govern."
     }
    ]
   }

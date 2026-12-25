@@ -144,15 +144,18 @@ struct Now {
     entries: BTreeMap<String, BTreeSet<String>>,
 }
 
+// A record of `git ls-files -s -z` (`<mode> <id> <stage>\t<path>`), as its path and id.
+fn staged(record: &str) -> Option<(String, String)> {
+    let (meta, path) = record.split_once('\t')?;
+    let id = meta.split_whitespace().nth(1)?;
+    Some((path.to_owned(), id.to_owned()))
+}
+
 impl Now {
     fn of(root: &Path) -> Self {
         let mut ids = HashMap::new();
         for record in git_z(root, &["ls-files", "-s", "-z"]) {
-            let (meta, path) = record.split_once('\t').unwrap_or((&record, ""));
-            let parts: Vec<&str> = meta.split_whitespace().collect();
-            if parts.len() == 3 && !path.is_empty() {
-                ids.insert(path.to_owned(), parts[1].to_owned());
-            }
+            ids.extend(staged(&record));
         }
         for path in git_z(root, &["diff", "--name-only", "-z"])
             .into_iter()

@@ -9,6 +9,8 @@ use super::{cli, corpus, record, NOTICE_BUDGET, REFUSE_BUDGET};
 use l7r_base::tempdir::TempDir;
 use l7r_guard_run_state::guards::finished_run_hooks::run_said;
 
+mod unreached;
+
 pub(super) fn put(dir: &Path, name: &str, lines: &[(&str, &str, String)]) {
     std::fs::create_dir_all(dir).unwrap();
     let text: String = lines

@@ -12,6 +12,8 @@ use l7r_base::session::Session;
 use l7r_base::testkit::launcher as launcher_says;
 use l7r_base::tool::ask;
 
+mod unreached;
+
 const QUOTE: &str = "please file the widget cache";
 
 // The repository is held in memory: no process is started, and the guard's own questions to git are answered from it.
@@ -558,6 +560,7 @@ fn every_run_of_the_push_script_is_read_and_no_mention_of_it() {
         "cat > notes <<'EOF'\nscripts/sync-with-main.sh push\nEOF",
         "scripts/sync-with-main.sh sync-in",
         "scripts/sync-with-main.sh",
+        "make done",
         "cd /no/such && scripts/sync-with-main.sh push",
     ] {
         assert_eq!(read(mention), 0, "{mention}");

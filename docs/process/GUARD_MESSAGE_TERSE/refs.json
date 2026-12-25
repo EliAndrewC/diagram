@@ -199,6 +199,7 @@
     "rust/guard/shared/hooks/src/protocol/tests.rs",
     "rust/guard/src/suite_tools/messages.rs",
     "rust/guard/src/suite_tools/messages/tests.rs",
+    "rust/guard/src/suite_tools/messages/tests/unreached.rs",
     "rust/guard/src/suite_tools/messages/worst.rs",
     "rust/guard/tree_rules/src/guards/discard_hooks.rs",
     "rust/guard/tree_rules/src/guards/discard_hooks/tests.rs",
@@ -723,6 +724,10 @@
     {
       "file": "rust/guard/src/suite_tools/messages/tests.rs",
       "rule": "GUARD_MESSAGE_TERSE.worst_case_held"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/messages/tests/unreached.rs",
+      "rule": "GUARD_MESSAGE_TERSE.review_owed"
     },
     {
       "file": "rust/guard/src/suite_tools/messages/worst.rs",

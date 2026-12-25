@@ -497,3 +497,15 @@ fn a_checkout_and_a_worktree_removal_in_one_command_are_both_named() {
 }
 
 mod e2e;
+
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes.
+// Catches a file in conflict, by any of git's codes for one, held as a loss where a side of the merge is chosen, and one changed on
+// this side alone passed.
+#[test]
+fn a_side_chosen_loses_nothing_of_a_file_in_conflict() {
+    for line in ["UU a", "AA a", "DD a", "AU a", "UD a"] {
+        let lost = [true, false].map(|side| super::loses(line, false, side));
+        assert_eq!(lost, [false, true], "{line}");
+    }
+    assert!(super::loses(" M a", false, true));
+}

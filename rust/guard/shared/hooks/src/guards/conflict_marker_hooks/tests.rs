@@ -608,3 +608,56 @@ fn the_refusal_states_each_reasons_floor() {
     assert!(refused(&got, "two words and eight characters or more"));
     assert!(!refused(&got, "Either reason"));
 }
+
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
+// Catches a path read as the value of `-S` or `-u`, which take theirs in their own word alone.
+#[test]
+fn a_path_after_a_flag_whose_value_is_its_own_word_is_a_path() {
+    let words = |s: &str| s.split_whitespace().map(str::to_owned).collect::<Vec<_>>();
+    assert_eq!(asked(&words("-S a.md")).paths, ["a.md"]);
+    assert_eq!(asked(&words("-qu a.md")).paths, ["a.md"]);
+}
+
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
+// Catches a staged removal, which has no staged copy to read, taken for a conflict, and a question asked where no directory stands.
+#[test]
+fn a_staged_removal_holds_no_conflict() {
+    let r = repo("removed");
+    let at = r.as_str();
+    std::fs::write(format!("{at}/a.md"), triple()).unwrap();
+    git(at, &["add", "a.md"]);
+    git(at, &["rm", "-q", "--cached", "a.md"]);
+    std::fs::remove_file(format!("{at}/a.md")).unwrap();
+    assert!(run("git commit -m x", at).is_empty());
+    assert!(!super::in_repo("/no/such/tree", &["show", ":sub/ok.md"]).ok());
+}
+
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
+// Catches a dry add read as one that stages again, a `1>>` read as a write over the script, a `)` that closes no subshell losing the
+// rest of the command, and an `--init-file`'s value read as the script.
+#[test]
+fn a_dry_add_an_append_a_bare_close_and_an_init_file_are_read_as_the_shell_reads_them() {
+    let r = repo("shell-forms");
+    let at = r.as_str();
+    std::fs::write(format!("{at}/a.md"), triple()).unwrap();
+    let stopped = [
+        "git add a.md; sed -i d a.md; git add -n a.md",
+        "case x in x) git add -A;; esac",
+        "bash --init-file x -c 'git add -A'",
+    ];
+    assert_eq!(misjudged(&stopped, at, true), [""; 0]);
+    let passed = ["echo 'cd sub' > /tmp/x.sh; echo 'git add .' 1>> /tmp/x.sh; . /tmp/x.sh"];
+    assert_eq!(misjudged(&passed, at, false), [""; 0]);
+}
+
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused.
+// Catches a refusal that names only the first of two files in conflict.
+#[test]
+fn every_file_in_conflict_is_named() {
+    let at = repo("two");
+    for f in ["a.md", "sub/ok.md"] {
+        std::fs::write(format!("{}/{f}", *at), triple()).unwrap();
+    }
+    let got = run("git add -A", &at);
+    assert!(refused(&got, "a.md") && refused(&got, "sub/ok.md"));
+}

@@ -1,0 +1,24 @@
+shared/base/src/testkit/git.rs	arms 0/0	lines 28/28	
+shared/hooks/src/guards/conflict_marker_hooks.rs	arms 183/184	lines 552/566	357:8 false
+shared/hooks/src/guards/feature_approval_hooks.rs	arms 148/150	lines 484/484	206:12 true; 305:12 false
+shared/hooks/src/guards/feature_approval_hooks/overflow.rs	arms 10/10	lines 53/53	
+src/suite_tools/messages.rs	arms 78/78	lines 566/566	
+src/suite_tools/messages/store.rs	arms 18/18	lines 116/116	
+src/suite_tools/messages/typed.rs	arms 4/8	lines 40/40	47:13 false; 50:20 false; 51:20 false; 52:20 false
+src/suite_tools/messages/worst.rs	arms 2/2	lines 147/147	
+src/suite_tools/trace.rs	arms 38/38	lines 309/309	
+tree_rules/src/guards/check_bundle_hooks.rs	arms 54/54	lines 319/319	
+tree_rules/src/guards/check_bundle_hooks/own.rs	arms 8/8	lines 67/67	
+tree_rules/src/guards/discard_hooks.rs	arms 88/88	lines 299/299	
+tree_rules/src/guards/ledger_hooks.rs	arms 68/68	lines 249/251	
+tree_rules/src/guards/ledger_hooks/apart.rs	arms 11/12	lines 76/76	95:33 false
+tree_rules/src/guards/no_branch_hooks.rs	arms 14/14	lines 105/105	
+tree_rules/src/guards/no_branch_hooks/descent.rs	arms 84/84	lines 338/338	
+tree_rules/src/guards/no_branch_hooks/made.rs	arms 80/80	lines 261/261	
+tree_rules/src/guards/no_branch_hooks/main_push.rs	arms 30/30	lines 99/99	
+tree_rules/src/guards/no_branch_hooks/task.rs	arms 0/0	lines 3/3	
+tree_rules/src/guards/no_branch_hooks/tiers.rs	arms 46/46	lines 182/182	
+tree_rules/src/guards/record_edit_hooks.rs	arms 10/10	lines 89/89	
+tree_rules/src/guards/spec_commit_hooks.rs	arms 82/82	lines 387/387	
+tree_rules/src/guards/spec_commit_hooks/style.rs	arms 30/30	lines 97/97	
+tree_rules/src/guards/spec_commit_hooks/swept.rs	arms 114/114	lines 354/354	

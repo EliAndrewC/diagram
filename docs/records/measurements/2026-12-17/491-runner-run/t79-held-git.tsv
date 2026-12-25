@@ -1,0 +1,21 @@
+# held_git's arms: unit tests alone (arms, lines), then with its script held to the real git (arms, lines, each arm still missed)
+shared/held_git/src/dates.rs	arms 11/14	lines 46/54	arms 14/14	lines 54/54	
+shared/held_git/src/extended.rs	arms 0/0	lines 0/5	arms 0/0	lines 5/5	
+shared/held_git/src/filing.rs	arms 2/16	lines 8/108	arms 14/16	lines 106/108	14:8 true; 113:37 false
+shared/held_git/src/index.rs	arms 12/18	lines 12/67	arms 16/18	lines 64/67	62:12 false; 82:24 false
+shared/held_git/src/lib.rs	arms 73/94	lines 406/443	arms 91/94	lines 443/443	218:33 true; 299:26 true; 452:45 false
+shared/held_git/src/lines.rs	arms 0/24	lines 0/100	arms 22/24	lines 96/100	55:29 true; 55:29 false
+shared/held_git/src/list.rs	arms 50/220	lines 277/649	arms 210/220	lines 647/649	101:16 false; 175:21 false; 510:49 true; 511:42 false; 511:47 false; 511:54 false; 514:42 true; 514:47 true; 514:56 true; 590:13 false
+shared/held_git/src/merge.rs	arms 37/86	lines 176/279	arms 81/86	lines 276/279	67:12 true; 130:16 true; 141:12 true; 141:39 true; 282:12 false
+shared/held_git/src/moved.rs	arms 8/10	lines 24/36	arms 10/10	lines 36/36	
+shared/held_git/src/names.rs	arms 3/6	lines 13/14	arms 6/6	lines 14/14	
+shared/held_git/src/pick.rs	arms 7/76	lines 75/308	arms 75/76	lines 306/308	234:12 true
+shared/held_git/src/read.rs	arms 127/226	lines 523/803	arms 211/226	lines 795/803	139:23 false; 210:20 true; 213:8 false; 213:20 true; 213:20 false; 277:32 false; 277:51 false; 372:29 false; 394:41 false; 654:25 true; 693:12 true; 693:31 true; 693:31 false; 779:38 false; 779:53 false
+shared/held_git/src/remote.rs	arms 28/82	lines 153/294	arms 79/82	lines 293/294	58:5 false; 179:8 true; 226:32 false
+shared/held_git/src/runs.rs	arms 33/58	lines 86/170	arms 54/58	lines 165/170	90:33 true; 153:16 true; 164:73 true; 172:17 true
+shared/held_git/src/stash.rs	arms 0/12	lines 3/50	arms 10/12	lines 50/50	18:12 false; 52:56 false
+shared/held_git/src/state.rs	arms 115/192	lines 666/791	arms 186/192	lines 790/791	137:5 false; 144:45 false; 798:9 false; 841:23 false; 867:26 true; 953:21 true
+shared/held_git/src/store.rs	arms 1/10	lines 19/124	arms 10/10	lines 124/124	
+shared/held_git/src/trees.rs	arms 48/54	lines 156/183	arms 50/54	lines 182/183	56:35 false; 57:42 true; 64:63 false; 128:28 false
+shared/held_git/src/walk.rs	arms 46/84	lines 159/245	arms 83/84	lines 244/245	61:12 false
+shared/held_git/src/write.rs	arms 98/148	lines 368/540	arms 144/148	lines 530/540	77:40 false; 88:23 false; 182:12 true; 341:12 true

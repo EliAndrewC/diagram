@@ -377,3 +377,31 @@ fn the_task_map_file_is_no_feature_s_path() {
     assert_eq!(super::feature_for(&c, &paths), None);
     assert_eq!(strays(&paths, Some("489"), &[]), paths);
 }
+
+// Asserts WHO_MAY_WRITE_WHERE.spec_commits_own_feature.
+// Catches a one-word command, a `git -c` setting, a plain flag and a feature directory with no name after its number misread, and what
+// `-i` commits beside its paths unseen.
+#[test]
+fn a_setting_a_plain_flag_a_bare_number_and_an_include_are_read() {
+    let c = commits("ls; git -c user.name=x -C b commit -m '467: y'", "/a");
+    assert_eq!(c.len(), 1);
+    assert_eq!(
+        (&*c[0].repo, c[0].message.as_deref()),
+        ("/a/b", Some("467: y"))
+    );
+    assert_eq!(super::pathspecs(&["-q".into(), "a".into()]), ["a"]);
+    assert!(super::short_flag(&["--all".into()], "--all", 'a'));
+    assert!(super::of_feature("467", "467") && !super::of_feature("4670", "467"));
+
+    let r = repo("include");
+    let at = r.as_str();
+    let own = "specs/467-guard-hook-correctness/spec.md";
+    touch(at, own);
+    touch(at, "rust/a.rs");
+    git(at, &["add", "rust/a.rs"]);
+    let only = format!("git -C {at} commit -m '467: x' -- {own}");
+    assert!(run_as("spec-amend", &only, at).is_empty());
+    let with = format!("git -C {at} commit -i -m '467: x' -- {own}");
+    let got = run_as("spec-cycle", &with, at);
+    assert!(refused(&got, "rust/a.rs"), "{got:?}");
+}

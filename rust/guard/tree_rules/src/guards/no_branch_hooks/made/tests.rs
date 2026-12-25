@@ -140,6 +140,7 @@ fn what_makes_no_local_branch_is_read_as_none() {
         "git push origin HEAD:refs/heads/backup/x",
         "git push . :x",
         "git push . --delete x",
+        "git push . -d x",
         "git push . HEAD:refs/keep/x",
         "git push /host-l7r-repo HEAD:x",
         "git push",
