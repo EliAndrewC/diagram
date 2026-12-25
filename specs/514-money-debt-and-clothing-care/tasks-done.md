@@ -19,3 +19,7 @@
 - [x] T05 [kind: docs/map] The reply on diagram#50, after T01, T02 and T04: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, lenders and borrowers found and empty, and what is still open, Goldsmith's four figures and which of his own sources were identified, read or not found, the canon beside (D2, D3, D5, D7; FR-001, FR-002, FR-006 to FR-012)
       research: rendering
       verify: DONE. the reply and its follow-up are on diagram#50 (follow-up issuecomment-8045297326, 2026-12-24)
+- [x] T06 [kind: docs/map] What of diagram#51 waited, after T03: each `WAITS ON:` line of queue C's handoff (feature 507's question on small trades, diagram#38 Q3; a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. every WAITS ON line of queue C answered in briefs/qd-handoff.md, on staging 3af6a75739
