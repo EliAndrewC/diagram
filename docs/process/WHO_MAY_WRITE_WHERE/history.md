@@ -149,3 +149,15 @@
   changed.
 - **Rejected**: `COORDINATOR_ONLY_ORCHESTRATES`: it says what the session may do at all, not whose edit a commit takes.
 - **Reopens**: an agent's uncommitted edit committed by the session, the guard silent.
+
+## Paperwork trees measured in use (2026-12-25, S894)
+
+- **Weighed**: the drop left to the session after each report, a Stop hook that asks for it, or the hourly disk sweep taking what was
+  missed.
+- **Rejected**: a Stop hook: it would cost a turn each time it spoke, to catch about one tree in eight.
+- **Taken**: `paperwork_own_tree` as it stands, the drop the session's; the sweep of trees left standing filed as S1556. The entry
+  above does not reopen: no commit was lost and no filing held up by a document agent in a shared tree after the change.
+- **Measurements**: `docs/records/measurements/2026-12-25/standalone-s894-paperwork-trees/results.md` - the session's holds, five before
+  and none after; lock collisions in the coordinator's tree, 3 before and 5 after, one of those a document agent's; a tree made in 21.5
+  s at the median.
+- **Reopens**: the entry above's trigger, or a paperwork tree dropped with work nobody had filed.

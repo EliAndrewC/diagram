@@ -1,0 +1,36 @@
+kinds in coord tree [(('before', 'spec-amend'), 180), (('after', 'general-purpose'), 108), (('after', 'spec-amend'), 104), (('after', 'session'), 102), (('after', 'spec-cycle'), 86), (('before', 'close-out-cycle'), 68), (('before', 'spec-cycle'), 61), (('after', 'measure-reader'), 33), (('after', 'round-arbiter'), 19), (('after', 'close-out-runner'), 18), (('after', 'verdict-apply'), 12), (('before', 'spec-fidelity'), 11), (('before', 'close-out-runner'), 10), (('after', 'spec-fidelity'), 8), (('before', 'round-arbiter'), 7), (('before', 'builder'), 6), (('before', 'verdict-apply'), 4), (('before', 'escalation-check'), 2), (('before', 'measure-reader'), 2), (('before', 'spec-fidelity-verify'), 1), (('before', 'decision-quiz-writer'), 1), (('after', 'builder'), 1), (('after', 'spec-fidelity-verify'), 1), (('after', 'fork'), 1)]
+before session filings 630 foreground 622 median 19.3 p90 87.2 max 546.6900000572205 | doc agents commits/filings in coord 231 Counter({'spec-amend': 159, 'spec-cycle': 58, 'close-out-runner': 10, 'verdict-apply': 4}) | overlapped 0 upper-bound wait s 0 []
+after session filings 978 foreground 511 median 26.4 p90 115.4 max 530.4319999217987 | doc agents commits/filings in coord 180 Counter({'spec-amend': 94, 'spec-cycle': 63, 'close-out-runner': 12, 'verdict-apply': 11}) | overlapped 0 upper-bound wait s 0 []
+doc agents commit calls by day
+2026-12-12 {'coord': 15}
+2026-12-13 {'coord': 24}
+2026-12-14 {'coord': 34}
+2026-12-15 {'coord': 16}
+2026-12-16 {'coord': 64}
+2026-12-17 {'coord': 2}
+2026-12-18 {'coord': 44, 'other': 1, 'own': 17}
+2026-12-19 {'coord': 36, 'own': 47}
+2026-12-20 {'own': 46, 'coord': 5}
+2026-12-21 {'other': 15, 'coord': 4, 'own': 2}
+2026-12-22 {'own': 100, 'coord': 8}
+2026-12-23 {'own': 73, 'coord': 18}
+2026-12-24 {'other': 10}
+2026-12-25 {'own': 39, 'other': 7}
+who else ran in the coordinator tree at each collision
+12-12T19:27:32 spec-amend []
+12-15T21:04:10 session []
+12-16T21:04:00 spec-cycle []
+12-22T16:00:16 session [('session', 'main', '15:58:21', '15:58:22', 'bg', 'e235.log | cut -c1-240; echo "ahead $(git log --oneline refs/heads/staging..HEAD | wc -l)"')]
+12-23T03:15:22 round-arbiter [('session', 'main', '03:10:41', '03:11:00', 'bg', ' 2>&1; echo "filed $?: $(tail -n 1 $J/fs-k.log | cut -c1-200)"; bash $J/level.sh | tail -2')]
+12-23T17:36:41 round-arbiter [('session', 'main', '17:33:53', '17:34:03', 'bg', 't over twelve rounds, six of which pages9 was ruling itself)" 2>&1 | tail -6 | cut -c1-400')]
+12-23T19:00:39 general-purpose [('session', 'main', '18:55:09', '18:55:14', 'bg', ' -c1-120; L7R_GATE_STALE_OK=1 make -s file-staged COMMITTED=1 2>&1 | tail -2 | cut -c1-250'), ('spec-amend', '', '19:00:06', '19:02:51', '', 'F=519 2>&1 | tail -15; scripts/gates/l7r-gate.sh check spec-lint --delta . 2>&1 | tail -25'), ('session', 'main', '19:00:38', '19:00:41', '', 'ache/l7r-build-slots 2>/dev/null | head -30 || ls -lat ~/.cache/l7r-build-slots | head -30'), ('session', 'main', '19:00:42', '19:01:07', 'bg', 'D=1 2>&1 | tail -3 | cut -c1-900; git log refs/heads/staging..HEAD --oneline | cut -c1-100')]
+12-24T14:26:41 session [('session', 'main', '14:20:05', '14:20:06', 'bg', '"my own log lines hold the promotion red" bash /home/agent/.claude/jobs/dee7e504/tmp/rd.sh'), ('session', 'main', '14:25:46', '14:25:49', 'bg', 'DIT_OK="a reviewer note, the GM\'s ask" bash /home/agent/.claude/jobs/dee7e504/tmp/rn253.sh')]
+12-24T22:21:11 round-arbiter []
+--- totals
+before doc commits own/coord/other Counter({'coord': 155})
+before days 5.7 filings/day 111 fg minutes/day 75.9 bg share 0.01
+after doc commits own/coord/other Counter({'own': 324, 'coord': 115, 'other': 33})
+after days 7.42 filings/day 132 fg minutes/day 68.3 bg share 0.43
+last doc commit call in coord 2026-12-23T19:08:00.657Z
+made seen 94 dropped seen 82 life h med/p90/max 78 0.41 2.52 7.585400277773539 | last work to drop min 76 0.59 4.88 276.7722666660945 over 60 min 3
+drop refusals for held work 0
